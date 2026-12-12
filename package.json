@@ -1,6 +1,6 @@
 {
   "name": "news-bot",
-  "version": "0.2.0-dev.1",
+  "version": "0.2.0-dev.2",
   "private": true,
   "scripts": {
     "prepare": "git config core.hooksPath harness/tools/git-hooks",
