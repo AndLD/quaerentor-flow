@@ -1,0 +1,134 @@
+import {
+  FEED_STATE,
+  type FeedState,
+  LIBRARY_KIND,
+  LIBRARY_VISIBILITY,
+  type LibraryKind,
+  libraryTagsSchema,
+  type LibraryTags,
+  type LibraryVisibility
+} from '@news-bot/contracts'
+import type { Database } from '../../database/index.js'
+import type { Prisma } from '../../generated/prisma/client.js'
+import type { LibraryRepository, NewLibraryEntry } from '../application/library-repository.js'
+import type { LibraryEntry } from '../domain/library-entry.js'
+
+const WITH_USES = { _count: { select: { uses: true } } } as const
+
+type Row = Prisma.LibraryEntryGetPayload<{ include: typeof WITH_USES }>
+
+const entryOf = (row: Row): LibraryEntry => ({
+  id: row.id,
+  kind: row.kind as LibraryKind,
+  address: row.address,
+  name: row.name,
+  visibility: row.visibility as LibraryVisibility,
+  addedBy: row.addedBy,
+  tags: row.tags === null ? null : libraryTagsSchema.parse(row.tags),
+  feedState: row.feedState as FeedState | null,
+  failedChecks: row.failedChecks,
+  botsUsing: row._count.uses
+})
+
+/** The library in the store. */
+export class PrismaLibraryRepository implements LibraryRepository {
+  constructor(private readonly database: Database) {}
+
+  async add({
+    id,
+    kind,
+    address,
+    name,
+    visibility,
+    addedBy,
+    at
+  }: NewLibraryEntry): Promise<{ readonly entry: LibraryEntry; readonly created: boolean }> {
+    // The partial unique index keeps one public entry an address: a second one is skipped, and the first is given
+    const { count } = await this.database.libraryEntry.createMany({
+      data: [
+        {
+          id,
+          kind,
+          address,
+          name,
+          visibility,
+          addedBy,
+          ...(kind === LIBRARY_KIND.Feed && { feedState: FEED_STATE.Answering }),
+          createdAt: at,
+          updatedAt: at
+        }
+      ],
+      skipDuplicates: true
+    })
+    const row =
+      count === 1
+        ? await this.database.libraryEntry.findUniqueOrThrow({ where: { id }, include: WITH_USES })
+        : await this.database.libraryEntry.findFirstOrThrow({
+            where: { kind, address, visibility: { not: LIBRARY_VISIBILITY.Private } },
+            include: WITH_USES
+          })
+    return { entry: entryOf(row), created: count === 1 }
+  }
+
+  async get(id: string): Promise<LibraryEntry | null> {
+    const row = await this.database.libraryEntry.findUnique({ where: { id }, include: WITH_USES })
+    return row === null ? null : entryOf(row)
+  }
+
+  async review(id: string, verdict: LibraryVisibility, at: Date): Promise<LibraryEntry | null> {
+    const { count } = await this.database.libraryEntry.updateMany({
+      where: { id, visibility: LIBRARY_VISIBILITY.Pending },
+      data: { visibility: verdict, reviewedAt: at, updatedAt: at }
+    })
+    return count === 1 ? this.get(id) : null
+  }
+
+  async setTags(id: string, tags: LibraryTags, at: Date): Promise<void> {
+    await this.database.libraryEntry.update({ where: { id }, data: { tags, updatedAt: at } })
+  }
+
+  async useBy(botId: string, entryIds: readonly string[], at: Date): Promise<void> {
+    await this.database.$transaction([
+      this.database.libraryUse.deleteMany({ where: { botId, entryId: { notIn: [...entryIds] } } }),
+      this.database.libraryUse.createMany({
+        data: entryIds.map((entryId) => ({ entryId, botId, createdAt: at })),
+        skipDuplicates: true
+      })
+    ])
+  }
+
+  async addedBy(userId: string): Promise<LibraryEntry[]> {
+    const rows = await this.database.libraryEntry.findMany({ where: { addedBy: userId }, include: WITH_USES })
+    return rows.map(entryOf)
+  }
+
+  async suggestible(bots: number): Promise<LibraryEntry[]> {
+    const rows = await this.database.libraryEntry.findMany({
+      where: {
+        visibility: { in: [LIBRARY_VISIBILITY.Approved, LIBRARY_VISIBILITY.Pending] },
+        // A domain or an outlet has no feed state: a null is not dead
+        OR: [{ feedState: null }, { feedState: { not: FEED_STATE.Dead } }]
+      },
+      include: WITH_USES
+    })
+    return rows
+      .map(entryOf)
+      .filter((entry) => entry.visibility === LIBRARY_VISIBILITY.Approved || entry.botsUsing >= bots)
+  }
+
+  async feeds(): Promise<LibraryEntry[]> {
+    const rows = await this.database.libraryEntry.findMany({
+      where: { kind: LIBRARY_KIND.Feed, visibility: { not: LIBRARY_VISIBILITY.Rejected } },
+      include: WITH_USES
+    })
+    return rows.map(entryOf)
+  }
+
+  async saveCheck(
+    id: string,
+    check: { readonly feedState: FeedState; readonly failedChecks: number },
+    at: Date
+  ): Promise<void> {
+    await this.database.libraryEntry.update({ where: { id }, data: { ...check, checkedAt: at, updatedAt: at } })
+  }
+}

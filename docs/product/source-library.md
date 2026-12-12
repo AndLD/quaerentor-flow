@@ -16,7 +16,9 @@ with its tags. How a run uses a source is in [news search](./news-search.md#the-
 - A new bot is offered **suggested sets** of sources from the library, by its topics, region and language; or its user adds sources of their
   own only.
 - A source a user adds joins the library **anonymously**, unless the user marks it **private**: a private source serves that user's bots alone.
-- A source is suggested to other bots only once an admin approves it, or once several bots use it. The user who added it is told when it is
+  A source the library already holds is the same entry for the next user who adds it. A feed is read over HTTPS only, under the guards of the
+  [data requests](./data-requests.md#the-guards).
+- A source is suggested to other bots only once an admin approves it, or once several bots (three) use it. The user who added it is told when it is
   approved or rejected.
 - A bot keeps its own set of sources, and its own preferences of outlets: blocked and preferred.
 

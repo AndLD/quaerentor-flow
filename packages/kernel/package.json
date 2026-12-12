@@ -12,6 +12,11 @@
       "@news-bot/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./terms": {
+      "@news-bot/source": "./src/terms.ts",
+      "types": "./dist/terms.d.ts",
+      "default": "./dist/terms.js"
     }
   },
   "scripts": {

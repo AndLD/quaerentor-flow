@@ -1,0 +1,150 @@
+import { readFileSync } from 'node:fs'
+import type { INestApplication } from '@nestjs/common'
+import {
+  apiErrorSchema,
+  botSchema,
+  runListSchema,
+  runSchema,
+  runsQueue,
+  stageQueue,
+  type Bot
+} from '@news-bot/contracts'
+import { STAGE, type Clock } from '@news-bot/kernel'
+import { AccessTokenAuthenticator } from '@news-bot/modules/accounts'
+import { BOTS, type Bots } from '@news-bot/modules/bots'
+import type { Database } from '@news-bot/modules/database'
+import { InMemoryJobQueue } from '@news-bot/modules/queue'
+import { RUNS, type Runs } from '@news-bot/modules/runs'
+import { createApp } from '../../src/create-app.js'
+import { testServices } from '../support/services.js'
+import { createTestDatabase } from './support/test-database.js'
+
+const owner = JSON.parse(
+  readFileSync(
+    new URL('../../../../packages/contracts/test/fixtures/owner-configuration.json', import.meta.url),
+    'utf8'
+  )
+) as Record<string, unknown>
+const ANN = { id: '00000000-0000-4000-8000-00000000000a', token: 'a'.repeat(40) }
+const HOUR = 60 * 60 * 1000
+
+describe("the API's runs", () => {
+  let app: INestApplication
+  let url: string
+  let database: Database
+  let drop: () => Promise<void>
+  let queue: InMemoryJobQueue
+  let now = new Date('2026-12-12T10:00:00Z')
+  const clock: Clock = { now: () => now }
+
+  async function call(method: string, path: string, body?: unknown): Promise<{ status: number; body: unknown }> {
+    const response = await fetch(`${url}/api${path}`, {
+      method,
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${ANN.token}` },
+      ...(body !== undefined && { body: JSON.stringify(body) })
+    })
+    return { status: response.status, body: await response.json() }
+  }
+
+  const createBot = async (): Promise<Bot> =>
+    botSchema.parse((await call('POST', '/bots', { name: 'News', configuration: owner })).body)
+
+  /** Ends every unfinished run, as its stages would. */
+  const finishRuns = (): Promise<unknown> =>
+    database.run.updateMany({ where: { state: 'queued' }, data: { state: 'published' } })
+
+  beforeAll(async () => {
+    const test = await createTestDatabase('api_runs')
+    database = test.database
+    drop = test.drop
+    queue = new InMemoryJobQueue()
+    app = await createApp(
+      { logger: false },
+      testServices({ database, queue, clock, authenticator: new AccessTokenAuthenticator(`${ANN.id}:${ANN.token}`) })
+    )
+    await app.listen(0)
+    url = await app.getUrl()
+  })
+
+  beforeEach(async () => {
+    await database.run.deleteMany()
+    await database.botVersion.deleteMany()
+    await database.bot.deleteMany()
+  })
+
+  afterAll(async () => {
+    await app.close()
+    await drop()
+  })
+
+  it("runs a bot now and sends its search to the stage's queue, and refuses a sixth run in 24 hours", async () => {
+    const bot = await createBot()
+    const searches: string[] = []
+    await queue.consume(stageQueue(STAGE.Search), ({ payload }) => {
+      searches.push(payload.runId)
+      return Promise.resolve()
+    })
+
+    const started = runSchema.parse((await call('POST', `/bots/${bot.id}/runs`)).body)
+    const running = await call('POST', `/bots/${bot.id}/runs`)
+    await finishRuns()
+    for (let hour = 1; hour < 5; hour += 1) {
+      now = new Date(now.getTime() + HOUR)
+      await call('POST', `/bots/${bot.id}/runs`)
+      await finishRuns()
+    }
+    const sixth = await call('POST', `/bots/${bot.id}/runs`)
+    await queue.runPending()
+
+    expect(started).toMatchObject({ botId: bot.id, trigger: 'manual', state: 'queued', botVersion: 1 })
+    expect([running.status, apiErrorSchema.parse(running.body).code]).toEqual([409, 'run_in_progress'])
+    expect([sixth.status, apiErrorSchema.parse(sixth.body).code]).toEqual([429, 'run_limit'])
+    expect(searches).toHaveLength(5)
+    expect(searches).toContain(started.id)
+    const runs = runListSchema.parse((await call('GET', `/bots/${bot.id}/runs`)).body).runs
+    expect(runs.map((run) => run.state).sort()).toEqual([...Array<string>(5).fill('published'), 'skipped', 'skipped'])
+  })
+
+  it('starts one run when a schedule ticks while its user runs the bot', async () => {
+    const bot = await createBot()
+
+    const [answer] = await Promise.all([
+      call('POST', `/bots/${bot.id}/runs`),
+      app.get<Runs>(RUNS).startScheduled(bot.id),
+      app.get<Runs>(RUNS).startScheduled(bot.id)
+    ])
+
+    expect(await database.run.count({ where: { botId: bot.id, state: 'queued' } })).toBe(1)
+    expect(await database.run.count({ where: { botId: bot.id, state: 'skipped', skipReason: 'running' } })).toBe(2)
+    expect([200, 409]).toContain(answer.status)
+  })
+
+  it('pauses a bot, which then neither runs nor keeps its schedule, and resumes it', async () => {
+    const bot = await createBot()
+    const scheduled = (): Promise<string[]> => queue.scheduleIds(runsQueue())
+
+    expect(await scheduled()).toEqual(expect.arrayContaining([`${bot.id}@0700`, `${bot.id}@1600`]))
+    expect(botSchema.parse((await call('POST', `/bots/${bot.id}/pause`)).body)).toMatchObject({
+      state: 'paused',
+      pauseReason: 'user'
+    })
+    const refused = await call('POST', `/bots/${bot.id}/runs`)
+    expect([refused.status, apiErrorSchema.parse(refused.body).code]).toEqual([409, 'bot_paused'])
+    await app.get<Runs>(RUNS).startScheduled(bot.id)
+    expect(await database.run.count({ where: { botId: bot.id } })).toBe(0)
+    expect((await scheduled()).filter((id) => id.startsWith(bot.id))).toEqual([])
+    expect(botSchema.parse((await call('POST', `/bots/${bot.id}/resume`)).body).state).toBe('active')
+    expect((await scheduled()).filter((id) => id.startsWith(bot.id))).toHaveLength(2)
+    expect((await call('POST', '/bots/not-an-id/pause')).status).toBe(404)
+    expect((await call('GET', '/bots/not-an-id/runs')).status).toBe(404)
+  })
+
+  it('rebuilds the schedules in the queue from the store', async () => {
+    const bot = await createBot()
+    for (const id of await queue.scheduleIds(runsQueue())) await queue.unschedule(runsQueue(), id)
+
+    await app.get<Bots>(BOTS).reconcileSchedules()
+
+    expect(await queue.scheduleIds(runsQueue())).toEqual([`${bot.id}@0700`, `${bot.id}@1600`])
+  })
+})

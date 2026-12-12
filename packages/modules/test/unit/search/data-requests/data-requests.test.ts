@@ -1,0 +1,128 @@
+import type { Logger } from '@news-bot/kernel'
+import {
+  type DataRequestAnswer,
+  DataRequestFailed,
+  type DataRequestStep,
+  type GuardedFetcher
+} from '../../../../src/search/application/guarded-fetcher.js'
+import { DATA_REQUEST_REFUSAL, DataRequestRefused, DataRequests } from '../../../../src/search/index.js'
+import { HtmlPageReader } from '../../../../src/search/infrastructure/data-requests/html-page-reader.js'
+
+/** A fetcher that answers by address and records every step it was sent. */
+class ScriptedFetcher implements GuardedFetcher {
+  readonly steps: DataRequestStep[] = []
+  constructor(private readonly answers: Record<string, Partial<DataRequestAnswer>>) {}
+
+  send(step: DataRequestStep): Promise<DataRequestAnswer> {
+    this.steps.push(step)
+    const answer = this.answers[step.url.href] ?? { status: 404 }
+    return Promise.resolve({ status: 200, contentType: '', body: '', ...answer })
+  }
+}
+
+const warnings: unknown[] = []
+const log: Logger = {
+  debug: () => undefined,
+  info: () => undefined,
+  warn: (fields) => {
+    warnings.push(fields)
+  },
+  error: () => undefined
+}
+
+const requestsOf = (fetcher: GuardedFetcher, blocked: readonly string[] = []): DataRequests =>
+  new DataRequests(
+    fetcher,
+    { anyBlocked: (domains) => Promise.resolve(domains.some((domain) => blocked.includes(domain))) },
+    new HtmlPageReader(),
+    log
+  )
+
+describe('the guards of the data requests before a connection', () => {
+  beforeEach(() => {
+    warnings.length = 0
+  })
+
+  it('refuses an address that is not HTTPS, and a redirect to one, and tells the admins by the log', async () => {
+    const plain = new ScriptedFetcher({})
+    await expect(
+      requestsOf(plain).fetch({ method: 'GET', url: 'http://api.example.com/', headers: {} })
+    ).rejects.toMatchObject({
+      refusal: DATA_REQUEST_REFUSAL.NotHttps
+    })
+    expect(plain.steps).toHaveLength(0)
+    const redirected = new ScriptedFetcher({
+      'https://api.example.com/': { status: 301, location: 'http://api.example.com/' }
+    })
+    await expect(
+      requestsOf(redirected).fetch({ method: 'GET', url: 'https://api.example.com/', headers: {} })
+    ).rejects.toBeInstanceOf(DataRequestRefused)
+    expect(warnings).toEqual([
+      { host: 'api.example.com', refusal: 'not-https' },
+      { host: 'api.example.com', refusal: 'not-https' }
+    ])
+  })
+
+  it('refuses a domain of the block list and any name under it, at the first address and after a redirect', async () => {
+    const fetcher = new ScriptedFetcher({
+      'https://ok.example.org/': { status: 302, location: 'https://x.bad.example/' }
+    })
+    const requests = requestsOf(fetcher, ['bad.example'])
+    await expect(requests.fetch({ method: 'GET', url: 'https://api.bad.example/', headers: {} })).rejects.toMatchObject(
+      {
+        refusal: DATA_REQUEST_REFUSAL.BlockedDomain
+      }
+    )
+    await expect(requests.fetch({ method: 'GET', url: 'https://ok.example.org/', headers: {} })).rejects.toMatchObject({
+      refusal: DATA_REQUEST_REFUSAL.BlockedDomain,
+      host: 'x.bad.example'
+    })
+    expect(fetcher.steps.map((step) => step.url.href)).toEqual(['https://ok.example.org/'])
+  })
+
+  it('follows at most 5 redirects, turns a POST into a GET after a 303, and drops the headers on another origin', async () => {
+    const loop = new ScriptedFetcher({ 'https://a.example/': { status: 302, location: '/' } })
+    await expect(
+      requestsOf(loop).fetch({ method: 'GET', url: 'https://a.example/', headers: {} })
+    ).rejects.toMatchObject({
+      refusal: DATA_REQUEST_REFUSAL.TooManyRedirects
+    })
+    expect(loop.steps).toHaveLength(6)
+    const fetcher = new ScriptedFetcher({
+      'https://a.example/form': { status: 303, location: '/done' },
+      'https://a.example/done': { status: 308, location: 'https://b.example/end' },
+      'https://b.example/end': { status: 200, body: '{"ok":true}' }
+    })
+    const answer = await requestsOf(fetcher).fetch({
+      method: 'POST',
+      url: 'https://a.example/form',
+      headers: { authorization: 'Bearer k' },
+      body: { a: '1' }
+    })
+    expect(answer.body).toBe('{"ok":true}')
+    expect(fetcher.steps.map(({ method, url, headers, body }) => [method, url.href, headers, body])).toEqual([
+      ['POST', 'https://a.example/form', { authorization: 'Bearer k' }, '{"a":"1"}'],
+      ['GET', 'https://a.example/done', { authorization: 'Bearer k' }, undefined],
+      ['GET', 'https://b.example/end', {}, undefined]
+    ])
+  })
+
+  it('fails a request whose answer is not 2xx or whose address cannot be read, without telling the admins', async () => {
+    const requests = requestsOf(new ScriptedFetcher({}))
+    await expect(requests.fetch({ method: 'GET', url: 'https://a.example/none', headers: {} })).rejects.toThrow(
+      new DataRequestFailed('a.example answered 404')
+    )
+    await expect(requests.fetch({ method: 'GET', url: 'not an address', headers: {} })).rejects.toBeInstanceOf(
+      DataRequestFailed
+    )
+    expect(warnings).toEqual([])
+  })
+
+  it('reads the text of the first match of a selector, and nothing for no match or a selector it cannot read', () => {
+    const requests = requestsOf(new ScriptedFetcher({}))
+    const page = '<ul><li class="rate">41,5</li><li class="rate">42</li></ul>'
+    expect(requests.textAt(page, 'li.rate')).toBe('41,5')
+    expect(requests.textAt(page, 'p')).toBeUndefined()
+    expect(requests.textAt(page, '[[[')).toBeUndefined()
+  })
+})

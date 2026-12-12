@@ -1,0 +1,1 @@
+Fixed: a deployment pulls the bot's image under the same name the workflow pushes it, `ghcr.io/<owner>/news-bot`, whatever the repository is called, so the repository's rename to `quaerentor-flow` does not stop the next deployment at the pull.

@@ -1,0 +1,201 @@
+import { z } from 'zod'
+import {
+  BOT_LANGUAGE,
+  FIXED_ITEM_KIND,
+  MAX_QUERIES_OF_A_TOPIC,
+  MAX_SEARCH_QUERY_LENGTH,
+  MIN_MINUTES_BETWEEN_RUNS,
+  NETWORK
+} from './configuration-terms.js'
+import { fixedItemSchema } from './fixed-item-schema.js'
+import { id, positiveWhole, refuseRepeats, text } from './schema-parts.js'
+import { botSourcesSchema } from './sources-schema.js'
+import { postTemplateSchema } from './template-schema.js'
+
+// The configuration of a bot (the product's bots, The configuration): what the owner's files and environment values of 0.1.0 held, per bot,
+// validated by their rules. A run takes the version it starts with (record 0002, rule 4).
+
+const words = z.array(text).min(1, 'must hold at least one word')
+
+const topicSchema = z
+  .strictObject({
+    id,
+    name: text,
+    icon: text.optional(),
+    note: text.optional(),
+    parts: z.array(z.strictObject({ id, name: text })).default([]),
+    fixedItems: z.array(fixedItemSchema).default([])
+  })
+  .superRefine((topic, context) => {
+    refuseRepeats(
+      topic.parts.map((part) => part.id),
+      (index) => ['parts', index, 'id'],
+      context
+    )
+    if (topic.parts.length > 0 && topic.fixedItems.length > 0) {
+      context.addIssue({ code: 'custom', path: ['fixedItems'], message: 'a topic shown in parts has no fixed items' })
+    }
+  })
+
+const includedSchema = z.strictObject({
+  topicId: id,
+  partId: id.optional(),
+  words,
+  queries: z
+    .array(text.max(MAX_SEARCH_QUERY_LENGTH, `must be at most ${String(MAX_SEARCH_QUERY_LENGTH)} characters`))
+    .min(1, 'must hold at least one query')
+    .max(MAX_QUERIES_OF_A_TOPIC, `must hold at most ${String(MAX_QUERIES_OF_A_TOPIC)} queries`)
+})
+
+const TIME_OF_DAY = /^([01]\d|2[0-3]):([0-5]\d)$/
+const MINUTES_OF_A_DAY = 24 * 60
+
+const minutesOf = (time: string): number => Number(time.slice(0, 2)) * 60 + Number(time.slice(3))
+
+/** The times of day of a bot's scheduled runs, in its time zone, each at least two hours from the next, across midnight too. */
+const scheduleSchema = z
+  .strictObject({
+    times: z.array(z.string().regex(TIME_OF_DAY, 'must be a time of day HH:MM')).min(1, 'must hold at least one time')
+  })
+  .superRefine(({ times }, context) => {
+    if (!times.every((time) => TIME_OF_DAY.test(time))) return
+    refuseRepeats(times, (index) => ['times', index], context, 'time')
+    const sorted = [...new Set(times)].map(minutesOf).sort((a, b) => a - b)
+    // The first time's gap is from the last time of the day before
+    const gaps = sorted.map(
+      (minute, index) => (index === 0 ? minute + MINUTES_OF_A_DAY : minute) - Number(sorted.at(index - 1))
+    )
+    if (gaps.some((gap) => gap < MIN_MINUTES_BETWEEN_RUNS)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['times'],
+        message: `must be at least ${String(MIN_MINUTES_BETWEEN_RUNS / 60)} hours apart`
+      })
+    }
+  })
+
+/** Whether the runtime knows a time zone by this name, such as Europe/Kyiv. */
+export function isTimeZone(name: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: name })
+    return name.length > 0
+  } catch {
+    return false
+  }
+}
+
+const timeZoneSchema = z.string().refine(isTimeZone, 'must be a time zone such as Europe/Kyiv')
+
+/** A Telegram channel: its @username or its id, -100 and digits. */
+const CHANNEL = /^(@[A-Za-z][A-Za-z0-9_]{4,31}|-100\d{5,})$/
+
+export const destinationSchema = z.strictObject({
+  id,
+  network: z.literal(NETWORK.Telegram),
+  channel: z.string().regex(CHANNEL, 'must be a channel @username or its id, such as -1001234567890'),
+  template: postTemplateSchema
+})
+
+const configurationShape = {
+  /** What the bot gathers, in words the prompts of the model are made from (0.1.0's scope). */
+  description: text.max(2000, 'must be at most 2000 characters'),
+  language: z.enum(BOT_LANGUAGE),
+  timeZone: timeZoneSchema,
+  topics: z.array(topicSchema).min(1, 'must hold at least one topic'),
+  include: z.array(includedSchema).min(1, 'must hold at least one topic'),
+  exclude: z.array(z.strictObject({ group: text, words })).default([]),
+  /** Notes to the model on the language of the post (0.1.0's language rules); the letters of a language are its pack's. */
+  languageNotes: z.array(text).default([]),
+  sources: botSourcesSchema,
+  schedule: scheduleSchema,
+  /** The longest time window of a run, in hours (0.1.0's look-back limit). */
+  lookBackHours: positiveWhole.max(168, 'must be at most 168').default(24),
+  /** The most items one post lists (0.1.0's news limit). */
+  itemLimit: positiveWhole.max(100, 'must be at most 100').default(30),
+  retention: z.strictObject({ enabled: z.boolean(), days: positiveWhole.max(365, 'must be at most 365') }),
+  destinations: z.array(destinationSchema).default([])
+}
+
+type Checked = z.infer<z.ZodObject<typeof configurationShape>>
+type Shared = Pick<Checked, 'topics' | 'include' | 'sources' | 'destinations'>
+
+const placementKey = ({ topicId, partId }: { topicId: string; partId?: string | undefined }): string =>
+  partId === undefined ? topicId : `${topicId}/${partId}`
+
+/** The rules across fields: 0.1.0's checks between the topics file, the criteria and the sources, and the destinations told apart. */
+function refuseMismatches(configuration: Shared, context: z.RefinementCtx): void {
+  const { topics, include, sources, destinations } = configuration
+  refuseRepeats(
+    topics.map((topic) => topic.id),
+    (index) => ['topics', index, 'id'],
+    context
+  )
+  const expected = topics.flatMap((topic) =>
+    topic.parts.length === 0
+      ? [topic.id]
+      : topic.parts.map((part) => placementKey({ topicId: topic.id, partId: part.id }))
+  )
+  const named = include.map(placementKey)
+  named.forEach((key, index) => {
+    if (!expected.includes(key)) {
+      context.addIssue({ code: 'custom', path: ['include', index], message: `"${key}" is not a topic of the bot` })
+    } else if (named.indexOf(key) !== index) {
+      context.addIssue({
+        code: 'custom',
+        path: ['include', index],
+        message: `the topic "${key}" has its words more than once`
+      })
+    }
+  })
+  for (const key of expected.filter((key) => !named.includes(key))) {
+    context.addIssue({ code: 'custom', path: ['include'], message: `the topic "${key}" has no words to include` })
+  }
+  const fixed = topics.flatMap((topic, topicIndex) =>
+    topic.fixedItems.map((item, index) => ({ item, path: ['topics', topicIndex, 'fixedItems', index] }))
+  )
+  fixed.forEach(({ item, path }, index) => {
+    if (fixed.findIndex((other) => other.item.id === item.id) !== index) {
+      context.addIssue({ code: 'custom', path: [...path, 'id'], message: `repeats the fixed item "${item.id}"` })
+    }
+  })
+  const sourceIds = sources.sources.map((source) => source.id)
+  for (const { item, path } of fixed) {
+    if (item.kind !== FIXED_ITEM_KIND.Search) continue
+    item.sources.forEach((source, index) => {
+      if (!sourceIds.includes(source)) {
+        context.addIssue({
+          code: 'custom',
+          path: [...path, 'sources', index],
+          message: `names "${source}", which is not a source of the bot`
+        })
+      }
+    })
+  }
+  refuseRepeats(
+    destinations.map((destination) => destination.id),
+    (index) => ['destinations', index, 'id'],
+    context
+  )
+  refuseRepeats(
+    destinations.map((destination) => `${destination.network}:${destination.channel}`),
+    (index) => ['destinations', index, 'channel'],
+    context,
+    'channel'
+  )
+}
+
+/** A bot's whole configuration, as it is stored and as a run takes it. */
+export const botConfigurationSchema = z.strictObject(configurationShape).superRefine(refuseMismatches)
+
+/** The configuration of a new bot: its language and time zone default to its user's. */
+export const newBotConfigurationSchema = z
+  .strictObject({
+    ...configurationShape,
+    language: configurationShape.language.optional(),
+    timeZone: timeZoneSchema.optional()
+  })
+  .superRefine(refuseMismatches)
+
+export type BotConfiguration = z.infer<typeof botConfigurationSchema>
+export type NewBotConfiguration = z.infer<typeof newBotConfigurationSchema>
+export type Destination = z.infer<typeof destinationSchema>

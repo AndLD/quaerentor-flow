@@ -1,0 +1,241 @@
+import { randomUUID } from 'node:crypto'
+import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { createDatabase, type Database, migrateDatabase } from '../../src/database/index.js'
+import { createLogger } from '../../src/logging/index.js'
+import {
+  DATA_REQUEST_REFUSAL,
+  DATA_REQUEST_TEST_FAILURE,
+  DataRequestFailed,
+  DataRequestRefused,
+  DataRequests,
+  DataRequestTests
+} from '../../src/search/index.js'
+import { HtmlPageReader } from '../../src/search/infrastructure/data-requests/html-page-reader.js'
+import {
+  HttpsGuardedFetcher,
+  type Resolve
+} from '../../src/search/infrastructure/data-requests/https-guarded-fetcher.js'
+import { PrismaBlockedDomains } from '../../src/search/infrastructure/data-requests/prisma-blocked-domains.js'
+import { PrismaDataRequestTestRepository } from '../../src/search/infrastructure/data-requests/prisma-data-request-test-repository.js'
+import { HttpsTestServer, TEST_HOST } from '../support/search/stubs/https-test-server.js'
+import { createTestDatabase } from './support/test-database.js'
+
+const USER = '0e6c3b6e-6f0b-4b8f-9d61-6a1f1c3f6a01'
+const LOOPBACK = '127.0.0.1'
+const at = new Date('2026-12-12T09:00:00Z')
+
+/** The test's resolver: every name of the test server is the loopback address, which the test's guard lets through, as a public one. */
+const toLoopback: Resolve = () => Promise.resolve([{ address: LOOPBACK, family: 4 }])
+/** The guard of the test: the real one, except the loopback address of the local server. */
+const exceptLoopback = (address: string): boolean => address !== LOOPBACK
+
+describe('the users data requests against a local HTTPS server and the store', () => {
+  const server = new HttpsTestServer()
+  const log = createLogger({ service: 'runner', level: 'silent' })
+  let database: Database
+  let drop: () => Promise<void>
+  let requests: DataRequests
+
+  beforeAll(async () => {
+    await server.start()
+    const test = await createTestDatabase('data_requests')
+    drop = test.drop
+    await migrateDatabase(test.url)
+    database = createDatabase(test.url)
+    await new PrismaUserRepository(database).ensure(USER, at)
+    const fetcher = new HttpsGuardedFetcher({ resolve: toLoopback, isForbidden: exceptLoopback, ca: server.ca })
+    requests = new DataRequests(fetcher, new PrismaBlockedDomains(database), new HtmlPageReader(), log)
+  })
+
+  afterAll(async () => {
+    await server.stop()
+    await database.$disconnect()
+    await drop()
+  })
+
+  it('sends the request with its headers and body and reads a JSON answer, following a redirect on the same origin', async () => {
+    let seen: { method?: string; key?: string; body?: string } = {}
+    server.answer((request, response) => {
+      if (request.url === '/old') {
+        response.writeHead(307, { location: '/rates' }).end()
+        return
+      }
+      let body = ''
+      request.on('data', (chunk: Buffer) => (body += chunk.toString()))
+      request.on('end', () => {
+        seen = { method: request.method, key: request.headers['x-api-key'] as string, body }
+        response.writeHead(200, { 'content-type': 'application/json' }).end('{"rate": 41.5}')
+      })
+    })
+    const answer = await requests.fetch({
+      method: 'POST',
+      url: server.url('/old'),
+      headers: { 'X-Api-Key': 'secret-of-the-user' },
+      body: { date: '2026-12-12' }
+    })
+    expect(JSON.parse(answer.body)).toEqual({ rate: 41.5 })
+    expect(seen).toEqual({ method: 'POST', key: 'secret-of-the-user', body: '{"date":"2026-12-12"}' })
+  })
+
+  it("drops the user's headers on a redirect to another origin", async () => {
+    let key: unknown = 'unset'
+    server.answer((request, response) => {
+      if (request.headers.host?.startsWith(TEST_HOST) === true) {
+        response.writeHead(302, { location: server.url('/page', `other.${TEST_HOST}`) }).end()
+        return
+      }
+      key = request.headers['x-api-key']
+      response.writeHead(200, { 'content-type': 'text/html' }).end('<main><b class="price"> 1 299 ₴ </b></main>')
+    })
+    const answer = await requests.fetch({ method: 'GET', url: server.url('/'), headers: { 'X-Api-Key': 'k' } })
+    expect(key).toBeUndefined()
+    expect(requests.textAt(answer.body, 'b.price')).toBe('1 299 ₴')
+  })
+
+  it('refuses an answer over 1 MB, a status that is not 2xx, and a domain of the block list or under it', async () => {
+    server.answer((_request, response) => {
+      response.writeHead(200).end('x'.repeat(1024 * 1024 + 1))
+    })
+    await expect(requests.fetch({ method: 'GET', url: server.url('/big'), headers: {} })).rejects.toMatchObject({
+      refusal: DATA_REQUEST_REFUSAL.TooLarge
+    })
+    server.answer((_request, response) => {
+      response.writeHead(500).end()
+    })
+    await expect(requests.fetch({ method: 'GET', url: server.url('/'), headers: {} })).rejects.toBeInstanceOf(
+      DataRequestFailed
+    )
+    await database.blockedDomain.create({ data: { domain: TEST_HOST, createdAt: at } })
+    const blocked = requests.fetch({ method: 'GET', url: server.url('/', `other.${TEST_HOST}`), headers: {} })
+    await expect(blocked).rejects.toBeInstanceOf(DataRequestRefused)
+    await expect(blocked).rejects.toMatchObject({ refusal: DATA_REQUEST_REFUSAL.BlockedDomain })
+    await database.blockedDomain.deleteMany()
+  })
+
+  it('counts the tests of a user against the daily limit, also when they are sent at once, and frees them after a day', async () => {
+    server.answer((_request, response) => {
+      response.writeHead(200, { 'content-type': 'application/json' }).end('{}')
+    })
+    let now = at
+    const tests = new DataRequestTests(requests, new PrismaDataRequestTestRepository(database, randomUUID), 3, {
+      now: () => now
+    })
+    const spec = { method: 'GET', url: server.url('/'), headers: {} } as const
+    const sent = await Promise.all([1, 2, 3, 4, 5].map(() => tests.test(USER, spec)))
+    expect(sent.filter((result) => result.ok)).toHaveLength(3)
+    expect(sent.filter((result) => !result.ok)).toEqual([
+      { ok: false, error: DATA_REQUEST_TEST_FAILURE.LimitReached },
+      { ok: false, error: DATA_REQUEST_TEST_FAILURE.LimitReached }
+    ])
+    now = new Date(at.getTime() + 24 * 60 * 60 * 1000 + 1)
+    expect((await tests.test(USER, spec)).ok).toBe(true)
+  })
+})
+
+describe('the guard of addresses of the HTTPS adapter', () => {
+  const server = new HttpsTestServer()
+  const blockNothing = { anyBlocked: () => Promise.resolve(false) }
+  const log = createLogger({ service: 'runner', level: 'silent' })
+  const requestsWith = (resolve: Resolve): DataRequests =>
+    new DataRequests(
+      new HttpsGuardedFetcher({ resolve, isForbidden: exceptLoopback, ca: server.ca }),
+      blockNothing,
+      new HtmlPageReader(),
+      log
+    )
+  const get = (requests: DataRequests, url: string): Promise<unknown> =>
+    requests.fetch({ method: 'GET', url, headers: {} })
+
+  beforeAll(async () => {
+    await server.start()
+    server.answer((request, response) => {
+      if (request.url === '/to-private') {
+        response.writeHead(302, { location: server.url('/', 'private.data.test') }).end()
+        return
+      }
+      if (request.url === '/slow') return
+      response.writeHead(200).end('{}')
+    })
+  })
+
+  afterAll(async () => {
+    await server.stop()
+  })
+
+  it('refuses a name whose DNS answer holds a private, loopback or metadata address, and an address written as one', async () => {
+    for (const address of ['10.1.2.3', '169.254.169.254', '::1']) {
+      const requests = requestsWith(() => Promise.resolve([{ address, family: address.includes(':') ? 6 : 4 }]))
+      await expect(get(requests, server.url('/'))).rejects.toMatchObject({
+        refusal: DATA_REQUEST_REFUSAL.ForbiddenAddress
+      })
+    }
+    const mixed = requestsWith(() =>
+      Promise.resolve([
+        { address: LOOPBACK, family: 4 },
+        { address: '192.168.0.10', family: 4 }
+      ])
+    )
+    await expect(get(mixed, server.url('/'))).rejects.toMatchObject({ refusal: DATA_REQUEST_REFUSAL.ForbiddenAddress })
+    await expect(get(requestsWith(toLoopback), 'https://169.254.169.254/latest/meta-data/')).rejects.toMatchObject({
+      refusal: DATA_REQUEST_REFUSAL.ForbiddenAddress
+    })
+  })
+
+  it('checks the address the connection goes to, so a DNS answer that changes after a first check cannot pass', async () => {
+    const answers = [LOOPBACK, '10.0.0.7']
+    let calls = 0
+    const changing: Resolve = () => {
+      const address = answers[Math.min(calls, answers.length - 1)] as string
+      calls += 1
+      return Promise.resolve([{ address, family: 4 }])
+    }
+    const requests = requestsWith(changing)
+    await expect(get(requests, server.url('/'))).resolves.toBeDefined()
+    await expect(get(requests, server.url('/'))).rejects.toMatchObject({
+      refusal: DATA_REQUEST_REFUSAL.ForbiddenAddress
+    })
+    expect(calls).toBe(2)
+  })
+
+  it('checks the address of a redirect again', async () => {
+    const byName: Resolve = (host) =>
+      Promise.resolve([{ address: host.startsWith('private.') ? '172.16.0.1' : LOOPBACK, family: 4 }])
+    await expect(get(requestsWith(byName), server.url('/to-private'))).rejects.toMatchObject({
+      refusal: DATA_REQUEST_REFUSAL.ForbiddenAddress,
+      host: 'private.data.test'
+    })
+  })
+
+  it('fails a name with no address or that does not resolve, and refuses an answer that says it is over 1 MB', async () => {
+    await expect(
+      get(
+        requestsWith(() => Promise.resolve([])),
+        server.url('/')
+      )
+    ).rejects.toBeInstanceOf(DataRequestFailed)
+    await expect(
+      get(
+        requestsWith(() => Promise.reject(new Error('ENOTFOUND'))),
+        server.url('/')
+      )
+    ).rejects.toBeInstanceOf(DataRequestFailed)
+    server.answer((_request, response) => {
+      response.writeHead(200, { 'content-length': String(2 * 1024 * 1024) }).end()
+    })
+    await expect(get(requestsWith(toLoopback), server.url('/'))).rejects.toMatchObject({
+      refusal: DATA_REQUEST_REFUSAL.TooLarge
+    })
+  })
+
+  it('stops a request that does not answer within its time', async () => {
+    server.answer(() => undefined)
+    const fetcher = new HttpsGuardedFetcher({ resolve: toLoopback, isForbidden: exceptLoopback, ca: server.ca })
+    const step = {
+      method: 'GET',
+      url: new URL(server.url('/slow')),
+      headers: {},
+      signal: AbortSignal.timeout(200)
+    } as const
+    await expect(fetcher.send(step)).rejects.toMatchObject({ refusal: DATA_REQUEST_REFUSAL.Timeout })
+  })
+})

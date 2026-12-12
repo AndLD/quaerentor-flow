@@ -1,0 +1,198 @@
+import { FEED_STATE, type Logger } from '@news-bot/kernel'
+import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
+import type { LibraryRepository } from '../../../src/library/application/library-repository.js'
+import { CheckFeeds } from '../../../src/library/application/check-feeds.js'
+import { ProposeTags, type TagModels } from '../../../src/library/application/propose-tags.js'
+import {
+  afterCheck,
+  isSuggested,
+  isUsableBy,
+  isVisibleTo,
+  type LibraryEntry,
+  normalizedAddress
+} from '../../../src/library/domain/library-entry.js'
+import type { DataRequests } from '../../../src/search/index.js'
+import { LibraryConsumer } from '../../../src/library/interfaces/library.consumer.js'
+import { InMemoryJobQueue } from '../../../src/queue/index.js'
+import { libraryQueue } from '@news-bot/contracts'
+import { GuardedFeedProbe } from '../../../src/library/infrastructure/guarded-feed-probe.js'
+import { LanguageModelFailed, LanguageModelUnavailable } from '../../../src/writing/index.js'
+import { FakeCipher } from '../../support/fake-cipher.js'
+import { MemoryKeys } from '../../support/memory-keys.js'
+
+const ANN = 'a0000000-0000-4000-8000-00000000000a'
+const BEN = 'b0000000-0000-4000-8000-00000000000b'
+const at = new Date('2026-12-12T04:00:00Z')
+const clock = { now: () => at }
+const warnings: unknown[] = []
+const log: Logger = {
+  debug: () => undefined,
+  info: () => undefined,
+  warn: (fields) => {
+    warnings.push(fields)
+  },
+  error: () => undefined
+}
+
+const entry = (overrides: Partial<LibraryEntry> = {}): LibraryEntry => ({
+  id: 'e1',
+  kind: 'feed',
+  address: 'https://news.example/rss',
+  name: 'News',
+  visibility: 'pending',
+  addedBy: ANN,
+  tags: null,
+  feedState: FEED_STATE.Answering,
+  failedChecks: 0,
+  botsUsing: 0,
+  ...overrides
+})
+
+describe('the visibility of an entry of the library', () => {
+  it('keeps a private entry its user alone, and never suggests it', () => {
+    const own = entry({ visibility: 'private', botsUsing: 10 })
+    expect([isVisibleTo(own, ANN), isVisibleTo(own, BEN), isSuggested(own)]).toEqual([true, false, false])
+    expect([isUsableBy(own, ANN), isUsableBy(own, BEN), isUsableBy(entry(), BEN)]).toEqual([true, false, true])
+  })
+
+  it('makes a pending entry its user at once, and suggests it to others after several bots use it', () => {
+    expect([isVisibleTo(entry(), ANN), isVisibleTo(entry(), BEN), isSuggested(entry())]).toEqual([true, false, false])
+    expect(isSuggested(entry({ botsUsing: 2 }))).toBe(false)
+    expect(isVisibleTo(entry({ botsUsing: 3 }), BEN)).toBe(true)
+  })
+
+  it('suggests an approved entry to every bot, but not a rejected one or a dead feed', () => {
+    expect(isVisibleTo(entry({ visibility: 'approved' }), BEN)).toBe(true)
+    expect(isSuggested(entry({ visibility: 'rejected', botsUsing: 9 }))).toBe(false)
+    expect(isVisibleTo(entry({ visibility: 'rejected' }), ANN)).toBe(true)
+    expect(isSuggested(entry({ visibility: 'approved', feedState: FEED_STATE.Dead }))).toBe(false)
+  })
+
+  it('reads an address as one form, and refuses a feed that is not HTTPS or an address it cannot read', () => {
+    expect(normalizedAddress('feed', ' https://WWW.News.Example/rss#top ')).toBe('https://news.example/rss')
+    expect(normalizedAddress('domain', 'www.Example.com/news')).toBe('example.com')
+    expect(normalizedAddress('outlet', 'https://example.com')).toBe('example.com')
+    expect(normalizedAddress('feed', 'http://news.example/rss')).toBeUndefined()
+    expect(normalizedAddress('domain', 'localhost')).toBeUndefined()
+    expect(normalizedAddress('domain', 'ftp://example.com')).toBeUndefined()
+  })
+
+  it('marks a feed dead after three checks in a row it missed, and answering again at its first answer', () => {
+    expect(afterCheck({ failedChecks: 1 }, false)).toEqual({ feedState: 'answering', failedChecks: 2 })
+    expect(afterCheck({ failedChecks: 2 }, false)).toEqual({ feedState: 'dead', failedChecks: 3 })
+    expect(afterCheck({ failedChecks: 5 }, true)).toEqual({ feedState: 'answering', failedChecks: 0 })
+  })
+})
+
+/** The part of the store the runner's use cases read and write, in memory. */
+class MemoryLibrary implements Pick<LibraryRepository, 'get' | 'setTags' | 'feeds' | 'saveCheck'> {
+  readonly entries = new Map<string, LibraryEntry>()
+  constructor(...entries: LibraryEntry[]) {
+    for (const one of entries) this.entries.set(one.id, one)
+  }
+  get(id: string): Promise<LibraryEntry | null> {
+    return Promise.resolve(this.entries.get(id) ?? null)
+  }
+  setTags(id: string, tags: LibraryEntry['tags']): Promise<void> {
+    this.entries.set(id, { ...(this.entries.get(id) as LibraryEntry), tags })
+    return Promise.resolve()
+  }
+  feeds(): Promise<LibraryEntry[]> {
+    return Promise.resolve([...this.entries.values()])
+  }
+  saveCheck(id: string, check: Pick<LibraryEntry, 'feedState' | 'failedChecks'>): Promise<void> {
+    this.entries.set(id, { ...(this.entries.get(id) as LibraryEntry), ...check })
+    return Promise.resolve()
+  }
+}
+
+describe("the runner's work for the library", () => {
+  beforeEach(() => {
+    warnings.length = 0
+  })
+
+  it('marks a feed that stopped answering dead at the third check, and tells it once', async () => {
+    const store = new MemoryLibrary(entry(), entry({ id: 'e2', address: 'https://ok.example/rss' }))
+    const probe = { answers: (address: string) => Promise.resolve(address.includes('ok.')) }
+    const checks = new CheckFeeds(store as unknown as LibraryRepository, probe, clock, log)
+    for (let check = 0; check < 4; check += 1) await checks.check()
+    expect(store.entries.get('e1')).toMatchObject({ feedState: 'dead', failedChecks: 4 })
+    expect(store.entries.get('e2')).toMatchObject({ feedState: 'answering', failedChecks: 0 })
+    expect(warnings).toHaveLength(1)
+  })
+
+  it('reads a feed through the guarded requests, and takes only an answer that is a feed', async () => {
+    const answer = (body: string | Error): Pick<DataRequests, 'fetch'> => ({
+      fetch: () =>
+        body instanceof Error ? Promise.reject(body) : Promise.resolve({ body, contentType: '', status: 200 })
+    })
+    expect(
+      await new GuardedFeedProbe(answer('<?xml version="1.0"?><rss version="2.0">')).answers('https://a.example')
+    ).toBe(true)
+    expect(await new GuardedFeedProbe(answer('<html>')).answers('https://a.example')).toBe(false)
+    expect(await new GuardedFeedProbe(answer(new Error('refused'))).answers('https://a.example')).toBe(false)
+  })
+
+  it("proposes an entry's tags with its user's key, and leaves them to the admins without a key or a usable answer", async () => {
+    const keys = new MemoryKeys()
+    await new ApiKeys(keys, new FakeCipher(), clock).save(ANN, 'gemini', 'gemini-key')
+    const tags = { topics: ['economy'], country: 'Ukraine', language: 'Ukrainian', content: 'news' }
+    const replies: unknown[] = [tags, new LanguageModelFailed('no usable answer')]
+    const usedKeys: string[] = []
+    const models: TagModels = {
+      modelOf: (key) => {
+        usedKeys.push(key)
+        return {
+          generateStructured: <Answer>() => {
+            const reply = replies.shift()
+            return reply instanceof Error ? Promise.reject(reply) : Promise.resolve(reply as Answer)
+          }
+        }
+      }
+    }
+    const store = new MemoryLibrary(entry(), entry({ id: 'e2' }))
+    const propose = new ProposeTags(
+      store as unknown as LibraryRepository,
+      new UserKeys(keys, new FakeCipher()),
+      models,
+      clock,
+      log
+    )
+    await propose.propose('e1', ANN)
+    await propose.propose('e2', ANN)
+    await propose.propose('e2', BEN)
+    await propose.propose('none', ANN)
+    expect(store.entries.get('e1')?.tags).toEqual(tags)
+    expect(store.entries.get('e2')?.tags).toBeNull()
+    expect(usedKeys).toEqual(['gemini-key', 'gemini-key'])
+    replies.push(new LanguageModelUnavailable('the model is down'))
+    await expect(propose.propose('e2', ANN)).rejects.toBeInstanceOf(LanguageModelUnavailable)
+  })
+})
+
+describe("the runner's consumer of the library's queue", () => {
+  it('hands the check of the feeds and the tags of an entry to their use cases', async () => {
+    const queue = new InMemoryJobQueue()
+    const done: string[] = []
+    const consumer = new LibraryConsumer(
+      queue,
+      {
+        check: () => {
+          done.push('check')
+          return Promise.resolve()
+        }
+      } as unknown as CheckFeeds,
+      {
+        propose: (entryId: string) => {
+          done.push(`tags of ${entryId}`)
+          return Promise.resolve()
+        }
+      } as unknown as ProposeTags
+    )
+    await consumer.onApplicationBootstrap()
+    await queue.send(libraryQueue, { task: 'check-feeds' }, { id: 'c' })
+    await queue.send(libraryQueue, { task: 'propose-tags', entryId: BEN, userId: ANN }, { id: 't' })
+    await queue.runPending()
+    expect(done).toEqual(['check', `tags of ${BEN}`])
+  })
+})

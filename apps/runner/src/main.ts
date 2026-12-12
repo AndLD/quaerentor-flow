@@ -1,7 +1,9 @@
-import { readEnvironment } from '@news-bot/kernel'
+import { readEnvironment, systemClock } from '@news-bot/kernel'
 import { assertSchemaIsCurrent, createDatabase } from '@news-bot/modules/database'
 import { createLogger, NestLogger } from '@news-bot/modules/logging'
 import { BullMqJobQueue } from '@news-bot/modules/queue'
+import { runSettingsOf } from '@news-bot/modules/runs'
+import { HybridSecretCipher, MissingSecretKeys } from '@news-bot/modules/secrets'
 import { createRunner } from './create-runner.js'
 import { environmentSchema } from './environment.js'
 import { startHealthServer } from './health-server.js'
@@ -13,10 +15,28 @@ try {
   // The runner never migrates: it refuses to start on a schema older than it needs, until the API has migrated (record 0003)
   const database = createDatabase(environment.DATABASE_URL)
   await assertSchemaIsCurrent(database)
-  await database.$disconnect()
 
   const queue = new BullMqJobQueue(environment.REDIS_URL)
-  await createRunner({ logger: new NestLogger(logger) })
+  const keys = environment.SECRETS_PRIVATE_KEYS
+  await createRunner(
+    { logger: new NestLogger(logger) },
+    {
+      database,
+      queue,
+      clock: systemClock,
+      cipher: keys === '' ? new MissingSecretKeys() : new HybridSecretCipher(environment.SECRETS_PUBLIC_KEY, keys),
+      runSettings: runSettingsOf(environment),
+      runnerGroup: environment.RUNNER_GROUP,
+      logger,
+      tavilyApiUrl: environment.TAVILY_API_URL,
+      gemini: {
+        apiUrl: environment.GEMINI_API_URL,
+        model: environment.GEMINI_MODEL,
+        fallbackModel: environment.GEMINI_FALLBACK_MODEL
+      },
+      telegramApiUrl: environment.TELEGRAM_API_URL
+    }
+  )
   await startHealthServer(environment.RUNNER_HEALTH_PORT, () => queue.isReachable())
 } catch (error) {
   logger.error({ err: error }, 'The runner could not start')

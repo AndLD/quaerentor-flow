@@ -1,0 +1,191 @@
+import { stageQueue } from '@news-bot/contracts'
+import {
+  type Clock,
+  failed,
+  type JobQueue,
+  type Result,
+  RUN_STATE,
+  RUN_TRIGGER,
+  type RunStage,
+  type RunState,
+  type RunTrigger,
+  STAGE,
+  STAGE_STATE,
+  succeeded
+} from '@news-bot/kernel'
+import type { BotOwner, Bots } from '../../bots/index.js'
+import { failedInARow, FINAL_STATES, NEXT_STAGE, STAGE_FLOW, STAGE_RETRY } from '../domain/run-flow.js'
+import { nextTimeWindow } from '../domain/time-window.js'
+import type { CandidateRecord } from './candidate-record.js'
+import type { RunRepository } from './run-repository.js'
+import { RUN_FAILURE, type RunFailure, type StoredRun } from './stored-run.js'
+
+/** The numbers of the runs, which are configuration: the limit of the plan comes with 12.4. */
+export interface RunSettings {
+  /** The most runs of a user's bots in the rolling 24 hours, the scheduled, the manual and the previews together. */
+  readonly limit: number
+  /** A bot whose scheduled runs failed this many times in a row is paused. */
+  readonly pauseAfterFailures: number
+}
+
+/** The newest runs a bot's list shows. */
+const LISTED_RUNS = 50
+
+/** The token of `Runs` among the providers. */
+export const RUNS = Symbol('Runs')
+
+/**
+ * The facade of the runs module: a run is started by a schedule's tick or a user's request in record 0002's transaction, then moved through
+ * its stages by the runner, each stage's job sent to its group's queue when the stage before it ends.
+ */
+export class Runs {
+  constructor(
+    private readonly repository: RunRepository,
+    private readonly bots: Bots,
+    private readonly queue: JobQueue,
+    private readonly clock: Clock,
+    private readonly newId: () => string,
+    private readonly settings: RunSettings
+  ) {}
+
+  /** A user's "run now": refused with its reason when the bot is paused, running, or its user's runs are used up. */
+  async runNow(owner: BotOwner, botId: string): Promise<Result<StoredRun, RunFailure>> {
+    const bot = await this.bots.read(owner, botId)
+    if (!bot.ok) return failed(RUN_FAILURE.NotFound)
+    return this.start(botId, RUN_TRIGGER.Manual)
+  }
+
+  /** A schedule's tick: a refusal is recorded on a skipped run, and nothing more. */
+  async startScheduled(botId: string): Promise<void> {
+    await this.start(botId, RUN_TRIGGER.Scheduled)
+  }
+
+  /** A bot's newest runs. */
+  async list(owner: BotOwner, botId: string): Promise<Result<StoredRun[], typeof RUN_FAILURE.NotFound>> {
+    const bot = await this.bots.read(owner, botId)
+    return bot.ok ? succeeded(await this.repository.list(botId, LISTED_RUNS)) : failed(RUN_FAILURE.NotFound)
+  }
+
+  /**
+   * Begins a stage of a run, or tries it again: the run with the configuration it took, or nothing when the stage is not the run's to do
+   * now (a job delivered again after its stage ended, or a run another worker moved) and the job ends without harm.
+   */
+  async begin(runId: string, stage: RunStage): Promise<StoredRun | null> {
+    const run = await this.repository.find(runId)
+    const { before, during } = STAGE_FLOW[stage]
+    const again = run?.state === during && run.stages[stage].state === STAGE_STATE.Running
+    if (run === null || (run.state !== before && !again)) return null
+    return this.repository.move(runId, {
+      from: [before, during],
+      to: during,
+      stage,
+      record: {
+        state: STAGE_STATE.Running,
+        attempts: run.stages[stage].attempts + 1,
+        startedAt: this.clock.now().toISOString()
+      },
+      at: this.clock.now(),
+      attempts: run.stages[stage].attempts
+    })
+  }
+
+  /** Ends a stage: the run goes on to the next stage's queue, or ends in `final` (a state the stage may end a run in). */
+  async complete(runId: string, stage: RunStage, final?: RunState): Promise<boolean> {
+    const next = NEXT_STAGE[stage]
+    const ending = final !== undefined && FINAL_STATES[stage].includes(final) ? final : null
+    if (ending === null && next === null)
+      throw new Error(`The ${stage} stage ends a run in ${FINAL_STATES[stage].join(' or ')}`)
+    const run = await this.finishStage(runId, stage, ending ?? STAGE_FLOW[stage].during, STAGE_STATE.Done)
+    if (run !== null && ending === null && next !== null) {
+      await this.queue.send(
+        stageQueue(next, run.runnerGroup),
+        { runId },
+        { id: `${runId}-${next}`, retry: STAGE_RETRY[next] }
+      )
+    }
+    return run !== null
+  }
+
+  /** Fails a run at a stage with the reason; a bot whose scheduled runs keep failing is paused. */
+  async fail(runId: string, stage: RunStage, error: string): Promise<void> {
+    const run = await this.finishStage(runId, stage, RUN_STATE.Failed, STAGE_STATE.Failed, error)
+    if (run?.trigger !== RUN_TRIGGER.Scheduled) return
+    const newest = await this.repository.newestScheduledStates(run.botId, this.settings.pauseAfterFailures)
+    if (failedInARow(newest, this.settings.pauseAfterFailures)) await this.bots.pauseForFailures(run.botId)
+  }
+
+  /** A run of a user's bot, or nothing when the run or the bot is not theirs. */
+  async ofBot(owner: BotOwner, botId: string, runId: string): Promise<StoredRun | null> {
+    const bot = await this.bots.read(owner, botId)
+    const run = bot.ok ? await this.repository.find(runId) : null
+    return run?.botId === botId ? run : null
+  }
+
+  /** A run whose post reached no destination, which a resend may publish; nothing for a run in any other state. */
+  async notDelivered(runId: string): Promise<StoredRun | null> {
+    const run = await this.repository.find(runId)
+    return run?.state === RUN_STATE.NotDelivered ? run : null
+  }
+
+  /** A run whose post reached no destination, published by a resend that reached one (record 0002's state machine). */
+  async markPublished(runId: string): Promise<boolean> {
+    const run = await this.repository.find(runId)
+    if (run === null) return false
+    const moved = await this.repository.move(runId, {
+      from: [RUN_STATE.NotDelivered],
+      to: RUN_STATE.Published,
+      stage: STAGE.Publishing,
+      record: { ...run.stages[STAGE.Publishing], state: STAGE_STATE.Done, finishedAt: this.clock.now().toISOString() },
+      at: this.clock.now()
+    })
+    return moved !== null
+  }
+
+  /** Records what a run's search found, in order (0.1.0's records of the candidates). */
+  recordCandidates(runId: string, candidates: readonly CandidateRecord[]): Promise<void> {
+    return this.repository.replaceCandidates(runId, candidates)
+  }
+
+  candidatesOf(runId: string): Promise<CandidateRecord[]> {
+    return this.repository.candidatesOf(runId)
+  }
+
+  private async start(botId: string, trigger: RunTrigger): Promise<Result<StoredRun, RunFailure>> {
+    const at = this.clock.now()
+    const outcome = await this.repository.start({
+      runId: this.newId(),
+      botId,
+      trigger,
+      at,
+      limit: this.settings.limit,
+      windowOf: (lastEnd, lookBackHours) => nextTimeWindow(lastEnd, at, lookBackHours)
+    })
+    if ('refused' in outcome) return failed(outcome.refused)
+    const { id } = outcome.run
+    await this.queue.send(
+      stageQueue(STAGE.Search, outcome.run.runnerGroup),
+      { runId: id },
+      { id: `${id}-${STAGE.Search}`, retry: STAGE_RETRY[STAGE.Search] }
+    )
+    return succeeded(outcome.run)
+  }
+
+  private async finishStage(
+    runId: string,
+    stage: RunStage,
+    to: RunState,
+    state: typeof STAGE_STATE.Done | typeof STAGE_STATE.Failed,
+    error?: string
+  ): Promise<StoredRun | null> {
+    const run = await this.repository.find(runId)
+    if (run === null) return null
+    const at = this.clock.now()
+    return this.repository.move(runId, {
+      from: [STAGE_FLOW[stage].during],
+      to,
+      stage,
+      record: { ...run.stages[stage], state, ...(error !== undefined && { error }), finishedAt: at.toISOString() },
+      at
+    })
+  }
+}

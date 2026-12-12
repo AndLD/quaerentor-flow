@@ -1,0 +1,42 @@
+// The writing module (record 0002): the stories a bot's runs took, and the posts written for each destination of a run.
+
+/// A story a run took, after the selection and the grouping by event: the links and events a later run of the bot does not take again.
+model NewsItem {
+  id             String   @id @db.Uuid
+  botId          String   @map("bot_id") @db.Uuid
+  runId          String   @map("run_id") @db.Uuid
+  title          String
+  link           String
+  /// The form of the link two links to one page share
+  normalizedLink String   @map("normalized_link")
+  source         String
+  summary        String
+  publishedAt    DateTime @map("published_at") @db.Timestamptz(3)
+  foundBy        String[] @map("found_by")
+  topicId        String   @map("topic_id")
+  partId         String?  @map("part_id")
+  importance     Float
+  createdAt      DateTime @map("created_at") @db.Timestamptz(3)
+
+  @@index([botId, normalizedLink])
+  @@index([botId, publishedAt])
+  @@index([runId])
+  @@map("news_items")
+}
+
+/// The post a run wrote for one destination, rendered by its template and checked for its language, which the publishing stage sends.
+model WrittenPost {
+  runId         String   @map("run_id") @db.Uuid
+  destinationId String   @map("destination_id")
+  botId         String   @map("bot_id") @db.Uuid
+  /// The blocks of the post in Telegram's HTML, and its media
+  blocks        Json
+  media         Json?
+  /// The text the model wrote for the footer's line, which the next posts must not repeat
+  generatedText String?  @map("generated_text")
+  createdAt     DateTime @map("created_at") @db.Timestamptz(3)
+
+  @@id([runId, destinationId])
+  @@index([botId, destinationId, createdAt])
+  @@map("written_posts")
+}

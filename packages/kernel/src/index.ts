@@ -21,8 +21,30 @@ export {
   logLevelSchema,
   portSchema,
   readEnvironment,
+  runnerGroupSchema,
   type LogLevel
 } from './environment.js'
 export { currentContext, runInContext, type LogContext } from './log-context.js'
 export type { Logger } from './logger.js'
 export { REDACTED, secretCleaner, type CleanSecrets } from './secrets.js'
+export { hintOf, SecretRefused, type SecretCipher, type SecretEncrypter, type SecretPlace } from './secret-cipher.js'
+export {
+  FINISHED_RUN_STATES,
+  RUN_STAGES,
+  RUN_STATE,
+  RUN_TRIGGER,
+  SKIP_REASON,
+  STAGE_STATE,
+  type RunStage,
+  type RunState,
+  type RunTrigger,
+  type SkipReason,
+  type StageState
+} from './run-terms.js'
+export { DomainRuleViolation } from './items/domain-rule-violation.js'
+export type { FoundNews, NewsCandidate } from './items/news-candidate.js'
+export { normalizeLink } from './items/normalize-link.js'
+export { createTimeWindow, type TimeWindow } from './items/time-window.js'
+export { uniqueByLink, type LinkedItem } from './items/unique-by-link.js'
+export { PostBlockKind, type PostBlock } from './items/post-block.js'
+export * from './library-terms.js'

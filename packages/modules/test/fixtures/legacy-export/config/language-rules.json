@@ -1,0 +1,6 @@
+{
+  "nonUkrainianLetters": ["ё", "ы", "э", "ъ"],
+  "notes": [
+    "Proper names, brands, abbreviations and numbers written in Latin letters (NATO, IT, F-16) are not problems."
+  ]
+}

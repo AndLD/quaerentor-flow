@@ -1,0 +1,25 @@
+{
+  "query": "artificial intelligence news",
+  "follow_up_questions": null,
+  "answer": null,
+  "images": [],
+  "results": [
+    {
+      "title": "Example: a new open model is released",
+      "url": "https://news.example.com/2026/12/01/open-model-released",
+      "content": "An example news item of the fixture: a research lab releases an open model with its weights.",
+      "score": 0.91,
+      "raw_content": null,
+      "published_date": "Tue, 01 Dec 2026 09:30:00 GMT"
+    },
+    {
+      "title": "Example: a chip maker reports its quarter",
+      "url": "https://news.example.com/2026/12/01/chip-maker-quarter",
+      "content": "An example news item of the fixture: a chip maker reports the revenue of its quarter.",
+      "score": 0.84,
+      "raw_content": null,
+      "published_date": "Tue, 01 Dec 2026 14:05:00 GMT"
+    }
+  ],
+  "response_time": 1.12
+}

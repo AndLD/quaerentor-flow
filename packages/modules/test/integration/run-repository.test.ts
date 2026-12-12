@@ -1,0 +1,261 @@
+import { RUN_STATE, RUN_TRIGGER, STAGE, STAGE_STATE, type RunTrigger } from '@news-bot/kernel'
+import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
+import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
+import { PrismaRunRepository } from '../../src/runs/infrastructure/prisma-run-repository.js'
+import { nextTimeWindow } from '../../src/runs/domain/time-window.js'
+import type { StartOutcome } from '../../src/runs/application/run-repository.js'
+import { ownerConfiguration } from '../support/owner-configuration.js'
+import { createTestDatabase } from './support/test-database.js'
+
+const ANN = '00000000-0000-4000-8000-00000000000a'
+const BOT = '00000000-0000-4000-8000-0000000000b1'
+const SECOND_BOT = '00000000-0000-4000-8000-0000000000b2'
+const HOUR = 60 * 60 * 1000
+const start = new Date('2026-12-12T07:00:00Z')
+
+let ids = 0
+const newId = (): string => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`
+
+describe("the repository of the runs and the start's transaction", () => {
+  let database: Database
+  let drop: () => Promise<void>
+  let runs: PrismaRunRepository
+  let bots: PrismaBotRepository
+
+  const startRun = (
+    botId: string,
+    at: Date,
+    trigger: RunTrigger = RUN_TRIGGER.Scheduled,
+    limit = 5
+  ): Promise<StartOutcome> =>
+    runs.start({
+      runId: newId(),
+      botId,
+      trigger,
+      at,
+      limit,
+      windowOf: (lastEnd, lookBackHours) => nextTimeWindow(lastEnd, at, lookBackHours)
+    })
+
+  /** Moves a started run to its end in `state`, as its stages would. */
+  const finish = async (runId: string, state: (typeof RUN_STATE)[keyof typeof RUN_STATE]): Promise<void> => {
+    await database.run.update({ where: { id: runId }, data: { state } })
+  }
+
+  beforeAll(async () => {
+    const test = await createTestDatabase('runs')
+    drop = test.drop
+    await migrateDatabase(test.url)
+    database = createDatabase(test.url)
+    runs = new PrismaRunRepository(database)
+    bots = new PrismaBotRepository(database)
+    await new PrismaUserRepository(database).ensure(ANN, start)
+    for (const id of [BOT, SECOND_BOT]) {
+      await bots.create({
+        id,
+        userId: ANN,
+        name: 'News',
+        state: 'active',
+        runnerGroup: 'default',
+        version: 1,
+        configuration: ownerConfiguration,
+        tokens: [],
+        createdAt: start,
+        updatedAt: start
+      })
+    }
+  })
+
+  beforeEach(async () => {
+    await database.run.deleteMany()
+    await bots.setState(null, BOT, { state: 'active', pauseReason: null, at: start })
+  })
+
+  afterAll(async () => {
+    await database.$disconnect()
+    await drop()
+  })
+
+  it("starts a run in the runner group of its bot, which the run keeps when the bot's group changes", async () => {
+    await database.bot.update({ where: { id: BOT }, data: { runnerGroup: 'proxy' } })
+    const started = await startRun(BOT, start)
+    await database.bot.update({ where: { id: BOT }, data: { runnerGroup: 'default' } })
+
+    expect(started).toMatchObject({ run: { runnerGroup: 'proxy' } })
+    expect(await runs.find('run' in started && started.run ? started.run.id : '')).toMatchObject({
+      runnerGroup: 'proxy'
+    })
+    expect((await bots.activeSchedules()).find((bot) => bot.id === BOT)?.runnerGroup).toBe('default')
+  })
+
+  it("starts a run with the bot's version and a window from the end of the last finished run", async () => {
+    const first = await startRun(BOT, start)
+    if (!('run' in first) || first.run === undefined) throw new Error('not started')
+    await finish(first.run.id, RUN_STATE.Published)
+    const later = new Date(start.getTime() + 9 * HOUR)
+    const second = await startRun(BOT, later, RUN_TRIGGER.Manual)
+
+    expect(first.run).toMatchObject({
+      botId: BOT,
+      userId: ANN,
+      botVersion: 1,
+      trigger: 'scheduled',
+      state: 'queued',
+      timeWindow: { from: new Date(start.getTime() - 24 * HOUR), to: start },
+      stages: { search: { state: STAGE_STATE.Waiting, attempts: 0 } }
+    })
+    expect(second).toMatchObject({ run: { trigger: 'manual', timeWindow: { from: start, to: later } } })
+    expect(await runs.find(first.run.id)).toEqual({
+      ...first.run,
+      state: 'published',
+      updatedAt: expect.any(Date) as Date
+    })
+  })
+
+  it('records as skipped a run of a bot that is running, and starts none for a paused or missing bot', async () => {
+    await startRun(BOT, start)
+    await bots.setState(null, SECOND_BOT, { state: 'paused', pauseReason: 'user', at: start })
+
+    expect(await startRun(BOT, start)).toMatchObject({
+      refused: 'running',
+      run: { state: 'skipped', skipReason: 'running' }
+    })
+    expect(await startRun(SECOND_BOT, start)).toEqual({ refused: 'paused' })
+    expect(await startRun('00000000-0000-4000-8000-0000000000ff', start)).toEqual({ refused: 'not-found' })
+    await database.bot.update({ where: { id: SECOND_BOT }, data: { deletedAt: start } })
+    expect(await startRun(SECOND_BOT, start)).toEqual({ refused: 'not-found' })
+    await database.bot.update({ where: { id: SECOND_BOT }, data: { deletedAt: null } })
+    expect(await database.run.count()).toBe(2)
+    await bots.setState(null, SECOND_BOT, { state: 'active', pauseReason: null, at: start })
+  })
+
+  it("refuses a sixth run of a user's bots in 24 hours, and counts runs older than that no more", async () => {
+    for (let hour = 0; hour < 5; hour += 1) {
+      const started = await startRun(hour % 2 === 0 ? BOT : SECOND_BOT, new Date(start.getTime() + hour * HOUR))
+      if ('run' in started && started.run) await finish(started.run.id, RUN_STATE.Failed)
+    }
+
+    expect(await startRun(BOT, new Date(start.getTime() + 5 * HOUR))).toMatchObject({
+      refused: 'limit',
+      run: { state: 'skipped', skipReason: 'limit' }
+    })
+    expect(await startRun(BOT, new Date(start.getTime() + 24 * HOUR + 1))).toMatchObject({ run: { state: 'queued' } })
+  })
+
+  it('starts one run when a scheduled and a manual start of a bot come at once', async () => {
+    const outcomes = await Promise.all([
+      startRun(BOT, start),
+      startRun(BOT, start, RUN_TRIGGER.Manual),
+      startRun(BOT, start)
+    ])
+
+    expect(outcomes.filter((outcome) => !('refused' in outcome))).toHaveLength(1)
+    expect(await database.run.count({ where: { state: RUN_STATE.Queued } })).toBe(1)
+  })
+
+  it('moves a run only from the state it is in, and lists the newest first', async () => {
+    const started = await startRun(BOT, start)
+    if (!('run' in started) || started.run === undefined) throw new Error('not started')
+    const { id } = started.run
+    const record = { state: STAGE_STATE.Running, attempts: 1 }
+    const later = new Date(start.getTime() + HOUR)
+
+    const moved = await runs.move(id, {
+      from: [RUN_STATE.Queued],
+      to: RUN_STATE.Searching,
+      stage: STAGE.Search,
+      record,
+      at: later
+    })
+    const again = await runs.move(id, {
+      from: [RUN_STATE.Queued],
+      to: RUN_STATE.Searching,
+      stage: STAGE.Search,
+      record,
+      at: later
+    })
+    const second = await startRun(SECOND_BOT, later)
+
+    expect(moved).toMatchObject({
+      state: 'searching',
+      stages: { search: record, writing: { state: 'waiting' } },
+      updatedAt: later
+    })
+    expect(again).toBeNull()
+    expect((await runs.list(BOT, 10)).map((run) => run.id)).toEqual([id])
+    expect(second).toMatchObject({ run: { botId: SECOND_BOT } })
+    expect(await runs.find('00000000-0000-4000-8000-0000000000ff')).toBeNull()
+  })
+
+  it("gives a bot's newest scheduled runs that started, newest first", async () => {
+    for (const [hour, state] of [
+      [0, RUN_STATE.Published],
+      [1, RUN_STATE.Failed],
+      [2, RUN_STATE.Failed]
+    ] as const) {
+      const started = await startRun(BOT, new Date(start.getTime() + hour * HOUR))
+      if ('run' in started && started.run) await finish(started.run.id, state)
+    }
+    await startRun(BOT, new Date(start.getTime() + 3 * HOUR), RUN_TRIGGER.Manual)
+    await startRun(BOT, new Date(start.getTime() + 4 * HOUR))
+
+    expect(await runs.newestScheduledStates(BOT, 3)).toEqual(['failed', 'failed', 'published'])
+  })
+})
+
+describe("the bots' schedules and snapshots in the store", () => {
+  let database: Database
+  let drop: () => Promise<void>
+
+  beforeAll(async () => {
+    const test = await createTestDatabase('bot_schedules')
+    drop = test.drop
+    await migrateDatabase(test.url)
+    database = createDatabase(test.url)
+    await new PrismaUserRepository(database).ensure(ANN, start)
+  })
+
+  afterAll(async () => {
+    await database.$disconnect()
+    await drop()
+  })
+
+  it('gives the schedules of the active bots, a version of a configuration, and pauses a bot of a user only', async () => {
+    const bots = new PrismaBotRepository(database)
+    expect(await bots.activeSchedules()).toEqual([])
+    for (const id of [BOT, SECOND_BOT]) {
+      await bots.create({
+        id,
+        userId: ANN,
+        name: 'News',
+        state: 'active',
+        runnerGroup: 'default',
+        version: 1,
+        configuration: ownerConfiguration,
+        tokens: [],
+        createdAt: start,
+        updatedAt: start
+      })
+    }
+    const changed = { ...ownerConfiguration, schedule: { times: ['09:00'] } }
+    await bots.saveVersion(ANN, BOT, { version: 1, name: 'News', configuration: changed, at: start })
+
+    expect(
+      await bots.setState('00000000-0000-4000-8000-00000000000b', BOT, {
+        state: 'paused',
+        pauseReason: 'user',
+        at: start
+      })
+    ).toBeNull()
+    expect(await bots.setState(ANN, SECOND_BOT, { state: 'paused', pauseReason: 'user', at: start })).toMatchObject({
+      state: 'paused',
+      pauseReason: 'user'
+    })
+    expect(await bots.activeSchedules()).toEqual([
+      { id: BOT, runnerGroup: 'default', times: ['09:00'], timeZone: 'Europe/Kyiv' }
+    ])
+    expect(await bots.configurationOf(BOT, 1)).toEqual(ownerConfiguration)
+    expect(await bots.configurationOf(BOT, 3)).toBeNull()
+  })
+})

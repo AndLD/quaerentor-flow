@@ -1,0 +1,45 @@
+import type { BotConfiguration } from '@news-bot/contracts'
+import type { Logger } from '@news-bot/kernel'
+import { ApiKeys, UserKeys } from '../../../../src/accounts/index.js'
+import { BotSources } from '../../../../src/search/application/bot-sources.js'
+import type { NewsSearcher } from '../../../../src/search/application/news-searcher.js'
+import { SearchFailed } from '../../../../src/search/index.js'
+import { FakeCipher } from '../../../support/fake-cipher.js'
+import { MemoryKeys } from '../../../support/memory-keys.js'
+import { ownerConfiguration } from '../../../support/owner-configuration.js'
+
+const USER = '00000000-0000-4000-8000-00000000000a'
+const log: Logger = { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined }
+const keysOf: string[] = []
+const searchers = {
+  searcherOf: (_settings: unknown, key: string | null): NewsSearcher => {
+    keysOf.push(String(key))
+    return { search: () => Promise.resolve([]) }
+  }
+}
+const withoutTavily: BotConfiguration['sources'] = {
+  ...ownerConfiguration.sources,
+  sources: ownerConfiguration.sources.sources.filter((source) => source.kind !== 'tavily')
+}
+
+describe("a bot's sources for a run", () => {
+  beforeEach(() => {
+    keysOf.length = 0
+  })
+
+  it("takes the user's key of Tavily only when an enabled source needs it, and refuses a run without it", async () => {
+    const store = new MemoryKeys()
+    const sources = new BotSources(new UserKeys(store, new FakeCipher()), searchers, log)
+    await expect(sources.forRun(USER, ownerConfiguration.sources, 1)).rejects.toThrow(
+      new SearchFailed("the bot's user has no key of Tavily")
+    )
+    expect((await sources.forRun(USER, withoutTavily, 1)).key).toBeNull()
+    await new ApiKeys(store, new FakeCipher(), { now: () => new Date(0) }).save(USER, 'tavily', 'tvly-key')
+    expect((await sources.forRun(USER, ownerConfiguration.sources, 1)).key).toBe('tvly-key')
+    expect(
+      await (
+        await sources.searchOf(USER, ownerConfiguration.sources, 1)
+      ).search('q', { from: new Date(0), to: new Date(1) })
+    ).toEqual([])
+  })
+})

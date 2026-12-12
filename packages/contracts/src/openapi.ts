@@ -20,9 +20,15 @@ const content = (schema: z.ZodType, io: 'input' | 'output'): Record<string, unkn
   'application/json': { schema: jsonSchema(schema, io) }
 })
 
+/** The parameters of a path, `{name}` each. */
+const pathParameters = (path: string): Record<string, unknown>[] =>
+  [...path.matchAll(/\{(\w+)\}/g)].map(([, name]) => ({ name, in: 'path', required: true, schema: { type: 'string' } }))
+
 function operation(route: ApiRoute): Record<string, unknown> {
+  const parameters = pathParameters(route.path)
   return {
     operationId: route.operationId,
+    ...(parameters.length > 0 && { parameters }),
     summary: route.summary,
     ...(route.body && { requestBody: { required: true, content: content(route.body, 'input') } }),
     responses: {

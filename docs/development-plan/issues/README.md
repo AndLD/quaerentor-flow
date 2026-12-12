@@ -23,4 +23,7 @@ the `Reported:` line of the issue that holds it.
 | [I-36](./I-36.md) | The prompts of the post's template get a context of variables, so that the footer's wish fits the day and the time of the post | Unclassified | C2 | 3 | 🟡 | — |
 | [I-37](./I-37.md) | The deduplication's request grows with the stored news items, so it should send only those of a bounded span | Unclassified | C2 | 2 | ⬜ | — |
 | [I-38](./I-38.md) | `npm audit` reports a critical advisory in the MongoDB driver 6 of `packages/bot` | Unclassified | C2 | 2 | ⬜ | — |
+| [I-41](./I-41.md) | Point the VM's clone at the repository's new address, after the first deployment that carries I-40 | Unclassified | C1 | 1 | ⬜ | — |
+| [I-42](./I-42.md) | A writing stage tried again after the model's outage fills the fixed items again, so a user's data request may be sent twice in one run | Unclassified | C2 | 2 | ⬜ | — |
+| [I-43](./I-43.md) | The service's runs do not find outlets or discover their feeds, as 0.1.0 does (its tasks 8.5 and 8.8) | Unclassified | C3 | 5 | ⬜ | — |
 <!-- issue-queue:end -->

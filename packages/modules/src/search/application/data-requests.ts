@@ -1,0 +1,101 @@
+import type { Logger } from '@news-bot/kernel'
+import { DATA_REQUEST_LIMITS, DATA_REQUEST_REFUSAL, domainsOf, hostOf, HTTPS_PROTOCOL } from '../domain/data-request.js'
+import {
+  type BlockedDomains,
+  type DataRequestAnswer,
+  DataRequestFailed,
+  DataRequestRefused,
+  type GuardedFetcher,
+  type PageReader
+} from './guarded-fetcher.js'
+
+/** A user's data request, its variables already replaced: the whole address with its query, the headers with the user's keys opened. */
+export interface DataRequestSpec {
+  readonly method: 'GET' | 'POST'
+  readonly url: string
+  readonly headers: Readonly<Record<string, string>>
+  /** The JSON body of a POST. */
+  readonly body?: Readonly<Record<string, string>>
+}
+
+/** The token of `DataRequests` among the providers. */
+export const DATA_REQUESTS = Symbol('DataRequests')
+
+const REDIRECTS = new Set([301, 302, 303, 307, 308])
+/** The redirects after which a POST goes on as a GET without its body, as the browsers do. */
+const TO_GET = new Set([301, 302, 303])
+
+/**
+ * The users' data requests under their guards (product: data requests; record 0002 puts them in the search module): HTTPS only, the domain
+ * not on the block list, the address checked after the DNS and after each redirect (by the `GuardedFetcher`), 10 seconds and 1 MB for the
+ * whole request. A redirect to another origin drops the headers, so a user's key goes only where the user sent it. A request a guard
+ * stops is logged for the admins and throws `DataRequestRefused`; one with no usable answer throws `DataRequestFailed`.
+ */
+export class DataRequests {
+  constructor(
+    private readonly fetcher: GuardedFetcher,
+    private readonly blocked: BlockedDomains,
+    private readonly pages: PageReader,
+    private readonly log: Logger
+  ) {}
+
+  async fetch(spec: DataRequestSpec): Promise<DataRequestAnswer> {
+    try {
+      return await this.follow(spec)
+    } catch (error) {
+      if (error instanceof DataRequestRefused) {
+        this.log.warn({ host: error.host, refusal: error.refusal }, 'a guard stopped a data request')
+      }
+      throw error
+    }
+  }
+
+  /** The text of the first element of a page that `selector` matches, or nothing. */
+  textAt(html: string, selector: string): string | undefined {
+    return this.pages.textAt(html, selector)
+  }
+
+  private async follow(spec: DataRequestSpec): Promise<DataRequestAnswer> {
+    const signal = AbortSignal.timeout(DATA_REQUEST_LIMITS.timeoutMs)
+    let url = parsed(spec.url)
+    let method = spec.method
+    let headers = spec.headers
+    let body = spec.body === undefined ? undefined : JSON.stringify(spec.body)
+    for (let redirects = 0; ; redirects += 1) {
+      await this.guard(url)
+      const answer = await this.fetcher.send({ method, url, headers, ...(body !== undefined && { body }), signal })
+      if (!REDIRECTS.has(answer.status) || answer.location === undefined) {
+        if (answer.status < 200 || answer.status > 299) {
+          throw new DataRequestFailed(`${hostOf(url)} answered ${String(answer.status)}`)
+        }
+        return answer
+      }
+      if (redirects === DATA_REQUEST_LIMITS.maxRedirects) {
+        throw new DataRequestRefused(DATA_REQUEST_REFUSAL.TooManyRedirects, hostOf(url))
+      }
+      const next = parsed(answer.location, url)
+      if (next.origin !== url.origin) headers = {}
+      if (TO_GET.has(answer.status) && method === 'POST') {
+        method = 'GET'
+        body = undefined
+      }
+      url = next
+    }
+  }
+
+  /** The guards that need no connection: the scheme and the block list. */
+  private async guard(url: URL): Promise<void> {
+    const host = hostOf(url)
+    if (url.protocol !== HTTPS_PROTOCOL) throw new DataRequestRefused(DATA_REQUEST_REFUSAL.NotHttps, host)
+    if (await this.blocked.anyBlocked(domainsOf(host))) {
+      throw new DataRequestRefused(DATA_REQUEST_REFUSAL.BlockedDomain, host)
+    }
+  }
+}
+
+/** An address, relative to `base` when it is a redirect's. */
+function parsed(address: string, base?: URL): URL {
+  const url = URL.parse(address, base?.href)
+  if (url === null) throw new DataRequestFailed('the address cannot be read')
+  return url
+}

@@ -29,7 +29,7 @@ is updated in the change that starts or finishes it.
 | 8 | News sources: several sources at once, Google News, outlets' RSS feeds, the outlets found by the runs, and fixed items filled by an API or a search | 33 | C2–C3 | ✅ Done |
 | 9 | Service design: the product specification of the service for many users and its design records | 16 | C2–C3 | ✅ Done |
 | 10 | Service foundation: the workspaces of the web app, the API and the runner, the store, the queue, Podman and Docker, the CI, the ports of outside services and the brand | 29 | C2 | ✅ Done |
-| 11 | Bots on the service: a user's bot configured in the store, run by the API's schedules, searched, written and published by the runner's queues, with users' data requests and the shared library of sources | 46 | C1–C3 | ⬜ Not started |
+| 11 | Bots on the service: a user's bot configured in the store, run by the API's schedules, searched, written and published by the runner's queues, with users' data requests and the shared library of sources | 48 | C1–C3 | ✅ Done |
 | 12 | Accounts and the user cabinet: sign-up and sign-in with Amazon Cognito, settings, security, the sign-up's gate, limits, a user's keys, bots and their editors, runs and posts, data export, onboarding and the tutorial | 66 | C2–C3 | ⬜ Not started |
 | 13 | Admin area: roles from a catalog of permissions, users and their limits, every bot, run and post, the sources, outlets and feeds with the library's review, the sign-up, data requests, queues and runners, a dashboard and an audit log | 45 | C2–C3 | ⬜ Not started |
 | 14 | Website: the landing page, the social project's page, testimonials, documentation, legal pages and their versions, content edited by admins, analytics and the cookie notice, the maintenance mode, payment stubs, "Support us", and every page checked on a phone | 33 | C1–C3 | ⬜ Not started |
@@ -39,11 +39,11 @@ is updated in the change that starts or finishes it.
 | 18 | Support and incidents: users' reports and feature requests, incidents collected by the service with their severity, an admin board, the alarm in Telegram, and Sentry | 18 | C1–C3 | ⬜ Not started |
 | 19 | Environments and domains: a hosted development environment identical to production, a deployment per environment, free domains for both, and development closed to the public | 11 | C1–C3 | ⬜ Not started |
 | 20 | Referral program: partners, their links carrying a promo code, the tracking of clicks, sign-ups and payments, and the partners' rewards | 14 | C2–C3 | ⬜ Not started |
-|  | **Total of Phases 1–20** | **540** | | |
+|  | **Total of Phases 1–20** | **542** | | |
 <!-- plan-summary:end -->
 
 <!-- plan-issues:start -->
-**Issue queue** (not a phase; its size is not in the totals above): [10 open](./issues/README.md), 20 SP, 4 in progress; 27 archived.
+**Issue queue** (not a phase; its size is not in the totals above): [13 open](./issues/README.md), 28 SP, 4 in progress; 29 archived.
 <!-- plan-issues:end -->
 
 **Order of development.** The [releases file](./releases.md); within a phase, the `Needs` of each task give the order.
@@ -119,7 +119,7 @@ Before the service takes a payment (`0.3.0`): the gateway's record is accepted (
 - [Phase 8 — News sources: several sources at once, Google News, outlets' RSS feeds, the outlets found by the runs, and fixed items filled by an API or a search (33 SP)](./phases/phase-8-news-sources/README.md)
 - [Phase 9 — Service design: the product specification of the service for many users and its design records (16 SP)](./phases/phase-9-service-design/README.md)
 - [Phase 10 — Service foundation: the workspaces of the web app, the API and the runner, the store, the queue, Podman and Docker, the CI, the ports of outside services and the brand (29 SP)](./phases/phase-10-service-foundation/README.md)
-- [Phase 11 — Bots on the service: a user's bot configured in the store, run by the API's schedules, searched, written and published by the runner's queues, with users' data requests and the shared library of sources (46 SP)](./phases/phase-11-bots-on-the-service/README.md)
+- [Phase 11 — Bots on the service: a user's bot configured in the store, run by the API's schedules, searched, written and published by the runner's queues, with users' data requests and the shared library of sources (48 SP)](./phases/phase-11-bots-on-the-service/README.md)
 - [Phase 12 — Accounts and the user cabinet: sign-up and sign-in with Amazon Cognito, settings, security, the sign-up's gate, limits, a user's keys, bots and their editors, runs and posts, data export, onboarding and the tutorial (66 SP)](./phases/phase-12-accounts-and-cabinet/README.md)
 - [Phase 13 — Admin area: roles from a catalog of permissions, users and their limits, every bot, run and post, the sources, outlets and feeds with the library's review, the sign-up, data requests, queues and runners, a dashboard and an audit log (45 SP)](./phases/phase-13-admin-area/README.md)
 - [Phase 14 — Website: the landing page, the social project's page, testimonials, documentation, legal pages and their versions, content edited by admins, analytics and the cookie notice, the maintenance mode, payment stubs, "Support us", and every page checked on a phone (33 SP)](./phases/phase-14-website/README.md)

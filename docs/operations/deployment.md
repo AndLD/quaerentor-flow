@@ -68,7 +68,7 @@ docker run --rm hello-world             # checks the installation
 
 ```bash
 sudo mkdir -p /opt/news-bot/config && sudo chown -R "$USER": /opt/news-bot
-git clone https://github.com/AndLD/news-bot.git ~/news-bot      # a private repository: use a read-only deploy key
+git clone https://github.com/AndLD/quaerentor-flow.git ~/news-bot      # a private repository: use a read-only deploy key
 cp ~/news-bot/packages/bot/config/*.json /opt/news-bot/config/  # the owner-edited files live outside the clone; an update replaces only the unedited ones (section 7)
 mkdir -p ~/.config/news-bot && echo podman > ~/.config/news-bot/runtime   # update.sh reads the runtime here (docker for the alternative)
 ```
@@ -170,7 +170,7 @@ A merge into `main` deploys itself: a release or a hotfix merged there ([releasi
 (a push to `develop` shows a skipped run). A stop or a start of the workflow Hosted process has a queue of its own, so a deployment never drops it; on the VM, `update.sh` and `hold.sh stop|start` wait for each other (the lock `~/.config/news-bot/lock`), and the waiting one says so in its log. It:
 
 1. writes the environment file of the VM from the secrets and variables of `production`, by the names of `.env.example`: a name the environment lacks fails the run before anything changes, naming it ([`deploy/env-file.mjs`](../../deploy/env-file.mjs)); no value is printed;
-2. builds the image once for the platform of the variable `VM_PLATFORM` and pushes it to the GitHub container registry as `ghcr.io/andld/news-bot:<commit>` and `:<version>`;
+2. builds the image once for the platform of the variable `VM_PLATFORM` and pushes it to the GitHub container registry as `ghcr.io/andld/news-bot:<commit>` and `:<version>` (the bot's image of the repository's owner, whatever the repository is called: `update.sh` on the VM reads only the owner from its clone's remote, I-40);
 3. connects to the VM with the key of section 9, whose forced command runs [`deploy/update.sh`](../../deploy/update.sh) `--pull <commit>`: it checks out the commit's sources, installs their unit, brings the owner-edited files up to that version (below), pulls the image with the job's own token (it expires with the job, and the VM keeps no copy), keeps the running version as the image `news-bot:previous` and the file `news-bot.env.previous`, writes the new environment file and restarts the service;
 4. waits up to 2 minutes for the process to log `started`; otherwise it puts the previous image, environment file, sources and replaced owner-edited files back, keeps the failed version's log in `/opt/news-bot/failed-deployment.log`, and fails.
 
@@ -299,6 +299,42 @@ ssh -i ~/.ssh/news-bot-vm ubuntu@89.168.22.7 sh -s -- status < deploy/hold.sh   
 2. Run news-bot on your machine with `.env.development`: `npm run start:development`.
 3. Stop it (Ctrl+C) when you are done.
 4. Start the hosted one: `gh workflow run hosted-process.yml --ref main -f action=start`; its log shows `hold: off`, the service `active`, and the admin bot answers `/start` again.
+
+## 10. Moving the data of 0.1.0 into the service
+
+The script of [task 11.8](../development-plan/phases/phase-11-bots-on-the-service/11.8.md) writes the owner's account and bot into the service's PostgreSQL from what `0.1.0` holds: its five owner files, its environment file and its MongoDB. It reads **files**, a copy of that data, so it needs no MongoDB driver and can be tried on a copy as often as needed. Production runs it once, in [task 16.5](../development-plan/phases/phase-16-service-hosting/16.5.md), with the process of `0.1.0` stopped (the hold, section 9) so that no run falls between the export and the switch.
+
+**What `0.1.0` holds, and where.** The owner files and the environment file are in `/opt/news-bot` on the VM (`config/topics.json`, `config/search-criteria.json`, `config/post-template.json`, `config/language-rules.json`, `config/sources.json`, and `news-bot.env`); the store is the hosted MongoDB of section 4 (the database of `MONGODB_URI`, `news-bot_prod` in production).
+
+**1. Make the export** on a machine with the [MongoDB Database Tools](https://www.mongodb.com/docs/database-tools/) whose address MongoDB Atlas lets in (section 4):
+
+```bash
+mkdir -p export/config export/store
+scp ubuntu@<public ip>:/opt/news-bot/config/*.json export/config/
+scp ubuntu@<public ip>:/opt/news-bot/news-bot.env export/news-bot.env
+for collection in search_runs news_items posts settings candidates outlets feed_states; do
+  mongoexport --uri "$MONGODB_URI" --collection "$collection" --out "export/store/$collection.jsonl"
+done
+```
+
+An empty collection gives an empty file, and every one of the seven files must exist. The export holds the tokens of `0.1.0`: keep it on your machine, never commit it, and delete it when the move is done.
+
+**2. Run the dry run** from the repository, built (`npm run build`), against the service's database. `--owner` is the id of the owner in the service: the one the API's access token names (`API_ACCESS_TOKENS`, `<user id>:<token>`), so that the owner signs in to the moved bot.
+
+```bash
+DATABASE_URL=<pooled address of the service's PostgreSQL> \
+  npm run migrate:0.1.0 -- --from export --owner <user id>
+```
+
+It writes nothing, and prints for each table how many rows it plans, how many the store has already and how many it would write, then what it leaves for later and what it does not carry over exactly. Check that the numbers are those of the export (`wc -l export/store/*.jsonl`), and that the notes are acceptable.
+
+**3. Apply it** with the same command, adding `--apply` and the public key of the secrets (`SECRETS_PUBLIC_KEY`, the one of the API, record 0008): the tokens and keys of `0.1.0` (`PUBLISHER_BOT_TOKEN` for each destination, `TAVILY_API_KEY` and `GEMINI_API_KEY` for the owner) are encrypted with it, never stored as they are, and a run that must store one without the key writes nothing.
+
+**What it writes.** The owner's account (`users`, in Ukrainian and `Europe/Kyiv`); a bot whose first version of the configuration is the five files with the environment's values (`SEARCH_SCHEDULE`, `LOOK_BACK_HOURS`, `NEWS_LIMIT`, `RETENTION_*`, `TELEGRAM_CHANNELS`, one destination per channel, the first `main`) and the schedule's times and the sources' switches that the owner set from the admin bot of `0.1.0`, paused when its schedule was; the bot keeps the time zone `Europe/Kyiv`, so its posts do not change. Then its runs (with their windows, so the next run starts where the last one covered), its news items (so the repeat checks go on) and one delivery per post and channel with the message ids (so the retention and the take-down go on).
+
+**Safe to repeat.** Each row has an id made of the owner and the record of `0.1.0`, and the script only adds the rows that are absent and never changes one: a second run writes nothing, a run that stopped halfway is finished by the next, and a bot the owner edited since stays as it is. To start over, delete the bot and its runs in the service by hand.
+
+**What it leaves.** The outlets and the feeds' states have no table until the shared library of [task 11.11](../development-plan/phases/phase-11-bots-on-the-service/11.11.md); the candidates of the runs are diagnostics that `0.1.0` deletes itself; the admin bot has no counterpart in the service. A post's text was never stored by `0.1.0`, so a moved delivery keeps its message ids only: its take-down and its retention work, the resend of a channel that missed a post does not.
 
 ## Free-tier notes
 

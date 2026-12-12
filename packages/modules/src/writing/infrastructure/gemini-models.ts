@@ -1,0 +1,49 @@
+import type { Clock, Logger } from '@news-bot/kernel'
+import type { LanguageModel } from '../application/language-model.js'
+import type { LanguageModels } from '../application/language-models.js'
+import { GeminiLanguageModel } from './gemini/gemini-language-model.js'
+import { LanguageModelWithFallback } from './gemini/language-model-with-fallback.js'
+
+/** The models of Gemini (0.1.0's adapter), their names configuration, asked with a user's own key. */
+export interface GeminiSettings {
+  readonly apiUrl: string
+  readonly model: string
+  /** The model asked when the first is not available (I-15); none for no second. */
+  readonly fallbackModel: string | undefined
+}
+
+/** A second model gets less time, so that a run in a slot ends (0.1.0's number). */
+const FALLBACK_REQUEST_TIMEOUT_MS = 30_000
+
+export class GeminiModels implements LanguageModels {
+  constructor(
+    private readonly settings: GeminiSettings,
+    private readonly log: Logger,
+    private readonly clock: Clock
+  ) {}
+
+  modelOf(apiKey: string): LanguageModel {
+    const { apiUrl, model, fallbackModel } = this.settings
+    const gemini = (
+      name: string,
+      options: { maxTries?: number; requestTimeoutMs?: number } = {}
+    ): GeminiLanguageModel =>
+      new GeminiLanguageModel({
+        apiKey,
+        apiUrl,
+        model: name,
+        ...options,
+        onRefusedAnswer: (reason) => {
+          this.log.warn({ model: name, reason }, 'an answer of the language model was refused')
+        }
+      })
+    return new LanguageModelWithFallback(
+      { name: model, model: gemini(model), onceModel: gemini(model, { maxTries: 1 }) },
+      fallbackModel === undefined
+        ? undefined
+        : { name: fallbackModel, model: gemini(fallbackModel, { requestTimeoutMs: FALLBACK_REQUEST_TIMEOUT_MS }) },
+      this.log,
+      this.clock
+    )
+  }
+}

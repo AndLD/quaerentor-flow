@@ -1,9 +1,42 @@
-import { Module } from '@nestjs/common'
-import { RunsModule } from '@news-bot/modules/runs'
+import { type DynamicModule, Module } from '@nestjs/common'
+import {
+  CLOCK,
+  DATABASE,
+  GEMINI_SETTINGS,
+  JOB_QUEUE,
+  LOGGER,
+  RUN_SETTINGS,
+  RUNNER_GROUP,
+  SECRET_CIPHER,
+  TAVILY_API_URL,
+  TELEGRAM_API_URL
+} from '@news-bot/modules/nest'
+import { LibraryRunnerModule } from '@news-bot/modules/library'
+import { PublishingRunnerModule } from '@news-bot/modules/publishing'
+import { RunsRunnerModule } from '@news-bot/modules/runs'
 import { SearchModule } from '@news-bot/modules/search'
 import { WritingModule } from '@news-bot/modules/writing'
-import { PublishingModule } from '@news-bot/modules/publishing'
+import type { RunnerServices } from './services.js'
 
 /** The runner's composition: the modules whose queue consumers are the stages of a run (record 0002). */
-@Module({ imports: [RunsModule, SearchModule, WritingModule, PublishingModule] })
-export class AppModule {}
+@Module({ imports: [RunsRunnerModule, SearchModule, WritingModule, PublishingRunnerModule, LibraryRunnerModule] })
+export class AppModule {
+  /** The services of the process, given to every module. */
+  static register(services: RunnerServices): DynamicModule {
+    const { database, queue, clock, cipher, runSettings, runnerGroup, logger, tavilyApiUrl, gemini, telegramApiUrl } =
+      services
+    const providers = [
+      { provide: DATABASE, useValue: database },
+      { provide: JOB_QUEUE, useValue: queue },
+      { provide: CLOCK, useValue: clock },
+      { provide: SECRET_CIPHER, useValue: cipher },
+      { provide: RUN_SETTINGS, useValue: runSettings },
+      { provide: RUNNER_GROUP, useValue: runnerGroup },
+      { provide: LOGGER, useValue: logger },
+      { provide: TAVILY_API_URL, useValue: tavilyApiUrl },
+      { provide: GEMINI_SETTINGS, useValue: gemini },
+      { provide: TELEGRAM_API_URL, useValue: telegramApiUrl }
+    ]
+    return { module: AppModule, global: true, providers, exports: providers.map((provider) => provider.provide) }
+  }
+}

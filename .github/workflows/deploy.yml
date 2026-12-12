@@ -71,7 +71,8 @@ jobs:
           REGISTRY_TOKEN: ${{ github.token }}
         run: |
           [ -n "$VM_PLATFORM" ] || { echo "::error::the environment production lacks the variable VM_PLATFORM (deployment guide, section 7)"; exit 1; }
-          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          # The bot's image, named news-bot whatever the repository is called: deploy/update.sh on the VM pulls the same name (I-40)
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/news-bot"
           version="$(node -p "require('./package.json').version")"
           printf '%s\n' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           trap 'docker logout ghcr.io' EXIT

@@ -1,0 +1,204 @@
+import {
+  FINISHED_RUN_STATES,
+  RUN_STATE,
+  RUN_TRIGGER,
+  SKIP_REASON,
+  type RunStage,
+  type RunState,
+  type RunTrigger,
+  type SkipReason
+} from '@news-bot/kernel'
+import { BOT_STATE } from '@news-bot/contracts'
+import type { Database } from '../../database/index.js'
+import type { Prisma } from '../../generated/prisma/client.js'
+import type { RunRepository, StartOutcome, StartRequest } from '../application/run-repository.js'
+import { RUN_FAILURE, type RunFailure, type StoredRun } from '../application/stored-run.js'
+import type { CandidateFate, CandidateRecord } from '../application/candidate-record.js'
+import { WAITING_STAGES, type StageRecord, type Stages } from '../domain/run-flow.js'
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** The finished states after which a run's window is covered: the next run starts where it ended. */
+const COVERED: RunState[] = [RUN_STATE.Published, RUN_STATE.Rejected, RUN_STATE.NotDelivered]
+const UNFINISHED: RunState[] = Object.values(RUN_STATE).filter((state) => !FINISHED_RUN_STATES.includes(state))
+
+interface RunRow {
+  readonly id: string
+  readonly botId: string
+  readonly userId: string
+  readonly botVersion: number
+  readonly runnerGroup: string
+  readonly trigger: string
+  readonly state: string
+  readonly skipReason: string | null
+  readonly windowFrom: Date | null
+  readonly windowTo: Date | null
+  readonly stages: unknown
+  readonly createdAt: Date
+  readonly updatedAt: Date
+}
+
+/** The stages as the JSON column takes them. */
+const json = (stages: Stages): Prisma.InputJsonObject => stages as unknown as Prisma.InputJsonObject
+
+const known = <Value extends string>(values: Record<string, Value>, value: string | null): Value | undefined =>
+  Object.values(values).find((candidate) => candidate === value)
+
+function storedRunOf(row: RunRow): StoredRun {
+  const skipReason = known<SkipReason>(SKIP_REASON, row.skipReason)
+  return {
+    id: row.id,
+    botId: row.botId,
+    userId: row.userId,
+    botVersion: row.botVersion,
+    runnerGroup: row.runnerGroup,
+    // Only this repository writes the column, from the typed constants
+    trigger: row.trigger as RunTrigger,
+    state: row.state as RunState,
+    ...(skipReason && { skipReason }),
+    ...(row.windowFrom && row.windowTo && { timeWindow: { from: row.windowFrom, to: row.windowTo } }),
+    stages: row.stages as Stages,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt
+  }
+}
+
+export class PrismaRunRepository implements RunRepository {
+  constructor(private readonly database: Database) {}
+
+  start(request: StartRequest): Promise<StartOutcome> {
+    const { runId, botId, trigger, at, limit, windowOf } = request
+    return this.database.$transaction(async (transaction) => {
+      const owner = await transaction.bot.findUnique({ where: { id: botId }, select: { userId: true } })
+      if (owner === null) return { refused: RUN_FAILURE.NotFound }
+      // Record 0002, rule 1: the user's row, then the bot's, always in that order; the lock lasts for the count and the insert
+      await transaction.$queryRaw`select id from users where id = ${owner.userId}::uuid for update`
+      await transaction.$queryRaw`select id from bots where id = ${botId}::uuid for update`
+      const bot = await transaction.bot.findUniqueOrThrow({ where: { id: botId } })
+      if (bot.deletedAt !== null) return { refused: RUN_FAILURE.NotFound }
+      if (bot.state !== BOT_STATE.Active) return { refused: RUN_FAILURE.Paused }
+      const base = {
+        id: runId,
+        botId,
+        userId: bot.userId,
+        botVersion: bot.version,
+        runnerGroup: bot.runnerGroup,
+        trigger,
+        stages: json(WAITING_STAGES),
+        createdAt: at,
+        updatedAt: at
+      }
+      const skip = async (reason: SkipReason, refused: RunFailure): Promise<StartOutcome> => {
+        const row = await transaction.run.create({ data: { ...base, state: RUN_STATE.Skipped, skipReason: reason } })
+        return { refused, run: storedRunOf(row) }
+      }
+      if ((await transaction.run.count({ where: { botId, state: { in: UNFINISHED } } })) > 0) {
+        return skip(SKIP_REASON.Running, RUN_FAILURE.Running)
+      }
+      const counted = await transaction.run.count({
+        where: {
+          userId: bot.userId,
+          state: { not: RUN_STATE.Skipped },
+          createdAt: { gt: new Date(at.getTime() - DAY_MS) }
+        }
+      })
+      if (counted >= limit) return skip(SKIP_REASON.Limit, RUN_FAILURE.Limit)
+      const last = await transaction.run.findFirst({
+        where: { botId, state: { in: COVERED } },
+        orderBy: { createdAt: 'desc' },
+        select: { windowTo: true }
+      })
+      const version = await transaction.botVersion.findUniqueOrThrow({
+        where: { botId_version: { botId, version: bot.version } },
+        select: { configuration: true }
+      })
+      const window = windowOf(
+        last?.windowTo ?? null,
+        (version.configuration as { lookBackHours: number }).lookBackHours
+      )
+      const row = await transaction.run.create({
+        data: { ...base, state: RUN_STATE.Queued, windowFrom: window.from, windowTo: window.to }
+      })
+      return { run: storedRunOf(row) }
+    })
+  }
+
+  async find(runId: string): Promise<StoredRun | null> {
+    const row = await this.database.run.findUnique({ where: { id: runId } })
+    return row && storedRunOf(row)
+  }
+
+  async list(botId: string, limit: number): Promise<StoredRun[]> {
+    const rows = await this.database.run.findMany({ where: { botId }, orderBy: { createdAt: 'desc' }, take: limit })
+    return rows.map(storedRunOf)
+  }
+
+  async move(
+    runId: string,
+    change: {
+      from: readonly RunState[]
+      to: RunState
+      stage: RunStage
+      record: StageRecord
+      at: Date
+      attempts?: number
+    }
+  ): Promise<StoredRun | null> {
+    return this.database.$transaction(async (transaction) => {
+      const row = await transaction.run.findUniqueOrThrow({ where: { id: runId }, select: { stages: true } })
+      const stages = json({ ...(row.stages as unknown as Stages), [change.stage]: change.record })
+      const { count } = await transaction.run.updateMany({
+        where: {
+          id: runId,
+          state: { in: [...change.from] },
+          ...(change.attempts !== undefined && {
+            stages: { path: [change.stage, 'attempts'], equals: change.attempts }
+          })
+        },
+        data: { state: change.to, stages, updatedAt: change.at }
+      })
+      return count === 0 ? null : storedRunOf(await transaction.run.findUniqueOrThrow({ where: { id: runId } }))
+    })
+  }
+
+  async newestScheduledStates(botId: string, count: number): Promise<RunState[]> {
+    const rows = await this.database.run.findMany({
+      where: { botId, trigger: RUN_TRIGGER.Scheduled, state: { not: RUN_STATE.Skipped } },
+      orderBy: { createdAt: 'desc' },
+      take: count,
+      select: { state: true }
+    })
+    return rows.map((row) => row.state as RunState)
+  }
+
+  async replaceCandidates(runId: string, candidates: readonly CandidateRecord[]): Promise<void> {
+    await this.database.$transaction([
+      this.database.runCandidate.deleteMany({ where: { runId } }),
+      this.database.runCandidate.createMany({
+        data: candidates.map(({ partId, foundBy, ...candidate }, position) => ({
+          ...candidate,
+          runId,
+          position,
+          partId: partId ?? null,
+          foundBy: [...foundBy]
+        }))
+      })
+    ])
+  }
+
+  async candidatesOf(runId: string): Promise<CandidateRecord[]> {
+    const rows = await this.database.runCandidate.findMany({ where: { runId }, orderBy: { position: 'asc' } })
+    return rows.map(({ topicId, partId, query, title, link, source, summary, publishedAt, foundBy, fate }) => ({
+      topicId,
+      ...(partId !== null && { partId }),
+      query,
+      title,
+      link,
+      source,
+      summary,
+      publishedAt,
+      foundBy,
+      fate: fate as CandidateFate
+    }))
+  }
+}

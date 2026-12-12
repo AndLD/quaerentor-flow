@@ -13,3 +13,12 @@ describe("the API's environment", () => {
     ).toMatchObject({ API_PORT: 3001, LOG_LEVEL: 'info' })
   })
 })
+
+describe("the API's secrets", () => {
+  it('take a public key only: the API has no private key to open a token with (record 0008)', () => {
+    const names = Object.keys(environmentSchema.shape)
+
+    expect(names).toContain('SECRETS_PUBLIC_KEY')
+    expect(names.filter((name) => /PRIVATE/.test(name))).toEqual([])
+  })
+})

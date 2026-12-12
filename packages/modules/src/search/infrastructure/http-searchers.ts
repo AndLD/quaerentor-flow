@@ -1,0 +1,40 @@
+import type { Logger } from '@news-bot/kernel'
+import type { NewsSearcher } from '../application/news-searcher.js'
+import type { SearcherFactory } from '../application/searcher-factory.js'
+import { SourceKind, type SourceSettings } from '../domain/news-source.js'
+import { GoogleNewsSearcher } from './google-news/google-news-searcher.js'
+import { RssFeedsSearcher } from './rss/rss-feeds-searcher.js'
+import { TavilyNewsSearcher } from './tavily/tavily-news-searcher.js'
+
+/** The searches of 0.1.0's adapters, for a bot's sources: Tavily with its user's key, Google News' feed, and the bot's feeds. */
+export class HttpSearchers implements SearcherFactory {
+  constructor(
+    private readonly tavilyApiUrl: string,
+    private readonly log: Logger
+  ) {}
+
+  searcherOf(settings: SourceSettings, tavilyKey: string | null): NewsSearcher {
+    switch (settings.kind) {
+      case SourceKind.Tavily:
+        return new TavilyNewsSearcher({
+          apiKey: tavilyKey ?? '',
+          apiUrl: this.tavilyApiUrl,
+          domains: settings.domains,
+          ...(settings.language && { language: settings.language })
+        })
+      case SourceKind.GoogleNewsRss:
+        return new GoogleNewsSearcher({
+          url: settings.url,
+          edition: settings.edition,
+          requestSpacingMs: settings.requestSpacingMs
+        })
+      default:
+        return new RssFeedsSearcher({
+          feeds: settings.feeds,
+          onFeedFailed: (feed, reason) => {
+            this.log.warn({ feed: feed.url, reason }, 'a feed of a bot failed')
+          }
+        })
+    }
+  }
+}

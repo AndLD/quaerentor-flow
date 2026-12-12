@@ -3,7 +3,7 @@ import { pino, type DestinationStream } from 'pino'
 import { serializeError } from './serialize-error.js'
 
 /** The keys whose values are never written, at any of the first three levels. */
-const SECRET_KEYS = ['token', 'apiKey', 'url', 'uri', 'password', 'authorization', 'cookie']
+const SECRET_KEYS = ['token', 'apiKey', 'key', 'url', 'uri', 'password', 'authorization', 'cookie']
 const REDACTED_PATHS = SECRET_KEYS.flatMap((key) => [key, `*.${key}`, `*.*.${key}`])
 
 export interface LoggerOptions {

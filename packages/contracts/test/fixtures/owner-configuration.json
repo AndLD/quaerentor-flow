@@ -1,0 +1,437 @@
+{
+  "description": "Лише новини про Україну, зокрема міжнародні новини, що стосуються України.",
+  "language": "uk",
+  "timeZone": "Europe/Kyiv",
+  "topics": [
+    {
+      "id": "economy",
+      "name": "Економіка, фінанси, ІТ та світ",
+      "icon": "💰",
+      "fixedItems": [
+        {
+          "kind": "api",
+          "id": "nbu-rates",
+          "weekdays": ["mon", "tue", "wed", "thu", "fri"],
+          "position": 1,
+          "emoji": "💵",
+          "text": "НБУ: долар — {USD} грн, євро — {EUR} грн",
+          "subject": ["офіційний курс гривні НБУ", "курс долара", "курс євро"],
+          "link": "https://bank.gov.ua/ua/markets/exchangerates?date={date:dd.MM.yyyy}&period=daily",
+          "label": "НБУ",
+          "timeoutMs": 10000,
+          "retries": 2,
+          "requests": [
+            {
+              "id": "usd",
+              "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=USD&date={date:yyyyMMdd}&json"
+            },
+            {
+              "id": "eur",
+              "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=EUR&date={date:yyyyMMdd}&json"
+            }
+          ],
+          "fields": [
+            {
+              "name": "USD",
+              "request": "usd",
+              "path": "$[0].rate",
+              "type": "number",
+              "min": 10,
+              "max": 1000,
+              "decimals": 2,
+              "decimalComma": true,
+              "highlight": "number"
+            },
+            {
+              "name": "EUR",
+              "request": "eur",
+              "path": "$[0].rate",
+              "type": "number",
+              "min": 10,
+              "max": 1000,
+              "decimals": 2,
+              "decimalComma": true,
+              "highlight": "number"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "armed-forces",
+      "name": "ЗСУ, озброєння та допомога",
+      "icon": "🛡"
+    },
+    {
+      "id": "mobilisation",
+      "name": "Мобілізація та військовий облік",
+      "icon": "🪖"
+    },
+    {
+      "id": "public-services",
+      "name": "Держпослуги та закони",
+      "icon": "⚖️"
+    },
+    {
+      "id": "infrastructure",
+      "name": "Інфраструктура та транспорт",
+      "icon": "🚆"
+    },
+    {
+      "id": "energy",
+      "name": "Енергетика та побут",
+      "icon": "⚡"
+    },
+    {
+      "id": "culture-sport-it",
+      "name": "Культура, спорт",
+      "icon": "🎭"
+    },
+    {
+      "id": "local",
+      "name": "Локальні",
+      "icon": "📍",
+      "note": "великі міста, лише масштабні зміни",
+      "parts": [
+        {
+          "id": "cities",
+          "name": "Міста та влада"
+        },
+        {
+          "id": "systemic",
+          "name": "Системні зміни"
+        }
+      ]
+    }
+  ],
+  "include": [
+    {
+      "topicId": "economy",
+      "words": [
+        "економіка",
+        "курс валют",
+        "НБУ",
+        "інфляція",
+        "податки",
+        "єРобота",
+        "гранти",
+        "соцвиплати",
+        "пенсії",
+        "МВФ",
+        "Євросоюз",
+        "інвестиції",
+        "відбудова",
+        "IT",
+        "технології",
+        "стартап",
+        "Дія.City"
+      ],
+      "queries": [
+        "економіка України курс гривні НБУ",
+        "пенсії соцвиплати податки Україна",
+        "IT стартап технології Україна"
+      ]
+    },
+    {
+      "topicId": "armed-forces",
+      "words": [
+        "ЗСУ",
+        "озброєння",
+        "пакет допомоги",
+        "снаряди",
+        "техніка",
+        "ППО (як система або постачання)",
+        "оборонний бюджет",
+        "ВПК",
+        "Рамштайн"
+      ],
+      "queries": ["ЗСУ озброєння пакет допомоги Україні"]
+    },
+    {
+      "topicId": "mobilisation",
+      "words": [
+        "мобілізація",
+        "ТЦК",
+        "Резерв+",
+        "Оберіг",
+        "повістка",
+        "відстрочка",
+        "бронювання",
+        "ВЛК",
+        "військовий облік",
+        "штрафи ТЦК",
+        "рекрутинг"
+      ],
+      "queries": ["мобілізація ТЦК Україна"]
+    },
+    {
+      "topicId": "public-services",
+      "words": ["Дія", "перетин кордону", "закон", "реформа", "освіта", "медицина", "НСЗУ", "ЦНАП"],
+      "queries": ["Дія ЦНАП державні послуги Україна"]
+    },
+    {
+      "topicId": "infrastructure",
+      "words": [
+        "Укрзалізниця",
+        "поїзд",
+        "новий маршрут",
+        "ремонт доріг",
+        "пункт пропуску",
+        "черга на кордоні",
+        "тарифи",
+        "комунальні послуги"
+      ],
+      "queries": ["Укрзалізниця поїзди кордон Україна"]
+    },
+    {
+      "topicId": "energy",
+      "words": [
+        "графік відключень",
+        "Укренерго",
+        "ДТЕК",
+        "світло",
+        "опалювальний сезон",
+        "енергоефективність",
+        "субсидії"
+      ],
+      "queries": ["енергетика відключення світла Україна"]
+    },
+    {
+      "topicId": "culture-sport-it",
+      "words": ["кіно", "прем'єра", "музика", "спорт", "перемога", "чемпіонат"],
+      "queries": ["український спорт чемпіонат", "українське кіно музика прем'єра"]
+    },
+    {
+      "topicId": "local",
+      "partId": "cities",
+      "words": [
+        "Київ",
+        "Харків",
+        "Дніпро",
+        "Львів",
+        "Одеса",
+        "Кривий Ріг",
+        "великі міста",
+        "Київрада",
+        "Харківська міськрада",
+        "Дніпровська міськрада",
+        "Львівська міськрада",
+        "Одеська міськрада",
+        "Криворізька міськрада",
+        "міськрада",
+        "рішення",
+        "сесія",
+        "бюджет міста"
+      ],
+      "queries": ["міськрада рішення Київ Харків Дніпро Львів Одеса"]
+    },
+    {
+      "topicId": "local",
+      "partId": "systemic",
+      "words": [
+        "вартість проїзду",
+        "зміна тарифів",
+        "відкриття мосту",
+        "нова станція",
+        "міська програма",
+        "єВідновлення",
+        "нові графіки",
+        "перейменування"
+      ],
+      "queries": ["вартість проїзду тарифи міста України"]
+    }
+  ],
+  "exclude": [
+    {
+      "group": "Обстріли та тривоги",
+      "words": [
+        "обстріл",
+        "тривога",
+        "приліт",
+        "ракета",
+        "шахед",
+        "дрон",
+        "БПЛА",
+        "вибухи",
+        "руйнування",
+        "уламки",
+        "КАБ",
+        "балістика"
+      ]
+    },
+    {
+      "group": "Фронт і бойові дії",
+      "words": ["фронт", "наступ", "оборона", "штурм", "позиції", "бої", "втрати", "зведення", "Генштаб", "окупація"]
+    },
+    {
+      "group": "Локальний шум і дрібниці",
+      "words": [
+        "афіша",
+        "виставка",
+        "концерт",
+        "фестиваль",
+        "відкриття кафе",
+        "ДТП",
+        "погода",
+        "гороскоп",
+        "аварія на мережі",
+        "прорив труби",
+        "тимчасово призупинено"
+      ]
+    },
+    {
+      "group": "Довідкове та рекламне",
+      "words": [
+        "турнірна таблиця, зведені результати туру, етапу чи сезону",
+        "розклад матчів і змагань (новиною є лише результат конкретного матчу української команди)",
+        "де дивитися онлайн, трансляція",
+        "рейтинг або огляд товарів",
+        "рекламна стаття",
+        "довідка чи порада без нового факту, рішення або дати (які бувають види, як щось працює, як оформити)"
+      ]
+    }
+  ],
+  "languageNotes": [
+    "Proper names, brands, abbreviations and numbers written in Latin letters (NATO, IT, F-16) are not problems."
+  ],
+  "sources": {
+    "sources": [
+      {
+        "id": "tavily",
+        "kind": "tavily",
+        "enabled": true,
+        "maxCandidates": 240,
+        "searchesPerRun": 12,
+        "domains": [],
+        "language": {
+          "code": "uk",
+          "strict": true
+        }
+      },
+      {
+        "id": "google-news",
+        "kind": "google-news-rss",
+        "enabled": false,
+        "maxCandidates": 240,
+        "searchesPerRun": 12,
+        "edition": {
+          "hl": "uk",
+          "gl": "UA",
+          "ceid": "UA:uk"
+        }
+      },
+      {
+        "id": "rss",
+        "kind": "rss",
+        "enabled": false,
+        "maxCandidates": 240,
+        "feeds": [
+          {
+            "domain": "pravda.com.ua",
+            "url": "https://www.pravda.com.ua/rss/view_news/"
+          },
+          {
+            "domain": "ukrinform.ua",
+            "url": "https://www.ukrinform.ua/rss/block-lastnews"
+          },
+          {
+            "domain": "sport.ua",
+            "url": "https://sport.ua/uk/rss/all"
+          },
+          {
+            "domain": "glavcom.ua",
+            "url": "https://glavcom.ua/xml/rss.xml"
+          },
+          {
+            "domain": "rbc.ua",
+            "url": "https://www.rbc.ua/static/rss/all.ukr.rss.xml"
+          },
+          {
+            "domain": "sud.ua",
+            "url": "https://sud.ua/rss/rss_news_uk.xml"
+          },
+          {
+            "domain": "tsn.ua",
+            "url": "https://tsn.ua/rss/full.rss"
+          },
+          {
+            "domain": "slovoidilo.ua",
+            "url": "https://www.slovoidilo.ua/rss.xml"
+          },
+          {
+            "domain": "rubryka.com",
+            "url": "https://rubryka.com/feed/"
+          }
+        ]
+      }
+    ],
+    "blocked": [],
+    "outlets": {
+      "minKeptRuns": 3,
+      "maxAdded": 30,
+      "neverAdd": ["ukr.net"]
+    }
+  },
+  "schedule": {
+    "times": ["07:00", "16:00"]
+  },
+  "lookBackHours": 24,
+  "itemLimit": 30,
+  "retention": {
+    "enabled": false,
+    "days": 3
+  },
+  "destinations": [
+    {
+      "id": "main",
+      "network": "telegram",
+      "channel": "@owner_channel",
+      "template": {
+        "header": {
+          "text": "🇺🇦 Головне за {date}",
+          "style": "bold",
+          "upperCase": true
+        },
+        "subheader": {
+          "text": "{weekday} · з {since} до {until}, новини, що стосуються кожного",
+          "style": "italic"
+        },
+        "summary": {
+          "text": "⚠️ Коротко:",
+          "style": "bold"
+        },
+        "topic": {
+          "text": "{icon} {name}",
+          "style": "bold"
+        },
+        "topicNote": {
+          "text": "· {note}",
+          "style": "italic"
+        },
+        "topicPart": {
+          "text": "{name}",
+          "style": "underline"
+        },
+        "item": {
+          "text": "{emoji} {title} ({time}) · {source}",
+          "style": "plain",
+          "linked": "source",
+          "emoji": "▪️"
+        },
+        "footer": [
+          {
+            "text": "💬 {generated}",
+            "style": "spoiler",
+            "prompt": "Напиши читачам українського дайджесту новин одне коротке речення добрих, підбадьорливих слів, подібне за настроєм до «Бережіть себе і перевіряйте графіки свого обленерго». Дайджест виходить: {weekday}, {date}, о {time} за київським часом; пора доби: {partOfDay}. Слова мають пасувати до цієї пори доби й цього дня тижня: не бажай гарного вечора вранці чи гарного ранку ввечері. Пиши тепло, просто й природно, так, як друг звертається до друзів на «ви», про будь-що, що підтримує людину: відпочинок, близьких, маленькі радощі, турботу про себе, взаємодопомогу, сили йти далі. Без новин, без політики, без обіцянок, без хештегів і без емодзі.",
+            "fallback": "Бережіть себе і перевіряйте графіки свого обленерго",
+            "maxLength": 150
+          },
+          {
+            "text": "#дайджест #Україна",
+            "style": "plain"
+          }
+        ]
+      }
+    }
+  ]
+}

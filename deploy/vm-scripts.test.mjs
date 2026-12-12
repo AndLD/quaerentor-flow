@@ -34,7 +34,7 @@ const ANSWERS = {
   systemctl: '[ "$2" != is-active ] || echo inactive',
   git: `case "$1" in log | hash-object) [ -z "\${REAL_GIT:-}" ] || exec "$REAL_GIT" "$@" ;; esac
 case "$1 \${2:-}" in
-  "remote get-url") echo https://github.com/AndLD/News-Bot.git ;;
+  "remote get-url") echo "\${REMOTE_URL:-https://github.com/AndLD/News-Bot.git}" ;;
   "rev-parse HEAD") echo ${'a'.repeat(40)} ;;
   "rev-parse origin/main") echo ${'b'.repeat(40)} ;;
   "rev-parse origin/develop") echo ${'d'.repeat(40)} ;;
@@ -374,6 +374,17 @@ describe('update.sh --pull (the workflow Deploy)', () => {
     )
     assert.ok(result.calls.includes(`git checkout --quiet --detach ${remote}`))
   })
+
+  for (const url of ['https://github.com/AndLD/quaerentor-flow.git', 'git@github.com:AndLD/quaerentor-flow.git']) {
+    it(`pulls the owner's news-bot image whatever the repository is called, here ${url} (I-40)`, () => {
+      const result = deployment({ STARTED: '1', REMOTE_URL: url }).deploy()
+      assert.equal(result.status, 0, result.stderr)
+      assert.ok(
+        result.calls.some((call) => /^podman pull --quiet --authfile \S+ /.test(call) && call.endsWith(` ${IMAGE}`)),
+        result.calls.join('\n')
+      )
+    })
+  }
 
   it("installs a held process's version and environment file but does not start it, and says so", () => {
     const { hold, envFile, deploy } = deployment({ STARTED: '1', IMAGE_EXISTS: '1' })

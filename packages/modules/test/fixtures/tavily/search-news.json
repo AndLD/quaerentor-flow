@@ -1,0 +1,49 @@
+{
+  "query": "Україна: економіка, податки",
+  "follow_up_questions": null,
+  "answer": null,
+  "images": [],
+  "results": [
+    {
+      "title": "Уряд ухвалив зміни до податкового кодексу",
+      "url": "https://news.example.ua/2026/12/01/tax-code",
+      "content": "Приклад новини з фікстури: уряд ухвалив зміни до податкового кодексу.",
+      "score": 0.93,
+      "raw_content": null,
+      "published_date": "Tue, 01 Dec 2026 09:30:00 GMT"
+    },
+    {
+      "title": "Приклад: новина до початку вікна",
+      "url": "https://news.example.ua/2026/11/30/before-window",
+      "content": "Опублікована до початку вікна пошуку.",
+      "score": 0.8,
+      "raw_content": null,
+      "published_date": "Mon, 30 Nov 2026 23:59:59 GMT"
+    },
+    {
+      "title": "Приклад: новина рівно в кінці вікна",
+      "url": "https://news.example.ua/2026/12/01/at-window-end",
+      "content": "Кінець вікна не входить до нього.",
+      "score": 0.7,
+      "raw_content": null,
+      "published_date": "Tue, 01 Dec 2026 12:00:00 GMT"
+    },
+    {
+      "title": "Приклад: новина без дати",
+      "url": "https://news.example.ua/undated",
+      "content": "Без дати публікації.",
+      "score": 0.6,
+      "raw_content": null,
+      "published_date": null
+    },
+    {
+      "title": "Приклад: новина з непридатною датою",
+      "url": "https://news.example.ua/bad-date",
+      "content": "Дата не розбирається.",
+      "score": 0.5,
+      "raw_content": null,
+      "published_date": "yesterday"
+    }
+  ],
+  "response_time": 0.9
+}

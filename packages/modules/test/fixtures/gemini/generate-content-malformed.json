@@ -1,0 +1,23 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "Sure! Here is the verdict: keep"
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 120,
+    "candidatesTokenCount": 12,
+    "totalTokenCount": 132
+  },
+  "modelVersion": "gemini-flash-lite-latest",
+  "responseId": "example-response-id"
+}

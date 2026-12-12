@@ -16,5 +16,5 @@ case "$runtime" in
 esac
 ip="${1:?$usage}"
 key="${2:-$HOME/.ssh/news-bot-vm}"
-repo="${3:-https://github.com/AndLD/news-bot.git}"
+repo="${3:-https://github.com/AndLD/quaerentor-flow.git}"
 ssh -i "$key" -o StrictHostKeyChecking=accept-new "ubuntu@$ip" "REPO='$repo' RUNTIME='$runtime' sh -s" <"$(dirname "$0")/prepare-vm-remote.sh"

@@ -103,7 +103,7 @@ describe('deploy.yml', () => {
   it('builds for the platform of the VM, tagged with the commit and the version', () => {
     assert.match(workflow, /docker buildx build --platform "\$VM_PLATFORM" --push/)
     assert.match(workflow, /--tag "\$image:\$GITHUB_SHA" --tag "\$image:\$version"/)
-    assert.match(workflow, /image="ghcr\.io\/\$\{GITHUB_REPOSITORY,,\}"/)
+    assert.match(workflow, /image="ghcr\.io\/\$\{GITHUB_REPOSITORY_OWNER,,\}\/news-bot"/)
   })
 
   it('checks the host key and asks the forced command of the VM for update.sh with the commit', () => {

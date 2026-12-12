@@ -1,0 +1,123 @@
+import type { Database } from '../../database/index.js'
+import type { Prisma } from '../../generated/prisma/client.js'
+import type { MigrationRows, MigrationStore, MigrationTable } from '../application/migration-rows.js'
+
+const json = (value: unknown): Prisma.InputJsonValue => value as Prisma.InputJsonValue
+
+/** The tables of the move in PostgreSQL: it reads which rows exist by their keys, and adds the others, skipping a row that appeared meanwhile. */
+export class PrismaMigrationStore implements MigrationStore {
+  constructor(private readonly database: Database) {}
+
+  async existing(table: MigrationTable, keys: readonly string[]): Promise<ReadonlySet<string>> {
+    if (keys.length === 0) return new Set()
+    const parts = keys.map((key) => key.split('/'))
+    const ids = parts.map(([id]) => String(id))
+    const { database } = this
+    switch (table) {
+      case 'users':
+        return keysOf(
+          await database.user.findMany({ where: { id: { in: ids } }, select: { id: true } }),
+          ({ id }) => id
+        )
+      case 'bots':
+        return keysOf(await database.bot.findMany({ where: { id: { in: ids } }, select: { id: true } }), ({ id }) => id)
+      case 'runs':
+        return keysOf(await database.run.findMany({ where: { id: { in: ids } }, select: { id: true } }), ({ id }) => id)
+      case 'newsItems':
+        return keysOf(
+          await database.newsItem.findMany({ where: { id: { in: ids } }, select: { id: true } }),
+          ({ id }) => id
+        )
+      case 'botVersions':
+        return keysOf(
+          await database.botVersion.findMany({
+            where: { OR: parts.map(([botId, version]) => ({ botId: String(botId), version: Number(version) })) },
+            select: { botId: true, version: true }
+          }),
+          ({ botId, version }) => `${botId}/${String(version)}`
+        )
+      case 'botSecrets':
+        return keysOf(
+          await database.botSecret.findMany({
+            where: {
+              OR: parts.map(([botId, destinationId]) => ({
+                botId: String(botId),
+                destinationId: String(destinationId)
+              }))
+            },
+            select: { botId: true, destinationId: true }
+          }),
+          ({ botId, destinationId }) => `${botId}/${destinationId}`
+        )
+      case 'userApiKeys':
+        return keysOf(
+          await database.userApiKey.findMany({
+            where: { OR: parts.map(([userId, provider]) => ({ userId: String(userId), provider: String(provider) })) },
+            select: { userId: true, provider: true }
+          }),
+          ({ userId, provider }) => `${userId}/${provider}`
+        )
+      case 'deliveries':
+        return keysOf(
+          await database.delivery.findMany({
+            where: {
+              OR: parts.map(([runId, destinationId]) => ({
+                runId: String(runId),
+                destinationId: String(destinationId)
+              }))
+            },
+            select: { runId: true, destinationId: true }
+          }),
+          ({ runId, destinationId }) => `${runId}/${destinationId}`
+        )
+    }
+  }
+
+  async insert<Table extends MigrationTable>(table: Table, rows: MigrationRows[Table]): Promise<void> {
+    const { database } = this
+    const skipDuplicates = true
+    switch (table) {
+      case 'users':
+        await database.user.createMany({ data: [...(rows as MigrationRows['users'])], skipDuplicates })
+        return
+      case 'bots':
+        await database.bot.createMany({ data: [...(rows as MigrationRows['bots'])], skipDuplicates })
+        return
+      case 'botVersions':
+        await database.botVersion.createMany({
+          data: (rows as MigrationRows['botVersions']).map((row) => ({
+            ...row,
+            configuration: json(row.configuration)
+          })),
+          skipDuplicates
+        })
+        return
+      case 'botSecrets':
+        await database.botSecret.createMany({ data: [...(rows as MigrationRows['botSecrets'])], skipDuplicates })
+        return
+      case 'userApiKeys':
+        await database.userApiKey.createMany({ data: [...(rows as MigrationRows['userApiKeys'])], skipDuplicates })
+        return
+      case 'runs':
+        await database.run.createMany({
+          data: (rows as MigrationRows['runs']).map((row) => ({ ...row, stages: json(row.stages) })),
+          skipDuplicates
+        })
+        return
+      case 'newsItems':
+        await database.newsItem.createMany({
+          data: (rows as MigrationRows['newsItems']).map((row) => ({ ...row, foundBy: [...row.foundBy] })),
+          skipDuplicates
+        })
+        return
+      case 'deliveries':
+        await database.delivery.createMany({
+          data: (rows as MigrationRows['deliveries']).map((row) => ({ ...row, messages: json(row.messages) })),
+          skipDuplicates
+        })
+        return
+    }
+  }
+}
+
+const keysOf = <Row>(rows: readonly Row[], key: (row: Row) => string): ReadonlySet<string> => new Set(rows.map(key))

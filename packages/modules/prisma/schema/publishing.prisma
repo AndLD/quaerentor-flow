@@ -1,0 +1,25 @@
+// The publishing module (record 0002): a run's post in each destination, its messages and their ids (record 0002, rule 3).
+
+/// The delivery of a run's post to one destination: each message, its id as soon as the network gave it, so that a job tried again sends only the rest.
+model Delivery {
+  runId         String    @map("run_id") @db.Uuid
+  destinationId String    @map("destination_id")
+  botId         String    @map("bot_id") @db.Uuid
+  /// The channel, as the destination named it when the run published
+  chat          String
+  /// The messages in order: their kind, their body, their id once sent, or `unknown` for one that got no answer in time (never sent again)
+  messages      Json
+  /// pending, delivered, partly, failed or deleted
+  state         String
+  error         String?
+  /// The bot's retention period when the run published, in days; none keeps the post
+  retentionDays Int?      @map("retention_days")
+  deliveredAt   DateTime? @map("delivered_at") @db.Timestamptz(3)
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt     DateTime  @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @map("updated_at") @db.Timestamptz(3)
+
+  @@id([runId, destinationId])
+  @@index([state, deliveredAt])
+  @@map("deliveries")
+}

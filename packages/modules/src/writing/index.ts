@@ -1,1 +1,8 @@
 export { WritingModule } from './writing.module.js'
+export { WRITINGS, Writings } from './application/writings.js'
+export type { WrittenPost } from './application/written-post.js'
+export type { GeminiSettings } from './infrastructure/gemini-models.js'
+export type { PostMedia } from './domain/post-template.js'
+export { GeminiModels } from './infrastructure/gemini-models.js'
+export { LanguageModelFailed } from './application/language-model-failed.js'
+export { LanguageModelUnavailable } from './application/language-model-unavailable.js'

@@ -40,11 +40,11 @@ How the items of a bot's search run become one post on the social networks, and 
   date).
 - A fixed item belongs to its bot and is set by its user in the cabinet ([data requests](./data-requests.md)), and no code is written for a new one: its id, its place in
   the topic (`position`, 1 is first and the default), its emoji, its text with its fields (`{USD}`), the link and the label of its source,
-  the words of its **subject**, the **days of the week** it is filled on (`weekdays`, of the post's date in Kyiv time; every day when unset),
+  the words of its **subject**, the **days of the week** it is filled on (`weekdays`, of the post's date in the bot's time zone; every day when unset),
   and how it is filled. On another day the item makes no request and no search, is not in the post, is neither counted nor named as a
   failure and excludes no news, and a topic whose only item it is, is not shown. The NBU's rates are shipped from Monday to Friday, since
   the official rates do not change at the weekend. One kind is filled by a **third-party API**, the user's [data request](./data-requests.md): its requests (HTTPS only, `GET` or `POST`,
-  the address, the query and the body with the variable `{date:<format>}` of the post's date in Kyiv time, of the tokens `yyyy`, `yy`, `MM`
+  the address, the query and the body with the variable `{date:<format>}` of the post's date in the bot's time zone, of the tokens `yyyy`, `yy`, `MM`
   and `dd`; a timeout and a number of retries), and each field's JSON path in its request's answer (`$[0].rate`), its type and checks (a
   number in a range, a text of at most so many characters, a date), its format (the decimals, a decimal comma; a date's format) and its
   highlight (a number or a date, which each network's renderer shows its own way). The item is validated when it is saved.
@@ -79,13 +79,13 @@ How the items of a bot's search run become one post on the social networks, and 
 - The owner's bot's post follows the owner's draft ([the archive](./archived/README.md#the-draft-of-a-post)), with **no empty line** between
   two topics, between two news items or before a part of a topic; one sets the header, the summary and the footer apart from the topics:
   - a **header** in bold with the date in capitals (`🇺🇦 ГОЛОВНЕ ЗА 6 ГРУДНЯ`), and under it in italics the weekday and **the span of the
-    news**: both ends of the search run's time window in Kyiv time (`Середа · з 19:00 8 грудня до 00:46 9 грудня, новини, що стосуються кожного`), their dates left
+    news**: both ends of the search run's time window in the bot's time zone (`Середа · з 19:00 8 грудня до 00:46 9 грудня, новини, що стосуються кожного`), their dates left
     out when both fall on the day of the post (`Середа · з 07:00 до 10:00, новини, що стосуються кожного`); a post sent again shows the window of its own run;
   - each **topic**: its icon and name in bold, with its note in italics when it has one, then its news items in one **collapsed quote**
     that a reader expands; a topic in parts shows each part's name underlined before its items;
   - after the header, a **short summary** in a quote, behind the template's label (`⚠️ Коротко:`): one or two sentences on the most
     important news of the post;
-  - each **news item**: its emoji, its title, the **time it was published** in Kyiv time in parentheses, and its source as the link to the
+  - each **news item**: its emoji, its title, the **time it was published** in the bot's time zone in parentheses, and its source as the link to the
     news (`💵 Курс НБУ (14:05) · Мінфін`); a fixed item has no time of publication, so it shows neither the time nor the parentheses;
   - in the titles and the summary, **numbers and amounts** shown as code and **deadlines and dates** underlined, a few at most per line;
   - a **footer**: kind words hidden as a spoiler, new in every post (the generated line, below), and a line of hashtags.
@@ -99,7 +99,7 @@ How the items of a bot's search run become one post on the social networks, and 
   items**, the summary with the first one from all the titles; how many items got an emoji, and how many did not and why, is logged.
 - One line of the footer may be a **generated line**: the model writes its text anew for every post by a **prompt** the user sets in the
   template. The owner's bot's asks for one short sentence of kind, encouraging words to the readers, with no news, no politics, no promises,
-  no hashtags and no emoji, and fits the part of the day and the weekday of the post. The prompt may name the moment of the post in Kyiv time,
+  no hashtags and no emoji, and fits the part of the day and the weekday of the post. The prompt may name the moment of the post
   in the bot's time zone, filled before the request: the weekday, the date, the time and the part of the day (morning from 05:00, day from 12:00, evening from 17:00,
   night from 22:00); a prompt naming anything else is refused when it is saved. It is one request a post, with the prompt, the date, the weekday and the **texts of the last 30 posts** that have one, which
   the new text must not repeat in words or in idea; they are data, never an instruction to the model, and the request holds no news. The text

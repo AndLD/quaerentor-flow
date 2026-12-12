@@ -199,3 +199,128 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-12 07:40 — step 3 started
 - **Executor:** session · **Worker:** local_7ded79ae-f134-49ef-a5b6-e5fc15f1298d · **Account:** andrey.larionov.me@gmail.com · **Model:** Sonnet 5.5 · **Permissions:** auto · **Estimate:** 1 SP, 0.7% (gate WAIT, started by the decision above: 5-hour 84% + 4.1%, weekly 67% + 0.8%)
 - **Usage before:** 5-hour 84% (resets 2026-12-12T06:39:59Z) · weekly 67% (resets 2026-12-15T06:59:59Z)
+
+### 2026-12-12 07:58 — step 3 ended: done
+- **Usage after:** 5-hour 91% (resets 2026-12-12T06:39:59Z) · weekly 68% (resets 2026-12-15T06:59:59Z) · **Used:** 5-hour +7%, weekly +1% against 4.1% and 0.8%; worker context 15%
+- **Report:** `release/0.2.0` cut from `origin/develop` at e17ab20, the version `0.2.0-dev.1` and its [migration note](https://github.com/AndLD/news-bot/blob/0.2.0-dev.1/docs/migrations/0.2.0-dev.1.md) at 9ac38c2, the release pull request #235 into `main` left open until the final `0.2.0` (a merge into `main` deploys to the VM); the changelog fragments stay for `0.2.0`
+
+### 2026-12-12 07:58 — decision D0: rerun the failed end-to-end job of #235
+- **Options:** rerun the failed jobs; stop the cut and hand the test to a worker
+- **Own analysis:** `controlled-clock` of `packages/bot` saw the process end by a signal (code `null`) at its stop, a race; the release branch changes nothing in `packages/bot`, and `develop` was green at e17ab20, the same code. A second failure would have stopped the cut
+- **Choice:** rerun; it passed, 16 checks green · **Decided by:** orchestrator
+
+### 2026-12-12 07:58 — decision D1: the cut of `0.2.0-dev.1`
+- **Own list, written before the note:** the bot unchanged; the new workspaces (the web app, the API, the runner, the shared packages) installed by `npm ci`; the compose stack of `deploy/service` with optional environment files per app; a container engine for the integration tests; a CI job per workspace with the same required checks `verify` and `pr-title`; the lint rule on outside SDKs
+- **Note reviewed:** [0.2.0-dev.1](https://github.com/AndLD/news-bot/blob/0.2.0-dev.1/docs/migrations/0.2.0-dev.1.md), read in full: it covers the list (the lint rule and the CI as "work on the repository"), adds the Node.js 24.7 warning and the bot's image installing only `packages/bot`; required actions "None", with the reason; no TODO
+- **Checks seen:** #235 at 9ac38c2, 16 green after the rerun above
+- **Choice:** tag `0.2.0-dev.1` (annotated, no `v`) at 9ac38c2 on `release/0.2.0`; #235 stays open, nothing merged into `main` · **Decided by:** orchestrator
+
+### 2026-12-12 07:58 — stop: usage
+- **Digest:** done: steps 2 and 3, `0.2.0-dev.1` tagged; decided alone: D2 10.6 by the CI's Podman run, D2 the recommendations of step 2 (review later), D0 the rerun, D1 the cut; usage 5-hour 91%, weekly 68%; the gate says WAIT for step 4 (64.8% to come) until 2026-12-12T06:39:59Z, and the window has no room left for the owner's "do not wait"; next: after the reset, `harness flow dispatch 2 4`, a fresh Sonnet 5.5 worker for phase 11's first half
+
+### 2026-12-12 08:43 — decision D0: step 4 cannot start on any executor without the owner
+- **Options:** session (refused: the app starts a session only on the owner's own words, and this turn was begun by the orchestrator's timer of the usage reset); cli, its fallback (the command line is not signed in, and signing in is the owner's); manual, the fallback of that
+- **Own analysis:** the gate said GO (5-hour 0% + 64.8%, weekly 68% + 9%); every task of step 4 is C3, so the worker is Opus 5.5. The session is proposed to the owner as a card ("Flow 2 step 4: phase 11, tasks 11.1–11.6 (Opus)") with the full prompt of `harness flow prompt 2 4`, which a click starts; that is the manual executor in its lightest form
+- **Choice:** wait for the owner's start · **Decided by:** orchestrator
+
+### 2026-12-12 08:43 — stop: waits for the owner
+- **Digest:** done: steps 1–3, `0.2.0-dev.1` tagged; decided alone since the last stop: none above D0; usage 5-hour 0% (the window reset at 06:39Z), weekly 68%; next: the owner starts the card of step 4 (or says "Continue flow 2"), then the orchestrator logs "step 4 started" with the worker's id and reads its report
+
+### 2026-12-12 11:37 — running
+- **Orchestrator:** the same desktop-app session, continued by the owner ("Continue flow 2 here") · **Mode:** seamless · **Steps:** from 4, to the first stop for the owner
+- **Usage:** 5-hour 9% (resets 2026-12-12T11:39Z) · weekly 69% (resets 2026-12-15T06:59Z)
+
+### 2026-12-12 11:37 — step 4 started
+- **Executor:** session · **Worker:** local_d74eeaf5-d14b-462a-87d6-c28366b1c22b · **Account:** andrey.larionov.me@gmail.com · **Model:** Opus 5.5 (every task of the step is C3) · **Permissions:** auto · **Estimate:** 30 SP, 7.5% (gate GO: 5-hour 9% + 64.8%, weekly 69% + 9%); cold start; the session is the card proposed at 08:43, started on the owner's word; its worktree was cut from `main`, so the orchestrator told it to cut its branches from `origin/develop`
+- **Usage before:** 5-hour 9% (resets 2026-12-12T11:39:59Z) · weekly 69% (resets 2026-12-15T06:59:59Z)
+
+### 2026-12-12 14:02 — step 4 ended: done
+- **Usage after:** 5-hour 27% (resets 2026-12-12T16:40:00Z) · weekly 85% (resets 2026-12-15T07:00:00Z) · **Used:** weekly +16% against 7.5% (9% with the safety factor), over twice the estimate; the 5-hour window reset during the step, so its part counts for nothing; worker context 77%
+- **Report:** 11.1–11.6 merged (#239–#244), CI green on each; deviations: the outlets found by runs and their feed discovery go to 11.11 (record 0002 puts them in the library module), the fixed items of both kinds wait for 11.10's guarded data requests, the post's dates are read in Kyiv time and a bot in English skips the language check, the end-to-end spec of a bot's run sits in the runner's test job; `harness branch update` brought 12 stale copies of moved files into `develop` with #243, removed by #244
+
+### 2026-12-12 14:02 — decision D2: sign-in before 12.1
+- **Options:** users' access tokens from `API_ACCESS_TOKENS` behind the `Authenticator` port, a user's record made at the first request, 12.1 swapping the adapter; open routes until 12.1; bring 12.1 forward
+- **Own analysis:** the report was read whole before this entry, so the worker's pick was seen; the plan puts sign-up in step 7 (12.1, 12.2 stops for the owner), and nothing of 0.2.0 deploys before its final cut; a port keeps the swap to one adapter, and open routes would leave the runs and the keys without an owner
+- **Choice:** the access tokens, as built; 12.1 removes the adapter and `API_ACCESS_TOKENS` (carried to step 7) · **Decided by:** orchestrator (review later)
+
+### 2026-12-12 14:02 — decision D1: the worker's local choices
+- **Choice:** kept: auto-pause after 3 failed scheduled runs in a row (`PAUSE_AFTER_FAILED_RUNS`, Q21 names no number); `RUNS_PER_24_HOURS=5` until 12.4, with the user's and the bot's rows locked instead of a fixed job id; the end-to-end spec in the runner's test job; the bot's answer gains `tokens` and `pauseReason` and new error codes, additions to a contract not yet released, not a change of its meaning · **Decided by:** orchestrator
+
+### 2026-12-12 14:02 — decision D2: the scope moved by step 4
+- **Options:** accept the moves to 11.10 and 11.11 and the gaps as recorded work; send step 4's worker back to finish them
+- **Own analysis:** 11.10 and 11.11 are both in step 5, so the outlets, the feed discovery and the fixed items stay in the same release; the post's dates in Kyiv time go against the product's publishing rules (the bot's time zone, `docs/product/publishing.md`), and `.nvmrc` and `engines` still say Node 22 while the step's code and its pre-push gate need Node 24.7 or later; the language packs stay where record 0002 puts them
+- **Choice:** accept the moves; step 5's worker fills both kinds of fixed items in 11.10's writing stage, and files two issues by the procedure `change-plan` before its tasks: the post's dates in the bot's time zone, and the Node version of `.nvmrc` and `engines` · **Decided by:** orchestrator (review later)
+
+### 2026-12-12 14:02 — decision D2: the worker's recommendations
+- **Choice:** the defect of `harness branch update` (it keeps the upper branch's side only on a conflict, so a file the lower branch moved comes back) is a report to the framework, which is the owner's to file; workers check for deletions after each update until it is fixed (carried to step 5's prompt); a Node 24 default on the owner's Mac is the owner's choice · **Decided by:** orchestrator (review later)
+
+### 2026-12-12 14:02 — stop: escalation
+- **Digest:** done: steps 1–4, `0.2.0-dev.1` tagged, phase 11's first half merged; decided alone since the last stop: D2 sign-in before 12.1, D2 the scope moved by step 4, D2 the recommendations (review later), D1 the worker's choices; usage 5-hour 27%, weekly 85% (resets 2026-12-15T07:00Z); step 4 used 16% of the week against 7.5%, over twice its estimate (the procedure run-flow, step 7, stops for the owner); the gate says GO for step 5 at 85% + 4.8%, within 0.2% of the 90% threshold; next: the owner says whether step 5 (11.7–11.11, Opus 5.5 for 11.10 and 11.11) runs now or after the weekly reset, then a fresh worker (step 4's is at 77% of its context)
+
+### 2026-12-12 14:21 — decision D2: step 5 takes the post's time zone and the Node version
+- **Options:** for the post's dates in Kyiv time: a task of phase 11 in step 5, an issue of the queue, or a part of 11.10; for the Node version: an issue now, or one filed by step 5's worker
+- **Own analysis:** the gap is a part of phase 11's exit criteria (a bot's run as the product describes it), not a defect found in use, so it is a task of phase 11, `11.12` (C2, 2 SP, needs 11.5); it touches the writing stage that 11.10 fills the fixed items in, so step 5 runs it before 11.10; the Node version is a defect of the checkout's tooling, so an issue, `I-39` (C1, 1 SP), first in step 5, because the step's own gate needs Node 24.7
+- **Choice:** step 5 is `I-39`, `11.7`, `11.8`, `11.9`, `11.12`, `11.10`, `11.11` (19 SP, 4.8%); this replaces the two issues that the decision of 14:02 gave step 5's worker to file; phase 11 is 48 SP; `0.2.0-dev.2` holds phase 11 and `I-39` · **Decided by:** the owner ("add this issue to the scope of step 5 or find more appropriate place for it"), the place by the orchestrator
+
+### 2026-12-12 14:21 — decision D4: the defect of `harness branch update` reported to the framework
+- **Choice:** filed as [AndLD/harness-framework#273](https://github.com/AndLD/harness-framework/issues/273) with its reproduction and a possible fix; Node 24 is the default of nvm on the owner's Mac · **Decided by:** the owner
+
+### 2026-12-12 15:01 — decision D0: the VM's clone takes the new address after `0.2.0` deploys
+- **Choice:** after the merge of `0.2.0` into `main` has deployed (step 16), the orchestrator runs I-41: the VM's clone is pointed at `AndLD/quaerentor-flow`. Doing it earlier would stop that deployment at the pull, because the VM still runs 0.1.1's `update.sh` · **Decided by:** the owner ("After next deploy")
+
+### 2026-12-12 15:03 — running
+- **Orchestrator:** the same desktop-app session, continued by the owner ("Continue flow 2: complete steps 5 and 6 and stop") · **Mode:** seamless · **Steps:** 5 and 6, then stop
+- **Usage:** 5-hour 39% (resets 2026-12-12T16:40Z) · weekly 86% (resets 2026-12-15T07:00Z)
+
+### 2026-12-12 15:03 — decision D0: steps 5 and 6 run past the weekly threshold, by the owner's instruction
+- **Options:** stop for the weekly reset (the gate says STOP for step 5: 86% + 5.8% passes 90%, and the reset is 3958 minutes away, beyond the 300 to wait); run steps 5 and 6 now
+- **Own analysis:** the owner was told at the 14:02 stop that step 4 used more than twice its estimate and that step 5 could take the week past 90%, and then named steps 5 and 6; by step 4's measure (0.53% of the week a point on Opus, 0.17% on Sonnet in step 2) step 5 takes about 7% with the split below, so the week ends near 94%
+- **Choice:** run steps 5 and 6, then stop · **Decided by:** the owner
+
+### 2026-12-12 15:03 — decision D2: step 5's worker on Opus 5.5, its C1 and C2 tasks by a Sonnet 5.5 subagent
+- **Options:** one worker on Opus for every task; one on Sonnet for every task; two workers one after the other; one Opus worker handing the C1 and C2 tasks to a Sonnet subagent
+- **Own analysis:** the step's column names Sonnet 5.5 with Opus 5.5 for the C3 tasks, and a session runs one model; 11.10 (the guards against server-side request forgery) and 11.11 are C3 and stay on Opus; the five others (9 SP) cost about a third as much on Sonnet; two workers would need a second start from an automated turn, which the app may refuse
+- **Choice:** one Opus worker; I-39, 11.7, 11.8, 11.9 and 11.12 go to a Sonnet subagent one at a time, reviewed by the worker · **Decided by:** orchestrator (review later)
+
+### 2026-12-12 15:03 — step 5 started
+- **Executor:** session · **Worker:** local_691cfcf6-b290-4d6f-b5e6-7b0409a0d035 · **Account:** andrey.larionov.me@gmail.com · **Model:** Opus 5.5, with Sonnet 5.5 subagents for the C1 and C2 tasks · **Permissions:** auto · **Estimate:** 19 SP, 4.8% (gate STOP, started by the owner's decision above); cold start; the prompt of `harness flow prompt 2 5` with the orchestrator's notes: branches from `origin/develop` on Node 24, the model split, 11.10 fills both kinds of fixed items, a check for restored files after each `harness branch update` (AndLD/harness-framework#273)
+- **Usage before:** 5-hour 39% (resets 2026-12-12T16:40:00Z) · weekly 86% (resets 2026-12-15T07:00:00Z)
+
+### 2026-12-12 16:25 — step 5 ended: partial
+- **Usage after:** 5-hour 92% (resets 2026-12-12T16:40:00Z) · weekly 93% (resets 2026-12-15T07:00:00Z) · **Used:** 5-hour +53% against 34.2% (34.6% at the gate), weekly +7% against 4.8%, both under twice the estimate, with 11.11 not built; worker context 32%
+- **Report:** I-39, 11.7, 11.8, 11.12 merged (#250, #252, #253, #255); 11.9 (#254) and 11.10 (#256) on auto-merge, CI running; 11.11 not started, the usage left would not hold a C3 task of 5 SP. Deviations: in 11.10 a writing stage retried after the model's outage fills the fixed items again, so a user's request may be sent twice in that run; 11.8 verified on a fixture, not on a real export of 0.1.0, and it leaves the outlets and the feeds' states to 11.11. The update-branches workflow's merge commits left #250, #252 and #254 blocked until the worker pushed a commit of its own
+
+### 2026-12-12 16:25 — decision D1: the worker's choices in step 5
+- **Choice:** kept: 11.9 keeps the image of 0.1.0, its Dockerfile and the CI jobs of `packages/bot` until 16.5, since production runs 0.1.0 (record 0002); 11.10's request gains `headers` and `secretHeaders` (encrypted in `request_secrets`) and a field `selector` beside `path`, while 0.1.0's `timeoutMs` and `retries` are accepted and no longer read (the guards fix 10 s and no retry), additions to a contract not yet released; the test of a request and its secrets get their route with 12.14; a bot's runner group is set in the store until the admin area of phase 12, and a run keeps the group it started in; 11.8 reads a `mongoexport` and the files of 0.1.0, not MongoDB (the lint bans the driver), idempotent by UUIDv5 · **Decided by:** orchestrator
+
+### 2026-12-12 16:25 — decision D2: the deviations of step 5
+- **Options:** for the request sent twice on a retried writing stage: an issue now, a part of 11.11, or nothing until phase 12; for 11.8 on a fixture only: a run on a real export before `0.2.0`, or none
+- **Own analysis:** a user's request sent twice can spend a user's quota at their API, so it is a defect to fix before users have requests, not a part of 11.11's library; the migration is run on the VM's data at `0.2.0`'s deployment, so a dry run on a real export belongs before that cut
+- **Choice:** the worker files the double request as an issue (procedure `change-plan`) when it continues; the dry run of 11.8 on a real export of 0.1.0 is carried to step 16, before the final cut · **Decided by:** orchestrator (review later)
+
+### 2026-12-12 16:25 — decision D2: the worker's recommendations
+- **Choice:** the blocked pull requests after the update-branches workflow's merge commits, and the secret `AUTO_MERGE_TOKEN` the worker names, are the owner's (the repository's settings and secrets); `harness branch update --previous origin/<branch>` doubling the prefix is a report to the framework, the owner's to file; workers name the branch without `origin/` meanwhile · **Decided by:** orchestrator (review later)
+
+### 2026-12-12 16:25 — decision D0: step 5 continues once in its session after the 5-hour reset
+- **Options:** continue the worker for 11.11 after the reset at 16:40Z; move 11.11 to a later version and cut `0.2.0-dev.2` without it; stop for the weekly reset
+- **Own analysis:** the owner named steps 5 and 6; a partial step is continued once in its session (the procedure run-flow, step 7); the worker is at 32% of its context, on the step's model for 11.11; by step 4's measure 11.11 takes about 2.7% of the week and the cut about 1%, so the week ends near 97%
+- **Choice:** wait for the 5-hour reset, continue the worker for 11.11 and the issue above, then step 6 · **Decided by:** orchestrator, under the owner's instruction
+
+### 2026-12-12 19:00 — step 5 ended: done
+- **Usage after:** 5-hour 24% (resets 2026-12-12T21:40:00Z) · weekly 97% (resets 2026-12-15T07:00:00Z) · **Used:** weekly +11% in all against 4.8% (+7% before the 5-hour reset, +4% after it), over twice the estimate, run on by the owner's instruction of steps 5 and 6; the 5-hour part: +53% before the reset, +24% after; worker context 39%
+- **Report:** every id built: I-39, 11.7, 11.8, 11.12, 11.10 merged (#250, #252, #253, #255, #256), I-42 filed (#258), 11.9 (#254) and 11.11 (#259) on auto-merge; the worker unblocks them after the update-branches workflow's merge commits and closes phase 11. Deviations: 11.11 did not build the outlets that runs find and their feed discovery (0.1.0's 8.5 and 8.8, moved from 11.4), so 11.8 migrates no outlets; notifications of a review or a dead feed are left to 15.1
+
+### 2026-12-12 19:00 — decision D1: the worker's choices in 11.11
+- **Choice:** kept: a feed must be HTTPS (it is read by the guarded requests of 11.10); a public address is one entry of the library for every user who adds it; a source is suggested to others after 3 bots use it; 11.10 and 11.11 have no routes yet, which 12.14, phase 12's bot editor and 13.10 and 13.13 add · **Decided by:** orchestrator
+
+### 2026-12-12 19:00 — decision D2: the outlets of the runs and I-42 in a new step 8b
+- **Options:** a task of phase 11 before the cut of `0.2.0-dev.2`; an issue in step 8 with phase 12's second half; an issue in a step of its own before the cut of `0.2.0-dev.3`
+- **Own analysis:** a development version is a checkpoint, and phase 11's other exit criteria hold, so `0.2.0-dev.2` need not wait; step 8 with I-43 and I-42 (40 SP, 72% of a 5-hour window, 86.4% with the safety factor) would not fit an empty window; I-42 must be fixed before users send data requests, whose route 12.14 adds in step 8; both are runner work, unrelated to phase 12
+- **Choice:** I-43 (C3, 5 SP) filed for the outlets and their feeds; step 8b, `I-43` and `I-42` (7 SP, 1.8%), after step 8 and before the cut of `0.2.0-dev.3`, which holds them; phase 11 closes citing I-43 · **Decided by:** orchestrator (review later)
+
+### 2026-12-12 19:00 — decision D2: the worker's recommendations of step 5
+- **Choice:** the update-branches workflow's blocks, and `AUTO_MERGE_TOKEN`, stay the owner's (logged before); the outlets became I-43 above; step 6 runs now, by the owner's instruction, not after the weekly reset as the worker suggests: a cut took 1% of the week in step 3 · **Decided by:** orchestrator
+
+### 2026-12-12 19:00 — decision D0: no escalation stop before step 6
+- **Own analysis:** step 5 used more than twice its estimate of the week, which stops a flow for the owner (the procedure run-flow, step 7); the owner, told at the stop of 14:02 that steps run over and that the week would pass 90%, named steps 5 and 6; step 6, a cut, took 1% of the week in step 3, so the week ends near 98%
+- **Choice:** run step 6, then stop as the owner said · **Decided by:** the owner's instruction

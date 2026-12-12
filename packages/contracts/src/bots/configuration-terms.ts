@@ -1,0 +1,93 @@
+// The typed constants of a bot's configuration, as the owner-edited files of 0.1.0 named them (packages/bot/src/domain), shared by the API's
+// validation, the web's forms and the runner's stages.
+
+/** The languages a bot writes its post in (the product's bots, Language). */
+export const BOT_LANGUAGE = { Ukrainian: 'uk', English: 'en' } as const
+export type BotLanguage = (typeof BOT_LANGUAGE)[keyof typeof BOT_LANGUAGE]
+
+/** The social networks a destination publishes to; Telegram now, others later. */
+export const NETWORK = { Telegram: 'telegram' } as const
+export type Network = (typeof NETWORK)[keyof typeof NETWORK]
+
+/** The kinds of the sources of the search (task 8.1 of 0.1.0). */
+export const SOURCE_KIND = { Tavily: 'tavily', GoogleNewsRss: 'google-news-rss', Rss: 'rss' } as const
+export type SourceKind = (typeof SOURCE_KIND)[keyof typeof SOURCE_KIND]
+
+/** The formatting of a line of a post. */
+export const TEXT_STYLE = {
+  Plain: 'plain',
+  Bold: 'bold',
+  Italic: 'italic',
+  Underline: 'underline',
+  /** Hidden until the reader taps it (Telegram's spoiler). */
+  Spoiler: 'spoiler'
+} as const
+export type TextStyle = (typeof TEXT_STYLE)[keyof typeof TEXT_STYLE]
+
+/** The kinds of media a post may carry, sent before its text. */
+export const MEDIA_KIND = { Photo: 'photo', Video: 'video' } as const
+export type MediaKind = (typeof MEDIA_KIND)[keyof typeof MEDIA_KIND]
+
+/** The kinds of a fixed item: filled by a request to an outside API, or from a search. */
+export const FIXED_ITEM_KIND = { Api: 'api', Search: 'search' } as const
+export type FixedItemKind = (typeof FIXED_ITEM_KIND)[keyof typeof FIXED_ITEM_KIND]
+
+/** The types of a fixed item's field. */
+export const FIELD_TYPE = { Number: 'number', Text: 'text', Date: 'date' } as const
+export type FieldType = (typeof FIELD_TYPE)[keyof typeof FIELD_TYPE]
+
+/** The methods of a fixed item's request. */
+export const API_METHOD = { Get: 'GET', Post: 'POST' } as const
+export type ApiMethod = (typeof API_METHOD)[keyof typeof API_METHOD]
+
+/** How a field's value is highlighted in the post. */
+export const HIGHLIGHT_KIND = { Number: 'number', Date: 'date' } as const
+export type HighlightKind = (typeof HIGHLIGHT_KIND)[keyof typeof HIGHLIGHT_KIND]
+
+/** The days of the week a fixed item is filled on. */
+export const WEEKDAY = {
+  Monday: 'mon',
+  Tuesday: 'tue',
+  Wednesday: 'wed',
+  Thursday: 'thu',
+  Friday: 'fri',
+  Saturday: 'sat',
+  Sunday: 'sun'
+} as const
+export type Weekday = (typeof WEEKDAY)[keyof typeof WEEKDAY]
+
+/** The placeholders a line of the template may hold, written `{name}`. */
+export const TEMPLATE_PLACEHOLDER = {
+  Date: 'date',
+  Weekday: 'weekday',
+  FromTime: 'fromTime',
+  FromDate: 'fromDate',
+  Since: 'since',
+  Until: 'until',
+  Generated: 'generated',
+  Time: 'time',
+  PartOfDay: 'partOfDay',
+  Name: 'name',
+  Icon: 'icon',
+  Note: 'note',
+  Emoji: 'emoji',
+  Title: 'title',
+  Source: 'source',
+  Summary: 'summary'
+} as const
+export type TemplatePlaceholder = (typeof TEMPLATE_PLACEHOLDER)[keyof typeof TEMPLATE_PLACEHOLDER]
+
+/** The longest query the search takes, in characters (Tavily's limit). */
+export const MAX_SEARCH_QUERY_LENGTH = 400
+
+/** The most queries of one topic (the product's bots, The configuration). */
+export const MAX_QUERIES_OF_A_TOPIC = 5
+
+/** The least time between two scheduled runs of a bot, in minutes (the product's bots, The runs). */
+export const MIN_MINUTES_BETWEEN_RUNS = 120
+
+/** The placeholders that a text holds, in order, known or not. */
+export function placeholdersOf(text: string): string[] {
+  // Split by a pattern with one group, the text alternates with the group's matches: the odd elements are the placeholders
+  return text.split(/\{([^{}]*)\}/).filter((_part, index) => index % 2 === 1)
+}

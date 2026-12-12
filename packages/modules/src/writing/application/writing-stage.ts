@@ -1,0 +1,257 @@
+import { API_KEY_PROVIDER, BOT_LANGUAGE, type BotConfiguration } from '@news-bot/contracts'
+import {
+  type Clock,
+  type Logger,
+  PassingFailure,
+  RUN_STATE,
+  secretCleaner,
+  STAGE,
+  type TimeWindow
+} from '@news-bot/kernel'
+import type { UserKeys } from '../../accounts/index.js'
+import type { Bots } from '../../bots/index.js'
+import type { Runs } from '../../runs/index.js'
+import { composeDigest, type Digest, withItems, withoutItems } from '../domain/digest.js'
+import { ukrainianRules } from '../domain/language-pack.js'
+import { LanguageVerdict } from '../domain/language-verdict.js'
+import { takeNewsItem } from '../domain/news-item.js'
+import type { PostTemplate } from '../domain/post-template.js'
+import { NO_WRITING, type PostWriting } from '../domain/post-writing.js'
+import { renderPost } from '../domain/render-post.js'
+import { withFixedItemSubjects } from '../domain/search-criteria.js'
+import { FixedItemKind } from '../domain/fixed-item.js'
+import {
+  FillFixedItems,
+  type FixedItemHeaders,
+  type FixedItemRequests,
+  type FixedItemSearch
+} from './fixed-items/fill-fixed-items.js'
+import { fixedItemsOf } from './fixed-items/fixed-items-of.js'
+import { DeduplicateEvents } from './deduplication/deduplicate-events.js'
+import { DropKnownLinks } from './deduplication/drop-known-links.js'
+import { CheckPostLanguage, type LanguageCheck } from './language/check-post-language.js'
+import { LanguageModelFailed } from './language-model-failed.js'
+import type { LanguageModel } from './language-model.js'
+import { LanguageModelUnavailable } from './language-model-unavailable.js'
+import type { LanguageModels } from './language-models.js'
+import type { NewsItemStore } from './news-item-store.js'
+import { SelectNews } from './selection/select-news.js'
+import { WriteGeneratedText } from './writing/write-generated-text.js'
+import { WritePost } from './writing/write-post.js'
+import { WritingFailed } from './writing-failed.js'
+import type { WrittenPostRepository } from './written-post.js'
+
+/** The token of `WritingStage` among the providers. */
+export const WRITING_STAGE = Symbol('WritingStage')
+
+/** What the writing stage fills the fixed items with (11.10): the guarded data requests, their secret headers, and a bot's sources. */
+export interface FixedItemSources {
+  readonly requests: FixedItemRequests
+  readonly headers: FixedItemHeaders
+  /** The bot's sources for `searches` searches of its fixed items. */
+  searchOf(userId: string, sources: BotConfiguration['sources'], searches: number): Promise<FixedItemSearch>
+}
+
+/** The texts of the footer's line that a new one must not repeat (0.1.0's number). */
+const EARLIER_TEXTS = 30
+
+/**
+ * The second stage of a run (0.1.0's work of the model): the bot's fixed items filled (11.10), the run's candidates without the links the
+ * bot took before, the selection by the
+ * bot's description, topics and excluding groups, the grouping by event against the bot's recent stories, the stories kept, and for each
+ * destination the post written by its template, checked for its language and rendered, kept for the publishing stage. No story ends the run
+ * `rejected`. A model that is unavailable is a passing failure, which the queue's backoff tries again (0.1.0's later tries); a model that
+ * gives no usable answer, or a missing key, fails the run at this stage.
+ */
+export class WritingStage {
+  constructor(
+    private readonly runs: Runs,
+    private readonly bots: Bots,
+    private readonly keys: UserKeys,
+    private readonly models: LanguageModels,
+    private readonly items: NewsItemStore,
+    private readonly posts: WrittenPostRepository,
+    private readonly fixedSources: FixedItemSources,
+    private readonly clock: Clock,
+    private readonly newId: () => string,
+    private readonly log: Logger
+  ) {}
+
+  async handle(runId: string, lastTry: boolean): Promise<void> {
+    const run = await this.runs.begin(runId, STAGE.Writing)
+    if (run === null) return
+    let key: string | null = null
+    try {
+      const configuration = await this.bots.configurationOf(run.botId, run.botVersion)
+      if (configuration === null || run.timeWindow === undefined)
+        throw new WritingFailed('the run has no configuration or window')
+      key = await this.keys.keyOf(run.userId, API_KEY_PROVIDER.Gemini)
+      if (key === null) throw new WritingFailed("the bot's user has no key of Gemini")
+      const model = this.models.modelOf(key)
+      const digest = await this.takeStories(
+        model,
+        { botId: run.botId, userId: run.userId, runId },
+        configuration,
+        run.timeWindow
+      )
+      if (digest === undefined) {
+        await this.runs.complete(runId, STAGE.Writing, RUN_STATE.Rejected)
+        return
+      }
+      for (const destination of configuration.destinations) {
+        await this.write(model, { runId, botId: run.botId, destinationId: destination.id }, digest, {
+          template: destination.template,
+          window: run.timeWindow,
+          configuration
+        })
+      }
+      await this.runs.complete(runId, STAGE.Writing)
+    } catch (error) {
+      const clean = secretCleaner(key === null ? [] : [key])
+      const passing =
+        error instanceof LanguageModelUnavailable ||
+        !(error instanceof WritingFailed || error instanceof LanguageModelFailed)
+      if (passing && !lastTry) throw new PassingFailure(clean(String(error)))
+      await this.runs.fail(runId, STAGE.Writing, clean(error instanceof WritingFailed ? error.reason : String(error)))
+    }
+  }
+
+  /** The stories the run takes, kept, and the digest of the bot's topics they make; none when the run takes no story. */
+  private async takeStories(
+    model: LanguageModel,
+    { botId, userId, runId }: { readonly botId: string; readonly userId: string; readonly runId: string },
+    configuration: BotConfiguration,
+    window: TimeWindow
+  ): Promise<Digest | undefined> {
+    const items = fixedItemsOf(configuration)
+    const searches = items.filter((item) => item.kind === FixedItemKind.Search).length
+    const fixed = await new FillFixedItems(this.fixedSources.requests, this.fixedSources.headers, model, this.log).fill(
+      items,
+      {
+        botId,
+        at: this.clock.now(),
+        timeZone: configuration.timeZone,
+        search: () => this.fixedSources.searchOf(userId, configuration.sources, searches)
+      }
+    )
+    const stored = this.items.forRun(botId, runId)
+    const candidates = (await this.runs.candidatesOf(runId)).map(
+      ({ title, link, source, summary, publishedAt, foundBy }) => ({
+        title,
+        link,
+        source,
+        summary,
+        publishedAt,
+        foundBy
+      })
+    )
+    const unknown = await new DropKnownLinks(stored).drop(candidates)
+    const { description, include, exclude } = configuration
+    const criteria = withFixedItemSubjects({ scope: description, include, exclude }, fixed.filled)
+    const selection = await new SelectNews(model, this.log).select(unknown, criteria)
+    const stories = await new DeduplicateEvents(model, stored, this.log).deduplicate(selection.kept, window)
+    const taken = stories.map((story) =>
+      takeNewsItem({
+        id: this.newId(),
+        runId,
+        ...story.candidate,
+        placement: story.placement,
+        importance: story.importance
+      })
+    )
+    await stored.addRun(taken)
+    return composeDigest(taken, configuration.topics, configuration.itemLimit, fixed.filled)
+  }
+
+  /** The post of one destination: written by its template, checked for its language, rendered and kept. */
+  private async write(
+    model: LanguageModel,
+    at: { readonly runId: string; readonly botId: string; readonly destinationId: string },
+    digest: Digest,
+    { template, window, configuration }: { template: PostTemplate; window: TimeWindow; configuration: BotConfiguration }
+  ): Promise<void> {
+    const now = this.clock.now()
+    const writing = await this.writePost(model, digest, template)
+    const earlier = {
+      lastGeneratedTexts: (count: number) =>
+        this.posts.lastGeneratedTexts(at.botId, at.destinationId, Math.min(count, EARLIER_TEXTS))
+    }
+    const generated = await new WriteGeneratedText(model, earlier).write(template, now, configuration.timeZone)
+    const generatedText = generated !== undefined && 'text' in generated ? generated.text : undefined
+    const checked = await this.check(model, at.runId, digest, template, configuration, {
+      summary: writing.summary?.text,
+      generatedText
+    })
+    if (checked.verdict === LanguageVerdict.Rejected) {
+      this.log.warn(
+        { runId: at.runId, destinationId: at.destinationId, reason: checked.reason },
+        'the post of a destination was rejected'
+      )
+      return
+    }
+    const shown = withItems(withoutItems(digest, new Set(checked.leftOut)), checked.items)
+    const rendered = renderPost(
+      shown,
+      template,
+      { at: now, window, timeZone: configuration.timeZone },
+      {
+        items: writing.items,
+        ...(writing.summary !== undefined &&
+          checked.summary !== undefined && { summary: { ...writing.summary, text: checked.summary } }),
+        ...(checked.generatedText !== undefined && { generatedText: checked.generatedText })
+      }
+    )
+    await this.posts.save({
+      ...at,
+      blocks: rendered.blocks,
+      ...(rendered.media && { media: rendered.media }),
+      ...(checked.generatedText !== undefined && { generatedText: checked.generatedText }),
+      createdAt: now
+    })
+  }
+
+  /** What the model writes of a post; a model that gives no usable answer leaves the post without it (0.1.0's rule). */
+  private async writePost(model: LanguageModel, digest: Digest, template: PostTemplate): Promise<PostWriting> {
+    try {
+      return await new WritePost(model, this.log).write(digest, template)
+    } catch (error) {
+      if (!(error instanceof LanguageModelFailed) || error instanceof LanguageModelUnavailable) throw error
+      this.log.warn({ reason: error.message }, 'the post is written without what the model writes')
+      return NO_WRITING
+    }
+  }
+
+  /** The language check of a bot that writes in Ukrainian; a bot in English has its post as written (the language packs are in the backlog). */
+  private check(
+    model: LanguageModel,
+    runId: string,
+    digest: Digest,
+    template: PostTemplate,
+    configuration: BotConfiguration,
+    written: { readonly summary?: string | undefined; readonly generatedText?: string | undefined }
+  ): Promise<LanguageCheck> {
+    if (configuration.language !== BOT_LANGUAGE.Ukrainian) {
+      return Promise.resolve({
+        verdict: LanguageVerdict.Passed,
+        items: digest.listed,
+        leftOut: [],
+        ...defined(written)
+      })
+    }
+    return new CheckPostLanguage(model, ukrainianRules(configuration.languageNotes), this.log).check(
+      runId,
+      digest.listed,
+      template,
+      written
+    )
+  }
+}
+
+/** The texts that are set. */
+const defined = (written: {
+  readonly summary?: string | undefined
+  readonly generatedText?: string | undefined
+}): { summary?: string; generatedText?: string } => ({
+  ...(written.summary !== undefined && { summary: written.summary }),
+  ...(written.generatedText !== undefined && { generatedText: written.generatedText })
+})

@@ -1,0 +1,55 @@
+import { MAINTENANCE_TASK, maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@news-bot/contracts'
+import { type Clock, type JobQueue, STAGE } from '@news-bot/kernel'
+import type { BotOwner } from '../../bots/index.js'
+import { type Runs, STAGE_RETRY } from '../../runs/index.js'
+
+/** The token of `Publications` among the providers. */
+export const PUBLICATIONS = Symbol('Publications')
+
+/** The pass of the retention: once an hour (0.1.0's retention job). */
+const RETENTION_SCHEDULE = { cron: '0 * * * *', timeZone: 'UTC' }
+
+/**
+ * The API's side of the posts: a user's resend and take-down of a run's posts become jobs of the runner, which alone opens the bot's token
+ * (record 0008), and the pass of the retention is scheduled.
+ */
+export class Publications {
+  constructor(
+    private readonly runs: Runs,
+    private readonly queue: JobQueue,
+    private readonly clock: Clock
+  ) {}
+
+  /** Sends again what a run's posts did not deliver; false when the run is not of the user's bot. */
+  resend(owner: BotOwner, botId: string, runId: string): Promise<boolean> {
+    return this.queueAction(owner, botId, runId, PUBLISHING_ACTION.Resend)
+  }
+
+  /** Takes a run's posts down from their channels; false when the run is not of the user's bot. */
+  takeDown(owner: BotOwner, botId: string, runId: string): Promise<boolean> {
+    return this.queueAction(owner, botId, runId, PUBLISHING_ACTION.TakeDown)
+  }
+
+  /** The repeated job of the retention, which the API keeps in the queue at its start (record 0004: a lost Redis is a restart). */
+  scheduleMaintenance(): Promise<void> {
+    return this.queue.schedule(maintenanceQueue, MAINTENANCE_TASK.Retention, RETENTION_SCHEDULE, {
+      task: MAINTENANCE_TASK.Retention
+    })
+  }
+
+  private async queueAction(
+    owner: BotOwner,
+    botId: string,
+    runId: string,
+    action: typeof PUBLISHING_ACTION.Resend | typeof PUBLISHING_ACTION.TakeDown
+  ): Promise<boolean> {
+    const run = await this.runs.ofBot(owner, botId, runId)
+    if (run === null) return false
+    await this.queue.send(
+      stageQueue(STAGE.Publishing, run.runnerGroup),
+      { runId, action },
+      { id: `${runId}-${action}-${String(this.clock.now().getTime())}`, retry: STAGE_RETRY[STAGE.Publishing] }
+    )
+    return true
+  }
+}

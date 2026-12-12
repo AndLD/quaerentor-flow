@@ -1,0 +1,76 @@
+import {
+  ConflictException,
+  Controller,
+  Get,
+  HttpCode,
+  HttpException,
+  HttpStatus,
+  Inject,
+  NotFoundException,
+  Param,
+  Post,
+  UseGuards
+} from '@nestjs/common'
+import { API_ERROR_CODE, type Run, type RunList } from '@news-bot/contracts'
+import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
+import { type Answer } from '../../nest/index.js'
+import { RUNS, type Runs } from '../application/runs.js'
+import { RUN_FAILURE, type RunFailure, type StoredRun } from '../application/stored-run.js'
+
+/** A run as the API answers it. */
+export function runAnswerOf(run: StoredRun): Run {
+  const { id, botId, trigger, state, botVersion, skipReason, timeWindow, stages, createdAt, updatedAt } = run
+  return {
+    id,
+    botId,
+    trigger,
+    state,
+    botVersion,
+    ...(skipReason && { skipReason }),
+    ...(timeWindow && { timeWindow: { from: timeWindow.from.toISOString(), to: timeWindow.to.toISOString() } }),
+    stages,
+    createdAt: createdAt.toISOString(),
+    updatedAt: updatedAt.toISOString()
+  }
+}
+
+/** The HTTP error of a run that did not start, with the code the pages tell the user by. */
+function refusal(failure: RunFailure): HttpException {
+  switch (failure) {
+    case RUN_FAILURE.Limit:
+      return new HttpException(
+        { code: API_ERROR_CODE.RunLimit, message: 'The runs of the last 24 hours are used up' },
+        HttpStatus.TOO_MANY_REQUESTS
+      )
+    case RUN_FAILURE.Running:
+      return new ConflictException({ code: API_ERROR_CODE.RunInProgress, message: 'The bot is running a run already' })
+    case RUN_FAILURE.Paused:
+      return new ConflictException({ code: API_ERROR_CODE.BotPaused, message: 'The bot is paused' })
+    default:
+      return new NotFoundException('No such bot')
+  }
+}
+
+/** A bot's runs (the routes `startRun` and `listRuns` of the contracts). */
+@Controller('bots/:botId/runs')
+@UseGuards(SignedIn)
+export class RunsController {
+  constructor(@Inject(RUNS) private readonly runs: Runs) {}
+
+  @Post()
+  @HttpCode(200)
+  start(@CurrentUser() user: User, @Param('botId') botId: string): Answer<Run> {
+    return this.runs.runNow(user, botId).then((result) => {
+      if (!result.ok) throw refusal(result.error)
+      return runAnswerOf(result.value)
+    })
+  }
+
+  @Get()
+  list(@CurrentUser() user: User, @Param('botId') botId: string): Answer<RunList> {
+    return this.runs.list(user, botId).then((result) => {
+      if (!result.ok) throw refusal(result.error)
+      return { runs: result.value.map(runAnswerOf) }
+    })
+  }
+}

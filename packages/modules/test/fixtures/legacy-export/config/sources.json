@@ -1,0 +1,78 @@
+{
+  "sources": [
+    {
+      "id": "tavily",
+      "kind": "tavily",
+      "enabled": true,
+      "maxCandidates": 240,
+      "searchesPerRun": 12,
+      "domains": [],
+      "language": {
+        "code": "uk",
+        "strict": true
+      }
+    },
+    {
+      "id": "google-news",
+      "kind": "google-news-rss",
+      "enabled": false,
+      "maxCandidates": 240,
+      "searchesPerRun": 12,
+      "edition": {
+        "hl": "uk",
+        "gl": "UA",
+        "ceid": "UA:uk"
+      }
+    },
+    {
+      "id": "rss",
+      "kind": "rss",
+      "enabled": false,
+      "maxCandidates": 240,
+      "feeds": [
+        {
+          "domain": "pravda.com.ua",
+          "url": "https://www.pravda.com.ua/rss/view_news/"
+        },
+        {
+          "domain": "ukrinform.ua",
+          "url": "https://www.ukrinform.ua/rss/block-lastnews"
+        },
+        {
+          "domain": "sport.ua",
+          "url": "https://sport.ua/uk/rss/all"
+        },
+        {
+          "domain": "glavcom.ua",
+          "url": "https://glavcom.ua/xml/rss.xml"
+        },
+        {
+          "domain": "rbc.ua",
+          "url": "https://www.rbc.ua/static/rss/all.ukr.rss.xml"
+        },
+        {
+          "domain": "sud.ua",
+          "url": "https://sud.ua/rss/rss_news_uk.xml"
+        },
+        {
+          "domain": "tsn.ua",
+          "url": "https://tsn.ua/rss/full.rss"
+        },
+        {
+          "domain": "slovoidilo.ua",
+          "url": "https://www.slovoidilo.ua/rss.xml"
+        },
+        {
+          "domain": "rubryka.com",
+          "url": "https://rubryka.com/feed/"
+        }
+      ]
+    }
+  ],
+  "blocked": [],
+  "outlets": {
+    "minKeptRuns": 3,
+    "maxAdded": 30,
+    "neverAdd": ["ukr.net"]
+  }
+}

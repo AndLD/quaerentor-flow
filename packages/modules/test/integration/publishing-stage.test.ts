@@ -1,0 +1,221 @@
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { PUBLISHING_ACTION } from '@news-bot/contracts'
+import { PostBlockKind, STAGE } from '@news-bot/kernel'
+import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
+import { BotSecrets, Bots, tokenPlace } from '../../src/bots/index.js'
+import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
+import { PrismaDestinationTokenRepository } from '../../src/bots/infrastructure/prisma-destination-token-repository.js'
+import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
+import { createLogger } from '../../src/logging/index.js'
+import { MessageNotSent } from '../../src/publishing/application/network-publisher.js'
+import { PublishingStage } from '../../src/publishing/application/publishing-stage.js'
+import { PrismaDeliveryRepository } from '../../src/publishing/infrastructure/prisma-delivery-repository.js'
+import { TelegramPublisher } from '../../src/publishing/infrastructure/telegram-publisher.js'
+import { InMemoryJobQueue } from '../../src/queue/index.js'
+import { Runs } from '../../src/runs/index.js'
+import { PrismaRunRepository } from '../../src/runs/infrastructure/prisma-run-repository.js'
+import { Writings } from '../../src/writing/application/writings.js'
+import { PrismaWrittenPostRepository } from '../../src/writing/infrastructure/prisma-written-post-repository.js'
+import { FakeCipher } from '../support/fake-cipher.js'
+import { ownerConfiguration } from '../support/owner-configuration.js'
+import { TelegramStub } from '../support/publishing/telegram-stub.js'
+import { createTestDatabase } from './support/test-database.js'
+import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
+
+const ANN = {
+  id: '00000000-0000-4000-8000-00000000000a',
+  language: 'uk',
+  timeZone: 'Europe/Kyiv',
+  createdAt: new Date(0)
+}
+const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
+const TOKEN = '123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw'
+let now = new Date('2026-12-12T10:00:00Z')
+const clock = { now: () => now }
+
+let ids = 0
+const newId = (): string => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`
+
+describe('the publishing stage against the stub of Telegram', () => {
+  const telegram = new TelegramStub()
+  let database: Database
+  let drop: () => Promise<void>
+  let runs: Runs
+  let stage: PublishingStage
+  let posts: PrismaWrittenPostRepository
+
+  /** A run of the bot whose writing ended with a post for its destination. */
+  async function writtenRun(): Promise<string> {
+    const started = await runs.runNow(ANN, BOT_ID)
+    const runId = started.ok ? started.value.id : ''
+    for (const step of [STAGE.Search, STAGE.Writing] as const) {
+      await runs.begin(runId, step)
+      await runs.complete(runId, step)
+    }
+    await posts.save({
+      runId,
+      destinationId: 'main',
+      botId: BOT_ID,
+      blocks: [{ kind: PostBlockKind.Lines, lines: ['<b>Новини</b>', 'Перша'] }],
+      media: { kind: 'photo', url: 'https://example.com/a.jpg' },
+      createdAt: now
+    })
+    return runId
+  }
+
+  beforeAll(async () => {
+    await telegram.start()
+    const test = await createTestDatabase('publishing_stage')
+    drop = test.drop
+    await migrateDatabase(test.url)
+    database = createDatabase(test.url)
+    await new PrismaUserRepository(database).ensure(ANN.id, now)
+    const queue = new InMemoryJobQueue()
+    const bots = new Bots(new PrismaBotRepository(database), new BotSchedules(queue), clock, () => BOT_ID)
+    await bots.create(ANN, {
+      name: 'News',
+      configuration: { ...ownerConfiguration, retention: { enabled: true, days: 3 } }
+    })
+    const tokens = new PrismaDestinationTokenRepository(database)
+    const record = new FakeCipher().encrypt(TOKEN, tokenPlace(BOT_ID, 'main'))
+    await tokens.save({ botId: BOT_ID, destinationId: 'main', record, hint: '…Dsaw', keyId: 'k', at: now })
+    runs = new Runs(new PrismaRunRepository(database), bots, queue, clock, newId, { limit: 50, pauseAfterFailures: 3 })
+    posts = new PrismaWrittenPostRepository(database)
+    stage = new PublishingStage(
+      runs,
+      bots,
+      new BotSecrets(tokens, new MemoryRequestSecrets(), new FakeCipher()),
+      new Writings(posts),
+      new PrismaDeliveryRepository(database),
+      new TelegramPublisher(telegram.url),
+      clock,
+      createLogger({ service: 'runner', level: 'silent' })
+    )
+  })
+
+  afterAll(async () => {
+    await telegram.stop()
+    await database.$disconnect()
+    await drop()
+  })
+
+  it("posts once for a publishing job delivered twice, with the bot's own token, and keeps the ids of its messages", async () => {
+    const runId = await writtenRun()
+
+    await Promise.all([
+      stage.handle(runId, PUBLISHING_ACTION.Publish, false),
+      stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    ])
+
+    expect(telegram.calls.map(({ token, method, body }) => [token, method, body['chat_id']])).toEqual([
+      [TOKEN, 'sendPhoto', '@owner_channel'],
+      [TOKEN, 'sendMessage', '@owner_channel']
+    ])
+    expect(await database.run.findUnique({ where: { id: runId } })).toMatchObject({ state: 'published' })
+    expect(await database.delivery.findMany({ where: { runId } })).toEqual([
+      expect.objectContaining({
+        state: 'delivered',
+        retentionDays: 3,
+        messages: [expect.objectContaining({ id: 101 }), expect.objectContaining({ id: 102 })]
+      })
+    ])
+  })
+
+  it('tries again after a limit of requests, sending only the messages without an id, and deletes the post after its retention', async () => {
+    telegram.calls.length = 0
+    const runId = await writtenRun()
+    telegram.queue({ status: 200, body: { ok: true, result: { message_id: 7 } } })
+    telegram.queue({
+      status: 429,
+      body: { ok: false, error_code: 429, description: 'Too Many Requests', parameters: { retry_after: 2 } }
+    })
+
+    await expect(stage.handle(runId, PUBLISHING_ACTION.Publish, false)).rejects.toMatchObject({ retryAfterMs: 2000 })
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    now = new Date(now.getTime() + 4 * 24 * 3_600_000)
+    expect(await stage.deleteExpired()).toBe(2)
+
+    expect(telegram.calls.map(({ method }) => method)).toEqual([
+      'sendPhoto',
+      'sendMessage',
+      'sendMessage',
+      'deleteMessage',
+      'deleteMessage',
+      'deleteMessage',
+      'deleteMessage'
+    ])
+    expect(await database.delivery.findMany({ where: { runId } })).toEqual([
+      expect.objectContaining({ state: 'deleted' })
+    ])
+
+    const shown = await writtenRun()
+    await stage.handle(shown, PUBLISHING_ACTION.Publish, false)
+    await stage.handle(shown, PUBLISHING_ACTION.TakeDown, false)
+    expect(await database.delivery.findMany({ where: { runId: shown } })).toEqual([
+      expect.objectContaining({ state: 'deleted' })
+    ])
+  })
+
+  it('keeps a delivery with no retention, and its error', async () => {
+    const repository = new PrismaDeliveryRepository(database)
+    const runId = await writtenRun()
+
+    const opened = await repository.open(
+      { runId, destinationId: 'second', botId: BOT_ID, chat: '@c', messages: [] },
+      now
+    )
+    await repository.save({ ...opened, state: 'failed', error: 'the destination has no token' }, now)
+
+    const [saved] = (await repository.ofRun(runId)).filter((delivery) => delivery.destinationId === 'second')
+    expect(saved).toEqual({
+      runId,
+      destinationId: 'second',
+      botId: BOT_ID,
+      chat: '@c',
+      messages: [],
+      state: 'failed',
+      error: 'the destination has no token'
+    })
+  })
+
+  it('takes a message that got no answer in time as one that may have gone out', async () => {
+    const silent = createServer(() => undefined)
+    await new Promise<void>((resolve) => silent.listen(0, '127.0.0.1', resolve))
+    const url = `http://127.0.0.1:${String((silent.address() as AddressInfo).port)}`
+
+    await expect(new TelegramPublisher(url, 50).send(TOKEN, '@c', { kind: 'text', body: 'x' })).rejects.toMatchObject({
+      failure: 'unanswered'
+    })
+    silent.closeAllConnections()
+    silent.close()
+  })
+
+  it("answers Telegram's refusals by their kind, never naming the token, and takes a deleted message as gone", async () => {
+    const publisher = new TelegramPublisher(telegram.url)
+    telegram.queue({ status: 401, body: { ok: false, error_code: 401, description: 'Unauthorized' } })
+    telegram.queue({
+      status: 400,
+      body: { ok: false, error_code: 400, description: 'Bad Request: message to delete not found' }
+    })
+    telegram.queue({ status: 200, body: { ok: true, result: true } })
+    telegram.queue({ status: 403, body: { ok: false } })
+
+    const refused = publisher.send(TOKEN, '@c', { kind: 'text', body: 'x' })
+    await expect(refused).rejects.toMatchObject({
+      failure: 'lasting',
+      message: 'Telegram refused sendMessage: 401 Unauthorized'
+    })
+    await expect(publisher.delete(TOKEN, '@c', 1)).resolves.toBeUndefined()
+    await expect(publisher.send(TOKEN, '@c', { kind: 'video', body: 'https://example.com/v.mp4' })).rejects.toThrow(
+      'Telegram gave no message'
+    )
+    await expect(publisher.delete(TOKEN, '@c', 2)).rejects.toThrow(MessageNotSent)
+    await expect(
+      new TelegramPublisher('http://127.0.0.1:9').send(TOKEN, '@c', { kind: 'text', body: 'x' })
+    ).rejects.toMatchObject({
+      failure: 'passing'
+    })
+  })
+})

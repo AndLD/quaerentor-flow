@@ -1,0 +1,47 @@
+import { STAGE, type Stage } from './job-queue.js'
+
+// The words of a run that the API's answers, the queues' payloads and the runs module share (record 0002, its state machine).
+
+/** The states of a run; a run moves only forward, by a conditional update. */
+export const RUN_STATE = {
+  Queued: 'queued',
+  Searching: 'searching',
+  Writing: 'writing',
+  Publishing: 'publishing',
+  Published: 'published',
+  /** The writing found nothing worth a post. */
+  Rejected: 'rejected',
+  /** The post reached none of its destinations. */
+  NotDelivered: 'not_delivered',
+  Failed: 'failed',
+  Cleared: 'cleared',
+  /** Refused at its start: over the limit, while another run of the bot ran, or for a paused bot. */
+  Skipped: 'skipped'
+} as const
+export type RunState = (typeof RUN_STATE)[keyof typeof RUN_STATE]
+
+/** The states a run ends in. */
+export const FINISHED_RUN_STATES: readonly RunState[] = [
+  RUN_STATE.Published,
+  RUN_STATE.Rejected,
+  RUN_STATE.NotDelivered,
+  RUN_STATE.Failed,
+  RUN_STATE.Cleared,
+  RUN_STATE.Skipped
+]
+
+/** What started a run; all of them count against the limit of runs in 24 hours. */
+export const RUN_TRIGGER = { Scheduled: 'scheduled', Manual: 'manual', Preview: 'preview' } as const
+export type RunTrigger = (typeof RUN_TRIGGER)[keyof typeof RUN_TRIGGER]
+
+/** Why a run was skipped at its start. */
+export const SKIP_REASON = { Limit: 'limit', Running: 'running', Paused: 'paused' } as const
+export type SkipReason = (typeof SKIP_REASON)[keyof typeof SKIP_REASON]
+
+/** The state of one stage of a run. */
+export const STAGE_STATE = { Waiting: 'waiting', Running: 'running', Done: 'done', Failed: 'failed' } as const
+export type StageState = (typeof STAGE_STATE)[keyof typeof STAGE_STATE]
+
+/** The stages a run moves through, in order. */
+export const RUN_STAGES = [STAGE.Search, STAGE.Writing, STAGE.Publishing] as const
+export type RunStage = Exclude<Stage, typeof STAGE.Runs>

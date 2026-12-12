@@ -5,6 +5,10 @@ export const REDACTED = '[redacted]'
 const TOKEN_IN_ADDRESS = /(?<=bot)\d+:[A-Za-z0-9_-]+/g
 /** A Telegram token on its own: the bot's id, a colon and a key of 30 characters or more. */
 const TOKEN = /\d{6,}:[A-Za-z0-9_-]{30,}/g
+/** A key of Google's model (Gemini): AIza and 35 characters; a user's own key (record 0008). */
+const GOOGLE_KEY = /AIza[0-9A-Za-z_-]{35}/g
+/** A key of Tavily's search: tvly- and 20 characters or more. */
+const TAVILY_KEY = /tvly-[A-Za-z0-9_-]{20,}/g
 /** The password of a connection address, up to the last `@` of it; it stops at a quote, so a JSON line stays whole. */
 const ADDRESS_PASSWORD = /((?:postgres(?:ql)?|rediss?|mongodb(?:\+srv)?):\/\/[^:@/\s"\\]*:)[^\s"\\]*@/g
 /** A configured value shorter than this is a placeholder, and replacing it would destroy ordinary text. */
@@ -24,5 +28,7 @@ export function secretCleaner(keys: readonly string[] = []): CleanSecrets {
       .reduce((cleaned, key) => cleaned.split(key).join(REDACTED), text)
       .replace(TOKEN_IN_ADDRESS, REDACTED)
       .replace(TOKEN, REDACTED)
+      .replace(GOOGLE_KEY, REDACTED)
+      .replace(TAVILY_KEY, REDACTED)
       .replace(ADDRESS_PASSWORD, `$1${REDACTED}@`)
 }

@@ -1,0 +1,192 @@
+import { STAGE } from '@news-bot/kernel'
+import { ApiKeys, UserKeys } from '../../src/accounts/index.js'
+import { PrismaApiKeyRepository } from '../../src/accounts/infrastructure/prisma-api-key-repository.js'
+import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
+import { Bots } from '../../src/bots/index.js'
+import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
+import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
+import { createLogger } from '../../src/logging/index.js'
+import { InMemoryJobQueue } from '../../src/queue/index.js'
+import { Runs } from '../../src/runs/index.js'
+import { PrismaRunRepository } from '../../src/runs/infrastructure/prisma-run-repository.js'
+import { WritingStage } from '../../src/writing/application/writing-stage.js'
+import { Writings } from '../../src/writing/application/writings.js'
+import { GeminiModels } from '../../src/writing/infrastructure/gemini-models.js'
+import { PrismaNewsItemStore } from '../../src/writing/infrastructure/prisma-news-item-store.js'
+import { PrismaWrittenPostRepository } from '../../src/writing/infrastructure/prisma-written-post-repository.js'
+import { FakeCipher } from '../support/fake-cipher.js'
+import { ownerConfiguration } from '../support/owner-configuration.js'
+import { createGeminiStub, geminiAnswer, GeminiRoute } from '../support/search/stubs/replay-stub.js'
+import { createTestDatabase } from './support/test-database.js'
+import { NO_FIXED_ITEM_SOURCES } from '../support/writing/fakes/no-fixed-item-sources.js'
+
+const ANN = {
+  id: '00000000-0000-4000-8000-00000000000a',
+  language: 'uk',
+  timeZone: 'Europe/Kyiv',
+  createdAt: new Date(0)
+}
+const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
+const KEY = `AIza${'k'.repeat(35)}`
+let now = new Date('2026-12-12T10:00:00Z')
+const clock = { now: () => now }
+
+let ids = 0
+const newId = (): string => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`
+
+const KEPT = [
+  { items: [{ ref: 'c1', verdict: 'keep', topicId: 'economy', partId: null, importance: 4, excludedGroup: null }] },
+  { events: [{ refs: ['n1'], storedRef: null }] },
+  { items: [{ ref: 'i1', emoji: '💵', numbers: ['15,5'], dates: [] }], summary: null },
+  { text: 'Гарного вам дня' },
+  {
+    texts: [
+      { ref: 't1', problems: [], corrected: null, ukrainian: true },
+      { ref: 't2', problems: [], corrected: null, ukrainian: true }
+    ]
+  }
+]
+
+describe('the writing stage against the stub of the model', () => {
+  const gemini = createGeminiStub()
+  let database: Database
+  let drop: () => Promise<void>
+  let runs: Runs
+  let stage: WritingStage
+  let posts: PrismaWrittenPostRepository
+
+  /** A run of the bot at the writing stage, whose search found the candidate `link`. */
+  async function searchedRun(link: string): Promise<string> {
+    const started = await runs.runNow(ANN, BOT_ID)
+    const runId = started.ok ? started.value.id : ''
+    await runs.begin(runId, STAGE.Search)
+    await runs.recordCandidates(runId, [
+      {
+        topicId: 'economy',
+        query: 'курс',
+        title: 'НБУ зберіг облікову ставку 15,5 %',
+        link,
+        source: 'example.com',
+        summary: 'Ставка — 15,5 %.',
+        publishedAt: new Date(now.getTime() - 3_600_000),
+        foundBy: ['tavily'],
+        fate: 'found'
+      }
+    ])
+    await runs.complete(runId, STAGE.Search)
+    return runId
+  }
+
+  beforeAll(async () => {
+    await gemini.start()
+    const test = await createTestDatabase('writing_stage')
+    drop = test.drop
+    await migrateDatabase(test.url)
+    database = createDatabase(test.url)
+    await new PrismaUserRepository(database).ensure(ANN.id, now)
+    const queue = new InMemoryJobQueue()
+    const bots = new Bots(new PrismaBotRepository(database), new BotSchedules(queue), clock, () => BOT_ID)
+    await bots.create(ANN, { name: 'News', configuration: ownerConfiguration })
+    runs = new Runs(new PrismaRunRepository(database), bots, queue, clock, newId, { limit: 50, pauseAfterFailures: 3 })
+    const keys = new PrismaApiKeyRepository(database)
+    await new ApiKeys(keys, new FakeCipher(), clock).save(ANN.id, 'gemini', KEY)
+    const log = createLogger({ service: 'runner', level: 'silent' })
+    posts = new PrismaWrittenPostRepository(database)
+    stage = new WritingStage(
+      runs,
+      bots,
+      new UserKeys(keys, new FakeCipher()),
+      new GeminiModels({ apiUrl: gemini.url, model: 'gemini-test', fallbackModel: undefined }, log, clock),
+      new PrismaNewsItemStore(database, clock),
+      posts,
+      NO_FIXED_ITEM_SOURCES,
+      clock,
+      newId,
+      log
+    )
+  })
+
+  afterAll(async () => {
+    await gemini.stop()
+    await database.$disconnect()
+    await drop()
+  })
+
+  it("keeps the run's story and the post of its destination, and a later run does not take the same link again", async () => {
+    for (const answer of KEPT) gemini.queueReply(GeminiRoute.GenerateContent, geminiAnswer(answer))
+    const first = await searchedRun('https://example.com/rate')
+
+    await stage.handle(first, false)
+
+    const [post] = await new Writings(posts).postsOf(first)
+    expect(post).toMatchObject({ destinationId: 'main', botId: BOT_ID, generatedText: 'Гарного вам дня' })
+    expect(JSON.stringify(post?.blocks)).toContain('15,5')
+    expect(await database.newsItem.count({ where: { runId: first } })).toBe(1)
+    expect(gemini.requestsOf(GeminiRoute.GenerateContent)[0]?.headers['x-goog-api-key']).toBe(KEY)
+    expect(await posts.lastGeneratedTexts(BOT_ID, 'main', 5)).toEqual(['Гарного вам дня'])
+
+    await database.run.update({ where: { id: first }, data: { state: 'published' } })
+    now = new Date(now.getTime() + 3 * 3_600_000)
+    const second = await searchedRun('https://www.example.com/rate/')
+    await stage.handle(second, false)
+
+    expect(await database.run.findUnique({ where: { id: second } })).toMatchObject({ state: 'rejected' })
+    expect(await new Writings(posts).postsOf(second)).toEqual([])
+  })
+
+  it('asks again for a malformed answer, and fails the stage when every answer is malformed', async () => {
+    await database.run.updateMany({
+      where: { state: { in: ['queued', 'searching', 'writing'] } },
+      data: { state: 'published' }
+    })
+    now = new Date(now.getTime() + 3 * 3_600_000)
+    const runId = await searchedRun('https://example.com/another')
+    const before = gemini.requestsOf(GeminiRoute.GenerateContent).length
+    for (let answer = 0; answer < 10; answer += 1) {
+      gemini.queueReply(GeminiRoute.GenerateContent, geminiAnswer({ items: [{ ref: 'c9', verdict: 'nonsense' }] }))
+    }
+
+    await stage.handle(runId, false)
+
+    expect(gemini.requestsOf(GeminiRoute.GenerateContent).length - before).toBeGreaterThan(1)
+    const run = await database.run.findUnique({ where: { id: runId } })
+    expect(run).toMatchObject({ state: 'failed', stages: { writing: { state: 'failed' } } })
+  })
+
+  it("keeps a story of a topic's part and a post with its media, and reads them back", async () => {
+    const store = new PrismaNewsItemStore(database, clock)
+    const runId = await searchedRun('https://example.com/part')
+    const item = {
+      id: newId(),
+      runId,
+      title: 'Київ',
+      link: 'https://example.com/kyiv',
+      source: 'example.com',
+      summary: 'Місто',
+      publishedAt: now,
+      placement: { topicId: 'local', partId: 'cities' },
+      importance: 3,
+      state: 'taken' as const
+    }
+    await store.forRun(BOT_ID, runId).addRun([item])
+    const later = store.forRun(BOT_ID, newId())
+    await posts.save({
+      runId,
+      destinationId: 'main',
+      botId: BOT_ID,
+      blocks: [],
+      media: { kind: 'photo', url: 'https://example.com/a.jpg' },
+      createdAt: now
+    })
+
+    expect(await later.storedLinks(['example.com/kyiv'])).toEqual(new Set(['example.com/kyiv']))
+    expect((await later.publishedSince(now)).find((story) => story.id === item.id)).toMatchObject({
+      placement: { topicId: 'local', partId: 'cities' },
+      foundBy: []
+    })
+    expect(await posts.ofRun(runId)).toEqual([
+      expect.objectContaining({ media: { kind: 'photo', url: 'https://example.com/a.jpg' } })
+    ])
+  })
+})

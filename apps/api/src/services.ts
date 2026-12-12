@@ -1,0 +1,19 @@
+import type { Clock, JobQueue, SecretEncrypter } from '@news-bot/kernel'
+import type { RunSettings } from '@news-bot/modules/runs'
+import type { Authenticator } from '@news-bot/modules/accounts'
+import type { Database } from '@news-bot/modules/database'
+import type { Readiness } from './readiness.js'
+
+/** What the API's process makes at its start and its modules share. */
+export interface ApiServices {
+  readonly isReady: Readiness
+  readonly database: Database
+  readonly authenticator: Authenticator
+  readonly clock: Clock
+  /** The public key's encrypter of the secrets (record 0008), or null when none is configured: saving a secret is refused then. */
+  readonly encrypter: SecretEncrypter | null
+  /** The address of Telegram's Bot API, which checks a destination's token. */
+  readonly telegramApiUrl: string
+  readonly queue: JobQueue
+  readonly runSettings: RunSettings
+}

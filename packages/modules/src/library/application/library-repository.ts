@@ -1,0 +1,36 @@
+import type { FeedState, LibraryKind, LibraryTags, LibraryVisibility } from '@news-bot/contracts'
+import type { LibraryEntry } from '../domain/library-entry.js'
+
+/** An entry as it is added. */
+export interface NewLibraryEntry {
+  readonly id: string
+  readonly kind: LibraryKind
+  readonly address: string
+  readonly name: string
+  readonly visibility: LibraryVisibility
+  readonly addedBy: string | null
+  readonly at: Date
+}
+
+/** The store of the library. */
+export interface LibraryRepository {
+  /** Adds an entry; a public one of the same kind and address that is already there is given instead, so the library holds one. */
+  add(entry: NewLibraryEntry): Promise<{ readonly entry: LibraryEntry; readonly created: boolean }>
+  get(id: string): Promise<LibraryEntry | null>
+  /** Sets a pending entry approved or rejected; nothing when it is not pending. */
+  review(id: string, verdict: LibraryVisibility, at: Date): Promise<LibraryEntry | null>
+  setTags(id: string, tags: LibraryTags, at: Date): Promise<void>
+  /** Makes `entryIds` the bot's set of entries. */
+  useBy(botId: string, entryIds: readonly string[], at: Date): Promise<void>
+  /** The entries a user added. */
+  addedBy(userId: string): Promise<LibraryEntry[]>
+  /** The entries that may be suggested: approved, or pending and used by at least `bots` bots; the domain's rule decides. */
+  suggestible(bots: number): Promise<LibraryEntry[]>
+  /** The feeds the check reads: every one but the rejected. */
+  feeds(): Promise<LibraryEntry[]>
+  saveCheck(
+    id: string,
+    check: { readonly feedState: FeedState; readonly failedChecks: number },
+    at: Date
+  ): Promise<void>
+}

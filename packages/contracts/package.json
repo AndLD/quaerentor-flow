@@ -23,6 +23,7 @@
     "test:coverage": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --coverage"
   },
   "dependencies": {
+    "@news-bot/kernel": "0.1.0",
     "zod": "^4.6.7"
   }
 }

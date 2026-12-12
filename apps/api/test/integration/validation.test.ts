@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpException, type INestApplication, Module, Po
 import { NestFactory } from '@nestjs/core'
 import { z } from 'zod'
 import { configureApp } from '../../src/create-app.js'
-import { ZodValidationPipe } from '../../src/http/zod-validation.pipe.js'
+import { ZodValidationPipe } from '@news-bot/modules/nest'
 
 const bodySchema = z.object({ name: z.string().min(1) })
 

@@ -1,0 +1,102 @@
+import { botConfigurationSchema, type BotConfiguration, NETWORK, BOT_LANGUAGE } from '@news-bot/contracts'
+import { z } from 'zod'
+import type { LegacyData } from '../domain/legacy-data.js'
+
+/** The bot keeps the time zone of 0.1.0, which wrote every date of a post in Kyiv time, so its posts do not change. */
+export const LEGACY_TIME_ZONE = 'Europe/Kyiv'
+
+/** The defaults of 0.1.0's environment variables that the configuration takes. */
+const DEFAULT_SCHEDULE = ['07:00', '16:00']
+const DEFAULT_LOOK_BACK_HOURS = 24
+const DEFAULT_NEWS_LIMIT = 30
+const DEFAULT_RETENTION_DAYS = 3
+
+/** The data of 0.1.0 cannot be a bot of the service: what is wrong, and where. */
+export class LegacyConfigurationInvalid extends Error {
+  constructor(readonly problems: readonly string[]) {
+    super(`The configuration of 0.1.0 is not a bot's configuration: ${problems.join('; ')}`)
+    this.name = 'LegacyConfigurationInvalid'
+  }
+}
+
+const filesSchema = z.object({
+  topics: z.object({ topics: z.array(z.unknown()) }),
+  searchCriteria: z.object({ scope: z.string(), include: z.array(z.unknown()), exclude: z.array(z.unknown()) }),
+  postTemplate: z.unknown(),
+  languageRules: z.object({ notes: z.array(z.string()).default([]) }),
+  sources: z.object({ sources: z.array(z.record(z.string(), z.unknown())) }).loose()
+})
+
+const whole = (value: string | undefined, fallback: number): number => (value === undefined ? fallback : Number(value))
+const list = (value: string | undefined): string[] =>
+  (value ?? '')
+    .split(',')
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0)
+
+/** The channels the posts of 0.1.0 went to, in the order of `TELEGRAM_CHANNELS`. */
+export const channelsOf = (data: LegacyData): string[] => list(data.environment['TELEGRAM_CHANNELS'])
+
+/** The id of the destination of the channel at this place of `TELEGRAM_CHANNELS`: the first is `main`. */
+export const destinationIdOf = (position: number): string =>
+  position === 0 ? 'main' : `channel-${String(position + 1)}`
+
+/** The times of the schedule in force in 0.1.0: those the owner set from the admin bot, else `SEARCH_SCHEDULE`, else its default. */
+const scheduleTimesOf = (data: LegacyData): string[] => {
+  const fromEnvironment = list(data.environment['SEARCH_SCHEDULE'])
+  return [...(data.settings.scheduleTimes ?? (fromEnvironment.length > 0 ? fromEnvironment : DEFAULT_SCHEDULE))]
+}
+
+/**
+ * The configuration of the owner's bot: the five files of 0.1.0 with the values of its environment and the switches and times the owner
+ * set from its admin bot, which took the place of the files' and the environment's values there too.
+ */
+export function legacyConfiguration(data: LegacyData): BotConfiguration {
+  const files = filesSchema.safeParse(data.files)
+  if (!files.success) {
+    throw new LegacyConfigurationInvalid(
+      files.error.issues.map((issue) => `${issue.path.map(String).join('.')}: ${issue.message}`)
+    )
+  }
+  const { topics, searchCriteria, postTemplate, languageRules, sources } = files.data
+  const channels = channelsOf(data)
+  if (channels.length === 0) {
+    throw new LegacyConfigurationInvalid(['TELEGRAM_CHANNELS of the environment names no channel'])
+  }
+  const candidate = {
+    description: searchCriteria.scope,
+    language: BOT_LANGUAGE.Ukrainian,
+    timeZone: LEGACY_TIME_ZONE,
+    topics: topics.topics,
+    include: searchCriteria.include,
+    exclude: searchCriteria.exclude,
+    languageNotes: languageRules.notes,
+    sources: {
+      ...sources,
+      sources: sources.sources.map((source) => {
+        const switched = data.settings.sourceSwitches[String(source['id'])]
+        return switched === undefined ? source : { ...source, enabled: switched }
+      })
+    },
+    schedule: { times: scheduleTimesOf(data) },
+    lookBackHours: whole(data.environment['LOOK_BACK_HOURS'], DEFAULT_LOOK_BACK_HOURS),
+    itemLimit: whole(data.environment['NEWS_LIMIT'], DEFAULT_NEWS_LIMIT),
+    retention: {
+      enabled: data.environment['RETENTION_ENABLED'] === 'true',
+      days: whole(data.environment['RETENTION_DAYS'], DEFAULT_RETENTION_DAYS)
+    },
+    destinations: channels.map((channel, position) => ({
+      id: destinationIdOf(position),
+      network: NETWORK.Telegram,
+      channel,
+      template: postTemplate
+    }))
+  }
+  const configuration = botConfigurationSchema.safeParse(candidate)
+  if (!configuration.success) {
+    throw new LegacyConfigurationInvalid(
+      configuration.error.issues.map((issue) => `${issue.path.map(String).join('.')}: ${issue.message}`)
+    )
+  }
+  return configuration.data
+}

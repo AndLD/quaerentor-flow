@@ -1,0 +1,47 @@
+import { z } from 'zod'
+import { botConfigurationSchema, newBotConfigurationSchema } from './bot-configuration.js'
+import { destinationTokenStatusSchema } from './secrets.js'
+
+/** Whether a bot runs on its schedule. */
+export const BOT_STATE = { Active: 'active', Paused: 'paused' } as const
+export type BotState = (typeof BOT_STATE)[keyof typeof BOT_STATE]
+
+/** Who paused a bot: its user, or the service after its scheduled runs kept failing (the product's bots, The runs). */
+export const PAUSE_REASON = { User: 'user', Failures: 'failures' } as const
+export type PauseReason = (typeof PAUSE_REASON)[keyof typeof PAUSE_REASON]
+
+const botName = z.string().trim().min(1, 'must not be empty').max(100, 'must be at most 100 characters')
+
+/** The version of a bot's configuration that a save replaces: a save of an older one is refused (record 0002, rule 4). */
+const version = z.number().int('must be a whole number').positive('must be more than 0')
+
+export const createBotSchema = z.strictObject({ name: botName, configuration: newBotConfigurationSchema })
+
+export const updateBotSchema = z.strictObject({ name: botName, version, configuration: botConfigurationSchema })
+
+const botSummaryShape = {
+  id: z.uuid(),
+  name: z.string(),
+  state: z.enum(BOT_STATE),
+  pauseReason: z.enum(PAUSE_REASON).optional(),
+  version: z.number().int(),
+  updatedAt: z.iso.datetime()
+}
+
+export const botSchema = z.object({
+  ...botSummaryShape,
+  createdAt: z.iso.datetime(),
+  configuration: botConfigurationSchema,
+  /** The destinations whose token is set, never the token. */
+  tokens: z.array(destinationTokenStatusSchema)
+})
+
+export const botListSchema = z.object({ bots: z.array(z.object(botSummaryShape)) })
+
+/** The answer of a deletion. */
+export const deletedSchema = z.object({ deleted: z.literal(true) })
+
+export type CreateBot = z.infer<typeof createBotSchema>
+export type UpdateBot = z.infer<typeof updateBotSchema>
+export type Bot = z.infer<typeof botSchema>
+export type BotList = z.infer<typeof botListSchema>

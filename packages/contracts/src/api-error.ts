@@ -4,6 +4,18 @@ import { z } from 'zod'
 export const API_ERROR_CODE = {
   ValidationFailed: 'validation_failed',
   NotFound: 'not_found',
+  /** Not signed in. */
+  Unauthenticated: 'unauthenticated',
+  /** A save over a version that is no longer the latest: another tab or device saved meanwhile. */
+  VersionConflict: 'version_conflict',
+  /** A token or a key that its service refused when it was checked. */
+  SecretRefused: 'secret_refused',
+  /** The runs of the rolling 24 hours are used up. */
+  RunLimit: 'run_limit',
+  /** The bot is running a run already. */
+  RunInProgress: 'run_in_progress',
+  /** The bot is paused. */
+  BotPaused: 'bot_paused',
   RequestRefused: 'request_refused',
   Internal: 'internal'
 } as const

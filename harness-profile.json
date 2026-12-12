@@ -4,8 +4,8 @@
     "title": "news-bot"
   },
   "repository": {
-    "slug": "AndLD/news-bot",
-    "url": "https://github.com/AndLD/news-bot"
+    "slug": "AndLD/quaerentor-flow",
+    "url": "https://github.com/AndLD/quaerentor-flow"
   },
   "adapters": {
     "stacks": [
@@ -75,8 +75,8 @@
     "lintQuiet": "npm run --silent lint",
     "typecheckQuiet": "npm run --silent typecheck",
     "formatQuiet": "npm run --silent format -- --log-level warn",
-    "testQuiet": "npm run --silent test --workspaces --if-present -- --reporters=summary --silent",
-    "testCoverageQuiet": "npm run --silent test:coverage --workspaces --if-present -- --reporters=summary --silent --coverageReporters=json-summary --coverageReporters=text-summary",
+    "testQuiet": "npm run --silent test -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present -- --reporters=summary --silent",
+    "testCoverageQuiet": "npm run --silent test:coverage -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present -- --reporters=summary --silent --coverageReporters=json-summary --coverageReporters=text-summary",
     "audit": "npm audit --audit-level=high",
     "docsCheck": "npm run docs:check",
     "harnessSync": "npm run harness -- sync",
@@ -87,7 +87,7 @@
     "stack": "\\bjest\\b|\\bnpm\\b|\\btypescript\\b|\\beslint\\b|\\bprettier\\b|istanbul|node_modules|package\\.json",
     "product": "\\bnews-bot\\b",
     "productGeneric": "(?!)",
-    "projectValues": "`main`|`develop`|AndLD/news-bot"
+    "projectValues": "`main`|`develop`|AndLD/quaerentor-flow"
   },
   "documents": {
     "rules": "AGENTS.md",

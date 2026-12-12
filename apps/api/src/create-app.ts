@@ -5,7 +5,7 @@ import { API_PREFIX } from '@news-bot/contracts'
 import { AppModule } from './app.module.js'
 import { ApiExceptionFilter } from './http/api-exception.filter.js'
 import { correlate } from './http/correlation.js'
-import type { Readiness } from './readiness.js'
+import type { ApiServices } from './services.js'
 
 /** What every API app has: a correlation id per request, the prefix of its routes, the one shape of its errors, a clean stop. */
 export function configureApp(app: INestApplication): void {
@@ -17,9 +17,9 @@ export function configureApp(app: INestApplication): void {
 
 export async function createApp(
   options: Pick<NestApplicationOptions, 'logger'>,
-  isReady: Readiness
+  services: ApiServices
 ): Promise<INestApplication> {
-  const app = await NestFactory.create(AppModule.register(isReady), options)
+  const app = await NestFactory.create(AppModule.register(services), options)
   configureApp(app)
   return app
 }

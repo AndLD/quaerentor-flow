@@ -1,0 +1,31 @@
+import type { RunState, RunTrigger, SkipReason } from '@news-bot/kernel'
+import type { Stages } from '../domain/run-flow.js'
+import type { TimeWindow } from '../domain/time-window.js'
+
+/** A run as the store keeps it. */
+export interface StoredRun {
+  readonly id: string
+  readonly botId: string
+  readonly userId: string
+  readonly botVersion: number
+  /** The runner group the run started in: its stages' jobs go to that group's queues. */
+  readonly runnerGroup: string
+  readonly trigger: RunTrigger
+  readonly state: RunState
+  readonly skipReason?: SkipReason
+  readonly timeWindow?: TimeWindow
+  readonly stages: Stages
+  readonly createdAt: Date
+  readonly updatedAt: Date
+}
+
+/** Why a run did not start. */
+export const RUN_FAILURE = {
+  NotFound: 'not-found',
+  /** The runs of the rolling 24 hours are used up; the run is recorded as skipped. */
+  Limit: 'limit',
+  /** Another run of the bot is not finished; the run is recorded as skipped. */
+  Running: 'running',
+  Paused: 'paused'
+} as const
+export type RunFailure = (typeof RUN_FAILURE)[keyof typeof RUN_FAILURE]

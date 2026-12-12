@@ -1,0 +1,22 @@
+import type { PostBlock } from '@news-bot/kernel'
+import type { PostMedia } from '../domain/post-template.js'
+
+/** The post a run wrote for one destination, as the publishing stage sends it. */
+export interface WrittenPost {
+  readonly runId: string
+  readonly destinationId: string
+  readonly botId: string
+  readonly blocks: readonly PostBlock[]
+  readonly media?: PostMedia
+  /** The text the model wrote for the footer's line, which the next posts of the destination must not repeat. */
+  readonly generatedText?: string
+  readonly createdAt: Date
+}
+
+export interface WrittenPostRepository {
+  /** Keeps a run's post for a destination; a stage tried again replaces it. */
+  save(post: WrittenPost): Promise<void>
+  ofRun(runId: string): Promise<WrittenPost[]>
+  /** The texts of the footer's line in a destination's latest posts, newest first. */
+  lastGeneratedTexts(botId: string, destinationId: string, count: number): Promise<string[]>
+}

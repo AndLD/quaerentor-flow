@@ -1,0 +1,146 @@
+import { randomUUID } from 'node:crypto'
+import { LIBRARY_TASK, libraryQueue } from '@news-bot/contracts'
+import type { JobQueue } from '@news-bot/kernel'
+import { createDatabase, type Database, migrateDatabase } from '../../src/database/index.js'
+import { CheckFeeds } from '../../src/library/application/check-feeds.js'
+import { PrismaLibraryRepository } from '../../src/library/infrastructure/prisma-library-repository.js'
+import { Library, LIBRARY_FAILURE } from '../../src/library/index.js'
+import { createLogger } from '../../src/logging/index.js'
+import { InMemoryJobQueue } from '../../src/queue/index.js'
+import { createTestDatabase } from './support/test-database.js'
+
+const ANN = 'a0000000-0000-4000-8000-00000000000a'
+const BEN = 'b0000000-0000-4000-8000-00000000000b'
+const at = new Date('2026-12-12T04:00:00Z')
+const bot = (n: number): string => `c0000000-0000-4000-8000-00000000000${String(n)}`
+
+describe('the shared library of sources in the store', () => {
+  const log = createLogger({ service: 'api', level: 'silent' })
+  let database: Database
+  let drop: () => Promise<void>
+  let library: Library
+  let sent: unknown[]
+
+  beforeAll(async () => {
+    const test = await createTestDatabase('library')
+    drop = test.drop
+    await migrateDatabase(test.url)
+    database = createDatabase(test.url)
+  })
+
+  beforeEach(async () => {
+    await database.libraryEntry.deleteMany()
+    sent = []
+    const memory = new InMemoryJobQueue()
+    const queue: JobQueue = Object.assign(Object.create(memory) as JobQueue, {
+      send: (_queue: unknown, payload: unknown) => {
+        sent.push(payload)
+        return Promise.resolve()
+      }
+    })
+    library = new Library(new PrismaLibraryRepository(database), queue, { now: () => at }, randomUUID)
+  })
+
+  afterAll(async () => {
+    await database.$disconnect()
+    await drop()
+  })
+
+  it("keeps a user's source theirs at once, anonymous to others, and suggests it to another user after an admin's approval", async () => {
+    const added = await library.add(ANN, {
+      kind: 'feed',
+      address: 'https://www.news.example/rss',
+      name: 'News',
+      private: false
+    })
+    if (!added.ok) throw new Error('the feed was not added')
+    expect(added.value).toMatchObject({
+      visibility: 'pending',
+      address: 'https://news.example/rss',
+      feedState: 'answering'
+    })
+    expect(sent).toEqual([{ task: LIBRARY_TASK.ProposeTags, entryId: added.value.id, userId: ANN }])
+    expect((await library.visibleTo(ANN)).map((entry) => entry.id)).toEqual([added.value.id])
+    expect(await library.visibleTo(BEN)).toEqual([])
+
+    const again = await library.add(BEN, {
+      kind: 'feed',
+      address: 'https://news.example/rss',
+      name: 'Same',
+      private: false
+    })
+    expect(again.ok && again.value.id).toBe(added.value.id)
+    expect(sent).toHaveLength(1)
+
+    expect((await library.review(added.value.id, true)).ok).toBe(true)
+    expect(await library.review(added.value.id, false)).toEqual({ ok: false, error: LIBRARY_FAILURE.NotFound })
+    expect((await library.visibleTo(BEN)).map((entry) => [entry.id, entry.visibility])).toEqual([
+      [added.value.id, 'approved']
+    ])
+    expect(
+      await library.add(ANN, { kind: 'feed', address: 'http://plain.example/rss', name: 'x', private: false })
+    ).toEqual({
+      ok: false,
+      error: LIBRARY_FAILURE.BadAddress
+    })
+  })
+
+  it('never shows a private source to others, and suggests a pending one once several bots use it', async () => {
+    const own = await library.add(ANN, { kind: 'domain', address: 'secret.example', name: 'Mine', private: true })
+    const shared = await library.add(ANN, {
+      kind: 'outlet',
+      address: 'https://outlet.example/a',
+      name: 'Outlet',
+      private: false
+    })
+    if (!own.ok || !shared.ok) throw new Error('the sources were not added')
+    const theirs = await library.add(BEN, {
+      kind: 'domain',
+      address: 'secret.example',
+      name: 'Also mine',
+      private: true
+    })
+    expect(theirs.ok && theirs.value.id).not.toBe(own.value.id)
+
+    await library.useBy(ANN, bot(1), [own.value.id, shared.value.id])
+    await library.useBy(BEN, bot(2), [own.value.id, shared.value.id])
+    expect(await library.suggested()).toEqual([])
+    await library.useBy(BEN, bot(3), [shared.value.id])
+    expect(await database.libraryUse.count({ where: { entryId: own.value.id } })).toBe(1)
+    expect((await library.suggested()).map((entry) => [entry.id, entry.botsUsing])).toEqual([[shared.value.id, 3]])
+    expect((await library.visibleTo(BEN)).map((entry) => entry.id).sort()).toEqual(
+      [shared.value.id, theirs.ok ? theirs.value.id : ''].sort()
+    )
+
+    await library.useBy(ANN, bot(1), [])
+    expect(await library.suggested()).toEqual([])
+  })
+
+  it('marks a feed that stopped answering dead by the periodic check, and suggests it no more', async () => {
+    const feed = await library.add(ANN, {
+      kind: 'feed',
+      address: 'https://gone.example/rss',
+      name: 'Gone',
+      private: false
+    })
+    if (!feed.ok) throw new Error('the feed was not added')
+    await library.review(feed.value.id, true)
+    const repository = new PrismaLibraryRepository(database)
+    const checks = new CheckFeeds(repository, { answers: () => Promise.resolve(false) }, { now: () => at }, log)
+    for (let check = 0; check < 3; check += 1) await checks.check()
+    expect(await repository.get(feed.value.id)).toMatchObject({ feedState: 'dead', failedChecks: 3 })
+    expect(await library.suggested()).toEqual([])
+    await repository.setTags(
+      feed.value.id,
+      { topics: ['news'], country: null, language: 'English', content: 'news' },
+      at
+    )
+    expect((await repository.get(feed.value.id))?.tags).toMatchObject({ topics: ['news'] })
+  })
+
+  it('keeps the repeated check of the feeds in the queue', async () => {
+    const queue = new InMemoryJobQueue()
+    await new Library(new PrismaLibraryRepository(database), queue, { now: () => at }, randomUUID).scheduleChecks()
+    expect(await queue.scheduleIds(libraryQueue)).toEqual([LIBRARY_TASK.CheckFeeds])
+  })
+})

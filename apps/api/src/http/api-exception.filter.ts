@@ -1,9 +1,23 @@
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common'
-import { API_ERROR_CODE, type ApiError } from '@news-bot/contracts'
+import { API_ERROR_CODE, type ApiError, type ApiErrorCode } from '@news-bot/contracts'
 import { ZodError } from 'zod'
 
 interface Reply {
   status(code: number): { json(body: ApiError): void }
+}
+
+/** The codes of the statuses that the pages tell apart; any other refusal is `request_refused`. */
+const CODE_OF_STATUS: Partial<Record<number, ApiErrorCode>> = {
+  [HttpStatus.NOT_FOUND]: API_ERROR_CODE.NotFound,
+  [HttpStatus.UNAUTHORIZED]: API_ERROR_CODE.Unauthenticated,
+  [HttpStatus.CONFLICT]: API_ERROR_CODE.VersionConflict,
+  [HttpStatus.UNPROCESSABLE_ENTITY]: API_ERROR_CODE.SecretRefused
+}
+
+/** The code an exception of a handler names itself (`{ code, message }`), when it is one of the contract's. */
+function codeOf(response: unknown): ApiErrorCode | undefined {
+  const named = typeof response === 'object' && response !== null && 'code' in response ? response.code : undefined
+  return Object.values(API_ERROR_CODE).find((code) => code === named)
 }
 
 /** Turns every error of the API into the one shape of the contract. */
@@ -26,7 +40,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
     }
     if (exception instanceof HttpException) {
       const status = exception.getStatus()
-      const code = status === (HttpStatus.NOT_FOUND as number) ? API_ERROR_CODE.NotFound : API_ERROR_CODE.RequestRefused
+      const code = codeOf(exception.getResponse()) ?? CODE_OF_STATUS[status] ?? API_ERROR_CODE.RequestRefused
       return { status, body: { code, message: exception.message } }
     }
     this.logger.error(exception instanceof Error ? exception.stack : String(exception))

@@ -1,0 +1,41 @@
+// The library module (record 0002): the shared sources, outlets and feeds with their tags, their review, and the check of the feeds.
+
+/// A source, outlet or feed of the shared library. Its author is kept to tell them of the review and to keep a private entry theirs; no page shows it to others.
+model LibraryEntry {
+  id           String       @id @db.Uuid
+  /// feed, domain or outlet
+  kind         String
+  /// The feed's address, or the domain, normalized: the same address is one public entry
+  address      String
+  name         String
+  /// private, pending, approved or rejected
+  visibility   String
+  addedBy      String?      @map("added_by") @db.Uuid
+  /// The topics, the country, the language and the kind of content; empty until the model proposes them
+  tags         Json?
+  /// A feed's state by the periodic check: answering or dead
+  feedState    String?      @map("feed_state")
+  /// The checks in a row a feed did not answer
+  failedChecks Int          @default(0) @map("failed_checks")
+  checkedAt    DateTime?    @map("checked_at") @db.Timestamptz(3)
+  reviewedAt   DateTime?    @map("reviewed_at") @db.Timestamptz(3)
+  createdAt    DateTime     @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime     @map("updated_at") @db.Timestamptz(3)
+  uses         LibraryUse[]
+
+  @@index([kind, address])
+  @@index([addedBy])
+  @@map("library_entries")
+}
+
+/// A bot that uses an entry: several bots using one make it suggested to others.
+model LibraryUse {
+  entryId   String       @map("entry_id") @db.Uuid
+  entry     LibraryEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  botId     String       @map("bot_id") @db.Uuid
+  createdAt DateTime     @map("created_at") @db.Timestamptz(3)
+
+  @@id([entryId, botId])
+  @@index([botId])
+  @@map("library_uses")
+}

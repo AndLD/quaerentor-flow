@@ -156,7 +156,8 @@ build_version() {
 
 # --- the workflow Deploy: pull the version's image from the registry ------------------------------------------------------------------
 
-# The image of the repository the clone comes from: ghcr.io/<owner>/<name> in lower case (the workflow pushes it there)
+# The bot's image of the owner of the repository the clone comes from: ghcr.io/<owner>/news-bot in lower case (the workflow pushes it there).
+# Only the owner is read from the remote, so a renamed repository, whose clone still names the old address, pulls the same image (I-40).
 image_name() {
   if [ -n "${NEWS_BOT_IMAGE:-}" ]; then
     echo "$NEWS_BOT_IMAGE"
@@ -164,7 +165,7 @@ image_name() {
   fi
   url="$(git remote get-url origin)"
   repository="${url#*github.com[:/]}"
-  echo "ghcr.io/${repository%.git}" | tr '[:upper:]' '[:lower:]'
+  echo "ghcr.io/${repository%%/*}/news-bot" | tr '[:upper:]' '[:lower:]'
 }
 
 # Lines 1 and 2 of standard input (the registry user and token) into variables, the rest into the new environment file

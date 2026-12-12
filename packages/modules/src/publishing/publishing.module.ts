@@ -1,4 +1,62 @@
 import { Module } from '@nestjs/common'
+import type { Clock, JobQueue, Logger } from '@news-bot/kernel'
+import { AccountsModule } from '../accounts/index.js'
+import { BOT_SECRETS, BOTS, type BotSecrets, type Bots, BotsRunnerModule } from '../bots/index.js'
+import type { Database } from '../database/index.js'
+import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, TELEGRAM_API_URL } from '../nest/index.js'
+import { RUNS, type Runs, RunsModule, RunsRunnerModule } from '../runs/index.js'
+import { WRITINGS, type Writings, WritingModule } from '../writing/index.js'
+import { PUBLICATIONS, Publications } from './application/publications.js'
+import { PUBLISHING_STAGE, PublishingStage } from './application/publishing-stage.js'
+import { PrismaDeliveryRepository } from './infrastructure/prisma-delivery-repository.js'
+import { TelegramPublisher } from './infrastructure/telegram-publisher.js'
+import { PublicationsController } from './interfaces/publications.controller.js'
+import { PublishingStageConsumer } from './interfaces/publishing-stage.consumer.js'
 
-@Module({})
+/** The API's part of the publishing: a user's resend and take-down, and the schedule of the retention. */
+@Module({
+  imports: [AccountsModule, RunsModule],
+  controllers: [PublicationsController],
+  providers: [
+    {
+      provide: PUBLICATIONS,
+      useFactory: (runs: Runs, queue: JobQueue, clock: Clock) => new Publications(runs, queue, clock),
+      inject: [RUNS, JOB_QUEUE, CLOCK]
+    }
+  ],
+  exports: [PUBLICATIONS]
+})
 export class PublishingModule {}
+
+/** The runner's publishing stage (record 0002): the consumer of its group's `publishing` queue and of the maintenance. */
+@Module({
+  imports: [RunsRunnerModule, BotsRunnerModule, WritingModule],
+  providers: [
+    {
+      provide: PUBLISHING_STAGE,
+      useFactory: (
+        runs: Runs,
+        bots: Bots,
+        secrets: BotSecrets,
+        writings: Writings,
+        database: Database,
+        telegram: string,
+        clock: Clock,
+        log: Logger
+      ) =>
+        new PublishingStage(
+          runs,
+          bots,
+          secrets,
+          writings,
+          new PrismaDeliveryRepository(database),
+          new TelegramPublisher(telegram),
+          clock,
+          log
+        ),
+      inject: [RUNS, BOTS, BOT_SECRETS, WRITINGS, DATABASE, TELEGRAM_API_URL, CLOCK, LOGGER]
+    },
+    PublishingStageConsumer
+  ]
+})
+export class PublishingRunnerModule {}

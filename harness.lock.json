@@ -312,25 +312,25 @@
     "tools/runtime-hooks/session-start.mjs": "f1ecc79f673db587eeb194a13bd645b04ead1426625c81a5b96a10fa6ca842de"
   },
   "managed": {
-    "docs/profile.md": "b9b5b02a469b4ef5ea56d0d0ec468ee78bed7f9d0ec51c9b117874495883de18",
+    "docs/profile.md": "6da6f424cbe73e491a3bfad812bf8ee1cb3bc6c215314aaab1c01393af911635",
     "docs/engineering/rule-checks.md#rule-map": "573c9583abbeba12b6a7f820fbb97ae4a4ae93f5fc47f31634741135258daad8",
     "AGENTS.md#procedures": "9c44e1fce33e9859b33074b129bb07697b9e9838cdb574f962778fe52ba663ed",
     "AGENTS.md#non-negotiables": "a01f593b8f46d6bd9d2b4bf66e2126d57471507cf00e19e6f7af961b99e0fb9c",
     "AGENTS.md#git-rules": "e07a109ef86de27c860ef6867f1ae3fa87e0a6afbd0514975859044c3ad101df",
     ".claude/skills/change-plan/SKILL.md": "3d768f6e1abeb357416fb3d4d26152ae4920acd17679e34df333f6a9b8c5729b",
     ".claude/skills/code-review/SKILL.md": "c4349b680ad16183496373306f552b50dcadaf3a76f7a5177165dc511988c2a9",
-    ".claude/skills/end-session/SKILL.md": "e5f86c93614a929d7eebf3f93349ef79dadc395fdc15551cc6b18c0c0ef22a0a",
+    ".claude/skills/end-session/SKILL.md": "7d5f6aa4ebfa1528345cb88d6062352c08df61311514c886d3e688d788638efc",
     ".claude/skills/finish-phase/SKILL.md": "f3eda68cb0531ae238c24ba72140b1a44d3c27822f636246af82b99a3b922f27",
     ".claude/skills/harness-review/SKILL.md": "10bdc29a6cb4b18a6c804bf40eb38056f57ad32ffd40284c2020ceb1fca2f4c4",
     ".claude/skills/new-adapter/SKILL.md": "59c45440c88897a90b3dcc5cdd59b6cd4143dd3b1d2853b64e80b655994ef81b",
-    ".claude/skills/open-pull-request/SKILL.md": "93646ffb32f47c1fd9774d0dedcaf5b74d823038052438ae3eb8fb5b34ef0100",
-    ".claude/skills/release/SKILL.md": "1400aa9650eceba9ac5e0005811da5f76821912b34553f74bf19e84be6fdbc54",
+    ".claude/skills/open-pull-request/SKILL.md": "502dbb75021b92f4088f261f3aca30aa94ade89cbfc8d9d234a1c7abdaeb4ee3",
+    ".claude/skills/release/SKILL.md": "3b6e7fa9b46942a27a608342964a35e00d55fd052bb028eab5e79775a5f0737e",
     ".claude/skills/run-flow/SKILL.md": "ae61f6fa154b2660c9e813a2a67cdf37a47cc85422074f87e9cd3d7f53c6fb69",
     ".claude/skills/security-review/SKILL.md": "90aa84272685c195f6a03115dc8af075de4f692adb09b91be09077de1982182e",
     ".claude/skills/start-task/SKILL.md": "d9f2384cffcad786bd8b54ae36b814bf9b513da13c0a80e089f4dc23d83e83bc",
-    ".claude/skills/update-framework/SKILL.md": "16442f8f63fa35be9eb3667d539a80c716aace6993d1ae031f18b7cede39142f"
+    ".claude/skills/update-framework/SKILL.md": "d575f6c73092a2b3374118661cfe38704218f3b89b656386765b627da88e5653"
   },
-  "profile": "5c7520bb26d03672a272f421ba6c54a3e530b4a68084a27eee770bc8b111d88a",
+  "profile": "647d746e23d19063e3c57218f287914e3847eda8fff2fd8c8e619fb2d66c7380",
   "overrides": [],
   "seen": {
     "0.6.0": "d5ccb49a71e34846d4fae5e521a7d805819a3697"

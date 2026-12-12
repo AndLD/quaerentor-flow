@@ -1,0 +1,34 @@
+import type { QueueDefinition } from '@news-bot/kernel/terms'
+export {
+  FEED_STATE,
+  LIBRARY_KIND,
+  LIBRARY_VISIBILITY,
+  type FeedState,
+  type LibraryKind,
+  type LibraryVisibility
+} from '@news-bot/kernel/terms'
+import { z } from 'zod'
+
+/** The tags of an entry: its topics, its country, its language and its kind of content; the model proposes them, the admins correct them. */
+export const libraryTagsSchema = z.object({
+  topics: z.array(z.string().trim().min(1).max(40)).max(5),
+  country: z.string().trim().min(2).max(40).nullable(),
+  language: z.string().trim().min(2).max(40).nullable(),
+  content: z.string().trim().min(1).max(40).nullable()
+})
+export type LibraryTags = z.infer<typeof libraryTagsSchema>
+
+/** The library's own work in the runners: the periodic check of the feeds, and the tags proposed for a new entry. */
+export const LIBRARY_TASK = { CheckFeeds: 'check-feeds', ProposeTags: 'propose-tags' } as const
+
+export const libraryJobSchema = z.discriminatedUnion('task', [
+  z.object({ task: z.literal(LIBRARY_TASK.CheckFeeds) }),
+  z.object({ task: z.literal(LIBRARY_TASK.ProposeTags), entryId: z.uuid(), userId: z.uuid() })
+])
+export type LibraryJob = z.infer<typeof libraryJobSchema>
+
+/** The queue of the library's work, which every runner consumes. */
+export const libraryQueue: QueueDefinition<LibraryJob> = {
+  name: 'library',
+  parse: (value) => libraryJobSchema.parse(value)
+}

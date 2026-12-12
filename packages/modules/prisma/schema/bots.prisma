@@ -1,0 +1,78 @@
+// The bots module (record 0002): a user's bots and every version of each one's configuration.
+model Bot {
+  id             String          @id @db.Uuid
+  userId         String          @map("user_id") @db.Uuid
+  user           User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  name           String
+  /// active or paused
+  state          String
+  /// The runner group whose runners take its runs: the prefix of its queues (record 0002); `default` unless an admin sets another
+  runnerGroup    String          @default("default") @map("runner_group")
+  /// Who paused it: user, or failures (the service, after its scheduled runs kept failing)
+  pauseReason    String?         @map("pause_reason")
+  /// The newest version of the configuration; a save names it, and a save of an older one changes nothing (record 0002, rule 4)
+  version        Int
+  createdAt      DateTime        @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime        @map("updated_at") @db.Timestamptz(3)
+  /// Set when its user deleted it; its runs and posts keep naming it
+  deletedAt      DateTime?       @map("deleted_at") @db.Timestamptz(3)
+  versions       BotVersion[]
+  secrets        BotSecret[]
+  requestSecrets RequestSecret[]
+  runs           Run[]
+
+  @@index([userId])
+  @@map("bots")
+}
+
+/// A saved configuration of a bot: a run takes the version it starts with.
+model BotVersion {
+  botId         String   @map("bot_id") @db.Uuid
+  bot           Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  version       Int
+  configuration Json
+  createdAt     DateTime @map("created_at") @db.Timestamptz(3)
+
+  @@id([botId, version])
+  @@map("bot_versions")
+}
+
+/// A destination's Telegram token, encrypted by record 0008: only the runners open it.
+model BotSecret {
+  botId         String   @map("bot_id") @db.Uuid
+  bot           Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  /// The id of the destination in the bot's configuration
+  destinationId String   @map("destination_id")
+  /// The envelope: format version, algorithm id, key id and the sealed value
+  record        String
+  /// The last four characters, the only part a page shows
+  hint          String
+  /// The key pair of the record, to find what a rotation has yet to move
+  keyId         String   @map("key_id")
+  createdAt     DateTime @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@id([botId, destinationId])
+  @@index([keyId])
+  @@map("bot_secrets")
+}
+
+/// A header of a fixed item's data request that holds one of the user's keys, encrypted by record 0008: only the runners open it.
+model RequestSecret {
+  botId     String   @map("bot_id") @db.Uuid
+  bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  /// The fixed item, its request and the header: `<item>/<request>/<header>`, the header in lower case
+  name      String
+  /// The envelope: format version, algorithm id, key id and the sealed value
+  record    String
+  /// The last four characters, the only part a page shows
+  hint      String
+  /// The key pair of the record, to find what a rotation has yet to move
+  keyId     String   @map("key_id")
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@id([botId, name])
+  @@index([keyId])
+  @@map("request_secrets")
+}
