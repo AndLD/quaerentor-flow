@@ -324,3 +324,19 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-12 19:00 — decision D0: no escalation stop before step 6
 - **Own analysis:** step 5 used more than twice its estimate of the week, which stops a flow for the owner (the procedure run-flow, step 7); the owner, told at the stop of 14:02 that steps run over and that the week would pass 90%, named steps 5 and 6; step 6, a cut, took 1% of the week in step 3, so the week ends near 98%
 - **Choice:** run step 6, then stop as the owner said · **Decided by:** the owner's instruction
+
+### 2026-12-12 20:25 — step 6 started
+- **Executor:** session, the card proposed when the app refused a start from an automated turn (the command line is not signed in), started by the owner · **Worker:** local_e460e199-3275-4526-97e6-8b487c9da114 · **Model:** Sonnet 5.5 · **Estimate:** 1 SP, 0.7%
+
+### 2026-12-12 20:25 — step 6 ended: done
+- **Usage after:** 5-hour 39% (resets 2026-12-12T21:39:59Z) · weekly 99% (resets 2026-12-15T06:59:59Z); the week went from 97% to 99% over the close of phase 11 and the cut
+- **Report:** `develop` (with #257 and #260) merged into `release/0.2.0`, the version `0.2.0-dev.2` and its [migration note](https://github.com/AndLD/quaerentor-flow/blob/0.2.0-dev.2/docs/migrations/0.2.0-dev.2.md) at fa5f372; #235 updated and left open
+
+### 2026-12-12 20:25 — decision D1: the cut of `0.2.0-dev.2`
+- **Own list, written before the note:** bots on the service (11.1–11.6), runner groups, the migration script of 0.1.0 with its dry run, `packages/bot` frozen, guarded data requests, the library, the bot's time zone, Node.js 24.7 (I-39), the image's name (I-40), the repository's new name, the new settings (`API_ACCESS_TOKENS`, the runs' limits, the keys of record 0008), the database's migrations
+- **Note reviewed:** read in full: it covers the list; required actions: none on the VM, Node.js 24.7 and `npm run build -w packages/bot` on a machine; no TODO; the known gaps I-42 and I-43 are not named, both planned for `0.2.0-dev.3`
+- **Checks seen:** #235 at fa5f372, 16 green
+- **Choice:** tag `0.2.0-dev.2` (annotated, no `v`) at fa5f372; #235 stays open, nothing merged into `main` · **Decided by:** orchestrator
+
+### 2026-12-12 20:25 — stop: the owner's end of steps 5 and 6
+- **Digest:** done: steps 5 and 6, phase 11 closed (#260), `0.2.0-dev.2` tagged; decided alone since the 14:02 stop: D2 the model split of step 5, D2 the deviations and recommendations of step 5, D2 I-43 and step 8b, D1 the worker's choices, D1 the cut (review later); usage 5-hour 39%, weekly 99% (resets 2026-12-15T07:00Z); for the owner: the update-branches workflow's merge commits block pull requests until a commit of one's own (`AUTO_MERGE_TOKEN` or the rule), and `harness branch update --previous origin/…` doubling the prefix; next: after the weekly reset, step 7 (phase 12's first half), which stops for the owner's sign-up (12.2)
