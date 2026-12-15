@@ -15,8 +15,8 @@ export class PostPreviews {
 
   /** The messages, or why the post cannot be sent: a line that no message holds. */
   of(request: PostPreviewRequest): Result<PostPreview, string> {
-    const { blocks, media } = renderSamplePost(request, this.clock.now())
     try {
+      const { blocks, media } = renderSamplePost(request, this.clock.now())
       return succeeded({ messages: messagesOf(blocks, media).map(({ kind, body }) => ({ kind, body })) })
     } catch (error) {
       if (error instanceof DomainRuleViolation) return failed(error.message)
