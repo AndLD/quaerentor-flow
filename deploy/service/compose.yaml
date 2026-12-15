@@ -2,7 +2,7 @@
 #   docker compose -f deploy/service/compose.yaml up -d --build --wait
 # Only what both read: images by digest, named volumes, a private network, an environment file per service, memory limits and health checks.
 # The production and development environments on their VMs get their own set in phase 16, with Neon in place of the database here.
-name: news-service
+name: quaerentor
 
 x-health: &health
   interval: 10s
@@ -40,7 +40,7 @@ services:
       context: ../..
       dockerfile: deploy/service/Dockerfile
       target: web
-    image: news-service-web:local
+    image: quaerentor-web:local
     restart: unless-stopped
     env_file:
       - path: ../../apps/web/.env
@@ -67,7 +67,7 @@ services:
       context: ../..
       dockerfile: deploy/service/Dockerfile
       target: api
-    image: news-service-api:local
+    image: quaerentor-api:local
     env_file:
       - path: ../../apps/api/.env
         required: false
@@ -97,7 +97,7 @@ services:
       context: ../..
       dockerfile: deploy/service/Dockerfile
       target: runner
-    image: news-service-runner:local
+    image: quaerentor-runner:local
     env_file:
       - path: ../../apps/runner/.env
         required: false
