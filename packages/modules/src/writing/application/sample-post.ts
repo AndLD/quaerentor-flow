@@ -1,10 +1,10 @@
 import { BOT_LANGUAGE, type BotLanguage, FIXED_ITEM_KIND, type PostPreviewRequest } from '@quaerentor/contracts'
-import { composeDigest } from './digest.js'
-import { filledText } from './fixed-item-values.js'
-import type { FilledFixedItem } from './fixed-item.js'
-import { type NewsItem, takeNewsItem } from './news-item.js'
-import { type Highlight, HighlightKind, type MarkedText, type PostWriting } from './post-writing.js'
-import { type RenderedPost, renderPost } from './render-post.js'
+import { composeDigest } from '../domain/digest.js'
+import { filledText } from '../domain/fixed-item-values.js'
+import type { FilledFixedItem } from '../domain/fixed-item.js'
+import { type NewsItem, takeNewsItem } from '../domain/news-item.js'
+import { type Highlight, HighlightKind, type MarkedText, type PostWriting } from '../domain/post-writing.js'
+import { type RenderedPost, renderPost } from '../domain/render-post.js'
 
 const HOUR = 3_600_000
 /** The window of the sample's run: the most usual one, of a bot that runs twice a day. */
