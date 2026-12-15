@@ -3,6 +3,7 @@ import { screen } from '@testing-library/react'
 import AdminLayout from '../../src/app/[locale]/admin/layout'
 import CabinetLayout from '../../src/app/[locale]/app/layout'
 import AccountLayout from '../../src/app/[locale]/(account)/layout'
+import DeletionPage from '../../src/app/[locale]/(account)/deletion/page'
 import ConfirmEmailPage from '../../src/app/[locale]/(account)/confirm-email/page'
 import ResetPasswordPage from '../../src/app/[locale]/(account)/reset-password/page'
 import SignInPage from '../../src/app/[locale]/(account)/sign-in/page'
@@ -34,6 +35,7 @@ const ann: Account = {
   language: 'uk',
   timeZone: 'Europe/Kyiv',
   access: 'active',
+  eraseAt: null,
   createdAt: '2026-12-12T10:00:00.000Z'
 }
 
@@ -124,6 +126,23 @@ describe('the account pages', () => {
     await expect(WaitingPage({ params: params('en') })).rejects.toThrow('REDIRECT /en/sign-in?next=%2Fwaiting')
     mockSession.mockResolvedValue(ann)
     await expect(WaitingPage({ params: params('en') })).rejects.toThrow('REDIRECT /en/app')
+  })
+
+  it('give a person whose account is being deleted the day of the erasure, the export and the way to keep it', async () => {
+    mockSession.mockResolvedValue({ ...ann, language: 'en', eraseAt: '2027-01-14T10:00:00.000Z' })
+    renderIn('en', await DeletionPage({ params: params('en') }))
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Your account is being deleted')
+    expect(screen.getByText(/Its data will be erased on January 14, 2027/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Download my data' })).toHaveAttribute('href', '/api/account/export')
+    expect(screen.getByRole('button', { name: 'Keep my account' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
+  })
+
+  it('send a visitor from the page of the deletion to the sign-in, and an account that is not being deleted to its cabinet', async () => {
+    await expect(DeletionPage({ params: params('en') })).rejects.toThrow('REDIRECT /en/sign-in?next=%2Fdeletion')
+    mockSession.mockResolvedValue(ann)
+    await expect(DeletionPage({ params: params('en') })).rejects.toThrow('REDIRECT /en/app')
   })
 
   it('show the sign-up to a visitor', async () => {

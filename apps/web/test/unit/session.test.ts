@@ -28,6 +28,7 @@ const ann: Account = {
   language: 'en',
   timeZone: 'Europe/Kyiv',
   access: 'active',
+  eraseAt: null,
   createdAt: '2026-12-12T10:00:00.000Z'
 }
 
@@ -135,5 +136,14 @@ describe('an account of the waiting list', () => {
     reply = () => Promise.resolve(answer(200, { ...ann, access: 'waiting' }))
 
     await expect(requireAccount('uk', '/app')).rejects.toThrow('REDIRECT /uk/waiting')
+  })
+})
+
+describe('an account that is being deleted', () => {
+  it('is sent from the areas to the page of its deletion', async () => {
+    mockCookies = { session: 'abc' }
+    reply = () => Promise.resolve(answer(200, { ...ann, eraseAt: '2027-01-14T10:00:00.000Z' }))
+
+    await expect(requireAccount('uk', '/admin')).rejects.toThrow('REDIRECT /uk/deletion')
   })
 })

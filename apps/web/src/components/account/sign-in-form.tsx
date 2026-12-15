@@ -1,6 +1,6 @@
 'use client'
 
-import { type Account, API_ERROR_CODE, signInSchema } from '@quaerentor/contracts'
+import { type Account, API_ERROR_CODE, ERASURE_DELAY_DAYS, signInSchema } from '@quaerentor/contracts'
 import { useLocale, useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -123,6 +123,9 @@ export function SignInForm({
       <form noValidate onSubmit={form.submit(valuesOf)} className="grid gap-4">
         <FormStatus text={notice === NOTICE.EmailConfirmed ? t('confirmed') : null} />
         <FormStatus text={notice === NOTICE.PasswordChanged ? t('passwordChanged') : null} />
+        <FormStatus
+          text={notice === NOTICE.DeletionScheduled ? t('deletionScheduled', { days: ERASURE_DELAY_DAYS }) : null}
+        />
         <TextField
           name="email"
           type="email"

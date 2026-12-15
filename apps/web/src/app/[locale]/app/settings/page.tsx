@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
+import { DataCard } from '@/components/settings/data-card'
 import { EmailCard } from '@/components/settings/email-card'
 import { PasswordCard } from '@/components/settings/password-card'
 import { PasswordlessCard } from '@/components/settings/passwordless-card'
@@ -37,6 +38,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
         timeZone={account.timeZone}
         timeZones={timeZoneChoices(Intl.supportedValuesOf('timeZone'), account.timeZone)}
       />
+      <DataCard password={password} />
     </div>
   )
 }

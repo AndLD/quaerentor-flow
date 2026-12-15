@@ -27,6 +27,7 @@ const ann: Account = {
   language: 'uk',
   timeZone: 'Europe/Kiev',
   access: 'active',
+  eraseAt: null,
   createdAt: '2026-12-12T10:00:00.000Z'
 }
 
@@ -39,9 +40,9 @@ beforeEach(() => {
 
 describe('the settings page', () => {
   it.each([
-    ['en', 'Settings', ['Profile', 'Email', 'Password', 'Language and time zone']],
-    ['uk', 'Налаштування', ['Профіль', 'Електронна пошта', 'Пароль', 'Мова й часовий пояс']]
-  ] as const)('shows the account’s four cards in %s', async (locale, title, cards) => {
+    ['en', 'Settings', ['Profile', 'Email', 'Password', 'Language and time zone', 'Your data']],
+    ['uk', 'Налаштування', ['Профіль', 'Електронна пошта', 'Пароль', 'Мова й часовий пояс', 'Ваші дані']]
+  ] as const)('shows the account’s five cards in %s', async (locale, title, cards) => {
     renderIn(locale, await SettingsPage({ params: params(locale) }))
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title)

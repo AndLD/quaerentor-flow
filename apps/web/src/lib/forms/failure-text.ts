@@ -18,6 +18,7 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.LastSignInMethod]: 'lastSignInMethod',
   [API_ERROR_CODE.SignUpClosed]: 'signUpClosed',
   [API_ERROR_CODE.AwaitingApproval]: 'awaitingApproval',
+  [API_ERROR_CODE.AccountDeleting]: 'accountDeleting',
   [API_ERROR_CODE.PasswordRefused]: 'passwordRefused',
   [API_ERROR_CODE.CodeRefused]: 'codeRefused',
   [API_ERROR_CODE.CurrentPasswordRefused]: 'currentPasswordRefused',

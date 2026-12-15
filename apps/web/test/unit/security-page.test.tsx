@@ -20,6 +20,7 @@ const mockAnn: Account = {
   language: 'en',
   timeZone: 'Europe/Kyiv',
   access: 'active',
+  eraseAt: null,
   createdAt: '2026-12-12T10:00:00.000Z'
 }
 
