@@ -63,8 +63,10 @@ export class AccountDataController {
     return new StreamableFile(bytes, { type: JSON_FILE, length: bytes.length })
   }
 
+  /** Allowed to an account that is being deleted too: asking again gives the same answer, and finishes what a failure left half done. */
   @Post('deletion')
   @HttpCode(200)
+  @DeletingAllowed()
   request(
     @CurrentUser() user: User,
     @Req() request: CookieRequest,
