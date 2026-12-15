@@ -5,8 +5,11 @@ import type { IdentifiedPerson } from './identity-provider.js'
 export type UserChange = Partial<Pick<User, 'name' | 'avatarKey' | 'email' | 'language' | 'timeZone'>>
 
 export interface UserRepository {
-  /** The user of this person, with the email the provider has now; their record is made, with the defaults, the first time they sign in. */
-  ensure(person: IdentifiedPerson, at: Date): Promise<User>
+  /**
+   * The user of this person, with the email the provider has now; their record is made, with the defaults, the first time they sign in, active
+   * or waiting by the sign-up's switches (task 12.16). Nothing for a new person while the sign-up is closed.
+   */
+  ensure(person: IdentifiedPerson, at: Date): Promise<User | null>
   /** Writes the changes to the user's record, and gives the record as it is now. */
   change(id: string, change: UserChange): Promise<User>
 }

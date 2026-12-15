@@ -20,7 +20,7 @@ import type { User } from '../domain/user.js'
 import { accountAnswerOf } from './account-answer.js'
 import { rethrowAccountError } from './account-error.js'
 import { type CookieRequest, sessionSecretOf } from './session-cookie.js'
-import { CurrentUser, SignedIn } from './signed-in.guard.js'
+import { CurrentUser, SignedIn, WaitingAllowed } from './signed-in.guard.js'
 
 const callerOf = (user: User, request: CookieRequest): Caller => ({ user, secret: sessionSecretOf(request) })
 
@@ -34,6 +34,7 @@ export class AccountController {
   constructor(@Inject(ACCOUNT_SETTINGS) private readonly settings: AccountSettings) {}
 
   @Get()
+  @WaitingAllowed()
   read(@CurrentUser() user: User): Account {
     return accountAnswerOf(user)
   }

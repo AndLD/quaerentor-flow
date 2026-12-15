@@ -1,3 +1,4 @@
+import type { User } from '../../src/accounts/domain/user.js'
 import type { StoredSession } from '../../src/accounts/application/session-repository.js'
 import { PrismaSessionRepository } from '../../src/accounts/infrastructure/prisma-session-repository.js'
 import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
@@ -32,6 +33,13 @@ describe('the repositories of the users and their sessions', () => {
     await drop()
   })
 
+  /** The user of a person, whose account the open sign-up always makes. */
+  const ensured = async (...[person, at]: Parameters<PrismaUserRepository['ensure']>): Promise<User> => {
+    const user = await users.ensure(person, at)
+    if (user === null) throw new Error('The sign-up made no account')
+    return user
+  }
+
   const session = (id: string, userId: string, expiresAt = later): StoredSession => ({
     id: `00000000-0000-4000-8000-0000000000${id}`,
     secretDigest: `digest-${id}`,
@@ -45,20 +53,20 @@ describe('the repositories of the users and their sessions', () => {
   })
 
   it("makes a user's record once, however many sign in first at the same time, and keeps its email new", async () => {
-    const [first, second] = await Promise.all([users.ensure(ANN, at), users.ensure(ANN, at)])
-    const changed = await users.ensure({ ...ANN, email: 'ann@example.org', language: 'en' }, later)
+    const [first, second] = await Promise.all([ensured(ANN, at), ensured(ANN, at)])
+    const changed = await ensured({ ...ANN, email: 'ann@example.org', language: 'en' }, later)
 
     expect(first).toMatchObject({ email: 'ann@example.com', language: 'uk', timeZone: 'Europe/Kyiv', createdAt: at })
     expect(second.id).toBe(first.id)
     expect(changed).toEqual({ ...first, email: 'ann@example.org' })
-    expect(await users.ensure({ subject: 'bob', email: 'bob@example.com', language: 'en' }, at)).toMatchObject({
+    expect(await ensured({ subject: 'bob', email: 'bob@example.com', language: 'en' }, at)).toMatchObject({
       language: 'en'
     })
     expect(await database.user.count()).toBe(2)
   })
 
   it("changes what a user sets of their record and nothing else, and keeps an avatar's key and never its address", async () => {
-    const ann = await users.ensure(ANN, at)
+    const ann = await ensured(ANN, at)
     const key = 'avatars/22222222-2222-4222-8222-222222222222.jpg'
 
     const changed = await users.change(ann.id, {
@@ -76,11 +84,11 @@ describe('the repositories of the users and their sessions', () => {
     const row = await database.user.findUniqueOrThrow({ where: { id: ann.id } })
     expect(row.avatarKey).toBe(key)
     expect(JSON.stringify(row)).not.toMatch(/https?:|\/api\//)
-    expect((await users.ensure(ANN, later)).avatarKey).toBe(key)
+    expect((await ensured(ANN, later)).avatarKey).toBe(key)
   })
 
   it('finds a session by its digest with its user, writes its use, and ends it', async () => {
-    const ann = await users.ensure(ANN, at)
+    const ann = await ensured(ANN, at)
     await sessions.open(session('01', ann.id))
 
     await sessions.touch(session('01', ann.id).id, { lastUsedAt: later })
@@ -96,8 +104,8 @@ describe('the repositories of the users and their sessions', () => {
   })
 
   it("forgets a user's ended sessions when they sign in again, and all of them with the user", async () => {
-    const ann = await users.ensure(ANN, at)
-    const bob = await users.ensure({ ...ANN, subject: 'bob' }, at)
+    const ann = await ensured(ANN, at)
+    const bob = await ensured({ ...ANN, subject: 'bob' }, at)
     await database.session.createMany({
       data: [session('01', ann.id, at), session('02', ann.id), session('03', bob.id, at)]
     })

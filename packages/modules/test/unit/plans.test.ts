@@ -29,6 +29,7 @@ const ANN = {
   avatarKey: null,
   language: 'uk',
   timeZone: 'Europe/Kyiv',
+  access: 'active' as const,
   createdAt: new Date(0)
 }
 const at = new Date('2026-12-12T10:00:00Z')

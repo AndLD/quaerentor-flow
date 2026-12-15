@@ -1,3 +1,4 @@
+import { Reflector } from '@nestjs/core'
 import 'reflect-metadata'
 import type { ExecutionContext } from '@nestjs/common'
 import { ROUTE_ARGS_METADATA } from '@nestjs/common/constants.js'
@@ -35,6 +36,7 @@ const ann: User = {
   name: null,
   avatarKey: null,
   ...USER_DEFAULTS,
+  access: 'active' as const,
   createdAt: start
 }
 
@@ -266,7 +268,11 @@ function contextOf(headers: Record<string, string | string[]>): {
   request: { user?: User }
 } {
   const request: { headers: Record<string, string | string[]>; user?: User } = { headers }
-  const context = { switchToHttp: () => ({ getRequest: () => request }) } as unknown as ExecutionContext
+  const context = {
+    switchToHttp: () => ({ getRequest: () => request }),
+    getHandler: () => contextOf,
+    getClass: () => Object
+  } as unknown as ExecutionContext
   return { context, request }
 }
 
@@ -280,7 +286,7 @@ describe('the guard of the signed-in routes', () => {
   it('lets a known session through with its user on the request, and refuses any other', async () => {
     const { sessions } = signInOf()
     const { secret } = await sessions.signIn(person.email, 'password', undefined)
-    const guard = new SignedIn(sessions)
+    const guard = new SignedIn(sessions, new Reflector())
     const known = contextOf({ cookie: `session=${secret}` })
 
     await expect(guard.canActivate(known.context)).resolves.toBe(true)
@@ -293,7 +299,7 @@ describe('the guard of the signed-in routes', () => {
   it('answers 503 while the provider gives no answer, and lets any other failure through', async () => {
     const { sessions, provider, verdicts } = signInOf()
     const { secret } = await sessions.signIn(person.email, 'password', undefined)
-    const guard = new SignedIn(sessions)
+    const guard = new SignedIn(sessions, new Reflector())
     const { context } = contextOf({ cookie: `session=${secret}` })
     verdicts.splice(0, 1, { state: 'expired' })
 

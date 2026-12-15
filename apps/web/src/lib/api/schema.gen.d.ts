@@ -34,6 +34,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sign-up/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether a new person may sign up now, by the switches of the sign-up */
+        get: operations["getSignUpStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sign-up": {
         parameters: {
             query?: never;
@@ -43,7 +60,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Makes an account and sends the code that confirms its email; 409 email_taken, 422 password_refused, 429 too_many_attempts, 503 identity_unavailable */
+        /** Makes an account and sends the code that confirms its email; 403 sign_up_closed, 409 email_taken, 422 password_refused, 429 too_many_attempts, 503 identity_unavailable */
         post: operations["signUp"];
         delete?: never;
         options?: never;
@@ -128,7 +145,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Signs in with an email and its password, and sets the session's cookie; 401 sign_in_refused, 403 email_not_confirmed, 429 too_many_attempts, 503 identity_unavailable */
+        /** Signs in with an email and its password, and sets the session's cookie; a new person's account is made by the sign-up's switches, active or waiting; 401 sign_in_refused, 403 email_not_confirmed or sign_up_closed, 429 too_many_attempts, 503 identity_unavailable */
         post: operations["signIn"];
         /** Ends the request's session, if it has one, and clears its cookie */
         delete: operations["signOut"];
@@ -544,7 +561,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -584,7 +601,46 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getSignUpStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        open: boolean;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -635,7 +691,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -682,7 +738,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -728,7 +784,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -774,7 +830,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -822,7 +878,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -863,6 +919,8 @@ export interface operations {
                         avatarUrl: string | null;
                         language: string;
                         timeZone: string;
+                        /** @enum {string} */
+                        access: "active" | "waiting";
                         /** Format: date-time */
                         createdAt: string;
                     };
@@ -876,7 +934,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -916,7 +974,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -955,7 +1013,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -990,7 +1048,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1025,7 +1083,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1059,6 +1117,8 @@ export interface operations {
                         avatarUrl: string | null;
                         language: string;
                         timeZone: string;
+                        /** @enum {string} */
+                        access: "active" | "waiting";
                         /** Format: date-time */
                         createdAt: string;
                     };
@@ -1072,7 +1132,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1115,6 +1175,8 @@ export interface operations {
                         avatarUrl: string | null;
                         language: string;
                         timeZone: string;
+                        /** @enum {string} */
+                        access: "active" | "waiting";
                         /** Format: date-time */
                         createdAt: string;
                     };
@@ -1128,7 +1190,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1174,7 +1236,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1214,6 +1276,8 @@ export interface operations {
                         avatarUrl: string | null;
                         language: string;
                         timeZone: string;
+                        /** @enum {string} */
+                        access: "active" | "waiting";
                         /** Format: date-time */
                         createdAt: string;
                     };
@@ -1227,7 +1291,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1274,7 +1338,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1314,6 +1378,8 @@ export interface operations {
                         avatarUrl: string | null;
                         language: string;
                         timeZone: string;
+                        /** @enum {string} */
+                        access: "active" | "waiting";
                         /** Format: date-time */
                         createdAt: string;
                     };
@@ -1327,7 +1393,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1361,6 +1427,8 @@ export interface operations {
                         avatarUrl: string | null;
                         language: string;
                         timeZone: string;
+                        /** @enum {string} */
+                        access: "active" | "waiting";
                         /** Format: date-time */
                         createdAt: string;
                     };
@@ -1374,7 +1442,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1413,7 +1481,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1462,7 +1530,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1514,7 +1582,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -2167,7 +2235,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -2521,7 +2589,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -3177,7 +3245,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -3219,7 +3287,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -3579,7 +3647,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -3939,7 +4007,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -4293,7 +4361,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -4647,7 +4715,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -4742,7 +4810,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -4835,7 +4903,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -4878,7 +4946,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -4921,7 +4989,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -4972,7 +5040,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -5015,7 +5083,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -5060,7 +5128,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -5111,7 +5179,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -5153,7 +5221,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;

@@ -1,4 +1,6 @@
 import type { AccountIdentities, NewAccount } from './account-identities.js'
+import { IDENTITY_REFUSAL, IdentityRefused } from './identity-provider.js'
+import type { SignUpGate } from './sign-up-gate.js'
 
 /** The token of `AccountCredentials` among the providers. */
 export const ACCOUNT_CREDENTIALS = Symbol('AccountCredentials')
@@ -8,10 +10,20 @@ export const ACCOUNT_CREDENTIALS = Symbol('AccountCredentials')
  * keeps no record of a person before their first sign-in. Throws an `IdentityRefused` or an `IdentityUnavailable`.
  */
 export class AccountCredentials {
-  constructor(private readonly identities: AccountIdentities) {}
+  constructor(
+    private readonly identities: AccountIdentities,
+    private readonly gate: Pick<SignUpGate, 'isOpen'>
+  ) {}
 
-  signUp(account: NewAccount): Promise<void> {
-    return this.identities.signUp(account)
+  /** Whether a new person may sign up now. */
+  isSignUpOpen(): Promise<boolean> {
+    return this.gate.isOpen()
+  }
+
+  /** Makes an account at the provider, unless the admins have closed the sign-up; its record waits for the first sign-in. */
+  async signUp(account: NewAccount): Promise<void> {
+    if (!(await this.gate.isOpen())) throw new IdentityRefused(IDENTITY_REFUSAL.SignUpClosed)
+    await this.identities.signUp(account)
   }
 
   confirmSignUp(email: string, code: string): Promise<void> {

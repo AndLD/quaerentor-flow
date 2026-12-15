@@ -24,6 +24,7 @@ const ANN = {
   avatarKey: null,
   language: 'uk',
   timeZone: 'Europe/Kyiv',
+  access: 'active' as const,
   createdAt: new Date(0)
 }
 const BOT_ID = '00000000-0000-4000-8000-0000000000b1'

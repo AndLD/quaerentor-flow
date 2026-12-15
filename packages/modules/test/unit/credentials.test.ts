@@ -44,11 +44,17 @@ class FakeAccounts implements AccountIdentities {
 
 describe('the routes of the account and of its password', () => {
   const identities = new FakeAccounts()
-  const controller = new CredentialsController(new AccountCredentials(identities))
+  const controller = new CredentialsController(
+    new AccountCredentials(identities, { isOpen: () => Promise.resolve(true) })
+  )
   const email = 'ann@example.com'
 
   beforeEach(() => {
     identities.taken.length = 0
+  })
+
+  it('tell whether a new person may sign up', async () => {
+    expect(await controller.signUpStatus()).toEqual({ open: true })
   })
 
   it('answer each call as the contract says, and hand the provider what the person gave', async () => {

@@ -40,6 +40,11 @@ const ANSWER_OF: Readonly<Record<IdentityRefusal, { status: HttpStatus; code: Ap
     code: API_ERROR_CODE.CodeRefused,
     message: 'The code is wrong or has expired'
   },
+  [IDENTITY_REFUSAL.SignUpClosed]: {
+    status: HttpStatus.FORBIDDEN,
+    code: API_ERROR_CODE.SignUpClosed,
+    message: 'The sign-up is closed: no new account is made now'
+  },
   [IDENTITY_REFUSAL.CurrentPasswordRefused]: {
     status: HttpStatus.UNPROCESSABLE_ENTITY,
     code: API_ERROR_CODE.CurrentPasswordRefused,

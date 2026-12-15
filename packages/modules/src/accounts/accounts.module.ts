@@ -8,6 +8,9 @@ import { API_KEYS, ApiKeys, USER_KEYS, UserKeys } from './application/api-keys.j
 import { GOOGLE_SIGN_IN, GoogleSignIn } from './application/federated-sign-in.js'
 import { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
 import { type Identity, SESSIONS, Sessions } from './application/sessions.js'
+import { SIGN_UP_GATE, SignUpGate } from './application/sign-up-gate.js'
+import { LoggedApprovalNotice } from './infrastructure/logged-approval-notice.js'
+import { PrismaSignUpSettings } from './infrastructure/prisma-sign-up-settings.js'
 import { PrismaApiKeyRepository } from './infrastructure/prisma-api-key-repository.js'
 import { PrismaSessionRepository } from './infrastructure/prisma-session-repository.js'
 import { PrismaUserRepository } from './infrastructure/prisma-user-repository.js'
@@ -45,9 +48,20 @@ export const IDENTITY = Symbol('Identity')
       inject: [IDENTITY, SESSIONS]
     },
     {
+      provide: SIGN_UP_GATE,
+      useFactory: (database: Database, clock: Clock) =>
+        new SignUpGate(
+          new PrismaSignUpSettings(database),
+          new PrismaUserRepository(database),
+          new LoggedApprovalNotice(new Logger(SignUpGate.name)),
+          clock
+        ),
+      inject: [DATABASE, CLOCK]
+    },
+    {
       provide: ACCOUNT_CREDENTIALS,
-      useFactory: (identity: Identity) => new AccountCredentials(identity.accounts),
-      inject: [IDENTITY]
+      useFactory: (identity: Identity, gate: SignUpGate) => new AccountCredentials(identity.accounts, gate),
+      inject: [IDENTITY, SIGN_UP_GATE]
     },
     {
       provide: ACCOUNT_SETTINGS,
@@ -69,7 +83,7 @@ export const IDENTITY = Symbol('Identity')
     },
     SignedIn
   ],
-  exports: [SESSIONS, SignedIn]
+  exports: [SESSIONS, SIGN_UP_GATE, SignedIn]
 })
 export class AccountsModule {}
 

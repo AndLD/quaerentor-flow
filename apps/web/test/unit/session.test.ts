@@ -5,6 +5,7 @@ import type { Account } from '@quaerentor/contracts'
 import { leaveIfSignedIn, requireAccount } from '../../src/lib/session/guards'
 import { readSession } from '../../src/lib/session/read-session'
 import { readSignInMethods } from '../../src/lib/session/sign-in-methods'
+import { isSignUpOpen } from '../../src/lib/session/sign-up-status'
 
 let mockCookies: Record<string, string> = {}
 
@@ -26,6 +27,7 @@ const ann: Account = {
   avatarUrl: null,
   language: 'en',
   timeZone: 'Europe/Kyiv',
+  access: 'active',
   createdAt: '2026-12-12T10:00:00.000Z'
 }
 
@@ -108,5 +110,30 @@ describe('the ways of signing in, asked of the API on the server', () => {
     expect(await readSignInMethods()).toEqual({ google: false })
     reply = () => Promise.reject(new TypeError('fetch failed'))
     expect(await readSignInMethods()).toEqual({ google: false })
+  })
+})
+
+describe('whether a new person may sign up, asked of the API on the server', () => {
+  it('gives what the API says', async () => {
+    reply = () => Promise.resolve(answer(200, { open: false }))
+
+    expect(await isSignUpOpen()).toBe(false)
+    expect(asked[0]?.url).toBe('http://localhost:3001/api/sign-up/status')
+  })
+
+  it('leaves the form when the API does not say, as the API refuses a closed sign-up itself', async () => {
+    reply = () => Promise.resolve(answer(503, { code: 'internal', message: 'Down' }))
+    expect(await isSignUpOpen()).toBe(true)
+    reply = () => Promise.reject(new TypeError('fetch failed'))
+    expect(await isSignUpOpen()).toBe(true)
+  })
+})
+
+describe('an account of the waiting list', () => {
+  it('is sent from the areas to its waiting page', async () => {
+    mockCookies = { session: 'abc' }
+    reply = () => Promise.resolve(answer(200, { ...ann, access: 'waiting' }))
+
+    await expect(requireAccount('uk', '/app')).rejects.toThrow('REDIRECT /uk/waiting')
   })
 })
