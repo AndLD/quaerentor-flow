@@ -122,7 +122,8 @@ export const API_ROUTES = {
     method: 'get',
     path: '/session/methods',
     operationId: 'getSignInMethods',
-    summary: 'The ways of signing in besides a password that this environment has, for the buttons of the account pages',
+    summary:
+      'The ways of signing in besides a password that this environment has, for the buttons of the account pages',
     response: signInMethodsSchema
   },
   startGoogleSignIn: {

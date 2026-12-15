@@ -34,7 +34,8 @@ const isRedirect = (response: ApiRoute['response']): response is RedirectAnswer 
 /** What a route answers when it goes through: JSON by its schema, the bytes of a file, or the browser sent on. */
 function success(response: ApiRoute['response']): Record<string, unknown> {
   if (response instanceof z.ZodType) return { '200': { description: 'Success', content: content(response, 'output') } }
-  if (isRedirect(response)) return { '302': { description: 'The browser goes on to the address of the Location header' } }
+  if (isRedirect(response))
+    return { '302': { description: 'The browser goes on to the address of the Location header' } }
   return { '200': { description: 'Success', content: fileContent(response) } }
 }
 

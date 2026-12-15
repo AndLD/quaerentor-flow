@@ -10,8 +10,10 @@ import SignUpPage from '../../src/app/[locale]/(account)/sign-up/page'
 import { renderIn } from './render'
 
 const mockSession = jest.fn<Promise<Account | null>, []>()
+const mockMethods = jest.fn<Promise<{ google: boolean }>, []>()
 
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
+jest.mock('../../src/lib/session/sign-in-methods', () => ({ readSignInMethods: () => mockMethods() }))
 jest.mock('next/navigation', () => ({
   usePathname: () => '/en/sign-in',
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }),
@@ -34,6 +36,7 @@ const params = (locale: string): Promise<{ locale: string }> => Promise.resolve(
 
 beforeEach(() => {
   mockSession.mockResolvedValue(null)
+  mockMethods.mockResolvedValue({ google: false })
 })
 
 describe('the account pages', () => {
@@ -98,6 +101,32 @@ describe('the account pages', () => {
     renderIn('en', await SignUpPage({ params: params('en') }))
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Create an account')
+    expect(screen.queryByRole('link', { name: 'Continue with Google' })).not.toBeInTheDocument()
+  })
+
+  it('offer Google beside the password where the environment has it, back to where the person was going', async () => {
+    mockMethods.mockResolvedValue({ google: true })
+
+    renderIn('en', await SignInPage({ params: params('en'), searchParams: Promise.resolve({ next: '/app/settings' }) }))
+    expect(screen.getByRole('link', { name: 'Continue with Google' })).toHaveAttribute(
+      'href',
+      '/api/session/google?locale=en&next=%2Fapp%2Fsettings'
+    )
+    renderIn('uk', await SignUpPage({ params: params('uk') }))
+    expect(screen.getByRole('link', { name: 'Продовжити з Google' })).toHaveAttribute(
+      'href',
+      '/api/session/google?locale=uk'
+    )
+  })
+
+  it('tell a person whom Google brought back without a session, as a failure', async () => {
+    renderIn(
+      'en',
+      await SignInPage({ params: params('en'), searchParams: Promise.resolve({ notice: 'google-failed' }) })
+    )
+
+    expect(screen.getByRole('alert')).toHaveTextContent('The sign-in with Google did not go through')
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 })
 

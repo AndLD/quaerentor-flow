@@ -9,12 +9,16 @@ import { randomBytes } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { PostgreSqlContainer } from '@testcontainers/postgresql'
 import { RedisContainer } from '@testcontainers/redis'
+import { CognitoIdentityProviderClient } from '@aws-sdk/client-cognito-identity-provider'
+import { preSignUpWith } from '../../../../../deploy/terraform/identity/pre-sign-up/index.mjs'
 import { CognitoStub } from '../../../../../packages/modules/test/support/accounts/cognito-stub.ts'
 import { S3Stub } from '../../../../../packages/modules/test/support/accounts/s3-stub.ts'
 
 const API_PORT = process.env.E2E_API_PORT ?? '3101'
 const COGNITO_PORT = Number(process.env.E2E_COGNITO_PORT ?? '3103')
 const FILES_PORT = Number(process.env.E2E_FILES_PORT ?? '3104')
+// The address the browser opens the site at, which a sign-in with Google comes back to
+const SITE_URL = process.env.E2E_SITE_URL ?? 'http://localhost:3100'
 const POSTGRES_IMAGE = 'docker.io/library/postgres:17-alpine'
 const REDIS_IMAGE = 'docker.io/library/redis:8-alpine'
 const API_ENTRY = fileURLToPath(new URL('../../../dist/main.js', import.meta.url))
@@ -35,6 +39,15 @@ process.on('SIGINT', () => void stop(0))
 try {
   const cognito = await new CognitoStub().start(COGNITO_PORT)
   stoppers.push(() => cognito.stop())
+  // The pool's own pages with the stub of Google, and the pool's real pre-sign-up trigger, which links the accounts of one email
+  cognito.callbackUrls.push(`${SITE_URL}/api/session/google/callback`)
+  cognito.preSignUp = preSignUpWith(
+    new CognitoIdentityProviderClient({
+      region: 'eu-central-1',
+      endpoint: cognito.url,
+      credentials: { accessKeyId: 'stub', secretAccessKey: 'stub' }
+    })
+  )
   const files = await new S3Stub().start(FILES_PORT)
   stoppers.push(() => files.stop())
   const postgres = await new PostgreSqlContainer(POSTGRES_IMAGE).start()
@@ -55,6 +68,8 @@ try {
       COGNITO_CLIENT_ID: cognito.clientId,
       COGNITO_CLIENT_SECRET: cognito.clientSecret,
       COGNITO_ENDPOINT: cognito.url,
+      COGNITO_DOMAIN: cognito.url,
+      SITE_URL,
       FILES_ENDPOINT: files.url,
       FILES_REGION: files.region,
       FILES_BUCKET: files.bucket,

@@ -67,7 +67,10 @@ export function createIdentity(environment: IdentityEnvironment): Identity {
     federation:
       domain === undefined || siteUrl === undefined
         ? null
-        : new CognitoHostedSignIn({ domain, siteUrl, clientId: settings.clientId, clientSecret: settings.clientSecret }, verifier),
+        : new CognitoHostedSignIn(
+            { domain, siteUrl, clientId: settings.clientId, clientSecret: settings.clientSecret },
+            verifier
+          ),
     cipher: new SymmetricSecretCipher(environment.SESSIONS_KEY)
   }
 }

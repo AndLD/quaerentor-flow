@@ -150,9 +150,55 @@ It passed when all four work; tell the agent of the flow, who records it in [the
 | The sign-in works and the cabinet asks for it again | the browser dropped the cookie: Safari, or an address other than `localhost` |
 | No email | the 50 emails of the day are spent, or the address was typed wrongly |
 
-## 7. Undoing it
+## 7. The sign-in with Google
 
-Stop the service with `npm run stack:down` (add `-- -v` to delete its database too), and delete the four lines from `apps/api/.env`. Then, from
+The service works without it: with no Google client the plan makes no provider and no domain, and the account pages show no Google button
+([task 12.12](../development-plan/phases/phase-12-accounts-and-cabinet/12.12.md)). To turn it on, once per environment:
+
+1. In the [Google Cloud console](https://console.cloud.google.com/), make or pick a project, then **APIs & Services → OAuth consent screen**: an external app named
+   Quaerentor Flow, your support email, and only the scopes `openid`, `email` and `profile`. Publish it when you are ready for people other than the test users.
+2. **APIs & Services → Credentials → Create credentials → OAuth client ID**, of the type *Web application*. Its **authorized redirect URI** is the pool's
+   address followed by `/oauth2/idpresponse`; for development:
+
+   ```text
+   https://quaerentor-development.auth.eu-central-1.amazoncognito.com/oauth2/idpresponse
+   ```
+
+   Keep the client id and the client secret it shows; the secret goes into no file of the repository.
+3. In the terminal of step 3, give the plan the client and the site's address (no path, no trailing slash; for the service on your machine
+   `http://localhost:8080`). The secret goes in as a variable of the environment, so it is in neither your shell's history nor a file:
+
+   ```bash
+   read -rs TF_VAR_google_client_secret && export TF_VAR_google_client_secret
+   ```
+
+   ```bash
+   terraform plan -var environment=development -var google_client_id=<the client id> -var site_url=http://localhost:8080 -out development.tfplan
+   ```
+
+   Read the plan. It adds the Google provider and the pool's domain, and changes the pool (its pre-sign-up trigger) and its client (the sign-in
+   through the pool's pages) **in place**: it must say `0 to destroy`, and nothing `must be replaced`. A replaced pool deletes every account; stop and ask.
+   Then apply exactly what you read, as in step 3.
+4. Add the two new values to the API's environment, as in step 4, and start the service again:
+
+   ```bash
+   for name in COGNITO_DOMAIN SITE_URL; do echo "$name=$(terraform output -raw $name)"; done >> ../../../apps/api/.env
+   ```
+
+5. The check, once: on <http://localhost:8080/uk/sign-in> choose "Продовжити з Google" with the Google account of the email you signed up with in step 6.
+   The first time Google may ask you to choose the account twice (the pool links it into your account on the first). You land in your cabinet, with
+   the same bots and settings; the settings' changes work too. Tell the agent of the flow, who records it in
+   [the log of 12.12](../development-plan/phases/phase-12-accounts-and-cabinet/12.12.log.md).
+
+| What you see | Why |
+| ------------ | --- |
+| "Вхід через Google не вдався" | the API logs why (`docker compose -f deploy/service/compose.yaml logs api`): a redirect URI of the client that is not step 2's, a `SITE_URL` that is not the address you opened, or an email that Google has not verified |
+| Google answers `redirect_uri_mismatch` | the redirect URI of step 2 is not the pool's |
+| A sign-up with a password says the email has an account | a Google account holds that email: sign in with Google |
+
+## 8. Undoing it
+
+Stop the service with `npm run stack:down` (add `-- -v` to delete its database too), and delete the lines of steps 4 and 7 from `apps/api/.env`. Then, from
 `deploy/terraform/identity` with the exports of step 3, plan the removal, read it and apply it; **every account of the pool goes with it**:
 
 ```bash

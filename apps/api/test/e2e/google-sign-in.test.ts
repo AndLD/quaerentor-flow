@@ -143,7 +143,9 @@ describe('signing in with Google through the API', () => {
     expect(browser.has('google_sign_in')).toBe(false)
 
     const again = new Browser()
-    expect(await again.signInWithGoogle('gail@example.com', '/api/session/google?locale=uk&next=//elsewhere.test')).toBe('/en/app')
+    expect(
+      await again.signInWithGoogle('gail@example.com', '/api/session/google?locale=uk&next=//elsewhere.test')
+    ).toBe('/en/app')
     expect((await again.account()).id).toBe(first.id)
   })
 
@@ -179,10 +181,16 @@ describe('signing in with Google through the API', () => {
     const browser = new Browser()
     const first = await browser.get(`${url}/api/session/google`)
     const back = await chooseAtGoogle(first.location, 'loop@example.com')
-    cognito.people.splice(cognito.people.findIndex(({ email }) => email === 'loop@example.com'), 1)
+    cognito.people.splice(
+      cognito.people.findIndex(({ email }) => email === 'loop@example.com'),
+      1
+    )
     const again = await browser.get(`${url}${new URL(back).pathname}${new URL(back).search}`)
     const backAgain = await chooseAtGoogle(again.location, 'loop@example.com')
-    cognito.people.splice(cognito.people.findIndex(({ email }) => email === 'loop@example.com'), 1)
+    cognito.people.splice(
+      cognito.people.findIndex(({ email }) => email === 'loop@example.com'),
+      1
+    )
     expect((await browser.get(`${url}${new URL(backAgain).pathname}${new URL(backAgain).search}`)).location).toBe(
       '/uk/sign-in?notice=google-failed'
     )
@@ -198,7 +206,9 @@ describe('signing in with Google through the API', () => {
     const { location } = await browser.get(`${url}/api/session/google`)
     const back = new URL(await chooseAtGoogle(location, 'sam@example.com'))
     back.searchParams.set('state', 'another-state')
-    expect((await browser.get(`${url}${back.pathname}${back.search}`)).location).toBe('/uk/sign-in?notice=google-failed')
+    expect((await browser.get(`${url}${back.pathname}${back.search}`)).location).toBe(
+      '/uk/sign-in?notice=google-failed'
+    )
     expect((await browser.account()).status).toBe(401)
   })
 

@@ -32,7 +32,9 @@ const attributeOf = (user, name) => user.Attributes?.find((attribute) => attribu
 const isExternal = (user) => user.UserStatus === 'EXTERNAL_PROVIDER'
 
 async function usersOf(client, userPoolId, email) {
-  const answer = await client.send(new ListUsersCommand({ UserPoolId: userPoolId, Filter: `email = "${quoted(email)}"` }))
+  const answer = await client.send(
+    new ListUsersCommand({ UserPoolId: userPoolId, Filter: `email = "${quoted(email)}"` })
+  )
   return answer.Users ?? []
 }
 
@@ -55,7 +57,11 @@ async function linkGoogle(client, event) {
         new AdminLinkProviderForUserCommand({
           UserPoolId: event.userPoolId,
           DestinationUser: { ProviderName: 'Cognito', ProviderAttributeValue: user.Username },
-          SourceUser: { ProviderName: federated.provider, ProviderAttributeName: 'Cognito_Subject', ProviderAttributeValue: federated.id }
+          SourceUser: {
+            ProviderName: federated.provider,
+            ProviderAttributeName: 'Cognito_Subject',
+            ProviderAttributeValue: federated.id
+          }
         })
       )
       return

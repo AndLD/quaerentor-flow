@@ -4,6 +4,7 @@
 import type { Account } from '@quaerentor/contracts'
 import { leaveIfSignedIn, requireAccount } from '../../src/lib/session/guards'
 import { readSession } from '../../src/lib/session/read-session'
+import { readSignInMethods } from '../../src/lib/session/sign-in-methods'
 
 let mockCookies: Record<string, string> = {}
 
@@ -91,5 +92,21 @@ describe('the guards of the pages', () => {
     await expect(leaveIfSignedIn('uk', '/admin')).rejects.toThrow('REDIRECT /en/admin')
     reply = () => Promise.resolve(answer(200, { ...ann, language: 'de' }))
     await expect(leaveIfSignedIn('uk', null)).rejects.toThrow('REDIRECT /uk/app')
+  })
+})
+
+describe('the ways of signing in, asked of the API on the server', () => {
+  it('gives what the API says', async () => {
+    reply = () => Promise.resolve(answer(200, { google: true }))
+
+    expect(await readSignInMethods()).toEqual({ google: true })
+    expect(asked[0]?.url).toBe('http://localhost:3001/api/session/methods')
+  })
+
+  it('offers only the password when the API does not say', async () => {
+    reply = () => Promise.resolve(answer(503, { code: 'unavailable', message: 'Down' }))
+    expect(await readSignInMethods()).toEqual({ google: false })
+    reply = () => Promise.reject(new TypeError('fetch failed'))
+    expect(await readSignInMethods()).toEqual({ google: false })
   })
 })

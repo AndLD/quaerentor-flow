@@ -24,7 +24,14 @@ export const IDENTITY = Symbol('Identity')
 
 /** The API's part of the accounts: the sign-in, the sign-up and the reset of a password, the profile and the settings, and the users' keys encrypted with the public key only. */
 @Module({
-  controllers: [SessionController, GoogleSignInController, CredentialsController, AccountController, FilesController, ApiKeysController],
+  controllers: [
+    SessionController,
+    GoogleSignInController,
+    CredentialsController,
+    AccountController,
+    FilesController,
+    ApiKeysController
+  ],
   providers: [
     {
       provide: SESSIONS,

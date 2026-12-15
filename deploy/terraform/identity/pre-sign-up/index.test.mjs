@@ -32,7 +32,7 @@ const googleEvent = (email, verified = 'true') => ({
 })
 
 describe('the trigger alone', () => {
-  test('links a Google sign-in into the confirmed password account of its email, by Google\'s id', async () => {
+  test("links a Google sign-in into the confirmed password account of its email, by Google's id", async () => {
     const client = fakeClient([userOf('the-sub', 'CONFIRMED', true)])
     await preSignUpWith(client)(googleEvent('a@example.com'))
 
@@ -42,7 +42,11 @@ describe('the trigger alone', () => {
       input: {
         UserPoolId: 'eu-central-1_Pool',
         DestinationUser: { ProviderName: 'Cognito', ProviderAttributeValue: 'the-sub' },
-        SourceUser: { ProviderName: 'Google', ProviderAttributeName: 'Cognito_Subject', ProviderAttributeValue: '1234567890' }
+        SourceUser: {
+          ProviderName: 'Google',
+          ProviderAttributeName: 'Cognito_Subject',
+          ProviderAttributeValue: '1234567890'
+        }
       }
     })
   })
@@ -134,7 +138,12 @@ describe('the linking, against the stub of Cognito', () => {
     const tokens = await fetch(new URL('/oauth2/token', stub.url), {
       method: 'POST',
       headers: { authorization: `Basic ${Buffer.from(`${stub.clientId}:${stub.clientSecret}`).toString('base64')}` },
-      body: new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: CALLBACK, code_verifier: verifier })
+      body: new URLSearchParams({
+        grant_type: 'authorization_code',
+        code,
+        redirect_uri: CALLBACK,
+        code_verifier: verifier
+      })
     })
     const { id_token: idToken } = await tokens.json()
     return { sub: JSON.parse(Buffer.from(idToken.split('.')[1], 'base64url').toString()).sub }

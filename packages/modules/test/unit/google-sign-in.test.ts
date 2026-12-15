@@ -27,8 +27,11 @@ const opened: OpenedSession = {
   user: { id: 'u1', email: 'gail@example.com', name: null, avatarKey: null, ...USER_DEFAULTS, createdAt: new Date(0) }
 }
 
-const federation = (exchange: FederatedSignIn['exchange'] = () => Promise.resolve(identification)): FederatedSignIn => ({
-  authorizationUrlOf: ({ state, codeChallenge }) => `https://pool.test/oauth2/authorize?state=${state}&c=${codeChallenge}`,
+const federation = (
+  exchange: FederatedSignIn['exchange'] = () => Promise.resolve(identification)
+): FederatedSignIn => ({
+  authorizationUrlOf: ({ state, codeChallenge }) =>
+    `https://pool.test/oauth2/authorize?state=${state}&c=${codeChallenge}`,
   exchange
 })
 
@@ -47,7 +50,7 @@ const flowCookie = (flow: object): string =>
   `${GOOGLE_FLOW_COOKIE}=${Buffer.from(JSON.stringify(flow)).toString('base64url')}`
 
 describe('the sign-in with Google', () => {
-  it('is off without the pool\'s pages, and begins nothing then', async () => {
+  it("is off without the pool's pages, and begins nothing then", async () => {
     const google = new GoogleSignIn(null, { open: () => Promise.resolve(opened) })
 
     expect(google.enabled).toBe(false)
@@ -56,7 +59,7 @@ describe('the sign-in with Google', () => {
   })
 
   it('sends a digest of a random verifier, and opens the session in the language the person began in when Google gives none', async () => {
-    const open = jest.fn((_identification: Identification) => Promise.resolve(opened))
+    const open = jest.fn<(identification: Identification) => Promise<OpenedSession>>(() => Promise.resolve(opened))
     const google = new GoogleSignIn(federation(), { open })
     const started = google.start()
 
@@ -75,7 +78,9 @@ describe('the sign-in with Google', () => {
   })
 
   it('takes only a path of this site and a language it speaks to come back to', () => {
-    const controller = new GoogleSignInController(new GoogleSignIn(federation(), { open: () => Promise.resolve(opened) }))
+    const controller = new GoogleSignInController(
+      new GoogleSignIn(federation(), { open: () => Promise.resolve(opened) })
+    )
     const answer = response()
     controller.start({ locale: 'fr', next: 'https://elsewhere.test' }, answer)
     const value = answer.cookies[0]?.split(';')[0]?.split('=')[1] ?? ''
@@ -98,15 +103,22 @@ describe('the sign-in with Google', () => {
     expect(await controller.finish({ state: 's' }, { headers: { cookie: flowCookie(flow) } }, response())).toEqual({
       url: '/en/sign-in?notice=google-failed'
     })
-    expect(await controller.finish({ state: 's', code: 'c' }, { headers: { cookie: flowCookie(flow) } }, response())).toEqual(
-      { url: '/en/sign-in?notice=google-failed' }
-    )
-    expect(await controller.finish(null, { headers: {} }, response())).toEqual({ url: '/uk/sign-in?notice=google-failed' })
+    expect(
+      await controller.finish({ state: 's', code: 'c' }, { headers: { cookie: flowCookie(flow) } }, response())
+    ).toEqual({ url: '/en/sign-in?notice=google-failed' })
+    expect(await controller.finish(null, { headers: {} }, response())).toEqual({
+      url: '/uk/sign-in?notice=google-failed'
+    })
   })
 })
 
-describe('the pool\'s pages behind the port', () => {
-  const settings = { domain: 'https://pool.test', siteUrl: 'https://site.test', clientId: 'client', clientSecret: 'secret' }
+describe("the pool's pages behind the port", () => {
+  const settings = {
+    domain: 'https://pool.test',
+    siteUrl: 'https://site.test',
+    clientId: 'client',
+    clientSecret: 'secret'
+  }
   const verifier = { personOf: () => Promise.resolve(identification.person) }
   const answering = (status: number, body: unknown): void => {
     jest.spyOn(global, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify(body), { status }))
@@ -116,15 +128,17 @@ describe('the pool\'s pages behind the port', () => {
     jest.restoreAllMocks()
   })
 
-  it('asks the token endpoint with the client\'s proof, the verifier and the address it sent the browser back to', async () => {
-    const fetching = jest.spyOn(global, 'fetch').mockResolvedValueOnce(
-      new Response(JSON.stringify({ access_token: 'a', id_token: 'i', refresh_token: 'r' }), { status: 200 })
-    )
+  it("asks the token endpoint with the client's proof, the verifier and the address it sent the browser back to", async () => {
+    const fetching = jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ access_token: 'a', id_token: 'i', refresh_token: 'r' }), { status: 200 })
+      )
     const signedIn = await new CognitoHostedSignIn(settings, verifier).exchange('the-code', 'the-verifier')
     const [address, init] = fetching.mock.calls[0] ?? []
-    const body = new URLSearchParams(String(init?.body))
+    const body = init?.body as URLSearchParams
 
-    expect(String(address)).toBe('https://pool.test/oauth2/token')
+    expect((address as URL).toString()).toBe('https://pool.test/oauth2/token')
     expect((init?.headers as Record<string, string>)['authorization']).toBe(
       `Basic ${Buffer.from('client:secret').toString('base64')}`
     )
@@ -157,7 +171,7 @@ describe('the settings of the sign-in with Google', () => {
     SESSIONS_KEY: 'k'.repeat(43)
   }
 
-  it('is on with the pool\'s domain and the site\'s address, and off with neither', () => {
+  it("is on with the pool's domain and the site's address, and off with neither", () => {
     expect(createIdentity(pool).federation).toBeNull()
     expect(createIdentity(NO_IDENTITY).federation).toBeNull()
     expect(
@@ -166,8 +180,12 @@ describe('the settings of the sign-in with Google', () => {
   })
 
   it('names what is missing', () => {
-    expect(() => createIdentity({ ...pool, COGNITO_DOMAIN: 'https://pool.test' })).toThrow('SITE_URL: needed with COGNITO_DOMAIN')
-    expect(() => createIdentity({ ...pool, SITE_URL: 'https://site.test' })).toThrow('COGNITO_DOMAIN: needed with SITE_URL')
+    expect(() => createIdentity({ ...pool, COGNITO_DOMAIN: 'https://pool.test' })).toThrow(
+      'SITE_URL: needed with COGNITO_DOMAIN'
+    )
+    expect(() => createIdentity({ ...pool, SITE_URL: 'https://site.test' })).toThrow(
+      'COGNITO_DOMAIN: needed with SITE_URL'
+    )
     expect(() =>
       createIdentity({ ...NO_IDENTITY, COGNITO_DOMAIN: 'https://pool.test', SITE_URL: 'https://site.test' })
     ).toThrow('COGNITO_DOMAIN: needed with the other values of the sign-in')

@@ -55,23 +55,25 @@ export class CognitoAccountIdentities implements AccountIdentities {
 
   signUp({ email, password, language }: NewAccount): Promise<void> {
     return this.calls.ask(async () => {
-      await this.calls.client.send(
-        new SignUpCommand({
-          ClientId: this.calls.clientId,
-          SecretHash: this.calls.secretHashOf(email),
-          Username: email,
-          Password: password,
-          UserAttributes: [
-            { Name: 'email', Value: email },
-            { Name: 'locale', Value: language }
-          ]
+      await this.calls.client
+        .send(
+          new SignUpCommand({
+            ClientId: this.calls.clientId,
+            SecretHash: this.calls.secretHashOf(email),
+            Username: email,
+            Password: password,
+            UserAttributes: [
+              { Name: 'email', Value: email },
+              { Name: 'locale', Value: language }
+            ]
+          })
+        )
+        .catch((error: unknown) => {
+          if (error instanceof UserLambdaValidationException && HELD_BY_GOOGLE.test(error.message)) {
+            throw new IdentityRefused(IDENTITY_REFUSAL.EmailTaken)
+          }
+          throw error
         })
-      ).catch((error: unknown) => {
-        if (error instanceof UserLambdaValidationException && HELD_BY_GOOGLE.test(error.message)) {
-          throw new IdentityRefused(IDENTITY_REFUSAL.EmailTaken)
-        }
-        throw error
-      })
     }, SIGN_UP)
   }
 

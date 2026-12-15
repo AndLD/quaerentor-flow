@@ -86,7 +86,8 @@
     "passwordChanged": "Your password is changed. Sign in with the new one.",
     "forgot": "Forgot your password?",
     "noAccount": "No account yet?",
-    "signUp": "Create one"
+    "signUp": "Create one",
+    "googleFailed": "The sign-in with Google did not go through. Try again, or sign in with your password."
   },
   "SignUp": {
     "title": "Create an account",
@@ -153,5 +154,9 @@
       "language": "Language",
       "timeZone": "Time zone"
     }
+  },
+  "Google": {
+    "continue": "Continue with Google",
+    "or": "or"
   }
 }

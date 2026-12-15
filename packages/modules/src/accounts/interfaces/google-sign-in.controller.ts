@@ -24,9 +24,15 @@ const JUST_LINKED = /already found an entry for username/i
 
 const language = z.enum(BOT_LANGUAGE)
 /** A path of this site only, so that no one sends a person on to another site through the sign-in. */
-const localPath = z.string().regex(/^\/[A-Za-z0-9/_-]*$/).max(256)
+const localPath = z
+  .string()
+  .regex(/^\/[A-Za-z0-9/_-]*$/)
+  .max(256)
 
-const startQuery = z.object({ locale: language.catch(BOT_LANGUAGE.Ukrainian), next: localPath.optional().catch(undefined) })
+const startQuery = z.object({
+  locale: language.catch(BOT_LANGUAGE.Ukrainian),
+  next: localPath.optional().catch(undefined)
+})
 
 const flowSchema = z.object({
   state: z.string(),
@@ -135,8 +141,14 @@ export class GoogleSignInController {
     }
   }
 
-  private send(started: StartedSignIn, flow: Omit<Flow, 'state' | 'codeVerifier'>, response: CookiesResponse): Redirection {
-    response.setHeader('set-cookie', [flowCookieOf({ ...flow, state: started.state, codeVerifier: started.codeVerifier })])
+  private send(
+    started: StartedSignIn,
+    flow: Omit<Flow, 'state' | 'codeVerifier'>,
+    response: CookiesResponse
+  ): Redirection {
+    response.setHeader('set-cookie', [
+      flowCookieOf({ ...flow, state: started.state, codeVerifier: started.codeVerifier })
+    ])
     return { url: started.url }
   }
 }

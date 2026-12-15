@@ -52,14 +52,23 @@ export class GoogleSignIn {
     if (this.federation === null) return null
     const state = randomWord()
     const codeVerifier = randomWord()
-    return { url: this.federation.authorizationUrlOf({ state, codeChallenge: codeChallengeOf(codeVerifier) }), state, codeVerifier }
+    return {
+      url: this.federation.authorizationUrlOf({ state, codeChallenge: codeChallengeOf(codeVerifier) }),
+      state,
+      codeVerifier
+    }
   }
 
   /**
    * Opens the session of the code the browser came back with; a new user's pages are in the language of the page they began on, as Google
    * gives none. Throws an `IdentityRefused`, or an `IdentityUnavailable`.
    */
-  async finish(code: string, codeVerifier: string, begunIn: string, userAgent: string | undefined): Promise<OpenedSession> {
+  async finish(
+    code: string,
+    codeVerifier: string,
+    begunIn: string,
+    userAgent: string | undefined
+  ): Promise<OpenedSession> {
     if (this.federation === null) throw new Error('This environment has no sign-in with Google')
     const { tokens, person } = await this.federation.exchange(code, codeVerifier)
     return this.sessions.open({ tokens, person: { ...person, language: person.language ?? begunIn } }, userAgent)

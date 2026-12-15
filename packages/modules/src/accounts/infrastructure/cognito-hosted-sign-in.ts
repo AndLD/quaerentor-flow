@@ -87,7 +87,8 @@ export class CognitoHostedSignIn implements FederatedSignIn {
       throw new IdentityRefused(IDENTITY_REFUSAL.Credentials)
     }
     const tokens = tokenAnswer.safeParse(body)
-    if (!response.ok || !tokens.success) throw new IdentityUnavailable(`The pool's token endpoint answered ${String(response.status)}`)
+    if (!response.ok || !tokens.success)
+      throw new IdentityUnavailable(`The pool's token endpoint answered ${String(response.status)}`)
     const { access_token: accessToken, id_token: idToken, refresh_token: refreshToken } = tokens.data
     return { tokens: { accessToken, refreshToken }, person: await this.verifier.personOf(idToken) }
   }

@@ -129,7 +129,8 @@ export class CognitoStub {
         const name = text(request.headers['x-amz-target']).split('.').slice(1).join('')
         this.calls.push(name)
         void this.answer(name, JSON.parse(Buffer.concat(chunks).toString('utf8')) as Input).then((result) => {
-          if ('refused' in result) answer(400, { __type: result.refused, message: result.message ?? 'Refused by the stub' })
+          if ('refused' in result)
+            answer(400, { __type: result.refused, message: result.message ?? 'Refused by the stub' })
           else answer(200, result)
         })
       })
@@ -159,7 +160,14 @@ export class CognitoStub {
 
   /** A person who has an account, its email confirmed unless the test says otherwise. */
   add(person: Partial<StubPerson> & Pick<StubPerson, 'email'>): StubPerson {
-    const added = { sub: randomUUID(), password: 'a-good-password', confirmed: true, code: STUB_CODE, linkedGoogleIds: [], ...person }
+    const added = {
+      sub: randomUUID(),
+      password: 'a-good-password',
+      confirmed: true,
+      code: STUB_CODE,
+      linkedGoogleIds: [],
+      ...person
+    }
     this.people.push(added)
     return added
   }
@@ -247,7 +255,9 @@ export class CognitoStub {
 
   /** The account of the pool that an email names; a person whom only Google signs in is named `Google_<id>`, not by their email. */
   private find(email: string): StubPerson | undefined {
-    return this.people.find((known) => known.googleId === undefined && known.email.toLowerCase() === email.toLowerCase())
+    return this.people.find(
+      (known) => known.googleId === undefined && known.email.toLowerCase() === email.toLowerCase()
+    )
   }
 
   private async signUp(input: Input): Promise<Answer> {
@@ -256,7 +266,11 @@ export class CognitoStub {
     if (this.find(email) !== undefined) return refuse('UsernameExistsException')
     const password = text(input['Password'])
     if (password.length < MIN_PASSWORD_LENGTH) return refuse('InvalidPasswordException')
-    const refused = await this.trigger({ triggerSource: 'PreSignUp_SignUp', userName: email, userAttributes: { email } })
+    const refused = await this.trigger({
+      triggerSource: 'PreSignUp_SignUp',
+      userName: email,
+      userAttributes: { email }
+    })
     if (refused !== null) return refuse('UserLambdaValidationException', `PreSignUp failed with error ${refused}.`)
     const attributes = (input['UserAttributes'] as { Name: string; Value: string }[] | undefined) ?? []
     const locale = attributes.find(({ Name }) => Name === 'locale')?.Value
@@ -444,7 +458,11 @@ export class CognitoStub {
     const source = input['SourceUser'] as Input | undefined
     const person = this.people.find((known) => this.usernameOf(known) === destination?.['ProviderAttributeValue'])
     const googleId = text(source?.['ProviderAttributeValue'])
-    if (person === undefined || source?.['ProviderName'] !== 'Google' || source['ProviderAttributeName'] !== 'Cognito_Subject') {
+    if (
+      person === undefined ||
+      source?.['ProviderName'] !== 'Google' ||
+      source['ProviderAttributeName'] !== 'Cognito_Subject'
+    ) {
       return refuse('InvalidParameterException')
     }
     if (this.people.some((known) => known.googleId === googleId)) return refuse('InvalidParameterException')
@@ -466,7 +484,10 @@ export class CognitoStub {
     body: string,
     headers: Readonly<Record<string, string | string[] | undefined>>
   ): Promise<{ status: number; headers: Record<string, string>; body: string }> {
-    const json = (status: number, value: object): { status: number; headers: Record<string, string>; body: string } => ({
+    const json = (
+      status: number,
+      value: object
+    ): { status: number; headers: Record<string, string>; body: string } => ({
       status,
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(value)
@@ -505,13 +526,17 @@ export class CognitoStub {
   }
 
   /** The person chose a Google account: the pool signs them in as its user, making it first by the trigger, as Cognito does. */
-  private async chooseGoogleAccount(form: URLSearchParams): Promise<{ status: number; headers: Record<string, string>; body: string }> {
+  private async chooseGoogleAccount(
+    form: URLSearchParams
+  ): Promise<{ status: number; headers: Record<string, string>; body: string }> {
     const request = this.hostedRequests.get(form.get('request') ?? '')
     if (request === undefined) return { status: 400, headers: {}, body: 'no such request' }
     this.hostedRequests.delete(form.get('request') ?? '')
     const email = form.get('email') ?? ''
     const googleId = googleIdOf(email)
-    const back = (parameters: Record<string, string>): { status: number; headers: Record<string, string>; body: string } => {
+    const back = (
+      parameters: Record<string, string>
+    ): { status: number; headers: Record<string, string>; body: string } => {
       const location = new URL(request.redirectUri)
       location.search = new URLSearchParams({ ...parameters, state: request.state }).toString()
       return { status: 302, headers: { location: location.toString() }, body: '' }
@@ -524,7 +549,8 @@ export class CognitoStub {
         userName,
         userAttributes: { email, email_verified: String(form.get('verified') === 'on') }
       })
-      if (refused !== null) return back({ error: 'invalid_request', error_description: `PreSignUp failed with error ${refused}. ` })
+      if (refused !== null)
+        return back({ error: 'invalid_request', error_description: `PreSignUp failed with error ${refused}. ` })
       // Cognito ends the sign-in that its trigger has just linked so; the same sign-in again goes through
       if (this.people.some((known) => known.linkedGoogleIds.includes(googleId))) {
         return back({ error: 'invalid_request', error_description: `Already found an entry for username ${userName}` })

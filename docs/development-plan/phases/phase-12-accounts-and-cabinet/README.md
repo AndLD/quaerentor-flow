@@ -22,7 +22,7 @@ cabinet's features are the product specification's answer to Q15. Release: `0.2.
 | [12.9](./12.9.md) | Show a bot's runs and posts: the runs with their breakdown, the posts with their state, the take-down and the resend | C2 | 5 | ⬜ |
 | [12.10](./12.10.md) | Guide a new user: an onboarding that makes the first bot in a few steps, and a tutorial tour of the cabinet that can be started again | C2 | 3 | ⬜ |
 | [12.11](./12.11.md) | Preview a bot's post without publishing it (a dry run), counted against the limit by Q15 | C2 | 3 | ⬜ |
-| [12.12](./12.12.md) | Sign in with Google beside email and password: Google as an identity provider of the user pool, its button on the account pages, and an account that signs in both ways linked into one user | C3 | 3 | ⬜ |
+| [12.12](./12.12.md) | Sign in with Google beside email and password: Google as an identity provider of the user pool, its button on the account pages, and an account that signs in both ways linked into one user | C3 | 3 | ✅ |
 | [12.13](./12.13.md) | Manage a user's own API keys in the cabinet: add, check, show only a masked hint, replace and delete the keys of the search providers and the language models | C2 | 3 | ⬜ |
 | [12.14](./12.14.md) | Edit a bot's fixed items in the cabinet: the form of a request to an outside API, its test with the answer shown, and the value picked by a JSON path or a selector, within the plan's number per bot | C2 | 3 | ⬜ |
 | [12.15](./12.15.md) | Choose a bot's sources from the shared library in the cabinet: browse and search by tag, add and remove, and add a source of one's own, private or shared | C2 | 3 | ⬜ |

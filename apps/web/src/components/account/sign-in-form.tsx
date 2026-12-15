@@ -14,11 +14,20 @@ import { NOTICE, type Notice } from '@/lib/session/notice'
 import { AccountCard } from './account-card'
 import { FormFailure } from './form-failure'
 import { FormStatus } from './form-status'
+import { GoogleButton } from './google-button'
 import { SubmitButton } from './submit-button'
 import { TextField } from './text-field'
 
 /** The sign-in. A person who has not confirmed their email gets a new code and goes to confirm it. */
-export function SignInForm({ next, notice }: { next: string | null; notice: Notice | null }): JSX.Element {
+export function SignInForm({
+  next,
+  notice,
+  google = false
+}: {
+  next: string | null
+  notice: Notice | null
+  google?: boolean
+}): JSX.Element {
   const t = useTranslations('SignIn')
   const fields = useTranslations('Fields')
   const locale = useLocale()
@@ -60,9 +69,19 @@ export function SignInForm({ next, notice }: { next: string | null; notice: Noti
         </>
       }
     >
+      {notice === NOTICE.GoogleFailed && (
+        <p role="alert" className="mb-4 text-sm text-destructive">
+          {t('googleFailed')}
+        </p>
+      )}
+      {google && <GoogleButton next={next} />}
       <form noValidate onSubmit={form.submit(valuesOf)} className="grid gap-4">
         <FormStatus
-          text={notice === null ? null : t(notice === NOTICE.EmailConfirmed ? 'confirmed' : 'passwordChanged')}
+          text={
+            notice === null || notice === NOTICE.GoogleFailed
+              ? null
+              : t(notice === NOTICE.EmailConfirmed ? 'confirmed' : 'passwordChanged')
+          }
         />
         <TextField
           name="email"
