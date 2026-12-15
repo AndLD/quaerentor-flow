@@ -1,8 +1,8 @@
-import { DEFAULT_RUNNER_GROUP, systemClock } from '@news-bot/kernel'
-import { createDatabase } from '@news-bot/modules/database'
-import { createLogger } from '@news-bot/modules/logging'
-import { InMemoryJobQueue } from '@news-bot/modules/queue'
-import { MissingSecretKeys } from '@news-bot/modules/secrets'
+import { DEFAULT_RUNNER_GROUP, systemClock } from '@quaerentor/kernel'
+import { createDatabase } from '@quaerentor/modules/database'
+import { createLogger } from '@quaerentor/modules/logging'
+import { InMemoryJobQueue } from '@quaerentor/modules/queue'
+import { MissingSecretKeys } from '@quaerentor/modules/secrets'
 import type { RunnerServices } from '../../src/services.js'
 
 /** The services of a runner under test: a store that is never reached unless a test gives its own, and an in-memory queue. */

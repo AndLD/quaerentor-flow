@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, HttpCode, Inject, Logger, Post, Req, Res } from '@nestjs/common'
-import { type Account, type SignedOut, signInSchema, type SignIn } from '@news-bot/contracts'
+import { type Account, type SignedOut, signInSchema, type SignIn } from '@quaerentor/contracts'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { SESSIONS, type Sessions } from '../application/sessions.js'
 import { accountAnswerOf } from './account-answer.js'

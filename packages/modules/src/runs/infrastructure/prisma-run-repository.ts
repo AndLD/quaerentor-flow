@@ -7,8 +7,8 @@ import {
   type RunState,
   type RunTrigger,
   type SkipReason
-} from '@news-bot/kernel'
-import { BOT_STATE } from '@news-bot/contracts'
+} from '@quaerentor/kernel'
+import { BOT_STATE } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
 import type { RunRepository, StartOutcome, StartRequest } from '../application/run-repository.js'

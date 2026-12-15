@@ -1,4 +1,4 @@
-import { BOT_LANGUAGE } from '@news-bot/contracts'
+import { BOT_LANGUAGE } from '@quaerentor/contracts'
 import { CognitoJwtVerifier } from 'aws-jwt-verify'
 import {
   FetchError,

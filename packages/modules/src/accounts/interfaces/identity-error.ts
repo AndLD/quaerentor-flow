@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus, Logger } from '@nestjs/common'
-import { API_ERROR_CODE, type ApiErrorCode } from '@news-bot/contracts'
+import { API_ERROR_CODE, type ApiErrorCode } from '@quaerentor/contracts'
 import {
   IDENTITY_REFUSAL,
   type IdentityRefusal,

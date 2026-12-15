@@ -1,7 +1,7 @@
 import 'reflect-metadata'
 import type { ExecutionContext } from '@nestjs/common'
 import { ROUTE_ARGS_METADATA } from '@nestjs/common/constants.js'
-import { SecretRefused } from '@news-bot/kernel'
+import { SecretRefused } from '@quaerentor/kernel'
 import { createIdentity, CurrentUser, identityEnvironment, SignedIn } from '../../src/accounts/index.js'
 import type { TokenVerdict } from '../../src/accounts/application/access-token-verifier.js'
 import {

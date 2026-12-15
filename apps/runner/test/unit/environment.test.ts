@@ -1,4 +1,4 @@
-import { DEFAULT_RUNNER_GROUP, readEnvironment } from '@news-bot/kernel'
+import { DEFAULT_RUNNER_GROUP, readEnvironment } from '@quaerentor/kernel'
 import { environmentSchema } from '../../src/environment.js'
 
 describe("the runner's environment", () => {

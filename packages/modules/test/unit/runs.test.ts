@@ -1,5 +1,5 @@
-import { runsQueue, stageQueue } from '@news-bot/contracts'
-import { RUN_STATE, RUN_TRIGGER, STAGE, SecretRefused, STAGE_STATE } from '@news-bot/kernel'
+import { runsQueue, stageQueue } from '@quaerentor/contracts'
+import { RUN_STATE, RUN_TRIGGER, STAGE, SecretRefused, STAGE_STATE } from '@quaerentor/kernel'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
 import { Bots } from '../../src/bots/index.js'
 import { BotsController } from '../../src/bots/interfaces/bots.controller.js'

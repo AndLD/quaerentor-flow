@@ -1,6 +1,6 @@
-import { logLevelSchema, portSchema } from '@news-bot/kernel'
-import { fileStorageEnvironment, identityEnvironment } from '@news-bot/modules/accounts'
-import { runSettingsEnvironment } from '@news-bot/modules/runs'
+import { logLevelSchema, portSchema } from '@quaerentor/kernel'
+import { fileStorageEnvironment, identityEnvironment } from '@quaerentor/modules/accounts'
+import { runSettingsEnvironment } from '@quaerentor/modules/runs'
 import { z } from 'zod'
 
 export const environmentSchema = z.object({

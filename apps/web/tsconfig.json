@@ -19,7 +19,7 @@
     "skipLibCheck": true,
     "incremental": false,
     "noEmit": true,
-    "customConditions": ["@news-bot/source"],
+    "customConditions": ["@quaerentor/source"],
     "types": ["node", "jest", "@testing-library/jest-dom"],
     "plugins": [
       {

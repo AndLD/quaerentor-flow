@@ -4,8 +4,8 @@ import {
   PAUSE_REASON,
   type ApiKeyProvider,
   type BotConfiguration
-} from '@news-bot/contracts'
-import { normalizeLink, RUN_STATE, RUN_TRIGGER, secretCleaner, STAGE, STAGE_STATE } from '@news-bot/kernel'
+} from '@quaerentor/contracts'
+import { normalizeLink, RUN_STATE, RUN_TRIGGER, secretCleaner, STAGE, STAGE_STATE } from '@quaerentor/kernel'
 import type { Stages } from '../../runs/index.js'
 import { DELIVERY_STATE } from '../../publishing/index.js'
 import type { LegacyData, LegacyPost, LegacyRun } from '../domain/legacy-data.js'

@@ -17,7 +17,7 @@
     "test:coverage": "npm run test:coverage -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present",
     "e2e": "npm run e2e -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present",
     "generate:api-client": "npm run build -w packages/kernel -w packages/contracts && node apps/web/scripts/generate-api-client.mjs",
-    "migrate:0.1.0": "npm run migrate:0.1.0 -w @news-bot/api --",
+    "migrate:0.1.0": "npm run migrate:0.1.0 -w @quaerentor/api --",
     "stack:up": "docker compose -f deploy/service/compose.yaml up -d --build --wait",
     "stack:down": "docker compose -f deploy/service/compose.yaml down",
     "test:lint-rules": "node --test \"eslint/*.test.mjs\""

@@ -1,4 +1,4 @@
-import { STAGE } from '@news-bot/kernel'
+import { STAGE } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../src/accounts/index.js'
 import { PrismaApiKeyRepository } from '../../src/accounts/infrastructure/prisma-api-key-repository.js'
 import { createUser } from '../support/accounts/create-user.js'

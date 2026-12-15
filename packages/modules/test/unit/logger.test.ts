@@ -1,4 +1,4 @@
-import { LOG_LEVEL, REDACTED, runInContext } from '@news-bot/kernel'
+import { LOG_LEVEL, REDACTED, runInContext } from '@quaerentor/kernel'
 import { createLogger, NestLogger } from '../../src/logging/index.js'
 
 function capture(): { lines: () => Record<string, unknown>[]; write: (line: string) => void; text: () => string } {

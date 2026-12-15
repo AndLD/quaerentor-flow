@@ -1,4 +1,4 @@
-import { DomainRuleViolation, type PostBlock, PostBlockKind } from '@news-bot/kernel'
+import { DomainRuleViolation, type PostBlock, PostBlockKind } from '@quaerentor/kernel'
 import {
   blockText,
   ENTITY_FORMATTING_BYTES,

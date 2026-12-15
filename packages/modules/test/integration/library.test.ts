@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { LIBRARY_TASK, libraryQueue } from '@news-bot/contracts'
-import type { JobQueue } from '@news-bot/kernel'
+import { LIBRARY_TASK, libraryQueue } from '@quaerentor/contracts'
+import type { JobQueue } from '@quaerentor/kernel'
 import { createDatabase, type Database, migrateDatabase } from '../../src/database/index.js'
 import { CheckFeeds } from '../../src/library/application/check-feeds.js'
 import { PrismaLibraryRepository } from '../../src/library/infrastructure/prisma-library-repository.js'

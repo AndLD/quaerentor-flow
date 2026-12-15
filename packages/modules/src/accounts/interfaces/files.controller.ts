@@ -1,5 +1,5 @@
 import { Controller, Get, Inject, NotFoundException, Param, Res, StreamableFile } from '@nestjs/common'
-import { AVATAR_CONTENT_TYPE } from '@news-bot/contracts'
+import { AVATAR_CONTENT_TYPE } from '@quaerentor/contracts'
 import type { Answer } from '../../nest/index.js'
 import { ACCOUNT_SETTINGS, type AccountSettings } from '../application/account-settings.js'
 import { rethrowAccountError } from './account-error.js'

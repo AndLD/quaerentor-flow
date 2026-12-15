@@ -1,4 +1,4 @@
-import { PassingFailure, secretCleaner, STAGE } from '@news-bot/kernel'
+import { PassingFailure, secretCleaner, STAGE } from '@quaerentor/kernel'
 import type { Bots } from '../../bots/index.js'
 import { CANDIDATE_FATE, type CandidateRecord, type Runs } from '../../runs/index.js'
 import { searchQueriesOf } from '../domain/search-query.js'

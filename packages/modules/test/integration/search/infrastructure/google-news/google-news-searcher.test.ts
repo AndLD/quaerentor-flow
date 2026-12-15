@@ -1,5 +1,5 @@
 import { SearchFailed } from '../../../../../src/search/application/search-failed.js'
-import { createTimeWindow } from '@news-bot/kernel'
+import { createTimeWindow } from '@quaerentor/kernel'
 import { GoogleNewsSearcher } from '../../../../../src/search/infrastructure/google-news/google-news-searcher.js'
 import { createGoogleNewsStub, fixtureReply, GoogleNewsRoute } from '../../../../support/search/stubs/replay-stub.js'
 import { StubServer, type RecordedRequest, type StubReply } from '../../../../support/search/stubs/stub-server.js'

@@ -1,5 +1,5 @@
-import { runsQueue } from '@news-bot/contracts'
-import { DEFAULT_RUNNER_GROUP, RUN_TRIGGER, type JobQueue } from '@news-bot/kernel'
+import { runsQueue } from '@quaerentor/contracts'
+import { DEFAULT_RUNNER_GROUP, RUN_TRIGGER, type JobQueue } from '@quaerentor/kernel'
 import { botIdOfSchedule, scheduleIdPrefix, scheduleJobsOf, type ScheduleJob } from '../domain/schedule.js'
 
 /** What a bot's schedule needs: its runner group, its times of day and its time zone; none for a bot that does not run on one. */

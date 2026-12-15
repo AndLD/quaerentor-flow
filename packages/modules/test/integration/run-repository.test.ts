@@ -1,4 +1,4 @@
-import { RUN_STATE, RUN_TRIGGER, STAGE, STAGE_STATE, type RunTrigger } from '@news-bot/kernel'
+import { RUN_STATE, RUN_TRIGGER, STAGE, STAGE_STATE, type RunTrigger } from '@quaerentor/kernel'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import { createUser } from '../support/accounts/create-user.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'

@@ -1,4 +1,4 @@
-import { normalizeLink } from '@news-bot/kernel'
+import { normalizeLink } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
 import type { NewsItemRepository } from '../application/news-item-repository.js'
 import type { NewsItemStore } from '../application/news-item-store.js'

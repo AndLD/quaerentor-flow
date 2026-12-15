@@ -1,5 +1,5 @@
-import { readEnvironment } from '@news-bot/kernel'
-import { createFileStorage, createIdentity } from '@news-bot/modules/accounts'
+import { readEnvironment } from '@quaerentor/kernel'
+import { createFileStorage, createIdentity } from '@quaerentor/modules/accounts'
 import { environmentSchema } from '../../src/environment.js'
 
 describe("the API's environment", () => {

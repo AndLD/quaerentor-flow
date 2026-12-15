@@ -1,4 +1,4 @@
-import type { ApiErrorCode } from '@news-bot/contracts'
+import type { ApiErrorCode } from '@quaerentor/contracts'
 
 /** One request the page made: its method, its path and the JSON of its body. */
 export interface Asked {

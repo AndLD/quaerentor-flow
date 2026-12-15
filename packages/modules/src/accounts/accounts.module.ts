@@ -1,5 +1,5 @@
 import { Logger, Module } from '@nestjs/common'
-import type { Clock, SecretCipher, SecretEncrypter } from '@news-bot/kernel'
+import type { Clock, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, SECRET_CIPHER, SECRET_ENCRYPTER } from '../nest/index.js'
 import { ACCOUNT_CREDENTIALS, AccountCredentials } from './application/account-credentials.js'

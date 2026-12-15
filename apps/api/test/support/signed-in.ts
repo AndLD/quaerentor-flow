@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
-import { accountSchema } from '@news-bot/contracts'
-import { createIdentity, type Identity } from '@news-bot/modules/accounts'
+import { accountSchema } from '@quaerentor/contracts'
+import { createIdentity, type Identity } from '@quaerentor/modules/accounts'
 import type { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
 
 /** A user signed in through the API, as their browser is: the cookie it sends back. */

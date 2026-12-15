@@ -1,4 +1,4 @@
-import { DomainRuleViolation, type PostBlock, PostBlockKind } from '@news-bot/kernel'
+import { DomainRuleViolation, type PostBlock, PostBlockKind } from '@quaerentor/kernel'
 
 /** The most characters of a Telegram text message, counted after its HTML entities are parsed. */
 export const TELEGRAM_MESSAGE_LIMIT = 4096

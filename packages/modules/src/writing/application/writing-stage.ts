@@ -1,4 +1,4 @@
-import { API_KEY_PROVIDER, BOT_LANGUAGE, type BotConfiguration } from '@news-bot/contracts'
+import { API_KEY_PROVIDER, BOT_LANGUAGE, type BotConfiguration } from '@quaerentor/contracts'
 import {
   type Clock,
   type Logger,
@@ -7,7 +7,7 @@ import {
   secretCleaner,
   STAGE,
   type TimeWindow
-} from '@news-bot/kernel'
+} from '@quaerentor/kernel'
 import type { UserKeys } from '../../accounts/index.js'
 import type { Bots } from '../../bots/index.js'
 import type { Runs } from '../../runs/index.js'

@@ -8,7 +8,7 @@ const createConfig = nextJest({ dir: './' })
 const config = createConfig({
   watchman: false,
   testEnvironment: '<rootDir>/test/support/jsdom-with-fetch.cjs',
-  testEnvironmentOptions: { customExportConditions: ['@news-bot/source', 'browser'] },
+  testEnvironmentOptions: { customExportConditions: ['@quaerentor/source', 'browser'] },
   roots: ['<rootDir>/src', '<rootDir>/test'],
   testMatch: ['**/*.test.ts', '**/*.test.tsx'],
   moduleNameMapper: {

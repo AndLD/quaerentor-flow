@@ -1,4 +1,4 @@
-import { currentContext, secretCleaner, type CleanSecrets, type Logger, type LogLevel } from '@news-bot/kernel'
+import { currentContext, secretCleaner, type CleanSecrets, type Logger, type LogLevel } from '@quaerentor/kernel'
 import { pino, type DestinationStream } from 'pino'
 import { serializeError } from './serialize-error.js'
 

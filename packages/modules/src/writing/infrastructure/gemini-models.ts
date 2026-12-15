@@ -1,4 +1,4 @@
-import type { Clock, Logger } from '@news-bot/kernel'
+import type { Clock, Logger } from '@quaerentor/kernel'
 import type { LanguageModel } from '../application/language-model.js'
 import type { LanguageModels } from '../application/language-models.js'
 import { GeminiLanguageModel } from './gemini/gemini-language-model.js'

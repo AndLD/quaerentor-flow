@@ -1,4 +1,4 @@
-import type { BotConfiguration, BotState, PauseReason } from '@news-bot/contracts'
+import type { BotConfiguration, BotState, PauseReason } from '@quaerentor/contracts'
 import {
   BOT_FAILURE,
   type BotFailure,

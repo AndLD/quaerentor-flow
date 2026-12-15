@@ -5,8 +5,8 @@ import {
   type BotConfiguration,
   type BotState,
   type PauseReason
-} from '@news-bot/contracts'
-import { DEFAULT_RUNNER_GROUP } from '@news-bot/kernel'
+} from '@quaerentor/contracts'
+import { DEFAULT_RUNNER_GROUP } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
 import type { BotRepository } from '../application/bot-repository.js'
 import type { ScheduledBot } from '../application/bot-schedules.js'

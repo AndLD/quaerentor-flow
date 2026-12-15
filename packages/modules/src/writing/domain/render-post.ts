@@ -1,4 +1,4 @@
-import { PostBlockKind, type PostBlock } from '@news-bot/kernel'
+import { PostBlockKind, type PostBlock } from '@quaerentor/kernel'
 import type { Digest, DigestSection } from './digest.js'
 import type { FilledFixedItem } from './fixed-item.js'
 import type { NewsItem } from './news-item.js'
@@ -14,7 +14,7 @@ import {
 } from './post-writing.js'
 import { TemplatePlaceholder } from './template-placeholder.js'
 import { TextStyle } from './text-style.js'
-import type { TimeWindow } from '@news-bot/kernel'
+import type { TimeWindow } from '@quaerentor/kernel'
 
 /** A post written by the template: its blocks, an empty line between two of them that are not both topics, and the media sent before them. */
 export interface RenderedPost {

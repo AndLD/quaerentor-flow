@@ -1,4 +1,4 @@
-import type { Account } from '@news-bot/contracts'
+import type { Account } from '@quaerentor/contracts'
 import { avatarPathOf } from '../application/avatar.js'
 import type { User } from '../domain/user.js'
 

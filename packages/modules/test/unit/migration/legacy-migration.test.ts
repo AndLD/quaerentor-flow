@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url'
-import type { Clock } from '@news-bot/kernel'
+import type { Clock } from '@quaerentor/kernel'
 import {
   LegacyMigration,
   readLegacyExport,

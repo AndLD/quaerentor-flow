@@ -1,5 +1,5 @@
-import type { BotConfiguration, Source } from '@news-bot/contracts'
-import { RUN_TRIGGER, STAGE } from '@news-bot/kernel'
+import type { BotConfiguration, Source } from '@quaerentor/contracts'
+import { RUN_TRIGGER, STAGE } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../src/accounts/index.js'
 import { PrismaApiKeyRepository } from '../../src/accounts/infrastructure/prisma-api-key-repository.js'
 import { createUser } from '../support/accounts/create-user.js'

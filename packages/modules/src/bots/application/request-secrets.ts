@@ -1,5 +1,5 @@
-import { FIXED_ITEM_KIND } from '@news-bot/contracts'
-import { type Clock, failed, hintOf, type Result, type SecretEncrypter, succeeded } from '@news-bot/kernel'
+import { FIXED_ITEM_KIND } from '@quaerentor/contracts'
+import { type Clock, failed, hintOf, type Result, type SecretEncrypter, succeeded } from '@quaerentor/kernel'
 import type { BotOwner, Bots } from './bots.js'
 import type { RequestSecretRepository } from './request-secret-repository.js'
 import { TOKEN_FAILURE } from './destination-tokens.js'

@@ -1,4 +1,4 @@
-import { hintOf, type Clock, type SecretEncrypter } from '@news-bot/kernel'
+import { hintOf, type Clock, type SecretEncrypter } from '@quaerentor/kernel'
 import { apiKeyPlace } from '../../accounts/index.js'
 import { tokenPlace } from '../../bots/index.js'
 import type { LegacyData } from '../domain/legacy-data.js'

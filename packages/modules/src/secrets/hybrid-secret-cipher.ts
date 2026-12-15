@@ -10,7 +10,7 @@ import {
   type KeyObject,
   randomBytes
 } from 'node:crypto'
-import { SecretRefused, type SecretCipher, type SecretEncrypter, type SecretPlace } from '@news-bot/kernel'
+import { SecretRefused, type SecretCipher, type SecretEncrypter, type SecretPlace } from '@quaerentor/kernel'
 import { KEY_BYTES, open, placeOf, seal } from './aes-gcm.js'
 import type {} from './node-crypto-kem.js'
 

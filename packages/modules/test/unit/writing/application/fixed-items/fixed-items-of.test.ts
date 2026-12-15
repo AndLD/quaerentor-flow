@@ -1,4 +1,4 @@
-import type { BotConfiguration } from '@news-bot/contracts'
+import type { BotConfiguration } from '@quaerentor/contracts'
 import { fixedItemsOf } from '../../../../../src/writing/application/fixed-items/fixed-items-of.js'
 import { HtmlPageReader } from '../../../../../src/search/infrastructure/data-requests/html-page-reader.js'
 import { ownerConfiguration } from '../../../../support/owner-configuration.js'

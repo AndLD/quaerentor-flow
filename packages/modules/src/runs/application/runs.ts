@@ -1,4 +1,4 @@
-import { stageQueue } from '@news-bot/contracts'
+import { stageQueue } from '@quaerentor/contracts'
 import {
   type Clock,
   failed,
@@ -12,7 +12,7 @@ import {
   STAGE,
   STAGE_STATE,
   succeeded
-} from '@news-bot/kernel'
+} from '@quaerentor/kernel'
 import type { BotOwner, Bots } from '../../bots/index.js'
 import { failedInARow, FINAL_STATES, NEXT_STAGE, STAGE_FLOW, STAGE_RETRY } from '../domain/run-flow.js'
 import { nextTimeWindow } from '../domain/time-window.js'

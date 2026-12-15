@@ -8,7 +8,7 @@ import {
   type LogContext,
   type QueueDefinition,
   type SendOptions
-} from '@news-bot/kernel'
+} from '@quaerentor/kernel'
 
 interface Waiting {
   readonly id: string

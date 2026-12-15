@@ -1,5 +1,5 @@
-import { logLevelSchema, portSchema, runnerGroupSchema } from '@news-bot/kernel'
-import { runSettingsEnvironment } from '@news-bot/modules/runs'
+import { logLevelSchema, portSchema, runnerGroupSchema } from '@quaerentor/kernel'
+import { runSettingsEnvironment } from '@quaerentor/modules/runs'
 import { z } from 'zod'
 
 export const environmentSchema = z.object({

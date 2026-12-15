@@ -1,4 +1,4 @@
-import { SecretRefused, type SecretCipher, type SecretPlace } from '@news-bot/kernel'
+import { SecretRefused, type SecretCipher, type SecretPlace } from '@quaerentor/kernel'
 
 const placeText = ({ table, rowId, field }: SecretPlace): string =>
   Buffer.from(`${table}/${rowId}/${field}`).toString('base64url')

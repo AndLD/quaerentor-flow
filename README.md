@@ -156,7 +156,7 @@ the API holds the public key (`SECRETS_PUBLIC_KEY`) and only encrypts, the runne
 environment has its own key pair, made once with Node.js 24.7 or later after `npm run build`:
 
 ```bash
-node -e "import('@news-bot/modules/secrets').then(({ generateSecretKeyPair }) => console.log(generateSecretKeyPair('2026-12')))"
+node -e "import('@quaerentor/modules/secrets').then(({ generateSecretKeyPair }) => console.log(generateSecretKeyPair('2026-12')))"
 ```
 
 The public key goes to the API's environment; the private key to the runners' only, and its backup, encrypted with a passphrase, stays with

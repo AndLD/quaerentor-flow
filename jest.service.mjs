@@ -10,7 +10,7 @@ export const serviceJestConfig = ({ coverageExclusions = [], ...containers } = {
   ...containers,
   watchman: false,
   testEnvironment: 'node',
-  testEnvironmentOptions: { customExportConditions: ['@news-bot/source', 'node', 'node-addons'] },
+  testEnvironmentOptions: { customExportConditions: ['@quaerentor/source', 'node', 'node-addons'] },
   extensionsToTreatAsEsm: ['.ts'],
   // A relative import of an ES module names the built file (`./x.js`); the source beside it is `./x.ts`
   moduleNameMapper: { '^(\\.{1,2}/.*)\\.js$': '$1' },

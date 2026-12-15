@@ -1,6 +1,6 @@
 import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common'
-import { stageQueue } from '@news-bot/contracts'
-import { type JobQueue, STAGE } from '@news-bot/kernel'
+import { stageQueue } from '@quaerentor/contracts'
+import { type JobQueue, STAGE } from '@quaerentor/kernel'
 import { JOB_QUEUE, RUNNER_GROUP } from '../../nest/index.js'
 import { STAGE_RETRY } from '../../runs/index.js'
 import { SEARCH_STAGE, type SearchStage } from '../application/search-stage.js'

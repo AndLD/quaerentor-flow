@@ -1,5 +1,5 @@
-import { maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@news-bot/contracts'
-import { PassingFailure, PostBlockKind, RUN_STATE, STAGE } from '@news-bot/kernel'
+import { maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@quaerentor/contracts'
+import { PassingFailure, PostBlockKind, RUN_STATE, STAGE } from '@quaerentor/kernel'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
 import { BotSecrets, Bots, tokenPlace } from '../../../src/bots/index.js'
 import { createLogger } from '../../../src/logging/index.js'

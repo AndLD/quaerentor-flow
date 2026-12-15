@@ -1,6 +1,6 @@
 import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common'
-import { LIBRARY_TASK, libraryQueue } from '@news-bot/contracts'
-import type { JobQueue } from '@news-bot/kernel'
+import { LIBRARY_TASK, libraryQueue } from '@quaerentor/contracts'
+import type { JobQueue } from '@quaerentor/kernel'
 import { JOB_QUEUE } from '../../nest/index.js'
 import { CHECK_FEEDS, PROPOSE_TAGS } from '../application/tokens.js'
 import type { CheckFeeds } from '../application/check-feeds.js'

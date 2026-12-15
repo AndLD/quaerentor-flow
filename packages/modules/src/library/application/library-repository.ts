@@ -1,4 +1,4 @@
-import type { FeedState, LibraryKind, LibraryTags, LibraryVisibility } from '@news-bot/contracts'
+import type { FeedState, LibraryKind, LibraryTags, LibraryVisibility } from '@quaerentor/contracts'
 import type { LibraryEntry } from '../domain/library-entry.js'
 
 /** An entry as it is added. */

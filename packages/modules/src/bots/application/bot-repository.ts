@@ -1,4 +1,4 @@
-import type { BotConfiguration, BotState, PauseReason } from '@news-bot/contracts'
+import type { BotConfiguration, BotState, PauseReason } from '@quaerentor/contracts'
 import type { ScheduledBot } from './bot-schedules.js'
 import type { BotFailure, BotSummary, StoredBot } from './stored-bot.js'
 

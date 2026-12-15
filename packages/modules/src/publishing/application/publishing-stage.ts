@@ -1,5 +1,5 @@
-import { PUBLISHING_ACTION, type PublishingAction } from '@news-bot/contracts'
-import { type Clock, type Logger, PassingFailure, RUN_STATE, secretCleaner, STAGE } from '@news-bot/kernel'
+import { PUBLISHING_ACTION, type PublishingAction } from '@quaerentor/contracts'
+import { type Clock, type Logger, PassingFailure, RUN_STATE, secretCleaner, STAGE } from '@quaerentor/kernel'
 import type { BotSecrets, Bots } from '../../bots/index.js'
 import type { Runs, StoredRun } from '../../runs/index.js'
 import type { Writings } from '../../writing/index.js'

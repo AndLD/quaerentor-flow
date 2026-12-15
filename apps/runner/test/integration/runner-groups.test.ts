@@ -1,10 +1,16 @@
 import type { INestApplicationContext } from '@nestjs/common'
-import { runsQueue, stageQueue } from '@news-bot/contracts'
-import { DEFAULT_RUNNER_GROUP, STAGE, type ConsumeOptions, type Delivery, type QueueDefinition } from '@news-bot/kernel'
-import { BOTS, type Bots } from '@news-bot/modules/bots'
-import { createDatabase, migrateDatabase, type Database } from '@news-bot/modules/database'
-import { BullMqJobQueue } from '@news-bot/modules/queue'
-import { RUNS, type Runs } from '@news-bot/modules/runs'
+import { runsQueue, stageQueue } from '@quaerentor/contracts'
+import {
+  DEFAULT_RUNNER_GROUP,
+  STAGE,
+  type ConsumeOptions,
+  type Delivery,
+  type QueueDefinition
+} from '@quaerentor/kernel'
+import { BOTS, type Bots } from '@quaerentor/modules/bots'
+import { createDatabase, migrateDatabase, type Database } from '@quaerentor/modules/database'
+import { BullMqJobQueue } from '@quaerentor/modules/queue'
+import { RUNS, type Runs } from '@quaerentor/modules/runs'
 import { ownerConfiguration } from '../../../../packages/modules/test/support/owner-configuration.js'
 import { createRunner } from '../../src/create-runner.js'
 import { testServices } from '../support/services.js'

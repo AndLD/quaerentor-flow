@@ -1,6 +1,6 @@
 import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common'
-import { runsQueue } from '@news-bot/contracts'
-import type { JobQueue } from '@news-bot/kernel'
+import { runsQueue } from '@quaerentor/contracts'
+import type { JobQueue } from '@quaerentor/kernel'
 import { JOB_QUEUE, RUNNER_GROUP } from '../../nest/index.js'
 import { RUNS, type Runs } from '../application/runs.js'
 

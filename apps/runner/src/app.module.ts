@@ -10,12 +10,12 @@ import {
   SECRET_CIPHER,
   TAVILY_API_URL,
   TELEGRAM_API_URL
-} from '@news-bot/modules/nest'
-import { LibraryRunnerModule } from '@news-bot/modules/library'
-import { PublishingRunnerModule } from '@news-bot/modules/publishing'
-import { RunsRunnerModule } from '@news-bot/modules/runs'
-import { SearchModule } from '@news-bot/modules/search'
-import { WritingModule } from '@news-bot/modules/writing'
+} from '@quaerentor/modules/nest'
+import { LibraryRunnerModule } from '@quaerentor/modules/library'
+import { PublishingRunnerModule } from '@quaerentor/modules/publishing'
+import { RunsRunnerModule } from '@quaerentor/modules/runs'
+import { SearchModule } from '@quaerentor/modules/search'
+import { WritingModule } from '@quaerentor/modules/writing'
 import type { RunnerServices } from './services.js'
 
 /** The runner's composition: the modules whose queue consumers are the stages of a run (record 0002). */

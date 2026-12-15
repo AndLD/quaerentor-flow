@@ -11,7 +11,7 @@ import {
   type RetryPolicy,
   type Schedule,
   type SendOptions
-} from '@news-bot/kernel'
+} from '@quaerentor/kernel'
 import { Queue, UnrecoverableError, Worker, type Job, type JobsOptions, type MinimalJob } from 'bullmq'
 import { Redis } from 'ioredis'
 
@@ -67,7 +67,7 @@ export class BullMqJobQueue implements JobQueue {
   /** `prefix` separates the keys of one service, or of one test worker, on a shared Redis. */
   constructor(
     url: string,
-    private readonly prefix = 'news-bot'
+    private readonly prefix = 'quaerentor'
   ) {
     // A worker blocks on Redis until a job comes, so its requests have no limit of retries
     this.connection = new Redis(url, { maxRetriesPerRequest: null })
