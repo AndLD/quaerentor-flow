@@ -1,5 +1,5 @@
 locals {
-  name = "news-service-${var.environment}"
+  name = "quaerentor-${var.environment}"
 }
 
 resource "aws_cognito_user_pool" "users" {
