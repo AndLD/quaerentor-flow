@@ -1,5 +1,5 @@
 /** The pages that edit a bot's configuration, by the last part of their address. */
-export const BOT_EDITORS = ['search'] as const
+export const BOT_EDITORS = ['search', 'post', 'schedule'] as const
 export type BotEditor = (typeof BOT_EDITORS)[number]
 
 export const editorPath = (botId: string, editor: BotEditor): string => `/app/bots/${botId}/${editor}`

@@ -76,6 +76,8 @@ How the items of a bot's search run become one post on the social networks, and 
 - The post is written by the **template** of each destination: a description its user edits that sets the post's header, how a topic
   and each news item in it are shown, the text formatting (bold, italics, underline, a spoiler, links), the footer, and the media of the post
   (a photo or a video). The template, like the language rules, is changed without a change of the product.
+  While its user edits it, the cabinet shows the post it would make of sample items, written as a real post is; nothing is sent, no model is
+  asked, and it is not a run.
 - The owner's bot's post follows the owner's draft ([the archive](./archived/README.md#the-draft-of-a-post)), with **no empty line** between
   two topics, between two news items or before a part of a topic; one sets the header, the summary and the footer apart from the topics:
   - a **header** in bold with the date in capitals (`🇺🇦 ГОЛОВНЕ ЗА 6 ГРУДНЯ`), and under it in italics the weekday and **the span of the

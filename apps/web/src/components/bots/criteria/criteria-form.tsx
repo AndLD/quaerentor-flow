@@ -1,18 +1,14 @@
 'use client'
 
-import { API_ERROR_CODE, type Bot, updateBotSchema } from '@quaerentor/contracts'
+import type { Bot } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
-import { type JSX, useEffect, useRef, useState } from 'react'
-import { FormFailure } from '@/components/account/form-failure'
-import { FormStatus } from '@/components/account/form-status'
-import { SubmitButton } from '@/components/account/submit-button'
+import { type JSX, useState } from 'react'
 import { TextAreaField } from '@/components/account/text-area-field'
+import { SaveBar } from '@/components/bots/save-bar'
 import { SettingsCard } from '@/components/settings/settings-card'
-import { useRouter } from '@/i18n/navigation'
-import { createApiClient } from '@/lib/api/client'
 import { type CriteriaDraft, criteriaDraftOf, searchesOf, withCriteria } from '@/lib/bots/criteria-draft'
 import { type CriteriaProblems, criteriaProblemsOf } from '@/lib/bots/criteria-problems'
-import { useApiForm } from '@/lib/forms/use-api-form'
+import { useBotSave, useProblemFocus } from '@/lib/bots/use-bot-save'
 import { ExclusionsCard } from './exclusions-card'
 import { SourcesCard } from './sources-card'
 import { TopicsCard } from './topics-card'
@@ -20,7 +16,7 @@ import { useProblemText } from './use-problem-text'
 
 const DESCRIPTION_MAX = 2000
 
-/** The search criteria of a bot, saved together as a new version of its configuration over the version the page has read. */
+/** The search criteria of a bot, saved together. */
 export function CriteriaForm({
   bot,
   topicLimit,
@@ -31,35 +27,18 @@ export function CriteriaForm({
   hasTavilyKey: boolean
 }): JSX.Element {
   const t = useTranslations('Bots.criteria')
-  const router = useRouter()
-  const formRef = useRef<HTMLFormElement>(null)
-  const [api] = useState(() => createApiClient())
-  const [{ version, configuration }, setBase] = useState<Pick<Bot, 'version' | 'configuration'>>(bot)
-  const [draft, setDraft] = useState<CriteriaDraft>(() => criteriaDraftOf(configuration))
+  const [draft, setDraft] = useState<CriteriaDraft>(() => criteriaDraftOf(bot.configuration))
   const [problems, setProblems] = useState<CriteriaProblems>({})
-  const [saved, setSaved] = useState(false)
   const errorOf = useProblemText(problems)
-
-  const form = useApiForm({
-    schema: updateBotSchema,
-    send: (body) => api.PUT('/bots/{botId}', { params: { path: { botId: bot.id } }, body }),
-    onSuccess: (_body, answer) => {
-      setBase(answer)
-      setDraft(criteriaDraftOf(answer.configuration))
-      setSaved(true)
-      router.refresh()
+  const formRef = useProblemFocus(problems)
+  const save = useBotSave(bot, {
+    onSaved: (configuration) => {
+      setDraft(criteriaDraftOf(configuration))
     }
   })
 
-  // The form is long: a refused save goes to the first field that is wrong
-  useEffect(() => {
-    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-  }, [problems])
-
-  const refused = Object.keys(problems).length > 0 || form.invalid.length > 0
-
   const change = (part: Partial<CriteriaDraft>): void => {
-    setSaved(false)
+    save.touch()
     setDraft((current) => ({ ...current, ...part }))
   }
 
@@ -70,11 +49,11 @@ export function CriteriaForm({
       className="grid gap-6"
       onSubmit={(event) => {
         event.preventDefault()
-        setSaved(false)
-        const changed = withCriteria(configuration, draft)
+        save.touch()
+        const changed = withCriteria(save.configuration, draft)
         const found = criteriaProblemsOf(draft, changed)
         setProblems(found)
-        if (Object.keys(found).length === 0) void form.run({ version, configuration: changed })
+        if (Object.keys(found).length === 0) save.save(changed)
       }}
     >
       <SettingsCard title={t('description')} lead={t('descriptionLead')}>
@@ -112,11 +91,7 @@ export function CriteriaForm({
         errorOf={errorOf}
         onChange={change}
       />
-      <div className="grid gap-2">
-        <SubmitButton pending={form.pending} label={t('save')} pendingLabel={t('saving')} />
-        <FormStatus text={saved ? t('saved') : null} />
-        <FormFailure failure={refused ? API_ERROR_CODE.ValidationFailed : form.failure} />
-      </div>
+      <SaveBar save={save} refused={Object.keys(problems).length > 0} />
     </form>
   )
 }

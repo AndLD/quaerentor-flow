@@ -1,0 +1,86 @@
+// The outside services of a bot's run in the web's end-to-end specs: one local server that answers as Tavily, Gemini and Telegram's Bot API do,
+// by the path. It answers by what it is asked and keeps no queue of answers, so that the specs can run side by side: each search finds one fresh
+// item, the model keeps it and finds nothing to correct, and Telegram takes every message and tells which it got by the bot's token.
+import { createServer } from 'node:http'
+
+const HOUR = 3_600_000
+const TELEGRAM_PATH = /^\/bot([^/]+)\/(\w+)$/
+
+/** The item that every search finds. */
+const searchAnswer = () => ({
+  results: [
+    {
+      title: 'Нова електростанція запрацювала',
+      // The address of an article: the search drops a link that looks like the page of a section
+      url: 'https://news.example/news/2026/12/12/new-power-plant-works/',
+      content: 'Станція дає світло всьому місту.',
+      published_date: new Date(Date.now() - HOUR).toUTCString()
+    }
+  ]
+})
+
+/** What the model answers, told by the schema that the request asks the answer in. */
+function modelAnswer({ contents, generationConfig }) {
+  const { properties } = generationConfig.responseJsonSchema
+  const item = properties.items?.items.properties
+  if (item?.verdict !== undefined) {
+    const topicId = JSON.stringify(item.topicId).match(/"enum":\["([^"]+)"/)?.[1]
+    return { items: [{ ref: 'c1', verdict: 'keep', topicId, partId: null, importance: 4, excludedGroup: null }] }
+  }
+  if (properties.events !== undefined) return { events: [{ refs: ['n1'], storedRef: null }] }
+  if (item?.emoji !== undefined) return { items: [{ ref: 'i1', emoji: '💡', numbers: [], dates: [] }], summary: null }
+  if (properties.texts !== undefined) {
+    const refs = new Set(contents[0].parts[0].text.match(/\bt\d+\b/g))
+    return { texts: [...refs].map((ref) => ({ ref, problems: [], corrected: null, ukrainian: true })) }
+  }
+  return { text: 'Гарного дня' }
+}
+
+const readJson = async (request) => {
+  const chunks = []
+  for await (const chunk of request) chunks.push(chunk)
+  return chunks.length === 0 ? {} : JSON.parse(Buffer.concat(chunks).toString('utf8'))
+}
+
+export class RunServices {
+  #sent = []
+  #server = createServer((request, response) => {
+    readJson(request).then(
+      (body) => {
+        const answer = this.#answer(new URL(request.url ?? '/', 'http://localhost').pathname, body)
+        response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(answer))
+      },
+      () => response.writeHead(400).end()
+    )
+  })
+
+  #answer(path, body) {
+    const [, token, method] = TELEGRAM_PATH.exec(path) ?? []
+    if (token !== undefined) {
+      if (method === 'getMe') return { ok: true, result: { id: 1, is_bot: true } }
+      this.#sent.push({ token, body })
+      return { ok: true, result: { message_id: this.#sent.length } }
+    }
+    if (path.endsWith('/search')) return searchAnswer()
+    const text = JSON.stringify(modelAnswer(body))
+    return { candidates: [{ content: { parts: [{ text }] }, finishReason: 'STOP' }] }
+  }
+
+  /** The texts that the bot of a token has sent. */
+  textsOf(token) {
+    return this.#sent.filter((call) => call.token === token).flatMap(({ body }) => (body.text ? [body.text] : []))
+  }
+
+  get url() {
+    return `http://127.0.0.1:${String(this.#server.address().port)}`
+  }
+
+  start() {
+    return new Promise((resolve) => this.#server.listen(0, '127.0.0.1', () => resolve(this)))
+  }
+
+  stop() {
+    this.#server.closeAllConnections()
+    return new Promise((resolve) => this.#server.close(resolve))
+  }
+}

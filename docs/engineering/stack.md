@@ -197,6 +197,7 @@ starts three processes (`apps/web/playwright.config.ts`): the backend (`apps/api
 containers, the stub of Cognito of the API's tests run by Node's type stripping, the built API with a random `SESSIONS_KEY`), the built web app,
 and an edge of a few lines (`apps/web/e2e/support/edge.mjs`) that gives the browser one origin as Caddy does, `/api/*` to the API and the rest
 to the web app. The backend needs Docker; a spec makes its own accounts with a unique email, through the API (`apps/web/e2e/support/account.ts`).
+The backend also starts the built runner for a runner group of its own, with one local server in place of Tavily, Gemini and Telegram (`apps/api/test/e2e/support/run-services.mjs`): a spec that needs a real run moves its bot into that group; every other bot is not run.
 
 **CI** (`.github/workflows/ci.yml`): `static checks` (lint, typecheck, boundaries, the deployment scripts and the compose file, the
 documentation checks); a test job with the coverage gate for each workspace of the service, listed from the profile's coverage packages, on

@@ -65,7 +65,43 @@ export const richConfiguration: BotConfiguration = botConfigurationSchema.parse(
     blocked: ['spam.example']
   },
   schedule: { times: ['07:00', '16:00'] },
-  retention: { enabled: true, days: 14 }
+  retention: { enabled: true, days: 14 },
+  destinations: [
+    {
+      id: 'main',
+      network: 'telegram',
+      channel: '@news_channel',
+      template: {
+        header: { text: 'News of {date}', style: 'bold', upperCase: true },
+        subheader: { text: '{weekday}', style: 'italic' },
+        topic: { text: '{icon} {name}', style: 'bold' },
+        topicPart: { text: '{name}', style: 'underline' },
+        item: { text: '{emoji} {title} · {source}', style: 'plain', linked: 'source', emoji: '▪️' },
+        footer: [
+          {
+            text: '💬 {generated}',
+            style: 'spoiler',
+            prompt: 'Kind words for the {partOfDay}',
+            fallback: 'Take care',
+            maxLength: 150
+          },
+          { text: '#news', style: 'plain' }
+        ],
+        media: { kind: 'photo', url: 'https://example.com/a.jpg' }
+      }
+    },
+    {
+      id: 'second',
+      network: 'telegram',
+      channel: '@second_channel',
+      template: {
+        header: { text: 'Second', style: 'plain' },
+        topic: { text: '{name}', style: 'plain' },
+        topicPart: { text: '{name}', style: 'plain' },
+        item: { text: '{title}', style: 'plain' }
+      }
+    }
+  ]
 })
 
 export const richBot: Bot = {

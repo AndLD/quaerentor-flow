@@ -298,11 +298,18 @@
       "title": "Setup",
       "back": "Back to {name}",
       "editor": {
-        "search": "What it looks for"
+        "search": "What it looks for",
+        "post": "How its posts look",
+        "schedule": "When it runs"
       },
       "about": {
-        "search": "The topics with their queries, what is left out, and the sources."
-      }
+        "search": "The topics with their queries, what is left out, and the sources.",
+        "post": "The language, the topics’ icons and the template of each channel, with a preview.",
+        "schedule": "The times and the time zone of its runs, and when its posts are deleted."
+      },
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved. The next run uses it."
     },
     "criteria": {
       "description": "Description",
@@ -348,9 +355,6 @@
       "noTavilyKey": "Needs your own Tavily key, and your account has none.",
       "blocked": "Blocked sites",
       "blockedHint": "One domain per line, such as example.com. Nothing from them or their subdomains is used.",
-      "save": "Save",
-      "saving": "Saving…",
-      "saved": "Saved. The next run uses it.",
       "problem": {
         "description": "Say what the bot gathers, in up to 2000 characters.",
         "topicName": "Enter a name of the topic.",
@@ -362,6 +366,127 @@
         "groupName": "Enter a name of the group.",
         "domain": "Line {line} is not a domain such as example.com.",
         "noSource": "Switch on at least one source."
+      }
+    },
+    "post": {
+      "look": "Language and topics",
+      "lookLead": "Every channel of the bot shares these.",
+      "language": "Language of the posts",
+      "icon": "Icon",
+      "note": "Note",
+      "channel": "Channel",
+      "noChannel": "No channel yet",
+      "noChannelLead": "A template belongs to a channel. This bot has none, so there is no template to edit.",
+      "template": "Template of {channel}",
+      "templateLead": "The lines of a post, in their order. What is in braces is filled in each post.",
+      "help": "What the words in braces become",
+      "placeholder": {
+        "date": "the day of the post",
+        "weekday": "the day of the week",
+        "fromTime": "the time the news start at",
+        "fromDate": "the day the news start at",
+        "since": "when the news start, with the day if it is another one",
+        "until": "when the news end, with the day if it is another one",
+        "generated": "a text that the language model writes for each post",
+        "time": "the time of the item; in the prompt, of the post",
+        "partOfDay": "morning, day, evening or night",
+        "name": "the name of the topic or of its part",
+        "icon": "the icon of the topic",
+        "note": "the note of the topic",
+        "emoji": "the emoji of the item",
+        "title": "the title of the item",
+        "source": "the source of the item",
+        "summary": "what the item says, in short"
+      },
+      "line": {
+        "header": "Header",
+        "subheader": "Line under the header",
+        "summary": "Label of the summary",
+        "topic": "Heading of a topic",
+        "topicNote": "Note of a topic",
+        "topicPart": "Name of a part of a topic",
+        "item": "Item"
+      },
+      "text": "Text",
+      "placeholders": "You can use {names}.",
+      "optional": "Leave it empty to have no such line.",
+      "style": "Style",
+      "styles": {
+        "plain": "Plain",
+        "bold": "Bold",
+        "italic": "Italic",
+        "underline": "Underlined",
+        "spoiler": "Hidden until tapped"
+      },
+      "upperCase": "In capital letters",
+      "linked": "What links to the item",
+      "links": {
+        "none": "Nothing",
+        "title": "Its title",
+        "source": "Its source"
+      },
+      "emoji": "Emoji of an item",
+      "emojiHint": "Shown when the language model gives none.",
+      "footerLine": "Footer line {number}",
+      "addFooterLine": "Add a footer line",
+      "removeFooterLine": "Remove footer line {number}",
+      "generatedHint": "Put {name} in one line to have the language model write it anew for each post.",
+      "prompt": "What to ask the language model",
+      "promptHint": "You can use {names}.",
+      "fallback": "Text when the model gives none",
+      "fallbackHint": "The preview shows it too.",
+      "maxLength": "Longest text, in characters",
+      "maxLengthHint": "150 when it is empty.",
+      "media": "Photo or video before the text",
+      "mediaKinds": {
+        "none": "None",
+        "photo": "Photo",
+        "video": "Video"
+      },
+      "mediaUrl": "Its address",
+      "preview": "Preview",
+      "previewLead": "The post a channel would get, with sample items. Nothing is sent.",
+      "previewWaiting": "Preparing the preview…",
+      "previewFault": {
+        "invalid": "This template cannot be shown as it is. The preview is of the last one that could.",
+        "unavailable": "The preview is not available now."
+      },
+      "previewMedia": {
+        "photo": "Photo: {url}",
+        "video": "Video: {url}"
+      },
+      "problem": {
+        "empty": "Enter a text.",
+        "placeholder": "The text has a word in braces that this line does not take.",
+        "prompt": "Say what the language model writes.",
+        "promptPlaceholder": "The prompt takes only {names}.",
+        "onePrompt": "Only one line of the footer can be written by the language model.",
+        "fallback": "Enter a text for when the model gives none.",
+        "maxLength": "Enter a whole number from 1 to 1000.",
+        "linked": "The text of the item does not hold what is to be linked.",
+        "mediaUrl": "Enter an address that starts with https://."
+      }
+    },
+    "schedule": {
+      "times": "Runs",
+      "timesLead": "The bot runs every day at these times, at least {hours} hours apart.",
+      "time": "Time {number}",
+      "addTime": "Add a time",
+      "removeTime": "Remove time {number}",
+      "runLimit": "Your plan allows {limit, plural, one {# run} other {# runs}} of all your bots in 24 hours. The runs past it will not start.",
+      "timeZone": "Time zone",
+      "retention": "Deletion of posts",
+      "retentionLead": "Deletes each post from the channels some days after it is published. It stays in your cabinet.",
+      "deletes": "Delete old posts",
+      "days": "Days a post stays",
+      "daysHint": "From 1 to {limit} in your plan.",
+      "problem": {
+        "time": "Enter a time.",
+        "noTime": "Add at least one time.",
+        "repeated": "This time is there already.",
+        "close": "The runs must be at least {hours} hours apart, over midnight too.",
+        "days": "Enter a whole number of days from 1 to 365.",
+        "daysLimit": "Your plan allows at most {limit, plural, one {# day} other {# days}}."
       }
     }
   },

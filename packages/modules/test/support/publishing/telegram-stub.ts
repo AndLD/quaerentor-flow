@@ -10,7 +10,7 @@ export interface TelegramCall {
 const PATH = /^\/bot([^/]+)\/(\w+)$/
 
 /**
- * A stub of Telegram's Bot API for the publishing: each sent message gets the next id, a deletion succeeds, and a test may queue the
+ * A stub of Telegram's Bot API for the publishing: every token is a bot's, each sent message gets the next id, a deletion succeeds, and a test may queue the
  * answers of the next calls (a refusal, a limit of requests). It records every call with its token.
  */
 export class TelegramStub extends StubServer {
@@ -28,6 +28,7 @@ export class TelegramStub extends StubServer {
     this.calls.push({ token, method, body: request.body as Record<string, unknown> })
     const queued = this.queued.shift()
     if (queued !== undefined) return queued
+    if (method === 'getMe') return { status: 200, body: { ok: true, result: { id: 1, is_bot: true } } }
     if (method === 'deleteMessage') return { status: 200, body: { ok: true, result: true } }
     this.nextId += 1
     return { status: 200, body: { ok: true, result: { message_id: this.nextId } } }
