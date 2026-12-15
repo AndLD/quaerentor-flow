@@ -426,3 +426,28 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-15 19:38 — step 7b started
 - **Executor:** cli, the fallback of session: the turn came from a worker's end, and the same worker goes on · **Worker:** d9ffcaff-7157-4455-bd7b-790a0bd8eb30 · **Account:** account 1 · **Model:** Opus 5.5 · **Permissions:** auto · **Estimate:** 12.17 alone, 5 SP, 1.3%; by the real use of this step about 25% of a 5-hour window; warm start
 - **Usage before:** 5-hour 67% (resets 2026-12-15T20:50:00Z) · weekly 22% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-15 19:56 — step 7b ended: blocked
+- **Report:** 12.17 is part done in #277 (the sessions listed and ended, the effect of a password change and a reset on them, the password asked before an email change); the Mac's disk filled up, and Docker's store answered with errors, so no test ran. Open: the authenticator app, the sign-in methods, the security page, and 12.18
+- **Usage after:** 5-hour 87% (resets 2026-12-15T20:50:00Z) · weekly 24% (resets 2026-12-22T07:00:00Z); worker context 47%
+
+### 2026-12-15 20:55 — decision D2: the disk is cleared before the flow goes on
+- **Choice:** the owner named what to delete (caches, worktrees and Docker resources of other projects), and the orchestrator deleted that: 46 GB free, Docker answers again, the volumes of the service are kept · **Decided by:** owner
+
+### 2026-12-15 23:13 — running
+- **Session:** the same orchestrator, at the owner's "Continue flow 2" · **Mode:** seamless · **Steps:** from 7b on · **Usage:** 5-hour 0% · weekly 25% (resets 2026-12-22T07:00:00Z); orchestrator context 20%
+- **From the owner:** the orchestration is not handed to another session; at the context limit this session logs its state and goes on
+
+### 2026-12-15 23:13 — decision D2: how Google is unlinked from an account (12.17)
+- **Options:** an AWS key for the API with the one admin call that unlinks; a trigger of the pool that does it; the service holds the unlinking itself and refuses the sign-in; leave it to phase 13
+- **Own analysis** (the worker's report was seen first; it recommended no option): record 0005 keeps every AWS key out of the API, and every sign-in passes through the API, so a refusal there is enough; the link that stays in the pool gives no way in, and goes with the account
+- **Choice:** the service holds it: Google off in the user's record, its sign-in refused and its token ended, linked again from the security page; the last way to sign in stays · **Decided by:** orchestrator (review later)
+
+### 2026-12-15 23:13 — decision D2: how a Google account gets a password (12.17)
+- **Options:** the pre-sign-up trigger, with the person's access token as proof; an admin call with an AWS key; no password for such an account
+- **Own analysis:** the trigger already links accounts (12.12) and needs no key in the API; the risk is a failure between its steps, which could lock the person out
+- **Choice:** the trigger, on the same user record, with that failure tested · **Decided by:** orchestrator (review later)
+
+### 2026-12-15 23:20 — step 7b started
+- **Executor:** session · **Worker:** local_0dd72314-3e14-4a91-8156-b78ab4d12ca7 · **Account:** account 1 · **Model:** Opus 5.5, with a Sonnet 5.5 subagent for 12.18 · **Permissions:** auto · **Estimate:** the rest of the step, 12.17 and 12.18 (gate GO for the whole step); cold start; a fresh worker, since the last one's context was 47% and the window was reset. The two last commits of 12.17 were not pushed: the coverage gate refused them (87.5% of the branches of one file, the gate is 90%), so the worker adds the tests first
+- **Usage before:** 5-hour 0% · weekly 25% (resets 2026-12-22T07:00:00Z)
