@@ -77,6 +77,33 @@ describe('the adapters of Cognito', () => {
     client_id: cognito.clientId
   })
 
+  describe('the person of an id token', () => {
+    const idTokenWith = (claims: Record<string, unknown>): string =>
+      cognito.sign({
+        sub: 'gail',
+        email: 'gail@example.com',
+        token_use: 'id',
+        aud: cognito.clientId,
+        'cognito:username': 'google_1',
+        ...claims
+      })
+
+    it.each<[unknown, boolean]>([
+      [true, true],
+      ['true', true],
+      ['false', false],
+      [undefined, false]
+    ])(
+      'has an email that is confirmed or not (%s), and is a Google user by the name',
+      async (claim, emailConfirmed) => {
+        expect(await verifier.personOf(idTokenWith({ email_verified: claim }))).toMatchObject({
+          emailConfirmed,
+          googleOnly: true
+        })
+      }
+    )
+  })
+
   describe('the sign-in', () => {
     it('gives the tokens and the person, with the language only when the service speaks it', async () => {
       cognito.add({ email: 'olena@example.com', locale: 'fr-FR' })
