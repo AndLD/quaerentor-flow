@@ -1,19 +1,17 @@
-import { type ComponentProps, type JSX, useId } from 'react'
-import { Label } from '@/components/ui/label'
+import type { ComponentProps, JSX } from 'react'
 import { Select } from '@/components/ui/select'
+import { DescribedField, type FieldText } from './described-field'
 
-interface SelectFieldProps extends Omit<ComponentProps<typeof Select>, 'id' | 'name'> {
-  readonly name: string
-  readonly label: string
-}
+type SelectFieldProps = Omit<ComponentProps<typeof Select>, 'id' | 'name'> & FieldText & { readonly name: string }
 
 /** A labelled select, as `TextField` is a labelled input. */
-export function SelectField({ name, label, ...select }: SelectFieldProps): JSX.Element {
-  const id = useId()
+export function SelectField({ label, hint, error, ...select }: SelectFieldProps): JSX.Element {
   return (
-    <div className="grid gap-2">
-      <Label htmlFor={id}>{label}</Label>
-      <Select id={id} name={name} {...select} />
-    </div>
+    <DescribedField
+      label={label}
+      hint={hint}
+      error={error}
+      control={(control) => <Select {...control} {...select} />}
+    />
   )
 }

@@ -1,0 +1,41 @@
+import { Fragment, type JSX, type ReactNode } from 'react'
+
+/** How the page shows each tag of Telegram's HTML that a post is written with. */
+const TAGS: Readonly<Record<string, (children: ReactNode, element: Element) => JSX.Element>> = {
+  b: (children) => <b>{children}</b>,
+  i: (children) => <i>{children}</i>,
+  u: (children) => <u>{children}</u>,
+  code: (children) => <code className="rounded bg-muted px-1">{children}</code>,
+  blockquote: (children) => <blockquote className="border-l-2 border-primary pl-2">{children}</blockquote>,
+  'tg-spoiler': (children) => <span className="rounded bg-accent px-1">{children}</span>,
+  a: (children, element) => (
+    <a
+      href={element.getAttribute('href') ?? undefined}
+      target="_blank"
+      rel="noreferrer"
+      className="text-primary underline"
+    >
+      {children}
+    </a>
+  )
+}
+
+/** A quote is a block of the page, so the line break after it would show as an empty line. */
+const textAfter = (node: Node): string => {
+  const text = node.textContent ?? ''
+  return node.previousSibling?.nodeName === 'BLOCKQUOTE' ? text.replace(/^\n/, '') : text
+}
+
+function shown(node: Node, key: number): ReactNode {
+  if (!(node instanceof Element)) return textAfter(node)
+  const children = [...node.childNodes].map(shown)
+  const show = TAGS[node.localName]
+  // A tag that a post is never written with shows its text only
+  return <Fragment key={key}>{show === undefined ? children : show(children, node)}</Fragment>
+}
+
+/** A text in Telegram's HTML as a channel shows it, made of the page's own elements: no HTML of the text is put in the page. */
+export function TelegramText({ html }: { html: string }): JSX.Element {
+  const { body } = new DOMParser().parseFromString(html, 'text/html')
+  return <div className="text-sm break-words whitespace-pre-line">{[...body.childNodes].map(shown)}</div>
+}

@@ -1,6 +1,8 @@
 import type { Account, Run, Usage } from '@quaerentor/contracts'
 import { screen, within } from '@testing-library/react'
 import BotPage from '../../src/app/[locale]/app/bots/[botId]/page'
+import PostTemplatePage from '../../src/app/[locale]/app/bots/[botId]/post/page'
+import SchedulePage from '../../src/app/[locale]/app/bots/[botId]/schedule/page'
 import SearchCriteriaPage from '../../src/app/[locale]/app/bots/[botId]/search/page'
 import BotsPage from '../../src/app/[locale]/app/bots/page'
 import { richBot } from './bot-fixture'
@@ -132,25 +134,35 @@ describe("a bot's page", () => {
   })
 })
 
-describe('the editor of the search criteria', () => {
+describe("the editors of a bot's configuration", () => {
   it.each([
-    ['en', 'What it looks for', 'Back to News'],
-    ['uk', 'Що він шукає', 'Назад до «News»']
-  ] as const)("is reached from the bot's page, and leads back to it, in %s", async (locale, title, back) => {
-    const { unmount } = renderIn(locale, await BotPage({ params: params(locale) }))
-    expect(screen.getByRole('link', { name: title })).toHaveAttribute('href', `/${locale}/app/bots/${BOT_ID}/search`)
-    unmount()
+    ['en', SearchCriteriaPage, 'search', 'What it looks for', 'Back to News'],
+    ['uk', SearchCriteriaPage, 'search', 'Що він шукає', 'Назад до «News»'],
+    ['en', PostTemplatePage, 'post', 'How its posts look', 'Back to News'],
+    ['uk', PostTemplatePage, 'post', 'Який вигляд мають дописи', 'Назад до «News»'],
+    ['en', SchedulePage, 'schedule', 'When it runs', 'Back to News'],
+    ['uk', SchedulePage, 'schedule', 'Коли він працює', 'Назад до «News»']
+  ] as const)(
+    "are reached from the bot's page, and lead back to it, in %s",
+    async (locale, Page, path, title, back) => {
+      const { unmount } = renderIn(locale, await BotPage({ params: params(locale) }))
+      expect(screen.getByRole('link', { name: title })).toHaveAttribute('href', `/${locale}/app/bots/${BOT_ID}/${path}`)
+      unmount()
 
-    mockSetup.mockResolvedValue(richBot)
-    renderIn(locale, await SearchCriteriaPage({ params: params(locale) }))
+      mockSetup.mockResolvedValue(richBot)
+      renderIn(locale, await Page({ params: params(locale) }))
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title)
-    expect(screen.getByRole('link', { name: back })).toHaveAttribute('href', `/${locale}/app/bots/${BOT_ID}`)
-  })
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title)
+      expect(screen.getByRole('link', { name: back })).toHaveAttribute('href', `/${locale}/app/bots/${BOT_ID}`)
+    }
+  )
 
-  it('is not found for a bot the visitor has not', async () => {
-    mockSetup.mockResolvedValue(null)
+  it.each([SearchCriteriaPage, PostTemplatePage, SchedulePage])(
+    'are not found for a bot the visitor has not',
+    async (Page) => {
+      mockSetup.mockResolvedValue(null)
 
-    await expect(SearchCriteriaPage({ params: params('en') })).rejects.toThrow('NOT FOUND')
-  })
+      await expect(Page({ params: params('en') })).rejects.toThrow('NOT FOUND')
+    }
+  )
 })
