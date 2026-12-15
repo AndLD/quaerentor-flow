@@ -1,4 +1,5 @@
 import {
+  ConflictException,
   Controller,
   Delete,
   Get,
@@ -11,12 +12,18 @@ import {
   UseGuards,
   Body
 } from '@nestjs/common'
-import { type Account, type AccountDeletion, type RequestDeletion, requestDeletionSchema } from '@quaerentor/contracts'
+import {
+  type Account,
+  type AccountDeletion,
+  API_ERROR_CODE,
+  type RequestDeletion,
+  requestDeletionSchema
+} from '@quaerentor/contracts'
 import {
   clearSessionCookie,
   CurrentUser,
   DeletingAllowed,
-  rethrowAsHttp,
+  rethrowAccountError,
   sessionSecretOf,
   SignedIn,
   WaitingAllowed,
@@ -74,12 +81,17 @@ export class AccountDataController {
     return this.deletions.request({ user, secret: sessionSecretOf(request) }, password).then((eraseAt) => {
       clearSessionCookie(response)
       return { eraseAt: eraseAt.toISOString() }
-    }, rethrowAsHttp)
+    }, rethrowAccountError)
   }
 
   @Delete('deletion')
   @DeletingAllowed()
   cancel(@CurrentUser() user: User): Answer<Account> {
-    return this.deletions.cancel(user.id).then(() => accountAnswerOf({ ...user, eraseAt: null }))
+    return this.deletions.cancel(user.id).then((cancelled) => {
+      if (!cancelled && user.eraseAt !== null) {
+        throw new ConflictException({ code: API_ERROR_CODE.AccountDeleting, message: 'The erasure has begun' })
+      }
+      return accountAnswerOf({ ...user, eraseAt: null })
+    })
   }
 }

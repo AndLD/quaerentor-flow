@@ -1,5 +1,6 @@
 import { AccountDeletions } from '../../../src/account-data/application/account-deletions.js'
 import { deletionTokenPlace } from '../../../src/account-data/application/deletion-token.js'
+import { SessionEnded } from '../../../src/accounts/application/access-tokens.js'
 import { IdentityRefused, IdentityUnavailable } from '../../../src/accounts/application/identity-provider.js'
 import { USER_DEFAULTS, type User } from '../../../src/accounts/domain/user.js'
 import { FakeCipher } from '../../support/fake-cipher.js'
@@ -121,12 +122,13 @@ describe('asking for the deletion of an account', () => {
     expect(rows.rows.has('ann')).toBe(true)
   })
 
-  it('asks for nothing when the session is over, and lets the next step say so', async () => {
-    const { deletions, rows } = deletionsOf()
+  it('does nothing once the session is over: without it no one knows whether there is a password to ask for', async () => {
+    const { deletions, rows, did } = deletionsOf()
 
-    await deletions.request({ user: ann, secret: undefined }, undefined)
+    await expect(deletions.request({ user: ann, secret: undefined }, undefined)).rejects.toThrow(SessionEnded)
 
-    expect(rows.rows.has('ann')).toBe(true)
+    expect(did).toEqual([])
+    expect(rows.rows.size).toBe(0)
   })
 
   it('gives the same time again and keeps the token it kept, revoking none of its own session', async () => {

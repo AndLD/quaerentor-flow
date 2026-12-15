@@ -329,8 +329,10 @@ describe('the data of an account', () => {
 
       expect(await deletions().due(new Date('2027-01-08T12:00:00Z'))).toEqual([BOB])
       expect(await deletions().due(new Date('2027-01-10T00:00:00Z'))).toEqual([BOB, ANN])
-      expect((await deletions().cancel(BOB))?.userId).toBe(BOB)
-      expect(await deletions().cancel(BOB)).toBeNull()
+      // Once its time has come it is not cancelled any more
+      expect(await deletions().cancel(BOB, new Date('2027-01-08T10:00:00Z'))).toBeNull()
+      expect((await deletions().cancel(BOB, at))?.userId).toBe(BOB)
+      expect(await deletions().cancel(BOB, at)).toBeNull()
       expect(await deletions().due(new Date('2027-01-10T00:00:00Z'))).toEqual([ANN])
     })
   })
@@ -391,7 +393,7 @@ describe('the data of an account', () => {
       expect(await store.erase(BOB, now)).toBe(false)
       expect(await counts()).toEqual(before)
 
-      expect(await store.erase(ANN)).toBe(true)
+      expect(await store.erase(ANN, now)).toBe(true)
       expect(await store.erase(ANN, now)).toBe(false)
       expect(await store.avatarKeyOf(BOB)).toBeNull()
       expect(await store.avatarKeyOf(ANN)).toBeNull()
@@ -408,7 +410,7 @@ describe('the data of an account', () => {
         await deletions().request({ userId: ANN, requestedAt: at, eraseAt: due, refreshToken: null })
 
         const [removed, erased] = await Promise.all([
-          deletions().cancel(ANN),
+          deletions().cancel(ANN, at),
           new PrismaErasureStore(database).erase(ANN, now)
         ])
 

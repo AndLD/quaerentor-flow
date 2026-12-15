@@ -17,14 +17,18 @@ export class PrismaDeletionRepository implements DeletionRepository {
     return this.database.accountDeletion.findUnique({ where: { userId } })
   }
 
-  async cancel(userId: string): Promise<StoredDeletion | null> {
+  async cancel(userId: string, now: Date): Promise<StoredDeletion | null> {
     return this.database.$transaction(async (transaction) => {
       const found = await transaction.accountDeletion.findUnique({ where: { userId } })
       if (found === null) return null
       // An erasure holding the row finishes first: nothing is deleted here then, and the account is gone
-      const { count } = await transaction.accountDeletion.deleteMany({ where: { userId } })
+      const { count } = await transaction.accountDeletion.deleteMany({ where: { userId, eraseAt: { gt: now } } })
       return count > 0 ? found : null
     })
+  }
+
+  async bringForward(userId: string, at: Date): Promise<void> {
+    await this.database.accountDeletion.updateMany({ where: { userId, eraseAt: { gt: at } }, data: { eraseAt: at } })
   }
 
   async due(now: Date): Promise<string[]> {

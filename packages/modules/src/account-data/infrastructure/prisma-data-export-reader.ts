@@ -1,6 +1,7 @@
 import { DATA_EXPORT_FORMAT, type DataExport } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { DataExportReader } from '../application/data-export-reader.js'
+import { LONG_TRANSACTION } from './long-transaction.js'
 
 const iso = (at: Date): string => at.toISOString()
 const isoOrNull = (at: Date | null): string | null => (at === null ? null : iso(at))
@@ -213,7 +214,7 @@ export class PrismaDataExportReader implements DataExportReader {
           }))
         }
       },
-      { isolationLevel: 'RepeatableRead' }
+      { isolationLevel: 'RepeatableRead', ...LONG_TRANSACTION }
     )
   }
 }

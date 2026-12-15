@@ -23,10 +23,17 @@ export class MemoryDeletions implements DeletionRepository, ErasureStore {
     return Promise.resolve(this.rows.get(userId) ?? null)
   }
 
-  cancel(userId: string): Promise<StoredDeletion | null> {
-    const found = this.rows.get(userId) ?? null
+  cancel(userId: string, now: Date): Promise<StoredDeletion | null> {
+    const found = this.rows.get(userId)
+    if (found === undefined || found.eraseAt <= now) return Promise.resolve(null)
     this.rows.delete(userId)
     return Promise.resolve(found)
+  }
+
+  bringForward(userId: string, at: Date): Promise<void> {
+    const found = this.rows.get(userId)
+    if (found !== undefined && found.eraseAt > at) this.rows.set(userId, { ...found, eraseAt: at })
+    return Promise.resolve()
   }
 
   due(now: Date): Promise<string[]> {
@@ -42,9 +49,9 @@ export class MemoryDeletions implements DeletionRepository, ErasureStore {
     return Promise.resolve(this.avatars.get(userId) ?? null)
   }
 
-  erase(userId: string, due?: Date): Promise<boolean> {
+  erase(userId: string, due: Date): Promise<boolean> {
     const row = this.rows.get(userId)
-    if (row === undefined || (due !== undefined && row.eraseAt > due)) return Promise.resolve(false)
+    if (row === undefined || row.eraseAt > due) return Promise.resolve(false)
     this.rows.delete(userId)
     this.erased.push(userId)
     return Promise.resolve(true)

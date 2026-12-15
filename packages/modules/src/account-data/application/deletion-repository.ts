@@ -13,8 +13,13 @@ export interface DeletionRepository {
   /** Keeps the deletion unless the user has one already, and gives the one the user has now, with whether this call made it. */
   request(deletion: StoredDeletion): Promise<{ readonly deletion: StoredDeletion; readonly made: boolean }>
   find(userId: string): Promise<StoredDeletion | null>
-  /** Removes the user's deletion and gives it, or nothing when there is none. */
-  cancel(userId: string): Promise<StoredDeletion | null>
+  /**
+   * Removes the user's deletion and gives it, or nothing when there is none or its time has come at `now`: the erasure may have deleted the
+   * person at the provider by then, and an account no one can sign in to is not worth keeping.
+   */
+  cancel(userId: string, now: Date): Promise<StoredDeletion | null>
+  /** Brings the erasure forward to `at`, from which on it is not cancelled; a deletion that is due already stays as it is. */
+  bringForward(userId: string, at: Date): Promise<void>
   /** The ids of the users whose erasure is due at `now`, the earliest first. */
   due(now: Date): Promise<string[]>
 }
@@ -25,8 +30,8 @@ export interface ErasureStore {
   avatarKeyOf(userId: string): Promise<string | null>
   /**
    * Erases the user and what is theirs in one transaction that holds the deletion's row, so that a cancel at the same moment wins or loses
-   * as a whole. With `due`, only a deletion whose time has come at that moment. False when there is nothing to erase: the deletion is
-   * gone (cancelled, or erased by another pass) or not due.
+   * as a whole. Only a deletion whose time has come at `due` counts. False when there is nothing to erase: the deletion is gone (cancelled,
+   * or erased by another pass) or not due.
    */
-  erase(userId: string, due?: Date): Promise<boolean>
+  erase(userId: string, due: Date): Promise<boolean>
 }

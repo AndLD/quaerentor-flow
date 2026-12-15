@@ -231,7 +231,7 @@ export const API_ROUTES = {
     path: '/account/deletion',
     operationId: 'cancelAccountDeletion',
     summary:
-      'Keeps the account: the deletion is cancelled and the account works again, its bots still paused; allowed to an account being deleted',
+      'Keeps the account: the deletion is cancelled and the account works again, its bots still paused; allowed to an account being deleted; 409 account_deleting once its 30 days have passed',
     response: accountSchema
   },
   listSessions: {

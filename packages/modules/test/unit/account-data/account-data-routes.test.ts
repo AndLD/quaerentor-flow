@@ -44,7 +44,7 @@ function routesOf(request: AccountDeletions['request'] = () => Promise.resolve(e
     },
     cancel: (userId: string) => {
       cancelled.push(userId)
-      return Promise.resolve(true)
+      return Promise.resolve(cancelled.length === 1)
     }
   } as unknown as AccountDeletions
   return { controller: new AccountDataController(exports, deletions), headers: [], asked, cancelled }
@@ -99,6 +99,17 @@ describe('the routes of the data of an account', () => {
 
     expect(cancelled).toEqual(['ann'])
     expect(account).toMatchObject({ id: 'ann', eraseAt: null })
+  })
+
+  it('tell a person whose erasure has begun that it cannot be cancelled, and no one else', async () => {
+    const { controller } = routesOf()
+    await controller.cancel(ann)
+
+    await expect(controller.cancel({ ...ann, eraseAt: new Date(0) })).rejects.toMatchObject({
+      status: 409,
+      response: { code: 'account_deleting' }
+    })
+    expect(await controller.cancel({ ...ann, eraseAt: null })).toMatchObject({ id: 'ann' })
   })
 })
 

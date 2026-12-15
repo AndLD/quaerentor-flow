@@ -1,6 +1,6 @@
 import { ERASURE_TASK, erasureQueue } from '@quaerentor/contracts'
 import type { Clock, JobQueue } from '@quaerentor/kernel'
-import { IdentityRefused, type Identity } from '../../accounts/index.js'
+import { IDENTITY_REFUSAL, IdentityRefused, type Identity } from '../../accounts/index.js'
 import type { FileStorage } from '../../accounts/index.js'
 import type { DeletionRepository, ErasureStore } from './deletion-repository.js'
 import { openedToken, type TokenCipher } from './deletion-token.js'
@@ -52,13 +52,16 @@ export class AccountErasure {
   }
 
   /** Erases an account now, before its time, as an admin may (13.11); false when it has no deletion. */
-  eraseNow(userId: string): Promise<boolean> {
-    return this.erase(userId)
+  async eraseNow(userId: string): Promise<boolean> {
+    const now = this.clock.now()
+    // Due from here on, so that the person cannot keep the account while it is being erased, and a pass finishes what fails
+    await this.deletions.bringForward(userId, now)
+    return this.erase(userId, now)
   }
 
-  private async erase(userId: string, due?: Date): Promise<boolean> {
+  private async erase(userId: string, due: Date): Promise<boolean> {
     const deletion = await this.deletions.find(userId)
-    if (deletion === null) return false
+    if (deletion === null || deletion.eraseAt > due) return false
     await this.deleteIdentity(userId, deletion.refreshToken)
     const avatarKey = await this.store.avatarKeyOf(userId)
     if (avatarKey !== null) await this.files.delete(avatarKey)
@@ -67,7 +70,7 @@ export class AccountErasure {
 
   /**
    * The pool's user, by the kept token. A token that is refused or does not open cannot delete it from here: it is written down by the
-   * user's id and the erasure goes on. A pool that does not answer stops this account until the next pass.
+   * user's id and the erasure goes on. A pool that does not answer, or asks to wait, stops this account until the next pass.
    */
   private async deleteIdentity(userId: string, record: string | null): Promise<void> {
     const token = openedToken(this.identity.cipher, userId, record)
@@ -80,7 +83,7 @@ export class AccountErasure {
     try {
       await this.identity.own.deleteIdentity((await this.identity.provider.refresh(token)).accessToken)
     } catch (error) {
-      if (!(error instanceof IdentityRefused)) throw error
+      if (!(error instanceof IdentityRefused && error.reason === IDENTITY_REFUSAL.Credentials)) throw error
       this.warnings.warn(
         `The pool's user of account ${userId} cannot be deleted from here: the pool refused the kept token`
       )

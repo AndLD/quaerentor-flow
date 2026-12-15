@@ -302,7 +302,7 @@ export interface paths {
         put?: never;
         /** Asks for the deletion of the signed-in user's account: its bots are paused at once, its sessions end and its cookie is cleared, and its data is erased in 30 days unless it is kept; an account with a password gives it; asking again changes nothing; 422 current_password_refused, 429 too_many_attempts, 503 identity_unavailable */
         post: operations["requestAccountDeletion"];
-        /** Keeps the account: the deletion is cancelled and the account works again, its bots still paused; allowed to an account being deleted */
+        /** Keeps the account: the deletion is cancelled and the account works again, its bots still paused; allowed to an account being deleted; 409 account_deleting once its 30 days have passed */
         delete: operations["cancelAccountDeletion"];
         options?: never;
         head?: never;

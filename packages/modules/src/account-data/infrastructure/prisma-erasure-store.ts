@@ -1,6 +1,7 @@
 import { LIBRARY_VISIBILITY } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
 import type { ErasureStore } from '../application/deletion-repository.js'
+import { LONG_TRANSACTION } from './long-transaction.js'
 
 /** Erases a user and what is theirs from the tables of every module, in the order the foreign keys allow. */
 export class PrismaErasureStore implements ErasureStore {
@@ -11,11 +12,11 @@ export class PrismaErasureStore implements ErasureStore {
     return user === null ? null : user.avatarKey
   }
 
-  erase(userId: string, due?: Date): Promise<boolean> {
+  erase(userId: string, due: Date): Promise<boolean> {
     return this.database.$transaction(async (transaction) => {
       // The deletion's row first, held until the end: a cancel waits for this transaction, and an erasure that finds the row gone does nothing
       const held = await transaction.$queryRaw<unknown[]>`
-        select 1 from account_deletions where user_id = ${userId}::uuid and (${due ?? null}::timestamptz is null or erase_at <= ${due ?? null}::timestamptz) for update`
+        select 1 from account_deletions where user_id = ${userId}::uuid and erase_at <= ${due} for update`
       if (held.length === 0) return false
       // Every bot of the user, the deleted ones too
       const botIds = (await transaction.bot.findMany({ where: { userId }, select: { id: true } })).map(({ id }) => id)
@@ -34,6 +35,6 @@ export class PrismaErasureStore implements ErasureStore {
       await transaction.bot.deleteMany({ where: { userId } })
       await transaction.user.delete({ where: { id: userId } })
       return true
-    })
+    }, LONG_TRANSACTION)
   }
 }

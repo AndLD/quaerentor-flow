@@ -138,6 +138,29 @@ describe('the erasure of the accounts that are due', () => {
     expect(rows.erased.sort()).toEqual(['ann', 'bob', 'cy'])
   })
 
+  it('leaves an account for the next pass when the pool asks to wait: its user is still there to delete', async () => {
+    const { erasure, rows, failing, warnings, keep } = erasureOf()
+    keep('ann', before)
+    failing.set('refresh refresh-of-ann', new IdentityRefused(IDENTITY_REFUSAL.TooManyAttempts))
+
+    await erasure.eraseDue()
+
+    expect(rows.erased).toEqual([])
+    expect(warnings).toEqual([expect.stringContaining('goes on at the next pass')])
+  })
+
+  it('leaves what an admin erases due when it fails, so that a pass finishes it and no one cancels it', async () => {
+    const { erasure, rows, failing, keep } = erasureOf()
+    keep('ann', after)
+    failing.set('refresh refresh-of-ann', new IdentityUnavailable('a timeout'))
+
+    await expect(erasure.eraseNow('ann')).rejects.toThrow(IdentityUnavailable)
+    expect(await rows.cancel('ann', now)).toBeNull()
+    failing.clear()
+    await erasure.eraseDue()
+    expect(rows.erased).toEqual(['ann'])
+  })
+
   it('erases an account now, before its time, and says there was nothing to erase for one that has no deletion', async () => {
     const { erasure, rows, keep } = erasureOf()
     keep('ann', after)

@@ -1,6 +1,13 @@
 import { BOT_STATE, ERASURE_DELAY_DAYS } from '@quaerentor/contracts'
 import type { Clock } from '@quaerentor/kernel'
-import { IDENTITY_REFUSAL, IdentityRefused, type Identity, type Sessions, type User } from '../../accounts/index.js'
+import {
+  IDENTITY_REFUSAL,
+  IdentityRefused,
+  type Identity,
+  type Sessions,
+  tokenOf,
+  type User
+} from '../../accounts/index.js'
 import type { Bots } from '../../bots/index.js'
 import { eraseAtOf } from '../domain/erasure-time.js'
 import type { DeletionRepository, StoredDeletion } from './deletion-repository.js'
@@ -29,7 +36,7 @@ export type DeletionSessions = Pick<Sessions, 'accessTokenOf' | 'refreshTokenOf'
 /**
  * The deletion of an account, asked and cancelled (task 12.18). Asking pauses the bots, keeps the deletion and ends the sessions, in this
  * order, each step safe to do again, so that a failure in the middle leaves a state that asking again completes. Throws an
- * `IdentityRefused` or an `IdentityUnavailable`.
+ * `IdentityRefused`, an `IdentityUnavailable` or a `SessionEnded`.
  */
 export class AccountDeletions {
   constructor(
@@ -66,10 +73,11 @@ export class AccountDeletions {
 
   /**
    * Cancels the deletion of a user's account: the account works again, its bots stay paused. The kept token is revoked, and a failure of that
-   * is only written down, since it ends by itself. False when the account had no deletion. An admin cancels through this too (13.11).
+   * is only written down, since it ends by itself. False when the account had no deletion, or its time has come. An admin cancels through this
+   * too (13.11).
    */
   async cancel(userId: string): Promise<boolean> {
-    const removed = await this.deletions.cancel(userId)
+    const removed = await this.deletions.cancel(userId, this.clock.now())
     if (removed === null) return false
     await this.revoke(removed)
     return true
@@ -77,9 +85,7 @@ export class AccountDeletions {
 
   /** The account's password, when it has one: a session left open on another's device must not be enough to delete the account. */
   private async proveOwner(user: User, secret: string | undefined, password: string | undefined): Promise<void> {
-    const token = await this.sessions.accessTokenOf(secret)
-    const hasPassword = token !== null && (await this.identity.own.methodsOf(token)).password
-    if (!hasPassword) return
+    if (!(await this.identity.own.methodsOf(await tokenOf(this.sessions, secret))).password) return
     if (
       user.email === null ||
       password === undefined ||

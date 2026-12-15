@@ -1,4 +1,5 @@
 export { AccountsModule, IDENTITY, UserKeysModule } from './accounts.module.js'
+export { SessionEnded, tokenOf } from './application/access-tokens.js'
 export { API_KEYS, ApiKeys, apiKeyPlace, USER_KEYS, UserKeys, type ApiKeyStatus } from './application/api-keys.js'
 export { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
 export { IDENTITY_REFUSAL, IdentityRefused, IdentityUnavailable } from './application/identity-provider.js'
@@ -11,7 +12,7 @@ export { createFileStorage } from './infrastructure/create-file-storage.js'
 export { createIdentity } from './infrastructure/create-identity.js'
 export { fileStorageEnvironment } from './infrastructure/file-storage-settings.js'
 export { accountAnswerOf } from './interfaces/account-answer.js'
-export { rethrowAsHttp } from './interfaces/identity-error.js'
+export { rethrowAccountError } from './interfaces/account-error.js'
 export {
   clearSessionCookie,
   sessionSecretOf,
