@@ -107,6 +107,25 @@ describe('the adapters of Cognito', () => {
     })
   })
 
+  describe('the check of a password', () => {
+    it('takes the right one and leaves no session behind it, and refuses a wrong one', async () => {
+      cognito.calls.length = 0
+
+      expect(await provider.checkPassword(ann.email, ann.password)).toBe(true)
+      expect(cognito.calls).toEqual(['InitiateAuth', 'RevokeToken'])
+      expect(await provider.checkPassword(ann.email, 'wrong')).toBe(false)
+    })
+
+    it('tells too many attempts and no answer from a wrong password', async () => {
+      cognito.failing = 'LimitExceededException'
+      await expect(provider.checkPassword(ann.email, ann.password)).rejects.toMatchObject({
+        reason: 'too_many_attempts'
+      })
+      cognito.failing = 'InternalErrorException'
+      await expect(provider.checkPassword(ann.email, ann.password)).rejects.toThrow(IdentityUnavailable)
+    })
+  })
+
   it('refreshes the tokens of a session until they are revoked', async () => {
     const { tokens } = await provider.signIn(ann.email, ann.password)
 
