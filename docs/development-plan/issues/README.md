@@ -25,4 +25,5 @@ the `Reported:` line of the issue that holds it.
 | [I-41](./I-41.md) | Point the VM's clone at the repository's new address, after the first deployment that carries I-40 | Unclassified | C1 | 1 | ⬜ | — |
 | [I-42](./I-42.md) | A writing stage tried again after the model's outage fills the fixed items again, so a user's data request may be sent twice in one run | Unclassified | C2 | 2 | ⬜ | — |
 | [I-43](./I-43.md) | The service's runs do not find outlets or discover their feeds, as 0.1.0 does (its tasks 8.5 and 8.8) | Unclassified | C3 | 5 | ⬜ | — |
+| [I-44](./I-44.md) | Each page of the cabinet that shows the plan's limits logs an error when a visitor with no session is sent to the sign-in | Unclassified | C2 | 1 | ⬜ | — |
 <!-- issue-queue:end -->
