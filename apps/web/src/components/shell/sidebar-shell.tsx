@@ -18,6 +18,8 @@ export interface NavigationItem {
 interface SidebarShellProps {
   readonly title: string
   readonly items: readonly NavigationItem[]
+  /** Who is signed in and the way out, in the header. */
+  readonly userBar: ReactNode
   readonly children: ReactNode
 }
 
@@ -37,7 +39,7 @@ function Navigation({ items, onNavigate }: { items: readonly NavigationItem[]; o
 }
 
 /** The layout of the cabinet and the admin area: a sidebar from 1024 pixels up, a menu below. */
-export function SidebarShell({ title, items, children }: SidebarShellProps): JSX.Element {
+export function SidebarShell({ title, items, userBar, children }: SidebarShellProps): JSX.Element {
   const t = useTranslations('Common')
   const [open, setOpen] = useState(false)
 
@@ -51,7 +53,7 @@ export function SidebarShell({ title, items, children }: SidebarShellProps): JSX
         <Navigation items={items} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-2 border-b px-4 py-3">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
           <div className="flex items-center gap-2">
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
@@ -73,7 +75,10 @@ export function SidebarShell({ title, items, children }: SidebarShellProps): JSX
             </Sheet>
             <span className="font-medium">{title}</span>
           </div>
-          <LanguageSwitch />
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            {userBar}
+            <LanguageSwitch />
+          </div>
         </header>
         <main id={CONTENT_ID} className="flex-1 px-4 py-6">
           {children}

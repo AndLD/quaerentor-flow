@@ -47,7 +47,7 @@ describe('the sidebar shell', () => {
   it('marks the page the visitor is on', () => {
     renderIn(
       'en',
-      <SidebarShell title="Cabinet" items={items}>
+      <SidebarShell title="Cabinet" items={items} userBar={null}>
         page
       </SidebarShell>
     )
@@ -60,7 +60,7 @@ describe('the sidebar shell', () => {
     mockPathname.mockReturnValue('/en/app')
     renderIn(
       'en',
-      <SidebarShell title="Cabinet" items={items}>
+      <SidebarShell title="Cabinet" items={items} userBar={null}>
         page
       </SidebarShell>
     )

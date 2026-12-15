@@ -34,6 +34,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sign-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Makes an account and sends the code that confirms its email; 409 email_taken, 422 password_refused, 429 too_many_attempts, 503 identity_unavailable */
+        post: operations["signUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sign-up/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirms an account's email by its code; 422 code_refused, 429 too_many_attempts, 503 identity_unavailable */
+        post: operations["confirmSignUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sign-up/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends a new code of the confirmation; the answer is the same for an unknown or a confirmed email; 429 too_many_attempts, 503 identity_unavailable */
+        post: operations["resendConfirmation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/password/forgot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends the code that resets a password; the answer is the same for an unknown email; 429 too_many_attempts, 503 identity_unavailable */
+        post: operations["forgotPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/password/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sets a new password with the code of the reset; 422 code_refused or password_refused, 429 too_many_attempts, 503 identity_unavailable */
+        post: operations["resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/session": {
         parameters: {
             query?: never;
@@ -286,7 +371,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -326,7 +411,245 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    signUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                    password: string;
+                    /** @enum {string} */
+                    language: "uk" | "en";
+                    /** @constant */
+                    acceptsTerms: true;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        sent: true;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    confirmSignUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        confirmed: true;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    resendConfirmation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        sent: true;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    forgotPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        sent: true;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                    code: string;
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        changed: true;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -378,7 +701,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -418,7 +741,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -463,7 +786,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -513,7 +836,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1164,7 +1487,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1516,7 +1839,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -2170,7 +2493,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -2212,7 +2535,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -2564,7 +2887,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -2916,7 +3239,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -3011,7 +3334,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -3104,7 +3427,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -3147,7 +3470,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -3190,7 +3513,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -3241,7 +3564,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -3284,7 +3607,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -3329,7 +3652,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -3380,7 +3703,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -3422,7 +3745,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "email_taken" | "password_refused" | "code_refused" | "too_many_attempts" | "identity_unavailable" | "version_conflict" | "secret_refused" | "run_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;

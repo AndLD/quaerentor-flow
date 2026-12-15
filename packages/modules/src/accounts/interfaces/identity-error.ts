@@ -24,6 +24,21 @@ const ANSWER_OF: Readonly<Record<IdentityRefusal, { status: HttpStatus; code: Ap
     status: HttpStatus.TOO_MANY_REQUESTS,
     code: API_ERROR_CODE.TooManyAttempts,
     message: 'Too many attempts: try again later'
+  },
+  [IDENTITY_REFUSAL.EmailTaken]: {
+    status: HttpStatus.CONFLICT,
+    code: API_ERROR_CODE.EmailTaken,
+    message: 'An account with this email exists already'
+  },
+  [IDENTITY_REFUSAL.PasswordRefused]: {
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
+    code: API_ERROR_CODE.PasswordRefused,
+    message: 'The password does not meet the rules'
+  },
+  [IDENTITY_REFUSAL.CodeRefused]: {
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
+    code: API_ERROR_CODE.CodeRefused,
+    message: 'The code is wrong or has expired'
   }
 }
 

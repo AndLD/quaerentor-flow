@@ -124,7 +124,25 @@ npm run stack:up
 
 The site is at <http://localhost:8080>. Use Chrome or Firefox: the session's cookie is a secure one, which Safari does not keep for `http://localhost`.
 
-## 6. Undoing it
+## 6. The first sign-up
+
+The check of [task 12.2](../development-plan/phases/phase-12-accounts-and-cabinet/12.2.md) against the real pool, once, by the owner. Use an email you read and a password of your own.
+
+1. Open <http://localhost:8080/uk/sign-up>, fill the form and accept the terms (their texts come with task 14.5).
+2. Cognito sends a six-digit code from `no-reply@verificationemail.com`, in the language of the page; look in the spam folder too. Enter it on the page that follows.
+3. Sign in. The cabinet opens, with your email in the header on a computer.
+4. Sign out: the cabinet now sends you to the sign-in page. Then try "Забули пароль?" with the same email, and sign in with the new password.
+
+It passed when all four work; tell the agent of the flow, who records it in [the log of 12.2](../development-plan/phases/phase-12-accounts-and-cabinet/12.2.log.md) with the date and no email address.
+
+| What you see | Why |
+| ------------ | --- |
+| "Вхід тимчасово недоступний" | the API has no pool, or Cognito refused its client: compare the values of step 4, then `docker compose -f deploy/service/compose.yaml logs api` |
+| The API does not start, and names `COGNITO_…` or `SESSIONS_KEY` | one of the four values is missing from `apps/api/.env` |
+| The sign-in works and the cabinet asks for it again | the browser dropped the cookie: Safari, or an address other than `localhost` |
+| No email | the 50 emails of the day are spent, or the address was typed wrongly |
+
+## 7. Undoing it
 
 Stop the service with `npm run stack:down` (add `-- -v` to delete its database too), and delete the four lines from `apps/api/.env`. Then, from
 `deploy/terraform/identity` with the exports of step 3, plan the removal, read it and apply it; **every account of the pool goes with it**:

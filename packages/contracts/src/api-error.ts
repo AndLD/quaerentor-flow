@@ -10,6 +10,12 @@ export const API_ERROR_CODE = {
   SignInRefused: 'sign_in_refused',
   /** The right password of an account whose email is not confirmed yet. */
   EmailNotConfirmed: 'email_not_confirmed',
+  /** A sign-up with an email that has an account. */
+  EmailTaken: 'email_taken',
+  /** A password that the identity provider's policy refuses. */
+  PasswordRefused: 'password_refused',
+  /** A wrong or an expired code of a confirmation or of a reset; which one is never told. */
+  CodeRefused: 'code_refused',
   /** The identity provider refuses for a while after too many tries. */
   TooManyAttempts: 'too_many_attempts',
   /** The identity provider gives no answer, or none is configured: no one can sign in now. */

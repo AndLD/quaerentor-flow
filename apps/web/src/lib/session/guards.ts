@@ -1,0 +1,20 @@
+import type { Account } from '@news-bot/contracts'
+import { redirect } from 'next/navigation'
+import { LOCALES } from '@/i18n/locales'
+import { AREA_PATH, type AreaPath } from './areas'
+import { readSession } from './read-session'
+
+/** The signed-in account of an area's layout; a visitor with no session goes to the sign-in page, which brings them back here. */
+export async function requireAccount(locale: string, area: AreaPath): Promise<Account> {
+  const account = await readSession()
+  if (account === null) redirect(`/${locale}/sign-in?next=${encodeURIComponent(area)}`)
+  return account
+}
+
+/** The sign-in and sign-up pages for a visitor: a person who is signed in already goes on to where they were going, in their own language. */
+export async function leaveIfSignedIn(locale: string, next: string | null): Promise<void> {
+  const account = await readSession()
+  if (account === null) return
+  const language = LOCALES.find((known) => known === account.language) ?? locale
+  redirect(`/${language}${next ?? AREA_PATH.Cabinet}`)
+}

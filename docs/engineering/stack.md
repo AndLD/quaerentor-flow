@@ -186,7 +186,11 @@ configuration. The fixtures of the external services are recorded answers, commi
 **The web app** (`apps/web`, [record 0007](../development-plan/cross-cutting/decisions/0007-the-web-application.md)): Jest with Testing
 Library in jsdom, compiled by `next/jest`, under `apps/web/test/unit/`; its end-to-end specs under `apps/web/e2e/` run Playwright against the
 built app at a desktop's and a phone's (360 pixels) width. On a developer's machine Playwright drives the installed Chrome; CI installs
-Chromium (job `apps/web end-to-end`).
+Chromium (job `apps/web end-to-end`). The specs run against the real API: `npm run e2e -w apps/web` builds the API and what it needs, and Playwright
+starts three processes (`apps/web/playwright.config.ts`): the backend (`apps/api/test/e2e/support/backend.mjs`: PostgreSQL and Redis in
+containers, the stub of Cognito of the API's tests run by Node's type stripping, the built API with a random `SESSIONS_KEY`), the built web app,
+and an edge of a few lines (`apps/web/e2e/support/edge.mjs`) that gives the browser one origin as Caddy does, `/api/*` to the API and the rest
+to the web app. The backend needs Docker; a spec makes its own accounts with a unique email, through the API (`apps/web/e2e/support/account.ts`).
 
 **CI** (`.github/workflows/ci.yml`): `static checks` (lint, typecheck, boundaries, the deployment scripts and the compose file, the
 documentation checks); a test job with the coverage gate for each workspace of the service, listed from the profile's coverage packages, on

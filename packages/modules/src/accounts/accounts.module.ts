@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common'
 import type { Clock, SecretCipher, SecretEncrypter } from '@news-bot/kernel'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, SECRET_CIPHER, SECRET_ENCRYPTER } from '../nest/index.js'
+import { ACCOUNT_CREDENTIALS, AccountCredentials } from './application/account-credentials.js'
 import { API_KEYS, ApiKeys, USER_KEYS, UserKeys } from './application/api-keys.js'
 import { type Identity, SESSIONS, Sessions } from './application/sessions.js'
 import { PrismaApiKeyRepository } from './infrastructure/prisma-api-key-repository.js'
@@ -9,21 +10,27 @@ import { PrismaSessionRepository } from './infrastructure/prisma-session-reposit
 import { PrismaUserRepository } from './infrastructure/prisma-user-repository.js'
 import { AccountController } from './interfaces/account.controller.js'
 import { ApiKeysController } from './interfaces/api-keys.controller.js'
+import { CredentialsController } from './interfaces/credentials.controller.js'
 import { SessionController } from './interfaces/session.controller.js'
 import { SignedIn } from './interfaces/signed-in.guard.js'
 
 /** The identity of the environment, which the API's composition root provides: the user pool, the check of its tokens, the sessions' key. */
 export const IDENTITY = Symbol('Identity')
 
-/** The API's part of the accounts: the sign-in, and the users' keys encrypted with the public key only. */
+/** The API's part of the accounts: the sign-in, the sign-up and the reset of a password, and the users' keys encrypted with the public key only. */
 @Module({
-  controllers: [SessionController, AccountController, ApiKeysController],
+  controllers: [SessionController, CredentialsController, AccountController, ApiKeysController],
   providers: [
     {
       provide: SESSIONS,
       useFactory: (identity: Identity, database: Database, clock: Clock) =>
         new Sessions(identity, new PrismaUserRepository(database), new PrismaSessionRepository(database), clock),
       inject: [IDENTITY, DATABASE, CLOCK]
+    },
+    {
+      provide: ACCOUNT_CREDENTIALS,
+      useFactory: (identity: Identity) => new AccountCredentials(identity.accounts),
+      inject: [IDENTITY]
     },
     {
       provide: API_KEYS,
