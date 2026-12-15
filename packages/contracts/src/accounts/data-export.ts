@@ -1,7 +1,4 @@
 import { z } from 'zod'
-import { ACCOUNT_ACCESS } from './account.js'
-import { LIBRARY_VISIBILITY } from '@quaerentor/kernel/terms'
-import { BOT_STATE, PAUSE_REASON } from '../bots/bot.js'
 
 // The export of a user's data (task 12.18): one JSON file, made when it is asked for and kept nowhere. It holds what the user made and
 // what the service made for them; the ways to sign in are the identity provider's and are left out, and a key or a token is never in it,
@@ -85,8 +82,8 @@ const deliverySchema = z.object({
 const exportedBotSchema = z.object({
   id: z.uuid(),
   name: z.string(),
-  state: z.enum(BOT_STATE),
-  pauseReason: z.enum(PAUSE_REASON).nullable(),
+  state: z.string(),
+  pauseReason: z.string().nullable(),
   version: z.number().int(),
   createdAt: time,
   updatedAt: time,
@@ -124,7 +121,7 @@ export const dataExportSchema = z.object({
     language: z.string(),
     timeZone: z.string(),
     plan: z.string(),
-    access: z.enum(ACCOUNT_ACCESS),
+    access: z.string(),
     createdAt: time,
     /** What an admin raised of the user's limits; none when nothing was. */
     limitOverrides: limitOverridesSchema.nullable()
@@ -138,7 +135,7 @@ export const dataExportSchema = z.object({
       kind: z.string(),
       address: z.string(),
       name: z.string(),
-      visibility: z.enum(LIBRARY_VISIBILITY),
+      visibility: z.string(),
       tags: stored,
       createdAt: time
     })

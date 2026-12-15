@@ -1,5 +1,4 @@
-import { ACCOUNT_ACCESS, BOT_STATE, DATA_EXPORT_FORMAT, PAUSE_REASON, type DataExport } from '@quaerentor/contracts'
-import { LIBRARY_VISIBILITY } from '@quaerentor/kernel'
+import { DATA_EXPORT_FORMAT, type DataExport } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { DataExportReader } from '../application/data-export-reader.js'
 
@@ -8,9 +7,6 @@ const isoOrNull = (at: Date | null): string | null => (at === null ? null : iso(
 
 /** What a secret's row tells of it: the hint and the dates, never its record or the key that sealed it. */
 const SECRET_TRACE = { hint: true, createdAt: true, updatedAt: true } as const
-
-const oneOf = <Value extends string>(values: Readonly<Record<string, Value>>, found: string, otherwise: Value): Value =>
-  Object.values(values).find((value) => value === found) ?? otherwise
 
 /**
  * Reads what a user's export holds, from the tables of every module, in one repeatable-read transaction so that the file is one moment of
@@ -81,7 +77,7 @@ export class PrismaDataExportReader implements DataExportReader {
             language: user.language,
             timeZone: user.timeZone,
             plan: user.plan,
-            access: oneOf(ACCOUNT_ACCESS, user.access, ACCOUNT_ACCESS.Active),
+            access: user.access,
             createdAt: iso(user.createdAt),
             limitOverrides:
               limitOverride === null
@@ -102,8 +98,8 @@ export class PrismaDataExportReader implements DataExportReader {
           bots: bots.map((bot) => ({
             id: bot.id,
             name: bot.name,
-            state: oneOf(BOT_STATE, bot.state, BOT_STATE.Active),
-            pauseReason: bot.pauseReason === null ? null : oneOf(PAUSE_REASON, bot.pauseReason, PAUSE_REASON.User),
+            state: bot.state,
+            pauseReason: bot.pauseReason,
             version: bot.version,
             createdAt: iso(bot.createdAt),
             updatedAt: iso(bot.updatedAt),
@@ -211,7 +207,7 @@ export class PrismaDataExportReader implements DataExportReader {
             kind,
             address,
             name,
-            visibility: oneOf(LIBRARY_VISIBILITY, visibility, LIBRARY_VISIBILITY.Private),
+            visibility,
             tags: tags,
             createdAt: iso(createdAt)
           }))

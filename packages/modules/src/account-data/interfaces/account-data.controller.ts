@@ -51,16 +51,14 @@ export class AccountDataController {
   @Get('export')
   @WaitingAllowed()
   @DeletingAllowed()
-  async export(
-    @CurrentUser() user: User,
-    @Res({ passthrough: true }) response: ExportResponse
-  ): Promise<StreamableFile> {
-    const { name, text } = await this.exports.make(user.id)
-    response.setHeader('content-disposition', `attachment; filename="${name}"`)
-    // The file holds a person's data: no cache and no other place keeps it
-    response.setHeader('cache-control', 'no-store')
-    const bytes = Buffer.from(text)
-    return new StreamableFile(bytes, { type: JSON_FILE, length: bytes.length })
+  export(@CurrentUser() user: User, @Res({ passthrough: true }) response: ExportResponse): Answer<StreamableFile> {
+    return this.exports.make(user.id).then(({ name, text }) => {
+      response.setHeader('content-disposition', `attachment; filename="${name}"`)
+      // The file holds a person's data: no cache and no other place keeps it
+      response.setHeader('cache-control', 'no-store')
+      const bytes = Buffer.from(text)
+      return new StreamableFile(bytes, { type: JSON_FILE, length: bytes.length })
+    })
   }
 
   /** Allowed to an account that is being deleted too: asking again gives the same answer, and finishes what a failure left half done. */

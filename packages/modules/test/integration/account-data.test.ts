@@ -113,6 +113,7 @@ describe('the data of an account', () => {
         data: { botId, name: 'api', record: SECRET, hint: '…1234', keyId: 'key-1', createdAt: at, updatedAt: at }
       })
       const runId = id(owner, 4, n)
+      // The deleted bot's run never got a window
       await database.run.create({
         data: {
           id: runId,
@@ -121,8 +122,8 @@ describe('the data of an account', () => {
           botVersion: 2,
           trigger: 'scheduled',
           state: 'published',
-          windowFrom: at,
-          windowTo: at,
+          windowFrom: n === 1 ? at : null,
+          windowTo: n === 1 ? at : null,
           stages: { search: { state: 'done', attempts: 1 } },
           createdAt: at,
           updatedAt: at
