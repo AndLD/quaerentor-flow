@@ -99,6 +99,9 @@ describe('the adapters of Cognito', () => {
     it('tells too many attempts from no answer', async () => {
       cognito.failing = 'LimitExceededException'
       await expect(provider.signIn(ann.email, ann.password)).rejects.toMatchObject({ reason: 'too_many_attempts' })
+      cognito.failing = null
+      cognito.publishesKeys = false
+      await expect(provider.signIn(ann.email, ann.password)).rejects.toThrow(IdentityUnavailable)
       cognito.failing = 'InvalidParameterException'
       await expect(provider.signIn(ann.email, ann.password)).rejects.toThrow(IdentityUnavailable)
     })
@@ -113,6 +116,18 @@ describe('the adapters of Cognito', () => {
     expect(await verifier.verify(next.accessToken)).toEqual({ state: 'valid', subject: ann.sub })
     await provider.revoke(tokens.refreshToken)
     await expect(provider.refresh(tokens.refreshToken)).rejects.toMatchObject({ reason: 'credentials' })
+  })
+
+  it('takes the new refresh token of a pool that rotates them', async () => {
+    const { tokens } = await provider.signIn(ann.email, ann.password)
+    cognito.rotates = true
+
+    const next = await provider.refresh(tokens.refreshToken)
+    cognito.rotates = false
+
+    expect(next.refreshToken).not.toBe(tokens.refreshToken)
+    await expect(provider.refresh(tokens.refreshToken)).rejects.toMatchObject({ reason: 'credentials' })
+    await expect(provider.refresh(next.refreshToken)).resolves.toBeDefined()
   })
 
   it("asks AWS at the region's address when no other is given", async () => {

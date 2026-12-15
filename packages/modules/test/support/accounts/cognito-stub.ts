@@ -40,6 +40,8 @@ export class CognitoStub {
   failing: string | null = null
   /** Whether the pool publishes its keys: `false` is an outage. */
   publishesKeys = true
+  /** Whether a refresh gives a new refresh token and ends the one before it, as a pool with the rotation on does. */
+  rotates = false
   private readonly refreshTokens = new Map<string, StubPerson>()
   private readonly keys = generateKeyPairSync('rsa', { modulusLength: 2048 })
   private readonly server: Server
@@ -135,15 +137,21 @@ export class CognitoStub {
     if (input['SECRET_HASH'] !== this.secretHashOf(email)) return refuse('NotAuthorizedException')
     if (person?.password !== input['PASSWORD'] || person === undefined) return refuse('NotAuthorizedException')
     if (!person.confirmed) return refuse('UserNotConfirmedException')
+    return { AuthenticationResult: { ...this.tokensOf(person), RefreshToken: this.refreshTokenOf(person) } }
+  }
+
+  private refreshTokenOf(person: StubPerson): string {
     const refreshToken = randomBytes(24).toString('base64url')
     this.refreshTokens.set(refreshToken, person)
-    return { AuthenticationResult: { ...this.tokensOf(person), RefreshToken: refreshToken } }
+    return refreshToken
   }
 
   private refresh(input: Input): Answer {
     const person = this.refreshTokens.get(text(input['RefreshToken']))
     if (input['ClientSecret'] !== this.clientSecret || person === undefined) return refuse('NotAuthorizedException')
-    return { AuthenticationResult: this.tokensOf(person) }
+    if (!this.rotates) return { AuthenticationResult: this.tokensOf(person) }
+    this.refreshTokens.delete(text(input['RefreshToken']))
+    return { AuthenticationResult: { ...this.tokensOf(person), RefreshToken: this.refreshTokenOf(person) } }
   }
 
   private tokensOf(person: StubPerson): Record<string, unknown> {

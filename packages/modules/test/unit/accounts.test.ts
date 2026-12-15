@@ -324,6 +324,8 @@ describe('the session of the browser', () => {
     provider.failure = new IdentityRefused(IDENTITY_REFUSAL.Credentials)
     await expect(controller.signIn(body, { headers: {} }, { setHeader })).rejects.toMatchObject({ status: 401 })
     expect(cookies).toHaveLength(1)
+
+    expect(await controller.signOut({ headers: {} }, { setHeader })).toEqual({ signedOut: true })
   })
 
   it('is signed out even when the provider does not answer', async () => {

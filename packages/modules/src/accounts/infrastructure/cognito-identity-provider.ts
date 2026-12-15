@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto'
 import {
   CognitoIdentityProviderClient,
+  CognitoIdentityProviderServiceException,
   GetTokensFromRefreshTokenCommand,
   InitiateAuthCommand,
   RevokeTokenCommand
@@ -96,7 +97,7 @@ export class CognitoIdentityProvider implements IdentityProvider {
     try {
       return await call()
     } catch (error) {
-      const refusal = error instanceof Error ? REFUSAL_OF.get(error.name) : undefined
+      const refusal = error instanceof CognitoIdentityProviderServiceException ? REFUSAL_OF.get(error.name) : undefined
       throw refusal === undefined ? new IdentityUnavailable(error) : new IdentityRefused(refusal)
     }
   }
