@@ -340,3 +340,16 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-12 20:25 — stop: the owner's end of steps 5 and 6
 - **Digest:** done: steps 5 and 6, phase 11 closed (#260), `0.2.0-dev.2` tagged; decided alone since the 14:02 stop: D2 the model split of step 5, D2 the deviations and recommendations of step 5, D2 I-43 and step 8b, D1 the worker's choices, D1 the cut (review later); usage 5-hour 39%, weekly 99% (resets 2026-12-15T07:00Z); for the owner: the update-branches workflow's merge commits block pull requests until a commit of one's own (`AUTO_MERGE_TOKEN` or the rule), and `harness branch update --previous origin/…` doubling the prefix; next: after the weekly reset, step 7 (phase 12's first half), which stops for the owner's sign-up (12.2)
+
+### 2026-12-15 13:06 — running
+- **Session:** the orchestrator of steps 1 to 6, at the owner's "Continue flow 2" · **Mode:** seamless · **Steps:** from 7 on · **Usage:** 5-hour 9% (resets 2026-12-15T15:50:00Z) · weekly 2% (resets 2026-12-22T07:00:00Z); orchestrator context 13%
+- **From the owner since the stop:** the secret `AUTO_MERGE_TOKEN` is set (step 7's worker watches whether a waiting pull request now merges with no push, the check of I-31); the command line is signed in, so the fallback `cli` works; the doubled prefix of `harness branch update` is AndLD/harness-framework#274
+
+### 2026-12-15 13:06 — decision D2: step 7 is split into 7 and 7b
+- **Options:** run step 7 whole (33 SP), as the gate allows; split it at the owner's sign-up; split it in three
+- **Own analysis:** the gate says GO by the table (71.3% of a 5-hour window with the safety factor), but step 5 used 77% of one for 19 SP, about 4% a point, so 33 SP would take about 130%; 12.2 needs the owner's sign-up, for which the owner applies the pool's Terraform (record 0006), so the step stops there in any case
+- **Choice:** step 7 is `12.1`, `12.2`, `12.3` (13 SP, 3.3%) and stops for the sign-up; step 7b is `12.4`, `12.5`, `12.12`, `12.16`, `12.17`, `12.18` (20 SP, 5%), and step 8 needs it · **Decided by:** orchestrator (review later)
+
+### 2026-12-15 13:06 — step 7 started
+- **Executor:** session · **Worker:** local_8ebd0b56-262a-4677-a67f-d3940db2656d · **Account:** account 1 · **Model:** Opus 5.5, with Sonnet 5.5 subagents for the C2 tasks · **Permissions:** auto · **Estimate:** 13 SP, 3.3% (gate GO); cold start; the prompt of `harness flow prompt 2 7` with the orchestrator's notes: Node 24, the model split, 12.1 removes `API_ACCESS_TOKENS`, nothing applied in AWS, a guide for the owner's apply and sign-up, AndLD/harness-framework#273 and #274, the check of I-31
+- **Usage before:** 5-hour 9% (resets 2026-12-15T15:50:00Z) · weekly 2% (resets 2026-12-22T07:00:00Z)
