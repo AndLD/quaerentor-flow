@@ -10,12 +10,12 @@ interface TextFieldProps extends Omit<ComponentProps<typeof Input>, 'id' | 'name
   readonly error?: string | undefined
 }
 
-/** A labelled input whose hint and error are tied to it, so that a screen reader reads them with the field. */
+/** A labelled input whose hint, or the error in its place, is tied to it, so that a screen reader reads it with the field. */
 export function TextField({ name, label, hint, error, ...input }: TextFieldProps): JSX.Element {
   const id = useId()
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
-  const described = [hint === undefined ? null : hintId, error === undefined ? null : errorId].filter(Boolean).join(' ')
+  const describedBy = error !== undefined ? errorId : hint !== undefined ? hintId : undefined
 
   return (
     <div className="grid gap-2">
@@ -24,10 +24,10 @@ export function TextField({ name, label, hint, error, ...input }: TextFieldProps
         id={id}
         name={name}
         aria-invalid={error === undefined ? undefined : true}
-        aria-describedby={described === '' ? undefined : described}
+        aria-describedby={describedBy}
         {...input}
       />
-      {hint !== undefined && (
+      {hint !== undefined && error === undefined && (
         <p id={hintId} className="text-sm text-muted-foreground">
           {hint}
         </p>

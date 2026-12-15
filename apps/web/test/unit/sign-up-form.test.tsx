@@ -38,7 +38,7 @@ describe('the sign-up form', () => {
     expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Enter a valid email address')
     expect(screen.getByLabelText('Password')).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByLabelText('Password')).toHaveAccessibleDescription(
-      'At least 10 characters, with no space at the start or the end Use at least 10 characters, with no space at the start or the end'
+      'Use at least 10 characters, with no space at the start or the end'
     )
     const terms = screen.getByRole('checkbox')
     expect(terms).toHaveAccessibleDescription('Accept the terms and the policy to continue')

@@ -52,9 +52,7 @@ describe('the confirmation of an email', () => {
     fill('Code from the email', '12ab')
 
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
-    expect(screen.getByLabelText('Code from the email')).toHaveAccessibleDescription(
-      'Six digits The code is six digits'
-    )
+    expect(screen.getByLabelText('Code from the email')).toHaveAccessibleDescription('The code is six digits')
     expect(asked).toHaveLength(0)
 
     fill('Code from the email', '000000')

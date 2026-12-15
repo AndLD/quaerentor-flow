@@ -33,7 +33,8 @@ export function UserBar({ email }: { email: string | null }): JSX.Element {
 
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2" aria-label={t('account')} role="group">
-      {email !== null && <span className="truncate text-sm text-muted-foreground">{email}</span>}
+      {/* A phone's header has no room for it: there the settings show the email */}
+      {email !== null && <span className="hidden truncate text-sm text-muted-foreground sm:inline">{email}</span>}
       <Button
         variant="outline"
         size="sm"

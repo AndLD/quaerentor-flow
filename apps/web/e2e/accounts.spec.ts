@@ -33,7 +33,7 @@ for (const language of LANGUAGES) {
   const text = TEXTS[language]
 
   test.describe(`the account pages in ${language}`, () => {
-    test('make an account, confirm its email, and sign in to the cabinet', async ({ page }) => {
+    test('make an account, confirm its email, and sign in to the cabinet', async ({ page, viewport }) => {
       const email = uniqueEmail('sign-up')
       await page.goto(`/${language}/sign-up`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.titles.signUp)
@@ -57,7 +57,8 @@ for (const language of LANGUAGES) {
 
       await expect(page).toHaveURL(`/${language}/app`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.titles.cabinet)
-      await expect(page.getByText(email)).toBeVisible()
+      // A phone's header leaves the email to the settings
+      await expect(page.getByText(email)).toBeVisible({ visible: (viewport?.width ?? 0) >= 640 })
       expectNoSecretsInTheAddress(page, email, PASSWORD, STUB_CODE)
     })
 
