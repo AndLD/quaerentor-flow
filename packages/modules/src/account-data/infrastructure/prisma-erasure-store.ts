@@ -1,0 +1,39 @@
+import { LIBRARY_VISIBILITY } from '@quaerentor/kernel'
+import type { Database } from '../../database/index.js'
+import type { ErasureStore } from '../application/deletion-repository.js'
+
+/** Erases a user and what is theirs from the tables of every module, in the order the foreign keys allow. */
+export class PrismaErasureStore implements ErasureStore {
+  constructor(private readonly database: Database) {}
+
+  async avatarKeyOf(userId: string): Promise<string | null> {
+    const user = await this.database.user.findUnique({ where: { id: userId }, select: { avatarKey: true } })
+    return user === null ? null : user.avatarKey
+  }
+
+  erase(userId: string, due?: Date): Promise<boolean> {
+    return this.database.$transaction(async (transaction) => {
+      // The deletion's row first, held until the end: a cancel waits for this transaction, and an erasure that finds the row gone does nothing
+      const held = await transaction.$queryRaw<unknown[]>`
+        select 1 from account_deletions where user_id = ${userId}::uuid and (${due ?? null}::timestamptz is null or erase_at <= ${due ?? null}::timestamptz) for update`
+      if (held.length === 0) return false
+      // Every bot of the user, the deleted ones too
+      const botIds = (await transaction.bot.findMany({ where: { userId }, select: { id: true } })).map(({ id }) => id)
+      const ofBots = { botId: { in: botIds } }
+      await transaction.delivery.deleteMany({ where: ofBots })
+      await transaction.writtenPost.deleteMany({ where: ofBots })
+      await transaction.newsItem.deleteMany({ where: ofBots })
+      // The candidates of a run go with it
+      await transaction.run.deleteMany({ where: { userId } })
+      await transaction.libraryUse.deleteMany({ where: ofBots })
+      await transaction.libraryEntry.deleteMany({ where: { addedBy: userId, visibility: LIBRARY_VISIBILITY.Private } })
+      // What the user shared stays with the library, with no one's name
+      await transaction.libraryEntry.updateMany({ where: { addedBy: userId }, data: { addedBy: null } })
+      await transaction.dataRequestTest.deleteMany({ where: { userId } })
+      // The versions and the secrets of a bot go with it, the sessions, the keys, the limits and the deletion with the user
+      await transaction.bot.deleteMany({ where: { userId } })
+      await transaction.user.delete({ where: { id: userId } })
+      return true
+    })
+  }
+}

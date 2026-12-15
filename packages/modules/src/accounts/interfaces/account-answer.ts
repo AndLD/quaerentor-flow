@@ -11,6 +11,7 @@ export const accountAnswerOf = ({
   language,
   timeZone,
   access,
+  eraseAt,
   createdAt
 }: User): Account => ({
   id,
@@ -20,5 +21,6 @@ export const accountAnswerOf = ({
   language,
   timeZone,
   access,
+  eraseAt: eraseAt === null ? null : eraseAt.toISOString(),
   createdAt: createdAt.toISOString()
 })

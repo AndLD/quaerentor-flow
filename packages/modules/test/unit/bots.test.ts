@@ -57,6 +57,7 @@ const ANN = {
   timeZone: 'Europe/London',
   access: 'active' as const,
   googleOff: false,
+  eraseAt: null,
   createdAt: new Date(0)
 }
 const BOT_ID = '00000000-0000-4000-8000-0000000000b1'

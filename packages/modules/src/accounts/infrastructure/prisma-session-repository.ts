@@ -1,6 +1,6 @@
 import type { Database } from '../../database/index.js'
 import type { SessionOfUser, SessionRepository, StoredSession } from '../application/session-repository.js'
-import { userOfRow } from './prisma-user-repository.js'
+import { userOfRow, WITH_ERASURE } from './prisma-user-repository.js'
 
 export class PrismaSessionRepository implements SessionRepository {
   constructor(private readonly database: Database) {}
@@ -15,7 +15,10 @@ export class PrismaSessionRepository implements SessionRepository {
   }
 
   async find(secretDigest: string): Promise<SessionOfUser | null> {
-    const row = await this.database.session.findUnique({ where: { secretDigest }, include: { user: true } })
+    const row = await this.database.session.findUnique({
+      where: { secretDigest },
+      include: { user: { include: WITH_ERASURE } }
+    })
     if (row === null) return null
     const { user, ...session } = row
     return { session, user: userOfRow(user), subject: user.subject }

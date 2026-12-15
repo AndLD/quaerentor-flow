@@ -1,0 +1,89 @@
+import { ERASURE_TASK, erasureQueue } from '@quaerentor/contracts'
+import type { Clock, JobQueue } from '@quaerentor/kernel'
+import { IdentityRefused, type Identity } from '../../accounts/index.js'
+import type { FileStorage } from '../../accounts/index.js'
+import type { DeletionRepository, ErasureStore } from './deletion-repository.js'
+import { openedToken, type TokenCipher } from './deletion-token.js'
+import type { Warnings } from './warnings.js'
+
+/** The token of `AccountErasure` among the providers. */
+export const ACCOUNT_ERASURE = Symbol('AccountErasure')
+
+/** The pass that erases the accounts whose time has come: once an hour. */
+const ERASURE_SCHEDULE = { cron: '30 * * * *', timeZone: 'UTC' }
+
+/** What the erasure asks of the identity: a new access token for the kept refresh token, and the user's own deletion with it. */
+export interface ErasureIdentity {
+  readonly provider: Pick<Identity['provider'], 'refresh'>
+  readonly own: Pick<Identity['own'], 'deleteIdentity'>
+  readonly cipher: Pick<TokenCipher, 'decrypt'>
+}
+
+/**
+ * The erasure of the accounts whose deletion has waited its 30 days (task 12.18, record 0004). The API runs it, since only the API has the
+ * key that opens the kept token, the file storage and the pool's client. For one account: the pool's user, the avatar's file, and then
+ * the rows in one transaction. Each step is safe to do again, so a pass that stopped in the middle is finished by the next one; the posts
+ * in the channels are never touched.
+ */
+export class AccountErasure {
+  constructor(
+    private readonly deletions: DeletionRepository,
+    private readonly store: ErasureStore,
+    private readonly identity: ErasureIdentity,
+    private readonly files: Pick<FileStorage, 'delete'>,
+    private readonly queue: JobQueue,
+    private readonly clock: Clock,
+    private readonly warnings: Warnings
+  ) {}
+
+  /** The repeated job that runs the pass, which the API keeps in the queue at its start (a lost Redis is a restart). */
+  scheduleErasure(): Promise<void> {
+    return this.queue.schedule(erasureQueue, ERASURE_TASK.EraseDue, ERASURE_SCHEDULE, { task: ERASURE_TASK.EraseDue })
+  }
+
+  /** Erases every account that is due; one that fails is left for the next pass and never stops the others. */
+  async eraseDue(): Promise<void> {
+    const now = this.clock.now()
+    for (const userId of await this.deletions.due(now)) {
+      await this.erase(userId, now).catch((error: unknown) => {
+        this.warnings.warn(`The erasure of account ${userId} stopped, and goes on at the next pass: ${String(error)}`)
+      })
+    }
+  }
+
+  /** Erases an account now, before its time, as an admin may (13.11); false when it has no deletion. */
+  eraseNow(userId: string): Promise<boolean> {
+    return this.erase(userId)
+  }
+
+  private async erase(userId: string, due?: Date): Promise<boolean> {
+    const deletion = await this.deletions.find(userId)
+    if (deletion === null) return false
+    await this.deleteIdentity(userId, deletion.refreshToken)
+    const avatarKey = await this.store.avatarKeyOf(userId)
+    if (avatarKey !== null) await this.files.delete(avatarKey)
+    return this.store.erase(userId, due)
+  }
+
+  /**
+   * The pool's user, by the kept token. A token that is refused or does not open cannot delete it from here: it is written down by the
+   * user's id and the erasure goes on. A pool that does not answer stops this account until the next pass.
+   */
+  private async deleteIdentity(userId: string, record: string | null): Promise<void> {
+    const token = openedToken(this.identity.cipher, userId, record)
+    if (token === null) {
+      this.warnings.warn(
+        `The pool's user of account ${userId} cannot be deleted from here: no token that opens was kept`
+      )
+      return
+    }
+    try {
+      await this.identity.own.deleteIdentity((await this.identity.provider.refresh(token)).accessToken)
+    } catch (error) {
+      if (!(error instanceof IdentityRefused)) throw error
+      this.warnings.warn(
+        `The pool's user of account ${userId} cannot be deleted from here: the pool refused the kept token`
+      )
+    }
+  }
+}

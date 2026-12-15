@@ -20,6 +20,8 @@ export interface User {
   readonly access: UserAccess
   /** Whether the user turned Google off for the account: the service refuses its sign-in with Google (task 12.17). */
   readonly googleOff: boolean
+  /** When the user's data is erased, once they have asked to delete the account; none for an account that is not being deleted (task 12.18). */
+  readonly eraseAt: Date | null
   readonly createdAt: Date
 }
 

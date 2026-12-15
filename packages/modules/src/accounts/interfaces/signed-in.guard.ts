@@ -24,9 +24,14 @@ const WAITING_ALLOWED = 'waitingAllowed'
 /** Lets an account of the waiting list through to a route too: its own record, which its waiting page reads (task 12.16). */
 export const WaitingAllowed = (): MethodDecorator & ClassDecorator => SetMetadata(WAITING_ALLOWED, true)
 
+const DELETING_ALLOWED = 'deletingAllowed'
+
+/** Lets an account that is being deleted through to a route too: its record, its export and the cancelling of the deletion (task 12.18). */
+export const DeletingAllowed = (): MethodDecorator & ClassDecorator => SetMetadata(DELETING_ALLOWED, true)
+
 /**
  * Lets through a request of a signed-in user only, and puts the user on it for `@CurrentUser()`. An account that waits for an admin's
- * approval gets `403 awaiting_approval`, except on a route that allows it.
+ * approval gets `403 awaiting_approval`, and one that is being deleted `403 account_deleting`, except on a route that allows it.
  */
 @Injectable()
 export class SignedIn implements CanActivate {
@@ -47,6 +52,16 @@ export class SignedIn implements CanActivate {
       throw new ForbiddenException({
         code: API_ERROR_CODE.AwaitingApproval,
         message: 'The account waits for an admin to let it in'
+      })
+    }
+    const deletable = this.reflector.getAllAndOverride<boolean | undefined>(DELETING_ALLOWED, [
+      context.getHandler(),
+      context.getClass()
+    ])
+    if (user.eraseAt !== null && deletable !== true) {
+      throw new ForbiddenException({
+        code: API_ERROR_CODE.AccountDeleting,
+        message: 'The account is being deleted: it can only be exported or kept'
       })
     }
     request.user = user

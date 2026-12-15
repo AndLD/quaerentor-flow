@@ -29,6 +29,8 @@ model User {
   apiKeys       UserApiKey[]
   runs          Run[]
   limitOverride UserLimitOverride?
+  /// The deletion the user asked for, while it waits for its erasure (task 12.18)
+  deletion      AccountDeletion?
 
   @@map("users")
 }

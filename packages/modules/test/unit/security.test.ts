@@ -18,6 +18,7 @@ const ann: User = {
   name: null,
   avatarKey: null,
   ...USER_DEFAULTS,
+  eraseAt: null,
   access: 'active',
   createdAt: new Date(0)
 }
