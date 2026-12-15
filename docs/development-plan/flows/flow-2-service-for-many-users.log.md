@@ -480,3 +480,14 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Digest:** done: step 7b; decided alone: D2 Google unlinked by the service, D2 a password for a Google account, D2 I-45 and I-46, D3 the refresh token and the erasure, D2 the split of step 8, D1 the worker's choices (review later); usage 5-hour 63%, weekly 33%. The table would let step 8 start (82% with the safety factor), but by the real use its 10 SP would pass 85%, so it waits for the reset of 2026-12-16T02:10:00Z (04:10 Kyiv time)
 - **For the owner:** the plan of the pool without Google (5 to add, 2 to change in place, 0 to destroy) waits for a confirmation; at about 1% of the week a point, the 166 SP left take more than one week, and this week's 90% is reached at about the cut of `0.2.0-dev.3`
 - **Next step:** step 8 (`12.6`, `12.7`) on a fresh session, at the owner's "Continue flow 2"
+
+### 2026-12-16 00:58 — decision D3: the pool of development takes the changes of 12.12, 12.17 and 12.18
+- **Choice:** applied, without Google, by the plan the owner read: 5 added, 2 changed in place, 0 destroyed. Checked: a new plan has nothing to change, the owner's account is there and confirmed, the authenticator app is optional, and the pre-sign-up function answers a made-up sign-up (called alone, no user made). Open, for the owner: the authenticator app and a real sign-up tried once ([the guide](../../operations/identity.md), step 8) · **Decided by:** owner
+
+### 2026-12-16 00:58 — decision D2: the task that makes the production pool
+- **Options:** 16.2, when the domain answers; 16.5, with the move; a task of its own
+- **Own analysis:** 16.5 and 16.7 both need the pool, and no task made it (found by the owner's question); the code exists, so it is an apply and a check
+- **Choice:** 16.2, its size unchanged · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 01:01 — decision D0: the failed end-to-end check of #281
+- **Choice:** rerun once, and passed: the same test as on #266. Its cause is found (the process logs `started` before it listens for the stop signal), so it is I-47, in step 8b (now 14 SP, 3.5%) and `0.2.0-dev.3` · **Decided by:** orchestrator

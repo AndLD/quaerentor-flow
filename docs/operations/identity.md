@@ -10,7 +10,8 @@ Ukrainian or English. **Only the owner applies it**, after reading the plan. No 
 **Cost:** nothing within the free tiers (10,000 monthly users, 50 emails a day by Cognito's own sender, a million calls of the function a month).
 
 **Status:** the code is checked in CI by Terraform and OpenTofu without an account. The pool of `development` was applied on 2026-12-15 with its state in Oracle's
-bucket, and the owner's first sign-up passed. The pool of `production` does not exist yet.
+bucket, and the owner's first sign-up passed; the changes of 12.12 (without Google), 12.17 and 12.18 were applied on 2026-12-16 (5 added, 2 changed, 0 destroyed).
+The pool of `production` does not exist yet: task 16.2 makes it.
 
 The commands are for `development`; for `production` put that word in its place everywhere (its pool refuses to be deleted).
 
