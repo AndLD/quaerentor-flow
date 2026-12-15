@@ -32,6 +32,16 @@
       "free": "Free"
     }
   },
+  "Limits": {
+    "title": "Your plan: {plan}",
+    "runsHint": "The scheduled runs, the runs you start and the previews of all your bots count over the last 24 hours.",
+    "runsLeft": "Runs left",
+    "bots": "Bots",
+    "of": "{value} of {limit}",
+    "plans": {
+      "free": "Free"
+    }
+  },
   "Admin": {
     "title": "Admin area",
     "overview": "Overview",
