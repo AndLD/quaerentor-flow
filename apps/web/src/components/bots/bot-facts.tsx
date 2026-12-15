@@ -25,7 +25,7 @@ export function BotFacts({
       <div className="grid gap-1">
         <dt className="text-sm text-muted-foreground">{t('stateLabel')}</dt>
         <dd>
-          {t(`state.${bot.state}`)}
+          <span>{t(`state.${bot.state}`)}</span>
           {bot.pauseReason !== undefined && <span className="block text-sm">{t(`pausedBy.${bot.pauseReason}`)}</span>}
         </dd>
       </div>
