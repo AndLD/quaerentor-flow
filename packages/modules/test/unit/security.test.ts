@@ -28,7 +28,8 @@ function controllerOf(): {
     list: () => Promise.resolve(listed),
     end: (_userId: string, ids?: readonly string[]) => {
       ended.push(ids)
-      return Promise.resolve({ ended: 1, unrevoked: 1 })
+      // The provider takes the first revocation back and not the next ones
+      return Promise.resolve({ ended: 1, unrevoked: ended.length === 1 ? 0 : 1 })
     }
   } as unknown as Sessions
   return { controller: new SecurityController(sessions), ended, cookies: [] }
