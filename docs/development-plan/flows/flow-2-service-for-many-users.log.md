@@ -451,3 +451,32 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-15 23:20 — step 7b started
 - **Executor:** session · **Worker:** local_0dd72314-3e14-4a91-8156-b78ab4d12ca7 · **Account:** account 1 · **Model:** Opus 5.5, with a Sonnet 5.5 subagent for 12.18 · **Permissions:** auto · **Estimate:** the rest of the step, 12.17 and 12.18 (gate GO for the whole step); cold start; a fresh worker, since the last one's context was 47% and the window was reset. The two last commits of 12.17 were not pushed: the coverage gate refused them (87.5% of the branches of one file, the gate is 90%), so the worker adds the tests first
 - **Usage before:** 5-hour 0% · weekly 25% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 00:32 — step 7b ended: done
+- **Report:** 12.17 (#277) and 12.18 (#280) merged, so the step's six tasks are done. Nothing tried on the real pool. Deviations: the export is a file made at once; the emails of a deletion and of the security events wait for 15.5; no recovery codes, so a lost phone is an admin's reset (13.11); an account on the waiting list cannot delete itself (13.9 removes it)
+- **Usage after:** 5-hour 61% (resets 2026-12-16T02:10:00Z) · weekly 33% (resets 2026-12-22T07:00:00Z) · **Used:** weekly +20% against 5%, four times the estimate, about 1% a point with the orchestrator's use, the cut and the clearing of the disk in it; the 5-hour window reset in between. Worker context 57%
+
+### 2026-12-16 00:40 — decision D2: Google's email on a linked account
+- **Options:** Google's email goes where no sign-in or reset uses it; tell the person that the email comes back; refuse an email change while Google is linked
+- **Own analysis** (the worker's report was seen first): the pool writes the email before the API sees the sign-in, so the choice of 2026-12-15 to hold the unlinking in the service is not enough by itself: an old Google account could bring its email back and take the reset's code. Telling the person, or refusing the change, does not close that
+- **Choice:** the first, as I-45 in step 8b; Google stays off in the real pool until it is merged and applied, and the guide says so · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 00:40 — decision D2: a password added to a Google account by its session alone
+- **Options:** leave it; ask for a fresh sign-in with Google first
+- **Own analysis:** a session ends, a password stays, so a stolen session would become a lasting way in
+- **Choice:** a fresh sign-in first, as I-46 in step 8b, after I-45 · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 00:40 — decision D3: the pool's refresh token lives 62 days, and the erasure runs in the API
+- **Options:** as built; an AWS key for the API that deletes the pool's user after the 30 days; the erasure in the runner, as record 0004 said
+- **Own analysis:** the kept token deletes the user at the pool with no AWS key in the API (record 0005), and a session still ends at 30 days; the erasure needs the accounts' code, which the API has
+- **Choice:** both as built; this entry is the approval of the contract's change (#280) · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 00:40 — decision D2: step 8 is split into 8, 8c and 8d
+- **Options:** run step 8 whole (33 SP), as the table allows; split it in two; split it in three
+- **Own analysis:** the last steps used 4 to 8% of a 5-hour window a point, over twice the table, so 33 SP would take two windows or more
+- **Choice:** step 8 is `12.6`, `12.7` (10 SP); 8c is `12.8`, `12.9`, `12.11` (11 SP); 8d is `12.13`, `12.14`, `12.15`, `12.10` (12 SP, the onboarding last, since it uses the editors); 8b takes I-45 and I-46 first (13 SP) and stays right after 8, since its issues need no editor · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 00:45 — stop: step 7b used over twice its estimate, and the usage
+- **Digest:** done: step 7b; decided alone: D2 Google unlinked by the service, D2 a password for a Google account, D2 I-45 and I-46, D3 the refresh token and the erasure, D2 the split of step 8, D1 the worker's choices (review later); usage 5-hour 63%, weekly 33%. The table would let step 8 start (82% with the safety factor), but by the real use its 10 SP would pass 85%, so it waits for the reset of 2026-12-16T02:10:00Z (04:10 Kyiv time)
+- **For the owner:** the plan of the pool without Google (5 to add, 2 to change in place, 0 to destroy) waits for a confirmation; at about 1% of the week a point, the 166 SP left take more than one week, and this week's 90% is reached at about the cut of `0.2.0-dev.3`
+- **Next step:** step 8 (`12.6`, `12.7`) on a fresh session, at the owner's "Continue flow 2"

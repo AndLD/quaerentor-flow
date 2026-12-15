@@ -152,6 +152,8 @@ It passed when all four work; tell the agent of the flow, who records it in [the
 
 ## 7. The sign-in with Google
 
+> **Not yet.** Wait until [I-45](../development-plan/issues/I-45.md) is merged: until then a sign-in with Google can put an old email back on an account, and a password reset would go to it.
+
 The service works without it: with no Google client the plan makes no provider and no domain, and the account pages show no Google button
 ([task 12.12](../development-plan/phases/phase-12-accounts-and-cabinet/12.12.md)). To turn it on, once per environment:
 
