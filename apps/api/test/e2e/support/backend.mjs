@@ -47,13 +47,24 @@ try {
 
   const database = postgres.getConnectionUri()
 
-  // What an admin does in the admin area to come (13.x): the specs ask here to raise the bots of an account, as that area will
+  // What an admin does in the admin area to come (13.x): the specs ask here to raise the bots of an account, or to move an account onto the
+  // waiting list and approve it (13.9), as that area will. The switches of the sign-up are left alone: they would close it to every spec
   const db = createDatabase(database)
   stoppers.push(() => db.$disconnect())
   const admin = createServer((request, response) => {
-    const email = new URL(request.url ?? '/', 'http://localhost').searchParams.get('raiseBotsOf')
+    const query = new URL(request.url ?? '/', 'http://localhost').searchParams
     const raise = async () => {
-      const user = await db.user.findFirstOrThrow({ where: { email } })
+      const waiting = query.get('waitlist')
+      const approved = query.get('approve')
+      if (waiting !== null || approved !== null) {
+        const { count } = await db.user.updateMany({
+          where: { email: waiting ?? approved },
+          data: { access: waiting === null ? 'active' : 'waiting' }
+        })
+        if (count === 0) throw new Error('No such account')
+        return
+      }
+      const user = await db.user.findFirstOrThrow({ where: { email: query.get('raiseBotsOf') } })
       const data = { bots: 100, updatedAt: new Date() }
       await db.userLimitOverride.upsert({
         where: { userId: user.id },
