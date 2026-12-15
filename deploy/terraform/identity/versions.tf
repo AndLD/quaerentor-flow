@@ -25,7 +25,7 @@ provider "aws" {
 
   default_tags {
     tags = {
-      service     = "news-service"
+      service     = "quaerentor"
       environment = var.environment
       managed-by  = "terraform"
     }
