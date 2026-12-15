@@ -49,8 +49,8 @@ describe('the repository of the bots', () => {
   })
 
   it("keeps a bot's configuration and gives its user's bots only", async () => {
-    await bots.create(bot('00000000-0000-4000-8000-0000000000b1'))
-    await bots.create(bot('00000000-0000-4000-8000-0000000000b2', BOB))
+    await bots.create(bot('00000000-0000-4000-8000-0000000000b1'), 10)
+    await bots.create(bot('00000000-0000-4000-8000-0000000000b2', BOB), 10)
 
     expect(await bots.find(ANN, '00000000-0000-4000-8000-0000000000b1')).toEqual(
       bot('00000000-0000-4000-8000-0000000000b1')
@@ -63,7 +63,7 @@ describe('the repository of the bots', () => {
 
   it('saves a version over the newest only, and tells a stale save from a missing bot', async () => {
     const id = '00000000-0000-4000-8000-0000000000b1'
-    await bots.create(bot(id))
+    await bots.create(bot(id), 10)
     const configuration = { ...ownerConfiguration, itemLimit: 10 }
 
     const saved = await bots.saveVersion(ANN, id, { version: 1, name: 'Renamed', configuration, at: later })
@@ -80,7 +80,7 @@ describe('the repository of the bots', () => {
 
   it('marks a bot deleted, keeping its versions, and a paused bot reads as paused', async () => {
     const id = '00000000-0000-4000-8000-0000000000b1'
-    await bots.create({ ...bot(id), state: 'paused' })
+    await bots.create({ ...bot(id), state: 'paused' }, 10)
 
     expect(await bots.list(ANN)).toEqual([expect.objectContaining({ state: 'paused' })])
     expect(await bots.delete(BOB, id, later)).toBe(false)

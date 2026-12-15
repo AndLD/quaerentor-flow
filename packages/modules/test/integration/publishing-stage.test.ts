@@ -23,6 +23,7 @@ import { ownerConfiguration } from '../support/owner-configuration.js'
 import { TelegramStub } from '../support/publishing/telegram-stub.js'
 import { createTestDatabase } from './support/test-database.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
+import { largeLimits } from '../support/plans/no-limits.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -74,7 +75,13 @@ describe('the publishing stage against the stub of Telegram', () => {
     database = createDatabase(test.url)
     await createUser(database, ANN.id, now)
     const queue = new InMemoryJobQueue()
-    const bots = new Bots(new PrismaBotRepository(database), new BotSchedules(queue), clock, () => BOT_ID)
+    const bots = new Bots(
+      new PrismaBotRepository(database),
+      new BotSchedules(queue),
+      clock,
+      () => BOT_ID,
+      largeLimits()
+    )
     await bots.create(ANN, {
       name: 'News',
       configuration: { ...ownerConfiguration, retention: { enabled: true, days: 3 } }
@@ -82,7 +89,15 @@ describe('the publishing stage against the stub of Telegram', () => {
     const tokens = new PrismaDestinationTokenRepository(database)
     const record = new FakeCipher().encrypt(TOKEN, tokenPlace(BOT_ID, 'main'))
     await tokens.save({ botId: BOT_ID, destinationId: 'main', record, hint: '…Dsaw', keyId: 'k', at: now })
-    runs = new Runs(new PrismaRunRepository(database), bots, queue, clock, newId, { limit: 50, pauseAfterFailures: 3 })
+    runs = new Runs(
+      new PrismaRunRepository(database),
+      bots,
+      queue,
+      clock,
+      newId,
+      { pauseAfterFailures: 3 },
+      largeLimits({ runsPer24Hours: 50 })
+    )
     posts = new PrismaWrittenPostRepository(database)
     stage = new PublishingStage(
       runs,

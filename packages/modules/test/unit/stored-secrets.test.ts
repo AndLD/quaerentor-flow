@@ -14,6 +14,7 @@ import { MemoryTokens } from '../support/memory-tokens.js'
 import { MemoryKeys } from '../support/memory-keys.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
+import { largeLimits } from '../support/plans/no-limits.js'
 
 const TOKEN = '123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw'
 const ANN = {
@@ -31,25 +32,28 @@ const clock = { now: () => at }
 
 /** One bot of Ann's, with the owner's configuration (its destination is `main`). */
 const oneBot = new MemoryBots()
-void oneBot.create({
-  id: BOT_ID,
-  userId: ANN.id,
-  name: 'News',
-  state: 'active',
-  runnerGroup: 'default',
-  version: 1,
-  configuration: ownerConfiguration,
-  tokens: [],
-  createdAt: at,
-  updatedAt: at
-})
+void oneBot.create(
+  {
+    id: BOT_ID,
+    userId: ANN.id,
+    name: 'News',
+    state: 'active',
+    runnerGroup: 'default',
+    version: 1,
+    configuration: ownerConfiguration,
+    tokens: [],
+    createdAt: at,
+    updatedAt: at
+  },
+  10
+)
 
 const telegram = (accepts: boolean): { isAccepted: () => Promise<boolean> } => ({
   isAccepted: () => Promise.resolve(accepts)
 })
 
 describe("a destination's token", () => {
-  const bots = new Bots(oneBot, new BotSchedules(new InMemoryJobQueue()), clock, () => BOT_ID)
+  const bots = new Bots(oneBot, new BotSchedules(new InMemoryJobQueue()), clock, () => BOT_ID, largeLimits())
 
   it('is checked, kept encrypted with its hint and its key id, and opened by the runner at its place only', async () => {
     const store = new MemoryTokens()
@@ -250,29 +254,32 @@ describe("a secret header of a fixed item's data request", () => {
   const KEYED_BOT = '00000000-0000-4000-8000-0000000000b2'
   const KEY = 'user-key-of-the-api-1234'
   const keyed = new MemoryBots()
-  void keyed.create({
-    id: KEYED_BOT,
-    userId: ANN.id,
-    name: 'Keyed',
-    state: 'active',
-    runnerGroup: 'default',
-    version: 1,
-    configuration: {
-      ...ownerConfiguration,
-      topics: ownerConfiguration.topics.map((topic) => ({
-        ...topic,
-        fixedItems: topic.fixedItems.map((item) =>
-          item.kind === 'api'
-            ? { ...item, requests: item.requests.map((request) => ({ ...request, secretHeaders: ['X-Key'] })) }
-            : item
-        )
-      }))
+  void keyed.create(
+    {
+      id: KEYED_BOT,
+      userId: ANN.id,
+      name: 'Keyed',
+      state: 'active',
+      runnerGroup: 'default',
+      version: 1,
+      configuration: {
+        ...ownerConfiguration,
+        topics: ownerConfiguration.topics.map((topic) => ({
+          ...topic,
+          fixedItems: topic.fixedItems.map((item) =>
+            item.kind === 'api'
+              ? { ...item, requests: item.requests.map((request) => ({ ...request, secretHeaders: ['X-Key'] })) }
+              : item
+          )
+        }))
+      },
+      tokens: [],
+      createdAt: at,
+      updatedAt: at
     },
-    tokens: [],
-    createdAt: at,
-    updatedAt: at
-  })
-  const bots = new Bots(keyed, new BotSchedules(new InMemoryJobQueue()), clock, () => KEYED_BOT)
+    10
+  )
+  const bots = new Bots(keyed, new BotSchedules(new InMemoryJobQueue()), clock, () => KEYED_BOT, largeLimits())
   const target = { itemId: 'nbu-rates', requestId: 'usd', header: 'x-key' }
 
   it('is kept encrypted at its place with its hint, and opened by the runner there only', async () => {

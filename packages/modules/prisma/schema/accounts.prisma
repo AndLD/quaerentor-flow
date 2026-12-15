@@ -1,23 +1,26 @@
 // The accounts module (record 0002): the users, their sessions and their keys. The passwords are the identity provider's (record 0005).
 model User {
-  id        String       @id @db.Uuid
+  id            String             @id @db.Uuid
   /// The user's lasting id at the identity provider; none for a record no one has signed in to yet
-  subject   String?      @unique
+  subject       String?            @unique
   /// The address the identity provider confirmed, as of the last sign-in
-  email     String?
+  email         String?
   /// What the user is called, as they wrote it; none until they set one
-  name      String?
+  name          String?
   /// The key of the user's avatar in the file storage, `avatars/<uuid>.jpg`, never an address; none without an avatar
-  avatarKey String?      @map("avatar_key")
+  avatarKey     String?            @map("avatar_key")
   /// The language of the user's pages and of a new bot: uk or en
-  language  String
+  language      String
   /// The time zone of a new bot, such as Europe/Kyiv
-  timeZone  String       @map("time_zone")
-  createdAt DateTime     @map("created_at") @db.Timestamptz(3)
-  sessions  Session[]
-  bots      Bot[]
-  apiKeys   UserApiKey[]
-  runs      Run[]
+  timeZone      String             @map("time_zone")
+  /// The id of the user's plan, free until they pay for another (the plans module)
+  plan          String             @default("free")
+  createdAt     DateTime           @map("created_at") @db.Timestamptz(3)
+  sessions      Session[]
+  bots          Bot[]
+  apiKeys       UserApiKey[]
+  runs          Run[]
+  limitOverride UserLimitOverride?
 
   @@map("users")
 }

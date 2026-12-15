@@ -46,6 +46,7 @@ import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
 import { RUNS, Runs, RunsModule, RunsRunnerModule } from '../../src/runs/index.js'
 import { MemoryTokens } from '../support/memory-tokens.js'
+import { largeLimits } from '../support/plans/no-limits.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -67,12 +68,14 @@ const withoutDefaults = Object.fromEntries(
 ) as Omit<BotConfiguration, 'language' | 'timeZone'>
 
 function botsOf(repository = new MemoryBots()): Bots {
-  return new Bots(repository, new BotSchedules(new InMemoryJobQueue()), { now: () => at }, () => BOT_ID)
+  return new Bots(repository, new BotSchedules(new InMemoryJobQueue()), { now: () => at }, () => BOT_ID, largeLimits())
 }
 
 describe('the bots', () => {
   it("give a new bot its user's language and time zone where its configuration names none", async () => {
-    const bot = await botsOf().create(ANN, { name: 'News', configuration: withoutDefaults })
+    const created = await botsOf().create(ANN, { name: 'News', configuration: withoutDefaults })
+    if (!created.ok) throw new Error('The bot was refused')
+    const bot = created.value
 
     expect(bot).toMatchObject({ id: BOT_ID, userId: ANN.id, state: 'active', version: 1, createdAt: at, updatedAt: at })
     expect(bot.configuration).toMatchObject({ language: 'en', timeZone: 'Europe/London' })
@@ -138,7 +141,7 @@ describe('the Nest modules of the bots and the accounts', () => {
         { provide: SECRET_CIPHER, useValue: new FakeCipher() },
         { provide: TELEGRAM_API_URL, useValue: 'http://localhost:9' },
         { provide: JOB_QUEUE, useValue: new InMemoryJobQueue() },
-        { provide: RUN_SETTINGS, useValue: { limit: 5, pauseAfterFailures: 3 } },
+        { provide: RUN_SETTINGS, useValue: { pauseAfterFailures: 3 } },
         { provide: RUNNER_GROUP, useValue: 'default' },
         { provide: LOGGER, useValue: createLogger({ service: 'test', level: 'silent' }) },
         { provide: TAVILY_API_URL, useValue: 'http://localhost:9' },

@@ -11,6 +11,8 @@ import { BOTS, type Bots } from '@quaerentor/modules/bots'
 import { createDatabase, migrateDatabase, type Database } from '@quaerentor/modules/database'
 import { BullMqJobQueue } from '@quaerentor/modules/queue'
 import { RUNS, type Runs } from '@quaerentor/modules/runs'
+import { createdBot } from '../../../../packages/modules/test/support/plans/created-bot.js'
+import { raiseLimits } from '../../../../packages/modules/test/support/plans/raise-limits.js'
 import { ownerConfiguration } from '../../../../packages/modules/test/support/owner-configuration.js'
 import { createRunner } from '../../src/create-runner.js'
 import { testServices } from '../support/services.js'
@@ -66,7 +68,7 @@ describe('the runner groups', () => {
 
   /** A bot of Ann's in a group (a group is set by an admin, not by the bot's creation). */
   const botIn = async (runner: INestApplicationContext, runnerGroup: string): Promise<string> => {
-    const { id } = await runner.get<Bots>(BOTS).create(ANN, { name: runnerGroup, configuration: ownerConfiguration })
+    const id = await createdBot(runner.get<Bots>(BOTS), ANN, { name: runnerGroup, configuration: ownerConfiguration })
     await database.bot.update({ where: { id }, data: { runnerGroup } })
     return id
   }
@@ -91,6 +93,7 @@ describe('the runner groups', () => {
     await database.user.create({
       data: { id: ANN.id, language: 'uk', timeZone: 'Europe/Kyiv', createdAt: ANN.createdAt }
     })
+    await raiseLimits(database, ANN.id)
   })
 
   afterAll(async () => {

@@ -25,18 +25,21 @@ describe('the repositories of the secrets', () => {
     tokens = new PrismaDestinationTokenRepository(database)
     keys = new PrismaApiKeyRepository(database)
     await createUser(database, ANN, at)
-    await new PrismaBotRepository(database).create({
-      id: BOT,
-      userId: ANN,
-      name: 'News',
-      state: 'active',
-      runnerGroup: 'default',
-      version: 1,
-      configuration: ownerConfiguration,
-      tokens: [],
-      createdAt: at,
-      updatedAt: at
-    })
+    await new PrismaBotRepository(database).create(
+      {
+        id: BOT,
+        userId: ANN,
+        name: 'News',
+        state: 'active',
+        runnerGroup: 'default',
+        version: 1,
+        configuration: ownerConfiguration,
+        tokens: [],
+        createdAt: at,
+        updatedAt: at
+      },
+      10
+    )
   })
 
   beforeEach(async () => {

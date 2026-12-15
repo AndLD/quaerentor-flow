@@ -57,15 +57,17 @@ const storedBotOf = (row: BotRow, configuration: unknown, secrets: readonly Secr
 export class PrismaBotRepository implements BotRepository {
   constructor(private readonly database: Database) {}
 
-  async create(bot: StoredBot): Promise<void> {
+  async create(bot: StoredBot, allowed: number): Promise<boolean> {
     // A new bot is active: a pause comes later, by `setState`
     const { id, userId, name, state, runnerGroup, version, configuration, createdAt, updatedAt } = bot
-    await this.database.$transaction([
-      this.database.bot.create({ data: { id, userId, name, state, runnerGroup, version, createdAt, updatedAt } }),
-      this.database.botVersion.create({
-        data: { botId: bot.id, version: bot.version, configuration, createdAt: bot.createdAt }
-      })
-    ])
+    return this.database.$transaction(async (transaction) => {
+      // Record 0002, rule 1: the user's row first; it is held for the count and the save
+      await transaction.$queryRaw`select id from users where id = ${userId}::uuid for update`
+      if ((await transaction.bot.count({ where: { userId, deletedAt: null } })) >= allowed) return false
+      await transaction.bot.create({ data: { id, userId, name, state, runnerGroup, version, createdAt, updatedAt } })
+      await transaction.botVersion.create({ data: { botId: id, version, configuration, createdAt } })
+      return true
+    })
   }
 
   async list(userId: string): Promise<BotSummary[]> {

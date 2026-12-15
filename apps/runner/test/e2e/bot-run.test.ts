@@ -9,6 +9,8 @@ import { BullMqJobQueue } from '@quaerentor/modules/queue'
 import { RUNS, type Runs } from '@quaerentor/modules/runs'
 import { generateSecretKeyPair, HybridSecretCipher } from '@quaerentor/modules/secrets'
 import { createRunner } from '../../src/create-runner.js'
+import { createdBot } from '../../../../packages/modules/test/support/plans/created-bot.js'
+import { raiseLimits } from '../../../../packages/modules/test/support/plans/raise-limits.js'
 import { ownerConfiguration } from '../../../../packages/modules/test/support/owner-configuration.js'
 import { TelegramStub } from '../../../../packages/modules/test/support/publishing/telegram-stub.js'
 import {
@@ -80,7 +82,7 @@ describe("a bot's run through the runner", () => {
         queue,
         clock,
         cipher,
-        runSettings: { limit: 5, pauseAfterFailures: 3 },
+        runSettings: { pauseAfterFailures: 3 },
         runnerGroup: DEFAULT_RUNNER_GROUP,
         logger: createLogger({ service: 'runner', level: 'silent' }),
         tavilyApiUrl: tavily.url,
@@ -90,10 +92,11 @@ describe("a bot's run through the runner", () => {
     )
     // The bot of the owner's configuration, with its user's keys and its destination's token, as the API keeps them (records 0002, 0008)
     await database.user.create({ data: { id: ANN.id, language: 'uk', timeZone: 'Europe/Kyiv', createdAt: now } })
-    ;({ id: botId } = await runner.get<Bots>(BOTS).create(ANN, {
+    await raiseLimits(database, ANN.id)
+    botId = await createdBot(runner.get<Bots>(BOTS), ANN, {
       name: 'News',
       configuration: { ...ownerConfiguration, retention: { enabled: true, days: 1 } }
-    }))
+    })
     for (const [provider, key] of [
       ['tavily', `tvly-${'k'.repeat(32)}`],
       ['gemini', `AIza${'k'.repeat(35)}`]
@@ -181,7 +184,7 @@ describe("a bot's run through the runner", () => {
   it("writes the dates and times of a post in the time zone of the bot's own", async () => {
     // 03:30 UTC on Sunday the 20th is 05:30 on Sunday in Kyiv, but 22:30 on Saturday the 19th in New York
     now = new Date('2026-12-20T03:30:00Z')
-    const { id: newYorkBotId } = await runner.get<Bots>(BOTS).create(ANN, {
+    const newYorkBotId = await createdBot(runner.get<Bots>(BOTS), ANN, {
       name: 'News in New York',
       configuration: { ...ownerConfiguration, timeZone: 'America/New_York' }
     })

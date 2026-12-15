@@ -12,9 +12,11 @@ import type { BotRepository } from '../../src/bots/application/bot-repository.js
 export class MemoryBots implements BotRepository {
   readonly bots = new Map<string, StoredBot & { deleted?: boolean }>()
 
-  create(bot: StoredBot): Promise<void> {
+  create(bot: StoredBot, allowed: number): Promise<boolean> {
+    const used = [...this.bots.values()].filter(({ userId, deleted }) => userId === bot.userId && !deleted).length
+    if (used >= allowed) return Promise.resolve(false)
     this.bots.set(bot.id, bot)
-    return Promise.resolve()
+    return Promise.resolve(true)
   }
 
   list(userId: string): Promise<BotSummary[]> {

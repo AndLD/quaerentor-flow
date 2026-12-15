@@ -23,6 +23,7 @@ import { MemoryRuns, RecordingQueue } from '../../support/memory-runs.js'
 import { MemoryTokens } from '../../support/memory-tokens.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { MemoryRequestSecrets } from '../../support/memory-request-secrets.js'
+import { largeLimits } from '../../support/plans/no-limits.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -127,11 +128,19 @@ interface SetUp {
 /** A run of Ann's bot whose writing ended with a post with media for its destination, at the publishing stage over memory. */
 async function setUp(options: { token?: boolean; retentionDays?: number } = {}): Promise<SetUp> {
   const queue = new RecordingQueue()
-  const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID)
+  const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
   const retention = { enabled: options.retentionDays !== undefined, days: options.retentionDays ?? 3 }
   await bots.create(ANN, { name: 'News', configuration: { ...ownerConfiguration, retention } })
   const memory = new MemoryRuns()
-  const runs = new Runs(memory, bots, queue, clock, newId, { limit: 50, pauseAfterFailures: 3 })
+  const runs = new Runs(
+    memory,
+    bots,
+    queue,
+    clock,
+    newId,
+    { pauseAfterFailures: 3 },
+    largeLimits({ runsPer24Hours: 50 })
+  )
   const started = await runs.runNow(ANN, BOT_ID)
   const runId = started.ok ? started.value.id : ''
   for (const stage of [STAGE.Search, STAGE.Writing] as const) {

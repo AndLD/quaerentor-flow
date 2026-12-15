@@ -75,6 +75,7 @@ export {
   type UpdateBot
 } from './bots/bot.js'
 export * from './bots/configuration-terms.js'
+export { limitsSchema, usageSchema, type Limits, type Usage } from './plans/limits.js'
 export { fixedItemSchema, type FixedItem } from './bots/fixed-item-schema.js'
 export {
   botSourcesSchema,

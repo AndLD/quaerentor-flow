@@ -4,6 +4,7 @@ import type { Clock, JobQueue } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import { BOTS, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
+import { PlansModule, PlansRunnerModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import { CLOCK, DATABASE, JOB_QUEUE, RUN_SETTINGS } from '../nest/index.js'
 import { RUNS, Runs, type RunSettings } from './application/runs.js'
 import { PrismaRunRepository } from './infrastructure/prisma-run-repository.js'
@@ -13,14 +14,20 @@ import { RunsController } from './interfaces/runs.controller.js'
 /** The facade of the runs, which both processes take. */
 const runsProvider = {
   provide: RUNS,
-  useFactory: (database: Database, bots: Bots, queue: JobQueue, clock: Clock, settings: RunSettings): Runs =>
-    new Runs(new PrismaRunRepository(database), bots, queue, clock, randomUUID, settings),
-  inject: [DATABASE, BOTS, JOB_QUEUE, CLOCK, RUN_SETTINGS]
+  useFactory: (
+    database: Database,
+    bots: Bots,
+    queue: JobQueue,
+    clock: Clock,
+    settings: RunSettings,
+    limits: UserLimits
+  ): Runs => new Runs(new PrismaRunRepository(database), bots, queue, clock, randomUUID, settings, limits),
+  inject: [DATABASE, BOTS, JOB_QUEUE, CLOCK, RUN_SETTINGS, USER_LIMITS]
 }
 
 /** The API's part of the runs: "run now" and a bot's list of runs. */
 @Module({
-  imports: [AccountsModule, BotsModule],
+  imports: [AccountsModule, BotsModule, PlansModule],
   controllers: [RunsController],
   providers: [runsProvider],
   exports: [RUNS]
@@ -28,5 +35,9 @@ const runsProvider = {
 export class RunsModule {}
 
 /** The runner's part of the runs: the starts of the scheduled runs, and the facade its stages move a run by. */
-@Module({ imports: [BotsRunnerModule], providers: [runsProvider, RunStartConsumer], exports: [RUNS] })
+@Module({
+  imports: [BotsRunnerModule, PlansRunnerModule],
+  providers: [runsProvider, RunStartConsumer],
+  exports: [RUNS]
+})
 export class RunsRunnerModule {}
