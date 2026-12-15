@@ -21,7 +21,15 @@ const identification: Identification = {
 const opened: OpenedSession = {
   secret: 'the-secret',
   expiresAt: new Date('2027-01-01T00:00:00Z'),
-  user: { id: 'u1', email: 'gail@example.com', name: null, avatarKey: null, ...USER_DEFAULTS, createdAt: new Date(0) }
+  user: {
+    id: 'u1',
+    email: 'gail@example.com',
+    name: null,
+    avatarKey: null,
+    ...USER_DEFAULTS,
+    access: 'active',
+    createdAt: new Date(0)
+  }
 }
 
 const federation = (
