@@ -157,6 +157,15 @@ describe('the account pages', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('The sign-in with Google did not go through')
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
+
+  it('tell a person whose account has Google turned off to use their password', async () => {
+    renderIn(
+      'en',
+      await SignInPage({ params: params('en'), searchParams: Promise.resolve({ notice: 'google-unlinked' }) })
+    )
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Google is turned off for this account.')
+  })
 })
 
 describe('the cabinet and the admin area', () => {

@@ -106,6 +106,8 @@ export class CognitoStub {
   publishesKeys = true
   /** Whether `GetUser` leaves the email out of its answer, which a pool does not do. */
   hidesEmail = false
+  /** Whether the challenge of a second factor gives the pool's own name of the person, as a pool does. */
+  namesChallenges = true
   /** Whether a refresh gives a new refresh token and ends the one before it, as a pool with the rotation on does. */
   rotates = false
   /** The pool's pre-sign-up trigger, which a test gives (the function of deploy/terraform/identity/pre-sign-up); none runs without one. */
@@ -286,7 +288,7 @@ export class CognitoStub {
     return {
       ChallengeName: 'SOFTWARE_TOKEN_MFA',
       Session: session,
-      ChallengeParameters: { USER_ID_FOR_SRP: person.sub }
+      ChallengeParameters: this.namesChallenges ? { USER_ID_FOR_SRP: person.sub } : {}
     }
   }
 

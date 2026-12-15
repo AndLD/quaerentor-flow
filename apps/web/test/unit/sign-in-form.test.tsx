@@ -49,6 +49,59 @@ describe('the sign-in form', () => {
     expect(asked).toHaveLength(0)
   })
 
+  it('asks for the code of the authenticator app after the password, and goes on with it', async () => {
+    let tries = 0
+    const asked = stubApi({
+      'POST /api/session': () => refusal('second_factor_needed', 403),
+      'POST /api/session/second-factor': () => (++tries === 1 ? refusal('code_refused') : json(account))
+    })
+    renderIn('en', <SignInForm next="/app/bots" notice={null} />)
+    fill('Email', 'ann@example.com')
+    fill('Password', 'a password')
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Enter the code' })).toBeInTheDocument()
+    const code = screen.getByLabelText('Code from the app')
+    expect(code).toHaveAttribute('autocomplete', 'one-time-code')
+    expect(screen.queryByLabelText('Password')).not.toBeInTheDocument()
+    fill('Code from the app', '12')
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(code).toHaveAccessibleDescription('The code is six digits')
+    fill('Code from the app', '000000')
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('The code is wrong')
+    fill('Code from the app', '123456')
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    await waitFor(() => {
+      expect(mockRouter.replace).toHaveBeenCalledWith('/en/app/bots')
+    })
+    expect(asked.at(-1)).toEqual({ method: 'POST', path: '/api/session/second-factor', body: { code: '123456' } })
+  })
+
+  it('goes back to the password when the wait for the code is over, and when the person wants to', async () => {
+    stubApi({
+      'POST /api/session': () => refusal('second_factor_needed', 403),
+      'POST /api/session/second-factor': () => refusal('sign_in_expired', 401)
+    })
+    renderIn('en', <SignInForm next={null} notice={null} />)
+    const toTheCode = async (): Promise<void> => {
+      fill('Email', 'ann@example.com')
+      fill('Password', 'a password')
+      fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+      await screen.findByLabelText('Code from the app')
+    }
+    await toTheCode()
+    fill('Code from the app', '123456')
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The sign-in waited too long')
+    await toTheCode()
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the password' }))
+    expect(screen.getByLabelText('Password')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
   it.each([
     ['en', null, '/app', 'en'],
     ['en', '/admin', '/admin', 'en'],

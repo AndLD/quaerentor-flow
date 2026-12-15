@@ -42,7 +42,7 @@ function controllerOf(): {
       return Promise.resolve({ ended: 1, unrevoked: ended.length === 1 ? 0 : 1 })
     }
   } as unknown as Sessions
-  return { controller: new SecurityController(sessions, {} as AccountSecurity), ended, cookies: [] }
+  return { controller: new SecurityController(sessions, securityOf().security), ended, cookies: [] }
 }
 
 const request = { headers: { cookie: 'session=s' } }

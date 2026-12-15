@@ -20,7 +20,8 @@
     "overview": "Overview",
     "empty": "Your bots will appear here.",
     "settings": "Settings",
-    "bots": "Bots"
+    "bots": "Bots",
+    "security": "Security"
   },
   "Limits": {
     "title": "Your plan: {plan}",
@@ -72,6 +73,10 @@
     "name": {
       "label": "Name",
       "error": "Use at most 80 characters"
+    },
+    "authenticatorCode": {
+      "label": "Code from the app",
+      "hint": "The six digits your authenticator app shows now"
     }
   },
   "Errors": {
@@ -96,7 +101,11 @@
     "fixedItemLimit": "Your plan allows fewer fixed items in a bot.",
     "retentionLimit": "Your plan allows a shorter retention period.",
     "signUpClosed": "The sign-up is closed now, and no new account can be made.",
-    "awaitingApproval": "Your account waits for an admin to let it in."
+    "awaitingApproval": "Your account waits for an admin to let it in.",
+    "secondFactorNeeded": "Enter the code from your authenticator app.",
+    "signInExpired": "The sign-in waited too long. Enter your password again.",
+    "passwordExists": "This account has a password already. Use it, or reset it on the sign-in page.",
+    "lastSignInMethod": "This is the only way into your account, so it stays on."
   },
   "SignIn": {
     "title": "Sign in",
@@ -107,7 +116,11 @@
     "forgot": "Forgot your password?",
     "noAccount": "No account yet?",
     "signUp": "Create one",
-    "googleFailed": "The sign-in with Google did not go through. Try again, or sign in with your password."
+    "googleFailed": "The sign-in with Google did not go through. Try again, or sign in with your password.",
+    "googleUnlinked": "Google is turned off for this account. Sign in with your password; you can link Google again on the security page.",
+    "codeTitle": "Enter the code",
+    "codeLead": "Open your authenticator app and enter the code it shows for Quaerentor Flow.",
+    "codeBack": "Back to the password"
   },
   "SignUp": {
     "title": "Create an account",
@@ -177,6 +190,11 @@
       "lead": "The language of the website and of the emails. Both are also the defaults of a new bot.",
       "language": "Language",
       "timeZone": "Time zone"
+    },
+    "passwordless": {
+      "title": "Email and password",
+      "text": "You sign in with Google, and your email comes from it. To change the email here, add a password first.",
+      "link": "Add a password"
     }
   },
   "Bots": {
@@ -262,5 +280,59 @@
   "Google": {
     "continue": "Continue with Google",
     "or": "or"
+  },
+  "Security": {
+    "title": "Security",
+    "working": "Working…",
+    "cancel": "Cancel",
+    "yourPassword": "Your password",
+    "methods": {
+      "title": "Ways to sign in",
+      "lead": "One of them always stays on.",
+      "password": "Password",
+      "hasPassword": "You can sign in with your email and password.",
+      "noPassword": "Your account has no password yet. Add one to sign in without Google too. Your other devices will be signed out.",
+      "newPassword": "New password",
+      "addPassword": "Add the password",
+      "passwordAdded": "The password is added. You can sign in with it now.",
+      "isLinked": "Google is linked: it signs you in.",
+      "notLinked": "Google is not linked.",
+      "linkGoogle": "Link Google",
+      "unlinkGoogle": "Unlink Google",
+      "unlinkHint": "Your other devices will be signed out.",
+      "onlyGoogle": "Google is your only way in now. Add a password to unlink it.",
+      "googleLinked": "Google is linked.",
+      "googleUnlinked": "Google is unlinked. Sign in with your password from now on.",
+      "otherAccount": "That Google account has another email, or belongs to another user. Choose the one with the email of this account.",
+      "linkFailed": "Google was not linked. Try again."
+    },
+    "authenticator": {
+      "title": "Authenticator app",
+      "lead": "A second step when you sign in with your password: a code from an app on your phone. A sign-in with Google does not ask for it.",
+      "needsPassword": "It works with a password. Add one above first.",
+      "isOn": "The second step is on.",
+      "isOff": "The second step is off.",
+      "turnOn": "Set up the app",
+      "turnOff": "Turn the second step off",
+      "scan": "Scan this code with an authenticator app, such as Google Authenticator or 1Password.",
+      "qr": "QR code for the authenticator app",
+      "byHand": "Or enter this key by hand:",
+      "confirm": "Turn the second step on",
+      "done": {
+        "on": "Done. The next sign-in with your password asks for a code. Keep the app: you need it to get in.",
+        "off": "Done. Your password alone signs you in."
+      }
+    },
+    "sessions": {
+      "title": "Where you are signed in",
+      "lead": "If you do not know a device, sign it out and change your password.",
+      "current": "This device",
+      "unknownDevice": "Unknown device",
+      "lastUsed": "Last used {when}",
+      "signedIn": "Signed in {when}",
+      "end": "Sign out",
+      "endOf": "Sign out: {device}",
+      "endAll": "Sign out everywhere"
+    }
   }
 }

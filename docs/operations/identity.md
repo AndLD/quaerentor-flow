@@ -196,7 +196,20 @@ The service works without it: with no Google client the plan makes no provider a
 | Google answers `redirect_uri_mismatch` | the redirect URI of step 2 is not the pool's |
 | A sign-up with a password says the email has an account | a Google account holds that email: sign in with Google |
 
-## 8. Undoing it
+## 8. The authenticator app and the added password
+
+[Task 12.17](../development-plan/phases/phase-12-accounts-and-cabinet/12.17.md) changes the pool **in place**: an authenticator app becomes a person's option
+(`mfa_configuration` from `OFF` to `OPTIONAL`, with the software token on), and the pre-sign-up function gets new code. Plan it as in step 3, with the Google
+variables of step 7 when Google is on. The plan must say `0 to destroy` and nothing `must be replaced`; a replaced pool deletes every account, so stop and ask.
+
+The check, once, on <http://localhost:8080/uk/app/settings/security>:
+
+1. Set up the authenticator app with your password, then sign out and in: the sign-in asks for a code. Turn it off again if you do not want it.
+2. With Google on, unlink Google, try to sign in with it (the page says to use the password), and link it again.
+
+Without the apply, setting the app up answers that signing in is not available, and everything else of the page works.
+
+## 9. Undoing it
 
 Stop the service with `npm run stack:down` (add `-- -v` to delete its database too), and delete the lines of steps 4 and 7 from `apps/api/.env`. Then, from
 `deploy/terraform/identity` with the exports of step 3, plan the removal, read it and apply it; **every account of the pool goes with it**:

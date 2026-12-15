@@ -1,6 +1,4 @@
 import { generateKeyPairSync } from 'node:crypto'
-import { CognitoIdentityProviderClient } from '@aws-sdk/client-cognito-identity-provider'
-import { jest } from '@jest/globals'
 import {
   IdentityUnavailable,
   type SecondFactorChallenge,
@@ -150,12 +148,11 @@ describe('the adapters of Cognito', () => {
     })
 
     it('answers by the email when the pool gives no name of its own', async () => {
-      jest
-        .spyOn(CognitoIdentityProviderClient.prototype, 'send')
-        .mockImplementationOnce(() => Promise.resolve({ ChallengeName: 'SOFTWARE_TOKEN_MFA', Session: 'the-wait' }))
+      cognito.namesChallenges = false
+      const ora = cognito.add({ email: 'ora@example.com', authenticator: 'on' })
 
-      expect(await challengeOf('ann@example.com', 'p')).toEqual({ username: 'ann@example.com', session: 'the-wait' })
-      jest.restoreAllMocks()
+      expect((await challengeOf(ora.email, ora.password)).username).toBe('ora@example.com')
+      cognito.namesChallenges = true
     })
   })
 

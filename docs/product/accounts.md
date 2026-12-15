@@ -22,8 +22,17 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
 
 - A user signs in with the email and the password, or with Google. An account that signs in both ways is **one user**: Google is linked to it,
   and the settings link or unlink it. A password is reset by email.
-- **Multi-factor sign-in** is an option of every user, and is required of anyone who holds a [role](./administration.md#admins-roles-and-permissions).
-- The settings list the user's **active sessions** (the device and when it was last used) and **sign out everywhere**.
+- **The ways to sign in** are on the security page. The last one is never turned off:
+  - a user who signed up with Google **adds a password** there, and the account, its bots and its settings stay the same;
+  - **unlinking Google** needs a password on the account. The service refuses a sign-in with Google from then on and says to use the password;
+    the identity provider keeps the link itself until the account is deleted, so **linking Google again** is one sign-in with Google from the
+    security page. Only the Google account with the same email can be linked.
+- **Multi-factor sign-in** is an option of every user, and is required of anyone who holds a [role](./administration.md#admins-roles-and-permissions):
+  the sign-in with the password then asks for a code of an authenticator app. A sign-in with Google does not ask for it. Turning it on and off
+  asks for the password.
+- The settings list the user's **active sessions** (the device and when it was last used), end any one of them, and **sign out everywhere**.
+- A changed password, a password added and Google unlinked end the user's other sessions, and a reset password ends every one. A new email asks
+  for the password.
 - The security events are told to the user and cannot be switched off ([notifications](./notifications.md#for-a-user)): a sign-in from a new
   device, the password or the email changed, multi-factor sign-in turned on or off, Google linked or unlinked, signed out everywhere.
 - An admin may sign a user out everywhere and reset their multi-factor sign-in, and may **block** an account and unblock it. A blocked user

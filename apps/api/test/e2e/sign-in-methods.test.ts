@@ -25,7 +25,7 @@ const SECURITY_PAGE = '/app/settings/security'
 const TRIGGER = new URL('../../../../deploy/terraform/identity/pre-sign-up/index.mjs', import.meta.url).href
 
 interface Trigger {
-  preSignUpWith(client: CognitoIdentityProviderClient): (event: PreSignUpEvent) => Promise<unknown>
+  readonly preSignUpWith: (client: CognitoIdentityProviderClient) => (event: PreSignUpEvent) => Promise<unknown>
 }
 
 describe('the ways an account signs in, through the API', () => {
