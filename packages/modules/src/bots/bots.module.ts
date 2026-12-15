@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Module } from '@nestjs/common'
 import type { Clock, JobQueue, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
+import { PlansModule, PlansRunnerModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, JOB_QUEUE, SECRET_CIPHER, SECRET_ENCRYPTER, TELEGRAM_API_URL } from '../nest/index.js'
 import { BotSchedules } from './application/bot-schedules.js'
@@ -18,14 +19,14 @@ import { BotsController } from './interfaces/bots.controller.js'
 /** The facade of the bots, which both processes take. */
 const botsProvider = {
   provide: BOTS,
-  useFactory: (database: Database, queue: JobQueue, clock: Clock): Bots =>
-    new Bots(new PrismaBotRepository(database), new BotSchedules(queue), clock, randomUUID),
-  inject: [DATABASE, JOB_QUEUE, CLOCK]
+  useFactory: (database: Database, queue: JobQueue, clock: Clock, limits: UserLimits): Bots =>
+    new Bots(new PrismaBotRepository(database), new BotSchedules(queue), clock, randomUUID, limits),
+  inject: [DATABASE, JOB_QUEUE, CLOCK, USER_LIMITS]
 }
 
 /** The API's part of the bots: their routes, and their tokens encrypted with the public key only. */
 @Module({
-  imports: [AccountsModule],
+  imports: [AccountsModule, PlansModule],
   controllers: [BotsController],
   providers: [
     botsProvider,
@@ -54,6 +55,7 @@ export class BotsModule {}
 
 /** The runner's part of the bots: the facade (the snapshot a run took, the pause after failures) and the tokens, opened with the private keys. */
 @Module({
+  imports: [PlansRunnerModule],
   providers: [
     botsProvider,
     {

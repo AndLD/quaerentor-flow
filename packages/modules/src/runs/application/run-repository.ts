@@ -9,8 +9,8 @@ export interface StartRequest {
   readonly botId: string
   readonly trigger: RunTrigger
   readonly at: Date
-  /** The most runs of the bot's user in the rolling 24 hours. */
-  readonly limit: number
+  /** The most runs the bot's user may have in the rolling 24 hours, read once the user's row is locked. */
+  readonly limitOf: (userId: string) => Promise<number>
   /** The run's window, from the end of the last finished run's window and the bot's look-back limit. */
   readonly windowOf: (lastEnd: Date | null, lookBackHours: number) => TimeWindow
 }

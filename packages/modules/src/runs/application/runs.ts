@@ -20,12 +20,16 @@ import type { CandidateRecord } from './candidate-record.js'
 import type { RunRepository } from './run-repository.js'
 import { RUN_FAILURE, type RunFailure, type StoredRun } from './stored-run.js'
 
-/** The numbers of the runs, which are configuration: the limit of the plan comes with 12.4. */
+/** The numbers of the runs, which are configuration; the limit of the runs of 24 hours is the user's plan's. */
 export interface RunSettings {
-  /** The most runs of a user's bots in the rolling 24 hours, the scheduled, the manual and the previews together. */
-  readonly limit: number
   /** A bot whose scheduled runs failed this many times in a row is paused. */
   readonly pauseAfterFailures: number
+}
+
+/** The limit of a user's runs, as the runs read it (the plans module's `UserLimits`). */
+export interface RunLimits {
+  /** The most runs of a user's bots in the rolling 24 hours, the scheduled, the manual and the previews together. */
+  runsPer24Hours(userId: string): Promise<number>
 }
 
 /** The newest runs a bot's list shows. */
@@ -45,7 +49,8 @@ export class Runs {
     private readonly queue: JobQueue,
     private readonly clock: Clock,
     private readonly newId: () => string,
-    private readonly settings: RunSettings
+    private readonly settings: RunSettings,
+    private readonly limits: RunLimits
   ) {}
 
   /** A user's "run now": refused with its reason when the bot is paused, running, or its user's runs are used up. */
@@ -157,7 +162,7 @@ export class Runs {
       botId,
       trigger,
       at,
-      limit: this.settings.limit,
+      limitOf: (userId) => this.limits.runsPer24Hours(userId),
       windowOf: (lastEnd, lookBackHours) => nextTimeWindow(lastEnd, at, lookBackHours)
     })
     if ('refused' in outcome) return failed(outcome.refused)

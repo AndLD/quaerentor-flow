@@ -10,13 +10,12 @@ import {
 } from '@quaerentor/kernel'
 import { BOT_STATE } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
+import { rollingWindowStart } from '../../plans/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
 import type { RunRepository, StartOutcome, StartRequest } from '../application/run-repository.js'
 import { RUN_FAILURE, type RunFailure, type StoredRun } from '../application/stored-run.js'
 import type { CandidateFate, CandidateRecord } from '../application/candidate-record.js'
 import { WAITING_STAGES, type StageRecord, type Stages } from '../domain/run-flow.js'
-
-const DAY_MS = 24 * 60 * 60 * 1000
 
 /** The finished states after which a run's window is covered: the next run starts where it ended. */
 const COVERED: RunState[] = [RUN_STATE.Published, RUN_STATE.Rejected, RUN_STATE.NotDelivered]
@@ -67,7 +66,7 @@ export class PrismaRunRepository implements RunRepository {
   constructor(private readonly database: Database) {}
 
   start(request: StartRequest): Promise<StartOutcome> {
-    const { runId, botId, trigger, at, limit, windowOf } = request
+    const { runId, botId, trigger, at, limitOf, windowOf } = request
     return this.database.$transaction(async (transaction) => {
       const owner = await transaction.bot.findUnique({ where: { id: botId }, select: { userId: true } })
       if (owner === null) return { refused: RUN_FAILURE.NotFound }
@@ -99,10 +98,10 @@ export class PrismaRunRepository implements RunRepository {
         where: {
           userId: bot.userId,
           state: { not: RUN_STATE.Skipped },
-          createdAt: { gt: new Date(at.getTime() - DAY_MS) }
+          createdAt: { gt: rollingWindowStart(at) }
         }
       })
-      if (counted >= limit) return skip(SKIP_REASON.Limit, RUN_FAILURE.Limit)
+      if (counted >= (await limitOf(bot.userId))) return skip(SKIP_REASON.Limit, RUN_FAILURE.Limit)
       const last = await transaction.run.findFirst({
         where: { botId, state: { in: COVERED } },
         orderBy: { createdAt: 'desc' },

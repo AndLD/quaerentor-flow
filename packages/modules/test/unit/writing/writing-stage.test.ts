@@ -22,6 +22,7 @@ import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { FakeLanguageModel, type FakeReply } from '../../support/writing/fakes/fake-language-model.js'
 import type { FixedItemSources } from '../../../src/writing/application/writing-stage.js'
 import { NO_FIXED_ITEM_SOURCES } from '../../support/writing/fakes/no-fixed-item-sources.js'
+import { largeLimits } from '../../support/plans/no-limits.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -107,7 +108,7 @@ async function setUp(
   queue: RecordingQueue
 }> {
   const queue = new RecordingQueue()
-  const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID)
+  const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
   const destinations = ownerConfiguration.destinations.map((destination) => ({
     ...destination,
     template: { ...destination.template, ...options.template }
@@ -117,7 +118,15 @@ async function setUp(
     configuration: { ...ownerConfiguration, language: options.language ?? 'uk', destinations }
   })
   const runs = new MemoryRuns()
-  const facade = new Runs(runs, bots, queue, clock, newId, { limit: 5, pauseAfterFailures: 3 })
+  const facade = new Runs(
+    runs,
+    bots,
+    queue,
+    clock,
+    newId,
+    { pauseAfterFailures: 3 },
+    largeLimits({ runsPer24Hours: 5 })
+  )
   const started = await facade.runNow(ANN, BOT_ID)
   const runId = started.ok ? started.value.id : ''
   await facade.begin(runId, STAGE.Search)

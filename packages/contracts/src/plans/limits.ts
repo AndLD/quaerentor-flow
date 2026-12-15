@@ -2,17 +2,6 @@ import { z } from 'zod'
 
 // What a user's plan lets them do, and how much of it they have used (task 12.4, product specification "Plans and limits").
 
-/** The limits of a plan, each by the name the pages and the errors use. */
-export const LIMIT = {
-  Bots: 'bots',
-  TopicsPerBot: 'topicsPerBot',
-  RunsPer24Hours: 'runsPer24Hours',
-  FixedItemsPerBot: 'fixedItemsPerBot',
-  RetentionDays: 'retentionDays'
-} as const
-
-export type LimitName = (typeof LIMIT)[keyof typeof LIMIT]
-
 const count = z.number().int().nonnegative()
 
 /** The limits that hold for a user: their plan's, each raised where an admin raised it for them. */

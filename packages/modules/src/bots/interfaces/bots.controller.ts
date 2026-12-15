@@ -3,6 +3,7 @@ import {
   ConflictException,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   HttpCode,
   Inject,
@@ -15,6 +16,8 @@ import {
   UseGuards
 } from '@nestjs/common'
 import {
+  API_ERROR_CODE,
+  type ApiErrorCode,
   type Bot,
   type BotList,
   createBotSchema,
@@ -28,6 +31,7 @@ import {
 import type { Result } from '@quaerentor/kernel'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { LIMIT } from '../../plans/index.js'
 import { BOTS, type Bots } from '../application/bots.js'
 import {
   DESTINATION_TOKENS,
@@ -35,7 +39,13 @@ import {
   TOKEN_FAILURE,
   type TokenFailure
 } from '../application/destination-tokens.js'
-import { BOT_FAILURE, type BotFailure, type StoredBot, type TokenStatus } from '../application/stored-bot.js'
+import {
+  BOT_FAILURE,
+  type BotFailure,
+  type LimitBreach,
+  type StoredBot,
+  type TokenStatus
+} from '../application/stored-bot.js'
 
 const tokenAnswerOf = ({ destinationId, hint, updatedAt }: TokenStatus): DestinationTokenStatus => ({
   destinationId,
@@ -72,9 +82,24 @@ function tokenRefusal(failure: TokenFailure): Error {
   return new NotFoundException('No such bot or destination')
 }
 
+/** What a refused limit is told by, and how it is said to the user. */
+const LIMIT_REFUSAL: Readonly<Record<LimitBreach['limit'], { code: ApiErrorCode; message: string }>> = {
+  [LIMIT.Bots]: { code: API_ERROR_CODE.BotLimit, message: 'The plan allows no more bots' },
+  [LIMIT.TopicsPerBot]: { code: API_ERROR_CODE.TopicLimit, message: 'The plan allows fewer topics in a bot' },
+  [LIMIT.FixedItemsPerBot]: {
+    code: API_ERROR_CODE.FixedItemLimit,
+    message: 'The plan allows fewer fixed items in a bot'
+  },
+  [LIMIT.RetentionDays]: {
+    code: API_ERROR_CODE.RetentionLimit,
+    message: 'The plan allows a shorter retention period'
+  }
+}
+
 /** The bot of a result, or the HTTP error of its failure. */
-function botOf(result: Result<StoredBot, BotFailure>): Bot {
+function botOf(result: Result<StoredBot, BotFailure | LimitBreach>): Bot {
   if (result.ok) return answerOf(result.value)
+  if (typeof result.error === 'object') throw new ForbiddenException(LIMIT_REFUSAL[result.error.limit])
   if (result.error === BOT_FAILURE.StaleVersion) {
     throw new ConflictException('The bot was saved meanwhile; read it again before saving')
   }
@@ -100,7 +125,7 @@ export class BotsController {
   @Post()
   @HttpCode(200)
   create(@CurrentUser() user: User, @Body(new ZodValidationPipe(createBotSchema)) body: CreateBot): Answer<Bot> {
-    return this.bots.create(user, body).then(answerOf)
+    return this.bots.create(user, body).then(botOf)
   }
 
   @Get(':botId')

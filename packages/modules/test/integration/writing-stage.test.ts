@@ -20,6 +20,7 @@ import { ownerConfiguration } from '../support/owner-configuration.js'
 import { createGeminiStub, geminiAnswer, GeminiRoute } from '../support/search/stubs/replay-stub.js'
 import { createTestDatabase } from './support/test-database.js'
 import { NO_FIXED_ITEM_SOURCES } from '../support/writing/fakes/no-fixed-item-sources.js'
+import { largeLimits } from '../support/plans/no-limits.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -87,9 +88,23 @@ describe('the writing stage against the stub of the model', () => {
     database = createDatabase(test.url)
     await createUser(database, ANN.id, now)
     const queue = new InMemoryJobQueue()
-    const bots = new Bots(new PrismaBotRepository(database), new BotSchedules(queue), clock, () => BOT_ID)
+    const bots = new Bots(
+      new PrismaBotRepository(database),
+      new BotSchedules(queue),
+      clock,
+      () => BOT_ID,
+      largeLimits()
+    )
     await bots.create(ANN, { name: 'News', configuration: ownerConfiguration })
-    runs = new Runs(new PrismaRunRepository(database), bots, queue, clock, newId, { limit: 50, pauseAfterFailures: 3 })
+    runs = new Runs(
+      new PrismaRunRepository(database),
+      bots,
+      queue,
+      clock,
+      newId,
+      { pauseAfterFailures: 3 },
+      largeLimits({ runsPer24Hours: 50 })
+    )
     const keys = new PrismaApiKeyRepository(database)
     await new ApiKeys(keys, new FakeCipher(), clock).save(ANN.id, 'gemini', KEY)
     const log = createLogger({ service: 'runner', level: 'silent' })
