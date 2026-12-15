@@ -1,0 +1,44 @@
+import { HttpException, HttpStatus, Logger } from '@nestjs/common'
+import { API_ERROR_CODE, type ApiErrorCode } from '@news-bot/contracts'
+import {
+  IDENTITY_REFUSAL,
+  type IdentityRefusal,
+  IdentityRefused,
+  IdentityUnavailable
+} from '../application/identity-provider.js'
+
+const logger = new Logger('IdentityProvider')
+
+const ANSWER_OF: Readonly<Record<IdentityRefusal, { status: HttpStatus; code: ApiErrorCode; message: string }>> = {
+  [IDENTITY_REFUSAL.Credentials]: {
+    status: HttpStatus.UNAUTHORIZED,
+    code: API_ERROR_CODE.SignInRefused,
+    message: 'The email or the password is wrong'
+  },
+  [IDENTITY_REFUSAL.EmailNotConfirmed]: {
+    status: HttpStatus.FORBIDDEN,
+    code: API_ERROR_CODE.EmailNotConfirmed,
+    message: 'The email is not confirmed yet'
+  },
+  [IDENTITY_REFUSAL.TooManyAttempts]: {
+    status: HttpStatus.TOO_MANY_REQUESTS,
+    code: API_ERROR_CODE.TooManyAttempts,
+    message: 'Too many attempts: try again later'
+  }
+}
+
+/** Throws an error of the identity provider as the HTTP error of the contract, and any other as it is. An answer that never came is logged. */
+export function rethrowAsHttp(error: unknown): never {
+  if (error instanceof IdentityRefused) {
+    const { status, code, message } = ANSWER_OF[error.reason]
+    throw new HttpException({ code, message }, status)
+  }
+  if (error instanceof IdentityUnavailable) {
+    logger.error(`${error.message}: ${String(error.cause)}`)
+    throw new HttpException(
+      { code: API_ERROR_CODE.IdentityUnavailable, message: 'No one can sign in now: try again later' },
+      HttpStatus.SERVICE_UNAVAILABLE
+    )
+  }
+  throw error
+}

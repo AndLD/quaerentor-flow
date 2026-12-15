@@ -3,25 +3,27 @@ import type { Clock, SecretCipher, SecretEncrypter } from '@news-bot/kernel'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, SECRET_CIPHER, SECRET_ENCRYPTER } from '../nest/index.js'
 import { API_KEYS, ApiKeys, USER_KEYS, UserKeys } from './application/api-keys.js'
-import type { Authenticator } from './application/authenticator.js'
-import { SIGN_IN, SignIn } from './application/sign-in.js'
+import { type Identity, SESSIONS, Sessions } from './application/sessions.js'
 import { PrismaApiKeyRepository } from './infrastructure/prisma-api-key-repository.js'
+import { PrismaSessionRepository } from './infrastructure/prisma-session-repository.js'
 import { PrismaUserRepository } from './infrastructure/prisma-user-repository.js'
+import { AccountController } from './interfaces/account.controller.js'
 import { ApiKeysController } from './interfaces/api-keys.controller.js'
+import { SessionController } from './interfaces/session.controller.js'
 import { SignedIn } from './interfaces/signed-in.guard.js'
 
-/** The port of the sign-in that the API's composition root provides: the access tokens now, the identity provider from 12.1. */
-export const AUTHENTICATOR = Symbol('Authenticator')
+/** The identity of the environment, which the API's composition root provides: the user pool, the check of its tokens, the sessions' key. */
+export const IDENTITY = Symbol('Identity')
 
 /** The API's part of the accounts: the sign-in, and the users' keys encrypted with the public key only. */
 @Module({
-  controllers: [ApiKeysController],
+  controllers: [SessionController, AccountController, ApiKeysController],
   providers: [
     {
-      provide: SIGN_IN,
-      useFactory: (authenticator: Authenticator, database: Database, clock: Clock) =>
-        new SignIn(authenticator, new PrismaUserRepository(database), clock),
-      inject: [AUTHENTICATOR, DATABASE, CLOCK]
+      provide: SESSIONS,
+      useFactory: (identity: Identity, database: Database, clock: Clock) =>
+        new Sessions(identity, new PrismaUserRepository(database), new PrismaSessionRepository(database), clock),
+      inject: [IDENTITY, DATABASE, CLOCK]
     },
     {
       provide: API_KEYS,
@@ -31,7 +33,7 @@ export const AUTHENTICATOR = Symbol('Authenticator')
     },
     SignedIn
   ],
-  exports: [SIGN_IN, SignedIn]
+  exports: [SESSIONS, SignedIn]
 })
 export class AccountsModule {}
 

@@ -24,6 +24,7 @@ import {
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
+  email: 'ann@example.com',
   language: 'uk',
   timeZone: 'Europe/Kyiv',
   createdAt: new Date(0)

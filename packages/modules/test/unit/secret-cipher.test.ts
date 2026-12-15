@@ -4,7 +4,8 @@ import {
   HybridSecretCipher,
   HybridSecretEncrypter,
   SECRET_ALGORITHM,
-  SECRET_FORMAT_VERSION
+  SECRET_FORMAT_VERSION,
+  SymmetricSecretCipher
 } from '../../src/secrets/index.js'
 
 // Needs Node.js 24.7 or later (ML-KEM-768 of `crypto`), as the service's workspaces run on (record 0008)
@@ -87,5 +88,26 @@ describe('the secrets at rest', () => {
     expect(
       new HybridSecretCipher(current.publicKey, ` ${current.privateKey} ,`).decrypt(cipher.encrypt(TOKEN, place), place)
     ).toBe(TOKEN)
+  })
+})
+
+describe("the cipher of the sessions' tokens", () => {
+  const key = Buffer.alloc(32, 7).toString('base64url')
+  const place = { table: 'sessions', rowId: 'one', field: 'access_token' }
+
+  it('opens a value at its place only, with the same key', () => {
+    const cipher = new SymmetricSecretCipher(key)
+    const record = cipher.encrypt('a token', place)
+
+    expect(record).toMatch(/^v1\.aes256gcm\.[\w-]+$/)
+    expect(cipher.encrypt('a token', place)).not.toBe(record)
+    expect(cipher.decrypt(record, place)).toBe('a token')
+    expect(() => cipher.decrypt(record, { ...place, rowId: 'two' })).toThrow(SecretRefused)
+    const other = new SymmetricSecretCipher(Buffer.alloc(32, 8).toString('base64url'))
+    expect(() => other.decrypt(record, place)).toThrow(SecretRefused)
+  })
+
+  it('takes a key of 32 bytes only', () => {
+    expect(() => new SymmetricSecretCipher('short')).toThrow('32 bytes')
   })
 })

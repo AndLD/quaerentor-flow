@@ -25,11 +25,13 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3.1190.0",
     "@nestjs/common": "^12.6.3",
     "@news-bot/contracts": "0.1.0",
     "@news-bot/kernel": "0.1.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "aws-jwt-verify": "^5.2.1",
     "bullmq": "^6.7.13",
     "ioredis": "^6.1.1",
     "node-html-parser": "^9.0.20",

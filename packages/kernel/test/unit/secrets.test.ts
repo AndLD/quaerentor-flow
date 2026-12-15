@@ -12,6 +12,7 @@ describe('the cleaning of secrets', () => {
     ['a MongoDB password', '"mongodb+srv://u:secret@host/db"', `"mongodb+srv://u:${REDACTED}@host/db"`],
     ['a key of the model', `key=AIza${'x'.repeat(35)}&q`, `key=${REDACTED}&q`],
     ['a key of the search', `"api_key":"tvly-${'y'.repeat(32)}"`, `"api_key":"${REDACTED}"`],
+    ['a token of the identity provider', 'sent eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ4In0.c2ln to', `sent ${REDACTED} to`],
     ['a configured key', 'key a-configured-key was refused', `key ${REDACTED} was refused`]
   ])('replaces %s', (_what, text, cleaned) => {
     expect(clean(text)).toBe(cleaned)

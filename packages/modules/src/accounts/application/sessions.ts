@@ -1,0 +1,142 @@
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import { SecretRefused, type Clock, type SecretCipher, type SecretPlace } from '@news-bot/kernel'
+import { deviceName, isLastUseStale, sessionEnd } from '../domain/session.js'
+import type { User } from '../domain/user.js'
+import type { AccessTokenVerifier } from './access-token-verifier.js'
+import { IDENTITY_REFUSAL, IdentityRefused, type IdentityProvider } from './identity-provider.js'
+import type { SessionOfUser, SessionRepository, StoredSession } from './session-repository.js'
+import type { UserRepository } from './user-repository.js'
+
+/** The token of `Sessions` among the providers. */
+export const SESSIONS = Symbol('Sessions')
+
+/** Opens what it sealed: the API reads the tokens of its sessions again, with a key of its own (record 0008). */
+export type SessionCipher = Pick<SecretCipher, 'encrypt' | 'decrypt'>
+
+/** The identity provider, the check of its tokens and the cipher of the sessions: made together by the API's composition root. */
+export interface Identity {
+  readonly provider: IdentityProvider
+  readonly verifier: AccessTokenVerifier
+  readonly cipher: SessionCipher
+}
+
+/** A session just opened: the secret its cookie holds, told once and kept only as a digest. */
+export interface OpenedSession {
+  readonly secret: string
+  readonly expiresAt: Date
+  readonly user: User
+}
+
+const SECRET_BYTES = 32
+
+const digestOf = (secret: string): string => createHash('sha256').update(secret).digest('hex')
+
+type TokenField = 'access_token' | 'refresh_token'
+
+const placeOf = (sessionId: string, field: TokenField): SecretPlace => ({ table: 'sessions', rowId: sessionId, field })
+
+/**
+ * The sessions of the signed-in users (record 0005): the browser holds a random secret, the store its digest and the provider's tokens
+ * encrypted. A request is let through while its session is there and the provider's access token proves its user; an expired one is
+ * refreshed on the way.
+ */
+export class Sessions {
+  constructor(
+    private readonly identity: Identity,
+    private readonly users: UserRepository,
+    private readonly sessions: SessionRepository,
+    private readonly clock: Clock
+  ) {}
+
+  /** Opens a session for an email and its password, and makes the user's record at their first one. Throws an `IdentityRefused`. */
+  async signIn(email: string, password: string, userAgent: string | undefined): Promise<OpenedSession> {
+    const { tokens, person } = await this.identity.provider.signIn(email, password)
+    const now = this.clock.now()
+    const user = await this.users.ensure(person, now)
+    const id = randomUUID()
+    const secret = randomBytes(SECRET_BYTES).toString('base64url')
+    const expiresAt = sessionEnd(now)
+    await this.sessions.open({
+      id,
+      secretDigest: digestOf(secret),
+      userId: user.id,
+      device: deviceName(userAgent),
+      accessToken: this.seal(id, 'access_token', tokens.accessToken),
+      refreshToken: this.seal(id, 'refresh_token', tokens.refreshToken),
+      createdAt: now,
+      lastUsedAt: now,
+      expiresAt
+    })
+    return { secret, expiresAt, user }
+  }
+
+  /** The user of a request's session, or no one. */
+  async userOf(secret: string | undefined): Promise<User | null> {
+    const found = await this.find(secret)
+    if (found === null) return null
+    const { session, user } = found
+    const now = this.clock.now()
+    if (session.expiresAt <= now || !(await this.isProven(found))) {
+      await this.sessions.end(session.id)
+      return null
+    }
+    if (isLastUseStale(session.lastUsedAt, now)) await this.sessions.touch(session.id, { lastUsedAt: now })
+    return user
+  }
+
+  /** Ends a session here first, so that it is over even when the provider does not answer, and then its tokens at the provider. */
+  async signOut(secret: string | undefined): Promise<void> {
+    const found = await this.find(secret)
+    if (found === null) return
+    await this.sessions.end(found.session.id)
+    const refreshToken = this.unseal(found.session, 'refresh_token')
+    if (refreshToken !== null) await this.identity.provider.revoke(refreshToken)
+  }
+
+  private find(secret: string | undefined): Promise<SessionOfUser | null> {
+    return secret === undefined ? Promise.resolve(null) : this.sessions.find(digestOf(secret))
+  }
+
+  /** Whether the provider's tokens still prove the session's user. */
+  private async isProven({ session, subject }: SessionOfUser): Promise<boolean> {
+    const accessToken = this.unseal(session, 'access_token')
+    if (accessToken === null) return false
+    const verdict = await this.identity.verifier.verify(accessToken)
+    if (verdict.state === 'valid') return verdict.subject === subject
+    return verdict.state === 'expired' && this.refresh(session, subject)
+  }
+
+  private async refresh(session: StoredSession, subject: string | null): Promise<boolean> {
+    const refreshToken = this.unseal(session, 'refresh_token')
+    if (refreshToken === null) return false
+    try {
+      const tokens = await this.identity.provider.refresh(refreshToken)
+      const verdict = await this.identity.verifier.verify(tokens.accessToken)
+      if (verdict.state !== 'valid' || verdict.subject !== subject) return false
+      await this.sessions.touch(session.id, {
+        accessToken: this.seal(session.id, 'access_token', tokens.accessToken),
+        refreshToken: this.seal(session.id, 'refresh_token', tokens.refreshToken)
+      })
+      return true
+    } catch (error) {
+      // A refused refresh token is the end of the session; too many requests at once is not
+      if (error instanceof IdentityRefused && error.reason === IDENTITY_REFUSAL.Credentials) return false
+      throw error
+    }
+  }
+
+  private seal(sessionId: string, field: TokenField, value: string): string {
+    return this.identity.cipher.encrypt(value, placeOf(sessionId, field))
+  }
+
+  /** A token of a session, or nothing when its record does not open: the key was changed, and the session is over. */
+  private unseal(session: StoredSession, field: TokenField): string | null {
+    const record = field === 'access_token' ? session.accessToken : session.refreshToken
+    try {
+      return this.identity.cipher.decrypt(record, placeOf(session.id, field))
+    } catch (error) {
+      if (error instanceof SecretRefused) return null
+      throw error
+    }
+  }
+}

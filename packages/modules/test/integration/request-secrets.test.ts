@@ -1,4 +1,4 @@
-import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { createUser } from '../support/accounts/create-user.js'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
 import { BotSecrets, Bots, RequestSecrets } from '../../src/bots/index.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
@@ -12,6 +12,7 @@ import { createTestDatabase } from './support/test-database.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
+  email: 'ann@example.com',
   language: 'uk',
   timeZone: 'Europe/Kyiv',
   createdAt: new Date(0)
@@ -29,7 +30,7 @@ describe('the secret headers of the data requests in the store', () => {
     drop = test.drop
     await migrateDatabase(test.url)
     database = createDatabase(test.url)
-    await new PrismaUserRepository(database).ensure(ANN.id, at)
+    await createUser(database, ANN.id, at)
   })
 
   afterAll(async () => {

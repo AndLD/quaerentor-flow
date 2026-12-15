@@ -2,10 +2,11 @@ import { readFileSync } from 'node:fs'
 import type { INestApplication } from '@nestjs/common'
 import { apiErrorSchema, botListSchema, botSchema, type Bot } from '@news-bot/contracts'
 import type { Clock } from '@news-bot/kernel'
-import { AccessTokenAuthenticator } from '@news-bot/modules/accounts'
 import type { Database } from '@news-bot/modules/database'
 import { createApp } from '../../src/create-app.js'
+import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
 import { testServices } from '../support/services.js'
+import { signedIn, stubIdentity, type SignedInUser } from '../support/signed-in.js'
 import { createTestDatabase } from './support/test-database.js'
 
 /** The owner's configuration of 0.1.0, as one bot's. */
@@ -19,20 +20,20 @@ const ownerWithoutDefaults = Object.fromEntries(
   Object.entries(owner).filter(([key]) => key !== 'language' && key !== 'timeZone')
 )
 
-const ANN = { id: '00000000-0000-4000-8000-00000000000a', token: 'a'.repeat(40) }
-const BOB = { id: '00000000-0000-4000-8000-00000000000b', token: 'b'.repeat(40) }
-
 describe("the API's bots", () => {
   let app: INestApplication
   let url: string
   let database: Database
   let drop: () => Promise<void>
+  let ANN: SignedInUser
+  let BOB: SignedInUser
+  const cognito = new CognitoStub()
   let now = new Date('2026-12-12T10:00:00Z')
   const clock: Clock = { now: () => now }
 
   /** A request of a user (none: not signed in), and its status and parsed body. */
   async function call(
-    user: { token: string } | null,
+    user: SignedInUser | null,
     method: string,
     path: string,
     body?: unknown
@@ -41,24 +42,26 @@ describe("the API's bots", () => {
       method,
       headers: {
         'content-type': 'application/json',
-        ...(user && { authorization: `Bearer ${user.token}` })
+        ...(user && { cookie: user.cookie })
       },
       ...(body !== undefined && { body: JSON.stringify(body) })
     })
     return { status: response.status, body: await response.json() }
   }
 
-  const create = async (user: { token: string }, name = 'News'): Promise<Bot> =>
+  const create = async (user: SignedInUser, name = 'News'): Promise<Bot> =>
     botSchema.parse((await call(user, 'POST', '/bots', { name, configuration: ownerWithoutDefaults })).body)
 
   beforeAll(async () => {
     const test = await createTestDatabase('api_bots')
     database = test.database
     drop = test.drop
-    const authenticator = new AccessTokenAuthenticator(`${ANN.id}:${ANN.token}, ${BOB.id}:${BOB.token}`)
-    app = await createApp({ logger: false }, testServices({ database, authenticator, clock }))
+    await cognito.start()
+    app = await createApp({ logger: false }, testServices({ database, identity: stubIdentity(cognito), clock }))
     await app.listen(0)
     url = await app.getUrl()
+    ANN = await signedIn(url, cognito, 'ann@example.com')
+    BOB = await signedIn(url, cognito, 'bob@example.com')
   })
 
   beforeEach(async () => {
@@ -68,6 +71,7 @@ describe("the API's bots", () => {
 
   afterAll(async () => {
     await app.close()
+    await cognito.stop()
     await drop()
   })
 
@@ -128,7 +132,7 @@ describe("the API's bots", () => {
     expect(botListSchema.parse((await call(BOB, 'GET', '/bots')).body).bots).toEqual([])
     const anonymous = await call(null, 'GET', '/bots')
     expect([anonymous.status, apiErrorSchema.parse(anonymous.body).code]).toEqual([401, 'unauthenticated'])
-    expect((await call({ token: 'c'.repeat(40) }, 'GET', '/bots')).status).toBe(401)
+    expect((await call({ id: '', cookie: 'session=unknown' }, 'GET', '/bots')).status).toBe(401)
   })
 
   it('refuses a configuration that breaks the rules of 0.1.0, naming the field', async () => {

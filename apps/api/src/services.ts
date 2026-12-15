@@ -1,6 +1,6 @@
 import type { Clock, JobQueue, SecretEncrypter } from '@news-bot/kernel'
 import type { RunSettings } from '@news-bot/modules/runs'
-import type { Authenticator } from '@news-bot/modules/accounts'
+import type { Identity } from '@news-bot/modules/accounts'
 import type { Database } from '@news-bot/modules/database'
 import type { Readiness } from './readiness.js'
 
@@ -8,7 +8,8 @@ import type { Readiness } from './readiness.js'
 export interface ApiServices {
   readonly isReady: Readiness
   readonly database: Database
-  readonly authenticator: Authenticator
+  /** The user pool, the check of its tokens and the key of the sessions (record 0005). */
+  readonly identity: Identity
   readonly clock: Clock
   /** The public key's encrypter of the secrets (record 0008), or null when none is configured: saving a secret is refused then. */
   readonly encrypter: SecretEncrypter | null

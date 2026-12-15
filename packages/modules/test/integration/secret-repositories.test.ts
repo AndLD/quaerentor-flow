@@ -1,6 +1,6 @@
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import { PrismaApiKeyRepository } from '../../src/accounts/infrastructure/prisma-api-key-repository.js'
-import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { createUser } from '../support/accounts/create-user.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
 import { PrismaDestinationTokenRepository } from '../../src/bots/infrastructure/prisma-destination-token-repository.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
@@ -24,7 +24,7 @@ describe('the repositories of the secrets', () => {
     database = createDatabase(test.url)
     tokens = new PrismaDestinationTokenRepository(database)
     keys = new PrismaApiKeyRepository(database)
-    await new PrismaUserRepository(database).ensure(ANN, at)
+    await createUser(database, ANN, at)
     await new PrismaBotRepository(database).create({
       id: BOT,
       userId: ANN,

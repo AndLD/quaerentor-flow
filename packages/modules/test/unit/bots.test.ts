@@ -3,8 +3,9 @@ import { Global, Module } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import type { NestApplicationContextOptions } from '@nestjs/common/interfaces/nest-application-context-options.interface.js'
 import type { BotConfiguration } from '@news-bot/contracts'
-import { AccessTokenAuthenticator, AUTHENTICATOR } from '../../src/accounts/index.js'
-import { SIGN_IN, SignIn } from '../../src/accounts/application/sign-in.js'
+import { createIdentity, IDENTITY } from '../../src/accounts/index.js'
+import { SESSIONS, Sessions } from '../../src/accounts/application/sessions.js'
+import { NO_IDENTITY } from '../support/accounts/no-identity.js'
 import {
   BOT_SECRETS,
   BotSecrets,
@@ -47,6 +48,7 @@ import { MemoryTokens } from '../support/memory-tokens.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
+  email: 'ann@example.com',
   language: 'en',
   timeZone: 'Europe/London',
   createdAt: new Date(0)
@@ -127,7 +129,7 @@ describe('the Nest modules of the bots and the accounts', () => {
       providers: [
         { provide: DATABASE, useValue: createDatabase('postgresql://nobody@localhost:9/none') },
         { provide: CLOCK, useValue: { now: () => at } },
-        { provide: AUTHENTICATOR, useValue: new AccessTokenAuthenticator('') },
+        { provide: IDENTITY, useValue: createIdentity(NO_IDENTITY) },
         { provide: SECRET_ENCRYPTER, useValue: new FakeCipher() },
         { provide: SECRET_CIPHER, useValue: new FakeCipher() },
         { provide: TELEGRAM_API_URL, useValue: 'http://localhost:9' },
@@ -141,7 +143,7 @@ describe('the Nest modules of the bots and the accounts', () => {
       exports: [
         DATABASE,
         CLOCK,
-        AUTHENTICATOR,
+        IDENTITY,
         SECRET_ENCRYPTER,
         SECRET_CIPHER,
         TELEGRAM_API_URL,
@@ -176,7 +178,7 @@ describe('the Nest modules of the bots and the accounts', () => {
     const context = await NestFactory.createApplicationContext(Root, quiet)
 
     expect(context.get(BOTS)).toBeInstanceOf(Bots)
-    expect(context.get(SIGN_IN, { strict: false })).toBeInstanceOf(SignIn)
+    expect(context.get(SESSIONS, { strict: false })).toBeInstanceOf(Sessions)
     expect(context.get(DESTINATION_TOKENS, { strict: false })).toBeInstanceOf(DestinationTokens)
     expect(context.get(API_KEYS, { strict: false })).toBeInstanceOf(ApiKeys)
     expect(context.get(BOT_SECRETS)).toBeInstanceOf(BotSecrets)

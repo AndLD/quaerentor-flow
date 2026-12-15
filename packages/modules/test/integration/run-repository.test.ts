@@ -1,6 +1,6 @@
 import { RUN_STATE, RUN_TRIGGER, STAGE, STAGE_STATE, type RunTrigger } from '@news-bot/kernel'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
-import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { createUser } from '../support/accounts/create-user.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
 import { PrismaRunRepository } from '../../src/runs/infrastructure/prisma-run-repository.js'
 import { nextTimeWindow } from '../../src/runs/domain/time-window.js'
@@ -50,7 +50,7 @@ describe("the repository of the runs and the start's transaction", () => {
     database = createDatabase(test.url)
     runs = new PrismaRunRepository(database)
     bots = new PrismaBotRepository(database)
-    await new PrismaUserRepository(database).ensure(ANN, start)
+    await createUser(database, ANN, start)
     for (const id of [BOT, SECOND_BOT]) {
       await bots.create({
         id,
@@ -213,7 +213,7 @@ describe("the bots' schedules and snapshots in the store", () => {
     drop = test.drop
     await migrateDatabase(test.url)
     database = createDatabase(test.url)
-    await new PrismaUserRepository(database).ensure(ANN, start)
+    await createUser(database, ANN, start)
   })
 
   afterAll(async () => {
