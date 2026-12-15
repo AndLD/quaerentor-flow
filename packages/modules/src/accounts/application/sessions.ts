@@ -63,6 +63,7 @@ export class Sessions implements AccessTokens {
     const { tokens, person } = await this.identity.provider.signIn(email, password)
     const now = this.clock.now()
     const user = await this.users.ensure(person, now)
+    if (user === null) throw new IdentityRefused(IDENTITY_REFUSAL.SignUpClosed)
     const id = randomUUID()
     const secret = randomBytes(SECRET_BYTES).toString('base64url')
     const expiresAt = sessionEnd(now)

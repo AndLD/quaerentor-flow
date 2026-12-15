@@ -86,7 +86,9 @@
     "network": "The service cannot be reached. Check your connection and try again.",
     "currentPasswordRefused": "The current password is wrong.",
     "imageRefused": "This picture cannot be used. Choose another one.",
-    "filesUnavailable": "Photos cannot be saved or shown now. Try again a little later."
+    "filesUnavailable": "Photos cannot be saved or shown now. Try again a little later.",
+    "signUpClosed": "The sign-up is closed now, and no new account can be made.",
+    "awaitingApproval": "Your account waits for an admin to let it in."
   },
   "SignIn": {
     "title": "Sign in",
@@ -103,7 +105,9 @@
     "submit": "Create an account",
     "pending": "Creating…",
     "hasAccount": "Already have an account?",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "closedTitle": "The sign-up is closed",
+    "closed": "New accounts are not being made now. Come back later."
   },
   "ConfirmEmail": {
     "title": "Confirm your email",
@@ -163,5 +167,10 @@
       "language": "Language",
       "timeZone": "Time zone"
     }
+  },
+  "Waiting": {
+    "title": "You are on the waiting list",
+    "lead": "Your account is made, and waits for an admin to let it in.",
+    "next": "When an admin approves it, sign in again and your cabinet opens."
   }
 }

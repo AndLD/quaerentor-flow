@@ -1,3 +1,5 @@
+import type { AccountAccess } from '@quaerentor/contracts'
+
 /** A user of the service: their record, made at their first sign-in, and the defaults of a new bot. */
 export interface User {
   readonly id: string
@@ -11,6 +13,8 @@ export interface User {
   readonly language: string
   /** The time zone of a new bot. */
   readonly timeZone: string
+  /** Active, or waiting on the waiting list for an admin's approval. */
+  readonly access: AccountAccess
   readonly createdAt: Date
 }
 

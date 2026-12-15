@@ -7,11 +7,14 @@ import ConfirmEmailPage from '../../src/app/[locale]/(account)/confirm-email/pag
 import ResetPasswordPage from '../../src/app/[locale]/(account)/reset-password/page'
 import SignInPage from '../../src/app/[locale]/(account)/sign-in/page'
 import SignUpPage from '../../src/app/[locale]/(account)/sign-up/page'
+import WaitingPage from '../../src/app/[locale]/(account)/waiting/page'
 import { renderIn } from './render'
 
 const mockSession = jest.fn<Promise<Account | null>, []>()
+const mockOpen = jest.fn<Promise<boolean>, []>()
 
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
+jest.mock('../../src/lib/session/sign-up-status', () => ({ isSignUpOpen: () => mockOpen() }))
 jest.mock('next/navigation', () => ({
   usePathname: () => '/en/sign-in',
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }),
@@ -27,6 +30,7 @@ const ann: Account = {
   avatarUrl: null,
   language: 'uk',
   timeZone: 'Europe/Kyiv',
+  access: 'active',
   createdAt: '2026-12-12T10:00:00.000Z'
 }
 
@@ -34,6 +38,7 @@ const params = (locale: string): Promise<{ locale: string }> => Promise.resolve(
 
 beforeEach(() => {
   mockSession.mockResolvedValue(null)
+  mockOpen.mockResolvedValue(true)
 })
 
 describe('the account pages', () => {
@@ -92,6 +97,29 @@ describe('the account pages', () => {
       SignInPage({ params: params('en'), searchParams: Promise.resolve({ next: 'https://example.com' }) })
     ).rejects.toThrow('REDIRECT /uk/app')
     await expect(SignUpPage({ params: params('en') })).rejects.toThrow('REDIRECT /uk/app')
+  })
+
+  it('say that the sign-up is closed, with no form, while the admins have closed it', async () => {
+    mockOpen.mockResolvedValue(false)
+    renderIn('en', await SignUpPage({ params: params('en') }))
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('The sign-up is closed')
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/en/sign-in')
+  })
+
+  it('give a person of the waiting list their waiting page, with the way out', async () => {
+    mockSession.mockResolvedValue({ ...ann, access: 'waiting' })
+    renderIn('uk', await WaitingPage({ params: params('uk') }))
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ви в списку очікування')
+    expect(screen.getByRole('button', { name: 'Вийти' })).toBeInTheDocument()
+  })
+
+  it('send a visitor from the waiting page to the sign-in, and an active account to its cabinet', async () => {
+    await expect(WaitingPage({ params: params('en') })).rejects.toThrow('REDIRECT /en/sign-in?next=%2Fwaiting')
+    mockSession.mockResolvedValue(ann)
+    await expect(WaitingPage({ params: params('en') })).rejects.toThrow('REDIRECT /en/app')
   })
 
   it('show the sign-up to a visitor', async () => {

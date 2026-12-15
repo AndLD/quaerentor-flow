@@ -23,6 +23,7 @@ const ann: Account = {
   avatarUrl: '/api/files/avatars/22222222-2222-4222-8222-222222222222.jpg',
   language: 'uk',
   timeZone: 'Europe/Kiev',
+  access: 'active',
   createdAt: '2026-12-12T10:00:00.000Z'
 }
 

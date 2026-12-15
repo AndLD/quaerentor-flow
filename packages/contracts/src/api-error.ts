@@ -12,6 +12,10 @@ export const API_ERROR_CODE = {
   EmailNotConfirmed: 'email_not_confirmed',
   /** A sign-up with an email that has an account. */
   EmailTaken: 'email_taken',
+  /** The admins have closed the sign-up: no new account is made (task 12.16). */
+  SignUpClosed: 'sign_up_closed',
+  /** The account waits on the waiting list for an admin's approval, and has only its waiting page. */
+  AwaitingApproval: 'awaiting_approval',
   /** A password that the identity provider's policy refuses. */
   PasswordRefused: 'password_refused',
   /** A wrong or an expired code of a confirmation or of a reset; which one is never told. */

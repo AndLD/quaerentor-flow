@@ -1,6 +1,10 @@
 export {
+  ACCOUNT_ACCESS,
   accountSchema,
   SESSION_COOKIE,
+  signUpStatusSchema,
+  type AccountAccess,
+  type SignUpStatus,
   signedOutSchema,
   signInSchema,
   type Account,

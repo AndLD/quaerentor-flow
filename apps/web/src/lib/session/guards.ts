@@ -1,13 +1,17 @@
-import type { Account } from '@quaerentor/contracts'
+import { ACCOUNT_ACCESS, type Account } from '@quaerentor/contracts'
 import { redirect } from 'next/navigation'
 import { LOCALES } from '@/i18n/locales'
-import { AREA_PATH, type AreaPath } from './areas'
+import { AREA_PATH, type AreaPath, WAITING_PATH } from './areas'
 import { readSession } from './read-session'
 
-/** The signed-in account of an area's layout; a visitor with no session goes to the sign-in page, which brings them back here. */
+/**
+ * The signed-in account of an area's layout; a visitor with no session goes to the sign-in page, which brings them back here, and an account
+ * of the waiting list to its waiting page.
+ */
 export async function requireAccount(locale: string, area: AreaPath): Promise<Account> {
   const account = await readSession()
   if (account === null) redirect(`/${locale}/sign-in?next=${encodeURIComponent(area)}`)
+  if (account.access === ACCOUNT_ACCESS.Waiting) redirect(`/${locale}${WAITING_PATH}`)
   return account
 }
 

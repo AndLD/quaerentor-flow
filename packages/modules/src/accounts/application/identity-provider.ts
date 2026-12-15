@@ -41,7 +41,9 @@ export const IDENTITY_REFUSAL = {
   /** A wrong or an expired code, or the code of a person the provider does not know. */
   CodeRefused: 'code_refused',
   /** The current password that a change of the password was given is not the account's. */
-  CurrentPasswordRefused: 'current_password_refused'
+  CurrentPasswordRefused: 'current_password_refused',
+  /** A new person, while the admins have closed the sign-up: no account is made for them here. */
+  SignUpClosed: 'sign_up_closed'
 } as const
 
 export type IdentityRefusal = (typeof IDENTITY_REFUSAL)[keyof typeof IDENTITY_REFUSAL]
