@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { AuthorizationRequest, FederatedSignIn } from '../application/federated-sign-in.js'
+import type { AuthorizationRequest, FederatedSignIn } from '../application/federated-identity.js'
 import {
   type Identification,
   IDENTITY_REFUSAL,

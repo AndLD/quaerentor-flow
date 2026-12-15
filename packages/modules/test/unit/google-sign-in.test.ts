@@ -1,10 +1,7 @@
 import { jest } from '@jest/globals'
 import { createIdentity } from '../../src/accounts/index.js'
-import {
-  codeChallengeOf,
-  type FederatedSignIn,
-  GoogleSignIn
-} from '../../src/accounts/application/federated-sign-in.js'
+import type { FederatedSignIn } from '../../src/accounts/application/federated-identity.js'
+import { codeChallengeOf, GoogleSignIn } from '../../src/accounts/application/federated-sign-in.js'
 import type { Identification } from '../../src/accounts/application/identity-provider.js'
 import type { OpenedSession } from '../../src/accounts/application/sessions.js'
 import { USER_DEFAULTS } from '../../src/accounts/domain/user.js'
