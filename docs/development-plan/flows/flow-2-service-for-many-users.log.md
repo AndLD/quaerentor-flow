@@ -491,3 +491,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-16 01:01 — decision D0: the failed end-to-end check of #281
 - **Choice:** rerun once, and passed: the same test as on #266. Its cause is found (the process logs `started` before it listens for the stop signal), so it is I-47, in step 8b (now 14 SP, 3.5%) and `0.2.0-dev.3` · **Decided by:** orchestrator
+
+### 2026-12-16 01:15 — running
+- **Session:** the same orchestrator, at the owner's "Do not wait for the reset, continue flow 2" · **Mode:** seamless · **Steps:** from 8 on · **Usage:** 5-hour 67% (resets 2026-12-16T02:10:00Z) · weekly 34% (resets 2026-12-22T07:00:00Z); orchestrator context 28%
+
+### 2026-12-16 01:15 — decision D2: step 8 starts past the usage gate
+- **Choice:** the gate says WAIT until 04:10 Kyiv time (67% and 21.6% to come pass 85%); the owner starts the step now. The worker pushes after each part that works, since the window may run out · **Decided by:** owner
+
+### 2026-12-16 01:15 — step 8 started
+- **Executor:** session · **Worker:** local_228c1434-4a72-4ec5-a5c4-f2ea841c5113 · **Account:** account 1 · **Model:** Opus 5.5 (both tasks are C3) · **Permissions:** auto · **Estimate:** 10 SP, 2.5% (gate WAIT, passed by the owner); cold start; a fresh worker, since the last one's context was 57%
+- **Usage before:** 5-hour 67% (resets 2026-12-16T02:10:00Z) · weekly 34% (resets 2026-12-22T07:00:00Z)
