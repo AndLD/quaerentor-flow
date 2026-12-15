@@ -20,6 +20,9 @@ const REGION = 'eu-central-1'
 /** The code the stub sends to everyone, for the confirmation of an email and for the reset of a password, unless a test sets another. */
 export const STUB_CODE = '123456'
 
+/** The code every authenticator app of the stub shows. */
+export const STUB_AUTHENTICATOR_CODE = '246810'
+
 /** The shortest password the stub takes, as the pool's policy. */
 const MIN_PASSWORD_LENGTH = 10
 
@@ -37,6 +40,8 @@ export interface StubPerson {
   readonly googleId?: string
   /** The ids at Google linked into this account: a sign-in with one of them is a sign-in as this person. */
   readonly linkedGoogleIds: string[]
+  /** The authenticator app: its secret was given, its first code was right, and whether a sign-in asks for it. */
+  authenticator: 'none' | 'given' | 'verified' | 'on'
 }
 
 /** The event of the pre-sign-up trigger, as the pool sends it (deploy/terraform/identity/pre-sign-up). */
@@ -44,7 +49,12 @@ export interface PreSignUpEvent {
   readonly triggerSource: 'PreSignUp_SignUp' | 'PreSignUp_ExternalProvider'
   readonly userPoolId: string
   readonly userName: string
-  readonly request: { readonly userAttributes: Readonly<Record<string, string>> }
+  readonly request: {
+    readonly userAttributes: Readonly<Record<string, string>>
+    readonly clientMetadata?: Readonly<Record<string, string>>
+  }
+  /** What the trigger says of the new account: confirmed without a code, when it has another proof of the email. */
+  readonly response: { autoConfirmUser?: boolean; autoVerifyEmail?: boolean }
 }
 
 /** A sign-in begun at the pool's own pages, waiting for the person to choose their Google account. */
@@ -76,6 +86,7 @@ type Answer = Record<string, unknown> | Refusal
 
 const refuse = (refused: string, message?: string): Refusal => ({ refused, ...(message !== undefined && { message }) })
 const text = (value: unknown): string => (typeof value === 'string' ? value : '')
+const digestOf = (token: string): string => createHash('sha256').update(token).digest('hex')
 const encode = (value: object): string => Buffer.from(JSON.stringify(value)).toString('base64url')
 
 export class CognitoStub {
@@ -89,10 +100,14 @@ export class CognitoStub {
   accessTokenSeconds = 900
   /** The exception that answers every call in place of the stub's own answer, until a test clears it. */
   failing: string | null = null
+  /** The exceptions that answer single calls, by the call's name: a failure in the middle of a flow. */
+  readonly refusing = new Map<string, string>()
   /** Whether the pool publishes its keys: `false` is an outage. */
   publishesKeys = true
   /** Whether `GetUser` leaves the email out of its answer, which a pool does not do. */
   hidesEmail = false
+  /** Whether the challenge of a second factor gives the pool's own name of the person, as a pool does. */
+  namesChallenges = true
   /** Whether a refresh gives a new refresh token and ends the one before it, as a pool with the rotation on does. */
   rotates = false
   /** The pool's pre-sign-up trigger, which a test gives (the function of deploy/terraform/identity/pre-sign-up); none runs without one. */
@@ -102,6 +117,10 @@ export class CognitoStub {
   private readonly hostedRequests = new Map<string, HostedRequest>()
   private readonly hostedCodes = new Map<string, HostedCode>()
   private readonly refreshTokens = new Map<string, StubPerson>()
+  /** The refresh tokens that were revoked, by the digest their access tokens carry: those end with them. */
+  private readonly revoked = new Set<string>()
+  /** The sign-ins that wait for the code of the authenticator app. */
+  private readonly challenges = new Map<string, StubPerson>()
   private readonly keys = generateKeyPairSync('rsa', { modulusLength: 2048 })
   private readonly server: Server
 
@@ -166,6 +185,7 @@ export class CognitoStub {
       confirmed: true,
       code: STUB_CODE,
       linkedGoogleIds: [],
+      authenticator: 'none' as const,
       ...person
     }
     this.people.push(added)
@@ -186,12 +206,20 @@ export class CognitoStub {
     return `${signed}.${createSign('RSA-SHA256').update(signed).sign(key).toString('base64url')}`
   }
 
-  accessTokenOf(person: StubPerson): string {
-    return this.sign({ sub: person.sub, token_use: 'access', client_id: this.clientId, username: person.sub })
+  accessTokenOf(person: StubPerson, refreshToken?: string): string {
+    return this.sign({
+      sub: person.sub,
+      token_use: 'access',
+      client_id: this.clientId,
+      username: this.usernameOf(person),
+      ...(refreshToken !== undefined && { origin_jti: digestOf(refreshToken) })
+    })
   }
 
   private async answer(name: string, input: Input): Promise<Answer> {
     if (this.failing !== null) return refuse(this.failing)
+    const refusal = this.refusing.get(name)
+    if (refusal !== undefined) return refuse(refusal)
     // The calls of the pool's administrator, which the triggers make with the keys of AWS: the stub takes them as they come
     switch (name) {
       case 'ListUsers':
@@ -211,11 +239,21 @@ export class CognitoStub {
         return this.getUser(input)
       case 'ChangePassword':
         return this.changePassword(input)
+      case 'AssociateSoftwareToken':
+        return this.giveAuthenticator(input)
+      case 'VerifySoftwareToken':
+        return this.verifyAuthenticator(input)
+      case 'SetUserMFAPreference':
+        return this.preferAuthenticator(input)
+      case 'DeleteUser':
+        return this.deleteSelf(input)
     }
     if (input['ClientId'] !== this.clientId) return refuse('ResourceNotFoundException')
     switch (name) {
       case 'InitiateAuth':
         return this.signIn(input['AuthParameters'] as Input)
+      case 'RespondToAuthChallenge':
+        return this.answerChallenge(input)
       case 'GetTokensFromRefreshToken':
         return this.refresh(input)
       case 'SignUp':
@@ -231,6 +269,7 @@ export class CognitoStub {
       case 'RevokeToken':
         if (input['ClientSecret'] !== this.clientSecret) return refuse('UnauthorizedException')
         this.refreshTokens.delete(text(input['Token']))
+        this.revoked.add(digestOf(text(input['Token'])))
         return {}
       default:
         return refuse('UnknownOperationException')
@@ -243,7 +282,72 @@ export class CognitoStub {
     if (input['SECRET_HASH'] !== this.secretHashOf(email)) return refuse('NotAuthorizedException')
     if (person?.password !== input['PASSWORD'] || person === undefined) return refuse('NotAuthorizedException')
     if (!person.confirmed) return refuse('UserNotConfirmedException')
-    return { AuthenticationResult: { ...this.tokensOf(person), RefreshToken: this.refreshTokenOf(person) } }
+    if (person.authenticator !== 'on') return this.signedIn(person)
+    const session = randomBytes(24).toString('base64url')
+    this.challenges.set(session, person)
+    return {
+      ChallengeName: 'SOFTWARE_TOKEN_MFA',
+      Session: session,
+      ChallengeParameters: this.namesChallenges ? { USER_ID_FOR_SRP: person.sub } : {}
+    }
+  }
+
+  private signedIn(person: StubPerson): Answer {
+    const refreshToken = this.refreshTokenOf(person)
+    return { AuthenticationResult: { ...this.tokensOf(person, refreshToken), RefreshToken: refreshToken } }
+  }
+
+  /** The code of the authenticator app; the pool takes the user's own name here, not their email, in the proof of the client too. */
+  private answerChallenge(input: Input): Answer {
+    const responses = (input['ChallengeResponses'] as Input | undefined) ?? {}
+    const person = this.challenges.get(text(input['Session']))
+    const username = text(responses['USERNAME'])
+    if (
+      input['ChallengeName'] !== 'SOFTWARE_TOKEN_MFA' ||
+      person?.sub !== username ||
+      responses['SECRET_HASH'] !== this.secretHashOf(username)
+    ) {
+      return refuse('NotAuthorizedException', 'Invalid session for the user.')
+    }
+    if (responses['SOFTWARE_TOKEN_MFA_CODE'] !== STUB_AUTHENTICATOR_CODE) return refuse('CodeMismatchException')
+    this.challenges.delete(text(input['Session']))
+    return this.signedIn(person)
+  }
+
+  private giveAuthenticator(input: Input): Answer {
+    const person = this.holderOf(input)
+    if ('refused' in person) return person
+    // The pool keeps the app before until the first code of the new one
+    if (person.authenticator === 'none') person.authenticator = 'given'
+    return { SecretCode: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP' }
+  }
+
+  private verifyAuthenticator(input: Input): Answer {
+    const person = this.holderOf(input)
+    if ('refused' in person) return person
+    if (person.authenticator === 'none') return refuse('SoftwareTokenMFANotFoundException')
+    if (input['UserCode'] !== STUB_AUTHENTICATOR_CODE) return refuse('EnableSoftwareTokenMFAException')
+    if (person.authenticator === 'given') person.authenticator = 'verified'
+    return { Status: 'SUCCESS' }
+  }
+
+  private preferAuthenticator(input: Input): Answer {
+    const person = this.holderOf(input)
+    if ('refused' in person) return person
+    const { Enabled } = (input['SoftwareTokenMfaSettings'] as { Enabled?: boolean } | undefined) ?? {}
+    if (Enabled === true && (person.authenticator === 'none' || person.authenticator === 'given')) {
+      return refuse('InvalidParameterException', 'User has not verified software token mfa')
+    }
+    if (person.authenticator === 'on' || Enabled === true) person.authenticator = Enabled === true ? 'on' : 'verified'
+    return {}
+  }
+
+  /** A person deletes their own user of the pool. */
+  private deleteSelf(input: Input): Answer {
+    const person = this.holderOf(input)
+    if ('refused' in person) return person
+    this.people.splice(this.people.indexOf(person), 1)
+    return {}
   }
 
   /** The person a call names, or the refusal that tells why there is none: the proof of the client is checked before anything else. */
@@ -266,16 +370,20 @@ export class CognitoStub {
     if (this.find(email) !== undefined) return refuse('UsernameExistsException')
     const password = text(input['Password'])
     if (password.length < MIN_PASSWORD_LENGTH) return refuse('InvalidPasswordException')
-    const refused = await this.trigger({
+    const { refused, response } = await this.trigger({
       triggerSource: 'PreSignUp_SignUp',
       userName: email,
-      userAttributes: { email }
+      userAttributes: { email },
+      ...(input['ClientMetadata'] !== undefined && {
+        clientMetadata: input['ClientMetadata'] as Record<string, string>
+      })
     })
     if (refused !== null) return refuse('UserLambdaValidationException', `PreSignUp failed with error ${refused}.`)
     const attributes = (input['UserAttributes'] as { Name: string; Value: string }[] | undefined) ?? []
     const locale = attributes.find(({ Name }) => Name === 'locale')?.Value
-    this.add({ email, password, confirmed: false, ...(locale !== undefined && { locale }) })
-    return { UserConfirmed: false, UserSub: this.find(email)?.sub }
+    const confirmed = response.autoConfirmUser === true && response.autoVerifyEmail === true
+    this.add({ email, password, confirmed, ...(locale !== undefined && { locale }) })
+    return { UserConfirmed: confirmed, UserSub: this.find(email)?.sub }
   }
 
   private confirmSignUp(input: Input): Answer {
@@ -316,6 +424,7 @@ export class CognitoStub {
     const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as Input
     const live = typeof claims['exp'] === 'number' && claims['exp'] > Math.floor(Date.now() / 1000)
     const person = this.people.find((known) => known.sub === claims['sub'])
+    if (this.revoked.has(text(claims['origin_jti']))) return refuse('NotAuthorizedException')
     return live && claims['token_use'] === 'access' && person !== undefined ? person : refuse('NotAuthorizedException')
   }
 
@@ -346,12 +455,22 @@ export class CognitoStub {
   private getUser(input: Input): Answer {
     const person = this.holderOf(input)
     if ('refused' in person) return person
+    const googleIds = this.googleIdsOf(person)
     return {
-      Username: person.sub,
+      Username: this.usernameOf(person),
+      ...(person.authenticator === 'on' && { UserMFASettingList: ['SOFTWARE_TOKEN_MFA'] }),
       UserAttributes: [
         { Name: 'sub', Value: person.sub },
         ...(this.hidesEmail ? [] : [{ Name: 'email', Value: person.email }]),
         { Name: 'email_verified', Value: 'true' },
+        ...(googleIds.length === 0
+          ? []
+          : [
+              {
+                Name: 'identities',
+                Value: JSON.stringify(googleIds.map((userId) => ({ userId, providerName: 'Google' })))
+              }
+            ]),
         ...(person.locale === undefined ? [] : [{ Name: 'locale', Value: person.locale }])
       ]
     }
@@ -381,19 +500,24 @@ export class CognitoStub {
   private refresh(input: Input): Answer {
     const person = this.refreshTokens.get(text(input['RefreshToken']))
     if (input['ClientSecret'] !== this.clientSecret || person === undefined) return refuse('NotAuthorizedException')
-    if (!this.rotates) return { AuthenticationResult: this.tokensOf(person) }
+    if (!this.rotates) return { AuthenticationResult: this.tokensOf(person, text(input['RefreshToken'])) }
     this.refreshTokens.delete(text(input['RefreshToken']))
-    return { AuthenticationResult: { ...this.tokensOf(person), RefreshToken: this.refreshTokenOf(person) } }
+    return this.signedIn(person)
   }
 
-  private tokensOf(person: StubPerson): Record<string, unknown> {
+  private googleIdsOf({ googleId, linkedGoogleIds }: StubPerson): string[] {
+    return googleId === undefined ? linkedGoogleIds : [googleId]
+  }
+
+  private tokensOf(person: StubPerson, refreshToken: string): Record<string, unknown> {
     const { sub, email, locale } = person
     return {
-      AccessToken: this.accessTokenOf(person),
+      AccessToken: this.accessTokenOf(person, refreshToken),
       IdToken: this.sign({
         sub,
         email,
         email_verified: true,
+        'cognito:username': this.usernameOf(person),
         ...(locale !== undefined && { locale }),
         token_use: 'id',
         aud: this.clientId,
@@ -404,22 +528,21 @@ export class CognitoStub {
     }
   }
 
-  /** Runs the pre-sign-up trigger, if the test gave one: the message it refused with, or nothing. */
+  /** Runs the pre-sign-up trigger, if the test gave one: the message it refused with, or nothing, and what it says of the account. */
   private async trigger({
     triggerSource,
     userName,
-    userAttributes
-  }: {
-    triggerSource: PreSignUpEvent['triggerSource']
-    userName: string
-    userAttributes: Record<string, string>
-  }): Promise<string | null> {
-    if (this.preSignUp === null) return null
+    ...request
+  }: Pick<PreSignUpEvent, 'triggerSource' | 'userName'> & PreSignUpEvent['request']): Promise<{
+    refused: string | null
+    response: PreSignUpEvent['response']
+  }> {
+    const response: PreSignUpEvent['response'] = {}
     try {
-      await this.preSignUp({ triggerSource, userPoolId: this.userPoolId, userName, request: { userAttributes } })
-      return null
+      await this.preSignUp?.({ triggerSource, userPoolId: this.userPoolId, userName, request, response })
+      return { refused: null, response }
     } catch (error) {
-      return error instanceof Error ? error.message : String(error)
+      return { refused: error instanceof Error ? error.message : String(error), response }
     }
   }
 
@@ -544,7 +667,7 @@ export class CognitoStub {
     let person = this.people.find((known) => known.googleId === googleId || known.linkedGoogleIds.includes(googleId))
     if (person === undefined) {
       const userName = `Google_${googleId}`
-      const refused = await this.trigger({
+      const { refused } = await this.trigger({
         triggerSource: 'PreSignUp_ExternalProvider',
         userName,
         userAttributes: { email, email_verified: String(form.get('verified') === 'on') }
@@ -579,11 +702,12 @@ export class CognitoStub {
     ) {
       return { error: 'invalid_grant' }
     }
-    const tokens = this.tokensOf(found.person)
+    const refreshToken = this.refreshTokenOf(found.person)
+    const tokens = this.tokensOf(found.person, refreshToken)
     return {
       access_token: tokens['AccessToken'],
       id_token: tokens['IdToken'],
-      refresh_token: this.refreshTokenOf(found.person),
+      refresh_token: refreshToken,
       token_type: 'Bearer',
       expires_in: this.accessTokenSeconds
     }

@@ -1,6 +1,9 @@
 /** The paths, without their language, of the areas that need a signed-in person. */
 export const AREA_PATH = { Cabinet: '/app', Admin: '/admin' } as const
 
+/** The page of the sessions and of the ways to sign in, without its language (task 12.17); the API brings a person back to it from Google. */
+export const SECURITY_PATH = '/app/settings/security'
+
 /** The page of a person on the waiting list, without its language (task 12.16). */
 export const WAITING_PATH = '/waiting'
 

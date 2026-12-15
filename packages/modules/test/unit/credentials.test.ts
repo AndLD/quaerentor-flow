@@ -18,6 +18,10 @@ class FakeAccounts implements AccountIdentities {
     return this.take('sign-up', email, password, language)
   }
 
+  addPassword(): Promise<void> {
+    return Promise.reject(new Error('The sign-up adds no password to an account'))
+  }
+
   confirmSignUp(email: string, code: string): Promise<void> {
     return this.take('confirm', email, code)
   }
@@ -45,7 +49,11 @@ class FakeAccounts implements AccountIdentities {
 describe('the routes of the account and of its password', () => {
   const identities = new FakeAccounts()
   const controller = new CredentialsController(
-    new AccountCredentials(identities, { isOpen: () => Promise.resolve(true) })
+    new AccountCredentials(
+      identities,
+      { isOpen: () => Promise.resolve(true) },
+      { endOfEmail: () => Promise.resolve({ ended: 0, unrevoked: 0 }) }
+    )
   )
   const email = 'ann@example.com'
 

@@ -49,6 +49,27 @@ const ANSWER_OF: Readonly<Record<IdentityRefusal, { status: HttpStatus; code: Ap
     status: HttpStatus.UNPROCESSABLE_ENTITY,
     code: API_ERROR_CODE.CurrentPasswordRefused,
     message: 'The current password is wrong'
+  },
+  [IDENTITY_REFUSAL.SignInExpired]: {
+    status: HttpStatus.UNAUTHORIZED,
+    code: API_ERROR_CODE.SignInExpired,
+    message: 'The sign-in waited too long for its code: begin again'
+  },
+  [IDENTITY_REFUSAL.PasswordExists]: {
+    status: HttpStatus.CONFLICT,
+    code: API_ERROR_CODE.PasswordExists,
+    message: 'The account has a password already'
+  },
+  [IDENTITY_REFUSAL.LastSignInMethod]: {
+    status: HttpStatus.CONFLICT,
+    code: API_ERROR_CODE.LastSignInMethod,
+    message: 'The only way the account is signed in stays on'
+  },
+  // The sign-in with Google ends on a page, which tells it by a notice of its own
+  [IDENTITY_REFUSAL.GoogleUnlinked]: {
+    status: HttpStatus.UNAUTHORIZED,
+    code: API_ERROR_CODE.SignInRefused,
+    message: 'The account does not sign in with Google'
   }
 }
 

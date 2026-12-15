@@ -4,7 +4,8 @@ import type { FederatedSignIn } from '../../src/accounts/application/federated-i
 import { codeChallengeOf, GoogleSignIn } from '../../src/accounts/application/federated-sign-in.js'
 import type { Identification } from '../../src/accounts/application/identity-provider.js'
 import type { OpenedSession } from '../../src/accounts/application/sessions.js'
-import { USER_DEFAULTS } from '../../src/accounts/domain/user.js'
+import { IDENTITY_REFUSAL, IdentityRefused } from '../../src/accounts/application/identity-provider.js'
+import { USER_DEFAULTS, type User } from '../../src/accounts/domain/user.js'
 import { CognitoHostedSignIn } from '../../src/accounts/infrastructure/cognito-hosted-sign-in.js'
 import {
   type CookiesResponse,
@@ -15,7 +16,7 @@ import { NO_IDENTITY } from '../support/accounts/no-identity.js'
 
 const identification: Identification = {
   tokens: { accessToken: 'access', refreshToken: 'refresh' },
-  person: { subject: 'sub-1', email: 'gail@example.com', language: null }
+  person: { subject: 'sub-1', email: 'gail@example.com', language: null, emailConfirmed: true, googleOnly: true }
 }
 
 const opened: OpenedSession = {
@@ -40,6 +41,47 @@ const federation = (
   exchange
 })
 
+interface Scripted {
+  readonly federation?: FederatedSignIn | null
+  readonly open?: (identification: Identification) => Promise<OpenedSession>
+  /** Whose record points to the identity that Google brings back. */
+  readonly holder?: string | null
+  /** Whether that identity is what a password replaced. */
+  readonly former?: boolean
+  /** Who is signed in where the browser comes back. */
+  readonly signedIn?: User | null
+}
+
+/** The sign-in and its routes over records the test scripts, with what they did at the provider and to the records. */
+function googleOf({
+  federation: pool = federation(),
+  open = () => Promise.resolve(opened),
+  holder = null,
+  former = false,
+  signedIn = null
+}: Scripted = {}): { google: GoogleSignIn; controller: GoogleSignInController; did: string[] } {
+  const did: string[] = []
+  const did1 = (what: string): Promise<void> => Promise.resolve(void did.push(what))
+  const google = new GoogleSignIn(
+    pool,
+    { open },
+    {
+      own: { deleteIdentity: (token) => did1(`delete ${token}`) },
+      provider: { revoke: (token) => did1(`revoke ${token}`) }
+    },
+    {
+      holderOf: () => Promise.resolve(holder),
+      isFormer: () => Promise.resolve(former),
+      change: (id, change) => did1(`change ${id} ${JSON.stringify(change)}`).then(() => opened.user)
+    }
+  )
+  return {
+    google,
+    controller: new GoogleSignInController(google, { userOf: () => Promise.resolve(signedIn) }),
+    did
+  }
+}
+
 /** A response that keeps the cookies it is given. */
 const response = (): CookiesResponse & { cookies: string[] } => {
   const cookies: string[] = []
@@ -56,7 +98,7 @@ const flowCookie = (flow: object): string =>
 
 describe('the sign-in with Google', () => {
   it("is off without the pool's pages, and begins nothing then", async () => {
-    const google = new GoogleSignIn(null, { open: () => Promise.resolve(opened) })
+    const { google } = googleOf({ federation: null })
 
     expect(google.enabled).toBe(false)
     expect(google.start()).toBeNull()
@@ -65,7 +107,7 @@ describe('the sign-in with Google', () => {
 
   it('sends a digest of a random verifier, and opens the session in the language the person began in when Google gives none', async () => {
     const open = jest.fn<(identification: Identification) => Promise<OpenedSession>>(() => Promise.resolve(opened))
-    const google = new GoogleSignIn(federation(), { open })
+    const { google } = googleOf({ open })
     const started = google.start()
 
     expect(google.enabled).toBe(true)
@@ -76,16 +118,14 @@ describe('the sign-in with Google', () => {
   })
 
   it('answers that the environment has no Google, and refuses to begin', () => {
-    const controller = new GoogleSignInController(new GoogleSignIn(null, { open: () => Promise.resolve(opened) }))
+    const { controller } = googleOf({ federation: null })
 
     expect(controller.methods()).toEqual({ google: false })
     expect(() => controller.start({}, response())).toThrow('no sign-in with Google')
   })
 
   it('takes only a path of this site and a language it speaks to come back to', () => {
-    const controller = new GoogleSignInController(
-      new GoogleSignIn(federation(), { open: () => Promise.resolve(opened) })
-    )
+    const { controller } = googleOf()
     const answer = response()
     controller.start({ locale: 'fr', next: 'https://elsewhere.test' }, answer)
     const value = answer.cookies[0]?.split(';')[0]?.split('=')[1] ?? ''
@@ -95,11 +135,7 @@ describe('the sign-in with Google', () => {
   })
 
   it('goes back to the sign-in page for a cookie it cannot read, and for a code the pool does not take', async () => {
-    const refused = new GoogleSignIn(
-      federation(() => Promise.reject(new Error('invalid_grant'))),
-      { open: () => Promise.resolve(opened) }
-    )
-    const controller = new GoogleSignInController(refused)
+    const { controller } = googleOf({ federation: federation(() => Promise.reject(new Error('invalid_grant'))) })
     const flow = { state: 's', codeVerifier: 'v', locale: 'en', retried: false }
 
     expect(await controller.finish({}, { headers: { cookie: `${GOOGLE_FLOW_COOKIE}=not-json` } }, response())).toEqual({
@@ -125,9 +161,7 @@ describe('the coming back from the pool', () => {
   const justLinked = { state: 's', error_description: 'Already found an entry for username Google_1' }
 
   it('opens the session and goes where the person was going, in the language of their account', async () => {
-    const controller = new GoogleSignInController(
-      new GoogleSignIn(federation(), { open: () => Promise.resolve(opened) })
-    )
+    const { controller } = googleOf()
     const answer = response()
 
     expect(await controller.finish({ state: 's', code: 'c' }, cookie(flow), answer)).toEqual({ url: '/uk/app/bots' })
@@ -143,9 +177,7 @@ describe('the coming back from the pool', () => {
   })
 
   it('keeps the path a sign-in was begun for, and begins with no query at all', () => {
-    const controller = new GoogleSignInController(
-      new GoogleSignIn(federation(), { open: () => Promise.resolve(opened) })
-    )
+    const { controller } = googleOf()
     const answer = response()
     controller.start({ locale: 'en', next: '/app/bots' }, answer)
     controller.start(undefined, answer)
@@ -159,9 +191,7 @@ describe('the coming back from the pool', () => {
   })
 
   it('begins once more after the pool has just linked the account, and not a second time', async () => {
-    const controller = new GoogleSignInController(
-      new GoogleSignIn(federation(), { open: () => Promise.resolve(opened) })
-    )
+    const { controller } = googleOf()
     const answer = response()
 
     expect((await controller.finish(justLinked, cookie(flow), answer)).url).toMatch(
@@ -177,6 +207,105 @@ describe('the coming back from the pool', () => {
     ).toEqual({
       url: '/en/sign-in?notice=google-failed'
     })
+  })
+})
+
+describe('a Google user that a password replaced, and was not deleted', () => {
+  const flow = { state: 's', codeVerifier: 'v', locale: 'en', next: '/app/bots', retried: false }
+  const answered = { state: 's', code: 'c' }
+  const cookie = (value: object): { headers: { cookie: string } } => ({ headers: { cookie: flowCookie(value) } })
+
+  it('is deleted at its sign-in, which begins again once to be linked to the account', async () => {
+    const open = jest.fn<(identification: Identification) => Promise<OpenedSession>>()
+    const { controller, did } = googleOf({ former: true, open })
+    const answer = response()
+
+    expect((await controller.finish(answered, cookie(flow), answer)).url).toMatch(/^https:\/\/pool\.test/)
+    expect(did).toEqual(['delete access'])
+    const value = answer.cookies[0]?.split(';')[0]?.split('=')[1] ?? ''
+    expect(JSON.parse(Buffer.from(value, 'base64url').toString())).toMatchObject({ cleared: true, next: '/app/bots' })
+    expect(await controller.finish(answered, cookie({ ...flow, cleared: true }), response())).toEqual({
+      url: '/en/sign-in?notice=google-failed'
+    })
+    expect(open).not.toHaveBeenCalled()
+  })
+
+  it('tells the person to sign in with the password when the account has Google turned off', async () => {
+    const { controller } = googleOf({
+      open: () => Promise.reject(new IdentityRefused(IDENTITY_REFUSAL.GoogleUnlinked))
+    })
+    const answer = response()
+
+    expect(await controller.finish(answered, cookie(flow), answer)).toEqual({
+      url: '/en/sign-in?notice=google-unlinked'
+    })
+    expect(answer.cookies).toEqual([expect.stringMatching(/^google_sign_in=; Max-Age=0/)])
+  })
+})
+
+describe('linking Google to a signed-in account', () => {
+  const ANSWERED = { state: 's', code: 'c' }
+  const flow = { state: 's', codeVerifier: 'v', locale: 'en', retried: false, link: true }
+  const cookie = (value: object = flow): { headers: { cookie: string } } => ({
+    headers: { cookie: `${flowCookie(value)}; session=the-secret` }
+  })
+  const of = (person: Partial<Identification['person']>): FederatedSignIn =>
+    federation(() => Promise.resolve({ ...identification, person: { ...identification.person, ...person } }))
+  const security = (notice: string): { url: string } => ({ url: `/en/app/settings/security?notice=${notice}` })
+
+  it('keeps in its cookie that it links, and only for the word true', () => {
+    const { controller } = googleOf()
+    const answer = response()
+    controller.start({ link: 'true' }, answer)
+    controller.start({ link: 'yes' }, answer)
+    const links = answer.cookies.map(
+      (line) =>
+        (JSON.parse(Buffer.from(line.split(';')[0]?.split('=')[1] ?? '', 'base64url').toString()) as { link: boolean })
+          .link
+    )
+
+    expect(links).toEqual([true, false])
+  })
+
+  it('turns Google on for the account it signs in, ends the tokens and opens no session', async () => {
+    const { controller, did } = googleOf({
+      holder: opened.user.id,
+      signedIn: opened.user,
+      federation: of({ googleOnly: false })
+    })
+    const answer = response()
+
+    expect(await controller.finish(ANSWERED, cookie(), answer)).toEqual(security('google-linked'))
+    expect(did).toEqual(['revoke refresh', 'change u1 {"googleOff":false}'])
+    expect(answer.cookies).toHaveLength(1)
+  })
+
+  it("changes nothing for another person's Google account", async () => {
+    const { controller, did } = googleOf({ holder: 'u2', signedIn: opened.user })
+
+    expect(await controller.finish(ANSWERED, cookie(), response())).toEqual(security('google-other-account'))
+    expect(did).toEqual(['revoke refresh'])
+  })
+
+  it('deletes a Google user with no account here, and begins again once when the email is the same', async () => {
+    const same = googleOf({ signedIn: opened.user, federation: of({ email: 'Gail@example.com' }) })
+    expect((await same.controller.finish(ANSWERED, cookie(), response())).url).toMatch(/^https:\/\/pool\.test/)
+    expect(await same.controller.finish(ANSWERED, cookie({ ...flow, cleared: true }), response())).toEqual(
+      security('google-other-account')
+    )
+    expect(same.did).toEqual(['delete access', 'delete access'])
+
+    const other = googleOf({ signedIn: opened.user, federation: of({ email: 'other@example.com' }) })
+    expect(await other.controller.finish(ANSWERED, cookie(), response())).toEqual(security('google-other-account'))
+    expect(other.did).toEqual(['delete access'])
+  })
+
+  it('goes back to the security page when no one is signed in any more, and when the pool refuses', async () => {
+    const { controller, did } = googleOf({ holder: 'u1' })
+
+    expect(await controller.finish(ANSWERED, cookie(), response())).toEqual(security('google-link-failed'))
+    expect(await controller.finish({ state: 's' }, cookie(), response())).toEqual(security('google-link-failed'))
+    expect(did).toEqual([])
   })
 })
 

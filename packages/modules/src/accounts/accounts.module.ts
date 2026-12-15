@@ -3,6 +3,7 @@ import type { Clock, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, SECRET_CIPHER, SECRET_ENCRYPTER } from '../nest/index.js'
 import { ACCOUNT_CREDENTIALS, AccountCredentials } from './application/account-credentials.js'
+import { ACCOUNT_SECURITY, AccountSecurity } from './application/account-security.js'
 import { ACCOUNT_SETTINGS, AccountSettings } from './application/account-settings.js'
 import { API_KEYS, ApiKeys, USER_KEYS, UserKeys } from './application/api-keys.js'
 import { GOOGLE_SIGN_IN, GoogleSignIn } from './application/federated-sign-in.js'
@@ -19,6 +20,7 @@ import { ApiKeysController } from './interfaces/api-keys.controller.js'
 import { CredentialsController } from './interfaces/credentials.controller.js'
 import { FilesController } from './interfaces/files.controller.js'
 import { GoogleSignInController } from './interfaces/google-sign-in.controller.js'
+import { SecurityController } from './interfaces/security.controller.js'
 import { SessionController } from './interfaces/session.controller.js'
 import { SignedIn } from './interfaces/signed-in.guard.js'
 
@@ -32,6 +34,7 @@ export const IDENTITY = Symbol('Identity')
     GoogleSignInController,
     CredentialsController,
     AccountController,
+    SecurityController,
     FilesController,
     ApiKeysController
   ],
@@ -44,8 +47,20 @@ export const IDENTITY = Symbol('Identity')
     },
     {
       provide: GOOGLE_SIGN_IN,
-      useFactory: (identity: Identity, sessions: Sessions) => new GoogleSignIn(identity.federation, sessions),
-      inject: [IDENTITY, SESSIONS]
+      useFactory: (identity: Identity, sessions: Sessions, database: Database) =>
+        new GoogleSignIn(identity.federation, sessions, identity, new PrismaUserRepository(database)),
+      inject: [IDENTITY, SESSIONS, DATABASE]
+    },
+    {
+      provide: ACCOUNT_SECURITY,
+      useFactory: (identity: Identity, sessions: Sessions, database: Database) =>
+        new AccountSecurity(
+          new PrismaUserRepository(database),
+          sessions,
+          { ...identity, google: identity.federation !== null },
+          new Logger(AccountSecurity.name)
+        ),
+      inject: [IDENTITY, SESSIONS, DATABASE]
     },
     {
       provide: SIGN_UP_GATE,
@@ -60,8 +75,9 @@ export const IDENTITY = Symbol('Identity')
     },
     {
       provide: ACCOUNT_CREDENTIALS,
-      useFactory: (identity: Identity, gate: SignUpGate) => new AccountCredentials(identity.accounts, gate),
-      inject: [IDENTITY, SIGN_UP_GATE]
+      useFactory: (identity: Identity, gate: SignUpGate, sessions: Sessions) =>
+        new AccountCredentials(identity.accounts, gate, sessions),
+      inject: [IDENTITY, SIGN_UP_GATE, SESSIONS]
     },
     {
       provide: ACCOUNT_SETTINGS,
@@ -71,7 +87,8 @@ export const IDENTITY = Symbol('Identity')
           sessions,
           identity.own,
           files,
-          new Logger(AccountSettings.name)
+          new Logger(AccountSettings.name),
+          identity.provider
         ),
       inject: [IDENTITY, SESSIONS, FILE_STORAGE, DATABASE]
     },

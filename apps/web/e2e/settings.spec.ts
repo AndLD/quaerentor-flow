@@ -168,6 +168,10 @@ for (const language of LANGUAGES) {
       await expect(card.getByLabel(settings.newEmail)).toHaveAttribute('autocomplete', 'email')
 
       await card.getByLabel(settings.newEmail).fill(email)
+      await card.getByLabel(settings.emailPassword).fill('not the password')
+      await card.getByRole('button', { name: settings.sendCode }).click()
+      await expect(card.getByRole('alert')).toContainText(settings.currentPasswordRefused)
+      await card.getByLabel(settings.emailPassword).fill(account.password)
       await card.getByRole('button', { name: settings.sendCode }).click()
       await expect(card.getByRole('status')).toContainText(settings.codeSent(email))
       await expect(card.getByLabel(text.code, { exact: true })).toHaveAttribute('autocomplete', 'one-time-code')
@@ -191,6 +195,7 @@ for (const language of LANGUAGES) {
       const card = page.getByRole('region', { name: settings.emailCard })
 
       await card.getByLabel(settings.newEmail).fill(taken)
+      await card.getByLabel(settings.emailPassword).fill(PASSWORD)
       await card.getByRole('button', { name: settings.sendCode }).click()
 
       await expect(card.getByRole('alert')).toContainText(text.emailTaken)

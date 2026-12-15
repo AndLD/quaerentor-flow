@@ -3,7 +3,7 @@ import { ConfigurationError } from '@quaerentor/kernel'
 import { z } from 'zod'
 import { createFileStorage, createIdentity, fileStorageEnvironment } from '../../src/accounts/index.js'
 import { AccountSettings, type Caller } from '../../src/accounts/application/account-settings.js'
-import { type AccessTokens, SessionEnded } from '../../src/accounts/application/access-tokens.js'
+import { type AccessTokens, type SessionEnding, SessionEnded } from '../../src/accounts/application/access-tokens.js'
 import { FileStorageUnavailable } from '../../src/accounts/application/file-storage.js'
 import {
   IDENTITY_REFUSAL,
@@ -43,12 +43,16 @@ const ann: User = {
 }
 
 /** The settings of one user over memory, with a session whose access token is `access-1` until a test ends it. */
+/** The password of the account in these tests. */
+const PASSWORD = 'the password of the account'
+
 function settingsOf(user: User = ann): {
   settings: AccountSettings
   users: MemoryUsers
   files: MemoryFiles
   identity: FakeOwnIdentity
   warnings: string[]
+  ended: string[]
   caller: Caller
   endSession: () => void
 } {
@@ -57,13 +61,28 @@ function settingsOf(user: User = ann): {
   const identity = new FakeOwnIdentity()
   const warnings: string[] = []
   let token: string | null = 'access-1'
-  const sessions: AccessTokens = { accessTokenOf: (secret) => Promise.resolve(secret === undefined ? null : token) }
+  const ended: string[] = []
+  const sessions: AccessTokens & Pick<SessionEnding, 'endOthers'> = {
+    accessTokenOf: (secret) => Promise.resolve(secret === undefined ? null : token),
+    endOthers: (_secret, userId) => {
+      ended.push(userId)
+      return Promise.resolve({ ended: 1, unrevoked: 0 })
+    }
+  }
   return {
-    settings: new AccountSettings(users, sessions, identity, files, { warn: (message) => void warnings.push(message) }),
+    settings: new AccountSettings(
+      users,
+      sessions,
+      identity,
+      files,
+      { warn: (message) => void warnings.push(message) },
+      { checkPassword: (_email, password) => Promise.resolve(password === PASSWORD) }
+    ),
     users,
     files,
     identity,
     warnings,
+    ended,
     caller: { user, secret: 'the-cookie' },
     endSession: () => {
       token = null
@@ -134,7 +153,7 @@ describe("the user's settings", () => {
     const { settings, caller, identity, users } = settingsOf()
     identity.confirmedEmail = 'other@example.com'
 
-    await settings.requestEmailChange(caller, 'new@example.com')
+    await settings.requestEmailChange(caller, 'new@example.com', PASSWORD)
     expect(users.rows.get(ann.id)?.email).toBe('ann@example.com')
     expect(await settings.confirmEmailChange(caller, '123456')).toMatchObject({ email: 'other@example.com' })
 
@@ -144,20 +163,33 @@ describe("the user's settings", () => {
     ])
   })
 
-  it('change the password at the provider and keep nothing of it', async () => {
-    const { settings, caller, identity, users } = settingsOf()
+  it('change the password at the provider, end the other sessions, and keep nothing of it', async () => {
+    const { settings, caller, identity, users, ended } = settingsOf()
 
-    await settings.changePassword(caller, 'the old one', 'the new one')
+    expect(await settings.changePassword(caller, 'the old one', 'the new one')).toEqual({ ended: 1, unrevoked: 0 })
+    expect(ended).toEqual([caller.user.id])
 
     expect(identity.calls).toEqual(['changePassword access-1 the old one the new one'])
     expect(JSON.stringify([...users.rows.values()])).not.toMatch(/the old one|the new one/)
+  })
+
+  it('send no code to a new email without the password of the account, nor for an account with no email', async () => {
+    const { settings, caller, identity } = settingsOf()
+
+    await expect(settings.requestEmailChange(caller, 'new@example.com', 'a guess')).rejects.toMatchObject({
+      reason: 'current_password_refused'
+    })
+    await expect(
+      settings.requestEmailChange({ ...caller, user: { ...caller.user, email: null } }, 'new@example.com', PASSWORD)
+    ).rejects.toMatchObject({ reason: 'current_password_refused' })
+    expect(identity.calls).toEqual([])
   })
 
   it('are refused by a session that has ended, before any call to the provider', async () => {
     const { settings, caller, identity, endSession } = settingsOf()
     endSession()
 
-    await expect(settings.requestEmailChange(caller, 'new@example.com')).rejects.toThrow(SessionEnded)
+    await expect(settings.requestEmailChange(caller, 'new@example.com', PASSWORD)).rejects.toThrow(SessionEnded)
     await expect(settings.changePassword({ ...caller, secret: undefined }, 'a', 'b')).rejects.toThrow(SessionEnded)
     expect(identity.calls).toEqual([])
   })
@@ -280,7 +312,9 @@ describe('the routes of the settings', () => {
 
     expect(controller.read(ann)).toMatchObject({ id: ann.id })
     expect(await controller.update(ann, request, { name: 'Ann' })).toMatchObject({ name: 'Ann' })
-    expect(await controller.changeEmail(ann, request, { email: 'new@example.com' })).toEqual({ sent: true })
+    expect(await controller.changeEmail(ann, request, { email: 'new@example.com', password: PASSWORD })).toEqual({
+      sent: true
+    })
     expect(await controller.confirmEmailChange(ann, request, { code: '123456' })).toMatchObject({
       email: 'new@example.com'
     })
@@ -304,7 +338,9 @@ describe('the routes of the settings', () => {
       status: 422
     })
     await expect(controller.setAvatar(ann, request, { image: 'AAAA' })).rejects.toMatchObject({ status: 422 })
-    await expect(controller.changeEmail(ann, { headers: {} }, { email: 'a@example.com' })).rejects.toMatchObject({
+    await expect(
+      controller.changeEmail(ann, { headers: {} }, { email: 'a@example.com', password: PASSWORD })
+    ).rejects.toMatchObject({
       status: 401
     })
   })

@@ -11,7 +11,8 @@ const AREA_PAGES = {
     pages: [
       { path: '', label: 'overview' },
       { path: '/bots', label: 'bots' },
-      { path: '/settings', label: 'settings' }
+      { path: '/settings', label: 'settings' },
+      { path: '/settings/security', label: 'security' }
     ]
   },
   [AREA_PATH.Admin]: { texts: 'Admin', pages: [{ path: '', label: 'overview' }] }

@@ -10,6 +10,14 @@ export const API_ERROR_CODE = {
   SignInRefused: 'sign_in_refused',
   /** The right password of an account whose email is not confirmed yet. */
   EmailNotConfirmed: 'email_not_confirmed',
+  /** The right password of an account whose sign-in also asks for the code of its authenticator app (task 12.17). */
+  SecondFactorNeeded: 'second_factor_needed',
+  /** The wait for the authenticator app's code is over: the sign-in begins again. */
+  SignInExpired: 'sign_in_expired',
+  /** The account has a password already, so none is added. */
+  PasswordExists: 'password_exists',
+  /** The only way the account is signed in, which is never turned off. */
+  LastSignInMethod: 'last_sign_in_method',
   /** A sign-up with an email that has an account. */
   EmailTaken: 'email_taken',
   /** The admins have closed the sign-up: no new account is made (task 12.16). */

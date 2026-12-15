@@ -13,6 +13,7 @@ import { z } from 'zod'
 import type { AccessTokenVerifier, TokenVerdict } from '../application/access-token-verifier.js'
 import { IdentityUnavailable, type IdentifiedPerson } from '../application/identity-provider.js'
 import { COGNITO_TIMEOUT_MS, type CognitoSettings, regionOf } from './cognito-settings.js'
+import { isGoogleUser } from './google-user.js'
 
 /** Failures that say nothing of the token: the pool's published keys could not be read. */
 const KEYS_NOT_READ = [FetchError, JwksValidationError, JwkValidationError, WaitPeriodNotYetEndedJwkError]
@@ -20,7 +21,12 @@ const KEYS_NOT_READ = [FetchError, JwksValidationError, JwkValidationError, Wait
 const idTokenClaims = z.object({
   sub: z.string(),
   email: z.email(),
-  locale: z.string().optional()
+  locale: z.string().optional(),
+  // A claim that Google's answer is mapped to comes as a text
+  email_verified: z
+    .union([z.boolean(), z.enum(['true', 'false']).transform((value) => value === 'true')])
+    .default(false),
+  'cognito:username': z.string()
 })
 
 const verifierOf = (
@@ -68,7 +74,13 @@ export class CognitoTokenVerifier implements AccessTokenVerifier {
 
   /** The person an id token names; throws when it is not one of this pool's client. */
   async personOf(idToken: string): Promise<IdentifiedPerson> {
-    const { sub, email, locale } = idTokenClaims.parse(await this.idTokens.verify(idToken))
-    return { subject: sub, email, language: Object.values(BOT_LANGUAGE).find((known) => known === locale) ?? null }
+    const claims = idTokenClaims.parse(await this.idTokens.verify(idToken))
+    return {
+      subject: claims.sub,
+      email: claims.email,
+      language: Object.values(BOT_LANGUAGE).find((known) => known === claims.locale) ?? null,
+      emailConfirmed: claims.email_verified,
+      googleOnly: isGoogleUser(claims['cognito:username'])
+    }
   }
 }

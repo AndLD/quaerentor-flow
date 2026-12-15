@@ -2,6 +2,14 @@ import type { z } from 'zod'
 import { accountSchema, signedOutSchema, signInSchema, signUpStatusSchema } from './accounts/account.js'
 import { signInMethodsSchema } from './accounts/federation.js'
 import {
+  accountSecuritySchema,
+  activeSessionsSchema,
+  addPasswordSchema,
+  authenticatorCodeSchema,
+  authenticatorSecretSchema,
+  passwordProofSchema
+} from './accounts/security.js'
+import {
   avatarSchema,
   AVATAR_CONTENT_TYPE,
   changeEmailSchema,
@@ -113,7 +121,7 @@ export const API_ROUTES = {
     path: '/password/reset',
     operationId: 'resetPassword',
     summary:
-      'Sets a new password with the code of the reset; 422 code_refused or password_refused, 429 too_many_attempts, 503 identity_unavailable',
+      'Sets a new password with the code of the reset, and ends every session of the account; 422 code_refused or password_refused, 429 too_many_attempts, 503 identity_unavailable',
     body: resetPasswordSchema,
     response: changedSchema
   },
@@ -122,8 +130,17 @@ export const API_ROUTES = {
     path: '/session',
     operationId: 'signIn',
     summary:
-      "Signs in with an email and its password, and sets the session's cookie; a new person's account is made by the sign-up's switches, active or waiting; 401 sign_in_refused, 403 email_not_confirmed or sign_up_closed, 429 too_many_attempts, 503 identity_unavailable",
+      "Signs in with an email and its password, and sets the session's cookie; a new person's account is made by the sign-up's switches, active or waiting; 401 sign_in_refused, 403 email_not_confirmed or sign_up_closed, 403 second_factor_needed with a cookie that completeSignIn goes on with, 429 too_many_attempts, 503 identity_unavailable",
     body: signInSchema,
+    response: accountSchema
+  },
+  completeSignIn: {
+    method: 'post',
+    path: '/session/second-factor',
+    operationId: 'completeSignIn',
+    summary:
+      "Goes on with a sign-in that waits for the code of the person's authenticator app, and sets the session's cookie; 401 sign_in_expired, 422 code_refused, 429 too_many_attempts, 503 identity_unavailable",
+    body: authenticatorCodeSchema,
     response: accountSchema
   },
   getSignInMethods: {
@@ -139,7 +156,7 @@ export const API_ROUTES = {
     path: '/session/google',
     operationId: 'startGoogleSignIn',
     summary:
-      "Sends the browser to Google through the user pool; the query's `locale` (uk, en) and `next` (a path of the site) are where it comes back to; 404 when the environment has no Google sign-in",
+      "Sends the browser to Google through the user pool; the query's `locale` (uk, en) and `next` (a path of the site) are where it comes back to, and `link=true` links Google to the signed-in account in place of signing in; 404 when the environment has no Google sign-in",
     response: { redirect: true }
   },
   finishGoogleSignIn: {
@@ -147,7 +164,7 @@ export const API_ROUTES = {
     path: '/session/google/callback',
     operationId: 'finishGoogleSignIn',
     summary:
-      "Where the user pool sends the browser back: sets the session's cookie and goes on to the cabinet, or to the sign-in page with the notice google-failed",
+      "Where the user pool sends the browser back: sets the session's cookie and goes on to the cabinet, or to the sign-in page with the notice google-failed or google-unlinked; a linking goes back to the security page with google-linked, google-other-account or google-link-failed",
     response: { redirect: true }
   },
   signOut: {
@@ -178,7 +195,7 @@ export const API_ROUTES = {
     path: '/account/email',
     operationId: 'changeEmail',
     summary:
-      'Asks the identity provider to send a code to a new email; the old one stays until the new one is confirmed; 409 email_taken, 429 too_many_attempts, 503 identity_unavailable',
+      "Asks the identity provider to send a code to a new email, given the account's password; the old one stays until the new one is confirmed; 409 email_taken, 422 current_password_refused, 429 too_many_attempts, 503 identity_unavailable",
     body: changeEmailSchema,
     response: sentSchema
   },
@@ -191,12 +208,87 @@ export const API_ROUTES = {
     body: confirmEmailChangeSchema,
     response: accountSchema
   },
+  listSessions: {
+    method: 'get',
+    path: '/account/sessions',
+    operationId: 'listSessions',
+    summary: "The signed-in user's sessions that have not ended, the last used first, the request's own marked",
+    response: activeSessionsSchema
+  },
+  endSession: {
+    method: 'delete',
+    path: '/account/sessions/{sessionId}',
+    operationId: 'endSession',
+    summary:
+      "Signs one session of the signed-in user out, its tokens revoked; the request's own clears its cookie too; 404 for a session that is not the user's",
+    response: signedOutSchema
+  },
+  endAllSessions: {
+    method: 'delete',
+    path: '/account/sessions',
+    operationId: 'endAllSessions',
+    summary:
+      "Signs every session of the signed-in user out, this one too, their tokens revoked, and clears the session's cookie",
+    response: signedOutSchema
+  },
+  getAccountSecurity: {
+    method: 'get',
+    path: '/account/security',
+    operationId: 'getAccountSecurity',
+    summary:
+      'How the signed-in user signs in: whether the account has a password, Google and an authenticator app; 429 too_many_attempts, 503 identity_unavailable',
+    response: accountSecuritySchema
+  },
+  startAuthenticator: {
+    method: 'post',
+    path: '/account/authenticator',
+    operationId: 'startAuthenticator',
+    summary:
+      "Gives the secret of a new authenticator app, given the account's password; no sign-in asks for its code until confirmAuthenticator; 422 current_password_refused, 429 too_many_attempts, 503 identity_unavailable",
+    body: passwordProofSchema,
+    response: authenticatorSecretSchema
+  },
+  confirmAuthenticator: {
+    method: 'post',
+    path: '/account/authenticator/confirm',
+    operationId: 'confirmAuthenticator',
+    summary:
+      'Turns the multi-factor sign-in on with the first code of the authenticator app; 422 code_refused, 429 too_many_attempts, 503 identity_unavailable',
+    body: authenticatorCodeSchema,
+    response: changedSchema
+  },
+  turnOffAuthenticator: {
+    method: 'post',
+    path: '/account/authenticator/off',
+    operationId: 'turnOffAuthenticator',
+    summary:
+      "Turns the multi-factor sign-in off, given the account's password; 422 current_password_refused, 429 too_many_attempts, 503 identity_unavailable",
+    body: passwordProofSchema,
+    response: changedSchema
+  },
+  addPassword: {
+    method: 'post',
+    path: '/account/sign-in-methods/password',
+    operationId: 'addPassword',
+    summary:
+      "Adds a password to an account made with Google, ends the account's other sessions and sets a new session's cookie; 409 password_exists, 422 password_refused, 429 too_many_attempts, 503 identity_unavailable",
+    body: addPasswordSchema,
+    response: changedSchema
+  },
+  unlinkGoogle: {
+    method: 'delete',
+    path: '/account/sign-in-methods/google',
+    operationId: 'unlinkGoogle',
+    summary:
+      "Turns Google off for the signed-in user's account and ends its other sessions; 409 last_sign_in_method for an account with no password, 429 too_many_attempts, 503 identity_unavailable",
+    response: changedSchema
+  },
   changePassword: {
     method: 'post',
     path: '/account/password',
     operationId: 'changePassword',
     summary:
-      'Changes the password of the signed-in user; 422 current_password_refused or password_refused, 429 too_many_attempts, 503 identity_unavailable',
+      "Changes the password of the signed-in user, and ends the account's other sessions; 422 current_password_refused or password_refused, 429 too_many_attempts, 503 identity_unavailable",
     body: changePasswordSchema,
     response: changedSchema
   },

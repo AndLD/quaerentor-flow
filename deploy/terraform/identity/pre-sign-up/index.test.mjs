@@ -3,7 +3,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import { after, before, beforeEach, describe, test } from 'node:test'
 import { CognitoIdentityProviderClient } from '@aws-sdk/client-cognito-identity-provider'
 import { CognitoStub, googleIdOf } from '../../../../packages/modules/test/support/accounts/cognito-stub.ts'
-import { EMAIL_NOT_VERIFIED, GOOGLE_HOLDS_THE_EMAIL, preSignUpWith } from './index.mjs'
+import { EMAIL_NOT_VERIFIED, GOOGLE_HOLDS_THE_EMAIL, GOOGLE_PROOF, preSignUpWith } from './index.mjs'
 
 /** A client that answers each command by its name, and remembers what it was sent. */
 const fakeClient = (users) => {
@@ -71,6 +71,38 @@ describe('the trigger alone', () => {
     const client = fakeClient([])
     await preSignUpWith(client)(googleEvent('a"b\\c@example.com'))
     assert.equal(client.sent[0].input.Filter, 'email = "a\\"b\\\\c@example.com"')
+  })
+
+  test('lets only the Google user of the email add a password to it, proved by their access token, with no code', async () => {
+    const google = userOf('Google_1', 'EXTERNAL_PROVIDER', true)
+    const signUp = (token) => ({
+      triggerSource: 'PreSignUp_SignUp',
+      userPoolId: 'eu-central-1_Pool',
+      userName: 'a@example.com',
+      request: { userAttributes: { email: 'a@example.com' }, clientMetadata: { [GOOGLE_PROOF]: token } },
+      response: {}
+    })
+    const holding = (users, holder) => {
+      const client = fakeClient(users)
+      return {
+        send: (command) =>
+          command.constructor.name === 'GetUserCommand' ? holder(command.input.AccessToken) : client.send(command)
+      }
+    }
+    const notAuthorized = () => Promise.reject(Object.assign(new Error('no'), { name: 'NotAuthorizedException' }))
+
+    const own = await preSignUpWith(holding([google], async () => ({ Username: 'Google_1' })))(signUp('t'))
+    assert.deepEqual(own.response, { autoConfirmUser: true, autoVerifyEmail: true })
+
+    const refused = new RegExp(GOOGLE_HOLDS_THE_EMAIL)
+    const another = holding([google], async () => ({ Username: 'Google_2' }))
+    await assert.rejects(preSignUpWith(another)(signUp('t')), refused)
+    await assert.rejects(preSignUpWith(holding([google], notAuthorized))(signUp('t')), refused)
+    const unverified = userOf('Google_1', 'EXTERNAL_PROVIDER', false)
+    const ofUnverified = holding([unverified], async () => ({ Username: 'Google_1' }))
+    await assert.rejects(preSignUpWith(ofUnverified)(signUp('t')), refused)
+    const failing = holding([google], () => Promise.reject(new Error('a timeout')))
+    await assert.rejects(preSignUpWith(failing)(signUp('t')), /a timeout/)
   })
 
   test('refuses a password for an email that a Google account holds, and lets any other through', async () => {

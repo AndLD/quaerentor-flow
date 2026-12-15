@@ -15,14 +15,13 @@ import {
   updateAccountSchema
 } from '@quaerentor/contracts'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
-import { ACCOUNT_SETTINGS, type AccountSettings, type Caller } from '../application/account-settings.js'
+import { ACCOUNT_SETTINGS, type AccountSettings } from '../application/account-settings.js'
 import type { User } from '../domain/user.js'
 import { accountAnswerOf } from './account-answer.js'
+import { callerOf } from './caller.js'
 import { rethrowAccountError } from './account-error.js'
-import { type CookieRequest, sessionSecretOf } from './session-cookie.js'
+import type { CookieRequest } from './session-cookie.js'
 import { CurrentUser, SignedIn, WaitingAllowed } from './signed-in.guard.js'
-
-const callerOf = (user: User, request: CookieRequest): Caller => ({ user, secret: sessionSecretOf(request) })
 
 /**
  * The signed-in user's own record and its settings (the routes `getAccount` to `deleteAvatar`). A body of the routes of the email, the
@@ -53,10 +52,10 @@ export class AccountController {
   changeEmail(
     @CurrentUser() user: User,
     @Req() request: CookieRequest,
-    @Body(new ZodValidationPipe(changeEmailSchema)) { email }: ChangeEmail
+    @Body(new ZodValidationPipe(changeEmailSchema)) { email, password }: ChangeEmail
   ): Answer<Sent> {
     return this.settings
-      .requestEmailChange(callerOf(user, request), email)
+      .requestEmailChange(callerOf(user, request), email, password)
       .then(() => ({ sent: true as const }), rethrowAccountError)
   }
 

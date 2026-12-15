@@ -55,6 +55,11 @@ run "keeps_the_decisions_of_record_0005" {
   }
 
   assert {
+    condition     = aws_cognito_user_pool.users.mfa_configuration == "OPTIONAL" && one(aws_cognito_user_pool.users.software_token_mfa_configuration).enabled
+    error_message = "The code of an authenticator app is a person's own choice."
+  }
+
+  assert {
     condition     = aws_cognito_user_pool.users.deletion_protection == "INACTIVE"
     error_message = "Development's pool can be taken down."
   }

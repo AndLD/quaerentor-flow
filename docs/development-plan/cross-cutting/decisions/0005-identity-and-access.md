@@ -68,6 +68,13 @@ One pool (T10, option 1), the service's own pages (T12, option 2), SES (T12, opt
 - **Linking.** A pre-sign-up trigger of the pool (a small function) links a first Google sign-in to the existing user of the same **verified**
   email, so it is one user; an unverified email is never linked. The settings link Google to a signed-in user, and unlink it, through the
   API. The store keeps one user, whatever the sign-in methods.
+- **Unlinking is the service's, not the pool's** (decided for 12.17 on 2026-12-15): only an administrator's call takes a link away in Cognito, and
+  the API has no key of AWS. The user's record says that Google is off, the API refuses that sign-in and revokes its tokens at once, and the
+  link stays in Cognito until the account is deleted. Linking again is a sign-in with Google begun from the signed-in account.
+- **A password for an account made with Google** (12.17): Cognito gives a Google user no password, so the API signs a second user of the same
+  email up, and the pre-sign-up trigger confirms it by the person's own access token, which the pool is asked about. The record points to the
+  new user from its first sign-in; the Google user is then deleted by the same token, and the next sign-in with Google is linked. Each step
+  can fail and be tried again, and every way in reaches the same record meanwhile.
 - **Languages.** A custom-message trigger writes Cognito's emails (the codes) in the user's language, from the `locale` attribute.
 - **The waiting list and the switches** (Q9) are the API's: a person on the waiting list has a Cognito account and signs in, and the API opens
   only the waiting list's page to them until an admin approves.

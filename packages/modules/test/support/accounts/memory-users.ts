@@ -13,6 +13,14 @@ export class MemoryUsers implements UserRepository {
     return Promise.reject(new Error('A test of the settings signs no one in'))
   }
 
+  holderOf(): Promise<string | null> {
+    return Promise.resolve(null)
+  }
+
+  isFormer(): Promise<boolean> {
+    return Promise.resolve(false)
+  }
+
   change(id: string, change: UserChange): Promise<User> {
     const changed = { ...(this.rows.get(id) as User), ...change }
     this.rows.set(id, changed)

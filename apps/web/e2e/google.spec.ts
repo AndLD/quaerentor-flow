@@ -1,18 +1,11 @@
 import { expect, type Page, test } from '@playwright/test'
-import { createAccount, type Language, uniqueEmail } from './support/account'
+import { chooseAtGoogle, createAccount, type Language, uniqueEmail } from './support/account'
 import { TEXTS } from './support/texts'
 
 // The sign-in with Google (task 12.12), through the stub of the user pool's own pages and its stub of Google, with the pool's real
 // pre-sign-up trigger (apps/api/test/e2e/support/backend.mjs)
 
 const GOOGLE = { uk: 'Продовжити з Google', en: 'Continue with Google' } as const
-
-/** At the stub of Google: the person picks the account of this email. */
-async function chooseAtGoogle(page: Page, email: string): Promise<void> {
-  await expect(page).toHaveTitle('Google (stub)')
-  await page.getByLabel('Email').fill(email)
-  await page.getByRole('button', { name: 'Continue' }).click()
-}
 
 async function accountIdOf(page: Page): Promise<string> {
   const response = await page.request.get('/api/account')

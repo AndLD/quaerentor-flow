@@ -1,17 +1,37 @@
 import {
+  AssociateSoftwareTokenCommand,
   ChangePasswordCommand,
+  DeleteUserCommand,
   GetUserCommand,
+  SetUserMFAPreferenceCommand,
   UpdateUserAttributesCommand,
+  VerifySoftwareTokenCommand,
   VerifyUserAttributeCommand
 } from '@aws-sdk/client-cognito-identity-provider'
+import { z } from 'zod'
 import { IDENTITY_REFUSAL } from '../application/identity-provider.js'
-import type { OwnIdentity } from '../application/own-identity.js'
+import type { IdentityMethods, OwnIdentity } from '../application/own-identity.js'
 import { CognitoCalls, RATE_LIMITS, type Refusals } from './cognito-calls.js'
 import type { CognitoSettings } from './cognito-settings.js'
+import { GOOGLE_PROVIDER, isGoogleUser } from './google-user.js'
 
 const EMAIL = 'email'
 
-const LANGUAGE: Refusals = new Map(RATE_LIMITS)
+const RATE_LIMIT_ONLY: Refusals = new Map(RATE_LIMITS)
+
+/** The authenticator app among the second factors of the pool. */
+const AUTHENTICATOR = 'SOFTWARE_TOKEN_MFA'
+
+/** The attribute that lists the accounts of other providers linked to a user, as JSON. */
+const IDENTITIES = 'identities'
+
+const profileSchema = z.object({
+  Username: z.string(),
+  UserAttributes: z.array(z.object({ Name: z.string(), Value: z.string().default('') })),
+  UserMFASettingList: z.array(z.string()).default([])
+})
+
+const identitiesSchema = z.array(z.object({ providerName: z.string() }))
 
 const REQUEST_EMAIL: Refusals = new Map([['AliasExistsException', IDENTITY_REFUSAL.EmailTaken], ...RATE_LIMITS])
 
@@ -26,6 +46,12 @@ const CONFIRM_EMAIL: Refusals = new Map([
 const CHANGE_PASSWORD: Refusals = new Map([
   ['NotAuthorizedException', IDENTITY_REFUSAL.CurrentPasswordRefused],
   ['InvalidPasswordException', IDENTITY_REFUSAL.PasswordRefused],
+  ...RATE_LIMITS
+])
+
+const CONFIRM_AUTHENTICATOR: Refusals = new Map([
+  ['EnableSoftwareTokenMFAException', IDENTITY_REFUSAL.CodeRefused],
+  ['CodeMismatchException', IDENTITY_REFUSAL.CodeRefused],
   ...RATE_LIMITS
 ])
 
@@ -45,7 +71,7 @@ export class CognitoOwnIdentity implements OwnIdentity {
           UserAttributes: [{ Name: 'locale', Value: language }]
         })
       )
-    }, LANGUAGE)
+    }, RATE_LIMIT_ONLY)
   }
 
   requestEmailChange(accessToken: string, email: string): Promise<void> {
@@ -79,5 +105,57 @@ export class CognitoOwnIdentity implements OwnIdentity {
         })
       )
     }, CHANGE_PASSWORD)
+  }
+
+  methodsOf(accessToken: string): Promise<IdentityMethods> {
+    return this.calls.ask(async () => {
+      const profile = profileSchema.parse(
+        await this.calls.client.send(new GetUserCommand({ AccessToken: accessToken }))
+      )
+      const linked = profile.UserAttributes.filter(({ Name }) => Name === IDENTITIES).flatMap(({ Value }) =>
+        identitiesSchema.parse(JSON.parse(Value))
+      )
+      return {
+        password: !isGoogleUser(profile.Username),
+        google: linked.some(({ providerName }) => providerName === GOOGLE_PROVIDER),
+        authenticator: profile.UserMFASettingList.includes(AUTHENTICATOR)
+      }
+    }, RATE_LIMIT_ONLY)
+  }
+
+  startAuthenticator(accessToken: string): Promise<string> {
+    return this.calls.ask(async () => {
+      const { SecretCode } = await this.calls.client.send(
+        new AssociateSoftwareTokenCommand({ AccessToken: accessToken })
+      )
+      return z.string().min(1).parse(SecretCode)
+    }, RATE_LIMIT_ONLY)
+  }
+
+  confirmAuthenticator(accessToken: string, code: string): Promise<void> {
+    return this.calls.ask(async () => {
+      await this.calls.client.send(new VerifySoftwareTokenCommand({ AccessToken: accessToken, UserCode: code }))
+      await this.preferAuthenticator(accessToken, true)
+    }, CONFIRM_AUTHENTICATOR)
+  }
+
+  turnOffAuthenticator(accessToken: string): Promise<void> {
+    return this.calls.ask(() => this.preferAuthenticator(accessToken, false), RATE_LIMIT_ONLY)
+  }
+
+  deleteIdentity(accessToken: string): Promise<void> {
+    return this.calls.ask(async () => {
+      await this.calls.client.send(new DeleteUserCommand({ AccessToken: accessToken }))
+    }, RATE_LIMIT_ONLY)
+  }
+
+  /** Whether the pool asks for the code of the app at a sign-in with the password; the app's secret stays either way. */
+  private async preferAuthenticator(accessToken: string, on: boolean): Promise<void> {
+    await this.calls.client.send(
+      new SetUserMFAPreferenceCommand({
+        AccessToken: accessToken,
+        SoftwareTokenMfaSettings: { Enabled: on, PreferredMfa: on }
+      })
+    )
   }
 }

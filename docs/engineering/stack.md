@@ -42,6 +42,7 @@ Libraries of the application (each behind a port of the application layer, so it
 | Language model | the Google Gen AI SDK, with structured (JSON) output |
 | Validation of the environment, the owner-edited files and every answer of an external service | zod |
 | The identity provider's calls and its tokens | the AWS SDK's Cognito client and aws-jwt-verify, behind `IdentityProvider`, `OwnIdentity` and `AccessTokenVerifier` |
+| The QR code of an authenticator app, in the browser | uqr (no dependencies), in `apps/web/src/components/security/qr-code.tsx` |
 | The users' files, such as their avatars | the AWS SDK's S3 client, behind `FileStorage` (Oracle's Object Storage through its S3-compatible interface, [record 0006](../development-plan/cross-cutting/decisions/0006-hosting-edge-and-tls.md)) |
 | A value of a page by a selector, in a user's data request (11.10) | node-html-parser, behind `PageReader` |
 | Users' tokens and keys at rest | Node.js's `crypto` (24.7 or later): X25519 + ML-KEM-768 wrap a fresh AES-256-GCM key, behind `SecretCipher`; only the runners decrypt ([record 0008](../development-plan/cross-cutting/decisions/0008-secrets-and-costs-of-users-bots.md)) |
@@ -103,6 +104,7 @@ random secret in the cookie `session`; the store holds its digest and Cognito's 
 (`SymmetricSecretCipher`). The guard `SignedIn` finds the session, checks its access token against the pool's published keys
 (`AccessTokenVerifier`), refreshes an expired one, and gives the handler `@CurrentUser()`. Cognito is behind `IdentityProvider`; the calls are proved by
 the client's secret, so the API has no key of AWS. A user's record is made at their first sign-in, found again by the provider's id (`subject`).
+A sign-in that needs the code of an authenticator app waits in the cookie `pending_sign_in`, sealed by the same cipher, and goes on at `POST /session/second-factor`. `AccountSecurity` holds the ways to sign in; a password added to a Google account changes `subject` in `PrismaUserRepository.ensure`, the only place that finds a record by its email.
 A signed-in person's own calls to the pool (a new email and its code, the password, the language of the emails) are behind `OwnIdentity` and made with the session's access token, which `Sessions.accessTokenOf` gives to the use case and no one else. The tests run against a stub of the pool, `packages/modules/test/support/accounts/cognito-stub.ts`. The pool itself is code in
 `deploy/terraform/identity`, for Terraform and OpenTofu ([guide](../operations/identity.md)); its test files run over mock providers in CI.
 

@@ -1,9 +1,16 @@
 import { Controller, Get, Inject, Logger, NotFoundException, Query, Redirect, Req, Res } from '@nestjs/common'
-import { BOT_LANGUAGE, GOOGLE_SIGN_IN_FAILED, type SignInMethods } from '@quaerentor/contracts'
+import { BOT_LANGUAGE, GOOGLE_NOTICE, type GoogleNotice, type SignInMethods } from '@quaerentor/contracts'
 import { z } from 'zod'
-import { GOOGLE_SIGN_IN, type GoogleSignIn, type StartedSignIn } from '../application/federated-sign-in.js'
-import type { CookieRequest } from './session-cookie.js'
-import { sessionCookieOf } from './session-cookie.js'
+import {
+  GOOGLE_SIGN_IN,
+  type GoogleSignIn,
+  type Linking,
+  LINKING,
+  type StartedSignIn
+} from '../application/federated-sign-in.js'
+import { IDENTITY_REFUSAL, IdentityRefused } from '../application/identity-provider.js'
+import { SESSIONS, type Sessions } from '../application/sessions.js'
+import { cookieOf, type CookieRequest, sessionCookieOf, sessionSecretOf } from './session-cookie.js'
 
 /** The cookie that keeps a sign-in with Google between the browser's going and its coming back: only the paths of that sign-in get it. */
 export const GOOGLE_FLOW_COOKIE = 'google_sign_in'
@@ -12,6 +19,9 @@ const FLOW_PATH = '/api/session/google'
 /** Ten minutes to choose an account at Google. */
 const FLOW_SECONDS = 600
 const FLOW_ATTRIBUTES = `Path=${FLOW_PATH}; HttpOnly; Secure; SameSite=Lax`
+
+/** The page that a linking begins on and goes back to. */
+const SECURITY_PAGE = '/app/settings/security'
 
 /** The cabinet, where a sign-in goes when it was not on its way to another page. */
 const CABINET = '/app'
@@ -31,7 +41,12 @@ const localPath = z
 
 const startQuery = z.object({
   locale: language.catch(BOT_LANGUAGE.Ukrainian),
-  next: localPath.optional().catch(undefined)
+  next: localPath.optional().catch(undefined),
+  /** Links Google to the signed-in account in place of signing in (task 12.17). */
+  link: z
+    .literal('true')
+    .transform(() => true)
+    .catch(false)
 })
 
 const flowSchema = z.object({
@@ -40,7 +55,10 @@ const flowSchema = z.object({
   locale: language,
   next: localPath.optional(),
   /** Whether the sign-in was begun again once, after Cognito's answer to an account it had just linked. */
-  retried: z.boolean()
+  retried: z.boolean(),
+  /** Whether it was begun again once, after the Google user that a password replaced, or that stood in the way of a linking, was deleted. */
+  cleared: z.boolean().default(false),
+  link: z.boolean().default(false)
 })
 
 type Flow = z.infer<typeof flowSchema>
@@ -65,9 +83,8 @@ const flowCookieOf = (flow: Flow): string =>
 
 const endedFlowCookie = `${GOOGLE_FLOW_COOKIE}=; Max-Age=0; ${FLOW_ATTRIBUTES}`
 
-function flowOf({ headers }: CookieRequest): Flow | null {
-  const header = headers['cookie']
-  const value = typeof header === 'string' ? cookieValue(header, GOOGLE_FLOW_COOKIE) : undefined
+function flowOf(request: CookieRequest): Flow | null {
+  const value = cookieOf(request, GOOGLE_FLOW_COOKIE)
   if (value === undefined) return null
   try {
     return flowSchema.parse(JSON.parse(Buffer.from(value, 'base64url').toString('utf8')))
@@ -76,19 +93,20 @@ function flowOf({ headers }: CookieRequest): Flow | null {
   }
 }
 
-const cookieValue = (header: string, name: string): string | undefined =>
-  header
-    .split(';')
-    .map((part) => part.trim())
-    .find((part) => part.startsWith(`${name}=`))
-    ?.slice(name.length + 1)
+/** The page that tells what came of a sign-in without a session, or of a linking. */
+const pageOf = (flow: Pick<Flow, 'locale' | 'link'> | null, notice: GoogleNotice): Redirection => ({
+  url: `/${flow?.locale ?? BOT_LANGUAGE.Ukrainian}${flow?.link === true ? SECURITY_PAGE : '/sign-in'}?notice=${notice}`
+})
 
 /** The sign-in with Google (the routes `getSignInMethods`, `startGoogleSignIn` and `finishGoogleSignIn`), which ends where a password's does. */
 @Controller('session')
 export class GoogleSignInController {
   private readonly logger = new Logger(GoogleSignInController.name)
 
-  constructor(@Inject(GOOGLE_SIGN_IN) private readonly google: GoogleSignIn) {}
+  constructor(
+    @Inject(GOOGLE_SIGN_IN) private readonly google: GoogleSignIn,
+    @Inject(SESSIONS) private readonly sessions: Pick<Sessions, 'userOf'>
+  ) {}
 
   @Get('methods')
   methods(): SignInMethods {
@@ -98,10 +116,11 @@ export class GoogleSignInController {
   @Get('google')
   @Redirect()
   start(@Query() query: unknown, @Res({ passthrough: true }) response: CookiesResponse): Redirection {
-    const { locale, next } = startQuery.parse(query ?? {})
+    const { locale, next, link } = startQuery.parse(query ?? {})
     const started = this.google.start()
     if (started === null) throw new NotFoundException('This environment has no sign-in with Google')
-    return this.send(started, { locale, ...(next !== undefined && { next }), retried: false }, response)
+    const flow = { locale, ...(next !== undefined && { next }), retried: false, cleared: false, link }
+    return this.send(started, flow, response)
   }
 
   @Get('google/callback')
@@ -113,32 +132,63 @@ export class GoogleSignInController {
   ): Promise<Redirection> {
     const flow = flowOf(request)
     const answer = callbackQuery.safeParse(query ?? {})
+    const ended = (page: Redirection): Redirection => {
+      response.setHeader('set-cookie', [endedFlowCookie])
+      return page
+    }
     const failed = (reason: string): Redirection => {
       this.logger.warn(`A sign-in with Google came back without a session: ${reason}`)
-      response.setHeader('set-cookie', [endedFlowCookie])
-      return { url: `/${flow?.locale ?? BOT_LANGUAGE.Ukrainian}/sign-in?notice=${GOOGLE_SIGN_IN_FAILED}` }
+      return ended(pageOf(flow, flow?.link === true ? GOOGLE_NOTICE.LinkFailed : GOOGLE_NOTICE.Failed))
     }
     if (flow === null) return failed('its cookie is not there')
     if (!answer.success || answer.data.state !== flow.state) return failed('its state is not the one it was sent with')
     const { code, error_description: error } = answer.data
     if (code === undefined) {
-      const started = error !== undefined && JUST_LINKED.test(error) && !flow.retried ? this.google.start() : null
-      if (started !== null) return this.send(started, { ...flow, retried: true }, response)
-      return failed(`the pool answered ${error ?? 'with no code'}`)
+      const justLinked = error !== undefined && JUST_LINKED.test(error) && !flow.retried
+      const again = justLinked ? this.again({ ...flow, retried: true }, response) : null
+      return again ?? failed(`the pool answered ${error ?? 'with no code'}`)
     }
     try {
-      const { secret, expiresAt, user } = await this.google.finish(
+      if (flow.link) {
+        const linking = await this.link(code, flow, request)
+        const again =
+          linking === LINKING.Again && !flow.cleared ? this.again({ ...flow, cleared: true }, response) : null
+        if (again !== null) return again
+        return ended(pageOf(flow, linking === LINKING.Linked ? GOOGLE_NOTICE.Linked : GOOGLE_NOTICE.OtherAccount))
+      }
+      const opened = await this.google.finish(
         code,
         flow.codeVerifier,
         flow.locale,
         request.headers['user-agent']?.toString()
       )
+      if (opened === null) {
+        const again = flow.cleared ? null : this.again({ ...flow, cleared: true }, response)
+        return again ?? failed('the Google user that a password replaced came back after it was deleted')
+      }
+      const { secret, expiresAt, user } = opened
       response.setHeader('set-cookie', [sessionCookieOf(secret, expiresAt), endedFlowCookie])
       // The person goes where they were going, in the language of their own account, as after a password
       return { url: `/${language.catch(flow.locale).parse(user.language)}${flow.next ?? CABINET}` }
     } catch (error) {
+      if (error instanceof IdentityRefused && error.reason === IDENTITY_REFUSAL.GoogleUnlinked) {
+        return ended(pageOf(flow, GOOGLE_NOTICE.Unlinked))
+      }
       return failed(String(error))
     }
+  }
+
+  /** Links Google to the account of the request's session, which the browser still has when it comes back. */
+  private async link(code: string, { codeVerifier }: Flow, request: CookieRequest): Promise<Linking> {
+    const user = await this.sessions.userOf(sessionSecretOf(request))
+    if (user === null) throw new Error('no one is signed in to link it to')
+    return this.google.link(code, codeVerifier, user)
+  }
+
+  /** The same sign-in from its beginning; nothing in an environment without Google. */
+  private again(flow: Flow, response: CookiesResponse): Redirection | null {
+    const started = this.google.start()
+    return started === null ? null : this.send(started, flow, response)
   }
 
   private send(

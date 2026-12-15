@@ -5,6 +5,7 @@ import { AccountCredentials } from '../../src/accounts/application/account-crede
 import type { AccountIdentities } from '../../src/accounts/application/account-identities.js'
 import type { AccessTokenVerifier } from '../../src/accounts/application/access-token-verifier.js'
 import type { IdentityProvider } from '../../src/accounts/application/identity-provider.js'
+import type { UserRepository } from '../../src/accounts/application/user-repository.js'
 import type { SessionRepository } from '../../src/accounts/application/session-repository.js'
 import { Sessions } from '../../src/accounts/application/sessions.js'
 import {
@@ -107,14 +108,22 @@ describe('the gate of the sign-up', () => {
   it('refuses a sign-up while the sign-up is closed, before the provider is asked', async () => {
     const signUp = jest.fn(() => Promise.resolve())
     const identities = { signUp } as unknown as AccountIdentities
-    const closed = new AccountCredentials(identities, { isOpen: () => Promise.resolve(false) })
+    const closed = new AccountCredentials(
+      identities,
+      { isOpen: () => Promise.resolve(false) },
+      { endOfEmail: () => Promise.resolve({ ended: 0, unrevoked: 0 }) }
+    )
 
     expect(await closed.isSignUpOpen()).toBe(false)
     await expect(closed.signUp({ email: 'a@example.com', password: 'p', language: 'en' })).rejects.toMatchObject({
       reason: 'sign_up_closed'
     })
     expect(signUp).not.toHaveBeenCalled()
-    await new AccountCredentials(identities, { isOpen: () => Promise.resolve(true) }).signUp({
+    await new AccountCredentials(
+      identities,
+      { isOpen: () => Promise.resolve(true) },
+      { endOfEmail: () => Promise.resolve({ ended: 0, unrevoked: 0 }) }
+    ).signUp({
       email: 'a@example.com',
       password: 'p',
       language: 'en'
@@ -135,7 +144,7 @@ describe('the first sign-in of a new person', () => {
         verifier: {} as AccessTokenVerifier,
         cipher: { encrypt: (value: string) => value, decrypt: (value: string) => value }
       },
-      { ensure: () => Promise.resolve(null), change: () => Promise.reject(new Error('unused')) },
+      { ensure: () => Promise.resolve(null) } as unknown as UserRepository,
       {} as SessionRepository,
       clock
     )

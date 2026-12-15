@@ -2,8 +2,10 @@ import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { EmailCard } from '@/components/settings/email-card'
 import { PasswordCard } from '@/components/settings/password-card'
+import { PasswordlessCard } from '@/components/settings/passwordless-card'
 import { PreferencesCard } from '@/components/settings/preferences-card'
 import { ProfileCard } from '@/components/settings/profile-card'
+import { hasPassword } from '@/lib/security/read-security'
 import { AREA_PATH } from '@/lib/session/areas'
 import { requireAccount } from '@/lib/session/guards'
 import { timeZoneChoices } from '@/lib/settings/time-zones'
@@ -17,12 +19,19 @@ function SettingsTitle(): JSX.Element {
 export default async function SettingsPage({ params }: { params: Promise<{ locale: string }> }): Promise<JSX.Element> {
   const { locale } = await params
   const account = await requireAccount(locale, AREA_PATH.Cabinet)
+  const password = await hasPassword()
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <SettingsTitle />
       <ProfileCard name={account.name} email={account.email} avatarUrl={account.avatarUrl} />
-      <EmailCard email={account.email} />
-      <PasswordCard />
+      {password ? (
+        <>
+          <EmailCard email={account.email} />
+          <PasswordCard />
+        </>
+      ) : (
+        <PasswordlessCard email={account.email} />
+      )}
       <PreferencesCard
         language={account.language}
         timeZone={account.timeZone}

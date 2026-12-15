@@ -3,13 +3,21 @@ import { SecretRefused, type Clock, type SecretCipher, type SecretPlace } from '
 import { deviceName, isLastUseStale, sessionEnd } from '../domain/session.js'
 import type { User } from '../domain/user.js'
 import type { AccessTokenVerifier } from './access-token-verifier.js'
-import type { AccessTokens } from './access-tokens.js'
+import type { AccessTokens, EndedSessions, SessionEnding } from './access-tokens.js'
 import type { AccountIdentities } from './account-identities.js'
 import type { FederatedSignIn } from './federated-identity.js'
-import { type Identification, IDENTITY_REFUSAL, IdentityRefused, type IdentityProvider } from './identity-provider.js'
+import {
+  type Identification,
+  IDENTITY_REFUSAL,
+  type IdentityProvider,
+  IdentityRefused,
+  type SecondFactorChallenge,
+  SecondFactorNeeded
+} from './identity-provider.js'
 import type { OwnIdentity } from './own-identity.js'
 import type { SessionOfUser, SessionRepository, StoredSession } from './session-repository.js'
 import type { UserRepository } from './user-repository.js'
+import { z } from 'zod'
 
 /** The token of `Sessions` among the providers. */
 export const SESSIONS = Symbol('Sessions')
@@ -33,6 +41,16 @@ export interface Identity {
 /** What the sessions need of the identity: the flows of sign-up and of the password are not theirs. */
 export type SessionIdentity = Pick<Identity, 'provider' | 'verifier' | 'cipher'>
 
+/** A session of a user as their settings list it (task 12.17). */
+export interface ActiveSession {
+  readonly id: string
+  readonly device: string
+  readonly createdAt: Date
+  readonly lastUsedAt: Date
+  /** Whether it is the session of the request that asks. */
+  readonly current: boolean
+}
+
 /** A session just opened: the secret its cookie holds, told once and kept only as a digest. */
 export interface OpenedSession {
   readonly secret: string
@@ -40,7 +58,25 @@ export interface OpenedSession {
   readonly user: User
 }
 
+/** What a sign-in was made with. */
+export const SIGN_IN_WITH = { Password: 'password', Google: 'google' } as const
+
+export type SignInWith = (typeof SIGN_IN_WITH)[keyof typeof SIGN_IN_WITH]
+
+/** A sign-in that waits for the code of the authenticator app: what the browser keeps of it, which only the API can read. */
+export class SignInPending extends Error {
+  constructor(readonly sealed: string) {
+    super('The sign-in waits for the code of the authenticator app')
+    this.name = 'SignInPending'
+  }
+}
+
 const SECRET_BYTES = 32
+
+/** The place of a waiting sign-in among the sealed values: it is in no table, and opens as nothing else. */
+const CHALLENGE_PLACE: SecretPlace = { table: 'sessions', rowId: 'pending', field: 'second_factor' }
+
+const challengeSchema = z.object({ username: z.string(), session: z.string() })
 
 const digestOf = (secret: string): string => createHash('sha256').update(secret).digest('hex')
 
@@ -53,7 +89,7 @@ const placeOf = (sessionId: string, field: TokenField): SecretPlace => ({ table:
  * encrypted. A request is let through while its session is there and the provider's access token proves its user; an expired one is
  * refreshed on the way.
  */
-export class Sessions implements AccessTokens {
+export class Sessions implements AccessTokens, SessionEnding {
   constructor(
     private readonly identity: SessionIdentity,
     private readonly users: UserRepository,
@@ -61,16 +97,44 @@ export class Sessions implements AccessTokens {
     private readonly clock: Clock
   ) {}
 
-  /** Opens a session for an email and its password, and makes the user's record at their first one. Throws an `IdentityRefused`. */
+  /**
+   * Opens a session for an email and its password, and makes the user's record at their first one. Throws an `IdentityRefused`, or a
+   * `SignInPending` when the person has an authenticator app.
+   */
   async signIn(email: string, password: string, userAgent: string | undefined): Promise<OpenedSession> {
-    return this.open(await this.identity.provider.signIn(email, password), userAgent)
+    const identification = await this.identity.provider.signIn(email, password).catch((error: unknown) => {
+      if (error instanceof SecondFactorNeeded) throw new SignInPending(this.sealChallenge(error.challenge))
+      throw error
+    })
+    return this.open(identification, userAgent)
   }
 
-  /** Opens a session for a sign-in the provider proved, by a password or by Google, and makes the user's record at their first one. */
-  async open({ tokens, person }: Identification, userAgent: string | undefined): Promise<OpenedSession> {
+  /** Opens the session of a sign-in that waited for the code of the authenticator app. Throws an `IdentityRefused`. */
+  async completeSignIn(
+    sealed: string | undefined,
+    code: string,
+    userAgent: string | undefined
+  ): Promise<OpenedSession> {
+    return this.open(await this.identity.provider.answerSecondFactor(this.unsealChallenge(sealed), code), userAgent)
+  }
+
+  /**
+   * Opens a session for a sign-in the provider proved, by a password or by Google, and makes the user's record at their first one. A
+   * sign-in with Google of an account that has Google turned off is refused, and its tokens end at once.
+   */
+  async open(
+    { tokens, person }: Identification,
+    userAgent: string | undefined,
+    signedInWith: SignInWith = SIGN_IN_WITH.Password
+  ): Promise<OpenedSession> {
     const now = this.clock.now()
     const user = await this.users.ensure(person, now)
     if (user === null) throw new IdentityRefused(IDENTITY_REFUSAL.SignUpClosed)
+    if (signedInWith === SIGN_IN_WITH.Google && user.googleOff) {
+      // The refusal holds even when the provider does not answer: the tokens go no further than here, and no one else has them
+      await this.identity.provider.revoke(tokens.refreshToken).catch(() => undefined)
+      throw new IdentityRefused(IDENTITY_REFUSAL.GoogleUnlinked)
+    }
     const id = randomUUID()
     const secret = randomBytes(SECRET_BYTES).toString('base64url')
     const expiresAt = sessionEnd(now)
@@ -117,6 +181,53 @@ export class Sessions implements AccessTokens {
     if (refreshToken !== null) await this.identity.provider.revoke(refreshToken)
   }
 
+  /** The sessions of the request's user that have not ended, the request's own marked. */
+  async list(secret: string | undefined, userId: string): Promise<ActiveSession[]> {
+    const current = await this.find(secret)
+    const sessions = await this.sessions.listOf(userId, this.clock.now())
+    return sessions.map(({ id, device, createdAt, lastUsedAt }) => ({
+      id,
+      device,
+      createdAt,
+      lastUsedAt,
+      current: id === current?.session.id
+    }))
+  }
+
+  /** Ends sessions of a user here and then their tokens at the provider: those of `ids`, or every one. */
+  async end(userId: string, ids?: readonly string[]): Promise<EndedSessions> {
+    return this.revoked(await this.sessions.endOf(userId, ids))
+  }
+
+  /** Ends every session of a user but the request's own: after the password is changed (task 12.17). */
+  async endOthers(secret: string | undefined, userId: string): Promise<EndedSessions> {
+    const current = await this.find(secret)
+    const others = (await this.sessions.listOf(userId, this.clock.now()))
+      .map(({ id }) => id)
+      .filter((id) => id !== current?.session.id)
+    return others.length === 0 ? { ended: 0, unrevoked: 0 } : this.end(userId, others)
+  }
+
+  /** Ends every session of the account of an email: after its password is reset, whoever held them (task 12.17). */
+  async endOfEmail(email: string): Promise<EndedSessions> {
+    return this.revoked(await this.sessions.endOfEmail(email))
+  }
+
+  /** Revokes the refresh tokens of sessions ended here, each on its own, and counts those the provider did not take. */
+  private async revoked(ended: readonly StoredSession[]): Promise<EndedSessions> {
+    const outcomes = await Promise.all(
+      ended.map(async (session) => {
+        const refreshToken = this.unseal(session, 'refresh_token')
+        if (refreshToken === null) return true
+        return this.identity.provider.revoke(refreshToken).then(
+          () => true,
+          () => false
+        )
+      })
+    )
+    return { ended: ended.length, unrevoked: outcomes.filter((revoked) => !revoked).length }
+  }
+
   private find(secret: string | undefined): Promise<SessionOfUser | null> {
     return secret === undefined ? Promise.resolve(null) : this.sessions.find(digestOf(secret))
   }
@@ -146,6 +257,19 @@ export class Sessions implements AccessTokens {
       // A refused refresh token is the end of the session; too many requests at once is not
       if (error instanceof IdentityRefused && error.reason === IDENTITY_REFUSAL.Credentials) return false
       throw error
+    }
+  }
+
+  private sealChallenge({ username, session }: SecondFactorChallenge): string {
+    return this.identity.cipher.encrypt(JSON.stringify({ username, session }), CHALLENGE_PLACE)
+  }
+
+  private unsealChallenge(sealed: string | undefined): SecondFactorChallenge {
+    try {
+      return challengeSchema.parse(JSON.parse(this.identity.cipher.decrypt(sealed ?? '', CHALLENGE_PLACE)))
+    } catch {
+      // No waiting sign-in came with the request, or one that this API did not seal
+      throw new IdentityRefused(IDENTITY_REFUSAL.SignInExpired)
     }
   }
 

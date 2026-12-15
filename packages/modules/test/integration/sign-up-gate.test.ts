@@ -4,10 +4,14 @@ import { createDatabase, migrateDatabase, type Database } from '../../src/databa
 import { createTestDatabase } from './support/test-database.js'
 
 const at = new Date('2026-12-15T10:00:00Z')
-const person = (name: string): { subject: string; email: string; language: null } => ({
+const person = (
+  name: string
+): { subject: string; email: string; language: null; emailConfirmed: true; googleOnly: false } => ({
   subject: name,
   email: `${name}@example.com`,
-  language: null
+  language: null,
+  emailConfirmed: true,
+  googleOnly: false
 })
 
 describe('the gate of the sign-up in the store', () => {

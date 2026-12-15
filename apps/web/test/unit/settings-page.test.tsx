@@ -7,6 +7,9 @@ import { renderIn } from './render'
 
 const mockSession = jest.fn<Promise<Account | null>, []>()
 
+const mockHasPassword = jest.fn<Promise<boolean>, []>()
+
+jest.mock('../../src/lib/security/read-security', () => ({ hasPassword: () => mockHasPassword() }))
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
 jest.mock('next/navigation', () => ({
   usePathname: () => '/en/app/settings',
@@ -31,6 +34,7 @@ const params = (locale: string): Promise<{ locale: string }> => Promise.resolve(
 
 beforeEach(() => {
   mockSession.mockResolvedValue(ann)
+  mockHasPassword.mockResolvedValue(true)
 })
 
 describe('the settings page', () => {
@@ -50,6 +54,19 @@ describe('the settings page', () => {
     expect([...zone.options].map((option) => option.value)).not.toContain('Europe/Kiev')
   })
 
+  it('sends a person who signs in with Google only to the security page for what needs a password', async () => {
+    mockHasPassword.mockResolvedValue(false)
+    renderIn('en', await SettingsPage({ params: params('en') }))
+
+    const card = screen.getByRole('region', { name: 'Email and password' })
+    expect(card).toHaveTextContent('Your email: ann@example.com')
+    expect(within(card).getByRole('link', { name: 'Add a password' })).toHaveAttribute(
+      'href',
+      '/en/app/settings/security'
+    )
+    expect(screen.queryByRole('region', { name: 'Password' })).not.toBeInTheDocument()
+  })
+
   it('sends a visitor with no session to the sign-in page, which brings them back', async () => {
     mockSession.mockResolvedValue(null)
 
@@ -67,7 +84,8 @@ describe('the sidebar of each area', () => {
     ).toEqual([
       ['Overview', '/en/app'],
       ['Bots', '/en/app/bots'],
-      ['Settings', '/en/app/settings']
+      ['Settings', '/en/app/settings'],
+      ['Security', '/en/app/settings/security']
     ])
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
     unmount()

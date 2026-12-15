@@ -6,7 +6,20 @@ import { z } from 'zod'
 /** The ways of signing in besides an email and its password that this environment has; the account pages show a button for each one on. */
 export const signInMethodsSchema = z.object({ google: z.boolean() })
 
-/** What the sign-in page tells a person whom a sign-in with Google brought back without a session; the address holds this word only. */
-export const GOOGLE_SIGN_IN_FAILED = 'google-failed'
+/** What a page tells a person whom Google brought back, in its address: the word only, never a person's data. */
+export const GOOGLE_NOTICE = {
+  /** The sign-in page: no session came of it. */
+  Failed: 'google-failed',
+  /** The sign-in page: the account has Google turned off, so its password signs it in (task 12.17). */
+  Unlinked: 'google-unlinked',
+  /** The security page: Google signs the account in now. */
+  Linked: 'google-linked',
+  /** The security page: the Google account chosen has another email, or is another user. */
+  OtherAccount: 'google-other-account',
+  /** The security page: nothing came of it, and nothing changed. */
+  LinkFailed: 'google-link-failed'
+} as const
+
+export type GoogleNotice = (typeof GOOGLE_NOTICE)[keyof typeof GOOGLE_NOTICE]
 
 export type SignInMethods = z.infer<typeof signInMethodsSchema>

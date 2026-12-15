@@ -13,6 +13,11 @@ export interface NewAccount {
 export interface AccountIdentities {
   /** Makes the account and sends the code that confirms its email. */
   signUp(account: NewAccount): Promise<void>
+  /**
+   * Gives a password to a person whom only Google signs in (task 12.17), proved by their own access token: the provider makes a user of the
+   * same email with the password, its email confirmed without a code. The Google user stays beside it until the person deletes it.
+   */
+  addPassword(account: NewAccount, accessToken: string): Promise<void>
   confirmSignUp(email: string, code: string): Promise<void>
   /** Sends a new code of the confirmation; it ends alike for an unknown person and for one who is confirmed already. */
   resendConfirmation(email: string): Promise<void>

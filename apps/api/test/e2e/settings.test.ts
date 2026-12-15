@@ -17,6 +17,8 @@ import { signedIn, stubIdentity } from '../support/signed-in.js'
 
 const PASSWORD = 'correct horse battery staple'
 const NEW_PASSWORD = 'a much newer password'
+/** The password the stub gives the people a test adds without one. */
+const STUB_PASSWORD = 'a-good-password'
 const WRONG_CODE = '654321'
 const AVATAR_PATH = /^\/api\/files\/avatars\/[0-9a-f-]{36}\.jpg$/
 
@@ -179,7 +181,9 @@ describe('the profile and the settings through the API', () => {
   it('changes the email by the code the pool sends, and keeps the old one until then', async () => {
     const { cookie, email } = await person('before@example.com')
 
-    expect(await call('POST', '/account/email', cookie, { email: ' After@Example.com ' })).toMatchObject({
+    expect(
+      await call('POST', '/account/email', cookie, { email: ' After@Example.com ', password: STUB_PASSWORD })
+    ).toMatchObject({
       status: 200,
       body: { sent: true }
     })
@@ -211,16 +215,17 @@ describe('the profile and the settings through the API', () => {
     const { cookie } = await person('mine@example.com')
     cognito.add({ email: 'taken@example.com' })
 
-    expect(codeOf(await call('POST', '/account/email', cookie, { email: 'taken@example.com' }))).toEqual([
-      409,
-      'email_taken'
-    ])
-    expect(codeOf(await call('POST', '/account/email', cookie, { email: 'not an email' }))).toEqual([
-      400,
-      'validation_failed'
-    ])
+    expect(
+      codeOf(await call('POST', '/account/email', cookie, { email: 'new@example.com', password: 'a guess' }))
+    ).toEqual([422, 'current_password_refused'])
+    expect(
+      codeOf(await call('POST', '/account/email', cookie, { email: 'taken@example.com', password: STUB_PASSWORD }))
+    ).toEqual([409, 'email_taken'])
+    expect(
+      codeOf(await call('POST', '/account/email', cookie, { email: 'not an email', password: STUB_PASSWORD }))
+    ).toEqual([400, 'validation_failed'])
 
-    await call('POST', '/account/email', cookie, { email: 'later@example.com' })
+    await call('POST', '/account/email', cookie, { email: 'later@example.com', password: STUB_PASSWORD })
     cognito.add({ email: 'later@example.com' })
     expect(codeOf(await call('POST', '/account/email/confirm', cookie, { code: STUB_CODE }))).toEqual([
       409,
@@ -229,10 +234,9 @@ describe('the profile and the settings through the API', () => {
     expect(accountOf(await call('GET', '/account', cookie)).email).toBe('mine@example.com')
 
     cognito.failing = 'LimitExceededException'
-    expect(codeOf(await call('POST', '/account/email', cookie, { email: 'x@example.com' }))).toEqual([
-      429,
-      'too_many_attempts'
-    ])
+    expect(
+      codeOf(await call('POST', '/account/email', cookie, { email: 'x@example.com', password: STUB_PASSWORD }))
+    ).toEqual([429, 'too_many_attempts'])
     cognito.failing = 'ResourceNotFoundException'
     expect(codeOf(await call('POST', '/account/email/confirm', cookie, { code: STUB_CODE }))).toEqual([
       503,

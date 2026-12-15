@@ -57,6 +57,17 @@ describe('the account flows of Cognito', () => {
     cognito.preSignUp = null
   })
 
+  it("checks an account's password without leaving a session open, and takes a wrong one or an unknown email as no", async () => {
+    cognito.add({ email: 'pat@example.com', password: PASSWORD })
+
+    expect(await provider.checkPassword('Pat@example.com', PASSWORD)).toBe(true)
+    expect(cognito.calls).toEqual(['InitiateAuth', 'RevokeToken'])
+    expect(await provider.checkPassword('pat@example.com', 'a guess')).toBe(false)
+    expect(await provider.checkPassword('nobody@example.com', PASSWORD)).toBe(false)
+    cognito.failing = 'InternalErrorException'
+    await expect(provider.checkPassword('pat@example.com', PASSWORD)).rejects.toThrow(IdentityUnavailable)
+  })
+
   it('refuses an email that has an account, by any case, and a password under the policy', async () => {
     cognito.add({ email: 'bob@example.com' })
 
@@ -125,6 +136,23 @@ describe('the account flows of Cognito', () => {
 
     await expect(provider.signIn(ann.email, 'the old password')).rejects.toMatchObject({ reason: 'credentials' })
     await expect(provider.signIn(ann.email, PASSWORD)).resolves.toBeDefined()
+  })
+
+  it('gives a password with the proof of a Google user, which only the trigger is told', async () => {
+    const told: unknown[] = []
+    cognito.preSignUp = (event) => {
+      told.push(event.request.clientMetadata)
+      event.response.autoConfirmUser = true
+      event.response.autoVerifyEmail = true
+      return Promise.resolve()
+    }
+
+    await accounts.addPassword({ email: 'gus@example.com', password: PASSWORD, language: 'uk' }, 'the-token')
+    await accounts.signUp({ email: 'hob@example.com', password: PASSWORD, language: 'uk' })
+    cognito.preSignUp = null
+
+    expect(told).toEqual([{ google_access_token: 'the-token' }, undefined])
+    await expect(provider.signIn('gus@example.com', PASSWORD)).resolves.toBeDefined()
   })
 
   it("is refused by the pool when the secret of the client is not the pool's", async () => {

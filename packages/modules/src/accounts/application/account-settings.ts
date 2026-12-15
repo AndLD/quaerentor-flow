@@ -2,8 +2,9 @@ import { AVATAR_CONTENT_TYPE, type UpdateAccount } from '@quaerentor/contracts'
 import { randomUUID } from 'node:crypto'
 import { avatarBytesOf, avatarKeyOf, avatarKeyOfName } from './avatar.js'
 import type { User } from '../domain/user.js'
-import { type AccessTokens, SessionEnded } from './access-tokens.js'
+import { type AccessTokens, type EndedSessions, type SessionEnding, tokenOf } from './access-tokens.js'
 import type { FileStorage } from './file-storage.js'
+import { IDENTITY_REFUSAL, type IdentityProvider, IdentityRefused } from './identity-provider.js'
 import type { OwnIdentity } from './own-identity.js'
 import type { UserRepository } from './user-repository.js'
 
@@ -30,16 +31,17 @@ export interface Caller {
 export class AccountSettings {
   constructor(
     private readonly users: UserRepository,
-    private readonly sessions: AccessTokens,
+    private readonly sessions: AccessTokens & Pick<SessionEnding, 'endOthers'>,
     private readonly identity: OwnIdentity,
     private readonly files: FileStorage,
-    private readonly warnings: Warnings
+    private readonly warnings: Warnings,
+    private readonly passwords: Pick<IdentityProvider, 'checkPassword'>
   ) {}
 
   async update({ user, secret }: Caller, { name, language, timeZone }: UpdateAccount): Promise<User> {
     // The provider's own value is the one its emails follow: it is written when the language changes
     if (language !== undefined && language !== user.language) {
-      await this.identity.setLanguage(await this.tokenOf(secret), language)
+      await this.identity.setLanguage(await tokenOf(this.sessions, secret), language)
     }
     return this.users.change(user.id, {
       ...(name !== undefined && { name: name === '' ? null : name }),
@@ -48,18 +50,28 @@ export class AccountSettings {
     })
   }
 
-  async requestEmailChange({ secret }: Caller, email: string): Promise<void> {
-    await this.identity.requestEmailChange(await this.tokenOf(secret), email)
+  /**
+   * Sends a code to a new email once the account's password is given (task 12.17): a session left open on another's device must not be
+   * enough to take the account. An account with no password (signed up with Google) has its email from Google, and is refused.
+   */
+  async requestEmailChange({ user, secret }: Caller, email: string, password: string): Promise<void> {
+    const token = await tokenOf(this.sessions, secret)
+    if (user.email === null || !(await this.passwords.checkPassword(user.email, password))) {
+      throw new IdentityRefused(IDENTITY_REFUSAL.CurrentPasswordRefused)
+    }
+    await this.identity.requestEmailChange(token, email)
   }
 
   /** The email in the store is the one the provider has after the code, which is not always the one that was asked for. */
   async confirmEmailChange({ user, secret }: Caller, code: string): Promise<User> {
-    const email = await this.identity.confirmEmailChange(await this.tokenOf(secret), code)
+    const email = await this.identity.confirmEmailChange(await tokenOf(this.sessions, secret), code)
     return this.users.change(user.id, { email })
   }
 
-  async changePassword({ secret }: Caller, currentPassword: string, newPassword: string): Promise<void> {
-    await this.identity.changePassword(await this.tokenOf(secret), currentPassword, newPassword)
+  /** Changes the password, and then ends every other session of the account, which the provider does not do (task 12.17). */
+  async changePassword({ user, secret }: Caller, currentPassword: string, newPassword: string): Promise<EndedSessions> {
+    await this.identity.changePassword(await tokenOf(this.sessions, secret), currentPassword, newPassword)
+    return this.sessions.endOthers(secret, user.id)
   }
 
   /** Keeps the picture under a new key, writes the key, and then deletes the file of the avatar before; a new key each time, so a cache never shows the old one. */
@@ -83,12 +95,6 @@ export class AccountSettings {
   async avatar(name: string): Promise<Uint8Array | null> {
     const key = avatarKeyOfName(name)
     return key === null ? null : this.files.get(key)
-  }
-
-  private async tokenOf(secret: string | undefined): Promise<string> {
-    const token = await this.sessions.accessTokenOf(secret)
-    if (token === null) throw new SessionEnded()
-    return token
   }
 
   /** A file that stays costs a few kilobytes; a failure to delete it must not undo what the person did. */

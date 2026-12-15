@@ -17,6 +17,12 @@ model User {
   plan          String             @default("free")
   /// active, or waiting on the waiting list for an admin's approval (task 12.16)
   access        String             @default("active")
+  /// Whether only Google signs the user in: `subject` is then a Google user of the identity provider (task 12.17)
+  googleOnly    Boolean            @default(false) @map("google_only")
+  /// Whether the user turned Google off for the account; the link stays at the identity provider, and the service refuses the sign-in
+  googleOff     Boolean            @default(false) @map("google_off")
+  /// The Google user that `subject` was before the user added a password; none for everyone else
+  formerSubject String?            @unique @map("former_subject")
   createdAt     DateTime           @map("created_at") @db.Timestamptz(3)
   sessions      Session[]
   bots          Bot[]

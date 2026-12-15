@@ -1,8 +1,9 @@
 'use client'
 
-import { API_ERROR_CODE, signInSchema } from '@quaerentor/contracts'
+import { type Account, API_ERROR_CODE, signInSchema } from '@quaerentor/contracts'
 import { useLocale, useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { LOCALES } from '@/i18n/locales'
 import { Link, useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
@@ -15,10 +16,17 @@ import { AccountCard } from './account-card'
 import { FormFailure } from './form-failure'
 import { FormStatus } from './form-status'
 import { GoogleButton } from './google-button'
+import { SecondFactorForm } from './second-factor-form'
 import { SubmitButton } from './submit-button'
 import { TextField } from './text-field'
 
-/** The sign-in. A person who has not confirmed their email gets a new code and goes to confirm it. */
+/** Where the sign-in is: at the password, at the code of the authenticator app, or at the password again after the wait for the code ended. */
+type Step = 'password' | 'code' | 'expired'
+
+/**
+ * The sign-in. A person who has not confirmed their email gets a new code and goes to confirm it, and one with an authenticator app gives its
+ * code after the password.
+ */
 export function SignInForm({
   next,
   notice,
@@ -34,23 +42,60 @@ export function SignInForm({
   const router = useRouter()
   const [api] = useState(() => createApiClient())
   const [email, setEmail] = useRememberedEmail()
+  const [step, setStep] = useState<Step>('password')
+
+  // The person goes where they were going, in the language of their own account
+  const enter = (account: Pick<Account, 'language'>): void => {
+    router.replace(next ?? AREA_PATH.Cabinet, {
+      locale: LOCALES.find((known) => known === account.language) ?? locale
+    })
+  }
 
   const form = useApiForm({
     schema: signInSchema,
     send: (body) => api.POST('/session', { body }),
-    // The person goes where they were going, in the language of their own account
     onSuccess: (_body, account) => {
-      router.replace(next ?? AREA_PATH.Cabinet, {
-        locale: LOCALES.find((known) => known === account.language) ?? locale
-      })
+      enter(account)
     },
     onRefused: async (failure, body) => {
+      if (failure === API_ERROR_CODE.SecondFactorNeeded) {
+        setStep('code')
+        return true
+      }
+      setStep('password')
       if (failure !== API_ERROR_CODE.EmailNotConfirmed) return false
       await api.POST('/sign-up/resend', { body: { email: body.email } })
       router.push('/confirm-email')
       return true
     }
   })
+
+  if (step === 'code') {
+    return (
+      <AccountCard
+        title={t('codeTitle')}
+        lead={t('codeLead')}
+        footer={
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              setStep('password')
+            }}
+          >
+            {t('codeBack')}
+          </Button>
+        }
+      >
+        <SecondFactorForm
+          onSignedIn={enter}
+          onExpired={() => {
+            setStep('expired')
+          }}
+        />
+      </AccountCard>
+    )
+  }
 
   return (
     <AccountCard
@@ -69,20 +114,15 @@ export function SignInForm({
         </>
       }
     >
-      {notice === NOTICE.GoogleFailed && (
+      {(notice === NOTICE.GoogleFailed || notice === NOTICE.GoogleUnlinked) && (
         <p role="alert" className="mb-4 text-sm text-destructive">
-          {t('googleFailed')}
+          {t(notice === NOTICE.GoogleFailed ? 'googleFailed' : 'googleUnlinked')}
         </p>
       )}
       {google && <GoogleButton next={next} />}
       <form noValidate onSubmit={form.submit(valuesOf)} className="grid gap-4">
-        <FormStatus
-          text={
-            notice === null || notice === NOTICE.GoogleFailed
-              ? null
-              : t(notice === NOTICE.EmailConfirmed ? 'confirmed' : 'passwordChanged')
-          }
-        />
+        <FormStatus text={notice === NOTICE.EmailConfirmed ? t('confirmed') : null} />
+        <FormStatus text={notice === NOTICE.PasswordChanged ? t('passwordChanged') : null} />
         <TextField
           name="email"
           type="email"
@@ -101,7 +141,7 @@ export function SignInForm({
           label={fields('password.label')}
           error={form.invalid.includes('password') ? fields('password.error') : undefined}
         />
-        <FormFailure failure={form.failure} />
+        <FormFailure failure={form.failure ?? (step === 'expired' ? API_ERROR_CODE.SignInExpired : null)} />
         <SubmitButton pending={form.pending} label={t('submit')} pendingLabel={t('pending')} />
       </form>
     </AccountCard>

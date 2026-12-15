@@ -1,4 +1,4 @@
-import type { OwnIdentity } from '../../../src/accounts/application/own-identity.js'
+import type { IdentityMethods, OwnIdentity } from '../../../src/accounts/application/own-identity.js'
 
 /** What a signed-in person asks of their own account, written down; fails as the test says. */
 export class FakeOwnIdentity implements OwnIdentity {
@@ -6,6 +6,8 @@ export class FakeOwnIdentity implements OwnIdentity {
   readonly calls: string[] = []
   /** The email the provider has after a confirmation. */
   confirmedEmail = 'new@example.com'
+  /** How the provider signs the person in. */
+  methods: IdentityMethods = { password: true, google: false, authenticator: false }
   /** What the next call fails with. */
   failure: Error | null = null
 
@@ -23,6 +25,26 @@ export class FakeOwnIdentity implements OwnIdentity {
 
   changePassword(accessToken: string, currentPassword: string, newPassword: string): Promise<void> {
     return this.take(`changePassword ${accessToken} ${currentPassword} ${newPassword}`, undefined)
+  }
+
+  methodsOf(accessToken: string): Promise<IdentityMethods> {
+    return this.take(`methodsOf ${accessToken}`, this.methods)
+  }
+
+  startAuthenticator(accessToken: string): Promise<string> {
+    return this.take(`startAuthenticator ${accessToken}`, 'THESECRET')
+  }
+
+  confirmAuthenticator(accessToken: string, code: string): Promise<void> {
+    return this.take(`confirmAuthenticator ${accessToken} ${code}`, undefined)
+  }
+
+  turnOffAuthenticator(accessToken: string): Promise<void> {
+    return this.take(`turnOffAuthenticator ${accessToken}`, undefined)
+  }
+
+  deleteIdentity(accessToken: string): Promise<void> {
+    return this.take(`deleteIdentity ${accessToken}`, undefined)
   }
 
   private take<Answer>(call: string, answer: Answer): Promise<Answer> {

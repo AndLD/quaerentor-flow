@@ -1,3 +1,4 @@
+import type { EndedSessions, SessionEnding } from './access-tokens.js'
 import type { AccountIdentities, NewAccount } from './account-identities.js'
 import { IDENTITY_REFUSAL, IdentityRefused } from './identity-provider.js'
 import type { SignUpGate } from './sign-up-gate.js'
@@ -12,7 +13,8 @@ export const ACCOUNT_CREDENTIALS = Symbol('AccountCredentials')
 export class AccountCredentials {
   constructor(
     private readonly identities: AccountIdentities,
-    private readonly gate: Pick<SignUpGate, 'isOpen'>
+    private readonly gate: Pick<SignUpGate, 'isOpen'>,
+    private readonly sessions: Pick<SessionEnding, 'endOfEmail'>
   ) {}
 
   /** Whether a new person may sign up now. */
@@ -38,7 +40,9 @@ export class AccountCredentials {
     return this.identities.forgotPassword(email)
   }
 
-  resetPassword(email: string, code: string, password: string): Promise<void> {
-    return this.identities.resetPassword(email, code, password)
+  /** Sets a new password by the code of the reset, and then ends every session of the account: whoever held one is out (task 12.17). */
+  async resetPassword(email: string, code: string, password: string): Promise<EndedSessions> {
+    await this.identities.resetPassword(email, code, password)
+    return this.sessions.endOfEmail(email)
   }
 }

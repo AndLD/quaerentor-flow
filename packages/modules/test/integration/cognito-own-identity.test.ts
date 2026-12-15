@@ -2,7 +2,7 @@ import { IdentityUnavailable } from '../../src/accounts/application/identity-pro
 import { CognitoIdentityProvider } from '../../src/accounts/infrastructure/cognito-identity-provider.js'
 import { CognitoOwnIdentity } from '../../src/accounts/infrastructure/cognito-own-identity.js'
 import { CognitoTokenVerifier } from '../../src/accounts/infrastructure/cognito-token-verifier.js'
-import { CognitoStub, STUB_CODE } from '../support/accounts/cognito-stub.js'
+import { CognitoStub, STUB_AUTHENTICATOR_CODE, STUB_CODE } from '../support/accounts/cognito-stub.js'
 
 const NEW_PASSWORD = 'a password of ten and more'
 
@@ -116,5 +116,42 @@ describe("a signed-in person's own calls to Cognito", () => {
     await expect(own.changePassword(token, 'a', NEW_PASSWORD)).rejects.toMatchObject({ reason: 'too_many_attempts' })
     cognito.failing = 'ResourceNotFoundException'
     await expect(own.setLanguage(token, 'en')).rejects.toThrow(IdentityUnavailable)
+  })
+
+  it('tells how the pool signs a person in, with the accounts of Google linked to them', async () => {
+    const plain = cognito.add({ email: 'ida@example.com' })
+    const linked = cognito.add({ email: 'jan@example.com', linkedGoogleIds: ['1'], authenticator: 'on' })
+    const google = cognito.add({ email: 'kim@example.com', googleId: '2' })
+    const methodsOf = (person: typeof plain): Promise<unknown> => own.methodsOf(cognito.accessTokenOf(person))
+
+    expect(await methodsOf(plain)).toEqual({ password: true, google: false, authenticator: false })
+    expect(await methodsOf(linked)).toEqual({ password: true, google: true, authenticator: true })
+    expect(await methodsOf(google)).toEqual({ password: false, google: true, authenticator: false })
+    cognito.failing = 'TooManyRequestsException'
+    await expect(methodsOf(plain)).rejects.toMatchObject({ reason: 'too_many_attempts' })
+  })
+
+  it('asks for an authenticator app only once its first code was right, and no longer when it is turned off', async () => {
+    const leo = cognito.add({ email: 'leo@example.com' })
+    const token = cognito.accessTokenOf(leo)
+    const signIn = (): Promise<unknown> => provider.signIn(leo.email, leo.password)
+
+    expect(await own.startAuthenticator(token)).toMatch(/^[A-Z2-7]+$/)
+    await expect(own.confirmAuthenticator(token, '000000')).rejects.toMatchObject({ reason: 'code_refused' })
+    await expect(signIn()).resolves.toBeDefined()
+    await own.confirmAuthenticator(token, STUB_AUTHENTICATOR_CODE)
+    await expect(signIn()).rejects.toThrow('needs the code of the authenticator app')
+    await own.turnOffAuthenticator(token)
+    await expect(signIn()).resolves.toBeDefined()
+  })
+
+  it("deletes the person's own user, whose token is then of no one", async () => {
+    const may = cognito.add({ email: 'may@example.com' })
+    const token = cognito.accessTokenOf(may)
+
+    await own.deleteIdentity(token)
+
+    await expect(provider.signIn(may.email, may.password)).rejects.toMatchObject({ reason: 'credentials' })
+    await expect(own.deleteIdentity(token)).rejects.toThrow(IdentityUnavailable)
   })
 })

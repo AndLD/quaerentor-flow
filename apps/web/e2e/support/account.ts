@@ -1,8 +1,11 @@
 import { randomUUID } from 'node:crypto'
-import type { APIRequestContext, Page } from '@playwright/test'
+import { type APIRequestContext, expect, type Page } from '@playwright/test'
 
 /** The code the stub of Cognito sends to everyone (packages/modules/test/support/accounts/cognito-stub.ts). */
 export const STUB_CODE = '123456'
+
+/** The code every authenticator app of the stub shows. */
+export const STUB_AUTHENTICATOR_CODE = '246810'
 
 export const PASSWORD = 'a long enough password'
 
@@ -44,4 +47,11 @@ export async function signedInAccount(page: Page, language: Language): Promise<A
   const account = await createAccount(page.request, language)
   await signInThroughApi(page, account)
   return account
+}
+
+/** At the stub of Google: the person picks the account of this email. */
+export async function chooseAtGoogle(page: Page, email: string): Promise<void> {
+  await expect(page).toHaveTitle('Google (stub)')
+  await page.getByLabel('Email').fill(email)
+  await page.getByRole('button', { name: 'Continue' }).click()
 }

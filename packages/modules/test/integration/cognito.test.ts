@@ -1,8 +1,12 @@
 import { generateKeyPairSync } from 'node:crypto'
-import { IdentityUnavailable } from '../../src/accounts/application/identity-provider.js'
+import {
+  IdentityUnavailable,
+  type SecondFactorChallenge,
+  SecondFactorNeeded
+} from '../../src/accounts/application/identity-provider.js'
 import { CognitoIdentityProvider } from '../../src/accounts/infrastructure/cognito-identity-provider.js'
 import { CognitoTokenVerifier } from '../../src/accounts/infrastructure/cognito-token-verifier.js'
-import { CognitoStub } from '../support/accounts/cognito-stub.js'
+import { CognitoStub, STUB_AUTHENTICATOR_CODE } from '../support/accounts/cognito-stub.js'
 
 /** The adapters of Cognito over a started stub; new ones have read no key yet. */
 function adaptersOf(cognito: CognitoStub): { verifier: CognitoTokenVerifier; provider: CognitoIdentityProvider } {
@@ -73,6 +77,33 @@ describe('the adapters of Cognito', () => {
     client_id: cognito.clientId
   })
 
+  describe('the person of an id token', () => {
+    const idTokenWith = (claims: Record<string, unknown>): string =>
+      cognito.sign({
+        sub: 'gail',
+        email: 'gail@example.com',
+        token_use: 'id',
+        aud: cognito.clientId,
+        'cognito:username': 'google_1',
+        ...claims
+      })
+
+    it.each<[unknown, boolean]>([
+      [true, true],
+      ['true', true],
+      ['false', false],
+      [undefined, false]
+    ])(
+      'has an email that is confirmed or not (%s), and is a Google user by the name',
+      async (claim, emailConfirmed) => {
+        expect(await verifier.personOf(idTokenWith({ email_verified: claim }))).toMatchObject({
+          emailConfirmed,
+          googleOnly: true
+        })
+      }
+    )
+  })
+
   describe('the sign-in', () => {
     it('gives the tokens and the person, with the language only when the service speaks it', async () => {
       cognito.add({ email: 'olena@example.com', locale: 'fr-FR' })
@@ -80,7 +111,13 @@ describe('the adapters of Cognito', () => {
 
       const signedIn = await provider.signIn('Ann@example.com', ann.password)
 
-      expect(signedIn.person).toEqual({ subject: ann.sub, email: 'ann@example.com', language: 'en' })
+      expect(signedIn.person).toEqual({
+        subject: ann.sub,
+        email: 'ann@example.com',
+        language: 'en',
+        emailConfirmed: true,
+        googleOnly: false
+      })
       expect(await verifier.verify(signedIn.tokens.accessToken)).toMatchObject({ state: 'valid' })
       expect((await provider.signIn('olena@example.com', ann.password)).person.language).toBeNull()
       expect((await provider.signIn('bob@example.com', ann.password)).person.language).toBeNull()
@@ -104,6 +141,72 @@ describe('the adapters of Cognito', () => {
       await expect(provider.signIn(ann.email, ann.password)).rejects.toThrow(IdentityUnavailable)
       cognito.failing = 'InvalidParameterException'
       await expect(provider.signIn(ann.email, ann.password)).rejects.toThrow(IdentityUnavailable)
+    })
+  })
+
+  describe('the second factor', () => {
+    const challengeOf = async (email: string, password: string): Promise<SecondFactorChallenge> => {
+      const refused: unknown = await provider.signIn(email, password).catch((error: unknown) => error)
+      if (!(refused instanceof SecondFactorNeeded)) throw new Error('The pool asked for no second factor')
+      return refused.challenge
+    }
+
+    it('is asked of a person with an authenticator app, named by the pool, and signs them in with its code', async () => {
+      const max = cognito.add({ email: 'max@example.com', authenticator: 'on' })
+
+      const challenge = await challengeOf('Max@example.com', max.password)
+
+      expect(challenge.username).toBe(max.sub)
+      await expect(provider.answerSecondFactor(challenge, '000000')).rejects.toMatchObject({ reason: 'code_refused' })
+      const signedIn = await provider.answerSecondFactor(challenge, STUB_AUTHENTICATOR_CODE)
+      expect(signedIn.person).toMatchObject({ subject: max.sub, emailConfirmed: true, googleOnly: false })
+      expect(await verifier.verify(signedIn.tokens.accessToken)).toMatchObject({ state: 'valid' })
+    })
+
+    it('is over once it was answered, and never known for another wait', async () => {
+      const ned = cognito.add({ email: 'ned@example.com', authenticator: 'on' })
+      const challenge = await challengeOf(ned.email, ned.password)
+      await provider.answerSecondFactor(challenge, STUB_AUTHENTICATOR_CODE)
+
+      const expired = { reason: 'sign_in_expired' }
+      await expect(provider.answerSecondFactor(challenge, STUB_AUTHENTICATOR_CODE)).rejects.toMatchObject(expired)
+      const another = { ...(await challengeOf(ned.email, ned.password)), username: ann.sub }
+      await expect(provider.answerSecondFactor(another, STUB_AUTHENTICATOR_CODE)).rejects.toMatchObject(expired)
+    })
+
+    it('answers by the email when the pool gives no name of its own', async () => {
+      cognito.namesChallenges = false
+      const ora = cognito.add({ email: 'ora@example.com', authenticator: 'on' })
+
+      expect((await challengeOf(ora.email, ora.password)).username).toBe('ora@example.com')
+      cognito.namesChallenges = true
+    })
+  })
+
+  describe('the check of a password', () => {
+    it('takes the right one and leaves no session behind it, and refuses a wrong one', async () => {
+      cognito.calls.length = 0
+
+      expect(await provider.checkPassword(ann.email, ann.password)).toBe(true)
+      expect(cognito.calls).toEqual(['InitiateAuth', 'RevokeToken'])
+      expect(await provider.checkPassword(ann.email, 'wrong')).toBe(false)
+    })
+
+    it('takes the right one of an account with an authenticator app, which the pool would ask for next', async () => {
+      const liz = cognito.add({ email: 'liz@example.com', authenticator: 'on' })
+      cognito.calls.length = 0
+
+      expect(await provider.checkPassword(liz.email, liz.password)).toBe(true)
+      expect(cognito.calls).toEqual(['InitiateAuth'])
+    })
+
+    it('tells too many attempts and no answer from a wrong password', async () => {
+      cognito.failing = 'LimitExceededException'
+      await expect(provider.checkPassword(ann.email, ann.password)).rejects.toMatchObject({
+        reason: 'too_many_attempts'
+      })
+      cognito.failing = 'InternalErrorException'
+      await expect(provider.checkPassword(ann.email, ann.password)).rejects.toThrow(IdentityUnavailable)
     })
   })
 

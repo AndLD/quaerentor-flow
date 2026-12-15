@@ -18,8 +18,10 @@ export interface User {
   readonly timeZone: string
   /** Active, or waiting on the waiting list for an admin's approval. */
   readonly access: UserAccess
+  /** Whether the user turned Google off for the account: the service refuses its sign-in with Google (task 12.17). */
+  readonly googleOff: boolean
   readonly createdAt: Date
 }
 
 /** What a user's record holds before they set anything (the product's accounts: Ukrainian and Kyiv first). */
-export const USER_DEFAULTS = { language: 'uk', timeZone: 'Europe/Kyiv' } as const
+export const USER_DEFAULTS = { language: 'uk', timeZone: 'Europe/Kyiv', googleOff: false } as const
