@@ -79,7 +79,8 @@ of the harness stays node-ts, with Playwright as the web's end-to-end runner (re
 
 | Module | Holds (its tables) | Product |
 | ------ | ------------------ | ------- |
-| `accounts` | users, profiles, linked sign-in methods, the users' API keys, the waiting list and the sign-up switches, deletions and exports | [accounts](../../../product/accounts.md) |
+| `accounts` | users, profiles, linked sign-in methods, the users' API keys, the waiting list and the sign-up switches | [accounts](../../../product/accounts.md) |
+| `account-data` | the deletions of accounts that wait for their erasure, the export of a user's data, the erasure of an account (it reads and erases the tables of the other modules) | [accounts](../../../product/accounts.md#deleting-the-account-and-exporting-the-data) |
 | `access` | roles, their permissions, who holds which, the audit log | [administration](../../../product/administration.md#admins-roles-and-permissions) |
 | `bots` | a bot, its configuration and its versions, its destinations with their templates and tokens, its fixed items with their data requests, its schedule | [a user's bot](../../../product/bots.md) |
 | `runs` | the runs and their state machine, the candidates' records and the breakdown, the limit of runs | [news search](../../../product/news-search.md#the-search-run), [limits](../../../product/plans-and-limits.md#how-the-limits-are-counted) |
@@ -91,6 +92,9 @@ of the harness stays node-ts, with Playwright as the web's end-to-end runner (re
 | `notifications` | the notifications, their settings, the email log, the alarm chat | [notifications](../../../product/notifications.md) |
 | `site` | the website's content, the legal pages' versions and their acceptances, the maintenance mode | [the website](../../../product/website.md) |
 | `operations` | the runner groups and the runners' heartbeats, the queues' failed jobs as the admin area sees them | [administration](../../../product/administration.md#the-pages-of-the-admin-area) |
+
+`account-data` is a module of its own because it needs the bots (a deletion pauses them) and the runs, and `accounts` cannot import `bots`, which imports it. Only
+`apps/api` composes it (task 12.18).
 
 Later releases add `billing` and `support` (0.3.0) and `referrals` (0.4.0). The dashboard and the analytics of the admin area read the other
 modules through their ports and own no table.

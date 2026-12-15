@@ -53,7 +53,8 @@ One pool (T10, option 1), the service's own pages (T12, option 2), SES (T12, opt
   monthly active users. Sign-in by email; the email is verified before an account is used. Cognito's own threat protection (the Plus plan) is
   not used.
 - An app client with a secret, used only by the API; the authorization code grant with PKCE for Google; the access token lives **15 minutes**,
-  the refresh token 30 days.
+  the refresh token **62 days**: a session of the service ends at 30 days, and the token must outlive the 30 days of a deletion's window
+  (below).
 - The pool's domain (a custom one, `auth.<domain>`, once the domain is the service's; Cognito's prefix domain before that) has managed login
   turned on only because Google's sign-in starts there; its pages are never linked.
 - The pool, its client, its domain and its triggers are made by the infrastructure as code (record 0006, [9.6](../../phases/phase-9-service-design/9.6.md)).
@@ -84,6 +85,11 @@ One pool (T10, option 1), the service's own pages (T12, option 2), SES (T12, opt
 - **A session is the service's own row**: the user, the device, when it was made and last used, and Cognito's refresh token, encrypted. The
   settings list them; ending one revokes its refresh token; **signing out everywhere** revokes them all (Cognito's global sign-out) and deletes
   the rows. An access token that is still alive is refused by the API once its session row is gone.
+- **The deletion of an account** (task 12.18) keeps the refresh token of the session that asked for it, encrypted with the sessions' key for the row of the
+  deletion, and revokes the others. The API has no key of AWS, so the person's user at Cognito is deleted the way a person deletes their own, with an
+  access token that the kept refresh token gives (`DeleteUser`), when the 30 days of the window have passed: the token is not revoked meanwhile, and
+  so a session up to 30 days old has 32 of the client's 62 days left. A token that is refused or does not open leaves the user at Cognito, which is written
+  down; the service's rows are erased all the same. Cancelling the deletion revokes the kept token.
 - **Multi-factor sign-in** is TOTP (an authenticator app), optional in the pool and turned on by the user. Giving a role to a user without it
   leaves the admin area closed to them until they turn it on.
 - **Google and multi-factor sign-in.** Cognito does not ask a federated sign-in for a second factor, so **the admin area accepts only a

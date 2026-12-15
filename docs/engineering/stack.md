@@ -70,7 +70,7 @@ flowchart LR
   api -- "ports" --> idp["Cognito, SES, object storage"]
 ```
 
-- **Modules by bounded context:** `accounts`, `access`, `bots`, `runs`, `search`, `writing`, `publishing`, `library`, `plans`, `notifications`,
+- **Modules by bounded context:** `accounts`, `account-data`, `access`, `bots`, `runs`, `search`, `writing`, `publishing`, `library`, `plans`, `notifications`,
   `site`, `operations`; `billing`, `support` and `referrals` come later. Each module has the four layers below (`domain`, `application`,
   `infrastructure`, `interfaces`) with the same direction of imports, and exports one public entry (its facade, events and contracts).
 - A module imports another only through that entry; the apps import only the modules' entries; the kernel is imported by all. A fact another
@@ -105,6 +105,7 @@ random secret in the cookie `session`; the store holds its digest and Cognito's 
 (`AccessTokenVerifier`), refreshes an expired one, and gives the handler `@CurrentUser()`. Cognito is behind `IdentityProvider`; the calls are proved by
 the client's secret, so the API has no key of AWS. A user's record is made at their first sign-in, found again by the provider's id (`subject`).
 A sign-in that needs the code of an authenticator app waits in the cookie `pending_sign_in`, sealed by the same cipher, and goes on at `POST /session/second-factor`. `AccountSecurity` holds the ways to sign in; a password added to a Google account changes `subject` in `PrismaUserRepository.ensure`, the only place that finds a record by its email.
+**The data of an account** (task 12.18): the `account-data` module (it needs `bots`, which `accounts` cannot import) makes the export of a user's data at once, as a file, and keeps a deletion for 30 days; the API's hourly job of the queue `account-erasure` then deletes the person's user at the pool, with the refresh token the deletion kept, the avatar's file and the rows, which the runner could not do (it has neither the sessions' key nor the bucket).
 A signed-in person's own calls to the pool (a new email and its code, the password, the language of the emails) are behind `OwnIdentity` and made with the session's access token, which `Sessions.accessTokenOf` gives to the use case and no one else. The tests run against a stub of the pool, `packages/modules/test/support/accounts/cognito-stub.ts`. The pool itself is code in
 `deploy/terraform/identity`, for Terraform and OpenTofu ([guide](../operations/identity.md)); its test files run over mock providers in CI.
 
