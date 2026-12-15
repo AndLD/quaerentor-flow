@@ -388,3 +388,14 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Options:** a task of its own in phase 16; a part of 15.5 or 16.2; after the release
 - **Own analysis:** record 0005 moves the pool's emails from Cognito's sender (50 a day) to Amazon SES once the domain is verified, but no task verified the domain in SES, asked for the production access or moved the pool; 15.5 sends only the service's own emails, before the domain exists
 - **Choice:** 16.7 (C2, 3 SP) after 16.2 and before 16.5; a late or refused access does not hold the release; step 15 is 23 SP, 5.8% · **Decided by:** owner
+
+### 2026-12-15 17:53 — running
+- **Session:** the same orchestrator, after the 5-hour reset · **Mode:** seamless · **Steps:** from 7b on · **Usage:** 5-hour 0% (resets 2026-12-15T20:50:00Z) · weekly 13% (resets 2026-12-22T07:00:00Z); orchestrator context 29%
+- **Since the stop:** the owner asked for the product's name in the containers, the titles and the packages' scope (#270, #271, off-plan)
+
+### 2026-12-15 17:53 — decision D0: step 7b: the app starts no session on a turn that a timer began, so the cli executor runs it
+- **Choice:** the fallback of the procedure, in a worktree of its own; the next step goes back to a session · **Decided by:** orchestrator
+
+### 2026-12-15 17:53 — step 7b started
+- **Executor:** cli, the fallback of session: the app starts no session on a turn that a timer began · **Worker:** d9ffcaff-7157-4455-bd7b-790a0bd8eb30 · **Account:** account 1 · **Model:** Opus 5.5, with Sonnet 5.5 subagents for the C2 tasks · **Permissions:** auto · **Estimate:** 20 SP, 5% (gate GO); cold start; the prompt of `harness flow prompt 2 7b` with the orchestrator's notes: the new package names, the model split, nothing planned or applied in a cloud, a change that would replace the pool is a decision, the owner's Google client stays open, no new task above 75% of the 5-hour window
+- **Usage before:** 5-hour 0% (resets 2026-12-15T20:50:00Z) · weekly 13% (resets 2026-12-22T07:00:00Z)
