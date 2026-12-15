@@ -171,7 +171,16 @@ describe('the problems of the criteria', () => {
     const odd = {
       ...rich,
       timeZone: 'Nowhere',
-      include: [...rich.include, { topicId: 'ghost', words: [], queries: [] }]
+      topics: [
+        ...rich.topics.map((topic) => ({ ...topic, icon: '' })),
+        { id: 'ghost', name: '', parts: [], fixedItems: [] }
+      ],
+      include: [
+        ...rich.include.map((entry) => ({ ...entry, partId: entry.partId ?? 'Not an id' })),
+        { topicId: 'ghost', words: [], queries: [] }
+      ],
+      exclude: [...rich.exclude, { group: '', words: [] }],
+      sources: { ...rich.sources, outlets: { ...rich.sources.outlets, maxAdded: -1 } }
     }
 
     expect(criteriaProblemsOf(draft, odd)).toEqual({})
