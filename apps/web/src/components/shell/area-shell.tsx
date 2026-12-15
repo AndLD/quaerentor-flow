@@ -10,6 +10,7 @@ const AREA_PAGES = {
     texts: 'Cabinet',
     pages: [
       { path: '', label: 'overview' },
+      { path: '/bots', label: 'bots' },
       { path: '/settings', label: 'settings' }
     ]
   },
