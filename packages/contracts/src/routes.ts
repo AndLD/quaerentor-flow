@@ -26,6 +26,7 @@ import {
   destinationTokenStatusSchema
 } from './bots/secrets.js'
 import { healthSchema } from './health.js'
+import { usageSchema } from './plans/limits.js'
 import { queuedSchema, runListSchema, runSchema } from './runs/run.js'
 
 /** An answer that is the bytes of a file, not JSON: its media type. */
@@ -216,6 +217,14 @@ export const API_ROUTES = {
       "A user's avatar, with no sign-in (its name is not guessable); 404 for a name that is not `<id>.jpg` or a file that is not there, 503 files_unavailable",
     response: { file: AVATAR_CONTENT_TYPE }
   },
+  getLimits: {
+    method: 'get',
+    path: '/account/limits',
+    operationId: 'getLimits',
+    summary:
+      "The signed-in user's limits (their plan's, raised where an admin raised them) with the bots they use and the runs of the last 24 hours used and left",
+    response: usageSchema
+  },
   listBots: {
     method: 'get',
     path: '/bots',
@@ -227,7 +236,8 @@ export const API_ROUTES = {
     method: 'post',
     path: '/bots',
     operationId: 'createBot',
-    summary: "Creates a bot of the signed-in user; its language and time zone default to the user's",
+    summary:
+      "Creates a bot of the signed-in user; its language and time zone default to the user's; 403 bot_limit, topic_limit, fixed_item_limit or retention_limit when the plan refuses it",
     body: createBotSchema,
     response: botSchema
   },
@@ -242,7 +252,8 @@ export const API_ROUTES = {
     method: 'put',
     path: '/bots/{botId}',
     operationId: 'updateBot',
-    summary: 'Saves a new version of a bot over the version given; 409 when that version is not the latest',
+    summary:
+      'Saves a new version of a bot over the version given; 409 when that version is not the latest; 403 topic_limit, fixed_item_limit or retention_limit when the plan refuses it',
     body: updateBotSchema,
     response: botSchema
   },

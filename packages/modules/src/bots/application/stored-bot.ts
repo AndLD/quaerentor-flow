@@ -1,4 +1,5 @@
 import type { BotConfiguration, BotState, PauseReason } from '@quaerentor/contracts'
+import type { BotShapeLimit, LIMIT } from '../../plans/index.js'
 
 /** A destination whose token is set: its hint, never the token. */
 export interface TokenStatus {
@@ -40,3 +41,8 @@ export const BOT_FAILURE = {
   StaleVersion: 'stale-version'
 } as const
 export type BotFailure = (typeof BOT_FAILURE)[keyof typeof BOT_FAILURE]
+
+/** A change of a bot that the user's plan refuses: the limit it would pass. */
+export interface LimitBreach {
+  readonly limit: BotShapeLimit | typeof LIMIT.Bots
+}

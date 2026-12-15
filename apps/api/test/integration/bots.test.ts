@@ -6,6 +6,7 @@ import type { Database } from '@quaerentor/modules/database'
 import { createApp } from '../../src/create-app.js'
 import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
 import { testServices } from '../support/services.js'
+import { raiseLimits } from '../../../../packages/modules/test/support/plans/raise-limits.js'
 import { signedIn, stubIdentity, type SignedInUser } from '../support/signed-in.js'
 import { createTestDatabase } from './support/test-database.js'
 
@@ -62,6 +63,8 @@ describe("the API's bots", () => {
     url = await app.getUrl()
     ANN = await signedIn(url, cognito, 'ann@example.com')
     BOB = await signedIn(url, cognito, 'bob@example.com')
+    await raiseLimits(database, ANN.id)
+    await raiseLimits(database, BOB.id)
   })
 
   beforeEach(async () => {

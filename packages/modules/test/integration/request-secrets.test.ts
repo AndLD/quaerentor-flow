@@ -1,3 +1,4 @@
+import { largeLimits } from '../support/plans/no-limits.js'
 import { createUser } from '../support/accounts/create-user.js'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
 import { BotSecrets, Bots, RequestSecrets } from '../../src/bots/index.js'
@@ -44,7 +45,8 @@ describe('the secret headers of the data requests in the store', () => {
       new PrismaBotRepository(database),
       new BotSchedules(new InMemoryJobQueue()),
       clock,
-      () => BOT_ID
+      () => BOT_ID,
+      largeLimits()
     )
     const configuration = {
       ...ownerConfiguration,

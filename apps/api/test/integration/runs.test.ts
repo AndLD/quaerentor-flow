@@ -16,6 +16,7 @@ import { InMemoryJobQueue } from '@quaerentor/modules/queue'
 import { RUNS, type Runs } from '@quaerentor/modules/runs'
 import { createApp } from '../../src/create-app.js'
 import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
+import { raiseLimits } from '../../../../packages/modules/test/support/plans/raise-limits.js'
 import { signedIn, stubIdentity, type SignedInUser } from '../support/signed-in.js'
 import { testServices } from '../support/services.js'
 import { createTestDatabase } from './support/test-database.js'
@@ -65,6 +66,7 @@ describe("the API's runs", () => {
     await app.listen(0)
     url = await app.getUrl()
     ANN = await signedIn(url, cognito, 'ann@example.com')
+    await raiseLimits(database, ANN.id)
   })
 
   beforeEach(async () => {

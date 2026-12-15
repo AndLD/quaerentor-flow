@@ -14,7 +14,7 @@ cabinet's features are the product specification's answer to Q15. Release: `0.2.
 | [12.1](./12.1.md) | Connect Amazon Cognito by record 0005: the user pool created as code, the API's guard that verifies a token, and the user's record made at the first sign-in | C3 | 5 | ✅ |
 | [12.2](./12.2.md) | Build the account pages: sign-up, email confirmation, sign-in, sign-out, forgotten and reset password, in both languages and at phone width | C2 | 5 | ✅ |
 | [12.3](./12.3.md) | Build the settings page: name, avatar, email change with its confirmation, password change, language and the bot's default time zone | C2 | 3 | ✅ |
-| [12.4](./12.4.md) | Enforce a user's limits: the limits of the user's plan by Q29 (the free plan in 0.2.0), checked by the API, shown in the cabinet, and raised for one user by an admin | C2 | 3 | ⬜ |
+| [12.4](./12.4.md) | Enforce a user's limits: the limits of the user's plan by Q29 (the free plan in 0.2.0), checked by the API, shown in the cabinet, and raised for one user by an admin | C2 | 3 | ✅ |
 | [12.5](./12.5.md) | Manage the bots in the cabinet: list, create within the limit, rename, duplicate, delete, pause and resume, run now | C2 | 3 | ⬜ |
 | [12.6](./12.6.md) | Edit a bot's search criteria: its topics with their queries, the words that include and exclude, and the sources it uses | C3 | 5 | ⬜ |
 | [12.7](./12.7.md) | Edit a bot's post template with a live preview, and its schedule and retention period | C3 | 5 | ⬜ |

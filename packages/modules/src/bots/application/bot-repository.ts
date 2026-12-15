@@ -4,8 +4,11 @@ import type { BotFailure, BotSummary, StoredBot } from './stored-bot.js'
 
 /** The store of the bots; every query is of one user's bots that are not deleted. */
 export interface BotRepository {
-  /** Saves a new bot and its first version together. */
-  create(bot: StoredBot): Promise<void>
+  /**
+   * Saves a new bot and its first version together, unless the user has `allowed` bots already (the count and the save are one transaction
+   * that holds the user's row, so that two requests at once cannot both pass); false when it was not saved.
+   */
+  create(bot: StoredBot, allowed: number): Promise<boolean>
   list(userId: string): Promise<BotSummary[]>
   find(userId: string, botId: string): Promise<StoredBot | null>
   /** Saves the next version over `version` only if it is still the newest. */

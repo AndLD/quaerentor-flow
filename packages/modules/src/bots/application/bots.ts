@@ -7,16 +7,22 @@ import {
   type UpdateBot
 } from '@quaerentor/contracts'
 import { type Clock, DEFAULT_RUNNER_GROUP, failed, type Result, succeeded } from '@quaerentor/kernel'
+import { LIMIT, breachedLimit, type Limits } from '../../plans/index.js'
 import { FIRST_VERSION, type OwnerDefaults, withOwnerDefaults } from '../domain/bot-version.js'
 import type { BotRepository } from './bot-repository.js'
 import type { BotSchedules, ScheduledBot } from './bot-schedules.js'
-import { BOT_FAILURE, type BotFailure, type BotSummary, type StoredBot } from './stored-bot.js'
+import { BOT_FAILURE, type BotFailure, type BotSummary, type LimitBreach, type StoredBot } from './stored-bot.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** The owner of a request: the signed-in user. */
 export interface BotOwner extends OwnerDefaults {
   readonly id: string
+}
+
+/** The limits of a user's plan, as the bots read them (the plans module's `UserLimits`). */
+export interface BotLimits {
+  limitsOf(userId: string): Promise<Limits>
 }
 
 /** The token of `Bots` among the providers. */
@@ -42,14 +48,20 @@ export class Bots {
     private readonly repository: BotRepository,
     private readonly schedules: BotSchedules,
     private readonly clock: Clock,
-    private readonly newId: () => string
+    private readonly newId: () => string,
+    private readonly limits: BotLimits
   ) {}
 
   list(owner: BotOwner): Promise<BotSummary[]> {
     return this.repository.list(owner.id)
   }
 
-  async create(owner: BotOwner, request: CreateBot): Promise<StoredBot> {
+  /** A new bot of the user, refused with the limit it would pass when their plan allows no such bot. */
+  async create(owner: BotOwner, request: CreateBot): Promise<Result<StoredBot, LimitBreach>> {
+    const limits = await this.limits.limitsOf(owner.id)
+    const configuration = withOwnerDefaults(request.configuration, owner)
+    const limit = breachedLimit(configuration, limits, null)
+    if (limit !== null) return failed({ limit })
     const at = this.clock.now()
     const bot: StoredBot = {
       id: this.newId(),
@@ -59,14 +71,14 @@ export class Bots {
       // Only an admin sets another group (record 0002); a user's bot starts in the default one
       runnerGroup: DEFAULT_RUNNER_GROUP,
       version: FIRST_VERSION,
-      configuration: withOwnerDefaults(request.configuration, owner),
+      configuration,
       tokens: [],
       createdAt: at,
       updatedAt: at
     }
-    await this.repository.create(bot)
+    if (!(await this.repository.create(bot, limits.bots))) return failed({ limit: LIMIT.Bots })
     await this.schedules.sync(bot.runnerGroup, bot.id, scheduleOf(bot))
-    return bot
+    return succeeded(bot)
   }
 
   async read(owner: BotOwner, botId: string): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound>> {
@@ -74,8 +86,16 @@ export class Bots {
     return bot === null ? failed(BOT_FAILURE.NotFound) : succeeded(bot)
   }
 
-  async update(owner: BotOwner, botId: string, request: UpdateBot): Promise<Result<StoredBot, BotFailure>> {
+  async update(
+    owner: BotOwner,
+    botId: string,
+    request: UpdateBot
+  ): Promise<Result<StoredBot, BotFailure | LimitBreach>> {
     if (!UUID.test(botId)) return failed(BOT_FAILURE.NotFound)
+    const current = await this.repository.find(owner.id, botId)
+    if (current === null) return failed(BOT_FAILURE.NotFound)
+    const limit = breachedLimit(request.configuration, await this.limits.limitsOf(owner.id), current.configuration)
+    if (limit !== null) return failed({ limit })
     const saved = await this.repository.saveVersion(owner.id, botId, { ...request, at: this.clock.now() })
     if (typeof saved === 'string') return failed(saved)
     await this.schedules.sync(saved.runnerGroup, botId, scheduleOf(saved))

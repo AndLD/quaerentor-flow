@@ -1,7 +1,7 @@
 export { BotsModule, BotsRunnerModule } from './bots.module.js'
 export type { ScheduledBot } from './application/bot-schedules.js'
 export { BOT_SECRETS, BotSecrets } from './application/bot-secrets.js'
-export { BOTS, Bots, type BotOwner } from './application/bots.js'
+export { BOTS, Bots, type BotLimits, type BotOwner } from './application/bots.js'
 export {
   DESTINATION_TOKENS,
   DestinationTokens,
@@ -19,6 +19,7 @@ export {
   BOT_FAILURE,
   type BotFailure,
   type BotSummary,
+  type LimitBreach,
   type StoredBot,
   type TokenStatus
 } from './application/stored-bot.js'
