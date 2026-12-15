@@ -31,6 +31,13 @@ resource "aws_cognito_user_pool" "users" {
     require_uppercase = false
   }
 
+  # Each person may ask for the code of an authenticator app at their own sign-in (task 12.17); no one has to
+  mfa_configuration = "OPTIONAL"
+
+  software_token_mfa_configuration {
+    enabled = true
+  }
+
   account_recovery_setting {
     recovery_mechanism {
       name     = "verified_email"

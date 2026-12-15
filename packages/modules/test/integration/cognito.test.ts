@@ -1,8 +1,14 @@
 import { generateKeyPairSync } from 'node:crypto'
-import { IdentityUnavailable } from '../../src/accounts/application/identity-provider.js'
+import { CognitoIdentityProviderClient } from '@aws-sdk/client-cognito-identity-provider'
+import { jest } from '@jest/globals'
+import {
+  IdentityUnavailable,
+  type SecondFactorChallenge,
+  SecondFactorNeeded
+} from '../../src/accounts/application/identity-provider.js'
 import { CognitoIdentityProvider } from '../../src/accounts/infrastructure/cognito-identity-provider.js'
 import { CognitoTokenVerifier } from '../../src/accounts/infrastructure/cognito-token-verifier.js'
-import { CognitoStub } from '../support/accounts/cognito-stub.js'
+import { CognitoStub, STUB_AUTHENTICATOR_CODE } from '../support/accounts/cognito-stub.js'
 
 /** The adapters of Cognito over a started stub; new ones have read no key yet. */
 function adaptersOf(cognito: CognitoStub): { verifier: CognitoTokenVerifier; provider: CognitoIdentityProvider } {
@@ -80,7 +86,13 @@ describe('the adapters of Cognito', () => {
 
       const signedIn = await provider.signIn('Ann@example.com', ann.password)
 
-      expect(signedIn.person).toEqual({ subject: ann.sub, email: 'ann@example.com', language: 'en' })
+      expect(signedIn.person).toEqual({
+        subject: ann.sub,
+        email: 'ann@example.com',
+        language: 'en',
+        emailConfirmed: true,
+        googleOnly: false
+      })
       expect(await verifier.verify(signedIn.tokens.accessToken)).toMatchObject({ state: 'valid' })
       expect((await provider.signIn('olena@example.com', ann.password)).person.language).toBeNull()
       expect((await provider.signIn('bob@example.com', ann.password)).person.language).toBeNull()
@@ -104,6 +116,46 @@ describe('the adapters of Cognito', () => {
       await expect(provider.signIn(ann.email, ann.password)).rejects.toThrow(IdentityUnavailable)
       cognito.failing = 'InvalidParameterException'
       await expect(provider.signIn(ann.email, ann.password)).rejects.toThrow(IdentityUnavailable)
+    })
+  })
+
+  describe('the second factor', () => {
+    const challengeOf = async (email: string, password: string): Promise<SecondFactorChallenge> => {
+      const refused: unknown = await provider.signIn(email, password).catch((error: unknown) => error)
+      if (!(refused instanceof SecondFactorNeeded)) throw new Error('The pool asked for no second factor')
+      return refused.challenge
+    }
+
+    it('is asked of a person with an authenticator app, named by the pool, and signs them in with its code', async () => {
+      const max = cognito.add({ email: 'max@example.com', authenticator: 'on' })
+
+      const challenge = await challengeOf('Max@example.com', max.password)
+
+      expect(challenge.username).toBe(max.sub)
+      await expect(provider.answerSecondFactor(challenge, '000000')).rejects.toMatchObject({ reason: 'code_refused' })
+      const signedIn = await provider.answerSecondFactor(challenge, STUB_AUTHENTICATOR_CODE)
+      expect(signedIn.person).toMatchObject({ subject: max.sub, emailConfirmed: true, googleOnly: false })
+      expect(await verifier.verify(signedIn.tokens.accessToken)).toMatchObject({ state: 'valid' })
+    })
+
+    it('is over once it was answered, and never known for another wait', async () => {
+      const ned = cognito.add({ email: 'ned@example.com', authenticator: 'on' })
+      const challenge = await challengeOf(ned.email, ned.password)
+      await provider.answerSecondFactor(challenge, STUB_AUTHENTICATOR_CODE)
+
+      const expired = { reason: 'sign_in_expired' }
+      await expect(provider.answerSecondFactor(challenge, STUB_AUTHENTICATOR_CODE)).rejects.toMatchObject(expired)
+      const another = { ...(await challengeOf(ned.email, ned.password)), username: ann.sub }
+      await expect(provider.answerSecondFactor(another, STUB_AUTHENTICATOR_CODE)).rejects.toMatchObject(expired)
+    })
+
+    it('answers by the email when the pool gives no name of its own', async () => {
+      jest
+        .spyOn(CognitoIdentityProviderClient.prototype, 'send')
+        .mockImplementationOnce(() => Promise.resolve({ ChallengeName: 'SOFTWARE_TOKEN_MFA', Session: 'the-wait' }))
+
+      expect(await challengeOf('ann@example.com', 'p')).toEqual({ username: 'ann@example.com', session: 'the-wait' })
+      jest.restoreAllMocks()
     })
   })
 

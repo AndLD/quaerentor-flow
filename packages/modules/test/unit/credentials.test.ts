@@ -18,6 +18,10 @@ class FakeAccounts implements AccountIdentities {
     return this.take('sign-up', email, password, language)
   }
 
+  addPassword(): Promise<void> {
+    return Promise.reject(new Error('The sign-up adds no password to an account'))
+  }
+
   confirmSignUp(email: string, code: string): Promise<void> {
     return this.take('confirm', email, code)
   }

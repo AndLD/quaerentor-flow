@@ -138,6 +138,23 @@ describe('the account flows of Cognito', () => {
     await expect(provider.signIn(ann.email, PASSWORD)).resolves.toBeDefined()
   })
 
+  it('gives a password with the proof of a Google user, which only the trigger is told', async () => {
+    const told: unknown[] = []
+    cognito.preSignUp = (event) => {
+      told.push(event.request.clientMetadata)
+      event.response.autoConfirmUser = true
+      event.response.autoVerifyEmail = true
+      return Promise.resolve()
+    }
+
+    await accounts.addPassword({ email: 'gus@example.com', password: PASSWORD, language: 'uk' }, 'the-token')
+    await accounts.signUp({ email: 'hob@example.com', password: PASSWORD, language: 'uk' })
+    cognito.preSignUp = null
+
+    expect(told).toEqual([{ google_access_token: 'the-token' }, undefined])
+    await expect(provider.signIn('gus@example.com', PASSWORD)).resolves.toBeDefined()
+  })
+
   it("is refused by the pool when the secret of the client is not the pool's", async () => {
     const strange = new CognitoAccountIdentities({
       userPoolId: cognito.userPoolId,

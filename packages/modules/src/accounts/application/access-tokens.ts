@@ -4,6 +4,13 @@ export interface AccessTokens {
   accessTokenOf(secret: string | undefined): Promise<string | null>
 }
 
+/** The access token of a request's session; throws a `SessionEnded` when the session is over. */
+export async function tokenOf(sessions: AccessTokens, secret: string | undefined): Promise<string> {
+  const token = await sessions.accessTokenOf(secret)
+  if (token === null) throw new SessionEnded()
+  return token
+}
+
 /** Sessions ended here; the provider did not answer to the revocation of the tokens of `unrevoked` of them, whose access tokens end by themselves. */
 export interface EndedSessions {
   readonly ended: number

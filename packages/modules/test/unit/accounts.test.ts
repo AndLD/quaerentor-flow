@@ -12,10 +12,12 @@ import {
   type IdentityProvider,
   IdentityRefused,
   type IdentityTokens,
-  IdentityUnavailable
+  IdentityUnavailable,
+  type SecondFactorChallenge,
+  SecondFactorNeeded
 } from '../../src/accounts/application/identity-provider.js'
 import type { SessionRepository, StoredSession } from '../../src/accounts/application/session-repository.js'
-import { type SessionCipher, Sessions } from '../../src/accounts/application/sessions.js'
+import { type SessionCipher, Sessions, SIGN_IN_WITH, SignInPending } from '../../src/accounts/application/sessions.js'
 import { USER_DEFAULTS, type User } from '../../src/accounts/domain/user.js'
 import { AccountSettings } from '../../src/accounts/application/account-settings.js'
 import { AccountController } from '../../src/accounts/interfaces/account.controller.js'
@@ -29,7 +31,13 @@ import { NO_IDENTITY } from '../support/accounts/no-identity.js'
 
 const DAY = 24 * 60 * 60 * 1000
 const start = new Date('2026-12-12T10:00:00Z')
-const person: IdentifiedPerson = { subject: 'ann-at-the-provider', email: 'ann@example.com', language: null }
+const person: IdentifiedPerson = {
+  subject: 'ann-at-the-provider',
+  email: 'ann@example.com',
+  language: null,
+  emailConfirmed: true,
+  googleOnly: false
+}
 const ann: User = {
   id: '00000000-0000-4000-8000-00000000000a',
   email: person.email,
@@ -48,6 +56,14 @@ class FakeProvider implements IdentityProvider {
   failure: Error | null = null
 
   signIn(): Promise<Identification> {
+    return this.answer({ tokens: { accessToken: 'access-1', refreshToken: 'refresh-1' }, person })
+  }
+
+  /** The challenge and the code it was answered with. */
+  readonly answered: string[] = []
+
+  answerSecondFactor({ username, session }: SecondFactorChallenge, code: string): Promise<Identification> {
+    this.answered.push(`${username} ${session} ${code}`)
     return this.answer({ tokens: { accessToken: 'access-1', refreshToken: 'refresh-1' }, person })
   }
 
@@ -75,6 +91,7 @@ class FakeProvider implements IdentityProvider {
 /** The sessions of one user over memory, with a provider that takes every password and a verifier the test scripts. */
 function signInOf(cipher: SessionCipher = new SymmetricSecretCipher('k'.repeat(43))): {
   sessions: Sessions
+  users: MemoryUsers
   rows: Map<string, StoredSession>
   provider: FakeProvider
   verdicts: TokenVerdict[]
@@ -112,9 +129,11 @@ function signInOf(cipher: SessionCipher = new SymmetricSecretCipher('k'.repeat(4
   const verify = (): Promise<TokenVerdict> =>
     Promise.resolve((verdicts.length > 1 ? verdicts.shift() : verdicts[0]) ?? { state: 'refused' })
   const identity = { provider, verifier: { verify }, cipher }
-  const users = { ensure: () => Promise.resolve(ann), change: () => Promise.resolve(ann) }
+  const users = new MemoryUsers(ann)
+  users.ensure = () => Promise.resolve(users.rows.get(ann.id) as User)
   return {
     sessions: new Sessions(identity, users, repository, { now: () => now }),
+    users,
     rows,
     provider,
     verdicts,
@@ -162,6 +181,48 @@ describe('a session', () => {
     expect(await sessions.accessTokenOf(undefined)).toBeNull()
     rows.set(onlyRow(rows).id, { ...onlyRow(rows), accessToken: 'v1.aes256gcm.other' })
     expect(await sessions.accessTokenOf(secret)).toBeNull()
+  })
+
+  it('waits for the code of an authenticator app, with nothing of the wait readable in what the browser keeps', async () => {
+    const { sessions, rows, provider } = signInOf()
+    provider.failure = new SecondFactorNeeded({ username: 'ann-at-the-pool', session: 'the-wait' })
+
+    const pending: unknown = await sessions.signIn(person.email, 'password', undefined).catch((error: unknown) => error)
+
+    if (!(pending instanceof SignInPending)) throw new Error('The sign-in did not wait')
+    expect(pending.sealed).not.toContain('the-wait')
+    expect(rows.size).toBe(0)
+    expect(await sessions.completeSignIn(pending.sealed, '123456', 'Firefox')).toMatchObject({ user: ann })
+    expect(provider.answered).toEqual(['ann-at-the-pool the-wait 123456'])
+    expect(onlyRow(rows).device).toBe('Firefox')
+  })
+
+  it.each([undefined, '', 'made elsewhere'])('never goes on with a wait it did not seal (%s)', async (sealed) => {
+    const { sessions, provider } = signInOf()
+
+    await expect(sessions.completeSignIn(sealed, '123456', undefined)).rejects.toMatchObject({
+      reason: 'sign_in_expired'
+    })
+    expect(provider.answered).toEqual([])
+  })
+
+  it('is refused to Google while the user has it turned off, its tokens ended, and not to the password', async () => {
+    const { sessions, users, rows, provider } = signInOf()
+    await users.change(ann.id, { googleOff: true })
+    const identification = { tokens: { accessToken: 'a', refreshToken: 'of-google' }, person }
+
+    await expect(sessions.open(identification, undefined, SIGN_IN_WITH.Google)).rejects.toMatchObject({
+      reason: 'google_unlinked'
+    })
+    expect(provider.revoked).toEqual(['of-google'])
+    provider.failure = new IdentityUnavailable('a timeout')
+    await expect(sessions.open(identification, undefined, SIGN_IN_WITH.Google)).rejects.toMatchObject({
+      reason: 'google_unlinked'
+    })
+    expect(rows.size).toBe(0)
+    await expect(sessions.open(identification, undefined)).resolves.toBeDefined()
+    await users.change(ann.id, { googleOff: false })
+    await expect(sessions.open(identification, undefined, SIGN_IN_WITH.Google)).resolves.toBeDefined()
   })
 
   it('writes its last use at most every five minutes', async () => {
@@ -402,7 +463,13 @@ describe('the session of the browser', () => {
 
     const answer = await controller.signIn(body, { headers: { 'user-agent': 'Firefox' } }, { setHeader })
 
-    expect(answer).toEqual({ ...ann, avatarKey: undefined, avatarUrl: null, createdAt: start.toISOString() })
+    expect(answer).toEqual({
+      ...ann,
+      avatarKey: undefined,
+      googleOff: undefined,
+      avatarUrl: null,
+      createdAt: start.toISOString()
+    })
     expect(new AccountController(sessionSettings(sessions)).read(ann)).toEqual(answer)
     expect(cookies).toEqual([
       expect.stringMatching(
@@ -414,6 +481,38 @@ describe('the session of the browser', () => {
     expect(cookies).toHaveLength(1)
 
     expect(await controller.signOut({ headers: {} }, { setHeader })).toEqual({ signedOut: true })
+  })
+
+  it('goes on with the code of an authenticator app, by a cookie of its own that ends with the wait', async () => {
+    const { sessions, provider } = signInOf()
+    const controller = new SessionController(sessions)
+    const cookies: string[][] = []
+    const response = { setHeader: (_name: 'set-cookie', value: string | string[]) => void cookies.push([value].flat()) }
+    provider.failure = new SecondFactorNeeded({ username: 'u', session: 's' })
+
+    await expect(
+      controller.signIn({ email: person.email, password: 'password' }, { headers: {} }, response)
+    ).rejects.toMatchObject({ status: 403, response: { code: 'second_factor_needed' } })
+    const [pending = ''] = cookies[0]?.[0]?.split(';') ?? []
+    expect(cookies[0]?.[0]).toMatch(
+      /^pending_sign_in=.+; Max-Age=180; Path=\/api\/session; HttpOnly; Secure; SameSite=Lax$/
+    )
+
+    provider.failure = new IdentityRefused(IDENTITY_REFUSAL.CodeRefused)
+    const waiting = { headers: { cookie: pending, 'user-agent': 'Firefox' } }
+    await expect(controller.completeSignIn({ code: '000000' }, waiting, response)).rejects.toMatchObject({
+      status: 422
+    })
+    expect(cookies).toHaveLength(1)
+    expect(await controller.completeSignIn({ code: '123456' }, waiting, response)).toMatchObject({ id: ann.id })
+    expect(cookies[1]).toEqual([
+      expect.stringMatching(/^session=/),
+      expect.stringMatching(/^pending_sign_in=; Max-Age=0/)
+    ])
+    await expect(controller.completeSignIn({ code: '123456' }, { headers: {} }, response)).rejects.toMatchObject({
+      status: 401,
+      response: { code: 'sign_in_expired' }
+    })
   })
 
   it('is signed out even when the provider does not answer', async () => {

@@ -8,15 +8,13 @@ import {
 } from '../application/identity-provider.js'
 import { COGNITO_TIMEOUT_MS } from './cognito-settings.js'
 import type { CognitoTokenVerifier } from './cognito-token-verifier.js'
+import { GOOGLE_PROVIDER } from './google-user.js'
 
 /**
  * What a sign-in with Google asks for: who the person is and their email, and the scope without which the calls of the settings
  * (task 12.3), made with the person's access token, are refused to them.
  */
 export const GOOGLE_SCOPES = ['openid', 'email', 'profile', 'aws.cognito.signin.user.admin'] as const
-
-/** The name of Google among the identity providers of the pool (deploy/terraform/identity). */
-export const GOOGLE_PROVIDER = 'Google'
 
 /** The path of the API that the pool sends the browser back to, under the site's address. */
 export const GOOGLE_CALLBACK_PATH = '/api/session/google/callback'

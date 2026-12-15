@@ -11,6 +11,10 @@ export interface IdentifiedPerson {
   readonly email: string
   /** The language the person signed up in, when the provider has one the service speaks. */
   readonly language: string | null
+  /** Whether the provider has a proof that the email is the person's. */
+  readonly emailConfirmed: boolean
+  /** Whether only Google signs this person in: the provider keeps no password for them. */
+  readonly googleOnly: boolean
 }
 
 export interface Identification {
@@ -18,9 +22,27 @@ export interface Identification {
   readonly person: IdentifiedPerson
 }
 
+/** A sign-in whose password was right and that waits for the code of the person's authenticator app. */
+export interface SecondFactorChallenge {
+  /** The provider's own name of the person, which the answer needs. */
+  readonly username: string
+  /** The provider's word for this one sign-in; it lives for minutes. */
+  readonly session: string
+}
+
+/** The sign-in goes on with the code of an authenticator app (task 12.17). */
+export class SecondFactorNeeded extends Error {
+  constructor(readonly challenge: SecondFactorChallenge) {
+    super('The sign-in needs the code of the authenticator app')
+    this.name = 'SecondFactorNeeded'
+  }
+}
+
 /** The flows of passwords and tokens that the identity provider keeps (record 0005); a refusal is an `IdentityRefused`. */
 export interface IdentityProvider {
+  /** Throws a `SecondFactorNeeded` when the person has an authenticator app, whose code goes to `answerSecondFactor`. */
   signIn(email: string, password: string): Promise<Identification>
+  answerSecondFactor(challenge: SecondFactorChallenge, code: string): Promise<Identification>
   /** The next tokens of a session whose access token expired. */
   refresh(refreshToken: string): Promise<IdentityTokens>
   /** Ends a refresh token, and the access tokens made with it. */
@@ -48,7 +70,15 @@ export const IDENTITY_REFUSAL = {
   /** The current password that a change of the password was given is not the account's. */
   CurrentPasswordRefused: 'current_password_refused',
   /** A new person, while the admins have closed the sign-up: no account is made for them here. */
-  SignUpClosed: 'sign_up_closed'
+  SignUpClosed: 'sign_up_closed',
+  /** The wait for the second factor is over, or was never begun. */
+  SignInExpired: 'sign_in_expired',
+  /** A password for an account that has one. */
+  PasswordExists: 'password_exists',
+  /** The only way an account is signed in, which is never turned off. */
+  LastSignInMethod: 'last_sign_in_method',
+  /** A sign-in with Google of an account that has Google turned off. */
+  GoogleUnlinked: 'google_unlinked'
 } as const
 
 export type IdentityRefusal = (typeof IDENTITY_REFUSAL)[keyof typeof IDENTITY_REFUSAL]

@@ -6,10 +6,18 @@ import type { AccessTokenVerifier } from './access-token-verifier.js'
 import type { AccessTokens, EndedSessions, SessionEnding } from './access-tokens.js'
 import type { AccountIdentities } from './account-identities.js'
 import type { FederatedSignIn } from './federated-identity.js'
-import { type Identification, IDENTITY_REFUSAL, IdentityRefused, type IdentityProvider } from './identity-provider.js'
+import {
+  type Identification,
+  IDENTITY_REFUSAL,
+  type IdentityProvider,
+  IdentityRefused,
+  type SecondFactorChallenge,
+  SecondFactorNeeded
+} from './identity-provider.js'
 import type { OwnIdentity } from './own-identity.js'
 import type { SessionOfUser, SessionRepository, StoredSession } from './session-repository.js'
 import type { UserRepository } from './user-repository.js'
+import { z } from 'zod'
 
 /** The token of `Sessions` among the providers. */
 export const SESSIONS = Symbol('Sessions')
@@ -50,7 +58,25 @@ export interface OpenedSession {
   readonly user: User
 }
 
+/** What a sign-in was made with. */
+export const SIGN_IN_WITH = { Password: 'password', Google: 'google' } as const
+
+export type SignInWith = (typeof SIGN_IN_WITH)[keyof typeof SIGN_IN_WITH]
+
+/** A sign-in that waits for the code of the authenticator app: what the browser keeps of it, which only the API can read. */
+export class SignInPending extends Error {
+  constructor(readonly sealed: string) {
+    super('The sign-in waits for the code of the authenticator app')
+    this.name = 'SignInPending'
+  }
+}
+
 const SECRET_BYTES = 32
+
+/** The place of a waiting sign-in among the sealed values: it is in no table, and opens as nothing else. */
+const CHALLENGE_PLACE: SecretPlace = { table: 'sessions', rowId: 'pending', field: 'second_factor' }
+
+const challengeSchema = z.object({ username: z.string(), session: z.string() })
 
 const digestOf = (secret: string): string => createHash('sha256').update(secret).digest('hex')
 
@@ -71,16 +97,44 @@ export class Sessions implements AccessTokens, SessionEnding {
     private readonly clock: Clock
   ) {}
 
-  /** Opens a session for an email and its password, and makes the user's record at their first one. Throws an `IdentityRefused`. */
+  /**
+   * Opens a session for an email and its password, and makes the user's record at their first one. Throws an `IdentityRefused`, or a
+   * `SignInPending` when the person has an authenticator app.
+   */
   async signIn(email: string, password: string, userAgent: string | undefined): Promise<OpenedSession> {
-    return this.open(await this.identity.provider.signIn(email, password), userAgent)
+    const identification = await this.identity.provider.signIn(email, password).catch((error: unknown) => {
+      if (error instanceof SecondFactorNeeded) throw new SignInPending(this.sealChallenge(error.challenge))
+      throw error
+    })
+    return this.open(identification, userAgent)
   }
 
-  /** Opens a session for a sign-in the provider proved, by a password or by Google, and makes the user's record at their first one. */
-  async open({ tokens, person }: Identification, userAgent: string | undefined): Promise<OpenedSession> {
+  /** Opens the session of a sign-in that waited for the code of the authenticator app. Throws an `IdentityRefused`. */
+  async completeSignIn(
+    sealed: string | undefined,
+    code: string,
+    userAgent: string | undefined
+  ): Promise<OpenedSession> {
+    return this.open(await this.identity.provider.answerSecondFactor(this.unsealChallenge(sealed), code), userAgent)
+  }
+
+  /**
+   * Opens a session for a sign-in the provider proved, by a password or by Google, and makes the user's record at their first one. A
+   * sign-in with Google of an account that has Google turned off is refused, and its tokens end at once.
+   */
+  async open(
+    { tokens, person }: Identification,
+    userAgent: string | undefined,
+    signedInWith: SignInWith = SIGN_IN_WITH.Password
+  ): Promise<OpenedSession> {
     const now = this.clock.now()
     const user = await this.users.ensure(person, now)
     if (user === null) throw new IdentityRefused(IDENTITY_REFUSAL.SignUpClosed)
+    if (signedInWith === SIGN_IN_WITH.Google && user.googleOff) {
+      // The refusal holds even when the provider does not answer: the tokens go no further than here, and no one else has them
+      await this.identity.provider.revoke(tokens.refreshToken).catch(() => undefined)
+      throw new IdentityRefused(IDENTITY_REFUSAL.GoogleUnlinked)
+    }
     const id = randomUUID()
     const secret = randomBytes(SECRET_BYTES).toString('base64url')
     const expiresAt = sessionEnd(now)
@@ -203,6 +257,19 @@ export class Sessions implements AccessTokens, SessionEnding {
       // A refused refresh token is the end of the session; too many requests at once is not
       if (error instanceof IdentityRefused && error.reason === IDENTITY_REFUSAL.Credentials) return false
       throw error
+    }
+  }
+
+  private sealChallenge({ username, session }: SecondFactorChallenge): string {
+    return this.identity.cipher.encrypt(JSON.stringify({ username, session }), CHALLENGE_PLACE)
+  }
+
+  private unsealChallenge(sealed: string | undefined): SecondFactorChallenge {
+    try {
+      return challengeSchema.parse(JSON.parse(this.identity.cipher.decrypt(sealed ?? '', CHALLENGE_PLACE)))
+    } catch {
+      // No waiting sign-in came with the request, or one that this API did not seal
+      throw new IdentityRefused(IDENTITY_REFUSAL.SignInExpired)
     }
   }
 

@@ -13,7 +13,17 @@ const accessOf = (access: string): UserAccess =>
   access === USER_ACCESS.Waiting ? USER_ACCESS.Waiting : USER_ACCESS.Active
 
 /** A row of the users as the domain's user: the provider's id stays in the store. */
-export const userOfRow = ({ id, email, name, avatarKey, language, timeZone, access, createdAt }: UserRow): User => ({
+export const userOfRow = ({
+  id,
+  email,
+  name,
+  avatarKey,
+  language,
+  timeZone,
+  access,
+  googleOff,
+  createdAt
+}: UserRow): User => ({
   id,
   email,
   name,
@@ -21,6 +31,7 @@ export const userOfRow = ({ id, email, name, avatarKey, language, timeZone, acce
   language,
   timeZone,
   access: accessOf(access),
+  googleOff,
   createdAt
 })
 
@@ -30,13 +41,16 @@ const NEW_ACCOUNTS_LOCK = 1_216
 export class PrismaUserRepository implements UserRepository {
   constructor(private readonly database: Database) {}
 
-  async ensure({ subject, email, language }: IdentifiedPerson, at: Date): Promise<User | null> {
+  async ensure(person: IdentifiedPerson, at: Date): Promise<User | null> {
+    const { subject, email, language, googleOnly } = person
     const known = await this.database.user.findUnique({ where: { subject } })
     if (known !== null) return userOfRow(await this.database.user.update({ where: { subject }, data: { email } }))
     return this.database.$transaction(async (transaction) => {
       await transaction.$executeRaw`select pg_advisory_xact_lock(${NEW_ACCOUNTS_LOCK})`
       const made = await transaction.user.findUnique({ where: { subject } })
       if (made !== null) return userOfRow(made)
+      const moved = await this.moveToPassword(transaction, person)
+      if (moved !== null) return moved
       const switches = await new PrismaSignUpSettings(transaction).switches()
       const access = admissionOf(switches, await transaction.user.count({ where: { access: USER_ACCESS.Active } }))
       if (access === null) return null
@@ -48,11 +62,43 @@ export class PrismaUserRepository implements UserRepository {
           ...USER_DEFAULTS,
           ...(language !== null && { language }),
           access,
+          googleOnly,
           createdAt: at
         }
       })
       return userOfRow(row)
     })
+  }
+
+  /**
+   * The record that only Google signed in, pointed to the identity with a password of the same confirmed email. No other record is ever
+   * taken by its email: one whose user has a password is theirs, even when its email here is behind the provider's.
+   */
+  private async moveToPassword(
+    transaction: Pick<Database, 'user'>,
+    { subject, email, emailConfirmed, googleOnly }: IdentifiedPerson
+  ): Promise<User | null> {
+    if (googleOnly || !emailConfirmed) return null
+    const held = await transaction.user.findFirst({
+      where: { email: { equals: email, mode: 'insensitive' }, googleOnly: true },
+      orderBy: { createdAt: 'asc' }
+    })
+    if (held === null) return null
+    return userOfRow(
+      await transaction.user.update({
+        where: { id: held.id },
+        data: { subject, email, googleOnly: false, formerSubject: held.subject }
+      })
+    )
+  }
+
+  async holderOf(subject: string): Promise<string | null> {
+    const row = await this.database.user.findUnique({ where: { subject }, select: { id: true } })
+    return row === null ? null : row.id
+  }
+
+  async isFormer(subject: string): Promise<boolean> {
+    return (await this.database.user.count({ where: { formerSubject: subject } })) > 0
   }
 
   async change(id: string, change: UserChange): Promise<User> {

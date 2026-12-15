@@ -11,12 +11,22 @@ export {
   type SignedOut,
   type SignIn
 } from './accounts/account.js'
-export { GOOGLE_SIGN_IN_FAILED, signInMethodsSchema, type SignInMethods } from './accounts/federation.js'
+export { GOOGLE_NOTICE, signInMethodsSchema, type GoogleNotice, type SignInMethods } from './accounts/federation.js'
 export {
+  accountSecuritySchema,
   activeSessionSchema,
   activeSessionsSchema,
+  addPasswordSchema,
+  authenticatorCodeSchema,
+  authenticatorSecretSchema,
+  passwordProofSchema,
+  type AccountSecurity,
   type ActiveSession,
-  type ActiveSessions
+  type ActiveSessions,
+  type AddPassword,
+  type AuthenticatorCode,
+  type AuthenticatorSecret,
+  type PasswordProof
 } from './accounts/security.js'
 export { CODE_LENGTH, confirmationCodeSchema, emailSchema } from './accounts/fields.js'
 export { LONGEST_PASSWORD, MIN_PASSWORD_LENGTH, newPasswordSchema } from './accounts/password.js'

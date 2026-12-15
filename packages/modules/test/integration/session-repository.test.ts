@@ -7,7 +7,7 @@ import { createTestDatabase } from './support/test-database.js'
 
 const at = new Date('2026-12-12T10:00:00Z')
 const later = new Date('2026-12-13T10:00:00Z')
-const ANN = { subject: 'ann', email: 'ann@example.com', language: null }
+const ANN = { subject: 'ann', email: 'ann@example.com', language: null, emailConfirmed: true, googleOnly: false }
 
 describe('the repositories of the users and their sessions', () => {
   let database: Database
@@ -59,7 +59,7 @@ describe('the repositories of the users and their sessions', () => {
     expect(first).toMatchObject({ email: 'ann@example.com', language: 'uk', timeZone: 'Europe/Kyiv', createdAt: at })
     expect(second.id).toBe(first.id)
     expect(changed).toEqual({ ...first, email: 'ann@example.org' })
-    expect(await ensured({ subject: 'bob', email: 'bob@example.com', language: 'en' }, at)).toMatchObject({
+    expect(await ensured({ ...ANN, subject: 'bob', email: 'bob@example.com', language: 'en' }, at)).toMatchObject({
       language: 'en'
     })
     expect(await database.user.count()).toBe(2)
@@ -138,5 +138,38 @@ describe('the repositories of the users and their sessions', () => {
     expect((await sessions.endOfEmail('ANN@example.com')).map(({ id }) => id.slice(-2)).sort()).toEqual(['12', '13'])
     expect(await sessions.endOf(bob.id)).toHaveLength(1)
     expect(await database.session.count()).toBe(0)
+  })
+
+  describe('a password added to a record that only Google signed in', () => {
+    const GOOGLE = { ...ANN, subject: 'google-ann', googleOnly: true }
+
+    it('moves the record to its new identity, the email in any case, and remembers the one before', async () => {
+      const made = await ensured(GOOGLE, at)
+      expect(await users.holderOf('google-ann')).toBe(made.id)
+      expect(await users.isFormer('google-ann')).toBe(false)
+
+      const [first, second] = await Promise.all([
+        ensured({ ...ANN, email: 'Ann@example.com' }, later),
+        ensured({ ...ANN, email: 'Ann@example.com' }, later)
+      ])
+
+      expect([first.id, second.id]).toEqual([made.id, made.id])
+      expect(await database.user.count()).toBe(1)
+      expect(await users.holderOf('ann')).toBe(made.id)
+      expect(await users.holderOf('google-ann')).toBeNull()
+      expect(await users.isFormer('google-ann')).toBe(true)
+    })
+
+    it('never takes a record by an email that is not confirmed, by Google, or from a user with a password', async () => {
+      const made = await ensured(GOOGLE, at)
+
+      expect((await ensured({ ...ANN, subject: 'unconfirmed', emailConfirmed: false }, at)).id).not.toBe(made.id)
+      expect((await ensured({ ...GOOGLE, subject: 'another-google' }, at)).id).not.toBe(made.id)
+      expect(await users.holderOf('google-ann')).toBe(made.id)
+
+      const bob = { ...ANN, subject: 'bob', email: 'bob@example.com' }
+      const withPassword = await ensured(bob, at)
+      expect((await ensured({ ...bob, subject: 'bob-2' }, at)).id).not.toBe(withPassword.id)
+    })
   })
 })

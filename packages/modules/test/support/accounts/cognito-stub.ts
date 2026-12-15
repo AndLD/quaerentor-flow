@@ -100,6 +100,8 @@ export class CognitoStub {
   accessTokenSeconds = 900
   /** The exception that answers every call in place of the stub's own answer, until a test clears it. */
   failing: string | null = null
+  /** The exceptions that answer single calls, by the call's name: a failure in the middle of a flow. */
+  readonly refusing = new Map<string, string>()
   /** Whether the pool publishes its keys: `false` is an outage. */
   publishesKeys = true
   /** Whether `GetUser` leaves the email out of its answer, which a pool does not do. */
@@ -214,6 +216,8 @@ export class CognitoStub {
 
   private async answer(name: string, input: Input): Promise<Answer> {
     if (this.failing !== null) return refuse(this.failing)
+    const refusal = this.refusing.get(name)
+    if (refusal !== undefined) return refuse(refusal)
     // The calls of the pool's administrator, which the triggers make with the keys of AWS: the stub takes them as they come
     switch (name) {
       case 'ListUsers':

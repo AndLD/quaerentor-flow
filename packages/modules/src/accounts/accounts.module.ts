@@ -3,6 +3,7 @@ import type { Clock, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, SECRET_CIPHER, SECRET_ENCRYPTER } from '../nest/index.js'
 import { ACCOUNT_CREDENTIALS, AccountCredentials } from './application/account-credentials.js'
+import { ACCOUNT_SECURITY, AccountSecurity } from './application/account-security.js'
 import { ACCOUNT_SETTINGS, AccountSettings } from './application/account-settings.js'
 import { API_KEYS, ApiKeys, USER_KEYS, UserKeys } from './application/api-keys.js'
 import { GOOGLE_SIGN_IN, GoogleSignIn } from './application/federated-sign-in.js'
@@ -46,8 +47,20 @@ export const IDENTITY = Symbol('Identity')
     },
     {
       provide: GOOGLE_SIGN_IN,
-      useFactory: (identity: Identity, sessions: Sessions) => new GoogleSignIn(identity.federation, sessions),
-      inject: [IDENTITY, SESSIONS]
+      useFactory: (identity: Identity, sessions: Sessions, database: Database) =>
+        new GoogleSignIn(identity.federation, sessions, identity, new PrismaUserRepository(database)),
+      inject: [IDENTITY, SESSIONS, DATABASE]
+    },
+    {
+      provide: ACCOUNT_SECURITY,
+      useFactory: (identity: Identity, sessions: Sessions, database: Database) =>
+        new AccountSecurity(
+          new PrismaUserRepository(database),
+          sessions,
+          { ...identity, google: identity.federation !== null },
+          new Logger(AccountSecurity.name)
+        ),
+      inject: [IDENTITY, SESSIONS, DATABASE]
     },
     {
       provide: SIGN_UP_GATE,
