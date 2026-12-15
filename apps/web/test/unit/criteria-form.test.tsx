@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { type BoundFunctions, fireEvent, type queries, screen, waitFor, within } from '@testing-library/react'
 import type { JSX } from 'react'
 import { CriteriaForm } from '../../src/components/bots/criteria/criteria-form'
 import { json, refusal, stubApi } from './api-stub'
@@ -10,7 +10,7 @@ const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), pr
 jest.mock('next/navigation', () => ({ usePathname: () => '/en/app/bots', useRouter: () => mockRouter }))
 
 const ROUTE = `PUT /api/bots/${BOT_ID}`
-const group = (name: string): ReturnType<typeof within> => within(screen.getByRole('group', { name }))
+const group = (name: string): BoundFunctions<typeof queries> => within(screen.getByRole('group', { name }))
 const type = (field: HTMLElement, value: string): void => {
   fireEvent.change(field, { target: { value } })
 }
