@@ -32,6 +32,14 @@ export const API_ERROR_CODE = {
   SecretRefused: 'secret_refused',
   /** The runs of the rolling 24 hours are used up. */
   RunLimit: 'run_limit',
+  /** The user's plan allows no more bots. */
+  BotLimit: 'bot_limit',
+  /** A bot with more topics than the user's plan allows a bot. */
+  TopicLimit: 'topic_limit',
+  /** A bot with more fixed items than the user's plan allows a bot. */
+  FixedItemLimit: 'fixed_item_limit',
+  /** A bot whose retention period is longer than the user's plan allows. */
+  RetentionLimit: 'retention_limit',
   /** The bot is running a run already. */
   RunInProgress: 'run_in_progress',
   /** The bot is paused. */
