@@ -48,9 +48,7 @@ for (const language of LANGUAGES) {
       account = await signedInAccount(page, language)
     })
 
-    test('is the second item of the cabinet’s sidebar, and has a card for each thing the person sets', async ({
-      page
-    }) => {
+    test('is an item of the cabinet’s sidebar, and has a card for each thing the person sets', async ({ page }) => {
       await page.goto(`/${language}/app`)
       if ((page.viewportSize()?.width ?? 0) < SIDEBAR_WIDTH)
         await page.getByRole('button', { name: language === 'uk' ? 'Меню' : 'Menu' }).click()

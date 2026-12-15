@@ -18,7 +18,9 @@ export { requestSecretName, requestSecretPlace, tokenPlace } from './application
 export {
   BOT_FAILURE,
   type BotFailure,
+  type BotOverview,
   type BotSummary,
+  type ListedBot,
   type LimitBreach,
   type StoredBot,
   type TokenStatus

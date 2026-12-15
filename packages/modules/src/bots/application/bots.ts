@@ -8,10 +8,11 @@ import {
 } from '@quaerentor/contracts'
 import { type Clock, DEFAULT_RUNNER_GROUP, failed, type Result, succeeded } from '@quaerentor/kernel'
 import { LIMIT, breachedLimit, type Limits } from '../../plans/index.js'
+import { nextRunOf } from '../domain/next-run.js'
 import { FIRST_VERSION, type OwnerDefaults, withOwnerDefaults } from '../domain/bot-version.js'
 import type { BotRepository } from './bot-repository.js'
 import type { BotSchedules, ScheduledBot } from './bot-schedules.js'
-import { BOT_FAILURE, type BotFailure, type BotSummary, type LimitBreach, type StoredBot } from './stored-bot.js'
+import { BOT_FAILURE, type BotFailure, type BotOverview, type LimitBreach, type StoredBot } from './stored-bot.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -52,8 +53,19 @@ export class Bots {
     private readonly limits: BotLimits
   ) {}
 
-  list(owner: BotOwner): Promise<BotSummary[]> {
-    return this.repository.list(owner.id)
+  async list(owner: BotOwner): Promise<BotOverview[]> {
+    const now = this.clock.now()
+    return (await this.repository.list(owner.id)).map(({ times, timeZone, ...summary }) => ({
+      ...summary,
+      nextRunAt: summary.state === BOT_STATE.Active ? nextRunOf(times, timeZone, now) : null
+    }))
+  }
+
+  /** The time of a bot's next scheduled run; none for a paused bot. */
+  nextRunOf(bot: StoredBot): Date | null {
+    return bot.state === BOT_STATE.Active
+      ? nextRunOf(bot.configuration.schedule.times, bot.configuration.timeZone, this.clock.now())
+      : null
   }
 
   /** A new bot of the user, refused with the limit it would pass when their plan allows no such bot. */
@@ -79,6 +91,23 @@ export class Bots {
     if (!(await this.repository.create(bot, limits.bots))) return failed({ limit: LIMIT.Bots })
     await this.schedules.sync(bot.runnerGroup, bot.id, scheduleOf(bot))
     return succeeded(bot)
+  }
+
+  /** A copy of a bot of the user under a new name: the same configuration, and none of its tokens, runs or posts; refused as a new bot is. */
+  async duplicate(
+    owner: BotOwner,
+    botId: string,
+    name: string
+  ): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound | LimitBreach>> {
+    const source = await this.read(owner, botId)
+    if (!source.ok) return source
+    return this.create(owner, { name, configuration: source.value.configuration })
+  }
+
+  /** Changes the name of a bot of the user; its version and its configuration stay. */
+  async rename(owner: BotOwner, botId: string, name: string): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound>> {
+    const bot = UUID.test(botId) ? await this.repository.rename(owner.id, botId, name, this.clock.now()) : null
+    return bot === null ? failed(BOT_FAILURE.NotFound) : succeeded(bot)
   }
 
   async read(owner: BotOwner, botId: string): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound>> {

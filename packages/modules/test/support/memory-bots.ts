@@ -2,7 +2,7 @@ import type { BotConfiguration, BotState, PauseReason } from '@quaerentor/contra
 import {
   BOT_FAILURE,
   type BotFailure,
-  type BotSummary,
+  type ListedBot,
   type ScheduledBot,
   type StoredBot
 } from '../../src/bots/index.js'
@@ -19,11 +19,19 @@ export class MemoryBots implements BotRepository {
     return Promise.resolve(true)
   }
 
-  list(userId: string): Promise<BotSummary[]> {
+  list(userId: string): Promise<ListedBot[]> {
     return Promise.resolve(
       [...this.bots.values()]
         .filter((bot) => bot.userId === userId && !bot.deleted)
-        .map(({ id, name, state, version, updatedAt }) => ({ id, name, state, version, updatedAt }))
+        .map(({ id, name, state, version, updatedAt, configuration }) => ({
+          id,
+          name,
+          state,
+          version,
+          updatedAt,
+          times: configuration.schedule.times,
+          timeZone: configuration.timeZone
+        }))
     )
   }
 
@@ -49,6 +57,14 @@ export class MemoryBots implements BotRepository {
     }
     this.bots.set(botId, saved)
     return saved
+  }
+
+  async rename(userId: string, botId: string, name: string, at: Date): Promise<StoredBot | null> {
+    const bot = await this.find(userId, botId)
+    if (bot === null) return null
+    const renamed = { ...bot, name, updatedAt: at }
+    this.bots.set(botId, renamed)
+    return renamed
   }
 
   async delete(userId: string, botId: string): Promise<boolean> {

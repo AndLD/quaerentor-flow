@@ -88,8 +88,10 @@ describe("the API's bots", () => {
       schedule: { times: ['07:00', '16:00'] }
     })
     expect(await database.user.findUnique({ where: { id: ANN.id } })).toMatchObject({ language: 'uk' })
+    // 07:00 and 16:00 in Kyiv, which is 05:00 and 14:00 UTC in December: the next run after 10:00 UTC is at 14:00
+    expect(bot.nextRunAt).toBe('2026-12-12T14:00:00.000Z')
     expect(botListSchema.parse((await call(ANN, 'GET', '/bots')).body).bots).toEqual([
-      { id: bot.id, name: 'News', state: 'active', version: 1, updatedAt: now.toISOString() }
+      { id: bot.id, name: 'News', state: 'active', version: 1, updatedAt: now.toISOString(), nextRunAt: bot.nextRunAt }
     ])
   })
 
@@ -116,6 +118,41 @@ describe("the API's bots", () => {
     expect(await database.botVersion.count({ where: { botId: bot.id } })).toBe(2)
   })
 
+  it('renames a bot without a new version, and tells it in the list', async () => {
+    const bot = await create(ANN)
+    now = new Date('2026-12-12T11:00:00Z')
+
+    const renamed = await call(ANN, 'PATCH', `/bots/${bot.id}`, { name: '  Daily news  ' })
+
+    expect(botSchema.parse(renamed.body)).toMatchObject({
+      name: 'Daily news',
+      version: 1,
+      updatedAt: now.toISOString(),
+      configuration: bot.configuration
+    })
+    expect(await database.botVersion.count({ where: { botId: bot.id } })).toBe(1)
+    expect(botListSchema.parse((await call(ANN, 'GET', '/bots')).body).bots).toMatchObject([{ name: 'Daily news' }])
+    expect((await call(ANN, 'PATCH', `/bots/${bot.id}`, { name: ' ' })).status).toBe(400)
+    expect((await call(ANN, 'PATCH', `/bots/${bot.id}`, { name: 'x', version: 1 })).status).toBe(400)
+  })
+
+  it('copies a bot with its configuration and none of its token, and gives the next run of an active bot only', async () => {
+    const bot = await create(ANN)
+    await call(ANN, 'POST', `/bots/${bot.id}/pause`)
+
+    const copy = botSchema.parse((await call(ANN, 'POST', `/bots/${bot.id}/duplicate`, { name: 'News 2' })).body)
+
+    expect(copy.id).not.toBe(bot.id)
+    expect(copy).toMatchObject({ name: 'News 2', state: 'active', version: 1, tokens: [] })
+    expect(copy.configuration).toEqual(bot.configuration)
+    const listed = botListSchema.parse((await call(ANN, 'GET', '/bots')).body).bots
+    expect(listed.map(({ name, state, nextRunAt }) => [name, state, nextRunAt])).toEqual([
+      ['News', 'paused', undefined],
+      ['News 2', 'active', '2026-12-12T14:00:00.000Z']
+    ])
+    expect(botSchema.parse((await call(ANN, 'GET', `/bots/${bot.id}`)).body)).not.toHaveProperty('nextRunAt')
+  })
+
   it('refuses a bot of another user as if there were none, and a request of no one', async () => {
     const bot = await create(ANN)
     const update = { name: 'Mine now', version: 1, configuration: bot.configuration }
@@ -124,13 +161,17 @@ describe("the API's bots", () => {
       await call(BOB, 'GET', `/bots/${bot.id}`),
       await call(BOB, 'PUT', `/bots/${bot.id}`, update),
       await call(BOB, 'DELETE', `/bots/${bot.id}`),
+      await call(BOB, 'PATCH', `/bots/${bot.id}`, { name: 'Mine' }),
+      await call(BOB, 'POST', `/bots/${bot.id}/duplicate`, { name: 'Mine' }),
       await call(ANN, 'GET', '/bots/not-an-id'),
       await call(ANN, 'PUT', '/bots/not-an-id', update),
-      await call(ANN, 'DELETE', '/bots/not-an-id')
+      await call(ANN, 'DELETE', '/bots/not-an-id'),
+      await call(ANN, 'PATCH', '/bots/not-an-id', { name: 'Mine' }),
+      await call(ANN, 'POST', '/bots/not-an-id/duplicate', { name: 'Mine' })
     ]
 
     expect(answers.map((answer) => [answer.status, apiErrorSchema.parse(answer.body).code])).toEqual(
-      Array.from({ length: 6 }, () => [404, 'not_found'])
+      Array.from({ length: 10 }, () => [404, 'not_found'])
     )
     expect(botListSchema.parse((await call(BOB, 'GET', '/bots')).body).bots).toEqual([])
     const anonymous = await call(null, 'GET', '/bots')

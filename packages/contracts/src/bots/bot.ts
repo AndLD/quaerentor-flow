@@ -19,13 +19,18 @@ export const createBotSchema = z.strictObject({ name: botName, configuration: ne
 
 export const updateBotSchema = z.strictObject({ name: botName, version, configuration: botConfigurationSchema })
 
+/** A new name of a bot, or the name of its copy. */
+export const botNameSchema = z.strictObject({ name: botName })
+
 const botSummaryShape = {
   id: z.uuid(),
   name: z.string(),
   state: z.enum(BOT_STATE),
   pauseReason: z.enum(PAUSE_REASON).optional(),
   version: z.number().int(),
-  updatedAt: z.iso.datetime()
+  updatedAt: z.iso.datetime(),
+  /** The time of the next scheduled run, in its time zone's schedule; none for a paused bot. */
+  nextRunAt: z.iso.datetime().optional()
 }
 
 export const botSchema = z.object({
@@ -42,6 +47,7 @@ export const botListSchema = z.object({ bots: z.array(z.object(botSummaryShape))
 export const deletedSchema = z.object({ deleted: z.literal(true) })
 
 export type CreateBot = z.infer<typeof createBotSchema>
+export type BotName = z.infer<typeof botNameSchema>
 export type UpdateBot = z.infer<typeof updateBotSchema>
 export type Bot = z.infer<typeof botSchema>
 export type BotList = z.infer<typeof botListSchema>

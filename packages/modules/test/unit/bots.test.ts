@@ -68,9 +68,19 @@ const withoutDefaults = Object.fromEntries(
   Object.entries(ownerConfiguration).filter(([key]) => key !== 'language' && key !== 'timeZone')
 ) as Omit<BotConfiguration, 'language' | 'timeZone'>
 
-function botsOf(repository = new MemoryBots()): Bots {
-  return new Bots(repository, new BotSchedules(new InMemoryJobQueue()), { now: () => at }, () => BOT_ID, largeLimits())
+function botsOf(repository = new MemoryBots(), newId: () => string = () => BOT_ID, limits = largeLimits()): Bots {
+  return new Bots(repository, new BotSchedules(new InMemoryJobQueue()), { now: () => at }, newId, limits)
 }
+
+/** The ids of the bots of a test, one after another. */
+const idsFrom = (): (() => string) => {
+  let count = 0
+  return () => `00000000-0000-4000-8000-0000000000c${String((count += 1))}`
+}
+
+const BOB = { ...ANN, id: '00000000-0000-4000-8000-00000000000b' }
+// The owner's configuration runs at 07:00 and 16:00 Kyiv time, which is 05:00 and 14:00 UTC in December
+const NEXT_RUN = new Date('2026-12-12T14:00:00Z')
 
 describe('the bots', () => {
   it("give a new bot its user's language and time zone where its configuration names none", async () => {
@@ -104,6 +114,50 @@ describe('the bots', () => {
   })
 })
 
+describe('the bots renamed, copied and listed with their next run', () => {
+  it('rename a bot of the user only, and leave its version and configuration as they are', async () => {
+    const bots = botsOf()
+    await bots.create(ANN, { name: 'News', configuration: ownerConfiguration })
+
+    expect(await bots.rename(BOB, BOT_ID, 'Mine')).toEqual({ ok: false, error: 'not-found' })
+    expect(await bots.rename(ANN, 'not-a-uuid', 'Mine')).toEqual({ ok: false, error: 'not-found' })
+    expect(await bots.rename(ANN, BOT_ID, 'Daily')).toMatchObject({
+      ok: true,
+      value: { name: 'Daily', version: 1, configuration: ownerConfiguration }
+    })
+  })
+
+  it("copy a bot with its configuration under the given name, refuse a copy past the plan's bots, and tell no other user's bot", async () => {
+    const repository = new MemoryBots()
+    const bots = botsOf(repository, idsFrom(), largeLimits({ bots: 2 }))
+    const source = await bots.create(ANN, { name: 'News', configuration: ownerConfiguration })
+    if (!source.ok) throw new Error('The bot was refused')
+
+    const copy = await bots.duplicate(ANN, source.value.id, 'News (copy)')
+    expect(copy).toMatchObject({
+      ok: true,
+      value: { name: 'News (copy)', state: 'active', version: 1, tokens: [], configuration: ownerConfiguration }
+    })
+    expect(copy.ok && copy.value.id).not.toBe(source.value.id)
+    expect(await bots.duplicate(ANN, source.value.id, 'Third')).toEqual({ ok: false, error: { limit: 'bots' } })
+    expect(await bots.duplicate(BOB, source.value.id, 'Mine')).toEqual({ ok: false, error: 'not-found' })
+    expect(await bots.duplicate(ANN, 'not-a-uuid', 'Mine')).toEqual({ ok: false, error: 'not-found' })
+  })
+
+  it('give each active bot the time of its next scheduled run, and a paused bot none', async () => {
+    const bots = botsOf()
+    const created = await bots.create(ANN, { name: 'News', configuration: ownerConfiguration })
+    if (!created.ok) throw new Error('The bot was refused')
+
+    expect(bots.nextRunOf(created.value)).toEqual(NEXT_RUN)
+    expect(await bots.list(ANN)).toMatchObject([{ id: BOT_ID, nextRunAt: NEXT_RUN }])
+    const paused = await bots.pause(ANN, BOT_ID)
+    if (!paused.ok) throw new Error('The bot was not found')
+    expect(bots.nextRunOf(paused.value)).toBeNull()
+    expect(await bots.list(ANN)).toMatchObject([{ id: BOT_ID, state: 'paused', nextRunAt: null }])
+  })
+})
+
 describe('the controller of the bots', () => {
   it('answers by the contract, and turns a failure into its HTTP error', async () => {
     const bots = botsOf()
@@ -114,15 +168,34 @@ describe('the controller of the bots', () => {
     const created = await controller.create(ANN, { name: 'News', configuration: ownerConfiguration })
     const save = { name: 'Renamed', version: 1, configuration: ownerConfiguration }
 
-    expect(created).toMatchObject({ id: BOT_ID, createdAt: at.toISOString(), updatedAt: at.toISOString() })
+    expect(created).toMatchObject({
+      id: BOT_ID,
+      createdAt: at.toISOString(),
+      updatedAt: at.toISOString(),
+      nextRunAt: NEXT_RUN.toISOString()
+    })
     expect(created).not.toHaveProperty('userId')
     expect(created.tokens).toEqual([])
     expect(await controller.list(ANN)).toEqual({
-      bots: [{ id: BOT_ID, name: 'News', state: 'active', version: 1, updatedAt: at.toISOString() }]
+      bots: [
+        {
+          id: BOT_ID,
+          name: 'News',
+          state: 'active',
+          version: 1,
+          updatedAt: at.toISOString(),
+          nextRunAt: NEXT_RUN.toISOString()
+        }
+      ]
     })
     expect(await controller.read(ANN, BOT_ID)).toEqual(created)
     expect(await controller.update(ANN, BOT_ID, save)).toMatchObject({ version: 2 })
     await expect(controller.update(ANN, BOT_ID, save)).rejects.toMatchObject({ status: 409 })
+    expect(await controller.rename(ANN, BOT_ID, { name: 'Daily' })).toMatchObject({ name: 'Daily', version: 2 })
+    await expect(controller.rename(ANN, 'x', { name: 'Daily' })).rejects.toMatchObject({ status: 404 })
+    expect(await controller.duplicate(ANN, BOT_ID, { name: 'Copy' })).toMatchObject({ name: 'Copy', version: 1 })
+    await expect(controller.duplicate(ANN, 'x', { name: 'Copy' })).rejects.toMatchObject({ status: 404 })
+    expect(await controller.pause(ANN, BOT_ID)).not.toHaveProperty('nextRunAt')
     await expect(controller.read(ANN, 'x')).rejects.toMatchObject({ status: 404 })
     expect(await controller.delete(ANN, BOT_ID)).toEqual({ deleted: true })
     await expect(controller.delete(ANN, BOT_ID)).rejects.toMatchObject({ status: 404 })
