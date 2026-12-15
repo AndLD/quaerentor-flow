@@ -24,6 +24,8 @@ export const API_ERROR_CODE = {
   SignUpClosed: 'sign_up_closed',
   /** The account waits on the waiting list for an admin's approval, and has only its waiting page. */
   AwaitingApproval: 'awaiting_approval',
+  /** The account is being deleted: it has only its page of the deletion, the export and the way to keep it (task 12.18). */
+  AccountDeleting: 'account_deleting',
   /** A password that the identity provider's policy refuses. */
   PasswordRefused: 'password_refused',
   /** A wrong or an expired code of a confirmation or of a reset; which one is never told. */
