@@ -122,7 +122,8 @@ From the repository root, with Docker running:
 npm run stack:up
 ```
 
-The site is at <http://localhost:8080>. Use Chrome or Firefox: the session's cookie is a secure one, which Safari does not keep for `http://localhost`.
+The site is at <http://localhost:8080>. A photo cannot be saved here yet: that needs a bucket
+(`FILES_*` in `apps/api/.env.example`), and everything else works without one. Use Chrome or Firefox: the session's cookie is a secure one, which Safari does not keep for `http://localhost`.
 
 ## 6. The first sign-up
 
