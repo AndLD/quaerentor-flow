@@ -79,7 +79,7 @@ describe('the gate of the sign-up', () => {
   })
 
   it('approves a waiting person and tells them, and tells no one of a person who was not waiting', async () => {
-    const approved = jest.fn((_user: User) => Promise.resolve())
+    const approved = jest.fn<(user: User) => Promise<void>>(() => Promise.resolve())
     const approve = jest.fn((id: string) =>
       Promise.resolve(id === ann.id ? { ...ann, access: 'active' as const } : null)
     )
@@ -167,13 +167,14 @@ describe('the guard of a waiting account', () => {
     new SignedIn({ userOf: () => Promise.resolve(user) } as unknown as Sessions, new Reflector())
 
   it('lets a waiting account read its own record only, and refuses it the rest with awaiting_approval', async () => {
-    const routes = Routes.prototype
+    const handler = (name: 'own' | 'other'): (() => void) =>
+      Object.getOwnPropertyDescriptor(Routes.prototype, name)?.value as () => void
 
-    await expect(guardOf(ann).canActivate(contextOf(routes.own))).resolves.toBe(true)
-    await expect(guardOf(ann).canActivate(contextOf(routes.other))).rejects.toMatchObject({
+    await expect(guardOf(ann).canActivate(contextOf(handler('own')))).resolves.toBe(true)
+    await expect(guardOf(ann).canActivate(contextOf(handler('other')))).rejects.toMatchObject({
       status: 403,
       response: { code: 'awaiting_approval' }
     })
-    await expect(guardOf({ ...ann, access: 'active' }).canActivate(contextOf(routes.other))).resolves.toBe(true)
+    await expect(guardOf({ ...ann, access: 'active' }).canActivate(contextOf(handler('other')))).resolves.toBe(true)
   })
 })
