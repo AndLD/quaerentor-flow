@@ -7,6 +7,7 @@ import { BotFacts } from '@/components/bots/bot-facts'
 import { CopyCard } from '@/components/bots/copy-card'
 import { DeleteCard } from '@/components/bots/delete-card'
 import { RenameCard } from '@/components/bots/rename-card'
+import { SetupCard } from '@/components/bots/setup-card'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Link } from '@/i18n/navigation'
 import { readBot } from '@/lib/bots/read-bots'
@@ -43,6 +44,7 @@ export default async function BotPage({
       <BotTitle bot={bot} />
       <StateCard bot={bot} lastRun={lastRun} timeZone={timeZoneName(account.timeZone)} />
       <BotControls botId={bot.id} state={bot.state} />
+      <SetupCard botId={bot.id} />
       <RenameCard botId={bot.id} name={bot.name} />
       <CopyCard botId={bot.id} name={bot.name} botLimit={usage.limits.bots} />
       <DeleteCard botId={bot.id} name={bot.name} />

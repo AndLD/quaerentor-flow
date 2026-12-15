@@ -1,0 +1,46 @@
+import { type JSX, useId } from 'react'
+import { Label } from '@/components/ui/label'
+
+/** What ties a control to its label and to its hint or error. */
+interface ControlProps {
+  readonly id: string
+  readonly 'aria-invalid': true | undefined
+  readonly 'aria-describedby': string | undefined
+}
+
+export interface FieldText {
+  readonly label: string
+  readonly hint?: string | undefined
+  /** The text of what is wrong with the value; the field is marked invalid while there is one. */
+  readonly error?: string | undefined
+}
+
+/** A labelled control whose hint, or the error in its place, is tied to it, so that a screen reader reads it with the field. */
+export function DescribedField({
+  label,
+  hint,
+  error,
+  control
+}: FieldText & { control: (props: ControlProps) => JSX.Element }): JSX.Element {
+  const id = useId()
+  const hintId = `${id}-hint`
+  const errorId = `${id}-error`
+  const describedBy = error !== undefined ? errorId : hint !== undefined ? hintId : undefined
+
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id}>{label}</Label>
+      {control({ id, 'aria-invalid': error === undefined ? undefined : true, 'aria-describedby': describedBy })}
+      {hint !== undefined && error === undefined && (
+        <p id={hintId} className="text-sm text-muted-foreground">
+          {hint}
+        </p>
+      )}
+      {error !== undefined && (
+        <p id={errorId} className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}

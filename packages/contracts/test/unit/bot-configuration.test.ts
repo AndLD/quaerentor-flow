@@ -189,6 +189,7 @@ describe("a bot's configuration", () => {
     ])
     expect(updateBotSchema.safeParse({ name: ' ', version: 1, configuration: owner }).success).toBe(false)
     expect(updateBotSchema.safeParse({ name: 'News', version: 1, configuration: owner }).success).toBe(true)
+    expect(updateBotSchema.safeParse({ version: 1, configuration: owner }).success).toBe(true)
   })
 })
 

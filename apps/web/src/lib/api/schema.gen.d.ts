@@ -542,7 +542,7 @@ export interface paths {
         };
         /** A bot of the signed-in user with its configuration; 404 for a bot of another user */
         get: operations["getBot"];
-        /** Saves a new version of a bot over the version given; 409 when that version is not the latest; 403 topic_limit, fixed_item_limit or retention_limit when the plan refuses it */
+        /** Saves a new version of a bot over the version given, and its name when one is given; 409 when that version is not the latest; 403 topic_limit, fixed_item_limit or retention_limit when the plan refuses it */
         put: operations["updateBot"];
         post?: never;
         /** Deletes a bot of the signed-in user */
@@ -3394,7 +3394,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    name: string;
+                    name?: string;
                     version: number;
                     configuration: {
                         description: string;

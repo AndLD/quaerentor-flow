@@ -43,14 +43,14 @@ export class MemoryBots implements BotRepository {
   async saveVersion(
     userId: string,
     botId: string,
-    change: { version: number; name: string; configuration: BotConfiguration; at: Date }
+    change: { version: number; name?: string | undefined; configuration: BotConfiguration; at: Date }
   ): Promise<StoredBot | BotFailure> {
     const bot = await this.find(userId, botId)
     if (bot === null) return BOT_FAILURE.NotFound
     if (bot.version !== change.version) return BOT_FAILURE.StaleVersion
     const saved = {
       ...bot,
-      name: change.name,
+      name: change.name ?? bot.name,
       configuration: change.configuration,
       version: bot.version + 1,
       updatedAt: change.at

@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 import type { Bot, Run } from '@quaerentor/contracts'
-import { readBot, readBots } from '../../src/lib/bots/read-bots'
+import { hasKeyOf, readBot, readBots, readBotSetup } from '../../src/lib/bots/read-bots'
 
 jest.mock('next/headers', () => ({
   cookies: () => Promise.resolve({ get: () => ({ value: 'abc' }) })
@@ -62,5 +62,28 @@ describe("the visitor's bots, asked of the API on the server", () => {
     routes[`GET /api/bots/${BOT_ID}`] = () => answer(200, bot)
     routes[`GET /api/bots/${BOT_ID}/runs`] = () => answer(502, {})
     await expect(readBot(BOT_ID)).rejects.toThrow('502')
+  })
+})
+
+describe('what an editor of a bot needs of the API', () => {
+  it('is the bot, nothing for a bot the visitor has not, and an error when the API fails', async () => {
+    routes[`GET /api/bots/${BOT_ID}`] = () => answer(200, bot)
+    expect(await readBotSetup(BOT_ID)).toEqual(bot)
+
+    routes[`GET /api/bots/${BOT_ID}`] = () => answer(404, { code: 'not_found', message: 'No such bot' })
+    expect(await readBotSetup(BOT_ID)).toBeNull()
+
+    routes[`GET /api/bots/${BOT_ID}`] = () => answer(503, {})
+    await expect(readBotSetup(BOT_ID)).rejects.toThrow('503')
+  })
+
+  it('is whether the visitor has a key of a provider', async () => {
+    const keys = [{ provider: 'tavily', hint: '…abcd', updatedAt: '2026-12-12T10:00:00.000Z' }]
+    routes['GET /api/account/keys'] = () => answer(200, { keys })
+    expect(await hasKeyOf('tavily')).toBe(true)
+    expect(await hasKeyOf('gemini')).toBe(false)
+
+    routes['GET /api/account/keys'] = () => answer(503, {})
+    await expect(hasKeyOf('tavily')).rejects.toThrow('503')
   })
 })

@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
-import { newBotOf } from '../src/lib/bots/new-bot'
 import { type Account, type Language, signedInAccount } from './support/account'
+import { makeBot, noOverflow } from './support/bots'
 
 /** From this width the sidebar is shown, and below it is a menu (the shell's own breakpoint). */
 const SIDEBAR_WIDTH = 1024
@@ -81,22 +81,10 @@ const BOTS = {
   }
 } as const satisfies Record<Language, object>
 
-/** A bot made through the API, as the form makes it; its id. */
-async function makeBot(page: Page, language: Language, name = 'Energy news'): Promise<string> {
-  const response = await page.request.post('/api/bots', { data: newBotOf({ name, topic: 'Energy' }, language) })
-  if (!response.ok()) throw new Error(`The making of a test bot failed: ${String(response.status())}`)
-  return ((await response.json()) as { id: string }).id
-}
-
 /** Lets an account have more bots than the Free plan, as an admin will. */
 async function raiseBots(page: Page, { email }: Account): Promise<void> {
   const response = await page.request.post(`${ADMIN_URL}/?raiseBotsOf=${encodeURIComponent(email)}`)
   if (!response.ok()) throw new Error(`The raising of the bots of a test account failed: ${String(response.status())}`)
-}
-
-const noOverflow = async (page: Page): Promise<void> => {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-  expect(overflow).toBeLessThanOrEqual(0)
 }
 
 for (const language of ['uk', 'en'] as const) {
