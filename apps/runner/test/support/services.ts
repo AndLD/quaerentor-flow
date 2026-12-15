@@ -11,7 +11,7 @@ export const testServices = (overrides: Partial<RunnerServices> = {}): RunnerSer
   queue: new InMemoryJobQueue(),
   clock: systemClock,
   cipher: new MissingSecretKeys(),
-  runSettings: { limit: 5, pauseAfterFailures: 3 },
+  runSettings: { pauseAfterFailures: 3 },
   runnerGroup: DEFAULT_RUNNER_GROUP,
   logger: createLogger({ service: 'runner', level: 'silent' }),
   tavilyApiUrl: 'http://localhost:9',

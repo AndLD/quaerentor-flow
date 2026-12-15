@@ -15,6 +15,7 @@ import { MemoryBots } from '../support/memory-bots.js'
 import { MemoryRuns, RecordingQueue } from '../support/memory-runs.js'
 import { MemoryTokens } from '../support/memory-tokens.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
+import { largeLimits } from '../support/plans/no-limits.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -34,7 +35,7 @@ const HOUR = 60 * 60 * 1000
 async function oneBot(): Promise<{ bots: Bots; queue: RecordingQueue; store: MemoryBots }> {
   const queue = new RecordingQueue()
   const store = new MemoryBots()
-  const bots = new Bots(store, new BotSchedules(queue), clock, () => BOT_ID)
+  const bots = new Bots(store, new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
   await bots.create(ANN, { name: 'News', configuration: ownerConfiguration })
   return { bots, queue, store }
 }
@@ -73,10 +74,7 @@ describe('the time window of a run', () => {
   })
 
   it('reads its numbers from the environment', () => {
-    expect(runSettingsOf({ RUNS_PER_24_HOURS: 5, PAUSE_AFTER_FAILED_RUNS: 3 })).toEqual({
-      limit: 5,
-      pauseAfterFailures: 3
-    })
+    expect(runSettingsOf({ PAUSE_AFTER_FAILED_RUNS: 3 })).toEqual({ pauseAfterFailures: 3 })
   })
 })
 
@@ -170,7 +168,15 @@ describe('the runs', () => {
     const { bots, queue, store } = await oneBot()
     const repository = new MemoryRuns()
     return {
-      runs: new Runs(repository, bots, queue, clock, newId, { limit: 5, pauseAfterFailures: 3 }),
+      runs: new Runs(
+        repository,
+        bots,
+        queue,
+        clock,
+        newId,
+        { pauseAfterFailures: 3 },
+        largeLimits({ runsPer24Hours: 5 })
+      ),
       repository,
       queue,
       store

@@ -20,6 +20,7 @@ import { MemoryRuns, RecordingQueue } from '../../support/memory-runs.js'
 import { MemoryKeys } from '../../support/memory-keys.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { BotSources } from '../../../src/search/application/bot-sources.js'
+import { largeLimits } from '../../support/plans/no-limits.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -72,10 +73,18 @@ async function setUp(
   withKey = true
 ): Promise<{ stage: SearchStage; runs: MemoryRuns; runId: string; queue: RecordingQueue; searchers: FakeSearchers }> {
   const queue = new RecordingQueue()
-  const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID)
+  const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
   await bots.create(ANN, { name: 'News', configuration: everySource })
   const runs = new MemoryRuns()
-  const facade = new Runs(runs, bots, queue, clock, newId, { limit: 5, pauseAfterFailures: 3 })
+  const facade = new Runs(
+    runs,
+    bots,
+    queue,
+    clock,
+    newId,
+    { pauseAfterFailures: 3 },
+    largeLimits({ runsPer24Hours: 5 })
+  )
   const started = await facade.runNow(ANN, BOT_ID)
   const store = new MemoryKeys()
   if (withKey) await new ApiKeys(store, new FakeCipher(), clock).save(ANN.id, 'tavily', KEY)

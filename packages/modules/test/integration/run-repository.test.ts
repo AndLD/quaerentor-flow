@@ -34,7 +34,7 @@ describe("the repository of the runs and the start's transaction", () => {
       botId,
       trigger,
       at,
-      limit,
+      limitOf: () => Promise.resolve(limit),
       windowOf: (lastEnd, lookBackHours) => nextTimeWindow(lastEnd, at, lookBackHours)
     })
 
@@ -52,18 +52,21 @@ describe("the repository of the runs and the start's transaction", () => {
     bots = new PrismaBotRepository(database)
     await createUser(database, ANN, start)
     for (const id of [BOT, SECOND_BOT]) {
-      await bots.create({
-        id,
-        userId: ANN,
-        name: 'News',
-        state: 'active',
-        runnerGroup: 'default',
-        version: 1,
-        configuration: ownerConfiguration,
-        tokens: [],
-        createdAt: start,
-        updatedAt: start
-      })
+      await bots.create(
+        {
+          id,
+          userId: ANN,
+          name: 'News',
+          state: 'active',
+          runnerGroup: 'default',
+          version: 1,
+          configuration: ownerConfiguration,
+          tokens: [],
+          createdAt: start,
+          updatedAt: start
+        },
+        10
+      )
     }
   })
 
@@ -225,18 +228,21 @@ describe("the bots' schedules and snapshots in the store", () => {
     const bots = new PrismaBotRepository(database)
     expect(await bots.activeSchedules()).toEqual([])
     for (const id of [BOT, SECOND_BOT]) {
-      await bots.create({
-        id,
-        userId: ANN,
-        name: 'News',
-        state: 'active',
-        runnerGroup: 'default',
-        version: 1,
-        configuration: ownerConfiguration,
-        tokens: [],
-        createdAt: start,
-        updatedAt: start
-      })
+      await bots.create(
+        {
+          id,
+          userId: ANN,
+          name: 'News',
+          state: 'active',
+          runnerGroup: 'default',
+          version: 1,
+          configuration: ownerConfiguration,
+          tokens: [],
+          createdAt: start,
+          updatedAt: start
+        },
+        10
+      )
     }
     const changed = { ...ownerConfiguration, schedule: { times: ['09:00'] } }
     await bots.saveVersion(ANN, BOT, { version: 1, name: 'News', configuration: changed, at: start })

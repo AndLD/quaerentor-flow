@@ -16,6 +16,6 @@ export const testServices = (overrides: Partial<ApiServices> = {}): ApiServices 
   encrypter: null,
   telegramApiUrl: 'http://localhost:9',
   queue: new InMemoryJobQueue(),
-  runSettings: { limit: 5, pauseAfterFailures: 3 },
+  runSettings: { pauseAfterFailures: 3 },
   ...overrides
 })

@@ -18,6 +18,7 @@ import { ownerConfiguration } from '../support/owner-configuration.js'
 import { createOutletFeedStub, createTavilyStub, TavilyRoute } from '../support/search/stubs/replay-stub.js'
 import { createTestDatabase } from './support/test-database.js'
 import { BotSources } from '../../src/search/application/bot-sources.js'
+import { largeLimits } from '../support/plans/no-limits.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -77,7 +78,13 @@ describe('the search stage against the stub servers of the sources', () => {
     }
     const queue = new InMemoryJobQueue()
     const clock = { now: () => at }
-    const bots = new Bots(new PrismaBotRepository(database), new BotSchedules(queue), clock, () => BOT_ID)
+    const bots = new Bots(
+      new PrismaBotRepository(database),
+      new BotSchedules(queue),
+      clock,
+      () => BOT_ID,
+      largeLimits()
+    )
     await bots.create(ANN, { name: 'News', configuration })
     const runs = new Runs(
       new PrismaRunRepository(database),
@@ -85,10 +92,8 @@ describe('the search stage against the stub servers of the sources', () => {
       queue,
       clock,
       () => '00000000-0000-4000-8000-0000000000c1',
-      {
-        limit: 5,
-        pauseAfterFailures: 3
-      }
+      { pauseAfterFailures: 3 },
+      largeLimits()
     )
     const keys = new PrismaApiKeyRepository(database)
     await new ApiKeys(keys, new FakeCipher(), clock).save(ANN.id, 'tavily', KEY)
