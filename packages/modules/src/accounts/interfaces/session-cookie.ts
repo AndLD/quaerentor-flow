@@ -1,4 +1,4 @@
-import { SESSION_COOKIE } from '@news-bot/contracts'
+import { SESSION_COOKIE } from '@quaerentor/contracts'
 
 /** The part of an HTTP answer that a handler of the session writes itself. */
 export interface CookieResponse {

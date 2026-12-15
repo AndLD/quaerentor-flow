@@ -13,7 +13,7 @@ import {
   type Sent,
   type SignUp,
   signUpSchema
-} from '@news-bot/contracts'
+} from '@quaerentor/contracts'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { ACCOUNT_CREDENTIALS, type AccountCredentials } from '../application/account-credentials.js'
 import { rethrowAsHttp } from './identity-error.js'

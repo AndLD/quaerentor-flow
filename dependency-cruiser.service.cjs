@@ -122,7 +122,7 @@ module.exports = {
     tsConfig: { fileName: 'tsconfig.service.json' },
     enhancedResolveOptions: {
       exportsFields: ['exports'],
-      conditionNames: ['@news-bot/source', 'import', 'require', 'node', 'default']
+      conditionNames: ['@quaerentor/source', 'import', 'require', 'node', 'default']
     }
   }
 }

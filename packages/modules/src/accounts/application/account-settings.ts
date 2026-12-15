@@ -1,4 +1,4 @@
-import { AVATAR_CONTENT_TYPE, type UpdateAccount } from '@news-bot/contracts'
+import { AVATAR_CONTENT_TYPE, type UpdateAccount } from '@quaerentor/contracts'
 import { randomUUID } from 'node:crypto'
 import { avatarBytesOf, avatarKeyOf, avatarKeyOfName } from './avatar.js'
 import type { User } from '../domain/user.js'

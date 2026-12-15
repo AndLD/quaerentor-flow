@@ -1,6 +1,6 @@
 'use client'
 
-import { avatarSchema, updateAccountSchema } from '@news-bot/contracts'
+import { avatarSchema, updateAccountSchema } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type ChangeEvent, type JSX, useState } from 'react'
 import { z } from 'zod'

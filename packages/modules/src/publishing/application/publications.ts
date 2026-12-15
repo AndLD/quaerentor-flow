@@ -1,5 +1,5 @@
-import { MAINTENANCE_TASK, maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@news-bot/contracts'
-import { type Clock, type JobQueue, STAGE } from '@news-bot/kernel'
+import { MAINTENANCE_TASK, maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@quaerentor/contracts'
+import { type Clock, type JobQueue, STAGE } from '@quaerentor/kernel'
 import type { BotOwner } from '../../bots/index.js'
 import { type Runs, STAGE_RETRY } from '../../runs/index.js'
 

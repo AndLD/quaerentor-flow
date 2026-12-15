@@ -1,5 +1,5 @@
-import type { BotConfiguration } from '@news-bot/contracts'
-import type { Logger } from '@news-bot/kernel'
+import type { BotConfiguration } from '@quaerentor/contracts'
+import type { Logger } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../../../src/accounts/index.js'
 import { BotSources } from '../../../../src/search/application/bot-sources.js'
 import type { NewsSearcher } from '../../../../src/search/application/news-searcher.js'

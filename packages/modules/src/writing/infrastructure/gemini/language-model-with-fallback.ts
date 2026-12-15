@@ -1,6 +1,6 @@
 import { LanguageModelAnswerRefused } from '../../application/language-model-answer-refused.js'
 import { LanguageModelUnavailable } from '../../application/language-model-unavailable.js'
-import type { Clock, Logger } from '@news-bot/kernel'
+import type { Clock, Logger } from '@quaerentor/kernel'
 import type { LanguageModel, StructuredRequest } from '../../application/language-model.js'
 
 /**

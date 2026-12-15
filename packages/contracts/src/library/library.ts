@@ -1,4 +1,4 @@
-import type { QueueDefinition } from '@news-bot/kernel/terms'
+import type { QueueDefinition } from '@quaerentor/kernel/terms'
 export {
   FEED_STATE,
   LIBRARY_KIND,
@@ -6,7 +6,7 @@ export {
   type FeedState,
   type LibraryKind,
   type LibraryVisibility
-} from '@news-bot/kernel/terms'
+} from '@quaerentor/kernel/terms'
 import { z } from 'zod'
 
 /** The tags of an entry: its topics, its country, its language and its kind of content; the model proposes them, the admins correct them. */

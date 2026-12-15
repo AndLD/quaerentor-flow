@@ -1,4 +1,4 @@
-import type { RunStage, RunState, RunTrigger } from '@news-bot/kernel'
+import type { RunStage, RunState, RunTrigger } from '@quaerentor/kernel'
 import type { StageRecord } from '../domain/run-flow.js'
 import type { TimeWindow } from '../domain/time-window.js'
 import type { CandidateRecord } from './candidate-record.js'

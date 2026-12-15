@@ -17,7 +17,7 @@ import {
   type ApiKeyList,
   type ApiKeyProvider,
   type ApiKeyStatus as ApiKeyAnswer
-} from '@news-bot/contracts'
+} from '@quaerentor/contracts'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { API_KEYS, type ApiKeys, type ApiKeyStatus } from '../application/api-keys.js'
 import type { User } from '../domain/user.js'

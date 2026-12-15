@@ -1,5 +1,5 @@
 import { createServer, type Server, type ServerResponse } from 'node:http'
-import { API_ROUTES, HEALTH_STATUS } from '@news-bot/contracts'
+import { API_ROUTES, HEALTH_STATUS } from '@quaerentor/contracts'
 
 function answer(response: ServerResponse, status: number): void {
   response.writeHead(status, { 'content-type': 'application/json' })

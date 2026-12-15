@@ -1,6 +1,6 @@
 'use client'
 
-import { API_ERROR_CODE, signInSchema } from '@news-bot/contracts'
+import { API_ERROR_CODE, signInSchema } from '@quaerentor/contracts'
 import { useLocale, useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { LOCALES } from '@/i18n/locales'

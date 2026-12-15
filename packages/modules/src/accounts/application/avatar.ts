@@ -1,4 +1,4 @@
-import { API_PREFIX, AVATAR_FILE_NAME, LONGEST_AVATAR_BYTES } from '@news-bot/contracts'
+import { API_PREFIX, AVATAR_FILE_NAME, LONGEST_AVATAR_BYTES } from '@quaerentor/contracts'
 
 const FOLDER = 'avatars'
 

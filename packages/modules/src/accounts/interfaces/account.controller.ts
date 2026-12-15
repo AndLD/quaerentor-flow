@@ -13,7 +13,7 @@ import {
   type Sent,
   type UpdateAccount,
   updateAccountSchema
-} from '@news-bot/contracts'
+} from '@quaerentor/contracts'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { ACCOUNT_SETTINGS, type AccountSettings, type Caller } from '../application/account-settings.js'
 import type { User } from '../domain/user.js'

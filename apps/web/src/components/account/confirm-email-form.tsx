@@ -1,6 +1,6 @@
 'use client'
 
-import { confirmSignUpSchema, resendConfirmationSchema } from '@news-bot/contracts'
+import { confirmSignUpSchema, resendConfirmationSchema } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { Button } from '@/components/ui/button'

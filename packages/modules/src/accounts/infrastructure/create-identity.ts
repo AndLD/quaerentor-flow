@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { ConfigurationError } from '@news-bot/kernel'
+import { ConfigurationError } from '@quaerentor/kernel'
 import { SymmetricSecretCipher } from '../../secrets/index.js'
 import type { Identity } from '../application/sessions.js'
 import { CognitoAccountIdentities } from './cognito-account-identities.js'

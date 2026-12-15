@@ -1,6 +1,6 @@
-import type { FoundNews, NewsCandidate } from '@news-bot/kernel'
+import type { FoundNews, NewsCandidate } from '@quaerentor/kernel'
 import { isBlockedDomain } from './news-source.js'
-import { normalizeLink } from '@news-bot/kernel'
+import { normalizeLink } from '@quaerentor/kernel'
 
 /** What one source answered to one query. */
 export interface SourceAnswer {

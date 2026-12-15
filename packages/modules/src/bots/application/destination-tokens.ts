@@ -1,4 +1,4 @@
-import { type Clock, failed, hintOf, type Result, type SecretEncrypter, succeeded } from '@news-bot/kernel'
+import { type Clock, failed, hintOf, type Result, type SecretEncrypter, succeeded } from '@quaerentor/kernel'
 import type { BotOwner, Bots } from './bots.js'
 import type { DestinationTokenRepository } from './destination-token-repository.js'
 import type { TokenStatus } from './stored-bot.js'

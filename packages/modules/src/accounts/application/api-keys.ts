@@ -1,5 +1,5 @@
-import type { ApiKeyProvider } from '@news-bot/contracts'
-import { type Clock, hintOf, type SecretCipher, type SecretEncrypter, type SecretPlace } from '@news-bot/kernel'
+import type { ApiKeyProvider } from '@quaerentor/contracts'
+import { type Clock, hintOf, type SecretCipher, type SecretEncrypter, type SecretPlace } from '@quaerentor/kernel'
 import type { ApiKeyRepository } from './api-key-repository.js'
 
 /** Where a user's key of a provider is kept: a record opens only there (record 0008). */

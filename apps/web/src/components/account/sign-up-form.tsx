@@ -1,6 +1,6 @@
 'use client'
 
-import { signUpSchema } from '@news-bot/contracts'
+import { signUpSchema } from '@quaerentor/contracts'
 import { useLocale, useTranslations } from 'next-intl'
 import { type JSX, useId, useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'

@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import type { Account } from '@news-bot/contracts'
+import type { Account } from '@quaerentor/contracts'
 import { leaveIfSignedIn, requireAccount } from '../../src/lib/session/guards'
 import { readSession } from '../../src/lib/session/read-session'
 

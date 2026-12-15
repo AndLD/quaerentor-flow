@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto'
-import type { SecretPlace } from '@news-bot/kernel'
+import type { SecretPlace } from '@quaerentor/kernel'
 
 // AES-256-GCM as every secret at rest uses it (record 0008): a fresh nonce before the ciphertext, the tag after it, and data it is bound to.
 

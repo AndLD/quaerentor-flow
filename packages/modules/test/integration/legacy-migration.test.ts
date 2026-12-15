@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
-import { botConfigurationSchema } from '@news-bot/contracts'
-import { REDACTED, type Clock } from '@news-bot/kernel'
+import { botConfigurationSchema } from '@quaerentor/contracts'
+import { REDACTED, type Clock } from '@quaerentor/kernel'
 import { apiKeyPlace } from '../../src/accounts/index.js'
 import { tokenPlace } from '../../src/bots/index.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'

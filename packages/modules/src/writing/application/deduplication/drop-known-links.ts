@@ -1,5 +1,5 @@
-import type { NewsCandidate } from '@news-bot/kernel'
-import { uniqueByLink } from '@news-bot/kernel'
+import type { NewsCandidate } from '@quaerentor/kernel'
+import { uniqueByLink } from '@quaerentor/kernel'
 import type { NewsItemRepository } from '../news-item-repository.js'
 
 /**

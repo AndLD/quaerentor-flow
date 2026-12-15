@@ -1,6 +1,6 @@
 'use client'
 
-import { forgotPasswordSchema, resetPasswordSchema } from '@news-bot/contracts'
+import { forgotPasswordSchema, resetPasswordSchema } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { Button } from '@/components/ui/button'

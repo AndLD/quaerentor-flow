@@ -1,4 +1,4 @@
-import { type Account, SESSION_COOKIE } from '@news-bot/contracts'
+import { type Account, SESSION_COOKIE } from '@quaerentor/contracts'
 import { cookies } from 'next/headers'
 import { readWebEnvironment } from '@/environment'
 import { createApiClient } from '@/lib/api/client'

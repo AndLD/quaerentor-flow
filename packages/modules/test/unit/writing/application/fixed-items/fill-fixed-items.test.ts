@@ -1,4 +1,4 @@
-import type { Logger, NewsCandidate } from '@news-bot/kernel'
+import type { Logger, NewsCandidate } from '@quaerentor/kernel'
 import {
   DATA_REQUEST_REFUSAL,
   DataRequestRefused,

@@ -7,7 +7,7 @@ import {
   libraryTagsSchema,
   type LibraryTags,
   type LibraryVisibility
-} from '@news-bot/contracts'
+} from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
 import type { LibraryRepository, NewLibraryEntry } from '../application/library-repository.js'

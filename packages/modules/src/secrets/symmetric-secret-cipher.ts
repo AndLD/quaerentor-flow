@@ -1,4 +1,4 @@
-import { SecretRefused, type SecretPlace } from '@news-bot/kernel'
+import { SecretRefused, type SecretPlace } from '@quaerentor/kernel'
 import { KEY_BYTES, open, placeOf, seal } from './aes-gcm.js'
 
 const HEADER = 'v1.aes256gcm'

@@ -1,4 +1,4 @@
-import type { Logger } from '@news-bot/kernel'
+import type { Logger } from '@quaerentor/kernel'
 import { DATA_REQUEST_LIMITS, DATA_REQUEST_REFUSAL, domainsOf, hostOf, HTTPS_PROTOCOL } from '../domain/data-request.js'
 import {
   type BlockedDomains,

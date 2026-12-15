@@ -1,4 +1,4 @@
-import type { Logger } from '@news-bot/kernel'
+import type { Logger } from '@quaerentor/kernel'
 import type { NewsSearcher } from '../application/news-searcher.js'
 import type { SearcherFactory } from '../application/searcher-factory.js'
 import { SourceKind, type SourceSettings } from '../domain/news-source.js'

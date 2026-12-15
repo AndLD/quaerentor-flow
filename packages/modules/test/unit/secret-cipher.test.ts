@@ -1,4 +1,4 @@
-import { SecretRefused } from '@news-bot/kernel'
+import { SecretRefused } from '@quaerentor/kernel'
 import {
   generateSecretKeyPair,
   HybridSecretCipher,

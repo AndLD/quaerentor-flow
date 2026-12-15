@@ -1,4 +1,4 @@
-import { PassingFailure, RUN_STATE, STAGE } from '@news-bot/kernel'
+import { PassingFailure, RUN_STATE, STAGE } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
 import { Bots } from '../../../src/bots/index.js'

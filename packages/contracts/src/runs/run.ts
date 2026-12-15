@@ -8,7 +8,7 @@ import {
   stageQueueName,
   type QueueDefinition,
   type RunStage
-} from '@news-bot/kernel/terms'
+} from '@quaerentor/kernel/terms'
 import { z } from 'zod'
 
 const stageSchema = z.object({

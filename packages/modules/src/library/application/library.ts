@@ -1,5 +1,5 @@
-import { LIBRARY_TASK, LIBRARY_VISIBILITY, libraryQueue, type LibraryKind } from '@news-bot/contracts'
-import { type Clock, failed, type JobQueue, type Result, succeeded } from '@news-bot/kernel'
+import { LIBRARY_TASK, LIBRARY_VISIBILITY, libraryQueue, type LibraryKind } from '@quaerentor/contracts'
+import { type Clock, failed, type JobQueue, type Result, succeeded } from '@quaerentor/kernel'
 import {
   isSuggested,
   isUsableBy,

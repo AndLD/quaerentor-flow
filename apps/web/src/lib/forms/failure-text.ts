@@ -1,4 +1,4 @@
-import { API_ERROR_CODE } from '@news-bot/contracts'
+import { API_ERROR_CODE } from '@quaerentor/contracts'
 import type { Messages } from '@/i18n/messages'
 import { type Failure, NETWORK_FAILURE } from './failure'
 

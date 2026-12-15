@@ -1,13 +1,13 @@
-import { readEnvironment, systemClock } from '@news-bot/kernel'
-import { createDatabase } from '@news-bot/modules/database'
+import { readEnvironment, systemClock } from '@quaerentor/kernel'
+import { createDatabase } from '@quaerentor/modules/database'
 import {
   formatMigrationReport,
   LegacyMigration,
   parseMigrationCommand,
   PrismaMigrationStore,
   readLegacyExport
-} from '@news-bot/modules/migration'
-import { HybridSecretEncrypter } from '@news-bot/modules/secrets'
+} from '@quaerentor/modules/migration'
+import { HybridSecretEncrypter } from '@quaerentor/modules/secrets'
 import { z } from 'zod'
 
 // The move of 0.1.0's data into the owner's bot (task 11.8): `npm run migrate:0.1.0 -- --from <export> --owner <user id> [--apply]`. It is a

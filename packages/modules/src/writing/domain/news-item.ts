@@ -1,4 +1,4 @@
-import { DomainRuleViolation } from '@news-bot/kernel'
+import { DomainRuleViolation } from '@quaerentor/kernel'
 import { NewsItemState } from './news-item-state.js'
 import type { TopicPlacement } from './topic-placement.js'
 

@@ -1,4 +1,4 @@
-import type { PostBlock } from '@news-bot/kernel'
+import type { PostBlock } from '@quaerentor/kernel'
 import { splitPost } from './split-post.js'
 
 /** The kinds of a post's messages: its media, sent first with no caption, then its text (0.1.0's layout). */

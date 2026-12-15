@@ -1,4 +1,4 @@
-import type { Account } from '@news-bot/contracts'
+import type { Account } from '@quaerentor/contracts'
 import { screen } from '@testing-library/react'
 import AdminLayout from '../../src/app/[locale]/admin/layout'
 import CabinetLayout from '../../src/app/[locale]/app/layout'

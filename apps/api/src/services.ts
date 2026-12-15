@@ -1,7 +1,7 @@
-import type { Clock, JobQueue, SecretEncrypter } from '@news-bot/kernel'
-import type { RunSettings } from '@news-bot/modules/runs'
-import type { FileStorage, Identity } from '@news-bot/modules/accounts'
-import type { Database } from '@news-bot/modules/database'
+import type { Clock, JobQueue, SecretEncrypter } from '@quaerentor/kernel'
+import type { RunSettings } from '@quaerentor/modules/runs'
+import type { FileStorage, Identity } from '@quaerentor/modules/accounts'
+import type { Database } from '@quaerentor/modules/database'
 import type { Readiness } from './readiness.js'
 
 /** What the API's process makes at its start and its modules share. */

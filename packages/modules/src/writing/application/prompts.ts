@@ -1,5 +1,5 @@
 import { Importance } from '../domain/importance.js'
-import type { NewsCandidate } from '@news-bot/kernel'
+import type { NewsCandidate } from '@quaerentor/kernel'
 import type { NewsItem } from '../domain/news-item.js'
 import type { LanguageRules } from '../domain/language-rules.js'
 import type { SearchCriteria } from '../domain/search-criteria.js'

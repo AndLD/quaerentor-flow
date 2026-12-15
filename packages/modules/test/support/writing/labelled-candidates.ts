@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import type { NewsCandidate } from '@news-bot/kernel'
+import type { NewsCandidate } from '@quaerentor/kernel'
 import type { SearchCriteria } from '../../../src/writing/domain/search-criteria.js'
 import { SelectionVerdict } from '../../../src/writing/domain/selection-verdict.js'
 import { readFixture } from '../search/stubs/replay-stub.js'

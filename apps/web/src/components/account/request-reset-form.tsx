@@ -1,6 +1,6 @@
 'use client'
 
-import { forgotPasswordSchema } from '@news-bot/contracts'
+import { forgotPasswordSchema } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { createApiClient } from '@/lib/api/client'

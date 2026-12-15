@@ -1,4 +1,4 @@
-import type { Account } from '@news-bot/contracts'
+import type { Account } from '@quaerentor/contracts'
 import { redirect } from 'next/navigation'
 import { LOCALES } from '@/i18n/locales'
 import { AREA_PATH, type AreaPath } from './areas'

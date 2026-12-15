@@ -83,10 +83,10 @@ flowchart LR
   `local/outside-sdk-only-in-its-adapter` refuses an import of one anywhere else, and an SDK of a provider that no port names everywhere.
 
 The boundaries are checked by the project's `check:boundaries` command: each module's layers, a module reached only through its entry
-(`@news-bot/modules/<module>`), and nothing of the service importing `packages/bot` (`dependency-cruiser.service.cjs`). The service's
+(`@quaerentor/modules/<module>`), and nothing of the service importing `packages/bot` (`dependency-cruiser.service.cjs`). The service's
 workspaces are native ES modules on Node.js 24 LTS; their Jest configuration is `jest.service.mjs`, their TypeScript base
 `tsconfig.service.json`. A sibling workspace resolves to its sources in the typecheck and the tests (the export condition
-`@news-bot/source`) and to its build at run time, so `npm run build` follows the order of the root's `workspaces`.
+`@quaerentor/source`) and to its build at run time, so `npm run build` follows the order of the root's `workspaces`.
 
 **The store** ([record 0003](../development-plan/cross-cutting/decisions/0003-the-store.md)): PostgreSQL with Prisma. The schema is one
 file per module in `packages/modules/prisma/schema/` (`base.prisma` holds the generator), its migrations in `packages/modules/prisma/migrations/`;

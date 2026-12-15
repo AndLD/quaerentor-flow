@@ -1,4 +1,4 @@
-import type { BotConfiguration } from '@news-bot/contracts'
+import type { BotConfiguration } from '@quaerentor/contracts'
 import type { Stages } from '../../runs/index.js'
 
 // The rows the move writes, with the columns of the store's tables (prisma/schema), one interface for each.

@@ -10,7 +10,7 @@ import {
   type RunState,
   type Schedule,
   type SendOptions
-} from '@news-bot/kernel'
+} from '@quaerentor/kernel'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
 import { RUN_FAILURE, type CandidateRecord, type StoredRun } from '../../src/runs/index.js'
 import type { RunRepository, StartOutcome, StartRequest } from '../../src/runs/application/run-repository.js'

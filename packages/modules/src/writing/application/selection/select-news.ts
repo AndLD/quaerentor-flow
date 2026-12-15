@@ -1,4 +1,4 @@
-import type { NewsCandidate } from '@news-bot/kernel'
+import type { NewsCandidate } from '@quaerentor/kernel'
 import type { SearchCriteria } from '../../domain/search-criteria.js'
 import type { SelectedCandidate } from '../../domain/selected-candidate.js'
 import { SelectionVerdict } from '../../domain/selection-verdict.js'

@@ -1,6 +1,6 @@
 'use client'
 
-import { changeEmailSchema, confirmEmailChangeSchema } from '@news-bot/contracts'
+import { changeEmailSchema, confirmEmailChangeSchema } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'

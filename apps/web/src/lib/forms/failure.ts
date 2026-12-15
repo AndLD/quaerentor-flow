@@ -1,4 +1,4 @@
-import { API_ERROR_CODE, type ApiErrorCode, apiErrorSchema } from '@news-bot/contracts'
+import { API_ERROR_CODE, type ApiErrorCode, apiErrorSchema } from '@quaerentor/contracts'
 
 /** A request that got no answer: the network is down, or the server is gone. */
 export const NETWORK_FAILURE = 'network'

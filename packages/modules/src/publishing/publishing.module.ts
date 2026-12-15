@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common'
-import type { Clock, JobQueue, Logger } from '@news-bot/kernel'
+import type { Clock, JobQueue, Logger } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import { BOT_SECRETS, BOTS, type BotSecrets, type Bots, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'

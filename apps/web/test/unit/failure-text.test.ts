@@ -1,4 +1,4 @@
-import { API_ERROR_CODE } from '@news-bot/contracts'
+import { API_ERROR_CODE } from '@quaerentor/contracts'
 import { failureOf, NETWORK_FAILURE } from '../../src/lib/forms/failure'
 import { FAILURE_TEXT } from '../../src/lib/forms/failure-text'
 import { LOCALES } from '../../src/i18n/locales'

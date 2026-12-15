@@ -1,4 +1,4 @@
-import { createTimeWindow, type Logger, type NewsCandidate, type TimeWindow } from '@news-bot/kernel'
+import { createTimeWindow, type Logger, type NewsCandidate, type TimeWindow } from '@quaerentor/kernel'
 import { DataRequestFailed, DataRequestRefused, type DataRequestSpec, SearchFailed } from '../../../search/index.js'
 import {
   type ApiFixedItemSettings,

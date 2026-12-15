@@ -1,4 +1,4 @@
-import type { Logger } from '@news-bot/kernel'
+import type { Logger } from '@quaerentor/kernel'
 import {
   type DataRequestAnswer,
   DataRequestFailed,

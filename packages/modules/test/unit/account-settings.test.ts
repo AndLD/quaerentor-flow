@@ -1,5 +1,5 @@
 import 'reflect-metadata'
-import { ConfigurationError } from '@news-bot/kernel'
+import { ConfigurationError } from '@quaerentor/kernel'
 import { z } from 'zod'
 import { createFileStorage, createIdentity, fileStorageEnvironment } from '../../src/accounts/index.js'
 import { AccountSettings, type Caller } from '../../src/accounts/application/account-settings.js'

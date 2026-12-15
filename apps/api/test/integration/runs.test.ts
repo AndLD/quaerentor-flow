@@ -8,12 +8,12 @@ import {
   runsQueue,
   stageQueue,
   type Bot
-} from '@news-bot/contracts'
-import { STAGE, type Clock } from '@news-bot/kernel'
-import { BOTS, type Bots } from '@news-bot/modules/bots'
-import type { Database } from '@news-bot/modules/database'
-import { InMemoryJobQueue } from '@news-bot/modules/queue'
-import { RUNS, type Runs } from '@news-bot/modules/runs'
+} from '@quaerentor/contracts'
+import { STAGE, type Clock } from '@quaerentor/kernel'
+import { BOTS, type Bots } from '@quaerentor/modules/bots'
+import type { Database } from '@quaerentor/modules/database'
+import { InMemoryJobQueue } from '@quaerentor/modules/queue'
+import { RUNS, type Runs } from '@quaerentor/modules/runs'
 import { createApp } from '../../src/create-app.js'
 import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
 import { signedIn, stubIdentity, type SignedInUser } from '../support/signed-in.js'

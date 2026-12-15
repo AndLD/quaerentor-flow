@@ -24,8 +24,8 @@ import {
   type DestinationTokenStatus,
   type UpdateBot,
   updateBotSchema
-} from '@news-bot/contracts'
-import type { Result } from '@news-bot/kernel'
+} from '@quaerentor/contracts'
+import type { Result } from '@quaerentor/kernel'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { BOTS, type Bots } from '../application/bots.js'

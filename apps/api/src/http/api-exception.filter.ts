@@ -1,5 +1,5 @@
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common'
-import { API_ERROR_CODE, type ApiError, type ApiErrorCode } from '@news-bot/contracts'
+import { API_ERROR_CODE, type ApiError, type ApiErrorCode } from '@quaerentor/contracts'
 import { ZodError } from 'zod'
 
 interface Reply {

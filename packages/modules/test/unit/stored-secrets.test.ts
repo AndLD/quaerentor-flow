@@ -1,6 +1,6 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { SecretRefused } from '@news-bot/kernel'
+import { SecretRefused } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../src/accounts/index.js'
 import { ApiKeysController } from '../../src/accounts/interfaces/api-keys.controller.js'
 import { BotSecrets, Bots, DestinationTokens, RequestSecrets } from '../../src/bots/index.js'

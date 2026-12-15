@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { Module } from '@nestjs/common'
-import type { Clock, JobQueue, Logger } from '@news-bot/kernel'
+import type { Clock, JobQueue, Logger } from '@quaerentor/kernel'
 import { USER_KEYS, type UserKeys, UserKeysModule } from '../accounts/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, GEMINI_SETTINGS, JOB_QUEUE, LOGGER } from '../nest/index.js'

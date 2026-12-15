@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus, Logger, UnauthorizedException } from '@nestjs/common'
-import { API_ERROR_CODE } from '@news-bot/contracts'
+import { API_ERROR_CODE } from '@quaerentor/contracts'
 import { SessionEnded } from '../application/access-tokens.js'
 import { FileStorageUnavailable } from '../application/file-storage.js'
 import { ImageRefused } from '../application/avatar.js'

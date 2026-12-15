@@ -1,5 +1,5 @@
 import { Controller, Get, Inject, ServiceUnavailableException } from '@nestjs/common'
-import { HEALTH_STATUS, type Health } from '@news-bot/contracts'
+import { HEALTH_STATUS, type Health } from '@quaerentor/contracts'
 import { READINESS } from '../readiness.js'
 
 @Controller()

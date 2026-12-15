@@ -1,4 +1,4 @@
-import type { NewsCandidate } from '@news-bot/kernel'
+import type { NewsCandidate } from '@quaerentor/kernel'
 import type { SelectedCandidate } from '../../../../src/writing/domain/selected-candidate.js'
 
 /** A candidate found by the search, named `name`, with `changes` laid over it. */

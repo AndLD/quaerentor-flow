@@ -1,4 +1,4 @@
-import { DomainRuleViolation } from '@news-bot/kernel'
+import { DomainRuleViolation } from '@quaerentor/kernel'
 import type { Topic } from '../../../../src/writing/domain/topic.js'
 import { resolvePlacement } from '../../../../src/writing/domain/topic-placement.js'
 

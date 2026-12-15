@@ -6,7 +6,7 @@ import {
   type RunStage,
   type RunState,
   type StageState
-} from '@news-bot/kernel'
+} from '@quaerentor/kernel'
 
 /** One stage of a run as its record keeps it. */
 export interface StageRecord {

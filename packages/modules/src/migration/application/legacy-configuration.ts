@@ -1,4 +1,4 @@
-import { botConfigurationSchema, type BotConfiguration, NETWORK, BOT_LANGUAGE } from '@news-bot/contracts'
+import { botConfigurationSchema, type BotConfiguration, NETWORK, BOT_LANGUAGE } from '@quaerentor/contracts'
 import { z } from 'zod'
 import type { LegacyData } from '../domain/legacy-data.js'
 

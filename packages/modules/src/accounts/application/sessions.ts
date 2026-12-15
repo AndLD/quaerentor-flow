@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
-import { SecretRefused, type Clock, type SecretCipher, type SecretPlace } from '@news-bot/kernel'
+import { SecretRefused, type Clock, type SecretCipher, type SecretPlace } from '@quaerentor/kernel'
 import { deviceName, isLastUseStale, sessionEnd } from '../domain/session.js'
 import type { User } from '../domain/user.js'
 import type { AccessTokenVerifier } from './access-token-verifier.js'

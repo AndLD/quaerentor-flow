@@ -5,8 +5,8 @@ import {
   PAUSE_REASON,
   type PauseReason,
   type UpdateBot
-} from '@news-bot/contracts'
-import { type Clock, DEFAULT_RUNNER_GROUP, failed, type Result, succeeded } from '@news-bot/kernel'
+} from '@quaerentor/contracts'
+import { type Clock, DEFAULT_RUNNER_GROUP, failed, type Result, succeeded } from '@quaerentor/kernel'
 import { FIRST_VERSION, type OwnerDefaults, withOwnerDefaults } from '../domain/bot-version.js'
 import type { BotRepository } from './bot-repository.js'
 import type { BotSchedules, ScheduledBot } from './bot-schedules.js'

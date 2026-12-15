@@ -1,4 +1,4 @@
-import type { BotConfiguration, BotState, PauseReason } from '@news-bot/contracts'
+import type { BotConfiguration, BotState, PauseReason } from '@quaerentor/contracts'
 
 /** A destination whose token is set: its hint, never the token. */
 export interface TokenStatus {

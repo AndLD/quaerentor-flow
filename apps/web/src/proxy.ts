@@ -1,4 +1,4 @@
-import { SESSION_COOKIE } from '@news-bot/contracts'
+import { SESSION_COOKIE } from '@quaerentor/contracts'
 import { NextResponse, type NextRequest } from 'next/server'
 import createMiddleware from 'next-intl/middleware'
 import { LOCALES, type Locale } from './i18n/locales'

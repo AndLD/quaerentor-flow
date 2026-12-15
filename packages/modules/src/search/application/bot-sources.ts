@@ -1,5 +1,5 @@
-import { API_KEY_PROVIDER, type BotConfiguration } from '@news-bot/contracts'
-import type { Logger } from '@news-bot/kernel'
+import { API_KEY_PROVIDER, type BotConfiguration } from '@quaerentor/contracts'
+import type { Logger } from '@quaerentor/kernel'
 import type { UserKeys } from '../../accounts/index.js'
 import { SourceKind, type SourceSettings } from '../domain/news-source.js'
 import { RunSources } from './run-sources.js'

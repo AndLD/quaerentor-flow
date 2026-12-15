@@ -1,5 +1,5 @@
-import { FEED_STATE } from '@news-bot/contracts'
-import type { Clock, Logger } from '@news-bot/kernel'
+import { FEED_STATE } from '@quaerentor/contracts'
+import type { Clock, Logger } from '@quaerentor/kernel'
 import { afterCheck } from '../domain/library-entry.js'
 import type { FeedProbe } from './feed-probe.js'
 import type { LibraryRepository } from './library-repository.js'

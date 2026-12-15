@@ -1,8 +1,8 @@
 import { SearchFailed } from '../../../../src/search/application/search-failed.js'
 import type { NewsSearcher } from '../../../../src/search/application/news-searcher.js'
 import { RunSources } from '../../../../src/search/application/run-sources.js'
-import type { FoundNews } from '@news-bot/kernel'
-import type { TimeWindow } from '@news-bot/kernel'
+import type { FoundNews } from '@quaerentor/kernel'
+import type { TimeWindow } from '@quaerentor/kernel'
 import { aFeedsSource, aSource } from '../../../support/search/builders/source.js'
 
 const WINDOW: TimeWindow = { from: new Date('2026-12-01T05:00:00Z'), to: new Date('2026-12-02T05:00:00Z') }

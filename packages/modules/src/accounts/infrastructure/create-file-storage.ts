@@ -1,4 +1,4 @@
-import { ConfigurationError } from '@news-bot/kernel'
+import { ConfigurationError } from '@quaerentor/kernel'
 import type { FileStorage } from '../application/file-storage.js'
 import type { FileStorageSettings } from './file-storage-settings.js'
 import { NoFileStorage } from './no-file-storage.js'

@@ -11,7 +11,7 @@ import {
   Post,
   UseGuards
 } from '@nestjs/common'
-import { API_ERROR_CODE, type Run, type RunList } from '@news-bot/contracts'
+import { API_ERROR_CODE, type Run, type RunList } from '@quaerentor/contracts'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
 import { type Answer } from '../../nest/index.js'
 import { RUNS, type Runs } from '../application/runs.js'
