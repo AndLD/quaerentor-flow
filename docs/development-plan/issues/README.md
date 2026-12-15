@@ -28,4 +28,5 @@ the `Reported:` line of the issue that holds it.
 | [I-44](./I-44.md) | Each page of the cabinet that shows the plan's limits logs an error when a visitor with no session is sent to the sign-in | Unclassified | C2 | 1 | ⬜ | — |
 | [I-45](./I-45.md) | A sign-in with Google puts Google's email back on a linked account, even when Google is unlinked, so an old Google account could bring its email back and take the password reset's code | Unclassified | C3 | 3 | ⬜ | — |
 | [I-46](./I-46.md) | A person with only Google adds a password with no fresh proof, so a stolen session could keep a way into the account | Unclassified | C3 | 2 | ⬜ | — |
+| [I-47](./I-47.md) | The bot's process logs "started" before it listens for the stop signal, so a signal that comes right after kills it, and an end-to-end test fails now and then | Unclassified | C2 | 1 | ⬜ | — |
 <!-- issue-queue:end -->
