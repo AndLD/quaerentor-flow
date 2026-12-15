@@ -50,8 +50,8 @@ run "keeps_the_decisions_of_record_0005" {
   }
 
   assert {
-    condition     = aws_cognito_user_pool_client.api.refresh_token_validity == 30 && one(aws_cognito_user_pool_client.api.token_validity_units).refresh_token == "days"
-    error_message = "A refresh token lives as long as a session, 30 days."
+    condition     = aws_cognito_user_pool_client.api.refresh_token_validity == 62 && one(aws_cognito_user_pool_client.api.token_validity_units).refresh_token == "days"
+    error_message = "A refresh token lives 62 days: a session lasts 30, and the token a deletion keeps must outlive its 30 days of window, from a session of any age."
   }
 
   assert {
