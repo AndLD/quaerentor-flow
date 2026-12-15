@@ -172,7 +172,7 @@ the admin bot; it is the only file that knows every layer. Interfaces and infras
 | Integration | Jest | `packages/bot/test/integration/` | MongoDB of the production version in a container (Testcontainers), a replica set of one member, one database per test worker, emptied between tests; the adapters of Tavily, Gemini and Telegram against local stub HTTP servers that replay recorded answers |
 | End-to-end | Jest, the project's `e2e` command | packages/bot/test/e2e/ | the built process started as in production, against the MongoDB container and stub servers of the Telegram Bot API, Tavily and Gemini, with a seeded clock; a spec drives the admin bot by sending updates and reads what the stub Telegram received |
 
-The node-ts adapter's end-to-end runner is Cypress, which drives a browser; news-bot has no web page, so its end-to-end specs run in Jest
+The node-ts adapter's end-to-end runner is Cypress, which drives a browser; `packages/bot` has no web page, so its end-to-end specs run in Jest
 against the stub servers. The flows and the task that owns each spec are the [end-to-end coverage matrix](./e2e-matrix.md); how a spec
 starts the process, drives the stubs and moves its clock (a preload that replaces `Date` in the process, so the process itself is unchanged) is
 in the [README of the specs](../../packages/bot/test/e2e/README.md).

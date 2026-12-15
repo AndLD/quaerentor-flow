@@ -1,4 +1,4 @@
-# news-bot
+# Quaerentor Flow
 
 ## Running the process
 
@@ -41,7 +41,7 @@ The values you collect go into the file of the environment, `.env.development` o
    second. Leave the topic out for the General topic. The publisher bot must be an administrator of the group with the same two rights.
 4. **Create the admin chat**: a private Telegram group. Add the admin bot to it and make it an administrator of the group (the bot asks Telegram
    who is a member of the chat, and Telegram answers that question reliably only for an administrator). Whoever is in the group is an
-   administrator of news-bot; remove a person from the group to end it. Everyone else is ignored.
+   administrator of the bot; remove a person from the group to end it. Everyone else is ignored.
 5. **Give the admin chat id** as `ADMIN_CHAT_ID`: a negative number, `-100…` for a supergroup. Send any message in the group, then read the
    `chat` → `id` of it from `https://api.telegram.org/bot<ADMIN_BOT_TOKEN>/getUpdates` (the process must not be running, because only one reader
    gets the updates), or forward a message of the group to [@getidsbot](https://t.me/getidsbot).

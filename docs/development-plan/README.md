@@ -1,6 +1,6 @@
 # Development plan
 
-The plan of news-bot: phases of tasks, each task one pull request. The method is the [plan method](../../harness/core/plan/README.md).
+The plan of Quaerentor Flow: phases of tasks, each task one pull request. The method is the [plan method](../../harness/core/plan/README.md).
 The phases of the first version (1–8) build from the bottom up: the quality gates first, then the domain and the store, then the news search, the post and its publishing,
 the retention and the admin bot, and the deployment last, so that every phase ships green and each one uses only what the phases before it
 delivered. The phases of the service for many users (9–20, releases `0.2.0` to `0.4.0`) start from its design with the owner (phase 9), then
