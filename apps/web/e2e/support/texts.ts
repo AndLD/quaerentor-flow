@@ -76,6 +76,18 @@ export const TEXTS = {
       endOther: /^Вийти: /,
       endAll: 'Вийти всюди'
     },
+    deletion: {
+      card: 'Ваші дані',
+      export: 'Завантажити мої дані',
+      open: 'Видалити обліковий запис',
+      confirmTitle: 'Видалити обліковий запис?',
+      submit: 'Видалити обліковий запис',
+      yourPassword: 'Ваш пароль',
+      scheduledNotice: 'Обліковий запис буде видалено через 30 днів.',
+      pageTitle: 'Ваш обліковий запис видаляється',
+      keep: 'Залишити обліковий запис',
+      currentPasswordRefused: 'Поточний пароль неправильний.'
+    },
     titles: {
       signIn: 'Вхід',
       signUp: 'Створення облікового запису',
@@ -158,6 +170,18 @@ export const TEXTS = {
       thisDevice: 'This device',
       endOther: /^Sign out: /,
       endAll: 'Sign out everywhere'
+    },
+    deletion: {
+      card: 'Your data',
+      export: 'Download my data',
+      open: 'Delete my account',
+      confirmTitle: 'Delete your account?',
+      submit: 'Delete the account',
+      yourPassword: 'Your password',
+      scheduledNotice: 'Your account will be deleted in 30 days.',
+      pageTitle: 'Your account is being deleted',
+      keep: 'Keep my account',
+      currentPasswordRefused: 'The current password is wrong.'
     },
     titles: {
       signIn: 'Sign in',

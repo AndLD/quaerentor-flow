@@ -172,6 +172,15 @@ export class Sessions implements AccessTokens, SessionEnding {
     return found === null ? null : this.unseal(found.session, 'access_token')
   }
 
+  /**
+   * The refresh token of a request's session, for the one use that keeps it beyond the session: a deletion's own call to the provider
+   * (task 12.18). Nothing when the session is not there or its token does not open.
+   */
+  async refreshTokenOf(secret: string | undefined): Promise<string | null> {
+    const found = await this.find(secret)
+    return found === null ? null : this.unseal(found.session, 'refresh_token')
+  }
+
   /** Ends a session here first, so that it is over even when the provider does not answer, and then its tokens at the provider. */
   async signOut(secret: string | undefined): Promise<void> {
     const found = await this.find(secret)
@@ -197,6 +206,17 @@ export class Sessions implements AccessTokens, SessionEnding {
   /** Ends sessions of a user here and then their tokens at the provider: those of `ids`, or every one. */
   async end(userId: string, ids?: readonly string[]): Promise<EndedSessions> {
     return this.revoked(await this.sessions.endOf(userId, ids))
+  }
+
+  /**
+   * Ends every session of a user here, and revokes the tokens of each but the request's own, which stays good at the provider: its refresh
+   * token is kept for the erasure of the account (task 12.18). Without `keep` the request's own is revoked too.
+   */
+  async endAll(userId: string, keep?: string): Promise<EndedSessions> {
+    const kept = keep === undefined ? undefined : (await this.find(keep))?.session.id
+    const ended = await this.sessions.endOf(userId)
+    const { unrevoked } = await this.revoked(ended.filter(({ id }) => id !== kept))
+    return { ended: ended.length, unrevoked }
   }
 
   /** Ends every session of a user but the request's own: after the password is changed (task 12.17). */

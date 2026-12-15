@@ -6,8 +6,14 @@ import { admissionOf } from '../domain/sign-up.js'
 import { USER_ACCESS, USER_DEFAULTS, type User, type UserAccess } from '../domain/user.js'
 import { PrismaSignUpSettings } from './prisma-sign-up-settings.js'
 
-/** The columns of a user's row that the domain's user holds. */
-type UserRow = Omit<User, 'access'> & { readonly access: string }
+/** What a user's row is read with: when its erasure is due, from the deletion it has (task 12.18). */
+export const WITH_ERASURE = { deletion: { select: { eraseAt: true } } } as const
+
+/** The columns of a user's row that the domain's user holds, with its deletion. */
+type UserRow = Omit<User, 'access' | 'eraseAt'> & {
+  readonly access: string
+  readonly deletion: { readonly eraseAt: Date } | null
+}
 
 const accessOf = (access: string): UserAccess =>
   access === USER_ACCESS.Waiting ? USER_ACCESS.Waiting : USER_ACCESS.Active
@@ -22,6 +28,7 @@ export const userOfRow = ({
   timeZone,
   access,
   googleOff,
+  deletion,
   createdAt
 }: UserRow): User => ({
   id,
@@ -32,6 +39,7 @@ export const userOfRow = ({
   timeZone,
   access: accessOf(access),
   googleOff,
+  eraseAt: deletion === null ? null : deletion.eraseAt,
   createdAt
 })
 
@@ -44,10 +52,12 @@ export class PrismaUserRepository implements UserRepository {
   async ensure(person: IdentifiedPerson, at: Date): Promise<User | null> {
     const { subject, email, language, googleOnly } = person
     const known = await this.database.user.findUnique({ where: { subject } })
-    if (known !== null) return userOfRow(await this.database.user.update({ where: { subject }, data: { email } }))
+    if (known !== null) {
+      return userOfRow(await this.database.user.update({ where: { subject }, data: { email }, include: WITH_ERASURE }))
+    }
     return this.database.$transaction(async (transaction) => {
       await transaction.$executeRaw`select pg_advisory_xact_lock(${NEW_ACCOUNTS_LOCK})`
-      const made = await transaction.user.findUnique({ where: { subject } })
+      const made = await transaction.user.findUnique({ where: { subject }, include: WITH_ERASURE })
       if (made !== null) return userOfRow(made)
       const moved = await this.moveToPassword(transaction, person)
       if (moved !== null) return moved
@@ -64,7 +74,8 @@ export class PrismaUserRepository implements UserRepository {
           access,
           googleOnly,
           createdAt: at
-        }
+        },
+        include: WITH_ERASURE
       })
       return userOfRow(row)
     })
@@ -87,7 +98,8 @@ export class PrismaUserRepository implements UserRepository {
     return userOfRow(
       await transaction.user.update({
         where: { id: held.id },
-        data: { subject, email, googleOnly: false, formerSubject: held.subject }
+        data: { subject, email, googleOnly: false, formerSubject: held.subject },
+        include: WITH_ERASURE
       })
     )
   }
@@ -102,7 +114,7 @@ export class PrismaUserRepository implements UserRepository {
   }
 
   async change(id: string, change: UserChange): Promise<User> {
-    return userOfRow(await this.database.user.update({ where: { id }, data: change }))
+    return userOfRow(await this.database.user.update({ where: { id }, data: change, include: WITH_ERASURE }))
   }
 
   async approve(id: string): Promise<User | null> {
@@ -110,13 +122,16 @@ export class PrismaUserRepository implements UserRepository {
       where: { id, access: USER_ACCESS.Waiting },
       data: { access: USER_ACCESS.Active }
     })
-    return count === 0 ? null : userOfRow(await this.database.user.findUniqueOrThrow({ where: { id } }))
+    return count === 0
+      ? null
+      : userOfRow(await this.database.user.findUniqueOrThrow({ where: { id }, include: WITH_ERASURE }))
   }
 
   async waiting(): Promise<User[]> {
     const rows = await this.database.user.findMany({
       where: { access: USER_ACCESS.Waiting },
-      orderBy: { createdAt: 'asc' }
+      orderBy: { createdAt: 'asc' },
+      include: WITH_ERASURE
     })
     return rows.map(userOfRow)
   }

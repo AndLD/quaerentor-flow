@@ -209,6 +209,11 @@ The check, once, on <http://localhost:8080/uk/app/settings/security>:
 
 Without the apply, setting the app up answers that signing in is not available, and everything else of the page works.
 
+[Task 12.18](../development-plan/phases/phase-12-accounts-and-cabinet/12.18.md) changes the app client **in place** too: its refresh token lives 62 days instead of 30
+(`refresh_token_validity`), so that the token a deletion keeps still opens when the 30 days of its window have passed. The plan must say `0 to destroy` and `1 to change` for the client. A token takes the days of the client when it is made: until the apply, and for the
+sessions opened before it, a kept token is past its days when the erasure comes, so the pool's user of that account is left (the service's own data is erased all the same,
+and the log names the account's id; an admin deletes the pool's user by hand).
+
 ## 9. Undoing it
 
 Stop the service with `npm run stack:down` (add `-- -v` to delete its database too), and delete the lines of steps 4 and 7 from `apps/api/.env`. Then, from

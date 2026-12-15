@@ -44,6 +44,7 @@ const ann: User = {
   name: null,
   avatarKey: null,
   ...USER_DEFAULTS,
+  eraseAt: null,
   access: 'active' as const,
   createdAt: start
 }
@@ -384,6 +385,23 @@ describe('the sessions of a user (task 12.17)', () => {
     expect(await sessions.end(ann.id)).toEqual({ ended: 1, unrevoked: 0 })
     expect(rows.size).toBe(0)
     expect(provider.revoked).toHaveLength(3)
+  })
+
+  it("end every one but the request's own at the provider, which stays good for a deletion's kept token (task 12.18)", async () => {
+    const { sessions, rows, provider } = signInOf()
+    const first = await sessions.signIn(person.email, 'password', undefined)
+    await sessions.signIn(person.email, 'password', undefined)
+
+    expect(await sessions.refreshTokenOf(first.secret)).toBe('refresh-1')
+    expect(await sessions.refreshTokenOf('no such session')).toBeNull()
+    expect(await sessions.refreshTokenOf(undefined)).toBeNull()
+    expect(await sessions.endAll(ann.id, first.secret)).toEqual({ ended: 2, unrevoked: 0 })
+    expect(rows.size).toBe(0)
+    expect(provider.revoked).toHaveLength(1)
+
+    await sessions.signIn(person.email, 'password', undefined)
+    expect(await sessions.endAll(ann.id)).toEqual({ ended: 1, unrevoked: 0 })
+    expect(provider.revoked).toHaveLength(2)
   })
 
   it('end every one of the account of an email, after a reset of its password', async () => {

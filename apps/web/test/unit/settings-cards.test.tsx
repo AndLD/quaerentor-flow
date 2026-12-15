@@ -1,4 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { DataCard } from '../../src/components/settings/data-card'
+import { DeletionCard } from '../../src/components/account/deletion-card'
 import { EmailCard } from '../../src/components/settings/email-card'
 import { PasswordCard } from '../../src/components/settings/password-card'
 import { PreferencesCard } from '../../src/components/settings/preferences-card'
@@ -22,6 +24,8 @@ const ann = {
   avatarUrl: null,
   language: 'en',
   timeZone: 'Europe/Kyiv',
+  access: 'active',
+  eraseAt: null,
   createdAt: '2026-12-12T10:00:00.000Z'
 }
 
@@ -281,5 +285,98 @@ describe('the card of the language and the time zone', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Signing in is not available now.')
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+})
+
+describe('the card of the data', () => {
+  const open = (password: boolean): HTMLElement => {
+    renderIn('en', <DataCard password={password} />)
+    const region = screen.getByRole('region', { name: 'Your data' })
+    expect(within(region).getByRole('link', { name: 'Download my data' })).toHaveAttribute(
+      'href',
+      '/api/account/export'
+    )
+    expect(within(region).getByRole('link', { name: 'Download my data' })).toHaveAttribute('download')
+    expect(within(region).queryByText('Delete your account?')).not.toBeInTheDocument()
+    fireEvent.click(within(region).getByRole('button', { name: 'Delete my account' }))
+    return region
+  }
+
+  it('opens the confirmation with a first button, which says what happens, offers the export again and can be closed', () => {
+    const region = open(true)
+
+    expect(within(region).getByRole('heading', { level: 3, name: 'Delete your account?' })).toBeInTheDocument()
+    expect(within(region).getByText('Your bots stop at once.')).toBeInTheDocument()
+    expect(within(region).getByText('The posts already published stay in their channels.')).toBeInTheDocument()
+    expect(within(region).getByText(/erased after 30 days/)).toBeInTheDocument()
+    expect(within(region).getAllByRole('link', { name: 'Download my data' })).toHaveLength(2)
+    fireEvent.click(within(region).getByRole('button', { name: 'Keep the account' }))
+    expect(within(region).queryByText('Delete your account?')).not.toBeInTheDocument()
+    expect(within(region).getByRole('button', { name: 'Delete my account' })).toBeInTheDocument()
+  })
+
+  it('asks an account with a password for it, sends it, and goes to the sign-in with the notice', async () => {
+    const asked = stubApi({ 'POST /api/account/deletion': () => json({ eraseAt: '2027-01-14T10:00:00.000Z' }) })
+    const region = open(true)
+
+    fireEvent.click(within(region).getByRole('button', { name: 'Delete the account' }))
+    expect(within(region).getByLabelText('Your password')).toHaveAccessibleDescription('Enter your password')
+    expect(asked).toHaveLength(0)
+    fill('Your password', 'the password')
+    fireEvent.click(within(region).getByRole('button', { name: 'Delete the account' }))
+
+    await waitFor(() => {
+      expect(mockRouter.replace).toHaveBeenCalledWith('/en/sign-in?notice=deletion-scheduled')
+    })
+    expect(asked).toEqual([{ method: 'POST', path: '/api/account/deletion', body: { password: 'the password' } }])
+    expect(mockRouter.refresh).toHaveBeenCalledTimes(1)
+  })
+
+  it('asks an account made with Google for no password, and tells a wrong one', async () => {
+    const asked = stubApi({ 'POST /api/account/deletion': () => json({ eraseAt: '2027-01-14T10:00:00.000Z' }) })
+    const region = open(false)
+
+    expect(within(region).queryByLabelText('Your password')).not.toBeInTheDocument()
+    expect(within(region).getByText('You sign in with Google, so no password is needed.')).toBeInTheDocument()
+    fireEvent.click(within(region).getByRole('button', { name: 'Delete the account' }))
+
+    await waitFor(() => {
+      expect(asked).toEqual([{ method: 'POST', path: '/api/account/deletion', body: {} }])
+    })
+  })
+
+  it('tells a refusal of the password and stays where it is', async () => {
+    stubApi({ 'POST /api/account/deletion': () => refusal('current_password_refused') })
+    const region = open(true)
+    fill('Your password', 'wrong')
+    fireEvent.click(within(region).getByRole('button', { name: 'Delete the account' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The current password is wrong.')
+    expect(mockRouter.replace).not.toHaveBeenCalled()
+  })
+})
+
+describe('the card of an account that is being deleted', () => {
+  it('keeps the account and brings the cabinet back', async () => {
+    const asked = stubApi({ 'DELETE /api/account/deletion': () => json({ ...ann, access: 'active', eraseAt: null }) })
+    renderIn('en', <DeletionCard email={ann.email} eraseAt="2027-01-14T10:00:00.000Z" timeZone="Europe/Kyiv" />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Keep my account' }))
+
+    await waitFor(() => {
+      expect(mockRouter.replace).toHaveBeenCalledWith('/en/app')
+    })
+    expect(asked).toEqual([{ method: 'DELETE', path: '/api/account/deletion', body: undefined }])
+    expect(mockRouter.refresh).toHaveBeenCalledTimes(1)
+  })
+
+  it('tells what went wrong when the account is not kept', async () => {
+    stubApi({})
+    renderIn('uk', <DeletionCard email={null} eraseAt="2027-01-14T10:00:00.000Z" timeZone="Europe/Kyiv" />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Залишити обліковий запис' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Немає зв’язку з сервісом')
+    expect(mockRouter.replace).not.toHaveBeenCalled()
   })
 })

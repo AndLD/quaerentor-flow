@@ -28,7 +28,7 @@ cabinet's features are the product specification's answer to Q15. Release: `0.2.
 | [12.15](./12.15.md) | Choose a bot's sources from the shared library in the cabinet: browse and search by tag, add and remove, and add a source of one's own, private or shared | C2 | 3 | ⬜ |
 | [12.16](./12.16.md) | Gate the sign-up by the admin's switches of Q9: sign-up on or off, the waiting list on or off, the cap on or off; a person past the cap joins the waiting list, signs in to a waiting page, and is emailed when approved | C3 | 3 | ✅ |
 | [12.17](./12.17.md) | Secure an account: multi-factor sign-in by an authenticator app, the list of active sessions, signing out one session or every session, and the sign-in methods linked and unlinked | C3 | 5 | ✅ |
-| [12.18](./12.18.md) | Export a user's data and delete an account by Q25: the export as a file offered before the deletion; the bots stopped, the posts left in their channels, the data erased after 30 days, and the deletion cancellable until then | C2 | 3 | ⬜ |
+| [12.18](./12.18.md) | Export a user's data and delete an account by Q25: the export as a file offered before the deletion; the bots stopped, the posts left in their channels, the data erased after 30 days, and the deletion cancellable until then | C2 | 3 | ✅ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).

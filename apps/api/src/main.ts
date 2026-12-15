@@ -1,4 +1,5 @@
 import { readEnvironment, systemClock } from '@quaerentor/kernel'
+import { ACCOUNT_ERASURE, type AccountErasure } from '@quaerentor/modules/account-data'
 import { createFileStorage, createIdentity } from '@quaerentor/modules/accounts'
 import { createDatabase, migrateDatabase } from '@quaerentor/modules/database'
 import { createLogger, NestLogger } from '@quaerentor/modules/logging'
@@ -38,6 +39,7 @@ try {
   await app.get<Bots>(BOTS).reconcileSchedules()
   await app.get<Publications>(PUBLICATIONS).scheduleMaintenance()
   await app.get<Library>(LIBRARY).scheduleChecks()
+  await app.get<AccountErasure>(ACCOUNT_ERASURE).scheduleErasure()
   await app.listen(environment.API_PORT)
 } catch (error) {
   logger.error({ err: error }, 'The API could not start')

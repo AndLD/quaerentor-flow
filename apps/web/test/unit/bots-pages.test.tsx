@@ -34,6 +34,8 @@ const ann = {
   avatarUrl: null,
   language: 'uk',
   timeZone: 'UTC',
+  access: 'active',
+  eraseAt: null,
   createdAt: '2026-12-12T10:00:00.000Z'
 } as Account
 const usage: Usage = {

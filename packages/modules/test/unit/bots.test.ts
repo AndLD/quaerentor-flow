@@ -1,4 +1,8 @@
 import 'reflect-metadata'
+import { AccountDataModule } from '../../src/account-data/index.js'
+import { ACCOUNT_DELETIONS, AccountDeletions } from '../../src/account-data/application/account-deletions.js'
+import { ACCOUNT_ERASURE, AccountErasure } from '../../src/account-data/application/account-erasure.js'
+import { DATA_EXPORTS, DataExports } from '../../src/account-data/application/data-exports.js'
 import { Global, Module } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import type { NestApplicationContextOptions } from '@nestjs/common/interfaces/nest-application-context-options.interface.js'
@@ -57,6 +61,7 @@ const ANN = {
   timeZone: 'Europe/London',
   access: 'active' as const,
   googleOff: false,
+  eraseAt: null,
   createdAt: new Date(0)
 }
 const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
@@ -242,6 +247,7 @@ describe('the Nest modules of the bots and the accounts', () => {
     @Module({
       imports: [
         Services,
+        AccountDataModule,
         BotsModule,
         BotsRunnerModule,
         UserKeysModule,
@@ -260,6 +266,9 @@ describe('the Nest modules of the bots and the accounts', () => {
 
     const context = await NestFactory.createApplicationContext(Root, quiet)
 
+    expect(context.get(ACCOUNT_DELETIONS, { strict: false })).toBeInstanceOf(AccountDeletions)
+    expect(context.get(ACCOUNT_ERASURE, { strict: false })).toBeInstanceOf(AccountErasure)
+    expect(context.get(DATA_EXPORTS, { strict: false })).toBeInstanceOf(DataExports)
     expect(context.get(BOTS)).toBeInstanceOf(Bots)
     expect(context.get(SESSIONS, { strict: false })).toBeInstanceOf(Sessions)
     expect(context.get(DESTINATION_TOKENS, { strict: false })).toBeInstanceOf(DestinationTokens)

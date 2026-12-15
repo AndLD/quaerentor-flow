@@ -7,7 +7,9 @@ export const NOTICE = {
   /** The API brought the person back from Google without a session (task 12.12). */
   GoogleFailed: GOOGLE_NOTICE.Failed,
   /** The account has Google turned off (task 12.17). */
-  GoogleUnlinked: GOOGLE_NOTICE.Unlinked
+  GoogleUnlinked: GOOGLE_NOTICE.Unlinked,
+  /** The person has asked to delete the account, and signed out (task 12.18). */
+  DeletionScheduled: 'deletion-scheduled'
 } as const
 
 export type Notice = (typeof NOTICE)[keyof typeof NOTICE]

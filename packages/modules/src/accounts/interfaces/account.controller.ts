@@ -21,7 +21,7 @@ import { accountAnswerOf } from './account-answer.js'
 import { callerOf } from './caller.js'
 import { rethrowAccountError } from './account-error.js'
 import type { CookieRequest } from './session-cookie.js'
-import { CurrentUser, SignedIn, WaitingAllowed } from './signed-in.guard.js'
+import { CurrentUser, DeletingAllowed, SignedIn, WaitingAllowed } from './signed-in.guard.js'
 
 /**
  * The signed-in user's own record and its settings (the routes `getAccount` to `deleteAvatar`). A body of the routes of the email, the
@@ -34,6 +34,7 @@ export class AccountController {
 
   @Get()
   @WaitingAllowed()
+  @DeletingAllowed()
   read(@CurrentUser() user: User): Account {
     return accountAnswerOf(user)
   }

@@ -78,10 +78,12 @@ resource "aws_cognito_user_pool_client" "api" {
   callback_urls                        = local.google ? ["${var.site_url}/api/session/google/callback"] : null
   supported_identity_providers         = local.google ? ["COGNITO", aws_cognito_identity_provider.google[0].provider_name] : null
 
-  # The days of the refresh token are those of a session (packages/modules/src/accounts/domain/session.ts)
+  # A session of the service ends at 30 days (`SESSION_DAYS`, packages/modules/src/accounts/domain/session.ts), whatever the token's days are.
+  # The token lives longer on purpose: a deletion keeps the refresh token of the session that asked it, to delete the person's user at the pool
+  # when the 30 days of its window have passed (task 12.18), and a session up to 30 days old has then 32 days left, two more than it needs
   access_token_validity  = 15
   id_token_validity      = 15
-  refresh_token_validity = 30
+  refresh_token_validity = 62
 
   token_validity_units {
     access_token  = "minutes"

@@ -1,4 +1,5 @@
 import { type DynamicModule, Module } from '@nestjs/common'
+import { AccountDataModule } from '@quaerentor/modules/account-data'
 import { AccountsModule, FILE_STORAGE, IDENTITY } from '@quaerentor/modules/accounts'
 import { AccessModule } from '@quaerentor/modules/access'
 import { BotsModule } from '@quaerentor/modules/bots'
@@ -19,6 +20,7 @@ import type { ApiServices } from './services.js'
 @Module({
   imports: [
     AccountsModule,
+    AccountDataModule,
     AccessModule,
     BotsModule,
     RunsModule,

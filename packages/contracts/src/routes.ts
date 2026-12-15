@@ -1,5 +1,6 @@
 import type { z } from 'zod'
 import { accountSchema, signedOutSchema, signInSchema, signUpStatusSchema } from './accounts/account.js'
+import { accountDeletionSchema, requestDeletionSchema } from './accounts/deletion.js'
 import { signInMethodsSchema } from './accounts/federation.js'
 import {
   accountSecuritySchema,
@@ -206,6 +207,31 @@ export const API_ROUTES = {
     summary:
       'Confirms the new email by its code and keeps the one the identity provider has now; 409 email_taken, 422 code_refused, 429 too_many_attempts, 503 identity_unavailable',
     body: confirmEmailChangeSchema,
+    response: accountSchema
+  },
+  exportAccountData: {
+    method: 'get',
+    path: '/account/export',
+    operationId: 'exportAccountData',
+    summary:
+      "The signed-in user's data as a JSON file (profile, bots with every version, runs, posts, deliveries, library entries; never a key or a token), made when asked and kept nowhere; allowed to a waiting account and to one being deleted",
+    response: { file: 'application/json' }
+  },
+  requestAccountDeletion: {
+    method: 'post',
+    path: '/account/deletion',
+    operationId: 'requestAccountDeletion',
+    summary:
+      "Asks for the deletion of the signed-in user's account: its bots are paused at once, its sessions end and its cookie is cleared, and its data is erased in 30 days unless it is kept; an account with a password gives it; asking again changes nothing; 422 current_password_refused, 429 too_many_attempts, 503 identity_unavailable",
+    body: requestDeletionSchema,
+    response: accountDeletionSchema
+  },
+  cancelAccountDeletion: {
+    method: 'delete',
+    path: '/account/deletion',
+    operationId: 'cancelAccountDeletion',
+    summary:
+      'Keeps the account: the deletion is cancelled and the account works again, its bots still paused; allowed to an account being deleted; 409 account_deleting once its 30 days have passed',
     response: accountSchema
   },
   listSessions: {

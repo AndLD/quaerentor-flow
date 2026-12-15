@@ -18,7 +18,7 @@ import {
 import { admissionOf, SIGN_UP_DEFAULTS, type SignUpSwitches } from '../../src/accounts/domain/sign-up.js'
 import { USER_DEFAULTS, type User } from '../../src/accounts/domain/user.js'
 import { LoggedApprovalNotice } from '../../src/accounts/infrastructure/logged-approval-notice.js'
-import { SignedIn, WaitingAllowed } from '../../src/accounts/interfaces/signed-in.guard.js'
+import { DeletingAllowed, SignedIn, WaitingAllowed } from '../../src/accounts/interfaces/signed-in.guard.js'
 
 const ann: User = {
   id: 'u1',
@@ -26,6 +26,7 @@ const ann: User = {
   name: null,
   avatarKey: null,
   ...USER_DEFAULTS,
+  eraseAt: null,
   access: 'waiting',
   createdAt: new Date(0)
 }
@@ -185,5 +186,38 @@ describe('the guard of a waiting account', () => {
       response: { code: 'awaiting_approval' }
     })
     await expect(guardOf({ ...ann, access: 'active' }).canActivate(contextOf(handler('other')))).resolves.toBe(true)
+  })
+})
+
+describe('the guard of an account being deleted (task 12.18)', () => {
+  class Routes {
+    @DeletingAllowed()
+    own(): void {
+      return undefined
+    }
+
+    other(): void {
+      return undefined
+    }
+  }
+
+  const contextOf = (name: 'own' | 'other'): ExecutionContext =>
+    ({
+      switchToHttp: () => ({ getRequest: () => ({ headers: { cookie: 'session=s' } }) }),
+      getHandler: () => Object.getOwnPropertyDescriptor(Routes.prototype, name)?.value as () => void,
+      getClass: () => Routes
+    }) as unknown as ExecutionContext
+
+  const guardOf = (user: User): SignedIn =>
+    new SignedIn({ userOf: () => Promise.resolve(user) } as unknown as Sessions, new Reflector())
+  const deleting: User = { ...ann, access: 'active', eraseAt: new Date('2027-01-14T10:00:00Z') }
+
+  it('lets it through to the routes that allow it only, and refuses it the rest with account_deleting', async () => {
+    await expect(guardOf(deleting).canActivate(contextOf('own'))).resolves.toBe(true)
+    await expect(guardOf(deleting).canActivate(contextOf('other'))).rejects.toMatchObject({
+      status: 403,
+      response: { code: 'account_deleting' }
+    })
+    await expect(guardOf({ ...deleting, eraseAt: null }).canActivate(contextOf('other'))).resolves.toBe(true)
   })
 })

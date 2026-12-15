@@ -8,3 +8,6 @@ export const SECURITY_PATH = '/app/settings/security'
 export const WAITING_PATH = '/waiting'
 
 export type AreaPath = (typeof AREA_PATH)[keyof typeof AREA_PATH]
+
+/** The page of a person whose account is being deleted, without its language (task 12.18): the only page they have until the data is erased or they keep the account. */
+export const DELETION_PATH = '/deletion'

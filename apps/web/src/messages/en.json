@@ -105,7 +105,8 @@
     "secondFactorNeeded": "Enter the code from your authenticator app.",
     "signInExpired": "The sign-in waited too long. Enter your password again.",
     "passwordExists": "This account has a password already. Use it, or reset it on the sign-in page.",
-    "lastSignInMethod": "This is the only way into your account, so it stays on."
+    "lastSignInMethod": "This is the only way into your account, so it stays on.",
+    "accountDeleting": "This account is being deleted. Keep it to use the service again."
   },
   "SignIn": {
     "title": "Sign in",
@@ -120,7 +121,8 @@
     "googleUnlinked": "Google is turned off for this account. Sign in with your password; you can link Google again on the security page.",
     "codeTitle": "Enter the code",
     "codeLead": "Open your authenticator app and enter the code it shows for Quaerentor Flow.",
-    "codeBack": "Back to the password"
+    "codeBack": "Back to the password",
+    "deletionScheduled": "Your account will be deleted in {days} days. Sign in before then to keep it."
   },
   "SignUp": {
     "title": "Create an account",
@@ -195,6 +197,26 @@
       "title": "Email and password",
       "text": "You sign in with Google, and your email comes from it. To change the email here, add a password first.",
       "link": "Add a password"
+    },
+    "data": {
+      "title": "Your data",
+      "lead": "Download what the service keeps about you, or delete your account.",
+      "export": "Download my data",
+      "exportHint": "A JSON file with your profile, bots, runs and posts. Keys and tokens are never in it.",
+      "delete": "Delete my account",
+      "confirm": {
+        "title": "Delete your account?",
+        "exportFirst": "To keep a copy, download your data first.",
+        "bots": "Your bots stop at once.",
+        "posts": "The posts already published stay in their channels.",
+        "erase": "Your data is erased after {days} days. Until then you can sign in and keep the account.",
+        "passwordLabel": "Your password",
+        "passwordHint": "Enter your password to confirm.",
+        "noPassword": "You sign in with Google, so no password is needed.",
+        "submit": "Delete the account",
+        "pending": "Deleting…",
+        "cancel": "Keep the account"
+      }
     }
   },
   "Bots": {
@@ -334,5 +356,14 @@
       "endOf": "Sign out: {device}",
       "endAll": "Sign out everywhere"
     }
+  },
+  "Deletion": {
+    "title": "Your account is being deleted",
+    "lead": "Its data will be erased on {date}.",
+    "text": "Your bots are paused and nothing runs. The posts already published stay in their channels. Until then you can download your data or keep the account.",
+    "export": "Download my data",
+    "keep": "Keep my account",
+    "keeping": "Keeping…",
+    "paused": "If you keep it, your bots stay paused until you resume them."
   }
 }

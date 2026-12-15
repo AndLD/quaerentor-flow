@@ -32,6 +32,8 @@ export const accountSchema = z.object({
   timeZone: z.string(),
   /** A waiting account has only its waiting page until an admin approves it. */
   access: z.enum(ACCOUNT_ACCESS),
+  /** When the data of an account being deleted is erased; none for an account that is not (task 12.18). */
+  eraseAt: z.iso.datetime().nullable(),
   createdAt: z.iso.datetime()
 })
 
