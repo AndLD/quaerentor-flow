@@ -41,7 +41,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 4 | tasks | `11.1`, `11.2`, `11.3`, `11.4`, `11.5`, `11.6` | 3 | — | 30 | 7.5% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ✅ |
 | 5 | tasks | `I-39`, `11.7`, `11.8`, `11.9`, `11.12`, `11.10`, `11.11` | 4 | — | 19 | 4.8% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ✅ |
 | 6 | cut | `0.2.0-dev.2` | 5 | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
-| 7 | tasks | `12.1`, `12.2`, `12.3` | 6 | the owner's sign-up against the real user pool (12.2) | 13 | 3.3% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⏸ |
+| 7 | tasks | `12.1`, `12.2`, `12.3` | 6 | the owner's sign-up against the real user pool (12.2) | 13 | 3.3% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ✅ |
 | 7b | tasks | `12.4`, `12.5`, `12.12`, `12.16`, `12.17`, `12.18` | 7 | — | 20 | 5% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
 | 8 | tasks | `12.6`, `12.7`, `12.8`, `12.9`, `12.10`, `12.11`, `12.13`, `12.14`, `12.15` | 7b | — | 33 | 8.3% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
 | 8b | tasks | `I-43`, `I-42` | 8 | — | 7 | 1.8% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
@@ -56,4 +56,4 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.
 
-Releases `0.2.0-dev.2`, `0.2.0-dev.3` and `0.2.0-dev.4` take two or more tasks steps each (4 and 5; 7, 7b, 8 and 8b; 10 and 11), since their 46, 66 and 60 SP would not fit one 5-hour window of the Pro subscription with the safety factor (`harness flow estimate 2 --plan pro`). The open issues of the queue (I-4, I-5, I-8, I-28, I-31) are not in this flow: they touch `packages/bot` and its deployment, which this release retires, and are triaged when production moves (16.5).
+Releases `0.2.0-dev.2`, `0.2.0-dev.3` and `0.2.0-dev.4` take two or more tasks steps each (4 and 5; 7, 7b, 8 and 8b; 10 and 11), since their 46, 66 and 60 SP would not fit one 5-hour window of the Pro subscription with the safety factor (`harness flow estimate 2 --plan pro`). The open issues of the queue (I-4, I-5, I-8, I-28) are not in this flow: they touch `packages/bot` and its deployment, which this release retires, and are triaged when production moves (16.5).

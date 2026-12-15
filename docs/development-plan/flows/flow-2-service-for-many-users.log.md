@@ -373,3 +373,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-15 14:27 — stop: the owner's sign-up against the real user pool (12.2)
 - **Digest:** done: 12.1, 12.2 and 12.3 merged; decided alone: D2 the split of step 7, D3 the session cookie, D2 the recommendations taken into 12.12, 12.17, 16.1 and 16.5, D1 the worker's choices (review later); usage 5-hour 74%, weekly 10%; for the owner: [the guide](../../operations/identity.md), sections 1 to 6, then the result to the orchestrator; to know: steps 4, 5 and 7 each used more than twice their estimate of the week (about 0.6% a point), so the 173 points of tasks left take more than one week; next: the result into `12.2.log.md`, then step 7b after the 5-hour reset of 15:50Z
+
+### 2026-12-15 16:40 — step 7 ended: done
+- **Report:** the owner's sign-up against the real user pool passed ([the log of 12.2](../phases/phase-12-accounts-and-cabinet/12.2.log.md)): the pool `quaerentor-development` applied by a plan the owner confirmed, its state in Oracle's bucket; before it the pool and its tag took the product's name at the owner's word (#267). I-31 done: #267 fell behind `develop`, the workflow updated it with `AUTO_MERGE_TOKEN`, and it merged with no push
+- **Usage after:** 5-hour 86% (resets 2026-12-15T15:50:00Z) · weekly 12% (resets 2026-12-22T07:00:00Z); orchestrator context 23%
+
+### 2026-12-15 16:40 — decision D0: the failed end-to-end check of #266
+- **Choice:** rerun once, and passed: `controlled-clock.test.ts` of `packages/bot` found the process killed (no exit code) on a pull request that changes only documents; an issue if it comes back · **Decided by:** orchestrator
+
+### 2026-12-15 16:40 — stop: usage
+- **Digest:** done: step 7; next: step 7b, by the gate WAIT until the 5-hour reset of 2026-12-15T15:50:00Z (17:50 Kyiv time), then a fresh worker; usage 5-hour 86%, weekly 12%; nothing waits for the owner
