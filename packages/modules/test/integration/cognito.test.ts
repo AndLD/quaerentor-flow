@@ -116,6 +116,14 @@ describe('the adapters of Cognito', () => {
       expect(await provider.checkPassword(ann.email, 'wrong')).toBe(false)
     })
 
+    it('takes the right one of an account with an authenticator app, which the pool would ask for next', async () => {
+      const liz = cognito.add({ email: 'liz@example.com', authenticator: 'on' })
+      cognito.calls.length = 0
+
+      expect(await provider.checkPassword(liz.email, liz.password)).toBe(true)
+      expect(cognito.calls).toEqual(['InitiateAuth'])
+    })
+
     it('tells too many attempts and no answer from a wrong password', async () => {
       cognito.failing = 'LimitExceededException'
       await expect(provider.checkPassword(ann.email, ann.password)).rejects.toMatchObject({
