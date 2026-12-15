@@ -31,7 +31,7 @@ describe("the store of the users' limits", () => {
     createdAt: at,
     updatedAt: at
   })
-  const runOf = (id: string, botId: string, userId: string, state: string, createdAt: Date) =>
+  const runOf = (id: string, botId: string, userId: string, state: string, createdAt: Date): Promise<unknown> =>
     database.run.create({
       data: {
         id,

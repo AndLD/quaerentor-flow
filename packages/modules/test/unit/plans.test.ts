@@ -45,7 +45,7 @@ const shaped = (topics: number, fixed: number, retention = { enabled: false, day
     ...ownerConfiguration,
     topics: [{ ...first, fixedItems }, ...rest].slice(0, topics),
     retention
-  } as typeof ownerConfiguration
+  }
 }
 
 describe("a plan's limits", () => {
@@ -243,12 +243,10 @@ describe('the bots under the limits of a plan', () => {
     await controller.create(ANN, { name: 'One', configuration: small })
 
     const refusal = async (name: string, configuration: typeof small): Promise<unknown> =>
-      (async () => controller.create(ANN, { name, configuration }))().catch(
-        (error: { status: number; response: unknown }) => ({
-          status: error.status,
-          response: error.response
-        })
-      )
+      (async () => controller.create(ANN, { name, configuration }))().catch((error: unknown) => {
+        const { status, response } = error as { status: number; response: unknown }
+        return { status, response }
+      })
 
     expect(await refusal('Two', small)).toMatchObject({ status: 403, response: { code: 'bot_limit' } })
     expect(await refusal('Two', shaped(3, 0))).toMatchObject({ response: { code: 'topic_limit' } })
