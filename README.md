@@ -146,8 +146,8 @@ The website is then at <http://localhost:8080> (its API under `/api`); `HTTP_POR
 Every value has a default for this machine. To change one, copy the example file of the service to `.env` beside it (git ignores it):
 `apps/api/.env.example`, `apps/runner/.env.example` and `apps/web/.env.example` list them. `POSTGRES_PASSWORD` and `REDIS_PASSWORD` are read from your shell.
 
-Until the sign-in comes (task 12.1), the API takes a user by an access token of `API_ACCESS_TOKENS` (`<user id>:<token>`), sent as
-`Authorization: Bearer <token>`.
+Signing in needs a user pool of Amazon Cognito: [the guide of the sign-in](docs/operations/identity.md) makes one and connects the API to it. Without
+one everything starts, and no one can sign in.
 
 ### The keys of the secrets
 

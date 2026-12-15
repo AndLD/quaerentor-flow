@@ -41,6 +41,7 @@ Libraries of the application (each behind a port of the application layer, so it
 | Store | the official MongoDB driver |
 | Language model | the Google Gen AI SDK, with structured (JSON) output |
 | Validation of the environment, the owner-edited files and every answer of an external service | zod |
+| The identity provider's calls and its tokens | the AWS SDK's Cognito client and aws-jwt-verify, behind `IdentityProvider` and `AccessTokenVerifier` |
 | A value of a page by a selector, in a user's data request (11.10) | node-html-parser, behind `PageReader` |
 | Users' tokens and keys at rest | Node.js's `crypto` (24.7 or later): X25519 + ML-KEM-768 wrap a fresh AES-256-GCM key, behind `SecretCipher`; only the runners decrypt ([record 0008](../development-plan/cross-cutting/decisions/0008-secrets-and-costs-of-users-bots.md)) |
 | Schedule | croner, with the time zone `Europe/Kyiv` |
@@ -95,6 +96,14 @@ module, and an integration test against the container. Migrations only add; a la
 start; the runner refuses a schema older than it needs.
 
 **The move of 0.1.0** (task 11.8): `packages/modules/src/migration/` (a use case over a `MigrationStore` port, the reader of an export of 0.1.0 and its Prisma store) and its process entry `apps/api/src/migrate-legacy.ts`, run as `npm run migrate:0.1.0 -- --from <export> --owner <user id> [--apply]`. It reads files (the owner files, the environment file and the `mongoexport` of each collection), not MongoDB, so no driver of it is imported; it is a dry run without `--apply`, adds only the rows that are absent, and encrypts tokens through the cipher of the secrets. How the owner runs it is [deployment §10](../operations/deployment.md#10-moving-the-data-of-010-into-the-service).
+
+**The sign-in** ([record 0005](../development-plan/cross-cutting/decisions/0005-identity-and-access.md)): the `accounts` module. The browser holds a
+random secret in the cookie `session`; the store holds its digest and Cognito's tokens, encrypted with a key of the API
+(`SymmetricSecretCipher`). The guard `SignedIn` finds the session, checks its access token against the pool's published keys
+(`AccessTokenVerifier`), refreshes an expired one, and gives the handler `@CurrentUser()`. Cognito is behind `IdentityProvider`; the calls are proved by
+the client's secret, so the API has no key of AWS. A user's record is made at their first sign-in, found again by the provider's id (`subject`).
+The tests run against a stub of the pool, `packages/modules/test/support/accounts/cognito-stub.ts`. The pool itself is code in
+`deploy/terraform/identity`, for Terraform and OpenTofu ([guide](../operations/identity.md)); its test files run over mock providers in CI.
 
 **The queue** ([record 0004](../development-plan/cross-cutting/decisions/0004-the-queue.md)): the `JobQueue` port of `packages/kernel`, with
 `BullMqJobQueue` (the only importer of BullMQ and ioredis) and `InMemoryJobQueue` for unit tests, both of `packages/modules/src/queue/`. A
@@ -181,7 +190,7 @@ Chromium (job `apps/web end-to-end`).
 
 **CI** (`.github/workflows/ci.yml`): `static checks` (lint, typecheck, boundaries, the deployment scripts and the compose file, the
 documentation checks); a test job with the coverage gate for each workspace of the service, listed from the profile's coverage packages, on
-Node.js 24, and `packages/bot tests` and `packages/bot end-to-end` on Node.js 22 (the frozen reference keeps its image on 22); the end-to-end jobs of the bot and of the web app; `container image` (the bot) and
+Node.js 24, and `packages/bot tests` and `packages/bot end-to-end` on Node.js 22 (the frozen reference keeps its image on 22); the end-to-end jobs of the bot and of the web app; `infrastructure` (the Terraform files, formatted, validated and tested without an account by Terraform and by OpenTofu); `container image` (the bot) and
 `service stack`, which builds the service's images and starts the whole stack under Docker and under Podman. The required check `verify`
 waits for every one of them and holds each changed file to the gate, so a new job is required once `verify` needs it.
 

@@ -319,7 +319,7 @@ done
 
 An empty collection gives an empty file, and every one of the seven files must exist. The export holds the tokens of `0.1.0`: keep it on your machine, never commit it, and delete it when the move is done.
 
-**2. Run the dry run** from the repository, built (`npm run build`), against the service's database. `--owner` is the id of the owner in the service: the one the API's access token names (`API_ACCESS_TOKENS`, `<user id>:<token>`), so that the owner signs in to the moved bot.
+**2. Run the dry run** from the repository, built (`npm run build`), against the service's database. `--owner` is the id of the owner in the service, so that the owner signs in to the moved bot: sign up and sign in first ([the sign-in](./identity.md)), then read the `id` that `/api/account` answers in the same browser.
 
 ```bash
 DATABASE_URL=<pooled address of the service's PostgreSQL> \
@@ -330,7 +330,7 @@ It writes nothing, and prints for each table how many rows it plans, how many th
 
 **3. Apply it** with the same command, adding `--apply` and the public key of the secrets (`SECRETS_PUBLIC_KEY`, the one of the API, record 0008): the tokens and keys of `0.1.0` (`PUBLISHER_BOT_TOKEN` for each destination, `TAVILY_API_KEY` and `GEMINI_API_KEY` for the owner) are encrypted with it, never stored as they are, and a run that must store one without the key writes nothing.
 
-**What it writes.** The owner's account (`users`, in Ukrainian and `Europe/Kyiv`); a bot whose first version of the configuration is the five files with the environment's values (`SEARCH_SCHEDULE`, `LOOK_BACK_HOURS`, `NEWS_LIMIT`, `RETENTION_*`, `TELEGRAM_CHANNELS`, one destination per channel, the first `main`) and the schedule's times and the sources' switches that the owner set from the admin bot of `0.1.0`, paused when its schedule was; the bot keeps the time zone `Europe/Kyiv`, so its posts do not change. Then its runs (with their windows, so the next run starts where the last one covered), its news items (so the repeat checks go on) and one delivery per post and channel with the message ids (so the retention and the take-down go on).
+**What it writes.** The owner's account when it is absent (`users`, in Ukrainian and `Europe/Kyiv`; one made this way belongs to no sign-in, so sign in first); a bot whose first version of the configuration is the five files with the environment's values (`SEARCH_SCHEDULE`, `LOOK_BACK_HOURS`, `NEWS_LIMIT`, `RETENTION_*`, `TELEGRAM_CHANNELS`, one destination per channel, the first `main`) and the schedule's times and the sources' switches that the owner set from the admin bot of `0.1.0`, paused when its schedule was; the bot keeps the time zone `Europe/Kyiv`, so its posts do not change. Then its runs (with their windows, so the next run starts where the last one covered), its news items (so the repeat checks go on) and one delivery per post and channel with the message ids (so the retention and the take-down go on).
 
 **Safe to repeat.** Each row has an id made of the owner and the record of `0.1.0`, and the script only adds the rows that are absent and never changes one: a second run writes nothing, a run that stopped halfway is finished by the next, and a bot the owner edited since stays as it is. To start over, delete the bot and its runs in the service by hand.
 
