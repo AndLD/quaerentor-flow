@@ -10,6 +10,22 @@ export {
 export { CODE_LENGTH, confirmationCodeSchema, emailSchema } from './accounts/fields.js'
 export { LONGEST_PASSWORD, MIN_PASSWORD_LENGTH, newPasswordSchema } from './accounts/password.js'
 export {
+  avatarSchema,
+  AVATAR_CONTENT_TYPE,
+  AVATAR_FILE_NAME,
+  changeEmailSchema,
+  changePasswordSchema,
+  confirmEmailChangeSchema,
+  LONGEST_AVATAR_BYTES,
+  LONGEST_NAME,
+  updateAccountSchema,
+  type Avatar,
+  type ChangeEmail,
+  type ChangePassword,
+  type ConfirmEmailChange,
+  type UpdateAccount
+} from './accounts/profile.js'
+export {
   changedSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
@@ -33,7 +49,7 @@ export { API_ERROR_CODE, apiErrorSchema, type ApiError, type ApiErrorCode } from
 export { HEALTH_STATUS, healthSchema, type Health } from './health.js'
 export { buildOpenApiDocument, type OpenApiDocument } from './openapi.js'
 export { API_PREFIX, OPENAPI_PATH } from './prefix.js'
-export { API_ROUTES, type ApiRoute } from './routes.js'
+export { API_ROUTES, type ApiRoute, type FileAnswer } from './routes.js'
 export {
   botConfigurationSchema,
   destinationSchema,

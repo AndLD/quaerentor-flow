@@ -39,6 +39,11 @@ const ANSWER_OF: Readonly<Record<IdentityRefusal, { status: HttpStatus; code: Ap
     status: HttpStatus.UNPROCESSABLE_ENTITY,
     code: API_ERROR_CODE.CodeRefused,
     message: 'The code is wrong or has expired'
+  },
+  [IDENTITY_REFUSAL.CurrentPasswordRefused]: {
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
+    code: API_ERROR_CODE.CurrentPasswordRefused,
+    message: 'The current password is wrong'
   }
 }
 

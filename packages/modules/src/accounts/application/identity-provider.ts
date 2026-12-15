@@ -39,7 +39,9 @@ export const IDENTITY_REFUSAL = {
   /** A new password that the provider's policy refuses. */
   PasswordRefused: 'password_refused',
   /** A wrong or an expired code, or the code of a person the provider does not know. */
-  CodeRefused: 'code_refused'
+  CodeRefused: 'code_refused',
+  /** The current password that a change of the password was given is not the account's. */
+  CurrentPasswordRefused: 'current_password_refused'
 } as const
 
 export type IdentityRefusal = (typeof IDENTITY_REFUSAL)[keyof typeof IDENTITY_REFUSAL]

@@ -41,7 +41,8 @@ Libraries of the application (each behind a port of the application layer, so it
 | Store | the official MongoDB driver |
 | Language model | the Google Gen AI SDK, with structured (JSON) output |
 | Validation of the environment, the owner-edited files and every answer of an external service | zod |
-| The identity provider's calls and its tokens | the AWS SDK's Cognito client and aws-jwt-verify, behind `IdentityProvider` and `AccessTokenVerifier` |
+| The identity provider's calls and its tokens | the AWS SDK's Cognito client and aws-jwt-verify, behind `IdentityProvider`, `OwnIdentity` and `AccessTokenVerifier` |
+| The users' files, such as their avatars | the AWS SDK's S3 client, behind `FileStorage` (Oracle's Object Storage through its S3-compatible interface, [record 0006](../development-plan/cross-cutting/decisions/0006-hosting-edge-and-tls.md)) |
 | A value of a page by a selector, in a user's data request (11.10) | node-html-parser, behind `PageReader` |
 | Users' tokens and keys at rest | Node.js's `crypto` (24.7 or later): X25519 + ML-KEM-768 wrap a fresh AES-256-GCM key, behind `SecretCipher`; only the runners decrypt ([record 0008](../development-plan/cross-cutting/decisions/0008-secrets-and-costs-of-users-bots.md)) |
 | Schedule | croner, with the time zone `Europe/Kyiv` |
@@ -102,8 +103,10 @@ random secret in the cookie `session`; the store holds its digest and Cognito's 
 (`SymmetricSecretCipher`). The guard `SignedIn` finds the session, checks its access token against the pool's published keys
 (`AccessTokenVerifier`), refreshes an expired one, and gives the handler `@CurrentUser()`. Cognito is behind `IdentityProvider`; the calls are proved by
 the client's secret, so the API has no key of AWS. A user's record is made at their first sign-in, found again by the provider's id (`subject`).
-The tests run against a stub of the pool, `packages/modules/test/support/accounts/cognito-stub.ts`. The pool itself is code in
+A signed-in person's own calls to the pool (a new email and its code, the password, the language of the emails) are behind `OwnIdentity` and made with the session's access token, which `Sessions.accessTokenOf` gives to the use case and no one else. The tests run against a stub of the pool, `packages/modules/test/support/accounts/cognito-stub.ts`. The pool itself is code in
 `deploy/terraform/identity`, for Terraform and OpenTofu ([guide](../operations/identity.md)); its test files run over mock providers in CI.
+
+**The files** ([record 0006](../development-plan/cross-cutting/decisions/0006-hosting-edge-and-tls.md#files-t16)): the users' avatars are behind the `FileStorage` port of `accounts`, with `S3FileStorage` (the only importer of the AWS SDK's S3 client, path-style and with the checksums only where required, because Oracle's Object Storage is S3-compatible and not AWS) and `NoFileStorage` when `FILES_*` is not set. The store keeps the object's key (`avatars/<id>.jpg`), never an address; the API serves `/api/files/avatars/<id>.jpg` itself, with no sign-in, under long cache headers. The tests run against a stub of the bucket, `packages/modules/test/support/accounts/s3-stub.ts`, which `apps/api/test/e2e/support/backend.mjs` runs beside the stub of the pool.
 
 **The queue** ([record 0004](../development-plan/cross-cutting/decisions/0004-the-queue.md)): the `JobQueue` port of `packages/kernel`, with
 `BullMqJobQueue` (the only importer of BullMQ and ioredis) and `InMemoryJobQueue` for unit tests, both of `packages/modules/src/queue/`. A

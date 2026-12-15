@@ -1,4 +1,12 @@
-import { createHmac, createSign, generateKeyPairSync, randomBytes, randomUUID, type KeyObject } from 'node:crypto'
+import {
+  createHmac,
+  createSign,
+  createVerify,
+  generateKeyPairSync,
+  randomBytes,
+  randomUUID,
+  type KeyObject
+} from 'node:crypto'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
@@ -20,8 +28,10 @@ export interface StubPerson {
   password: string
   confirmed: boolean
   locale?: string
-  /** The code that the stub would have sent by email: the one that confirms the email or resets the password now. */
+  /** The code that the stub would have sent by email: the one that confirms the email or resets the password now, and a new email. */
   code: string
+  /** A new email that waits for its code: the pool keeps the old one until it is confirmed. */
+  pendingEmail?: string
 }
 
 interface Refusal {
@@ -48,6 +58,8 @@ export class CognitoStub {
   failing: string | null = null
   /** Whether the pool publishes its keys: `false` is an outage. */
   publishesKeys = true
+  /** Whether `GetUser` leaves the email out of its answer, which a pool does not do. */
+  hidesEmail = false
   /** Whether a refresh gives a new refresh token and ends the one before it, as a pool with the rotation on does. */
   rotates = false
   private readonly refreshTokens = new Map<string, StubPerson>()
@@ -124,6 +136,17 @@ export class CognitoStub {
 
   private answer(name: string, input: Input): Answer {
     if (this.failing !== null) return refuse(this.failing)
+    // The calls of a signed-in person are proved by their access token, not by the client
+    switch (name) {
+      case 'UpdateUserAttributes':
+        return this.updateAttributes(input)
+      case 'VerifyUserAttribute':
+        return this.verifyAttribute(input)
+      case 'GetUser':
+        return this.getUser(input)
+      case 'ChangePassword':
+        return this.changePassword(input)
+    }
     if (input['ClientId'] !== this.clientId) return refuse('ResourceNotFoundException')
     switch (name) {
       case 'InitiateAuth':
@@ -207,6 +230,72 @@ export class CognitoStub {
     if (password.length < MIN_PASSWORD_LENGTH) return refuse('InvalidPasswordException')
     person.password = password
     return {}
+  }
+
+  /** The person an access token of this stub names: its signature, use and expiry are checked as the pool checks them. */
+  private holderOf(input: Input): StubPerson | Refusal {
+    const [header = '', payload = '', signature = ''] = text(input['AccessToken']).split('.')
+    const signed = createVerify('RSA-SHA256')
+      .update(`${header}.${payload}`)
+      .verify(this.keys.publicKey, signature, 'base64url')
+    if (!signed) return refuse('NotAuthorizedException')
+    const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as Input
+    const live = typeof claims['exp'] === 'number' && claims['exp'] > Math.floor(Date.now() / 1000)
+    const person = this.people.find((known) => known.sub === claims['sub'])
+    return live && claims['token_use'] === 'access' && person !== undefined ? person : refuse('NotAuthorizedException')
+  }
+
+  private updateAttributes(input: Input): Answer {
+    const person = this.holderOf(input)
+    if ('refused' in person) return person
+    const attributes = (input['UserAttributes'] as { Name: string; Value: string }[] | undefined) ?? []
+    const email = attributes.find(({ Name }) => Name === 'email')?.Value
+    if (email !== undefined && this.taken(email, person)) return refuse('AliasExistsException')
+    for (const { Name, Value } of attributes) {
+      if (Name === 'locale') person.locale = Value
+    }
+    // The old email stays in use until the code of the new one is given
+    if (email !== undefined) person.pendingEmail = email
+    return email === undefined ? {} : { CodeDeliveryDetailsList: [{ DeliveryMedium: 'EMAIL', AttributeName: 'email' }] }
+  }
+
+  private verifyAttribute(input: Input): Answer {
+    const person = this.holderOf(input)
+    if ('refused' in person) return person
+    if (person.pendingEmail === undefined || input['Code'] !== person.code) return refuse('CodeMismatchException')
+    if (this.taken(person.pendingEmail, person)) return refuse('AliasExistsException')
+    person.email = person.pendingEmail
+    delete person.pendingEmail
+    return {}
+  }
+
+  private getUser(input: Input): Answer {
+    const person = this.holderOf(input)
+    if ('refused' in person) return person
+    return {
+      Username: person.sub,
+      UserAttributes: [
+        { Name: 'sub', Value: person.sub },
+        ...(this.hidesEmail ? [] : [{ Name: 'email', Value: person.email }]),
+        { Name: 'email_verified', Value: 'true' },
+        ...(person.locale === undefined ? [] : [{ Name: 'locale', Value: person.locale }])
+      ]
+    }
+  }
+
+  private changePassword(input: Input): Answer {
+    const person = this.holderOf(input)
+    if ('refused' in person) return person
+    if (input['PreviousPassword'] !== person.password) return refuse('NotAuthorizedException')
+    const password = text(input['ProposedPassword'])
+    if (password.length < MIN_PASSWORD_LENGTH) return refuse('InvalidPasswordException')
+    person.password = password
+    return {}
+  }
+
+  /** Whether another person has this email, as an account of the pool has it by any case. */
+  private taken(email: string, except: StubPerson): boolean {
+    return this.people.some((known) => known !== except && known.email.toLowerCase() === email.toLowerCase())
   }
 
   private refreshTokenOf(person: StubPerson): string {

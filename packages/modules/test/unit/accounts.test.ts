@@ -16,10 +16,14 @@ import {
 import type { SessionRepository, StoredSession } from '../../src/accounts/application/session-repository.js'
 import { type SessionCipher, Sessions } from '../../src/accounts/application/sessions.js'
 import { USER_DEFAULTS, type User } from '../../src/accounts/domain/user.js'
+import { AccountSettings } from '../../src/accounts/application/account-settings.js'
 import { AccountController } from '../../src/accounts/interfaces/account.controller.js'
 import { SessionController } from '../../src/accounts/interfaces/session.controller.js'
 import { sessionSecretOf } from '../../src/accounts/interfaces/session-cookie.js'
 import { SymmetricSecretCipher } from '../../src/secrets/index.js'
+import { FakeOwnIdentity } from '../support/accounts/fake-own-identity.js'
+import { MemoryFiles } from '../support/accounts/memory-files.js'
+import { MemoryUsers } from '../support/accounts/memory-users.js'
 import { NO_IDENTITY } from '../support/accounts/no-identity.js'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -28,6 +32,8 @@ const person: IdentifiedPerson = { subject: 'ann-at-the-provider', email: 'ann@e
 const ann: User = {
   id: '00000000-0000-4000-8000-00000000000a',
   email: person.email,
+  name: null,
+  avatarKey: null,
   ...USER_DEFAULTS,
   createdAt: start
 }
@@ -89,7 +95,7 @@ function signInOf(cipher: SessionCipher = new SymmetricSecretCipher('k'.repeat(4
   const verify = (): Promise<TokenVerdict> =>
     Promise.resolve((verdicts.length > 1 ? verdicts.shift() : verdicts[0]) ?? { state: 'refused' })
   const identity = { provider, verifier: { verify }, cipher }
-  const users = { ensure: () => Promise.resolve(ann) }
+  const users = { ensure: () => Promise.resolve(ann), change: () => Promise.resolve(ann) }
   return {
     sessions: new Sessions(identity, users, repository, { now: () => now }),
     rows,
@@ -100,6 +106,12 @@ function signInOf(cipher: SessionCipher = new SymmetricSecretCipher('k'.repeat(4
     }
   }
 }
+
+/** The settings of a user who changes nothing, for a controller that is asked for the account only. */
+const sessionSettings = (sessions: Sessions): AccountSettings =>
+  new AccountSettings(new MemoryUsers(ann), sessions, new FakeOwnIdentity(), new MemoryFiles(), {
+    warn: () => undefined
+  })
 
 const onlyRow = (rows: Map<string, StoredSession>): StoredSession => [...rows.values()][0] as StoredSession
 
@@ -117,6 +129,17 @@ describe('a session', () => {
     expect(await sessions.userOf(opened.secret)).toEqual(ann)
     expect(await sessions.userOf('another secret')).toBeNull()
     expect(await sessions.userOf(undefined)).toBeNull()
+  })
+
+  it('gives its access token to a use case, and none when it is not there or does not open', async () => {
+    const { sessions, rows } = signInOf()
+    const { secret } = await sessions.signIn(person.email, 'password', undefined)
+
+    expect(await sessions.accessTokenOf(secret)).toBe('access-1')
+    expect(await sessions.accessTokenOf('another secret')).toBeNull()
+    expect(await sessions.accessTokenOf(undefined)).toBeNull()
+    rows.set(onlyRow(rows).id, { ...onlyRow(rows), accessToken: 'v1.aes256gcm.other' })
+    expect(await sessions.accessTokenOf(secret)).toBeNull()
   })
 
   it('writes its last use at most every five minutes', async () => {
@@ -314,8 +337,8 @@ describe('the session of the browser', () => {
 
     const answer = await controller.signIn(body, { headers: { 'user-agent': 'Firefox' } }, { setHeader })
 
-    expect(answer).toEqual({ ...ann, createdAt: start.toISOString() })
-    expect(new AccountController().read(ann)).toEqual(answer)
+    expect(answer).toEqual({ ...ann, avatarKey: undefined, avatarUrl: null, createdAt: start.toISOString() })
+    expect(new AccountController(sessionSettings(sessions)).read(ann)).toEqual(answer)
     expect(cookies).toEqual([
       expect.stringMatching(
         /^session=[\w-]{43}; Expires=Mon, 11 Jan 2027 10:00:00 GMT; Path=\/; HttpOnly; Secure; SameSite=Lax$/

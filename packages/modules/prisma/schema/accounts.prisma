@@ -5,6 +5,10 @@ model User {
   subject   String?      @unique
   /// The address the identity provider confirmed, as of the last sign-in
   email     String?
+  /// What the user is called, as they wrote it; none until they set one
+  name      String?
+  /// The key of the user's avatar in the file storage, `avatars/<uuid>.jpg`, never an address; none without an avatar
+  avatarKey String?      @map("avatar_key")
   /// The language of the user's pages and of a new bot: uk or en
   language  String
   /// The time zone of a new bot, such as Europe/Kyiv

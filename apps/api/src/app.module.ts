@@ -1,5 +1,5 @@
 import { type DynamicModule, Module } from '@nestjs/common'
-import { AccountsModule, IDENTITY } from '@news-bot/modules/accounts'
+import { AccountsModule, FILE_STORAGE, IDENTITY } from '@news-bot/modules/accounts'
 import { AccessModule } from '@news-bot/modules/access'
 import { BotsModule } from '@news-bot/modules/bots'
 import { RunsModule } from '@news-bot/modules/runs'
@@ -34,11 +34,12 @@ import type { ApiServices } from './services.js'
 export class AppModule {
   /** The services of the process, given to every module (record 0002: the API is the composition root). */
   static register(services: ApiServices): DynamicModule {
-    const { isReady, database, identity, clock, encrypter, telegramApiUrl, queue, runSettings } = services
+    const { isReady, database, identity, files, clock, encrypter, telegramApiUrl, queue, runSettings } = services
     const providers = [
       { provide: READINESS, useValue: isReady },
       { provide: DATABASE, useValue: database },
       { provide: IDENTITY, useValue: identity },
+      { provide: FILE_STORAGE, useValue: files },
       { provide: CLOCK, useValue: clock },
       { provide: SECRET_ENCRYPTER, useValue: encrypter },
       { provide: TELEGRAM_API_URL, useValue: telegramApiUrl },

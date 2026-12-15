@@ -1,6 +1,6 @@
 import type { Clock, JobQueue, SecretEncrypter } from '@news-bot/kernel'
 import type { RunSettings } from '@news-bot/modules/runs'
-import type { Identity } from '@news-bot/modules/accounts'
+import type { FileStorage, Identity } from '@news-bot/modules/accounts'
 import type { Database } from '@news-bot/modules/database'
 import type { Readiness } from './readiness.js'
 
@@ -10,6 +10,8 @@ export interface ApiServices {
   readonly database: Database
   /** The user pool, the check of its tokens and the key of the sessions (record 0005). */
   readonly identity: Identity
+  /** The users' files in the bucket of the environment (record 0006), or a storage that keeps none. */
+  readonly files: FileStorage
   readonly clock: Clock
   /** The public key's encrypter of the secrets (record 0008), or null when none is configured: saving a secret is refused then. */
   readonly encrypter: SecretEncrypter | null

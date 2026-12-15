@@ -4,8 +4,17 @@ import { AREA_PATH, type AreaPath } from '@/lib/session/areas'
 import { SidebarShell } from './sidebar-shell'
 import { UserBar } from './user-bar'
 
-/** The namespace of each area's texts. */
-const AREA_TEXTS = { [AREA_PATH.Cabinet]: 'Cabinet', [AREA_PATH.Admin]: 'Admin' } as const
+/** The namespace of each area's texts, and the pages of its sidebar: the path after the area's own, and the key of its label. */
+const AREA_PAGES = {
+  [AREA_PATH.Cabinet]: {
+    texts: 'Cabinet',
+    pages: [
+      { path: '', label: 'overview' },
+      { path: '/settings', label: 'settings' }
+    ]
+  },
+  [AREA_PATH.Admin]: { texts: 'Admin', pages: [{ path: '', label: 'overview' }] }
+} as const
 
 /** The frame of an area for a signed-in person: its sidebar, and in the header the email and the way out. */
 export function AreaShell({
@@ -17,9 +26,14 @@ export function AreaShell({
   email: string | null
   children: ReactNode
 }): JSX.Element {
-  const t = useTranslations(AREA_TEXTS[area])
+  const { texts, pages } = AREA_PAGES[area]
+  const t = useTranslations(texts)
   return (
-    <SidebarShell title={t('title')} items={[{ href: area, label: t('overview') }]} userBar={<UserBar email={email} />}>
+    <SidebarShell
+      title={t('title')}
+      items={pages.map(({ path, label }) => ({ href: `${area}${path}`, label: t(label) }))}
+      userBar={<UserBar email={email} />}
+    >
       {children}
     </SidebarShell>
   )

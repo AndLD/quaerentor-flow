@@ -3,6 +3,7 @@ import { ConfigurationError } from '@news-bot/kernel'
 import { SymmetricSecretCipher } from '../../secrets/index.js'
 import type { Identity } from '../application/sessions.js'
 import { CognitoAccountIdentities } from './cognito-account-identities.js'
+import { CognitoOwnIdentity } from './cognito-own-identity.js'
 import { CognitoIdentityProvider } from './cognito-identity-provider.js'
 import { CognitoTokenVerifier } from './cognito-token-verifier.js'
 import { NoIdentityProvider } from './no-identity.js'
@@ -26,6 +27,7 @@ export function createIdentity(environment: IdentityEnvironment): Identity {
     return {
       provider: none,
       accounts: none,
+      own: none,
       verifier: none,
       cipher: new SymmetricSecretCipher(randomBytes(32).toString('base64url'))
     }
@@ -44,6 +46,7 @@ export function createIdentity(environment: IdentityEnvironment): Identity {
   return {
     provider: new CognitoIdentityProvider(settings, verifier),
     accounts: new CognitoAccountIdentities(settings),
+    own: new CognitoOwnIdentity(settings),
     verifier,
     cipher: new SymmetricSecretCipher(environment.SESSIONS_KEY)
   }

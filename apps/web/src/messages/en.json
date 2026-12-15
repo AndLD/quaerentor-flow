@@ -18,7 +18,8 @@
   "Cabinet": {
     "title": "Cabinet",
     "overview": "Overview",
-    "empty": "Your bots will appear here."
+    "empty": "Your bots will appear here.",
+    "settings": "Settings"
   },
   "Admin": {
     "title": "Admin area",
@@ -56,6 +57,10 @@
     "terms": {
       "label": "I accept the terms of use and the privacy policy",
       "error": "Accept the terms and the policy to continue"
+    },
+    "name": {
+      "label": "Name",
+      "error": "Use at most 80 characters"
     }
   },
   "Errors": {
@@ -68,7 +73,10 @@
     "codeRefused": "The code is wrong or has expired. Check it or ask for a new one.",
     "tooManyAttempts": "Too many attempts. Try again a little later.",
     "identityUnavailable": "Signing in is not available now. Try again a little later.",
-    "network": "The service cannot be reached. Check your connection and try again."
+    "network": "The service cannot be reached. Check your connection and try again.",
+    "currentPasswordRefused": "The current password is wrong.",
+    "imageRefused": "This picture cannot be used. Choose another one.",
+    "filesUnavailable": "Photos cannot be saved or shown now. Try again a little later."
   },
   "SignIn": {
     "title": "Sign in",
@@ -109,5 +117,41 @@
     "resend": "Send a new code",
     "resending": "Sending…",
     "toSignIn": "Back to sign in"
+  },
+  "Settings": {
+    "title": "Settings",
+    "saved": "Saved.",
+    "saving": "Saving…",
+    "save": "Save",
+    "profile": {
+      "title": "Profile",
+      "lead": "Your name and photo.",
+      "photo": "Your photo",
+      "choose": "Change photo",
+      "remove": "Remove photo",
+      "notAnImage": "This file is not a picture."
+    },
+    "email": {
+      "title": "Email",
+      "current": "Your email: {email}",
+      "newLabel": "New email",
+      "submit": "Send the code",
+      "sent": "A code is on its way to {email}. Enter it to confirm the new address.",
+      "confirm": "Confirm the new email",
+      "confirming": "Confirming…",
+      "another": "Use another email"
+    },
+    "password": {
+      "title": "Password",
+      "currentLabel": "Current password",
+      "newLabel": "New password",
+      "submit": "Change the password"
+    },
+    "preferences": {
+      "title": "Language and time zone",
+      "lead": "The language of the website and of the emails. Both are also the defaults of a new bot.",
+      "language": "Language",
+      "timeZone": "Time zone"
+    }
   }
 }

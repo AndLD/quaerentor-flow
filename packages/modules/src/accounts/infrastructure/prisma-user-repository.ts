@@ -1,13 +1,15 @@
 import { randomUUID } from 'node:crypto'
 import type { Database } from '../../database/index.js'
 import type { IdentifiedPerson } from '../application/identity-provider.js'
-import type { UserRepository } from '../application/user-repository.js'
+import type { UserChange, UserRepository } from '../application/user-repository.js'
 import { USER_DEFAULTS, type User } from '../domain/user.js'
 
 /** A row of the users as the domain's user: the provider's id stays in the store. */
-export const userOfRow = ({ id, email, language, timeZone, createdAt }: User): User => ({
+export const userOfRow = ({ id, email, name, avatarKey, language, timeZone, createdAt }: User): User => ({
   id,
   email,
+  name,
+  avatarKey,
   language,
   timeZone,
   createdAt
@@ -30,5 +32,9 @@ export class PrismaUserRepository implements UserRepository {
       update: { email }
     })
     return userOfRow(row)
+  }
+
+  async change(id: string, change: UserChange): Promise<User> {
+    return userOfRow(await this.database.user.update({ where: { id }, data: change }))
   }
 }
