@@ -2,7 +2,7 @@ import type { BotConfiguration, Source } from '@news-bot/contracts'
 import { RUN_TRIGGER, STAGE } from '@news-bot/kernel'
 import { ApiKeys, UserKeys } from '../../src/accounts/index.js'
 import { PrismaApiKeyRepository } from '../../src/accounts/infrastructure/prisma-api-key-repository.js'
-import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { createUser } from '../support/accounts/create-user.js'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
 import { Bots } from '../../src/bots/index.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
@@ -21,6 +21,7 @@ import { BotSources } from '../../src/search/application/bot-sources.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
+  email: 'ann@example.com',
   language: 'uk',
   timeZone: 'Europe/Kyiv',
   createdAt: new Date(0)
@@ -43,7 +44,7 @@ describe('the search stage against the stub servers of the sources', () => {
     drop = test.drop
     await migrateDatabase(test.url)
     database = createDatabase(test.url)
-    await new PrismaUserRepository(database).ensure(ANN.id, at)
+    await createUser(database, ANN.id, at)
   })
 
   afterAll(async () => {

@@ -4,13 +4,14 @@ import { Writable } from 'node:stream'
 import { readFileSync } from 'node:fs'
 import type { INestApplication } from '@nestjs/common'
 import { apiErrorSchema, botSchema } from '@news-bot/contracts'
-import { AccessTokenAuthenticator } from '@news-bot/modules/accounts'
 import type { Database } from '@news-bot/modules/database'
 import { createLogger, NestLogger } from '@news-bot/modules/logging'
 import { SECRET_ENCRYPTER } from '@news-bot/modules/nest'
 import { generateSecretKeyPair, HybridSecretCipher, HybridSecretEncrypter } from '@news-bot/modules/secrets'
 import { tokenPlace } from '@news-bot/modules/bots'
 import { createApp } from '../../src/create-app.js'
+import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
+import { signedIn, stubIdentity, type SignedInUser } from '../support/signed-in.js'
 import { testServices } from '../support/services.js'
 import { createTestDatabase } from './support/test-database.js'
 
@@ -22,7 +23,6 @@ const owner = JSON.parse(
     'utf8'
   )
 ) as Record<string, unknown>
-const ANN = { id: '00000000-0000-4000-8000-00000000000a', token: 'a'.repeat(40) }
 const TOKEN = '123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw'
 const REFUSED = '987654321:BBHdqTcvCH1vGWJxfSeofSAs0K5PALDzzz'
 const KEY = 'AIzaSyD-a-users-own-key-of-the-model-xyz'
@@ -33,6 +33,8 @@ describe("the API's secrets", () => {
   let url: string
   let telegram: Server
   let drop: () => Promise<void>
+  let ANN: SignedInUser
+  const cognito = new CognitoStub()
   let database: Database
   const lines: string[] = []
   const answers: string[] = []
@@ -40,7 +42,7 @@ describe("the API's secrets", () => {
   async function call(method: string, path: string, body?: unknown): Promise<{ status: number; body: unknown }> {
     const response = await fetch(`${url}/api${path}`, {
       method,
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${ANN.token}` },
+      headers: { 'content-type': 'application/json', cookie: ANN.cookie },
       ...(body !== undefined && { body: JSON.stringify(body) })
     })
     const text = await response.text()
@@ -67,21 +69,24 @@ describe("the API's secrets", () => {
       }
     })
     const logger = new NestLogger(createLogger({ service: 'api', level: 'trace', destination }))
+    await cognito.start()
     app = await createApp(
       { logger },
       testServices({
         database: test.database,
-        authenticator: new AccessTokenAuthenticator(`${ANN.id}:${ANN.token}`),
+        identity: stubIdentity(cognito),
         encrypter: new HybridSecretEncrypter(keys.publicKey),
         telegramApiUrl: `http://localhost:${String((telegram.address() as AddressInfo).port)}`
       })
     )
     await app.listen(0)
     url = await app.getUrl()
+    ANN = await signedIn(url, cognito, 'ann@example.com')
   })
 
   afterAll(async () => {
     await app.close()
+    await cognito.stop()
     telegram.close()
     await drop()
   })

@@ -1,0 +1,91 @@
+import type { StoredSession } from '../../src/accounts/application/session-repository.js'
+import { PrismaSessionRepository } from '../../src/accounts/infrastructure/prisma-session-repository.js'
+import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
+import { createTestDatabase } from './support/test-database.js'
+
+const at = new Date('2026-12-12T10:00:00Z')
+const later = new Date('2026-12-13T10:00:00Z')
+const ANN = { subject: 'ann', email: 'ann@example.com', language: null }
+
+describe('the repositories of the users and their sessions', () => {
+  let database: Database
+  let drop: () => Promise<void>
+  let users: PrismaUserRepository
+  let sessions: PrismaSessionRepository
+
+  beforeAll(async () => {
+    const test = await createTestDatabase('sessions')
+    drop = test.drop
+    await migrateDatabase(test.url)
+    database = createDatabase(test.url)
+    users = new PrismaUserRepository(database)
+    sessions = new PrismaSessionRepository(database)
+  })
+
+  beforeEach(async () => {
+    await database.user.deleteMany()
+  })
+
+  afterAll(async () => {
+    await database.$disconnect()
+    await drop()
+  })
+
+  const session = (id: string, userId: string, expiresAt = later): StoredSession => ({
+    id: `00000000-0000-4000-8000-0000000000${id}`,
+    secretDigest: `digest-${id}`,
+    userId,
+    device: 'Firefox',
+    accessToken: 'a',
+    refreshToken: 'r',
+    createdAt: at,
+    lastUsedAt: at,
+    expiresAt
+  })
+
+  it("makes a user's record once, however many sign in first at the same time, and keeps its email new", async () => {
+    const [first, second] = await Promise.all([users.ensure(ANN, at), users.ensure(ANN, at)])
+    const changed = await users.ensure({ ...ANN, email: 'ann@example.org', language: 'en' }, later)
+
+    expect(first).toMatchObject({ email: 'ann@example.com', language: 'uk', timeZone: 'Europe/Kyiv', createdAt: at })
+    expect(second.id).toBe(first.id)
+    expect(changed).toEqual({ ...first, email: 'ann@example.org' })
+    expect(await users.ensure({ subject: 'bob', email: 'bob@example.com', language: 'en' }, at)).toMatchObject({
+      language: 'en'
+    })
+    expect(await database.user.count()).toBe(2)
+  })
+
+  it('finds a session by its digest with its user, writes its use, and ends it', async () => {
+    const ann = await users.ensure(ANN, at)
+    await sessions.open(session('01', ann.id))
+
+    await sessions.touch(session('01', ann.id).id, { lastUsedAt: later })
+
+    expect(await sessions.find('digest-01')).toEqual({
+      session: { ...session('01', ann.id), lastUsedAt: later },
+      user: ann,
+      subject: 'ann'
+    })
+    await sessions.end(session('01', ann.id).id)
+    expect(await sessions.find('digest-01')).toBeNull()
+    await expect(sessions.touch(session('01', ann.id).id, { lastUsedAt: later })).resolves.toBeUndefined()
+  })
+
+  it("forgets a user's ended sessions when they sign in again, and all of them with the user", async () => {
+    const ann = await users.ensure(ANN, at)
+    const bob = await users.ensure({ ...ANN, subject: 'bob' }, at)
+    await database.session.createMany({
+      data: [session('01', ann.id, at), session('02', ann.id), session('03', bob.id, at)]
+    })
+
+    await sessions.open(session('04', ann.id))
+
+    const left = async (): Promise<string[]> =>
+      (await database.session.findMany({ orderBy: { id: 'asc' } })).map((row) => row.secretDigest)
+    expect(await left()).toEqual(['digest-02', 'digest-03', 'digest-04'])
+    await database.user.delete({ where: { id: ann.id } })
+    expect(await left()).toEqual(['digest-03'])
+  })
+})

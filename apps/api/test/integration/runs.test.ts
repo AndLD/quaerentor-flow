@@ -10,12 +10,13 @@ import {
   type Bot
 } from '@news-bot/contracts'
 import { STAGE, type Clock } from '@news-bot/kernel'
-import { AccessTokenAuthenticator } from '@news-bot/modules/accounts'
 import { BOTS, type Bots } from '@news-bot/modules/bots'
 import type { Database } from '@news-bot/modules/database'
 import { InMemoryJobQueue } from '@news-bot/modules/queue'
 import { RUNS, type Runs } from '@news-bot/modules/runs'
 import { createApp } from '../../src/create-app.js'
+import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
+import { signedIn, stubIdentity, type SignedInUser } from '../support/signed-in.js'
 import { testServices } from '../support/services.js'
 import { createTestDatabase } from './support/test-database.js'
 
@@ -25,7 +26,6 @@ const owner = JSON.parse(
     'utf8'
   )
 ) as Record<string, unknown>
-const ANN = { id: '00000000-0000-4000-8000-00000000000a', token: 'a'.repeat(40) }
 const HOUR = 60 * 60 * 1000
 
 describe("the API's runs", () => {
@@ -33,6 +33,8 @@ describe("the API's runs", () => {
   let url: string
   let database: Database
   let drop: () => Promise<void>
+  let ANN: SignedInUser
+  const cognito = new CognitoStub()
   let queue: InMemoryJobQueue
   let now = new Date('2026-12-12T10:00:00Z')
   const clock: Clock = { now: () => now }
@@ -40,7 +42,7 @@ describe("the API's runs", () => {
   async function call(method: string, path: string, body?: unknown): Promise<{ status: number; body: unknown }> {
     const response = await fetch(`${url}/api${path}`, {
       method,
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${ANN.token}` },
+      headers: { 'content-type': 'application/json', cookie: ANN.cookie },
       ...(body !== undefined && { body: JSON.stringify(body) })
     })
     return { status: response.status, body: await response.json() }
@@ -58,12 +60,11 @@ describe("the API's runs", () => {
     database = test.database
     drop = test.drop
     queue = new InMemoryJobQueue()
-    app = await createApp(
-      { logger: false },
-      testServices({ database, queue, clock, authenticator: new AccessTokenAuthenticator(`${ANN.id}:${ANN.token}`) })
-    )
+    await cognito.start()
+    app = await createApp({ logger: false }, testServices({ database, queue, clock, identity: stubIdentity(cognito) }))
     await app.listen(0)
     url = await app.getUrl()
+    ANN = await signedIn(url, cognito, 'ann@example.com')
   })
 
   beforeEach(async () => {
@@ -74,6 +75,7 @@ describe("the API's runs", () => {
 
   afterAll(async () => {
     await app.close()
+    await cognito.stop()
     await drop()
   })
 

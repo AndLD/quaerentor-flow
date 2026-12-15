@@ -1,4 +1,5 @@
 import type { z } from 'zod'
+import { accountSchema, signedOutSchema, signInSchema } from './accounts/account.js'
 import { botListSchema, botSchema, createBotSchema, deletedSchema, updateBotSchema } from './bots/bot.js'
 import {
   apiKeyListSchema,
@@ -35,6 +36,29 @@ export const API_ROUTES = {
     operationId: 'getReadiness',
     summary: 'The API has started and reaches what it needs; 503 otherwise',
     response: healthSchema
+  },
+  signIn: {
+    method: 'post',
+    path: '/session',
+    operationId: 'signIn',
+    summary:
+      "Signs in with an email and its password, and sets the session's cookie; 401 sign_in_refused, 403 email_not_confirmed, 429 too_many_attempts, 503 identity_unavailable",
+    body: signInSchema,
+    response: accountSchema
+  },
+  signOut: {
+    method: 'delete',
+    path: '/session',
+    operationId: 'signOut',
+    summary: "Ends the request's session, if it has one, and clears its cookie",
+    response: signedOutSchema
+  },
+  getAccount: {
+    method: 'get',
+    path: '/account',
+    operationId: 'getAccount',
+    summary: "The signed-in user's record",
+    response: accountSchema
   },
   listBots: {
     method: 'get',

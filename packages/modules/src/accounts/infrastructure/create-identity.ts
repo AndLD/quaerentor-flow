@@ -1,0 +1,42 @@
+import { randomBytes } from 'node:crypto'
+import { ConfigurationError } from '@news-bot/kernel'
+import { SymmetricSecretCipher } from '../../secrets/index.js'
+import type { Identity } from '../application/sessions.js'
+import { CognitoIdentityProvider } from './cognito-identity-provider.js'
+import { CognitoTokenVerifier } from './cognito-token-verifier.js'
+import { NoIdentityProvider } from './no-identity.js'
+
+export interface IdentityEnvironment {
+  readonly COGNITO_USER_POOL_ID: string
+  readonly COGNITO_CLIENT_ID: string
+  readonly COGNITO_CLIENT_SECRET: string
+  readonly COGNITO_ENDPOINT?: string | undefined
+  readonly SESSIONS_KEY: string
+}
+
+/** The identity of the environment: the user pool's, or one that signs no one in when nothing is set. Part of it set is a mistake. */
+export function createIdentity(environment: IdentityEnvironment): Identity {
+  const { COGNITO_ENDPOINT: endpoint, ...needed } = environment
+  const missing = Object.entries(needed)
+    .filter(([, value]) => value === '')
+    .map(([name]) => name)
+  if (missing.length === Object.keys(needed).length) {
+    const none = new NoIdentityProvider()
+    return { provider: none, verifier: none, cipher: new SymmetricSecretCipher(randomBytes(32).toString('base64url')) }
+  }
+  if (missing.length > 0) {
+    throw new ConfigurationError(missing.map((name) => `${name}: needed with the other values of the sign-in`))
+  }
+  const settings = {
+    userPoolId: needed.COGNITO_USER_POOL_ID,
+    clientId: needed.COGNITO_CLIENT_ID,
+    clientSecret: needed.COGNITO_CLIENT_SECRET,
+    ...(endpoint !== undefined && { endpoint })
+  }
+  const verifier = new CognitoTokenVerifier(settings)
+  return {
+    provider: new CognitoIdentityProvider(settings, verifier),
+    verifier,
+    cipher: new SymmetricSecretCipher(needed.SESSIONS_KEY)
+  }
+}

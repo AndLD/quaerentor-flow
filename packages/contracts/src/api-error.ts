@@ -6,6 +6,14 @@ export const API_ERROR_CODE = {
   NotFound: 'not_found',
   /** Not signed in. */
   Unauthenticated: 'unauthenticated',
+  /** A wrong email or password; which one is never told. */
+  SignInRefused: 'sign_in_refused',
+  /** The right password of an account whose email is not confirmed yet. */
+  EmailNotConfirmed: 'email_not_confirmed',
+  /** The identity provider refuses for a while after too many tries. */
+  TooManyAttempts: 'too_many_attempts',
+  /** The identity provider gives no answer, or none is configured: no one can sign in now. */
+  IdentityUnavailable: 'identity_unavailable',
   /** A save over a version that is no longer the latest: another tab or device saved meanwhile. */
   VersionConflict: 'version_conflict',
   /** A token or a key that its service refused when it was checked. */

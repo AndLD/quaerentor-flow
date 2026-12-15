@@ -1,6 +1,8 @@
-/** A user of the service, as far as the bots need one: the defaults of a new bot. */
+/** A user of the service: their record, made at their first sign-in, and the defaults of a new bot. */
 export interface User {
   readonly id: string
+  /** The address the identity provider confirmed; nothing for a record no one has signed in to yet (a move of 0.1.0). */
+  readonly email: string | null
   /** The language of the user's pages and of a new bot's post. */
   readonly language: string
   /** The time zone of a new bot. */

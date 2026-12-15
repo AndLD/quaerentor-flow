@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { PUBLISHING_ACTION } from '@news-bot/contracts'
 import { PostBlockKind, STAGE } from '@news-bot/kernel'
-import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { createUser } from '../support/accounts/create-user.js'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
 import { BotSecrets, Bots, tokenPlace } from '../../src/bots/index.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
@@ -26,6 +26,7 @@ import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
+  email: 'ann@example.com',
   language: 'uk',
   timeZone: 'Europe/Kyiv',
   createdAt: new Date(0)
@@ -71,7 +72,7 @@ describe('the publishing stage against the stub of Telegram', () => {
     drop = test.drop
     await migrateDatabase(test.url)
     database = createDatabase(test.url)
-    await new PrismaUserRepository(database).ensure(ANN.id, now)
+    await createUser(database, ANN.id, now)
     const queue = new InMemoryJobQueue()
     const bots = new Bots(new PrismaBotRepository(database), new BotSchedules(queue), clock, () => BOT_ID)
     await bots.create(ANN, {

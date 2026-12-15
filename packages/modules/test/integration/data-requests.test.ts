@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { createUser } from '../support/accounts/create-user.js'
 import { createDatabase, type Database, migrateDatabase } from '../../src/database/index.js'
 import { createLogger } from '../../src/logging/index.js'
 import {
@@ -42,7 +42,7 @@ describe('the users data requests against a local HTTPS server and the store', (
     drop = test.drop
     await migrateDatabase(test.url)
     database = createDatabase(test.url)
-    await new PrismaUserRepository(database).ensure(USER, at)
+    await createUser(database, USER, at)
     const fetcher = new HttpsGuardedFetcher({ resolve: toLoopback, isForbidden: exceptLoopback, ca: server.ca })
     requests = new DataRequests(fetcher, new PrismaBlockedDomains(database), new HtmlPageReader(), log)
   })

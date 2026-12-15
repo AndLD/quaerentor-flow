@@ -1,16 +1,39 @@
-// The accounts module (record 0002): the users. Sign-in and the rest of a user's record come with the identity provider (12.1).
+// The accounts module (record 0002): the users, their sessions and their keys. The passwords are the identity provider's (record 0005).
 model User {
   id        String       @id @db.Uuid
+  /// The user's lasting id at the identity provider; none for a record no one has signed in to yet
+  subject   String?      @unique
+  /// The address the identity provider confirmed, as of the last sign-in
+  email     String?
   /// The language of the user's pages and of a new bot: uk or en
   language  String
   /// The time zone of a new bot, such as Europe/Kyiv
   timeZone  String       @map("time_zone")
   createdAt DateTime     @map("created_at") @db.Timestamptz(3)
+  sessions  Session[]
   bots      Bot[]
   apiKeys   UserApiKey[]
   runs      Run[]
 
   @@map("users")
+}
+
+/// A signed-in browser (record 0005): its cookie by the digest, the identity provider's tokens encrypted (record 0008).
+model Session {
+  id           String   @id @db.Uuid
+  secretDigest String   @unique @map("secret_digest")
+  userId       String   @map("user_id") @db.Uuid
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// What the browser said of itself when it signed in
+  device       String
+  accessToken  String   @map("access_token")
+  refreshToken String   @map("refresh_token")
+  createdAt    DateTime @map("created_at") @db.Timestamptz(3)
+  lastUsedAt   DateTime @map("last_used_at") @db.Timestamptz(3)
+  expiresAt    DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([userId])
+  @@map("sessions")
 }
 
 /// A user's own key of a provider of the search or the model (Q10), encrypted by record 0008.

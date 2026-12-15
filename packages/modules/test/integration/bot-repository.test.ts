@@ -1,5 +1,5 @@
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
-import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { createUser } from '../support/accounts/create-user.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
 import type { StoredBot } from '../../src/bots/index.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
@@ -23,7 +23,7 @@ const bot = (id: string, userId = ANN): StoredBot => ({
   updatedAt: at
 })
 
-describe('the repositories of the users and the bots', () => {
+describe('the repository of the bots', () => {
   let database: Database
   let drop: () => Promise<void>
   let bots: PrismaBotRepository
@@ -34,9 +34,8 @@ describe('the repositories of the users and the bots', () => {
     await migrateDatabase(test.url)
     database = createDatabase(test.url)
     bots = new PrismaBotRepository(database)
-    const users = new PrismaUserRepository(database)
-    await users.ensure(ANN, at)
-    await users.ensure(BOB, at)
+    await createUser(database, ANN, at)
+    await createUser(database, BOB, at)
   })
 
   beforeEach(async () => {
@@ -47,12 +46,6 @@ describe('the repositories of the users and the bots', () => {
   afterAll(async () => {
     await database.$disconnect()
     await drop()
-  })
-
-  it("makes a user's record once, with the defaults, and keeps it", async () => {
-    const users = new PrismaUserRepository(database)
-
-    expect(await users.ensure(ANN, later)).toEqual({ id: ANN, language: 'uk', timeZone: 'Europe/Kyiv', createdAt: at })
   })
 
   it("keeps a bot's configuration and gives its user's bots only", async () => {

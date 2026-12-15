@@ -9,6 +9,8 @@ const TOKEN = /\d{6,}:[A-Za-z0-9_-]{30,}/g
 const GOOGLE_KEY = /AIza[0-9A-Za-z_-]{35}/g
 /** A key of Tavily's search: tvly- and 20 characters or more. */
 const TAVILY_KEY = /tvly-[A-Za-z0-9_-]{20,}/g
+/** A signed or an encrypted token of the identity provider (a JWT or a JWE): a JSON header in base64url, and two to four parts more. */
+const IDENTITY_TOKEN = /eyJ[A-Za-z0-9_-]{8,}(?:\.[A-Za-z0-9_-]*){2,4}/g
 /** The password of a connection address, up to the last `@` of it; it stops at a quote, so a JSON line stays whole. */
 const ADDRESS_PASSWORD = /((?:postgres(?:ql)?|rediss?|mongodb(?:\+srv)?):\/\/[^:@/\s"\\]*:)[^\s"\\]*@/g
 /** A configured value shorter than this is a placeholder, and replacing it would destroy ordinary text. */
@@ -30,5 +32,6 @@ export function secretCleaner(keys: readonly string[] = []): CleanSecrets {
       .replace(TOKEN, REDACTED)
       .replace(GOOGLE_KEY, REDACTED)
       .replace(TAVILY_KEY, REDACTED)
+      .replace(IDENTITY_TOKEN, REDACTED)
       .replace(ADDRESS_PASSWORD, `$1${REDACTED}@`)
 }

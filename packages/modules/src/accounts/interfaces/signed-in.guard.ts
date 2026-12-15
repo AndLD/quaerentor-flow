@@ -6,26 +6,23 @@ import {
   Injectable,
   UnauthorizedException
 } from '@nestjs/common'
-import { SIGN_IN, type SignIn } from '../application/sign-in.js'
+import { SESSIONS, type Sessions } from '../application/sessions.js'
 import type { User } from '../domain/user.js'
+import { rethrowAsHttp } from './identity-error.js'
+import { type CookieRequest, sessionSecretOf } from './session-cookie.js'
 
-interface SignedInRequest {
-  readonly headers: Record<string, string | string[] | undefined>
+interface SignedInRequest extends CookieRequest {
   user?: User
 }
-
-const BEARER = /^Bearer (\S+)$/
 
 /** Lets through a request of a signed-in user only, and puts the user on it for `@CurrentUser()`. */
 @Injectable()
 export class SignedIn implements CanActivate {
-  constructor(@Inject(SIGN_IN) private readonly signIn: SignIn) {}
+  constructor(@Inject(SESSIONS) private readonly sessions: Sessions) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<SignedInRequest>()
-    const header = request.headers['authorization']
-    const credential = typeof header === 'string' ? BEARER.exec(header)?.[1] : undefined
-    const user = await this.signIn.userOf(credential)
+    const user = await this.sessions.userOf(sessionSecretOf(request)).catch(rethrowAsHttp)
     if (user === null) throw new UnauthorizedException('Not signed in')
     request.user = user
     return true

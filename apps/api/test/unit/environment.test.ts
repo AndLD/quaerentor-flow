@@ -21,4 +21,14 @@ describe("the API's secrets", () => {
     expect(names).toContain('SECRETS_PUBLIC_KEY')
     expect(names.filter((name) => /PRIVATE/.test(name))).toEqual([])
   })
+
+  it('takes the user pool by its id, and names a wrong one without its value', () => {
+    const pool = environmentSchema.pick({ COGNITO_USER_POOL_ID: true })
+
+    expect(readEnvironment(pool, {})).toEqual({ COGNITO_USER_POOL_ID: '' })
+    expect(readEnvironment(pool, { COGNITO_USER_POOL_ID: 'eu-central-1_AbC123' })).toBeDefined()
+    expect(() => readEnvironment(pool, { COGNITO_USER_POOL_ID: 'a-name' })).toThrow(
+      'COGNITO_USER_POOL_ID: <region>_<id>'
+    )
+  })
 })

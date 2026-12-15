@@ -1,0 +1,134 @@
+import { generateKeyPairSync } from 'node:crypto'
+import { IdentityUnavailable } from '../../src/accounts/application/identity-provider.js'
+import { CognitoIdentityProvider } from '../../src/accounts/infrastructure/cognito-identity-provider.js'
+import { CognitoTokenVerifier } from '../../src/accounts/infrastructure/cognito-token-verifier.js'
+import { CognitoStub } from '../support/accounts/cognito-stub.js'
+
+/** The adapters of Cognito over a started stub; new ones have read no key yet. */
+function adaptersOf(cognito: CognitoStub): { verifier: CognitoTokenVerifier; provider: CognitoIdentityProvider } {
+  const settings = {
+    userPoolId: cognito.userPoolId,
+    clientId: cognito.clientId,
+    clientSecret: cognito.clientSecret,
+    endpoint: cognito.url
+  }
+  const verifier = new CognitoTokenVerifier(settings)
+  return { verifier, provider: new CognitoIdentityProvider(settings, verifier) }
+}
+
+describe('the adapters of Cognito', () => {
+  const cognito = new CognitoStub()
+  const ann = cognito.add({ email: 'ann@example.com', locale: 'en' })
+  let verifier: CognitoTokenVerifier
+  let provider: CognitoIdentityProvider
+
+  beforeAll(async () => {
+    await cognito.start()
+  })
+
+  beforeEach(() => {
+    cognito.accessTokenSeconds = 900
+    cognito.publishesKeys = true
+    cognito.failing = null
+    ;({ verifier, provider } = adaptersOf(cognito))
+  })
+
+  afterAll(async () => {
+    await cognito.stop()
+  })
+
+  describe('the check of an access token', () => {
+    it("takes the pool's own, and tells an expired one apart", async () => {
+      expect(await verifier.verify(cognito.accessTokenOf(ann))).toEqual({ state: 'valid', subject: ann.sub })
+      cognito.accessTokenSeconds = -60
+      expect(await verifier.verify(cognito.accessTokenOf(ann))).toEqual({ state: 'expired' })
+    })
+
+    it.each<[string, () => string]>([
+      [
+        'signed with another key',
+        () => cognito.sign(access(), generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey)
+      ],
+      ['of another client', () => cognito.sign({ ...access(), client_id: 'another' })],
+      [
+        'of another pool',
+        () => cognito.sign({ ...access(), iss: 'https://cognito-idp.eu-central-1.amazonaws.com/eu-central-1_Other' })
+      ],
+      ['made as an id token', () => cognito.sign({ ...access(), token_use: 'id' })],
+      ['that is not a token', () => 'nonsense']
+    ])('refuses one %s', async (_what, token) => {
+      expect(await verifier.verify(token())).toEqual({ state: 'refused' })
+    })
+
+    it("tells nothing of a token while the pool's keys cannot be read", async () => {
+      cognito.publishesKeys = false
+
+      await expect(verifier.verify(cognito.accessTokenOf(ann))).rejects.toThrow(IdentityUnavailable)
+    })
+  })
+
+  const access = (): Record<string, unknown> => ({
+    sub: ann.sub,
+    token_use: 'access',
+    client_id: cognito.clientId
+  })
+
+  describe('the sign-in', () => {
+    it('gives the tokens and the person, with the language only when the service speaks it', async () => {
+      cognito.add({ email: 'olena@example.com', locale: 'fr-FR' })
+      cognito.add({ email: 'bob@example.com' })
+
+      const signedIn = await provider.signIn('Ann@example.com', ann.password)
+
+      expect(signedIn.person).toEqual({ subject: ann.sub, email: 'ann@example.com', language: 'en' })
+      expect(await verifier.verify(signedIn.tokens.accessToken)).toMatchObject({ state: 'valid' })
+      expect((await provider.signIn('olena@example.com', ann.password)).person.language).toBeNull()
+      expect((await provider.signIn('bob@example.com', ann.password)).person.language).toBeNull()
+    })
+
+    it('refuses a wrong password and an unknown person alike, and an unconfirmed email by its name', async () => {
+      cognito.add({ email: 'new@example.com', confirmed: false })
+
+      await expect(provider.signIn(ann.email, 'wrong')).rejects.toMatchObject({ reason: 'credentials' })
+      await expect(provider.signIn('nobody@example.com', 'x')).rejects.toMatchObject({ reason: 'credentials' })
+      await expect(provider.signIn('new@example.com', ann.password)).rejects.toMatchObject({
+        reason: 'email_not_confirmed'
+      })
+    })
+
+    it('tells too many attempts from no answer', async () => {
+      cognito.failing = 'LimitExceededException'
+      await expect(provider.signIn(ann.email, ann.password)).rejects.toMatchObject({ reason: 'too_many_attempts' })
+      cognito.failing = 'InvalidParameterException'
+      await expect(provider.signIn(ann.email, ann.password)).rejects.toThrow(IdentityUnavailable)
+    })
+  })
+
+  it('refreshes the tokens of a session until they are revoked', async () => {
+    const { tokens } = await provider.signIn(ann.email, ann.password)
+
+    const next = await provider.refresh(tokens.refreshToken)
+
+    expect(next.refreshToken).toBe(tokens.refreshToken)
+    expect(await verifier.verify(next.accessToken)).toEqual({ state: 'valid', subject: ann.sub })
+    await provider.revoke(tokens.refreshToken)
+    await expect(provider.refresh(tokens.refreshToken)).rejects.toMatchObject({ reason: 'credentials' })
+  })
+
+  it("asks AWS at the region's address when no other is given", async () => {
+    const asked: string[] = []
+    const original = globalThis.fetch
+    globalThis.fetch = (input): Promise<Response> => {
+      asked.push(input instanceof Request ? input.url : String(input))
+      return Promise.reject(new Error('no network in a test'))
+    }
+    const settings = { userPoolId: cognito.userPoolId, clientId: 'c', clientSecret: 's' }
+    const atAws = new CognitoTokenVerifier(settings)
+    expect(new CognitoIdentityProvider(settings, atAws)).toBeDefined()
+
+    await expect(atAws.verify(cognito.accessTokenOf(ann))).rejects.toThrow(IdentityUnavailable)
+
+    globalThis.fetch = original
+    expect(asked[0]).toBe(`https://cognito-idp.eu-central-1.amazonaws.com/${cognito.userPoolId}/.well-known/jwks.json`)
+  })
+})
