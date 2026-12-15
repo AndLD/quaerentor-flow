@@ -1,4 +1,4 @@
-import { ACCOUNT_ACCESS, type AccountAccess } from '@quaerentor/contracts'
+import { USER_ACCESS, type UserAccess } from './user.js'
 
 /** The admins' switches of the sign-up (the product's accounts, Signing up), which hold whether or not payments exist. */
 export interface SignUpSwitches {
@@ -20,9 +20,9 @@ export const SIGN_UP_DEFAULTS: SignUpSwitches = { open: true, waitingList: false
  * The access of a new person's account, made at their first sign-in, or nothing when the sign-up is closed to them. `activeAccounts` is
  * the number of active accounts before this one; an admin's approval may take it past the cap.
  */
-export function admissionOf(switches: SignUpSwitches, activeAccounts: number): AccountAccess | null {
+export function admissionOf(switches: SignUpSwitches, activeAccounts: number): UserAccess | null {
   if (!switches.open) return null
-  if (switches.waitingList) return ACCOUNT_ACCESS.Waiting
-  if (switches.cap !== null && activeAccounts >= switches.cap) return ACCOUNT_ACCESS.Waiting
-  return ACCOUNT_ACCESS.Active
+  if (switches.waitingList) return USER_ACCESS.Waiting
+  if (switches.cap !== null && activeAccounts >= switches.cap) return USER_ACCESS.Waiting
+  return USER_ACCESS.Active
 }

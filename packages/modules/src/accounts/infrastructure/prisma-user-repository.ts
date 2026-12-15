@@ -1,17 +1,16 @@
 import { randomUUID } from 'node:crypto'
-import { ACCOUNT_ACCESS, type AccountAccess } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { IdentifiedPerson } from '../application/identity-provider.js'
 import type { UserChange, UserRepository } from '../application/user-repository.js'
 import { admissionOf } from '../domain/sign-up.js'
-import { USER_DEFAULTS, type User } from '../domain/user.js'
+import { USER_ACCESS, USER_DEFAULTS, type User, type UserAccess } from '../domain/user.js'
 import { PrismaSignUpSettings } from './prisma-sign-up-settings.js'
 
 /** The columns of a user's row that the domain's user holds. */
 type UserRow = Omit<User, 'access'> & { readonly access: string }
 
-const accessOf = (access: string): AccountAccess =>
-  access === ACCOUNT_ACCESS.Waiting ? ACCOUNT_ACCESS.Waiting : ACCOUNT_ACCESS.Active
+const accessOf = (access: string): UserAccess =>
+  access === USER_ACCESS.Waiting ? USER_ACCESS.Waiting : USER_ACCESS.Active
 
 /** A row of the users as the domain's user: the provider's id stays in the store. */
 export const userOfRow = ({ id, email, name, avatarKey, language, timeZone, access, createdAt }: UserRow): User => ({
@@ -39,7 +38,7 @@ export class PrismaUserRepository implements UserRepository {
       const made = await transaction.user.findUnique({ where: { subject } })
       if (made !== null) return userOfRow(made)
       const switches = await new PrismaSignUpSettings(transaction).switches()
-      const access = admissionOf(switches, await transaction.user.count({ where: { access: ACCOUNT_ACCESS.Active } }))
+      const access = admissionOf(switches, await transaction.user.count({ where: { access: USER_ACCESS.Active } }))
       if (access === null) return null
       const row = await transaction.user.create({
         data: {
@@ -62,15 +61,15 @@ export class PrismaUserRepository implements UserRepository {
 
   async approve(id: string): Promise<User | null> {
     const { count } = await this.database.user.updateMany({
-      where: { id, access: ACCOUNT_ACCESS.Waiting },
-      data: { access: ACCOUNT_ACCESS.Active }
+      where: { id, access: USER_ACCESS.Waiting },
+      data: { access: USER_ACCESS.Active }
     })
     return count === 0 ? null : userOfRow(await this.database.user.findUniqueOrThrow({ where: { id } }))
   }
 
   async waiting(): Promise<User[]> {
     const rows = await this.database.user.findMany({
-      where: { access: ACCOUNT_ACCESS.Waiting },
+      where: { access: USER_ACCESS.Waiting },
       orderBy: { createdAt: 'asc' }
     })
     return rows.map(userOfRow)

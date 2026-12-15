@@ -9,9 +9,9 @@ import {
   UnauthorizedException
 } from '@nestjs/common'
 import { Reflector } from '@nestjs/core'
-import { ACCOUNT_ACCESS, API_ERROR_CODE } from '@quaerentor/contracts'
+import { API_ERROR_CODE } from '@quaerentor/contracts'
 import { SESSIONS, type Sessions } from '../application/sessions.js'
-import type { User } from '../domain/user.js'
+import { USER_ACCESS, type User } from '../domain/user.js'
 import { rethrowAsHttp } from './identity-error.js'
 import { type CookieRequest, sessionSecretOf } from './session-cookie.js'
 
@@ -43,7 +43,7 @@ export class SignedIn implements CanActivate {
       context.getHandler(),
       context.getClass()
     ])
-    if (user.access === ACCOUNT_ACCESS.Waiting && allowed !== true) {
+    if (user.access === USER_ACCESS.Waiting && allowed !== true) {
       throw new ForbiddenException({
         code: API_ERROR_CODE.AwaitingApproval,
         message: 'The account waits for an admin to let it in'
