@@ -31,7 +31,7 @@ export const richConfiguration: BotConfiguration = botConfigurationSchema.parse(
           subject: ['the rate'],
           query: 'rate of the bank',
           sources: ['google-news'],
-          window: 'today',
+          description: 'the rate of the bank today',
           fields: [{ name: 'rate', type: 'number', description: 'the rate' }]
         }
       ]

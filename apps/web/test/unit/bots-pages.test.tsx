@@ -1,18 +1,23 @@
 import type { Account, Run, Usage } from '@quaerentor/contracts'
 import { screen, within } from '@testing-library/react'
 import BotPage from '../../src/app/[locale]/app/bots/[botId]/page'
+import SearchCriteriaPage from '../../src/app/[locale]/app/bots/[botId]/search/page'
 import BotsPage from '../../src/app/[locale]/app/bots/page'
+import { richBot } from './bot-fixture'
 import { renderIn } from './render'
 
 const mockSession = jest.fn<Promise<Account | null>, []>()
 const mockBots = jest.fn()
 const mockBot = jest.fn()
+const mockSetup = jest.fn()
 const mockLimits = jest.fn<Promise<Usage>, []>()
 
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
 jest.mock('../../src/lib/bots/read-bots', () => ({
   readBots: () => mockBots() as unknown,
-  readBot: () => mockBot() as unknown
+  readBot: () => mockBot() as unknown,
+  readBotSetup: () => mockSetup() as unknown,
+  hasKeyOf: () => Promise.resolve(false)
 }))
 jest.mock('../../src/lib/limits/read-limits', () => ({ readLimits: () => mockLimits() }))
 jest.mock('next/navigation', () => ({
@@ -114,7 +119,7 @@ describe("a bot's page", () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('News')
     expect(screen.getByRole('link', { name: back })).toHaveAttribute('href', `/${locale}/app/bots`)
     expect(screen.getByText(result)).toBeInTheDocument()
-    expect(screen.getAllByRole('region')).toHaveLength(5)
+    expect(screen.getAllByRole('region')).toHaveLength(6)
   })
 
   it('says no run yet, and asks for the error page when the visitor has no such bot', async () => {
@@ -124,5 +129,28 @@ describe("a bot's page", () => {
 
     mockBot.mockResolvedValue(null)
     await expect(BotPage({ params: params('en') })).rejects.toThrow('NOT FOUND')
+  })
+})
+
+describe('the editor of the search criteria', () => {
+  it.each([
+    ['en', 'What it looks for', 'Back to News'],
+    ['uk', 'Що він шукає', 'Назад до «News»']
+  ] as const)("is reached from the bot's page, and leads back to it, in %s", async (locale, title, back) => {
+    const { unmount } = renderIn(locale, await BotPage({ params: params(locale) }))
+    expect(screen.getByRole('link', { name: title })).toHaveAttribute('href', `/${locale}/app/bots/${BOT_ID}/search`)
+    unmount()
+
+    mockSetup.mockResolvedValue(richBot)
+    renderIn(locale, await SearchCriteriaPage({ params: params(locale) }))
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title)
+    expect(screen.getByRole('link', { name: back })).toHaveAttribute('href', `/${locale}/app/bots/${BOT_ID}`)
+  })
+
+  it('is not found for a bot the visitor has not', async () => {
+    mockSetup.mockResolvedValue(null)
+
+    await expect(SearchCriteriaPage({ params: params('en') })).rejects.toThrow('NOT FOUND')
   })
 })
