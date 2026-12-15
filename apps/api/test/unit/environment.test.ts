@@ -1,4 +1,5 @@
 import { readEnvironment } from '@news-bot/kernel'
+import { createIdentity } from '@news-bot/modules/accounts'
 import { environmentSchema } from '../../src/environment.js'
 
 describe("the API's environment", () => {
@@ -11,6 +12,26 @@ describe("the API's environment", () => {
         REDIS_URL: 'redis://c'
       })
     ).toMatchObject({ API_PORT: 3001, LOG_LEVEL: 'info' })
+  })
+})
+
+describe("the API's sign-in", () => {
+  const needed = {
+    DATABASE_URL: 'postgresql://a:b@c/d',
+    DIRECT_DATABASE_URL: 'postgresql://a:b@c/d',
+    REDIS_URL: 'redis://c'
+  }
+
+  it('is left out of an environment that sets none of it, whatever else is set', async () => {
+    const { provider } = createIdentity(readEnvironment(environmentSchema, needed))
+
+    await expect(provider.signIn('ann@example.com', 'password')).rejects.toThrow('gave no answer')
+  })
+
+  it('names what is missing of it, and nothing else', () => {
+    const partly = readEnvironment(environmentSchema, { ...needed, COGNITO_CLIENT_ID: 'client', SESSIONS_KEY: 'key' })
+
+    expect(() => createIdentity(partly)).toThrow(/valid: COGNITO_USER_POOL_ID: [^;]+; COGNITO_CLIENT_SECRET: [^;]+$/)
   })
 })
 
