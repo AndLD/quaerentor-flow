@@ -10,6 +10,7 @@ export class NoIdentityProvider implements IdentityProvider, AccountIdentities, 
   readonly signIn = refuse
   readonly refresh = refuse
   readonly revoke = refuse
+  readonly checkPassword = refuse
   readonly signUp = refuse
   readonly confirmSignUp = refuse
   readonly resendConfirmation = refuse

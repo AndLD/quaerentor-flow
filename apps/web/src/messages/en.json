@@ -162,7 +162,9 @@
       "sent": "A code is on its way to {email}. Enter it to confirm the new address.",
       "confirm": "Confirm the new email",
       "confirming": "Confirming…",
-      "another": "Use another email"
+      "another": "Use another email",
+      "passwordLabel": "Your password",
+      "passwordHint": "A new email takes the account’s codes, so it asks for the password."
     },
     "password": {
       "title": "Password",

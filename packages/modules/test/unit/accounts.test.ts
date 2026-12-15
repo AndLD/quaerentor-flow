@@ -61,6 +61,10 @@ class FakeProvider implements IdentityProvider {
     return this.answer(undefined)
   }
 
+  checkPassword(): Promise<boolean> {
+    return this.answer(true)
+  }
+
   private answer<Value>(value: Value): Promise<Value> {
     const failure = this.failure
     this.failure = null
@@ -122,9 +126,14 @@ function signInOf(cipher: SessionCipher = new SymmetricSecretCipher('k'.repeat(4
 
 /** The settings of a user who changes nothing, for a controller that is asked for the account only. */
 const sessionSettings = (sessions: Sessions): AccountSettings =>
-  new AccountSettings(new MemoryUsers(ann), sessions, new FakeOwnIdentity(), new MemoryFiles(), {
-    warn: () => undefined
-  })
+  new AccountSettings(
+    new MemoryUsers(ann),
+    sessions,
+    new FakeOwnIdentity(),
+    new MemoryFiles(),
+    { warn: () => undefined },
+    { checkPassword: () => Promise.resolve(false) }
+  )
 
 const onlyRow = (rows: Map<string, StoredSession>): StoredSession => [...rows.values()][0] as StoredSession
 
@@ -439,6 +448,7 @@ describe('the identity of the environment', () => {
     await expect(provider.signIn('ann@example.com', 'password')).rejects.toThrow(IdentityUnavailable)
     await expect(provider.refresh('token')).rejects.toThrow(IdentityUnavailable)
     await expect(provider.revoke('token')).rejects.toThrow(IdentityUnavailable)
+    await expect(provider.checkPassword('ann@example.com', 'password')).rejects.toThrow(IdentityUnavailable)
     await expect(verifier.verify('token')).rejects.toThrow(IdentityUnavailable)
     expect(() => cipher.decrypt('', { table: 'sessions', rowId: '1', field: 'access_token' })).toThrow(SecretRefused)
   })

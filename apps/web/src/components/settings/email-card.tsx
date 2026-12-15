@@ -54,6 +54,14 @@ export function EmailCard({ email }: { email: string | null }): JSX.Element {
             label={t('email.newLabel')}
             error={request.invalid.includes('email') ? fields('email.error') : undefined}
           />
+          <TextField
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            label={t('email.passwordLabel')}
+            hint={t('email.passwordHint')}
+            error={request.invalid.includes('password') ? fields('password.error') : undefined}
+          />
           <SubmitButton pending={request.pending} label={t('email.submit')} pendingLabel={t('saving')} />
           <FormStatus text={saved ? t('saved') : null} />
           <FormFailure failure={request.failure} />

@@ -25,6 +25,11 @@ export interface IdentityProvider {
   refresh(refreshToken: string): Promise<IdentityTokens>
   /** Ends a refresh token, and the access tokens made with it. */
   revoke(refreshToken: string): Promise<void>
+  /**
+   * Whether this is the password of the account of this email, asked before a change that the session alone must not make (task 12.17);
+   * it opens no session. An account with no password (signed up with Google) has none to give.
+   */
+  checkPassword(email: string, password: string): Promise<boolean>
 }
 
 export const IDENTITY_REFUSAL = {

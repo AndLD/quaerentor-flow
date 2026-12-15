@@ -137,6 +137,7 @@ describe('the email card', () => {
     expect(within(region).getByLabelText('New email')).toHaveAttribute('autocomplete', 'email')
 
     fill('New email', ' new@example.com ')
+    fill('Your password', 'the password')
     fireEvent.click(within(region).getByRole('button', { name: 'Send the code' }))
 
     expect(await within(region).findByRole('status')).toHaveTextContent('A code is on its way to new@example.com.')
@@ -149,7 +150,7 @@ describe('the email card', () => {
     })
     expect(within(region).getByLabelText('New email')).toBeInTheDocument()
     expect(asked).toEqual([
-      { method: 'POST', path: '/api/account/email', body: { email: 'new@example.com' } },
+      { method: 'POST', path: '/api/account/email', body: { email: 'new@example.com', password: 'the password' } },
       { method: 'POST', path: '/api/account/email/confirm', body: { code: '123456' } }
     ])
     expect(mockRouter.refresh).toHaveBeenCalledTimes(1)
@@ -165,6 +166,7 @@ describe('the email card', () => {
     expect(screen.getByLabelText('New email')).toHaveAccessibleDescription('Enter a valid email address')
 
     fill('New email', 'taken@example.com')
+    fill('Your password', 'the password')
     fireEvent.click(screen.getByRole('button', { name: 'Send the code' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('An account with this email exists already.')
   })
@@ -176,6 +178,7 @@ describe('the email card', () => {
     })
     renderIn('uk', <EmailCard email="ann@example.com" />)
     fill('Нова електронна пошта', 'new@example.com')
+    fill('Ваш пароль', 'the password')
     fireEvent.click(screen.getByRole('button', { name: 'Надіслати код' }))
     await screen.findByRole('status')
 

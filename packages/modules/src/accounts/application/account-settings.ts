@@ -4,6 +4,7 @@ import { avatarBytesOf, avatarKeyOf, avatarKeyOfName } from './avatar.js'
 import type { User } from '../domain/user.js'
 import { type AccessTokens, type EndedSessions, SessionEnded, type SessionEnding } from './access-tokens.js'
 import type { FileStorage } from './file-storage.js'
+import { IDENTITY_REFUSAL, type IdentityProvider, IdentityRefused } from './identity-provider.js'
 import type { OwnIdentity } from './own-identity.js'
 import type { UserRepository } from './user-repository.js'
 
@@ -33,7 +34,8 @@ export class AccountSettings {
     private readonly sessions: AccessTokens & Pick<SessionEnding, 'endOthers'>,
     private readonly identity: OwnIdentity,
     private readonly files: FileStorage,
-    private readonly warnings: Warnings
+    private readonly warnings: Warnings,
+    private readonly passwords: Pick<IdentityProvider, 'checkPassword'>
   ) {}
 
   async update({ user, secret }: Caller, { name, language, timeZone }: UpdateAccount): Promise<User> {
@@ -48,8 +50,16 @@ export class AccountSettings {
     })
   }
 
-  async requestEmailChange({ secret }: Caller, email: string): Promise<void> {
-    await this.identity.requestEmailChange(await this.tokenOf(secret), email)
+  /**
+   * Sends a code to a new email once the account's password is given (task 12.17): a session left open on another's device must not be
+   * enough to take the account. An account with no password (signed up with Google) has its email from Google, and is refused.
+   */
+  async requestEmailChange({ user, secret }: Caller, email: string, password: string): Promise<void> {
+    const token = await this.tokenOf(secret)
+    if (user.email === null || !(await this.passwords.checkPassword(user.email, password))) {
+      throw new IdentityRefused(IDENTITY_REFUSAL.CurrentPasswordRefused)
+    }
+    await this.identity.requestEmailChange(token, email)
   }
 
   /** The email in the store is the one the provider has after the code, which is not always the one that was asked for. */

@@ -31,7 +31,11 @@ export const updateAccountSchema = z
   .refine((change) => Object.keys(change).length > 0, 'Change at least one value')
 
 /** A new email, which the identity provider confirms with a code before it replaces the old one. */
-export const changeEmailSchema = z.strictObject({ email: emailSchema })
+/** A new email, with the account's password: a session alone does not change where the account's codes go (task 12.17). */
+export const changeEmailSchema = z.strictObject({
+  email: emailSchema,
+  password: z.string().min(1).max(LONGEST_PASSWORD)
+})
 
 export const confirmEmailChangeSchema = z.strictObject({ code: confirmationCodeSchema })
 

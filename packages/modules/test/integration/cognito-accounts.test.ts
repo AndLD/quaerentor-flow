@@ -57,6 +57,17 @@ describe('the account flows of Cognito', () => {
     cognito.preSignUp = null
   })
 
+  it("checks an account's password without leaving a session open, and takes a wrong one or an unknown email as no", async () => {
+    cognito.add({ email: 'pat@example.com', password: PASSWORD })
+
+    expect(await provider.checkPassword('Pat@example.com', PASSWORD)).toBe(true)
+    expect(cognito.calls).toEqual(['InitiateAuth', 'RevokeToken'])
+    expect(await provider.checkPassword('pat@example.com', 'a guess')).toBe(false)
+    expect(await provider.checkPassword('nobody@example.com', PASSWORD)).toBe(false)
+    cognito.failing = 'InternalErrorException'
+    await expect(provider.checkPassword('pat@example.com', PASSWORD)).rejects.toThrow(IdentityUnavailable)
+  })
+
   it('refuses an email that has an account, by any case, and a password under the policy', async () => {
     cognito.add({ email: 'bob@example.com' })
 

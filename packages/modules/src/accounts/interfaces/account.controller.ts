@@ -53,10 +53,10 @@ export class AccountController {
   changeEmail(
     @CurrentUser() user: User,
     @Req() request: CookieRequest,
-    @Body(new ZodValidationPipe(changeEmailSchema)) { email }: ChangeEmail
+    @Body(new ZodValidationPipe(changeEmailSchema)) { email, password }: ChangeEmail
   ): Answer<Sent> {
     return this.settings
-      .requestEmailChange(callerOf(user, request), email)
+      .requestEmailChange(callerOf(user, request), email, password)
       .then(() => ({ sent: true as const }), rethrowAccountError)
   }
 

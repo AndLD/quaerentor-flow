@@ -74,7 +74,8 @@ export const IDENTITY = Symbol('Identity')
           sessions,
           identity.own,
           files,
-          new Logger(AccountSettings.name)
+          new Logger(AccountSettings.name),
+          identity.provider
         ),
       inject: [IDENTITY, SESSIONS, FILE_STORAGE, DATABASE]
     },

@@ -43,6 +43,9 @@ const ann: User = {
 }
 
 /** The settings of one user over memory, with a session whose access token is `access-1` until a test ends it. */
+/** The password of the account in these tests. */
+const PASSWORD = 'the password of the account'
+
 function settingsOf(user: User = ann): {
   settings: AccountSettings
   users: MemoryUsers
@@ -67,7 +70,14 @@ function settingsOf(user: User = ann): {
     }
   }
   return {
-    settings: new AccountSettings(users, sessions, identity, files, { warn: (message) => void warnings.push(message) }),
+    settings: new AccountSettings(
+      users,
+      sessions,
+      identity,
+      files,
+      { warn: (message) => void warnings.push(message) },
+      { checkPassword: (_email, password) => Promise.resolve(password === PASSWORD) }
+    ),
     users,
     files,
     identity,
@@ -143,7 +153,7 @@ describe("the user's settings", () => {
     const { settings, caller, identity, users } = settingsOf()
     identity.confirmedEmail = 'other@example.com'
 
-    await settings.requestEmailChange(caller, 'new@example.com')
+    await settings.requestEmailChange(caller, 'new@example.com', PASSWORD)
     expect(users.rows.get(ann.id)?.email).toBe('ann@example.com')
     expect(await settings.confirmEmailChange(caller, '123456')).toMatchObject({ email: 'other@example.com' })
 
@@ -163,11 +173,23 @@ describe("the user's settings", () => {
     expect(JSON.stringify([...users.rows.values()])).not.toMatch(/the old one|the new one/)
   })
 
+  it('send no code to a new email without the password of the account, nor for an account with no email', async () => {
+    const { settings, caller, identity } = settingsOf()
+
+    await expect(settings.requestEmailChange(caller, 'new@example.com', 'a guess')).rejects.toMatchObject({
+      reason: 'current_password_refused'
+    })
+    await expect(
+      settings.requestEmailChange({ ...caller, user: { ...caller.user, email: null } }, 'new@example.com', PASSWORD)
+    ).rejects.toMatchObject({ reason: 'current_password_refused' })
+    expect(identity.calls).toEqual([])
+  })
+
   it('are refused by a session that has ended, before any call to the provider', async () => {
     const { settings, caller, identity, endSession } = settingsOf()
     endSession()
 
-    await expect(settings.requestEmailChange(caller, 'new@example.com')).rejects.toThrow(SessionEnded)
+    await expect(settings.requestEmailChange(caller, 'new@example.com', PASSWORD)).rejects.toThrow(SessionEnded)
     await expect(settings.changePassword({ ...caller, secret: undefined }, 'a', 'b')).rejects.toThrow(SessionEnded)
     expect(identity.calls).toEqual([])
   })
@@ -290,7 +312,9 @@ describe('the routes of the settings', () => {
 
     expect(controller.read(ann)).toMatchObject({ id: ann.id })
     expect(await controller.update(ann, request, { name: 'Ann' })).toMatchObject({ name: 'Ann' })
-    expect(await controller.changeEmail(ann, request, { email: 'new@example.com' })).toEqual({ sent: true })
+    expect(await controller.changeEmail(ann, request, { email: 'new@example.com', password: PASSWORD })).toEqual({
+      sent: true
+    })
     expect(await controller.confirmEmailChange(ann, request, { code: '123456' })).toMatchObject({
       email: 'new@example.com'
     })
@@ -314,7 +338,9 @@ describe('the routes of the settings', () => {
       status: 422
     })
     await expect(controller.setAvatar(ann, request, { image: 'AAAA' })).rejects.toMatchObject({ status: 422 })
-    await expect(controller.changeEmail(ann, { headers: {} }, { email: 'a@example.com' })).rejects.toMatchObject({
+    await expect(
+      controller.changeEmail(ann, { headers: {} }, { email: 'a@example.com', password: PASSWORD })
+    ).rejects.toMatchObject({
       status: 401
     })
   })

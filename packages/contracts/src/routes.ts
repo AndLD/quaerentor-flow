@@ -179,7 +179,7 @@ export const API_ROUTES = {
     path: '/account/email',
     operationId: 'changeEmail',
     summary:
-      'Asks the identity provider to send a code to a new email; the old one stays until the new one is confirmed; 409 email_taken, 429 too_many_attempts, 503 identity_unavailable',
+      "Asks the identity provider to send a code to a new email, given the account's password; the old one stays until the new one is confirmed; 409 email_taken, 422 current_password_refused, 429 too_many_attempts, 503 identity_unavailable",
     body: changeEmailSchema,
     response: sentSchema
   },
