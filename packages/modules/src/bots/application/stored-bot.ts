@@ -33,6 +33,15 @@ export interface StoredBot {
 
 export type BotSummary = Omit<StoredBot, 'userId' | 'runnerGroup' | 'configuration' | 'tokens' | 'createdAt'>
 
+/** A bot of a user's list with the schedule it runs on, which the list's next runs are read from. */
+export interface ListedBot extends BotSummary {
+  readonly times: readonly string[]
+  readonly timeZone: string
+}
+
+/** A bot of a user's list with the time of its next scheduled run: none for a paused bot. */
+export type BotOverview = BotSummary & { readonly nextRunAt: Date | null }
+
 /** Why a change of a bot did not happen. */
 export const BOT_FAILURE = {
   /** No bot of this id belongs to the user (another user's bot is not told apart from none). */

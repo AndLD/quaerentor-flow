@@ -100,6 +100,9 @@ describe("the API's limits of a plan", () => {
     const second = await createBot(ANN)
 
     expect([first.status, second.status, code(second)]).toEqual([200, 403, 'bot_limit'])
+    // A copy is a new bot: refused as one is
+    const copy = await call(ANN, 'POST', `/bots/${botSchema.parse(first.body).id}/duplicate`, { name: 'News (copy)' })
+    expect([copy.status, code(copy)]).toEqual([403, 'bot_limit'])
     expect(usageSchema.parse((await call(ANN, 'GET', '/account/limits')).body).botsUsed).toBe(1)
 
     expect((await app.get<UserLimits>(USER_LIMITS).setOverride(ANN.id, { bots: 2 })).ok).toBe(true)
