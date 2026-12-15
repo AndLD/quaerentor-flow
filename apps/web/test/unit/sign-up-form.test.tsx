@@ -41,7 +41,7 @@ describe('the sign-up form', () => {
       'At least 10 characters, with no space at the start or the end Use at least 10 characters, with no space at the start or the end'
     )
     const terms = screen.getByRole('checkbox')
-    expect(terms).toHaveAccessibleDescription('Accept the terms to continue')
+    expect(terms).toHaveAccessibleDescription('Accept the terms and the policy to continue')
     expect(asked).toHaveLength(0)
   })
 
