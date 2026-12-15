@@ -1,0 +1,18 @@
+import type { Bot } from '@quaerentor/contracts'
+import { useTranslations } from 'next-intl'
+import type { JSX } from 'react'
+import { Link } from '@/i18n/navigation'
+import type { BotEditor } from '@/lib/bots/bot-editors'
+
+/** The title of an editor of a bot, with the way back to the bot. */
+export function EditorTitle({ bot, editor }: { bot: Bot; editor: BotEditor }): JSX.Element {
+  const t = useTranslations('Bots')
+  return (
+    <header className="grid gap-2">
+      <Link href={`/app/bots/${bot.id}`} className="text-sm break-words underline-offset-4 hover:underline">
+        {t('setup.back', { name: bot.name })}
+      </Link>
+      <h1 className="text-2xl font-semibold">{t(`setup.editor.${editor}`)}</h1>
+    </header>
+  )
+}

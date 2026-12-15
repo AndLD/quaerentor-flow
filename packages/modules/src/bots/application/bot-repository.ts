@@ -11,13 +11,13 @@ export interface BotRepository {
   create(bot: StoredBot, allowed: number): Promise<boolean>
   list(userId: string): Promise<ListedBot[]>
   find(userId: string, botId: string): Promise<StoredBot | null>
-  /** Saves the next version over `version` only if it is still the newest. */
+  /** Saves the next version over `version` only if it is still the newest; the bot keeps its name when none is given. */
   saveVersion(
     userId: string,
     botId: string,
     change: {
       readonly version: number
-      readonly name: string
+      readonly name?: string | undefined
       readonly configuration: BotConfiguration
       readonly at: Date
     }

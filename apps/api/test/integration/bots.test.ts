@@ -116,6 +116,10 @@ describe("the API's bots", () => {
       configuration: { schedule: { times: ['08:00'] } }
     })
     expect(await database.botVersion.count({ where: { botId: bot.id } })).toBe(2)
+
+    // An editor's save gives no name: the bot keeps the one it has
+    const edited = await call(ANN, 'PUT', `/bots/${bot.id}`, { version: 2, configuration: changed })
+    expect(botSchema.parse(edited.body)).toMatchObject({ name: 'Renamed', version: 3 })
   })
 
   it('renames a bot without a new version, and tells it in the list', async () => {

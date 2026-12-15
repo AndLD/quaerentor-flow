@@ -106,7 +106,8 @@
     "signInExpired": "The sign-in waited too long. Enter your password again.",
     "passwordExists": "This account has a password already. Use it, or reset it on the sign-in page.",
     "lastSignInMethod": "This is the only way into your account, so it stays on.",
-    "accountDeleting": "This account is being deleted. Keep it to use the service again."
+    "accountDeleting": "This account is being deleted. Keep it to use the service again.",
+    "versionConflict": "This bot was changed meanwhile, in another tab or on another device. Reload the page and make your changes again."
   },
   "SignIn": {
     "title": "Sign in",
@@ -292,7 +293,77 @@
       "working": "Deleting…"
     },
     "nameError": "Enter a name of up to 100 characters.",
-    "topicError": "Enter a topic of up to 100 characters."
+    "topicError": "Enter a topic of up to 100 characters.",
+    "setup": {
+      "title": "Setup",
+      "back": "Back to {name}",
+      "editor": {
+        "search": "What it looks for"
+      },
+      "about": {
+        "search": "The topics with their queries, what is left out, and the sources."
+      }
+    },
+    "criteria": {
+      "description": "Description",
+      "descriptionLead": "Tells the language model what this bot gathers and what is out of its scope.",
+      "descriptionLabel": "What the bot gathers",
+      "topics": "Topics",
+      "topicsLead": "The post groups what is found by topic. The queries are sent to the search; the words tell what belongs to the topic.",
+      "topic": "Topic {number}",
+      "topicName": "Topic name",
+      "words": "Words that include",
+      "wordsHint": "One word or phrase per line. They are judged by meaning and are not searched for.",
+      "queries": "Search queries",
+      "queriesHint": "One per line, up to 5. A few words about one subject each.",
+      "part": "Part {number}",
+      "partName": "Part name",
+      "split": "Split into parts",
+      "addPart": "Add a part",
+      "removePart": "Remove part {number}",
+      "addTopic": "Add a topic",
+      "removeTopic": "Remove topic {number}",
+      "topicsUsed": "Topics used: {used} of {limit}",
+      "topicLimit": "Your plan allows at most {limit, plural, one {# topic} other {# topics}} in a bot.",
+      "exclusions": "What to leave out",
+      "exclusionsLead": "An item about any of these is left out, even when it fits a topic.",
+      "group": "Group {number}",
+      "groupName": "Group name",
+      "groupWords": "Words that exclude",
+      "groupWordsHint": "One word or phrase per line.",
+      "addGroup": "Add a group",
+      "removeGroup": "Remove group {number}",
+      "sources": "Sources",
+      "sourcesLead": "A run asks every source that is on. Searches a run makes of each with these queries: {searches}.",
+      "source": {
+        "tavily": "Web search (Tavily)",
+        "google-news-rss": "Google News",
+        "rss": "Feeds of outlets"
+      },
+      "sourceHint": {
+        "tavily": "Searches the whole web with your own Tavily key.",
+        "google-news-rss": "Finds news by their titles. Needs no key.",
+        "rss": "Reads the bot’s feeds and keeps what fits its queries."
+      },
+      "noTavilyKey": "Needs your own Tavily key, and your account has none.",
+      "blocked": "Blocked sites",
+      "blockedHint": "One domain per line, such as example.com. Nothing from them or their subdomains is used.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved. The next run uses it.",
+      "problem": {
+        "description": "Say what the bot gathers, in up to 2000 characters.",
+        "topicName": "Enter a name of the topic.",
+        "partName": "Enter a name of the part.",
+        "words": "Enter at least one word.",
+        "queries": "Enter at least one query.",
+        "tooManyQueries": "Enter at most {queries} queries.",
+        "longQuery": "Query {line} is longer than {length} characters. Make it shorter.",
+        "groupName": "Enter a name of the group.",
+        "domain": "Line {line} is not a domain such as example.com.",
+        "noSource": "Switch on at least one source."
+      }
+    }
   },
   "Waiting": {
     "title": "You are on the waiting list",

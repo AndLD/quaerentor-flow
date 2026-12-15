@@ -378,7 +378,7 @@ export const API_ROUTES = {
     path: '/bots/{botId}',
     operationId: 'updateBot',
     summary:
-      'Saves a new version of a bot over the version given; 409 when that version is not the latest; 403 topic_limit, fixed_item_limit or retention_limit when the plan refuses it',
+      'Saves a new version of a bot over the version given, and its name when one is given; 409 when that version is not the latest; 403 topic_limit, fixed_item_limit or retention_limit when the plan refuses it',
     body: updateBotSchema,
     response: botSchema
   },

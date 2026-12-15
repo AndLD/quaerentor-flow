@@ -26,7 +26,7 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.TooManyAttempts]: 'tooManyAttempts',
   [API_ERROR_CODE.IdentityUnavailable]: 'identityUnavailable',
   [API_ERROR_CODE.FilesUnavailable]: 'filesUnavailable',
-  [API_ERROR_CODE.VersionConflict]: 'general',
+  [API_ERROR_CODE.VersionConflict]: 'versionConflict',
   [API_ERROR_CODE.SecretRefused]: 'general',
   [API_ERROR_CODE.RunLimit]: 'runLimit',
   [API_ERROR_CODE.BotLimit]: 'botLimit',

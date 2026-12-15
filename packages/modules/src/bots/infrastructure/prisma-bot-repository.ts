@@ -108,7 +108,7 @@ export class PrismaBotRepository implements BotRepository {
     botId: string,
     change: {
       readonly version: number
-      readonly name: string
+      readonly name?: string | undefined
       readonly configuration: BotConfiguration
       readonly at: Date
     }
@@ -118,7 +118,7 @@ export class PrismaBotRepository implements BotRepository {
       // A conditional update: a save over a version that another save has passed changes no row (record 0002, rules 2 and 4)
       const { count } = await transaction.bot.updateMany({
         where: { id: botId, userId, deletedAt: null, version: change.version },
-        data: { name: change.name, version, updatedAt: change.at }
+        data: { ...(change.name !== undefined && { name: change.name }), version, updatedAt: change.at }
       })
       if (count === 0) {
         const exists = await transaction.bot.count({ where: { id: botId, userId, deletedAt: null } })
