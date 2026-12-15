@@ -11,7 +11,8 @@ const searchAnswer = () => ({
   results: [
     {
       title: 'Нова електростанція запрацювала',
-      url: 'https://news.example/power-plant',
+      // The address of an article: the search drops a link that looks like the page of a section
+      url: 'https://news.example/news/2026/12/12/new-power-plant-works/',
       content: 'Станція дає світло всьому місту.',
       published_date: new Date(Date.now() - HOUR).toUTCString()
     }

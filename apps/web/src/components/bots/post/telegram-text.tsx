@@ -21,13 +21,12 @@ const TAGS: Readonly<Record<string, (children: ReactNode, element: Element) => J
 }
 
 /** A quote is a block of the page, so the line break after it would show as an empty line. */
-const textAfter = (node: Node): string => {
-  const text = node.textContent ?? ''
-  return node.previousSibling?.nodeName === 'BLOCKQUOTE' ? text.replace(/^\n/, '') : text
-}
+const textAfter = (node: CharacterData): string =>
+  node.previousSibling?.nodeName === 'BLOCKQUOTE' ? node.data.replace(/^\n/, '') : node.data
 
 function shown(node: Node, key: number): ReactNode {
-  if (!(node instanceof Element)) return textAfter(node)
+  // A parsed text holds elements and character data only
+  if (!(node instanceof Element)) return textAfter(node as CharacterData)
   const children = [...node.childNodes].map(shown)
   const show = TAGS[node.localName]
   // A tag that a post is never written with shows its text only

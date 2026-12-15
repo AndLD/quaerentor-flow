@@ -54,7 +54,7 @@ describe('the preview of a post', () => {
       '<b>Energy</b>',
       '<blockquote expandable>▪️ <u>1 January</u> <code>10</code> · <a href="https://example.com/">example.com</a></blockquote>',
       '<i>More</i>',
-      '<tg-spoiler>Take care</tg-spoiler> &lt;b&gt; <img src="x" alt="bad">'
+      '<tg-spoiler>Take care</tg-spoiler> &lt;b&gt; <a>no address</a><img src="x" alt="bad">'
     ].join('\n')
     stubApi({
       [PREVIEW]: () =>
@@ -76,6 +76,7 @@ describe('the preview of a post', () => {
     expect(preview.getByText('More').tagName).toBe('I')
     expect(preview.getByText('Take care')).toBeInTheDocument()
     expect(preview.getByText(/<b>/)).toBeInTheDocument()
+    expect(preview.getByText('no address')).not.toHaveAttribute('href')
     expect(preview.queryByRole('img')).not.toBeInTheDocument()
   })
 
@@ -138,6 +139,8 @@ describe('the form of a post', () => {
     type(group('Energy').getByLabelText('Icon'), '🔥')
     type(group('Energy').getByLabelText('Note'), 'and heat')
     type(group('Line under the header').getByLabelText('Text'), '')
+    type(group('Header').getByLabelText('Text'), 'All news')
+    type(group('Item').getByLabelText('Text'), '{title}')
     type(group('Heading of a topic').getByLabelText('Style'), 'italic')
     fireEvent.click(group('Heading of a topic').getByLabelText('In capital letters'))
     type(group('Item').getByLabelText('What links to the item'), 'title')

@@ -38,7 +38,7 @@ export function LineFields<Line extends LineDraft>({
       <TextField
         name="text"
         label={t('text')}
-        hint={hints.length > 0 ? hints.join(' ') : undefined}
+        hint={hints.join(' ')}
         value={line.text}
         error={error}
         onChange={(event) => {
