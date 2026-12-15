@@ -9,8 +9,8 @@ Ukrainian or English. **Only the owner applies it**, after reading the plan. No 
 
 **Cost:** nothing within the free tiers (10,000 monthly users, 50 emails a day by Cognito's own sender, a million calls of the function a month).
 
-**Status:** the code is checked in CI by Terraform and OpenTofu without an account (the format, the validity, the tests over mock providers). No plan has run against AWS
-yet, and the state in Oracle's bucket (step 2) has not been tried.
+**Status:** the code is checked in CI by Terraform and OpenTofu without an account. The pool of `development` was applied on 2026-12-15 with its state in Oracle's
+bucket, and the owner's first sign-up passed. The pool of `production` does not exist yet.
 
 The commands are for `development`; for `production` put that word in its place everywhere (its pool refuses to be deleted).
 
@@ -26,6 +26,13 @@ The commands are for `development`; for `production` put that word in its place 
 
    ```bash
    aws sts get-caller-identity --profile <your AWS profile>
+   ```
+
+   If you sign in with `aws login`, give Terraform that session through a profile of its own, `quaerentor-aws`, and use it as your AWS profile below. It stores no
+   secret; when the session has ended, run `aws login` again:
+
+   ```bash
+   aws configure set credential_process "aws configure export-credentials --profile default" --profile quaerentor-aws
    ```
 
 3. The OCI CLI, set up as in the [deployment guide](./deployment.md#1a-the-vm-by-an-agent-through-the-oci-cli).
