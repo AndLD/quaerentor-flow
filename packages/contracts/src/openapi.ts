@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { apiErrorSchema } from './api-error.js'
 import { API_PREFIX } from './prefix.js'
-import type { ApiRoute, FileAnswer } from './routes.js'
+import type { ApiRoute, FileAnswer, RedirectAnswer } from './routes.js'
 
 export interface OpenApiDocument {
   readonly openapi: '3.1.0'
@@ -28,6 +28,16 @@ const fileContent = ({ file }: FileAnswer): Record<string, unknown> => ({
   [file]: { schema: { type: 'string', format: 'binary' } }
 })
 
+const isRedirect = (response: ApiRoute['response']): response is RedirectAnswer =>
+  !(response instanceof z.ZodType) && 'redirect' in response
+
+/** What a route answers when it goes through: JSON by its schema, the bytes of a file, or the browser sent on. */
+function success(response: ApiRoute['response']): Record<string, unknown> {
+  if (response instanceof z.ZodType) return { '200': { description: 'Success', content: content(response, 'output') } }
+  if (isRedirect(response)) return { '302': { description: 'The browser goes on to the address of the Location header' } }
+  return { '200': { description: 'Success', content: fileContent(response) } }
+}
+
 function operation(route: ApiRoute): Record<string, unknown> {
   const parameters = pathParameters(route.path)
   return {
@@ -36,10 +46,7 @@ function operation(route: ApiRoute): Record<string, unknown> {
     summary: route.summary,
     ...(route.body && { requestBody: { required: true, content: content(route.body, 'input') } }),
     responses: {
-      '200': {
-        description: 'Success',
-        content: route.response instanceof z.ZodType ? content(route.response, 'output') : fileContent(route.response)
-      },
+      ...success(route.response),
       default: { description: 'Error', content: content(apiErrorSchema, 'output') }
     }
   }

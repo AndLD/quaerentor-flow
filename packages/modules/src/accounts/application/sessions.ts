@@ -5,7 +5,8 @@ import type { User } from '../domain/user.js'
 import type { AccessTokenVerifier } from './access-token-verifier.js'
 import type { AccessTokens } from './access-tokens.js'
 import type { AccountIdentities } from './account-identities.js'
-import { IDENTITY_REFUSAL, IdentityRefused, type IdentityProvider } from './identity-provider.js'
+import type { FederatedSignIn } from './federated-sign-in.js'
+import { type Identification, IDENTITY_REFUSAL, IdentityRefused, type IdentityProvider } from './identity-provider.js'
 import type { OwnIdentity } from './own-identity.js'
 import type { SessionOfUser, SessionRepository, StoredSession } from './session-repository.js'
 import type { UserRepository } from './user-repository.js'
@@ -25,6 +26,8 @@ export interface Identity {
   readonly own: OwnIdentity
   readonly verifier: AccessTokenVerifier
   readonly cipher: SessionCipher
+  /** The sign-in with Google through the provider's own pages; nothing in an environment without it. */
+  readonly federation: FederatedSignIn | null
 }
 
 /** What the sessions need of the identity: the flows of sign-up and of the password are not theirs. */
@@ -60,7 +63,11 @@ export class Sessions implements AccessTokens {
 
   /** Opens a session for an email and its password, and makes the user's record at their first one. Throws an `IdentityRefused`. */
   async signIn(email: string, password: string, userAgent: string | undefined): Promise<OpenedSession> {
-    const { tokens, person } = await this.identity.provider.signIn(email, password)
+    return this.open(await this.identity.provider.signIn(email, password), userAgent)
+  }
+
+  /** Opens a session for a sign-in the provider proved, by a password or by Google, and makes the user's record at their first one. */
+  async open({ tokens, person }: Identification, userAgent: string | undefined): Promise<OpenedSession> {
     const now = this.clock.now()
     const user = await this.users.ensure(person, now)
     const id = randomUUID()

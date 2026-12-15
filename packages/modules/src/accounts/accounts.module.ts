@@ -5,6 +5,7 @@ import { CLOCK, DATABASE, SECRET_CIPHER, SECRET_ENCRYPTER } from '../nest/index.
 import { ACCOUNT_CREDENTIALS, AccountCredentials } from './application/account-credentials.js'
 import { ACCOUNT_SETTINGS, AccountSettings } from './application/account-settings.js'
 import { API_KEYS, ApiKeys, USER_KEYS, UserKeys } from './application/api-keys.js'
+import { GOOGLE_SIGN_IN, GoogleSignIn } from './application/federated-sign-in.js'
 import { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
 import { type Identity, SESSIONS, Sessions } from './application/sessions.js'
 import { PrismaApiKeyRepository } from './infrastructure/prisma-api-key-repository.js'
@@ -14,6 +15,7 @@ import { AccountController } from './interfaces/account.controller.js'
 import { ApiKeysController } from './interfaces/api-keys.controller.js'
 import { CredentialsController } from './interfaces/credentials.controller.js'
 import { FilesController } from './interfaces/files.controller.js'
+import { GoogleSignInController } from './interfaces/google-sign-in.controller.js'
 import { SessionController } from './interfaces/session.controller.js'
 import { SignedIn } from './interfaces/signed-in.guard.js'
 
@@ -22,13 +24,18 @@ export const IDENTITY = Symbol('Identity')
 
 /** The API's part of the accounts: the sign-in, the sign-up and the reset of a password, the profile and the settings, and the users' keys encrypted with the public key only. */
 @Module({
-  controllers: [SessionController, CredentialsController, AccountController, FilesController, ApiKeysController],
+  controllers: [SessionController, GoogleSignInController, CredentialsController, AccountController, FilesController, ApiKeysController],
   providers: [
     {
       provide: SESSIONS,
       useFactory: (identity: Identity, database: Database, clock: Clock) =>
         new Sessions(identity, new PrismaUserRepository(database), new PrismaSessionRepository(database), clock),
       inject: [IDENTITY, DATABASE, CLOCK]
+    },
+    {
+      provide: GOOGLE_SIGN_IN,
+      useFactory: (identity: Identity, sessions: Sessions) => new GoogleSignIn(identity.federation, sessions),
+      inject: [IDENTITY, SESSIONS]
     },
     {
       provide: ACCOUNT_CREDENTIALS,
