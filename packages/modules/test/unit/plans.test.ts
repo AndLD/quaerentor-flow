@@ -1,0 +1,260 @@
+import { failed, succeeded } from '@quaerentor/kernel'
+import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
+import { DestinationTokens } from '../../src/bots/application/destination-tokens.js'
+import { Bots } from '../../src/bots/index.js'
+import { BotsController } from '../../src/bots/interfaces/bots.controller.js'
+import { InMemoryJobQueue } from '../../src/queue/index.js'
+import type { LimitStore, PlanRecord } from '../../src/plans/application/limit-store.js'
+import { OVERRIDE_FAILURE, UserLimits } from '../../src/plans/application/user-limits.js'
+import { PlansController } from '../../src/plans/interfaces/plans.controller.js'
+import {
+  breachedLimit,
+  DEFAULT_PLAN,
+  LIMIT,
+  type LimitOverride,
+  PLANS,
+  rollingWindowStart
+} from '../../src/plans/index.js'
+import { effectiveLimits, planOf } from '../../src/plans/domain/plan.js'
+import { usageOf } from '../../src/plans/domain/usage.js'
+import { MemoryBots } from '../support/memory-bots.js'
+import { MemoryTokens } from '../support/memory-tokens.js'
+import { ownerConfiguration } from '../support/owner-configuration.js'
+
+const FREE = PLANS.free
+const ANN = {
+  id: '00000000-0000-4000-8000-00000000000a',
+  email: 'ann@example.com',
+  name: null,
+  avatarKey: null,
+  language: 'uk',
+  timeZone: 'Europe/Kyiv',
+  createdAt: new Date(0)
+}
+const at = new Date('2026-12-12T10:00:00Z')
+const HOUR = 60 * 60 * 1000
+
+/** The configuration of a bot with `topics` topics, the first of which holds `fixed` fixed items, kept for `days` days. */
+const shaped = (topics: number, fixed: number, retention = { enabled: false, days: 3 }): typeof ownerConfiguration => {
+  const [first, ...rest] = ownerConfiguration.topics
+  if (first === undefined) throw new Error('the owner configuration has topics')
+  const [item] = first.fixedItems
+  if (item === undefined) throw new Error('the first topic has a fixed item')
+  const fixedItems = Array.from({ length: fixed }, () => item)
+  return {
+    ...ownerConfiguration,
+    topics: [{ ...first, fixedItems }, ...rest].slice(0, topics),
+    retention
+  } as typeof ownerConfiguration
+}
+
+describe("a plan's limits", () => {
+  it('are the Free plan’s for a user who pays nothing, and the plan of an id no plan has', () => {
+    expect(FREE).toEqual({ bots: 1, topicsPerBot: 2, runsPer24Hours: 2, fixedItemsPerBot: 0, retentionDays: 14 })
+    expect(DEFAULT_PLAN).toBe('free')
+    expect(planOf('free')).toBe('free')
+    expect(planOf('gone')).toBe(DEFAULT_PLAN)
+    expect(effectiveLimits(DEFAULT_PLAN, {})).toEqual(FREE)
+  })
+
+  it('are raised by an override, each limit by itself, and never lowered by one', () => {
+    expect(effectiveLimits('free', { bots: 3, runsPer24Hours: 10 })).toEqual({ ...FREE, bots: 3, runsPer24Hours: 10 })
+    expect(effectiveLimits('free', { bots: 0, retentionDays: 1 })).toEqual(FREE)
+  })
+
+  it('leave the runs left of a user as the limit less the runs of the 24 hours, down to none', () => {
+    expect(usageOf(FREE, 1, 1)).toEqual({ limits: FREE, botsUsed: 1, runsUsed: 1, runsLeft: 1 })
+    expect(usageOf(FREE, 0, 5).runsLeft).toBe(0)
+    expect(rollingWindowStart(at)).toEqual(new Date(at.getTime() - 24 * HOUR))
+  })
+})
+
+describe('the limits of the shape of a bot', () => {
+  it('name the topics, the fixed items and the retention period that pass the plan', () => {
+    expect(breachedLimit(shaped(2, 0), FREE, null)).toBeNull()
+    expect(breachedLimit(shaped(3, 0), FREE, null)).toBe(LIMIT.TopicsPerBot)
+    expect(breachedLimit(shaped(2, 1), FREE, null)).toBe(LIMIT.FixedItemsPerBot)
+    expect(breachedLimit(shaped(1, 0, { enabled: true, days: 15 }), FREE, null)).toBe(LIMIT.RetentionDays)
+    expect(breachedLimit(shaped(1, 0, { enabled: true, days: 14 }), FREE, null)).toBeNull()
+  })
+
+  it('count a retention period that is switched off as none', () => {
+    expect(breachedLimit(shaped(1, 0, { enabled: false, days: 365 }), FREE, null)).toBeNull()
+  })
+
+  it('let a bot that is over a limit already keep what it has or go down, and refuse it only for growing', () => {
+    const big = shaped(5, 0)
+
+    expect(breachedLimit(big, FREE, big)).toBeNull()
+    expect(breachedLimit(shaped(4, 0), FREE, big)).toBeNull()
+    expect(breachedLimit(shaped(6, 0), FREE, big)).toBe(LIMIT.TopicsPerBot)
+  })
+})
+
+/** The store of the limits in memory. */
+class MemoryLimits implements LimitStore {
+  records = new Map<string, PlanRecord>([[ANN.id, { plan: 'free', override: {} }]])
+  bots = 0
+  runs: { since: Date | null } = { since: null }
+  runsCount = 0
+
+  recordOf(userId: string): Promise<PlanRecord | null> {
+    return Promise.resolve(this.records.get(userId) ?? null)
+  }
+
+  countBots(): Promise<number> {
+    return Promise.resolve(this.bots)
+  }
+
+  countRuns(_userId: string, since: Date): Promise<number> {
+    this.runs.since = since
+    return Promise.resolve(this.runsCount)
+  }
+
+  saveOverride(userId: string, override: LimitOverride): Promise<boolean> {
+    const record = this.records.get(userId)
+    if (record === undefined) return Promise.resolve(false)
+    this.records.set(userId, { ...record, override })
+    return Promise.resolve(true)
+  }
+}
+
+describe("a user's limits", () => {
+  const limitsOf = (store = new MemoryLimits()): UserLimits => new UserLimits(store, { now: () => at })
+
+  it("are their plan's, the default plan's for a user with no record", async () => {
+    expect(await limitsOf().limitsOf(ANN.id)).toEqual(FREE)
+    expect(await limitsOf().runsPer24Hours('00000000-0000-4000-8000-0000000000ff')).toBe(2)
+  })
+
+  it('show the bots used and the runs of the rolling 24 hours, used and left', async () => {
+    const store = new MemoryLimits()
+    store.bots = 1
+    store.runsCount = 1
+
+    expect(await limitsOf(store).usageOf(ANN.id)).toEqual({
+      plan: 'free',
+      limits: FREE,
+      botsUsed: 1,
+      runsUsed: 1,
+      runsLeft: 1
+    })
+    expect(store.runs.since).toEqual(new Date(at.getTime() - 24 * HOUR))
+  })
+
+  it('are raised for one user by an admin, who may replace and clear the override', async () => {
+    const limits = limitsOf()
+
+    expect(await limits.setOverride(ANN.id, { bots: 3 })).toEqual(succeeded({ ...FREE, bots: 3 }))
+    expect(await limits.limitsOf(ANN.id)).toEqual({ ...FREE, bots: 3 })
+    expect(await limits.setOverride(ANN.id, { runsPer24Hours: 9 })).toEqual(succeeded({ ...FREE, runsPer24Hours: 9 }))
+    expect(await limits.setOverride(ANN.id, {})).toEqual(succeeded(FREE))
+  })
+
+  it('refuse an override that is not a whole number from zero, and one for a user who is not there', async () => {
+    const limits = limitsOf()
+
+    expect(await limits.setOverride(ANN.id, { bots: -1 })).toEqual(failed(OVERRIDE_FAILURE.Invalid))
+    expect(await limits.setOverride(ANN.id, { bots: 1.5 })).toEqual(failed(OVERRIDE_FAILURE.Invalid))
+    expect(await limits.setOverride('00000000-0000-4000-8000-0000000000ff', { bots: 2 })).toEqual(
+      failed(OVERRIDE_FAILURE.NotFound)
+    )
+  })
+
+  it('are served to the signed-in user by the controller', async () => {
+    const store = new MemoryLimits()
+    store.runsCount = 3
+
+    expect(await new PlansController(limitsOf(store)).read(ANN)).toMatchObject({ runsUsed: 3, runsLeft: 0 })
+  })
+})
+
+describe('the bots under the limits of a plan', () => {
+  let ids = 0
+  const botsOf = (store: MemoryBots, limits: UserLimits): Bots =>
+    new Bots(
+      store,
+      new BotSchedules(new InMemoryJobQueue()),
+      { now: () => at },
+      () => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`,
+      limits
+    )
+  const limitsWith = (override: LimitOverride): UserLimits => {
+    const store = new MemoryLimits()
+    store.records.set(ANN.id, { plan: 'free', override })
+    return new UserLimits(store, { now: () => at })
+  }
+  const small = shaped(2, 0)
+
+  it('refuse a second bot of a Free user, and a bot that is not the first once a bot is deleted', async () => {
+    const bots = botsOf(new MemoryBots(), limitsWith({}))
+    const first = await bots.create(ANN, { name: 'One', configuration: small })
+    if (!first.ok) throw new Error('the first bot is allowed')
+
+    expect(await bots.create(ANN, { name: 'Two', configuration: small })).toEqual(failed({ limit: LIMIT.Bots }))
+    await bots.delete(ANN, first.value.id)
+    expect((await bots.create(ANN, { name: 'Two', configuration: small })).ok).toBe(true)
+  })
+
+  it('allow a second bot to a user whose limit an admin raised', async () => {
+    const bots = botsOf(new MemoryBots(), limitsWith({ bots: 2 }))
+
+    expect((await bots.create(ANN, { name: 'One', configuration: small })).ok).toBe(true)
+    expect((await bots.create(ANN, { name: 'Two', configuration: small })).ok).toBe(true)
+    expect(await bots.create(ANN, { name: 'Three', configuration: small })).toEqual(failed({ limit: LIMIT.Bots }))
+  })
+
+  it('refuse a bot of too many topics and a save that grows a bot past the plan, and save one that shrinks it', async () => {
+    const bots = botsOf(new MemoryBots(), limitsWith({ topicsPerBot: 5 }))
+    const created = await bots.create(ANN, { name: 'One', configuration: shaped(5, 0) })
+    if (!created.ok) throw new Error('five topics are allowed')
+    const id = created.value.id
+
+    expect(await bots.create(ANN, { name: 'Two', configuration: shaped(6, 0) })).toEqual(
+      failed({ limit: LIMIT.TopicsPerBot })
+    )
+    expect(await bots.update(ANN, id, { name: 'One', version: 1, configuration: shaped(6, 0) })).toEqual(
+      failed({ limit: LIMIT.TopicsPerBot })
+    )
+    expect(await bots.update(ANN, id, { name: 'One', version: 1, configuration: shaped(3, 0) })).toMatchObject({
+      ok: true
+    })
+    expect(
+      await bots.update(ANN, '00000000-0000-4000-8000-0000000000ff', {
+        name: 'One',
+        version: 1,
+        configuration: shaped(1, 0)
+      })
+    ).toEqual(failed('not-found'))
+  })
+
+  it('tell the limit by its code and its status, 403', async () => {
+    const bots = botsOf(new MemoryBots(), limitsWith({}))
+    const controller = new BotsController(
+      bots,
+      new DestinationTokens(
+        bots,
+        new MemoryTokens(),
+        null,
+        { isAccepted: () => Promise.resolve(true) },
+        { now: () => at }
+      )
+    )
+    await controller.create(ANN, { name: 'One', configuration: small })
+
+    const refusal = async (name: string, configuration: typeof small): Promise<unknown> =>
+      (async () => controller.create(ANN, { name, configuration }))().catch(
+        (error: { status: number; response: unknown }) => ({
+          status: error.status,
+          response: error.response
+        })
+      )
+
+    expect(await refusal('Two', small)).toMatchObject({ status: 403, response: { code: 'bot_limit' } })
+    expect(await refusal('Two', shaped(3, 0))).toMatchObject({ response: { code: 'topic_limit' } })
+    expect(await refusal('Two', shaped(1, 1))).toMatchObject({ response: { code: 'fixed_item_limit' } })
+    expect(await refusal('Two', shaped(1, 0, { enabled: true, days: 30 }))).toMatchObject({
+      response: { code: 'retention_limit' }
+    })
+  })
+})
