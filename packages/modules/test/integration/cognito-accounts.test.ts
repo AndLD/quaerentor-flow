@@ -43,6 +43,20 @@ describe('the account flows of Cognito', () => {
     expect(cognito.calls).toEqual(['SignUp', 'InitiateAuth', 'ConfirmSignUp', 'InitiateAuth'])
   })
 
+  it('refuses a password for an email that a Google account holds, and takes any other failure of the trigger as no answer', async () => {
+    cognito.preSignUp = () => Promise.reject(new Error('This email signs in with Google'))
+    await expect(
+      accounts.signUp({ email: 'gail@example.com', password: PASSWORD, language: 'en' })
+    ).rejects.toMatchObject({
+      reason: 'email_taken'
+    })
+    cognito.preSignUp = () => Promise.reject(new Error('Task timed out'))
+    await expect(accounts.signUp({ email: 'gail@example.com', password: PASSWORD, language: 'en' })).rejects.toThrow(
+      IdentityUnavailable
+    )
+    cognito.preSignUp = null
+  })
+
   it('refuses an email that has an account, by any case, and a password under the policy', async () => {
     cognito.add({ email: 'bob@example.com' })
 

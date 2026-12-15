@@ -1,5 +1,6 @@
 import type { z } from 'zod'
 import { accountSchema, signedOutSchema, signInSchema, signUpStatusSchema } from './accounts/account.js'
+import { signInMethodsSchema } from './accounts/federation.js'
 import {
   avatarSchema,
   AVATAR_CONTENT_TYPE,
@@ -33,6 +34,11 @@ export interface FileAnswer {
   readonly file: string
 }
 
+/** An answer that sends the browser on to another address (a 302 with its `Location`), not JSON. */
+export interface RedirectAnswer {
+  readonly redirect: true
+}
+
 /** One route of the API: the API validates by its schemas and describes it in its OpenAPI document. */
 export interface ApiRoute {
   readonly method: 'get' | 'post' | 'put' | 'patch' | 'delete'
@@ -41,7 +47,7 @@ export interface ApiRoute {
   readonly operationId: string
   readonly summary: string
   readonly body?: z.ZodType
-  readonly response: z.ZodType | FileAnswer
+  readonly response: z.ZodType | FileAnswer | RedirectAnswer
 }
 
 export const API_ROUTES = {
@@ -119,6 +125,30 @@ export const API_ROUTES = {
       "Signs in with an email and its password, and sets the session's cookie; a new person's account is made by the sign-up's switches, active or waiting; 401 sign_in_refused, 403 email_not_confirmed or sign_up_closed, 429 too_many_attempts, 503 identity_unavailable",
     body: signInSchema,
     response: accountSchema
+  },
+  getSignInMethods: {
+    method: 'get',
+    path: '/session/methods',
+    operationId: 'getSignInMethods',
+    summary:
+      'The ways of signing in besides a password that this environment has, for the buttons of the account pages',
+    response: signInMethodsSchema
+  },
+  startGoogleSignIn: {
+    method: 'get',
+    path: '/session/google',
+    operationId: 'startGoogleSignIn',
+    summary:
+      "Sends the browser to Google through the user pool; the query's `locale` (uk, en) and `next` (a path of the site) are where it comes back to; 404 when the environment has no Google sign-in",
+    response: { redirect: true }
+  },
+  finishGoogleSignIn: {
+    method: 'get',
+    path: '/session/google/callback',
+    operationId: 'finishGoogleSignIn',
+    summary:
+      "Where the user pool sends the browser back: sets the session's cookie and goes on to the cabinet, or to the sign-in page with the notice google-failed",
+    response: { redirect: true }
   },
   signOut: {
     method: 'delete',

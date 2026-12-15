@@ -1,4 +1,5 @@
 import {
+  createHash,
   createHmac,
   createSign,
   createVerify,
@@ -32,16 +33,48 @@ export interface StubPerson {
   code: string
   /** A new email that waits for its code: the pool keeps the old one until it is confirmed. */
   pendingEmail?: string
+  /** The id at Google of a person whom only Google signs in (the pool's `EXTERNAL_PROVIDER`, named `Google_<id>`); none for an account of the pool. */
+  readonly googleId?: string
+  /** The ids at Google linked into this account: a sign-in with one of them is a sign-in as this person. */
+  readonly linkedGoogleIds: string[]
 }
+
+/** The event of the pre-sign-up trigger, as the pool sends it (deploy/terraform/identity/pre-sign-up). */
+export interface PreSignUpEvent {
+  readonly triggerSource: 'PreSignUp_SignUp' | 'PreSignUp_ExternalProvider'
+  readonly userPoolId: string
+  readonly userName: string
+  readonly request: { readonly userAttributes: Readonly<Record<string, string>> }
+}
+
+/** A sign-in begun at the pool's own pages, waiting for the person to choose their Google account. */
+interface HostedRequest {
+  readonly clientId: string
+  readonly redirectUri: string
+  readonly state: string
+  readonly codeChallenge: string
+  readonly scope: string
+}
+
+/** A code the pool's pages gave, which the client exchanges once for the tokens. */
+interface HostedCode {
+  readonly person: StubPerson
+  readonly request: HostedRequest
+}
+
+/** The id at Google of an email in the stub of Google: the same address is the same Google account. */
+export const googleIdOf = (email: string): string =>
+  BigInt(`0x${createHash('sha256').update(email.toLowerCase()).digest('hex').slice(0, 15)}`).toString()
 
 interface Refusal {
   readonly refused: string
+  readonly message?: string
 }
 
 type Input = Readonly<Record<string, unknown>>
 type Answer = Record<string, unknown> | Refusal
 
-const refuse = (refused: string): Refusal => ({ refused })
+const refuse = (refused: string, message?: string): Refusal => ({ refused, ...(message !== undefined && { message }) })
 const text = (value: unknown): string => (typeof value === 'string' ? value : '')
 const encode = (value: object): string => Buffer.from(JSON.stringify(value)).toString('base64url')
 
@@ -62,6 +95,12 @@ export class CognitoStub {
   hidesEmail = false
   /** Whether a refresh gives a new refresh token and ends the one before it, as a pool with the rotation on does. */
   rotates = false
+  /** The pool's pre-sign-up trigger, which a test gives (the function of deploy/terraform/identity/pre-sign-up); none runs without one. */
+  preSignUp: ((event: PreSignUpEvent) => Promise<unknown>) | null = null
+  /** The addresses the pool's client may send a sign-in back to; the pool refuses any other. */
+  readonly callbackUrls: string[] = []
+  private readonly hostedRequests = new Map<string, HostedRequest>()
+  private readonly hostedCodes = new Map<string, HostedCode>()
   private readonly refreshTokens = new Map<string, StubPerson>()
   private readonly keys = generateKeyPairSync('rsa', { modulusLength: 2048 })
   private readonly server: Server
@@ -74,6 +113,14 @@ export class CognitoStub {
         const answer = (status: number, body: object): void => {
           response.writeHead(status, { 'content-type': 'application/x-amz-json-1.1' }).end(JSON.stringify(body))
         }
+        const url = new URL(request.url ?? '/', 'http://stub')
+        if (url.pathname.startsWith('/oauth2/') || url.pathname === '/stub-google') {
+          void this.hosted(request.method ?? 'GET', url, Buffer.concat(chunks).toString('utf8'), request.headers).then(
+            ({ status, headers, body }) => response.writeHead(status, headers).end(body),
+            (error: unknown) => response.writeHead(500).end(String(error))
+          )
+          return
+        }
         if (request.method === 'GET') {
           const published = this.publishesKeys && request.url === `/${this.userPoolId}/.well-known/jwks.json`
           answer(published ? 200 : 404, published ? this.jwks() : {})
@@ -81,9 +128,11 @@ export class CognitoStub {
         }
         const name = text(request.headers['x-amz-target']).split('.').slice(1).join('')
         this.calls.push(name)
-        const result = this.answer(name, JSON.parse(Buffer.concat(chunks).toString('utf8')) as Input)
-        if ('refused' in result) answer(400, { __type: result.refused, message: 'Refused by the stub' })
-        else answer(200, result)
+        void this.answer(name, JSON.parse(Buffer.concat(chunks).toString('utf8')) as Input).then((result) => {
+          if ('refused' in result)
+            answer(400, { __type: result.refused, message: result.message ?? 'Refused by the stub' })
+          else answer(200, result)
+        })
       })
     })
   }
@@ -111,7 +160,14 @@ export class CognitoStub {
 
   /** A person who has an account, its email confirmed unless the test says otherwise. */
   add(person: Partial<StubPerson> & Pick<StubPerson, 'email'>): StubPerson {
-    const added = { sub: randomUUID(), password: 'a-good-password', confirmed: true, code: STUB_CODE, ...person }
+    const added = {
+      sub: randomUUID(),
+      password: 'a-good-password',
+      confirmed: true,
+      code: STUB_CODE,
+      linkedGoogleIds: [],
+      ...person
+    }
     this.people.push(added)
     return added
   }
@@ -134,8 +190,17 @@ export class CognitoStub {
     return this.sign({ sub: person.sub, token_use: 'access', client_id: this.clientId, username: person.sub })
   }
 
-  private answer(name: string, input: Input): Answer {
+  private async answer(name: string, input: Input): Promise<Answer> {
     if (this.failing !== null) return refuse(this.failing)
+    // The calls of the pool's administrator, which the triggers make with the keys of AWS: the stub takes them as they come
+    switch (name) {
+      case 'ListUsers':
+        return this.listUsers(input)
+      case 'AdminLinkProviderForUser':
+        return this.link(input)
+      case 'AdminDeleteUser':
+        return this.deleteUser(input)
+    }
     // The calls of a signed-in person are proved by their access token, not by the client
     switch (name) {
       case 'UpdateUserAttributes':
@@ -154,7 +219,7 @@ export class CognitoStub {
       case 'GetTokensFromRefreshToken':
         return this.refresh(input)
       case 'SignUp':
-        return this.signUp(input)
+        return await this.signUp(input)
       case 'ConfirmSignUp':
         return this.confirmSignUp(input)
       case 'ResendConfirmationCode':
@@ -174,7 +239,7 @@ export class CognitoStub {
 
   private signIn(input: Input): Answer {
     const email = text(input['USERNAME'])
-    const person = this.people.find((known) => known.email.toLowerCase() === email.toLowerCase())
+    const person = this.find(email)
     if (input['SECRET_HASH'] !== this.secretHashOf(email)) return refuse('NotAuthorizedException')
     if (person?.password !== input['PASSWORD'] || person === undefined) return refuse('NotAuthorizedException')
     if (!person.confirmed) return refuse('UserNotConfirmedException')
@@ -188,16 +253,25 @@ export class CognitoStub {
     return this.find(email) ?? refuse('UserNotFoundException')
   }
 
+  /** The account of the pool that an email names; a person whom only Google signs in is named `Google_<id>`, not by their email. */
   private find(email: string): StubPerson | undefined {
-    return this.people.find((known) => known.email.toLowerCase() === email.toLowerCase())
+    return this.people.find(
+      (known) => known.googleId === undefined && known.email.toLowerCase() === email.toLowerCase()
+    )
   }
 
-  private signUp(input: Input): Answer {
+  private async signUp(input: Input): Promise<Answer> {
     const email = text(input['Username'])
     if (input['SecretHash'] !== this.secretHashOf(email)) return refuse('NotAuthorizedException')
     if (this.find(email) !== undefined) return refuse('UsernameExistsException')
     const password = text(input['Password'])
     if (password.length < MIN_PASSWORD_LENGTH) return refuse('InvalidPasswordException')
+    const refused = await this.trigger({
+      triggerSource: 'PreSignUp_SignUp',
+      userName: email,
+      userAttributes: { email }
+    })
+    if (refused !== null) return refuse('UserLambdaValidationException', `PreSignUp failed with error ${refused}.`)
     const attributes = (input['UserAttributes'] as { Name: string; Value: string }[] | undefined) ?? []
     const locale = attributes.find(({ Name }) => Name === 'locale')?.Value
     this.add({ email, password, confirmed: false, ...(locale !== undefined && { locale }) })
@@ -327,6 +401,191 @@ export class CognitoStub {
       }),
       ExpiresIn: this.accessTokenSeconds,
       TokenType: 'Bearer'
+    }
+  }
+
+  /** Runs the pre-sign-up trigger, if the test gave one: the message it refused with, or nothing. */
+  private async trigger({
+    triggerSource,
+    userName,
+    userAttributes
+  }: {
+    triggerSource: PreSignUpEvent['triggerSource']
+    userName: string
+    userAttributes: Record<string, string>
+  }): Promise<string | null> {
+    if (this.preSignUp === null) return null
+    try {
+      await this.preSignUp({ triggerSource, userPoolId: this.userPoolId, userName, request: { userAttributes } })
+      return null
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error)
+    }
+  }
+
+  private usernameOf(person: StubPerson): string {
+    return person.googleId === undefined ? person.sub : `Google_${person.googleId}`
+  }
+
+  private statusOf(person: StubPerson): string {
+    if (person.googleId !== undefined) return 'EXTERNAL_PROVIDER'
+    return person.confirmed ? 'CONFIRMED' : 'UNCONFIRMED'
+  }
+
+  /** The users whose email is the filter's, as `email = "<address>"` asks. */
+  private listUsers(input: Input): Answer {
+    const filter = /^email = "(.*)"$/.exec(text(input['Filter']))
+    if (input['UserPoolId'] !== this.userPoolId || filter === null) return refuse('InvalidParameterException')
+    const email = (filter[1] ?? '').replaceAll('\\"', '"').replaceAll('\\\\', '\\').toLowerCase()
+    return {
+      Users: this.people
+        .filter((person) => person.email.toLowerCase() === email)
+        .map((person) => ({
+          Username: this.usernameOf(person),
+          UserStatus: this.statusOf(person),
+          Attributes: [
+            { Name: 'sub', Value: person.sub },
+            { Name: 'email', Value: person.email },
+            { Name: 'email_verified', Value: String(person.confirmed) }
+          ]
+        }))
+    }
+  }
+
+  /** Links an id at Google into an account; the pool refuses an id that is a user of its own already. */
+  private link(input: Input): Answer {
+    const destination = input['DestinationUser'] as Input | undefined
+    const source = input['SourceUser'] as Input | undefined
+    const person = this.people.find((known) => this.usernameOf(known) === destination?.['ProviderAttributeValue'])
+    const googleId = text(source?.['ProviderAttributeValue'])
+    if (
+      person === undefined ||
+      source?.['ProviderName'] !== 'Google' ||
+      source['ProviderAttributeName'] !== 'Cognito_Subject'
+    ) {
+      return refuse('InvalidParameterException')
+    }
+    if (this.people.some((known) => known.googleId === googleId)) return refuse('InvalidParameterException')
+    person.linkedGoogleIds.push(googleId)
+    return {}
+  }
+
+  private deleteUser(input: Input): Answer {
+    const index = this.people.findIndex((known) => this.usernameOf(known) === input['Username'])
+    if (index < 0) return refuse('UserNotFoundException')
+    this.people.splice(index, 1)
+    return {}
+  }
+
+  /** The pool's own pages (`/oauth2/...`) and the stub of Google's page of accounts (`/stub-google`). */
+  private async hosted(
+    method: string,
+    url: URL,
+    body: string,
+    headers: Readonly<Record<string, string | string[] | undefined>>
+  ): Promise<{ status: number; headers: Record<string, string>; body: string }> {
+    const json = (
+      status: number,
+      value: object
+    ): { status: number; headers: Record<string, string>; body: string } => ({
+      status,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(value)
+    })
+    if (method === 'GET' && url.pathname === '/oauth2/authorize') return this.authorize(url.searchParams)
+    if (method === 'POST' && url.pathname === '/stub-google') return this.chooseGoogleAccount(new URLSearchParams(body))
+    if (method === 'POST' && url.pathname === '/oauth2/token') {
+      const answer = this.token(new URLSearchParams(body), text(headers['authorization']))
+      return 'error' in answer ? json(400, answer) : json(200, answer)
+    }
+    return json(404, { error: 'not_found' })
+  }
+
+  /** Takes the request of a sign-in with Google and shows the stub of Google's page, where the person writes the email of their account. */
+  private authorize(query: URLSearchParams): { status: number; headers: Record<string, string>; body: string } {
+    const request = {
+      clientId: query.get('client_id') ?? '',
+      redirectUri: query.get('redirect_uri') ?? '',
+      state: query.get('state') ?? '',
+      codeChallenge: query.get('code_challenge') ?? '',
+      scope: query.get('scope') ?? ''
+    }
+    const valid =
+      request.clientId === this.clientId &&
+      this.callbackUrls.includes(request.redirectUri) &&
+      query.get('response_type') === 'code' &&
+      query.get('identity_provider') === 'Google' &&
+      query.get('code_challenge_method') === 'S256'
+    if (!valid) return { status: 400, headers: { 'content-type': 'text/plain' }, body: 'redirect_mismatch' }
+    const id = randomBytes(12).toString('base64url')
+    this.hostedRequests.set(id, request)
+    const page = `<!doctype html><title>Google (stub)</title><form method="post" action="/stub-google">
+<input type="hidden" name="request" value="${id}"><label>Email <input name="email" type="email"></label>
+<label><input name="verified" type="checkbox" checked> Verified</label><button type="submit">Continue</button></form>`
+    return { status: 200, headers: { 'content-type': 'text/html' }, body: page }
+  }
+
+  /** The person chose a Google account: the pool signs them in as its user, making it first by the trigger, as Cognito does. */
+  private async chooseGoogleAccount(
+    form: URLSearchParams
+  ): Promise<{ status: number; headers: Record<string, string>; body: string }> {
+    const request = this.hostedRequests.get(form.get('request') ?? '')
+    if (request === undefined) return { status: 400, headers: {}, body: 'no such request' }
+    this.hostedRequests.delete(form.get('request') ?? '')
+    const email = form.get('email') ?? ''
+    const googleId = googleIdOf(email)
+    const back = (
+      parameters: Record<string, string>
+    ): { status: number; headers: Record<string, string>; body: string } => {
+      const location = new URL(request.redirectUri)
+      location.search = new URLSearchParams({ ...parameters, state: request.state }).toString()
+      return { status: 302, headers: { location: location.toString() }, body: '' }
+    }
+    let person = this.people.find((known) => known.googleId === googleId || known.linkedGoogleIds.includes(googleId))
+    if (person === undefined) {
+      const userName = `Google_${googleId}`
+      const refused = await this.trigger({
+        triggerSource: 'PreSignUp_ExternalProvider',
+        userName,
+        userAttributes: { email, email_verified: String(form.get('verified') === 'on') }
+      })
+      if (refused !== null)
+        return back({ error: 'invalid_request', error_description: `PreSignUp failed with error ${refused}. ` })
+      // Cognito ends the sign-in that its trigger has just linked so; the same sign-in again goes through
+      if (this.people.some((known) => known.linkedGoogleIds.includes(googleId))) {
+        return back({ error: 'invalid_request', error_description: `Already found an entry for username ${userName}` })
+      }
+      person = this.add({ email, password: '', googleId })
+    }
+    const code = randomBytes(16).toString('base64url')
+    this.hostedCodes.set(code, { person, request })
+    return back({ code })
+  }
+
+  /** The token endpoint: a code, once, for the client that proves itself and the verifier whose digest the request carried. */
+  private token(form: URLSearchParams, authorization: string): Record<string, unknown> {
+    const proof = `Basic ${Buffer.from(`${this.clientId}:${this.clientSecret}`).toString('base64')}`
+    if (authorization !== proof) return { error: 'invalid_client' }
+    const found = this.hostedCodes.get(form.get('code') ?? '')
+    this.hostedCodes.delete(form.get('code') ?? '')
+    const challenge = createHash('sha256')
+      .update(form.get('code_verifier') ?? '')
+      .digest('base64url')
+    if (
+      found === undefined ||
+      form.get('grant_type') !== 'authorization_code' ||
+      form.get('redirect_uri') !== found.request.redirectUri ||
+      challenge !== found.request.codeChallenge
+    ) {
+      return { error: 'invalid_grant' }
+    }
+    const tokens = this.tokensOf(found.person)
+    return {
+      access_token: tokens['AccessToken'],
+      id_token: tokens['IdToken'],
+      refresh_token: this.refreshTokenOf(found.person),
+      token_type: 'Bearer',
+      expires_in: this.accessTokenSeconds
     }
   }
 

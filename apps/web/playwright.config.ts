@@ -31,7 +31,7 @@ export default defineConfig({
       // The API and what it needs are built here, so that the command alone is enough on a fresh checkout
       command:
         'npm run build -w @quaerentor/kernel -w @quaerentor/contracts -w @quaerentor/modules -w @quaerentor/api && node ../api/test/e2e/support/backend.mjs',
-      env: { E2E_API_PORT: String(API_PORT) },
+      env: { E2E_API_PORT: String(API_PORT), E2E_SITE_URL: `http://localhost:${String(EDGE_PORT)}` },
       gracefulShutdown: { signal: 'SIGTERM', timeout: 60000 },
       ...server(API_PORT, '/api/ready')
     },

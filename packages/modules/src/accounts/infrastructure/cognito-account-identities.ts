@@ -3,12 +3,19 @@ import {
   ConfirmSignUpCommand,
   ForgotPasswordCommand,
   ResendConfirmationCodeCommand,
-  SignUpCommand
+  SignUpCommand,
+  UserLambdaValidationException
 } from '@aws-sdk/client-cognito-identity-provider'
 import type { AccountIdentities, NewAccount } from '../application/account-identities.js'
-import { IDENTITY_REFUSAL } from '../application/identity-provider.js'
+import { IDENTITY_REFUSAL, IdentityRefused } from '../application/identity-provider.js'
 import { CognitoCalls, RATE_LIMITS, type Refusals } from './cognito-calls.js'
 import type { CognitoSettings } from './cognito-settings.js'
+
+/**
+ * The pre-sign-up trigger's refusal of a password for an email that a Google account holds (deploy/terraform/identity/pre-sign-up, its
+ * `GOOGLE_HOLDS_THE_EMAIL`): the email has an account. Any other failure of the trigger is no answer.
+ */
+const HELD_BY_GOOGLE = /PreSignUp failed with error This email signs in with Google/
 
 const SIGN_UP: Refusals = new Map([
   ['UsernameExistsException', IDENTITY_REFUSAL.EmailTaken],
@@ -48,18 +55,25 @@ export class CognitoAccountIdentities implements AccountIdentities {
 
   signUp({ email, password, language }: NewAccount): Promise<void> {
     return this.calls.ask(async () => {
-      await this.calls.client.send(
-        new SignUpCommand({
-          ClientId: this.calls.clientId,
-          SecretHash: this.calls.secretHashOf(email),
-          Username: email,
-          Password: password,
-          UserAttributes: [
-            { Name: 'email', Value: email },
-            { Name: 'locale', Value: language }
-          ]
+      await this.calls.client
+        .send(
+          new SignUpCommand({
+            ClientId: this.calls.clientId,
+            SecretHash: this.calls.secretHashOf(email),
+            Username: email,
+            Password: password,
+            UserAttributes: [
+              { Name: 'email', Value: email },
+              { Name: 'locale', Value: language }
+            ]
+          })
+        )
+        .catch((error: unknown) => {
+          if (error instanceof UserLambdaValidationException && HELD_BY_GOOGLE.test(error.message)) {
+            throw new IdentityRefused(IDENTITY_REFUSAL.EmailTaken)
+          }
+          throw error
         })
-      )
     }, SIGN_UP)
   }
 

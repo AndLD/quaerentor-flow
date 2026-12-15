@@ -49,6 +49,7 @@ resource "aws_cognito_user_pool" "users" {
 
   lambda_config {
     custom_message = aws_lambda_function.custom_message.arn
+    pre_sign_up    = aws_lambda_function.pre_sign_up.arn
   }
 }
 
@@ -61,6 +62,14 @@ resource "aws_cognito_user_pool_client" "api" {
   explicit_auth_flows           = ["ALLOW_USER_PASSWORD_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"]
   prevent_user_existence_errors = "ENABLED"
   enable_token_revocation       = true
+
+  # A sign-in with Google comes back to the API with a code, which the API exchanges with the client's secret (task 12.12); the last
+  # scope lets the person's access token make the calls of the settings
+  allowed_oauth_flows_user_pool_client = local.google ? true : null
+  allowed_oauth_flows                  = local.google ? ["code"] : null
+  allowed_oauth_scopes                 = local.google ? ["openid", "email", "profile", "aws.cognito.signin.user.admin"] : null
+  callback_urls                        = local.google ? ["${var.site_url}/api/session/google/callback"] : null
+  supported_identity_providers         = local.google ? ["COGNITO", aws_cognito_identity_provider.google[0].provider_name] : null
 
   # The days of the refresh token are those of a session (packages/modules/src/accounts/domain/session.ts)
   access_token_validity  = 15

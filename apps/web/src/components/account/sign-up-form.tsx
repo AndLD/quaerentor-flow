@@ -12,11 +12,12 @@ import { useApiForm } from '@/lib/forms/use-api-form'
 import { useRememberedEmail } from '@/lib/remembered-email'
 import { AccountCard } from './account-card'
 import { FormFailure } from './form-failure'
+import { GoogleButton } from './google-button'
 import { SubmitButton } from './submit-button'
 import { TextField } from './text-field'
 
 /** Making an account; the code that confirms its email goes to the address, and the next page asks for it. */
-export function SignUpForm(): JSX.Element {
+export function SignUpForm({ google = false }: { google?: boolean }): JSX.Element {
   const t = useTranslations('SignUp')
   const fields = useTranslations('Fields')
   const language = useLocale()
@@ -46,6 +47,7 @@ export function SignUpForm(): JSX.Element {
         </p>
       }
     >
+      {google && <GoogleButton />}
       <form
         noValidate
         onSubmit={form.submit((element) => ({ ...valuesOf(element), language, acceptsTerms }))}

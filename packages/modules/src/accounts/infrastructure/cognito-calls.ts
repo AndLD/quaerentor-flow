@@ -69,6 +69,8 @@ export class CognitoCalls {
 }
 
 function failureOf(error: unknown, refusals: Refusals): IdentityRefused | IdentityUnavailable {
+  // A call that read Cognito's answer itself has said no already
+  if (error instanceof IdentityRefused) return error
   const refusal = error instanceof CognitoIdentityProviderServiceException ? refusals.get(error.name) : undefined
   return refusal === undefined ? new IdentityUnavailable(error) : new IdentityRefused(refusal)
 }

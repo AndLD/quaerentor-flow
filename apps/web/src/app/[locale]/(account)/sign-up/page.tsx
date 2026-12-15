@@ -2,10 +2,12 @@ import type { JSX } from 'react'
 import { SignUpClosed } from '@/components/account/sign-up-closed'
 import { SignUpForm } from '@/components/account/sign-up-form'
 import { leaveIfSignedIn } from '@/lib/session/guards'
+import { readSignInMethods } from '@/lib/session/sign-in-methods'
 import { isSignUpOpen } from '@/lib/session/sign-up-status'
 
 export default async function SignUpPage({ params }: { params: Promise<{ locale: string }> }): Promise<JSX.Element> {
   const { locale } = await params
   await leaveIfSignedIn(locale, null)
-  return (await isSignUpOpen()) ? <SignUpForm /> : <SignUpClosed />
+  const { google } = await readSignInMethods()
+  return (await isSignUpOpen()) ? <SignUpForm google={google} /> : <SignUpClosed />
 }

@@ -24,6 +24,10 @@ export const identityEnvironment = {
   COGNITO_CLIENT_SECRET: given,
   /** A stub of Cognito in place of AWS. */
   COGNITO_ENDPOINT: z.url().optional(),
+  /** The address of the pool's own pages, which a sign-in with Google passes through (task 12.12); none to have no such sign-in. */
+  COGNITO_DOMAIN: z.url().optional(),
+  /** The site's own address, which the pool sends a sign-in with Google back to; needed with `COGNITO_DOMAIN`. */
+  SITE_URL: z.url().optional(),
   /** The key of the sessions' tokens at rest (record 0008): 32 random bytes in base64url. */
   SESSIONS_KEY: given
 }

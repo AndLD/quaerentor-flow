@@ -24,8 +24,12 @@ export function sessionSecretOf({ headers }: CookieRequest): string | undefined 
 // No script reads it, and no other site sends it with a write. A browser keeps a secure cookie of http://localhost too (Safari does not)
 const ATTRIBUTES = 'Path=/; HttpOnly; Secure; SameSite=Lax'
 
+/** The header's value of a session's cookie. */
+export const sessionCookieOf = (secret: string, expiresAt: Date): string =>
+  `${SESSION_COOKIE}=${secret}; Expires=${expiresAt.toUTCString()}; ${ATTRIBUTES}`
+
 export function setSessionCookie(response: CookieResponse, secret: string, expiresAt: Date): void {
-  response.setHeader('set-cookie', `${SESSION_COOKIE}=${secret}; Expires=${expiresAt.toUTCString()}; ${ATTRIBUTES}`)
+  response.setHeader('set-cookie', sessionCookieOf(secret, expiresAt))
 }
 
 export function clearSessionCookie(response: CookieResponse): void {

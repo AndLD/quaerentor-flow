@@ -82,3 +82,77 @@ run "knows_two_environments" {
 
   expect_failures = [var.environment]
 }
+
+# Applied to the mock providers only, so that the ARNs they make up are known
+run "links_the_sign_ins_of_one_email" {
+  command = apply
+
+  assert {
+    condition     = one(aws_cognito_user_pool.users.lambda_config).pre_sign_up == aws_lambda_function.pre_sign_up.arn
+    error_message = "The pre-sign-up trigger links a sign-in with Google into the account of its email."
+  }
+
+  assert {
+    condition     = toset(jsondecode(aws_iam_role_policy.pre_sign_up.policy).Statement[1].Action) == toset(["cognito-idp:ListUsers", "cognito-idp:AdminLinkProviderForUser", "cognito-idp:AdminDeleteUser"])
+    error_message = "The trigger may find, link and drop users, and nothing else of the pool."
+  }
+}
+
+run "has_no_google_without_the_owners_client" {
+  command = plan
+
+  assert {
+    condition     = length(aws_cognito_identity_provider.google) == 0 && length(aws_cognito_user_pool_domain.users) == 0
+    error_message = "Without a client of Google there is no provider and no domain."
+  }
+
+  assert {
+    condition     = aws_cognito_user_pool_client.api.allowed_oauth_flows_user_pool_client != true && output.COGNITO_DOMAIN == null
+    error_message = "Without Google the client has no sign-in through the pool's pages, and the API gets no domain."
+  }
+}
+
+run "signs_in_with_google_by_the_owners_client" {
+  command = plan
+
+  variables {
+    google_client_id     = "the-client.apps.googleusercontent.com"
+    google_client_secret = "the-secret"
+    site_url             = "https://example.com"
+  }
+
+  assert {
+    condition     = aws_cognito_identity_provider.google[0].provider_details["authorize_scopes"] == "openid email profile"
+    error_message = "Only who the person is and their email are asked of Google."
+  }
+
+  assert {
+    condition     = aws_cognito_identity_provider.google[0].attribute_mapping["email_verified"] == "email_verified"
+    error_message = "Whether Google verified the email reaches the trigger."
+  }
+
+  assert {
+    condition     = contains(aws_cognito_user_pool_client.api.allowed_oauth_scopes, "aws.cognito.signin.user.admin")
+    error_message = "The access token of a Google sign-in makes the calls of the settings."
+  }
+
+  assert {
+    condition     = aws_cognito_user_pool_client.api.callback_urls == toset(["https://example.com/api/session/google/callback"]) && aws_cognito_user_pool_client.api.allowed_oauth_flows == toset(["code"])
+    error_message = "The pool sends a code back to the API's own address only."
+  }
+
+  assert {
+    condition     = output.COGNITO_DOMAIN == "https://quaerentor-development.auth.eu-central-1.amazoncognito.com"
+    error_message = "The API gets the address of the pool's pages."
+  }
+}
+
+run "needs_the_whole_client_of_google" {
+  command = plan
+
+  variables {
+    google_client_id = "the-client.apps.googleusercontent.com"
+  }
+
+  expect_failures = [var.google_client_secret, var.site_url]
+}

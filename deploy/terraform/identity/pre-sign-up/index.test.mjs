@@ -1,0 +1,186 @@
+import assert from 'node:assert/strict'
+import { createHash, randomBytes } from 'node:crypto'
+import { after, before, beforeEach, describe, test } from 'node:test'
+import { CognitoIdentityProviderClient } from '@aws-sdk/client-cognito-identity-provider'
+import { CognitoStub, googleIdOf } from '../../../../packages/modules/test/support/accounts/cognito-stub.ts'
+import { EMAIL_NOT_VERIFIED, GOOGLE_HOLDS_THE_EMAIL, preSignUpWith } from './index.mjs'
+
+/** A client that answers each command by its name, and remembers what it was sent. */
+const fakeClient = (users) => {
+  const sent = []
+  return {
+    sent,
+    send: async (command) => {
+      sent.push({ name: command.constructor.name, input: command.input })
+      return command.constructor.name === 'ListUsersCommand' ? { Users: users } : {}
+    }
+  }
+}
+
+const userOf = (Username, UserStatus, verified) => ({
+  Username,
+  UserStatus,
+  Attributes: [{ Name: 'email_verified', Value: String(verified) }]
+})
+
+const googleEvent = (email, verified = 'true') => ({
+  triggerSource: 'PreSignUp_ExternalProvider',
+  userPoolId: 'eu-central-1_Pool',
+  userName: 'google_1234567890',
+  request: { userAttributes: { email, email_verified: verified } },
+  response: {}
+})
+
+describe('the trigger alone', () => {
+  test("links a Google sign-in into the confirmed password account of its email, by Google's id", async () => {
+    const client = fakeClient([userOf('the-sub', 'CONFIRMED', true)])
+    await preSignUpWith(client)(googleEvent('a@example.com'))
+
+    assert.deepEqual(client.sent[0].input.Filter, 'email = "a@example.com"')
+    assert.deepEqual(client.sent[1], {
+      name: 'AdminLinkProviderForUserCommand',
+      input: {
+        UserPoolId: 'eu-central-1_Pool',
+        DestinationUser: { ProviderName: 'Cognito', ProviderAttributeValue: 'the-sub' },
+        SourceUser: {
+          ProviderName: 'Google',
+          ProviderAttributeName: 'Cognito_Subject',
+          ProviderAttributeValue: '1234567890'
+        }
+      }
+    })
+  })
+
+  test('never links an account whose email is not confirmed, and drops that waiting sign-up', async () => {
+    const client = fakeClient([userOf('the-sub', 'UNCONFIRMED', false)])
+    await preSignUpWith(client)(googleEvent('a@example.com'))
+
+    assert.deepEqual(
+      client.sent.map(({ name }) => name),
+      ['ListUsersCommand', 'AdminDeleteUserCommand']
+    )
+  })
+
+  test('refuses an email that Google has not verified, before it looks for anyone', async () => {
+    const client = fakeClient([userOf('the-sub', 'CONFIRMED', true)])
+    await assert.rejects(preSignUpWith(client)(googleEvent('a@example.com', 'false')), new RegExp(EMAIL_NOT_VERIFIED))
+    assert.equal(client.sent.length, 0)
+  })
+
+  test('quotes the email inside the filter', async () => {
+    const client = fakeClient([])
+    await preSignUpWith(client)(googleEvent('a"b\\c@example.com'))
+    assert.equal(client.sent[0].input.Filter, 'email = "a\\"b\\\\c@example.com"')
+  })
+
+  test('refuses a password for an email that a Google account holds, and lets any other through', async () => {
+    const signUp = { ...googleEvent('a@example.com'), triggerSource: 'PreSignUp_SignUp', userName: 'a@example.com' }
+    await assert.rejects(
+      preSignUpWith(fakeClient([userOf('Google_1', 'EXTERNAL_PROVIDER', true)]))(signUp),
+      new RegExp(GOOGLE_HOLDS_THE_EMAIL)
+    )
+    assert.equal(await preSignUpWith(fakeClient([]))(signUp), signUp)
+  })
+
+  test('leaves the other providers and the other sources alone', async () => {
+    const client = fakeClient([userOf('the-sub', 'CONFIRMED', true)])
+    await preSignUpWith(client)({ ...googleEvent('a@example.com'), userName: 'facebook_1' })
+    await preSignUpWith(client)({ ...googleEvent('a@example.com'), triggerSource: 'PreSignUp_AdminCreateUser' })
+    assert.equal(client.sent.length, 0)
+  })
+})
+
+describe('the linking, against the stub of Cognito', () => {
+  const CALLBACK = 'http://localhost/api/session/google/callback'
+  let stub
+
+  before(async () => {
+    stub = await new CognitoStub().start()
+    stub.callbackUrls.push(CALLBACK)
+    const client = new CognitoIdentityProviderClient({
+      region: 'eu-central-1',
+      endpoint: stub.url,
+      credentials: { accessKeyId: 'stub', secretAccessKey: 'stub' }
+    })
+    stub.preSignUp = preSignUpWith(client)
+  })
+
+  after(() => stub.stop())
+
+  beforeEach(() => {
+    stub.people.splice(0)
+  })
+
+  /** A sign-in with Google as the API makes it, through the pool's pages: the place it comes back to, with a code or an error. */
+  async function signInWithGoogle(email, verified = true) {
+    const verifier = randomBytes(32).toString('base64url')
+    const authorize = new URL('/oauth2/authorize', stub.url)
+    authorize.search = new URLSearchParams({
+      response_type: 'code',
+      client_id: stub.clientId,
+      redirect_uri: CALLBACK,
+      identity_provider: 'Google',
+      scope: 'openid email profile aws.cognito.signin.user.admin',
+      state: 'the-state',
+      code_challenge: createHash('sha256').update(verifier).digest('base64url'),
+      code_challenge_method: 'S256'
+    }).toString()
+    const page = await (await fetch(authorize)).text()
+    const request = /name="request" value="([^"]+)"/.exec(page)[1]
+    const chosen = await fetch(new URL('/stub-google', stub.url), {
+      method: 'POST',
+      body: new URLSearchParams({ request, email, ...(verified && { verified: 'on' }) }),
+      redirect: 'manual'
+    })
+    const back = new URL(chosen.headers.get('location'))
+    const code = back.searchParams.get('code')
+    if (code === null) return { error: back.searchParams.get('error_description') }
+    const tokens = await fetch(new URL('/oauth2/token', stub.url), {
+      method: 'POST',
+      headers: { authorization: `Basic ${Buffer.from(`${stub.clientId}:${stub.clientSecret}`).toString('base64')}` },
+      body: new URLSearchParams({
+        grant_type: 'authorization_code',
+        code,
+        redirect_uri: CALLBACK,
+        code_verifier: verifier
+      })
+    })
+    const { id_token: idToken } = await tokens.json()
+    return { sub: JSON.parse(Buffer.from(idToken.split('.')[1], 'base64url').toString()).sub }
+  }
+
+  test('a new Google user is a user of their own', async () => {
+    const { sub } = await signInWithGoogle('new@example.com')
+
+    assert.equal(stub.people.length, 1)
+    assert.equal(stub.people[0].sub, sub)
+    assert.equal(stub.people[0].googleId, googleIdOf('new@example.com'))
+  })
+
+  test('a Google sign-in for an existing password user is that user, from the second try that the API makes', async () => {
+    const own = stub.add({ email: 'both@example.com' })
+
+    assert.match((await signInWithGoogle('Both@example.com')).error, /Already found an entry for username Google_/)
+    assert.equal((await signInWithGoogle('both@example.com')).sub, own.sub)
+    assert.equal(stub.people.length, 1)
+    assert.deepEqual(own.linkedGoogleIds, [googleIdOf('both@example.com')])
+  })
+
+  test('an unconfirmed email is not linked: the waiting sign-up gives way to the Google account', async () => {
+    const waiting = stub.add({ email: 'waits@example.com', confirmed: false })
+    const { sub } = await signInWithGoogle('waits@example.com')
+
+    assert.notEqual(sub, waiting.sub)
+    assert.deepEqual(waiting.linkedGoogleIds, [])
+    assert.deepEqual(
+      stub.people.map(({ sub: known }) => known),
+      [sub]
+    )
+  })
+
+  test('an email that Google has not verified signs no one in', async () => {
+    stub.add({ email: 'claimed@example.com' })
+    assert.match((await signInWithGoogle('claimed@example.com', false)).error, new RegExp(EMAIL_NOT_VERIFIED))
+    assert.equal(stub.people.length, 1)
+  })
+})
