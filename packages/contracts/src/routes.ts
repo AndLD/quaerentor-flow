@@ -26,6 +26,7 @@ import {
   sentSchema,
   signUpSchema
 } from './accounts/registration.js'
+import { postPreviewRequestSchema, postPreviewSchema } from './bots/post-preview.js'
 import { botListSchema, botNameSchema, botSchema, createBotSchema, deletedSchema, updateBotSchema } from './bots/bot.js'
 import {
   apiKeyListSchema,
@@ -381,6 +382,15 @@ export const API_ROUTES = {
       'Saves a new version of a bot over the version given, and its name when one is given; 409 when that version is not the latest; 403 topic_limit, fixed_item_limit or retention_limit when the plan refuses it',
     body: updateBotSchema,
     response: botSchema
+  },
+  previewPost: {
+    method: 'post',
+    path: '/post-previews',
+    operationId: 'previewPost',
+    summary:
+      'The messages a channel would get of a post with sample items, written by a template that need not be saved; 400 when a line is too long for a message',
+    body: postPreviewRequestSchema,
+    response: postPreviewSchema
   },
   renameBot: {
     method: 'patch',

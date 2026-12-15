@@ -17,7 +17,8 @@ import { postTemplateSchema } from './template-schema.js'
 
 const words = z.array(text).min(1, 'must hold at least one word')
 
-const topicSchema = z
+/** A topic of a bot, as its posts show it. */
+export const topicSchema = z
   .strictObject({
     id,
     name: text,
@@ -84,7 +85,7 @@ export function isTimeZone(name: string): boolean {
   }
 }
 
-const timeZoneSchema = z.string().refine(isTimeZone, 'must be a time zone such as Europe/Kyiv')
+export const timeZoneSchema = z.string().refine(isTimeZone, 'must be a time zone such as Europe/Kyiv')
 
 /** A Telegram channel: its @username or its id, -100 and digits. */
 const CHANNEL = /^(@[A-Za-z][A-Za-z0-9_]{4,31}|-100\d{5,})$/

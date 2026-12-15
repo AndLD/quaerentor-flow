@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { INestApplication } from '@nestjs/common'
-import { apiErrorSchema, botListSchema, botSchema, type Bot } from '@quaerentor/contracts'
+import { apiErrorSchema, botListSchema, botSchema, postPreviewSchema, type Bot } from '@quaerentor/contracts'
 import type { Clock } from '@quaerentor/kernel'
 import type { Database } from '@quaerentor/modules/database'
 import { createApp } from '../../src/create-app.js'
@@ -120,6 +120,26 @@ describe("the API's bots", () => {
     // An editor's save gives no name: the bot keeps the one it has
     const edited = await call(ANN, 'PUT', `/bots/${bot.id}`, { version: 2, configuration: changed })
     expect(botSchema.parse(edited.body)).toMatchObject({ name: 'Renamed', version: 3 })
+  })
+
+  it('previews a post of a template that is not saved, for a signed-in user only', async () => {
+    const { language, timeZone, topics, destinations } = (await create(ANN)).configuration
+    const template = destinations[0]?.template
+    const body = { language, timeZone, topics, template }
+
+    const preview = await call(ANN, 'POST', '/post-previews', body)
+    expect(preview.status).toBe(200)
+    expect(postPreviewSchema.parse(preview.body).messages[0]).toMatchObject({
+      kind: 'text',
+      body: expect.stringContaining('ГОЛОВНЕ ЗА') as string
+    })
+
+    const long = { ...template, header: { text: 'x'.repeat(5000), style: 'plain' } }
+    const refused = await call(ANN, 'POST', '/post-previews', { ...body, template: long })
+    expect(refused.status).toBe(400)
+    expect(apiErrorSchema.parse(refused.body).code).toBe('validation_failed')
+    expect((await call(ANN, 'POST', '/post-previews', { ...body, template: {} })).status).toBe(400)
+    expect((await call(null, 'POST', '/post-previews', body)).status).toBe(401)
   })
 
   it('renames a bot without a new version, and tells it in the list', async () => {

@@ -6,18 +6,21 @@ import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, TELEGRAM_API_URL } from '../nest/index.js'
 import { RUNS, type Runs, RunsModule, RunsRunnerModule } from '../runs/index.js'
 import { WRITINGS, type Writings, WritingModule } from '../writing/index.js'
+import { POST_PREVIEWS, PostPreviews } from './application/post-previews.js'
 import { PUBLICATIONS, Publications } from './application/publications.js'
 import { PUBLISHING_STAGE, PublishingStage } from './application/publishing-stage.js'
 import { PrismaDeliveryRepository } from './infrastructure/prisma-delivery-repository.js'
 import { TelegramPublisher } from './infrastructure/telegram-publisher.js'
+import { PostPreviewsController } from './interfaces/post-previews.controller.js'
 import { PublicationsController } from './interfaces/publications.controller.js'
 import { PublishingStageConsumer } from './interfaces/publishing-stage.consumer.js'
 
 /** The API's part of the publishing: a user's resend and take-down, and the schedule of the retention. */
 @Module({
   imports: [AccountsModule, RunsModule],
-  controllers: [PublicationsController],
+  controllers: [PublicationsController, PostPreviewsController],
   providers: [
+    { provide: POST_PREVIEWS, useFactory: (clock: Clock) => new PostPreviews(clock), inject: [CLOCK] },
     {
       provide: PUBLICATIONS,
       useFactory: (runs: Runs, queue: JobQueue, clock: Clock) => new Publications(runs, queue, clock),
