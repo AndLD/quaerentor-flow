@@ -3,7 +3,7 @@ import { ConfigurationError } from '@quaerentor/kernel'
 import { z } from 'zod'
 import { createFileStorage, createIdentity, fileStorageEnvironment } from '../../src/accounts/index.js'
 import { AccountSettings, type Caller } from '../../src/accounts/application/account-settings.js'
-import { type AccessTokens, SessionEnded } from '../../src/accounts/application/access-tokens.js'
+import { type AccessTokens, type SessionEnding, SessionEnded } from '../../src/accounts/application/access-tokens.js'
 import { FileStorageUnavailable } from '../../src/accounts/application/file-storage.js'
 import {
   IDENTITY_REFUSAL,
@@ -49,6 +49,7 @@ function settingsOf(user: User = ann): {
   files: MemoryFiles
   identity: FakeOwnIdentity
   warnings: string[]
+  ended: string[]
   caller: Caller
   endSession: () => void
 } {
@@ -57,13 +58,21 @@ function settingsOf(user: User = ann): {
   const identity = new FakeOwnIdentity()
   const warnings: string[] = []
   let token: string | null = 'access-1'
-  const sessions: AccessTokens = { accessTokenOf: (secret) => Promise.resolve(secret === undefined ? null : token) }
+  const ended: string[] = []
+  const sessions: AccessTokens & Pick<SessionEnding, 'endOthers'> = {
+    accessTokenOf: (secret) => Promise.resolve(secret === undefined ? null : token),
+    endOthers: (_secret, userId) => {
+      ended.push(userId)
+      return Promise.resolve({ ended: 1, unrevoked: 0 })
+    }
+  }
   return {
     settings: new AccountSettings(users, sessions, identity, files, { warn: (message) => void warnings.push(message) }),
     users,
     files,
     identity,
     warnings,
+    ended,
     caller: { user, secret: 'the-cookie' },
     endSession: () => {
       token = null
@@ -144,10 +153,11 @@ describe("the user's settings", () => {
     ])
   })
 
-  it('change the password at the provider and keep nothing of it', async () => {
-    const { settings, caller, identity, users } = settingsOf()
+  it('change the password at the provider, end the other sessions, and keep nothing of it', async () => {
+    const { settings, caller, identity, users, ended } = settingsOf()
 
-    await settings.changePassword(caller, 'the old one', 'the new one')
+    expect(await settings.changePassword(caller, 'the old one', 'the new one')).toEqual({ ended: 1, unrevoked: 0 })
+    expect(ended).toEqual([caller.user.id])
 
     expect(identity.calls).toEqual(['changePassword access-1 the old one the new one'])
     expect(JSON.stringify([...users.rows.values()])).not.toMatch(/the old one|the new one/)

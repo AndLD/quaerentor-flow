@@ -3,7 +3,7 @@ import { SecretRefused, type Clock, type SecretCipher, type SecretPlace } from '
 import { deviceName, isLastUseStale, sessionEnd } from '../domain/session.js'
 import type { User } from '../domain/user.js'
 import type { AccessTokenVerifier } from './access-token-verifier.js'
-import type { AccessTokens } from './access-tokens.js'
+import type { AccessTokens, EndedSessions, SessionEnding } from './access-tokens.js'
 import type { AccountIdentities } from './account-identities.js'
 import type { FederatedSignIn } from './federated-identity.js'
 import { type Identification, IDENTITY_REFUSAL, IdentityRefused, type IdentityProvider } from './identity-provider.js'
@@ -33,6 +33,16 @@ export interface Identity {
 /** What the sessions need of the identity: the flows of sign-up and of the password are not theirs. */
 export type SessionIdentity = Pick<Identity, 'provider' | 'verifier' | 'cipher'>
 
+/** A session of a user as their settings list it (task 12.17). */
+export interface ActiveSession {
+  readonly id: string
+  readonly device: string
+  readonly createdAt: Date
+  readonly lastUsedAt: Date
+  /** Whether it is the session of the request that asks. */
+  readonly current: boolean
+}
+
 /** A session just opened: the secret its cookie holds, told once and kept only as a digest. */
 export interface OpenedSession {
   readonly secret: string
@@ -53,7 +63,7 @@ const placeOf = (sessionId: string, field: TokenField): SecretPlace => ({ table:
  * encrypted. A request is let through while its session is there and the provider's access token proves its user; an expired one is
  * refreshed on the way.
  */
-export class Sessions implements AccessTokens {
+export class Sessions implements AccessTokens, SessionEnding {
   constructor(
     private readonly identity: SessionIdentity,
     private readonly users: UserRepository,
@@ -115,6 +125,53 @@ export class Sessions implements AccessTokens {
     await this.sessions.end(found.session.id)
     const refreshToken = this.unseal(found.session, 'refresh_token')
     if (refreshToken !== null) await this.identity.provider.revoke(refreshToken)
+  }
+
+  /** The sessions of the request's user that have not ended, the request's own marked. */
+  async list(secret: string | undefined, userId: string): Promise<ActiveSession[]> {
+    const current = await this.find(secret)
+    const sessions = await this.sessions.listOf(userId, this.clock.now())
+    return sessions.map(({ id, device, createdAt, lastUsedAt }) => ({
+      id,
+      device,
+      createdAt,
+      lastUsedAt,
+      current: id === current?.session.id
+    }))
+  }
+
+  /** Ends sessions of a user here and then their tokens at the provider: those of `ids`, or every one. */
+  async end(userId: string, ids?: readonly string[]): Promise<EndedSessions> {
+    return this.revoked(await this.sessions.endOf(userId, ids))
+  }
+
+  /** Ends every session of a user but the request's own: after the password is changed (task 12.17). */
+  async endOthers(secret: string | undefined, userId: string): Promise<EndedSessions> {
+    const current = await this.find(secret)
+    const others = (await this.sessions.listOf(userId, this.clock.now()))
+      .map(({ id }) => id)
+      .filter((id) => id !== current?.session.id)
+    return others.length === 0 ? { ended: 0, unrevoked: 0 } : this.end(userId, others)
+  }
+
+  /** Ends every session of the account of an email: after its password is reset, whoever held them (task 12.17). */
+  async endOfEmail(email: string): Promise<EndedSessions> {
+    return this.revoked(await this.sessions.endOfEmail(email))
+  }
+
+  /** Revokes the refresh tokens of sessions ended here, each on its own, and counts those the provider did not take. */
+  private async revoked(ended: readonly StoredSession[]): Promise<EndedSessions> {
+    const outcomes = await Promise.all(
+      ended.map(async (session) => {
+        const refreshToken = this.unseal(session, 'refresh_token')
+        if (refreshToken === null) return true
+        return this.identity.provider.revoke(refreshToken).then(
+          () => true,
+          () => false
+        )
+      })
+    )
+    return { ended: ended.length, unrevoked: outcomes.filter((revoked) => !revoked).length }
   }
 
   private find(secret: string | undefined): Promise<SessionOfUser | null> {

@@ -28,4 +28,10 @@ export interface SessionRepository {
   /** Writes the last use, and the new records of the tokens when they were refreshed; a session ended meanwhile stays ended. */
   touch(id: string, change: Partial<Pick<StoredSession, 'accessToken' | 'refreshToken' | 'lastUsedAt'>>): Promise<void>
   end(id: string): Promise<void>
+  /** The sessions of a user that have not ended, the last used first. */
+  listOf(userId: string, now: Date): Promise<StoredSession[]>
+  /** Ends the sessions of a user, those of `ids` or, without them, every one, and gives the ones it ended. */
+  endOf(userId: string, ids?: readonly string[]): Promise<StoredSession[]>
+  /** Ends the sessions of the user whose record has this email, and gives the ones it ended. */
+  endOfEmail(email: string): Promise<StoredSession[]>
 }

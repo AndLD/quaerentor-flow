@@ -1,6 +1,7 @@
 import type { z } from 'zod'
 import { accountSchema, signedOutSchema, signInSchema, signUpStatusSchema } from './accounts/account.js'
 import { signInMethodsSchema } from './accounts/federation.js'
+import { activeSessionsSchema } from './accounts/security.js'
 import {
   avatarSchema,
   AVATAR_CONTENT_TYPE,
@@ -113,7 +114,7 @@ export const API_ROUTES = {
     path: '/password/reset',
     operationId: 'resetPassword',
     summary:
-      'Sets a new password with the code of the reset; 422 code_refused or password_refused, 429 too_many_attempts, 503 identity_unavailable',
+      'Sets a new password with the code of the reset, and ends every session of the account; 422 code_refused or password_refused, 429 too_many_attempts, 503 identity_unavailable',
     body: resetPasswordSchema,
     response: changedSchema
   },
@@ -191,12 +192,35 @@ export const API_ROUTES = {
     body: confirmEmailChangeSchema,
     response: accountSchema
   },
+  listSessions: {
+    method: 'get',
+    path: '/account/sessions',
+    operationId: 'listSessions',
+    summary: "The signed-in user's sessions that have not ended, the last used first, the request's own marked",
+    response: activeSessionsSchema
+  },
+  endSession: {
+    method: 'delete',
+    path: '/account/sessions/{sessionId}',
+    operationId: 'endSession',
+    summary:
+      "Signs one session of the signed-in user out, its tokens revoked; the request's own clears its cookie too; 404 for a session that is not the user's",
+    response: signedOutSchema
+  },
+  endAllSessions: {
+    method: 'delete',
+    path: '/account/sessions',
+    operationId: 'endAllSessions',
+    summary:
+      "Signs every session of the signed-in user out, this one too, their tokens revoked, and clears the session's cookie",
+    response: signedOutSchema
+  },
   changePassword: {
     method: 'post',
     path: '/account/password',
     operationId: 'changePassword',
     summary:
-      'Changes the password of the signed-in user; 422 current_password_refused or password_refused, 429 too_many_attempts, 503 identity_unavailable',
+      "Changes the password of the signed-in user, and ends the account's other sessions; 422 current_password_refused or password_refused, 429 too_many_attempts, 503 identity_unavailable",
     body: changePasswordSchema,
     response: changedSchema
   },

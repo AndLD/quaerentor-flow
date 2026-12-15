@@ -19,6 +19,7 @@ import { ApiKeysController } from './interfaces/api-keys.controller.js'
 import { CredentialsController } from './interfaces/credentials.controller.js'
 import { FilesController } from './interfaces/files.controller.js'
 import { GoogleSignInController } from './interfaces/google-sign-in.controller.js'
+import { SecurityController } from './interfaces/security.controller.js'
 import { SessionController } from './interfaces/session.controller.js'
 import { SignedIn } from './interfaces/signed-in.guard.js'
 
@@ -32,6 +33,7 @@ export const IDENTITY = Symbol('Identity')
     GoogleSignInController,
     CredentialsController,
     AccountController,
+    SecurityController,
     FilesController,
     ApiKeysController
   ],
@@ -60,8 +62,9 @@ export const IDENTITY = Symbol('Identity')
     },
     {
       provide: ACCOUNT_CREDENTIALS,
-      useFactory: (identity: Identity, gate: SignUpGate) => new AccountCredentials(identity.accounts, gate),
-      inject: [IDENTITY, SIGN_UP_GATE]
+      useFactory: (identity: Identity, gate: SignUpGate, sessions: Sessions) =>
+        new AccountCredentials(identity.accounts, gate, sessions),
+      inject: [IDENTITY, SIGN_UP_GATE, SESSIONS]
     },
     {
       provide: ACCOUNT_SETTINGS,

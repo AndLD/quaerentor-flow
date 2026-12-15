@@ -12,6 +12,12 @@ export {
   type SignIn
 } from './accounts/account.js'
 export { GOOGLE_SIGN_IN_FAILED, signInMethodsSchema, type SignInMethods } from './accounts/federation.js'
+export {
+  activeSessionSchema,
+  activeSessionsSchema,
+  type ActiveSession,
+  type ActiveSessions
+} from './accounts/security.js'
 export { CODE_LENGTH, confirmationCodeSchema, emailSchema } from './accounts/fields.js'
 export { LONGEST_PASSWORD, MIN_PASSWORD_LENGTH, newPasswordSchema } from './accounts/password.js'
 export {

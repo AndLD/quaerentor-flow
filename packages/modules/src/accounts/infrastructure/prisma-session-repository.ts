@@ -31,4 +31,29 @@ export class PrismaSessionRepository implements SessionRepository {
   async end(id: string): Promise<void> {
     await this.database.session.deleteMany({ where: { id } })
   }
+
+  listOf(userId: string, now: Date): Promise<StoredSession[]> {
+    return this.database.session.findMany({
+      where: { userId, expiresAt: { gt: now } },
+      orderBy: { lastUsedAt: 'desc' }
+    })
+  }
+
+  async endOf(userId: string, ids?: readonly string[]): Promise<StoredSession[]> {
+    const where = { userId, ...(ids !== undefined && { id: { in: [...ids] } }) }
+    return this.database.$transaction(async (transaction) => {
+      const ended = await transaction.session.findMany({ where })
+      await transaction.session.deleteMany({ where: { id: { in: ended.map(({ id }) => id) } } })
+      return ended
+    })
+  }
+
+  async endOfEmail(email: string): Promise<StoredSession[]> {
+    const users = await this.database.user.findMany({
+      where: { email: { equals: email, mode: 'insensitive' } },
+      select: { id: true }
+    })
+    const ended = await Promise.all(users.map(({ id }) => this.endOf(id)))
+    return ended.flat()
+  }
 }

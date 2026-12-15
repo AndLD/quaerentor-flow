@@ -118,4 +118,25 @@ describe('the repositories of the users and their sessions', () => {
     await database.user.delete({ where: { id: ann.id } })
     expect(await left()).toEqual(['digest-03'])
   })
+
+  it("lists a user's sessions that have not ended, and ends some, all, or all of an email's account", async () => {
+    const ann = await ensured(ANN, at)
+    const bob = await ensured({ ...ANN, subject: 'bob', email: 'bob@example.com' }, at)
+    await sessions.open(session('11', ann.id))
+    await sessions.open({ ...session('12', ann.id), lastUsedAt: later })
+    await sessions.open(session('13', ann.id))
+    await sessions.open(session('14', bob.id))
+    const ids = async (userId: string): Promise<string[]> =>
+      (await sessions.listOf(userId, at)).map(({ id }) => id.slice(-2))
+
+    expect(await ids(ann.id)).toEqual(['12', '11', '13'])
+    expect(await sessions.listOf(ann.id, later)).toEqual([])
+    expect(
+      (await sessions.endOf(ann.id, [session('11', ann.id).id, session('14', bob.id).id])).map(({ id }) => id.slice(-2))
+    ).toEqual(['11'])
+    expect(await ids(bob.id)).toEqual(['14'])
+    expect((await sessions.endOfEmail('ANN@example.com')).map(({ id }) => id.slice(-2)).sort()).toEqual(['12', '13'])
+    expect(await sessions.endOf(bob.id)).toHaveLength(1)
+    expect(await database.session.count()).toBe(0)
+  })
 })

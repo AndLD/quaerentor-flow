@@ -107,14 +107,22 @@ describe('the gate of the sign-up', () => {
   it('refuses a sign-up while the sign-up is closed, before the provider is asked', async () => {
     const signUp = jest.fn(() => Promise.resolve())
     const identities = { signUp } as unknown as AccountIdentities
-    const closed = new AccountCredentials(identities, { isOpen: () => Promise.resolve(false) })
+    const closed = new AccountCredentials(
+      identities,
+      { isOpen: () => Promise.resolve(false) },
+      { endOfEmail: () => Promise.resolve({ ended: 0, unrevoked: 0 }) }
+    )
 
     expect(await closed.isSignUpOpen()).toBe(false)
     await expect(closed.signUp({ email: 'a@example.com', password: 'p', language: 'en' })).rejects.toMatchObject({
       reason: 'sign_up_closed'
     })
     expect(signUp).not.toHaveBeenCalled()
-    await new AccountCredentials(identities, { isOpen: () => Promise.resolve(true) }).signUp({
+    await new AccountCredentials(
+      identities,
+      { isOpen: () => Promise.resolve(true) },
+      { endOfEmail: () => Promise.resolve({ ended: 0, unrevoked: 0 }) }
+    ).signUp({
       email: 'a@example.com',
       password: 'p',
       language: 'en'

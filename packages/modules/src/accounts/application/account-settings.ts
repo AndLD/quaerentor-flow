@@ -2,7 +2,7 @@ import { AVATAR_CONTENT_TYPE, type UpdateAccount } from '@quaerentor/contracts'
 import { randomUUID } from 'node:crypto'
 import { avatarBytesOf, avatarKeyOf, avatarKeyOfName } from './avatar.js'
 import type { User } from '../domain/user.js'
-import { type AccessTokens, SessionEnded } from './access-tokens.js'
+import { type AccessTokens, type EndedSessions, SessionEnded, type SessionEnding } from './access-tokens.js'
 import type { FileStorage } from './file-storage.js'
 import type { OwnIdentity } from './own-identity.js'
 import type { UserRepository } from './user-repository.js'
@@ -30,7 +30,7 @@ export interface Caller {
 export class AccountSettings {
   constructor(
     private readonly users: UserRepository,
-    private readonly sessions: AccessTokens,
+    private readonly sessions: AccessTokens & Pick<SessionEnding, 'endOthers'>,
     private readonly identity: OwnIdentity,
     private readonly files: FileStorage,
     private readonly warnings: Warnings
@@ -58,8 +58,10 @@ export class AccountSettings {
     return this.users.change(user.id, { email })
   }
 
-  async changePassword({ secret }: Caller, currentPassword: string, newPassword: string): Promise<void> {
+  /** Changes the password, and then ends every other session of the account, which the provider does not do (task 12.17). */
+  async changePassword({ user, secret }: Caller, currentPassword: string, newPassword: string): Promise<EndedSessions> {
     await this.identity.changePassword(await this.tokenOf(secret), currentPassword, newPassword)
+    return this.sessions.endOthers(secret, user.id)
   }
 
   /** Keeps the picture under a new key, writes the key, and then deletes the file of the avatar before; a new key each time, so a cache never shows the old one. */

@@ -89,7 +89,18 @@ function signInOf(cipher: SessionCipher = new SymmetricSecretCipher('k'.repeat(4
       if (row !== undefined) rows.set(id, { ...row, ...change })
       return Promise.resolve()
     },
-    end: (id) => Promise.resolve(void rows.delete(id))
+    end: (id) => Promise.resolve(void rows.delete(id)),
+    listOf: (_userId, at) =>
+      Promise.resolve(
+        [...rows.values()].filter(({ expiresAt }) => expiresAt > at).sort((a, b) => +b.lastUsedAt - +a.lastUsedAt)
+      ),
+    endOf: (_userId, ids) => {
+      const ended = [...rows.values()].filter(({ id }) => ids === undefined || ids.includes(id))
+      for (const { id } of ended) rows.delete(id)
+      return Promise.resolve(ended)
+    },
+    endOfEmail: (email) =>
+      repository.endOf(email === ann.email ? ann.id : 'nobody', email === ann.email ? undefined : [])
   }
   const provider = new FakeProvider()
   // The next verdicts in order; the last one stays
@@ -275,6 +286,45 @@ function contextOf(headers: Record<string, string | string[]>): {
   } as unknown as ExecutionContext
   return { context, request }
 }
+
+describe('the sessions of a user (task 12.17)', () => {
+  it("are listed with the request's own marked, the last used first", async () => {
+    const { sessions, pass } = signInOf()
+    const first = await sessions.signIn(person.email, 'password', 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0')
+    pass(60_000)
+    const second = await sessions.signIn(person.email, 'password', undefined)
+
+    const listed = await sessions.list(first.secret, ann.id)
+    expect(listed.map(({ current }) => current)).toEqual([false, true])
+    expect(listed[1]?.device).toContain('Firefox')
+    expect((await sessions.list(second.secret, ann.id)).map(({ current }) => current)).toEqual([true, false])
+  })
+
+  it('end one, the others, or every one, each refresh token revoked, and count those the provider did not take', async () => {
+    const { sessions, rows, provider } = signInOf()
+    const opened = await Promise.all([1, 2, 3].map(() => sessions.signIn(person.email, 'password', undefined)))
+    const [mine, other] = [...rows.keys()]
+
+    expect(await sessions.end(ann.id, [other ?? ''])).toEqual({ ended: 1, unrevoked: 0 })
+    provider.failure = new IdentityUnavailable('a timeout')
+    // The first opened is the first kept: it stays, and the third goes, its provider not answering
+    expect(await sessions.endOthers(opened[0]?.secret, ann.id)).toEqual({ ended: 1, unrevoked: 1 })
+    expect([...rows.keys()]).toEqual([mine])
+    expect(await sessions.endOthers(opened[0]?.secret, ann.id)).toEqual({ ended: 0, unrevoked: 0 })
+    expect(await sessions.end(ann.id)).toEqual({ ended: 1, unrevoked: 0 })
+    expect(rows.size).toBe(0)
+    expect(provider.revoked).toHaveLength(3)
+  })
+
+  it('end every one of the account of an email, after a reset of its password', async () => {
+    const { sessions, rows } = signInOf()
+    await sessions.signIn(person.email, 'password', undefined)
+
+    expect(await sessions.endOfEmail('someone@example.com')).toEqual({ ended: 0, unrevoked: 0 })
+    expect(await sessions.endOfEmail(ann.email ?? '')).toEqual({ ended: 1, unrevoked: 0 })
+    expect(rows.size).toBe(0)
+  })
+})
 
 describe('the guard of the signed-in routes', () => {
   it("reads the session's cookie among the others, and nothing else", () => {
