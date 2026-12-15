@@ -53,6 +53,10 @@ describe('the routes of the account and of its password', () => {
     identities.taken.length = 0
   })
 
+  it('tell whether a new person may sign up', async () => {
+    expect(await controller.signUpStatus()).toEqual({ open: true })
+  })
+
   it('answer each call as the contract says, and hand the provider what the person gave', async () => {
     expect(await controller.signUp({ email, password: 'secret-pass', language: 'en', acceptsTerms: true })).toEqual({
       sent: true
