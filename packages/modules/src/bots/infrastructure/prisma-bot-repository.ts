@@ -10,7 +10,13 @@ import { DEFAULT_RUNNER_GROUP } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
 import type { BotRepository } from '../application/bot-repository.js'
 import type { ScheduledBot } from '../application/bot-schedules.js'
-import { BOT_FAILURE, type BotFailure, type BotSummary, type StoredBot } from '../application/stored-bot.js'
+import {
+  BOT_FAILURE,
+  type BotFailure,
+  type BotSummary,
+  type ListedBot,
+  type StoredBot
+} from '../application/stored-bot.js'
 import { nextVersion } from '../domain/bot-version.js'
 
 interface BotRow {
@@ -70,9 +76,19 @@ export class PrismaBotRepository implements BotRepository {
     })
   }
 
-  async list(userId: string): Promise<BotSummary[]> {
-    const rows = await this.database.bot.findMany({ where: { userId, deletedAt: null }, orderBy: { createdAt: 'asc' } })
-    return rows.map(summaryOf)
+  async list(userId: string): Promise<ListedBot[]> {
+    const rows = await this.database.bot.findMany({
+      where: { userId, deletedAt: null },
+      orderBy: { createdAt: 'asc' },
+      // The newest version is the bot's own: its schedule is what the list's next runs are read from
+      include: { versions: { orderBy: { version: 'desc' }, take: 1, select: { configuration: true } } }
+    })
+    return rows.flatMap((row) =>
+      row.versions.map(({ configuration }) => {
+        const { schedule, timeZone } = botConfigurationSchema.parse(configuration)
+        return { ...summaryOf(row), times: schedule.times, timeZone }
+      })
+    )
   }
 
   async find(userId: string, botId: string): Promise<StoredBot | null> {
@@ -120,6 +136,14 @@ export class PrismaBotRepository implements BotRepository {
       })
       return storedBotOf(row, change.configuration, row.secrets)
     })
+  }
+
+  async rename(userId: string, botId: string, name: string, at: Date): Promise<StoredBot | null> {
+    const { count } = await this.database.bot.updateMany({
+      where: { id: botId, userId, deletedAt: null },
+      data: { name, updatedAt: at }
+    })
+    return count === 0 ? null : this.find(userId, botId)
   }
 
   async delete(userId: string, botId: string, at: Date): Promise<boolean> {

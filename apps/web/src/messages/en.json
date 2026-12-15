@@ -19,7 +19,8 @@
     "title": "Cabinet",
     "overview": "Overview",
     "empty": "Your bots will appear here.",
-    "settings": "Settings"
+    "settings": "Settings",
+    "bots": "Bots"
   },
   "Limits": {
     "title": "Your plan: {plan}",
@@ -86,7 +87,14 @@
     "network": "The service cannot be reached. Check your connection and try again.",
     "currentPasswordRefused": "The current password is wrong.",
     "imageRefused": "This picture cannot be used. Choose another one.",
-    "filesUnavailable": "Photos cannot be saved or shown now. Try again a little later."
+    "filesUnavailable": "Photos cannot be saved or shown now. Try again a little later.",
+    "runLimit": "The runs of the last 24 hours are used up. Try again when some are free.",
+    "runInProgress": "This bot is running already. Wait for the run to end.",
+    "botPaused": "This bot is paused. Resume it first.",
+    "botLimit": "Your plan allows no more bots.",
+    "topicLimit": "Your plan allows fewer topics in a bot.",
+    "fixedItemLimit": "Your plan allows fewer fixed items in a bot.",
+    "retentionLimit": "Your plan allows a shorter retention period."
   },
   "SignIn": {
     "title": "Sign in",
@@ -164,6 +172,81 @@
       "language": "Language",
       "timeZone": "Time zone"
     }
+  },
+  "Bots": {
+    "title": "Bots",
+    "yourBots": "Your bots",
+    "empty": "You have no bots yet. Make the first one below.",
+    "used": "Bots used: {used} of {limit}",
+    "back": "All bots",
+    "state": {
+      "active": "Active",
+      "paused": "Paused"
+    },
+    "pausedBy": {
+      "user": "Paused by you",
+      "failures": "Paused after its scheduled runs kept failing"
+    },
+    "stateLabel": "State",
+    "nextRun": "Next run",
+    "noNextRun": "None while it is paused",
+    "lastRun": "Last result",
+    "noRuns": "No runs yet",
+    "runState": {
+      "queued": "Waiting to start",
+      "searching": "Searching",
+      "writing": "Writing the post",
+      "publishing": "Publishing",
+      "published": "Published",
+      "rejected": "Nothing worth a post was found",
+      "not_delivered": "The post reached no channel",
+      "failed": "Failed",
+      "cleared": "Cleared",
+      "skipped": "Skipped"
+    },
+    "limit": "Your plan allows at most {limit, plural, one {# bot} other {# bots}}. Delete a bot to make a new one.",
+    "new": {
+      "title": "New bot",
+      "lead": "It starts with a simple setup: one topic, one run a day at 09:00 and Google News as its source.",
+      "name": "Name",
+      "topic": "What should it follow?",
+      "topicHint": "A subject, a person or a place, in a few words.",
+      "create": "Create the bot",
+      "creating": "Creating…"
+    },
+    "control": {
+      "title": "Run",
+      "pause": "Pause",
+      "resume": "Resume",
+      "run": "Run now",
+      "working": "Working…",
+      "started": "The run has started."
+    },
+    "rename": {
+      "title": "Rename",
+      "label": "Name",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved."
+    },
+    "copy": {
+      "title": "Copy",
+      "lead": "Makes a new bot with the same setup and none of its channel tokens, runs or posts. It counts against the limit of your plan.",
+      "button": "Make a copy",
+      "working": "Copying…",
+      "name": "{name} (copy)"
+    },
+    "delete": {
+      "title": "Delete",
+      "lead": "Deletes the bot and stops its schedule. Posts already in the channels stay there.",
+      "button": "Delete the bot",
+      "confirm": "Delete “{name}”? This cannot be undone.",
+      "yes": "Yes, delete",
+      "no": "Keep it",
+      "working": "Deleting…"
+    },
+    "nameError": "Enter a name of up to 100 characters.",
+    "topicError": "Enter a topic of up to 100 characters."
   },
   "Google": {
     "continue": "Continue with Google",

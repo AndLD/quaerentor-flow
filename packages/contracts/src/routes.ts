@@ -17,7 +17,7 @@ import {
   sentSchema,
   signUpSchema
 } from './accounts/registration.js'
-import { botListSchema, botSchema, createBotSchema, deletedSchema, updateBotSchema } from './bots/bot.js'
+import { botListSchema, botNameSchema, botSchema, createBotSchema, deletedSchema, updateBotSchema } from './bots/bot.js'
 import {
   apiKeyListSchema,
   apiKeySchema,
@@ -255,6 +255,23 @@ export const API_ROUTES = {
     summary:
       'Saves a new version of a bot over the version given; 409 when that version is not the latest; 403 topic_limit, fixed_item_limit or retention_limit when the plan refuses it',
     body: updateBotSchema,
+    response: botSchema
+  },
+  renameBot: {
+    method: 'patch',
+    path: '/bots/{botId}',
+    operationId: 'renameBot',
+    summary: 'Renames a bot of the signed-in user; its configuration and version stay as they are',
+    body: botNameSchema,
+    response: botSchema
+  },
+  duplicateBot: {
+    method: 'post',
+    path: '/bots/{botId}/duplicate',
+    operationId: 'duplicateBot',
+    summary:
+      'Makes a copy of a bot under the name given: the same configuration, no destination token, runs or posts; 403 bot_limit, topic_limit, fixed_item_limit or retention_limit when the plan refuses it, 404 for a bot of another user',
+    body: botNameSchema,
     response: botSchema
   },
   deleteBot: {

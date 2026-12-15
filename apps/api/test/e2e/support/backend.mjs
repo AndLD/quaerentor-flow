@@ -6,7 +6,9 @@
 // Needs the build of the API (`apps/api/dist/main.js`) and Docker. The stubs are the ones of the API's own tests, run as they are by Node's type stripping.
 import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
+import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
+import { createDatabase } from '@quaerentor/modules/database'
 import { PostgreSqlContainer } from '@testcontainers/postgresql'
 import { RedisContainer } from '@testcontainers/redis'
 import { CognitoIdentityProviderClient } from '@aws-sdk/client-cognito-identity-provider'
@@ -19,6 +21,7 @@ const COGNITO_PORT = Number(process.env.E2E_COGNITO_PORT ?? '3103')
 const FILES_PORT = Number(process.env.E2E_FILES_PORT ?? '3104')
 // The address the browser opens the site at, which a sign-in with Google comes back to
 const SITE_URL = process.env.E2E_SITE_URL ?? 'http://localhost:3100'
+const ADMIN_PORT = Number(process.env.E2E_ADMIN_PORT ?? '3105')
 const POSTGRES_IMAGE = 'docker.io/library/postgres:17-alpine'
 const REDIS_IMAGE = 'docker.io/library/redis:8-alpine'
 const API_ENTRY = fileURLToPath(new URL('../../../dist/main.js', import.meta.url))
@@ -56,6 +59,28 @@ try {
   stoppers.push(() => redis.stop())
 
   const database = postgres.getConnectionUri()
+
+  // What an admin does in the admin area to come (13.x): the specs ask here to raise the bots of an account, as that area will
+  const db = createDatabase(database)
+  stoppers.push(() => db.$disconnect())
+  const admin = createServer((request, response) => {
+    const email = new URL(request.url ?? '/', 'http://localhost').searchParams.get('raiseBotsOf')
+    const raise = async () => {
+      const user = await db.user.findFirstOrThrow({ where: { email } })
+      const data = { bots: 100, updatedAt: new Date() }
+      await db.userLimitOverride.upsert({
+        where: { userId: user.id },
+        create: { userId: user.id, ...data },
+        update: data
+      })
+    }
+    raise().then(
+      () => response.writeHead(204).end(),
+      () => response.writeHead(404).end()
+    )
+  })
+  await new Promise((resolve) => admin.listen(ADMIN_PORT, '127.0.0.1', resolve))
+  stoppers.push(() => new Promise((resolve) => admin.close(resolve)))
   const api = spawn(process.execPath, [API_ENTRY], {
     stdio: 'inherit',
     env: {

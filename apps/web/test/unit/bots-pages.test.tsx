@@ -1,0 +1,126 @@
+import type { Account, Run, Usage } from '@quaerentor/contracts'
+import { screen, within } from '@testing-library/react'
+import BotPage from '../../src/app/[locale]/app/bots/[botId]/page'
+import BotsPage from '../../src/app/[locale]/app/bots/page'
+import { renderIn } from './render'
+
+const mockSession = jest.fn<Promise<Account | null>, []>()
+const mockBots = jest.fn()
+const mockBot = jest.fn()
+const mockLimits = jest.fn<Promise<Usage>, []>()
+
+jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
+jest.mock('../../src/lib/bots/read-bots', () => ({
+  readBots: () => mockBots() as unknown,
+  readBot: () => mockBot() as unknown
+}))
+jest.mock('../../src/lib/limits/read-limits', () => ({ readLimits: () => mockLimits() }))
+jest.mock('next/navigation', () => ({
+  usePathname: () => '/en/app/bots',
+  useRouter: () => ({ push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }),
+  redirect: (to: string) => {
+    throw new Error(`REDIRECT ${to}`)
+  },
+  notFound: () => {
+    throw new Error('NOT FOUND')
+  }
+}))
+
+const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
+const ann = {
+  id: '00000000-0000-4000-8000-00000000000a',
+  email: 'ann@example.com',
+  name: 'Ann',
+  avatarUrl: null,
+  language: 'uk',
+  timeZone: 'UTC',
+  createdAt: '2026-12-12T10:00:00.000Z'
+} as Account
+const usage: Usage = {
+  plan: 'free',
+  limits: { bots: 1, topicsPerBot: 2, runsPer24Hours: 2, fixedItemsPerBot: 0, retentionDays: 14 },
+  botsUsed: 1,
+  runsUsed: 0,
+  runsLeft: 2
+}
+const active = {
+  id: BOT_ID,
+  name: 'News',
+  state: 'active',
+  version: 1,
+  updatedAt: '2026-12-12T10:00:00.000Z',
+  nextRunAt: '2026-12-13T09:00:00.000Z'
+}
+const paused = { ...active, state: 'paused', pauseReason: 'failures', nextRunAt: undefined }
+const run = { id: 'r1', botId: BOT_ID, state: 'published', updatedAt: '2026-12-12T09:05:00.000Z' } as Run
+
+const params = (locale: string, botId = BOT_ID): Promise<{ locale: string; botId: string }> =>
+  Promise.resolve({ locale, botId })
+
+beforeEach(() => {
+  mockSession.mockResolvedValue(ann)
+  mockLimits.mockResolvedValue(usage)
+  mockBots.mockResolvedValue([active])
+  mockBot.mockResolvedValue({
+    bot: { ...active, configuration: {}, tokens: [], createdAt: active.updatedAt },
+    lastRun: run
+  })
+})
+
+describe('the bots page', () => {
+  it.each([
+    ['en', 'Bots', 'Your bots', 'Bots used: 1 of 1', 'Active', 'Dec 13, 2026, 9:00 AM', 'New bot'],
+    ['uk', 'Боти', 'Ваші боти', 'Використано ботів: 1 із 1', 'Працює', '13 груд. 2026 р., 09:00', 'Новий бот']
+  ] as const)(
+    'lists the bots with their state and next run, and the form of a new one in %s',
+    async (locale, title, list, used, state, next, form) => {
+      renderIn(locale, await BotsPage({ params: Promise.resolve({ locale }) }))
+
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title)
+      const region = screen.getByRole('region', { name: list })
+      expect(within(region).getByText(used)).toBeInTheDocument()
+      expect(within(region).getByRole('link', { name: 'News' })).toHaveAttribute(
+        'href',
+        `/${locale}/app/bots/${BOT_ID}`
+      )
+      expect(within(region).getByText(state)).toBeInTheDocument()
+      expect(within(region).getByText(next)).toBeInTheDocument()
+      expect(screen.getByRole('region', { name: form })).toBeInTheDocument()
+    }
+  )
+
+  it('says there are no bots, and shows a paused bot with who paused it and no next run', async () => {
+    mockBots.mockResolvedValue([])
+    const { unmount } = renderIn('en', await BotsPage({ params: Promise.resolve({ locale: 'en' }) }))
+    expect(screen.getByText('You have no bots yet. Make the first one below.')).toBeInTheDocument()
+    unmount()
+
+    mockBots.mockResolvedValue([paused])
+    renderIn('en', await BotsPage({ params: Promise.resolve({ locale: 'en' }) }))
+    expect(screen.getByText('Paused after its scheduled runs kept failing')).toBeInTheDocument()
+    expect(screen.getByText('None while it is paused')).toBeInTheDocument()
+  })
+})
+
+describe("a bot's page", () => {
+  it.each([
+    ['en', 'Published', 'All bots'],
+    ['uk', 'Опубліковано', 'Усі боти']
+  ] as const)('shows its state, its next run, its last result and its actions in %s', async (locale, result, back) => {
+    renderIn(locale, await BotPage({ params: params(locale) }))
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('News')
+    expect(screen.getByRole('link', { name: back })).toHaveAttribute('href', `/${locale}/app/bots`)
+    expect(screen.getByText(result)).toBeInTheDocument()
+    expect(screen.getAllByRole('region')).toHaveLength(5)
+  })
+
+  it('says no run yet, and asks for the error page when the visitor has no such bot', async () => {
+    mockBot.mockResolvedValue({ bot: { ...active }, lastRun: null })
+    renderIn('en', await BotPage({ params: params('en') }))
+    expect(screen.getByText('No runs yet')).toBeInTheDocument()
+
+    mockBot.mockResolvedValue(null)
+    await expect(BotPage({ params: params('en') })).rejects.toThrow('NOT FOUND')
+  })
+})

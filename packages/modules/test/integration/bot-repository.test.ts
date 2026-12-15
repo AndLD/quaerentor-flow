@@ -57,7 +57,15 @@ describe('the repository of the bots', () => {
     )
     expect(await bots.find(ANN, '00000000-0000-4000-8000-0000000000b2')).toBeNull()
     expect(await bots.list(BOB)).toEqual([
-      { id: '00000000-0000-4000-8000-0000000000b2', name: 'News', state: 'active', version: 1, updatedAt: at }
+      {
+        id: '00000000-0000-4000-8000-0000000000b2',
+        name: 'News',
+        state: 'active',
+        version: 1,
+        updatedAt: at,
+        times: ['07:00', '16:00'],
+        timeZone: 'Europe/Kyiv'
+      }
     ])
   })
 
@@ -76,6 +84,22 @@ describe('the repository of the bots', () => {
       { version: 1 },
       { version: 2 }
     ])
+  })
+
+  it('renames a bot of the user only, keeping its version, and lists the schedule of the newest version', async () => {
+    const id = '00000000-0000-4000-8000-0000000000b1'
+    await bots.create(bot(id), 10)
+    await bots.saveVersion(ANN, id, {
+      version: 1,
+      name: 'News',
+      configuration: { ...ownerConfiguration, schedule: { times: ['09:00'] } },
+      at
+    })
+
+    expect(await bots.rename(BOB, id, 'Mine', later)).toBeNull()
+    expect(await bots.rename(ANN, id, 'Daily', later)).toMatchObject({ name: 'Daily', version: 2, updatedAt: later })
+    expect(await bots.list(ANN)).toMatchObject([{ name: 'Daily', times: ['09:00'] }])
+    expect(await database.botVersion.count({ where: { botId: id } })).toBe(2)
   })
 
   it('marks a bot deleted, keeping its versions, and a paused bot reads as paused', async () => {

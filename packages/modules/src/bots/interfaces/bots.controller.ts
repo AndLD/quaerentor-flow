@@ -11,6 +11,7 @@ import {
   ServiceUnavailableException,
   UnprocessableEntityException,
   Param,
+  Patch,
   Post,
   Put,
   UseGuards
@@ -19,7 +20,9 @@ import {
   API_ERROR_CODE,
   type ApiErrorCode,
   type Bot,
+  botNameSchema,
   type BotList,
+  type BotName,
   createBotSchema,
   type CreateBot,
   destinationTokenSchema,
@@ -42,6 +45,7 @@ import {
 import {
   BOT_FAILURE,
   type BotFailure,
+  type BotOverview,
   type LimitBreach,
   type StoredBot,
   type TokenStatus
@@ -53,22 +57,16 @@ const tokenAnswerOf = ({ destinationId, hint, updatedAt }: TokenStatus): Destina
   updatedAt: updatedAt.toISOString()
 })
 
-const answerOf = ({
-  id,
-  name,
-  state,
-  pauseReason,
-  version,
-  configuration,
-  tokens,
-  createdAt,
-  updatedAt
-}: StoredBot): Bot => ({
+const answerOf = (
+  { id, name, state, pauseReason, version, configuration, tokens, createdAt, updatedAt }: StoredBot,
+  nextRunAt: Date | null
+): Bot => ({
   id,
   name,
   state,
   ...(pauseReason && { pauseReason }),
   version,
+  ...(nextRunAt && { nextRunAt: nextRunAt.toISOString() }),
   configuration,
   tokens: tokens.map(tokenAnswerOf),
   createdAt: createdAt.toISOString(),
@@ -96,9 +94,15 @@ const LIMIT_REFUSAL: Readonly<Record<LimitBreach['limit'], { code: ApiErrorCode;
   }
 }
 
-/** The bot of a result, or the HTTP error of its failure. */
-function botOf(result: Result<StoredBot, BotFailure | LimitBreach>): Bot {
-  if (result.ok) return answerOf(result.value)
+const summaryOf = ({ nextRunAt, updatedAt, ...bot }: BotOverview): BotList['bots'][number] => ({
+  ...bot,
+  ...(nextRunAt && { nextRunAt: nextRunAt.toISOString() }),
+  updatedAt: updatedAt.toISOString()
+})
+
+/** The bot of a result, with the time of its next run, or the HTTP error of its failure. */
+function botOf(result: Result<StoredBot, BotFailure | LimitBreach>, nextRunOf: (bot: StoredBot) => Date | null): Bot {
+  if (result.ok) return answerOf(result.value, nextRunOf(result.value))
   if (typeof result.error === 'object') throw new ForbiddenException(LIMIT_REFUSAL[result.error.limit])
   if (result.error === BOT_FAILURE.StaleVersion) {
     throw new ConflictException('The bot was saved meanwhile; read it again before saving')
@@ -115,22 +119,24 @@ export class BotsController {
     @Inject(DESTINATION_TOKENS) private readonly tokens: DestinationTokens
   ) {}
 
+  private botOf(result: Result<StoredBot, BotFailure | LimitBreach>): Bot {
+    return botOf(result, (bot) => this.bots.nextRunOf(bot))
+  }
+
   @Get()
   list(@CurrentUser() user: User): Answer<BotList> {
-    return this.bots
-      .list(user)
-      .then((bots) => ({ bots: bots.map((bot) => ({ ...bot, updatedAt: bot.updatedAt.toISOString() })) }))
+    return this.bots.list(user).then((bots) => ({ bots: bots.map(summaryOf) }))
   }
 
   @Post()
   @HttpCode(200)
   create(@CurrentUser() user: User, @Body(new ZodValidationPipe(createBotSchema)) body: CreateBot): Answer<Bot> {
-    return this.bots.create(user, body).then(botOf)
+    return this.bots.create(user, body).then((result) => this.botOf(result))
   }
 
   @Get(':botId')
   read(@CurrentUser() user: User, @Param('botId') botId: string): Answer<Bot> {
-    return this.bots.read(user, botId).then(botOf)
+    return this.bots.read(user, botId).then((result) => this.botOf(result))
   }
 
   @Put(':botId')
@@ -139,7 +145,26 @@ export class BotsController {
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(updateBotSchema)) body: UpdateBot
   ): Answer<Bot> {
-    return this.bots.update(user, botId, body).then(botOf)
+    return this.bots.update(user, botId, body).then((result) => this.botOf(result))
+  }
+
+  @Patch(':botId')
+  rename(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Body(new ZodValidationPipe(botNameSchema)) body: BotName
+  ): Answer<Bot> {
+    return this.bots.rename(user, botId, body.name).then((result) => this.botOf(result))
+  }
+
+  @Post(':botId/duplicate')
+  @HttpCode(200)
+  duplicate(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Body(new ZodValidationPipe(botNameSchema)) body: BotName
+  ): Answer<Bot> {
+    return this.bots.duplicate(user, botId, body.name).then((result) => this.botOf(result))
   }
 
   @Delete(':botId')
@@ -153,13 +178,13 @@ export class BotsController {
   @Post(':botId/pause')
   @HttpCode(200)
   pause(@CurrentUser() user: User, @Param('botId') botId: string): Answer<Bot> {
-    return this.bots.pause(user, botId).then(botOf)
+    return this.bots.pause(user, botId).then((result) => this.botOf(result))
   }
 
   @Post(':botId/resume')
   @HttpCode(200)
   resume(@CurrentUser() user: User, @Param('botId') botId: string): Answer<Bot> {
-    return this.bots.resume(user, botId).then(botOf)
+    return this.bots.resume(user, botId).then((result) => this.botOf(result))
   }
 
   @Put(':botId/destinations/:destinationId/token')
