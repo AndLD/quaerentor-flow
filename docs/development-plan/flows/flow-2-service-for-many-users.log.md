@@ -353,3 +353,23 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-15 13:06 — step 7 started
 - **Executor:** session · **Worker:** local_8ebd0b56-262a-4677-a67f-d3940db2656d · **Account:** account 1 · **Model:** Opus 5.5, with Sonnet 5.5 subagents for the C2 tasks · **Permissions:** auto · **Estimate:** 13 SP, 3.3% (gate GO); cold start; the prompt of `harness flow prompt 2 7` with the orchestrator's notes: Node 24, the model split, 12.1 removes `API_ACCESS_TOKENS`, nothing applied in AWS, a guide for the owner's apply and sign-up, AndLD/harness-framework#273 and #274, the check of I-31
 - **Usage before:** 5-hour 9% (resets 2026-12-15T15:50:00Z) · weekly 2% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-15 14:27 — step 7 ended: partial
+- **Usage after:** 5-hour 74% (resets 2026-12-15T15:50:00Z) · weekly 10% (resets 2026-12-22T07:00:00Z) · **Used:** 5-hour +65% against 23.4%, weekly +8% against 3.3%, over twice the estimate (the orchestrator's own use is in it); worker context 47%
+- **Report:** 12.1 (#262) and 12.2 (#264) merged; 12.3 (#265) built, on auto-merge with its checks running; the owner's sign-up of 12.2 prepared in [the guide](../../operations/identity.md) and open. Nothing applied in AWS. Deviations: the terms are accepted at sign-up but their version is not stored (14.5 does it); photos are refused until a bucket exists; not checked: a plan against AWS, the state in Oracle's bucket, Oracle as the photos' store. The new CI job `infrastructure` checks the pool's code with Terraform and OpenTofu. I-31 was not observed
+
+### 2026-12-15 14:27 — decision D1: the worker's choices in 12.1 and 12.2
+- **Options:** for each, as built or changed: a password of 10 characters with no required kinds; a sign-up that says when the email has an account; the function that writes the code emails in the user's language inside 12.1
+- **Own analysis** (the worker's recommendations were seen first, in the note of its end): length over kinds is the usual advice today; the sign-up tells a stranger that an email has an account, which Cognito does by default, and hiding it would leave a returning user without an answer; the emails' language is a promise of 12.2, and the function is part of the pool
+- **Choice:** all three as built · **Decided by:** orchestrator
+
+### 2026-12-15 14:27 — decision D3: the API's sign-in is a session cookie, not a bearer token
+- **Options:** the cookie alone; the cookie and a bearer token
+- **Own analysis:** record 0005, accepted by the owner, says that the browser never holds Cognito's tokens and gets a session cookie; the bearer tokens were the stopgap of 11.1, which no released version has
+- **Choice:** the cookie alone, as built; this entry is the approval of the contract's change (#262) · **Decided by:** orchestrator (review later)
+
+### 2026-12-15 14:27 — decision D2: the worker's recommendations of step 7
+- **Choice:** taken into the tasks they belong to: the password asked before an email change and the other sessions ended after a password change or reset (12.17); the scope that Google's sign-ins need (12.12); the photos' bucket made by Terraform and tried once (16.1); the owner's sign-up before the migration (16.5). No size changes · **Decided by:** orchestrator (review later)
+
+### 2026-12-15 14:27 — stop: the owner's sign-up against the real user pool (12.2)
+- **Digest:** done: 12.1 and 12.2 merged, 12.3 on auto-merge; decided alone: D2 the split of step 7, D3 the session cookie, D2 the recommendations taken into 12.12, 12.17, 16.1 and 16.5, D1 the worker's choices (review later); usage 5-hour 74%, weekly 10%; for the owner: [the guide](../../operations/identity.md), sections 1 to 6, then the result to the orchestrator; to know: steps 4, 5 and 7 each used more than twice their estimate of the week (about 0.6% a point), so the 173 points of tasks left take more than one week; next: the result into `12.2.log.md`, then step 7b after the 5-hour reset of 15:50Z
