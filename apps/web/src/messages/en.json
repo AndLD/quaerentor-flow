@@ -5,7 +5,9 @@
     "menu": "Menu",
     "close": "Close",
     "home": "Go to the home page",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "signOut": "Sign out",
+    "account": "Account"
   },
   "Site": {
     "cabinet": "Cabinet",
@@ -31,5 +33,81 @@
     "title": "Something went wrong",
     "text": "The page could not be shown. Try again.",
     "retry": "Try again"
+  },
+  "Fields": {
+    "email": {
+      "label": "Email",
+      "error": "Enter a valid email address"
+    },
+    "password": {
+      "label": "Password",
+      "error": "Enter your password"
+    },
+    "newPassword": {
+      "label": "Password",
+      "hint": "At least 10 characters, with no space at the start or the end",
+      "error": "Use at least 10 characters, with no space at the start or the end"
+    },
+    "code": {
+      "label": "Code from the email",
+      "hint": "Six digits",
+      "error": "The code is six digits"
+    },
+    "terms": {
+      "label": "I accept the terms of use and the privacy policy",
+      "error": "Accept the terms and the policy to continue"
+    }
+  },
+  "Errors": {
+    "validation": "Check the fields and try again.",
+    "general": "Something went wrong. Try again.",
+    "signInRefused": "The email or the password is wrong.",
+    "emailNotConfirmed": "Confirm your email first.",
+    "emailTaken": "An account with this email exists already. Sign in or reset the password.",
+    "passwordRefused": "This password is not accepted. Choose another one.",
+    "codeRefused": "The code is wrong or has expired. Check it or ask for a new one.",
+    "tooManyAttempts": "Too many attempts. Try again a little later.",
+    "identityUnavailable": "Signing in is not available now. Try again a little later.",
+    "network": "The service cannot be reached. Check your connection and try again."
+  },
+  "SignIn": {
+    "title": "Sign in",
+    "submit": "Sign in",
+    "pending": "Signing in…",
+    "confirmed": "Your email is confirmed. Sign in to continue.",
+    "passwordChanged": "Your password is changed. Sign in with the new one.",
+    "forgot": "Forgot your password?",
+    "noAccount": "No account yet?",
+    "signUp": "Create one"
+  },
+  "SignUp": {
+    "title": "Create an account",
+    "submit": "Create an account",
+    "pending": "Creating…",
+    "hasAccount": "Already have an account?",
+    "signIn": "Sign in"
+  },
+  "ConfirmEmail": {
+    "title": "Confirm your email",
+    "lead": "We sent a six-digit code to your email. Enter it here.",
+    "submit": "Confirm",
+    "pending": "Confirming…",
+    "resend": "Send a new code",
+    "resending": "Sending…",
+    "resent": "A new code is on its way.",
+    "toSignIn": "Back to sign in"
+  },
+  "ResetPassword": {
+    "title": "Reset your password",
+    "askLead": "Enter your email and we will send you a code.",
+    "askSubmit": "Send the code",
+    "askPending": "Sending…",
+    "sent": "If an account with this email exists, a code is on its way.",
+    "resetLead": "Enter the code from the email and a new password.",
+    "submit": "Change the password",
+    "pending": "Changing…",
+    "resend": "Send a new code",
+    "resending": "Sending…",
+    "toSignIn": "Back to sign in"
   }
 }

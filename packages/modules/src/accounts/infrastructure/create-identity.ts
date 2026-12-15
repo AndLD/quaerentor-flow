@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { ConfigurationError } from '@news-bot/kernel'
 import { SymmetricSecretCipher } from '../../secrets/index.js'
 import type { Identity } from '../application/sessions.js'
+import { CognitoAccountIdentities } from './cognito-account-identities.js'
 import { CognitoIdentityProvider } from './cognito-identity-provider.js'
 import { CognitoTokenVerifier } from './cognito-token-verifier.js'
 import { NoIdentityProvider } from './no-identity.js'
@@ -22,7 +23,12 @@ export function createIdentity(environment: IdentityEnvironment): Identity {
   const missing = NEEDED.filter((name) => environment[name] === '')
   if (missing.length === NEEDED.length) {
     const none = new NoIdentityProvider()
-    return { provider: none, verifier: none, cipher: new SymmetricSecretCipher(randomBytes(32).toString('base64url')) }
+    return {
+      provider: none,
+      accounts: none,
+      verifier: none,
+      cipher: new SymmetricSecretCipher(randomBytes(32).toString('base64url'))
+    }
   }
   if (missing.length > 0) {
     throw new ConfigurationError(missing.map((name) => `${name}: needed with the other values of the sign-in`))
@@ -37,6 +43,7 @@ export function createIdentity(environment: IdentityEnvironment): Identity {
   const verifier = new CognitoTokenVerifier(settings)
   return {
     provider: new CognitoIdentityProvider(settings, verifier),
+    accounts: new CognitoAccountIdentities(settings),
     verifier,
     cipher: new SymmetricSecretCipher(environment.SESSIONS_KEY)
   }

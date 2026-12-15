@@ -33,7 +33,13 @@ export const IDENTITY_REFUSAL = {
   /** The email of the account is not confirmed yet. */
   EmailNotConfirmed: 'email_not_confirmed',
   /** Too many tries: the provider refuses for a while. */
-  TooManyAttempts: 'too_many_attempts'
+  TooManyAttempts: 'too_many_attempts',
+  /** A sign-up with an email that has an account. */
+  EmailTaken: 'email_taken',
+  /** A new password that the provider's policy refuses. */
+  PasswordRefused: 'password_refused',
+  /** A wrong or an expired code, or the code of a person the provider does not know. */
+  CodeRefused: 'code_refused'
 } as const
 
 export type IdentityRefusal = (typeof IDENTITY_REFUSAL)[keyof typeof IDENTITY_REFUSAL]

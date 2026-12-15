@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { emailSchema } from './fields.js'
+import { LONGEST_PASSWORD } from './password.js'
 
 // The signed-in user and their session (record 0005). The browser holds the session as a cookie that no script reads; the tokens of the
 // identity provider stay in the API.
@@ -6,13 +8,8 @@ import { z } from 'zod'
 /** The cookie of the session, which the API sets and the web's server passes on. */
 export const SESSION_COOKIE = 'session'
 
-/** The longest email address the mail standard allows. */
-const LONGEST_EMAIL = 254
-/** The longest password the user pool takes. */
-const LONGEST_PASSWORD = 256
-
 export const signInSchema = z.strictObject({
-  email: z.string().trim().max(LONGEST_EMAIL).pipe(z.email()),
+  email: emailSchema,
   password: z.string().min(1).max(LONGEST_PASSWORD)
 })
 

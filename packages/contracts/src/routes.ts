@@ -1,5 +1,13 @@
 import type { z } from 'zod'
 import { accountSchema, signedOutSchema, signInSchema } from './accounts/account.js'
+import { changedSchema, forgotPasswordSchema, resetPasswordSchema } from './accounts/password-reset.js'
+import {
+  confirmedSchema,
+  confirmSignUpSchema,
+  resendConfirmationSchema,
+  sentSchema,
+  signUpSchema
+} from './accounts/registration.js'
 import { botListSchema, botSchema, createBotSchema, deletedSchema, updateBotSchema } from './bots/bot.js'
 import {
   apiKeyListSchema,
@@ -36,6 +44,51 @@ export const API_ROUTES = {
     operationId: 'getReadiness',
     summary: 'The API has started and reaches what it needs; 503 otherwise',
     response: healthSchema
+  },
+  signUp: {
+    method: 'post',
+    path: '/sign-up',
+    operationId: 'signUp',
+    summary:
+      'Makes an account and sends the code that confirms its email; 409 email_taken, 422 password_refused, 429 too_many_attempts, 503 identity_unavailable',
+    body: signUpSchema,
+    response: sentSchema
+  },
+  confirmSignUp: {
+    method: 'post',
+    path: '/sign-up/confirm',
+    operationId: 'confirmSignUp',
+    summary:
+      "Confirms an account's email by its code; 422 code_refused, 429 too_many_attempts, 503 identity_unavailable",
+    body: confirmSignUpSchema,
+    response: confirmedSchema
+  },
+  resendConfirmation: {
+    method: 'post',
+    path: '/sign-up/resend',
+    operationId: 'resendConfirmation',
+    summary:
+      'Sends a new code of the confirmation; the answer is the same for an unknown or a confirmed email; 429 too_many_attempts, 503 identity_unavailable',
+    body: resendConfirmationSchema,
+    response: sentSchema
+  },
+  forgotPassword: {
+    method: 'post',
+    path: '/password/forgot',
+    operationId: 'forgotPassword',
+    summary:
+      'Sends the code that resets a password; the answer is the same for an unknown email; 429 too_many_attempts, 503 identity_unavailable',
+    body: forgotPasswordSchema,
+    response: sentSchema
+  },
+  resetPassword: {
+    method: 'post',
+    path: '/password/reset',
+    operationId: 'resetPassword',
+    summary:
+      'Sets a new password with the code of the reset; 422 code_refused or password_refused, 429 too_many_attempts, 503 identity_unavailable',
+    body: resetPasswordSchema,
+    response: changedSchema
   },
   signIn: {
     method: 'post',

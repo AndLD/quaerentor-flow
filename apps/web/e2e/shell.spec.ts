@@ -1,13 +1,27 @@
 import { expect, test } from '@playwright/test'
+import { signedInAccount } from './support/account'
 
 const LANGUAGES = [
-  { locale: 'uk', landing: 'Новини, які знаходять вас', cabinet: 'Кабінет', notFound: 'Сторінку не знайдено' },
-  { locale: 'en', landing: 'News that finds you', cabinet: 'Cabinet', notFound: 'Page not found' }
+  {
+    locale: 'uk',
+    landing: 'Новини, які знаходять вас',
+    cabinet: 'Кабінет',
+    adminTitle: 'Адмін-панель',
+    notFound: 'Сторінку не знайдено'
+  },
+  {
+    locale: 'en',
+    landing: 'News that finds you',
+    cabinet: 'Cabinet',
+    adminTitle: 'Admin area',
+    notFound: 'Page not found'
+  }
 ] as const
 
-for (const { locale, landing, cabinet, notFound } of LANGUAGES) {
+for (const { locale, landing, cabinet, adminTitle, notFound } of LANGUAGES) {
   test.describe(`the shell in ${locale}`, () => {
-    test('shows the public site, the cabinet and the admin area', async ({ page }) => {
+    test('shows the public site, and the cabinet and the admin area to a signed-in person', async ({ page }) => {
+      await signedInAccount(page, locale)
       await page.goto(`/${locale}`)
       await expect(page.locator('html')).toHaveAttribute('lang', locale)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(landing)
@@ -18,6 +32,15 @@ for (const { locale, landing, cabinet, notFound } of LANGUAGES) {
 
       const admin = await page.goto(`/${locale}/admin`)
       expect(admin?.status()).toBe(200)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(adminTitle)
+    })
+
+    test('closes the cabinet and the admin area to a visitor who is not signed in', async ({ page }) => {
+      for (const area of ['app', 'admin']) {
+        await page.goto(`/${locale}/${area}`)
+
+        await expect(page).toHaveURL(`/${locale}/sign-in?next=%2F${area}`)
+      }
     })
 
     test('answers not found in its language', async ({ page }) => {
@@ -28,6 +51,7 @@ for (const { locale, landing, cabinet, notFound } of LANGUAGES) {
     })
 
     test('fits the screen, with the sidebar as a menu below 1024 pixels', async ({ page, viewport }) => {
+      await signedInAccount(page, locale)
       await page.goto(`/${locale}/app`)
       const menu = page.getByRole('button', { name: locale === 'uk' ? 'Меню' : 'Menu' })
       const wide = (viewport?.width ?? 0) >= 1024

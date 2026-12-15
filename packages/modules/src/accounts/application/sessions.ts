@@ -3,6 +3,7 @@ import { SecretRefused, type Clock, type SecretCipher, type SecretPlace } from '
 import { deviceName, isLastUseStale, sessionEnd } from '../domain/session.js'
 import type { User } from '../domain/user.js'
 import type { AccessTokenVerifier } from './access-token-verifier.js'
+import type { AccountIdentities } from './account-identities.js'
 import { IDENTITY_REFUSAL, IdentityRefused, type IdentityProvider } from './identity-provider.js'
 import type { SessionOfUser, SessionRepository, StoredSession } from './session-repository.js'
 import type { UserRepository } from './user-repository.js'
@@ -16,9 +17,14 @@ export type SessionCipher = Pick<SecretCipher, 'encrypt' | 'decrypt'>
 /** The identity provider, the check of its tokens and the cipher of the sessions: made together by the API's composition root. */
 export interface Identity {
   readonly provider: IdentityProvider
+  /** The flows of sign-up and of the password, of the same provider. */
+  readonly accounts: AccountIdentities
   readonly verifier: AccessTokenVerifier
   readonly cipher: SessionCipher
 }
+
+/** What the sessions need of the identity: the flows of sign-up and of the password are not theirs. */
+export type SessionIdentity = Pick<Identity, 'provider' | 'verifier' | 'cipher'>
 
 /** A session just opened: the secret its cookie holds, told once and kept only as a digest. */
 export interface OpenedSession {
@@ -42,7 +48,7 @@ const placeOf = (sessionId: string, field: TokenField): SecretPlace => ({ table:
  */
 export class Sessions {
   constructor(
-    private readonly identity: Identity,
+    private readonly identity: SessionIdentity,
     private readonly users: UserRepository,
     private readonly sessions: SessionRepository,
     private readonly clock: Clock

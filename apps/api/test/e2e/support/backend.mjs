@@ -1,0 +1,73 @@
+// The backend of the web's end-to-end specs (record 0007): the API as it is built, with a PostgreSQL and a Redis in containers and a stub of
+// Cognito in place of the user pool. Playwright starts it as a web server and stops it with SIGTERM, which stops all it started.
+//
+//   node apps/api/test/e2e/support/backend.mjs
+//
+// Needs the build of the API (`apps/api/dist/main.js`) and Docker. The stub is the one of the API's own tests, run as it is by Node's type stripping.
+import { spawn } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+import { PostgreSqlContainer } from '@testcontainers/postgresql'
+import { RedisContainer } from '@testcontainers/redis'
+import { CognitoStub } from '../../../../../packages/modules/test/support/accounts/cognito-stub.ts'
+
+const API_PORT = process.env.E2E_API_PORT ?? '3101'
+const COGNITO_PORT = Number(process.env.E2E_COGNITO_PORT ?? '3103')
+const POSTGRES_IMAGE = 'docker.io/library/postgres:17-alpine'
+const REDIS_IMAGE = 'docker.io/library/redis:8-alpine'
+const API_ENTRY = fileURLToPath(new URL('../../../dist/main.js', import.meta.url))
+
+const stoppers = []
+let stopping = false
+
+async function stop(code) {
+  if (stopping) return
+  stopping = true
+  for (const stopOne of stoppers.reverse()) await stopOne().catch(() => undefined)
+  process.exit(code)
+}
+
+process.on('SIGTERM', () => void stop(0))
+process.on('SIGINT', () => void stop(0))
+
+try {
+  const cognito = await new CognitoStub().start(COGNITO_PORT)
+  stoppers.push(() => cognito.stop())
+  const postgres = await new PostgreSqlContainer(POSTGRES_IMAGE).start()
+  stoppers.push(() => postgres.stop())
+  const redis = await new RedisContainer(REDIS_IMAGE).start()
+  stoppers.push(() => redis.stop())
+
+  const database = postgres.getConnectionUri()
+  const api = spawn(process.execPath, [API_ENTRY], {
+    stdio: 'inherit',
+    env: {
+      PATH: process.env.PATH,
+      API_PORT,
+      DATABASE_URL: database,
+      DIRECT_DATABASE_URL: database,
+      REDIS_URL: redis.getConnectionUrl(),
+      COGNITO_USER_POOL_ID: cognito.userPoolId,
+      COGNITO_CLIENT_ID: cognito.clientId,
+      COGNITO_CLIENT_SECRET: cognito.clientSecret,
+      COGNITO_ENDPOINT: cognito.url,
+      // A key of this run only: the sessions of one run are never read by another
+      SESSIONS_KEY: randomBytes(32).toString('base64url'),
+      LOG_LEVEL: 'warn'
+    }
+  })
+  stoppers.push(
+    () =>
+      new Promise((resolve) => {
+        api.once('exit', resolve)
+        api.kill('SIGTERM')
+      })
+  )
+  api.once('exit', (code) => {
+    // The API ending by itself is a failure of the run, not a stop
+    if (!stopping) void stop(code ?? 1)
+  })
+} catch (error) {
+  process.stderr.write(`The backend of the specs could not start: ${String(error)}\n`)
+  await stop(1)
+}

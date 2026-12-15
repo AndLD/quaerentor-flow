@@ -8,12 +8,20 @@ import type { AddressInfo } from 'node:net'
 
 const REGION = 'eu-central-1'
 
+/** The code the stub sends to everyone, for the confirmation of an email and for the reset of a password, unless a test sets another. */
+export const STUB_CODE = '123456'
+
+/** The shortest password the stub takes, as the pool's policy. */
+const MIN_PASSWORD_LENGTH = 10
+
 export interface StubPerson {
   readonly sub: string
   email: string
   password: string
   confirmed: boolean
   locale?: string
+  /** The code that the stub would have sent by email: the one that confirms the email or resets the password now. */
+  code: string
 }
 
 interface Refusal {
@@ -91,7 +99,7 @@ export class CognitoStub {
 
   /** A person who has an account, its email confirmed unless the test says otherwise. */
   add(person: Partial<StubPerson> & Pick<StubPerson, 'email'>): StubPerson {
-    const added = { sub: randomUUID(), password: 'a-good-password', confirmed: true, ...person }
+    const added = { sub: randomUUID(), password: 'a-good-password', confirmed: true, code: STUB_CODE, ...person }
     this.people.push(added)
     return added
   }
@@ -122,6 +130,16 @@ export class CognitoStub {
         return this.signIn(input['AuthParameters'] as Input)
       case 'GetTokensFromRefreshToken':
         return this.refresh(input)
+      case 'SignUp':
+        return this.signUp(input)
+      case 'ConfirmSignUp':
+        return this.confirmSignUp(input)
+      case 'ResendConfirmationCode':
+        return this.resendCode(input, true)
+      case 'ForgotPassword':
+        return this.resendCode(input, false)
+      case 'ConfirmForgotPassword':
+        return this.confirmForgotPassword(input)
       case 'RevokeToken':
         if (input['ClientSecret'] !== this.clientSecret) return refuse('UnauthorizedException')
         this.refreshTokens.delete(text(input['Token']))
@@ -138,6 +156,57 @@ export class CognitoStub {
     if (person?.password !== input['PASSWORD'] || person === undefined) return refuse('NotAuthorizedException')
     if (!person.confirmed) return refuse('UserNotConfirmedException')
     return { AuthenticationResult: { ...this.tokensOf(person), RefreshToken: this.refreshTokenOf(person) } }
+  }
+
+  /** The person a call names, or the refusal that tells why there is none: the proof of the client is checked before anything else. */
+  private personOf(input: Input): StubPerson | Refusal {
+    const email = text(input['Username'])
+    if (input['SecretHash'] !== this.secretHashOf(email)) return refuse('NotAuthorizedException')
+    return this.find(email) ?? refuse('UserNotFoundException')
+  }
+
+  private find(email: string): StubPerson | undefined {
+    return this.people.find((known) => known.email.toLowerCase() === email.toLowerCase())
+  }
+
+  private signUp(input: Input): Answer {
+    const email = text(input['Username'])
+    if (input['SecretHash'] !== this.secretHashOf(email)) return refuse('NotAuthorizedException')
+    if (this.find(email) !== undefined) return refuse('UsernameExistsException')
+    const password = text(input['Password'])
+    if (password.length < MIN_PASSWORD_LENGTH) return refuse('InvalidPasswordException')
+    const attributes = (input['UserAttributes'] as { Name: string; Value: string }[] | undefined) ?? []
+    const locale = attributes.find(({ Name }) => Name === 'locale')?.Value
+    this.add({ email, password, confirmed: false, ...(locale !== undefined && { locale }) })
+    return { UserConfirmed: false, UserSub: this.find(email)?.sub }
+  }
+
+  private confirmSignUp(input: Input): Answer {
+    const person = this.personOf(input)
+    if ('refused' in person) return person
+    // Cognito answers so to the code of an email that is confirmed already
+    if (person.confirmed) return refuse('NotAuthorizedException')
+    if (input['ConfirmationCode'] !== person.code) return refuse('CodeMismatchException')
+    person.confirmed = true
+    return {}
+  }
+
+  /** A new code of the confirmation for an account that waits for it, or the code of a reset for one that has its email confirmed. */
+  private resendCode(input: Input, forConfirmation: boolean): Answer {
+    const person = this.personOf(input)
+    if ('refused' in person) return person
+    if (person.confirmed === forConfirmation) return refuse('InvalidParameterException')
+    return { CodeDeliveryDetails: { DeliveryMedium: 'EMAIL' } }
+  }
+
+  private confirmForgotPassword(input: Input): Answer {
+    const person = this.personOf(input)
+    if ('refused' in person) return person
+    if (input['ConfirmationCode'] !== person.code) return refuse('CodeMismatchException')
+    const password = text(input['Password'])
+    if (password.length < MIN_PASSWORD_LENGTH) return refuse('InvalidPasswordException')
+    person.password = password
+    return {}
   }
 
   private refreshTokenOf(person: StubPerson): string {
