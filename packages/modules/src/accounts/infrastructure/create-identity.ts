@@ -14,29 +14,30 @@ export interface IdentityEnvironment {
   readonly SESSIONS_KEY: string
 }
 
+/** The values that make a sign-in together. */
+const NEEDED = ['COGNITO_USER_POOL_ID', 'COGNITO_CLIENT_ID', 'COGNITO_CLIENT_SECRET', 'SESSIONS_KEY'] as const
+
 /** The identity of the environment: the user pool's, or one that signs no one in when nothing is set. Part of it set is a mistake. */
 export function createIdentity(environment: IdentityEnvironment): Identity {
-  const { COGNITO_ENDPOINT: endpoint, ...needed } = environment
-  const missing = Object.entries(needed)
-    .filter(([, value]) => value === '')
-    .map(([name]) => name)
-  if (missing.length === Object.keys(needed).length) {
+  const missing = NEEDED.filter((name) => environment[name] === '')
+  if (missing.length === NEEDED.length) {
     const none = new NoIdentityProvider()
     return { provider: none, verifier: none, cipher: new SymmetricSecretCipher(randomBytes(32).toString('base64url')) }
   }
   if (missing.length > 0) {
     throw new ConfigurationError(missing.map((name) => `${name}: needed with the other values of the sign-in`))
   }
+  const { COGNITO_ENDPOINT: endpoint } = environment
   const settings = {
-    userPoolId: needed.COGNITO_USER_POOL_ID,
-    clientId: needed.COGNITO_CLIENT_ID,
-    clientSecret: needed.COGNITO_CLIENT_SECRET,
+    userPoolId: environment.COGNITO_USER_POOL_ID,
+    clientId: environment.COGNITO_CLIENT_ID,
+    clientSecret: environment.COGNITO_CLIENT_SECRET,
     ...(endpoint !== undefined && { endpoint })
   }
   const verifier = new CognitoTokenVerifier(settings)
   return {
     provider: new CognitoIdentityProvider(settings, verifier),
     verifier,
-    cipher: new SymmetricSecretCipher(needed.SESSIONS_KEY)
+    cipher: new SymmetricSecretCipher(environment.SESSIONS_KEY)
   }
 }

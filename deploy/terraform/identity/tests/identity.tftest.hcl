@@ -1,6 +1,20 @@
 # Checked without an account: the providers are mocks, and nothing is applied
 
-mock_provider "aws" {}
+mock_provider "aws" {
+  # OpenTofu makes up a computed value at the plan, and the provider takes only an ARN where one belongs
+  mock_resource "aws_iam_role" {
+    defaults = { arn = "arn:aws:iam::123456789012:role/mock" }
+  }
+  mock_resource "aws_lambda_function" {
+    defaults = { arn = "arn:aws:lambda:eu-central-1:123456789012:function:mock" }
+  }
+  mock_resource "aws_cloudwatch_log_group" {
+    defaults = { arn = "arn:aws:logs:eu-central-1:123456789012:log-group:mock" }
+  }
+  mock_resource "aws_cognito_user_pool" {
+    defaults = { arn = "arn:aws:cognito-idp:eu-central-1:123456789012:userpool/mock" }
+  }
+}
 mock_provider "archive" {}
 
 variables {
