@@ -17,6 +17,10 @@ export const signInSchema = z.strictObject({
 export const accountSchema = z.object({
   id: z.uuid(),
   email: z.email().nullable(),
+  /** What the user is called; none until they set a name. */
+  name: z.string().nullable(),
+  /** A path of the service that serves the user's avatar (`/api/files/avatars/<id>.jpg`), never an address of the file storage; none without an avatar. */
+  avatarUrl: z.string().nullable(),
   /** The language of the pages and of a new bot. */
   language: z.string(),
   /** The time zone of a new bot. */

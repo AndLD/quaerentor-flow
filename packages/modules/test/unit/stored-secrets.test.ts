@@ -19,6 +19,8 @@ const TOKEN = '123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw'
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
   email: 'ann@example.com',
+  name: null,
+  avatarKey: null,
   language: 'uk',
   timeZone: 'Europe/Kyiv',
   createdAt: new Date(0)

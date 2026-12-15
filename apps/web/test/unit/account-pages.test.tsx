@@ -23,6 +23,8 @@ jest.mock('next/navigation', () => ({
 const ann: Account = {
   id: '00000000-0000-4000-8000-00000000000a',
   email: 'ann@example.com',
+  name: null,
+  avatarUrl: null,
   language: 'uk',
   timeZone: 'Europe/Kyiv',
   createdAt: '2026-12-12T10:00:00.000Z'

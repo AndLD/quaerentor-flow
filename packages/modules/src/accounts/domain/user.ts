@@ -3,6 +3,10 @@ export interface User {
   readonly id: string
   /** The address the identity provider confirmed; nothing for a record no one has signed in to yet (a move of 0.1.0). */
   readonly email: string | null
+  /** What the user is called; nothing until they set a name. */
+  readonly name: string | null
+  /** The key of the user's avatar in the file storage (`avatars/<id>.jpg`), never an address; nothing without an avatar. */
+  readonly avatarKey: string | null
   /** The language of the user's pages and of a new bot's post. */
   readonly language: string
   /** The time zone of a new bot. */

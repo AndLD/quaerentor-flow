@@ -3,8 +3,10 @@ import { SecretRefused, type Clock, type SecretCipher, type SecretPlace } from '
 import { deviceName, isLastUseStale, sessionEnd } from '../domain/session.js'
 import type { User } from '../domain/user.js'
 import type { AccessTokenVerifier } from './access-token-verifier.js'
+import type { AccessTokens } from './access-tokens.js'
 import type { AccountIdentities } from './account-identities.js'
 import { IDENTITY_REFUSAL, IdentityRefused, type IdentityProvider } from './identity-provider.js'
+import type { OwnIdentity } from './own-identity.js'
 import type { SessionOfUser, SessionRepository, StoredSession } from './session-repository.js'
 import type { UserRepository } from './user-repository.js'
 
@@ -19,6 +21,8 @@ export interface Identity {
   readonly provider: IdentityProvider
   /** The flows of sign-up and of the password, of the same provider. */
   readonly accounts: AccountIdentities
+  /** What a signed-in person does to their own account, with their access token. */
+  readonly own: OwnIdentity
   readonly verifier: AccessTokenVerifier
   readonly cipher: SessionCipher
 }
@@ -46,7 +50,7 @@ const placeOf = (sessionId: string, field: TokenField): SecretPlace => ({ table:
  * encrypted. A request is let through while its session is there and the provider's access token proves its user; an expired one is
  * refreshed on the way.
  */
-export class Sessions {
+export class Sessions implements AccessTokens {
   constructor(
     private readonly identity: SessionIdentity,
     private readonly users: UserRepository,
@@ -88,6 +92,12 @@ export class Sessions {
     }
     if (isLastUseStale(session.lastUsedAt, now)) await this.sessions.touch(session.id, { lastUsedAt: now })
     return user
+  }
+
+  /** The access token of a request's session, which the guard has refreshed already; nothing when the session is not there or its token does not open. */
+  async accessTokenOf(secret: string | undefined): Promise<string | null> {
+    const found = await this.find(secret)
+    return found === null ? null : this.unseal(found.session, 'access_token')
   }
 
   /** Ends a session here first, so that it is over even when the provider does not answer, and then its tokens at the provider. */

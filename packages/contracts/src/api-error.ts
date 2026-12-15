@@ -16,10 +16,16 @@ export const API_ERROR_CODE = {
   PasswordRefused: 'password_refused',
   /** A wrong or an expired code of a confirmation or of a reset; which one is never told. */
   CodeRefused: 'code_refused',
+  /** The current password given to change the password is not the account's. */
+  CurrentPasswordRefused: 'current_password_refused',
+  /** A picture that is not a JPEG, or is larger than an avatar may be. */
+  ImageRefused: 'image_refused',
   /** The identity provider refuses for a while after too many tries. */
   TooManyAttempts: 'too_many_attempts',
   /** The identity provider gives no answer, or none is configured: no one can sign in now. */
   IdentityUnavailable: 'identity_unavailable',
+  /** The file storage gives no answer, or none is configured: no avatar can be kept or shown now. */
+  FilesUnavailable: 'files_unavailable',
   /** A save over a version that is no longer the latest: another tab or device saved meanwhile. */
   VersionConflict: 'version_conflict',
   /** A token or a key that its service refused when it was checked. */

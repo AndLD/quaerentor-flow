@@ -1,5 +1,5 @@
 import { logLevelSchema, portSchema } from '@news-bot/kernel'
-import { identityEnvironment } from '@news-bot/modules/accounts'
+import { fileStorageEnvironment, identityEnvironment } from '@news-bot/modules/accounts'
 import { runSettingsEnvironment } from '@news-bot/modules/runs'
 import { z } from 'zod'
 
@@ -11,6 +11,8 @@ export const environmentSchema = z.object({
   REDIS_URL: z.url(),
   /** The sign-in (record 0005): the user pool and the key of the sessions; with none of it no one signs in. */
   ...identityEnvironment,
+  /** The bucket of the users' files, such as their avatars (record 0006): all five values, or none to keep no file. */
+  ...fileStorageEnvironment,
   /** The public key of the secrets (record 0008), `<key id>.<X25519 key>.<ML-KEM-768 key>`; empty refuses to save a token or a key. */
   SECRETS_PUBLIC_KEY: z.string().default(''),
   /** Telegram's Bot API, which checks a destination's token when it is saved. */

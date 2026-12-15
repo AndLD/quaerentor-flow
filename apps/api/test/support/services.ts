@@ -1,7 +1,8 @@
 import { systemClock } from '@news-bot/kernel'
-import { createIdentity } from '@news-bot/modules/accounts'
+import { createFileStorage, createIdentity } from '@news-bot/modules/accounts'
 import { createDatabase } from '@news-bot/modules/database'
 import { InMemoryJobQueue } from '@news-bot/modules/queue'
+import { NO_FILES } from '../../../../packages/modules/test/support/accounts/no-files.js'
 import { NO_IDENTITY } from '../../../../packages/modules/test/support/accounts/no-identity.js'
 import type { ApiServices } from '../../src/services.js'
 
@@ -10,6 +11,7 @@ export const testServices = (overrides: Partial<ApiServices> = {}): ApiServices 
   isReady: () => Promise.resolve(true),
   database: createDatabase('postgresql://nobody@localhost:9/none'),
   identity: createIdentity(NO_IDENTITY),
+  files: createFileStorage(NO_FILES),
   clock: systemClock,
   encrypter: null,
   telegramApiUrl: 'http://localhost:9',
