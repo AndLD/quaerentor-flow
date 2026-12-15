@@ -44,7 +44,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 7 | tasks | `12.1`, `12.2`, `12.3` | 6 | the owner's sign-up against the real user pool (12.2) | 13 | 3.3% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ✅ |
 | 7b | tasks | `12.4`, `12.5`, `12.12`, `12.16`, `12.17`, `12.18` | 7 | — | 20 | 5% | Sonnet 5.5, Opus 5.5 for the C3 tasks | 🟡 |
 | 8 | tasks | `12.6`, `12.7`, `12.8`, `12.9`, `12.10`, `12.11`, `12.13`, `12.14`, `12.15` | 7b | — | 33 | 8.3% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
-| 8b | tasks | `I-43`, `I-42` | 8 | — | 7 | 1.8% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
+| 8b | tasks | `I-43`, `I-42`, `I-44` | 8 | — | 8 | 2% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
 | 9 | cut | `0.2.0-dev.3` | 8b | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 10 | tasks | `13.1`, `13.2`, `13.3`, `13.4`, `13.5`, `13.6`, `13.7`, `13.8` | 9 | — | 30 | 7.5% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
 | 11 | tasks | `13.9`, `13.10`, `13.11`, `13.12`, `13.13`, `15.1`, `15.2`, `15.3`, `15.4`, `15.5` | 10 | — | 30 | 7.5% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
