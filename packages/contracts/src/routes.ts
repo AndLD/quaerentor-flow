@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import { accountSchema, signedOutSchema, signInSchema } from './accounts/account.js'
+import { accountSchema, signedOutSchema, signInSchema, signUpStatusSchema } from './accounts/account.js'
 import {
   avatarSchema,
   AVATAR_CONTENT_TYPE,
@@ -59,12 +59,19 @@ export const API_ROUTES = {
     summary: 'The API has started and reaches what it needs; 503 otherwise',
     response: healthSchema
   },
+  getSignUpStatus: {
+    method: 'get',
+    path: '/sign-up/status',
+    operationId: 'getSignUpStatus',
+    summary: 'Whether a new person may sign up now, by the switches of the sign-up',
+    response: signUpStatusSchema
+  },
   signUp: {
     method: 'post',
     path: '/sign-up',
     operationId: 'signUp',
     summary:
-      'Makes an account and sends the code that confirms its email; 409 email_taken, 422 password_refused, 429 too_many_attempts, 503 identity_unavailable',
+      'Makes an account and sends the code that confirms its email; 403 sign_up_closed, 409 email_taken, 422 password_refused, 429 too_many_attempts, 503 identity_unavailable',
     body: signUpSchema,
     response: sentSchema
   },
@@ -109,7 +116,7 @@ export const API_ROUTES = {
     path: '/session',
     operationId: 'signIn',
     summary:
-      "Signs in with an email and its password, and sets the session's cookie; 401 sign_in_refused, 403 email_not_confirmed, 429 too_many_attempts, 503 identity_unavailable",
+      "Signs in with an email and its password, and sets the session's cookie; a new person's account is made by the sign-up's switches, active or waiting; 401 sign_in_refused, 403 email_not_confirmed or sign_up_closed, 429 too_many_attempts, 503 identity_unavailable",
     body: signInSchema,
     response: accountSchema
   },

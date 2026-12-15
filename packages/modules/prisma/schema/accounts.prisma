@@ -15,6 +15,8 @@ model User {
   timeZone      String             @map("time_zone")
   /// The id of the user's plan, free until they pay for another (the plans module)
   plan          String             @default("free")
+  /// active, or waiting on the waiting list for an admin's approval (task 12.16)
+  access        String             @default("active")
   createdAt     DateTime           @map("created_at") @db.Timestamptz(3)
   sessions      Session[]
   bots          Bot[]
@@ -58,4 +60,19 @@ model UserApiKey {
   @@id([userId, provider])
   @@index([keyId])
   @@map("user_api_keys")
+}
+
+/// The admins' switches of the sign-up (task 12.16), one row; with none the service keeps its typed default (the accounts module).
+model SignUpSettings {
+  /// Always 1: the switches are one set
+  id          Int      @id @default(1)
+  /// Off closes the form and the waiting list alike
+  open        Boolean
+  /// On sends every new person to the waiting list, whatever the cap
+  waitingList Boolean  @map("waiting_list")
+  /// The most active accounts that open by themselves; none for no cap
+  cap         Int?
+  updatedAt   DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@map("sign_up_settings")
 }

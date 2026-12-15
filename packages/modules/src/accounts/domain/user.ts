@@ -1,3 +1,8 @@
+/** Whether a user may use the service, or waits on the waiting list for an admin's approval; the API answers it as it is (`access`). */
+export const USER_ACCESS = { Active: 'active', Waiting: 'waiting' } as const
+
+export type UserAccess = (typeof USER_ACCESS)[keyof typeof USER_ACCESS]
+
 /** A user of the service: their record, made at their first sign-in, and the defaults of a new bot. */
 export interface User {
   readonly id: string
@@ -11,6 +16,8 @@ export interface User {
   readonly language: string
   /** The time zone of a new bot. */
   readonly timeZone: string
+  /** Active, or waiting on the waiting list for an admin's approval. */
+  readonly access: UserAccess
   readonly createdAt: Date
 }
 

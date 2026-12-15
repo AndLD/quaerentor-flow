@@ -13,6 +13,11 @@ export const signInSchema = z.strictObject({
   password: z.string().min(1).max(LONGEST_PASSWORD)
 })
 
+/** Whether a user may use the service, or waits on the waiting list for an admin's approval (task 12.16). */
+export const ACCOUNT_ACCESS = { Active: 'active', Waiting: 'waiting' } as const
+
+export type AccountAccess = (typeof ACCOUNT_ACCESS)[keyof typeof ACCOUNT_ACCESS]
+
 /** A user's own record, as their pages read it. */
 export const accountSchema = z.object({
   id: z.uuid(),
@@ -25,11 +30,17 @@ export const accountSchema = z.object({
   language: z.string(),
   /** The time zone of a new bot. */
   timeZone: z.string(),
+  /** A waiting account has only its waiting page until an admin approves it. */
+  access: z.enum(ACCOUNT_ACCESS),
   createdAt: z.iso.datetime()
 })
+
+/** Whether a new person may sign up now: the sign-up page shows its form or says that it is closed. */
+export const signUpStatusSchema = z.object({ open: z.boolean() })
 
 export const signedOutSchema = z.object({ signedOut: z.literal(true) })
 
 export type SignIn = z.infer<typeof signInSchema>
 export type Account = z.infer<typeof accountSchema>
 export type SignedOut = z.infer<typeof signedOutSchema>
+export type SignUpStatus = z.infer<typeof signUpStatusSchema>

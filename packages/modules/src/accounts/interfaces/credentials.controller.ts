@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, Inject, Post } from '@nestjs/common'
+import { Body, Controller, Get, HttpCode, Inject, Post } from '@nestjs/common'
 import {
   type Changed,
   type ConfirmSignUp,
@@ -12,7 +12,8 @@ import {
   resetPasswordSchema,
   type Sent,
   type SignUp,
-  signUpSchema
+  signUpSchema,
+  type SignUpStatus
 } from '@quaerentor/contracts'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { ACCOUNT_CREDENTIALS, type AccountCredentials } from '../application/account-credentials.js'
@@ -27,6 +28,11 @@ const SENT = { sent: true } as const
 @Controller()
 export class CredentialsController {
   constructor(@Inject(ACCOUNT_CREDENTIALS) private readonly credentials: AccountCredentials) {}
+
+  @Get('sign-up/status')
+  signUpStatus(): Answer<SignUpStatus> {
+    return this.credentials.isSignUpOpen().then((open) => ({ open }))
+  }
 
   // Only the acceptance of the terms is asked here; storing its version and linking the texts is task 14.5
   @Post('sign-up')

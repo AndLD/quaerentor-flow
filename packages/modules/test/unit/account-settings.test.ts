@@ -38,6 +38,7 @@ const ann: User = {
   name: null,
   avatarKey: null,
   ...USER_DEFAULTS,
+  access: 'active' as const,
   createdAt: new Date('2026-12-12T10:00:00Z')
 }
 

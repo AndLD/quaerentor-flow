@@ -32,16 +32,6 @@
       "free": "Free"
     }
   },
-  "Limits": {
-    "title": "Your plan: {plan}",
-    "runsHint": "The scheduled runs, the runs you start and the previews of all your bots count over the last 24 hours.",
-    "runsLeft": "Runs left",
-    "bots": "Bots",
-    "of": "{value} of {limit}",
-    "plans": {
-      "free": "Free"
-    }
-  },
   "Admin": {
     "title": "Admin area",
     "overview": "Overview",
@@ -104,7 +94,9 @@
     "botLimit": "Your plan allows no more bots.",
     "topicLimit": "Your plan allows fewer topics in a bot.",
     "fixedItemLimit": "Your plan allows fewer fixed items in a bot.",
-    "retentionLimit": "Your plan allows a shorter retention period."
+    "retentionLimit": "Your plan allows a shorter retention period.",
+    "signUpClosed": "The sign-up is closed now, and no new account can be made.",
+    "awaitingApproval": "Your account waits for an admin to let it in."
   },
   "SignIn": {
     "title": "Sign in",
@@ -121,7 +113,9 @@
     "submit": "Create an account",
     "pending": "Creating…",
     "hasAccount": "Already have an account?",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "closedTitle": "The sign-up is closed",
+    "closed": "New accounts are not being made now. Come back later."
   },
   "ConfirmEmail": {
     "title": "Confirm your email",
@@ -256,5 +250,10 @@
     },
     "nameError": "Enter a name of up to 100 characters.",
     "topicError": "Enter a topic of up to 100 characters."
+  },
+  "Waiting": {
+    "title": "You are on the waiting list",
+    "lead": "Your account is made, and waits for an admin to let it in.",
+    "next": "When an admin approves it, sign in again and your cabinet opens."
   }
 }
