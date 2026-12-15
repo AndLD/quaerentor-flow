@@ -1,18 +1,20 @@
 // The backend of the web's end-to-end specs (record 0007): the API as it is built, with a PostgreSQL and a Redis in containers and a stub of
-// Cognito in place of the user pool. Playwright starts it as a web server and stops it with SIGTERM, which stops all it started.
+// Cognito in place of the user pool and a stub of an S3-compatible bucket in place of the storage of the avatars. Playwright starts it as a web server and stops it with SIGTERM, which stops all it started.
 //
 //   node apps/api/test/e2e/support/backend.mjs
 //
-// Needs the build of the API (`apps/api/dist/main.js`) and Docker. The stub is the one of the API's own tests, run as it is by Node's type stripping.
+// Needs the build of the API (`apps/api/dist/main.js`) and Docker. The stubs are the ones of the API's own tests, run as they are by Node's type stripping.
 import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { PostgreSqlContainer } from '@testcontainers/postgresql'
 import { RedisContainer } from '@testcontainers/redis'
 import { CognitoStub } from '../../../../../packages/modules/test/support/accounts/cognito-stub.ts'
+import { S3Stub } from '../../../../../packages/modules/test/support/accounts/s3-stub.ts'
 
 const API_PORT = process.env.E2E_API_PORT ?? '3101'
 const COGNITO_PORT = Number(process.env.E2E_COGNITO_PORT ?? '3103')
+const FILES_PORT = Number(process.env.E2E_FILES_PORT ?? '3104')
 const POSTGRES_IMAGE = 'docker.io/library/postgres:17-alpine'
 const REDIS_IMAGE = 'docker.io/library/redis:8-alpine'
 const API_ENTRY = fileURLToPath(new URL('../../../dist/main.js', import.meta.url))
@@ -33,6 +35,8 @@ process.on('SIGINT', () => void stop(0))
 try {
   const cognito = await new CognitoStub().start(COGNITO_PORT)
   stoppers.push(() => cognito.stop())
+  const files = await new S3Stub().start(FILES_PORT)
+  stoppers.push(() => files.stop())
   const postgres = await new PostgreSqlContainer(POSTGRES_IMAGE).start()
   stoppers.push(() => postgres.stop())
   const redis = await new RedisContainer(REDIS_IMAGE).start()
@@ -51,6 +55,11 @@ try {
       COGNITO_CLIENT_ID: cognito.clientId,
       COGNITO_CLIENT_SECRET: cognito.clientSecret,
       COGNITO_ENDPOINT: cognito.url,
+      FILES_ENDPOINT: files.url,
+      FILES_REGION: files.region,
+      FILES_BUCKET: files.bucket,
+      FILES_ACCESS_KEY_ID: files.accessKeyId,
+      FILES_SECRET_ACCESS_KEY: files.secretAccessKey,
       // A key of this run only: the sessions of one run are never read by another
       SESSIONS_KEY: randomBytes(32).toString('base64url'),
       LOG_LEVEL: 'warn'

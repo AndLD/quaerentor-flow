@@ -1,9 +1,11 @@
-import { Module } from '@nestjs/common'
+import { Logger, Module } from '@nestjs/common'
 import type { Clock, SecretCipher, SecretEncrypter } from '@news-bot/kernel'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, SECRET_CIPHER, SECRET_ENCRYPTER } from '../nest/index.js'
 import { ACCOUNT_CREDENTIALS, AccountCredentials } from './application/account-credentials.js'
+import { ACCOUNT_SETTINGS, AccountSettings } from './application/account-settings.js'
 import { API_KEYS, ApiKeys, USER_KEYS, UserKeys } from './application/api-keys.js'
+import { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
 import { type Identity, SESSIONS, Sessions } from './application/sessions.js'
 import { PrismaApiKeyRepository } from './infrastructure/prisma-api-key-repository.js'
 import { PrismaSessionRepository } from './infrastructure/prisma-session-repository.js'
@@ -11,15 +13,16 @@ import { PrismaUserRepository } from './infrastructure/prisma-user-repository.js
 import { AccountController } from './interfaces/account.controller.js'
 import { ApiKeysController } from './interfaces/api-keys.controller.js'
 import { CredentialsController } from './interfaces/credentials.controller.js'
+import { FilesController } from './interfaces/files.controller.js'
 import { SessionController } from './interfaces/session.controller.js'
 import { SignedIn } from './interfaces/signed-in.guard.js'
 
 /** The identity of the environment, which the API's composition root provides: the user pool, the check of its tokens, the sessions' key. */
 export const IDENTITY = Symbol('Identity')
 
-/** The API's part of the accounts: the sign-in, the sign-up and the reset of a password, and the users' keys encrypted with the public key only. */
+/** The API's part of the accounts: the sign-in, the sign-up and the reset of a password, the profile and the settings, and the users' keys encrypted with the public key only. */
 @Module({
-  controllers: [SessionController, CredentialsController, AccountController, ApiKeysController],
+  controllers: [SessionController, CredentialsController, AccountController, FilesController, ApiKeysController],
   providers: [
     {
       provide: SESSIONS,
@@ -31,6 +34,18 @@ export const IDENTITY = Symbol('Identity')
       provide: ACCOUNT_CREDENTIALS,
       useFactory: (identity: Identity) => new AccountCredentials(identity.accounts),
       inject: [IDENTITY]
+    },
+    {
+      provide: ACCOUNT_SETTINGS,
+      useFactory: (identity: Identity, sessions: Sessions, files: FileStorage, database: Database) =>
+        new AccountSettings(
+          new PrismaUserRepository(database),
+          sessions,
+          identity.own,
+          files,
+          new Logger(AccountSettings.name)
+        ),
+      inject: [IDENTITY, SESSIONS, FILE_STORAGE, DATABASE]
     },
     {
       provide: API_KEYS,

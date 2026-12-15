@@ -3,8 +3,9 @@ import { Global, Module } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import type { NestApplicationContextOptions } from '@nestjs/common/interfaces/nest-application-context-options.interface.js'
 import type { BotConfiguration } from '@news-bot/contracts'
-import { createIdentity, IDENTITY } from '../../src/accounts/index.js'
+import { createFileStorage, createIdentity, FILE_STORAGE, IDENTITY } from '../../src/accounts/index.js'
 import { SESSIONS, Sessions } from '../../src/accounts/application/sessions.js'
+import { NO_FILES } from '../support/accounts/no-files.js'
 import { NO_IDENTITY } from '../support/accounts/no-identity.js'
 import {
   BOT_SECRETS,
@@ -49,6 +50,8 @@ import { MemoryTokens } from '../support/memory-tokens.js'
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
   email: 'ann@example.com',
+  name: null,
+  avatarKey: null,
   language: 'en',
   timeZone: 'Europe/London',
   createdAt: new Date(0)
@@ -130,6 +133,7 @@ describe('the Nest modules of the bots and the accounts', () => {
         { provide: DATABASE, useValue: createDatabase('postgresql://nobody@localhost:9/none') },
         { provide: CLOCK, useValue: { now: () => at } },
         { provide: IDENTITY, useValue: createIdentity(NO_IDENTITY) },
+        { provide: FILE_STORAGE, useValue: createFileStorage(NO_FILES) },
         { provide: SECRET_ENCRYPTER, useValue: new FakeCipher() },
         { provide: SECRET_CIPHER, useValue: new FakeCipher() },
         { provide: TELEGRAM_API_URL, useValue: 'http://localhost:9' },
@@ -144,6 +148,7 @@ describe('the Nest modules of the bots and the accounts', () => {
         DATABASE,
         CLOCK,
         IDENTITY,
+        FILE_STORAGE,
         SECRET_ENCRYPTER,
         SECRET_CIPHER,
         TELEGRAM_API_URL,

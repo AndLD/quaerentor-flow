@@ -1,5 +1,13 @@
 import type { z } from 'zod'
 import { accountSchema, signedOutSchema, signInSchema } from './accounts/account.js'
+import {
+  avatarSchema,
+  AVATAR_CONTENT_TYPE,
+  changeEmailSchema,
+  changePasswordSchema,
+  confirmEmailChangeSchema,
+  updateAccountSchema
+} from './accounts/profile.js'
 import { changedSchema, forgotPasswordSchema, resetPasswordSchema } from './accounts/password-reset.js'
 import {
   confirmedSchema,
@@ -19,6 +27,11 @@ import {
 import { healthSchema } from './health.js'
 import { queuedSchema, runListSchema, runSchema } from './runs/run.js'
 
+/** An answer that is the bytes of a file, not JSON: its media type. */
+export interface FileAnswer {
+  readonly file: string
+}
+
 /** One route of the API: the API validates by its schemas and describes it in its OpenAPI document. */
 export interface ApiRoute {
   readonly method: 'get' | 'post' | 'put' | 'patch' | 'delete'
@@ -27,7 +40,7 @@ export interface ApiRoute {
   readonly operationId: string
   readonly summary: string
   readonly body?: z.ZodType
-  readonly response: z.ZodType
+  readonly response: z.ZodType | FileAnswer
 }
 
 export const API_ROUTES = {
@@ -112,6 +125,66 @@ export const API_ROUTES = {
     operationId: 'getAccount',
     summary: "The signed-in user's record",
     response: accountSchema
+  },
+  updateAccount: {
+    method: 'patch',
+    path: '/account',
+    operationId: 'updateAccount',
+    summary:
+      "Changes the signed-in user's name (an empty one clears it), language or time zone; a new language is written to the identity provider first; 429 too_many_attempts, 503 identity_unavailable",
+    body: updateAccountSchema,
+    response: accountSchema
+  },
+  changeEmail: {
+    method: 'post',
+    path: '/account/email',
+    operationId: 'changeEmail',
+    summary:
+      'Asks the identity provider to send a code to a new email; the old one stays until the new one is confirmed; 409 email_taken, 429 too_many_attempts, 503 identity_unavailable',
+    body: changeEmailSchema,
+    response: sentSchema
+  },
+  confirmEmailChange: {
+    method: 'post',
+    path: '/account/email/confirm',
+    operationId: 'confirmEmailChange',
+    summary:
+      'Confirms the new email by its code and keeps the one the identity provider has now; 409 email_taken, 422 code_refused, 429 too_many_attempts, 503 identity_unavailable',
+    body: confirmEmailChangeSchema,
+    response: accountSchema
+  },
+  changePassword: {
+    method: 'post',
+    path: '/account/password',
+    operationId: 'changePassword',
+    summary:
+      'Changes the password of the signed-in user; 422 current_password_refused or password_refused, 429 too_many_attempts, 503 identity_unavailable',
+    body: changePasswordSchema,
+    response: changedSchema
+  },
+  setAvatar: {
+    method: 'put',
+    path: '/account/avatar',
+    operationId: 'setAvatar',
+    summary:
+      'Keeps a JPEG of at most 64 kB, in base64, as the avatar of the signed-in user, and removes the one before it; 422 image_refused, 503 files_unavailable',
+    body: avatarSchema,
+    response: accountSchema
+  },
+  deleteAvatar: {
+    method: 'delete',
+    path: '/account/avatar',
+    operationId: 'deleteAvatar',
+    summary: "Removes the signed-in user's avatar",
+    response: accountSchema
+  },
+  getAvatarFile: {
+    method: 'get',
+    path: '/files/avatars/{name}',
+    operationId: 'getAvatarFile',
+    summary:
+      "A user's avatar, with no sign-in (its name is not guessable); 404 for a name that is not `<id>.jpg` or a file that is not there, 503 files_unavailable",
+    response: { file: AVATAR_CONTENT_TYPE }
   },
   listBots: {
     method: 'get',

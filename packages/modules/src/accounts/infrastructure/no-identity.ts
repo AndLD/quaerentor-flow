@@ -1,11 +1,12 @@
 import type { AccessTokenVerifier, TokenVerdict } from '../application/access-token-verifier.js'
 import type { AccountIdentities } from '../application/account-identities.js'
 import { type IdentityProvider, IdentityUnavailable } from '../application/identity-provider.js'
+import type { OwnIdentity } from '../application/own-identity.js'
 
 const refuse = (): Promise<never> => Promise.reject(new IdentityUnavailable('no user pool is configured'))
 
 /** The identity provider of an API with no user pool configured: no one signs in, and everything else is served. */
-export class NoIdentityProvider implements IdentityProvider, AccountIdentities, AccessTokenVerifier {
+export class NoIdentityProvider implements IdentityProvider, AccountIdentities, OwnIdentity, AccessTokenVerifier {
   readonly signIn = refuse
   readonly refresh = refuse
   readonly revoke = refuse
@@ -14,5 +15,9 @@ export class NoIdentityProvider implements IdentityProvider, AccountIdentities, 
   readonly resendConfirmation = refuse
   readonly forgotPassword = refuse
   readonly resetPassword = refuse
+  readonly setLanguage = refuse
+  readonly requestEmailChange = refuse
+  readonly confirmEmailChange = refuse
+  readonly changePassword = refuse
   readonly verify = (): Promise<TokenVerdict> => refuse()
 }

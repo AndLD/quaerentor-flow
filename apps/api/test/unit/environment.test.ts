@@ -1,5 +1,5 @@
 import { readEnvironment } from '@news-bot/kernel'
-import { createIdentity } from '@news-bot/modules/accounts'
+import { createFileStorage, createIdentity } from '@news-bot/modules/accounts'
 import { environmentSchema } from '../../src/environment.js'
 
 describe("the API's environment", () => {
@@ -50,6 +50,35 @@ describe("the API's secrets", () => {
     expect(readEnvironment(pool, { COGNITO_USER_POOL_ID: 'eu-central-1_AbC123' })).toBeDefined()
     expect(() => readEnvironment(pool, { COGNITO_USER_POOL_ID: 'a-name' })).toThrow(
       'COGNITO_USER_POOL_ID: <region>_<id>'
+    )
+  })
+})
+
+describe("the API's file storage", () => {
+  const needed = {
+    DATABASE_URL: 'postgresql://a:b@c/d',
+    DIRECT_DATABASE_URL: 'postgresql://a:b@c/d',
+    REDIS_URL: 'redis://c'
+  }
+
+  it('is left out of an environment that sets none of it, and keeps no file', async () => {
+    const files = createFileStorage(readEnvironment(environmentSchema, needed))
+
+    await expect(files.get('avatars/a.jpg')).rejects.toThrow('gave no answer')
+  })
+
+  it('names what is missing of it, and the address by its name only', () => {
+    const partly = readEnvironment(environmentSchema, {
+      ...needed,
+      FILES_BUCKET: 'avatars',
+      FILES_REGION: 'eu-milan-1'
+    })
+
+    expect(() => createFileStorage(partly)).toThrow(
+      /FILES_ENDPOINT: [^;]+; FILES_ACCESS_KEY_ID: [^;]+; FILES_SECRET_ACCESS_KEY: /
+    )
+    expect(() => readEnvironment(environmentSchema, { ...needed, FILES_ENDPOINT: 'a bucket' })).toThrow(
+      'FILES_ENDPOINT: an address'
     )
   })
 })

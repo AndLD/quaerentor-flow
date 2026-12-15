@@ -57,6 +57,28 @@ describe('the repositories of the users and their sessions', () => {
     expect(await database.user.count()).toBe(2)
   })
 
+  it("changes what a user sets of their record and nothing else, and keeps an avatar's key and never its address", async () => {
+    const ann = await users.ensure(ANN, at)
+    const key = 'avatars/22222222-2222-4222-8222-222222222222.jpg'
+
+    const changed = await users.change(ann.id, {
+      name: 'Ann',
+      avatarKey: key,
+      language: 'en',
+      timeZone: 'Europe/London'
+    })
+    const emailed = await users.change(ann.id, { email: 'ann@example.net' })
+
+    expect(changed).toEqual({ ...ann, name: 'Ann', avatarKey: key, language: 'en', timeZone: 'Europe/London' })
+    expect(emailed).toEqual({ ...changed, email: 'ann@example.net' })
+    expect(await users.change(ann.id, { name: null, avatarKey: null })).toMatchObject({ name: null, avatarKey: null })
+    await users.change(ann.id, { avatarKey: key })
+    const row = await database.user.findUniqueOrThrow({ where: { id: ann.id } })
+    expect(row.avatarKey).toBe(key)
+    expect(JSON.stringify(row)).not.toMatch(/https?:|\/api\//)
+    expect((await users.ensure(ANN, later)).avatarKey).toBe(key)
+  })
+
   it('finds a session by its digest with its user, writes its use, and ends it', async () => {
     const ann = await users.ensure(ANN, at)
     await sessions.open(session('01', ann.id))

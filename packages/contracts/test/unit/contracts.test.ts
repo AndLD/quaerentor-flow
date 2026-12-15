@@ -29,4 +29,14 @@ describe('the contracts', () => {
     expect(document.paths['/things']?.['post']).toHaveProperty('requestBody.content.application/json.schema')
     expect(document.paths['/health']?.['get']).not.toHaveProperty('requestBody')
   })
+
+  it('describes the answer of a file by its media type, not as JSON', () => {
+    const document = buildOpenApiDocument([API_ROUTES.getAvatarFile])
+    const get = document.paths['/files/avatars/{name}']?.['get'] as { responses: Record<string, { content: object }> }
+
+    expect(get.responses['200']?.content).toEqual({
+      'image/jpeg': { schema: { type: 'string', format: 'binary' } }
+    })
+    expect(get.responses['default']?.content).toHaveProperty('application/json')
+  })
 })
