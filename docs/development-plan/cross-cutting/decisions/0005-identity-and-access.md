@@ -124,7 +124,8 @@ One pool (T10, option 1), the service's own pages (T12, option 2), SES (T12, opt
 - The tokens Cognito signs are RSA; record 0008 ([9.8](../../phases/phase-9-service-design/9.8.md)) lists them in its inventory of algorithms.
 - **Done by:** sign-up, sign-in and the sessions (phase 12: [12.2](../../phases/phase-12-accounts-and-cabinet/12.2.md),
   [12.12](../../phases/phase-12-accounts-and-cabinet/12.12.md), [12.17](../../phases/phase-12-accounts-and-cabinet/12.17.md)), the roles and
-  the permissions ([13.1](../../phases/phase-13-admin-area/13.1.md)), the pool and SES as code (record 0006).
+  the permissions ([13.1](../../phases/phase-13-admin-area/13.1.md)), the pool and SES as code (record 0006),
+  SES's production access and the pool's sender ([16.7](../../phases/phase-16-service-hosting/16.7.md)).
 - The [stack file](../../../engineering/stack.md#1-tech-stack-and-test-tooling) names the identity provider and the sender.
 
 ## Cited by

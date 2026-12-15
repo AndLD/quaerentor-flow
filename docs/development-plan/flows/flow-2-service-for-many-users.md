@@ -51,7 +51,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 12 | cut | `0.2.0-dev.4` | 11 | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 13 | tasks | `0.2.0-dev.5` | 12 | the owner's texts of the landing, the social project's and the legal pages (14.1, 14.2, 14.5), and the domain's verification in Search Console (14.13) | 33 | 8.3% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
 | 14 | cut | `0.2.0-dev.5` | 13 | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 15 | tasks | `0.2.0` | 14 | the owner's confirmations in the clouds, the move of production (16.5) and the acceptance (16.6) | 20 | 5% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
+| 15 | tasks | `0.2.0` | 14 | the owner's confirmations in the clouds, AWS's production access for SES (16.7), the move of production (16.5) and the acceptance (16.6) | 23 | 5.8% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
 | 16 | cut | `0.2.0` | 15 | D3: the final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.

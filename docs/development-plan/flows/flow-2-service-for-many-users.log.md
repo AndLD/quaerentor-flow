@@ -383,3 +383,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-15 16:40 — stop: usage
 - **Digest:** done: step 7; next: step 7b, by the gate WAIT until the 5-hour reset of 2026-12-15T15:50:00Z (17:50 Kyiv time), then a fresh worker; usage 5-hour 86%, weekly 12%; nothing waits for the owner
+
+### 2026-12-15 16:49 — decision D2: the email sender becomes task 16.7
+- **Options:** a task of its own in phase 16; a part of 15.5 or 16.2; after the release
+- **Own analysis:** record 0005 moves the pool's emails from Cognito's sender (50 a day) to Amazon SES once the domain is verified, but no task verified the domain in SES, asked for the production access or moved the pool; 15.5 sends only the service's own emails, before the domain exists
+- **Choice:** 16.7 (C2, 3 SP) after 16.2 and before 16.5; a late or refused access does not hold the release; step 15 is 23 SP, 5.8% · **Decided by:** owner
