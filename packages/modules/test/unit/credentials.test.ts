@@ -44,7 +44,9 @@ class FakeAccounts implements AccountIdentities {
 
 describe('the routes of the account and of its password', () => {
   const identities = new FakeAccounts()
-  const controller = new CredentialsController(new AccountCredentials(identities, { isOpen: () => Promise.resolve(true) }))
+  const controller = new CredentialsController(
+    new AccountCredentials(identities, { isOpen: () => Promise.resolve(true) })
+  )
   const email = 'ann@example.com'
 
   beforeEach(() => {
