@@ -114,7 +114,10 @@ describe('the consumer of the erasure', () => {
     const queue = new InMemoryJobQueue()
     let passes = 0
     await new AccountErasureConsumer(queue, {
-      eraseDue: () => Promise.resolve(void passes++)
+      eraseDue: () => {
+        passes++
+        return Promise.resolve()
+      }
     } as unknown as AccountErasure).onApplicationBootstrap()
 
     await queue.send(erasureQueue, { task: 'erase-due' }, { id: 'one' })
