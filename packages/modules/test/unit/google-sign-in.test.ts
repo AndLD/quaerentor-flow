@@ -112,6 +112,69 @@ describe('the sign-in with Google', () => {
   })
 })
 
+describe('the coming back from the pool', () => {
+  const flow = { state: 's', codeVerifier: 'v', locale: 'en', next: '/app/bots', retried: false }
+  const cookie = (value: object): { headers: { cookie: string; 'user-agent': string } } => ({
+    headers: { cookie: flowCookie(value), 'user-agent': 'A browser' }
+  })
+  const justLinked = { state: 's', error_description: 'Already found an entry for username Google_1' }
+
+  it('opens the session and goes where the person was going, in the language of their account', async () => {
+    const controller = new GoogleSignInController(
+      new GoogleSignIn(federation(), { open: () => Promise.resolve(opened) })
+    )
+    const answer = response()
+
+    expect(await controller.finish({ state: 's', code: 'c' }, cookie(flow), answer)).toEqual({ url: '/uk/app/bots' })
+    expect(answer.cookies[0]).toMatch(/^session=the-secret; Expires=/)
+    expect(answer.cookies[1]).toMatch(/^google_sign_in=; Max-Age=0/)
+
+    const toTheCabinet = { ...flow, next: undefined }
+    expect(
+      await controller.finish({ state: 's', code: 'c' }, { headers: { cookie: flowCookie(toTheCabinet) } }, response())
+    ).toEqual({
+      url: '/uk/app'
+    })
+  })
+
+  it('keeps the path a sign-in was begun for, and begins with no query at all', () => {
+    const controller = new GoogleSignInController(
+      new GoogleSignIn(federation(), { open: () => Promise.resolve(opened) })
+    )
+    const answer = response()
+    controller.start({ locale: 'en', next: '/app/bots' }, answer)
+    controller.start(undefined, answer)
+    const flows = answer.cookies.map(
+      (line) => JSON.parse(Buffer.from(line.split(';')[0]?.split('=')[1] ?? '', 'base64url').toString()) as object
+    )
+
+    expect(flows[0]).toMatchObject({ locale: 'en', next: '/app/bots' })
+    expect(flows[1]).toMatchObject({ locale: 'uk' })
+    expect(flows[1]).not.toHaveProperty('next')
+  })
+
+  it('begins once more after the pool has just linked the account, and not a second time', async () => {
+    const controller = new GoogleSignInController(
+      new GoogleSignIn(federation(), { open: () => Promise.resolve(opened) })
+    )
+    const answer = response()
+
+    expect((await controller.finish(justLinked, cookie(flow), answer)).url).toMatch(
+      /^https:\/\/pool\.test\/oauth2\/authorize/
+    )
+    const value = answer.cookies[0]?.split(';')[0]?.split('=')[1] ?? ''
+    expect(JSON.parse(Buffer.from(value, 'base64url').toString())).toMatchObject({ retried: true, next: '/app/bots' })
+    expect(await controller.finish(justLinked, cookie({ ...flow, retried: true }), response())).toEqual({
+      url: '/en/sign-in?notice=google-failed'
+    })
+    expect(
+      await controller.finish({ state: 's', error_description: 'access_denied' }, cookie(flow), response())
+    ).toEqual({
+      url: '/en/sign-in?notice=google-failed'
+    })
+  })
+})
+
 describe("the pool's pages behind the port", () => {
   const settings = {
     domain: 'https://pool.test',
@@ -145,6 +208,24 @@ describe("the pool's pages behind the port", () => {
     expect(body.get('redirect_uri')).toBe('https://site.test/api/session/google/callback')
     expect(body.get('code_verifier')).toBe('the-verifier')
     expect(signedIn).toEqual({ tokens: { accessToken: 'a', refreshToken: 'r' }, person: identification.person })
+  })
+
+  it('sends the browser to Google through the pool, with the scopes of the settings, PKCE and the state', () => {
+    const url = new URL(
+      new CognitoHostedSignIn(settings, verifier).authorizationUrlOf({ state: 'st', codeChallenge: 'ch' })
+    )
+
+    expect(url.origin + url.pathname).toBe('https://pool.test/oauth2/authorize')
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      response_type: 'code',
+      client_id: 'client',
+      redirect_uri: 'https://site.test/api/session/google/callback',
+      identity_provider: 'Google',
+      scope: 'openid email profile aws.cognito.signin.user.admin',
+      state: 'st',
+      code_challenge: 'ch',
+      code_challenge_method: 'S256'
+    })
   })
 
   it('refuses a code the pool does not take, and counts anything else as no answer', async () => {
