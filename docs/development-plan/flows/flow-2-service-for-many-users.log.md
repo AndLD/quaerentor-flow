@@ -527,3 +527,28 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 10:17 — step 8b started
 - **Executor:** session · **Worker:** local_d3d1f2e5-a64d-4820-8076-713b292d73be · **Account:** account 1 · **Model:** Opus 5.5 for the C3 issues, a Sonnet 5.5 subagent for each C2 issue · **Permissions:** auto · **Estimate:** 15 SP, 3.8% (gate GO); cold start; a fresh worker, since a reset came between and the last one's context was 44%
 - **Usage before:** 5-hour 8% (resets 2026-12-16T13:10:00Z) · weekly 39% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 11:59 — step 8b ended: done
+- **Report:** I-45 (#287), I-46 (#289), I-43 (#290), I-44 (#291), I-47 (#292), I-42 (#293), I-48 (#294) merged; no real pool, site, run or channel was used. Deviations: I-43 also records the candidates' fates, which nothing did; `service stack (podman)` failed once on #289 as on #283 and passed on a rerun
+- **Usage after:** 5-hour 68% (resets 2026-12-16T13:10:00Z) · weekly 47% (resets 2026-12-22T07:00:00Z) · **Used:** 5-hour +60% against 27%, weekly +8% against 3.8%, over twice the estimate (the orchestrator's own use is in it); worker context 76%
+
+### 2026-12-16 11:59 — decision D2: where Google's email goes (I-45)
+- **Options:** the pool's unused attributes `name` and `nickname`; custom attributes; a third trigger
+- **Own analysis** (the worker's report was seen first): a custom attribute can never be removed from a pool and cannot be searched, and a third trigger is one more way to break a sign-in; the two attributes exist in the live pool, which then stays out of the plan
+- **Choice:** as built; that Cognito needs no `email` mapping here is from its documentation, so the owner's first apply with Google checks it ([the guide](../../operations/identity.md), section 7) · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 11:59 — decision D2: a bot's own feeds go through the guarded requests (I-43)
+- **Options:** all feeds guarded, or only the found ones; the limit of 1 MB kept for feeds, or one of their own
+- **Own analysis** (the worker's report was seen first): a user's address read with no guard could reach the server's own network, so all stay guarded; but the limit was made for API answers: of the nine feeds in `packages/bot/config/sources.json`, rbc.ua's has 6.5 MB and tsn.ua's 1.5 MB (measured today), so the service would lose two outlets that 0.1.0 reads
+- **Choice:** guarded as built; a limit of the feeds' own, and an HTTP address refused at the save, are I-49 (2 SP, step 8c, before `0.2.0`) · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 11:59 — decision D3: the contract of a first password (I-46)
+- **Options:** as built (403 `google_confirmation_needed`, `passwordAllowed`, `confirm=true`; a new sign-in with Google, 5 minutes old at most), or a longer time
+- **Choice:** as built, what I-46 asks for; the worker suggested D1, but a change of a contract's meaning is D3; this entry is its approval (#289) · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 11:59 — decision D2: the worker's other recommendations of step 8b
+- **Choice:** the podman job that failed twice the same way is I-50 (1 SP), first in step 8c, since it holds auto-merges; 12.9 adds the group of an excluded candidate and the importance of a kept one; step 8c is 14 SP · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 11:59 — stop: usage, and step 8b used over twice its estimate
+- **Digest:** done: step 8b; decided alone: D3 the contract of a first password, D2 Google's email, the feeds' guard with I-49, I-50 and the note on 12.9 (review later); usage 5-hour 68%, weekly 47%; the steps use about 4% of a 5-hour window and 0.5% of the week a point, over twice the table, so step 8c (14 SP) takes about 56% of a window and phase 12 ends near 62% of the week. Nothing waits for the owner but the go-on; Google's sign-in can be turned on when they like (the guide, section 7)
+- **Next step:** step 8c (`I-50`, `12.8`, `12.13`, `12.9`, `I-49`) after the reset of 2026-12-16T13:10:00Z (15:10 Kyiv time), at the owner's "Continue flow 2"
