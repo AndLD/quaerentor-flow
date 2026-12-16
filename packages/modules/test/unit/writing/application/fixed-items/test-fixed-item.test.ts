@@ -5,6 +5,7 @@ import {
   SHOWN_ANSWER_LENGTH
 } from '../../../../../src/writing/application/fixed-items/test-fixed-item.js'
 import { DataRequestFailed, DataRequestRefused, type DataRequestSpec } from '../../../../../src/search/index.js'
+import { FixedItemTestsController } from '../../../../../src/writing/interfaces/fixed-item-tests.controller.js'
 import { HtmlPageReader } from '../../../../../src/search/infrastructure/data-requests/html-page-reader.js'
 
 const OWNER = { id: 'ann', language: 'uk', timeZone: 'Europe/Kyiv' } as const
@@ -133,5 +134,19 @@ describe('the test of a fixed item', () => {
     expect(await tests.test(OWNER, 'other', item([{ url: 'https://example.com/' }]))).toEqual(failed('not-found'))
     left = 0
     expect(await tests.test(OWNER, 'bot', item([{ url: 'https://example.com/' }]))).toEqual(failed('limit-reached'))
+  })
+
+  it('answers the route by its errors', async () => {
+    const controller = new FixedItemTestsController(tests)
+    const body = item([{ url: 'https://example.com/' }])
+    const user = OWNER as never
+
+    expect(await controller.test(user, 'bot', body)).toMatchObject({ values: [] })
+    await expect(controller.test(user, 'other', body)).rejects.toMatchObject({ status: 404 })
+    left = 0
+    await expect(controller.test(user, 'bot', body)).rejects.toMatchObject({
+      status: 429,
+      response: { code: 'data_request_test_limit' }
+    })
   })
 })

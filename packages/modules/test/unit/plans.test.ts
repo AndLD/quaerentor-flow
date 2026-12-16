@@ -1,3 +1,5 @@
+import { RequestSecrets } from '../../src/bots/application/request-secrets.js'
+import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
 import { failed, succeeded } from '@quaerentor/kernel'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
 import { DestinationTokens } from '../../src/bots/application/destination-tokens.js'
@@ -241,7 +243,8 @@ describe('the bots under the limits of a plan', () => {
         null,
         { refusalOf: () => Promise.resolve(null) },
         { now: () => at }
-      )
+      ),
+      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) })
     )
     await controller.create(ANN, { name: 'One', configuration: small })
 

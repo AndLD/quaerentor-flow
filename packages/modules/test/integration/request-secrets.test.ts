@@ -71,7 +71,9 @@ describe('the secret headers of the data requests in the store', () => {
       ok: true,
       value: [{ name: 'nbu-rates/usd/x-key', hint: '…5678', updatedAt: at }]
     })
-    expect(await secrets.list({ ...ANN, id: '00000000-0000-4000-8000-000000000000' }, BOT_ID)).toMatchObject({ ok: false })
+    expect(await secrets.list({ ...ANN, id: '00000000-0000-4000-8000-000000000000' }, BOT_ID)).toMatchObject({
+      ok: false
+    })
     const runner = new BotSecrets(new PrismaDestinationTokenRepository(database), store, new FakeCipher('new'))
     expect(await runner.headerOf(BOT_ID, 'nbu-rates', 'usd', 'x-key')).toBe(KEY)
     expect(await runner.headerOf(BOT_ID, 'nbu-rates', 'eur', 'x-key')).toBeNull()

@@ -189,6 +189,29 @@ describe("a destination's token", () => {
     expect(store.tokens.size).toBe(0)
   })
 
+  it('answers the routes of the secret headers, which show a hint only', async () => {
+    const own = new MemoryBots()
+    await own.create(botOfOwner(BOT_ID), 10)
+    const bots = new Bots(own, new BotSchedules(new InMemoryJobQueue()), clock, () => BOT_ID, largeLimits())
+    const controller = (cipher: FakeCipher | null): BotsController =>
+      new BotsController(
+        bots,
+        new DestinationTokens(bots, new MemoryTokens(), cipher, telegram(null), clock),
+        new RequestSecrets(bots, new MemoryRequestSecrets(), cipher, clock)
+      )
+    const target = { itemId: 'none', requestId: 'usd', header: 'X-Key', value: 'a-key' }
+    const nobody = { ...ANN, id: 'nobody' }
+
+    expect(await controller(new FakeCipher()).listRequestSecrets(ANN, BOT_ID)).toEqual({ secrets: [] })
+    await expect(controller(new FakeCipher()).listRequestSecrets(nobody, BOT_ID)).rejects.toMatchObject({
+      status: 404
+    })
+    await expect(controller(new FakeCipher()).setRequestSecret(ANN, BOT_ID, target)).rejects.toMatchObject({
+      status: 404
+    })
+    await expect(controller(null).setRequestSecret(ANN, BOT_ID, target)).rejects.toMatchObject({ status: 503 })
+  })
+
   it('answers the route that adds a channel by its errors', async () => {
     const own = new MemoryBots()
     await own.create(botOfOwner(BOT_ID), 10)
@@ -196,7 +219,8 @@ describe("a destination's token", () => {
     const controller = (refusal: ChannelRefusal | null = null): BotsController =>
       new BotsController(
         bots,
-        new DestinationTokens(bots, new MemoryTokens(), new FakeCipher(), telegram(refusal), clock)
+        new DestinationTokens(bots, new MemoryTokens(), new FakeCipher(), telegram(refusal), clock),
+        new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) })
       )
     const body = { version: 1, token: TOKEN, destination: SECOND }
 
@@ -229,7 +253,8 @@ describe("a destination's token", () => {
     const controller = (accepts: boolean, cipher: FakeCipher | null): BotsController =>
       new BotsController(
         bots,
-        new DestinationTokens(bots, store, cipher, telegram(accepts ? null : CHANNEL_REFUSAL.Token), clock)
+        new DestinationTokens(bots, store, cipher, telegram(accepts ? null : CHANNEL_REFUSAL.Token), clock),
+        new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) })
       )
 
     expect(await controller(true, new FakeCipher()).setToken(ANN, BOT_ID, 'main', { token: TOKEN })).toEqual({
@@ -258,7 +283,8 @@ describe("a destination's token", () => {
     const answer = async (refusal: ChannelRefusal): Promise<unknown> =>
       await new BotsController(
         bots,
-        new DestinationTokens(bots, new MemoryTokens(), new FakeCipher(), telegram(refusal), clock)
+        new DestinationTokens(bots, new MemoryTokens(), new FakeCipher(), telegram(refusal), clock),
+        new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) })
       ).setToken(ANN, BOT_ID, 'main', { token: TOKEN })
 
     for (const [refusal, status, code] of [

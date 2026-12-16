@@ -1,3 +1,5 @@
+import { RequestSecrets } from '../../src/bots/application/request-secrets.js'
+import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
 import { runsQueue, stageQueue } from '@quaerentor/contracts'
 import { RUN_STATE, RUN_TRIGGER, STAGE, SecretRefused, STAGE_STATE } from '@quaerentor/kernel'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
@@ -158,7 +160,8 @@ describe("a bot's schedule in the queue", () => {
     const { bots } = await oneBot()
     const controller = new BotsController(
       bots,
-      new DestinationTokens(bots, new MemoryTokens(), null, { refusalOf: () => Promise.resolve(null) }, clock)
+      new DestinationTokens(bots, new MemoryTokens(), null, { refusalOf: () => Promise.resolve(null) }, clock),
+      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) })
     )
 
     expect(await controller.pause(ANN, BOT_ID)).toMatchObject({ state: 'paused', pauseReason: 'user' })

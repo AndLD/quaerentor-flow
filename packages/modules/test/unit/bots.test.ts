@@ -1,3 +1,5 @@
+import { RequestSecrets } from '../../src/bots/application/request-secrets.js'
+import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
 import { keysAre } from '../support/key-check.js'
 import 'reflect-metadata'
 import { AccountDataModule } from '../../src/account-data/index.js'
@@ -184,7 +186,8 @@ describe('a feed address over HTTP', () => {
     await expect(
       new BotsController(
         bots,
-        new DestinationTokens(bots, new MemoryTokens(), null, acceptAll, { now: () => at })
+        new DestinationTokens(bots, new MemoryTokens(), null, acceptAll, { now: () => at }),
+        new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) })
       ).create(ANN, { name: 'News', configuration: withFeeds(OLD) })
     ).rejects.toMatchObject({ status: 422, response: { code: 'feed_not_https' } })
   })
@@ -239,7 +242,8 @@ describe('the controller of the bots', () => {
     const bots = botsOf()
     const controller = new BotsController(
       bots,
-      new DestinationTokens(bots, new MemoryTokens(), null, acceptAll, { now: () => at })
+      new DestinationTokens(bots, new MemoryTokens(), null, acceptAll, { now: () => at }),
+      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) })
     )
     const created = await controller.create(ANN, { name: 'News', configuration: ownerConfiguration })
     const save = { name: 'Renamed', version: 1, configuration: ownerConfiguration }
