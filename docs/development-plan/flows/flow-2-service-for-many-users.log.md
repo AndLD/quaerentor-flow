@@ -643,3 +643,32 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 18:11 — decision D0: step 8e goes on with a fresh worker
 - **Why:** the first worker merged 12.9 (#303) and handed over at 258,000 tokens by the rule of the step; 2% of the week for 5 SP (0.4% a point), 5-hour +16%. Its Opus review found nothing of another user's within reach
 - **Executor:** session · **Worker:** local_a51218d4-c035-478d-b921-62c233397ffb · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Does:** `12.11`, `12.19`, `I-54` (8 SP, gate GO at 5-hour 55%, weekly 57%); cold start
+
+### 2026-12-16 18:38 — decision D2: what a preview looks at (12.11)
+- **Question:** the same window and the same known news as a run started now, so that it may find nothing right after a publication; or the whole look-back limit, with news already published
+- **Own analysis (the recommendations were already seen):** a preview answers "what would my bot post now"; news that the channel already had would show a post that will never come. A new bot has published nothing, so its first preview sees the whole look-back limit, and that is when criteria are tried most
+- **Choice:** as built; 12.10 makes an empty preview say why it is empty and what to do · **Decided by:** orchestrator (review later, with the owner's acceptance in 16.6)
+
+### 2026-12-16 18:38 — decision D0: step 8e goes on with a third worker, for I-54 alone
+- **Why:** the second worker merged 12.11 (#304) and 12.19 (#306) and handed over at 252,000 tokens; 2% of the week for 5 SP, 5-hour +14%. At 5-hour 69% the 3 SP of I-54 fit the window (about 9% at the measured rate), a longer step does not. Its D1 choices stand: the state `previewed`, the route of the preview, no preview of a paused bot
+- **Executor:** session · **Worker:** local_be5f7136-f46f-4ce7-bd7e-c330c131d559 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto; cold start
+
+### 2026-12-16 19:16 — step 8e ended: done
+- **Report:** 12.9 (#303), 12.11 (#304), 12.19 (#306), I-54 (#307) merged by three workers in turn. Opus reviewed 12.9 and 12.11 and found nothing; I-54 had no review, as it has no new route and touches no secret. Not tried against the real Telegram. Filed: I-55 to I-59; what else 0.1.1 fixed, the service has (the table in `I-54.log.md`)
+- **Usage after:** 5-hour 84% (resets 2026-12-16T18:20:00Z) · weekly 61% (resets 2026-12-22T07:00:00Z) · **Used:** 5-hour +45% against 23.4%, weekly +6% against 3.3%, under twice the estimate; 0.46% of the week a point with the orchestrator's use, against 0.56% in 8d; the workers' cost a point fell by about a fifth. The contexts of the workers: 265,000, 257,000 and 254,000 tokens
+
+### 2026-12-16 19:16 — decision D2: what a resend does with a message that got no answer (I-54)
+- **Question:** never sent again, or sent by a resend, as 0.1.x's `/resend` does
+- **Own analysis (the recommendations were already seen):** the message may be in the channel, so a resend could post it twice before all its readers; left out, at most that one message is missing, and the user sees on the run's page which channel it is. What comes after it is sent by the resend
+- **Choice:** never, as built, and the specification says so now; the D1 choices of the report stand (a run stays in `publishing` while its rest waits) · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 19:16 — decision D2: step 8g for what the service lacks against 0.1.1
+- **Why:** one silent channel holds every bot's publishing (I-59), and a large selection fails on the second model (I-58): both show only with more than one user, so they belong before `0.2.0-dev.3`. I-55, I-56 and I-57 are small and in the same code
+- **Choice:** a new step 8g of 8 SP, I-59 and I-58 first; I-53 moves there from 8f, which is now 11 SP. All join `0.2.0-dev.3` · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 19:16 — decision D1: the look back after step 8e
+- **Choice:** the new way stays: 0.46% of the week a point is near the line of 0.45%, and the hand-over works. The 139 points left take about 63% of a week; about 60 of them fit before the stop at 90% of this one. Flows 3 and 4 take the same way over when flow 2 ends, with its calibration · **Decided by:** orchestrator
+
+### 2026-12-16 19:16 — stop: usage
+- **Digest:** done: steps 8d and 8e; usage 5-hour 84%, weekly 61%; nothing waits for the owner
+- **Next step:** step 8f (`I-52`, `12.14`, `12.15`, `12.10`, 11 SP) after the reset of 2026-12-16T18:20:00Z (20:20 Kyiv time), by this session on its own
