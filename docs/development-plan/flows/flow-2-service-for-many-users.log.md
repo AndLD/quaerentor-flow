@@ -591,3 +591,12 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 14:09 — decision D2: 17 steps in place of 30 for the rest of the flow
 - **Why:** the split of the entry before left steps of about 5 points and did not count the orchestrator's own part of a step, measured at 1.2 to 2.4 million units against 0.1 to 0.3 million for a worker's cold start. Simulated on the sessions of steps 2, 4 and 8, a point costs the least at 8 to 15 points a session
 - **Choice:** steps of about ten points, the three Opus tasks alone, a hand-over at about 300,000 tokens; no task is added, dropped or moved to another release. The next step, 8d, is `I-51`, `12.8`, `12.13`, `I-49` (9 SP) · **Decided by:** owner
+
+### 2026-12-16 15:25 — running
+- **Session:** the orchestrator of the entries before, after the owner's "Continue flow 2" · **Mode:** seamless · **Steps:** 8d and on
+- **Usage:** 5-hour 2% (resets 2026-12-16T18:20:00Z) · weekly 50% (resets 2026-12-22T07:00:00Z)
+- **What the changes should save:** the 144 points left at about 50% of a week (35% to 60%) instead of about 90%. Over 0.45% of the week a point in steps 8d and 8e, the saving is smaller than expected, and the owner is told. Four connectors that the flow does not use (Shopify, Figma, Notion, draw.io) are turned off for the owner's account, at their word
+
+### 2026-12-16 15:25 — step 8d started
+- **Executor:** session · **Worker:** local_c2488cc4-7ac7-4a79-b3ef-5b0a4e5ec3f7 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 9 SP, 2.3% (gate GO); cold start; a fresh worker (`reuse` is `never`)
+- **Usage before:** 5-hour 2% (resets 2026-12-16T18:20:00Z) · weekly 50% (resets 2026-12-22T07:00:00Z)
