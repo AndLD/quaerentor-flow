@@ -6,6 +6,8 @@ import { type JSX, useState } from 'react'
 import { SelectField } from '@/components/account/select-field'
 import { SaveBar } from '@/components/bots/save-bar'
 import { SettingsCard } from '@/components/settings/settings-card'
+import { Link } from '@/i18n/navigation'
+import { editorPath } from '@/lib/bots/bot-editors'
 import { type PostDraft, postDraftOf, previewRequestOf, withPost } from '@/lib/bots/post-draft'
 import { type PostProblems, postProblemsOf } from '@/lib/bots/post-problems'
 import { useBotSave, useProblemFocus } from '@/lib/bots/use-bot-save'
@@ -74,7 +76,9 @@ export function PostForm({ bot }: { bot: Bot }): JSX.Element {
         )}
         {shown === undefined ? (
           <SettingsCard title={t('noChannel')} lead={t('noChannelLead')}>
-            {null}
+            <Link href={editorPath(bot.id, 'channels')} className="w-fit font-medium underline underline-offset-4">
+              {t('addChannel')}
+            </Link>
           </SettingsCard>
         ) : (
           <TemplateCard

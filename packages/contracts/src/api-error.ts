@@ -46,6 +46,16 @@ export const API_ERROR_CODE = {
   VersionConflict: 'version_conflict',
   /** A token or a key that its service refused when it was checked. */
   SecretRefused: 'secret_refused',
+  /** The network does not show a channel to the token's bot: a wrong address, or the bot is not in it. */
+  ChannelNotFound: 'channel_not_found',
+  /** The token's bot is in the channel but is not its administrator. */
+  ChannelNotAdmin: 'channel_not_admin',
+  /** The token's bot may not post in the channel. */
+  ChannelNoPostRight: 'channel_no_post_right',
+  /** The token's bot may not delete messages in the channel, which the retention needs. */
+  ChannelNoDeleteRight: 'channel_no_delete_right',
+  /** The network gives no answer: a token and its channel cannot be checked now. */
+  TelegramUnavailable: 'telegram_unavailable',
   /** The runs of the rolling 24 hours are used up. */
   RunLimit: 'run_limit',
   /** The user's plan allows no more bots. */

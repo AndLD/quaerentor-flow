@@ -1,0 +1,39 @@
+'use client'
+
+import type { Bot } from '@quaerentor/contracts'
+import { useTranslations } from 'next-intl'
+import { type JSX, useState } from 'react'
+import { AddChannelCard } from '@/components/bots/channels/add-channel-card'
+import { ChannelItem } from '@/components/bots/channels/channel-item'
+import { SettingsCard } from '@/components/settings/settings-card'
+import { useRouter } from '@/i18n/navigation'
+
+/** The bot's channels, each with its token, and the form that adds one. */
+export function Channels({ bot: read }: { bot: Bot }): JSX.Element {
+  const t = useTranslations('Bots.channels')
+  const router = useRouter()
+  const [bot, setBot] = useState(read)
+  // A change is shown at once, and the pages that read the bot are read again
+  const changed = (next: Bot): void => {
+    setBot(next)
+    router.refresh()
+  }
+  const { destinations } = bot.configuration
+
+  return (
+    <>
+      <SettingsCard title={t('title')}>
+        {destinations.length === 0 ? (
+          <p className="text-sm">{t('none')}</p>
+        ) : (
+          <ul className="grid gap-6">
+            {destinations.map((destination) => (
+              <ChannelItem key={destination.id} bot={bot} destination={destination} onChanged={changed} />
+            ))}
+          </ul>
+        )}
+      </SettingsCard>
+      <AddChannelCard bot={bot} onAdded={changed} />
+    </>
+  )
+}

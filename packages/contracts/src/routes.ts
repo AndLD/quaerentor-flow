@@ -27,7 +27,15 @@ import {
   signUpSchema
 } from './accounts/registration.js'
 import { postPreviewRequestSchema, postPreviewSchema } from './bots/post-preview.js'
-import { botListSchema, botNameSchema, botSchema, createBotSchema, deletedSchema, updateBotSchema } from './bots/bot.js'
+import {
+  addDestinationSchema,
+  botListSchema,
+  botNameSchema,
+  botSchema,
+  createBotSchema,
+  deletedSchema,
+  updateBotSchema
+} from './bots/bot.js'
 import {
   apiKeyListSchema,
   apiKeySchema,
@@ -458,12 +466,21 @@ export const API_ROUTES = {
     summary: "Deletes a run's posts from their channels; the runner does it",
     response: queuedSchema
   },
+  addDestination: {
+    method: 'post',
+    path: '/bots/{botId}/destinations',
+    operationId: 'addDestination',
+    summary:
+      "Adds a channel to a bot as a new version of its configuration, with its Telegram token, once Telegram says the token's bot may post and delete there; 409 version_conflict, 422 secret_refused or channel_*, 503 telegram_unavailable",
+    body: addDestinationSchema,
+    response: botSchema
+  },
   setDestinationToken: {
     method: 'put',
     path: '/bots/{botId}/destinations/{destinationId}/token',
     operationId: 'setDestinationToken',
     summary:
-      "Checks a destination's Telegram token with Telegram and keeps it encrypted; answers its hint only, 422 when Telegram refuses it",
+      "Checks a destination's Telegram token and its rights in the channel with Telegram and keeps it encrypted; answers its hint only; 422 secret_refused or channel_*, 503 telegram_unavailable",
     body: destinationTokenSchema,
     response: destinationTokenStatusSchema
   },

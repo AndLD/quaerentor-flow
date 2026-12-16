@@ -108,7 +108,13 @@
     "googleConfirmationNeeded": "The confirmation with Google is too old. Confirm again.",
     "lastSignInMethod": "This is the only way into your account, so it stays on.",
     "accountDeleting": "This account is being deleted. Keep it to use the service again.",
-    "versionConflict": "This bot was changed meanwhile, in another tab or on another device. Reload the page and make your changes again."
+    "versionConflict": "This bot was changed meanwhile, in another tab or on another device. Reload the page and make your changes again.",
+    "secretRefused": "This token or key was refused. Check that you copied it whole.",
+    "channelNotFound": "Telegram does not show this channel to your bot. Check the address, and add the bot to the channel as an administrator.",
+    "channelNotAdmin": "Your bot is not an administrator of this channel. Make it one, with the rights to post and to delete messages.",
+    "channelNoPostRight": "Your bot may not post in this channel. Turn on “Post messages” in its administrator rights.",
+    "channelNoDeleteRight": "Your bot may not delete messages in this channel. Turn on “Delete messages” in its administrator rights.",
+    "telegramUnavailable": "Telegram does not answer now. Try again a little later."
   },
   "SignIn": {
     "title": "Sign in",
@@ -301,12 +307,14 @@
       "editor": {
         "search": "What it looks for",
         "post": "How its posts look",
-        "schedule": "When it runs"
+        "schedule": "When it runs",
+        "channels": "Its channels"
       },
       "about": {
         "search": "The topics with their queries, what is left out, and the sources.",
         "post": "The language, the topics’ icons and the template of each channel, with a preview.",
-        "schedule": "The times and the time zone of its runs, and when its posts are deleted."
+        "schedule": "The times and the time zone of its runs, and when its posts are deleted.",
+        "channels": "The Telegram channels it posts to, and the token it posts with."
       },
       "save": "Save",
       "saving": "Saving…",
@@ -466,7 +474,8 @@
         "maxLength": "Enter a whole number from 1 to 1000.",
         "linked": "The text of the item does not hold what is to be linked.",
         "mediaUrl": "Enter an address that starts with https://."
-      }
+      },
+      "addChannel": "Add a channel"
     },
     "schedule": {
       "times": "Runs",
@@ -488,6 +497,46 @@
         "close": "The runs must be at least {hours} hours apart, over midnight too.",
         "days": "Enter a whole number of days from 1 to 365.",
         "daysLimit": "Your plan allows at most {limit, plural, one {# day} other {# days}}."
+      }
+    },
+    "channels": {
+      "title": "Channels",
+      "none": "No channel yet. Add one below.",
+      "hasToken": "Token set, ending {hint}",
+      "noToken": "No token yet: the bot cannot post here.",
+      "steps": {
+        "title": "Before you add a channel",
+        "create": "In Telegram, open @BotFather, send /newbot, and copy the token it gives you.",
+        "admin": "Open your channel, then Administrators, and add your bot with the rights “Post messages” and “Delete messages”. In a group, give it “Delete messages”.",
+        "paste": "Write the channel’s address and paste the token below. Telegram checks both before anything is saved.",
+        "secret": "The token is kept encrypted and is never shown again."
+      },
+      "add": {
+        "title": "Add a channel",
+        "channel": "Channel address",
+        "channelHint": "A @name, or for a private channel its id that starts with -100.",
+        "channelError": "Write a @name or an id that starts with -100.",
+        "taken": "The bot has this channel already.",
+        "token": "Bot token",
+        "tokenHint": "From @BotFather, such as 123456789:AA…",
+        "tokenError": "This is not a Telegram bot token. Copy it whole from @BotFather.",
+        "submit": "Check and add",
+        "checking": "Checking with Telegram…",
+        "added": "{channel} is added. Change its look in “How its posts look”."
+      },
+      "token": {
+        "label": "New token for {channel}",
+        "submit": "Save the token of {channel}",
+        "checking": "Checking with Telegram…",
+        "saved": "The token is saved.",
+        "error": "This is not a Telegram bot token. Copy it whole from @BotFather."
+      },
+      "remove": {
+        "button": "Remove {channel}",
+        "confirm": "Remove {channel}? Its token is deleted. Posts already there stay, and the bot can no longer delete them.",
+        "yes": "Yes, remove",
+        "no": "Keep it",
+        "working": "Removing…"
       }
     }
   },
