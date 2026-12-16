@@ -1,19 +1,31 @@
+import { FeedUnread, type FeedReader } from '../../../../../src/search/application/feed-reader.js'
+import { DataRequests } from '../../../../../src/search/application/data-requests.js'
+import { HtmlPageReader } from '../../../../../src/search/infrastructure/data-requests/html-page-reader.js'
+import { HttpsGuardedFetcher } from '../../../../../src/search/infrastructure/data-requests/https-guarded-fetcher.js'
+import { GuardedFeedReader } from '../../../../../src/search/infrastructure/rss/guarded-feed-reader.js'
 import { SearchFailed } from '../../../../../src/search/application/search-failed.js'
 import { createTimeWindow } from '@quaerentor/kernel'
 import { GoogleNewsSearcher } from '../../../../../src/search/infrastructure/google-news/google-news-searcher.js'
 import { createGoogleNewsStub, fixtureReply, GoogleNewsRoute } from '../../../../support/search/stubs/replay-stub.js'
-import { StubServer, type RecordedRequest, type StubReply } from '../../../../support/search/stubs/stub-server.js'
 
-/** A server that answers no request until it closes. */
-class SilentStub extends StubServer {
-  protected override handle(_request: RecordedRequest, closing: AbortSignal): Promise<StubReply> {
-    return new Promise((resolve) => {
-      closing.addEventListener('abort', () => {
-        resolve({ status: 503, body: {} })
-      })
-    })
+/** Reads the stub over plain HTTP on this machine, which the guarded reader never does; the guards have their own tests below. */
+const stubReader: FeedReader = {
+  async read(address) {
+    const response = await fetch(address, { headers: { accept: 'application/rss+xml' } })
+    if (!response.ok) throw new FeedUnread(`the stub answered ${String(response.status)}`)
+    return response.text()
   }
 }
+
+/** The reader of the deployed searcher, with no domain on the block list. */
+const guardedReader = new GuardedFeedReader(
+  new DataRequests(new HttpsGuardedFetcher(), { anyBlocked: () => Promise.resolve(false) }, new HtmlPageReader(), {
+    debug: () => undefined,
+    info: () => undefined,
+    warn: () => undefined,
+    error: () => undefined
+  })
+)
 
 const day = createTimeWindow(new Date('2026-12-04T00:00:00Z'), new Date('2026-12-05T00:00:00Z'))
 const QUERY = 'мобілізація ТЦК'
@@ -39,6 +51,7 @@ describe('GoogleNewsSearcher', () => {
     now = 1_000_000
     searcher = new GoogleNewsSearcher({
       url: `${stub.url}/rss/search`,
+      reader: stubReader,
       edition: EDITION,
       requestSpacingMs: 2000,
       now: () => now,
@@ -55,7 +68,6 @@ describe('GoogleNewsSearcher', () => {
 
     const [request] = stub.requestsOf(GoogleNewsRoute.Search)
     expect(request?.query).toEqual({ q: `${QUERY} when:1d`, hl: 'uk', gl: 'UA', ceid: 'UA:uk' })
-    expect(request?.headers.accept).toBe('application/rss+xml, application/xml')
     expect(news).toHaveLength(6)
     expect(news[0]).toMatchObject({ source: 'firtka.if.ua', summary: '' })
   })
@@ -75,7 +87,7 @@ describe('GoogleNewsSearcher', () => {
     [
       'a status of failure',
       { status: 503, body: 'Unavailable', contentType: 'text/plain' },
-      'Google News answered with status 503'
+      'Google News could not be read: the stub answered 503'
     ],
     [
       'a page instead of the feed',
@@ -94,33 +106,33 @@ describe('GoogleNewsSearcher', () => {
     expect(stub.requestsOf(GoogleNewsRoute.Search)).toHaveLength(1)
   })
 
-  it('fails the search when Google News cannot be reached', async () => {
-    const unreachable = new GoogleNewsSearcher({
-      url: 'http://127.0.0.1:1/rss/search',
+  it('passes on an error that is not the reader’s', async () => {
+    const broken = new GoogleNewsSearcher({
+      url: `${stub.url}/rss/search`,
+      reader: { read: () => Promise.reject(new Error('a fault of the code')) },
       edition: EDITION,
       requestSpacingMs: 0
     })
-    await expect(unreachable.search(QUERY, day)).rejects.toMatchObject({
-      name: SearchFailed.name,
-      reason: 'Google News could not be reached'
-    })
+    await expect(broken.search(QUERY, day)).rejects.toThrow('a fault of the code')
   })
 
-  it('fails the search when Google News does not answer in time', async () => {
-    const silent = await new SilentStub().start()
-    const slow = new GoogleNewsSearcher({
-      url: `${silent.url}/rss/search`,
+  it.each([
+    ['a private address', (port: string) => `https://127.0.0.1:${port}/rss/search`, 'forbidden-address'],
+    ['a name that resolves to one', (port: string) => `https://localhost:${port}/rss/search`, 'forbidden-address'],
+    ['the metadata address', () => 'https://169.254.169.254/latest/meta-data/', 'forbidden-address'],
+    ['an address over plain HTTP', (port: string) => `http://127.0.0.1:${port}/rss/search`, 'not-https']
+  ])('never asks %s that a bot’s source names', async (_case, addressOf, refusal) => {
+    const guarded = new GoogleNewsSearcher({
+      url: addressOf(new URL(stub.url).port),
+      reader: guardedReader,
       edition: EDITION,
-      requestSpacingMs: 0,
-      requestTimeoutMs: 50
+      requestSpacingMs: 0
     })
-    try {
-      await expect(slow.search(QUERY, day)).rejects.toMatchObject({
-        name: SearchFailed.name,
-        reason: 'Google News did not answer in time'
-      })
-    } finally {
-      await silent.stop()
-    }
+
+    await expect(guarded.search(QUERY, day)).rejects.toMatchObject({
+      name: SearchFailed.name,
+      reason: `Google News could not be read: a guard refused the request: ${refusal}`
+    })
+    expect(stub.requestsOf(GoogleNewsRoute.Search)).toHaveLength(0)
   })
 })
