@@ -17,3 +17,7 @@ Append-only log of what concerns the whole phase (decisions before the start, pa
 - **Not done, deferred:** the email that approves a waiting account (12.16) waits for the service's emails (15.5) and is only logged; no notice to a user whose limit was raised (phase 14); avatars were tried against stubs only, the bucket being phase 16's; no real Telegram bot of a user and no real key of a user was tried; Google's sign-in is off until the owner makes its client.
 - **For the owner:** the user pool of `development`, applied on 2026-12-15, needs the next apply of `deploy/terraform/identity` for 12.17 (the authenticator app) and 12.18 (the refresh token of 62 days).
 - **Next step:** the cut of `0.2.0-dev.3` (step 9 of flow 2).
+
+### 2026-12-17 — a correction of the entry above: what the user pool still needs
+- **Branch:** `docs/phase-12-pool-correction`
+- **For the owner:** the changes of 12.17 and 12.18 are **not** waiting: they were applied to the pool of `development` on 2026-12-16 ([the guide](../../../operations/identity.md)). What waits is the pre-sign-up function's code as [I-45](../../issues/archived/I-45.md) and I-46 changed it after that apply: the next apply of `deploy/terraform/identity` says `0 to add, 1 to change, 0 to destroy` without the Google variables (step 7 of the guide).
