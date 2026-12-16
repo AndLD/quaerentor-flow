@@ -4,6 +4,7 @@ import ChannelsPage from '../../src/app/[locale]/app/bots/[botId]/channels/page'
 import BotPage from '../../src/app/[locale]/app/bots/[botId]/page'
 import PostTemplatePage from '../../src/app/[locale]/app/bots/[botId]/post/page'
 import SchedulePage from '../../src/app/[locale]/app/bots/[botId]/schedule/page'
+import FixedItemsPage from '../../src/app/[locale]/app/bots/[botId]/items/page'
 import SearchCriteriaPage from '../../src/app/[locale]/app/bots/[botId]/search/page'
 import BotsPage from '../../src/app/[locale]/app/bots/page'
 import { richBot } from './bot-fixture'
@@ -20,6 +21,7 @@ jest.mock('../../src/lib/bots/read-bots', () => ({
   readBots: () => mockBots() as unknown,
   readBot: () => mockBot() as unknown,
   readBotSetup: () => mockSetup() as unknown,
+  readRequestSecrets: () => Promise.resolve([]),
   hasKeyOf: () => Promise.resolve(false)
 }))
 jest.mock('../../src/lib/limits/read-limits', () => ({ readLimits: () => mockLimits() }))
@@ -140,6 +142,8 @@ describe("the editors of a bot's configuration", () => {
     ['en', ChannelsPage, 'channels', 'Its channels', 'Back to News'],
     ['uk', ChannelsPage, 'channels', 'Його канали', 'Назад до «News»'],
     ['en', SearchCriteriaPage, 'search', 'What it looks for', 'Back to News'],
+    ['en', FixedItemsPage, 'items', 'Its fixed items', 'Back to News'],
+    ['uk', FixedItemsPage, 'items', 'Його сталі рядки', 'Назад до «News»'],
     ['uk', SearchCriteriaPage, 'search', 'Що він шукає', 'Назад до «News»'],
     ['en', PostTemplatePage, 'post', 'How its posts look', 'Back to News'],
     ['uk', PostTemplatePage, 'post', 'Який вигляд мають дописи', 'Назад до «News»'],
@@ -160,7 +164,7 @@ describe("the editors of a bot's configuration", () => {
     }
   )
 
-  it.each([ChannelsPage, SearchCriteriaPage, PostTemplatePage, SchedulePage])(
+  it.each([ChannelsPage, FixedItemsPage, SearchCriteriaPage, PostTemplatePage, SchedulePage])(
     'are not found for a bot the visitor has not',
     async (Page) => {
       mockSetup.mockResolvedValue(null)

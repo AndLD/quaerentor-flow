@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 import type { Bot, Run } from '@quaerentor/contracts'
-import { hasKeyOf, readBot, readBots, readBotSetup } from '../../src/lib/bots/read-bots'
+import { hasKeyOf, readBot, readBots, readBotSetup, readRequestSecrets } from '../../src/lib/bots/read-bots'
 
 jest.mock('next/headers', () => ({
   cookies: () => Promise.resolve({ get: () => ({ value: 'abc' }) })
@@ -83,6 +83,12 @@ describe('what an editor of a bot needs of the API', () => {
 
     routes[`GET /api/bots/${BOT_ID}`] = () => answer(503, {})
     await expect(readBotSetup(BOT_ID)).rejects.toThrow('503')
+  })
+
+  it('lists the saved secret headers of a bot', async () => {
+    const secrets = [{ name: 'a/main/x-key', hint: '…abcd', updatedAt: '2026-12-12T10:00:00.000Z' }]
+    routes['GET /api/bots/b1/request-secrets'] = () => answer(200, { secrets })
+    expect(await readRequestSecrets('b1')).toEqual(secrets)
   })
 
   it('is whether the visitor has a key of a provider', async () => {

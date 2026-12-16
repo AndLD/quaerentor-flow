@@ -158,4 +158,74 @@ describe('the form of the fixed items', () => {
     press('Test the request')
     expect(await screen.findByText(/all the request tests/)).toBeInTheDocument()
   })
+
+  it('shows a saved key by its hint, and edits a saved item of requests with its sources', async () => {
+    const asked = stubApi({ [SAVE]: () => json(richBot), [SECRET]: () => json(secret) })
+    const hint = { name: 'quote/main/x-key', hint: '…9999', updatedAt: secret.updatedAt }
+    const bot = {
+      ...richBot,
+      configuration: {
+        ...richBot.configuration,
+        topics: richBot.configuration.topics.map((topic) =>
+          topic.id === 'energy'
+            ? {
+                ...topic,
+                fixedItems: [
+                  {
+                    kind: 'api' as const,
+                    id: 'quote',
+                    position: 1,
+                    text: 'USD {USD}',
+                    subject: ['dollar'],
+                    link: 'https://example.com/',
+                    label: 'Bank',
+                    timeoutMs: 10000,
+                    retries: 2,
+                    requests: [
+                      {
+                        id: 'main',
+                        method: 'GET' as const,
+                        url: 'https://api.example.com/',
+                        query: {},
+                        headers: {},
+                        secretHeaders: ['X-Key']
+                      }
+                    ],
+                    fields: [{ name: 'USD', type: 'text' as const, selector: '.rate' }]
+                  }
+                ]
+              }
+            : topic
+        )
+      }
+    }
+    renderIn('en', <ItemsForm bot={bot} itemLimit={5} savedSecrets={[hint]} />)
+
+    expect(screen.getByText(/Saved: …9999/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Selector of a page')).toHaveValue('.rate')
+    type('Link of the source', 'https://example.com/day')
+    type('Name of the source', 'National bank')
+    type('Text of the line', 'Dollar {USD}')
+    type('What it is about, one per line', 'the dollar')
+    press('Add a value')
+    press('Remove value 2')
+    const monday = screen.getAllByRole('checkbox', { name: 'Monday' })[0] as HTMLElement
+    fireEvent.click(monday)
+    expect(monday).toBeChecked()
+    fireEvent.click(monday)
+    expect(monday).not.toBeChecked()
+    const sources = screen.getByRole('group', { name: 'Sources' }).querySelectorAll('button')
+    const source = sources[0] as HTMLElement
+    fireEvent.click(source)
+    fireEvent.click(source)
+    type('Look back, hours', '48')
+    for (let added = 0; added < 4; added += 1) press('Add a request')
+    expect(screen.queryByRole('button', { name: 'Add a request' })).not.toBeInTheDocument()
+    for (let number = 5; number > 1; number -= 1) press(`Remove request ${String(number)}`)
+    press('Save')
+
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
+  })
 })
