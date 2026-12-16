@@ -132,6 +132,8 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
+      - name: Pull the public images without the runner's own Docker Hub login (I-62)
+        run: docker logout
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
@@ -161,6 +163,8 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.changes.outputs.service) }}
     steps:
+      - name: Pull the public images without the runner's own Docker Hub login (I-62)
+        run: docker logout
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -187,6 +191,8 @@ jobs:
       matrix:
         runtime: [docker, podman]
     steps:
+      - name: Pull the public images without the runner's own Docker Hub login (I-62)
+        run: docker logout
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Start the stack under Docker
         if: matrix.runtime == 'docker'
@@ -219,6 +225,8 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
+      - name: Pull the public images without the runner's own Docker Hub login (I-62)
+        run: docker logout
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -234,6 +242,8 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
+      - name: Pull the public images without the runner's own Docker Hub login (I-62)
+        run: docker logout
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -252,6 +262,8 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
+      - name: Pull the public images without the runner's own Docker Hub login (I-62)
+        run: docker logout
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
