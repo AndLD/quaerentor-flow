@@ -445,6 +445,13 @@ export const API_ROUTES = {
     summary: 'Runs a bot now; 429 run_limit when the runs of 24 hours are used up, 409 run_in_progress or bot_paused',
     response: runSchema
   },
+  previewRun: {
+    method: 'post',
+    path: '/bots/{botId}/runs/preview',
+    operationId: 'previewRun',
+    summary: 'Writes the posts of a bot without publishing them; counted as a run, and refused as startRun is',
+    response: runSchema
+  },
   listRuns: {
     method: 'get',
     path: '/bots/{botId}/runs',

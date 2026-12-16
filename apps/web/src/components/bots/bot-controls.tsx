@@ -14,7 +14,7 @@ import { useApiForm } from '@/lib/forms/use-api-form'
 
 const NOTHING = z.object({})
 
-/** Pausing and resuming a bot, and running it now. */
+/** Pausing and resuming a bot, running it now, and previewing its post. */
 export function BotControls({ botId, state }: { botId: string; state: BotState }): JSX.Element {
   const t = useTranslations('Bots.control')
   const router = useRouter()
@@ -28,6 +28,13 @@ export function BotControls({ botId, state }: { botId: string; state: BotState }
     send: () => (paused ? api.POST('/bots/{botId}/resume', params) : api.POST('/bots/{botId}/pause', params)),
     onSuccess: () => {
       router.refresh()
+    }
+  })
+  const preview = useApiForm({
+    schema: NOTHING,
+    send: () => api.POST('/bots/{botId}/runs/preview', params),
+    onSuccess: (_body, { id }) => {
+      router.push(`/app/bots/${botId}/runs/${id}`)
     }
   })
   const run = useApiForm({
@@ -61,9 +68,20 @@ export function BotControls({ botId, state }: { botId: string; state: BotState }
         >
           {run.pending ? t('working') : t('run')}
         </Button>
+        <Button
+          variant="outline"
+          disabled={preview.pending || paused}
+          onClick={() => {
+            setStarted(false)
+            void preview.run({})
+          }}
+        >
+          {preview.pending ? t('working') : t('preview')}
+        </Button>
       </div>
+      <p className="text-sm text-muted-foreground">{t('previewHint')}</p>
       <FormStatus text={started ? t('started') : null} />
-      <FormFailure failure={toggle.failure ?? run.failure} />
+      <FormFailure failure={toggle.failure ?? run.failure ?? preview.failure} />
     </SettingsCard>
   )
 }

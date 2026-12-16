@@ -147,6 +147,20 @@ describe('the page of a run', () => {
     expect(second).toHaveTextContent('a.example · same event')
   })
 
+  it('reads itself again while its run is not finished, and says so', async () => {
+    mockRun.mockResolvedValue({ ...detail, run: { ...run, trigger: 'preview', state: 'writing' } })
+    jest.useFakeTimers()
+    const { unmount } = renderIn('en', await RunPage({ params }))
+
+    expect(screen.getByRole('status')).toHaveTextContent('The run is still going. This page updates itself.')
+    act(() => {
+      jest.advanceTimersByTime(2000)
+    })
+    expect(mockRouter.refresh).toHaveBeenCalled()
+    unmount()
+    jest.useRealTimers()
+  })
+
   it('says so for a run with nothing recorded and no post', async () => {
     mockRun.mockResolvedValue({
       run: { ...run, state: 'skipped', skipReason: 'paused', timeWindow: undefined, stages: run.stages },
@@ -164,13 +178,23 @@ describe('the page of a run', () => {
 })
 
 describe('the posts of a run', () => {
-  const show = (state: RunDetail['run']['state'], posts = [post]): void => {
-    renderIn('en', <RunPosts botId={BOT_ID} runId={RUN_ID} state={state} posts={posts} timeZone="UTC" />)
+  const show = (state: RunDetail['run']['state'], posts = [post], preview = false): void => {
+    renderIn(
+      'en',
+      <RunPosts botId={BOT_ID} runId={RUN_ID} state={state} preview={preview} posts={posts} timeZone="UTC" />
+    )
   }
   const path = `/api/bots/${BOT_ID}/runs/${RUN_ID}`
 
   afterEach(() => {
     jest.useRealTimers()
+  })
+
+  it('tells that a preview is not sent, with nothing to send or take down', () => {
+    show('previewed', [{ ...post, state: 'pending', error: undefined, messages: [] }], true)
+
+    expect(screen.getByRole('region', { name: '@news' })).toHaveTextContent('Not sent: a preview')
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
   it('tells where each stands, with the messages that did not go out', () => {

@@ -132,7 +132,8 @@ export class PrismaRunRepository implements RunRepository {
       })
       if (counted >= (await limitOf(bot.userId))) return skip(SKIP_REASON.Limit, RUN_FAILURE.Limit)
       const last = await transaction.run.findFirst({
-        where: { botId, state: { in: COVERED } },
+        // A preview covers no window: the next run looks at the same news again
+        where: { botId, state: { in: COVERED }, trigger: { not: RUN_TRIGGER.Preview } },
         orderBy: { createdAt: 'desc' },
         select: { windowTo: true }
       })
@@ -248,7 +249,7 @@ export class PrismaRunRepository implements RunRepository {
   async keptHosts(botId: string): Promise<KeptHost[]> {
     const rows = await this.database.runCandidate.groupBy({
       by: ['source', 'runId', 'keptTopicId', 'keptPartId'],
-      where: { run: { botId }, fate: { in: [...KEPT_FATES] } }
+      where: { run: { botId, trigger: { not: RUN_TRIGGER.Preview } }, fate: { in: [...KEPT_FATES] } }
     })
     const byHost = new Map<string, { runIds: Set<string>; topics: Set<string> }>()
     for (const { source, runId, keptTopicId, keptPartId } of rows) {
