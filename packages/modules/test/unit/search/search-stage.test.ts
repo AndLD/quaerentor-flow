@@ -18,6 +18,7 @@ import { FakeCipher } from '../../support/fake-cipher.js'
 import { MemoryBots } from '../../support/memory-bots.js'
 import { MemoryRuns, RecordingQueue } from '../../support/memory-runs.js'
 import { MemoryKeys } from '../../support/memory-keys.js'
+import { NO_OUTLETS, noActiveOutlets, stubFeedReader } from '../../support/search/no-outlets.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { BotSources } from '../../../src/search/application/bot-sources.js'
 import { largeLimits } from '../../support/plans/no-limits.js'
@@ -89,7 +90,11 @@ async function setUp(
   const store = new MemoryKeys()
   if (withKey) await new ApiKeys(store, new FakeCipher(), clock).save(ANN.id, 'tavily', KEY)
   const searchers = new FakeSearchers(answer)
-  const stage = new SearchStage(facade, bots, new BotSources(new UserKeys(store, new FakeCipher()), searchers, log))
+  const stage = new SearchStage(
+    facade,
+    bots,
+    new BotSources(new UserKeys(store, new FakeCipher()), searchers, NO_OUTLETS, log)
+  )
   return { stage, runs, runId: started.ok ? started.value.id : '', queue, searchers }
 }
 
@@ -183,15 +188,19 @@ describe('the search stage', () => {
 
 describe('the searches of the sources of a bot', () => {
   it("are 0.1.0's adapters, Tavily's with the user's key", () => {
-    const searchers = new HttpSearchers('https://api.tavily.com', log)
+    const searchers = new HttpSearchers('https://api.tavily.com', stubFeedReader, log)
     const [tavily, google, rss] = ownerConfiguration.sources.sources as SourceSettings[]
 
-    expect(searchers.searcherOf(tavily as SourceSettings, KEY)).toBeInstanceOf(TavilyNewsSearcher)
+    expect(searchers.searcherOf(tavily as SourceSettings, KEY, noActiveOutlets)).toBeInstanceOf(TavilyNewsSearcher)
     expect(
-      searchers.searcherOf({ ...(tavily as SourceSettings), language: undefined } as SourceSettings, null)
+      searchers.searcherOf(
+        { ...(tavily as SourceSettings), language: undefined } as SourceSettings,
+        null,
+        noActiveOutlets
+      )
     ).toBeInstanceOf(TavilyNewsSearcher)
-    expect(searchers.searcherOf(google as SourceSettings, null)).toBeInstanceOf(GoogleNewsSearcher)
-    expect(searchers.searcherOf(rss as SourceSettings, null)).toBeInstanceOf(RssFeedsSearcher)
+    expect(searchers.searcherOf(google as SourceSettings, null, noActiveOutlets)).toBeInstanceOf(GoogleNewsSearcher)
+    expect(searchers.searcherOf(rss as SourceSettings, null, noActiveOutlets)).toBeInstanceOf(RssFeedsSearcher)
     expect(STAGE.Search).toBe('search')
   })
 })

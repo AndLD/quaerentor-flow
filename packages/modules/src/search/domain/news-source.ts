@@ -94,9 +94,3 @@ export interface SourceFailure {
 export function candidatesPerQuery(maxCandidates: number, queries: number): number {
   return Math.max(1, Math.floor(maxCandidates / Math.max(1, queries)))
 }
-
-/** Whether `domain` is one of the blocked domains, or a subdomain of one. */
-export function isBlockedDomain(domain: string, blocked: readonly string[]): boolean {
-  const host = domain.toLowerCase().replace(/^www\./, '')
-  return blocked.some((name) => host === name || host.endsWith(`.${name}`))
-}

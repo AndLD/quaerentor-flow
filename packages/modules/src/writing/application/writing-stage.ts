@@ -16,6 +16,7 @@ import { ukrainianRules } from '../domain/language-pack.js'
 import { LanguageVerdict } from '../domain/language-verdict.js'
 import { takeNewsItem } from '../domain/news-item.js'
 import type { PostTemplate } from '../domain/post-template.js'
+import type { SelectedCandidate } from '../domain/selected-candidate.js'
 import { NO_WRITING, type PostWriting } from '../domain/post-writing.js'
 import { renderPost } from '../domain/render-post.js'
 import { withFixedItemSubjects } from '../domain/search-criteria.js'
@@ -30,6 +31,7 @@ import { fixedItemsOf } from './fixed-items/fixed-items-of.js'
 import { DeduplicateEvents } from './deduplication/deduplicate-events.js'
 import { DropKnownLinks } from './deduplication/drop-known-links.js'
 import { CheckPostLanguage, type LanguageCheck } from './language/check-post-language.js'
+import { CandidateFates } from './candidate-fates.js'
 import { LanguageModelFailed } from './language-model-failed.js'
 import type { LanguageModel } from './language-model.js'
 import { LanguageModelUnavailable } from './language-model-unavailable.js'
@@ -49,7 +51,11 @@ export interface FixedItemSources {
   readonly requests: FixedItemRequests
   readonly headers: FixedItemHeaders
   /** The bot's sources for `searches` searches of its fixed items. */
-  searchOf(userId: string, sources: BotConfiguration['sources'], searches: number): Promise<FixedItemSearch>
+  searchOf(
+    bot: { readonly userId: string; readonly botId: string },
+    sources: BotConfiguration['sources'],
+    searches: number
+  ): Promise<FixedItemSearch>
 }
 
 /** The texts of the footer's line that a new one must not repeat (0.1.0's number). */
@@ -131,7 +137,7 @@ export class WritingStage {
         botId,
         at: this.clock.now(),
         timeZone: configuration.timeZone,
-        search: () => this.fixedSources.searchOf(userId, configuration.sources, searches)
+        search: () => this.fixedSources.searchOf({ userId, botId }, configuration.sources, searches)
       }
     )
     const stored = this.items.forRun(botId, runId)
@@ -145,11 +151,20 @@ export class WritingStage {
         foundBy
       })
     )
-    const unknown = await new DropKnownLinks(stored).drop(candidates)
     const { description, include, exclude } = configuration
     const criteria = withFixedItemSubjects({ scope: description, include, exclude }, fixed.filled)
-    const selection = await new SelectNews(model, this.log).select(unknown, criteria)
-    const stories = await new DeduplicateEvents(model, stored, this.log).deduplicate(selection.kept, window)
+    const fates = new CandidateFates(candidates)
+    let stories: SelectedCandidate[]
+    try {
+      const unknown = await new DropKnownLinks(stored).drop(candidates)
+      fates.linksMatched(unknown)
+      const selection = await new SelectNews(model, this.log).select(unknown, criteria)
+      fates.selected(selection)
+      stories = await new DeduplicateEvents(model, stored, this.log).deduplicate(selection.kept, window)
+      fates.deduplicated(selection.kept, stories)
+    } finally {
+      await this.record(runId, fates)
+    }
     const taken = stories.map((story) =>
       takeNewsItem({
         id: this.newId(),
@@ -161,6 +176,15 @@ export class WritingStage {
     )
     await stored.addRun(taken)
     return composeDigest(taken, configuration.topics, configuration.itemLimit, fixed.filled)
+  }
+
+  /** Records what became of the run's candidates, also when the stage fails; the records only tell, so a failure of theirs fails nothing. */
+  private async record(runId: string, fates: CandidateFates): Promise<void> {
+    try {
+      await this.runs.judgeCandidates(runId, fates.records())
+    } catch (error) {
+      this.log.warn({ runId, err: error }, 'the fates of the candidates could not be recorded')
+    }
   }
 
   /** The post of one destination: written by its template, checked for its language, rendered and kept. */

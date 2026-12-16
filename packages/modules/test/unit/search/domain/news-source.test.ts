@@ -1,7 +1,6 @@
 import {
   candidatesPerQuery,
   feedSourceIdOf,
-  isBlockedDomain,
   searchBudgetOf,
   SourceKind
 } from '../../../../src/search/domain/news-source.js'
@@ -22,13 +21,5 @@ describe('the sources of the news search', () => {
     expect(candidatesPerQuery(100, 12)).toBe(8)
     expect(candidatesPerQuery(5, 12)).toBe(1)
     expect(candidatesPerQuery(30, 0)).toBe(30)
-  })
-
-  it('block a domain, its www form and its subdomains, but not a domain that only ends alike', () => {
-    expect(isBlockedDomain('ria.ru', ['ria.ru'])).toBe(true)
-    expect(isBlockedDomain('WWW.RIA.RU', ['ria.ru'])).toBe(true)
-    expect(isBlockedDomain('sport.ria.ru', ['ria.ru'])).toBe(true)
-    expect(isBlockedDomain('aria.ru', ['ria.ru'])).toBe(false)
-    expect(isBlockedDomain('ria.ru', [])).toBe(false)
   })
 })

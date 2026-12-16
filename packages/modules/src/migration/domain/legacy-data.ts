@@ -1,3 +1,5 @@
+import type { FeedMissing } from '@quaerentor/kernel'
+
 /** A search run of 0.1.0, as its store held it. */
 export interface LegacyRun {
   readonly id: string
@@ -64,10 +66,31 @@ export interface LegacyFiles {
   readonly sources: unknown
 }
 
+/** An outlet that the runs of 0.1.0 found, or that the owner made for a feed. */
+export interface LegacyOutlet {
+  readonly domain: string
+  /** `off` is an outlet that the owner switched off: no source uses it, and no run adds it again. */
+  readonly state: 'active' | 'off'
+  readonly topics: readonly string[]
+  readonly keptRuns: number
+  readonly feedUrl?: string
+  readonly feedMissing?: FeedMissing
+  readonly feedSearchedAt?: Date
+  readonly feedByHand?: boolean
+  readonly addedByHand?: boolean
+  readonly addedByRun?: string
+  readonly addedAt: Date
+}
+
+/** How a feed of 0.1.0 fared: when it last answered and failed. */
+export interface LegacyFeedState {
+  readonly url: string
+  readonly answeredAt?: Date
+  readonly failedAt?: Date
+}
+
 /** How many records of 0.1.0 have no home in the service yet. */
 export interface LegacyUntransferred {
-  readonly outlets: number
-  readonly feedStates: number
   readonly candidates: number
 }
 
@@ -80,5 +103,7 @@ export interface LegacyData {
   readonly runs: readonly LegacyRun[]
   readonly newsItems: readonly LegacyNewsItem[]
   readonly posts: readonly LegacyPost[]
+  readonly outlets: readonly LegacyOutlet[]
+  readonly feedStates: readonly LegacyFeedState[]
   readonly untransferred: LegacyUntransferred
 }

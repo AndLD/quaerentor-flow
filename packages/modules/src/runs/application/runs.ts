@@ -1,4 +1,4 @@
-import { stageQueue } from '@quaerentor/contracts'
+import { LIBRARY_TASK, libraryQueue, stageQueue } from '@quaerentor/contracts'
 import {
   type Clock,
   failed,
@@ -16,7 +16,7 @@ import {
 import type { BotOwner, Bots } from '../../bots/index.js'
 import { failedInARow, FINAL_STATES, NEXT_STAGE, STAGE_FLOW, STAGE_RETRY } from '../domain/run-flow.js'
 import { nextTimeWindow } from '../domain/time-window.js'
-import type { CandidateRecord } from './candidate-record.js'
+import type { CandidateRecord, JudgedCandidate, KeptHost } from './candidate-record.js'
 import type { RunRepository } from './run-repository.js'
 import { RUN_FAILURE, type RunFailure, type StoredRun } from './stored-run.js'
 
@@ -94,7 +94,10 @@ export class Runs {
     })
   }
 
-  /** Ends a stage: the run goes on to the next stage's queue, or ends in `final` (a state the stage may end a run in). */
+  /**
+   * Ends a stage: the run goes on to the next stage's queue, or ends in `final` (a state the stage may end a run in). The end of the writing,
+   * when what the run kept is known, is told to the library, which finds the outlets of the bot's news (I-43).
+   */
   async complete(runId: string, stage: RunStage, final?: RunState): Promise<boolean> {
     const next = NEXT_STAGE[stage]
     const ending = final !== undefined && FINAL_STATES[stage].includes(final) ? final : null
@@ -107,6 +110,9 @@ export class Runs {
         { runId },
         { id: `${runId}-${next}`, retry: STAGE_RETRY[next] }
       )
+    }
+    if (run !== null && stage === STAGE.Writing) {
+      await this.queue.send(libraryQueue, { task: LIBRARY_TASK.FindOutlets, runId }, { id: `outlets-${runId}` })
     }
     return run !== null
   }
@@ -153,6 +159,21 @@ export class Runs {
 
   candidatesOf(runId: string): Promise<CandidateRecord[]> {
     return this.repository.candidatesOf(runId)
+  }
+
+  /** Sets what became of a run's candidates, as far as its writing stage judged them. */
+  judgeCandidates(runId: string, judged: readonly JudgedCandidate[]): Promise<void> {
+    return this.repository.judgeCandidates(runId, judged)
+  }
+
+  /** A run by its id, for the work of the runners that follows it. */
+  find(runId: string): Promise<StoredRun | null> {
+    return this.repository.find(runId)
+  }
+
+  /** The hosts whose news the selection kept in the recorded runs of a bot. */
+  keptHosts(botId: string): Promise<KeptHost[]> {
+    return this.repository.keptHosts(botId)
   }
 
   private async start(botId: string, trigger: RunTrigger): Promise<Result<StoredRun, RunFailure>> {

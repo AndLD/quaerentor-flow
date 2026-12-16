@@ -12,7 +12,13 @@ import {
   type SendOptions
 } from '@quaerentor/kernel'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
-import { RUN_FAILURE, type CandidateRecord, type StoredRun } from '../../src/runs/index.js'
+import {
+  RUN_FAILURE,
+  type CandidateRecord,
+  type JudgedCandidate,
+  type KeptHost,
+  type StoredRun
+} from '../../src/runs/index.js'
 import type { RunRepository, StartOutcome, StartRequest } from '../../src/runs/application/run-repository.js'
 import { WAITING_STAGES, type StageRecord } from '../../src/runs/domain/run-flow.js'
 
@@ -134,6 +140,21 @@ export class MemoryRuns implements RunRepository {
 
   candidatesOf(runId: string): Promise<CandidateRecord[]> {
     return Promise.resolve(this.candidates.get(runId) ?? [])
+  }
+
+  /** What became of the candidates of each run, as it was told last. */
+  readonly judged = new Map<string, readonly JudgedCandidate[]>()
+
+  judgeCandidates(runId: string, judged: readonly JudgedCandidate[]): Promise<void> {
+    this.judged.set(runId, judged)
+    return Promise.resolve()
+  }
+
+  /** The hosts that the runs kept news of; a test sets them. */
+  kept: KeptHost[] = []
+
+  keptHosts(): Promise<KeptHost[]> {
+    return Promise.resolve(this.kept)
   }
 
   newestScheduledStates(botId: string, count: number): Promise<RunState[]> {

@@ -89,7 +89,8 @@ export class PrismaLibraryRepository implements LibraryRepository {
 
   async useBy(botId: string, entryIds: readonly string[], at: Date): Promise<void> {
     await this.database.$transaction([
-      this.database.libraryUse.deleteMany({ where: { botId, entryId: { notIn: [...entryIds] } } }),
+      // The outlets that the bot's runs found are not the user's choice, and stay
+      this.database.libraryUse.deleteMany({ where: { botId, found: false, entryId: { notIn: [...entryIds] } } }),
       this.database.libraryUse.createMany({
         data: entryIds.map((entryId) => ({ entryId, botId, createdAt: at })),
         skipDuplicates: true

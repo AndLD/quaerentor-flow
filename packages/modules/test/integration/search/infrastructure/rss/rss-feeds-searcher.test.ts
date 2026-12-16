@@ -3,18 +3,7 @@ import type { RssFeed } from '../../../../../src/search/domain/news-source.js'
 import { createTimeWindow } from '@quaerentor/kernel'
 import { RssFeedsSearcher } from '../../../../../src/search/infrastructure/rss/rss-feeds-searcher.js'
 import { createOutletFeedStub, fixtureReply, OutletFeedRoute } from '../../../../support/search/stubs/replay-stub.js'
-import { StubServer, type RecordedRequest, type StubReply } from '../../../../support/search/stubs/stub-server.js'
-
-/** A server that answers no request until it closes. */
-class SilentStub extends StubServer {
-  protected override handle(_request: RecordedRequest, closing: AbortSignal): Promise<StubReply> {
-    return new Promise((resolve) => {
-      closing.addEventListener('abort', () => {
-        resolve({ status: 503, body: {} })
-      })
-    })
-  }
-}
+import { stubFeedReader } from '../../../../support/search/no-outlets.js'
 
 const day = createTimeWindow(new Date('2026-12-01T00:00:00Z'), new Date('2026-12-02T00:00:00Z'))
 const nextDay = createTimeWindow(new Date('2026-12-02T00:00:00Z'), new Date('2026-12-03T00:00:00Z'))
@@ -27,13 +16,13 @@ describe('RssFeedsSearcher', () => {
   let feeds: RssFeed[]
   let searcher: RssFeedsSearcher
 
-  const searcherOf = (of: readonly RssFeed[], requestTimeoutMs?: number): RssFeedsSearcher =>
+  const searcherOf = (of: readonly RssFeed[]): RssFeedsSearcher =>
     new RssFeedsSearcher({
       feeds: of,
+      reader: stubFeedReader,
       onFeedFailed: (feed, reason) => {
         failed.push(`${feed.domain}: ${reason}`)
-      },
-      ...(requestTimeoutMs !== undefined && { requestTimeoutMs })
+      }
     })
 
   beforeAll(async () => {
@@ -69,9 +58,6 @@ describe('RssFeedsSearcher', () => {
     ])
     expect(stub.requestsOf(OutletFeedRoute.Rss)).toHaveLength(1)
     expect(stub.requestsOf(OutletFeedRoute.Atom)).toHaveLength(1)
-    expect(stub.requestsOf(OutletFeedRoute.Rss)[0]?.headers.accept).toBe(
-      'application/rss+xml, application/atom+xml, application/xml, text/xml'
-    )
   })
 
   it('reads the feeds again for the window of the next run', async () => {
@@ -84,6 +70,7 @@ describe('RssFeedsSearcher', () => {
   it('reads the feeds of the active outlets the runs found beside the owner’s (task 8.5)', async () => {
     const withOutlets = new RssFeedsSearcher({
       feeds: [feeds[0] as RssFeed],
+      reader: stubFeedReader,
       outlets: { feeds: (owner) => Promise.resolve([...owner, feeds[1] as RssFeed]) },
       onFeedFailed: () => undefined
     })
@@ -112,11 +99,7 @@ describe('RssFeedsSearcher', () => {
   })
 
   it.each([
-    [
-      'a status of failure',
-      { status: 503, body: 'Unavailable', contentType: 'text/plain' },
-      'the feed answered with status 503'
-    ],
+    ['a status of failure', { status: 503, body: 'Unavailable', contentType: 'text/plain' }, 'the stub answered 503'],
     [
       'a page instead of the feed',
       fixtureReply('google-news/page.html'),
@@ -141,19 +124,7 @@ describe('RssFeedsSearcher', () => {
 
     await expect(unreachable.search('НБУ', day, ECONOMY)).rejects.toMatchObject({
       name: SearchFailed.name,
-      reason: 'every feed failed: news.example.ua: the feed could not be reached'
+      reason: 'every feed failed: news.example.ua: the stub could not be reached'
     })
-  })
-
-  it('leaves out a feed that does not answer in time', async () => {
-    const silent = await new SilentStub().start()
-    try {
-      const slow = searcherOf([{ domain: 'slow.example.ua', url: `${silent.url}/rss/` }, ...feeds], 50)
-
-      expect(await slow.search('НБУ', day, ECONOMY)).toHaveLength(3)
-      expect(failed).toEqual(['slow.example.ua: the feed did not answer in time'])
-    } finally {
-      await silent.stop()
-    }
   })
 })
