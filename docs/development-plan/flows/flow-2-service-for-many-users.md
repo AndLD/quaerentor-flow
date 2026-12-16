@@ -49,7 +49,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 8d | tasks | `I-51`, `12.8`, `12.13`, `I-49` | 8c | — | 9 | 2.3% | Sonnet 5.5 at high effort | ✅ |
 | 8e | tasks | `12.9`, `12.11`, `12.19`, `I-54` | 8d | — | 13 | 3.3% | Sonnet 5.5 at high effort | ✅ |
 | 8f | tasks | `I-52`, `12.14`, `12.15`, `12.10` | 8e | — | 11 | 2.8% | Sonnet 5.5 at high effort | 🟡 |
-| 8g | tasks | `I-59`, `I-58`, `I-55`, `I-56`, `I-57`, `I-53` | 8f | — | 8 | 2% | Sonnet 5.5 at high effort | ⬜ |
+| 8g | tasks | `I-59`, `I-58`, `I-55`, `I-56`, `I-57`, `I-60`, `I-61`, `I-53` | 8f | — | 10 | 2.5% | Sonnet 5.5 at high effort | ⬜ |
 | 9 | cut | `0.2.0-dev.3` | 8g | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 10 | tasks | `13.1` | 9 | — | 5 | 3% | Opus 5.5 at high effort | ⬜ |
 | 10b | tasks | `13.2`, `13.3`, `13.4` | 10 | — | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |

@@ -692,3 +692,14 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 21:04 — decision D0: step 8f goes on with a second worker
 - **Why:** the first one merged I-52 (#309) and 12.14 (#310), both reviewed by Opus (one low finding, fixed), and handed over at 290,000 tokens; the usage limit cut it once before the reset, and it went on after it with nothing lost. About 3% of the week for 5 SP. The gate at 5-hour 7% (resets 2026-12-16T23:20:00Z), weekly 64%: GO
 - **Executor:** session · **Worker:** local_3f0c46e5-a5e0-4128-a581-148339585a66 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Does:** `12.15`, `12.10` (6 SP); cold start
+
+### 2026-12-16 21:37 — decision D1: where a bot's chosen source lives (12.15)
+- **Choice:** as built: a feed in the bot's configuration, which the runs read already, a site in the bot's set of the library; one feed of a site in a bot, a second one is refused. The new routes are `/library` and `/bots/{id}/sources` · **Decided by:** orchestrator
+
+### 2026-12-16 21:37 — decision D2: I-60 and I-61 join step 8g
+- **Why:** a copied bot searches fewer sites than its original and does not say so, against the specification (I-60); `.укр` domains are refused (I-61). Both were found in 12.15 and are 1 SP each
+- **Choice:** step 8g is 10 SP now; both join `0.2.0-dev.3` · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 21:37 — decision D0: step 8f goes on with a third worker, for 12.10
+- **Why:** the second worker merged 12.15 (#311; Opus found three defects, fixed, and no leak) and handed over at 275,000 tokens; 5-hour 26% (resets 2026-12-16T23:20:00Z), weekly 67%, gate GO
+- **Executor:** session · **Worker:** local_aa739884-acdf-45a5-8088-d52e046ca2af · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto; cold start
