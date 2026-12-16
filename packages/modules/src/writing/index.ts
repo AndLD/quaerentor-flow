@@ -1,4 +1,5 @@
-export { WritingModule } from './writing.module.js'
+export { WritingModule, WritingPostsModule } from './writing.module.js'
+export { isFixedItemGroup } from './domain/search-criteria.js'
 export { WRITINGS, Writings } from './application/writings.js'
 export type { WrittenPost } from './application/written-post.js'
 export type { GeminiSettings } from './infrastructure/gemini-models.js'

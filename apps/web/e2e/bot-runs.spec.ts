@@ -1,0 +1,82 @@
+import { expect, test } from '@playwright/test'
+import { signedInAccount } from './support/account'
+import { deletedBy, makeBot, makePublishingBot, noOverflow, sentBy } from './support/bots'
+
+const RUNS = {
+  uk: {
+    runs: 'Запуски й дописи',
+    run: 'Запустити зараз',
+    published: 'Опубліковано',
+    sent: 'Надіслано',
+    takeDown: 'Видалити допис',
+    yes: 'Так, видалити',
+    deleted: 'Видалено з каналу',
+    breakdown: 'Що сталося з новинами',
+    found: 'Знайдено',
+    kept: 'Новини, що пройшли відбір',
+    importance: 'важливість 4',
+    none: 'Запусків ще не було'
+  },
+  en: {
+    runs: 'Runs and posts',
+    run: 'Run now',
+    published: 'Published',
+    sent: 'Sent',
+    takeDown: 'Take the post down',
+    yes: 'Yes, take it down',
+    deleted: 'Taken down',
+    breakdown: 'What became of the news',
+    found: 'Found',
+    kept: 'News that passed',
+    importance: 'importance 4',
+    none: 'No runs yet'
+  }
+} as const
+
+for (const language of ['uk', 'en'] as const) {
+  const text = RUNS[language]
+
+  test.describe(`the runs of a bot in ${language}`, () => {
+    test.beforeEach(async ({ page }) => {
+      await signedInAccount(page, language)
+    })
+
+    test('show the breakdown of a run, and take its post down from the channel', async ({ page }) => {
+      const { id, token } = await makePublishingBot(page, language)
+      await page.goto(`/${language}/app/bots/${id}`)
+      await page.getByRole('button', { name: text.run }).click()
+      await expect.poll(() => sentBy(page, token), { timeout: 20_000 }).toHaveLength(1)
+
+      await page.getByRole('link', { name: text.runs }).click()
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.runs)
+      await page.getByRole('listitem').getByRole('link').click()
+
+      const breakdown = page.getByRole('region', { name: text.breakdown })
+      const topic = breakdown.getByRole('region', { name: 'Energy' })
+      await expect(topic.locator('dl > div', { hasText: text.found })).toContainText('1')
+      await expect(page.getByRole('region', { name: text.kept })).toContainText(text.importance)
+      const post = page.getByRole('region', { name: '@energy_channel' })
+      await expect(post.getByText(text.sent, { exact: true })).toBeVisible()
+      await expect(post).toContainText('Нова електростанція запрацювала')
+      await noOverflow(page)
+
+      await page.getByRole('button', { name: text.takeDown }).click()
+      await page.getByRole('button', { name: text.yes }).click()
+
+      await expect.poll(() => deletedBy(page, token), { timeout: 20_000 }).toHaveLength(1)
+      await expect(post.getByText(text.deleted, { exact: true })).toBeVisible({ timeout: 20_000 })
+      await expect(page.getByRole('button', { name: text.takeDown })).toHaveCount(0)
+    })
+
+    test('say so while a bot has no run, and find no page for a run that is not there', async ({ page }) => {
+      const id = await makeBot(page, language)
+
+      await page.goto(`/${language}/app/bots/${id}/runs`)
+      await expect(page.getByText(text.none)).toBeVisible()
+      await noOverflow(page)
+
+      const missing = await page.goto(`/${language}/app/bots/${id}/runs/0a0a0a0a-0a0a-4a0a-8a0a-0a0a0a0a0a0a`)
+      expect(missing?.status()).toBe(404)
+    })
+  })
+}

@@ -51,6 +51,10 @@ model RunCandidate {
   /// The topic (and its part) the model put a kept candidate in; none for one it did not keep
   keptTopicId String?  @map("kept_topic_id")
   keptPartId  String?  @map("kept_part_id")
+  /// The model's importance of a kept candidate; null in a run recorded before it was kept.
+  importance  Int?
+  /// The excluding group that dropped an excluded candidate; null in a run recorded before it was kept.
+  excludedGroup String? @map("excluded_group")
 
   @@id([runId, position])
   @@map("run_candidates")

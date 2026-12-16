@@ -162,10 +162,18 @@ export {
   stageQueue,
   type MaintenanceJob,
   type PublishingAction,
+  type KeptCandidate,
+  keptCandidateSchema,
   type Run,
+  type RunDetail,
+  runDetailSchema,
   type RunJob,
   type RunList,
-  type StageJob
+  type RunPost,
+  runPostSchema,
+  type StageJob,
+  type TopicBreakdown,
+  topicBreakdownSchema
 } from './runs/run.js'
 export {
   FEED_STATE,
@@ -181,3 +189,15 @@ export {
   type LibraryTags,
   type LibraryVisibility
 } from './library/library.js'
+export {
+  CANDIDATE_FATE,
+  type CandidateFate,
+  DELIVERY_STATE,
+  type DeliveryState,
+  RUN_STATE,
+  type RunState,
+  RUN_TRIGGER,
+  type RunTrigger,
+  SKIP_REASON,
+  STAGE_STATE
+} from '@quaerentor/kernel/terms'

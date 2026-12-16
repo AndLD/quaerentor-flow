@@ -57,6 +57,9 @@ function StateCard({ bot, lastRun, timeZone }: { bot: Bot; lastRun: Run | null; 
   return (
     <SettingsCard title={t('stateLabel')}>
       <BotFacts bot={bot} timeZone={timeZone} lastRun={lastRun} />
+      <Link href={`/app/bots/${bot.id}/runs`} className="w-fit font-medium underline-offset-4 hover:underline">
+        {t('runs')}
+      </Link>
     </SettingsCard>
   )
 }

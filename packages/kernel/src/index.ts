@@ -29,6 +29,10 @@ export type { Logger } from './logger.js'
 export { REDACTED, secretCleaner, type CleanSecrets } from './secrets.js'
 export { hintOf, SecretRefused, type SecretCipher, type SecretEncrypter, type SecretPlace } from './secret-cipher.js'
 export {
+  CANDIDATE_FATE,
+  DELIVERY_STATE,
+  type CandidateFate,
+  type DeliveryState,
   FINISHED_RUN_STATES,
   RUN_STAGES,
   RUN_STATE,

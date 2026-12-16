@@ -16,7 +16,7 @@ import {
 import type { BotOwner, Bots } from '../../bots/index.js'
 import { failedInARow, FINAL_STATES, NEXT_STAGE, STAGE_FLOW, STAGE_RETRY } from '../domain/run-flow.js'
 import { nextTimeWindow } from '../domain/time-window.js'
-import type { CandidateRecord, JudgedCandidate, KeptHost } from './candidate-record.js'
+import type { CandidateRecord, JudgedCandidate, JudgedCandidateRecord, KeptHost } from './candidate-record.js'
 import type { RunRepository } from './run-repository.js'
 import { RUN_FAILURE, type RunFailure, type StoredRun } from './stored-run.js'
 
@@ -31,6 +31,9 @@ export interface RunLimits {
   /** The most runs of a user's bots in the rolling 24 hours, the scheduled, the manual and the previews together. */
   runsPer24Hours(userId: string): Promise<number>
 }
+
+/** A run's id: anything else names no run, and the store is not asked. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** The newest runs a bot's list shows. */
 const LISTED_RUNS = 50
@@ -128,7 +131,7 @@ export class Runs {
   /** A run of a user's bot, or nothing when the run or the bot is not theirs. */
   async ofBot(owner: BotOwner, botId: string, runId: string): Promise<StoredRun | null> {
     const bot = await this.bots.read(owner, botId)
-    const run = bot.ok ? await this.repository.find(runId) : null
+    const run = bot.ok && UUID.test(runId) ? await this.repository.find(runId) : null
     return run?.botId === botId ? run : null
   }
 
@@ -157,7 +160,7 @@ export class Runs {
     return this.repository.replaceCandidates(runId, candidates)
   }
 
-  candidatesOf(runId: string): Promise<CandidateRecord[]> {
+  candidatesOf(runId: string): Promise<JudgedCandidateRecord[]> {
     return this.repository.candidatesOf(runId)
   }
 

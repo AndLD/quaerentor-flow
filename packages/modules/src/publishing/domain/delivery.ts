@@ -1,4 +1,4 @@
-import type { PostBlock } from '@quaerentor/kernel'
+import { DELIVERY_STATE, type DeliveryState, type PostBlock } from '@quaerentor/kernel'
 import { splitPost } from './split-post.js'
 
 /** The kinds of a post's messages: its media, sent first with no caption, then its text (0.1.0's layout). */
@@ -15,17 +15,7 @@ export interface DeliveryMessage {
   readonly unknown?: true
 }
 
-/** Where a delivery stands. */
-export const DELIVERY_STATE = {
-  Pending: 'pending',
-  Delivered: 'delivered',
-  /** Some of its messages went out, others did not: a resend sends the rest. */
-  Partly: 'partly',
-  /** None went out. */
-  Failed: 'failed',
-  Deleted: 'deleted'
-} as const
-export type DeliveryState = (typeof DELIVERY_STATE)[keyof typeof DELIVERY_STATE]
+export { DELIVERY_STATE, type DeliveryState }
 
 /** The messages of a post: its media first, then its text split by Telegram's limits. */
 export function messagesOf(

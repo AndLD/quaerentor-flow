@@ -1,0 +1,220 @@
+import type { RunDetail } from '@quaerentor/contracts'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import RunPage from '../../src/app/[locale]/app/bots/[botId]/runs/[runId]/page'
+import RunsPage from '../../src/app/[locale]/app/bots/[botId]/runs/page'
+import { RunPosts } from '../../src/components/bots/runs/run-posts'
+import { json, refusal, stubApi } from './api-stub'
+import { renderIn } from './render'
+
+const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
+const mockRuns = jest.fn()
+const mockRun = jest.fn()
+const mockSetup = jest.fn()
+
+jest.mock('../../src/lib/session/read-session', () => ({
+  readSession: () => Promise.resolve({ access: 'active', eraseAt: null, timeZone: 'UTC' })
+}))
+jest.mock('../../src/lib/bots/read-bots', () => ({ readBotSetup: () => mockSetup() as unknown }))
+jest.mock('../../src/lib/bots/read-runs', () => ({
+  readRuns: () => mockRuns() as unknown,
+  readRun: () => mockRun() as unknown
+}))
+jest.mock('next-intl/server', () => ({
+  getTranslations: (namespace: string) => {
+    const { createTranslator } = jest.requireActual<typeof import('next-intl')>('next-intl')
+    const { messages } = jest.requireActual<typeof import('../../src/i18n/messages')>('../../src/i18n/messages')
+    return Promise.resolve(createTranslator({ locale: 'en', messages: messages.en, namespace: namespace as 'Runs' }))
+  }
+}))
+jest.mock('next/navigation', () => ({
+  usePathname: () => '/en/app/bots',
+  useRouter: () => mockRouter,
+  notFound: () => {
+    throw new Error('NOT FOUND')
+  }
+}))
+
+const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
+const RUN_ID = '00000000-0000-4000-8000-0000000000c1'
+const AT = '2026-12-12T09:00:00.000Z'
+const stage = { state: 'done', attempts: 1 } as const
+
+const run: RunDetail['run'] = {
+  id: RUN_ID,
+  botId: BOT_ID,
+  trigger: 'manual',
+  state: 'not_delivered',
+  botVersion: 1,
+  timeWindow: { from: AT, to: AT },
+  stages: { search: stage, writing: stage, publishing: { state: 'failed', attempts: 3, error: 'no channel' } },
+  createdAt: AT,
+  updatedAt: AT
+}
+const post: RunDetail['posts'][number] = {
+  destinationId: 'main',
+  channel: '@news',
+  state: 'partly',
+  error: 'Telegram refused',
+  messages: [
+    { kind: 'text', body: '<b>Sent</b>', sent: true, unknown: false },
+    { kind: 'text', body: 'Left', sent: false, unknown: false },
+    { kind: 'photo', body: 'https://a.example/p.png', sent: false, unknown: true }
+  ],
+  deliveredAt: AT
+}
+const detail: RunDetail = {
+  run,
+  posts: [post],
+  topics: [
+    {
+      topicId: 'energy',
+      name: 'Energy',
+      found: 3,
+      sameLinks: 0,
+      outOfScope: 0,
+      excluded: 2,
+      unjudged: 0,
+      kept: 1,
+      sameEvents: 0,
+      taken: 1,
+      byGroup: [{ group: 'war', count: 1 }, { count: 1 }],
+      bySource: [{ source: 'tavily', count: 3 }]
+    }
+  ],
+  kept: [
+    { title: 'Low', link: 'https://a.example/1', source: 'a.example', publishedAt: AT, fate: 'same_event' },
+    {
+      title: 'High',
+      link: 'https://a.example/2',
+      source: 'a.example',
+      publishedAt: AT,
+      fate: 'taken',
+      topic: 'Energy',
+      importance: 5
+    },
+    { title: 'Older', link: 'https://a.example/3', source: 'a.example', publishedAt: AT, fate: 'kept' }
+  ]
+}
+
+const params = Promise.resolve({ locale: 'en', botId: BOT_ID, runId: RUN_ID })
+
+beforeEach(() => {
+  mockSetup.mockResolvedValue({ id: BOT_ID, name: 'News' })
+  mockRuns.mockResolvedValue([run, { ...run, id: 'r2', state: 'skipped', skipReason: 'limit' }])
+  mockRun.mockResolvedValue(detail)
+})
+
+describe("a bot's runs", () => {
+  it('are listed with how each ended and why one did not start', async () => {
+    renderIn('en', await RunsPage({ params }))
+
+    const items = screen.getAllByRole('listitem')
+    expect(items[0]).toHaveTextContent('The post reached no channel')
+    expect(items[0]).toHaveTextContent('Started by you')
+    expect(items[1]).toHaveTextContent('The runs of 24 hours were used up')
+    expect(screen.getAllByRole('link', { name: /2026/ })[0]).toHaveAttribute(
+      'href',
+      `/en/app/bots/${BOT_ID}/runs/${RUN_ID}`
+    )
+  })
+
+  it('say so while there is none', async () => {
+    mockRuns.mockResolvedValue([])
+    renderIn('en', await RunsPage({ params }))
+
+    expect(screen.getByText('No runs yet')).toBeVisible()
+  })
+
+  it('are not found for a bot of another user', async () => {
+    mockSetup.mockResolvedValue(null)
+    await expect(RunsPage({ params })).rejects.toThrow('NOT FOUND')
+    mockRun.mockResolvedValue(null)
+    await expect(RunPage({ params })).rejects.toThrow('NOT FOUND')
+  })
+})
+
+describe('the page of a run', () => {
+  it('shows how it went, its breakdown by topic and the news that passed, the most important first', async () => {
+    renderIn('en', await RunPage({ params }))
+
+    expect(screen.getByText('Publishing: no channel')).toBeVisible()
+    const topic = screen.getByRole('region', { name: 'Energy' })
+    expect(topic).toHaveTextContent('Left out by: war 1, shown by fixed items 1')
+    expect(topic).toHaveTextContent('Found by: tavily 3')
+    const [first, second] = within(screen.getByRole('region', { name: 'News that passed' })).getAllByRole('listitem')
+    expect(first).toHaveTextContent('High')
+    expect(first).toHaveTextContent('a.example · Energy · importance 5 · taken')
+    expect(second).toHaveTextContent('a.example · same event')
+  })
+
+  it('says so for a run with nothing recorded and no post', async () => {
+    mockRun.mockResolvedValue({
+      run: { ...run, state: 'skipped', skipReason: 'paused', timeWindow: undefined, stages: run.stages },
+      topics: [],
+      kept: [],
+      posts: []
+    })
+    renderIn('en', await RunPage({ params }))
+
+    expect(screen.getByText('Nothing was recorded for this run.')).toBeVisible()
+    expect(screen.getByText('No news passed the selection.')).toBeVisible()
+    expect(screen.getByText('This run wrote no post.')).toBeVisible()
+    expect(screen.getByText('The bot was paused')).toBeVisible()
+  })
+})
+
+describe('the posts of a run', () => {
+  const show = (state: RunDetail['run']['state'], posts = [post]): void => {
+    renderIn('en', <RunPosts botId={BOT_ID} runId={RUN_ID} state={state} posts={posts} timeZone="UTC" />)
+  }
+  const path = `/api/bots/${BOT_ID}/runs/${RUN_ID}`
+
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  it('tells where each stands, with the messages that did not go out', () => {
+    show('published')
+
+    const channel = screen.getByRole('region', { name: '@news' })
+    expect(channel).toHaveTextContent('Sent in part')
+    expect(channel).toHaveTextContent('Telegram refused')
+    expect(channel).toHaveTextContent('This message was not sent.')
+    expect(channel).toHaveTextContent('this message may have gone out')
+    expect(channel).toHaveTextContent('https://a.example/p.png')
+    expect(screen.queryByRole('button', { name: 'Send again' })).not.toBeInTheDocument()
+  })
+
+  it('takes a post down once confirmed, and asks for the page again for a while', async () => {
+    const asked = stubApi({ [`POST ${path}/take-down`]: () => json({ queued: true }) })
+    show('published', [{ ...post, state: 'delivered' }])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Take the post down' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Keep it' }))
+    expect(asked).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: 'Take the post down' }))
+    jest.useFakeTimers()
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, take it down' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent('Asked to take it down.')
+    })
+    act(() => {
+      jest.advanceTimersByTime(60_000)
+    })
+    expect(mockRouter.refresh).toHaveBeenCalledTimes(10)
+  })
+
+  it('sends again a post that reached no channel, and tells a refusal', async () => {
+    const asked = stubApi({ [`POST ${path}/resend`]: () => refusal('not_found', 404) })
+    show('not_delivered', [{ ...post, state: 'failed', deliveredAt: undefined }])
+    expect(screen.queryByRole('button', { name: 'Take the post down' })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Send again' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toBeVisible()
+    })
+    expect(asked.map(({ method, path: to }) => `${method} ${to}`)).toEqual([`POST ${path}/resend`])
+  })
+})

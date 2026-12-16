@@ -26,7 +26,11 @@ const runCandidateSchema = z.object({
   summary: z.string(),
   publishedAt: time,
   foundBy: z.array(z.string()),
-  fate: z.string()
+  fate: z.string(),
+  keptTopicId: z.string().nullable(),
+  keptPartId: z.string().nullable(),
+  importance: z.number().int().nullable(),
+  excludedGroup: z.string().nullable()
 })
 
 const exportedRunSchema = z.object({

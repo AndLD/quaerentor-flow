@@ -16,6 +16,7 @@ import {
   RUN_FAILURE,
   type CandidateRecord,
   type JudgedCandidate,
+  JudgedCandidateRecord,
   type KeptHost,
   type StoredRun
 } from '../../src/runs/index.js'
@@ -138,7 +139,7 @@ export class MemoryRuns implements RunRepository {
     return Promise.resolve()
   }
 
-  candidatesOf(runId: string): Promise<CandidateRecord[]> {
+  candidatesOf(runId: string): Promise<JudgedCandidateRecord[]> {
     return Promise.resolve(this.candidates.get(runId) ?? [])
   }
 

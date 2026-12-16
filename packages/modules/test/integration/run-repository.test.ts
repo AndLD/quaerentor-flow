@@ -191,6 +191,36 @@ describe("the repository of the runs and the start's transaction", () => {
     expect(await runs.find('00000000-0000-4000-8000-0000000000ff')).toBeNull()
   })
 
+  it('reads back what judging a candidate added to it, and nothing for one with no judgement', async () => {
+    const started = await startRun(BOT, start)
+    const runId = 'run' in started ? (started.run?.id ?? '') : ''
+    const found = {
+      topicId: 'economy',
+      query: 'q',
+      title: 'T',
+      link: 'https://a.example/1',
+      source: 'a.example',
+      summary: '',
+      publishedAt: start,
+      foundBy: ['tavily'],
+      fate: 'found' as const
+    }
+    await runs.replaceCandidates(runId, [found, { ...found, partId: 'rates' }, found, found])
+
+    await runs.judgeCandidates(runId, [
+      { position: 0, fate: 'taken', importance: 5, keptIn: { topicId: 'economy', partId: 'rates' } },
+      { position: 1, fate: 'kept', importance: 2, keptIn: { topicId: 'economy' } },
+      { position: 2, fate: 'excluded', excludedGroup: 'war' }
+    ])
+
+    expect(await runs.candidatesOf(runId)).toEqual([
+      { ...found, fate: 'taken', importance: 5, keptIn: { topicId: 'economy', partId: 'rates' } },
+      { ...found, partId: 'rates', fate: 'kept', importance: 2, keptIn: { topicId: 'economy' } },
+      { ...found, fate: 'excluded', excludedGroup: 'war' },
+      found
+    ])
+  })
+
   it("gives a bot's newest scheduled runs that started, newest first", async () => {
     for (const [hour, state] of [
       [0, RUN_STATE.Published],

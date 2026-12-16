@@ -18,6 +18,7 @@ import {
   type CandidateFate,
   type CandidateRecord,
   type JudgedCandidate,
+  type JudgedCandidateRecord,
   KEPT_FATES,
   type KeptHost
 } from '../application/candidate-record.js'
@@ -48,6 +49,28 @@ const json = (stages: Stages): Prisma.InputJsonObject => stages as unknown as Pr
 
 const known = <Value extends string>(values: Record<string, Value>, value: string | null): Value | undefined =>
   Object.values(values).find((candidate) => candidate === value)
+
+function candidateOf(row: Prisma.RunCandidateModel): JudgedCandidateRecord {
+  const { topicId, partId, query, title, link, source, summary, publishedAt, foundBy, fate } = row
+  const { keptTopicId, keptPartId, importance, excludedGroup } = row
+  return {
+    topicId,
+    ...(partId !== null && { partId }),
+    query,
+    title,
+    link,
+    source,
+    summary,
+    publishedAt,
+    foundBy,
+    fate: fate as CandidateFate,
+    ...(keptTopicId !== null && {
+      keptIn: { topicId: keptTopicId, ...(keptPartId !== null && { partId: keptPartId }) }
+    }),
+    ...(importance !== null && { importance }),
+    ...(excludedGroup !== null && { excludedGroup })
+  }
+}
 
 function storedRunOf(row: RunRow): StoredRun {
   const skipReason = known<SkipReason>(SKIP_REASON, row.skipReason)
@@ -191,36 +214,32 @@ export class PrismaRunRepository implements RunRepository {
     ])
   }
 
-  async candidatesOf(runId: string): Promise<CandidateRecord[]> {
+  async candidatesOf(runId: string): Promise<JudgedCandidateRecord[]> {
     const rows = await this.database.runCandidate.findMany({ where: { runId }, orderBy: { position: 'asc' } })
-    return rows.map(({ topicId, partId, query, title, link, source, summary, publishedAt, foundBy, fate }) => ({
-      topicId,
-      ...(partId !== null && { partId }),
-      query,
-      title,
-      link,
-      source,
-      summary,
-      publishedAt,
-      foundBy,
-      fate: fate as CandidateFate
-    }))
+    return rows.map(candidateOf)
   }
 
   async judgeCandidates(runId: string, judged: readonly JudgedCandidate[]): Promise<void> {
-    // One update for the candidates of one fate and topic, so that a run of hundreds costs a few
+    // One update for the candidates of one judgement, so that a run of hundreds costs a few
     const groups = new Map<string, { readonly of: JudgedCandidate; readonly positions: number[] }>()
     for (const one of judged) {
-      const key = [one.fate, one.keptIn?.topicId ?? '', one.keptIn?.partId ?? ''].join('/')
+      const { fate, keptIn, importance, excludedGroup } = one
+      const key = JSON.stringify([fate, keptIn?.topicId, keptIn?.partId, importance, excludedGroup])
       const group = groups.get(key) ?? { of: one, positions: [] }
       group.positions.push(one.position)
       groups.set(key, group)
     }
     await this.database.$transaction(
-      [...groups.values()].map(({ of: { fate, keptIn }, positions }) =>
+      [...groups.values()].map(({ of: { fate, keptIn, importance, excludedGroup }, positions }) =>
         this.database.runCandidate.updateMany({
           where: { runId, position: { in: positions } },
-          data: { fate, keptTopicId: keptIn?.topicId ?? null, keptPartId: keptIn?.partId ?? null }
+          data: {
+            fate,
+            keptTopicId: keptIn?.topicId ?? null,
+            keptPartId: keptIn?.partId ?? null,
+            importance: importance ?? null,
+            excludedGroup: excludedGroup ?? null
+          }
         })
       )
     )
