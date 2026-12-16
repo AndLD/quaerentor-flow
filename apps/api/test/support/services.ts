@@ -13,6 +13,7 @@ export const testServices = (overrides: Partial<ApiServices> = {}): ApiServices 
   identity: createIdentity(NO_IDENTITY),
   files: createFileStorage(NO_FILES),
   clock: systemClock,
+  log: { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined },
   encrypter: null,
   telegramApiUrl: 'http://localhost:9',
   keyCheck: { verdictOf: () => Promise.resolve('valid') },

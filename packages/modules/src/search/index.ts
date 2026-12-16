@@ -1,3 +1,4 @@
+export { DataRequestTestsModule } from './data-request-tests.module.js'
 export { SearchModule, SearchSourcesModule } from './search.module.js'
 export { type ActiveOutlet, OUTLETS_OF_BOTS, type OutletsOfBots } from './application/active-outlets.js'
 export { BOT_SOURCES, BotSources, type BotOfRun, type SourcesOfRun } from './application/bot-sources.js'

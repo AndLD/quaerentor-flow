@@ -30,6 +30,7 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.VersionConflict]: 'versionConflict',
   [API_ERROR_CODE.SecretRefused]: 'secretRefused',
   [API_ERROR_CODE.FeedNotHttps]: 'feedNotHttps',
+  [API_ERROR_CODE.DataRequestTestLimit]: 'testLimit',
   [API_ERROR_CODE.ProviderUnavailable]: 'providerUnavailable',
   [API_ERROR_CODE.ChannelNotFound]: 'channelNotFound',
   [API_ERROR_CODE.ChannelNotAdmin]: 'channelNotAdmin',

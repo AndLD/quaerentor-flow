@@ -13,6 +13,7 @@ export interface StoredRequestSecret {
 export interface RequestSecretRepository {
   save(secret: StoredRequestSecret): Promise<void>
   recordOf(botId: string, name: string): Promise<string | null>
+  ofBot(botId: string): Promise<StoredRequestSecret[]>
   ofOtherKeys(keyId: string, limit: number): Promise<StoredRequestSecret[]>
   /** Replaces a record only while it is still `previous`, so a save made meanwhile is kept. */
   replaceRecord(secret: StoredRequestSecret, previous: string): Promise<void>

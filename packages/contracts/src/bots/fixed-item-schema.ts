@@ -97,7 +97,7 @@ const RESERVED_HEADERS = new Set([
 ])
 
 /** A header's name: a token of HTTP, and none of the reserved ones. */
-const headerName = z
+export const headerName = z
   .string()
   .regex(/^[!#$%&'*+.^_`|~0-9A-Za-z-]{1,64}$/, 'must be a header name of letters, digits and -')
   .refine((name) => !RESERVED_HEADERS.has(name.toLowerCase()), 'is a header the service sets itself')
@@ -108,13 +108,13 @@ const headerValue = z
   .max(1000, 'must be at most 1000 characters')
   .regex(/^[^\r\n\0]*$/, 'must be one line')
 
-const apiFieldSchema = z.discriminatedUnion('type', [
+export const apiFieldSchema = z.discriminatedUnion('type', [
   z.strictObject({ ...fieldBase, ...apiShape, ...numberShape }),
   z.strictObject({ ...fieldBase, ...apiShape, ...textShape }),
   z.strictObject({ ...fieldBase, ...apiShape, ...dateShape })
 ])
 
-const requestSchema = z
+export const requestSchema = z
   .strictObject({
     id: id.default('main'),
     method: z.enum(API_METHOD).default(API_METHOD.Get),

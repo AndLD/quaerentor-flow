@@ -29,6 +29,10 @@ import {
   createBotSchema,
   type CreateBot,
   destinationTokenSchema,
+  requestSecretSchema,
+  type RequestSecret,
+  type RequestSecretList,
+  type RequestSecretStatus,
   type DestinationToken,
   type DestinationTokenStatus,
   type UpdateBot,
@@ -48,6 +52,11 @@ import {
   type TokenFailure
 } from '../application/destination-tokens.js'
 import {
+  REQUEST_SECRETS,
+  type RequestSecrets,
+  type RequestSecretStatus as SavedSecret
+} from '../application/request-secrets.js'
+import {
   BOT_FAILURE,
   type BotFailure,
   type BotOverview,
@@ -55,6 +64,12 @@ import {
   type StoredBot,
   type TokenStatus
 } from '../application/stored-bot.js'
+
+const secretAnswerOf = ({ name, hint, updatedAt }: SavedSecret): RequestSecretStatus => ({
+  name,
+  hint,
+  updatedAt: updatedAt.toISOString()
+})
 
 const tokenAnswerOf = ({ destinationId, hint, updatedAt }: TokenStatus): DestinationTokenStatus => ({
   destinationId,
@@ -173,7 +188,8 @@ function botOf(result: Result<StoredBot, BotFailure | LimitBreach>, nextRunOf: (
 export class BotsController {
   constructor(
     @Inject(BOTS) private readonly bots: Bots,
-    @Inject(DESTINATION_TOKENS) private readonly tokens: DestinationTokens
+    @Inject(DESTINATION_TOKENS) private readonly tokens: DestinationTokens,
+    @Inject(REQUEST_SECRETS) private readonly secrets: RequestSecrets
   ) {}
 
   private botOf(result: Result<StoredBot, BotFailure | LimitBreach>): Bot {
@@ -254,6 +270,26 @@ export class BotsController {
     return this.tokens.connect(user, botId, body).then((result) => {
       if (!result.ok) throw connectRefusal(result.error)
       return answerOf(result.value, this.bots.nextRunOf(result.value))
+    })
+  }
+
+  @Get(':botId/request-secrets')
+  listRequestSecrets(@CurrentUser() user: User, @Param('botId') botId: string): Answer<RequestSecretList> {
+    return this.secrets.list(user, botId).then((result) => {
+      if (!result.ok) throw tokenRefusal(result.error)
+      return { secrets: result.value.map(secretAnswerOf) }
+    })
+  }
+
+  @Put(':botId/request-secrets')
+  setRequestSecret(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Body(new ZodValidationPipe(requestSecretSchema)) { value, ...target }: RequestSecret
+  ): Answer<RequestSecretStatus> {
+    return this.secrets.save(user, botId, target, value).then((result) => {
+      if (!result.ok) throw tokenRefusal(result.error)
+      return secretAnswerOf(result.value)
     })
   }
 

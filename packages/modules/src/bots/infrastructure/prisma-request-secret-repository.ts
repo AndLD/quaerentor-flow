@@ -17,6 +17,11 @@ export class PrismaRequestSecretRepository implements RequestSecretRepository {
     return row?.record ?? null
   }
 
+  async ofBot(botId: string): Promise<StoredRequestSecret[]> {
+    const rows = await this.database.requestSecret.findMany({ where: { botId }, orderBy: { name: 'asc' } })
+    return rows.map(({ name, record, hint, keyId, updatedAt }) => ({ botId, name, record, hint, keyId, at: updatedAt }))
+  }
+
   async ofOtherKeys(keyId: string, limit: number): Promise<StoredRequestSecret[]> {
     const rows = await this.database.requestSecret.findMany({ where: { keyId: { not: keyId } }, take: limit })
     return rows.map(({ botId, name, record, hint, keyId: rowKeyId, updatedAt }) => ({

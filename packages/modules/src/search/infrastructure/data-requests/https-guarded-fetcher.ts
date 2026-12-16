@@ -54,26 +54,40 @@ export class HttpsGuardedFetcher implements GuardedFetcher {
       const fail = (error: unknown): void => {
         reject(this.failureOf(error, step, host))
       }
-      const send = this.options.plainHttp === true && step.url.protocol === 'http:' ? httpRequest : httpsRequest
-      const outgoing = send(step.url, {
-        method: step.method,
-        headers: {
-          ...step.headers,
-          accept: ACCEPT,
-          ...(step.body !== undefined && { 'content-type': 'application/json' })
-        },
-        agent: false,
-        signal: step.signal,
-        lookup: this.lookup(host),
-        ...(this.options.ca !== undefined && { ca: this.options.ca })
-      })
-      outgoing.on('error', fail)
-      outgoing.on('response', (incoming) => {
-        const limit = step.maxAnswerBytes ?? DATA_REQUEST_LIMITS.maxAnswerBytes
-        this.read(incoming, { host, limit }, outgoing.destroy.bind(outgoing)).then(resolve, fail)
-      })
-      outgoing.end(step.body)
+      // A header Node refuses throws as the request is made: a failed request, not a fault of the service
+      try {
+        this.open(step, host, resolve, fail)
+      } catch (error) {
+        fail(error)
+      }
     })
+  }
+
+  private open(
+    step: DataRequestStep,
+    host: string,
+    resolve: (answer: DataRequestAnswer) => void,
+    fail: (error: unknown) => void
+  ): void {
+    const send = this.options.plainHttp === true && step.url.protocol === 'http:' ? httpRequest : httpsRequest
+    const outgoing = send(step.url, {
+      method: step.method,
+      headers: {
+        ...step.headers,
+        accept: ACCEPT,
+        ...(step.body !== undefined && { 'content-type': 'application/json' })
+      },
+      agent: false,
+      signal: step.signal,
+      lookup: this.lookup(host),
+      ...(this.options.ca !== undefined && { ca: this.options.ca })
+    })
+    outgoing.on('error', fail)
+    outgoing.on('response', (incoming) => {
+      const limit = step.maxAnswerBytes ?? DATA_REQUEST_LIMITS.maxAnswerBytes
+      this.read(incoming, { host, limit }, outgoing.destroy.bind(outgoing)).then(resolve, fail)
+    })
+    outgoing.end(step.body)
   }
 
   /** The lookup of the connection: the addresses of the name, refused when any of them is forbidden. */
