@@ -682,3 +682,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 19:41 — step 8f started
 - **Executor:** session · **Worker:** local_437c1985-6930-4394-baeb-e61ba793449a · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 11 SP, 2.8% (gate WAIT, overruled by the owner); cold start; a fresh worker (`reuse` is `never`)
 - **Usage before:** 5-hour 85% (resets 2026-12-16T18:20:00Z) · weekly 61% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 19:58 — decision D0: step 8f goes on before the reset
+- **Why:** I-52 is merged (#309, Opus found nothing); the owner wrote "Continue flow 2" at 5-hour 90%, weekly 62%. The worker starts 12.14 now, pushes part by part, and its timer of 20:21 wakes it if the window fills up · **Decided by:** owner
