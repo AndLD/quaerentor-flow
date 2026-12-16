@@ -1,5 +1,5 @@
 import { DEFAULT_RUNNER_GROUP, readEnvironment } from '@quaerentor/kernel'
-import { environmentSchema } from '../../src/environment.js'
+import { environmentSchema, stageConcurrencyOf } from '../../src/environment.js'
 
 describe("the runner's environment", () => {
   it('needs the addresses of the store and the queue', () => {
@@ -16,5 +16,18 @@ describe("the runner's environment", () => {
       RUNNER_GROUP: 'proxy-2'
     })
     expect(() => readEnvironment(environmentSchema, { ...base, RUNNER_GROUP: 'a.b' })).toThrow(/RUNNER_GROUP/)
+  })
+
+  it("takes each stage's number of jobs at once, four unless set, and refuses none or too many", () => {
+    const base = { DATABASE_URL: 'postgresql://a:b@c/d', REDIS_URL: 'redis://c' }
+
+    expect(stageConcurrencyOf(readEnvironment(environmentSchema, { ...base, RUNNER_SEARCH_CONCURRENCY: '7' }))).toEqual(
+      { runs: 4, search: 7, writing: 4, publishing: 4 }
+    )
+    for (const value of ['0', '17']) {
+      expect(() => readEnvironment(environmentSchema, { ...base, RUNNER_WRITING_CONCURRENCY: value })).toThrow(
+        /RUNNER_WRITING_CONCURRENCY/
+      )
+    }
   })
 })
