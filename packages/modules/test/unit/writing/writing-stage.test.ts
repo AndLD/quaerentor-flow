@@ -22,6 +22,7 @@ import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { FakeLanguageModel, type FakeReply } from '../../support/writing/fakes/fake-language-model.js'
 import type { FixedItemSources } from '../../../src/writing/application/writing-stage.js'
 import { NO_FIXED_ITEM_SOURCES } from '../../support/writing/fakes/no-fixed-item-sources.js'
+import { MemoryFixedItemRecords } from '../../support/writing/fakes/memory-fixed-item-records.js'
 import { largeLimits } from '../../support/plans/no-limits.js'
 
 const ANN = {
@@ -156,6 +157,7 @@ async function setUp(
     new MemoryItems(),
     posts,
     options.fixedSources ?? NO_FIXED_ITEM_SOURCES,
+    new MemoryFixedItemRecords(),
     clock,
     newId,
     log
@@ -204,6 +206,33 @@ describe('the writing stage', () => {
     at = new Date('2026-12-12T10:00:00Z')
     expect(sent).toHaveLength(2)
     expect(sent[0]).toContain('date=20261214')
+    const [post] = await new Writings(posts).postsOf(runId)
+    expect(JSON.stringify(post?.blocks)).toContain('41,20')
+    expect(JSON.stringify(post?.blocks)).toContain('48,05')
+  })
+
+  it('sends the data requests of a run once when the model is unavailable at the first try, and shows the items filled then in the post', async () => {
+    at = new Date('2026-12-14T10:00:00Z')
+    const sent: string[] = []
+    const fixedSources: FixedItemSources = {
+      ...NO_FIXED_ITEM_SOURCES,
+      requests: {
+        fetch: (spec) => {
+          sent.push(spec.url)
+          return Promise.resolve({ body: spec.url.includes('USD') ? '[{"rate": 41.2}]' : '[{"rate": 48.05}]' })
+        },
+        textAt: () => undefined
+      }
+    }
+    const replies = [{ failure: new LanguageModelUnavailable('overloaded') }, ...KEPT]
+    const { stage, runId, posts } = await setUp(replies, { fixedSources })
+
+    await expect(stage.handle(runId, false)).rejects.toThrow(PassingFailure)
+    at = new Date('2026-12-15T00:30:00Z')
+    await stage.handle(runId, false)
+
+    at = new Date('2026-12-12T10:00:00Z')
+    expect(sent).toHaveLength(2)
     const [post] = await new Writings(posts).postsOf(runId)
     expect(JSON.stringify(post?.blocks)).toContain('41,20')
     expect(JSON.stringify(post?.blocks)).toContain('48,05')
