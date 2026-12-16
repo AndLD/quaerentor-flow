@@ -131,6 +131,16 @@ describe('the test of a fixed item', () => {
     await expect(tests.test(OWNER, 'bot', item([{ url: 'https://example.com/' }]))).rejects.toThrow('a fault')
   })
 
+  it('sends nothing to an address that cannot be read once the date is in it', async () => {
+    const good = item([{ url: 'https://example.com/' }])
+    const bad = { ...good, requests: good.requests.map((request) => ({ ...request, url: 'https://[{date:dd}' })) }
+
+    const result = await tests.test(OWNER, 'bot', bad)
+
+    expect(result.ok && result.value.answers[0]?.problem).toMatchObject({ code: 'failed' })
+    expect(sent).toEqual([])
+  })
+
   it('refuses a bot that is not the user’s, and a test over the day’s limit', async () => {
     expect(await tests.test(OWNER, 'other', item([{ url: 'https://example.com/' }]))).toEqual(failed('not-found'))
     left = 0

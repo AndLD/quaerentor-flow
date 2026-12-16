@@ -10,6 +10,7 @@ import {
   DATA_REQUEST_TEST_FAILURE,
   DataRequestFailed,
   DataRequestRefused,
+  type DataRequestSpec,
   type DataRequestTests
 } from '../../../search/index.js'
 import type { ApiFieldSettings, ApiRequestSettings } from '../../domain/fixed-item.js'
@@ -33,6 +34,20 @@ export const SHOWN_ANSWER_LENGTH = 20_000
 const HIDDEN = '••••'
 
 type Answered = { readonly body: string } | { readonly problem: FixedItemTestProblem }
+
+/** The request for the date, or nothing when the date makes its address one that cannot be read. */
+function specOf(
+  request: ApiRequestSettings,
+  date: PostDate,
+  secrets: Readonly<Record<string, string>>
+): DataRequestSpec | undefined {
+  try {
+    return dataRequestOf(request, date, secrets)
+  } catch (error) {
+    if (error instanceof TypeError) return undefined
+    throw error
+  }
+}
 
 /**
  * The test of a fixed item's requests (product: data requests): each sent now as in a run, under the same guards, and counted against the
@@ -95,8 +110,12 @@ export class FixedItemTests {
       }
       secrets[header] = secret.value
     }
+    const spec = specOf(request, date, secrets)
+    if (spec === undefined) {
+      return { problem: { code: FIXED_ITEM_TEST_PROBLEM.Failed, detail: 'the address cannot be read' } }
+    }
     try {
-      const sent = await this.tests.test(userId, dataRequestOf(request, date, secrets))
+      const sent = await this.tests.test(userId, spec)
       if (!sent.ok) return FIXED_ITEM_TEST_FAILURE.LimitReached
       const body = Object.values(secrets).reduce((text, value) => text.replaceAll(value, HIDDEN), sent.value.body)
       return { body }
