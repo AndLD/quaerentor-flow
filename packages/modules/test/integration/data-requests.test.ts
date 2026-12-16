@@ -132,6 +132,22 @@ describe('the users data requests against a local HTTPS server and the store', (
     now = new Date(at.getTime() + 24 * 60 * 60 * 1000 + 1)
     expect((await tests.test(USER, spec)).ok).toBe(true)
   })
+
+  it('reads a feed over 1 MB, stops one over the feeds limit, and still stops a data request at 1 MB (I-49)', async () => {
+    const MB = 1024 * 1024
+    let size = 2 * MB
+    server.answer((_request, response) => {
+      response.writeHead(200, { 'content-type': 'application/rss+xml' }).end('x'.repeat(size))
+    })
+    const feed = { method: 'GET', url: server.url('/rss'), headers: {}, feed: true } as const
+
+    expect((await requests.fetch(feed)).body).toHaveLength(2 * MB)
+    await expect(requests.fetch({ method: 'GET', url: server.url('/rates'), headers: {} })).rejects.toMatchObject({
+      refusal: DATA_REQUEST_REFUSAL.TooLarge
+    })
+    size = 10 * MB + 1
+    await expect(requests.fetch(feed)).rejects.toMatchObject({ refusal: DATA_REQUEST_REFUSAL.TooLarge })
+  })
 })
 
 describe('the guard of addresses of the HTTPS adapter', () => {

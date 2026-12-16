@@ -126,3 +126,15 @@ describe('the guards of the data requests before a connection', () => {
     expect(requests.textAt(page, '[[[')).toBeUndefined()
   })
 })
+
+describe('the limit of an answer', () => {
+  it("is a data request's, or a feed's when the service reads one (I-49)", async () => {
+    const fetcher = new ScriptedFetcher({ 'https://a.example/': {} })
+    const requests = requestsOf(fetcher)
+
+    await requests.fetch({ method: 'GET', url: 'https://a.example/', headers: {} })
+    await requests.fetch({ method: 'GET', url: 'https://a.example/', headers: {}, feed: true })
+
+    expect(fetcher.steps.map((step) => step.maxAnswerBytes)).toEqual([1024 * 1024, 10 * 1024 * 1024])
+  })
+})

@@ -9,6 +9,8 @@ export interface DataRequestStep {
   readonly body?: string
   /** When the whole request must have ended. */
   readonly signal: AbortSignal
+  /** The most bytes of the answer read; a data request's limit when not given. */
+  readonly maxAnswerBytes?: number
 }
 
 /** What a step answered: its status, the address it redirects to, and its body, read only when it is not a redirect. */

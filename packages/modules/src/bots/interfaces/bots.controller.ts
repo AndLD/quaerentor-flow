@@ -134,6 +134,12 @@ const summaryOf = ({ nextRunAt, updatedAt, ...bot }: BotOverview): BotList['bots
   updatedAt: updatedAt.toISOString()
 })
 
+const insecureFeed = (): Error =>
+  new UnprocessableEntityException({
+    code: API_ERROR_CODE.FeedNotHttps,
+    message: 'A feed address must start with https://'
+  })
+
 /** The HTTP error of a channel that was not added. */
 function connectRefusal(failure: ConnectFailure): Error {
   if (failure === TOKEN_FAILURE.InvalidDestination) {
@@ -143,6 +149,7 @@ function connectRefusal(failure: ConnectFailure): Error {
     })
   }
   if (typeof failure === 'object') return new ForbiddenException(LIMIT_REFUSAL[failure.limit])
+  if (failure === BOT_FAILURE.InsecureFeed) return insecureFeed()
   if (failure === BOT_FAILURE.StaleVersion) {
     return new ConflictException('The bot was saved meanwhile; read it again before saving')
   }
@@ -153,6 +160,7 @@ function connectRefusal(failure: ConnectFailure): Error {
 function botOf(result: Result<StoredBot, BotFailure | LimitBreach>, nextRunOf: (bot: StoredBot) => Date | null): Bot {
   if (result.ok) return answerOf(result.value, nextRunOf(result.value))
   if (typeof result.error === 'object') throw new ForbiddenException(LIMIT_REFUSAL[result.error.limit])
+  if (result.error === BOT_FAILURE.InsecureFeed) throw insecureFeed()
   if (result.error === BOT_FAILURE.StaleVersion) {
     throw new ConflictException('The bot was saved meanwhile; read it again before saving')
   }

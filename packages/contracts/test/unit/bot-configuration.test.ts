@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import {
   apiKeySchema,
+  insecureFeedsOf,
   API_ROUTES,
   destinationTokenSchema,
   botConfigurationSchema,
@@ -403,5 +404,37 @@ describe('the jobs of the publishing and the maintenance', () => {
     expect(stageQueue('publishing').parse({ runId, action: 'resend' })).toEqual({ runId, action: 'resend' })
     expect(maintenanceQueue.parse({ task: 'retention' })).toEqual({ task: 'retention' })
     expect(() => maintenanceQueue.parse({ task: 'other' })).toThrow()
+  })
+})
+
+describe('the feed addresses that are not HTTPS', () => {
+  it('are those of the RSS sources and of Google News, whatever their letters, and the schema still takes them', () => {
+    const sources = botSourcesSchema.parse({
+      sources: [
+        {
+          id: 'rss',
+          kind: 'rss',
+          enabled: true,
+          maxCandidates: 10,
+          feeds: [
+            { domain: 'a.example', url: 'HTTP://a.example/rss' },
+            { domain: 'b.example', url: 'https://b.example/rss' }
+          ]
+        },
+        {
+          id: 'google-news',
+          kind: 'google-news-rss',
+          enabled: true,
+          maxCandidates: 10,
+          searchesPerRun: 1,
+          edition: { hl: 'uk', gl: 'UA', ceid: 'UA:uk' },
+          url: 'http://news.example/rss'
+        },
+        // A search by a service has no address of a feed
+        { id: 'tavily', kind: 'tavily', enabled: true, maxCandidates: 10, searchesPerRun: 1 }
+      ]
+    })
+
+    expect(insecureFeedsOf(sources)).toEqual(['HTTP://a.example/rss', 'http://news.example/rss'])
   })
 })

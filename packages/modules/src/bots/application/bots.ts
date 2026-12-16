@@ -2,6 +2,7 @@ import {
   BOT_STATE,
   type BotConfiguration,
   type CreateBot,
+  insecureFeedsOf,
   PAUSE_REASON,
   type PauseReason,
   type UpdateBot
@@ -69,7 +70,15 @@ export class Bots {
   }
 
   /** A new bot of the user, refused with the limit it would pass when their plan allows no such bot. */
-  async create(owner: BotOwner, request: CreateBot): Promise<Result<StoredBot, LimitBreach>> {
+  async create(
+    owner: BotOwner,
+    request: CreateBot
+  ): Promise<Result<StoredBot, typeof BOT_FAILURE.InsecureFeed | LimitBreach>> {
+    if (insecureFeedsOf(request.configuration.sources).length > 0) return failed(BOT_FAILURE.InsecureFeed)
+    return this.add(owner, request)
+  }
+
+  private async add(owner: BotOwner, request: CreateBot): Promise<Result<StoredBot, LimitBreach>> {
     const limits = await this.limits.limitsOf(owner.id)
     const configuration = withOwnerDefaults(request.configuration, owner)
     const limit = breachedLimit(configuration, limits, null)
@@ -101,7 +110,8 @@ export class Bots {
   ): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound | LimitBreach>> {
     const source = await this.read(owner, botId)
     if (!source.ok) return source
-    return this.create(owner, { name, configuration: source.value.configuration })
+    // The copy has what its source has, an address over HTTP saved before the rule too
+    return this.add(owner, { name, configuration: source.value.configuration })
   }
 
   /** Changes the name of a bot of the user; its version and its configuration stay. */
@@ -123,6 +133,11 @@ export class Bots {
     if (!UUID.test(botId)) return failed(BOT_FAILURE.NotFound)
     const current = await this.repository.find(owner.id, botId)
     if (current === null) return failed(BOT_FAILURE.NotFound)
+    // A bot saved before the rule keeps its addresses over HTTP and is saved as any other; only a new one is refused
+    const kept = new Set(insecureFeedsOf(current.configuration.sources))
+    if (insecureFeedsOf(request.configuration.sources).some((address) => !kept.has(address))) {
+      return failed(BOT_FAILURE.InsecureFeed)
+    }
     const limit = breachedLimit(request.configuration, await this.limits.limitsOf(owner.id), current.configuration)
     if (limit !== null) return failed({ limit })
     const saved = await this.repository.saveVersion(owner.id, botId, { ...request, at: this.clock.now() })

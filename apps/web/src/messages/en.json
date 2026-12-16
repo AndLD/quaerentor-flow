@@ -120,7 +120,8 @@
     "channelNoPostRight": "Your bot may not post in this channel. Turn on “Post messages” in its administrator rights.",
     "channelNoDeleteRight": "Your bot may not delete messages in this channel. Turn on “Delete messages” in its administrator rights.",
     "telegramUnavailable": "Telegram does not answer now. Try again a little later.",
-    "providerUnavailable": "The provider does not answer now. Try again a little later."
+    "providerUnavailable": "The provider does not answer now. Try again a little later.",
+    "feedNotHttps": "A feed’s address must start with https://. A feed over http:// cannot be read."
   },
   "SignIn": {
     "title": "Sign in",

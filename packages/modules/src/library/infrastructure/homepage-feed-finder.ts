@@ -44,12 +44,12 @@ export class HomepageFeedFinder implements FeedFinder {
 
   async find(domain: string, language: BotLanguage): Promise<FeedSearch> {
     const home = `https://${domain}/`
-    const page = await this.get(home)
+    const page = await this.get(home, 'page')
     const { named, guessed } = feedAddressesOf(page.text, home, language)
     let refused = page.refused
     const feeds: Feed[] = []
     const ask = async (address: string): Promise<Answer> => {
-      const answer = await this.get(address)
+      const answer = await this.get(address, 'feed')
       const feed = answer.text === undefined ? undefined : feedAt(address, answer.text, language)
       if (feed !== undefined) feeds.push(feed)
       return answer
@@ -69,9 +69,10 @@ export class HomepageFeedFinder implements FeedFinder {
   }
 
   /** The answer at `address`; one that cannot be read, or that a guard stopped, has no text. */
-  private async get(address: string): Promise<Answer> {
+  private async get(address: string, kind: 'page' | 'feed'): Promise<Answer> {
     try {
-      return { text: (await this.requests.fetch({ method: 'GET', url: address, headers: {} })).body, refused: false }
+      const request = { method: 'GET', url: address, headers: {}, feed: kind === 'feed' } as const
+      return { text: (await this.requests.fetch(request)).body, refused: false }
     } catch (error) {
       const status = error instanceof DataRequestFailed ? error.status : undefined
       return { refused: status !== undefined && REFUSAL_STATUSES.has(status) }

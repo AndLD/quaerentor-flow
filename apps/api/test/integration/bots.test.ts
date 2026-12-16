@@ -215,6 +215,34 @@ describe("the API's bots", () => {
     ])
   })
 
+  it('refuses a save that adds a feed address over HTTP (I-49)', async () => {
+    const bot = await create(ANN)
+    const insecure = {
+      ...bot.configuration,
+      topics: bot.configuration.topics.map((topic) => ({ ...topic, fixedItems: [] })),
+      sources: {
+        ...bot.configuration.sources,
+        sources: [
+          {
+            id: 'rss',
+            kind: 'rss',
+            enabled: true,
+            maxCandidates: 10,
+            feeds: [{ domain: 'a.example', url: 'http://a.example/rss' }]
+          }
+        ]
+      }
+    }
+
+    const saved = await call(ANN, 'PUT', `/bots/${bot.id}`, { version: bot.version, configuration: insecure })
+    const made = await call(ANN, 'POST', '/bots', { name: 'Feeds', configuration: insecure })
+
+    for (const answer of [saved, made]) {
+      expect([answer.status, apiErrorSchema.parse(answer.body).code]).toEqual([422, 'feed_not_https'])
+    }
+    expect(botSchema.parse((await call(ANN, 'GET', `/bots/${bot.id}`)).body).version).toBe(bot.version)
+  })
+
   it('deletes a bot, which then is found no more', async () => {
     const bot = await create(ANN)
 

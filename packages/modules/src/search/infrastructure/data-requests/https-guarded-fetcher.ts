@@ -34,7 +34,7 @@ const resolveAll: Resolve = (host) => dns.lookup(host, { all: true, order: 'verb
 /**
  * The adapter of `GuardedFetcher` on Node.js's `https`: the name is resolved by its own lookup, and every address of the answer must pass
  * the guard, so the connection goes only to an address that was checked (an answer of the DNS that changes between a check and the
- * connection cannot pass). No connection is reused, so each step resolves its name again. The answer is read up to 1 MB.
+ * connection cannot pass). No connection is reused, so each step resolves its name again. The answer is read up to the step's limit.
  */
 export class HttpsGuardedFetcher implements GuardedFetcher {
   private readonly resolve: Resolve
@@ -69,7 +69,8 @@ export class HttpsGuardedFetcher implements GuardedFetcher {
       })
       outgoing.on('error', fail)
       outgoing.on('response', (incoming) => {
-        this.read(incoming, host, outgoing.destroy.bind(outgoing)).then(resolve, fail)
+        const limit = step.maxAnswerBytes ?? DATA_REQUEST_LIMITS.maxAnswerBytes
+        this.read(incoming, { host, limit }, outgoing.destroy.bind(outgoing)).then(resolve, fail)
       })
       outgoing.end(step.body)
     })
@@ -99,7 +100,11 @@ export class HttpsGuardedFetcher implements GuardedFetcher {
   }
 
   /** The status, the redirect and the body of an answer, the body read only up to the limit. */
-  private async read(incoming: IncomingMessage, host: string, destroy: () => void): Promise<DataRequestAnswer> {
+  private async read(
+    incoming: IncomingMessage,
+    { host, limit }: { readonly host: string; readonly limit: number },
+    destroy: () => void
+  ): Promise<DataRequestAnswer> {
     const status = incoming.statusCode ?? 0
     const contentType = incoming.headers['content-type'] ?? ''
     const { location } = incoming.headers
@@ -112,12 +117,12 @@ export class HttpsGuardedFetcher implements GuardedFetcher {
       destroy()
       return new DataRequestRefused(DATA_REQUEST_REFUSAL.TooLarge, host)
     }
-    if (declared > DATA_REQUEST_LIMITS.maxAnswerBytes) throw tooLarge()
+    if (declared > limit) throw tooLarge()
     const chunks: Buffer[] = []
     let size = 0
     for await (const chunk of incoming as AsyncIterable<Buffer>) {
       size += chunk.length
-      if (size > DATA_REQUEST_LIMITS.maxAnswerBytes) throw tooLarge()
+      if (size > limit) throw tooLarge()
       chunks.push(chunk)
     }
     return { status, contentType, body: Buffer.concat(chunks).toString('utf8') }

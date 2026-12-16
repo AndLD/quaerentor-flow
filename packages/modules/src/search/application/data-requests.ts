@@ -16,6 +16,8 @@ export interface DataRequestSpec {
   readonly headers: Readonly<Record<string, string>>
   /** The JSON body of a POST. */
   readonly body?: Readonly<Record<string, string>>
+  /** The address is a feed's, which may be longer than a data request's answer (I-49). Only the service's own reads of feeds say so. */
+  readonly feed?: boolean
 }
 
 /** The token of `DataRequests` among the providers. */
@@ -27,8 +29,8 @@ const TO_GET = new Set([301, 302, 303])
 
 /**
  * The users' data requests under their guards (product: data requests; record 0002 puts them in the search module): HTTPS only, the domain
- * not on the block list, the address checked after the DNS and after each redirect (by the `GuardedFetcher`), 10 seconds and 1 MB for the
- * whole request. A redirect to another origin drops the headers, so a user's key goes only where the user sent it. A request a guard
+ * not on the block list, the address checked after the DNS and after each redirect (by the `GuardedFetcher`), 10 seconds for the whole
+ * request and 1 MB of its answer (10 MB of a feed's). A redirect to another origin drops the headers, so a user's key goes only where the user sent it. A request a guard
  * stops is logged for the admins and throws `DataRequestRefused`; one with no usable answer throws `DataRequestFailed`.
  */
 export class DataRequests {
@@ -63,7 +65,14 @@ export class DataRequests {
     let body = spec.body === undefined ? undefined : JSON.stringify(spec.body)
     for (let redirects = 0; ; redirects += 1) {
       await this.guard(url)
-      const answer = await this.fetcher.send({ method, url, headers, ...(body !== undefined && { body }), signal })
+      const answer = await this.fetcher.send({
+        method,
+        url,
+        headers,
+        ...(body !== undefined && { body }),
+        signal,
+        maxAnswerBytes: spec.feed === true ? DATA_REQUEST_LIMITS.maxFeedBytes : DATA_REQUEST_LIMITS.maxAnswerBytes
+      })
       if (!REDIRECTS.has(answer.status) || answer.location === undefined) {
         if (answer.status < 200 || answer.status > 299) {
           throw new DataRequestFailed(`${hostOf(url)} answered ${String(answer.status)}`, answer.status)
