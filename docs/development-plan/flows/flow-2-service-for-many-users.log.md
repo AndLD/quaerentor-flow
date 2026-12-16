@@ -587,3 +587,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 14:04 — stop: usage
 - **Digest:** done: the new way of the steps, I-51; usage 5-hour 90%, weekly 50%
 - **Next step:** step 8d (`I-51`, `12.8`, 4 SP) after the reset of 2026-12-16T13:10:00Z (15:10 Kyiv time), at the owner's "Continue flow 2"
+
+### 2026-12-16 14:09 — decision D2: 17 steps in place of 30 for the rest of the flow
+- **Why:** the split of the entry before left steps of about 5 points and did not count the orchestrator's own part of a step, measured at 1.2 to 2.4 million units against 0.1 to 0.3 million for a worker's cold start. Simulated on the sessions of steps 2, 4 and 8, a point costs the least at 8 to 15 points a session
+- **Choice:** steps of about ten points, the three Opus tasks alone, a hand-over at about 300,000 tokens; no task is added, dropped or moved to another release. The next step, 8d, is `I-51`, `12.8`, `12.13`, `I-49` (9 SP) · **Decided by:** owner
