@@ -1,3 +1,4 @@
+import { AccountDataModule } from '../../src/account-data/index.js'
 import { AccountsModule } from '../../src/accounts/index.js'
 import { AccessModule } from '../../src/access/index.js'
 import { BotsModule } from '../../src/bots/index.js'
@@ -15,6 +16,7 @@ describe('the modules', () => {
   it('each export their Nest module from their public entry', () => {
     const exported = [
       AccountsModule,
+      AccountDataModule,
       AccessModule,
       BotsModule,
       RunsModule,
@@ -30,6 +32,7 @@ describe('the modules', () => {
 
     expect(exported.map((module) => module.name)).toEqual([
       'AccountsModule',
+      'AccountDataModule',
       'AccessModule',
       'BotsModule',
       'RunsModule',

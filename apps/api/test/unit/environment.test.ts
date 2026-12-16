@@ -1,4 +1,5 @@
-import { readEnvironment } from '@news-bot/kernel'
+import { readEnvironment } from '@quaerentor/kernel'
+import { createFileStorage, createIdentity } from '@quaerentor/modules/accounts'
 import { environmentSchema } from '../../src/environment.js'
 
 describe("the API's environment", () => {
@@ -14,11 +15,70 @@ describe("the API's environment", () => {
   })
 })
 
+describe("the API's sign-in", () => {
+  const needed = {
+    DATABASE_URL: 'postgresql://a:b@c/d',
+    DIRECT_DATABASE_URL: 'postgresql://a:b@c/d',
+    REDIS_URL: 'redis://c'
+  }
+
+  it('is left out of an environment that sets none of it, whatever else is set', async () => {
+    const { provider } = createIdentity(readEnvironment(environmentSchema, needed))
+
+    await expect(provider.signIn('ann@example.com', 'password')).rejects.toThrow('gave no answer')
+  })
+
+  it('names what is missing of it, and nothing else', () => {
+    const partly = readEnvironment(environmentSchema, { ...needed, COGNITO_CLIENT_ID: 'client', SESSIONS_KEY: 'key' })
+
+    expect(() => createIdentity(partly)).toThrow(/valid: COGNITO_USER_POOL_ID: [^;]+; COGNITO_CLIENT_SECRET: [^;]+$/)
+  })
+})
+
 describe("the API's secrets", () => {
   it('take a public key only: the API has no private key to open a token with (record 0008)', () => {
     const names = Object.keys(environmentSchema.shape)
 
     expect(names).toContain('SECRETS_PUBLIC_KEY')
     expect(names.filter((name) => /PRIVATE/.test(name))).toEqual([])
+  })
+
+  it('takes the user pool by its id, and names a wrong one without its value', () => {
+    const pool = environmentSchema.pick({ COGNITO_USER_POOL_ID: true })
+
+    expect(readEnvironment(pool, {})).toEqual({ COGNITO_USER_POOL_ID: '' })
+    expect(readEnvironment(pool, { COGNITO_USER_POOL_ID: 'eu-central-1_AbC123' })).toBeDefined()
+    expect(() => readEnvironment(pool, { COGNITO_USER_POOL_ID: 'a-name' })).toThrow(
+      'COGNITO_USER_POOL_ID: <region>_<id>'
+    )
+  })
+})
+
+describe("the API's file storage", () => {
+  const needed = {
+    DATABASE_URL: 'postgresql://a:b@c/d',
+    DIRECT_DATABASE_URL: 'postgresql://a:b@c/d',
+    REDIS_URL: 'redis://c'
+  }
+
+  it('is left out of an environment that sets none of it, and keeps no file', async () => {
+    const files = createFileStorage(readEnvironment(environmentSchema, needed))
+
+    await expect(files.get('avatars/a.jpg')).rejects.toThrow('gave no answer')
+  })
+
+  it('names what is missing of it, and the address by its name only', () => {
+    const partly = readEnvironment(environmentSchema, {
+      ...needed,
+      FILES_BUCKET: 'avatars',
+      FILES_REGION: 'eu-milan-1'
+    })
+
+    expect(() => createFileStorage(partly)).toThrow(
+      /FILES_ENDPOINT: [^;]+; FILES_ACCESS_KEY_ID: [^;]+; FILES_SECRET_ACCESS_KEY: /
+    )
+    expect(() => readEnvironment(environmentSchema, { ...needed, FILES_ENDPOINT: 'a bucket' })).toThrow(
+      'FILES_ENDPOINT: an address'
+    )
   })
 })

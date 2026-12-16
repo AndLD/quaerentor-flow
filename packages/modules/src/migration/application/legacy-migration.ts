@@ -1,4 +1,4 @@
-import { hintOf, type Clock, type SecretEncrypter } from '@news-bot/kernel'
+import { hintOf, type Clock, type SecretEncrypter } from '@quaerentor/kernel'
 import { apiKeyPlace } from '../../accounts/index.js'
 import { tokenPlace } from '../../bots/index.js'
 import type { LegacyData } from '../domain/legacy-data.js'
@@ -10,6 +10,8 @@ import {
   type MigrationStore,
   type MigrationTable
 } from './migration-rows.js'
+import { legacyConfiguration } from './legacy-configuration.js'
+import { libraryAddressesOf } from './plan-library.js'
 import { planMigration, type Sealer } from './plan-migration.js'
 
 /** The most rows of a table written at once. */
@@ -100,7 +102,8 @@ export class LegacyMigration {
     const plan = planMigration(
       data,
       { owner: options.owner, botName: options.botName, at },
-      sealerOf(this.encrypter, at)
+      sealerOf(this.encrypter, at),
+      await this.store.publicEntries(libraryAddressesOf(data, legacyConfiguration(data)))
     )
     const pending: { readonly table: MigrationTable; readonly planned: number; readonly toWrite: readonly AnyRow[] }[] =
       []

@@ -5,12 +5,18 @@ import {
   type BotConfiguration,
   type BotState,
   type PauseReason
-} from '@news-bot/contracts'
-import { DEFAULT_RUNNER_GROUP } from '@news-bot/kernel'
+} from '@quaerentor/contracts'
+import { DEFAULT_RUNNER_GROUP } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
 import type { BotRepository } from '../application/bot-repository.js'
 import type { ScheduledBot } from '../application/bot-schedules.js'
-import { BOT_FAILURE, type BotFailure, type BotSummary, type StoredBot } from '../application/stored-bot.js'
+import {
+  BOT_FAILURE,
+  type BotFailure,
+  type BotSummary,
+  type ListedBot,
+  type StoredBot
+} from '../application/stored-bot.js'
 import { nextVersion } from '../domain/bot-version.js'
 
 interface BotRow {
@@ -57,20 +63,32 @@ const storedBotOf = (row: BotRow, configuration: unknown, secrets: readonly Secr
 export class PrismaBotRepository implements BotRepository {
   constructor(private readonly database: Database) {}
 
-  async create(bot: StoredBot): Promise<void> {
+  async create(bot: StoredBot, allowed: number): Promise<boolean> {
     // A new bot is active: a pause comes later, by `setState`
     const { id, userId, name, state, runnerGroup, version, configuration, createdAt, updatedAt } = bot
-    await this.database.$transaction([
-      this.database.bot.create({ data: { id, userId, name, state, runnerGroup, version, createdAt, updatedAt } }),
-      this.database.botVersion.create({
-        data: { botId: bot.id, version: bot.version, configuration, createdAt: bot.createdAt }
-      })
-    ])
+    return this.database.$transaction(async (transaction) => {
+      // Record 0002, rule 1: the user's row first; it is held for the count and the save
+      await transaction.$queryRaw`select id from users where id = ${userId}::uuid for update`
+      if ((await transaction.bot.count({ where: { userId, deletedAt: null } })) >= allowed) return false
+      await transaction.bot.create({ data: { id, userId, name, state, runnerGroup, version, createdAt, updatedAt } })
+      await transaction.botVersion.create({ data: { botId: id, version, configuration, createdAt } })
+      return true
+    })
   }
 
-  async list(userId: string): Promise<BotSummary[]> {
-    const rows = await this.database.bot.findMany({ where: { userId, deletedAt: null }, orderBy: { createdAt: 'asc' } })
-    return rows.map(summaryOf)
+  async list(userId: string): Promise<ListedBot[]> {
+    const rows = await this.database.bot.findMany({
+      where: { userId, deletedAt: null },
+      orderBy: { createdAt: 'asc' },
+      // The newest version is the bot's own: its schedule is what the list's next runs are read from
+      include: { versions: { orderBy: { version: 'desc' }, take: 1, select: { configuration: true } } }
+    })
+    return rows.flatMap((row) =>
+      row.versions.map(({ configuration }) => {
+        const { schedule, timeZone } = botConfigurationSchema.parse(configuration)
+        return { ...summaryOf(row), times: schedule.times, timeZone }
+      })
+    )
   }
 
   async find(userId: string, botId: string): Promise<StoredBot | null> {
@@ -90,7 +108,7 @@ export class PrismaBotRepository implements BotRepository {
     botId: string,
     change: {
       readonly version: number
-      readonly name: string
+      readonly name?: string | undefined
       readonly configuration: BotConfiguration
       readonly at: Date
     }
@@ -100,7 +118,7 @@ export class PrismaBotRepository implements BotRepository {
       // A conditional update: a save over a version that another save has passed changes no row (record 0002, rules 2 and 4)
       const { count } = await transaction.bot.updateMany({
         where: { id: botId, userId, deletedAt: null, version: change.version },
-        data: { name: change.name, version, updatedAt: change.at }
+        data: { ...(change.name !== undefined && { name: change.name }), version, updatedAt: change.at }
       })
       if (count === 0) {
         const exists = await transaction.bot.count({ where: { id: botId, userId, deletedAt: null } })
@@ -118,6 +136,14 @@ export class PrismaBotRepository implements BotRepository {
       })
       return storedBotOf(row, change.configuration, row.secrets)
     })
+  }
+
+  async rename(userId: string, botId: string, name: string, at: Date): Promise<StoredBot | null> {
+    const { count } = await this.database.bot.updateMany({
+      where: { id: botId, userId, deletedAt: null },
+      data: { name, updatedAt: at }
+    })
+    return count === 0 ? null : this.find(userId, botId)
   }
 
   async delete(userId: string, botId: string, at: Date): Promise<boolean> {

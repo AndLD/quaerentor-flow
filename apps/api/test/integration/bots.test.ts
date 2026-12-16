@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs'
 import type { INestApplication } from '@nestjs/common'
-import { apiErrorSchema, botListSchema, botSchema, type Bot } from '@news-bot/contracts'
-import type { Clock } from '@news-bot/kernel'
-import { AccessTokenAuthenticator } from '@news-bot/modules/accounts'
-import type { Database } from '@news-bot/modules/database'
+import { apiErrorSchema, botListSchema, botSchema, postPreviewSchema, type Bot } from '@quaerentor/contracts'
+import type { Clock } from '@quaerentor/kernel'
+import type { Database } from '@quaerentor/modules/database'
 import { createApp } from '../../src/create-app.js'
+import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
 import { testServices } from '../support/services.js'
+import { raiseLimits } from '../../../../packages/modules/test/support/plans/raise-limits.js'
+import { signedIn, stubIdentity, type SignedInUser } from '../support/signed-in.js'
 import { createTestDatabase } from './support/test-database.js'
 
 /** The owner's configuration of 0.1.0, as one bot's. */
@@ -19,20 +21,20 @@ const ownerWithoutDefaults = Object.fromEntries(
   Object.entries(owner).filter(([key]) => key !== 'language' && key !== 'timeZone')
 )
 
-const ANN = { id: '00000000-0000-4000-8000-00000000000a', token: 'a'.repeat(40) }
-const BOB = { id: '00000000-0000-4000-8000-00000000000b', token: 'b'.repeat(40) }
-
 describe("the API's bots", () => {
   let app: INestApplication
   let url: string
   let database: Database
   let drop: () => Promise<void>
+  let ANN: SignedInUser
+  let BOB: SignedInUser
+  const cognito = new CognitoStub()
   let now = new Date('2026-12-12T10:00:00Z')
   const clock: Clock = { now: () => now }
 
   /** A request of a user (none: not signed in), and its status and parsed body. */
   async function call(
-    user: { token: string } | null,
+    user: SignedInUser | null,
     method: string,
     path: string,
     body?: unknown
@@ -41,24 +43,28 @@ describe("the API's bots", () => {
       method,
       headers: {
         'content-type': 'application/json',
-        ...(user && { authorization: `Bearer ${user.token}` })
+        ...(user && { cookie: user.cookie })
       },
       ...(body !== undefined && { body: JSON.stringify(body) })
     })
     return { status: response.status, body: await response.json() }
   }
 
-  const create = async (user: { token: string }, name = 'News'): Promise<Bot> =>
+  const create = async (user: SignedInUser, name = 'News'): Promise<Bot> =>
     botSchema.parse((await call(user, 'POST', '/bots', { name, configuration: ownerWithoutDefaults })).body)
 
   beforeAll(async () => {
     const test = await createTestDatabase('api_bots')
     database = test.database
     drop = test.drop
-    const authenticator = new AccessTokenAuthenticator(`${ANN.id}:${ANN.token}, ${BOB.id}:${BOB.token}`)
-    app = await createApp({ logger: false }, testServices({ database, authenticator, clock }))
+    await cognito.start()
+    app = await createApp({ logger: false }, testServices({ database, identity: stubIdentity(cognito), clock }))
     await app.listen(0)
     url = await app.getUrl()
+    ANN = await signedIn(url, cognito, 'ann@example.com')
+    BOB = await signedIn(url, cognito, 'bob@example.com')
+    await raiseLimits(database, ANN.id)
+    await raiseLimits(database, BOB.id)
   })
 
   beforeEach(async () => {
@@ -68,6 +74,7 @@ describe("the API's bots", () => {
 
   afterAll(async () => {
     await app.close()
+    await cognito.stop()
     await drop()
   })
 
@@ -81,8 +88,10 @@ describe("the API's bots", () => {
       schedule: { times: ['07:00', '16:00'] }
     })
     expect(await database.user.findUnique({ where: { id: ANN.id } })).toMatchObject({ language: 'uk' })
+    // 07:00 and 16:00 in Kyiv, which is 05:00 and 14:00 UTC in December: the next run after 10:00 UTC is at 14:00
+    expect(bot.nextRunAt).toBe('2026-12-12T14:00:00.000Z')
     expect(botListSchema.parse((await call(ANN, 'GET', '/bots')).body).bots).toEqual([
-      { id: bot.id, name: 'News', state: 'active', version: 1, updatedAt: now.toISOString() }
+      { id: bot.id, name: 'News', state: 'active', version: 1, updatedAt: now.toISOString(), nextRunAt: bot.nextRunAt }
     ])
   })
 
@@ -107,6 +116,93 @@ describe("the API's bots", () => {
       configuration: { schedule: { times: ['08:00'] } }
     })
     expect(await database.botVersion.count({ where: { botId: bot.id } })).toBe(2)
+
+    // An editor's save gives no name: the bot keeps the one it has
+    const edited = await call(ANN, 'PUT', `/bots/${bot.id}`, { version: 2, configuration: changed })
+    expect(botSchema.parse(edited.body)).toMatchObject({ name: 'Renamed', version: 3 })
+  })
+
+  it('previews a post of a template that is not saved, for a signed-in user only', async () => {
+    const { language, timeZone, topics, destinations } = (await create(ANN)).configuration
+    const template = destinations[0]?.template
+    const body = { language, timeZone, topics, template }
+
+    const preview = await call(ANN, 'POST', '/post-previews', body)
+    expect(preview.status).toBe(200)
+    expect(postPreviewSchema.parse(preview.body).messages[0]).toMatchObject({
+      kind: 'text',
+      body: expect.stringContaining('ГОЛОВНЕ ЗА') as string
+    })
+
+    const long = { ...template, header: { text: 'x'.repeat(5000), style: 'plain' } }
+    const refused = await call(ANN, 'POST', '/post-previews', { ...body, template: long })
+    expect(refused.status).toBe(400)
+    expect(apiErrorSchema.parse(refused.body).code).toBe('validation_failed')
+    expect((await call(ANN, 'POST', '/post-previews', { ...body, template: {} })).status).toBe(400)
+    expect((await call(null, 'POST', '/post-previews', body)).status).toBe(401)
+  })
+
+  it('renames a bot without a new version, and tells it in the list', async () => {
+    const bot = await create(ANN)
+    now = new Date('2026-12-12T11:00:00Z')
+
+    const renamed = await call(ANN, 'PATCH', `/bots/${bot.id}`, { name: '  Daily news  ' })
+
+    expect(botSchema.parse(renamed.body)).toMatchObject({
+      name: 'Daily news',
+      version: 1,
+      updatedAt: now.toISOString(),
+      configuration: bot.configuration
+    })
+    expect(await database.botVersion.count({ where: { botId: bot.id } })).toBe(1)
+    expect(botListSchema.parse((await call(ANN, 'GET', '/bots')).body).bots).toMatchObject([{ name: 'Daily news' }])
+    expect((await call(ANN, 'PATCH', `/bots/${bot.id}`, { name: ' ' })).status).toBe(400)
+    expect((await call(ANN, 'PATCH', `/bots/${bot.id}`, { name: 'x', version: 1 })).status).toBe(400)
+  })
+
+  it('copies a bot with its configuration and none of its token, and gives the next run of an active bot only', async () => {
+    const bot = await create(ANN)
+    await call(ANN, 'POST', `/bots/${bot.id}/pause`)
+
+    const copy = botSchema.parse((await call(ANN, 'POST', `/bots/${bot.id}/duplicate`, { name: 'News 2' })).body)
+
+    expect(copy.id).not.toBe(bot.id)
+    expect(copy).toMatchObject({ name: 'News 2', state: 'active', version: 1, tokens: [] })
+    expect(copy.configuration).toEqual(bot.configuration)
+    const listed = botListSchema.parse((await call(ANN, 'GET', '/bots')).body).bots
+    expect(listed.map(({ name, state, nextRunAt }) => [name, state, nextRunAt])).toEqual([
+      ['News', 'paused', undefined],
+      ['News 2', 'active', '2026-12-12T14:00:00.000Z']
+    ])
+    expect(botSchema.parse((await call(ANN, 'GET', `/bots/${bot.id}`)).body)).not.toHaveProperty('nextRunAt')
+  })
+
+  it("gives a copy the sites of the library that its original has, and leaves the original's (I-60)", async () => {
+    const bot = await create(ANN)
+    const entryId = '00000000-0000-4000-8000-0000000000e1'
+    await database.libraryEntry.create({
+      data: {
+        id: entryId,
+        kind: 'site',
+        address: 'site.example',
+        name: 'Site',
+        visibility: 'approved',
+        createdAt: now,
+        updatedAt: now
+      }
+    })
+    await database.libraryUse.create({ data: { entryId, botId: bot.id, feedLanguage: 'uk', createdAt: now } })
+
+    const copy = botSchema.parse((await call(ANN, 'POST', `/bots/${bot.id}/duplicate`, { name: 'News 2' })).body)
+
+    const uses = await database.libraryUse.findMany({ where: { entryId }, select: { botId: true, feedLanguage: true } })
+    expect(uses).toHaveLength(2)
+    expect(uses).toEqual(
+      expect.arrayContaining([
+        { botId: bot.id, feedLanguage: 'uk' },
+        { botId: copy.id, feedLanguage: 'uk' }
+      ])
+    )
   })
 
   it('refuses a bot of another user as if there were none, and a request of no one', async () => {
@@ -117,18 +213,22 @@ describe("the API's bots", () => {
       await call(BOB, 'GET', `/bots/${bot.id}`),
       await call(BOB, 'PUT', `/bots/${bot.id}`, update),
       await call(BOB, 'DELETE', `/bots/${bot.id}`),
+      await call(BOB, 'PATCH', `/bots/${bot.id}`, { name: 'Mine' }),
+      await call(BOB, 'POST', `/bots/${bot.id}/duplicate`, { name: 'Mine' }),
       await call(ANN, 'GET', '/bots/not-an-id'),
       await call(ANN, 'PUT', '/bots/not-an-id', update),
-      await call(ANN, 'DELETE', '/bots/not-an-id')
+      await call(ANN, 'DELETE', '/bots/not-an-id'),
+      await call(ANN, 'PATCH', '/bots/not-an-id', { name: 'Mine' }),
+      await call(ANN, 'POST', '/bots/not-an-id/duplicate', { name: 'Mine' })
     ]
 
     expect(answers.map((answer) => [answer.status, apiErrorSchema.parse(answer.body).code])).toEqual(
-      Array.from({ length: 6 }, () => [404, 'not_found'])
+      Array.from({ length: 10 }, () => [404, 'not_found'])
     )
     expect(botListSchema.parse((await call(BOB, 'GET', '/bots')).body).bots).toEqual([])
     const anonymous = await call(null, 'GET', '/bots')
     expect([anonymous.status, apiErrorSchema.parse(anonymous.body).code]).toEqual([401, 'unauthenticated'])
-    expect((await call({ token: 'c'.repeat(40) }, 'GET', '/bots')).status).toBe(401)
+    expect((await call({ id: '', cookie: 'session=unknown' }, 'GET', '/bots')).status).toBe(401)
   })
 
   it('refuses a configuration that breaks the rules of 0.1.0, naming the field', async () => {
@@ -141,6 +241,34 @@ describe("the API's bots", () => {
     expect(apiErrorSchema.parse(answer.body).issues).toEqual([
       { path: 'configuration.schedule.times', message: 'must be at least 2 hours apart' }
     ])
+  })
+
+  it('refuses a save that adds a feed address over HTTP (I-49)', async () => {
+    const bot = await create(ANN)
+    const insecure = {
+      ...bot.configuration,
+      topics: bot.configuration.topics.map((topic) => ({ ...topic, fixedItems: [] })),
+      sources: {
+        ...bot.configuration.sources,
+        sources: [
+          {
+            id: 'rss',
+            kind: 'rss',
+            enabled: true,
+            maxCandidates: 10,
+            feeds: [{ domain: 'a.example', url: 'http://a.example/rss' }]
+          }
+        ]
+      }
+    }
+
+    const saved = await call(ANN, 'PUT', `/bots/${bot.id}`, { version: bot.version, configuration: insecure })
+    const made = await call(ANN, 'POST', '/bots', { name: 'Feeds', configuration: insecure })
+
+    for (const answer of [saved, made]) {
+      expect([answer.status, apiErrorSchema.parse(answer.body).code]).toEqual([422, 'feed_not_https'])
+    }
+    expect(botSchema.parse((await call(ANN, 'GET', `/bots/${bot.id}`)).body).version).toBe(bot.version)
   })
 
   it('deletes a bot, which then is found no more', async () => {

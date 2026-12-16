@@ -1,4 +1,4 @@
-import { PassingFailure, secretCleaner, STAGE } from '@news-bot/kernel'
+import { PassingFailure, secretCleaner, STAGE } from '@quaerentor/kernel'
 import type { Bots } from '../../bots/index.js'
 import { CANDIDATE_FATE, type CandidateRecord, type Runs } from '../../runs/index.js'
 import { searchQueriesOf } from '../domain/search-query.js'
@@ -31,7 +31,7 @@ export class SearchStage {
         throw new SearchFailed('the run has no configuration or window')
       const queries = searchQueriesOf(configuration.include)
       const { sources, key: tavilyKey } = await this.botSources.forRun(
-        run.userId,
+        { userId: run.userId, botId: run.botId },
         configuration.sources,
         queries.length
       )

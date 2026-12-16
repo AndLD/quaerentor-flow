@@ -7,16 +7,22 @@ import {
   type RunState,
   type RunTrigger,
   type SkipReason
-} from '@news-bot/kernel'
-import { BOT_STATE } from '@news-bot/contracts'
+} from '@quaerentor/kernel'
+import { BOT_STATE } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
+import { rollingWindowStart } from '../../plans/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
 import type { RunRepository, StartOutcome, StartRequest } from '../application/run-repository.js'
 import { RUN_FAILURE, type RunFailure, type StoredRun } from '../application/stored-run.js'
-import type { CandidateFate, CandidateRecord } from '../application/candidate-record.js'
+import {
+  type CandidateFate,
+  type CandidateRecord,
+  type JudgedCandidate,
+  type JudgedCandidateRecord,
+  KEPT_FATES,
+  type KeptHost
+} from '../application/candidate-record.js'
 import { WAITING_STAGES, type StageRecord, type Stages } from '../domain/run-flow.js'
-
-const DAY_MS = 24 * 60 * 60 * 1000
 
 /** The finished states after which a run's window is covered: the next run starts where it ended. */
 const COVERED: RunState[] = [RUN_STATE.Published, RUN_STATE.Rejected, RUN_STATE.NotDelivered]
@@ -44,6 +50,28 @@ const json = (stages: Stages): Prisma.InputJsonObject => stages as unknown as Pr
 const known = <Value extends string>(values: Record<string, Value>, value: string | null): Value | undefined =>
   Object.values(values).find((candidate) => candidate === value)
 
+function candidateOf(row: Prisma.RunCandidateModel): JudgedCandidateRecord {
+  const { topicId, partId, query, title, link, source, summary, publishedAt, foundBy, fate } = row
+  const { keptTopicId, keptPartId, importance, excludedGroup } = row
+  return {
+    topicId,
+    ...(partId !== null && { partId }),
+    query,
+    title,
+    link,
+    source,
+    summary,
+    publishedAt,
+    foundBy,
+    fate: fate as CandidateFate,
+    ...(keptTopicId !== null && {
+      keptIn: { topicId: keptTopicId, ...(keptPartId !== null && { partId: keptPartId }) }
+    }),
+    ...(importance !== null && { importance }),
+    ...(excludedGroup !== null && { excludedGroup })
+  }
+}
+
 function storedRunOf(row: RunRow): StoredRun {
   const skipReason = known<SkipReason>(SKIP_REASON, row.skipReason)
   return {
@@ -67,7 +95,7 @@ export class PrismaRunRepository implements RunRepository {
   constructor(private readonly database: Database) {}
 
   start(request: StartRequest): Promise<StartOutcome> {
-    const { runId, botId, trigger, at, limit, windowOf } = request
+    const { runId, botId, trigger, at, limitOf, windowOf } = request
     return this.database.$transaction(async (transaction) => {
       const owner = await transaction.bot.findUnique({ where: { id: botId }, select: { userId: true } })
       if (owner === null) return { refused: RUN_FAILURE.NotFound }
@@ -99,12 +127,13 @@ export class PrismaRunRepository implements RunRepository {
         where: {
           userId: bot.userId,
           state: { not: RUN_STATE.Skipped },
-          createdAt: { gt: new Date(at.getTime() - DAY_MS) }
+          createdAt: { gt: rollingWindowStart(at) }
         }
       })
-      if (counted >= limit) return skip(SKIP_REASON.Limit, RUN_FAILURE.Limit)
+      if (counted >= (await limitOf(bot.userId))) return skip(SKIP_REASON.Limit, RUN_FAILURE.Limit)
       const last = await transaction.run.findFirst({
-        where: { botId, state: { in: COVERED } },
+        // A preview covers no window: the next run looks at the same news again
+        where: { botId, state: { in: COVERED }, trigger: { not: RUN_TRIGGER.Preview } },
         orderBy: { createdAt: 'desc' },
         select: { windowTo: true }
       })
@@ -186,19 +215,49 @@ export class PrismaRunRepository implements RunRepository {
     ])
   }
 
-  async candidatesOf(runId: string): Promise<CandidateRecord[]> {
+  async candidatesOf(runId: string): Promise<JudgedCandidateRecord[]> {
     const rows = await this.database.runCandidate.findMany({ where: { runId }, orderBy: { position: 'asc' } })
-    return rows.map(({ topicId, partId, query, title, link, source, summary, publishedAt, foundBy, fate }) => ({
-      topicId,
-      ...(partId !== null && { partId }),
-      query,
-      title,
-      link,
-      source,
-      summary,
-      publishedAt,
-      foundBy,
-      fate: fate as CandidateFate
-    }))
+    return rows.map(candidateOf)
+  }
+
+  async judgeCandidates(runId: string, judged: readonly JudgedCandidate[]): Promise<void> {
+    // One update for the candidates of one judgement, so that a run of hundreds costs a few
+    const groups = new Map<string, { readonly of: JudgedCandidate; readonly positions: number[] }>()
+    for (const one of judged) {
+      const { fate, keptIn, importance, excludedGroup } = one
+      const key = JSON.stringify([fate, keptIn?.topicId, keptIn?.partId, importance, excludedGroup])
+      const group = groups.get(key) ?? { of: one, positions: [] }
+      group.positions.push(one.position)
+      groups.set(key, group)
+    }
+    await this.database.$transaction(
+      [...groups.values()].map(({ of: { fate, keptIn, importance, excludedGroup }, positions }) =>
+        this.database.runCandidate.updateMany({
+          where: { runId, position: { in: positions } },
+          data: {
+            fate,
+            keptTopicId: keptIn?.topicId ?? null,
+            keptPartId: keptIn?.partId ?? null,
+            importance: importance ?? null,
+            excludedGroup: excludedGroup ?? null
+          }
+        })
+      )
+    )
+  }
+
+  async keptHosts(botId: string): Promise<KeptHost[]> {
+    const rows = await this.database.runCandidate.groupBy({
+      by: ['source', 'runId', 'keptTopicId', 'keptPartId'],
+      where: { run: { botId, trigger: { not: RUN_TRIGGER.Preview } }, fate: { in: [...KEPT_FATES] } }
+    })
+    const byHost = new Map<string, { runIds: Set<string>; topics: Set<string> }>()
+    for (const { source, runId, keptTopicId, keptPartId } of rows) {
+      const kept = byHost.get(source) ?? { runIds: new Set<string>(), topics: new Set<string>() }
+      kept.runIds.add(runId)
+      if (keptTopicId !== null) kept.topics.add(keptPartId === null ? keptTopicId : `${keptTopicId}/${keptPartId}`)
+      byHost.set(source, kept)
+    }
+    return [...byHost].map(([host, { runIds, topics }]) => ({ host, runIds: [...runIds], topics: [...topics].sort() }))
   }
 }

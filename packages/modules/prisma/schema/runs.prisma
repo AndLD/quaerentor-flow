@@ -10,7 +10,7 @@ model Run {
   botVersion    Int            @map("bot_version")
   /// scheduled, manual or preview
   trigger       String
-  /// queued, searching, writing, publishing, published, rejected, not_delivered, failed, cleared or skipped
+  /// queued, searching, writing, publishing, published, previewed, rejected, not_delivered, failed, cleared or skipped
   state         String
   /// Why a skipped run did not start: limit, running or paused
   skipReason    String?        @map("skip_reason")
@@ -46,8 +46,15 @@ model RunCandidate {
   publishedAt DateTime @map("published_at") @db.Timestamptz(3)
   /// The ids of the sources that found its link
   foundBy     String[] @map("found_by")
-  /// found by the search; the writing stage sets what became of it
+  /// What became of it: found by the search until the writing stage judges it (the runs module's `CANDIDATE_FATE`)
   fate        String
+  /// The topic (and its part) the model put a kept candidate in; none for one it did not keep
+  keptTopicId String?  @map("kept_topic_id")
+  keptPartId  String?  @map("kept_part_id")
+  /// The model's importance of a kept candidate; null in a run recorded before it was kept.
+  importance  Int?
+  /// The excluding group that dropped an excluded candidate; null in a run recorded before it was kept.
+  excludedGroup String? @map("excluded_group")
 
   @@id([runId, position])
   @@map("run_candidates")

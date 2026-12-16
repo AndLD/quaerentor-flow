@@ -1,4 +1,4 @@
-import type { NewsCandidate } from '@news-bot/kernel'
+import type { NewsCandidate } from '@quaerentor/kernel'
 import type { TopicPlacement } from './topic-placement.js'
 
 /** A candidate the selection kept: in scope, about one topic of the list, with its importance. */

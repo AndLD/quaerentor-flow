@@ -1,5 +1,5 @@
-import type { FoundNews } from '@news-bot/kernel'
-import type { TimeWindow } from '@news-bot/kernel'
+import type { FoundNews } from '@quaerentor/kernel'
+import type { TimeWindow } from '@quaerentor/kernel'
 import type { RssItem } from '../rss/rss-feed.js'
 
 /** The title without the ` - <outlet>` that Google News adds at its end. */

@@ -22,8 +22,19 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
 
 - A user signs in with the email and the password, or with Google. An account that signs in both ways is **one user**: Google is linked to it,
   and the settings link or unlink it. A password is reset by email.
-- **Multi-factor sign-in** is an option of every user, and is required of anyone who holds a [role](./administration.md#admins-roles-and-permissions).
-- The settings list the user's **active sessions** (the device and when it was last used) and **sign out everywhere**.
+- **The ways to sign in** are on the security page. The last one is never turned off:
+  - a user who signed up with Google **adds a password** there, and the account, its bots and its settings stay the same. The page first asks them to
+    sign in with the same Google account again, at most five minutes before, so that a session left open or stolen is not enough;
+  - **unlinking Google** needs a password on the account. The service refuses a sign-in with Google from then on and says to use the password;
+    the identity provider keeps the link itself until the account is deleted, so **linking Google again** is one sign-in with Google from the
+    security page. Only the Google account with the same email can be linked;
+  - an email changed in the settings stays the account's email whatever the linked Google account has: a sign-in with Google never changes it.
+- **Multi-factor sign-in** is an option of every user, and is required of anyone who holds a [role](./administration.md#admins-roles-and-permissions):
+  the sign-in with the password then asks for a code of an authenticator app. A sign-in with Google does not ask for it. Turning it on and off
+  asks for the password.
+- The settings list the user's **active sessions** (the device and when it was last used), end any one of them, and **sign out everywhere**.
+- A changed password, a password added and Google unlinked end the user's other sessions, and a reset password ends every one. A new email asks
+  for the password.
 - The security events are told to the user and cannot be switched off ([notifications](./notifications.md#for-a-user)): a sign-in from a new
   device, the password or the email changed, multi-factor sign-in turned on or off, Google linked or unlinked, signed out everywhere.
 - An admin may sign a user out everywhere and reset their multi-factor sign-in, and may **block** an account and unblock it. A blocked user
@@ -47,10 +58,19 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
 
 ## Deleting the account and exporting the data
 
-- A user may **export their data** at any time; the export is prepared in the background and the user is told when it is ready.
-- Before the account is deleted, the export is offered. Deleting it stops the user's bots at once; the posts already published stay in the
-  channels. The data is erased **30 days** later, and the user is reminded before the erasure. During the 30 days an admin may erase it at
-  once or cancel the deletion.
+- A user may **export their data** at any time, from the settings: the export is **made at once, as a file** to save, and is kept nowhere. It holds the
+  profile, the bots with every version of their configuration (deleted ones too), their runs and the news items they took, the posts written and their
+  deliveries, and the library entries the user added. Keys and tokens are never in it, only whose they are and when they were set; the ways to sign in
+  are not in it either.
+- Before the account is deleted, the export is offered. To delete it the user confirms, and gives the password if the account has one. Deleting it stops
+  the user's bots at once and signs the user out everywhere; the posts already published stay in the channels. The data is erased **30 days** later, and
+  the user is reminded before the erasure.
+- During the 30 days the user can still sign in, and then has one page: the day the data is erased, the export, and the way to **keep the account**. Keeping
+  it makes the account work again; its bots stay paused, and the user resumes them. During the 30 days an admin may erase the data at once or cancel the
+  deletion.
+- What is erased: the account, its bots with their versions, tokens and keys, their runs, news items, posts and deliveries, the data requests' tests, and the
+  library entries the user kept private. A source the user shared with everyone stays in the library, with no name beside it. The sign-in itself is deleted
+  too, so the same email can sign up again as a new person.
 
 ## The cabinet
 
@@ -61,11 +81,14 @@ The signed-in part of the website, where a user runs their bots. Every page work
   criteria, its sources from the [library](./source-library.md), its fixed items with the editor of their [data requests](./data-requests.md), its
   destinations and their templates (with a preview), its schedule and time zone, its retention period and its language.
 - **A bot's runs and posts:** each run with its breakdown, each post with its take-down and its resend, and a **preview** of a post that is not
-  published (counted as a run).
+  published (counted as a run). A preview writes what a run started now would write and sends nothing; its news is not taken, so the next run
+  may still publish it.
 - **The usage and limits** of the user's plan, and the **plans** ([plans and limits](./plans-and-limits.md), [billing](./billing.md)).
 - **The notifications** ([notifications](./notifications.md)).
 - **The settings** and **the API keys** (above).
 - **The waiting list's page**, for a person who waits for approval.
 - "Report a problem" ([support](./support.md)).
 - **The documentation** and **"Support us"** ([the website](./website.md)).
-- A first visit is guided: the onboarding leads a new user to the keys, a first bot and its first destination.
+- A first visit is guided: the **onboarding** leads a new user, a step a page, to the keys, a first bot (its topic may be taken from examples), its first
+  destination and then the look of its post, and ends at a bot ready to run. A **tour** of the cabinet's parts follows it. Each can be skipped at any
+  step, and started again from the settings. That a user finished or skipped them is kept with the account, so no other device starts them again.

@@ -1,8 +1,8 @@
-import type { BotConfiguration, BotState, PauseReason } from '@news-bot/contracts'
+import type { BotConfiguration, BotState, PauseReason } from '@quaerentor/contracts'
 import {
   BOT_FAILURE,
   type BotFailure,
-  type BotSummary,
+  type ListedBot,
   type ScheduledBot,
   type StoredBot
 } from '../../src/bots/index.js'
@@ -12,16 +12,26 @@ import type { BotRepository } from '../../src/bots/application/bot-repository.js
 export class MemoryBots implements BotRepository {
   readonly bots = new Map<string, StoredBot & { deleted?: boolean }>()
 
-  create(bot: StoredBot): Promise<void> {
+  create(bot: StoredBot, allowed: number): Promise<boolean> {
+    const used = [...this.bots.values()].filter(({ userId, deleted }) => userId === bot.userId && !deleted).length
+    if (used >= allowed) return Promise.resolve(false)
     this.bots.set(bot.id, bot)
-    return Promise.resolve()
+    return Promise.resolve(true)
   }
 
-  list(userId: string): Promise<BotSummary[]> {
+  list(userId: string): Promise<ListedBot[]> {
     return Promise.resolve(
       [...this.bots.values()]
         .filter((bot) => bot.userId === userId && !bot.deleted)
-        .map(({ id, name, state, version, updatedAt }) => ({ id, name, state, version, updatedAt }))
+        .map(({ id, name, state, version, updatedAt, configuration }) => ({
+          id,
+          name,
+          state,
+          version,
+          updatedAt,
+          times: configuration.schedule.times,
+          timeZone: configuration.timeZone
+        }))
     )
   }
 
@@ -33,20 +43,28 @@ export class MemoryBots implements BotRepository {
   async saveVersion(
     userId: string,
     botId: string,
-    change: { version: number; name: string; configuration: BotConfiguration; at: Date }
+    change: { version: number; name?: string | undefined; configuration: BotConfiguration; at: Date }
   ): Promise<StoredBot | BotFailure> {
     const bot = await this.find(userId, botId)
     if (bot === null) return BOT_FAILURE.NotFound
     if (bot.version !== change.version) return BOT_FAILURE.StaleVersion
     const saved = {
       ...bot,
-      name: change.name,
+      name: change.name ?? bot.name,
       configuration: change.configuration,
       version: bot.version + 1,
       updatedAt: change.at
     }
     this.bots.set(botId, saved)
     return saved
+  }
+
+  async rename(userId: string, botId: string, name: string, at: Date): Promise<StoredBot | null> {
+    const bot = await this.find(userId, botId)
+    if (bot === null) return null
+    const renamed = { ...bot, name, updatedAt: at }
+    this.bots.set(botId, renamed)
+    return renamed
   }
 
   async delete(userId: string, botId: string): Promise<boolean> {

@@ -41,6 +41,9 @@ Libraries of the application (each behind a port of the application layer, so it
 | Store | the official MongoDB driver |
 | Language model | the Google Gen AI SDK, with structured (JSON) output |
 | Validation of the environment, the owner-edited files and every answer of an external service | zod |
+| The identity provider's calls and its tokens | the AWS SDK's Cognito client and aws-jwt-verify, behind `IdentityProvider`, `OwnIdentity` and `AccessTokenVerifier` |
+| The QR code of an authenticator app, in the browser | uqr (no dependencies), in `apps/web/src/components/security/qr-code.tsx` |
+| The users' files, such as their avatars | the AWS SDK's S3 client, behind `FileStorage` (Oracle's Object Storage through its S3-compatible interface, [record 0006](../development-plan/cross-cutting/decisions/0006-hosting-edge-and-tls.md)) |
 | A value of a page by a selector, in a user's data request (11.10) | node-html-parser, behind `PageReader` |
 | Users' tokens and keys at rest | Node.js's `crypto` (24.7 or later): X25519 + ML-KEM-768 wrap a fresh AES-256-GCM key, behind `SecretCipher`; only the runners decrypt ([record 0008](../development-plan/cross-cutting/decisions/0008-secrets-and-costs-of-users-bots.md)) |
 | Schedule | croner, with the time zone `Europe/Kyiv` |
@@ -67,7 +70,7 @@ flowchart LR
   api -- "ports" --> idp["Cognito, SES, object storage"]
 ```
 
-- **Modules by bounded context:** `accounts`, `access`, `bots`, `runs`, `search`, `writing`, `publishing`, `library`, `plans`, `notifications`,
+- **Modules by bounded context:** `accounts`, `account-data`, `access`, `bots`, `runs`, `search`, `writing`, `publishing`, `library`, `plans`, `notifications`,
   `site`, `operations`; `billing`, `support` and `referrals` come later. Each module has the four layers below (`domain`, `application`,
   `infrastructure`, `interfaces`) with the same direction of imports, and exports one public entry (its facade, events and contracts).
 - A module imports another only through that entry; the apps import only the modules' entries; the kernel is imported by all. A fact another
@@ -81,10 +84,10 @@ flowchart LR
   `local/outside-sdk-only-in-its-adapter` refuses an import of one anywhere else, and an SDK of a provider that no port names everywhere.
 
 The boundaries are checked by the project's `check:boundaries` command: each module's layers, a module reached only through its entry
-(`@news-bot/modules/<module>`), and nothing of the service importing `packages/bot` (`dependency-cruiser.service.cjs`). The service's
+(`@quaerentor/modules/<module>`), and nothing of the service importing `packages/bot` (`dependency-cruiser.service.cjs`). The service's
 workspaces are native ES modules on Node.js 24 LTS; their Jest configuration is `jest.service.mjs`, their TypeScript base
 `tsconfig.service.json`. A sibling workspace resolves to its sources in the typecheck and the tests (the export condition
-`@news-bot/source`) and to its build at run time, so `npm run build` follows the order of the root's `workspaces`.
+`@quaerentor/source`) and to its build at run time, so `npm run build` follows the order of the root's `workspaces`.
 
 **The store** ([record 0003](../development-plan/cross-cutting/decisions/0003-the-store.md)): PostgreSQL with Prisma. The schema is one
 file per module in `packages/modules/prisma/schema/` (`base.prisma` holds the generator), its migrations in `packages/modules/prisma/migrations/`;
@@ -95,6 +98,18 @@ module, and an integration test against the container. Migrations only add; a la
 start; the runner refuses a schema older than it needs.
 
 **The move of 0.1.0** (task 11.8): `packages/modules/src/migration/` (a use case over a `MigrationStore` port, the reader of an export of 0.1.0 and its Prisma store) and its process entry `apps/api/src/migrate-legacy.ts`, run as `npm run migrate:0.1.0 -- --from <export> --owner <user id> [--apply]`. It reads files (the owner files, the environment file and the `mongoexport` of each collection), not MongoDB, so no driver of it is imported; it is a dry run without `--apply`, adds only the rows that are absent, and encrypts tokens through the cipher of the secrets. How the owner runs it is [deployment §10](../operations/deployment.md#10-moving-the-data-of-010-into-the-service).
+
+**The sign-in** ([record 0005](../development-plan/cross-cutting/decisions/0005-identity-and-access.md)): the `accounts` module. The browser holds a
+random secret in the cookie `session`; the store holds its digest and Cognito's tokens, encrypted with a key of the API
+(`SymmetricSecretCipher`). The guard `SignedIn` finds the session, checks its access token against the pool's published keys
+(`AccessTokenVerifier`), refreshes an expired one, and gives the handler `@CurrentUser()`. Cognito is behind `IdentityProvider`; the calls are proved by
+the client's secret, so the API has no key of AWS. A user's record is made at their first sign-in, found again by the provider's id (`subject`).
+A sign-in that needs the code of an authenticator app waits in the cookie `pending_sign_in`, sealed by the same cipher, and goes on at `POST /session/second-factor`. `AccountSecurity` holds the ways to sign in; a password added to a Google account changes `subject` in `PrismaUserRepository.ensure`, the only place that finds a record by its email.
+**The data of an account** (task 12.18): the `account-data` module (it needs `bots`, which `accounts` cannot import) makes the export of a user's data at once, as a file, and keeps a deletion for 30 days; the API's hourly job of the queue `account-erasure` then deletes the person's user at the pool, with the refresh token the deletion kept, the avatar's file and the rows, which the runner could not do (it has neither the sessions' key nor the bucket).
+A signed-in person's own calls to the pool (a new email and its code, the password, the language of the emails) are behind `OwnIdentity` and made with the session's access token, which `Sessions.accessTokenOf` gives to the use case and no one else. The tests run against a stub of the pool, `packages/modules/test/support/accounts/cognito-stub.ts`. The pool itself is code in
+`deploy/terraform/identity`, for Terraform and OpenTofu ([guide](../operations/identity.md)); its test files run over mock providers in CI.
+
+**The files** ([record 0006](../development-plan/cross-cutting/decisions/0006-hosting-edge-and-tls.md#files-t16)): the users' avatars are behind the `FileStorage` port of `accounts`, with `S3FileStorage` (the only importer of the AWS SDK's S3 client, path-style and with the checksums only where required, because Oracle's Object Storage is S3-compatible and not AWS) and `NoFileStorage` when `FILES_*` is not set. The store keeps the object's key (`avatars/<id>.jpg`), never an address; the API serves `/api/files/avatars/<id>.jpg` itself, with no sign-in, under long cache headers. The tests run against a stub of the bucket, `packages/modules/test/support/accounts/s3-stub.ts`, which `apps/api/test/e2e/support/backend.mjs` runs beside the stub of the pool.
 
 **The queue** ([record 0004](../development-plan/cross-cutting/decisions/0004-the-queue.md)): the `JobQueue` port of `packages/kernel`, with
 `BullMqJobQueue` (the only importer of BullMQ and ioredis) and `InMemoryJobQueue` for unit tests, both of `packages/modules/src/queue/`. A
@@ -160,7 +175,7 @@ the admin bot; it is the only file that knows every layer. Interfaces and infras
 | Integration | Jest | `packages/bot/test/integration/` | MongoDB of the production version in a container (Testcontainers), a replica set of one member, one database per test worker, emptied between tests; the adapters of Tavily, Gemini and Telegram against local stub HTTP servers that replay recorded answers |
 | End-to-end | Jest, the project's `e2e` command | packages/bot/test/e2e/ | the built process started as in production, against the MongoDB container and stub servers of the Telegram Bot API, Tavily and Gemini, with a seeded clock; a spec drives the admin bot by sending updates and reads what the stub Telegram received |
 
-The node-ts adapter's end-to-end runner is Cypress, which drives a browser; news-bot has no web page, so its end-to-end specs run in Jest
+The node-ts adapter's end-to-end runner is Cypress, which drives a browser; `packages/bot` has no web page, so its end-to-end specs run in Jest
 against the stub servers. The flows and the task that owns each spec are the [end-to-end coverage matrix](./e2e-matrix.md); how a spec
 starts the process, drives the stubs and moves its clock (a preload that replaces `Date` in the process, so the process itself is unchanged) is
 in the [README of the specs](../../packages/bot/test/e2e/README.md).
@@ -177,11 +192,16 @@ configuration. The fixtures of the external services are recorded answers, commi
 **The web app** (`apps/web`, [record 0007](../development-plan/cross-cutting/decisions/0007-the-web-application.md)): Jest with Testing
 Library in jsdom, compiled by `next/jest`, under `apps/web/test/unit/`; its end-to-end specs under `apps/web/e2e/` run Playwright against the
 built app at a desktop's and a phone's (360 pixels) width. On a developer's machine Playwright drives the installed Chrome; CI installs
-Chromium (job `apps/web end-to-end`).
+Chromium (job `apps/web end-to-end`). The specs run against the real API: `npm run e2e -w apps/web` builds the API and what it needs, and Playwright
+starts three processes (`apps/web/playwright.config.ts`): the backend (`apps/api/test/e2e/support/backend.mjs`: PostgreSQL and Redis in
+containers, the stub of Cognito of the API's tests run by Node's type stripping, the built API with a random `SESSIONS_KEY`), the built web app,
+and an edge of a few lines (`apps/web/e2e/support/edge.mjs`) that gives the browser one origin as Caddy does, `/api/*` to the API and the rest
+to the web app. The backend needs Docker; a spec makes its own accounts with a unique email, through the API (`apps/web/e2e/support/account.ts`).
+The backend also starts the built runner for a runner group of its own, with one local server in place of Tavily, Gemini and Telegram (`apps/api/test/e2e/support/run-services.mjs`): a spec that needs a real run moves its bot into that group; every other bot is not run.
 
 **CI** (`.github/workflows/ci.yml`): `static checks` (lint, typecheck, boundaries, the deployment scripts and the compose file, the
 documentation checks); a test job with the coverage gate for each workspace of the service, listed from the profile's coverage packages, on
-Node.js 24, and `packages/bot tests` and `packages/bot end-to-end` on Node.js 22 (the frozen reference keeps its image on 22); the end-to-end jobs of the bot and of the web app; `container image` (the bot) and
+Node.js 24, and `packages/bot tests` and `packages/bot end-to-end` on Node.js 22 (the frozen reference keeps its image on 22); the end-to-end jobs of the bot and of the web app; `infrastructure` (the Terraform files, formatted, validated and tested without an account by Terraform and by OpenTofu); `container image` (the bot) and
 `service stack`, which builds the service's images and starts the whole stack under Docker and under Podman. The required check `verify`
 waits for every one of them and holds each changed file to the gate, so a new job is required once `verify` needs it.
 

@@ -7,6 +7,21 @@ import { z } from 'zod'
 export const API_KEY_PROVIDER = { Tavily: 'tavily', Gemini: 'gemini' } as const
 export type ApiKeyProvider = (typeof API_KEY_PROVIDER)[keyof typeof API_KEY_PROVIDER]
 
+/** What the last request with a key told of it: its check at the save, then the runs that use it. */
+export const API_KEY_STATE = {
+  /** A key saved before keys were checked, which no run has used yet. */
+  Unchecked: 'unchecked',
+  Valid: 'valid',
+  /** The provider refuses the key. */
+  Invalid: 'invalid',
+  /** The key is the provider's, and its quota is used up. */
+  QuotaUsedUp: 'quota_used_up'
+} as const
+export type ApiKeyState = (typeof API_KEY_STATE)[keyof typeof API_KEY_STATE]
+
+/** A key goes into a header of a request: visible ASCII with no space. */
+const KEY_CHARACTERS = /^[\x21-\x7e]+$/
+
 /** A Telegram bot's token: its id, a colon and its key. */
 const TELEGRAM_TOKEN = /^\d{5,}:[A-Za-z0-9_-]{30,}$/
 
@@ -15,7 +30,12 @@ export const destinationTokenSchema = z.strictObject({
 })
 
 export const apiKeySchema = z.strictObject({
-  key: z.string().trim().min(16, 'must be at least 16 characters').max(500, 'must be at most 500 characters')
+  key: z
+    .string()
+    .trim()
+    .min(16, 'must be at least 16 characters')
+    .max(500, 'must be at most 500 characters')
+    .regex(KEY_CHARACTERS, 'must be the key as the provider shows it, with no space')
 })
 
 const hint = z.string()
@@ -23,7 +43,12 @@ const hint = z.string()
 /** A destination whose token is set, with its hint; a destination missing from the list has none. */
 export const destinationTokenStatusSchema = z.object({ destinationId: z.string(), hint, updatedAt: z.iso.datetime() })
 
-export const apiKeyStatusSchema = z.object({ provider: z.enum(API_KEY_PROVIDER), hint, updatedAt: z.iso.datetime() })
+export const apiKeyStatusSchema = z.object({
+  provider: z.enum(API_KEY_PROVIDER),
+  hint,
+  state: z.enum(API_KEY_STATE),
+  updatedAt: z.iso.datetime()
+})
 
 export const apiKeyListSchema = z.object({ keys: z.array(apiKeyStatusSchema) })
 

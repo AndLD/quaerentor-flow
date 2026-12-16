@@ -1,4 +1,5 @@
-import type { Clock, Logger } from '@news-bot/kernel'
+import type { Clock, Logger } from '@quaerentor/kernel'
+import type { KeyFinding } from '../../accounts/index.js'
 import type { LanguageModel } from '../application/language-model.js'
 import type { LanguageModels } from '../application/language-models.js'
 import { GeminiLanguageModel } from './gemini/gemini-language-model.js'
@@ -12,8 +13,11 @@ export interface GeminiSettings {
   readonly fallbackModel: string | undefined
 }
 
-/** A second model gets less time, so that a run in a slot ends (0.1.0's number). */
-const FALLBACK_REQUEST_TIMEOUT_MS = 30_000
+/**
+ * The wait for one answer of the second model (0.1.x's number): in an overload a large selection sent to it can take much longer than the
+ * first model's minute.
+ */
+const FALLBACK_REQUEST_TIMEOUT_MS = 180_000
 
 export class GeminiModels implements LanguageModels {
   constructor(
@@ -22,7 +26,7 @@ export class GeminiModels implements LanguageModels {
     private readonly clock: Clock
   ) {}
 
-  modelOf(apiKey: string): LanguageModel {
+  modelOf(apiKey: string, keyFound?: KeyFinding): LanguageModel {
     const { apiUrl, model, fallbackModel } = this.settings
     const gemini = (
       name: string,
@@ -33,8 +37,13 @@ export class GeminiModels implements LanguageModels {
         apiUrl,
         model: name,
         ...options,
+        ...(keyFound && { keyFound }),
         onRefusedAnswer: (reason) => {
           this.log.warn({ model: name, reason }, 'an answer of the language model was refused')
+        },
+        // What tells an overload from a spent quota (0.1.x's line): no key and nothing of the request or the answer
+        onRequestEnded: ({ tries, modelVersion, tokens }) => {
+          this.log.info({ model: name, modelVersion, tries, tokens }, 'a request to the language model ended')
         }
       })
     return new LanguageModelWithFallback(

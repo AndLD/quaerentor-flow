@@ -1,15 +1,17 @@
-import { readEnvironment, systemClock } from '@news-bot/kernel'
-import { AccessTokenAuthenticator } from '@news-bot/modules/accounts'
-import { createDatabase, migrateDatabase } from '@news-bot/modules/database'
-import { createLogger, NestLogger } from '@news-bot/modules/logging'
-import { BullMqJobQueue } from '@news-bot/modules/queue'
-import { BOTS, type Bots } from '@news-bot/modules/bots'
-import { LIBRARY, type Library } from '@news-bot/modules/library'
-import { PUBLICATIONS, type Publications } from '@news-bot/modules/publishing'
-import { runSettingsOf } from '@news-bot/modules/runs'
-import { HybridSecretEncrypter } from '@news-bot/modules/secrets'
+import { readEnvironment, systemClock } from '@quaerentor/kernel'
+import { ACCOUNT_ERASURE, type AccountErasure } from '@quaerentor/modules/account-data'
+import { createFileStorage, createIdentity } from '@quaerentor/modules/accounts'
+import { createDatabase, migrateDatabase } from '@quaerentor/modules/database'
+import { createLogger, NestLogger } from '@quaerentor/modules/logging'
+import { BullMqJobQueue } from '@quaerentor/modules/queue'
+import { BOTS, type Bots } from '@quaerentor/modules/bots'
+import { LIBRARY, type Library } from '@quaerentor/modules/library'
+import { PUBLICATIONS, type Publications } from '@quaerentor/modules/publishing'
+import { runSettingsOf } from '@quaerentor/modules/runs'
+import { HybridSecretEncrypter } from '@quaerentor/modules/secrets'
 import { createApp } from './create-app.js'
 import { environmentSchema } from './environment.js'
+import { keyCheckOf } from './key-check.js'
 
 const environment = readEnvironment(environmentSchema, process.env)
 const logger = createLogger({ service: 'api', level: environment.LOG_LEVEL })
@@ -23,12 +25,18 @@ try {
     {
       isReady: () => queue.isReachable(),
       database: createDatabase(environment.DATABASE_URL),
-      authenticator: new AccessTokenAuthenticator(environment.API_ACCESS_TOKENS),
+      identity: createIdentity(environment),
+      files: createFileStorage(environment),
       clock: systemClock,
+      log: logger,
       // The API holds the public key only: it encrypts a secret and can never open one (record 0008)
       encrypter:
         environment.SECRETS_PUBLIC_KEY === '' ? null : new HybridSecretEncrypter(environment.SECRETS_PUBLIC_KEY),
       telegramApiUrl: environment.TELEGRAM_API_URL,
+      keyCheck: keyCheckOf({
+        tavilyApiUrl: environment.TAVILY_API_URL,
+        geminiApiUrl: environment.GEMINI_API_URL
+      }),
       queue,
       runSettings: runSettingsOf(environment)
     }
@@ -37,6 +45,7 @@ try {
   await app.get<Bots>(BOTS).reconcileSchedules()
   await app.get<Publications>(PUBLICATIONS).scheduleMaintenance()
   await app.get<Library>(LIBRARY).scheduleChecks()
+  await app.get<AccountErasure>(ACCOUNT_ERASURE).scheduleErasure()
   await app.listen(environment.API_PORT)
 } catch (error) {
   logger.error({ err: error }, 'The API could not start')

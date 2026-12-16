@@ -1,4 +1,4 @@
-import { DomainRuleViolation } from '@news-bot/kernel'
+import { DomainRuleViolation } from '@quaerentor/kernel'
 import type { Topic, TopicPart } from './topic.js'
 
 /** Where a news item sits in the topic list: exactly one topic, and one of its parts when the topic has parts. */

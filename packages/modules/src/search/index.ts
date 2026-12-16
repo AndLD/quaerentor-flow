@@ -1,5 +1,7 @@
+export { DataRequestTestsModule } from './data-request-tests.module.js'
 export { SearchModule, SearchSourcesModule } from './search.module.js'
-export { BOT_SOURCES, BotSources, type SourcesOfRun } from './application/bot-sources.js'
+export { type ActiveOutlet, OUTLETS_OF_BOTS, type OutletsOfBots } from './application/active-outlets.js'
+export { BOT_SOURCES, BotSources, type BotOfRun, type SourcesOfRun } from './application/bot-sources.js'
 export {
   DATA_REQUEST_TEST_FAILURE,
   DATA_REQUEST_TESTS,
@@ -9,4 +11,9 @@ export {
 export { DATA_REQUESTS, DataRequests, type DataRequestSpec } from './application/data-requests.js'
 export { type DataRequestAnswer, DataRequestFailed, DataRequestRefused } from './application/guarded-fetcher.js'
 export { SearchFailed } from './application/search-failed.js'
+export {
+  HttpsGuardedFetcher,
+  type HttpsGuardedFetcherOptions
+} from './infrastructure/data-requests/https-guarded-fetcher.js'
+export { feedItemsOf, type RssItem } from './infrastructure/rss/rss-feed.js'
 export { DATA_REQUEST_LIMITS, DATA_REQUEST_REFUSAL, type DataRequestRefusal } from './domain/data-request.js'

@@ -1,5 +1,5 @@
 {
-  "name": "@news-bot/kernel",
+  "name": "@quaerentor/kernel",
   "version": "0.1.0",
   "private": true,
   "description": "The shared kernel of the service (record 0002): the Clock port, typed results",
@@ -9,12 +9,12 @@
   },
   "exports": {
     ".": {
-      "@news-bot/source": "./src/index.ts",
+      "@quaerentor/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./terms": {
-      "@news-bot/source": "./src/terms.ts",
+      "@quaerentor/source": "./src/terms.ts",
       "types": "./dist/terms.d.ts",
       "default": "./dist/terms.js"
     }
@@ -28,6 +28,7 @@
     "test:coverage": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --coverage"
   },
   "dependencies": {
+    "tldts": "^7.5.5",
     "zod": "^4.6.7"
   }
 }

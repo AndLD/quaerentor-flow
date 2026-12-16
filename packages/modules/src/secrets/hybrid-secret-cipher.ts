@@ -1,7 +1,5 @@
 import {
-  createCipheriv,
   createHash,
-  createDecipheriv,
   createPrivateKey,
   createPublicKey,
   decapsulate,
@@ -12,7 +10,8 @@ import {
   type KeyObject,
   randomBytes
 } from 'node:crypto'
-import { SecretRefused, type SecretCipher, type SecretEncrypter, type SecretPlace } from '@news-bot/kernel'
+import { SecretRefused, type SecretCipher, type SecretEncrypter, type SecretPlace } from '@quaerentor/kernel'
+import { KEY_BYTES, open, placeOf, seal } from './aes-gcm.js'
 import type {} from './node-crypto-kem.js'
 
 // The envelope of record 0008: a fresh content key encrypts the value with AES-256-GCM, bound to its place; an X25519 exchange with a fresh
@@ -23,9 +22,6 @@ export const SECRET_FORMAT_VERSION = 'v1'
 export const SECRET_ALGORITHM = 'x25519-mlkem768-hkdfsha256-aes256gcm'
 
 const KEY_ID = /^[a-z0-9][a-z0-9-]{0,31}$/
-const NONCE_BYTES = 12
-const TAG_BYTES = 16
-const KEY_BYTES = 32
 
 const encode = (bytes: Uint8Array): string => Buffer.from(bytes).toString('base64url')
 const decode = (text: string): Buffer => Buffer.from(text, 'base64url')
@@ -86,20 +82,6 @@ export function generateSecretKeyPair(id: string): { readonly publicKey: string;
     publicKey: `${id}.${spki(x25519.publicKey)}.${spki(mlKem.publicKey)}`,
     privateKey: `${id}.${pkcs8(x25519.privateKey)}.${pkcs8(mlKem.privateKey)}`
   }
-}
-
-const placeOf = ({ table, rowId, field }: SecretPlace): Buffer => Buffer.from(`${table}/${rowId}/${field}`)
-
-function seal(key: Buffer, plain: Buffer, data: Buffer): Buffer {
-  const nonce = randomBytes(NONCE_BYTES)
-  const cipher = createCipheriv('aes-256-gcm', key, nonce).setAAD(data)
-  return Buffer.concat([nonce, cipher.update(plain), cipher.final(), cipher.getAuthTag()])
-}
-
-function open(key: Buffer, sealed: Buffer, data: Buffer): Buffer {
-  const decipher = createDecipheriv('aes-256-gcm', key, sealed.subarray(0, NONCE_BYTES)).setAAD(data)
-  decipher.setAuthTag(sealed.subarray(-TAG_BYTES))
-  return Buffer.concat([decipher.update(sealed.subarray(NONCE_BYTES, -TAG_BYTES)), decipher.final()])
 }
 
 /** The key that wraps a content key: both exchanges' secrets, bound to both ciphertexts and both public keys of the recipient. */

@@ -6,7 +6,7 @@ import {
   type LibraryKind,
   type LibraryTags,
   type LibraryVisibility
-} from '@news-bot/kernel'
+} from '@quaerentor/kernel'
 
 /** An entry of the shared library, with the number of bots that use it. */
 export interface LibraryEntry {

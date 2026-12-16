@@ -1,37 +1,107 @@
-import { Module } from '@nestjs/common'
-import type { Clock, SecretCipher, SecretEncrypter } from '@news-bot/kernel'
+import { Logger, Module } from '@nestjs/common'
+import type { Clock, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE, SECRET_CIPHER, SECRET_ENCRYPTER } from '../nest/index.js'
+import { API_KEY_CHECK, CLOCK, DATABASE, SECRET_CIPHER, SECRET_ENCRYPTER } from '../nest/index.js'
+import { ACCOUNT_CREDENTIALS, AccountCredentials } from './application/account-credentials.js'
+import { ACCOUNT_SECURITY, AccountSecurity } from './application/account-security.js'
+import { ACCOUNT_SETTINGS, AccountSettings } from './application/account-settings.js'
+import type { ApiKeyCheck } from './application/api-key-check.js'
 import { API_KEYS, ApiKeys, USER_KEYS, UserKeys } from './application/api-keys.js'
-import type { Authenticator } from './application/authenticator.js'
-import { SIGN_IN, SignIn } from './application/sign-in.js'
+import { GOOGLE_SIGN_IN, GoogleSignIn } from './application/federated-sign-in.js'
+import { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
+import { type Identity, SESSIONS, Sessions } from './application/sessions.js'
+import { SIGN_UP_GATE, SignUpGate } from './application/sign-up-gate.js'
+import { LoggedApprovalNotice } from './infrastructure/logged-approval-notice.js'
+import { PrismaSignUpSettings } from './infrastructure/prisma-sign-up-settings.js'
 import { PrismaApiKeyRepository } from './infrastructure/prisma-api-key-repository.js'
+import { PrismaSessionRepository } from './infrastructure/prisma-session-repository.js'
 import { PrismaUserRepository } from './infrastructure/prisma-user-repository.js'
+import { AccountController } from './interfaces/account.controller.js'
 import { ApiKeysController } from './interfaces/api-keys.controller.js'
+import { CredentialsController } from './interfaces/credentials.controller.js'
+import { FilesController } from './interfaces/files.controller.js'
+import { GoogleSignInController } from './interfaces/google-sign-in.controller.js'
+import { SecurityController } from './interfaces/security.controller.js'
+import { SessionController } from './interfaces/session.controller.js'
 import { SignedIn } from './interfaces/signed-in.guard.js'
 
-/** The port of the sign-in that the API's composition root provides: the access tokens now, the identity provider from 12.1. */
-export const AUTHENTICATOR = Symbol('Authenticator')
+/** The identity of the environment, which the API's composition root provides: the user pool, the check of its tokens, the sessions' key. */
+export const IDENTITY = Symbol('Identity')
 
-/** The API's part of the accounts: the sign-in, and the users' keys encrypted with the public key only. */
+/** The API's part of the accounts: the sign-in, the sign-up and the reset of a password, the profile and the settings, and the users' keys encrypted with the public key only. */
 @Module({
-  controllers: [ApiKeysController],
+  controllers: [
+    SessionController,
+    GoogleSignInController,
+    CredentialsController,
+    AccountController,
+    SecurityController,
+    FilesController,
+    ApiKeysController
+  ],
   providers: [
     {
-      provide: SIGN_IN,
-      useFactory: (authenticator: Authenticator, database: Database, clock: Clock) =>
-        new SignIn(authenticator, new PrismaUserRepository(database), clock),
-      inject: [AUTHENTICATOR, DATABASE, CLOCK]
+      provide: SESSIONS,
+      useFactory: (identity: Identity, database: Database, clock: Clock) =>
+        new Sessions(identity, new PrismaUserRepository(database), new PrismaSessionRepository(database), clock),
+      inject: [IDENTITY, DATABASE, CLOCK]
+    },
+    {
+      provide: GOOGLE_SIGN_IN,
+      useFactory: (identity: Identity, sessions: Sessions, database: Database) =>
+        new GoogleSignIn(identity.federation, sessions, identity, new PrismaUserRepository(database)),
+      inject: [IDENTITY, SESSIONS, DATABASE]
+    },
+    {
+      provide: ACCOUNT_SECURITY,
+      useFactory: (identity: Identity, sessions: Sessions, database: Database) =>
+        new AccountSecurity(
+          new PrismaUserRepository(database),
+          sessions,
+          { ...identity, google: identity.federation !== null },
+          new Logger(AccountSecurity.name)
+        ),
+      inject: [IDENTITY, SESSIONS, DATABASE]
+    },
+    {
+      provide: SIGN_UP_GATE,
+      useFactory: (database: Database, clock: Clock) =>
+        new SignUpGate(
+          new PrismaSignUpSettings(database),
+          new PrismaUserRepository(database),
+          new LoggedApprovalNotice(new Logger(SignUpGate.name)),
+          clock
+        ),
+      inject: [DATABASE, CLOCK]
+    },
+    {
+      provide: ACCOUNT_CREDENTIALS,
+      useFactory: (identity: Identity, gate: SignUpGate, sessions: Sessions) =>
+        new AccountCredentials(identity.accounts, gate, sessions),
+      inject: [IDENTITY, SIGN_UP_GATE, SESSIONS]
+    },
+    {
+      provide: ACCOUNT_SETTINGS,
+      useFactory: (identity: Identity, sessions: Sessions, files: FileStorage, database: Database) =>
+        new AccountSettings(
+          new PrismaUserRepository(database),
+          sessions,
+          identity.own,
+          files,
+          new Logger(AccountSettings.name),
+          identity.provider
+        ),
+      inject: [IDENTITY, SESSIONS, FILE_STORAGE, DATABASE]
     },
     {
       provide: API_KEYS,
-      useFactory: (database: Database, encrypter: SecretEncrypter | null, clock: Clock) =>
-        new ApiKeys(new PrismaApiKeyRepository(database), encrypter, clock),
-      inject: [DATABASE, SECRET_ENCRYPTER, CLOCK]
+      useFactory: (database: Database, encrypter: SecretEncrypter | null, check: ApiKeyCheck, clock: Clock) =>
+        new ApiKeys(new PrismaApiKeyRepository(database), encrypter, check, clock),
+      inject: [DATABASE, SECRET_ENCRYPTER, API_KEY_CHECK, CLOCK]
     },
     SignedIn
   ],
-  exports: [SIGN_IN, SignedIn]
+  exports: [SESSIONS, SIGN_UP_GATE, SignedIn]
 })
 export class AccountsModule {}
 

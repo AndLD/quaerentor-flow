@@ -1,8 +1,9 @@
-import type { BotConfiguration, Source } from '@news-bot/contracts'
-import { RUN_TRIGGER, STAGE } from '@news-bot/kernel'
+import { keysAre } from '../support/key-check.js'
+import type { BotConfiguration, Source } from '@quaerentor/contracts'
+import { RUN_TRIGGER, STAGE } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../src/accounts/index.js'
 import { PrismaApiKeyRepository } from '../../src/accounts/infrastructure/prisma-api-key-repository.js'
-import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { createUser } from '../support/accounts/create-user.js'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
 import { Bots } from '../../src/bots/index.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
@@ -15,12 +16,15 @@ import { SearchStage } from '../../src/search/application/search-stage.js'
 import { HttpSearchers } from '../../src/search/infrastructure/http-searchers.js'
 import { FakeCipher } from '../support/fake-cipher.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
+import { NO_OUTLETS, stubFeedReader } from '../support/search/no-outlets.js'
 import { createOutletFeedStub, createTavilyStub, TavilyRoute } from '../support/search/stubs/replay-stub.js'
 import { createTestDatabase } from './support/test-database.js'
 import { BotSources } from '../../src/search/application/bot-sources.js'
+import { largeLimits } from '../support/plans/no-limits.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
+  email: 'ann@example.com',
   language: 'uk',
   timeZone: 'Europe/Kyiv',
   createdAt: new Date(0)
@@ -29,6 +33,8 @@ const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
 const KEY = `tvly-${'k'.repeat(32)}`
 /** After the items of the recorded answers, which a week's window holds. */
 const at = new Date('2026-12-02T12:00:00Z')
+
+const secure = (url: string): string => url.replace('http:', 'https:')
 
 describe('the search stage against the stub servers of the sources', () => {
   const tavily = createTavilyStub()
@@ -43,7 +49,7 @@ describe('the search stage against the stub servers of the sources', () => {
     drop = test.drop
     await migrateDatabase(test.url)
     database = createDatabase(test.url)
-    await new PrismaUserRepository(database).ensure(ANN.id, at)
+    await createUser(database, ANN.id, at)
   })
 
   afterAll(async () => {
@@ -66,9 +72,10 @@ describe('the search stage against the stub servers of the sources', () => {
           {
             ...(rssSource as Extract<Source, { kind: 'rss' }>),
             enabled: true,
+            // A bot's feeds are HTTPS (I-49); the test's reader asks the plain stub for them
             feeds: [
-              { domain: 'outlet.example', url: `${feeds.url}/rss/` },
-              { domain: 'gone.example', url: `${feeds.url}/gone.xml` }
+              { domain: 'outlet.example', url: `${secure(feeds.url)}/rss/` },
+              { domain: 'gone.example', url: `${secure(feeds.url)}/gone.xml` }
             ]
           }
         ]
@@ -76,7 +83,13 @@ describe('the search stage against the stub servers of the sources', () => {
     }
     const queue = new InMemoryJobQueue()
     const clock = { now: () => at }
-    const bots = new Bots(new PrismaBotRepository(database), new BotSchedules(queue), clock, () => BOT_ID)
+    const bots = new Bots(
+      new PrismaBotRepository(database),
+      new BotSchedules(queue),
+      clock,
+      () => BOT_ID,
+      largeLimits()
+    )
     await bots.create(ANN, { name: 'News', configuration })
     const runs = new Runs(
       new PrismaRunRepository(database),
@@ -84,18 +97,25 @@ describe('the search stage against the stub servers of the sources', () => {
       queue,
       clock,
       () => '00000000-0000-4000-8000-0000000000c1',
-      {
-        limit: 5,
-        pauseAfterFailures: 3
-      }
+      { pauseAfterFailures: 3 },
+      largeLimits()
     )
     const keys = new PrismaApiKeyRepository(database)
-    await new ApiKeys(keys, new FakeCipher(), clock).save(ANN.id, 'tavily', KEY)
+    await new ApiKeys(keys, new FakeCipher(), keysAre(), clock).save(ANN.id, 'tavily', KEY)
     const log = createLogger({ service: 'runner', level: 'silent' })
     const stage = new SearchStage(
       runs,
       bots,
-      new BotSources(new UserKeys(keys, new FakeCipher()), new HttpSearchers(tavily.url, log), log)
+      new BotSources(
+        new UserKeys(keys, new FakeCipher()),
+        new HttpSearchers(
+          tavily.url,
+          { read: (address) => stubFeedReader.read(address.replace('https:', 'http:')) },
+          log
+        ),
+        NO_OUTLETS,
+        log
+      )
     )
     tavily.queueReply(TavilyRoute.Search, { fixture: 'tavily/search-news.json' })
     const started = await runs.runNow(ANN, BOT_ID)

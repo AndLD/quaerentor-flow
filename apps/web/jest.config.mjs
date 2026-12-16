@@ -7,11 +7,15 @@ const createConfig = nextJest({ dir: './' })
 
 const config = createConfig({
   watchman: false,
-  testEnvironment: 'jsdom',
-  testEnvironmentOptions: { customExportConditions: ['@news-bot/source', 'browser'] },
+  testEnvironment: '<rootDir>/test/support/jsdom-with-fetch.cjs',
+  testEnvironmentOptions: { customExportConditions: ['@quaerentor/source', 'browser'] },
   roots: ['<rootDir>/src', '<rootDir>/test'],
   testMatch: ['**/*.test.ts', '**/*.test.tsx'],
-  moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
+  moduleNameMapper: {
+    '^@/(.*)$': '<rootDir>/src/$1',
+    // The sources of the contracts name their relative imports as built (`./x.js`), as the service's workspaces' tests map them
+    '^(\\.{1,2}/.*)\\.js$': '$1'
+  },
   setupFilesAfterEnv: ['<rootDir>/test/setup.ts'],
   clearMocks: true,
   collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/**/*.d.ts'],

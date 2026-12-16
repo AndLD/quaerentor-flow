@@ -34,7 +34,28 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-28](./I-28.md) | The search of the feeds also asks sites whose feed is already in the sources file | Unclassified | 1 | — |
 | [I-29](./I-29.md) | A few wrong references in the model's answer fail the whole run | Unclassified | 3 | — |
 | [I-30](./I-30.md) | A feed with a comment after its end is refused as cut off | Unclassified | 1 | — |
+| [I-31](./I-31.md) | A pull request that the workflow updates can stay open with green checks | Unclassified | 1 | — |
 | [I-32](./I-32.md) | The post's header shows where the news starts and not where it ends, so its two dates look wrong | Unclassified | 2 | — |
 | [I-39](./I-39.md) | `.nvmrc` and the root `engines` still name Node.js 22, while the service's workspaces need 24.7 or later | Unclassified | 1 | — |
 | [I-40](./I-40.md) | After the repository's rename, the workflow Deploy pushes the image to `ghcr.io/andld/quaerentor-flow` while the VM pulls it from `ghcr.io/andld/news-bot` | Unclassified | 1 | — |
+| [I-42](./I-42.md) | A writing stage tried again after the model's outage fills the fixed items again, so a user's data request may be sent twice in one run | Unclassified | 2 | — |
+| [I-43](./I-43.md) | The service's runs do not find outlets or discover their feeds, as 0.1.0 does (its tasks 8.5 and 8.8) | Unclassified | 5 | — |
+| [I-44](./I-44.md) | Each page of the cabinet that shows the plan's limits logs an error when a visitor with no session is sent to the sign-in | Unclassified | 1 | — |
+| [I-45](./I-45.md) | A sign-in with Google puts Google's email back on a linked account, even when Google is unlinked, so an old Google account could bring its email back and take the password reset's code | Unclassified | 3 | — |
+| [I-46](./I-46.md) | A person with only Google adds a password with no fresh proof, so a stolen session could keep a way into the account | Unclassified | 2 | — |
+| [I-47](./I-47.md) | The bot's process logs "started" before it listens for the stop signal, so a signal that comes right after kills it, and an end-to-end test fails now and then | Unclassified | 1 | — |
+| [I-48](./I-48.md) | The dates and the weekdays in a post are in Ukrainian, also for a bot whose language is English | Unclassified | 1 | — |
+| [I-49](./I-49.md) | A feed longer than 1 MB fails in every run, as those of rbc.ua and tsn.ua do, and a bot's feed over HTTP is accepted at the save though a run refuses it | Unclassified | 2 | — |
+| [I-50](./I-50.md) | The check `service stack (podman)` fails now and then, since a native binary of Next.js is missing after `npm ci` | Unclassified | 1 | — |
+| [I-51](./I-51.md) | The check `service stack (podman)` still fails when the download of a required package hangs, since the install repeats only for a missing optional one | Unclassified | 1 | — |
+| [I-52](./I-52.md) | A bot's Google News source takes any address, which a run reads with no guard of addresses | Unclassified | 2 | — |
+| [I-53](./I-53.md) | The feed of sud.ua answers 403 to the service's read | Unclassified | 1 | — |
+| [I-54](./I-54.md) | The service leaves a post that reached a channel only in part as it is: it neither sends the rest by itself nor offers a resend of it | Unclassified | 3 | — |
+| [I-55](./I-55.md) | The service's later tries of the writing do not stop at the bot's next scheduled run and wait longer than the specification says | Unclassified | 2 | — |
+| [I-56](./I-56.md) | The service logs nothing of a request to Gemini: its tries, the model's version and the tokens | Unclassified | 1 | — |
+| [I-57](./I-57.md) | The service's log and reason of a failed send drop the code of the network error | Unclassified | 1 | — |
+| [I-58](./I-58.md) | The service gives Gemini's fallback model 30 seconds a request, where 0.1.x gives it 180 | Unclassified | 1 | — |
+| [I-59](./I-59.md) | A runner handles one job of each stage at a time, so one slow answer holds every bot's runs | Unclassified | 2 | — |
+| [I-60](./I-60.md) | A duplicated bot does not take the sites of the library that its original has | Unclassified | 1 | — |
+| [I-61](./I-61.md) | A domain of an internationalized top-level domain, such as .укр, is refused | Unclassified | 1 | — |
 <!-- issue-queue:end -->

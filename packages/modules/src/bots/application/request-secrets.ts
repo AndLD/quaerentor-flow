@@ -1,5 +1,5 @@
-import { FIXED_ITEM_KIND } from '@news-bot/contracts'
-import { type Clock, failed, hintOf, type Result, type SecretEncrypter, succeeded } from '@news-bot/kernel'
+import { FIXED_ITEM_KIND } from '@quaerentor/contracts'
+import { type Clock, failed, hintOf, type Result, type SecretEncrypter, succeeded } from '@quaerentor/kernel'
 import type { BotOwner, Bots } from './bots.js'
 import type { RequestSecretRepository } from './request-secret-repository.js'
 import { TOKEN_FAILURE } from './destination-tokens.js'
@@ -57,6 +57,13 @@ export class RequestSecrets {
       at: status.updatedAt
     })
     return succeeded(status)
+  }
+
+  /** The saved secret headers of a bot of the user, their hints only. */
+  async list(owner: BotOwner, botId: string): Promise<Result<RequestSecretStatus[], typeof TOKEN_FAILURE.NotFound>> {
+    if (!(await this.bots.read(owner, botId)).ok) return failed(TOKEN_FAILURE.NotFound)
+    const saved = await this.repository.ofBot(botId)
+    return succeeded(saved.map(({ name, hint, at }) => ({ name, hint, updatedAt: at })))
   }
 
   /** Whether the bot of the user has the item, its request, and the header among the request's secret ones. */

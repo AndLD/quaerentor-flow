@@ -10,9 +10,16 @@ import {
   type RunState,
   type Schedule,
   type SendOptions
-} from '@news-bot/kernel'
+} from '@quaerentor/kernel'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
-import { RUN_FAILURE, type CandidateRecord, type StoredRun } from '../../src/runs/index.js'
+import {
+  RUN_FAILURE,
+  type CandidateRecord,
+  type JudgedCandidate,
+  JudgedCandidateRecord,
+  type KeptHost,
+  type StoredRun
+} from '../../src/runs/index.js'
 import type { RunRepository, StartOutcome, StartRequest } from '../../src/runs/application/run-repository.js'
 import { WAITING_STAGES, type StageRecord } from '../../src/runs/domain/run-flow.js'
 
@@ -22,7 +29,7 @@ const USER_ID = '00000000-0000-4000-8000-00000000000a'
 /** A queue that keeps what was scheduled and sent, as the tests read it, and runs the rest in memory. */
 export class RecordingQueue implements JobQueue {
   readonly schedules = new Map<string, { queue: string; schedule: Schedule; payload: unknown }>()
-  readonly sent: { queue: string; payload: unknown; id: string }[] = []
+  readonly sent: { queue: string; payload: unknown; id: string; delayMs?: number }[] = []
   private readonly inner = new InMemoryJobQueue()
 
   schedule<Payload>(queue: QueueDefinition<Payload>, id: string, schedule: Schedule, payload: Payload): Promise<void> {
@@ -40,7 +47,12 @@ export class RecordingQueue implements JobQueue {
   }
 
   send<Payload>(queue: QueueDefinition<Payload>, payload: Payload, options: SendOptions): Promise<void> {
-    this.sent.push({ queue: queue.name, payload, id: options.id })
+    this.sent.push({
+      queue: queue.name,
+      payload,
+      id: options.id,
+      ...(options.delayMs !== undefined && { delayMs: options.delayMs })
+    })
     return this.inner.send(queue, payload, options)
   }
 
@@ -132,8 +144,23 @@ export class MemoryRuns implements RunRepository {
     return Promise.resolve()
   }
 
-  candidatesOf(runId: string): Promise<CandidateRecord[]> {
+  candidatesOf(runId: string): Promise<JudgedCandidateRecord[]> {
     return Promise.resolve(this.candidates.get(runId) ?? [])
+  }
+
+  /** What became of the candidates of each run, as it was told last. */
+  readonly judged = new Map<string, readonly JudgedCandidate[]>()
+
+  judgeCandidates(runId: string, judged: readonly JudgedCandidate[]): Promise<void> {
+    this.judged.set(runId, judged)
+    return Promise.resolve()
+  }
+
+  /** The hosts that the runs kept news of; a test sets them. */
+  kept: KeptHost[] = []
+
+  keptHosts(): Promise<KeptHost[]> {
+    return Promise.resolve(this.kept)
   }
 
   newestScheduledStates(botId: string, count: number): Promise<RunState[]> {

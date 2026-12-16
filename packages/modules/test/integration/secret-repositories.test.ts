@@ -1,6 +1,6 @@
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import { PrismaApiKeyRepository } from '../../src/accounts/infrastructure/prisma-api-key-repository.js'
-import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { createUser } from '../support/accounts/create-user.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
 import { PrismaDestinationTokenRepository } from '../../src/bots/infrastructure/prisma-destination-token-repository.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
@@ -24,19 +24,22 @@ describe('the repositories of the secrets', () => {
     database = createDatabase(test.url)
     tokens = new PrismaDestinationTokenRepository(database)
     keys = new PrismaApiKeyRepository(database)
-    await new PrismaUserRepository(database).ensure(ANN, at)
-    await new PrismaBotRepository(database).create({
-      id: BOT,
-      userId: ANN,
-      name: 'News',
-      state: 'active',
-      runnerGroup: 'default',
-      version: 1,
-      configuration: ownerConfiguration,
-      tokens: [],
-      createdAt: at,
-      updatedAt: at
-    })
+    await createUser(database, ANN, at)
+    await new PrismaBotRepository(database).create(
+      {
+        id: BOT,
+        userId: ANN,
+        name: 'News',
+        state: 'active',
+        runnerGroup: 'default',
+        version: 1,
+        configuration: ownerConfiguration,
+        tokens: [],
+        createdAt: at,
+        updatedAt: at
+      },
+      10
+    )
   })
 
   beforeEach(async () => {
@@ -96,13 +99,22 @@ describe('the repositories of the secrets', () => {
   })
 
   it("keep a user's keys by provider, and rotate them as the tokens", async () => {
-    await keys.save({ userId: ANN, provider: 'tavily', record: 'tavily-record', hint: '…aaaa', keyId: 'old', at })
+    await keys.save({
+      userId: ANN,
+      provider: 'tavily',
+      record: 'tavily-record',
+      hint: '…aaaa',
+      keyId: 'old',
+      state: 'valid',
+      at
+    })
     await keys.save({
       userId: ANN,
       provider: 'gemini',
       record: 'gemini-record',
       hint: '…bbbb',
       keyId: 'new',
+      state: 'valid',
       at: later
     })
 
@@ -117,6 +129,11 @@ describe('the repositories of the secrets', () => {
     expect(stale.provider).toBe('tavily')
     await keys.replaceRecord({ ...stale, record: 'moved', keyId: 'new' }, 'tavily-record')
     expect(await keys.recordOf(ANN, 'tavily')).toBe('moved')
+    // A finding of a run lands on the record it used only
+    await keys.setState(ANN, 'tavily', 'tavily-record', 'invalid')
+    expect((await keys.list(ANN)).map(({ state }) => state)).toEqual(['valid', 'valid'])
+    await keys.setState(ANN, 'tavily', 'moved', 'quota_used_up')
+    expect((await keys.list(ANN)).map(({ state }) => state)).toEqual(['valid', 'quota_used_up'])
     expect(await keys.delete(ANN, 'tavily')).toBe(true)
     expect(await keys.delete(ANN, 'tavily')).toBe(false)
   })

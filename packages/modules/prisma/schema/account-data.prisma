@@ -1,0 +1,15 @@
+// The account-data module (record 0002): the deletion of an account, which waits 30 days for its erasure (task 12.18).
+model AccountDeletion {
+  userId       String   @id @map("user_id") @db.Uuid
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// When the user asked for the deletion
+  requestedAt  DateTime @map("requested_at") @db.Timestamptz(3)
+  /// When the data is erased, unless the deletion is cancelled before
+  eraseAt      DateTime @map("erase_at") @db.Timestamptz(3)
+  /// The refresh token of the session that asked, encrypted: the erasure deletes the person at the identity provider with it, since the API
+  /// has no key of AWS. Not revoked while the deletion waits; none when the session's token could not be opened
+  refreshToken String?  @map("refresh_token")
+
+  @@index([eraseAt])
+  @@map("account_deletions")
+}

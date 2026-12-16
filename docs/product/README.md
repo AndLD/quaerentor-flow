@@ -1,12 +1,12 @@
 [← README](../../README.md)
 
-# news-bot — product specification
+# Quaerentor Flow — product specification
 
-What news-bot is and does, written as decisions that hold however it is built. This folder is the **product knowledge**: it names no tool, no
+What Quaerentor Flow is and does, written as decisions that hold however it is built. This folder is the **product knowledge**: it names no tool, no
 plan task and no source path (the documentation check holds that), and it shows no build status. The plan tracks what is built, the engineering
 documents say how, and this folder says what and why.
 
-news-bot is a **service for many users**: a person signs up on its website and runs **bots** of their own. A bot gathers fresh **items**
+Quaerentor Flow is a **service for many users**: a person signs up on its website and runs **bots** of their own. A bot gathers fresh **items**
 (news, prices, tickets, whatever its **search criteria** describe) on a **schedule**; each search run makes one **post**, a digest that lists its
 items grouped by **topic**, written by a **template** for each of the bot's **destinations**, the channels of the social networks it publishes
 to; and the post is deleted from them once it is older than the **retention period**. A user runs their bots from the **cabinet**, with their

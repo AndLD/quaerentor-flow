@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.service.json",
   "compilerOptions": {
-    "customConditions": ["@news-bot/source"],
+    "customConditions": ["@quaerentor/source"],
     "types": ["node", "jest"],
     "noEmit": true
   },

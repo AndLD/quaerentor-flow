@@ -1,5 +1,5 @@
-import { API_KEY_PROVIDER, libraryTagsSchema, type LibraryTags } from '@news-bot/contracts'
-import type { Clock, Logger } from '@news-bot/kernel'
+import { API_KEY_PROVIDER, libraryTagsSchema, type LibraryTags } from '@quaerentor/contracts'
+import type { Clock, Logger } from '@quaerentor/kernel'
 import type { z } from 'zod'
 import type { UserKeys } from '../../accounts/index.js'
 import { LanguageModelFailed, LanguageModelUnavailable } from '../../writing/index.js'

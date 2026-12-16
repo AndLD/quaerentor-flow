@@ -14,7 +14,7 @@ A user fills a **fixed item** of a bot with a request of their own to an outside
   selector of a page), its type, its checks and its format.
 - A header may hold one of the user's keys. It is kept encrypted, as a bot's token is, and shown only by a masked hint.
 - The form has a **test**, which sends the request now and shows the values it read. The tests are counted against a small daily limit of the
-  user.
+  user. A saved key cannot be read back, so a test of a header that holds one asks for the key again.
 
 ## The guards
 

@@ -1,4 +1,4 @@
-import { type Clock, failed, type Result, succeeded } from '@news-bot/kernel'
+import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
 import type { DataRequests, DataRequestSpec } from './data-requests.js'
 import type { DataRequestAnswer } from './guarded-fetcher.js'
 

@@ -1,4 +1,4 @@
-import { createDatabase, migrateDatabase, type Database } from '@news-bot/modules/database'
+import { createDatabase, migrateDatabase, type Database } from '@quaerentor/modules/database'
 
 /** A new database of this test file, migrated as the API migrates at its start; its client and a way to drop it. */
 export async function createTestDatabase(label: string): Promise<{ database: Database; drop: () => Promise<void> }> {

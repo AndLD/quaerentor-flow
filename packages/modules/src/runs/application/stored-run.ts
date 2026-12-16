@@ -1,4 +1,4 @@
-import type { RunState, RunTrigger, SkipReason } from '@news-bot/kernel'
+import type { RunState, RunTrigger, SkipReason } from '@quaerentor/kernel'
 import type { Stages } from '../domain/run-flow.js'
 import type { TimeWindow } from '../domain/time-window.js'
 

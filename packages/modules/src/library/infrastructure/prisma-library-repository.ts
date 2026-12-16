@@ -7,10 +7,10 @@ import {
   libraryTagsSchema,
   type LibraryTags,
   type LibraryVisibility
-} from '@news-bot/contracts'
+} from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
-import type { LibraryRepository, NewLibraryEntry } from '../application/library-repository.js'
+import type { BotEntry, LibraryRepository, NewLibraryEntry } from '../application/library-repository.js'
 import type { LibraryEntry } from '../domain/library-entry.js'
 
 const WITH_USES = { _count: { select: { uses: true } } } as const
@@ -89,12 +89,38 @@ export class PrismaLibraryRepository implements LibraryRepository {
 
   async useBy(botId: string, entryIds: readonly string[], at: Date): Promise<void> {
     await this.database.$transaction([
-      this.database.libraryUse.deleteMany({ where: { botId, entryId: { notIn: [...entryIds] } } }),
+      // The outlets that the bot's runs found are not the user's choice, and stay
+      this.database.libraryUse.deleteMany({ where: { botId, found: false, entryId: { notIn: [...entryIds] } } }),
       this.database.libraryUse.createMany({
         data: entryIds.map((entryId) => ({ entryId, botId, createdAt: at })),
         skipDuplicates: true
       })
     ])
+  }
+
+  async usesOf(botId: string): Promise<BotEntry[]> {
+    const rows = await this.database.libraryUse.findMany({
+      where: { botId },
+      include: { entry: { include: WITH_USES } },
+      orderBy: { entry: { address: 'asc' } }
+    })
+    return rows.map(({ entry, found }) => ({ entry: entryOf(entry), found }))
+  }
+
+  async addUse(botId: string, entryId: string, at: Date): Promise<void> {
+    await this.database.libraryUse.createMany({ data: [{ botId, entryId, createdAt: at }], skipDuplicates: true })
+  }
+
+  async stopUsing(botId: string, entryIds: readonly string[]): Promise<void> {
+    await this.database.libraryUse.deleteMany({ where: { botId, entryId: { in: [...entryIds] } } })
+  }
+
+  async copyUses(fromBotId: string, toBotId: string, at: Date): Promise<void> {
+    const rows = await this.database.libraryUse.findMany({ where: { botId: fromBotId } })
+    await this.database.libraryUse.createMany({
+      data: rows.map((row) => ({ ...row, botId: toBotId, createdAt: at })),
+      skipDuplicates: true
+    })
   }
 
   async addedBy(userId: string): Promise<LibraryEntry[]> {

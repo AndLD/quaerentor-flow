@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto'
-import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { createUser } from '../support/accounts/create-user.js'
 import { createDatabase, type Database, migrateDatabase } from '../../src/database/index.js'
 import { createLogger } from '../../src/logging/index.js'
 import {
@@ -42,7 +44,7 @@ describe('the users data requests against a local HTTPS server and the store', (
     drop = test.drop
     await migrateDatabase(test.url)
     database = createDatabase(test.url)
-    await new PrismaUserRepository(database).ensure(USER, at)
+    await createUser(database, USER, at)
     const fetcher = new HttpsGuardedFetcher({ resolve: toLoopback, isForbidden: exceptLoopback, ca: server.ca })
     requests = new DataRequests(fetcher, new PrismaBlockedDomains(database), new HtmlPageReader(), log)
   })
@@ -129,6 +131,22 @@ describe('the users data requests against a local HTTPS server and the store', (
     ])
     now = new Date(at.getTime() + 24 * 60 * 60 * 1000 + 1)
     expect((await tests.test(USER, spec)).ok).toBe(true)
+  })
+
+  it('reads a feed over 1 MB, stops one over the feeds limit, and still stops a data request at 1 MB (I-49)', async () => {
+    const MB = 1024 * 1024
+    let size = 2 * MB
+    server.answer((_request, response) => {
+      response.writeHead(200, { 'content-type': 'application/rss+xml' }).end('x'.repeat(size))
+    })
+    const feed = { method: 'GET', url: server.url('/rss'), headers: {}, feed: true } as const
+
+    expect((await requests.fetch(feed)).body).toHaveLength(2 * MB)
+    await expect(requests.fetch({ method: 'GET', url: server.url('/rates'), headers: {} })).rejects.toMatchObject({
+      refusal: DATA_REQUEST_REFUSAL.TooLarge
+    })
+    size = 10 * MB + 1
+    await expect(requests.fetch(feed)).rejects.toMatchObject({ refusal: DATA_REQUEST_REFUSAL.TooLarge })
   })
 })
 
@@ -237,5 +255,21 @@ describe('the guard of addresses of the HTTPS adapter', () => {
       signal: AbortSignal.timeout(200)
     } as const
     await expect(fetcher.send(step)).rejects.toMatchObject({ refusal: DATA_REQUEST_REFUSAL.Timeout })
+  })
+
+  it("sends over plain HTTP only when the operator's own address asks for it (task 12.13)", async () => {
+    const stub = createServer((_request, response) => {
+      response.writeHead(200, { 'content-type': 'application/json' }).end('{}')
+    })
+    await new Promise<void>((resolve) => stub.listen(0, LOOPBACK, resolve))
+    const url = new URL(`http://${LOOPBACK}:${String((stub.address() as AddressInfo).port)}/usage`)
+    const step = { method: 'GET', url, headers: {}, signal: AbortSignal.timeout(2000) } as const
+
+    await expect(
+      new HttpsGuardedFetcher({ plainHttp: true, isForbidden: () => false }).send(step)
+    ).resolves.toMatchObject({ status: 200 })
+    await expect(new HttpsGuardedFetcher({ isForbidden: () => false }).send(step)).rejects.toThrow('not supported')
+    await expect(new HttpsGuardedFetcher({ plainHttp: true }).send(step)).rejects.toThrow(DataRequestRefused)
+    stub.close()
   })
 })

@@ -1,5 +1,41 @@
 import type { z } from 'zod'
-import { botListSchema, botSchema, createBotSchema, deletedSchema, updateBotSchema } from './bots/bot.js'
+import { accountSchema, signedOutSchema, signInSchema, signUpStatusSchema } from './accounts/account.js'
+import { accountDeletionSchema, requestDeletionSchema } from './accounts/deletion.js'
+import { signInMethodsSchema } from './accounts/federation.js'
+import {
+  accountSecuritySchema,
+  activeSessionsSchema,
+  addPasswordSchema,
+  authenticatorCodeSchema,
+  authenticatorSecretSchema,
+  passwordProofSchema
+} from './accounts/security.js'
+import {
+  avatarSchema,
+  AVATAR_CONTENT_TYPE,
+  changeEmailSchema,
+  changePasswordSchema,
+  confirmEmailChangeSchema,
+  updateAccountSchema
+} from './accounts/profile.js'
+import { changedSchema, forgotPasswordSchema, resetPasswordSchema } from './accounts/password-reset.js'
+import {
+  confirmedSchema,
+  confirmSignUpSchema,
+  resendConfirmationSchema,
+  sentSchema,
+  signUpSchema
+} from './accounts/registration.js'
+import { postPreviewRequestSchema, postPreviewSchema } from './bots/post-preview.js'
+import {
+  addDestinationSchema,
+  botListSchema,
+  botNameSchema,
+  botSchema,
+  createBotSchema,
+  deletedSchema,
+  updateBotSchema
+} from './bots/bot.js'
 import {
   apiKeyListSchema,
   apiKeySchema,
@@ -7,8 +43,27 @@ import {
   destinationTokenSchema,
   destinationTokenStatusSchema
 } from './bots/secrets.js'
+import {
+  fixedItemTestResultSchema,
+  fixedItemTestSchema,
+  requestSecretListSchema,
+  requestSecretSchema,
+  requestSecretStatusSchema
+} from './bots/fixed-item-editor.js'
 import { healthSchema } from './health.js'
-import { queuedSchema, runListSchema, runSchema } from './runs/run.js'
+import { usageSchema } from './plans/limits.js'
+import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
+import { queuedSchema, runDetailSchema, runListSchema, runSchema } from './runs/run.js'
+
+/** An answer that is the bytes of a file, not JSON: its media type. */
+export interface FileAnswer {
+  readonly file: string
+}
+
+/** An answer that sends the browser on to another address (a 302 with its `Location`), not JSON. */
+export interface RedirectAnswer {
+  readonly redirect: true
+}
 
 /** One route of the API: the API validates by its schemas and describes it in its OpenAPI document. */
 export interface ApiRoute {
@@ -18,7 +73,7 @@ export interface ApiRoute {
   readonly operationId: string
   readonly summary: string
   readonly body?: z.ZodType
-  readonly response: z.ZodType
+  readonly response: z.ZodType | FileAnswer | RedirectAnswer
 }
 
 export const API_ROUTES = {
@@ -36,6 +91,282 @@ export const API_ROUTES = {
     summary: 'The API has started and reaches what it needs; 503 otherwise',
     response: healthSchema
   },
+  getSignUpStatus: {
+    method: 'get',
+    path: '/sign-up/status',
+    operationId: 'getSignUpStatus',
+    summary: 'Whether a new person may sign up now, by the switches of the sign-up',
+    response: signUpStatusSchema
+  },
+  signUp: {
+    method: 'post',
+    path: '/sign-up',
+    operationId: 'signUp',
+    summary:
+      'Makes an account and sends the code that confirms its email; 403 sign_up_closed, 409 email_taken, 422 password_refused, 429 too_many_attempts, 503 identity_unavailable',
+    body: signUpSchema,
+    response: sentSchema
+  },
+  confirmSignUp: {
+    method: 'post',
+    path: '/sign-up/confirm',
+    operationId: 'confirmSignUp',
+    summary:
+      "Confirms an account's email by its code; 422 code_refused, 429 too_many_attempts, 503 identity_unavailable",
+    body: confirmSignUpSchema,
+    response: confirmedSchema
+  },
+  resendConfirmation: {
+    method: 'post',
+    path: '/sign-up/resend',
+    operationId: 'resendConfirmation',
+    summary:
+      'Sends a new code of the confirmation; the answer is the same for an unknown or a confirmed email; 429 too_many_attempts, 503 identity_unavailable',
+    body: resendConfirmationSchema,
+    response: sentSchema
+  },
+  forgotPassword: {
+    method: 'post',
+    path: '/password/forgot',
+    operationId: 'forgotPassword',
+    summary:
+      'Sends the code that resets a password; the answer is the same for an unknown email; 429 too_many_attempts, 503 identity_unavailable',
+    body: forgotPasswordSchema,
+    response: sentSchema
+  },
+  resetPassword: {
+    method: 'post',
+    path: '/password/reset',
+    operationId: 'resetPassword',
+    summary:
+      'Sets a new password with the code of the reset, and ends every session of the account; 422 code_refused or password_refused, 429 too_many_attempts, 503 identity_unavailable',
+    body: resetPasswordSchema,
+    response: changedSchema
+  },
+  signIn: {
+    method: 'post',
+    path: '/session',
+    operationId: 'signIn',
+    summary:
+      "Signs in with an email and its password, and sets the session's cookie; a new person's account is made by the sign-up's switches, active or waiting; 401 sign_in_refused, 403 email_not_confirmed or sign_up_closed, 403 second_factor_needed with a cookie that completeSignIn goes on with, 429 too_many_attempts, 503 identity_unavailable",
+    body: signInSchema,
+    response: accountSchema
+  },
+  completeSignIn: {
+    method: 'post',
+    path: '/session/second-factor',
+    operationId: 'completeSignIn',
+    summary:
+      "Goes on with a sign-in that waits for the code of the person's authenticator app, and sets the session's cookie; 401 sign_in_expired, 422 code_refused, 429 too_many_attempts, 503 identity_unavailable",
+    body: authenticatorCodeSchema,
+    response: accountSchema
+  },
+  getSignInMethods: {
+    method: 'get',
+    path: '/session/methods',
+    operationId: 'getSignInMethods',
+    summary:
+      'The ways of signing in besides a password that this environment has, for the buttons of the account pages',
+    response: signInMethodsSchema
+  },
+  startGoogleSignIn: {
+    method: 'get',
+    path: '/session/google',
+    operationId: 'startGoogleSignIn',
+    summary:
+      "Sends the browser to Google through the user pool; the query's `locale` (uk, en) and `next` (a path of the site) are where it comes back to, and `link=true` links Google to the signed-in account in place of signing in; 404 when the environment has no Google sign-in",
+    response: { redirect: true }
+  },
+  finishGoogleSignIn: {
+    method: 'get',
+    path: '/session/google/callback',
+    operationId: 'finishGoogleSignIn',
+    summary:
+      "Where the user pool sends the browser back: sets the session's cookie and goes on to the cabinet, or to the sign-in page with the notice google-failed or google-unlinked; a linking goes back to the security page with google-linked, google-other-account or google-link-failed",
+    response: { redirect: true }
+  },
+  signOut: {
+    method: 'delete',
+    path: '/session',
+    operationId: 'signOut',
+    summary: "Ends the request's session, if it has one, and clears its cookie",
+    response: signedOutSchema
+  },
+  getAccount: {
+    method: 'get',
+    path: '/account',
+    operationId: 'getAccount',
+    summary: "The signed-in user's record",
+    response: accountSchema
+  },
+  updateAccount: {
+    method: 'patch',
+    path: '/account',
+    operationId: 'updateAccount',
+    summary:
+      "Changes the signed-in user's name (an empty one clears it), language or time zone; a new language is written to the identity provider first; 429 too_many_attempts, 503 identity_unavailable",
+    body: updateAccountSchema,
+    response: accountSchema
+  },
+  changeEmail: {
+    method: 'post',
+    path: '/account/email',
+    operationId: 'changeEmail',
+    summary:
+      "Asks the identity provider to send a code to a new email, given the account's password; the old one stays until the new one is confirmed; 409 email_taken, 422 current_password_refused, 429 too_many_attempts, 503 identity_unavailable",
+    body: changeEmailSchema,
+    response: sentSchema
+  },
+  confirmEmailChange: {
+    method: 'post',
+    path: '/account/email/confirm',
+    operationId: 'confirmEmailChange',
+    summary:
+      'Confirms the new email by its code and keeps the one the identity provider has now; 409 email_taken, 422 code_refused, 429 too_many_attempts, 503 identity_unavailable',
+    body: confirmEmailChangeSchema,
+    response: accountSchema
+  },
+  exportAccountData: {
+    method: 'get',
+    path: '/account/export',
+    operationId: 'exportAccountData',
+    summary:
+      "The signed-in user's data as a JSON file (profile, bots with every version, runs, posts, deliveries, library entries; never a key or a token), made when asked and kept nowhere; allowed to a waiting account and to one being deleted",
+    response: { file: 'application/json' }
+  },
+  requestAccountDeletion: {
+    method: 'post',
+    path: '/account/deletion',
+    operationId: 'requestAccountDeletion',
+    summary:
+      "Asks for the deletion of the signed-in user's account: its bots are paused at once, its sessions end and its cookie is cleared, and its data is erased in 30 days unless it is kept; an account with a password gives it; asking again changes nothing; 422 current_password_refused, 429 too_many_attempts, 503 identity_unavailable",
+    body: requestDeletionSchema,
+    response: accountDeletionSchema
+  },
+  cancelAccountDeletion: {
+    method: 'delete',
+    path: '/account/deletion',
+    operationId: 'cancelAccountDeletion',
+    summary:
+      'Keeps the account: the deletion is cancelled and the account works again, its bots still paused; allowed to an account being deleted; 409 account_deleting once its 30 days have passed',
+    response: accountSchema
+  },
+  listSessions: {
+    method: 'get',
+    path: '/account/sessions',
+    operationId: 'listSessions',
+    summary: "The signed-in user's sessions that have not ended, the last used first, the request's own marked",
+    response: activeSessionsSchema
+  },
+  endSession: {
+    method: 'delete',
+    path: '/account/sessions/{sessionId}',
+    operationId: 'endSession',
+    summary:
+      "Signs one session of the signed-in user out, its tokens revoked; the request's own clears its cookie too; 404 for a session that is not the user's",
+    response: signedOutSchema
+  },
+  endAllSessions: {
+    method: 'delete',
+    path: '/account/sessions',
+    operationId: 'endAllSessions',
+    summary:
+      "Signs every session of the signed-in user out, this one too, their tokens revoked, and clears the session's cookie",
+    response: signedOutSchema
+  },
+  getAccountSecurity: {
+    method: 'get',
+    path: '/account/security',
+    operationId: 'getAccountSecurity',
+    summary:
+      'How the signed-in user signs in: whether the account has a password, Google and an authenticator app; 429 too_many_attempts, 503 identity_unavailable',
+    response: accountSecuritySchema
+  },
+  startAuthenticator: {
+    method: 'post',
+    path: '/account/authenticator',
+    operationId: 'startAuthenticator',
+    summary:
+      "Gives the secret of a new authenticator app, given the account's password; no sign-in asks for its code until confirmAuthenticator; 422 current_password_refused, 429 too_many_attempts, 503 identity_unavailable",
+    body: passwordProofSchema,
+    response: authenticatorSecretSchema
+  },
+  confirmAuthenticator: {
+    method: 'post',
+    path: '/account/authenticator/confirm',
+    operationId: 'confirmAuthenticator',
+    summary:
+      'Turns the multi-factor sign-in on with the first code of the authenticator app; 422 code_refused, 429 too_many_attempts, 503 identity_unavailable',
+    body: authenticatorCodeSchema,
+    response: changedSchema
+  },
+  turnOffAuthenticator: {
+    method: 'post',
+    path: '/account/authenticator/off',
+    operationId: 'turnOffAuthenticator',
+    summary:
+      "Turns the multi-factor sign-in off, given the account's password; 422 current_password_refused, 429 too_many_attempts, 503 identity_unavailable",
+    body: passwordProofSchema,
+    response: changedSchema
+  },
+  addPassword: {
+    method: 'post',
+    path: '/account/sign-in-methods/password',
+    operationId: 'addPassword',
+    summary:
+      "Adds a password to an account made with Google, after a new sign-in with it in this session (`startGoogleSignIn` with `confirm=true`) a few minutes ago at most; ends the account's other sessions and sets a new session's cookie; 403 google_confirmation_needed, 409 password_exists, 422 password_refused, 429 too_many_attempts, 503 identity_unavailable",
+    body: addPasswordSchema,
+    response: changedSchema
+  },
+  unlinkGoogle: {
+    method: 'delete',
+    path: '/account/sign-in-methods/google',
+    operationId: 'unlinkGoogle',
+    summary:
+      "Turns Google off for the signed-in user's account and ends its other sessions; 409 last_sign_in_method for an account with no password, 429 too_many_attempts, 503 identity_unavailable",
+    response: changedSchema
+  },
+  changePassword: {
+    method: 'post',
+    path: '/account/password',
+    operationId: 'changePassword',
+    summary:
+      "Changes the password of the signed-in user, and ends the account's other sessions; 422 current_password_refused or password_refused, 429 too_many_attempts, 503 identity_unavailable",
+    body: changePasswordSchema,
+    response: changedSchema
+  },
+  setAvatar: {
+    method: 'put',
+    path: '/account/avatar',
+    operationId: 'setAvatar',
+    summary:
+      'Keeps a JPEG of at most 64 kB, in base64, as the avatar of the signed-in user, and removes the one before it; 422 image_refused, 503 files_unavailable',
+    body: avatarSchema,
+    response: accountSchema
+  },
+  deleteAvatar: {
+    method: 'delete',
+    path: '/account/avatar',
+    operationId: 'deleteAvatar',
+    summary: "Removes the signed-in user's avatar",
+    response: accountSchema
+  },
+  getAvatarFile: {
+    method: 'get',
+    path: '/files/avatars/{name}',
+    operationId: 'getAvatarFile',
+    summary:
+      "A user's avatar, with no sign-in (its name is not guessable); 404 for a name that is not `<id>.jpg` or a file that is not there, 503 files_unavailable",
+    response: { file: AVATAR_CONTENT_TYPE }
+  },
+  getLimits: {
+    method: 'get',
+    path: '/account/limits',
+    operationId: 'getLimits',
+    summary:
+      "The signed-in user's limits (their plan's, raised where an admin raised them) with the bots they use and the runs of the last 24 hours used and left",
+    response: usageSchema
+  },
   listBots: {
     method: 'get',
     path: '/bots',
@@ -47,7 +378,8 @@ export const API_ROUTES = {
     method: 'post',
     path: '/bots',
     operationId: 'createBot',
-    summary: "Creates a bot of the signed-in user; its language and time zone default to the user's",
+    summary:
+      "Creates a bot of the signed-in user; its language and time zone default to the user's; 403 bot_limit, topic_limit, fixed_item_limit or retention_limit when the plan refuses it",
     body: createBotSchema,
     response: botSchema
   },
@@ -62,8 +394,35 @@ export const API_ROUTES = {
     method: 'put',
     path: '/bots/{botId}',
     operationId: 'updateBot',
-    summary: 'Saves a new version of a bot over the version given; 409 when that version is not the latest',
+    summary:
+      'Saves a new version of a bot over the version given, and its name when one is given; 409 when that version is not the latest; 403 topic_limit, fixed_item_limit or retention_limit when the plan refuses it; 422 feed_not_https for a feed address over HTTP that it adds',
     body: updateBotSchema,
+    response: botSchema
+  },
+  previewPost: {
+    method: 'post',
+    path: '/post-previews',
+    operationId: 'previewPost',
+    summary:
+      'The messages a channel would get of a post with sample items, written by a template that need not be saved; 400 when a line is too long for a message',
+    body: postPreviewRequestSchema,
+    response: postPreviewSchema
+  },
+  renameBot: {
+    method: 'patch',
+    path: '/bots/{botId}',
+    operationId: 'renameBot',
+    summary: 'Renames a bot of the signed-in user; its configuration and version stay as they are',
+    body: botNameSchema,
+    response: botSchema
+  },
+  duplicateBot: {
+    method: 'post',
+    path: '/bots/{botId}/duplicate',
+    operationId: 'duplicateBot',
+    summary:
+      'Makes a copy of a bot under the name given: the same configuration, no destination token, runs or posts; 403 bot_limit, topic_limit, fixed_item_limit or retention_limit when the plan refuses it, 404 for a bot of another user',
+    body: botNameSchema,
     response: botSchema
   },
   deleteBot: {
@@ -94,12 +453,60 @@ export const API_ROUTES = {
     summary: 'Runs a bot now; 429 run_limit when the runs of 24 hours are used up, 409 run_in_progress or bot_paused',
     response: runSchema
   },
+  previewRun: {
+    method: 'post',
+    path: '/bots/{botId}/runs/preview',
+    operationId: 'previewRun',
+    summary: 'Writes the posts of a bot without publishing them; counted as a run, and refused as startRun is',
+    response: runSchema
+  },
+  listLibrary: {
+    method: 'get',
+    path: '/library',
+    operationId: 'listLibrary',
+    summary:
+      'The sources and outlets of the library that the signed-in user may see: their own and those suggested to every bot, with their tags; never who added one',
+    response: librarySchema
+  },
+  listBotSources: {
+    method: 'get',
+    path: '/bots/{botId}/sources',
+    operationId: 'listBotSources',
+    summary:
+      "What a bot takes from the library: the feeds of its configuration and the sites of its set; 404 for another user's bot",
+    response: botSourceListSchema
+  },
+  addBotSource: {
+    method: 'post',
+    path: '/bots/{botId}/sources',
+    operationId: 'addBotSource',
+    summary:
+      "Adds a source of the library to a bot, or one of the user's own, which joins the library (private or shared); a feed is saved in a new version of the bot; 404 for another user's bot or private source, 409 when the bot was saved meanwhile, 422 source_address or feed_site_taken",
+    body: addBotSourceSchema,
+    response: botSourceListSchema
+  },
+  removeBotSource: {
+    method: 'post',
+    path: '/bots/{botId}/sources/removals',
+    operationId: 'removeBotSource',
+    summary:
+      "Takes a source from a bot; the library keeps it; a feed leaves in a new version of the bot; 404 for another user's bot, 409 when the bot was saved meanwhile",
+    body: removeBotSourceSchema,
+    response: botSourceListSchema
+  },
   listRuns: {
     method: 'get',
     path: '/bots/{botId}/runs',
     operationId: 'listRuns',
     summary: "A bot's newest runs, with each stage's state",
     response: runListSchema
+  },
+  getRun: {
+    method: 'get',
+    path: '/bots/{botId}/runs/{runId}',
+    operationId: 'getRun',
+    summary: "A run with its breakdown and its posts; 404 for another user's bot or run",
+    response: runDetailSchema
   },
   resendRun: {
     method: 'post',
@@ -115,12 +522,46 @@ export const API_ROUTES = {
     summary: "Deletes a run's posts from their channels; the runner does it",
     response: queuedSchema
   },
+  addDestination: {
+    method: 'post',
+    path: '/bots/{botId}/destinations',
+    operationId: 'addDestination',
+    summary:
+      "Adds a channel to a bot as a new version of its configuration, with its Telegram token, once Telegram says the token's bot may post and delete there; 409 version_conflict, 422 secret_refused or channel_*, 503 telegram_unavailable",
+    body: addDestinationSchema,
+    response: botSchema
+  },
+  listRequestSecrets: {
+    method: 'get',
+    path: '/bots/{botId}/request-secrets',
+    operationId: 'listRequestSecrets',
+    summary: "Lists the secret headers saved for a bot's data requests, their masked hints only",
+    response: requestSecretListSchema
+  },
+  setRequestSecret: {
+    method: 'put',
+    path: '/bots/{botId}/request-secrets',
+    operationId: 'setRequestSecret',
+    summary:
+      "Keeps a secret header of a bot's data request encrypted and answers its hint only; the saved bot names the header; 503 when secrets cannot be kept",
+    body: requestSecretSchema,
+    response: requestSecretStatusSchema
+  },
+  testFixedItem: {
+    method: 'post',
+    path: '/bots/{botId}/fixed-item-tests',
+    operationId: 'testFixedItem',
+    summary:
+      "Sends a fixed item's data requests now, under the guards of a run, and shows each answer and the values the fields pick; 429 data_request_test_limit",
+    body: fixedItemTestSchema,
+    response: fixedItemTestResultSchema
+  },
   setDestinationToken: {
     method: 'put',
     path: '/bots/{botId}/destinations/{destinationId}/token',
     operationId: 'setDestinationToken',
     summary:
-      "Checks a destination's Telegram token with Telegram and keeps it encrypted; answers its hint only, 422 when Telegram refuses it",
+      "Checks a destination's Telegram token and its rights in the channel with Telegram and keeps it encrypted; answers its hint only; 422 secret_refused or channel_*, 503 telegram_unavailable",
     body: destinationTokenSchema,
     response: destinationTokenStatusSchema
   },
@@ -142,7 +583,8 @@ export const API_ROUTES = {
     method: 'put',
     path: '/account/keys/{provider}',
     operationId: 'setApiKey',
-    summary: "Keeps the signed-in user's key of a provider encrypted; answers its hint only",
+    summary:
+      "Checks the signed-in user's key of a provider with it and keeps it encrypted; answers its hint and state only; 422 secret_refused, 503 provider_unavailable",
     body: apiKeySchema,
     response: apiKeyStatusSchema
   },

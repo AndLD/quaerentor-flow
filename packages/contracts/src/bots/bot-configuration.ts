@@ -4,6 +4,8 @@ import {
   FIXED_ITEM_KIND,
   MAX_QUERIES_OF_A_TOPIC,
   MAX_SEARCH_QUERY_LENGTH,
+  MAX_ITEM_LIMIT,
+  MAX_LOOK_BACK_HOURS,
   MIN_MINUTES_BETWEEN_RUNS,
   NETWORK
 } from './configuration-terms.js'
@@ -17,7 +19,8 @@ import { postTemplateSchema } from './template-schema.js'
 
 const words = z.array(text).min(1, 'must hold at least one word')
 
-const topicSchema = z
+/** A topic of a bot, as its posts show it. */
+export const topicSchema = z
   .strictObject({
     id,
     name: text,
@@ -84,7 +87,7 @@ export function isTimeZone(name: string): boolean {
   }
 }
 
-const timeZoneSchema = z.string().refine(isTimeZone, 'must be a time zone such as Europe/Kyiv')
+export const timeZoneSchema = z.string().refine(isTimeZone, 'must be a time zone such as Europe/Kyiv')
 
 /** A Telegram channel: its @username or its id, -100 and digits. */
 const CHANNEL = /^(@[A-Za-z][A-Za-z0-9_]{4,31}|-100\d{5,})$/
@@ -109,9 +112,9 @@ const configurationShape = {
   sources: botSourcesSchema,
   schedule: scheduleSchema,
   /** The longest time window of a run, in hours (0.1.0's look-back limit). */
-  lookBackHours: positiveWhole.max(168, 'must be at most 168').default(24),
+  lookBackHours: positiveWhole.max(MAX_LOOK_BACK_HOURS, `must be at most ${String(MAX_LOOK_BACK_HOURS)}`).default(24),
   /** The most items one post lists (0.1.0's news limit). */
-  itemLimit: positiveWhole.max(100, 'must be at most 100').default(30),
+  itemLimit: positiveWhole.max(MAX_ITEM_LIMIT, `must be at most ${String(MAX_ITEM_LIMIT)}`).default(30),
   retention: z.strictObject({ enabled: z.boolean(), days: positiveWhole.max(365, 'must be at most 365') }),
   destinations: z.array(destinationSchema).default([])
 }

@@ -48,7 +48,8 @@ payload is a schema of `packages/contracts`, checked when it is consumed.
 | `<group>.search` | the start of a run | the runner | the search stage of one run |
 | `<group>.writing` | the search stage | the runner | the AI stage of one run |
 | `<group>.publishing` | the writing stage, a resend | the runner | the publishing stage of one run or one resend |
-| `maintenance` | the schedules | the runner | the retention's pass, the check of the feeds, the erasure of deleted accounts, the backups' check |
+| `maintenance` | the schedules | the runner | the retention's pass, the check of the feeds, the backups' check |
+| `account-erasure` | the schedule (once an hour) | the API | the erasure of the accounts whose 30 days have passed |
 | `notify` | any module of either process | the API | a notification to store, push to the open pages and send by email |
 
 `<group>` is the bot's runner group (`default` unless an admin sets another), so a runner started with a group consumes only its group's
@@ -78,6 +79,9 @@ queues (record 0002).
 - A run that the limit refuses, or that finds the bot already running, does not start and is recorded as skipped, as 0.1.0 skips a
   scheduled run in a clearing.
 - The jobs of the `maintenance` queue are schedulers of the service, reconciled the same way.
+- **The erasure of accounts is the API's, not the runner's** (task 12.18): it needs the key of the sessions, which opens the refresh token a deletion kept, the
+  client of the user pool, and the bucket that holds the avatars, which only the API has (record 0005, record 0006). Its schedule, once an hour, is set by
+  the API at its start like the others, and a pass that stops in the middle is finished by the next one.
 
 ### Redis on the VM
 

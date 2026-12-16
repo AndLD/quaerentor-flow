@@ -1,0 +1,48 @@
+import type { EndedSessions, SessionEnding } from './access-tokens.js'
+import type { AccountIdentities, NewAccount } from './account-identities.js'
+import { IDENTITY_REFUSAL, IdentityRefused } from './identity-provider.js'
+import type { SignUpGate } from './sign-up-gate.js'
+
+/** The token of `AccountCredentials` among the providers. */
+export const ACCOUNT_CREDENTIALS = Symbol('AccountCredentials')
+
+/**
+ * Making an account and mending its password (record 0005): the provider keeps the passwords, the codes and their limits, and the service
+ * keeps no record of a person before their first sign-in. Throws an `IdentityRefused` or an `IdentityUnavailable`.
+ */
+export class AccountCredentials {
+  constructor(
+    private readonly identities: AccountIdentities,
+    private readonly gate: Pick<SignUpGate, 'isOpen'>,
+    private readonly sessions: Pick<SessionEnding, 'endOfEmail'>
+  ) {}
+
+  /** Whether a new person may sign up now. */
+  isSignUpOpen(): Promise<boolean> {
+    return this.gate.isOpen()
+  }
+
+  /** Makes an account at the provider, unless the admins have closed the sign-up; its record waits for the first sign-in. */
+  async signUp(account: NewAccount): Promise<void> {
+    if (!(await this.gate.isOpen())) throw new IdentityRefused(IDENTITY_REFUSAL.SignUpClosed)
+    await this.identities.signUp(account)
+  }
+
+  confirmSignUp(email: string, code: string): Promise<void> {
+    return this.identities.confirmSignUp(email, code)
+  }
+
+  resendConfirmation(email: string): Promise<void> {
+    return this.identities.resendConfirmation(email)
+  }
+
+  forgotPassword(email: string): Promise<void> {
+    return this.identities.forgotPassword(email)
+  }
+
+  /** Sets a new password by the code of the reset, and then ends every session of the account: whoever held one is out (task 12.17). */
+  async resetPassword(email: string, code: string, password: string): Promise<EndedSessions> {
+    await this.identities.resetPassword(email, code, password)
+    return this.sessions.endOfEmail(email)
+  }
+}

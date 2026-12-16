@@ -1,6 +1,6 @@
 import type { SelectedCandidate } from '../../domain/selected-candidate.js'
 import { storyItemOf } from '../../domain/story-item.js'
-import type { TimeWindow } from '@news-bot/kernel'
+import type { TimeWindow } from '@quaerentor/kernel'
 import { summaryOfCorrections } from '../answer-corrections.js'
 import { LanguageModelFailed } from '../language-model-failed.js'
 import type { LanguageModel } from '../language-model.js'

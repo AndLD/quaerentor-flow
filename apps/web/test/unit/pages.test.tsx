@@ -1,10 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react'
 import type { JSX } from 'react'
 import UnknownPage from '../../src/app/[locale]/[...rest]/page'
-import AdminLayout from '../../src/app/[locale]/admin/layout'
 import AdminPage from '../../src/app/[locale]/admin/page'
-import CabinetLayout from '../../src/app/[locale]/app/layout'
-import CabinetPage from '../../src/app/[locale]/app/page'
 import ErrorPage from '../../src/app/[locale]/error'
 import LocaleLayout, { metadata, viewport } from '../../src/app/[locale]/layout'
 import NotFoundPage from '../../src/app/[locale]/not-found'
@@ -23,7 +20,6 @@ jest.mock('next/navigation', () => ({
 describe('the pages of the shell', () => {
   it.each([
     ['the landing page', <LandingPage key="landing" />, 'News that finds you'],
-    ['the cabinet', <CabinetPage key="cabinet" />, 'Cabinet'],
     ['the admin area', <AdminPage key="admin" />, 'Admin area'],
     ['the not-found page', <NotFoundPage key="404" />, 'Page not found']
   ] satisfies [string, JSX.Element, string][])('show %s', (_name, page, heading) => {
@@ -32,14 +28,10 @@ describe('the pages of the shell', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(heading)
   })
 
-  it.each([
-    ['the public site', SiteLayout, 'Cabinet'],
-    ['the cabinet', CabinetLayout, 'Overview'],
-    ['the admin area', AdminLayout, 'Overview']
-  ])('wrap %s in its layout', (_name, Layout, link) => {
-    renderIn('en', <Layout>inside</Layout>)
+  it('wrap the public site in its layout', () => {
+    renderIn('en', <SiteLayout>inside</SiteLayout>)
 
-    expect(screen.getByRole('link', { name: link })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Cabinet' })).toBeInTheDocument()
     expect(screen.getByRole('main')).toHaveTextContent('inside')
   })
 

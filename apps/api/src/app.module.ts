@@ -1,15 +1,26 @@
 import { type DynamicModule, Module } from '@nestjs/common'
-import { AccountsModule, AUTHENTICATOR } from '@news-bot/modules/accounts'
-import { AccessModule } from '@news-bot/modules/access'
-import { BotsModule } from '@news-bot/modules/bots'
-import { RunsModule } from '@news-bot/modules/runs'
-import { PublishingModule } from '@news-bot/modules/publishing'
-import { LibraryModule } from '@news-bot/modules/library'
-import { PlansModule } from '@news-bot/modules/plans'
-import { NotificationsModule } from '@news-bot/modules/notifications'
-import { SiteModule } from '@news-bot/modules/site'
-import { OperationsModule } from '@news-bot/modules/operations'
-import { CLOCK, DATABASE, JOB_QUEUE, RUN_SETTINGS, SECRET_ENCRYPTER, TELEGRAM_API_URL } from '@news-bot/modules/nest'
+import { AccountDataModule } from '@quaerentor/modules/account-data'
+import { AccountsModule, FILE_STORAGE, IDENTITY } from '@quaerentor/modules/accounts'
+import { AccessModule } from '@quaerentor/modules/access'
+import { BotsModule } from '@quaerentor/modules/bots'
+import { FixedItemEditorModule } from '@quaerentor/modules/writing'
+import { RunsModule } from '@quaerentor/modules/runs'
+import { PublishingModule } from '@quaerentor/modules/publishing'
+import { LibraryModule } from '@quaerentor/modules/library'
+import { PlansModule } from '@quaerentor/modules/plans'
+import { NotificationsModule } from '@quaerentor/modules/notifications'
+import { SiteModule } from '@quaerentor/modules/site'
+import { OperationsModule } from '@quaerentor/modules/operations'
+import {
+  API_KEY_CHECK,
+  CLOCK,
+  LOGGER,
+  DATABASE,
+  JOB_QUEUE,
+  RUN_SETTINGS,
+  SECRET_ENCRYPTER,
+  TELEGRAM_API_URL
+} from '@quaerentor/modules/nest'
 import { HealthController } from './health/health.controller.js'
 import { OpenApiController } from './http/openapi.controller.js'
 import { READINESS } from './readiness.js'
@@ -19,8 +30,10 @@ import type { ApiServices } from './services.js'
 @Module({
   imports: [
     AccountsModule,
+    AccountDataModule,
     AccessModule,
     BotsModule,
+    FixedItemEditorModule,
     RunsModule,
     PublishingModule,
     LibraryModule,
@@ -34,14 +47,18 @@ import type { ApiServices } from './services.js'
 export class AppModule {
   /** The services of the process, given to every module (record 0002: the API is the composition root). */
   static register(services: ApiServices): DynamicModule {
-    const { isReady, database, authenticator, clock, encrypter, telegramApiUrl, queue, runSettings } = services
+    const { isReady, database, identity, files, clock, log, encrypter, telegramApiUrl, keyCheck, queue, runSettings } =
+      services
     const providers = [
       { provide: READINESS, useValue: isReady },
       { provide: DATABASE, useValue: database },
-      { provide: AUTHENTICATOR, useValue: authenticator },
+      { provide: IDENTITY, useValue: identity },
+      { provide: FILE_STORAGE, useValue: files },
       { provide: CLOCK, useValue: clock },
+      { provide: LOGGER, useValue: log },
       { provide: SECRET_ENCRYPTER, useValue: encrypter },
       { provide: TELEGRAM_API_URL, useValue: telegramApiUrl },
+      { provide: API_KEY_CHECK, useValue: keyCheck },
       { provide: JOB_QUEUE, useValue: queue },
       { provide: RUN_SETTINGS, useValue: runSettings }
     ]

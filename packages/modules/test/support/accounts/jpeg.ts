@@ -1,0 +1,4 @@
+/** The smallest bytes an avatar may be: they begin as a JPEG does. */
+export const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0xff, 0xd9])
+
+export const JPEG_BASE64 = JPEG.toString('base64')

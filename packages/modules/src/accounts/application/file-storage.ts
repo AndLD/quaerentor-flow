@@ -1,0 +1,22 @@
+/** The token of the `FileStorage` among the providers. */
+export const FILE_STORAGE = Symbol('FileStorage')
+
+/**
+ * The files of the service (record 0006): the store keeps a file's key only, and the API serves the bytes from its own domain, so another
+ * storage is new credentials and a copy of the objects. Throws a `FileStorageUnavailable` when the storage gives no answer.
+ */
+export interface FileStorage {
+  put(key: string, bytes: Uint8Array, contentType: string): Promise<void>
+  /** The bytes of a file, or nothing when there is none. */
+  get(key: string): Promise<Uint8Array | null>
+  /** Deletes a file; one that is not there is not a failure. */
+  delete(key: string): Promise<void>
+}
+
+/** The file storage gave no usable answer: it is not configured, not reachable, or failed. */
+export class FileStorageUnavailable extends Error {
+  constructor(cause: unknown) {
+    super(`The file storage gave no answer: ${String(cause)}`, { cause })
+    this.name = 'FileStorageUnavailable'
+  }
+}

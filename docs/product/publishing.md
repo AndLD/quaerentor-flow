@@ -76,6 +76,8 @@ How the items of a bot's search run become one post on the social networks, and 
 - The post is written by the **template** of each destination: a description its user edits that sets the post's header, how a topic
   and each news item in it are shown, the text formatting (bold, italics, underline, a spoiler, links), the footer, and the media of the post
   (a photo or a video). The template, like the language rules, is changed without a change of the product.
+  While its user edits it, the cabinet shows the post it would make of sample items, written as a real post is; nothing is sent, no model is
+  asked, and it is not a run.
 - The owner's bot's post follows the owner's draft ([the archive](./archived/README.md#the-draft-of-a-post)), with **no empty line** between
   two topics, between two news items or before a part of a topic; one sets the header, the summary and the footer apart from the topics:
   - a **header** in bold with the date in capitals (`🇺🇦 ГОЛОВНЕ ЗА 6 ГРУДНЯ`), and under it in italics the weekday and **the span of the
@@ -136,7 +138,8 @@ How the items of a bot's search run become one post on the social networks, and 
 - When a channel stops taking the messages of a post after some went out, the post is published and stored with that channel's messages
   so far and the reason, and with the post as it was written, so that the rest is the same text. The service sends the **rest** itself, to that
   channel only, from its first unsent message on and in order, about **2** and **5 minutes** later, inside the run's work. It does not when
-  the channel's last message got no answer in time: that message may be there, which only a person can see.
+  the channel's last message got no answer in time: that message may be there, which only a person can see. In the service the run stays in
+  publishing until then, so no resend works beside it, and a resend never sends that message again: it sends what comes after it.
 - When the rest still does not go out, the bot's user is told, for each such channel, how many of how many messages it got and why, and
   a resend ([administration](./administration.md#what-the-admins-do-with-runs-and-posts)) sends the rest from the first unsent message,
   without writing or checking the post again. A post every channel has whole keeps only its message ids.

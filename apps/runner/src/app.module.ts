@@ -8,14 +8,16 @@ import {
   RUN_SETTINGS,
   RUNNER_GROUP,
   SECRET_CIPHER,
+  STAGE_CONCURRENCY,
   TAVILY_API_URL,
-  TELEGRAM_API_URL
-} from '@news-bot/modules/nest'
-import { LibraryRunnerModule } from '@news-bot/modules/library'
-import { PublishingRunnerModule } from '@news-bot/modules/publishing'
-import { RunsRunnerModule } from '@news-bot/modules/runs'
-import { SearchModule } from '@news-bot/modules/search'
-import { WritingModule } from '@news-bot/modules/writing'
+  TELEGRAM_API_URL,
+  TELEGRAM_TIMEOUT_MS
+} from '@quaerentor/modules/nest'
+import { LibraryRunnerModule } from '@quaerentor/modules/library'
+import { PublishingRunnerModule } from '@quaerentor/modules/publishing'
+import { RunsRunnerModule } from '@quaerentor/modules/runs'
+import { SearchModule } from '@quaerentor/modules/search'
+import { WritingModule } from '@quaerentor/modules/writing'
 import type { RunnerServices } from './services.js'
 
 /** The runner's composition: the modules whose queue consumers are the stages of a run (record 0002). */
@@ -25,6 +27,7 @@ export class AppModule {
   static register(services: RunnerServices): DynamicModule {
     const { database, queue, clock, cipher, runSettings, runnerGroup, logger, tavilyApiUrl, gemini, telegramApiUrl } =
       services
+    const { telegramTimeoutMs, stageConcurrency } = services
     const providers = [
       { provide: DATABASE, useValue: database },
       { provide: JOB_QUEUE, useValue: queue },
@@ -32,10 +35,12 @@ export class AppModule {
       { provide: SECRET_CIPHER, useValue: cipher },
       { provide: RUN_SETTINGS, useValue: runSettings },
       { provide: RUNNER_GROUP, useValue: runnerGroup },
+      { provide: STAGE_CONCURRENCY, useValue: stageConcurrency },
       { provide: LOGGER, useValue: logger },
       { provide: TAVILY_API_URL, useValue: tavilyApiUrl },
       { provide: GEMINI_SETTINGS, useValue: gemini },
-      { provide: TELEGRAM_API_URL, useValue: telegramApiUrl }
+      { provide: TELEGRAM_API_URL, useValue: telegramApiUrl },
+      { provide: TELEGRAM_TIMEOUT_MS, useValue: telegramTimeoutMs }
     ]
     return { module: AppModule, global: true, providers, exports: providers.map((provider) => provider.provide) }
   }

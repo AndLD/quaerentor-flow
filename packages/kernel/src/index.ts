@@ -13,7 +13,8 @@ export {
   type RetryPolicy,
   type Schedule,
   type SendOptions,
-  type Stage
+  type Stage,
+  type StageConcurrency
 } from './job-queue.js'
 export {
   ConfigurationError,
@@ -29,6 +30,10 @@ export type { Logger } from './logger.js'
 export { REDACTED, secretCleaner, type CleanSecrets } from './secrets.js'
 export { hintOf, SecretRefused, type SecretCipher, type SecretEncrypter, type SecretPlace } from './secret-cipher.js'
 export {
+  CANDIDATE_FATE,
+  DELIVERY_STATE,
+  type CandidateFate,
+  type DeliveryState,
   FINISHED_RUN_STATES,
   RUN_STAGES,
   RUN_STATE,
@@ -48,3 +53,4 @@ export { createTimeWindow, type TimeWindow } from './items/time-window.js'
 export { uniqueByLink, type LinkedItem } from './items/unique-by-link.js'
 export { PostBlockKind, type PostBlock } from './items/post-block.js'
 export * from './library-terms.js'
+export { isBlockedDomain, outletDomainOf } from './domain-names.js'

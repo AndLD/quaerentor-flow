@@ -1,5 +1,5 @@
-import type { FoundNews } from '@news-bot/kernel'
-import type { TimeWindow } from '@news-bot/kernel'
+import type { FoundNews } from '@quaerentor/kernel'
+import type { TimeWindow } from '@quaerentor/kernel'
 
 /** The search of one source of the news (task 8.1: a run asks every enabled source). */
 export interface NewsSearcher {

@@ -1,4 +1,4 @@
-import { createTimeWindow } from '@news-bot/kernel'
+import { createTimeWindow } from '@quaerentor/kernel'
 import {
   candidatesInWindow,
   MAX_SUMMARY_LENGTH,

@@ -53,7 +53,8 @@ One pool (T10, option 1), the service's own pages (T12, option 2), SES (T12, opt
   monthly active users. Sign-in by email; the email is verified before an account is used. Cognito's own threat protection (the Plus plan) is
   not used.
 - An app client with a secret, used only by the API; the authorization code grant with PKCE for Google; the access token lives **15 minutes**,
-  the refresh token 30 days.
+  the refresh token **62 days**: a session of the service ends at 30 days, and the token must outlive the 30 days of a deletion's window
+  (below).
 - The pool's domain (a custom one, `auth.<domain>`, once the domain is the service's; Cognito's prefix domain before that) has managed login
   turned on only because Google's sign-in starts there; its pages are never linked.
 - The pool, its client, its domain and its triggers are made by the infrastructure as code (record 0006, [9.6](../../phases/phase-9-service-design/9.6.md)).
@@ -68,6 +69,15 @@ One pool (T10, option 1), the service's own pages (T12, option 2), SES (T12, opt
 - **Linking.** A pre-sign-up trigger of the pool (a small function) links a first Google sign-in to the existing user of the same **verified**
   email, so it is one user; an unverified email is never linked. The settings link Google to a signed-in user, and unlink it, through the
   API. The store keeps one user, whatever the sign-in methods.
+- **Unlinking is the service's, not the pool's** (decided for 12.17 on 2026-12-15): only an administrator's call takes a link away in Cognito, and
+  the API has no key of AWS. The user's record says that Google is off, the API refuses that sign-in and revokes its tokens at once, and the
+  link stays in Cognito until the account is deleted. Linking again is a sign-in with Google begun from the signed-in account.
+- **A password for an account made with Google** (12.17): Cognito gives a Google user no password, so the API signs a second user of the same
+  email up, and the pre-sign-up trigger confirms it by the person's own access token, which the pool is asked about. The record points to the
+  new user from its first sign-in; the Google user is then deleted by the same token, and the next sign-in with Google is linked. Each step
+  can fail and be tried again, and every way in reaches the same record meanwhile.
+  Since I-46 the API asks for **a new sign-in with the same Google account** first: it checks the pool's id token itself (the user is the session's,
+  `auth_time` is at most five minutes old) and keeps the time in the session's row, which is then good for five minutes and for that session only.
 - **Languages.** A custom-message trigger writes Cognito's emails (the codes) in the user's language, from the `locale` attribute.
 - **The waiting list and the switches** (Q9) are the API's: a person on the waiting list has a Cognito account and signs in, and the API opens
   only the waiting list's page to them until an admin approves.
@@ -77,6 +87,11 @@ One pool (T10, option 1), the service's own pages (T12, option 2), SES (T12, opt
 - **A session is the service's own row**: the user, the device, when it was made and last used, and Cognito's refresh token, encrypted. The
   settings list them; ending one revokes its refresh token; **signing out everywhere** revokes them all (Cognito's global sign-out) and deletes
   the rows. An access token that is still alive is refused by the API once its session row is gone.
+- **The deletion of an account** (task 12.18) keeps the refresh token of the session that asked for it, encrypted with the sessions' key for the row of the
+  deletion, and revokes the others. The API has no key of AWS, so the person's user at Cognito is deleted the way a person deletes their own, with an
+  access token that the kept refresh token gives (`DeleteUser`), when the 30 days of the window have passed: the token is not revoked meanwhile, and
+  so a session up to 30 days old has 32 of the client's 62 days left. A token that is refused or does not open leaves the user at Cognito, which is written
+  down; the service's rows are erased all the same. Cancelling the deletion revokes the kept token.
 - **Multi-factor sign-in** is TOTP (an authenticator app), optional in the pool and turned on by the user. Giving a role to a user without it
   leaves the admin area closed to them until they turn it on.
 - **Google and multi-factor sign-in.** Cognito does not ask a federated sign-in for a second factor, so **the admin area accepts only a
@@ -124,7 +139,8 @@ One pool (T10, option 1), the service's own pages (T12, option 2), SES (T12, opt
 - The tokens Cognito signs are RSA; record 0008 ([9.8](../../phases/phase-9-service-design/9.8.md)) lists them in its inventory of algorithms.
 - **Done by:** sign-up, sign-in and the sessions (phase 12: [12.2](../../phases/phase-12-accounts-and-cabinet/12.2.md),
   [12.12](../../phases/phase-12-accounts-and-cabinet/12.12.md), [12.17](../../phases/phase-12-accounts-and-cabinet/12.17.md)), the roles and
-  the permissions ([13.1](../../phases/phase-13-admin-area/13.1.md)), the pool and SES as code (record 0006).
+  the permissions ([13.1](../../phases/phase-13-admin-area/13.1.md)), the pool and SES as code (record 0006),
+  SES's production access and the pool's sender ([16.7](../../phases/phase-16-service-hosting/16.7.md)).
 - The [stack file](../../../engineering/stack.md#1-tech-stack-and-test-tooling) names the identity provider and the sender.
 
 ## Cited by

@@ -1,5 +1,5 @@
 import { testServices } from '../support/services.js'
-import { PublishingRunnerModule } from '@news-bot/modules/publishing'
+import { PublishingRunnerModule } from '@quaerentor/modules/publishing'
 import { createRunner } from '../../src/create-runner.js'
 
 describe('the runner', () => {

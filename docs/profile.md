@@ -19,7 +19,7 @@ below links to its row instead of copying it.
 
 | Role | Value |
 | ---- | ----- |
-| Project name | `news-bot` (news-bot) |
+| Project name | `quaerentor-flow` (Quaerentor Flow) |
 | Repository | `AndLD/quaerentor-flow` on GitHub |
 
 ## 2. Quality gates
@@ -108,7 +108,7 @@ STACK='\bjest\b|\bnpm\b|\btypescript\b|\beslint\b|\bprettier\b|istanbul|node_mod
 Product terms, which must not appear in CORE sections (the CORE scan skips the generic words below):
 
 ```bash
-PRODUCT='\bnews-bot\b'
+PRODUCT='\bnews-bot\b|[Qq]uaerentor'
 ```
 
 Generic words of the product list, judged in context and not scanned in CORE text:

@@ -9,6 +9,8 @@ export const RUN_STATE = {
   Writing: 'writing',
   Publishing: 'publishing',
   Published: 'published',
+  /** A preview whose posts are written; none is sent. */
+  Previewed: 'previewed',
   /** The writing found nothing worth a post. */
   Rejected: 'rejected',
   /** The post reached none of its destinations. */
@@ -23,6 +25,7 @@ export type RunState = (typeof RUN_STATE)[keyof typeof RUN_STATE]
 /** The states a run ends in. */
 export const FINISHED_RUN_STATES: readonly RunState[] = [
   RUN_STATE.Published,
+  RUN_STATE.Previewed,
   RUN_STATE.Rejected,
   RUN_STATE.NotDelivered,
   RUN_STATE.Failed,
@@ -45,3 +48,36 @@ export type StageState = (typeof STAGE_STATE)[keyof typeof STAGE_STATE]
 /** The stages a run moves through, in order. */
 export const RUN_STAGES = [STAGE.Search, STAGE.Writing, STAGE.Publishing] as const
 export type RunStage = Exclude<Stage, typeof STAGE.Runs>
+
+/** What became of a candidate of a run (0.1.0's issue I-11): the stage that judged it last. */
+export const CANDIDATE_FATE = {
+  /** No stage judged it: the run ended before the links were matched. */
+  Found: 'found',
+  /** Dropped, as another candidate of the run or a story the bot took before has its link. */
+  SameLink: 'same_link',
+  /** About the subject of an excluding group. */
+  Excluded: 'excluded',
+  /** Outside the bot's description, or about none of its topics. */
+  OutOfScope: 'out_of_scope',
+  /** The model's answer gave no judgement of it. */
+  Unjudged: 'unjudged',
+  /** Kept by the selection, and the run ended before the grouping by event judged it. */
+  Kept: 'kept',
+  /** Kept by the selection, and dropped as an event that another candidate or a story taken before reports. */
+  SameEvent: 'same_event',
+  /** A story of the run. */
+  Taken: 'taken'
+} as const
+export type CandidateFate = (typeof CANDIDATE_FATE)[keyof typeof CANDIDATE_FATE]
+
+/** Where a run's post stands in one of its destinations. */
+export const DELIVERY_STATE = {
+  Pending: 'pending',
+  Delivered: 'delivered',
+  /** Some of its messages went out, others did not: a resend sends the rest. */
+  Partly: 'partly',
+  /** None went out. */
+  Failed: 'failed',
+  Deleted: 'deleted'
+} as const
+export type DeliveryState = (typeof DELIVERY_STATE)[keyof typeof DELIVERY_STATE]

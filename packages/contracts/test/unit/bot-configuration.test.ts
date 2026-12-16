@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import {
   apiKeySchema,
+  insecureFeedsOf,
   API_ROUTES,
   destinationTokenSchema,
   botConfigurationSchema,
@@ -15,6 +16,7 @@ import {
   stageQueue,
   updateBotSchema
 } from '../../src/index.js'
+import { domain } from '../../src/bots/schema-parts.js'
 import { botSourcesSchema } from '../../src/bots/sources-schema.js'
 
 /** The owner's files and settings of 0.1.0 as one bot's configuration. */
@@ -189,6 +191,7 @@ describe("a bot's configuration", () => {
     ])
     expect(updateBotSchema.safeParse({ name: ' ', version: 1, configuration: owner }).success).toBe(false)
     expect(updateBotSchema.safeParse({ name: 'News', version: 1, configuration: owner }).success).toBe(true)
+    expect(updateBotSchema.safeParse({ version: 1, configuration: owner }).success).toBe(true)
   })
 })
 
@@ -337,6 +340,13 @@ describe('a fixed item', () => {
 })
 
 describe("a bot's sources", () => {
+  it('takes a domain of an internationalized top-level domain, and refuses an address in numbers (I-61)', () => {
+    expect(domain.safeParse('xn--80aikifvh.xn--j1amh').success).toBe(true)
+    expect(domain.safeParse('news.example.xn--p1ai').success).toBe(true)
+    for (const refused of ['192.168.0.1', 'example.123', 'example.xn--', 'xn--j1amh', 'example.укр'])
+      expect(domain.safeParse(refused).success).toBe(false)
+  })
+
   it('refuses a source, a domain or a feed named twice', () => {
     const sources = clone(owner['sources'] as Json)
     const list = sources['sources'] as Json[]
@@ -402,5 +412,37 @@ describe('the jobs of the publishing and the maintenance', () => {
     expect(stageQueue('publishing').parse({ runId, action: 'resend' })).toEqual({ runId, action: 'resend' })
     expect(maintenanceQueue.parse({ task: 'retention' })).toEqual({ task: 'retention' })
     expect(() => maintenanceQueue.parse({ task: 'other' })).toThrow()
+  })
+})
+
+describe('the feed addresses that are not HTTPS', () => {
+  it('are those of the RSS sources and of Google News, whatever their letters, and the schema still takes them', () => {
+    const sources = botSourcesSchema.parse({
+      sources: [
+        {
+          id: 'rss',
+          kind: 'rss',
+          enabled: true,
+          maxCandidates: 10,
+          feeds: [
+            { domain: 'a.example', url: 'HTTP://a.example/rss' },
+            { domain: 'b.example', url: 'https://b.example/rss' }
+          ]
+        },
+        {
+          id: 'google-news',
+          kind: 'google-news-rss',
+          enabled: true,
+          maxCandidates: 10,
+          searchesPerRun: 1,
+          edition: { hl: 'uk', gl: 'UA', ceid: 'UA:uk' },
+          url: 'http://news.example/rss'
+        },
+        // A search by a service has no address of a feed
+        { id: 'tavily', kind: 'tavily', enabled: true, maxCandidates: 10, searchesPerRun: 1 }
+      ]
+    })
+
+    expect(insecureFeedsOf(sources)).toEqual(['HTTP://a.example/rss', 'http://news.example/rss'])
   })
 })

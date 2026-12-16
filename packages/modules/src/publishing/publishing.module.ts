@@ -1,27 +1,38 @@
 import { Module } from '@nestjs/common'
-import type { Clock, JobQueue, Logger } from '@news-bot/kernel'
+import type { Clock, JobQueue, Logger } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
-import { BOT_SECRETS, BOTS, type BotSecrets, type Bots, BotsRunnerModule } from '../bots/index.js'
+import { BOT_SECRETS, BOTS, type BotSecrets, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, TELEGRAM_API_URL } from '../nest/index.js'
+import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, TELEGRAM_API_URL, TELEGRAM_TIMEOUT_MS } from '../nest/index.js'
 import { RUNS, type Runs, RunsModule, RunsRunnerModule } from '../runs/index.js'
-import { WRITINGS, type Writings, WritingModule } from '../writing/index.js'
+import { WRITINGS, type Writings, WritingModule, WritingPostsModule } from '../writing/index.js'
+import { POST_PREVIEWS, PostPreviews } from './application/post-previews.js'
 import { PUBLICATIONS, Publications } from './application/publications.js'
 import { PUBLISHING_STAGE, PublishingStage } from './application/publishing-stage.js'
+import { RUN_REPORTS, RunReports } from './application/run-reports.js'
 import { PrismaDeliveryRepository } from './infrastructure/prisma-delivery-repository.js'
 import { TelegramPublisher } from './infrastructure/telegram-publisher.js'
+import { PostPreviewsController } from './interfaces/post-previews.controller.js'
 import { PublicationsController } from './interfaces/publications.controller.js'
 import { PublishingStageConsumer } from './interfaces/publishing-stage.consumer.js'
+import { RunReportsController } from './interfaces/run-reports.controller.js'
 
-/** The API's part of the publishing: a user's resend and take-down, and the schedule of the retention. */
+/** The API's part of the publishing: a run's report, a user's resend and take-down, and the schedule of the retention. */
 @Module({
-  imports: [AccountsModule, RunsModule],
-  controllers: [PublicationsController],
+  imports: [AccountsModule, RunsModule, BotsModule, WritingPostsModule],
+  controllers: [RunReportsController, PublicationsController, PostPreviewsController],
   providers: [
+    { provide: POST_PREVIEWS, useFactory: (clock: Clock) => new PostPreviews(clock), inject: [CLOCK] },
     {
       provide: PUBLICATIONS,
       useFactory: (runs: Runs, queue: JobQueue, clock: Clock) => new Publications(runs, queue, clock),
       inject: [RUNS, JOB_QUEUE, CLOCK]
+    },
+    {
+      provide: RUN_REPORTS,
+      useFactory: (runs: Runs, bots: Bots, writings: Writings, database: Database) =>
+        new RunReports(runs, bots, writings, new PrismaDeliveryRepository(database)),
+      inject: [RUNS, BOTS, WRITINGS, DATABASE]
     }
   ],
   exports: [PUBLICATIONS]
@@ -41,8 +52,10 @@ export class PublishingModule {}
         writings: Writings,
         database: Database,
         telegram: string,
+        queue: JobQueue,
         clock: Clock,
-        log: Logger
+        log: Logger,
+        telegramTimeoutMs?: number
       ) =>
         new PublishingStage(
           runs,
@@ -50,11 +63,23 @@ export class PublishingModule {}
           secrets,
           writings,
           new PrismaDeliveryRepository(database),
-          new TelegramPublisher(telegram),
+          new TelegramPublisher(telegram, telegramTimeoutMs),
+          queue,
           clock,
           log
         ),
-      inject: [RUNS, BOTS, BOT_SECRETS, WRITINGS, DATABASE, TELEGRAM_API_URL, CLOCK, LOGGER]
+      inject: [
+        RUNS,
+        BOTS,
+        BOT_SECRETS,
+        WRITINGS,
+        DATABASE,
+        TELEGRAM_API_URL,
+        JOB_QUEUE,
+        CLOCK,
+        LOGGER,
+        { token: TELEGRAM_TIMEOUT_MS, optional: true }
+      ]
     },
     PublishingStageConsumer
   ]

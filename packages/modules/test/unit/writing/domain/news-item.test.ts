@@ -1,4 +1,4 @@
-import { DomainRuleViolation } from '@news-bot/kernel'
+import { DomainRuleViolation } from '@quaerentor/kernel'
 import type { NewsItemFields } from '../../../../src/writing/domain/news-item.js'
 import { leaveOutNewsItem, listNewsItem, skipNewsItem, takeNewsItem } from '../../../../src/writing/domain/news-item.js'
 import { NewsItemState } from '../../../../src/writing/domain/news-item-state.js'

@@ -42,17 +42,17 @@ examples below (Ukrainian, Kyiv time, the outlets) are those of the owner's bot.
   service's number of runs (`outlets.minKeptRuns`, 3) becomes an **active** outlet, stored with its topics and in how many runs it was
   kept, and with the id of the run that added it, by which it goes when that run is [cleared](./administration.md#clearing-a-run), up to `outlets.maxAdded` (30) outlets added this way, never one of the `blocked` domains nor of `outlets.neverAdd` (an aggregator,
   shipped with `ukr.net`, whose news still comes with the search). It comes from the records of the
-  candidates, with no search of its own, so it needs `RECORD_CANDIDATES` on. An outlet is known by its registrable domain, by the public suffix list
-  (`odesa.novyny.live` is `novyny.live`, `expert.in.ua` is itself): its subdomains count for it, and switching it off covers them. At every
-  start the stored outlets of one domain are merged into one (its topics together, off if any was off, one feed), and a stored outlet of
-  `neverAdd` is removed. A feed that several outlets or the bot's set name is read once a run. Feeds are searched in one place (unless
+  candidates, with no search of its own. An outlet is known by its registrable domain, by the public suffix list
+  (`odesa.novyny.live` is `novyny.live`, `expert.in.ua` is itself): its subdomains count for it, and blocking it covers them. The outlet joins the
+  [library](./source-library.md) as a source that the bot's user added, and each bot counts its own runs and has its own cap. A feed that several outlets or the bot's set name is read once a run. Feeds are searched in one place (unless
   `outlets.findFeeds` is false): for an outlet when a run adds it, and again once a week for each active outlet that has no feed or whose feed
-  failed in the last week (checked every hour, so an outlet never searched is searched within an hour), or when an admin asks. A feed that works is not replaced, nor one an admin added or removed; an outlet whose feed the library
-  lists is never searched, as the library's feed is the one read. The search asks what the homepage names (its `<link rel="alternate">` of RSS or Atom,
+  failed in the last week (checked every hour, so an outlet never searched is searched within an hour), or when an admin asks. A feed that works is not replaced, nor one an admin added or removed; an outlet whose feed the bot
+  lists is never searched, as the bot's feed is the one read. One search serves every bot. Each request of it, and each reading of a feed, goes
+  through the guards of the [data requests](./data-requests.md#the-guards), so a feed over HTTP is never taken. The search asks what the homepage names (its `<link rel="alternate">` of RSS or Atom,
   and its ordinary links to the same site whose address holds `rss`, `feed` or `atom`) and the usual paths (`/rss`, `/feed`, `/rss/all`,
   `/rss/all.rss`, `/rss.xml`, `/feed.xml`, `/xml/rss.xml`), also when the homepage cannot be read; an address named with `rus` or `ru` is tried
-  under its Ukrainian name too, and when no feed found is in Ukrainian, the same paths under `/uk`. Of the feeds that answer it takes one whose
-  titles are in Ukrainian (by their letters) over any other, then the one with the most items; it makes the outlet a feed of the `rss` source,
+  under its Ukrainian name too for a bot in Ukrainian, and when no feed found is in the bot's language, the same paths under `/uk` or `/en`. Of the
+  feeds that answer it takes one whose titles are in the language of the bot that found the outlet first (by their letters) over any other, then the one with the most items; it makes the outlet a feed of the `rss` source,
   beside the library's. With none, the outlet keeps why: the site refused its homepage or an address it names (a refusal is never worked
   around), or no feed was found. Tavily's `include_domains` are the bot's preferred
   domains and the active outlets, with `include_domains_mode: prefer`, so the search still finds outlets not listed yet; with none, it sends
@@ -76,7 +76,8 @@ examples below (Ukrainian, Kyiv time, the outlets) are those of the owner's bot.
   spent their tries on an overload, a rate limit or a timeout), the run keeps the candidates it found and asks that stage again **10 minutes**
   later, and once more **15 minutes** after that, about 25 minutes after the first failure; a later try that would start at or after the next
   scheduled run is not made. Only then does the run fail, its reason saying how many later tries it made, and a scheduled run tells the bot's user
-  as before. Each later try is logged; a stop of the service during the wait fails the run. Every request to the language model is logged
+  as before. Each later try is logged; a stop of 0.1.x during the wait fails the run,
+  while the service keeps the later try over its own restart and makes it then. Every request to the language model is logged
   with the status of each of its tries, the version of the model that answered, and its tokens (the prompt, the answer, the thinking and the
   total, as Gemini counts them).
 - **A few mistakes in an answer of the language model do not fail a run.** The model names the items by short references, and in a long answer

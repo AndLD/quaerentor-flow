@@ -1,4 +1,4 @@
-import { SecretRefused, type SecretCipher } from '@news-bot/kernel'
+import { SecretRefused, type SecretCipher } from '@quaerentor/kernel'
 
 /** The cipher of a runner with no key pair configured: it serves the runs that need no secret, and refuses every one that does. */
 export class MissingSecretKeys implements SecretCipher {

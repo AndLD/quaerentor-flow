@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
-import type { FoundNews } from '@news-bot/kernel'
+import type { FoundNews } from '@quaerentor/kernel'
 import { isSectionPage } from '../../domain/section-page.js'
-import type { TimeWindow } from '@news-bot/kernel'
+import type { TimeWindow } from '@quaerentor/kernel'
 
 /** The longest snippet kept as the summary of a candidate, in characters (design record 0001). */
 export const MAX_SUMMARY_LENGTH = 500

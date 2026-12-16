@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
-import { botConfigurationSchema } from '@news-bot/contracts'
-import { REDACTED, type Clock } from '@news-bot/kernel'
+import { botConfigurationSchema } from '@quaerentor/contracts'
+import { REDACTED, type Clock } from '@quaerentor/kernel'
 import { apiKeyPlace } from '../../src/accounts/index.js'
 import { tokenPlace } from '../../src/bots/index.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
@@ -18,6 +18,9 @@ const OWNER = '00000000-0000-4000-8000-0000000000aa'
 const EXPORT = fileURLToPath(new URL('../fixtures/legacy-export', import.meta.url))
 const ENVIRONMENT = `${EXPORT}/news-bot.env`
 const PUBLISHER_TOKEN = '123456789:AAtestPublisherTokenOfTheFixture00000'
+/** The library's rows of the fixture: the 9 feeds of the bot's list and those of 2 outlets, and the 5 outlets in use; the bot uses all but the 2. */
+const ENTRIES = 16
+const USES = 14
 const clock: Clock = { now: () => new Date('2026-12-12T10:00:00Z') }
 const keys = generateSecretKeyPair('move')
 const cipher = new HybridSecretCipher(keys.publicKey, keys.privateKey)
@@ -42,7 +45,9 @@ describe('the move of 0.1.0 into the owner’s bot', () => {
     userApiKeys: await database.userApiKey.count(),
     runs: await database.run.count(),
     newsItems: await database.newsItem.count(),
-    deliveries: await database.delivery.count()
+    deliveries: await database.delivery.count(),
+    libraryEntries: await database.libraryEntry.count(),
+    libraryUses: await database.libraryUse.count()
   })
 
   const reportOf = (report: MigrationReport, table: string): MigrationReport['tables'][number] =>
@@ -75,9 +80,12 @@ describe('the move of 0.1.0 into the owner’s bot', () => {
       ['userApiKeys', 2, 0, 2, 0],
       ['runs', 4, 0, 4, 0],
       ['newsItems', 3, 0, 3, 0],
-      ['deliveries', 2, 0, 2, 0]
+      ['deliveries', 2, 0, 2, 0],
+      ['libraryEntries', ENTRIES, 0, ENTRIES, 0],
+      ['libraryUses', USES, 0, USES, 0]
     ])
-    expect(report.left.join(' ')).toContain('1 outlets and 0 feed states')
+    expect(report.left.join(' ')).not.toContain('outlets')
+    expect(report.notes.join(' ')).toContain('http://plain.example/rss')
   })
 
   it('refuses to write a secret when no key pair of the secrets is set, and writes nothing', async () => {
@@ -89,7 +97,7 @@ describe('the move of 0.1.0 into the owner’s bot', () => {
   it('writes the owner, the bot, its runs, items and deliveries once', async () => {
     const report = await move(true)
 
-    expect(report.tables.map(({ written }) => written)).toEqual([1, 1, 1, 1, 2, 4, 3, 2])
+    expect(report.tables.map(({ written }) => written)).toEqual([1, 1, 1, 1, 2, 4, 3, 2, ENTRIES, USES])
     expect(await counts()).toEqual({
       users: 1,
       bots: 1,
@@ -98,7 +106,9 @@ describe('the move of 0.1.0 into the owner’s bot', () => {
       userApiKeys: 2,
       runs: 4,
       newsItems: 3,
-      deliveries: 2
+      deliveries: 2,
+      libraryEntries: ENTRIES,
+      libraryUses: USES
     })
     expect(report.notes.join(' ')).toContain('@gone_channel')
   })
@@ -120,6 +130,51 @@ describe('the move of 0.1.0 into the owner’s bot', () => {
       ['google-news', true],
       ['rss', false]
     ])
+  })
+
+  it("moves the outlets and the feeds' states into the library, used by the bot, a switched off outlet as a blocked one", async () => {
+    const bot = await database.bot.findFirstOrThrow({ include: { versions: true } })
+    const uses = await database.libraryUse.findMany({
+      where: { botId: bot.id, entry: { kind: 'outlet' } },
+      include: { entry: { include: { feed: true } } },
+      orderBy: { entry: { address: 'asc' } }
+    })
+    const run = await database.run.findFirstOrThrow({ orderBy: { createdAt: 'asc' } })
+    const searched = new Date('2026-12-01T00:00:00.000Z')
+
+    expect(uses.map(({ entry }) => entry.address)).toEqual([
+      'byhand.example',
+      'found.example',
+      'plain.example',
+      'pravda.com.ua',
+      'refused.example'
+    ])
+    expect(uses[1]).toMatchObject({
+      found: true,
+      keptRuns: 4,
+      topics: ['economy', 'war/front'],
+      foundByRun: run.id,
+      feedLanguage: 'uk',
+      entry: {
+        visibility: 'pending',
+        addedBy: OWNER,
+        feedSearchedAt: searched,
+        feed: {
+          address: 'https://found.example/rss',
+          feedState: 'answering',
+          failedChecks: 1,
+          checkedAt: new Date('2026-12-02T07:00:00.000Z')
+        }
+      }
+    })
+    expect(uses[0]).toMatchObject({ found: false, entry: { feedByHand: true, feed: { failedChecks: 0 } } })
+    // The service reads no feed over HTTP, so this outlet is searched again at once
+    expect(uses[2]?.entry).toMatchObject({ feed: null, feedMissing: null, feedSearchedAt: null })
+    expect(uses[4]?.entry).toMatchObject({ feed: null, feedMissing: 'refused', feedSearchedAt: searched })
+    expect(await database.libraryEntry.count({ where: { address: { contains: 'plain.example/' } } })).toBe(0)
+    const own = await database.libraryEntry.findFirstOrThrow({ where: { address: 'https://tsn.ua/rss/full.rss' } })
+    expect(own).toMatchObject({ failedChecks: 0, checkedAt: new Date('2026-12-02T07:00:00.000Z') })
+    expect(botConfigurationSchema.parse(bot.versions[0]?.configuration).sources.blocked).toContain('off.example')
   })
 
   it('stores the tokens and keys encrypted at their places, never as they were', async () => {
@@ -183,7 +238,7 @@ describe('the move of 0.1.0 into the owner’s bot', () => {
     expect(await counts()).toEqual(before)
     for (const report of [dry, second]) {
       expect(report.tables.every(({ missing, written }) => missing === 0 && written === 0)).toBe(true)
-      expect(report.tables.map(({ planned, present }) => planned - present)).toEqual(Array(8).fill(0))
+      expect(report.tables.map(({ planned, present }) => planned - present)).toEqual(Array(10).fill(0))
     }
   })
 

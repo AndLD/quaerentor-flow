@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { runInContext } from '@news-bot/kernel'
+import { runInContext } from '@quaerentor/kernel'
 
 export const REQUEST_ID_HEADER = 'x-request-id'
 

@@ -2,21 +2,29 @@ import {
   BOT_STATE,
   type BotConfiguration,
   type CreateBot,
+  insecureFeedsOf,
   PAUSE_REASON,
   type PauseReason,
   type UpdateBot
-} from '@news-bot/contracts'
-import { type Clock, DEFAULT_RUNNER_GROUP, failed, type Result, succeeded } from '@news-bot/kernel'
+} from '@quaerentor/contracts'
+import { type Clock, DEFAULT_RUNNER_GROUP, failed, type Result, succeeded } from '@quaerentor/kernel'
+import { LIMIT, breachedLimit, type Limits } from '../../plans/index.js'
+import { nextRunOf } from '../domain/next-run.js'
 import { FIRST_VERSION, type OwnerDefaults, withOwnerDefaults } from '../domain/bot-version.js'
 import type { BotRepository } from './bot-repository.js'
 import type { BotSchedules, ScheduledBot } from './bot-schedules.js'
-import { BOT_FAILURE, type BotFailure, type BotSummary, type StoredBot } from './stored-bot.js'
+import { BOT_FAILURE, type BotFailure, type BotOverview, type LimitBreach, type StoredBot } from './stored-bot.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** The owner of a request: the signed-in user. */
 export interface BotOwner extends OwnerDefaults {
   readonly id: string
+}
+
+/** The limits of a user's plan, as the bots read them (the plans module's `UserLimits`). */
+export interface BotLimits {
+  limitsOf(userId: string): Promise<Limits>
 }
 
 /** The token of `Bots` among the providers. */
@@ -42,14 +50,47 @@ export class Bots {
     private readonly repository: BotRepository,
     private readonly schedules: BotSchedules,
     private readonly clock: Clock,
-    private readonly newId: () => string
+    private readonly newId: () => string,
+    private readonly limits: BotLimits
   ) {}
 
-  list(owner: BotOwner): Promise<BotSummary[]> {
-    return this.repository.list(owner.id)
+  async list(owner: BotOwner): Promise<BotOverview[]> {
+    const now = this.clock.now()
+    return (await this.repository.list(owner.id)).map(({ times, timeZone, ...summary }) => ({
+      ...summary,
+      nextRunAt: summary.state === BOT_STATE.Active ? nextRunOf(times, timeZone, now) : null
+    }))
   }
 
-  async create(owner: BotOwner, request: CreateBot): Promise<StoredBot> {
+  /** The time of a bot's next scheduled run; none for a paused bot. */
+  nextRunOf(bot: StoredBot): Date | null {
+    return bot.state === BOT_STATE.Active
+      ? nextRunOf(bot.configuration.schedule.times, bot.configuration.timeZone, this.clock.now())
+      : null
+  }
+
+  /** The time of a bot's first scheduled run after a moment; none for a paused or deleted bot. */
+  async nextScheduledRunAfter(userId: string, botId: string, after: Date): Promise<Date | null> {
+    const bot = await this.repository.find(userId, botId)
+    return bot?.state === BOT_STATE.Active
+      ? nextRunOf(bot.configuration.schedule.times, bot.configuration.timeZone, after)
+      : null
+  }
+
+  /** A new bot of the user, refused with the limit it would pass when their plan allows no such bot. */
+  async create(
+    owner: BotOwner,
+    request: CreateBot
+  ): Promise<Result<StoredBot, typeof BOT_FAILURE.InsecureFeed | LimitBreach>> {
+    if (insecureFeedsOf(request.configuration.sources).length > 0) return failed(BOT_FAILURE.InsecureFeed)
+    return this.add(owner, request)
+  }
+
+  private async add(owner: BotOwner, request: CreateBot): Promise<Result<StoredBot, LimitBreach>> {
+    const limits = await this.limits.limitsOf(owner.id)
+    const configuration = withOwnerDefaults(request.configuration, owner)
+    const limit = breachedLimit(configuration, limits, null)
+    if (limit !== null) return failed({ limit })
     const at = this.clock.now()
     const bot: StoredBot = {
       id: this.newId(),
@@ -59,14 +100,32 @@ export class Bots {
       // Only an admin sets another group (record 0002); a user's bot starts in the default one
       runnerGroup: DEFAULT_RUNNER_GROUP,
       version: FIRST_VERSION,
-      configuration: withOwnerDefaults(request.configuration, owner),
+      configuration,
       tokens: [],
       createdAt: at,
       updatedAt: at
     }
-    await this.repository.create(bot)
+    if (!(await this.repository.create(bot, limits.bots))) return failed({ limit: LIMIT.Bots })
     await this.schedules.sync(bot.runnerGroup, bot.id, scheduleOf(bot))
-    return bot
+    return succeeded(bot)
+  }
+
+  /** A copy of a bot of the user under a new name: the same configuration, and none of its tokens, runs or posts; refused as a new bot is. */
+  async duplicate(
+    owner: BotOwner,
+    botId: string,
+    name: string
+  ): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound | LimitBreach>> {
+    const source = await this.read(owner, botId)
+    if (!source.ok) return source
+    // The copy has what its source has, an address over HTTP saved before the rule too
+    return this.add(owner, { name, configuration: source.value.configuration })
+  }
+
+  /** Changes the name of a bot of the user; its version and its configuration stay. */
+  async rename(owner: BotOwner, botId: string, name: string): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound>> {
+    const bot = UUID.test(botId) ? await this.repository.rename(owner.id, botId, name, this.clock.now()) : null
+    return bot === null ? failed(BOT_FAILURE.NotFound) : succeeded(bot)
   }
 
   async read(owner: BotOwner, botId: string): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound>> {
@@ -74,8 +133,21 @@ export class Bots {
     return bot === null ? failed(BOT_FAILURE.NotFound) : succeeded(bot)
   }
 
-  async update(owner: BotOwner, botId: string, request: UpdateBot): Promise<Result<StoredBot, BotFailure>> {
+  async update(
+    owner: BotOwner,
+    botId: string,
+    request: UpdateBot
+  ): Promise<Result<StoredBot, BotFailure | LimitBreach>> {
     if (!UUID.test(botId)) return failed(BOT_FAILURE.NotFound)
+    const current = await this.repository.find(owner.id, botId)
+    if (current === null) return failed(BOT_FAILURE.NotFound)
+    // A bot saved before the rule keeps its addresses over HTTP and is saved as any other; only a new one is refused
+    const kept = new Set(insecureFeedsOf(current.configuration.sources))
+    if (insecureFeedsOf(request.configuration.sources).some((address) => !kept.has(address))) {
+      return failed(BOT_FAILURE.InsecureFeed)
+    }
+    const limit = breachedLimit(request.configuration, await this.limits.limitsOf(owner.id), current.configuration)
+    if (limit !== null) return failed({ limit })
     const saved = await this.repository.saveVersion(owner.id, botId, { ...request, at: this.clock.now() })
     if (typeof saved === 'string') return failed(saved)
     await this.schedules.sync(saved.runnerGroup, botId, scheduleOf(saved))

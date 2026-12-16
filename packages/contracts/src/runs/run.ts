@@ -1,5 +1,7 @@
 import {
+  CANDIDATE_FATE,
   DEFAULT_RUNNER_GROUP,
+  DELIVERY_STATE,
   RUN_STATE,
   RUN_TRIGGER,
   SKIP_REASON,
@@ -8,8 +10,9 @@ import {
   stageQueueName,
   type QueueDefinition,
   type RunStage
-} from '@news-bot/kernel/terms'
+} from '@quaerentor/kernel/terms'
 import { z } from 'zod'
+import { PREVIEW_MESSAGE_KIND } from '../bots/post-preview.js'
 
 const stageSchema = z.object({
   state: z.enum(STAGE_STATE),
@@ -38,6 +41,75 @@ export const runSchema = z.object({
 
 export const runListSchema = z.object({ runs: z.array(runSchema) })
 
+const count = z.number().int()
+
+/** What became of the candidates that the searches of one topic (or one of its parts) found in a run. */
+export const topicBreakdownSchema = z.object({
+  topicId: z.string(),
+  partId: z.string().optional(),
+  /** The name the run's configuration gave the topic, with the part's after it. */
+  name: z.string(),
+  found: count,
+  sameLinks: count,
+  outOfScope: count,
+  excluded: count,
+  /** The selection's answer gave no judgement of them. */
+  unjudged: count,
+  /** Kept by the selection: the same events and the taken ones among them. */
+  kept: count,
+  sameEvents: count,
+  taken: count,
+  /** How many of the excluded ones each excluding group dropped; no group for those a fixed item of the post already shows. */
+  byGroup: z.array(z.object({ group: z.string().optional(), count })),
+  /** How many candidates each source found; one that two sources found counts for both. */
+  bySource: z.array(z.object({ source: z.string(), count }))
+})
+
+/** A candidate that the selection kept, with where the model put it and how important it held it. */
+export const keptCandidateSchema = z.object({
+  title: z.string(),
+  link: z.string(),
+  source: z.string(),
+  publishedAt: z.iso.datetime(),
+  fate: z.enum(CANDIDATE_FATE),
+  /** The name of the topic the model put it in. */
+  topic: z.string().optional(),
+  /** None for a run recorded before the importance was kept. */
+  importance: count.optional()
+})
+
+/** A run's post in one destination: where it stands, and the messages of it that the channel gets. */
+export const runPostSchema = z.object({
+  destinationId: z.string(),
+  channel: z.string(),
+  state: z.enum(DELIVERY_STATE),
+  error: z.string().optional(),
+  messages: z.array(
+    z.object({
+      kind: z.enum(PREVIEW_MESSAGE_KIND),
+      body: z.string(),
+      sent: z.boolean(),
+      /** It got no answer in time: it may have gone out, and is never sent again. */
+      unknown: z.boolean()
+    })
+  ),
+  deliveredAt: z.iso.datetime().optional(),
+  deletedAt: z.iso.datetime().optional()
+})
+
+/** A run with its breakdown and its posts. */
+export const runDetailSchema = z.object({
+  run: runSchema,
+  topics: z.array(topicBreakdownSchema),
+  kept: z.array(keptCandidateSchema),
+  posts: z.array(runPostSchema)
+})
+
+export type TopicBreakdown = z.infer<typeof topicBreakdownSchema>
+export type KeptCandidate = z.infer<typeof keptCandidateSchema>
+export type RunPost = z.infer<typeof runPostSchema>
+export type RunDetail = z.infer<typeof runDetailSchema>
+
 export type Run = z.infer<typeof runSchema>
 export type RunList = z.infer<typeof runListSchema>
 
@@ -46,11 +118,22 @@ export const runJobSchema = z.object({ botId: z.uuid(), trigger: z.enum(RUN_TRIG
 export type RunJob = z.infer<typeof runJobSchema>
 
 /** What a job of the publishing queue does with a run's posts: publish them (the stage), send again what did not go out, or take them down. */
-export const PUBLISHING_ACTION = { Publish: 'publish', Resend: 'resend', TakeDown: 'take-down' } as const
+export const PUBLISHING_ACTION = {
+  Publish: 'publish',
+  Resend: 'resend',
+  TakeDown: 'take-down',
+  /** The service's own sending of the rest of a post that reached a channel only in part, some minutes after the run sent it. */
+  SendRest: 'send-rest'
+} as const
 export type PublishingAction = (typeof PUBLISHING_ACTION)[keyof typeof PUBLISHING_ACTION]
 
 /** A job of a stage's queue: move one run through that stage; a job of the publishing queue may name another action on its posts. */
-export const stageJobSchema = z.object({ runId: z.uuid(), action: z.enum(PUBLISHING_ACTION).optional() })
+export const stageJobSchema = z.object({
+  runId: z.uuid(),
+  action: z.enum(PUBLISHING_ACTION).optional(),
+  /** Which of the later sendings of the rest the job is, from 0. */
+  later: z.int().nonnegative().optional()
+})
 export type StageJob = z.infer<typeof stageJobSchema>
 
 /** The queue of the starts of the runs of a runner group (record 0004). */

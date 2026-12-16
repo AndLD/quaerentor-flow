@@ -1,0 +1,19 @@
+/** The paths, without their language, of the areas that need a signed-in person. */
+export const AREA_PATH = { Cabinet: '/app', Admin: '/admin' } as const
+
+/** The page of the user's own keys of the search and the model (task 12.13). */
+export const KEYS_PATH = '/app/keys'
+
+/** The page of the sessions and of the ways to sign in, without its language (task 12.17); the API brings a person back to it from Google. */
+export const SECURITY_PATH = '/app/settings/security'
+
+/** The page of a person on the waiting list, without its language (task 12.16). */
+export const WAITING_PATH = '/waiting'
+
+export type AreaPath = (typeof AREA_PATH)[keyof typeof AREA_PATH]
+
+/** The page of a person whose account is being deleted, without its language (task 12.18): the only page they have until the data is erased or they keep the account. */
+export const DELETION_PATH = '/deletion'
+
+/** The page of the onboarding, which makes the first bot in a few steps, without its language (task 12.10). */
+export const WELCOME_PATH = '/app/welcome'

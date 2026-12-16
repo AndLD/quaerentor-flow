@@ -1,4 +1,4 @@
-import { type BotConfiguration, FIXED_ITEM_KIND, type FixedItem } from '@news-bot/contracts'
+import { type BotConfiguration, FIXED_ITEM_KIND, type FixedItem } from '@quaerentor/contracts'
 import { FixedItemKind, type FixedItemSettings } from '../../domain/fixed-item.js'
 
 /** The fixed items of a bot's configuration, each with its topic, and each field of an API item with the request it reads. */

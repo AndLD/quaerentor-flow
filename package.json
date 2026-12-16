@@ -1,5 +1,5 @@
 {
-  "name": "news-bot",
+  "name": "quaerentor-flow",
   "version": "0.2.0-dev.2",
   "private": true,
   "scripts": {
@@ -13,11 +13,11 @@
     "lint": "npm run --silent typegen -w apps/web >/dev/null && eslint . && prettier --check . --log-level warn",
     "format": "prettier --write . --log-level warn",
     "test": "npm run test -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present && npm run test:deploy && npm run test:lint-rules",
-    "test:deploy": "node --test \"deploy/*.test.mjs\" \"deploy/service/*.test.mjs\"",
+    "test:deploy": "node --test \"deploy/*.test.mjs\" \"deploy/service/*.test.mjs\" \"deploy/terraform/**/*.test.mjs\"",
     "test:coverage": "npm run test:coverage -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present",
     "e2e": "npm run e2e -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present",
     "generate:api-client": "npm run build -w packages/kernel -w packages/contracts && node apps/web/scripts/generate-api-client.mjs",
-    "migrate:0.1.0": "npm run migrate:0.1.0 -w @news-bot/api --",
+    "migrate:0.1.0": "npm run migrate:0.1.0 -w @quaerentor/api --",
     "stack:up": "docker compose -f deploy/service/compose.yaml up -d --build --wait",
     "stack:down": "docker compose -f deploy/service/compose.yaml down",
     "test:lint-rules": "node --test \"eslint/*.test.mjs\""

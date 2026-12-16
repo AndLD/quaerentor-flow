@@ -6,7 +6,7 @@ import {
   type RunStage,
   type RunState,
   type StageState
-} from '@news-bot/kernel'
+} from '@quaerentor/kernel'
 
 /** One stage of a run as its record keeps it. */
 export interface StageRecord {
@@ -15,6 +15,8 @@ export interface StageRecord {
   readonly error?: string
   readonly startedAt?: string
   readonly finishedAt?: string
+  /** The job of the resend that holds a run in publishing again; only the publishing stage's record has it. */
+  readonly resendJob?: string
 }
 
 export type Stages = Readonly<Record<RunStage, StageRecord>>
@@ -40,17 +42,33 @@ export const NEXT_STAGE: Readonly<Record<RunStage, RunStage | null>> = {
   [STAGE.Publishing]: null
 }
 
-/** The tries of each stage's job on a passing failure, and the first wait, which doubles (record 0004). */
+/**
+ * The waits before the later tries of the writing that failed for a passing reason (I-35): about 10 and 25 minutes after the first failure,
+ * long enough for an overload of the language model to pass.
+ */
+export const WRITING_LATER_WAITS_MS: readonly number[] = [10 * 60_000, 15 * 60_000]
+
+/**
+ * The wait before the next later try of the writing, after `made` of them; none when they are spent or the try would start at or after the
+ * bot's next scheduled run, whose slot it must not take.
+ */
+export function writingLaterWait(made: number, now: Date, nextRun: Date | null): number | undefined {
+  const waitMs = WRITING_LATER_WAITS_MS[made]
+  if (waitMs === undefined || (nextRun !== null && now.getTime() + waitMs >= nextRun.getTime())) return undefined
+  return waitMs
+}
+
+/** The tries of each stage's job on a passing failure, and the first wait, which doubles; the writing names its own waits (record 0004). */
 export const STAGE_RETRY: Readonly<Record<RunStage, RetryPolicy>> = {
   [STAGE.Search]: { attempts: 3, backoffMs: 30_000 },
-  [STAGE.Writing]: { attempts: 3, backoffMs: 10 * 60_000 },
+  [STAGE.Writing]: { attempts: 1 + WRITING_LATER_WAITS_MS.length, backoffMs: 10 * 60_000 },
   [STAGE.Publishing]: { attempts: 4, backoffMs: 5_000 }
 }
 
-/** The states a stage may end a run in: the writing may find nothing to publish, the publishing may reach no destination. */
+/** The states a stage may end a run in: the writing may find nothing to publish or end a preview, the publishing may reach no destination. */
 export const FINAL_STATES: Readonly<Record<RunStage, readonly RunState[]>> = {
   [STAGE.Search]: [],
-  [STAGE.Writing]: [RUN_STATE.Rejected],
+  [STAGE.Writing]: [RUN_STATE.Rejected, RUN_STATE.Previewed],
   [STAGE.Publishing]: [RUN_STATE.Published, RUN_STATE.NotDelivered]
 }
 

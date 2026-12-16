@@ -1,4 +1,4 @@
-import type { PostBlock } from '@news-bot/kernel'
+import { DELIVERY_STATE, type DeliveryState, type PostBlock } from '@quaerentor/kernel'
 import { splitPost } from './split-post.js'
 
 /** The kinds of a post's messages: its media, sent first with no caption, then its text (0.1.0's layout). */
@@ -15,17 +15,7 @@ export interface DeliveryMessage {
   readonly unknown?: true
 }
 
-/** Where a delivery stands. */
-export const DELIVERY_STATE = {
-  Pending: 'pending',
-  Delivered: 'delivered',
-  /** Some of its messages went out, others did not: a resend sends the rest. */
-  Partly: 'partly',
-  /** None went out. */
-  Failed: 'failed',
-  Deleted: 'deleted'
-} as const
-export type DeliveryState = (typeof DELIVERY_STATE)[keyof typeof DELIVERY_STATE]
+export { DELIVERY_STATE, type DeliveryState }
 
 /** The messages of a post: its media first, then its text split by Telegram's limits. */
 export function messagesOf(
@@ -40,6 +30,24 @@ export function messagesOf(
 
 /** Whether a message is still to be sent: it has no id, and did not go out unanswered. */
 export const isUnsent = (message: DeliveryMessage): boolean => message.id === undefined && message.unknown !== true
+
+/** Whether sending stopped at a message that got no answer in time: it may be there, which only a person can see. */
+export function stoppedUnanswered(messages: readonly DeliveryMessage[]): boolean {
+  const first = messages.findIndex(isUnsent)
+  return first > 0 && messages[first - 1]?.unknown === true
+}
+
+/**
+ * Whether the service sends the rest of a delivery itself: something is unsent, it was not taken down, and the channel's last message did
+ * not stay unanswered.
+ */
+export function sendsRestItself(state: DeliveryState, messages: readonly DeliveryMessage[]): boolean {
+  return state !== DELIVERY_STATE.Deleted && messages.some(isUnsent) && !stoppedUnanswered(messages)
+}
+
+/** Whether something of a delivery's post went out, or may have: a delivery that was taken down had gone out. */
+export const wentOut = (state: DeliveryState): boolean =>
+  state !== DELIVERY_STATE.Pending && state !== DELIVERY_STATE.Failed
 
 /** The state of a delivery by its messages. */
 export function deliveryStateOf(messages: readonly DeliveryMessage[]): DeliveryState {

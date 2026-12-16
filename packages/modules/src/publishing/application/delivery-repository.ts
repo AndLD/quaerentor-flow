@@ -8,7 +8,7 @@ export interface Delivery {
   readonly chat: string
   readonly messages: readonly DeliveryMessage[]
   readonly state: DeliveryState
-  readonly error?: string
+  readonly error?: string | undefined
   readonly retentionDays?: number
   readonly deliveredAt?: Date
   readonly deletedAt?: Date

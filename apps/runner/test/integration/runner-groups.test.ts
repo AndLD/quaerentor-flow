@@ -1,10 +1,18 @@
 import type { INestApplicationContext } from '@nestjs/common'
-import { runsQueue, stageQueue } from '@news-bot/contracts'
-import { DEFAULT_RUNNER_GROUP, STAGE, type ConsumeOptions, type Delivery, type QueueDefinition } from '@news-bot/kernel'
-import { BOTS, type Bots } from '@news-bot/modules/bots'
-import { createDatabase, migrateDatabase, type Database } from '@news-bot/modules/database'
-import { BullMqJobQueue } from '@news-bot/modules/queue'
-import { RUNS, type Runs } from '@news-bot/modules/runs'
+import { runsQueue, stageQueue } from '@quaerentor/contracts'
+import {
+  DEFAULT_RUNNER_GROUP,
+  STAGE,
+  type ConsumeOptions,
+  type Delivery,
+  type QueueDefinition
+} from '@quaerentor/kernel'
+import { BOTS, type Bots } from '@quaerentor/modules/bots'
+import { createDatabase, migrateDatabase, type Database } from '@quaerentor/modules/database'
+import { BullMqJobQueue } from '@quaerentor/modules/queue'
+import { RUNS, type Runs } from '@quaerentor/modules/runs'
+import { createdBot } from '../../../../packages/modules/test/support/plans/created-bot.js'
+import { raiseLimits } from '../../../../packages/modules/test/support/plans/raise-limits.js'
 import { ownerConfiguration } from '../../../../packages/modules/test/support/owner-configuration.js'
 import { createRunner } from '../../src/create-runner.js'
 import { testServices } from '../support/services.js'
@@ -14,6 +22,7 @@ import { testServices } from '../support/services.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
+  email: 'ann@example.com',
   language: 'uk',
   timeZone: 'Europe/Kyiv',
   createdAt: new Date(0)
@@ -59,7 +68,7 @@ describe('the runner groups', () => {
 
   /** A bot of Ann's in a group (a group is set by an admin, not by the bot's creation). */
   const botIn = async (runner: INestApplicationContext, runnerGroup: string): Promise<string> => {
-    const { id } = await runner.get<Bots>(BOTS).create(ANN, { name: runnerGroup, configuration: ownerConfiguration })
+    const id = await createdBot(runner.get<Bots>(BOTS), ANN, { name: runnerGroup, configuration: ownerConfiguration })
     await database.bot.update({ where: { id }, data: { runnerGroup } })
     return id
   }
@@ -84,6 +93,7 @@ describe('the runner groups', () => {
     await database.user.create({
       data: { id: ANN.id, language: 'uk', timeZone: 'Europe/Kyiv', createdAt: ANN.createdAt }
     })
+    await raiseLimits(database, ANN.id)
   })
 
   afterAll(async () => {

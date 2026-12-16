@@ -1,0 +1,548 @@
+import { dataExportSchema } from '@quaerentor/contracts'
+import { AccountDeletions } from '../../src/account-data/application/account-deletions.js'
+import { AccountErasure } from '../../src/account-data/application/account-erasure.js'
+import type { ErasureStore } from '../../src/account-data/application/deletion-repository.js'
+import { deletionTokenPlace } from '../../src/account-data/application/deletion-token.js'
+import { PrismaDataExportReader } from '../../src/account-data/infrastructure/prisma-data-export-reader.js'
+import { PrismaDeletionRepository } from '../../src/account-data/infrastructure/prisma-deletion-repository.js'
+import { PrismaErasureStore } from '../../src/account-data/infrastructure/prisma-erasure-store.js'
+import { IDENTITY_REFUSAL, IdentityRefused } from '../../src/accounts/application/identity-provider.js'
+import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
+import { InMemoryJobQueue } from '../../src/queue/index.js'
+import { FakeCipher } from '../support/fake-cipher.js'
+import { createTestDatabase } from './support/test-database.js'
+
+// The export of a user's data and the erasure of an account, against PostgreSQL (task 12.18): what the file holds and never holds, what the
+// erasure deletes of one user in every table and of no one else, and a cancel against an erasure at the same moment.
+
+const at = new Date('2026-12-10T10:00:00Z')
+const ANN = '00000000-0000-4000-8000-0000000000a1'
+const BOB = '00000000-0000-4000-8000-0000000000b2'
+const SECRET = 'THE-SEALED-RECORD-OF-A-SECRET'
+
+/** The ids that tell whose a row is: each of a user's rows is made of its owner's letter. */
+const id = (owner: 'a' | 'b', kind: number, n = 1): string =>
+  `00000000-0000-4000-${owner}${String(kind).padStart(3, '0')}-${String(n).padStart(12, '0')}`
+
+describe('the data of an account', () => {
+  let database: Database
+  let drop: () => Promise<void>
+  const deletions = (): PrismaDeletionRepository => new PrismaDeletionRepository(database)
+
+  beforeAll(async () => {
+    const test = await createTestDatabase('account_data')
+    drop = test.drop
+    await migrateDatabase(test.url)
+    database = createDatabase(test.url)
+  })
+
+  afterAll(async () => {
+    await database.$disconnect()
+    await drop()
+  })
+
+  /** A user with a bot of each state, a run with its candidates, posts and deliveries, keys, and library entries of both kinds. */
+  async function seed(owner: 'a' | 'b', userId: string): Promise<void> {
+    const named = (name: string): string => `${name} of ${owner}`
+    await database.user.create({
+      data: {
+        id: userId,
+        subject: `subject-${owner}`,
+        email: `${owner}@example.com`,
+        name: named('name'),
+        avatarKey: owner === 'a' ? 'avatars/a.jpg' : null,
+        language: 'uk',
+        timeZone: 'Europe/Kyiv',
+        createdAt: at
+      }
+    })
+    await database.userApiKey.create({
+      data: { userId, provider: 'tavily', record: SECRET, hint: '…abcd', keyId: 'key-1', createdAt: at, updatedAt: at }
+    })
+    await database.userLimitOverride.create({ data: { userId, bots: 7, updatedAt: at } })
+    await database.session.create({
+      data: {
+        id: id(owner, 1),
+        secretDigest: `digest-${owner}`,
+        userId,
+        device: 'Firefox',
+        accessToken: SECRET,
+        refreshToken: SECRET,
+        createdAt: at,
+        lastUsedAt: at,
+        expiresAt: at
+      }
+    })
+    await database.dataRequestTest.create({ data: { id: id(owner, 2), userId, sentAt: at } })
+    for (const [n, deletedAt] of [
+      [1, null],
+      [2, at]
+    ] as const) {
+      const botId = id(owner, 3, n)
+      await database.bot.create({
+        data: {
+          id: botId,
+          userId,
+          name: named(`bot ${String(n)}`),
+          state: 'paused',
+          pauseReason: 'user',
+          version: 2,
+          createdAt: at,
+          updatedAt: at,
+          deletedAt
+        }
+      })
+      for (const version of [1, 2]) {
+        await database.botVersion.create({
+          data: { botId, version, configuration: { name: named('configuration') }, createdAt: at }
+        })
+      }
+      await database.botSecret.create({
+        data: {
+          botId,
+          destinationId: 'd1',
+          record: SECRET,
+          hint: '…wxyz',
+          keyId: 'key-1',
+          createdAt: at,
+          updatedAt: at
+        }
+      })
+      await database.requestSecret.create({
+        data: { botId, name: 'api', record: SECRET, hint: '…1234', keyId: 'key-1', createdAt: at, updatedAt: at }
+      })
+      const runId = id(owner, 4, n)
+      // The deleted bot's run never got a window
+      await database.run.create({
+        data: {
+          id: runId,
+          botId,
+          userId,
+          botVersion: 2,
+          trigger: 'scheduled',
+          state: 'published',
+          windowFrom: n === 1 ? at : null,
+          windowTo: n === 1 ? at : null,
+          stages: { search: { state: 'done', attempts: 1 } },
+          createdAt: at,
+          updatedAt: at
+        }
+      })
+      await database.runCandidate.create({
+        data: {
+          runId,
+          position: 0,
+          topicId: 't',
+          query: 'q',
+          title: named('candidate'),
+          link: 'https://example.com/a',
+          source: 'example.com',
+          summary: 's',
+          publishedAt: at,
+          foundBy: ['tavily'],
+          fate: 'taken'
+        }
+      })
+      await database.newsItem.create({
+        data: {
+          id: id(owner, 5, n),
+          botId,
+          runId,
+          title: named('item'),
+          link: 'https://example.com/a',
+          normalizedLink: 'example.com/a',
+          source: 'example.com',
+          summary: 's',
+          publishedAt: at,
+          foundBy: ['tavily'],
+          topicId: 't',
+          importance: 0.5,
+          createdAt: at
+        }
+      })
+      await database.writtenPost.create({
+        data: { runId, destinationId: 'd1', botId, blocks: [{ text: named('post') }], createdAt: at }
+      })
+      await database.runFixedItem.create({
+        data: { runId, itemId: 'rates', botId, reason: named('item'), createdAt: at }
+      })
+      await database.delivery.create({
+        data: {
+          runId,
+          destinationId: 'd1',
+          botId,
+          chat: '@channel',
+          messages: [{ id: 5 }],
+          state: 'delivered',
+          deliveredAt: at,
+          createdAt: at,
+          updatedAt: at
+        }
+      })
+    }
+    for (const [n, visibility, addedBy] of [
+      [1, 'private', userId],
+      [2, 'approved', userId],
+      [3, 'approved', null]
+    ] as const) {
+      await database.libraryEntry.create({
+        data: {
+          id: id(owner, 6, n),
+          kind: 'feed',
+          address: `https://${owner}${String(n)}.example.com/feed`,
+          name: named(`entry ${String(n)}`),
+          visibility,
+          addedBy,
+          createdAt: at,
+          updatedAt: at
+        }
+      })
+      await database.libraryUse.create({ data: { entryId: id(owner, 6, n), botId: id(owner, 3, 1), createdAt: at } })
+    }
+  }
+
+  /** The number of rows each table of the service holds, to see what an erasure changed. */
+  async function counts(): Promise<Record<string, number>> {
+    return {
+      users: await database.user.count(),
+      sessions: await database.session.count(),
+      userApiKeys: await database.userApiKey.count(),
+      limitOverrides: await database.userLimitOverride.count(),
+      bots: await database.bot.count(),
+      botVersions: await database.botVersion.count(),
+      botSecrets: await database.botSecret.count(),
+      requestSecrets: await database.requestSecret.count(),
+      runs: await database.run.count(),
+      runCandidates: await database.runCandidate.count(),
+      newsItems: await database.newsItem.count(),
+      writtenPosts: await database.writtenPost.count(),
+      runFixedItems: await database.runFixedItem.count(),
+      deliveries: await database.delivery.count(),
+      libraryEntries: await database.libraryEntry.count(),
+      libraryUses: await database.libraryUse.count(),
+      dataRequestTests: await database.dataRequestTest.count(),
+      deletions: await database.accountDeletion.count()
+    }
+  }
+
+  const reset = async (): Promise<void> => {
+    await database.libraryEntry.deleteMany()
+    await database.dataRequestTest.deleteMany()
+    await database.run.deleteMany()
+    await database.newsItem.deleteMany()
+    await database.writtenPost.deleteMany()
+    await database.runFixedItem.deleteMany()
+    await database.delivery.deleteMany()
+    await database.bot.deleteMany()
+    await database.user.deleteMany()
+  }
+
+  beforeEach(async () => {
+    await reset()
+    await seed('a', ANN)
+    await seed('b', BOB)
+  })
+
+  describe('the export', () => {
+    it("holds the user's profile, bots with every version, runs with candidates, posts, deliveries and library entries, in the contract's shape", async () => {
+      const data = dataExportSchema.parse(await new PrismaDataExportReader(database).read(ANN, at))
+
+      expect(data.profile).toMatchObject({
+        id: ANN,
+        email: 'a@example.com',
+        hasAvatar: true,
+        limitOverrides: { bots: 7 }
+      })
+      expect(data.bots.map(({ id: botId, deletedAt }) => [botId, deletedAt !== null])).toEqual([
+        [id('a', 3, 1), false],
+        [id('a', 3, 2), true]
+      ])
+      const [bot] = data.bots
+      expect(bot?.versions.map(({ version }) => version)).toEqual([1, 2])
+      expect(bot?.runs).toHaveLength(1)
+      expect(bot?.runs[0]).toMatchObject({
+        trigger: 'scheduled',
+        state: 'published',
+        timeWindow: { from: at.toISOString() }
+      })
+      expect(bot?.runs[0]?.candidates).toHaveLength(1)
+      expect(bot?.newsItems).toHaveLength(1)
+      expect(bot?.posts).toHaveLength(1)
+      expect(bot?.deliveries[0]).toMatchObject({ chat: '@channel', messages: [{ id: 5 }], state: 'delivered' })
+      expect(data.library.map(({ name }) => name)).toEqual(['entry 1 of a', 'entry 2 of a'])
+    })
+
+    it('tells of a key or a token only whose it is, its hint and its date, and holds no record, no token and no other user', async () => {
+      const text = JSON.stringify(await new PrismaDataExportReader(database).read(ANN, at))
+
+      expect(text).toContain('…abcd')
+      expect(text).toContain('…wxyz')
+      expect(text).toContain('…1234')
+      expect(text).not.toContain(SECRET)
+      for (const forbidden of ['"record"', 'keyId', 'key-1', 'accessToken', 'refreshToken', 'digest', 'secretDigest']) {
+        expect(text).not.toContain(forbidden)
+      }
+      // Nothing of the other user: not their id, their email, their words, nor an id of one of their rows
+      for (const other of [BOB, 'b@example.com', 'of b', 'subject-b', '-b0']) expect(text).not.toContain(other)
+    })
+
+    it('is empty of bots for a user who has none, and is read at one moment of the store', async () => {
+      await database.user.create({ data: { id: id('b', 9), language: 'en', timeZone: 'Europe/Kyiv', createdAt: at } })
+
+      const data = dataExportSchema.parse(await new PrismaDataExportReader(database).read(id('b', 9), at))
+
+      expect(data).toMatchObject({
+        bots: [],
+        library: [],
+        apiKeys: [],
+        profile: { hasAvatar: false, limitOverrides: null }
+      })
+    })
+  })
+
+  describe('the deletions', () => {
+    const asked = (
+      userId: string,
+      eraseAt: Date,
+      refreshToken: string | null = null
+    ): Parameters<PrismaDeletionRepository['request']>[0] => ({
+      userId,
+      requestedAt: at,
+      eraseAt,
+      refreshToken
+    })
+
+    it('keep one row for a user, however many ask, and tell the user their time through their record', async () => {
+      const [first, second] = await Promise.all([
+        deletions().request(asked(ANN, new Date('2027-01-09T10:00:00Z'), 'record-1')),
+        deletions().request(asked(ANN, new Date('2027-02-09T10:00:00Z'), 'record-2'))
+      ])
+
+      expect([first.made, second.made].sort()).toEqual([false, true])
+      expect(first.deletion).toEqual(second.deletion)
+      expect(await database.accountDeletion.count()).toBe(1)
+      const users = new PrismaUserRepository(database)
+      const user = await users.change(ANN, { name: 'Ann' })
+      expect(user.eraseAt).toEqual(first.deletion.eraseAt)
+      expect((await users.change(BOB, { name: 'Bob' })).eraseAt).toBeNull()
+    })
+
+    it('list the due ones, the earliest first, and remove one when cancelled', async () => {
+      await deletions().request(asked(ANN, new Date('2027-01-09T10:00:00Z')))
+      await deletions().request(asked(BOB, new Date('2027-01-08T10:00:00Z')))
+
+      expect(await deletions().due(new Date('2027-01-08T12:00:00Z'))).toEqual([BOB])
+      expect(await deletions().due(new Date('2027-01-10T00:00:00Z'))).toEqual([BOB, ANN])
+      // Once its time has come it is not cancelled any more
+      expect(await deletions().cancel(BOB, new Date('2027-01-08T10:00:00Z'))).toBeNull()
+      expect((await deletions().cancel(BOB, at))?.userId).toBe(BOB)
+      expect(await deletions().cancel(BOB, at)).toBeNull()
+      expect(await deletions().due(new Date('2027-01-10T00:00:00Z'))).toEqual([ANN])
+    })
+  })
+
+  describe('the erasure', () => {
+    const due = new Date('2027-01-09T10:00:00Z')
+    const now = new Date('2027-01-20T10:00:00Z')
+
+    it("deletes the user's rows in every table and nothing of another user, leaving a public entry with no name", async () => {
+      await deletions().request({ userId: ANN, requestedAt: at, eraseAt: due, refreshToken: null })
+      const before = await counts()
+
+      expect(await new PrismaErasureStore(database).erase(ANN, now)).toBe(true)
+
+      const after = await counts()
+      expect(after).toEqual({
+        users: 1,
+        sessions: 1,
+        userApiKeys: 1,
+        limitOverrides: 1,
+        bots: 2,
+        botVersions: 4,
+        botSecrets: 2,
+        requestSecrets: 2,
+        runs: 2,
+        runCandidates: 2,
+        newsItems: 2,
+        writtenPosts: 2,
+        runFixedItems: 2,
+        deliveries: 2,
+        // Bob's three entries and the two that are no one's stay (one was Ann's); her private one goes
+        libraryEntries: 5,
+        // Bob's use of each of his three entries
+        libraryUses: 3,
+        dataRequestTests: 1,
+        deletions: 0
+      })
+      expect(before.users).toBe(2)
+      expect(await database.user.findMany({ select: { id: true } })).toEqual([{ id: BOB }])
+      const kept = await database.libraryEntry.findMany({
+        where: { id: { in: [id('a', 6, 1), id('a', 6, 2), id('a', 6, 3)] } },
+        orderBy: { id: 'asc' }
+      })
+      expect(kept.map(({ id: entryId, addedBy }) => [entryId, addedBy])).toEqual([
+        [id('a', 6, 2), null],
+        [id('a', 6, 3), null]
+      ])
+      // Everything left of Bob is whole
+      expect(await database.bot.count({ where: { userId: BOB } })).toBe(2)
+      expect(await database.libraryEntry.count({ where: { addedBy: BOB } })).toBe(2)
+    })
+
+    it('does nothing for an account that is not due, one that has no deletion, and one erased already', async () => {
+      const store = new PrismaErasureStore(database)
+      await deletions().request({ userId: ANN, requestedAt: at, eraseAt: due, refreshToken: null })
+      const before = await counts()
+
+      expect(await store.erase(ANN, new Date('2027-01-01T00:00:00Z'))).toBe(false)
+      expect(await store.erase(BOB, now)).toBe(false)
+      expect(await counts()).toEqual(before)
+
+      expect(await store.erase(ANN, now)).toBe(true)
+      expect(await store.erase(ANN, now)).toBe(false)
+      expect(await store.avatarKeyOf(BOB)).toBeNull()
+      expect(await store.avatarKeyOf(ANN)).toBeNull()
+    })
+
+    it('reads the avatar of a user that is there', async () => {
+      expect(await new PrismaErasureStore(database).avatarKeyOf(ANN)).toBe('avatars/a.jpg')
+    })
+
+    it('is wholly won by the cancel or wholly by the erasure when both come at the same moment', async () => {
+      for (let attempt = 0; attempt < 8; attempt++) {
+        await reset()
+        await seed('a', ANN)
+        await deletions().request({ userId: ANN, requestedAt: at, eraseAt: due, refreshToken: null })
+
+        const [removed, erased] = await Promise.all([
+          deletions().cancel(ANN, at),
+          new PrismaErasureStore(database).erase(ANN, now)
+        ])
+
+        const survives = (await database.user.count({ where: { id: ANN } })) === 1
+        expect([removed !== null, erased]).toEqual(survives ? [true, false] : [false, true])
+        expect(await database.bot.count({ where: { userId: ANN } })).toBe(survives ? 2 : 0)
+        expect(await database.accountDeletion.count()).toBe(0)
+      }
+    })
+
+    it("is finished by the next pass after a stop between the pool's user and the rows, and never twice", async () => {
+      const cipher = new FakeCipher()
+      const done: string[] = []
+      const warnings: string[] = []
+      // The pool's user is deleted at the first pass; at the next one the kept token is refused, which is taken as done
+      let poolHasUser = true
+      const erasureOf = (store: PrismaErasureStore | ErasureStore): AccountErasure =>
+        new AccountErasure(
+          deletions(),
+          store,
+          {
+            cipher,
+            provider: {
+              refresh: (token) =>
+                poolHasUser
+                  ? Promise.resolve({ accessToken: `access-of-${token}`, refreshToken: token })
+                  : Promise.reject(new IdentityRefused(IDENTITY_REFUSAL.Credentials))
+            },
+            own: {
+              deleteIdentity: () => {
+                poolHasUser = false
+                done.push('pool')
+                return Promise.resolve()
+              }
+            }
+          },
+          { delete: (key) => Promise.resolve(void done.push(key)) },
+          new InMemoryJobQueue(),
+          { now: () => now },
+          { warn: (message) => void warnings.push(message) }
+        )
+      await deletions().request({
+        userId: ANN,
+        requestedAt: at,
+        eraseAt: due,
+        refreshToken: cipher.encrypt('refresh-of-ann', deletionTokenPlace(ANN))
+      })
+
+      // The first pass stops before the rows
+      const real = new PrismaErasureStore(database)
+      await erasureOf({
+        avatarKeyOf: (userId) => real.avatarKeyOf(userId),
+        erase: () => Promise.reject(new Error('stopped'))
+      }).eraseDue()
+      expect(await database.user.count({ where: { id: ANN } })).toBe(1)
+      expect(warnings).toHaveLength(1)
+
+      const next = erasureOf(real)
+      await next.eraseDue()
+      await next.eraseDue()
+
+      expect(await database.user.count({ where: { id: ANN } })).toBe(0)
+      expect(await database.user.count({ where: { id: BOB } })).toBe(1)
+      expect(done).toEqual(['pool', 'avatars/a.jpg', 'avatars/a.jpg'])
+      // The refused token of the second pass is written down, with the user's id
+      expect(warnings).toHaveLength(2)
+      expect(warnings[1]).toContain(ANN)
+    })
+
+    it('erases an account now, before its time, as an admin may', async () => {
+      const erasure = new AccountErasure(
+        deletions(),
+        new PrismaErasureStore(database),
+        {
+          cipher: new FakeCipher(),
+          provider: { refresh: () => Promise.reject(new Error('unused')) },
+          own: { deleteIdentity: () => Promise.resolve() }
+        },
+        { delete: () => Promise.resolve() },
+        new InMemoryJobQueue(),
+        { now: () => at },
+        { warn: () => undefined }
+      )
+      await deletions().request({ userId: BOB, requestedAt: at, eraseAt: due, refreshToken: null })
+
+      // No token was kept: the pool's user is left, and written down
+      expect(await erasure.eraseNow(BOB)).toBe(true)
+      expect(await erasure.eraseNow(BOB)).toBe(false)
+      expect(await database.user.count({ where: { id: BOB } })).toBe(0)
+      expect(await database.user.count({ where: { id: ANN } })).toBe(1)
+    })
+
+    it('is asked through the deletion of the account and its cancelling, the bots paused first', async () => {
+      const paused: string[] = []
+      const warnings: string[] = []
+      const cipher = new FakeCipher()
+      const request = new AccountDeletions(
+        deletions(),
+        {
+          list: () => Promise.resolve([{ id: id('a', 3, 1), state: 'active' } as never]),
+          pause: (_owner, botId) => Promise.resolve(void paused.push(botId) as never)
+        },
+        {
+          accessTokenOf: () => Promise.resolve('access'),
+          refreshTokenOf: () => Promise.resolve('refresh-of-ann'),
+          endAll: (userId) =>
+            database.session.deleteMany({ where: { userId } }).then(({ count }) => ({ ended: count, unrevoked: 0 }))
+        },
+        {
+          own: { methodsOf: () => Promise.resolve({ password: false, google: true, authenticator: false }) },
+          provider: { checkPassword: () => Promise.resolve(true), revoke: () => Promise.resolve() },
+          cipher
+        },
+        { now: () => at },
+        { warn: (message) => void warnings.push(message) }
+      )
+      const user = await new PrismaUserRepository(database).change(ANN, {})
+
+      const eraseAt = await request.request({ user, secret: 'secret' }, undefined)
+
+      expect(eraseAt).toEqual(new Date('2027-01-09T10:00:00Z'))
+      expect(paused).toEqual([id('a', 3, 1)])
+      expect(await database.session.count({ where: { userId: ANN } })).toBe(0)
+      expect((await new PrismaUserRepository(database).change(ANN, {})).eraseAt).toEqual(eraseAt)
+      expect(await request.cancel(ANN)).toBe(true)
+      expect((await new PrismaUserRepository(database).change(ANN, {})).eraseAt).toBeNull()
+    })
+  })
+})

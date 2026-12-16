@@ -3,19 +3,22 @@ import type { INestApplication } from '@nestjs/common'
 import {
   apiErrorSchema,
   botSchema,
+  runDetailSchema,
   runListSchema,
   runSchema,
   runsQueue,
   stageQueue,
   type Bot
-} from '@news-bot/contracts'
-import { STAGE, type Clock } from '@news-bot/kernel'
-import { AccessTokenAuthenticator } from '@news-bot/modules/accounts'
-import { BOTS, type Bots } from '@news-bot/modules/bots'
-import type { Database } from '@news-bot/modules/database'
-import { InMemoryJobQueue } from '@news-bot/modules/queue'
-import { RUNS, type Runs } from '@news-bot/modules/runs'
+} from '@quaerentor/contracts'
+import { STAGE, type Clock } from '@quaerentor/kernel'
+import { BOTS, type Bots } from '@quaerentor/modules/bots'
+import type { Database } from '@quaerentor/modules/database'
+import { InMemoryJobQueue } from '@quaerentor/modules/queue'
+import { type CandidateRecord, RUNS, type Runs } from '@quaerentor/modules/runs'
 import { createApp } from '../../src/create-app.js'
+import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
+import { raiseLimits } from '../../../../packages/modules/test/support/plans/raise-limits.js'
+import { signedIn, stubIdentity, type SignedInUser } from '../support/signed-in.js'
 import { testServices } from '../support/services.js'
 import { createTestDatabase } from './support/test-database.js'
 
@@ -25,7 +28,6 @@ const owner = JSON.parse(
     'utf8'
   )
 ) as Record<string, unknown>
-const ANN = { id: '00000000-0000-4000-8000-00000000000a', token: 'a'.repeat(40) }
 const HOUR = 60 * 60 * 1000
 
 describe("the API's runs", () => {
@@ -33,14 +35,22 @@ describe("the API's runs", () => {
   let url: string
   let database: Database
   let drop: () => Promise<void>
+  let ANN: SignedInUser
+  let BOB: SignedInUser
+  const cognito = new CognitoStub()
   let queue: InMemoryJobQueue
   let now = new Date('2026-12-12T10:00:00Z')
   const clock: Clock = { now: () => now }
 
-  async function call(method: string, path: string, body?: unknown): Promise<{ status: number; body: unknown }> {
+  async function call(
+    method: string,
+    path: string,
+    body?: unknown,
+    user: SignedInUser = ANN
+  ): Promise<{ status: number; body: unknown }> {
     const response = await fetch(`${url}/api${path}`, {
       method,
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${ANN.token}` },
+      headers: { 'content-type': 'application/json', cookie: user.cookie },
       ...(body !== undefined && { body: JSON.stringify(body) })
     })
     return { status: response.status, body: await response.json() }
@@ -58,15 +68,18 @@ describe("the API's runs", () => {
     database = test.database
     drop = test.drop
     queue = new InMemoryJobQueue()
-    app = await createApp(
-      { logger: false },
-      testServices({ database, queue, clock, authenticator: new AccessTokenAuthenticator(`${ANN.id}:${ANN.token}`) })
-    )
+    await cognito.start()
+    app = await createApp({ logger: false }, testServices({ database, queue, clock, identity: stubIdentity(cognito) }))
     await app.listen(0)
     url = await app.getUrl()
+    ANN = await signedIn(url, cognito, 'ann@example.com')
+    await raiseLimits(database, ANN.id)
+    BOB = await signedIn(url, cognito, 'bob@example.com')
   })
 
   beforeEach(async () => {
+    await database.delivery.deleteMany()
+    await database.writtenPost.deleteMany()
     await database.run.deleteMany()
     await database.botVersion.deleteMany()
     await database.bot.deleteMany()
@@ -74,6 +87,7 @@ describe("the API's runs", () => {
 
   afterAll(async () => {
     await app.close()
+    await cognito.stop()
     await drop()
   })
 
@@ -105,6 +119,25 @@ describe("the API's runs", () => {
     expect(runs.map((run) => run.state).sort()).toEqual([...Array<string>(5).fill('published'), 'skipped', 'skipped'])
   })
 
+  it("previews only the caller's own bot, counting it against the runs of 24 hours", async () => {
+    const bot = await createBot()
+
+    const foreign = await call('POST', `/bots/${bot.id}/runs/preview`, undefined, BOB)
+    const preview = runSchema.parse((await call('POST', `/bots/${bot.id}/runs/preview`)).body)
+    const running = await call('POST', `/bots/${bot.id}/runs/preview`)
+    await finishRuns()
+    for (let count = 0; count < 4; count += 1) {
+      await call('POST', `/bots/${bot.id}/runs/preview`)
+      await finishRuns()
+    }
+    const sixth = await call('POST', `/bots/${bot.id}/runs`)
+
+    expect([foreign.status, apiErrorSchema.parse(foreign.body).code]).toEqual([404, 'not_found'])
+    expect(preview).toMatchObject({ botId: bot.id, trigger: 'preview', state: 'queued' })
+    expect([running.status, apiErrorSchema.parse(running.body).code]).toEqual([409, 'run_in_progress'])
+    expect([sixth.status, apiErrorSchema.parse(sixth.body).code]).toEqual([429, 'run_limit'])
+  })
+
   it('starts one run when a schedule ticks while its user runs the bot', async () => {
     const bot = await createBot()
 
@@ -118,6 +151,89 @@ describe("the API's runs", () => {
     expect(await database.run.count({ where: { botId: bot.id, state: 'skipped', skipReason: 'running' } })).toBe(2)
     expect([200, 409]).toContain(answer.status)
   })
+
+  it("answers a run's breakdown and posts to its bot's user alone", async () => {
+    const bot = await createBot()
+    const other = await createBot()
+    const run = runSchema.parse((await call('POST', `/bots/${bot.id}/runs`)).body)
+    await judgedCandidates(run.id)
+    await database.writtenPost.create({
+      data: {
+        runId: run.id,
+        destinationId: 'main',
+        botId: bot.id,
+        blocks: [{ kind: 'lines', lines: ['<b>News</b>'] }],
+        createdAt: now
+      }
+    })
+    await database.delivery.create({
+      data: {
+        runId: run.id,
+        destinationId: 'main',
+        botId: bot.id,
+        chat: '@owner_channel',
+        messages: [{ kind: 'text', body: '<b>News</b>', id: 7 }],
+        state: 'delivered',
+        deliveredAt: now,
+        createdAt: now,
+        updatedAt: now
+      }
+    })
+    const path = `/bots/${bot.id}/runs/${run.id}`
+
+    const detail = runDetailSchema.parse((await call('GET', path)).body)
+
+    expect(detail.run.id).toBe(run.id)
+    expect(detail.topics).toEqual([
+      expect.objectContaining({
+        found: 2,
+        excluded: 1,
+        taken: 1,
+        byGroup: [{ group: 'war', count: 1 }],
+        bySource: [{ source: 'tavily', count: 2 }]
+      })
+    ])
+    expect(detail.kept).toEqual([expect.objectContaining({ title: 'Kept', importance: 4, fate: 'taken' })])
+    expect(detail.posts).toEqual([
+      expect.objectContaining({
+        destinationId: 'main',
+        channel: '@owner_channel',
+        state: 'delivered',
+        messages: [{ kind: 'text', body: '<b>News</b>', sent: true, unknown: false }]
+      })
+    ])
+    for (const [method, asked, user] of [
+      ['GET', path, BOB],
+      ['POST', `${path}/take-down`, BOB],
+      ['POST', `${path}/resend`, BOB],
+      ['GET', `/bots/${other.id}/runs/${run.id}`, ANN],
+      ['GET', `/bots/${bot.id}/runs/not-a-run`, ANN],
+      ['POST', `/bots/${bot.id}/runs/not-a-run/take-down`, ANN]
+    ] as const) {
+      expect([method, asked, (await call(method, asked, undefined, user)).status]).toEqual([method, asked, 404])
+    }
+  })
+
+  /** A run's candidates as its search records them and its writing judges them: one taken and one excluded. */
+  async function judgedCandidates(runId: string): Promise<void> {
+    const runs = app.get<Runs>(RUNS)
+    const found = (title: string): CandidateRecord => ({
+      topicId: 'economy',
+      query: 'economy',
+      title,
+      link: `https://a.example/${title}`,
+      source: 'a.example',
+      summary: '',
+      publishedAt: now,
+      foundBy: ['tavily'],
+      fate: 'found'
+    })
+    await runs.recordCandidates(runId, [found('Kept'), found('Off')])
+    await runs.judgeCandidates(runId, [
+      { position: 0, fate: 'taken', importance: 4, keptIn: { topicId: 'economy' } },
+      { position: 1, fate: 'excluded', excludedGroup: 'war' }
+    ])
+  }
 
   it('pauses a bot, which then neither runs nor keeps its schedule, and resumes it', async () => {
     const bot = await createBot()

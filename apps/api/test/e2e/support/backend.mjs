@@ -1,0 +1,204 @@
+// The backend of the web's end-to-end specs (record 0007): the API as it is built, with a PostgreSQL and a Redis in containers and a stub of
+// Cognito in place of the user pool and a stub of an S3-compatible bucket in place of the storage of the avatars. Playwright starts it as a web server and stops it with SIGTERM, which stops all it started.
+//
+//   node apps/api/test/e2e/support/backend.mjs
+//
+// A runner, as it is built, runs the bots that a spec moves into its group, with the outside services stubbed (run-services.mjs); a bot of the
+// default group stays queued, so no spec asks a real service for anything.
+//
+// Needs the builds of the API and of the runner (`dist/main.js` of each) and Docker. The stubs are the ones of the API's own tests, run as they are by Node's type stripping.
+import { spawn } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
+import { createServer } from 'node:http'
+import { fileURLToPath } from 'node:url'
+import { createDatabase } from '@quaerentor/modules/database'
+import { generateSecretKeyPair } from '@quaerentor/modules/secrets'
+import { PostgreSqlContainer } from '@testcontainers/postgresql'
+import { RedisContainer } from '@testcontainers/redis'
+import { CognitoIdentityProviderClient } from '@aws-sdk/client-cognito-identity-provider'
+import { preSignUpWith } from '../../../../../deploy/terraform/identity/pre-sign-up/index.mjs'
+import { CognitoStub } from '../../../../../packages/modules/test/support/accounts/cognito-stub.ts'
+import { RunServices } from './run-services.mjs'
+import { S3Stub } from '../../../../../packages/modules/test/support/accounts/s3-stub.ts'
+
+const API_PORT = process.env.E2E_API_PORT ?? '3101'
+const COGNITO_PORT = Number(process.env.E2E_COGNITO_PORT ?? '3103')
+const FILES_PORT = Number(process.env.E2E_FILES_PORT ?? '3104')
+// The address the browser opens the site at, which a sign-in with Google comes back to
+const SITE_URL = process.env.E2E_SITE_URL ?? 'http://localhost:3100'
+const ADMIN_PORT = Number(process.env.E2E_ADMIN_PORT ?? '3105')
+const RUNNER_HEALTH_PORT = process.env.E2E_RUNNER_HEALTH_PORT ?? '3106'
+/** The runner group that the specs' runner takes; a bot is in the default one until a spec moves it. */
+const RUNNER_GROUP = 'web-e2e'
+const POSTGRES_IMAGE = 'docker.io/library/postgres:17-alpine'
+const REDIS_IMAGE = 'docker.io/library/redis:8-alpine'
+const API_ENTRY = fileURLToPath(new URL('../../../dist/main.js', import.meta.url))
+// The outside API of the specs' data requests (local-data-api.mjs): loaded into the API's process of the specs only
+const LOCAL_DATA_API = new URL('./local-data-api.mjs', import.meta.url).href
+const RUNNER_ENTRY = fileURLToPath(new URL('../../../../runner/dist/main.js', import.meta.url))
+
+const stoppers = []
+let stopping = false
+
+async function stop(code) {
+  if (stopping) return
+  stopping = true
+  for (const stopOne of stoppers.reverse()) await stopOne().catch(() => undefined)
+  process.exit(code)
+}
+
+/** Starts a built process, stopped with the backend; its ending by itself is a failure of the specs, not a stop. */
+function start(entry, env, options = []) {
+  const child = spawn(process.execPath, [...options, entry], {
+    stdio: 'inherit',
+    env: { PATH: process.env.PATH, ...env }
+  })
+  stoppers.push(
+    () =>
+      new Promise((resolve) => {
+        child.once('exit', resolve)
+        child.kill('SIGTERM')
+      })
+  )
+  child.once('exit', (code) => {
+    if (!stopping) void stop(code ?? 1)
+  })
+}
+
+/** Waits until the API answers that it is ready: it has migrated the store then, which the runner needs. */
+async function apiIsReady() {
+  while (!stopping) {
+    const ready = await fetch(`http://127.0.0.1:${API_PORT}/api/ready`).then(
+      ({ ok }) => ok,
+      () => false
+    )
+    if (ready) return
+    await new Promise((resolve) => setTimeout(resolve, 200))
+  }
+}
+
+process.on('SIGTERM', () => void stop(0))
+process.on('SIGINT', () => void stop(0))
+
+try {
+  const cognito = await new CognitoStub().start(COGNITO_PORT)
+  stoppers.push(() => cognito.stop())
+  // The pool's own pages with the stub of Google, and the pool's real pre-sign-up trigger, which links the accounts of one email
+  cognito.callbackUrls.push(`${SITE_URL}/api/session/google/callback`)
+  cognito.preSignUp = preSignUpWith(
+    new CognitoIdentityProviderClient({
+      region: 'eu-central-1',
+      endpoint: cognito.url,
+      credentials: { accessKeyId: 'stub', secretAccessKey: 'stub' }
+    })
+  )
+  const files = await new S3Stub().start(FILES_PORT)
+  stoppers.push(() => files.stop())
+  const services = await new RunServices().start()
+  stoppers.push(() => services.stop())
+  const secrets = generateSecretKeyPair('web-e2e')
+  const postgres = await new PostgreSqlContainer(POSTGRES_IMAGE).start()
+  stoppers.push(() => postgres.stop())
+  const redis = await new RedisContainer(REDIS_IMAGE).start()
+  stoppers.push(() => redis.stop())
+
+  const database = postgres.getConnectionUri()
+
+  // What an admin does in the admin area to come (13.x): the specs ask here to raise the bots of an account, or to move an account onto the
+  // waiting list and approve it (13.9), as that area will. The switches of the sign-up are left alone: they would close it to every spec. They
+  // also ask here to move a bot into the group of the specs' runner, and which texts the bot of a token has sent
+  const db = createDatabase(database)
+  stoppers.push(() => db.$disconnect())
+  const admin = createServer((request, response) => {
+    const query = new URL(request.url ?? '/', 'http://localhost').searchParams
+    const token = query.get('sentBy')
+    if (token !== null) {
+      response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(services.textsOf(token)))
+      return
+    }
+    const deleter = query.get('deletedBy')
+    if (deleter !== null) {
+      response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(services.deletedBy(deleter)))
+      return
+    }
+    const raise = async () => {
+      const moved = query.get('runBot')
+      if (moved !== null) {
+        await db.bot.update({ where: { id: moved }, data: { runnerGroup: RUNNER_GROUP } })
+        return
+      }
+      const waiting = query.get('waitlist')
+      const approved = query.get('approve')
+      if (waiting !== null || approved !== null) {
+        const { count } = await db.user.updateMany({
+          where: { email: waiting ?? approved },
+          data: { access: waiting === null ? 'active' : 'waiting' }
+        })
+        if (count === 0) throw new Error('No such account')
+        return
+      }
+      const itemsOf = query.get('allowItemOf')
+      const user = await db.user.findFirstOrThrow({ where: { email: itemsOf ?? query.get('raiseBotsOf') } })
+      // The Free plan has no fixed item: the specs of their editor get one
+      const limit = itemsOf === null ? { bots: 100 } : { fixedItemsPerBot: 1 }
+      const data = { ...limit, updatedAt: new Date() }
+      await db.userLimitOverride.upsert({
+        where: { userId: user.id },
+        create: { userId: user.id, ...data },
+        update: data
+      })
+    }
+    raise().then(
+      () => response.writeHead(204).end(),
+      () => response.writeHead(404).end()
+    )
+  })
+  await new Promise((resolve) => admin.listen(ADMIN_PORT, '127.0.0.1', resolve))
+  stoppers.push(() => new Promise((resolve) => admin.close(resolve)))
+  start(
+    API_ENTRY,
+    {
+      API_PORT,
+      DATABASE_URL: database,
+      DIRECT_DATABASE_URL: database,
+      REDIS_URL: redis.getConnectionUrl(),
+      COGNITO_USER_POOL_ID: cognito.userPoolId,
+      COGNITO_CLIENT_ID: cognito.clientId,
+      COGNITO_CLIENT_SECRET: cognito.clientSecret,
+      COGNITO_ENDPOINT: cognito.url,
+      COGNITO_DOMAIN: cognito.url,
+      SITE_URL,
+      FILES_ENDPOINT: files.url,
+      FILES_REGION: files.region,
+      FILES_BUCKET: files.bucket,
+      FILES_ACCESS_KEY_ID: files.accessKeyId,
+      FILES_SECRET_ACCESS_KEY: files.secretAccessKey,
+      SECRETS_PUBLIC_KEY: secrets.publicKey,
+      TELEGRAM_API_URL: services.url,
+      TAVILY_API_URL: services.url,
+      GEMINI_API_URL: services.url,
+      // A key of this run only: the sessions of one run are never read by another
+      SESSIONS_KEY: randomBytes(32).toString('base64url'),
+      LOG_LEVEL: 'warn'
+    },
+    ['--import', LOCAL_DATA_API]
+  )
+  await apiIsReady()
+  start(RUNNER_ENTRY, {
+    DATABASE_URL: database,
+    REDIS_URL: redis.getConnectionUrl(),
+    RUNNER_GROUP,
+    RUNNER_HEALTH_PORT,
+    SECRETS_PUBLIC_KEY: secrets.publicKey,
+    SECRETS_PRIVATE_KEYS: secrets.privateKey,
+    TAVILY_API_URL: services.url,
+    GEMINI_API_URL: services.url,
+    TELEGRAM_API_URL: services.url,
+    // A spec has Telegram leave a message unanswered, and the one publishing queue waits meanwhile
+    TELEGRAM_TIMEOUT_MS: '2000',
+    LOG_LEVEL: 'warn'
+  })
+} catch (error) {
+  process.stderr.write(`The backend of the specs could not start: ${String(error)}\n`)
+  await stop(1)
+}

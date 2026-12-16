@@ -324,3 +324,351 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-12 19:00 — decision D0: no escalation stop before step 6
 - **Own analysis:** step 5 used more than twice its estimate of the week, which stops a flow for the owner (the procedure run-flow, step 7); the owner, told at the stop of 14:02 that steps run over and that the week would pass 90%, named steps 5 and 6; step 6, a cut, took 1% of the week in step 3, so the week ends near 98%
 - **Choice:** run step 6, then stop as the owner said · **Decided by:** the owner's instruction
+
+### 2026-12-12 20:25 — step 6 started
+- **Executor:** session, the card proposed when the app refused a start from an automated turn (the command line is not signed in), started by the owner · **Worker:** local_e460e199-3275-4526-97e6-8b487c9da114 · **Model:** Sonnet 5.5 · **Estimate:** 1 SP, 0.7%
+
+### 2026-12-12 20:25 — step 6 ended: done
+- **Usage after:** 5-hour 39% (resets 2026-12-12T21:39:59Z) · weekly 99% (resets 2026-12-15T06:59:59Z); the week went from 97% to 99% over the close of phase 11 and the cut
+- **Report:** `develop` (with #257 and #260) merged into `release/0.2.0`, the version `0.2.0-dev.2` and its [migration note](https://github.com/AndLD/quaerentor-flow/blob/0.2.0-dev.2/docs/migrations/0.2.0-dev.2.md) at fa5f372; #235 updated and left open
+
+### 2026-12-12 20:25 — decision D1: the cut of `0.2.0-dev.2`
+- **Own list, written before the note:** bots on the service (11.1–11.6), runner groups, the migration script of 0.1.0 with its dry run, `packages/bot` frozen, guarded data requests, the library, the bot's time zone, Node.js 24.7 (I-39), the image's name (I-40), the repository's new name, the new settings (`API_ACCESS_TOKENS`, the runs' limits, the keys of record 0008), the database's migrations
+- **Note reviewed:** read in full: it covers the list; required actions: none on the VM, Node.js 24.7 and `npm run build -w packages/bot` on a machine; no TODO; the known gaps I-42 and I-43 are not named, both planned for `0.2.0-dev.3`
+- **Checks seen:** #235 at fa5f372, 16 green
+- **Choice:** tag `0.2.0-dev.2` (annotated, no `v`) at fa5f372; #235 stays open, nothing merged into `main` · **Decided by:** orchestrator
+
+### 2026-12-12 20:25 — stop: the owner's end of steps 5 and 6
+- **Digest:** done: steps 5 and 6, phase 11 closed (#260), `0.2.0-dev.2` tagged; decided alone since the 14:02 stop: D2 the model split of step 5, D2 the deviations and recommendations of step 5, D2 I-43 and step 8b, D1 the worker's choices, D1 the cut (review later); usage 5-hour 39%, weekly 99% (resets 2026-12-15T07:00Z); for the owner: the update-branches workflow's merge commits block pull requests until a commit of one's own (`AUTO_MERGE_TOKEN` or the rule), and `harness branch update --previous origin/…` doubling the prefix; next: after the weekly reset, step 7 (phase 12's first half), which stops for the owner's sign-up (12.2)
+
+### 2026-12-15 13:06 — running
+- **Session:** the orchestrator of steps 1 to 6, at the owner's "Continue flow 2" · **Mode:** seamless · **Steps:** from 7 on · **Usage:** 5-hour 9% (resets 2026-12-15T15:50:00Z) · weekly 2% (resets 2026-12-22T07:00:00Z); orchestrator context 13%
+- **From the owner since the stop:** the secret `AUTO_MERGE_TOKEN` is set (step 7's worker watches whether a waiting pull request now merges with no push, the check of I-31); the command line is signed in, so the fallback `cli` works; the doubled prefix of `harness branch update` is AndLD/harness-framework#274
+
+### 2026-12-15 13:06 — decision D2: step 7 is split into 7 and 7b
+- **Options:** run step 7 whole (33 SP), as the gate allows; split it at the owner's sign-up; split it in three
+- **Own analysis:** the gate says GO by the table (71.3% of a 5-hour window with the safety factor), but step 5 used 77% of one for 19 SP, about 4% a point, so 33 SP would take about 130%; 12.2 needs the owner's sign-up, for which the owner applies the pool's Terraform (record 0006), so the step stops there in any case
+- **Choice:** step 7 is `12.1`, `12.2`, `12.3` (13 SP, 3.3%) and stops for the sign-up; step 7b is `12.4`, `12.5`, `12.12`, `12.16`, `12.17`, `12.18` (20 SP, 5%), and step 8 needs it · **Decided by:** orchestrator (review later)
+
+### 2026-12-15 13:06 — step 7 started
+- **Executor:** session · **Worker:** local_8ebd0b56-262a-4677-a67f-d3940db2656d · **Account:** account 1 · **Model:** Opus 5.5, with Sonnet 5.5 subagents for the C2 tasks · **Permissions:** auto · **Estimate:** 13 SP, 3.3% (gate GO); cold start; the prompt of `harness flow prompt 2 7` with the orchestrator's notes: Node 24, the model split, 12.1 removes `API_ACCESS_TOKENS`, nothing applied in AWS, a guide for the owner's apply and sign-up, AndLD/harness-framework#273 and #274, the check of I-31
+- **Usage before:** 5-hour 9% (resets 2026-12-15T15:50:00Z) · weekly 2% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-15 14:27 — step 7 ended: partial
+- **Usage after:** 5-hour 74% (resets 2026-12-15T15:50:00Z) · weekly 10% (resets 2026-12-22T07:00:00Z) · **Used:** 5-hour +65% against 23.4%, weekly +8% against 3.3%, over twice the estimate (the orchestrator's own use is in it); worker context 47%
+- **Report:** 12.1 (#262), 12.2 (#264) and 12.3 (#265, after the report) merged; the owner's sign-up of 12.2 prepared in [the guide](../../operations/identity.md) and open. Nothing applied in AWS. Deviations: the terms are accepted at sign-up but their version is not stored (14.5 does it); photos are refused until a bucket exists; not checked: a plan against AWS, the state in Oracle's bucket, Oracle as the photos' store. The new CI job `infrastructure` checks the pool's code with Terraform and OpenTofu. I-31 was not observed
+
+### 2026-12-15 14:27 — decision D1: the worker's choices in 12.1 and 12.2
+- **Options:** for each, as built or changed: a password of 10 characters with no required kinds; a sign-up that says when the email has an account; the function that writes the code emails in the user's language inside 12.1
+- **Own analysis** (the worker's recommendations were seen first, in the note of its end): length over kinds is the usual advice today; the sign-up tells a stranger that an email has an account, which Cognito does by default, and hiding it would leave a returning user without an answer; the emails' language is a promise of 12.2, and the function is part of the pool
+- **Choice:** all three as built · **Decided by:** orchestrator
+
+### 2026-12-15 14:27 — decision D3: the API's sign-in is a session cookie, not a bearer token
+- **Options:** the cookie alone; the cookie and a bearer token
+- **Own analysis:** record 0005, accepted by the owner, says that the browser never holds Cognito's tokens and gets a session cookie; the bearer tokens were the stopgap of 11.1, which no released version has
+- **Choice:** the cookie alone, as built; this entry is the approval of the contract's change (#262) · **Decided by:** orchestrator (review later)
+
+### 2026-12-15 14:27 — decision D2: the worker's recommendations of step 7
+- **Choice:** taken into the tasks they belong to: the password asked before an email change and the other sessions ended after a password change or reset (12.17); the scope that Google's sign-ins need (12.12); the photos' bucket made by Terraform and tried once (16.1); the owner's sign-up before the migration (16.5). No size changes · **Decided by:** orchestrator (review later)
+
+### 2026-12-15 14:27 — stop: the owner's sign-up against the real user pool (12.2)
+- **Digest:** done: 12.1, 12.2 and 12.3 merged; decided alone: D2 the split of step 7, D3 the session cookie, D2 the recommendations taken into 12.12, 12.17, 16.1 and 16.5, D1 the worker's choices (review later); usage 5-hour 74%, weekly 10%; for the owner: [the guide](../../operations/identity.md), sections 1 to 6, then the result to the orchestrator; to know: steps 4, 5 and 7 each used more than twice their estimate of the week (about 0.6% a point), so the 173 points of tasks left take more than one week; next: the result into `12.2.log.md`, then step 7b after the 5-hour reset of 15:50Z
+
+### 2026-12-15 16:40 — step 7 ended: done
+- **Report:** the owner's sign-up against the real user pool passed ([the log of 12.2](../phases/phase-12-accounts-and-cabinet/12.2.log.md)): the pool `quaerentor-development` applied by a plan the owner confirmed, its state in Oracle's bucket; before it the pool and its tag took the product's name at the owner's word (#267). I-31 done: #267 fell behind `develop`, the workflow updated it with `AUTO_MERGE_TOKEN`, and it merged with no push
+- **Usage after:** 5-hour 86% (resets 2026-12-15T15:50:00Z) · weekly 12% (resets 2026-12-22T07:00:00Z); orchestrator context 23%
+
+### 2026-12-15 16:40 — decision D0: the failed end-to-end check of #266
+- **Choice:** rerun once, and passed: `controlled-clock.test.ts` of `packages/bot` found the process killed (no exit code) on a pull request that changes only documents; an issue if it comes back · **Decided by:** orchestrator
+
+### 2026-12-15 16:40 — stop: usage
+- **Digest:** done: step 7; next: step 7b, by the gate WAIT until the 5-hour reset of 2026-12-15T15:50:00Z (17:50 Kyiv time), then a fresh worker; usage 5-hour 86%, weekly 12%; nothing waits for the owner
+
+### 2026-12-15 16:49 — decision D2: the email sender becomes task 16.7
+- **Options:** a task of its own in phase 16; a part of 15.5 or 16.2; after the release
+- **Own analysis:** record 0005 moves the pool's emails from Cognito's sender (50 a day) to Amazon SES once the domain is verified, but no task verified the domain in SES, asked for the production access or moved the pool; 15.5 sends only the service's own emails, before the domain exists
+- **Choice:** 16.7 (C2, 3 SP) after 16.2 and before 16.5; a late or refused access does not hold the release; step 15 is 23 SP, 5.8% · **Decided by:** owner
+
+### 2026-12-15 17:53 — running
+- **Session:** the same orchestrator, after the 5-hour reset · **Mode:** seamless · **Steps:** from 7b on · **Usage:** 5-hour 0% (resets 2026-12-15T20:50:00Z) · weekly 13% (resets 2026-12-22T07:00:00Z); orchestrator context 29%
+- **Since the stop:** the owner asked for the product's name in the containers, the titles and the packages' scope (#270, #271, off-plan)
+
+### 2026-12-15 17:53 — decision D0: step 7b: the app starts no session on a turn that a timer began, so the cli executor runs it
+- **Choice:** the fallback of the procedure, in a worktree of its own; the next step goes back to a session · **Decided by:** orchestrator
+
+### 2026-12-15 17:53 — step 7b started
+- **Executor:** cli, the fallback of session: the app starts no session on a turn that a timer began · **Worker:** d9ffcaff-7157-4455-bd7b-790a0bd8eb30 · **Account:** account 1 · **Model:** Opus 5.5, with Sonnet 5.5 subagents for the C2 tasks · **Permissions:** auto · **Estimate:** 20 SP, 5% (gate GO); cold start; the prompt of `harness flow prompt 2 7b` with the orchestrator's notes: the new package names, the model split, nothing planned or applied in a cloud, a change that would replace the pool is a decision, the owner's Google client stays open, no new task above 75% of the 5-hour window
+- **Usage before:** 5-hour 0% (resets 2026-12-15T20:50:00Z) · weekly 13% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-15 19:17 — decision D0: step 7b's worker was cut by a refusal of the subscription, and is continued once
+- **Options:** continue the same worker; a fresh worker; wait for the reset
+- **Own analysis:** the worker ended at 19:04 with a 403 of the subscription (a payment past due, by its text); a trial call at 19:16 was answered, all its work was pushed, and its cache was still warm. The gate said WAIT for the whole step, at 61% of the 5-hour window, but the two open pull requests (#275, #276) needed only fixes of the module boundaries
+- **Choice:** the same worker finishes those two, and starts no new task · **Decided by:** orchestrator
+
+### 2026-12-15 19:37 — step 7b ended: partial
+- **Report:** 12.4 (#272), 12.5 (#274), 12.16 (#276) and 12.12 (#275) merged; 12.17 and 12.18 open. Nothing planned or applied in AWS. Deviations: the email of an approval from the waiting list is only logged until 15.5; the check with the real Google and the plan of the real pool are open, for the owner. The next apply adds the pre-sign-up trigger and changes the pool in place, with no replacement, by the code
+- **Usage after:** 5-hour 67% (resets 2026-12-15T20:50:00Z) · weekly 22% (resets 2026-12-22T07:00:00Z) · **Used:** 5-hour +67% and weekly +9% for 12 of the 20 SP (the orchestrator's own use is in it); no sample until the step's real end; worker context about 384,000 tokens
+
+### 2026-12-15 19:38 — decision D2: 12.17 starts past the usage gate
+- **Choice:** the owner asked to go on with 12.17 as soon as 12.12 and 12.16 are merged, without waiting for the reset of 22:50; 12.18 waits for it · **Decided by:** owner
+
+### 2026-12-15 19:38 — decision D2: a person who signed in with Google first, then signs up with a password
+- **Options:** refuse the sign-up (409, the email is taken), and let the person add a password in 12.17; delete and link again, with the user's record re-keyed
+- **Own analysis** (the worker's report was seen first): re-keying moves the identity under a user's data for a rare case; 12.17 builds the page of the sign-in methods anyway
+- **Choice:** refused, as built; 12.17 adds the password to the same account and never unlinks the last method · **Decided by:** orchestrator (review later)
+
+### 2026-12-15 19:38 — decision D1: the worker's choices in 12.4, 12.5, 12.12 and 12.16
+- **Choice:** all as built: an unconfirmed password sign-up of an email that Google proves is deleted, and the Google account is made; the accounts made before the plans keep 5 runs a day and their bots; the sign-up is open by default in development until 13.9; a new bot starts with one topic, 09:00, Google News and no channel until 12.6 to 12.8 · **Decided by:** orchestrator
+
+### 2026-12-15 19:38 — decision D2: the worker's recommendations of step 7b so far
+- **Choice:** the errors logged for a redirected visitor become I-44, in step 8b (now 8 SP, 2%) and `0.2.0-dev.3`; one plan of the pool for the owner after 12.17, not one before it and one after, since the development pool holds only the owner's account; the updater skipped #272 as designed (it was a draft until 16:10Z and the updater ran at 16:00Z), so nothing changes; the `admin-bot` test of `packages/bot` that timed out once is noted, an issue if it comes back · **Decided by:** orchestrator (review later)
+
+### 2026-12-15 19:38 — step 7b started
+- **Executor:** cli, the fallback of session: the turn came from a worker's end, and the same worker goes on · **Worker:** d9ffcaff-7157-4455-bd7b-790a0bd8eb30 · **Account:** account 1 · **Model:** Opus 5.5 · **Permissions:** auto · **Estimate:** 12.17 alone, 5 SP, 1.3%; by the real use of this step about 25% of a 5-hour window; warm start
+- **Usage before:** 5-hour 67% (resets 2026-12-15T20:50:00Z) · weekly 22% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-15 19:56 — step 7b ended: blocked
+- **Report:** 12.17 is part done in #277 (the sessions listed and ended, the effect of a password change and a reset on them, the password asked before an email change); the Mac's disk filled up, and Docker's store answered with errors, so no test ran. Open: the authenticator app, the sign-in methods, the security page, and 12.18
+- **Usage after:** 5-hour 87% (resets 2026-12-15T20:50:00Z) · weekly 24% (resets 2026-12-22T07:00:00Z); worker context 47%
+
+### 2026-12-15 20:55 — decision D2: the disk is cleared before the flow goes on
+- **Choice:** the owner named what to delete (caches, worktrees and Docker resources of other projects), and the orchestrator deleted that: 46 GB free, Docker answers again, the volumes of the service are kept · **Decided by:** owner
+
+### 2026-12-15 23:13 — running
+- **Session:** the same orchestrator, at the owner's "Continue flow 2" · **Mode:** seamless · **Steps:** from 7b on · **Usage:** 5-hour 0% · weekly 25% (resets 2026-12-22T07:00:00Z); orchestrator context 20%
+- **From the owner:** the orchestration is not handed to another session; at the context limit this session logs its state and goes on
+
+### 2026-12-15 23:13 — decision D2: how Google is unlinked from an account (12.17)
+- **Options:** an AWS key for the API with the one admin call that unlinks; a trigger of the pool that does it; the service holds the unlinking itself and refuses the sign-in; leave it to phase 13
+- **Own analysis** (the worker's report was seen first; it recommended no option): record 0005 keeps every AWS key out of the API, and every sign-in passes through the API, so a refusal there is enough; the link that stays in the pool gives no way in, and goes with the account
+- **Choice:** the service holds it: Google off in the user's record, its sign-in refused and its token ended, linked again from the security page; the last way to sign in stays · **Decided by:** orchestrator (review later)
+
+### 2026-12-15 23:13 — decision D2: how a Google account gets a password (12.17)
+- **Options:** the pre-sign-up trigger, with the person's access token as proof; an admin call with an AWS key; no password for such an account
+- **Own analysis:** the trigger already links accounts (12.12) and needs no key in the API; the risk is a failure between its steps, which could lock the person out
+- **Choice:** the trigger, on the same user record, with that failure tested · **Decided by:** orchestrator (review later)
+
+### 2026-12-15 23:20 — step 7b started
+- **Executor:** session · **Worker:** local_0dd72314-3e14-4a91-8156-b78ab4d12ca7 · **Account:** account 1 · **Model:** Opus 5.5, with a Sonnet 5.5 subagent for 12.18 · **Permissions:** auto · **Estimate:** the rest of the step, 12.17 and 12.18 (gate GO for the whole step); cold start; a fresh worker, since the last one's context was 47% and the window was reset. The two last commits of 12.17 were not pushed: the coverage gate refused them (87.5% of the branches of one file, the gate is 90%), so the worker adds the tests first
+- **Usage before:** 5-hour 0% · weekly 25% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 00:32 — step 7b ended: done
+- **Report:** 12.17 (#277) and 12.18 (#280) merged, so the step's six tasks are done. Nothing tried on the real pool. Deviations: the export is a file made at once; the emails of a deletion and of the security events wait for 15.5; no recovery codes, so a lost phone is an admin's reset (13.11); an account on the waiting list cannot delete itself (13.9 removes it)
+- **Usage after:** 5-hour 61% (resets 2026-12-16T02:10:00Z) · weekly 33% (resets 2026-12-22T07:00:00Z) · **Used:** weekly +20% against 5%, four times the estimate, about 1% a point with the orchestrator's use, the cut and the clearing of the disk in it; the 5-hour window reset in between. Worker context 57%
+
+### 2026-12-16 00:40 — decision D2: Google's email on a linked account
+- **Options:** Google's email goes where no sign-in or reset uses it; tell the person that the email comes back; refuse an email change while Google is linked
+- **Own analysis** (the worker's report was seen first): the pool writes the email before the API sees the sign-in, so the choice of 2026-12-15 to hold the unlinking in the service is not enough by itself: an old Google account could bring its email back and take the reset's code. Telling the person, or refusing the change, does not close that
+- **Choice:** the first, as I-45 in step 8b; Google stays off in the real pool until it is merged and applied, and the guide says so · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 00:40 — decision D2: a password added to a Google account by its session alone
+- **Options:** leave it; ask for a fresh sign-in with Google first
+- **Own analysis:** a session ends, a password stays, so a stolen session would become a lasting way in
+- **Choice:** a fresh sign-in first, as I-46 in step 8b, after I-45 · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 00:40 — decision D3: the pool's refresh token lives 62 days, and the erasure runs in the API
+- **Options:** as built; an AWS key for the API that deletes the pool's user after the 30 days; the erasure in the runner, as record 0004 said
+- **Own analysis:** the kept token deletes the user at the pool with no AWS key in the API (record 0005), and a session still ends at 30 days; the erasure needs the accounts' code, which the API has
+- **Choice:** both as built; this entry is the approval of the contract's change (#280) · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 00:40 — decision D2: step 8 is split into 8, 8c and 8d
+- **Options:** run step 8 whole (33 SP), as the table allows; split it in two; split it in three
+- **Own analysis:** the last steps used 4 to 8% of a 5-hour window a point, over twice the table, so 33 SP would take two windows or more
+- **Choice:** step 8 is `12.6`, `12.7` (10 SP); 8c is `12.8`, `12.9`, `12.11` (11 SP); 8d is `12.13`, `12.14`, `12.15`, `12.10` (12 SP, the onboarding last, since it uses the editors); 8b takes I-45 and I-46 first (13 SP) and stays right after 8, since its issues need no editor · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 00:45 — stop: step 7b used over twice its estimate, and the usage
+- **Digest:** done: step 7b; decided alone: D2 Google unlinked by the service, D2 a password for a Google account, D2 I-45 and I-46, D3 the refresh token and the erasure, D2 the split of step 8, D1 the worker's choices (review later); usage 5-hour 63%, weekly 33%. The table would let step 8 start (82% with the safety factor), but by the real use its 10 SP would pass 85%, so it waits for the reset of 2026-12-16T02:10:00Z (04:10 Kyiv time)
+- **For the owner:** the plan of the pool without Google (5 to add, 2 to change in place, 0 to destroy) waits for a confirmation; at about 1% of the week a point, the 166 SP left take more than one week, and this week's 90% is reached at about the cut of `0.2.0-dev.3`
+- **Next step:** step 8 (`12.6`, `12.7`) on a fresh session, at the owner's "Continue flow 2"
+
+### 2026-12-16 00:58 — decision D3: the pool of development takes the changes of 12.12, 12.17 and 12.18
+- **Choice:** applied, without Google, by the plan the owner read: 5 added, 2 changed in place, 0 destroyed. Checked: a new plan has nothing to change, the owner's account is there and confirmed, the authenticator app is optional, and the pre-sign-up function answers a made-up sign-up (called alone, no user made). Open, for the owner: the authenticator app and a real sign-up tried once ([the guide](../../operations/identity.md), step 8) · **Decided by:** owner
+
+### 2026-12-16 00:58 — decision D2: the task that makes the production pool
+- **Options:** 16.2, when the domain answers; 16.5, with the move; a task of its own
+- **Own analysis:** 16.5 and 16.7 both need the pool, and no task made it (found by the owner's question); the code exists, so it is an apply and a check
+- **Choice:** 16.2, its size unchanged · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 01:01 — decision D0: the failed end-to-end check of #281
+- **Choice:** rerun once, and passed: the same test as on #266. Its cause is found (the process logs `started` before it listens for the stop signal), so it is I-47, in step 8b (now 14 SP, 3.5%) and `0.2.0-dev.3` · **Decided by:** orchestrator
+
+### 2026-12-16 01:15 — running
+- **Session:** the same orchestrator, at the owner's "Do not wait for the reset, continue flow 2" · **Mode:** seamless · **Steps:** from 8 on · **Usage:** 5-hour 67% (resets 2026-12-16T02:10:00Z) · weekly 34% (resets 2026-12-22T07:00:00Z); orchestrator context 28%
+
+### 2026-12-16 01:15 — decision D2: step 8 starts past the usage gate
+- **Choice:** the gate says WAIT until 04:10 Kyiv time (67% and 21.6% to come pass 85%); the owner starts the step now. The worker pushes after each part that works, since the window may run out · **Decided by:** owner
+
+### 2026-12-16 01:15 — step 8 started
+- **Executor:** session · **Worker:** local_228c1434-4a72-4ec5-a5c4-f2ea841c5113 · **Account:** account 1 · **Model:** Opus 5.5 (both tasks are C3) · **Permissions:** auto · **Estimate:** 10 SP, 2.5% (gate WAIT, passed by the owner); cold start; a fresh worker, since the last one's context was 57%
+- **Usage before:** 5-hour 67% (resets 2026-12-16T02:10:00Z) · weekly 34% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 02:00 — step 8 ended: done
+- **Report:** 12.6 (#283) and 12.7 (#285) merged; no real run, channel or key was used. Deviations: the editors also set the bot's language, its time zone and the blocked sites, which the specification asks for and no task had; a bot with no channel has no template to edit until 12.8; the job `service stack (podman)` failed once on #283 (a binary of Next.js missing after `npm ci`) and passed on a rerun, an issue if it comes back
+- **Usage after:** 5-hour 95% (resets 2026-12-16T02:10:00Z) · weekly 38% (resets 2026-12-22T07:00:00Z) · **Used:** 5-hour +28% against 18%, weekly +4% against 2.5% (the orchestrator's own use is in it); worker context 44%
+
+### 2026-12-16 02:02 — decision D3: the contracts of step 8
+- **Options:** as built, or changed: a save of a bot with no name keeps its name; a new `POST /post-previews` renders sample items by the code of a run's post
+- **Own analysis** (the worker's report was seen first): without the first, an editor left open would undo a rename; the second costs no run and leaves the dry run to 12.11
+- **Choice:** both as built; this entry is the approval of the contract's change (#283, #285) · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 02:02 — decision D1: a save raises a source's budget of searches to the bot's number of queries
+- **Choice:** as built: a run over its budget fails, and a new bot's budget was 1; the plan's limits still hold the number of queries · **Decided by:** orchestrator
+
+### 2026-12-16 02:02 — decision D2: the worker's recommendations of step 8
+- **Choice:** the Ukrainian dates of an English bot are I-48 (1 SP, step 8b); the settings that no page has are 12.19 (2 SP, step 8d), so phase 12 is 68 SP; 12.13 (a user's keys) moves forward into 8c after 12.8, since Tavily cannot be switched on without a key, and 12.11 goes to 8d; 12.8 gives a new channel its first template · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 02:02 — stop: usage
+- **Digest:** done: step 8; decided alone: D3 the contracts of step 8, D2 I-48, 12.19 and the order of 8c and 8d, D1 the budget of searches (review later); usage 5-hour 95%, weekly 38%; nothing waits for the owner
+- **Next step:** step 8b (`I-45`, `I-46`, `I-43`, `I-42`, `I-44`, `I-47`, `I-48`, 15 SP) after the reset of 2026-12-16T02:10:00Z (04:10 Kyiv time), at the owner's "Continue flow 2"
+
+### 2026-12-16 10:17 — running
+- **Orchestrator:** the same session as before, seamless · **Will run:** step 8b, then 8c as the usage allows · **Usage:** 5-hour 8%, weekly 39%
+
+### 2026-12-16 10:17 — step 8b started
+- **Executor:** session · **Worker:** local_d3d1f2e5-a64d-4820-8076-713b292d73be · **Account:** account 1 · **Model:** Opus 5.5 for the C3 issues, a Sonnet 5.5 subagent for each C2 issue · **Permissions:** auto · **Estimate:** 15 SP, 3.8% (gate GO); cold start; a fresh worker, since a reset came between and the last one's context was 44%
+- **Usage before:** 5-hour 8% (resets 2026-12-16T13:10:00Z) · weekly 39% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 11:59 — step 8b ended: done
+- **Report:** I-45 (#287), I-46 (#289), I-43 (#290), I-44 (#291), I-47 (#292), I-42 (#293), I-48 (#294) merged; no real pool, site, run or channel was used. Deviations: I-43 also records the candidates' fates, which nothing did; `service stack (podman)` failed once on #289 as on #283 and passed on a rerun
+- **Usage after:** 5-hour 68% (resets 2026-12-16T13:10:00Z) · weekly 47% (resets 2026-12-22T07:00:00Z) · **Used:** 5-hour +60% against 27%, weekly +8% against 3.8%, over twice the estimate (the orchestrator's own use is in it); worker context 76%
+
+### 2026-12-16 11:59 — decision D2: where Google's email goes (I-45)
+- **Options:** the pool's unused attributes `name` and `nickname`; custom attributes; a third trigger
+- **Own analysis** (the worker's report was seen first): a custom attribute can never be removed from a pool and cannot be searched, and a third trigger is one more way to break a sign-in; the two attributes exist in the live pool, which then stays out of the plan
+- **Choice:** as built; that Cognito needs no `email` mapping here is from its documentation, so the owner's first apply with Google checks it ([the guide](../../operations/identity.md), section 7) · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 11:59 — decision D2: a bot's own feeds go through the guarded requests (I-43)
+- **Options:** all feeds guarded, or only the found ones; the limit of 1 MB kept for feeds, or one of their own
+- **Own analysis** (the worker's report was seen first): a user's address read with no guard could reach the server's own network, so all stay guarded; but the limit was made for API answers: of the nine feeds in `packages/bot/config/sources.json`, rbc.ua's has 6.5 MB and tsn.ua's 1.5 MB (measured today), so the service would lose two outlets that 0.1.0 reads
+- **Choice:** guarded as built; a limit of the feeds' own, and an HTTP address refused at the save, are I-49 (2 SP, step 8c, before `0.2.0`) · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 11:59 — decision D3: the contract of a first password (I-46)
+- **Options:** as built (403 `google_confirmation_needed`, `passwordAllowed`, `confirm=true`; a new sign-in with Google, 5 minutes old at most), or a longer time
+- **Choice:** as built, what I-46 asks for; the worker suggested D1, but a change of a contract's meaning is D3; this entry is its approval (#289) · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 11:59 — decision D2: the worker's other recommendations of step 8b
+- **Choice:** the podman job that failed twice the same way is I-50 (1 SP), first in step 8c, since it holds auto-merges; 12.9 adds the group of an excluded candidate and the importance of a kept one; step 8c is 14 SP · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 11:59 — stop: usage, and step 8b used over twice its estimate
+- **Digest:** done: step 8b; decided alone: D3 the contract of a first password, D2 Google's email, the feeds' guard with I-49, I-50 and the note on 12.9 (review later); usage 5-hour 68%, weekly 47%; the steps use about 4% of a 5-hour window and 0.5% of the week a point, over twice the table, so step 8c (14 SP) takes about 56% of a window and phase 12 ends near 62% of the week. Nothing waits for the owner but the go-on; Google's sign-in can be turned on when they like (the guide, section 7)
+- **Next step:** step 8c (`I-50`, `12.8`, `12.13`, `12.9`, `I-49`) after the reset of 2026-12-16T13:10:00Z (15:10 Kyiv time), at the owner's "Continue flow 2"
+
+### 2026-12-16 12:12 — running
+- **Orchestrator:** the same session as before, seamless, at the owner's "Continue flow 2" before the reset · **Will run:** step 8c now, step 8d after the reset · **Usage:** 5-hour 73%, weekly 47%
+
+### 2026-12-16 12:12 — decision D2: I-50 becomes a step of its own
+- **Why:** `develop`'s CI is red at 3134ff3 and #295 failed, both on `service stack (podman)`, so it holds the merges; the gate says WAIT for the whole of step 8c and GO for this 1 SP
+- **Choice:** step 8c is `I-50`; the rest of it is 8d (`12.8`, `12.13`, `12.9`, `I-49`, 13 SP) and the old 8d is 8e; where the entries above say 8c or 8d, they mean the old numbers · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 12:12 — step 8c started
+- **Executor:** session · **Worker:** local_38cd6960-e059-49cd-9cd0-c0aaf14ea21f · **Account:** account 1 · **Model:** Sonnet 5.5 · **Permissions:** auto · **Estimate:** 1 SP, 0.3% (gate GO); cold start; a fresh worker, since the model differs
+- **Usage before:** 5-hour 73% (resets 2026-12-16T13:10:00Z) · weekly 47% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 13:02 — step 8c ended: done
+- **Report:** I-50 merged (#296): one of three parallel `npm ci` waits 5 minutes on a download and goes on without Next.js's native package, which npm does not report; the image's build now checks for it and installs again, three times at most. The job passed three times in a row, and in the second run the fault came and was recovered. Not tried on a VM of the real deployments
+- **Usage after:** 5-hour 82% (resets 2026-12-16T13:10:00Z) · weekly 49% (resets 2026-12-22T07:00:00Z) · **Used:** 5-hour +9% against 1.8%, weekly +2% against 0.3%, over twice the estimate (the orchestrator's own use and seven short turns of waiting for CI are in it); worker context 16%
+
+### 2026-12-16 13:02 — decision D1: a hung download still costs the Podman job 5 minutes
+- **Choice:** left as it is (the worker's one recommendation, a shorter `fetch-timeout`): a slow check merges, and a short limit could fail a slow but good download · **Decided by:** orchestrator
+
+### 2026-12-16 13:02 — stop: usage
+- **Digest:** done: step 8c; decided alone: D2 I-50 as a step of its own (review later), D1 the download's time; usage 5-hour 82%, weekly 49%; nothing waits for the owner but the go-on
+- **Next step:** step 8d (`12.8`, `12.13`, `12.9`, `I-49`, 13 SP) after the reset of 2026-12-16T13:10:00Z (15:10 Kyiv time), at the owner's "Continue flow 2"
+
+### 2026-12-16 14:04 — decision D2: how the steps run from here, to use less of the week
+- **Why:** the steps used 2.1 times their estimate (83% of a week against 39.9%). By the transcripts, about 74% of the use was the conversation read again at every action (a third of the use came above 400,000 tokens of context), and Opus sessions led steps made mostly of C2 tasks
+- **Choice:** "How the steps run since step 8d" in the flow file: short sessions (`reuse` is now `never`), Sonnet 5.5 at high effort with no Opus lead, Opus for 13.1, 16.1 and 16.5 alone, 15.2 and 14.10 on Sonnet, an Opus review of what touches secrets, sign-in, sessions or permissions, one wait per pull request, one record per step. The steps 8d to 15 are split into steps of one to three tasks, each with one model, so that the estimate takes the right rate (AndLD/harness-framework#275). Kept as it is: high effort, every test and check, no Haiku · **Decided by:** owner
+- **Looked at again:** after step 8e, the measured use a point and the fixes that the first two steps needed
+
+### 2026-12-16 14:04 — decision D2: I-51, the Podman check again
+- **Why:** #297 failed on it with the fix of I-50 in its branch: the hung download was of a required package, so `npm ci` failed and the script did not repeat it. The decision D1 of 13:02, to leave the hung download as it is, was wrong
+- **Choice:** I-51 (1 SP), first in step 8d, before the tasks · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 14:04 — stop: usage
+- **Digest:** done: the new way of the steps, I-51; usage 5-hour 90%, weekly 50%
+- **Next step:** step 8d (`I-51`, `12.8`, 4 SP) after the reset of 2026-12-16T13:10:00Z (15:10 Kyiv time), at the owner's "Continue flow 2"
+
+### 2026-12-16 14:09 — decision D2: 17 steps in place of 30 for the rest of the flow
+- **Why:** the split of the entry before left steps of about 5 points and did not count the orchestrator's own part of a step, measured at 1.2 to 2.4 million units against 0.1 to 0.3 million for a worker's cold start. Simulated on the sessions of steps 2, 4 and 8, a point costs the least at 8 to 15 points a session
+- **Choice:** steps of about ten points, the three Opus tasks alone, a hand-over at about 300,000 tokens; no task is added, dropped or moved to another release. The next step, 8d, is `I-51`, `12.8`, `12.13`, `I-49` (9 SP) · **Decided by:** owner
+
+### 2026-12-16 15:25 — running
+- **Session:** the orchestrator of the entries before, after the owner's "Continue flow 2" · **Mode:** seamless · **Steps:** 8d and on
+- **Usage:** 5-hour 2% (resets 2026-12-16T18:20:00Z) · weekly 50% (resets 2026-12-22T07:00:00Z)
+- **What the changes should save:** the 144 points left at about 50% of a week (35% to 60%) instead of about 90%. Over 0.45% of the week a point in steps 8d and 8e, the saving is smaller than expected, and the owner is told. Four connectors that the flow does not use (Shopify, Figma, Notion, draw.io) are turned off for the owner's account, at their word
+
+### 2026-12-16 15:25 — step 8d started
+- **Executor:** session · **Worker:** local_c2488cc4-7ac7-4a79-b3ef-5b0a4e5ec3f7 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 9 SP, 2.3% (gate GO); cold start; a fresh worker (`reuse` is `never`)
+- **Usage before:** 5-hour 2% (resets 2026-12-16T18:20:00Z) · weekly 50% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 16:37 — step 8d ended: done
+- **Report:** I-51 (#298), 12.8 (#299), 12.13 (#300), I-49 (#301) merged. An Opus subagent reviewed 12.8 and 12.13: no finding, one hardening done. Checked with stubs only: no real Telegram, provider or cloud. Deviation: 12.13 also fixes the forms' buttons that pushed a phone's page sideways. Filed: I-52, I-53. Its "next step: step 9" is wrong, 8e is next
+- **Usage after:** 5-hour 37% (resets 2026-12-16T18:20:00Z) · weekly 55% (resets 2026-12-22T07:00:00Z) · **Used:** 5-hour +35% against 16.2%, weekly +5% against 2.3%, over twice the estimate; 0.56% of the week a point, over the 0.45% of the entry of 15:25 (the orchestrator's own use is in it); worker context 47% (474,000 tokens, past the hand-over at 300,000)
+
+### 2026-12-16 16:37 — decision D3: the contract of a bot's channels (12.8)
+- **Question:** one new route `POST /bots/{botId}/destinations`, and the `PUT` of the token now also checks the bot's rights in its channel, a change of what it accepts; or the check apart from the save
+- **Own analysis (the report's recommendations were already seen, here and below):** a token that cannot post or delete is of no use to a bot, and the refusal at the save tells the user at once; the API has no consumer but the cabinet before `0.2.0`
+- **Choice:** as built · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 16:37 — decision D2: what is refused at the save (12.8, 12.13, I-49)
+- **Choice:** as built: a group where the bot is no administrator is refused, since it cannot delete old posts there; a key is kept only if its provider answers, one with its quota used up is kept with that state; an HTTP feed is refused only when a save adds it, so that a bot saved before stays editable; feeds are read up to 10 MB · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 16:37 — decision D2: I-52 and I-53 join step 8f
+- **Why:** by I-52 a user can make a run ask an address inside the service's network (read in the code, not tried), which has to be closed before the service takes users; both issues are about the requests and the sources that 12.14 and 12.15 work on
+- **Choice:** I-52 first and I-53 last in step 8f, which is now 12 SP; both join `0.2.0-dev.3`. One look at a real channel and a real key of each provider joins the acceptance of step 15d (16.6) · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 16:37 — decision D1: the hand-over at 300,000 tokens gets a fixed check
+- **Why:** 13.5 of the worker's 19.5 cost units came after 300,000 tokens; a hand-over there would have saved about a fifth of the step
+- **Choice:** the worker reads its context after each pull request it opens and before each task, and the brief names the tool · **Decided by:** orchestrator
+
+### 2026-12-16 16:37 — stop: escalation, step 8d used over twice its estimate
+- **Digest:** done: step 8d; decided alone: the entries above; usage 5-hour 37%, weekly 55%. The 138 points left take about 55% to 60% of a week with the hand-over kept, about 77% at the rate of 8d
+- **Next step:** step 8e (`12.9`, `12.11`, `12.19`, 10 SP, about 5% of the week at the measured rate) at the owner's go-on
+
+### 2026-12-16 17:43 — running
+- **Session:** the same orchestrator, seamless · **Steps:** 8e and on · **Usage:** 5-hour 39% (resets 2026-12-16T18:20:00Z) · weekly 55% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 17:43 — decision D2: no stop for the owner between the steps
+- **Choice:** the owner's words: "Continue flow 2 without asking me for each step, ask only if needed". A step over twice its estimate is logged and the flow goes on; it still stops for a blocker, a "Stops for" column, what the entry file keeps for the owner and the usage limits · **Decided by:** owner
+
+### 2026-12-16 17:43 — step 8e started
+- **Executor:** session · **Worker:** local_3a5cb427-aad0-4772-bf15-70192ff4d3d4 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 10 SP, 2.5% (gate GO); cold start; a fresh worker (`reuse` is `never`)
+- **Usage before:** 5-hour 39% (resets 2026-12-16T18:20:00Z) · weekly 55% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 18:11 — decision D2: a post sent in part has to get its rest, I-54
+- **Question:** the worker of 12.9 left a post sent in part without a resend, "as the product says"; keep it so, or offer the rest
+- **Own analysis (the recommendations were already seen):** the specification says the opposite: the service sends the rest by itself about 2 and 5 minutes later, and a resend sends it after that. The code is only in `packages/bot` (#194 of 0.1.1); the modules have none of it, so a user would lose a part of a post for good
+- **Choice:** I-54 (3 SP), last in step 8e, which is now 13 SP; it joins `0.2.0-dev.3`. It also compares the other fixes of 0.1.1 with the service · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 18:11 — decision D0: step 8e goes on with a fresh worker
+- **Why:** the first worker merged 12.9 (#303) and handed over at 258,000 tokens by the rule of the step; 2% of the week for 5 SP (0.4% a point), 5-hour +16%. Its Opus review found nothing of another user's within reach
+- **Executor:** session · **Worker:** local_a51218d4-c035-478d-b921-62c233397ffb · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Does:** `12.11`, `12.19`, `I-54` (8 SP, gate GO at 5-hour 55%, weekly 57%); cold start
+
+### 2026-12-16 18:38 — decision D2: what a preview looks at (12.11)
+- **Question:** the same window and the same known news as a run started now, so that it may find nothing right after a publication; or the whole look-back limit, with news already published
+- **Own analysis (the recommendations were already seen):** a preview answers "what would my bot post now"; news that the channel already had would show a post that will never come. A new bot has published nothing, so its first preview sees the whole look-back limit, and that is when criteria are tried most
+- **Choice:** as built; 12.10 makes an empty preview say why it is empty and what to do · **Decided by:** orchestrator (review later, with the owner's acceptance in 16.6)
+
+### 2026-12-16 18:38 — decision D0: step 8e goes on with a third worker, for I-54 alone
+- **Why:** the second worker merged 12.11 (#304) and 12.19 (#306) and handed over at 252,000 tokens; 2% of the week for 5 SP, 5-hour +14%. At 5-hour 69% the 3 SP of I-54 fit the window (about 9% at the measured rate), a longer step does not. Its D1 choices stand: the state `previewed`, the route of the preview, no preview of a paused bot
+- **Executor:** session · **Worker:** local_be5f7136-f46f-4ce7-bd7e-c330c131d559 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto; cold start
+
+### 2026-12-16 19:16 — step 8e ended: done
+- **Report:** 12.9 (#303), 12.11 (#304), 12.19 (#306), I-54 (#307) merged by three workers in turn. Opus reviewed 12.9 and 12.11 and found nothing; I-54 had no review, as it has no new route and touches no secret. Not tried against the real Telegram. Filed: I-55 to I-59; what else 0.1.1 fixed, the service has (the table in `I-54.log.md`)
+- **Usage after:** 5-hour 84% (resets 2026-12-16T18:20:00Z) · weekly 61% (resets 2026-12-22T07:00:00Z) · **Used:** 5-hour +45% against 23.4%, weekly +6% against 3.3%, under twice the estimate; 0.46% of the week a point with the orchestrator's use, against 0.56% in 8d; the workers' cost a point fell by about a fifth. The contexts of the workers: 265,000, 257,000 and 254,000 tokens
+
+### 2026-12-16 19:16 — decision D2: what a resend does with a message that got no answer (I-54)
+- **Question:** never sent again, or sent by a resend, as 0.1.x's `/resend` does
+- **Own analysis (the recommendations were already seen):** the message may be in the channel, so a resend could post it twice before all its readers; left out, at most that one message is missing, and the user sees on the run's page which channel it is. What comes after it is sent by the resend
+- **Choice:** never, as built, and the specification says so now; the D1 choices of the report stand (a run stays in `publishing` while its rest waits) · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 19:16 — decision D2: step 8g for what the service lacks against 0.1.1
+- **Why:** one silent channel holds every bot's publishing (I-59), and a large selection fails on the second model (I-58): both show only with more than one user, so they belong before `0.2.0-dev.3`. I-55, I-56 and I-57 are small and in the same code
+- **Choice:** a new step 8g of 8 SP, I-59 and I-58 first; I-53 moves there from 8f, which is now 11 SP. All join `0.2.0-dev.3` · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 19:16 — decision D1: the look back after step 8e
+- **Choice:** the new way stays: 0.46% of the week a point is near the line of 0.45%, and the hand-over works. The 139 points left take about 63% of a week; about 60 of them fit before the stop at 90% of this one. Flows 3 and 4 take the same way over when flow 2 ends, with its calibration · **Decided by:** orchestrator
+
+### 2026-12-16 19:16 — stop: usage
+- **Digest:** done: steps 8d and 8e; usage 5-hour 84%, weekly 61%; nothing waits for the owner
+- **Next step:** step 8f (`I-52`, `12.14`, `12.15`, `12.10`, 11 SP) after the reset of 2026-12-16T18:20:00Z (20:20 Kyiv time), by this session on its own

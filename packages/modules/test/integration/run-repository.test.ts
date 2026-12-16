@@ -1,6 +1,6 @@
-import { RUN_STATE, RUN_TRIGGER, STAGE, STAGE_STATE, type RunTrigger } from '@news-bot/kernel'
+import { RUN_STATE, RUN_TRIGGER, STAGE, STAGE_STATE, type RunTrigger } from '@quaerentor/kernel'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
-import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { createUser } from '../support/accounts/create-user.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
 import { PrismaRunRepository } from '../../src/runs/infrastructure/prisma-run-repository.js'
 import { nextTimeWindow } from '../../src/runs/domain/time-window.js'
@@ -34,7 +34,7 @@ describe("the repository of the runs and the start's transaction", () => {
       botId,
       trigger,
       at,
-      limit,
+      limitOf: () => Promise.resolve(limit),
       windowOf: (lastEnd, lookBackHours) => nextTimeWindow(lastEnd, at, lookBackHours)
     })
 
@@ -50,20 +50,23 @@ describe("the repository of the runs and the start's transaction", () => {
     database = createDatabase(test.url)
     runs = new PrismaRunRepository(database)
     bots = new PrismaBotRepository(database)
-    await new PrismaUserRepository(database).ensure(ANN, start)
+    await createUser(database, ANN, start)
     for (const id of [BOT, SECOND_BOT]) {
-      await bots.create({
-        id,
-        userId: ANN,
-        name: 'News',
-        state: 'active',
-        runnerGroup: 'default',
-        version: 1,
-        configuration: ownerConfiguration,
-        tokens: [],
-        createdAt: start,
-        updatedAt: start
-      })
+      await bots.create(
+        {
+          id,
+          userId: ANN,
+          name: 'News',
+          state: 'active',
+          runnerGroup: 'default',
+          version: 1,
+          configuration: ownerConfiguration,
+          tokens: [],
+          createdAt: start,
+          updatedAt: start
+        },
+        10
+      )
     }
   })
 
@@ -188,6 +191,36 @@ describe("the repository of the runs and the start's transaction", () => {
     expect(await runs.find('00000000-0000-4000-8000-0000000000ff')).toBeNull()
   })
 
+  it('reads back what judging a candidate added to it, and nothing for one with no judgement', async () => {
+    const started = await startRun(BOT, start)
+    const runId = 'run' in started ? (started.run?.id ?? '') : ''
+    const found = {
+      topicId: 'economy',
+      query: 'q',
+      title: 'T',
+      link: 'https://a.example/1',
+      source: 'a.example',
+      summary: '',
+      publishedAt: start,
+      foundBy: ['tavily'],
+      fate: 'found' as const
+    }
+    await runs.replaceCandidates(runId, [found, { ...found, partId: 'rates' }, found, found])
+
+    await runs.judgeCandidates(runId, [
+      { position: 0, fate: 'taken', importance: 5, keptIn: { topicId: 'economy', partId: 'rates' } },
+      { position: 1, fate: 'kept', importance: 2, keptIn: { topicId: 'economy' } },
+      { position: 2, fate: 'excluded', excludedGroup: 'war' }
+    ])
+
+    expect(await runs.candidatesOf(runId)).toEqual([
+      { ...found, fate: 'taken', importance: 5, keptIn: { topicId: 'economy', partId: 'rates' } },
+      { ...found, partId: 'rates', fate: 'kept', importance: 2, keptIn: { topicId: 'economy' } },
+      { ...found, fate: 'excluded', excludedGroup: 'war' },
+      found
+    ])
+  })
+
   it("gives a bot's newest scheduled runs that started, newest first", async () => {
     for (const [hour, state] of [
       [0, RUN_STATE.Published],
@@ -213,7 +246,7 @@ describe("the bots' schedules and snapshots in the store", () => {
     drop = test.drop
     await migrateDatabase(test.url)
     database = createDatabase(test.url)
-    await new PrismaUserRepository(database).ensure(ANN, start)
+    await createUser(database, ANN, start)
   })
 
   afterAll(async () => {
@@ -225,18 +258,21 @@ describe("the bots' schedules and snapshots in the store", () => {
     const bots = new PrismaBotRepository(database)
     expect(await bots.activeSchedules()).toEqual([])
     for (const id of [BOT, SECOND_BOT]) {
-      await bots.create({
-        id,
-        userId: ANN,
-        name: 'News',
-        state: 'active',
-        runnerGroup: 'default',
-        version: 1,
-        configuration: ownerConfiguration,
-        tokens: [],
-        createdAt: start,
-        updatedAt: start
-      })
+      await bots.create(
+        {
+          id,
+          userId: ANN,
+          name: 'News',
+          state: 'active',
+          runnerGroup: 'default',
+          version: 1,
+          configuration: ownerConfiguration,
+          tokens: [],
+          createdAt: start,
+          updatedAt: start
+        },
+        10
+      )
     }
     const changed = { ...ownerConfiguration, schedule: { times: ['09:00'] } }
     await bots.saveVersion(ANN, BOT, { version: 1, name: 'News', configuration: changed, at: start })

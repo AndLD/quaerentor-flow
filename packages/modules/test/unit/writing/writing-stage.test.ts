@@ -1,4 +1,7 @@
-import { PassingFailure, RUN_STATE, STAGE } from '@news-bot/kernel'
+import { jest } from '@jest/globals'
+import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
+import { keysAre } from '../../support/key-check.js'
+import { PassingFailure, RUN_STATE, STAGE } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
 import { Bots } from '../../../src/bots/index.js'
@@ -22,9 +25,12 @@ import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { FakeLanguageModel, type FakeReply } from '../../support/writing/fakes/fake-language-model.js'
 import type { FixedItemSources } from '../../../src/writing/application/writing-stage.js'
 import { NO_FIXED_ITEM_SOURCES } from '../../support/writing/fakes/no-fixed-item-sources.js'
+import { MemoryFixedItemRecords } from '../../support/writing/fakes/memory-fixed-item-records.js'
+import { largeLimits } from '../../support/plans/no-limits.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
+  email: 'ann@example.com',
   language: 'uk',
   timeZone: 'Europe/Kyiv',
   createdAt: new Date(0)
@@ -106,7 +112,7 @@ async function setUp(
   queue: RecordingQueue
 }> {
   const queue = new RecordingQueue()
-  const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID)
+  const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
   const destinations = ownerConfiguration.destinations.map((destination) => ({
     ...destination,
     template: { ...destination.template, ...options.template }
@@ -116,7 +122,15 @@ async function setUp(
     configuration: { ...ownerConfiguration, language: options.language ?? 'uk', destinations }
   })
   const runs = new MemoryRuns()
-  const facade = new Runs(runs, bots, queue, clock, newId, { limit: 5, pauseAfterFailures: 3 })
+  const facade = new Runs(
+    runs,
+    bots,
+    queue,
+    clock,
+    newId,
+    { pauseAfterFailures: 3 },
+    largeLimits({ runsPer24Hours: 5 })
+  )
   const started = await facade.runNow(ANN, BOT_ID)
   const runId = started.ok ? started.value.id : ''
   await facade.begin(runId, STAGE.Search)
@@ -135,7 +149,8 @@ async function setUp(
   ])
   await facade.complete(runId, STAGE.Search)
   const store = new MemoryKeys()
-  if (options.withKey !== false) await new ApiKeys(store, new FakeCipher(), clock).save(ANN.id, 'gemini', KEY)
+  if (options.withKey !== false)
+    await new ApiKeys(store, new FakeCipher(), keysAre(), clock).save(ANN.id, 'gemini', KEY)
   const model = new FakeLanguageModel().reply(...replies)
   const posts = new MemoryPosts()
   const stage = new WritingStage(
@@ -146,6 +161,7 @@ async function setUp(
     new MemoryItems(),
     posts,
     options.fixedSources ?? NO_FIXED_ITEM_SOURCES,
+    new MemoryFixedItemRecords(),
     clock,
     newId,
     log
@@ -157,14 +173,23 @@ describe('the writing stage', () => {
   it('writes, checks and renders the post of each destination by its template, and hands the run to the publishing', async () => {
     const { stage, runs, runId, posts, queue } = await setUp(KEPT)
 
-    await stage.handle(runId, false)
+    await stage.handle(runId, 1)
 
     expect(runs.runs.get(runId)).toMatchObject({ state: RUN_STATE.Writing, stages: { writing: { state: 'done' } } })
     const [post] = await new Writings(posts).postsOf(runId)
     expect(post).toMatchObject({ runId, destinationId: 'main', botId: BOT_ID, generatedText: 'Гарного вам дня' })
     expect(JSON.stringify(post?.blocks)).toContain('НБУ зберіг облікову ставку')
     expect(JSON.stringify(post?.blocks)).toContain('💵')
-    expect(queue.sent.map((job) => job.queue)).toEqual(['default.search', 'default.writing', 'default.publishing'])
+    expect(queue.sent.map((job) => job.queue)).toEqual([
+      'default.search',
+      'default.writing',
+      'default.publishing',
+      'library'
+    ])
+    expect(queue.sent.at(-1)?.payload).toEqual({ task: 'find-outlets', runId })
+    expect(runs.judged.get(runId)).toMatchObject([
+      { position: 0, fate: 'taken', importance: 4, keptIn: { topicId: 'economy' } }
+    ])
   })
 
   it("fills the bot's fixed items on their days through the guarded requests, and shows them in the post", async () => {
@@ -182,11 +207,38 @@ describe('the writing stage', () => {
     }
     const { stage, runId, posts } = await setUp(KEPT, { fixedSources })
 
-    await stage.handle(runId, false)
+    await stage.handle(runId, 1)
 
     at = new Date('2026-12-12T10:00:00Z')
     expect(sent).toHaveLength(2)
     expect(sent[0]).toContain('date=20261214')
+    const [post] = await new Writings(posts).postsOf(runId)
+    expect(JSON.stringify(post?.blocks)).toContain('41,20')
+    expect(JSON.stringify(post?.blocks)).toContain('48,05')
+  })
+
+  it('sends the data requests of a run once when the model is unavailable at the first try, and shows the items filled then in the post', async () => {
+    at = new Date('2026-12-14T10:00:00Z')
+    const sent: string[] = []
+    const fixedSources: FixedItemSources = {
+      ...NO_FIXED_ITEM_SOURCES,
+      requests: {
+        fetch: (spec) => {
+          sent.push(spec.url)
+          return Promise.resolve({ body: spec.url.includes('USD') ? '[{"rate": 41.2}]' : '[{"rate": 48.05}]' })
+        },
+        textAt: () => undefined
+      }
+    }
+    const replies = [{ failure: new LanguageModelUnavailable('overloaded') }, ...KEPT]
+    const { stage, runId, posts } = await setUp(replies, { fixedSources })
+
+    await expect(stage.handle(runId, 1)).rejects.toThrow(PassingFailure)
+    at = new Date('2026-12-15T00:30:00Z')
+    await stage.handle(runId, 1)
+
+    at = new Date('2026-12-12T10:00:00Z')
+    expect(sent).toHaveLength(2)
     const [post] = await new Writings(posts).postsOf(runId)
     expect(JSON.stringify(post?.blocks)).toContain('41,20')
     expect(JSON.stringify(post?.blocks)).toContain('48,05')
@@ -200,10 +252,11 @@ describe('the writing stage', () => {
     }
     const { stage, runs, runId, posts } = await setUp([{ answer: out }])
 
-    await stage.handle(runId, false)
+    await stage.handle(runId, 1)
 
     expect(runs.runs.get(runId)?.state).toBe(RUN_STATE.Rejected)
     expect(posts.posts).toEqual([])
+    expect(runs.judged.get(runId)).toEqual([{ position: 0, fate: 'out_of_scope' }])
   })
 
   it('writes no post for a destination whose check leaves no item in Ukrainian', async () => {
@@ -215,7 +268,7 @@ describe('the writing stage', () => {
     ]
     const { stage, runs, runId, posts } = await setUp(replies)
 
-    await stage.handle(runId, false)
+    await stage.handle(runId, 1)
 
     expect(posts.posts).toEqual([])
     expect(runs.runs.get(runId)?.stages.writing.state).toBe('done')
@@ -225,7 +278,7 @@ describe('the writing stage', () => {
     const replies = [...KEPT.slice(0, 2), { failure: new LanguageModelFailed('no answer') }, KEPT[3] as FakeReply]
     const { stage, posts, runId, model } = await setUp(replies, { language: 'en' })
 
-    await stage.handle(runId, false)
+    await stage.handle(runId, 1)
 
     expect(posts.posts).toHaveLength(1)
     expect(model.requests).toHaveLength(4)
@@ -245,7 +298,7 @@ describe('the writing stage', () => {
     }
     const { stage, posts, runId } = await setUp([...KEPT.slice(0, 2), writing], { language: 'en', template })
 
-    await stage.handle(runId, false)
+    await stage.handle(runId, 1)
 
     expect(posts.posts[0]).toMatchObject({ media: { kind: 'photo' } })
     expect(posts.posts[0]).not.toHaveProperty('generatedText')
@@ -256,28 +309,90 @@ describe('the writing stage', () => {
     const replies = [...KEPT.slice(0, 2), { failure: new LanguageModelUnavailable('overloaded') }]
     const { stage, runId } = await setUp(replies)
 
-    await expect(stage.handle(runId, false)).rejects.toThrow(PassingFailure)
+    await expect(stage.handle(runId, 1)).rejects.toThrow(PassingFailure)
+  })
+
+  /** The wait the queue is asked for before the next try. */
+  const waitOf = (tried: Promise<void>): Promise<number | undefined> =>
+    tried.then(
+      () => undefined,
+      (error: unknown) => (error as PassingFailure).retryAfterMs
+    )
+  const unavailable = { failure: new LanguageModelUnavailable('overloaded') }
+  const MINUTE = 60_000
+
+  it('tries again about 10 and 25 minutes after the first failure, and then fails saying how many later tries it made (I-55)', async () => {
+    const { stage, runs, runId } = await setUp([unavailable, unavailable, unavailable])
+
+    expect(await waitOf(stage.handle(runId, 1))).toBe(10 * MINUTE)
+    expect(await waitOf(stage.handle(runId, 2))).toBe(15 * MINUTE)
+    await stage.handle(runId, 3)
+
+    expect(runs.runs.get(runId)?.stages.writing.error).toMatch(/overloaded, later tries made: 2$/)
+  })
+
+  it.each([
+    // The bot runs at 07:00 and 16:00 in Kyiv, so the next run after 13:45 UTC starts at 14:00 UTC
+    ['the second would start at the next run', '2026-12-12T13:45:00Z', 1],
+    ['even the first would', '2026-12-12T13:55:00Z', 0]
+  ])('makes no later try at or after the next scheduled run: %s (I-55)', async (_case, startedAt, made) => {
+    const before = at
+    at = new Date(startedAt)
+    const { stage, runs, runId } = await setUp([unavailable, unavailable])
+
+    for (let attempt = 1; attempt <= made; attempt += 1) {
+      expect(await waitOf(stage.handle(runId, attempt))).toBe(10 * MINUTE)
+      at = new Date(at.getTime() + 10 * MINUTE)
+    }
+    await stage.handle(runId, made + 1)
+
+    const run = runs.runs.get(runId)
+    expect(run?.state).toBe('failed')
+    expect(run?.stages.writing.error).toContain('overloaded')
+    expect(run?.stages.writing.error?.includes('later tries made')).toBe(made > 0)
+    at = before
+  })
+
+  it('still tries again when the next scheduled run cannot be read', async () => {
+    const { stage, runId } = await setUp([unavailable])
+    const schedule = jest.spyOn(Bots.prototype, 'nextScheduledRunAfter').mockRejectedValueOnce(new Error('store down'))
+
+    expect(await waitOf(stage.handle(runId, 1))).toBe(10 * MINUTE)
+    schedule.mockRestore()
   })
 
   it('leaves an unavailable model to the queue to try again, and fails the run at the last try', async () => {
     const unavailable = { failure: new LanguageModelUnavailable(`overloaded ${KEY}`) }
     const { stage, runs, runId } = await setUp([unavailable, unavailable])
 
-    await expect(stage.handle(runId, false)).rejects.toThrow(PassingFailure)
-    await stage.handle(runId, true)
+    await expect(stage.handle(runId, 1)).rejects.toThrow(PassingFailure)
+    await stage.handle(runId, 3)
 
     const run = runs.runs.get(runId)
     expect(run).toMatchObject({ state: 'failed', stages: { writing: { state: 'failed', attempts: 2 } } })
     expect(run?.stages.writing.error).not.toContain(KEY)
   })
 
+  it('records how far the candidates came when the model fails on the way, and goes on when the records fail', async () => {
+    const cut = await setUp([KEPT[0] as FakeReply, { failure: new LanguageModelFailed('no answer') }])
+    await cut.stage.handle(cut.runId, 1)
+    expect(cut.runs.judged.get(cut.runId)).toMatchObject([
+      { position: 0, fate: 'kept', keptIn: { topicId: 'economy' } }
+    ])
+
+    const unrecorded = await setUp(KEPT)
+    unrecorded.runs.judgeCandidates = () => Promise.reject(new Error('the store is down'))
+    await unrecorded.stage.handle(unrecorded.runId, 1)
+    expect(unrecorded.posts.posts).toHaveLength(1)
+  })
+
   it('fails the run at once for a malformed answer, and for a user with no key of Gemini', async () => {
     const malformed = await setUp([{ answer: { items: 'nonsense' } }])
-    await malformed.stage.handle(malformed.runId, false)
+    await malformed.stage.handle(malformed.runId, 1)
     expect(malformed.runs.runs.get(malformed.runId)?.stages.writing.error).toContain('the language model failed')
 
     const keyless = await setUp([], { withKey: false })
-    await keyless.stage.handle(keyless.runId, false)
+    await keyless.stage.handle(keyless.runId, 1)
     expect(keyless.runs.runs.get(keyless.runId)?.stages.writing.error).toBe("the bot's user has no key of Gemini")
   })
 
@@ -286,15 +401,15 @@ describe('the writing stage', () => {
     const run = runs.runs.get(runId)
     if (run) runs.runs.set(runId, { ...run, botVersion: 9 })
 
-    await stage.handle(runId, false)
-    await stage.handle(runId, false)
+    await stage.handle(runId, 1)
+    await stage.handle(runId, 1)
 
     expect(runs.runs.get(runId)?.stages.writing.error).toBe('the run has no configuration or window')
   })
 
   it("takes its group's writing jobs from the queue", async () => {
     const { stage, runs, runId, queue } = await setUp(KEPT)
-    await new WritingStageConsumer(queue, stage, 'default').onApplicationBootstrap()
+    await new WritingStageConsumer(queue, stage, 'default', ONE_JOB_A_STAGE).onApplicationBootstrap()
 
     await queue.runPending()
 

@@ -1,4 +1,4 @@
-import type { SecretPlace } from '@news-bot/kernel'
+import type { SecretPlace } from '@quaerentor/kernel'
 
 /** Where a destination's token is kept: a record opens only there (record 0008). */
 export const tokenPlace = (botId: string, destinationId: string): SecretPlace => ({

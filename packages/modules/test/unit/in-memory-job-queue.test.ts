@@ -6,7 +6,7 @@ import {
   stageQueueName,
   STAGE,
   type QueueDefinition
-} from '@news-bot/kernel'
+} from '@quaerentor/kernel'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
 
 const jobs: QueueDefinition<string> = { name: 'jobs', parse: String }

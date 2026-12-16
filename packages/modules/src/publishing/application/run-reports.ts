@@ -1,0 +1,125 @@
+import type { BotConfiguration, KeptCandidate, RunPost, TopicBreakdown } from '@quaerentor/contracts'
+import type { BotOwner, Bots } from '../../bots/index.js'
+import {
+  breakdownOf,
+  type CandidatePlacement,
+  type JudgedCandidateRecord,
+  KEPT_FATES,
+  type Runs,
+  type StoredRun,
+  type TopicCounts
+} from '../../runs/index.js'
+import { isFixedItemGroup, type WrittenPost, type Writings } from '../../writing/index.js'
+import { DELIVERY_STATE, type DeliveryMessage, messagesOf } from '../domain/delivery.js'
+import type { Delivery, DeliveryRepository } from './delivery-repository.js'
+
+/** The token of `RunReports` among the providers. */
+export const RUN_REPORTS = Symbol('RunReports')
+
+/** A run with what its user is shown of it: the breakdown of its candidates and its post in each destination. */
+export interface RunReport {
+  readonly run: StoredRun
+  readonly topics: TopicBreakdown[]
+  readonly kept: KeptCandidate[]
+  readonly posts: RunPost[]
+}
+
+/** What a bot's owner sees of one run (the product's bots, The runs): the breakdown and the posts, by the configuration the run took. */
+export class RunReports {
+  constructor(
+    private readonly runs: Runs,
+    private readonly bots: Bots,
+    private readonly writings: Writings,
+    private readonly deliveries: DeliveryRepository
+  ) {}
+
+  /** A run of the user's bot; nothing when the bot or the run is not theirs. */
+  async of(owner: BotOwner, botId: string, runId: string): Promise<RunReport | null> {
+    const run = await this.runs.ofBot(owner, botId, runId)
+    if (run === null) return null
+    const [configuration, candidates, written, delivered] = await Promise.all([
+      this.bots.configurationOf(run.botId, run.botVersion),
+      this.runs.candidatesOf(run.id),
+      this.writings.postsOf(run.id),
+      this.deliveries.ofRun(run.id)
+    ])
+    const names = topicNames(configuration)
+    return {
+      run,
+      topics: breakdownOf(candidates).map((topic) => shownTopic(topic, names)),
+      kept: candidates.filter(({ fate }) => KEPT_FATES.includes(fate)).map((candidate) => shownKept(candidate, names)),
+      posts: postsOf(configuration, written, delivered)
+    }
+  }
+}
+
+type TopicNames = (placement: CandidatePlacement) => string
+
+/** The name of a topic or of its part, or its id when the configuration has none of that id. */
+function topicNames(configuration: BotConfiguration | null): TopicNames {
+  return ({ topicId, partId }) => {
+    const topic = configuration?.topics.find(({ id }) => id === topicId)
+    const name = topic?.name ?? topicId
+    if (partId === undefined) return name
+    return `${name}: ${topic?.parts.find(({ id }) => id === partId)?.name ?? partId}`
+  }
+}
+
+function shownTopic({ byGroup, bySource, ...topic }: TopicCounts, names: TopicNames): TopicBreakdown {
+  const groups = new Map<string | undefined, number>()
+  for (const [group, count] of byGroup) {
+    // The groups of the fixed items are named by their ids, which tell the user nothing: they are shown as one
+    const name = isFixedItemGroup(group) ? undefined : group
+    groups.set(name, (groups.get(name) ?? 0) + count)
+  }
+  return {
+    ...topic,
+    name: names(topic),
+    byGroup: [...groups].map(([group, count]) => ({ ...(group !== undefined && { group }), count })),
+    bySource: [...bySource].map(([source, count]) => ({ source, count }))
+  }
+}
+
+function shownKept(candidate: JudgedCandidateRecord, names: TopicNames): KeptCandidate {
+  const { title, link, source, publishedAt, fate, keptIn, importance } = candidate
+  return {
+    title,
+    link,
+    source,
+    publishedAt: publishedAt.toISOString(),
+    fate,
+    ...(keptIn !== undefined && { topic: names(keptIn) }),
+    ...(importance !== undefined && { importance })
+  }
+}
+
+/**
+ * The run's post in each destination: what its delivery records, or, for a post written but not sent yet (or never, for a run that failed
+ * at the publishing), the messages it would be sent as.
+ */
+function postsOf(
+  configuration: BotConfiguration | null,
+  written: readonly WrittenPost[],
+  delivered: readonly Delivery[]
+): RunPost[] {
+  return written.map((post) => {
+    const delivery = delivered.find(({ destinationId }) => destinationId === post.destinationId)
+    const channel = configuration?.destinations.find(({ id }) => id === post.destinationId)?.channel
+    return {
+      destinationId: post.destinationId,
+      channel: delivery?.chat ?? channel ?? post.destinationId,
+      state: delivery?.state ?? DELIVERY_STATE.Pending,
+      ...(delivery?.error !== undefined && { error: delivery.error }),
+      messages: (delivery?.messages ?? messagesOf(post.blocks, post.media)).map(shownMessage),
+      ...(delivery?.deliveredAt !== undefined && { deliveredAt: delivery.deliveredAt.toISOString() }),
+      ...(delivery?.deletedAt !== undefined && { deletedAt: delivery.deletedAt.toISOString() })
+    }
+  })
+}
+
+const shownMessage = ({ kind, body, id, unknown }: DeliveryMessage): RunPost['messages'][number] => ({
+  kind,
+  body,
+  sent: id !== undefined,
+  unknown: unknown === true
+})

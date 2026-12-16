@@ -9,6 +9,8 @@ export interface DataRequestStep {
   readonly body?: string
   /** When the whole request must have ended. */
   readonly signal: AbortSignal
+  /** The most bytes of the answer read; a data request's limit when not given. */
+  readonly maxAnswerBytes?: number
 }
 
 /** What a step answered: its status, the address it redirects to, and its body, read only when it is not a redirect. */
@@ -32,7 +34,11 @@ export class DataRequestRefused extends Error {
 
 /** A data request that gave no usable answer: a lost connection, a status that is not 2xx, an answer that cannot be read. */
 export class DataRequestFailed extends Error {
-  constructor(readonly reason: string) {
+  constructor(
+    readonly reason: string,
+    /** The status of an answer that is not 2xx. */
+    readonly status?: number
+  ) {
     super(`the data request failed: ${reason}`)
     this.name = 'DataRequestFailed'
   }

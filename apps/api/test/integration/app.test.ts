@@ -1,5 +1,5 @@
 import { testServices } from '../support/services.js'
-import { healthSchema } from '@news-bot/contracts'
+import { healthSchema } from '@quaerentor/contracts'
 import { createApp } from '../../src/create-app.js'
 
 describe('the API', () => {

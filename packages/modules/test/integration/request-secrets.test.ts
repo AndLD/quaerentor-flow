@@ -1,4 +1,5 @@
-import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { largeLimits } from '../support/plans/no-limits.js'
+import { createUser } from '../support/accounts/create-user.js'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
 import { BotSecrets, Bots, RequestSecrets } from '../../src/bots/index.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
@@ -12,6 +13,7 @@ import { createTestDatabase } from './support/test-database.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
+  email: 'ann@example.com',
   language: 'uk',
   timeZone: 'Europe/Kyiv',
   createdAt: new Date(0)
@@ -29,7 +31,7 @@ describe('the secret headers of the data requests in the store', () => {
     drop = test.drop
     await migrateDatabase(test.url)
     database = createDatabase(test.url)
-    await new PrismaUserRepository(database).ensure(ANN.id, at)
+    await createUser(database, ANN.id, at)
   })
 
   afterAll(async () => {
@@ -43,7 +45,8 @@ describe('the secret headers of the data requests in the store', () => {
       new PrismaBotRepository(database),
       new BotSchedules(new InMemoryJobQueue()),
       clock,
-      () => BOT_ID
+      () => BOT_ID,
+      largeLimits()
     )
     const configuration = {
       ...ownerConfiguration,
@@ -63,6 +66,14 @@ describe('the secret headers of the data requests in the store', () => {
     expect(
       (await new RequestSecrets(bots, store, new FakeCipher('old'), clock).save(ANN, BOT_ID, target, KEY)).ok
     ).toBe(true)
+    const secrets = new RequestSecrets(bots, store, new FakeCipher('old'), clock)
+    expect(await secrets.list(ANN, BOT_ID)).toEqual({
+      ok: true,
+      value: [{ name: 'nbu-rates/usd/x-key', hint: '…5678', updatedAt: at }]
+    })
+    expect(await secrets.list({ ...ANN, id: '00000000-0000-4000-8000-000000000000' }, BOT_ID)).toMatchObject({
+      ok: false
+    })
     const runner = new BotSecrets(new PrismaDestinationTokenRepository(database), store, new FakeCipher('new'))
     expect(await runner.headerOf(BOT_ID, 'nbu-rates', 'usd', 'x-key')).toBe(KEY)
     expect(await runner.headerOf(BOT_ID, 'nbu-rates', 'eur', 'x-key')).toBeNull()

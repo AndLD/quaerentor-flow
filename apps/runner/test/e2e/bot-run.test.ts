@@ -1,16 +1,19 @@
 import type { INestApplicationContext } from '@nestjs/common'
-import { maintenanceQueue } from '@news-bot/contracts'
-import { DEFAULT_RUNNER_GROUP } from '@news-bot/kernel'
-import { apiKeyPlace } from '@news-bot/modules/accounts'
-import { BOTS, type Bots, tokenPlace } from '@news-bot/modules/bots'
-import { createDatabase, migrateDatabase, type Database } from '@news-bot/modules/database'
-import { createLogger } from '@news-bot/modules/logging'
-import { BullMqJobQueue } from '@news-bot/modules/queue'
-import { RUNS, type Runs } from '@news-bot/modules/runs'
-import { generateSecretKeyPair, HybridSecretCipher } from '@news-bot/modules/secrets'
+import { maintenanceQueue } from '@quaerentor/contracts'
+import { DEFAULT_RUNNER_GROUP } from '@quaerentor/kernel'
+import { apiKeyPlace } from '@quaerentor/modules/accounts'
+import { BOTS, type Bots, tokenPlace } from '@quaerentor/modules/bots'
+import { createDatabase, migrateDatabase, type Database } from '@quaerentor/modules/database'
+import { createLogger } from '@quaerentor/modules/logging'
+import { BullMqJobQueue } from '@quaerentor/modules/queue'
+import { RUNS, type Runs } from '@quaerentor/modules/runs'
+import { generateSecretKeyPair, HybridSecretCipher } from '@quaerentor/modules/secrets'
 import { createRunner } from '../../src/create-runner.js'
+import { createdBot } from '../../../../packages/modules/test/support/plans/created-bot.js'
+import { raiseLimits } from '../../../../packages/modules/test/support/plans/raise-limits.js'
 import { ownerConfiguration } from '../../../../packages/modules/test/support/owner-configuration.js'
 import { TelegramStub } from '../../../../packages/modules/test/support/publishing/telegram-stub.js'
+import type { RecordedRequest, StubReply } from '../../../../packages/modules/test/support/search/stubs/stub-server.js'
 import {
   createGeminiStub,
   createTavilyStub,
@@ -24,11 +27,14 @@ import {
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
+  email: 'ann@example.com',
   language: 'uk',
   timeZone: 'Europe/Kyiv',
   createdAt: new Date(0)
 }
 const TOKEN = '123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw'
+const HELD_TOKEN = `123456:HELD${'x'.repeat(31)}`
+const OTHER_TOKEN = `123457:OTHER${'x'.repeat(30)}`
 const NEW_YORK_TOKEN = '987654321:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw'
 const DAY = 24 * 60 * 60 * 1000
 let now = new Date('2026-12-12T10:00:00Z')
@@ -42,10 +48,33 @@ async function eventually(check: () => Promise<boolean>): Promise<void> {
   throw new Error('the runner did not get there in time')
 }
 
+/** A Telegram that does not answer one bot's messages until a test lets it. */
+class HeldTelegramStub extends TelegramStub {
+  private readonly held = new Map<string, Promise<void>>()
+
+  /** Holds the answers to the bot of this token; the returned function gives them. */
+  hold(token: string): () => void {
+    let release = (): void => undefined
+    this.held.set(
+      token,
+      new Promise((resolve) => {
+        release = resolve
+      })
+    )
+    return release
+  }
+
+  protected override handle(request: RecordedRequest): StubReply | Promise<StubReply> {
+    const answer = super.handle(request)
+    const held = this.held.get(this.calls.at(-1)?.token ?? '')
+    return held === undefined ? answer : held.then(() => answer)
+  }
+}
+
 describe("a bot's run through the runner", () => {
   const tavily = createTavilyStub()
   const gemini = createGeminiStub()
-  const telegram = new TelegramStub()
+  const telegram = new HeldTelegramStub()
   let database: Database
   let queue: BullMqJobQueue
   let runner: INestApplicationContext
@@ -79,8 +108,9 @@ describe("a bot's run through the runner", () => {
         queue,
         clock,
         cipher,
-        runSettings: { limit: 5, pauseAfterFailures: 3 },
+        runSettings: { pauseAfterFailures: 3 },
         runnerGroup: DEFAULT_RUNNER_GROUP,
+        stageConcurrency: { runs: 1, search: 1, writing: 1, publishing: 2 },
         logger: createLogger({ service: 'runner', level: 'silent' }),
         tavilyApiUrl: tavily.url,
         gemini: { apiUrl: gemini.url, model: 'gemini-test', fallbackModel: undefined },
@@ -89,10 +119,11 @@ describe("a bot's run through the runner", () => {
     )
     // The bot of the owner's configuration, with its user's keys and its destination's token, as the API keeps them (records 0002, 0008)
     await database.user.create({ data: { id: ANN.id, language: 'uk', timeZone: 'Europe/Kyiv', createdAt: now } })
-    ;({ id: botId } = await runner.get<Bots>(BOTS).create(ANN, {
+    await raiseLimits(database, ANN.id)
+    botId = await createdBot(runner.get<Bots>(BOTS), ANN, {
       name: 'News',
       configuration: { ...ownerConfiguration, retention: { enabled: true, days: 1 } }
-    }))
+    })
     for (const [provider, key] of [
       ['tavily', `tvly-${'k'.repeat(32)}`],
       ['gemini', `AIza${'k'.repeat(35)}`]
@@ -180,7 +211,7 @@ describe("a bot's run through the runner", () => {
   it("writes the dates and times of a post in the time zone of the bot's own", async () => {
     // 03:30 UTC on Sunday the 20th is 05:30 on Sunday in Kyiv, but 22:30 on Saturday the 19th in New York
     now = new Date('2026-12-20T03:30:00Z')
-    const { id: newYorkBotId } = await runner.get<Bots>(BOTS).create(ANN, {
+    const newYorkBotId = await createdBot(runner.get<Bots>(BOTS), ANN, {
       name: 'News in New York',
       configuration: { ...ownerConfiguration, timeZone: 'America/New_York' }
     })
@@ -210,5 +241,38 @@ describe("a bot's run through the runner", () => {
     expect(text).toContain('Субота')
     expect(text).toContain('(21:30)')
     expect(text).not.toContain('20 ГРУДНЯ')
+  })
+
+  it("publishes another bot's post while one bot's waits for Telegram's answer (I-59)", async () => {
+    /** A bot of its own, so that no earlier news of another counts as a repeat. */
+    const botWithToken = async (name: string, token: string, channel: string): Promise<string> => {
+      const destinations = ownerConfiguration.destinations.map((destination) => ({ ...destination, channel }))
+      const configuration = { ...ownerConfiguration, destinations }
+      const id = await createdBot(runner.get<Bots>(BOTS), ANN, { name, configuration })
+      const record = cipher.encrypt(token, tokenPlace(id, 'main'))
+      await database.botSecret.create({
+        data: { botId: id, destinationId: 'main', record, hint: '…Dsaw', keyId: 'e2e', createdAt: now, updatedAt: now }
+      })
+      return id
+    }
+    const runNow = async (id: string): Promise<string> => {
+      queueRunReplies()
+      const started = await runner.get<Runs>(RUNS).runNow(ANN, id)
+      return started.ok ? started.value.id : ''
+    }
+    const stateOf = async (id: string): Promise<string | undefined> =>
+      (await database.run.findUnique({ where: { id } }))?.state
+    const sentBy = (token: string): number =>
+      telegram.calls.filter((call) => call.token === token && call.method === 'sendMessage').length
+    const release = telegram.hold(HELD_TOKEN)
+
+    const waiting = await runNow(await botWithToken('Waits', HELD_TOKEN, '@held_channel'))
+    await eventually(() => Promise.resolve(sentBy(HELD_TOKEN) === 1))
+    const other = await runNow(await botWithToken('Goes on', OTHER_TOKEN, '@other_channel'))
+    await eventually(async () => (await stateOf(other)) === 'published')
+
+    expect(await stateOf(waiting)).toBe('publishing')
+    release()
+    await eventually(async () => (await stateOf(waiting)) === 'published')
   })
 })

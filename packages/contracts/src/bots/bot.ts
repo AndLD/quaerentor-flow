@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { botConfigurationSchema, newBotConfigurationSchema } from './bot-configuration.js'
-import { destinationTokenStatusSchema } from './secrets.js'
+import { botConfigurationSchema, destinationSchema, newBotConfigurationSchema } from './bot-configuration.js'
+import { destinationTokenSchema, destinationTokenStatusSchema } from './secrets.js'
 
 /** Whether a bot runs on its schedule. */
 export const BOT_STATE = { Active: 'active', Paused: 'paused' } as const
@@ -17,7 +17,22 @@ const version = z.number().int('must be a whole number').positive('must be more 
 
 export const createBotSchema = z.strictObject({ name: botName, configuration: newBotConfigurationSchema })
 
-export const updateBotSchema = z.strictObject({ name: botName, version, configuration: botConfigurationSchema })
+/** A save of a bot's configuration; one that gives no name keeps the bot's, so that an editor never undoes a rename made meanwhile. */
+export const updateBotSchema = z.strictObject({
+  name: botName.optional(),
+  version,
+  configuration: botConfigurationSchema
+})
+
+/** A channel added to a bot with the token of its Telegram bot, over the version of the configuration that it was added to. */
+export const addDestinationSchema = z.strictObject({
+  version,
+  token: destinationTokenSchema.shape.token,
+  destination: destinationSchema
+})
+
+/** A new name of a bot, or the name of its copy. */
+export const botNameSchema = z.strictObject({ name: botName })
 
 const botSummaryShape = {
   id: z.uuid(),
@@ -25,7 +40,9 @@ const botSummaryShape = {
   state: z.enum(BOT_STATE),
   pauseReason: z.enum(PAUSE_REASON).optional(),
   version: z.number().int(),
-  updatedAt: z.iso.datetime()
+  updatedAt: z.iso.datetime(),
+  /** The time of the next scheduled run, in its time zone's schedule; none for a paused bot. */
+  nextRunAt: z.iso.datetime().optional()
 }
 
 export const botSchema = z.object({
@@ -42,6 +59,8 @@ export const botListSchema = z.object({ bots: z.array(z.object(botSummaryShape))
 export const deletedSchema = z.object({ deleted: z.literal(true) })
 
 export type CreateBot = z.infer<typeof createBotSchema>
+export type BotName = z.infer<typeof botNameSchema>
 export type UpdateBot = z.infer<typeof updateBotSchema>
+export type AddDestination = z.infer<typeof addDestinationSchema>
 export type Bot = z.infer<typeof botSchema>
 export type BotList = z.infer<typeof botListSchema>

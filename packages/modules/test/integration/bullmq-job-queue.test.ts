@@ -7,7 +7,7 @@ import {
   STAGE,
   type Delivery,
   type QueueDefinition
-} from '@news-bot/kernel'
+} from '@quaerentor/kernel'
 import { createLogger } from '../../src/logging/index.js'
 import { waitBeforeRetry } from '../../src/queue/bullmq-job-queue.js'
 import { BullMqJobQueue } from '../../src/queue/index.js'

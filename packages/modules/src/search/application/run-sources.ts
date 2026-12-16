@@ -1,7 +1,7 @@
 import { mergeFoundNews, type SourceAnswer } from '../domain/merge-found-news.js'
-import type { NewsCandidate } from '@news-bot/kernel'
+import type { NewsCandidate } from '@quaerentor/kernel'
 import { candidatesPerQuery, searchBudgetOf, type SourceFailure, type SourceSettings } from '../domain/news-source.js'
-import type { TimeWindow } from '@news-bot/kernel'
+import type { TimeWindow } from '@quaerentor/kernel'
 import type { NewsSearcher } from './news-searcher.js'
 import { SearchFailed } from './search-failed.js'
 

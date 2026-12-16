@@ -2,7 +2,7 @@ import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
 import type { WrittenPost, WrittenPostRepository } from '../application/written-post.js'
 import type { PostMedia } from '../domain/post-template.js'
-import type { PostBlock } from '@news-bot/kernel'
+import type { PostBlock } from '@quaerentor/kernel'
 
 const json = (value: unknown): Prisma.InputJsonValue => value as Prisma.InputJsonValue
 

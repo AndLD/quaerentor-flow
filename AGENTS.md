@@ -1,4 +1,4 @@
-# news-bot — rules for agents
+# Quaerentor Flow — rules for agents
 
 This file is the entry point for **any agent or human contributor** working on this repository, and is loaded into every agent session. It
 holds the rules every task needs (the non-negotiables and the Git rules) and a reading map; the rest is read on demand. Every value the rules

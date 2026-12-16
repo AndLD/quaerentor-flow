@@ -16,6 +16,10 @@ export class MemoryRequestSecrets implements RequestSecretRepository {
     return Promise.resolve(this.secrets.get(`${botId}/${name}`)?.record ?? null)
   }
 
+  ofBot(botId: string): Promise<StoredRequestSecret[]> {
+    return Promise.resolve([...this.secrets.values()].filter((secret) => secret.botId === botId))
+  }
+
   ofOtherKeys(keyId: string, limit: number): Promise<StoredRequestSecret[]> {
     return Promise.resolve([...this.secrets.values()].filter((secret) => secret.keyId !== keyId).slice(0, limit))
   }

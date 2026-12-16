@@ -1,3 +1,4 @@
+import type { ApiKeyState } from '@quaerentor/contracts'
 import type { ApiKeyRepository, StoredApiKey } from '../../src/accounts/application/api-key-repository.js'
 
 /** The users' keys in memory, with the rules of their port. */
@@ -19,6 +20,12 @@ export class MemoryKeys implements ApiKeyRepository {
 
   recordOf(userId: string, provider: string): Promise<string | null> {
     return Promise.resolve(this.keys.get(`${userId}/${provider}`)?.record ?? null)
+  }
+
+  setState(userId: string, provider: string, record: string, state: ApiKeyState): Promise<void> {
+    const key = this.keys.get(`${userId}/${provider}`)
+    if (key?.record === record) this.keys.set(`${userId}/${provider}`, { ...key, state })
+    return Promise.resolve()
   }
 
   ofOtherKeys(keyId: string, limit: number): Promise<StoredApiKey[]> {

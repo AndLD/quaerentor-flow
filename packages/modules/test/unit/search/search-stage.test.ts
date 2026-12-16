@@ -1,4 +1,6 @@
-import { RUN_STATE, PassingFailure, STAGE, type RunState } from '@news-bot/kernel'
+import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
+import { keysAre } from '../../support/key-check.js'
+import { RUN_STATE, PassingFailure, STAGE, type RunState } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
 import { Bots } from '../../../src/bots/index.js'
@@ -8,7 +10,7 @@ import type { NewsSearcher } from '../../../src/search/application/news-searcher
 import { SearchFailed } from '../../../src/search/application/search-failed.js'
 import { SearchStage } from '../../../src/search/application/search-stage.js'
 import type { SourceSettings } from '../../../src/search/domain/news-source.js'
-import type { FoundNews } from '@news-bot/kernel'
+import type { FoundNews } from '@quaerentor/kernel'
 import { GoogleNewsSearcher } from '../../../src/search/infrastructure/google-news/google-news-searcher.js'
 import { HttpSearchers } from '../../../src/search/infrastructure/http-searchers.js'
 import { RssFeedsSearcher } from '../../../src/search/infrastructure/rss/rss-feeds-searcher.js'
@@ -18,11 +20,14 @@ import { FakeCipher } from '../../support/fake-cipher.js'
 import { MemoryBots } from '../../support/memory-bots.js'
 import { MemoryRuns, RecordingQueue } from '../../support/memory-runs.js'
 import { MemoryKeys } from '../../support/memory-keys.js'
+import { NO_OUTLETS, noActiveOutlets, stubFeedReader } from '../../support/search/no-outlets.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { BotSources } from '../../../src/search/application/bot-sources.js'
+import { largeLimits } from '../../support/plans/no-limits.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
+  email: 'ann@example.com',
   language: 'uk',
   timeZone: 'Europe/Kyiv',
   createdAt: new Date(0)
@@ -71,15 +76,27 @@ async function setUp(
   withKey = true
 ): Promise<{ stage: SearchStage; runs: MemoryRuns; runId: string; queue: RecordingQueue; searchers: FakeSearchers }> {
   const queue = new RecordingQueue()
-  const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID)
+  const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
   await bots.create(ANN, { name: 'News', configuration: everySource })
   const runs = new MemoryRuns()
-  const facade = new Runs(runs, bots, queue, clock, newId, { limit: 5, pauseAfterFailures: 3 })
+  const facade = new Runs(
+    runs,
+    bots,
+    queue,
+    clock,
+    newId,
+    { pauseAfterFailures: 3 },
+    largeLimits({ runsPer24Hours: 5 })
+  )
   const started = await facade.runNow(ANN, BOT_ID)
   const store = new MemoryKeys()
-  if (withKey) await new ApiKeys(store, new FakeCipher(), clock).save(ANN.id, 'tavily', KEY)
+  if (withKey) await new ApiKeys(store, new FakeCipher(), keysAre(), clock).save(ANN.id, 'tavily', KEY)
   const searchers = new FakeSearchers(answer)
-  const stage = new SearchStage(facade, bots, new BotSources(new UserKeys(store, new FakeCipher()), searchers, log))
+  const stage = new SearchStage(
+    facade,
+    bots,
+    new BotSources(new UserKeys(store, new FakeCipher()), searchers, NO_OUTLETS, log)
+  )
   return { stage, runs, runId: started.ok ? started.value.id : '', queue, searchers }
 }
 
@@ -162,7 +179,7 @@ describe('the search stage', () => {
 
   it("takes its group's search jobs from the queue", async () => {
     const { stage, runs, runId, queue } = await setUp(() => Promise.resolve([]))
-    await new SearchStageConsumer(queue, stage, 'default').onApplicationBootstrap()
+    await new SearchStageConsumer(queue, stage, 'default', ONE_JOB_A_STAGE).onApplicationBootstrap()
 
     await queue.runPending()
 
@@ -173,15 +190,19 @@ describe('the search stage', () => {
 
 describe('the searches of the sources of a bot', () => {
   it("are 0.1.0's adapters, Tavily's with the user's key", () => {
-    const searchers = new HttpSearchers('https://api.tavily.com', log)
+    const searchers = new HttpSearchers('https://api.tavily.com', stubFeedReader, log)
     const [tavily, google, rss] = ownerConfiguration.sources.sources as SourceSettings[]
 
-    expect(searchers.searcherOf(tavily as SourceSettings, KEY)).toBeInstanceOf(TavilyNewsSearcher)
+    expect(searchers.searcherOf(tavily as SourceSettings, KEY, noActiveOutlets)).toBeInstanceOf(TavilyNewsSearcher)
     expect(
-      searchers.searcherOf({ ...(tavily as SourceSettings), language: undefined } as SourceSettings, null)
+      searchers.searcherOf(
+        { ...(tavily as SourceSettings), language: undefined } as SourceSettings,
+        null,
+        noActiveOutlets
+      )
     ).toBeInstanceOf(TavilyNewsSearcher)
-    expect(searchers.searcherOf(google as SourceSettings, null)).toBeInstanceOf(GoogleNewsSearcher)
-    expect(searchers.searcherOf(rss as SourceSettings, null)).toBeInstanceOf(RssFeedsSearcher)
+    expect(searchers.searcherOf(google as SourceSettings, null, noActiveOutlets)).toBeInstanceOf(GoogleNewsSearcher)
+    expect(searchers.searcherOf(rss as SourceSettings, null, noActiveOutlets)).toBeInstanceOf(RssFeedsSearcher)
     expect(STAGE.Search).toBe('search')
   })
 })

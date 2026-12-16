@@ -1,7 +1,7 @@
-import type { RunStage, RunState, RunTrigger } from '@news-bot/kernel'
+import type { RunStage, RunState, RunTrigger } from '@quaerentor/kernel'
 import type { StageRecord } from '../domain/run-flow.js'
 import type { TimeWindow } from '../domain/time-window.js'
-import type { CandidateRecord } from './candidate-record.js'
+import type { CandidateRecord, JudgedCandidate, JudgedCandidateRecord, KeptHost } from './candidate-record.js'
 import type { RunFailure, StoredRun } from './stored-run.js'
 
 export interface StartRequest {
@@ -9,8 +9,8 @@ export interface StartRequest {
   readonly botId: string
   readonly trigger: RunTrigger
   readonly at: Date
-  /** The most runs of the bot's user in the rolling 24 hours. */
-  readonly limit: number
+  /** The most runs the bot's user may have in the rolling 24 hours, read once the user's row is locked. */
+  readonly limitOf: (userId: string) => Promise<number>
   /** The run's window, from the end of the last finished run's window and the bot's look-back limit. */
   readonly windowOf: (lastEnd: Date | null, lookBackHours: number) => TimeWindow
 }
@@ -44,5 +44,9 @@ export interface RunRepository {
   newestScheduledStates(botId: string, count: number): Promise<RunState[]>
   /** Replaces a run's candidates, in their order: a stage tried again records them once. */
   replaceCandidates(runId: string, candidates: readonly CandidateRecord[]): Promise<void>
-  candidatesOf(runId: string): Promise<CandidateRecord[]>
+  candidatesOf(runId: string): Promise<JudgedCandidateRecord[]>
+  /** Sets what became of a run's candidates, by their places. */
+  judgeCandidates(runId: string, judged: readonly JudgedCandidate[]): Promise<void>
+  /** The hosts whose news the selection kept in the recorded runs of a bot. */
+  keptHosts(botId: string): Promise<KeptHost[]>
 }

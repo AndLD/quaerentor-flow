@@ -1,5 +1,5 @@
 import { composeDigest, withItems, withoutItems } from '../../../../src/writing/domain/digest.js'
-import { DomainRuleViolation } from '@news-bot/kernel'
+import { DomainRuleViolation } from '@quaerentor/kernel'
 import type { Topic } from '../../../../src/writing/domain/topic.js'
 import { aFilledFixedItem } from '../../../support/writing/builders/fixed-item.js'
 import { aNewsItem } from '../../../support/writing/builders/news-item.js'

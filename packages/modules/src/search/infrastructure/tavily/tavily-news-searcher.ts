@@ -1,8 +1,10 @@
+import { API_KEY_STATE, type ApiKeyState } from '@quaerentor/contracts'
+import type { KeyFinding } from '../../../accounts/index.js'
 import { SearchFailed } from '../../application/search-failed.js'
 import type { NewsSearcher } from '../../application/news-searcher.js'
-import type { FoundNews } from '@news-bot/kernel'
+import type { FoundNews } from '@quaerentor/kernel'
 import type { SearchLanguage } from '../../domain/news-source.js'
-import type { TimeWindow } from '@news-bot/kernel'
+import type { TimeWindow } from '@quaerentor/kernel'
 import { HttpStatus, isTransientStatus } from '../../../http/index.js'
 import { RetryableFailure, retryWithBackoff, wait } from '../../../http/index.js'
 import { candidatesInWindow, tavilySearchResponseSchema } from './tavily-results.js'
@@ -29,6 +31,19 @@ export interface TavilyNewsSearcherOptions {
   /** The wait before the second try; it doubles before each next one. */
   readonly firstBackoffMs?: number
   readonly requestTimeoutMs?: number
+  /** Told what a request finds of the key: that it works, that Tavily refuses it, or that its quota is used up. */
+  readonly keyFound?: KeyFinding
+}
+
+/** Tavily's answers to a request past the limit of the key, of the plan or of the pay-as-you-go. */
+const LIMIT_STATUSES = [432, 433]
+const REFUSED_STATUS = 401
+
+/** What an answer says of the key; a limit of requests or a failure of Tavily says nothing of it. */
+function keyStateOf({ ok, status }: Response): ApiKeyState | undefined {
+  if (ok) return API_KEY_STATE.Valid
+  if (status === REFUSED_STATUS) return API_KEY_STATE.Invalid
+  return LIMIT_STATUSES.includes(status) ? API_KEY_STATE.QuotaUsedUp : undefined
 }
 
 const day = (date: Date): string => date.toISOString().slice(0, 10)
@@ -122,6 +137,8 @@ export class TavilyNewsSearcher implements NewsSearcher {
       }
       throw new SearchFailed('Tavily could not be reached', error)
     }
+    const state = keyStateOf(response)
+    if (state !== undefined) await this.options.keyFound?.(state)
     if (response.status === HttpStatus.TooManyRequests) {
       throw new RetryableFailure('Tavily limited the rate of requests')
     }

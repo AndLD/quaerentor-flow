@@ -1,0 +1,74 @@
+'use client'
+
+import {
+  addBotSourceSchema,
+  type BotSource,
+  type BotSourceList,
+  type LibrarySource,
+  removeBotSourceSchema
+} from '@quaerentor/contracts'
+import { useRouter } from 'next/navigation'
+import { type JSX, useState } from 'react'
+import { FormFailure } from '@/components/account/form-failure'
+import { createApiClient } from '@/lib/api/client'
+import { useApiForm } from '@/lib/forms/use-api-form'
+import { ChosenCard } from './chosen-card'
+import { LibraryCard } from './library-card'
+import { OwnSourceCard } from './own-source-card'
+
+/** The choice of a bot's sources from the shared library: what it takes, what the library has, and a source of one's own. */
+export function SourcesEditor({
+  botId,
+  initialSources,
+  library
+}: {
+  botId: string
+  initialSources: readonly BotSource[]
+  library: readonly LibrarySource[]
+}): JSX.Element {
+  const router = useRouter()
+  const [api] = useState(() => createApiClient())
+  const [sources, setSources] = useState(initialSources)
+  const params = { path: { botId } }
+  const changed = (list: BotSourceList): void => {
+    setSources(list.sources)
+    router.refresh()
+  }
+  const adding = useApiForm({
+    schema: addBotSourceSchema,
+    send: (body) => api.POST('/bots/{botId}/sources', { params, body }),
+    onSuccess: (_body, list) => {
+      changed(list)
+    }
+  })
+  const removing = useApiForm({
+    schema: removeBotSourceSchema,
+    send: (body) => api.POST('/bots/{botId}/sources/removals', { params, body }),
+    onSuccess: (_body, list) => {
+      changed(list)
+    }
+  })
+  const pending = adding.pending || removing.pending
+
+  return (
+    <>
+      <ChosenCard
+        sources={sources}
+        pending={pending}
+        onRemove={({ kind, address }) => {
+          void removing.run({ kind, address })
+        }}
+      />
+      <FormFailure failure={removing.failure ?? adding.failure} />
+      <LibraryCard
+        library={library}
+        chosenIds={new Set(sources.flatMap(({ sourceId }) => sourceId ?? []))}
+        pending={pending}
+        onAdd={({ id }) => {
+          void adding.run({ sourceId: id })
+        }}
+      />
+      <OwnSourceCard botId={botId} api={api} onAdded={changed} />
+    </>
+  )
+}

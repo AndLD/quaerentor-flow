@@ -1,6 +1,33 @@
-export { AccountsModule, AUTHENTICATOR, UserKeysModule } from './accounts.module.js'
-export { API_KEYS, ApiKeys, apiKeyPlace, USER_KEYS, UserKeys, type ApiKeyStatus } from './application/api-keys.js'
-export type { Authenticator } from './application/authenticator.js'
+export { AccountsModule, IDENTITY, UserKeysModule } from './accounts.module.js'
+export { SessionEnded, tokenOf } from './application/access-tokens.js'
+export { API_KEY_VERDICT, type ApiKeyCheck, type ApiKeyVerdict } from './application/api-key-check.js'
+export {
+  API_KEYS,
+  ApiKeys,
+  apiKeyPlace,
+  USER_KEYS,
+  UserKeys,
+  type ApiKeyStatus,
+  type KeyFinding,
+  type OpenedKey
+} from './application/api-keys.js'
+export { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
+export { IDENTITY_REFUSAL, IdentityRefused, IdentityUnavailable } from './application/identity-provider.js'
+export { SESSIONS, type Identity, type Sessions } from './application/sessions.js'
+export { SIGN_UP_GATE, SignUpGate, SwitchesRefused } from './application/sign-up-gate.js'
+export { SIGN_UP_DEFAULTS, type SignUpSwitches } from './domain/sign-up.js'
 export type { User } from './domain/user.js'
-export { AccessTokenAuthenticator } from './infrastructure/access-token-authenticator.js'
-export { CurrentUser, SignedIn } from './interfaces/signed-in.guard.js'
+export { identityEnvironment } from './infrastructure/cognito-settings.js'
+export { createFileStorage } from './infrastructure/create-file-storage.js'
+export { createIdentity } from './infrastructure/create-identity.js'
+export { fileStorageEnvironment } from './infrastructure/file-storage-settings.js'
+export { type KeyRequests, type ProviderAddresses, ProviderKeyCheck } from './infrastructure/provider-key-check.js'
+export { accountAnswerOf } from './interfaces/account-answer.js'
+export { rethrowAccountError } from './interfaces/account-error.js'
+export {
+  clearSessionCookie,
+  sessionSecretOf,
+  type CookieRequest,
+  type CookieResponse
+} from './interfaces/session-cookie.js'
+export { CurrentUser, DeletingAllowed, SignedIn, WaitingAllowed } from './interfaces/signed-in.guard.js'

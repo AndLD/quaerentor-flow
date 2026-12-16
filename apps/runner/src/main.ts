@@ -1,11 +1,11 @@
-import { readEnvironment, systemClock } from '@news-bot/kernel'
-import { assertSchemaIsCurrent, createDatabase } from '@news-bot/modules/database'
-import { createLogger, NestLogger } from '@news-bot/modules/logging'
-import { BullMqJobQueue } from '@news-bot/modules/queue'
-import { runSettingsOf } from '@news-bot/modules/runs'
-import { HybridSecretCipher, MissingSecretKeys } from '@news-bot/modules/secrets'
+import { readEnvironment, systemClock } from '@quaerentor/kernel'
+import { assertSchemaIsCurrent, createDatabase } from '@quaerentor/modules/database'
+import { createLogger, NestLogger } from '@quaerentor/modules/logging'
+import { BullMqJobQueue } from '@quaerentor/modules/queue'
+import { runSettingsOf } from '@quaerentor/modules/runs'
+import { HybridSecretCipher, MissingSecretKeys } from '@quaerentor/modules/secrets'
 import { createRunner } from './create-runner.js'
-import { environmentSchema } from './environment.js'
+import { environmentSchema, stageConcurrencyOf } from './environment.js'
 import { startHealthServer } from './health-server.js'
 
 const environment = readEnvironment(environmentSchema, process.env)
@@ -27,6 +27,7 @@ try {
       cipher: keys === '' ? new MissingSecretKeys() : new HybridSecretCipher(environment.SECRETS_PUBLIC_KEY, keys),
       runSettings: runSettingsOf(environment),
       runnerGroup: environment.RUNNER_GROUP,
+      stageConcurrency: stageConcurrencyOf(environment),
       logger,
       tavilyApiUrl: environment.TAVILY_API_URL,
       gemini: {
@@ -34,7 +35,8 @@ try {
         model: environment.GEMINI_MODEL,
         fallbackModel: environment.GEMINI_FALLBACK_MODEL
       },
-      telegramApiUrl: environment.TELEGRAM_API_URL
+      telegramApiUrl: environment.TELEGRAM_API_URL,
+      telegramTimeoutMs: environment.TELEGRAM_TIMEOUT_MS
     }
   )
   await startHealthServer(environment.RUNNER_HEALTH_PORT, () => queue.isReachable())

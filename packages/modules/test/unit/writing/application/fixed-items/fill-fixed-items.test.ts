@@ -1,4 +1,4 @@
-import type { Logger, NewsCandidate } from '@news-bot/kernel'
+import type { Logger, NewsCandidate } from '@quaerentor/kernel'
 import {
   DATA_REQUEST_REFUSAL,
   DataRequestRefused,
@@ -15,6 +15,7 @@ import {
 import { LanguageModelFailed } from '../../../../../src/writing/application/language-model-failed.js'
 import { FieldType } from '../../../../../src/writing/domain/fixed-item.js'
 import { anApiFixedItem, aSearchFixedItem } from '../../../../support/writing/builders/fixed-item.js'
+import { MemoryFixedItemRecords } from '../../../../support/writing/fakes/memory-fixed-item-records.js'
 import { FakeLanguageModel } from '../../../../support/writing/fakes/fake-language-model.js'
 
 const log: Logger = { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined }
@@ -45,6 +46,7 @@ const noSearch = (): Promise<FixedItemSearch> => Promise.reject(new Error('no se
 /** 2026-12-12 is a Saturday in Kyiv; at 03:30 UTC it is still Friday in New York. */
 const at = new Date('2026-12-12T03:30:00Z')
 const bot = (overrides: Partial<FixedItemsOfBot> = {}): FixedItemsOfBot => ({
+  runId: 'run-1',
   botId: 'bot-1',
   at,
   timeZone: 'Europe/Kyiv',
@@ -82,6 +84,7 @@ describe('the filling of the fixed items in the writing stage', () => {
       requests,
       headers({ 'nbu-rates/usd/X-Key': 'k-1' }),
       new FakeLanguageModel(),
+      new MemoryFixedItemRecords(),
       log
     ).fill([item], bot({ timeZone: 'America/New_York' }))
     expect(filled.failed).toEqual([])
@@ -110,6 +113,7 @@ describe('the filling of the fixed items in the writing stage', () => {
       new ScriptedRequests({ 'https://shop.test/': '<p><b>1299 грн</b></p>' }),
       headers({}),
       new FakeLanguageModel(),
+      new MemoryFixedItemRecords(),
       log
     ).fill([item], bot())
     expect(filled.filled[0]?.text.map((segment) => segment.text).join('')).toBe('Ціна: 1299 грн')
@@ -122,6 +126,7 @@ describe('the filling of the fixed items in the writing stage', () => {
         new ScriptedRequests({ 'https://api.test/': answer }),
         headers({}),
         new FakeLanguageModel(),
+        new MemoryFixedItemRecords(),
         log
       )
         .fill([item], bot())
@@ -151,6 +156,7 @@ describe('the filling of the fixed items in the writing stage', () => {
       requests,
       headers({}),
       new FakeLanguageModel().reply({ failure: new LanguageModelFailed('no usable answer') }),
+      new MemoryFixedItemRecords(),
       log
     )
     const missing = anApiFixedItem('https://shop.test', {
@@ -185,6 +191,7 @@ describe('the filling of the fixed items in the writing stage', () => {
       new ScriptedRequests({ 'https://api.test/': new Error('the store is down') }),
       headers({}),
       new FakeLanguageModel(),
+      new MemoryFixedItemRecords(),
       log
     )
     await expect(broken.fill([anApiFixedItem('https://api.test')], bot())).rejects.toThrow('the store is down')
@@ -209,7 +216,13 @@ describe('the filling of the fixed items in the writing stage', () => {
     let made = 0
     const model = new FakeLanguageModel().reply({ answer: { ref: 'r1', values: { personnel: '1230' } } })
     const onFriday = aSearchFixedItem({ id: 'friday', weekdays: ['fri'] })
-    const filled = await new FillFixedItems(new ScriptedRequests({}), headers({}), model, log).fill(
+    const filled = await new FillFixedItems(
+      new ScriptedRequests({}),
+      headers({}),
+      model,
+      new MemoryFixedItemRecords(),
+      log
+    ).fill(
       [aSearchFixedItem(), onFriday],
       bot({
         search: () => {
@@ -234,13 +247,97 @@ describe('the filling of the fixed items in the writing stage', () => {
   it('leaves a search item out when the sources cannot search or the model finds nothing', async () => {
     const failing = (): Promise<FixedItemSearch> =>
       Promise.reject(new SearchFailed("the bot's user has no key of Tavily"))
-    const none = new FillFixedItems(new ScriptedRequests({}), headers({}), new FakeLanguageModel(), log)
-    expect((await none.fill([aSearchFixedItem()], bot({ search: failing }))).failed).toEqual([
+    const none = (): FillFixedItems =>
+      new FillFixedItems(
+        new ScriptedRequests({}),
+        headers({}),
+        new FakeLanguageModel(),
+        new MemoryFixedItemRecords(),
+        log
+      )
+    expect((await none().fill([aSearchFixedItem()], bot({ search: failing }))).failed).toEqual([
       { itemId: 'enemy-losses', reason: "the bot's user has no key of Tavily" }
     ])
     const empty = (): Promise<FixedItemSearch> => Promise.resolve({ search: () => Promise.resolve([]) })
-    expect((await none.fill([aSearchFixedItem()], bot({ search: empty }))).failed[0]?.reason).toBe(
+    expect((await none().fill([aSearchFixedItem()], bot({ search: empty }))).failed[0]?.reason).toBe(
       'the search found nothing'
     )
+  })
+
+  it('uses an outcome recorded for the run as it is, also for an item not due any more, and sends nothing for it', async () => {
+    const requests = new ScriptedRequests({ 'https://api.test/': rates })
+    const records = new MemoryFixedItemRecords()
+    const fill = new FillFixedItems(requests, headers({}), new FakeLanguageModel(), records, log)
+    const onFriday = anApiFixedItem('https://api.test', { weekdays: ['fri'] })
+    const first = await fill.fill(
+      [onFriday],
+      bot({ at: new Date('2026-12-12T03:30:00Z'), timeZone: 'America/New_York' })
+    )
+    expect(first.filled).toHaveLength(1)
+    expect(requests.sent).toHaveLength(2)
+
+    const retry = await fill.fill(
+      [onFriday],
+      bot({ at: new Date('2026-12-12T06:00:00Z'), timeZone: 'America/New_York' })
+    )
+
+    expect(requests.sent).toHaveLength(2)
+    expect(retry).toEqual(first)
+  })
+
+  it('fills only the due items that have no record, keeping the order of the configuration', async () => {
+    const requests = new ScriptedRequests({ 'https://api.test/': rates, 'https://other.test/': rates })
+    const records = new MemoryFixedItemRecords()
+    const fill = new FillFixedItems(requests, headers({}), new FakeLanguageModel(), records, log)
+    const second = anApiFixedItem('https://other.test', { id: 'second' })
+    await fill.fill([second], bot())
+    requests.sent.length = 0
+
+    const both = await fill.fill([anApiFixedItem('https://api.test', { id: 'first' }), second], bot())
+
+    expect(both.filled.map((item) => item.id)).toEqual(['first', 'second'])
+    expect(requests.sent.map((spec) => new URL(spec.url).origin)).toEqual(['https://api.test', 'https://api.test'])
+  })
+
+  it('keeps a failed item left out with its reason, and does not try it again', async () => {
+    const requests = new ScriptedRequests({ 'https://api.test/': '<html>' })
+    const fill = new FillFixedItems(requests, headers({}), new FakeLanguageModel(), new MemoryFixedItemRecords(), log)
+    const item = anApiFixedItem('https://api.test')
+
+    const first = await fill.fill([item], bot())
+    const retry = await fill.fill([item], bot())
+
+    expect(first.failed).toEqual([{ itemId: 'nbu-rates', reason: 'the answer of "usd" is not JSON' }])
+    expect(retry).toEqual(first)
+    expect(requests.sent).toHaveLength(2)
+  })
+
+  it('records the outcome of an item that was filled when another throws an unexpected error', async () => {
+    const records = new MemoryFixedItemRecords()
+    const requests = new ScriptedRequests({
+      'https://api.test/': rates,
+      'https://broken.test/': new Error('the store is down')
+    })
+    const fill = new FillFixedItems(requests, headers({}), new FakeLanguageModel(), records, log)
+
+    await expect(
+      fill.fill([anApiFixedItem('https://broken.test', { id: 'broken' }), anApiFixedItem('https://api.test')], bot())
+    ).rejects.toThrow('the store is down')
+
+    expect([...(await records.ofRun('run-1')).keys()]).toEqual(['nbu-rates'])
+  })
+
+  it('fails like a store failure when an outcome cannot be saved', async () => {
+    const records = new MemoryFixedItemRecords()
+    records.save = () => Promise.reject(new Error('the records are down'))
+    const fill = new FillFixedItems(
+      new ScriptedRequests({ 'https://api.test/': rates }),
+      headers({}),
+      new FakeLanguageModel(),
+      records,
+      log
+    )
+
+    await expect(fill.fill([anApiFixedItem('https://api.test')], bot())).rejects.toThrow('the records are down')
   })
 })

@@ -1,35 +1,56 @@
+import { NO_COPIES } from '../support/no-copies.js'
+import { jest } from '@jest/globals'
+import type { ApiKeyVerdict } from '../../src/accounts/index.js'
+import { keysAre } from '../support/key-check.js'
+import type { Destination } from '@quaerentor/contracts'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { SecretRefused } from '@news-bot/kernel'
+import { SecretRefused } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../src/accounts/index.js'
 import { ApiKeysController } from '../../src/accounts/interfaces/api-keys.controller.js'
-import { BotSecrets, Bots, DestinationTokens, RequestSecrets } from '../../src/bots/index.js'
+import {
+  BotSecrets,
+  Bots,
+  CHANNEL_REFUSAL,
+  type ChannelCheck,
+  type ChannelRefusal,
+  DestinationTokens,
+  RequestSecrets
+} from '../../src/bots/index.js'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
 import { MemoryBots } from '../support/memory-bots.js'
-import { TelegramTokenCheck } from '../../src/bots/infrastructure/telegram-token-check.js'
+import { TelegramChannelCheck } from '../../src/bots/infrastructure/telegram-channel-check.js'
 import { BotsController } from '../../src/bots/interfaces/bots.controller.js'
 import { FakeCipher } from '../support/fake-cipher.js'
 import { MemoryTokens } from '../support/memory-tokens.js'
 import { MemoryKeys } from '../support/memory-keys.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
+import { largeLimits } from '../support/plans/no-limits.js'
 
 const TOKEN = '123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw'
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
+  email: 'ann@example.com',
+  name: null,
+  avatarKey: null,
   language: 'uk',
   timeZone: 'Europe/Kyiv',
+  access: 'active' as const,
+  googleOff: false,
+  onboardingDone: false,
+  tourDone: false,
+  eraseAt: null,
   createdAt: new Date(0)
 }
 const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
 const at = new Date('2026-12-12T10:00:00Z')
 const clock = { now: () => at }
 
-/** One bot of Ann's, with the owner's configuration (its destination is `main`). */
-const oneBot = new MemoryBots()
-void oneBot.create({
-  id: BOT_ID,
+/** A bot of Ann's with the owner's configuration (its destination is `main`). */
+const botOfOwner = (id: string): Parameters<MemoryBots['create']>[0] => ({
+  id,
   userId: ANN.id,
   name: 'News',
   state: 'active',
@@ -41,16 +62,22 @@ void oneBot.create({
   updatedAt: at
 })
 
-const telegram = (accepts: boolean): { isAccepted: () => Promise<boolean> } => ({
-  isAccepted: () => Promise.resolve(accepts)
+const [MAIN] = ownerConfiguration.destinations as [Destination]
+const SECOND: Destination = { ...MAIN, id: 'second', channel: '@second_news' }
+
+const oneBot = new MemoryBots()
+void oneBot.create(botOfOwner(BOT_ID), 10)
+
+const telegram = (refusal: ChannelRefusal | null = null): ChannelCheck => ({
+  refusalOf: () => Promise.resolve(refusal)
 })
 
 describe("a destination's token", () => {
-  const bots = new Bots(oneBot, new BotSchedules(new InMemoryJobQueue()), clock, () => BOT_ID)
+  const bots = new Bots(oneBot, new BotSchedules(new InMemoryJobQueue()), clock, () => BOT_ID, largeLimits())
 
   it('is checked, kept encrypted with its hint and its key id, and opened by the runner at its place only', async () => {
     const store = new MemoryTokens()
-    const tokens = new DestinationTokens(bots, store, new FakeCipher('2026-12'), telegram(true), clock)
+    const tokens = new DestinationTokens(bots, store, new FakeCipher('2026-12'), telegram(), clock)
 
     expect(await tokens.save(ANN, BOT_ID, 'main', TOKEN)).toEqual({
       ok: true,
@@ -78,18 +105,13 @@ describe("a destination's token", () => {
     const store = new MemoryTokens()
 
     expect(
-      await new DestinationTokens(bots, store, new FakeCipher(), telegram(true), clock).save(
-        ANN,
-        BOT_ID,
-        'other',
-        TOKEN
-      )
+      await new DestinationTokens(bots, store, new FakeCipher(), telegram(), clock).save(ANN, BOT_ID, 'other', TOKEN)
     ).toEqual({
       ok: false,
       error: 'not-found'
     })
     expect(
-      await new DestinationTokens(bots, store, new FakeCipher(), telegram(true), clock).save(
+      await new DestinationTokens(bots, store, new FakeCipher(), telegram(), clock).save(
         { ...ANN, id: 'bob' },
         BOT_ID,
         'main',
@@ -97,7 +119,7 @@ describe("a destination's token", () => {
       )
     ).toEqual({ ok: false, error: 'not-found' })
     expect(
-      await new DestinationTokens(bots, store, new FakeCipher(), telegram(false), clock).save(
+      await new DestinationTokens(bots, store, new FakeCipher(), telegram(CHANNEL_REFUSAL.Token), clock).save(
         ANN,
         BOT_ID,
         'main',
@@ -107,9 +129,7 @@ describe("a destination's token", () => {
       ok: false,
       error: 'refused'
     })
-    expect(
-      await new DestinationTokens(bots, store, null, telegram(true), clock).save(ANN, BOT_ID, 'main', TOKEN)
-    ).toEqual({
+    expect(await new DestinationTokens(bots, store, null, telegram(), clock).save(ANN, BOT_ID, 'main', TOKEN)).toEqual({
       ok: false,
       error: 'not-configured'
     })
@@ -118,7 +138,7 @@ describe("a destination's token", () => {
 
   it("is deleted by its bot's user only", async () => {
     const store = new MemoryTokens()
-    const tokens = new DestinationTokens(bots, store, new FakeCipher(), telegram(true), clock)
+    const tokens = new DestinationTokens(bots, store, new FakeCipher(), telegram(), clock)
     await tokens.save(ANN, BOT_ID, 'main', TOKEN)
 
     expect(await tokens.delete({ ...ANN, id: 'bob' }, BOT_ID, 'main')).toEqual({ ok: false, error: 'not-found' })
@@ -126,14 +146,105 @@ describe("a destination's token", () => {
     expect(await tokens.delete(ANN, BOT_ID, 'main')).toEqual({ ok: false, error: 'not-found' })
   })
 
+  it('adds a channel with its token as a new version, once the token serves it', async () => {
+    const own = new MemoryBots()
+    await own.create(botOfOwner(BOT_ID), 10)
+    const bots = new Bots(own, new BotSchedules(new InMemoryJobQueue()), clock, () => BOT_ID, largeLimits())
+    const store = new MemoryTokens()
+    const tokens = new DestinationTokens(bots, store, new FakeCipher(), telegram(), clock)
+    const version = 1
+    const request = { version, token: TOKEN, destination: SECOND }
+
+    const added = await tokens.connect(ANN, BOT_ID, request)
+
+    expect(added).toMatchObject({ ok: true, value: { version: 2, tokens: [{ destinationId: 'second' }] } })
+    expect((await own.find(ANN.id, BOT_ID))?.configuration.destinations.map(({ id }) => id)).toEqual(['main', 'second'])
+    expect(store.tokens.get(`${BOT_ID}/second`)?.record).not.toContain(TOKEN)
+    expect(await tokens.connect(ANN, BOT_ID, request)).toEqual({ ok: false, error: 'stale-version' })
+    expect(await tokens.connect(ANN, BOT_ID, { ...request, version: 2 })).toEqual({
+      ok: false,
+      error: 'invalid-destination'
+    })
+    expect(await tokens.connect({ ...ANN, id: 'bob' }, BOT_ID, request)).toEqual({ ok: false, error: 'not-found' })
+  })
+
+  it('adds no channel that the token does not serve, or with no key pair', async () => {
+    const own = new MemoryBots()
+    await own.create(botOfOwner(BOT_ID), 10)
+    const bots = new Bots(own, new BotSchedules(new InMemoryJobQueue()), clock, () => BOT_ID, largeLimits())
+    const store = new MemoryTokens()
+    const request = { version: 1, token: TOKEN, destination: SECOND }
+
+    expect(
+      await new DestinationTokens(
+        bots,
+        store,
+        new FakeCipher(),
+        telegram(CHANNEL_REFUSAL.NoDeleteRight),
+        clock
+      ).connect(ANN, BOT_ID, request)
+    ).toEqual({ ok: false, error: 'channel-no-delete-right' })
+    expect(await new DestinationTokens(bots, store, null, telegram(), clock).connect(ANN, BOT_ID, request)).toEqual({
+      ok: false,
+      error: 'not-configured'
+    })
+    expect((await own.find(ANN.id, BOT_ID))?.version).toBe(1)
+    expect(store.tokens.size).toBe(0)
+  })
+
+  it('answers the routes of the secret headers, which show a hint only', async () => {
+    const own = new MemoryBots()
+    await own.create(botOfOwner(BOT_ID), 10)
+    const bots = new Bots(own, new BotSchedules(new InMemoryJobQueue()), clock, () => BOT_ID, largeLimits())
+    const controller = (cipher: FakeCipher | null): BotsController =>
+      new BotsController(
+        bots,
+        new DestinationTokens(bots, new MemoryTokens(), cipher, telegram(null), clock),
+        new RequestSecrets(bots, new MemoryRequestSecrets(), cipher, clock),
+        NO_COPIES
+      )
+    const target = { itemId: 'none', requestId: 'usd', header: 'X-Key', value: 'a-key' }
+    const nobody = { ...ANN, id: 'nobody' }
+
+    expect(await controller(new FakeCipher()).listRequestSecrets(ANN, BOT_ID)).toEqual({ secrets: [] })
+    await expect(controller(new FakeCipher()).listRequestSecrets(nobody, BOT_ID)).rejects.toMatchObject({
+      status: 404
+    })
+    await expect(controller(new FakeCipher()).setRequestSecret(ANN, BOT_ID, target)).rejects.toMatchObject({
+      status: 404
+    })
+    await expect(controller(null).setRequestSecret(ANN, BOT_ID, target)).rejects.toMatchObject({ status: 503 })
+  })
+
+  it('answers the route that adds a channel by its errors', async () => {
+    const own = new MemoryBots()
+    await own.create(botOfOwner(BOT_ID), 10)
+    const bots = new Bots(own, new BotSchedules(new InMemoryJobQueue()), clock, () => BOT_ID, largeLimits())
+    const controller = (refusal: ChannelRefusal | null = null): BotsController =>
+      new BotsController(
+        bots,
+        new DestinationTokens(bots, new MemoryTokens(), new FakeCipher(), telegram(refusal), clock),
+        new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
+        NO_COPIES
+      )
+    const body = { version: 1, token: TOKEN, destination: SECOND }
+
+    await expect(controller(CHANNEL_REFUSAL.NotAdmin).addDestination(ANN, BOT_ID, body)).rejects.toMatchObject({
+      status: 422
+    })
+    await expect(controller().addDestination(ANN, BOT_ID, { ...body, version: 9 })).rejects.toMatchObject({
+      status: 409
+    })
+    await expect(controller().addDestination(ANN, BOT_ID, { ...body, destination: MAIN })).rejects.toMatchObject({
+      status: 400,
+      response: { code: 'validation_failed' }
+    })
+    expect((await controller().addDestination(ANN, BOT_ID, body)).version).toBe(2)
+  })
+
   it('moves to the current key pair by a rotation, which an older record of a later save does not undo', async () => {
     const store = new MemoryTokens()
-    await new DestinationTokens(bots, store, new FakeCipher('old'), telegram(true), clock).save(
-      ANN,
-      BOT_ID,
-      'main',
-      TOKEN
-    )
+    await new DestinationTokens(bots, store, new FakeCipher('old'), telegram(), clock).save(ANN, BOT_ID, 'main', TOKEN)
     const secrets = new BotSecrets(store, new MemoryRequestSecrets(), new FakeCipher('new'))
 
     expect(await secrets.rotate('new', 10)).toBe(1)
@@ -145,7 +256,12 @@ describe("a destination's token", () => {
   it('answers the routes by their errors', async () => {
     const store = new MemoryTokens()
     const controller = (accepts: boolean, cipher: FakeCipher | null): BotsController =>
-      new BotsController(bots, new DestinationTokens(bots, store, cipher, telegram(accepts), clock))
+      new BotsController(
+        bots,
+        new DestinationTokens(bots, store, cipher, telegram(accepts ? null : CHANNEL_REFUSAL.Token), clock),
+        new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
+        NO_COPIES
+      )
 
     expect(await controller(true, new FakeCipher()).setToken(ANN, BOT_ID, 'main', { token: TOKEN })).toEqual({
       destinationId: 'main',
@@ -168,6 +284,26 @@ describe("a destination's token", () => {
     expect(await controller(true, null).deleteToken(ANN, BOT_ID, 'main')).toEqual({ deleted: true })
     await expect(controller(true, null).deleteToken(ANN, BOT_ID, 'main')).rejects.toMatchObject({ status: 404 })
   })
+
+  it('names what a channel refuses a token for', async () => {
+    const answer = async (refusal: ChannelRefusal): Promise<unknown> =>
+      await new BotsController(
+        bots,
+        new DestinationTokens(bots, new MemoryTokens(), new FakeCipher(), telegram(refusal), clock),
+        new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
+        NO_COPIES
+      ).setToken(ANN, BOT_ID, 'main', { token: TOKEN })
+
+    for (const [refusal, status, code] of [
+      [CHANNEL_REFUSAL.NotFound, 422, 'channel_not_found'],
+      [CHANNEL_REFUSAL.NotAdmin, 422, 'channel_not_admin'],
+      [CHANNEL_REFUSAL.NoPostRight, 422, 'channel_no_post_right'],
+      [CHANNEL_REFUSAL.NoDeleteRight, 422, 'channel_no_delete_right'],
+      [CHANNEL_REFUSAL.Unavailable, 503, 'telegram_unavailable']
+    ] as const) {
+      await expect(answer(refusal)).rejects.toMatchObject({ status, response: { code } })
+    }
+  })
 })
 
 describe("a user's keys", () => {
@@ -175,10 +311,11 @@ describe("a user's keys", () => {
 
   it('are kept encrypted, listed by their hints, opened by the runner, and rotated', async () => {
     const store = new MemoryKeys()
-    const keys = new ApiKeys(store, new FakeCipher('old'), clock)
+    const keys = new ApiKeys(store, new FakeCipher('old'), keysAre(), clock)
 
-    expect(await keys.save(ANN.id, 'tavily', KEY)).toEqual({ provider: 'tavily', hint: '…kkkk', updatedAt: at })
-    expect(await keys.list(ANN.id)).toEqual([{ provider: 'tavily', hint: '…kkkk', updatedAt: at }])
+    const status = { provider: 'tavily', hint: '…kkkk', state: 'valid', updatedAt: at }
+    expect(await keys.save(ANN.id, 'tavily', KEY)).toEqual({ ok: true, value: status })
+    expect(await keys.list(ANN.id)).toEqual([status])
     expect(store.keys.get(`${ANN.id}/tavily`)?.record).not.toContain(KEY)
     const runner = new UserKeys(store, new FakeCipher('new'))
     expect(await runner.keyOf(ANN.id, 'tavily')).toBe(KEY)
@@ -187,34 +324,84 @@ describe("a user's keys", () => {
     expect(store.keys.get(`${ANN.id}/tavily`)?.keyId).toBe('new')
     expect(await runner.keyOf(ANN.id, 'tavily')).toBe(KEY)
     expect(await keys.delete(ANN.id, 'tavily')).toBe(true)
-    expect(await new ApiKeys(store, null, clock).save(ANN.id, 'gemini', KEY)).toBeNull()
+    expect(await new ApiKeys(store, null, keysAre(), clock).save(ANN.id, 'gemini', KEY)).toEqual({
+      ok: false,
+      error: 'not-configured'
+    })
+  })
+
+  it('are kept by what their provider says of them: a used-up one is kept, a refused or unchecked one is not', async () => {
+    const store = new MemoryKeys()
+    const keysOf = (verdict: ApiKeyVerdict): ApiKeys => new ApiKeys(store, new FakeCipher(), keysAre(verdict), clock)
+
+    expect(await keysOf('refused').save(ANN.id, 'gemini', KEY)).toEqual({ ok: false, error: 'refused' })
+    expect(await keysOf('unavailable').save(ANN.id, 'gemini', KEY)).toEqual({ ok: false, error: 'unavailable' })
+    expect(store.keys.size).toBe(0)
+    expect(await keysOf('quota_used_up').save(ANN.id, 'gemini', KEY)).toMatchObject({
+      value: { state: 'quota_used_up' }
+    })
+  })
+
+  it('keep what a run finds of them, once a change, and not over a key saved meanwhile', async () => {
+    const store = new MemoryKeys()
+    await new ApiKeys(store, new FakeCipher(), keysAre(), clock).save(ANN.id, 'gemini', KEY)
+    const runner = new UserKeys(store, new FakeCipher())
+    const opened = await runner.open(ANN.id, 'gemini')
+    const written = jest.spyOn(store, 'setState')
+
+    await opened?.found('invalid')
+    await opened?.found('invalid')
+
+    expect(written).toHaveBeenCalledTimes(1)
+    expect(store.keys.get(`${ANN.id}/gemini`)?.state).toBe('invalid')
+    await new ApiKeys(store, new FakeCipher(), keysAre(), clock).save(ANN.id, 'gemini', `${KEY}-new`)
+    await opened?.found('quota_used_up')
+    expect(store.keys.get(`${ANN.id}/gemini`)?.state).toBe('valid')
+    expect(await runner.open(ANN.id, 'tavily')).toBeNull()
   })
 
   it('answer their routes, and refuse a provider the service does not know', async () => {
-    const controller = new ApiKeysController(new ApiKeys(new MemoryKeys(), new FakeCipher(), clock))
+    const controller = new ApiKeysController(new ApiKeys(new MemoryKeys(), new FakeCipher(), keysAre(), clock))
 
-    expect(await controller.save(ANN, 'gemini', { key: KEY })).toEqual({
-      provider: 'gemini',
-      hint: '…kkkk',
-      updatedAt: at.toISOString()
-    })
-    expect(await controller.list(ANN)).toEqual({
-      keys: [{ provider: 'gemini', hint: '…kkkk', updatedAt: at.toISOString() }]
-    })
+    const status = { provider: 'gemini', hint: '…kkkk', state: 'valid', updatedAt: at.toISOString() }
+    expect(await controller.save(ANN, 'gemini', { key: KEY })).toEqual(status)
+    expect(await controller.list(ANN)).toEqual({ keys: [status] })
+    for (const [verdict, expected] of [
+      ['refused', { status: 422 }],
+      ['unavailable', { status: 503, response: { code: 'provider_unavailable' } }]
+    ] as const) {
+      const refusing = new ApiKeysController(new ApiKeys(new MemoryKeys(), new FakeCipher(), keysAre(verdict), clock))
+      await expect(refusing.save(ANN, 'gemini', { key: KEY })).rejects.toMatchObject(expected)
+    }
     expect(() => controller.save(ANN, 'openai', { key: KEY })).toThrow('No such provider')
     expect(await controller.delete(ANN, 'gemini')).toEqual({ deleted: true })
     await expect(controller.delete(ANN, 'gemini')).rejects.toMatchObject({ status: 404 })
     await expect(
-      new ApiKeysController(new ApiKeys(new MemoryKeys(), null, clock)).save(ANN, 'gemini', { key: KEY })
+      new ApiKeysController(new ApiKeys(new MemoryKeys(), null, keysAre(), clock)).save(ANN, 'gemini', { key: KEY })
     ).rejects.toMatchObject({ status: 503 })
   })
 })
 
-describe("Telegram's check of a token", () => {
+describe("Telegram's check of a token and its channel", () => {
   let server: Server
   let url: string
-  const answers: Record<string, [number, unknown]> = {
-    good: [200, { ok: true, result: { is_bot: true, username: 'news_bot' } }],
+  const asked: { path: string; body: unknown }[] = []
+  const admin = { status: 'administrator', can_post_messages: true, can_delete_messages: true }
+  /** What Telegram says of the bot in a channel, by the channel's name. */
+  const members: Record<string, [number, unknown]> = {
+    '@news': [200, { ok: true, result: admin }],
+    '@group': [200, { ok: true, result: { status: 'administrator', can_delete_messages: true } }],
+    '@own': [200, { ok: true, result: { status: 'creator' } }],
+    '@member': [200, { ok: true, result: { status: 'member' } }],
+    '@silent': [200, { ok: true, result: { ...admin, can_post_messages: false } }],
+    '@keeps': [200, { ok: true, result: { ...admin, can_delete_messages: false } }],
+    '@nowhere': [400, { ok: false, error_code: 400, description: 'Bad Request: chat not found' }],
+    '@kicked': [403, { ok: false, error_code: 403, description: 'Forbidden: bot was kicked' }],
+    '@busy': [429, { ok: false, error_code: 429 }]
+  }
+  const bots: Record<string, [number, unknown]> = {
+    good: [200, { ok: true, result: { id: 77, is_bot: true, username: 'news_bot' } }],
+    person: [200, { ok: true, result: { id: 78, is_bot: false } }],
     wrong: [401, { ok: false, error_code: 401, description: 'Unauthorized' }],
     malformed: [404, { ok: false, error_code: 404, description: 'Not Found' }],
     down: [502, { ok: false }]
@@ -222,8 +409,15 @@ describe("Telegram's check of a token", () => {
 
   beforeAll(async () => {
     server = createServer((request, response) => {
-      const [status, body] = answers[String(/^\/bot([^/]+)\/getMe$/.exec(request.url ?? '')?.[1])] ?? [500, {}]
-      response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body))
+      const chunks: Buffer[] = []
+      request.on('data', (chunk: Buffer) => chunks.push(chunk))
+      request.on('end', () => {
+        const [, token, method] = /^\/bot([^/]+)\/(\w+)$/.exec(request.url ?? '') ?? []
+        const body = JSON.parse(Buffer.concat(chunks).toString()) as { chat_id?: string }
+        asked.push({ path: String(method), body })
+        const [status, answer] = (method === 'getMe' ? bots[String(token)] : members[String(body.chat_id)]) ?? [500, {}]
+        response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(answer))
+      })
     })
     await new Promise<void>((resolve) => server.listen(0, resolve))
     url = `http://localhost:${String((server.address() as AddressInfo).port)}`
@@ -233,13 +427,39 @@ describe("Telegram's check of a token", () => {
     server.close()
   })
 
-  it("accepts a bot's token, refuses a wrong or malformed one, and fails when Telegram fails, without naming the token", async () => {
-    const check = new TelegramTokenCheck(url)
+  it('accepts a bot that may post and delete, in a channel, in a group, or as its owner', async () => {
+    const check = new TelegramChannelCheck(url)
 
-    expect(await check.isAccepted('good')).toBe(true)
-    expect(await check.isAccepted('wrong')).toBe(false)
-    expect(await check.isAccepted('malformed')).toBe(false)
-    await expect(check.isAccepted('down')).rejects.toThrow('Telegram answered 502')
+    for (const channel of ['@news', '@group', '@own']) expect(await check.refusalOf('good', channel)).toBeNull()
+
+    expect(asked).toContainEqual({ path: 'getChatMember', body: { chat_id: '@news', user_id: 77 } })
+  })
+
+  it('refuses a token that is no bot, and says what the bot lacks in the channel', async () => {
+    const check = new TelegramChannelCheck(url)
+
+    for (const [token, channel, refusal] of [
+      ['wrong', '@news', CHANNEL_REFUSAL.Token],
+      ['malformed', '@news', CHANNEL_REFUSAL.Token],
+      ['person', '@news', CHANNEL_REFUSAL.Token],
+      ['good', '@nowhere', CHANNEL_REFUSAL.NotFound],
+      ['good', '@kicked', CHANNEL_REFUSAL.NotFound],
+      ['good', '@member', CHANNEL_REFUSAL.NotAdmin],
+      ['good', '@silent', CHANNEL_REFUSAL.NoPostRight],
+      ['good', '@keeps', CHANNEL_REFUSAL.NoDeleteRight]
+    ] as const) {
+      expect([channel, await check.refusalOf(token, channel)]).toEqual([channel, refusal])
+    }
+  })
+
+  it('answers that Telegram is unavailable, and never throws, when it fails or cannot be reached', async () => {
+    const check = new TelegramChannelCheck(url)
+
+    expect(await check.refusalOf('down', '@news')).toBe(CHANNEL_REFUSAL.Unavailable)
+    expect(await check.refusalOf('good', '@busy')).toBe(CHANNEL_REFUSAL.Unavailable)
+    expect(await new TelegramChannelCheck('http://127.0.0.1:1').refusalOf('good', '@news')).toBe(
+      CHANNEL_REFUSAL.Unavailable
+    )
   })
 })
 
@@ -247,29 +467,32 @@ describe("a secret header of a fixed item's data request", () => {
   const KEYED_BOT = '00000000-0000-4000-8000-0000000000b2'
   const KEY = 'user-key-of-the-api-1234'
   const keyed = new MemoryBots()
-  void keyed.create({
-    id: KEYED_BOT,
-    userId: ANN.id,
-    name: 'Keyed',
-    state: 'active',
-    runnerGroup: 'default',
-    version: 1,
-    configuration: {
-      ...ownerConfiguration,
-      topics: ownerConfiguration.topics.map((topic) => ({
-        ...topic,
-        fixedItems: topic.fixedItems.map((item) =>
-          item.kind === 'api'
-            ? { ...item, requests: item.requests.map((request) => ({ ...request, secretHeaders: ['X-Key'] })) }
-            : item
-        )
-      }))
+  void keyed.create(
+    {
+      id: KEYED_BOT,
+      userId: ANN.id,
+      name: 'Keyed',
+      state: 'active',
+      runnerGroup: 'default',
+      version: 1,
+      configuration: {
+        ...ownerConfiguration,
+        topics: ownerConfiguration.topics.map((topic) => ({
+          ...topic,
+          fixedItems: topic.fixedItems.map((item) =>
+            item.kind === 'api'
+              ? { ...item, requests: item.requests.map((request) => ({ ...request, secretHeaders: ['X-Key'] })) }
+              : item
+          )
+        }))
+      },
+      tokens: [],
+      createdAt: at,
+      updatedAt: at
     },
-    tokens: [],
-    createdAt: at,
-    updatedAt: at
-  })
-  const bots = new Bots(keyed, new BotSchedules(new InMemoryJobQueue()), clock, () => KEYED_BOT)
+    10
+  )
+  const bots = new Bots(keyed, new BotSchedules(new InMemoryJobQueue()), clock, () => KEYED_BOT, largeLimits())
   const target = { itemId: 'nbu-rates', requestId: 'usd', header: 'x-key' }
 
   it('is kept encrypted at its place with its hint, and opened by the runner there only', async () => {
@@ -307,7 +530,7 @@ describe("a secret header of a fixed item's data request", () => {
 
   it('moves to the current key pair by a rotation, after the tokens', async () => {
     const tokens = new MemoryTokens()
-    await new DestinationTokens(bots, tokens, new FakeCipher('old'), telegram(true), clock).save(
+    await new DestinationTokens(bots, tokens, new FakeCipher('old'), telegram(), clock).save(
       ANN,
       KEYED_BOT,
       'main',

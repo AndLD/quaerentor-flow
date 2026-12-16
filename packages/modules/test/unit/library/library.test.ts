@@ -1,7 +1,10 @@
-import { FEED_STATE, type Logger } from '@news-bot/kernel'
+import { keysAre } from '../../support/key-check.js'
+import { FEED_STATE, type Logger } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
 import type { LibraryRepository } from '../../../src/library/application/library-repository.js'
 import { CheckFeeds } from '../../../src/library/application/check-feeds.js'
+import type { FindFeeds } from '../../../src/library/application/find-feeds.js'
+import type { FindOutlets } from '../../../src/library/application/find-outlets.js'
 import { ProposeTags, type TagModels } from '../../../src/library/application/propose-tags.js'
 import {
   afterCheck,
@@ -14,7 +17,7 @@ import {
 import type { DataRequests } from '../../../src/search/index.js'
 import { LibraryConsumer } from '../../../src/library/interfaces/library.consumer.js'
 import { InMemoryJobQueue } from '../../../src/queue/index.js'
-import { libraryQueue } from '@news-bot/contracts'
+import { libraryQueue } from '@quaerentor/contracts'
 import { GuardedFeedProbe } from '../../../src/library/infrastructure/guarded-feed-probe.js'
 import { LanguageModelFailed, LanguageModelUnavailable } from '../../../src/writing/index.js'
 import { FakeCipher } from '../../support/fake-cipher.js'
@@ -135,7 +138,7 @@ describe("the runner's work for the library", () => {
 
   it("proposes an entry's tags with its user's key, and leaves them to the admins without a key or a usable answer", async () => {
     const keys = new MemoryKeys()
-    await new ApiKeys(keys, new FakeCipher(), clock).save(ANN, 'gemini', 'gemini-key')
+    await new ApiKeys(keys, new FakeCipher(), keysAre(), clock).save(ANN, 'gemini', 'gemini-key')
     const tags = { topics: ['economy'], country: 'Ukraine', language: 'Ukrainian', content: 'news' }
     const replies: unknown[] = [tags, new LanguageModelFailed('no usable answer')]
     const usedKeys: string[] = []
@@ -171,7 +174,7 @@ describe("the runner's work for the library", () => {
 })
 
 describe("the runner's consumer of the library's queue", () => {
-  it('hands the check of the feeds and the tags of an entry to their use cases', async () => {
+  it('hands each task to its use case', async () => {
     const queue = new InMemoryJobQueue()
     const done: string[] = []
     const consumer = new LibraryConsumer(
@@ -187,12 +190,26 @@ describe("the runner's consumer of the library's queue", () => {
           done.push(`tags of ${entryId}`)
           return Promise.resolve()
         }
-      } as unknown as ProposeTags
+      } as unknown as ProposeTags,
+      {
+        update: (runId: string) => {
+          done.push(`outlets of ${runId}`)
+          return Promise.resolve()
+        }
+      } as unknown as FindOutlets,
+      {
+        searchDue: () => {
+          done.push('feeds')
+          return Promise.resolve()
+        }
+      } as unknown as FindFeeds
     )
     await consumer.onApplicationBootstrap()
     await queue.send(libraryQueue, { task: 'check-feeds' }, { id: 'c' })
     await queue.send(libraryQueue, { task: 'propose-tags', entryId: BEN, userId: ANN }, { id: 't' })
+    await queue.send(libraryQueue, { task: 'find-outlets', runId: BEN }, { id: 'o' })
+    await queue.send(libraryQueue, { task: 'find-feeds' }, { id: 'f' })
     await queue.runPending()
-    expect(done).toEqual(['check', `tags of ${BEN}`])
+    expect(done).toEqual(['check', `tags of ${BEN}`, `outlets of ${BEN}`, 'feeds'])
   })
 })

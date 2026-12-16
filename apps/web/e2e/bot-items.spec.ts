@@ -1,0 +1,127 @@
+import { expect, test } from '@playwright/test'
+import { signedInAccount } from './support/account'
+import { makeBot, noOverflow } from './support/bots'
+
+const ITEMS = {
+  uk: {
+    title: 'Його сталі рядки',
+    none: 'Ваш тариф не має сталих рядків.',
+    limit: 'Ваш тариф дозволяє не більше ніж 1 сталий рядок в одному боті.',
+    add: 'Додати рядок із запитом',
+    text: 'Текст рядка',
+    subject: 'Про що він, по одному в рядку',
+    link: 'Посилання на джерело',
+    label: 'Назва джерела',
+    url: 'Адреса',
+    secretHeaders: 'Заголовки з ключем, по одній назві в рядку',
+    secret: 'Ключ для X-API-Key',
+    name: 'Назва значення',
+    place: 'Шлях JSON',
+    test: 'Перевірити запит',
+    save: 'Зберегти',
+    saved: 'Збережено. Діє з наступного запуску.',
+    savedKey: 'Збережено: …-123.',
+    badUrl: 'Введіть адресу HTTPS.',
+    blocked: 'Запит заблоковано (forbidden-address)'
+  },
+  en: {
+    title: 'Its fixed items',
+    none: 'Your plan has no fixed items.',
+    limit: 'Your plan allows no more than 1 fixed item in a bot.',
+    add: 'Add an item filled by a request',
+    text: 'Text of the line',
+    subject: 'What it is about, one per line',
+    link: 'Link of the source',
+    label: 'Name of the source',
+    url: 'Address',
+    secretHeaders: 'Headers that hold a key, one name per line',
+    secret: 'Key for X-API-Key',
+    name: 'Name of the value',
+    place: 'JSON path',
+    test: 'Test the request',
+    save: 'Save',
+    saved: 'Saved. The next run uses it.',
+    savedKey: 'Saved: …-123.',
+    badUrl: 'Enter an HTTPS address.',
+    blocked: 'The request was blocked (forbidden-address)'
+  }
+} as const
+
+/** Where the backend of the specs does what an admin would (apps/api/test/e2e/support/backend.mjs). */
+const ADMIN_URL = 'http://127.0.0.1:3105'
+
+for (const language of ['uk', 'en'] as const) {
+  const text = ITEMS[language]
+
+  test.describe(`the fixed items in ${language}`, () => {
+    test('are none on the Free plan', async ({ page }) => {
+      await signedInAccount(page, language)
+      const id = await makeBot(page, language)
+
+      await page.goto(`/${language}/app/bots/${id}`)
+      await page.getByRole('link', { name: text.title }).click()
+
+      await expect(page.getByText(text.none)).toBeVisible()
+      await expect(page.getByRole('button', { name: text.add })).toBeDisabled()
+    })
+
+    test('take a request, test it against a local server, keep its key and stop at the limit of the plan', async ({
+      page
+    }) => {
+      const { email } = await signedInAccount(page, language)
+      const id = await makeBot(page, language)
+      expect((await page.request.post(`${ADMIN_URL}/?allowItemOf=${encodeURIComponent(email)}`)).ok()).toBe(true)
+      await page.goto(`/${language}/app/bots/${id}/items`)
+
+      await page.getByRole('button', { name: text.add }).click()
+      await page.getByLabel(text.text, { exact: true }).fill('USD {USD}')
+      await page.getByLabel(text.subject).fill('dollar rate')
+      await page.getByLabel(text.link).fill('https://data.e2e.test/')
+      await page.getByLabel(text.label).fill('Rates')
+      await page.getByLabel(text.url, { exact: true }).fill('https://127.0.0.1/rates')
+      await page.getByLabel(text.secretHeaders).fill('X-API-Key')
+      await page.getByLabel(text.secret).fill('a-key-of-the-user-123')
+      await page.getByLabel(text.name).fill('USD')
+      await page.getByRole('textbox', { name: text.place }).fill('$.rate')
+      await noOverflow(page)
+
+      // A private address is never asked
+      await page.getByRole('button', { name: text.test }).click()
+      await expect(page.getByText(text.blocked)).toBeVisible()
+      await page.getByLabel(text.url, { exact: true }).fill('https://data.e2e.test/rates')
+      await page.getByRole('button', { name: text.test }).click()
+      await expect(page.getByRole('definition')).toHaveText('41.5')
+      // The answer repeats the key, which the test hides
+      await expect(page.locator('pre')).toContainText('••••')
+      await expect(page.locator('pre')).not.toContainText('a-key-of-the-user-123')
+      await noOverflow(page)
+
+      await page.getByRole('button', { name: text.save, exact: true }).click()
+      await expect(page.getByText(text.saved)).toBeVisible()
+      await expect(page.getByText(text.savedKey)).toBeVisible()
+      await page.reload()
+      await expect(page.getByLabel(text.url, { exact: true })).toHaveValue('https://data.e2e.test/rates')
+      await expect(page.getByText(text.savedKey)).toBeVisible()
+      await expect(page.getByLabel(text.secret)).toHaveValue('')
+      await expect(page.getByText(text.limit)).toBeVisible()
+      await expect(page.getByRole('button', { name: text.add })).toBeDisabled()
+
+      // A second item is refused by the API too
+      const bot = (await (await page.request.get(`/api/bots/${id}`)).json()) as {
+        version: number
+        configuration: { topics: { fixedItems: { id: string }[] }[] }
+      }
+      const [topic] = bot.configuration.topics
+      const item = topic?.fixedItems[0]
+      if (topic === undefined || item === undefined) throw new Error('The item was not saved')
+      topic.fixedItems.push({ ...item, id: 'second' })
+      const { version, configuration } = bot
+      const refused = await page.request.put(`/api/bots/${id}`, { data: { version, configuration } })
+      expect([refused.status(), ((await refused.json()) as { code: string }).code]).toEqual([403, 'fixed_item_limit'])
+
+      await page.getByLabel(text.url, { exact: true }).fill('http://data.e2e.test/rates')
+      await page.getByRole('button', { name: text.save, exact: true }).click()
+      await expect(page.getByText(text.badUrl)).toBeVisible()
+    })
+  })
+}

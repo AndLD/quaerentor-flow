@@ -1,37 +1,95 @@
 import { randomUUID } from 'node:crypto'
-import { Module } from '@nestjs/common'
-import type { Clock, JobQueue, Logger } from '@news-bot/kernel'
-import { USER_KEYS, type UserKeys, UserKeysModule } from '../accounts/index.js'
+import { Global, Module } from '@nestjs/common'
+import type { Clock, JobQueue, Logger } from '@quaerentor/kernel'
+import { AccountsModule, USER_KEYS, type UserKeys, UserKeysModule } from '../accounts/index.js'
+import { BOT_COPIES, BOTS, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, GEMINI_SETTINGS, JOB_QUEUE, LOGGER } from '../nest/index.js'
-import { DATA_REQUESTS, type DataRequests, SearchSourcesModule } from '../search/index.js'
+import { RUNS, type Runs, RunsRunnerModule } from '../runs/index.js'
+import { DATA_REQUESTS, type DataRequests, OUTLETS_OF_BOTS, SearchSourcesModule } from '../search/index.js'
 import { GeminiModels, type GeminiSettings } from '../writing/index.js'
+import { BOT_LIBRARY, BotLibrary } from './application/bot-library.js'
 import { CheckFeeds } from './application/check-feeds.js'
+import { FindFeeds } from './application/find-feeds.js'
+import { FindOutlets } from './application/find-outlets.js'
 import { LIBRARY, Library } from './application/library.js'
+import { LibraryCopies } from './application/library-copies.js'
+import { LibraryOutlets } from './application/library-outlets.js'
 import { ProposeTags } from './application/propose-tags.js'
-import { CHECK_FEEDS, PROPOSE_TAGS } from './application/tokens.js'
+import { CHECK_FEEDS, FIND_FEEDS, FIND_OUTLETS, PROPOSE_TAGS } from './application/tokens.js'
 import { GuardedFeedProbe } from './infrastructure/guarded-feed-probe.js'
+import { HomepageFeedFinder } from './infrastructure/homepage-feed-finder.js'
 import { PrismaLibraryRepository } from './infrastructure/prisma-library-repository.js'
+import { PrismaOutletRepository } from './infrastructure/prisma-outlet-repository.js'
 import { LibraryConsumer } from './interfaces/library.consumer.js'
+import { LibraryController } from './interfaces/library.controller.js'
 
-/** The API's part of the library: the facade that adds, reviews and suggests the sources, and the schedule of the check of the feeds. */
+const libraryProvider = {
+  provide: LIBRARY,
+  useFactory: (database: Database, queue: JobQueue, clock: Clock) =>
+    new Library(new PrismaLibraryRepository(database), queue, clock, randomUUID),
+  inject: [DATABASE, JOB_QUEUE, CLOCK]
+}
+
+/** The bot's set of entries, as a copy of a bot takes it; global, as the bots declare what they need and the library gives it. */
+@Global()
 @Module({
   providers: [
     {
-      provide: LIBRARY,
-      useFactory: (database: Database, queue: JobQueue, clock: Clock) =>
-        new Library(new PrismaLibraryRepository(database), queue, clock, randomUUID),
-      inject: [DATABASE, JOB_QUEUE, CLOCK]
+      provide: BOT_COPIES,
+      useFactory: (database: Database, clock: Clock) => new LibraryCopies(new PrismaLibraryRepository(database), clock),
+      inject: [DATABASE, CLOCK]
+    }
+  ],
+  exports: [BOT_COPIES]
+})
+class LibraryCopiesModule {}
+
+/**
+ * The API's part of the library: the facade that adds, reviews and suggests the sources, the schedules of the work on the feeds, and the
+ * routes of the cabinet's choice of a bot's sources (task 12.15).
+ */
+@Module({
+  imports: [AccountsModule, BotsModule, LibraryCopiesModule],
+  controllers: [LibraryController],
+  providers: [
+    libraryProvider,
+    {
+      provide: BOT_LIBRARY,
+      useFactory: (bots: Bots, library: Library, database: Database, clock: Clock) =>
+        new BotLibrary(bots, library, new PrismaLibraryRepository(database), clock),
+      inject: [BOTS, LIBRARY, DATABASE, CLOCK]
     }
   ],
   exports: [LIBRARY]
 })
 export class LibraryModule {}
 
-/** The runner's part of the library (record 0002): the check of the feeds and the tags of a new entry, the consumer of the library's queue. */
+/**
+ * The outlets of the bots, as the search asks for them in a run. It is global, as the search module declares what it needs and the library
+ * gives it: the library imports the search, never the other way round.
+ */
+@Global()
 @Module({
-  imports: [UserKeysModule, SearchSourcesModule],
   providers: [
+    {
+      provide: OUTLETS_OF_BOTS,
+      useFactory: (database: Database) => new LibraryOutlets(new PrismaOutletRepository(database)),
+      inject: [DATABASE]
+    }
+  ],
+  exports: [OUTLETS_OF_BOTS]
+})
+export class LibraryOutletsModule {}
+
+/**
+ * The runner's part of the library (record 0002): the check of the feeds, the tags of a new entry, the outlets that the runs find and the
+ * search of their feeds (I-43), the consumer of the library's queue.
+ */
+@Module({
+  imports: [UserKeysModule, SearchSourcesModule, LibraryOutletsModule, RunsRunnerModule, BotsRunnerModule],
+  providers: [
+    libraryProvider,
     {
       provide: CHECK_FEEDS,
       useFactory: (database: Database, requests: DataRequests, clock: Clock, log: Logger) =>
@@ -49,6 +107,32 @@ export class LibraryModule {}
           log
         ),
       inject: [DATABASE, USER_KEYS, GEMINI_SETTINGS, CLOCK, LOGGER]
+    },
+    {
+      provide: FIND_FEEDS,
+      useFactory: (database: Database, requests: DataRequests, clock: Clock, log: Logger) =>
+        new FindFeeds(
+          new PrismaOutletRepository(database),
+          new PrismaLibraryRepository(database),
+          new HomepageFeedFinder(requests),
+          clock,
+          randomUUID,
+          log
+        ),
+      inject: [DATABASE, DATA_REQUESTS, CLOCK, LOGGER]
+    },
+    {
+      provide: FIND_OUTLETS,
+      useFactory: (
+        runs: Runs,
+        bots: Bots,
+        library: Library,
+        database: Database,
+        feeds: FindFeeds,
+        clock: Clock,
+        log: Logger
+      ) => new FindOutlets(runs, bots, library, new PrismaOutletRepository(database), feeds, clock, log),
+      inject: [RUNS, BOTS, LIBRARY, DATABASE, FIND_FEEDS, CLOCK, LOGGER]
     },
     LibraryConsumer
   ]

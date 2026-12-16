@@ -1,5 +1,9 @@
-import { runsQueue, stageQueue } from '@news-bot/contracts'
-import { RUN_STATE, RUN_TRIGGER, STAGE, SecretRefused, STAGE_STATE } from '@news-bot/kernel'
+import { NO_COPIES } from '../support/no-copies.js'
+import { ONE_JOB_A_STAGE } from '../support/stage-concurrency.js'
+import { RequestSecrets } from '../../src/bots/application/request-secrets.js'
+import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
+import { runsQueue, stageQueue } from '@quaerentor/contracts'
+import { RUN_STATE, RUN_TRIGGER, STAGE, SecretRefused, STAGE_STATE } from '@quaerentor/kernel'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
 import { Bots } from '../../src/bots/index.js'
 import { BotsController } from '../../src/bots/interfaces/bots.controller.js'
@@ -15,11 +19,20 @@ import { MemoryBots } from '../support/memory-bots.js'
 import { MemoryRuns, RecordingQueue } from '../support/memory-runs.js'
 import { MemoryTokens } from '../support/memory-tokens.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
+import { largeLimits } from '../support/plans/no-limits.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
+  email: 'ann@example.com',
+  name: null,
+  avatarKey: null,
   language: 'uk',
   timeZone: 'Europe/Kyiv',
+  access: 'active' as const,
+  googleOff: false,
+  onboardingDone: false,
+  tourDone: false,
+  eraseAt: null,
   createdAt: new Date(0)
 }
 const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
@@ -31,7 +44,7 @@ const HOUR = 60 * 60 * 1000
 async function oneBot(): Promise<{ bots: Bots; queue: RecordingQueue; store: MemoryBots }> {
   const queue = new RecordingQueue()
   const store = new MemoryBots()
-  const bots = new Bots(store, new BotSchedules(queue), clock, () => BOT_ID)
+  const bots = new Bots(store, new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
   await bots.create(ANN, { name: 'News', configuration: ownerConfiguration })
   return { bots, queue, store }
 }
@@ -70,10 +83,7 @@ describe('the time window of a run', () => {
   })
 
   it('reads its numbers from the environment', () => {
-    expect(runSettingsOf({ RUNS_PER_24_HOURS: 5, PAUSE_AFTER_FAILED_RUNS: 3 })).toEqual({
-      limit: 5,
-      pauseAfterFailures: 3
-    })
+    expect(runSettingsOf({ PAUSE_AFTER_FAILED_RUNS: 3 })).toEqual({ pauseAfterFailures: 3 })
   })
 })
 
@@ -154,7 +164,9 @@ describe("a bot's schedule in the queue", () => {
     const { bots } = await oneBot()
     const controller = new BotsController(
       bots,
-      new DestinationTokens(bots, new MemoryTokens(), null, { isAccepted: () => Promise.resolve(true) }, clock)
+      new DestinationTokens(bots, new MemoryTokens(), null, { refusalOf: () => Promise.resolve(null) }, clock),
+      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
+      NO_COPIES
     )
 
     expect(await controller.pause(ANN, BOT_ID)).toMatchObject({ state: 'paused', pauseReason: 'user' })
@@ -167,7 +179,15 @@ describe('the runs', () => {
     const { bots, queue, store } = await oneBot()
     const repository = new MemoryRuns()
     return {
-      runs: new Runs(repository, bots, queue, clock, newId, { limit: 5, pauseAfterFailures: 3 }),
+      runs: new Runs(
+        repository,
+        bots,
+        queue,
+        clock,
+        newId,
+        { pauseAfterFailures: 3 },
+        largeLimits({ runsPer24Hours: 5 })
+      ),
       repository,
       queue,
       store
@@ -303,9 +323,22 @@ describe('the runs', () => {
     await expect(paused.start(ANN, BOT_ID)).rejects.toMatchObject({ status: 409, response: { code: 'bot_paused' } })
   })
 
+  it('preview a bot by its route, refused as a run is', async () => {
+    const { runs, repository } = await setUp()
+    const controller = new RunsController(runs)
+
+    expect(await controller.preview(ANN, BOT_ID)).toMatchObject({ state: 'queued', trigger: 'preview' })
+    await expect(controller.preview(ANN, 'other')).rejects.toMatchObject({ status: 404 })
+    repository.outcome = 'limit'
+    await expect(controller.preview(ANN, BOT_ID)).rejects.toMatchObject({
+      status: 429,
+      response: { code: 'run_limit' }
+    })
+  })
+
   it("start on a schedule's tick, consumed by the runner", async () => {
     const { runs, repository, queue } = await setUp()
-    await new RunStartConsumer(queue, runs, 'default').onApplicationBootstrap()
+    await new RunStartConsumer(queue, runs, 'default', ONE_JOB_A_STAGE).onApplicationBootstrap()
 
     await queue.send(runsQueue(), { botId: BOT_ID, trigger: RUN_TRIGGER.Scheduled }, { id: 'tick' })
     await queue.runPending()

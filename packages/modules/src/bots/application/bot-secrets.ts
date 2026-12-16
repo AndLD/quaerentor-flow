@@ -1,4 +1,4 @@
-import type { SecretCipher } from '@news-bot/kernel'
+import type { SecretCipher } from '@quaerentor/kernel'
 import type { DestinationTokenRepository } from './destination-token-repository.js'
 import type { RequestSecretRepository } from './request-secret-repository.js'
 import { requestSecretName, requestSecretPlace, tokenPlace } from './token-place.js'

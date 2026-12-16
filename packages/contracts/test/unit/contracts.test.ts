@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { API_PREFIX, API_ROUTES, apiErrorSchema, buildOpenApiDocument } from '../../src/index.js'
+import { API_PREFIX, API_ROUTES, apiErrorSchema, buildOpenApiDocument, signInMethodsSchema } from '../../src/index.js'
 
 describe('the contracts', () => {
   it('keeps the API under /api, as the edge routes it', () => {
@@ -28,5 +28,28 @@ describe('the contracts', () => {
     expect(Object.keys(document.paths['/things'] ?? {})).toEqual(['post', 'put'])
     expect(document.paths['/things']?.['post']).toHaveProperty('requestBody.content.application/json.schema')
     expect(document.paths['/health']?.['get']).not.toHaveProperty('requestBody')
+  })
+
+  it('describes the answer of a file by its media type, not as JSON', () => {
+    const document = buildOpenApiDocument([API_ROUTES.getAvatarFile])
+    const get = document.paths['/files/avatars/{name}']?.['get'] as { responses: Record<string, { content: object }> }
+
+    expect(get.responses['200']?.content).toEqual({
+      'image/jpeg': { schema: { type: 'string', format: 'binary' } }
+    })
+    expect(get.responses['default']?.content).toHaveProperty('application/json')
+  })
+
+  it('describes a route that sends the browser on as a 302, with no content', () => {
+    const document = buildOpenApiDocument([API_ROUTES.startGoogleSignIn])
+    const get = document.paths['/session/google']?.['get'] as { responses: Record<string, object> }
+
+    expect(Object.keys(get.responses)).toEqual(['302', 'default'])
+    expect(get.responses['302']).not.toHaveProperty('content')
+  })
+
+  it('tells which ways of signing in an environment has', () => {
+    expect(signInMethodsSchema.parse({ google: false })).toEqual({ google: false })
+    expect(signInMethodsSchema.safeParse({}).success).toBe(false)
   })
 })

@@ -1,5 +1,5 @@
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
-import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { createUser } from '../support/accounts/create-user.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
 import type { StoredBot } from '../../src/bots/index.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
@@ -23,7 +23,7 @@ const bot = (id: string, userId = ANN): StoredBot => ({
   updatedAt: at
 })
 
-describe('the repositories of the users and the bots', () => {
+describe('the repository of the bots', () => {
   let database: Database
   let drop: () => Promise<void>
   let bots: PrismaBotRepository
@@ -34,9 +34,8 @@ describe('the repositories of the users and the bots', () => {
     await migrateDatabase(test.url)
     database = createDatabase(test.url)
     bots = new PrismaBotRepository(database)
-    const users = new PrismaUserRepository(database)
-    await users.ensure(ANN, at)
-    await users.ensure(BOB, at)
+    await createUser(database, ANN, at)
+    await createUser(database, BOB, at)
   })
 
   beforeEach(async () => {
@@ -49,28 +48,30 @@ describe('the repositories of the users and the bots', () => {
     await drop()
   })
 
-  it("makes a user's record once, with the defaults, and keeps it", async () => {
-    const users = new PrismaUserRepository(database)
-
-    expect(await users.ensure(ANN, later)).toEqual({ id: ANN, language: 'uk', timeZone: 'Europe/Kyiv', createdAt: at })
-  })
-
   it("keeps a bot's configuration and gives its user's bots only", async () => {
-    await bots.create(bot('00000000-0000-4000-8000-0000000000b1'))
-    await bots.create(bot('00000000-0000-4000-8000-0000000000b2', BOB))
+    await bots.create(bot('00000000-0000-4000-8000-0000000000b1'), 10)
+    await bots.create(bot('00000000-0000-4000-8000-0000000000b2', BOB), 10)
 
     expect(await bots.find(ANN, '00000000-0000-4000-8000-0000000000b1')).toEqual(
       bot('00000000-0000-4000-8000-0000000000b1')
     )
     expect(await bots.find(ANN, '00000000-0000-4000-8000-0000000000b2')).toBeNull()
     expect(await bots.list(BOB)).toEqual([
-      { id: '00000000-0000-4000-8000-0000000000b2', name: 'News', state: 'active', version: 1, updatedAt: at }
+      {
+        id: '00000000-0000-4000-8000-0000000000b2',
+        name: 'News',
+        state: 'active',
+        version: 1,
+        updatedAt: at,
+        times: ['07:00', '16:00'],
+        timeZone: 'Europe/Kyiv'
+      }
     ])
   })
 
   it('saves a version over the newest only, and tells a stale save from a missing bot', async () => {
     const id = '00000000-0000-4000-8000-0000000000b1'
-    await bots.create(bot(id))
+    await bots.create(bot(id), 10)
     const configuration = { ...ownerConfiguration, itemLimit: 10 }
 
     const saved = await bots.saveVersion(ANN, id, { version: 1, name: 'Renamed', configuration, at: later })
@@ -85,9 +86,25 @@ describe('the repositories of the users and the bots', () => {
     ])
   })
 
+  it('renames a bot of the user only, keeping its version, and lists the schedule of the newest version', async () => {
+    const id = '00000000-0000-4000-8000-0000000000b1'
+    await bots.create(bot(id), 10)
+    await bots.saveVersion(ANN, id, {
+      version: 1,
+      name: 'News',
+      configuration: { ...ownerConfiguration, schedule: { times: ['09:00'] } },
+      at
+    })
+
+    expect(await bots.rename(BOB, id, 'Mine', later)).toBeNull()
+    expect(await bots.rename(ANN, id, 'Daily', later)).toMatchObject({ name: 'Daily', version: 2, updatedAt: later })
+    expect(await bots.list(ANN)).toMatchObject([{ name: 'Daily', times: ['09:00'] }])
+    expect(await database.botVersion.count({ where: { botId: id } })).toBe(2)
+  })
+
   it('marks a bot deleted, keeping its versions, and a paused bot reads as paused', async () => {
     const id = '00000000-0000-4000-8000-0000000000b1'
-    await bots.create({ ...bot(id), state: 'paused' })
+    await bots.create({ ...bot(id), state: 'paused' }, 10)
 
     expect(await bots.list(ANN)).toEqual([expect.objectContaining({ state: 'paused' })])
     expect(await bots.delete(BOB, id, later)).toBe(false)

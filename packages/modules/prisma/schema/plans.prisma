@@ -1,0 +1,15 @@
+// The plans module: the limits an admin raised for one user. The plans themselves are constants of the module; a user's plan is a column of their record.
+
+/// What an admin raised for one user; a column left empty leaves that limit at the plan's.
+model UserLimitOverride {
+  userId           String   @id @map("user_id") @db.Uuid
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bots             Int?
+  topicsPerBot     Int?     @map("topics_per_bot")
+  runsPer24Hours   Int?     @map("runs_per_24_hours")
+  fixedItemsPerBot Int?     @map("fixed_items_per_bot")
+  retentionDays    Int?     @map("retention_days")
+  updatedAt        DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@map("user_limit_overrides")
+}

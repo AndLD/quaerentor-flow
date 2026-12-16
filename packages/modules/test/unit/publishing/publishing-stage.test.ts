@@ -1,5 +1,7 @@
-import { maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@news-bot/contracts'
-import { PassingFailure, PostBlockKind, RUN_STATE, STAGE } from '@news-bot/kernel'
+import { jest } from '@jest/globals'
+import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
+import { maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@quaerentor/contracts'
+import { PassingFailure, PostBlockKind, RUN_STATE, STAGE } from '@quaerentor/kernel'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
 import { BotSecrets, Bots, tokenPlace } from '../../../src/bots/index.js'
 import { createLogger } from '../../../src/logging/index.js'
@@ -11,10 +13,12 @@ import {
 } from '../../../src/publishing/application/network-publisher.js'
 import { Publications } from '../../../src/publishing/application/publications.js'
 import { PublishingStage } from '../../../src/publishing/application/publishing-stage.js'
+import { RunReports } from '../../../src/publishing/application/run-reports.js'
 import type { DeliveryMessage } from '../../../src/publishing/domain/delivery.js'
 import { PublicationsController } from '../../../src/publishing/interfaces/publications.controller.js'
 import { PublishingStageConsumer } from '../../../src/publishing/interfaces/publishing-stage.consumer.js'
-import { Runs } from '../../../src/runs/index.js'
+import { RunReportsController } from '../../../src/publishing/interfaces/run-reports.controller.js'
+import { type CandidateRecord, Runs } from '../../../src/runs/index.js'
 import { Writings } from '../../../src/writing/application/writings.js'
 import type { WrittenPost, WrittenPostRepository } from '../../../src/writing/application/written-post.js'
 import { FakeCipher } from '../../support/fake-cipher.js'
@@ -23,11 +27,20 @@ import { MemoryRuns, RecordingQueue } from '../../support/memory-runs.js'
 import { MemoryTokens } from '../../support/memory-tokens.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { MemoryRequestSecrets } from '../../support/memory-request-secrets.js'
+import { largeLimits } from '../../support/plans/no-limits.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
+  email: 'ann@example.com',
+  name: null,
+  avatarKey: null,
   language: 'uk',
   timeZone: 'Europe/Kyiv',
+  access: 'active' as const,
+  googleOff: false,
+  onboardingDone: false,
+  tourDone: false,
+  eraseAt: null,
   createdAt: new Date(0)
 }
 const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
@@ -119,16 +132,31 @@ interface SetUp {
   deliveries: MemoryDeliveries
   queue: RecordingQueue
   publications: Publications
+  reports: RunReports
 }
 
 /** A run of Ann's bot whose writing ended with a post with media for its destination, at the publishing stage over memory. */
-async function setUp(options: { token?: boolean; retentionDays?: number } = {}): Promise<SetUp> {
+async function setUp(options: { token?: boolean; retentionDays?: number; second?: boolean } = {}): Promise<SetUp> {
   const queue = new RecordingQueue()
-  const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID)
+  const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
   const retention = { enabled: options.retentionDays !== undefined, days: options.retentionDays ?? 3 }
-  await bots.create(ANN, { name: 'News', configuration: { ...ownerConfiguration, retention } })
+  const [main] = ownerConfiguration.destinations
+  const ids = options.second === true ? ['main', 'second'] : ['main']
+  const destinations =
+    main === undefined
+      ? []
+      : ids.map((id) => ({ ...main, id, channel: id === 'main' ? main.channel : '@second_channel' }))
+  await bots.create(ANN, { name: 'News', configuration: { ...ownerConfiguration, destinations, retention } })
   const memory = new MemoryRuns()
-  const runs = new Runs(memory, bots, queue, clock, newId, { limit: 50, pauseAfterFailures: 3 })
+  const runs = new Runs(
+    memory,
+    bots,
+    queue,
+    clock,
+    newId,
+    { pauseAfterFailures: 3 },
+    largeLimits({ runsPer24Hours: 50 })
+  )
   const started = await runs.runNow(ANN, BOT_ID)
   const runId = started.ok ? started.value.id : ''
   for (const stage of [STAGE.Search, STAGE.Writing] as const) {
@@ -136,27 +164,35 @@ async function setUp(options: { token?: boolean; retentionDays?: number } = {}):
     await runs.complete(runId, stage)
   }
   const posts = new MemoryPosts()
-  await posts.save({
-    runId,
-    destinationId: 'main',
-    botId: BOT_ID,
-    blocks: [{ kind: PostBlockKind.Lines, lines: ['<b>Новини</b>', 'Перша'] }],
-    media: { kind: 'photo', url: 'https://example.com/a.jpg' },
-    createdAt: now
-  })
   const tokens = new MemoryTokens()
-  if (options.token !== false) {
-    const record = new FakeCipher().encrypt(TOKEN, tokenPlace(BOT_ID, 'main'))
-    await tokens.save({ botId: BOT_ID, destinationId: 'main', record, hint: '…saw', keyId: 'k', at: now })
+  for (const destinationId of ids) {
+    await posts.save({
+      runId,
+      destinationId,
+      botId: BOT_ID,
+      blocks: [{ kind: PostBlockKind.Lines, lines: ['<b>Новини</b>', 'Перша'] }],
+      media: { kind: 'photo', url: 'https://example.com/a.jpg' },
+      createdAt: now
+    })
+    if (options.token !== false) {
+      const record = new FakeCipher().encrypt(TOKEN, tokenPlace(BOT_ID, destinationId))
+      await tokens.save({ botId: BOT_ID, destinationId, record, hint: '…saw', keyId: 'k', at: now })
+    }
   }
   const network = new FakeNetwork()
   const deliveries = new MemoryDeliveries()
   const secrets = new BotSecrets(tokens, new MemoryRequestSecrets(), new FakeCipher())
-  const stage = new PublishingStage(runs, bots, secrets, new Writings(posts), deliveries, network, clock, log)
-  return { stage, runs, memory, runId, network, deliveries, queue, publications: new Publications(runs, queue, clock) }
+  const stage = new PublishingStage(runs, bots, secrets, new Writings(posts), deliveries, network, queue, clock, log)
+  const publications = new Publications(runs, queue, clock)
+  const reports = new RunReports(runs, bots, new Writings(posts), deliveries)
+  return { stage, runs, memory, runId, network, deliveries, queue, publications, reports }
 }
 
 const stateOf = (memory: MemoryRuns, runId: string): string | undefined => memory.runs.get(runId)?.state
+const MINUTE = 60_000
+/** The jobs that send the rest of a post later. */
+const restsOf = (queue: RecordingQueue): RecordingQueue['sent'] =>
+  queue.sent.filter(({ id }) => id.includes(PUBLISHING_ACTION.SendRest))
 
 describe('the publishing stage', () => {
   it("publishes the media, then the text, to the destination's channel with the bot's own token, and posts once for a job delivered twice", async () => {
@@ -191,15 +227,111 @@ describe('the publishing stage', () => {
     expect(stateOf(memory, runId)).toBe(RUN_STATE.Published)
   })
 
-  it('never sends again a message that got no answer in time', async () => {
-    const { stage, memory, runId, network, deliveries } = await setUp()
+  it('stops at a message that got no answer in time, and sends what comes after it only for a resend', async () => {
+    const { stage, memory, runId, network, deliveries, queue } = await setUp()
     network.failures.push(SEND_FAILURE.Unanswered)
 
     await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+
+    expect(network.sent).toHaveLength(0)
+    expect(restsOf(queue)).toEqual([])
+    expect([...deliveries.rows.values()][0]).toMatchObject({
+      state: 'partly',
+      messages: [{ kind: 'photo', unknown: true }, { kind: 'text' }]
+    })
+    expect(stateOf(memory, runId)).toBe(RUN_STATE.Published)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, false)
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, false)
 
     expect(network.sent.map(({ message }) => message.kind)).toEqual(['text'])
-    expect([...deliveries.rows.values()][0]?.messages[0]).toMatchObject({ kind: 'photo', unknown: true })
+    expect([...deliveries.rows.values()][0]).toMatchObject({
+      state: 'delivered',
+      messages: [{ unknown: true }, { id: 1 }]
+    })
+    expect([...deliveries.rows.values()][0]?.error).toBeUndefined()
     expect(stateOf(memory, runId)).toBe(RUN_STATE.Published)
+  })
+
+  it('sends the rest itself, to the channel that misses it alone, 2 and then 3 minutes later, and then leaves it', async () => {
+    const { stage, memory, runId, network, deliveries, queue } = await setUp({ second: true })
+    // The first channel gets the photo alone, the second the whole post
+    network.failures.push(null, SEND_FAILURE.Lasting)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    expect(stateOf(memory, runId)).toBe(RUN_STATE.Publishing)
+    expect(restsOf(queue)).toMatchObject([{ payload: { runId, later: 0 }, delayMs: 2 * MINUTE }])
+
+    network.failures.push(SEND_FAILURE.Lasting)
+    await stage.handle(runId, PUBLISHING_ACTION.SendRest, false, { later: 0 })
+    expect(restsOf(queue)[1]).toMatchObject({ payload: { runId, later: 1 }, delayMs: 3 * MINUTE })
+
+    network.failures.push(SEND_FAILURE.Lasting)
+    await stage.handle(runId, PUBLISHING_ACTION.SendRest, false, { later: 1 })
+
+    expect(restsOf(queue)).toHaveLength(2)
+    expect(stateOf(memory, runId)).toBe(RUN_STATE.Published)
+    expect([...deliveries.rows.values()].map(({ state }) => state)).toEqual(['partly', 'delivered'])
+    expect(network.sent.map(({ chat }) => chat)).toEqual(['@owner_channel', '@second_channel', '@second_channel'])
+  })
+
+  it('publishes the run once the rest went out, with the same text, and sends nothing of a post taken down meanwhile', async () => {
+    const sent = await setUp()
+    sent.network.failures.push(null, SEND_FAILURE.Lasting)
+    await sent.stage.handle(sent.runId, PUBLISHING_ACTION.Publish, false)
+    const text = [...sent.deliveries.rows.values()][0]?.messages[1]?.body
+
+    await sent.stage.handle(sent.runId, PUBLISHING_ACTION.SendRest, false)
+
+    expect(sent.network.sent.map(({ message }) => message.body)).toEqual(['https://example.com/a.jpg', text])
+    expect(restsOf(sent.queue)).toHaveLength(1)
+    expect(stateOf(sent.memory, sent.runId)).toBe(RUN_STATE.Published)
+
+    const down = await setUp()
+    down.network.failures.push(null, SEND_FAILURE.Lasting)
+    await down.stage.handle(down.runId, PUBLISHING_ACTION.Publish, false)
+    await down.stage.handle(down.runId, PUBLISHING_ACTION.TakeDown, false)
+    await down.stage.handle(down.runId, PUBLISHING_ACTION.SendRest, false)
+
+    expect(down.network.sent).toHaveLength(1)
+    expect([...down.deliveries.rows.values()][0]).toMatchObject({ state: 'deleted' })
+    expect(stateOf(down.memory, down.runId)).toBe(RUN_STATE.Published)
+  })
+
+  it("never lets a resend work beside the service's own sending of the rest, or beside another resend", async () => {
+    const { stage, runs, memory, runId, network } = await setUp()
+    network.failures.push(null, SEND_FAILURE.Lasting)
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { jobId: 'early' })
+    expect(network.sent).toHaveLength(1)
+
+    await stage.handle(runId, PUBLISHING_ACTION.SendRest, false, { later: 1 })
+    await runs.complete(runId, STAGE.Publishing, RUN_STATE.Published)
+    expect(await runs.beginResend(runId, 'first')).not.toBeNull()
+    expect(await runs.beginResend(runId, 'second')).toBeNull()
+    expect(await runs.begin(runId, STAGE.Publishing)).toBeNull()
+    expect(await runs.beginResend('00000000-0000-4000-8000-0000000000ff', 'first')).toBeNull()
+    expect(await runs.beginResend(runId, 'first')).not.toBeNull()
+    expect(stateOf(memory, runId)).toBe(RUN_STATE.Publishing)
+  })
+
+  it('leaves a post published when sending the rest of it breaks, and tries a passing failure again', async () => {
+    const limited = await setUp()
+    limited.network.failures.push(null, SEND_FAILURE.Lasting, SEND_FAILURE.Passing)
+    await limited.stage.handle(limited.runId, PUBLISHING_ACTION.Publish, false)
+    await expect(limited.stage.handle(limited.runId, PUBLISHING_ACTION.SendRest, false)).rejects.toThrow(PassingFailure)
+    await limited.stage.handle(limited.runId, PUBLISHING_ACTION.SendRest, false)
+    expect(limited.network.sent).toHaveLength(2)
+
+    const broken = await setUp()
+    broken.network.failures.push(null, SEND_FAILURE.Lasting)
+    await broken.stage.handle(broken.runId, PUBLISHING_ACTION.Publish, false)
+    broken.deliveries.open = () => Promise.reject(new Error('the store is down'))
+    await broken.stage.handle(broken.runId, PUBLISHING_ACTION.SendRest, false)
+
+    expect(stateOf(broken.memory, broken.runId)).toBe(RUN_STATE.Published)
   })
 
   it('ends a run not delivered for a refused token or a missing one, and the last try of a passing failure', async () => {
@@ -286,13 +418,15 @@ describe('the publishing stage', () => {
   })
 
   it('takes its jobs and the pass of the retention from the queues', async () => {
-    const { stage, memory, runId, queue } = await setUp()
-    await new PublishingStageConsumer(queue, stage, 'default').onApplicationBootstrap()
+    const { stage, memory, runId, queue, network } = await setUp()
+    network.failures.push(null, SEND_FAILURE.Lasting)
+    await new PublishingStageConsumer(queue, stage, 'default', ONE_JOB_A_STAGE).onApplicationBootstrap()
     await queue.send(maintenanceQueue, { task: 'retention' }, { id: 'retention-1' })
 
     await queue.runPending()
 
     expect(stateOf(memory, runId)).toBe(RUN_STATE.Published)
+    expect(network.sent).toHaveLength(2)
   })
 })
 
@@ -314,5 +448,130 @@ describe("a user's resend and take-down", () => {
       schedule: { cron: '0 * * * *', timeZone: 'UTC' },
       payload: { task: 'retention' }
     })
+  })
+})
+
+describe("a run's report", () => {
+  const found = (title: string): CandidateRecord => ({
+    topicId: 'economy',
+    query: 'q',
+    title,
+    link: `https://a.example/${title}`,
+    source: 'a.example',
+    summary: '',
+    publishedAt: now,
+    foundBy: ['tavily'],
+    fate: 'found'
+  })
+
+  it("tells the run's bot's user alone what became of its news and its post, before and after it went out", async () => {
+    const { stage, memory, runId, reports } = await setUp()
+    const part = ownerConfiguration.topics.find((topic) => topic.parts.length > 0)
+    const partId = part?.parts[0]?.id ?? ''
+    const placed = { topicId: part?.id ?? '', partId }
+    memory.candidates.set(runId, [
+      { ...found('Taken'), ...placed, fate: 'taken', keptIn: placed, importance: 4 } as CandidateRecord,
+      { ...found('Fixed'), fate: 'excluded', excludedGroup: 'fixed:usd' } as CandidateRecord,
+      { ...found('War'), fate: 'excluded', excludedGroup: 'war' } as CandidateRecord,
+      {
+        ...found('Gone'),
+        topicId: 'gone',
+        partId: 'gone',
+        fate: 'kept',
+        keptIn: { topicId: 'gone' }
+      } as CandidateRecord
+    ])
+    const controller = new RunReportsController(reports)
+
+    const before = await controller.get(ANN, BOT_ID, runId)
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    const after = await controller.get(ANN, BOT_ID, runId)
+
+    const name = `${part?.name ?? ''}: ${part?.parts[0]?.name ?? ''}`
+    expect(before.topics.map((topic) => topic.name)).toEqual([name, expect.any(String), 'gone: gone'])
+    expect(before.topics[1]?.byGroup).toEqual([{ count: 1 }, { group: 'war', count: 1 }])
+    expect(before.topics[1]?.bySource).toEqual([{ source: 'tavily', count: 2 }])
+    expect(before.kept).toEqual([
+      expect.objectContaining({ title: 'Taken', topic: name, importance: 4 }),
+      expect.objectContaining({ title: 'Gone', topic: 'gone' })
+    ])
+    expect(before.posts).toEqual([
+      expect.objectContaining({ destinationId: 'main', channel: '@owner_channel', state: 'pending' })
+    ])
+    expect(before.posts[0]?.messages.map(({ kind, sent }) => [kind, sent])).toEqual([
+      ['photo', false],
+      ['text', false]
+    ])
+    expect(after.posts[0]).toMatchObject({ state: 'delivered', deliveredAt: now.toISOString() })
+    expect(after.posts[0]?.messages.every((message) => message.sent)).toBe(true)
+    await expect(controller.get({ ...ANN, id: 'bob' }, BOT_ID, runId)).rejects.toMatchObject({ status: 404 })
+    await expect(controller.get(ANN, BOT_ID, 'other-run')).rejects.toMatchObject({ status: 404 })
+  })
+
+  it('tells why a post did not go out, and when it was taken down', async () => {
+    const { stage, runId, reports } = await setUp({ token: false })
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+
+    const report = await reports.of(ANN, BOT_ID, runId)
+
+    expect(report?.posts[0]).toMatchObject({ state: 'failed', error: 'the destination has no token' })
+    const taken = await setUp()
+    await taken.stage.handle(taken.runId, PUBLISHING_ACTION.Publish, false)
+    await taken.stage.handle(taken.runId, PUBLISHING_ACTION.TakeDown, false)
+    expect((await taken.reports.of(ANN, BOT_ID, taken.runId))?.posts[0]).toMatchObject({
+      state: 'deleted',
+      deletedAt: now.toISOString()
+    })
+  })
+})
+
+describe('a send that is tried again', () => {
+  it('is logged with its reason, the token left out (I-57)', async () => {
+    const { stage, runId, network } = await setUp()
+    network.failures.push(SEND_FAILURE.Passing)
+    const warned = jest.spyOn(log, 'warn')
+
+    await expect(stage.handle(runId, PUBLISHING_ACTION.Publish, false)).rejects.toThrow(PassingFailure)
+
+    expect(warned).toHaveBeenCalledWith(
+      expect.objectContaining({ runId, destinationId: 'main', reason: expect.not.stringContaining(TOKEN) as string }),
+      'a send is tried again'
+    )
+    warned.mockRestore()
+  })
+})
+
+/** Holds the network's next send until the returned function lets it, and counts the sends it has taken. */
+function holdSends(network: FakeNetwork): { readonly taken: () => number; readonly release: () => void } {
+  const send = network.send.bind(network)
+  let release = (): void => undefined
+  const held = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  let taken = 0
+  network.send = async (...call) => {
+    taken += 1
+    if (taken === 1) await held
+    return send(...call)
+  }
+  return { taken: () => taken, release }
+}
+
+const settle = (): Promise<void> => new Promise((resolve) => setImmediate(resolve))
+
+describe('publishing jobs at once', () => {
+  it("takes a run's post down only after the job that publishes it has ended, so that no message stays in the channel", async () => {
+    const { stage, runId, network, deliveries } = await setUp()
+    const sends = holdSends(network)
+
+    const publishing = stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    const takingDown = stage.handle(runId, PUBLISHING_ACTION.TakeDown, false)
+    await settle()
+    expect(network.deleted).toEqual([])
+    sends.release()
+    await Promise.all([publishing, takingDown])
+
+    expect(network.deleted).toEqual([1, 2])
+    expect((await deliveries.ofRun(runId)).map(({ state }) => state)).toEqual(['deleted'])
   })
 })
