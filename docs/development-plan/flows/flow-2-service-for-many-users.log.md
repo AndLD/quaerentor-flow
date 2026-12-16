@@ -730,3 +730,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-16 23:25 — decision D0: the merges of step 8g go to its first worker
 - **Why:** it built seven of the eight issues (#313 to #316, Opus found nothing in I-57) and ended at 283,000 tokens; the app starts no session on an automated turn, and this worker knows the conflicts. I-53 waits for a fresh worker
+
+### 2026-12-17 00:04 — step 8f ended: done
+- **Report:** 12.10 merged (#312) once `develop` with #317 was in it: step 8f is whole
+
+### 2026-12-17 00:04 — decision D0: I-53 goes with step 9 to one worker
+- **Why:** seven of the eight issues of step 8g are merged (#313 to #316, each with its checks green on the first run); I-53 is 1 SP and the cut too, and a worker for each would cost two cold starts. Usage 5-hour 74% (resets 2026-12-16T23:20:00Z), weekly 73%. The app starts no session on an automated turn, so the worker is proposed to the owner as a card
