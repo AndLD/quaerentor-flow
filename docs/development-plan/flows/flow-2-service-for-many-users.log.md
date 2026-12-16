@@ -634,3 +634,12 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 17:43 — step 8e started
 - **Executor:** session · **Worker:** local_3a5cb427-aad0-4772-bf15-70192ff4d3d4 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 10 SP, 2.5% (gate GO); cold start; a fresh worker (`reuse` is `never`)
 - **Usage before:** 5-hour 39% (resets 2026-12-16T18:20:00Z) · weekly 55% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 18:11 — decision D2: a post sent in part has to get its rest, I-54
+- **Question:** the worker of 12.9 left a post sent in part without a resend, "as the product says"; keep it so, or offer the rest
+- **Own analysis (the recommendations were already seen):** the specification says the opposite: the service sends the rest by itself about 2 and 5 minutes later, and a resend sends it after that. The code is only in `packages/bot` (#194 of 0.1.1); the modules have none of it, so a user would lose a part of a post for good
+- **Choice:** I-54 (3 SP), last in step 8e, which is now 13 SP; it joins `0.2.0-dev.3`. It also compares the other fixes of 0.1.1 with the service · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 18:11 — decision D0: step 8e goes on with a fresh worker
+- **Why:** the first worker merged 12.9 (#303) and handed over at 258,000 tokens by the rule of the step; 2% of the week for 5 SP (0.4% a point), 5-hour +16%. Its Opus review found nothing of another user's within reach
+- **Executor:** session · **Worker:** local_a51218d4-c035-478d-b921-62c233397ffb · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Does:** `12.11`, `12.19`, `I-54` (8 SP, gate GO at 5-hour 55%, weekly 57%); cold start
