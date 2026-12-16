@@ -23,7 +23,6 @@ the `Reported:` line of the issue that holds it.
 | [I-37](./I-37.md) | The deduplication's request grows with the stored news items, so it should send only those of a bounded span | Unclassified | C2 | 2 | ⬜ | — |
 | [I-38](./I-38.md) | `npm audit` reports a critical advisory in the MongoDB driver 6 of `packages/bot` | Unclassified | C2 | 2 | ⬜ | — |
 | [I-41](./I-41.md) | Point the VM's clone at the repository's new address, after the first deployment that carries I-40 | Unclassified | C1 | 1 | ⬜ | — |
-| [I-51](./I-51.md) | The check `service stack (podman)` still fails when the download of a required package hangs, since the install repeats only for a missing optional one | Unclassified | C2 | 1 | ⬜ | — |
 | [I-52](./I-52.md) | A bot's Google News source takes any address, which a run reads with no guard of addresses | Unclassified | C2 | 2 | ⬜ | — |
 | [I-53](./I-53.md) | The feed of sud.ua answers 403 to the service's read | Unclassified | C2 | 1 | ⬜ | — |
 <!-- issue-queue:end -->

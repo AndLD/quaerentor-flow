@@ -19,8 +19,8 @@ COPY apps/runner/package.json apps/runner/
 COPY apps/web/package.json apps/web/
 
 FROM manifests AS build
-# The script runs `npm ci --ignore-scripts` and repeats it while a native package is missing, which npm itself does not report (I-50).
-# --ignore-scripts skips the git hook setup of the root; Prisma's engines are then installed by their own scripts
+# The script runs `npm ci --ignore-scripts` and repeats it after a failure of the network (I-51) and while a native package is missing, which
+# npm itself does not report (I-50). --ignore-scripts skips the git hook setup of the root; Prisma's engines are then installed by their own scripts
 COPY deploy/service/install.mjs deploy/service/
 RUN node deploy/service/install.mjs && npm rebuild prisma @prisma/engines
 COPY tsconfig.service.json ./
@@ -34,7 +34,8 @@ RUN npm run build -w packages/kernel -w packages/contracts -w packages/modules -
   && NEXT_STANDALONE=1 npm run build -w apps/web
 
 FROM manifests AS backend-dependencies
-RUN npm ci --omit=dev --ignore-scripts --workspace apps/api --workspace apps/runner \
+COPY deploy/service/install.mjs deploy/service/
+RUN node deploy/service/install.mjs --omit=dev --workspace apps/api --workspace apps/runner \
   && npm rebuild prisma @prisma/engines \
   && npm cache clean --force
 

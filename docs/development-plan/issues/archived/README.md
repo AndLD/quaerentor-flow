@@ -47,4 +47,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-48](./I-48.md) | The dates and the weekdays in a post are in Ukrainian, also for a bot whose language is English | Unclassified | 1 | — |
 | [I-49](./I-49.md) | A feed longer than 1 MB fails in every run, as those of rbc.ua and tsn.ua do, and a bot's feed over HTTP is accepted at the save though a run refuses it | Unclassified | 2 | — |
 | [I-50](./I-50.md) | The check `service stack (podman)` fails now and then, since a native binary of Next.js is missing after `npm ci` | Unclassified | 1 | — |
+| [I-51](./I-51.md) | The check `service stack (podman)` still fails when the download of a required package hangs, since the install repeats only for a missing optional one | Unclassified | 1 | — |
 <!-- issue-queue:end -->
