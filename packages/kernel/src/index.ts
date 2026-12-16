@@ -13,7 +13,8 @@ export {
   type RetryPolicy,
   type Schedule,
   type SendOptions,
-  type Stage
+  type Stage,
+  type StageConcurrency
 } from './job-queue.js'
 export {
   ConfigurationError,

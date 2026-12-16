@@ -1,3 +1,4 @@
+import { OneAtATime } from './one-at-a-time.js'
 import { PUBLISHING_ACTION, type PublishingAction, stageQueue } from '@quaerentor/contracts'
 import {
   type Clock,
@@ -61,6 +62,11 @@ interface Sending {
  * beside it. It also sends again what a post did not deliver, takes a post down, and deletes the posts past their bot's retention period.
  */
 export class PublishingStage {
+  /** A run's jobs work one after another: its publishing, a resend, the rest of it and its take-down read and write the same posts. */
+  private readonly runsAtWork = new OneAtATime()
+  /** The posts of one chat go out one after another, so the messages of two of them do not mix. */
+  private readonly chatsAtWork = new OneAtATime()
+
   constructor(
     private readonly runs: Runs,
     private readonly bots: Bots,
@@ -73,7 +79,11 @@ export class PublishingStage {
     private readonly log: Logger
   ) {}
 
-  async handle(runId: string, action: PublishingAction, lastTry: boolean, job: PublishingJob = {}): Promise<void> {
+  handle(runId: string, action: PublishingAction, lastTry: boolean, job: PublishingJob = {}): Promise<void> {
+    return this.runsAtWork.run(runId, () => this.act(runId, action, lastTry, job))
+  }
+
+  private async act(runId: string, action: PublishingAction, lastTry: boolean, job: PublishingJob): Promise<void> {
     if (action === PUBLISHING_ACTION.TakeDown) return this.takeDown(runId)
     if (action === PUBLISHING_ACTION.Resend) return this.resend(runId, job.jobId ?? `${runId}-${action}`, lastTry)
     const run = await this.runs.begin(runId, STAGE.Publishing)
@@ -157,7 +167,7 @@ export class PublishingStage {
         },
         this.clock.now()
       )
-      deliveries.push(await this.send(delivery, sending))
+      deliveries.push(await this.chatsAtWork.run(delivery.chat, () => this.send(delivery, sending)))
     }
     return deliveries
   }
