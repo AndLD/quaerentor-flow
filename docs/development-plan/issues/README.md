@@ -24,7 +24,5 @@ the `Reported:` line of the issue that holds it.
 | [I-38](./I-38.md) | `npm audit` reports a critical advisory in the MongoDB driver 6 of `packages/bot` | Unclassified | C2 | 2 | ⬜ | — |
 | [I-41](./I-41.md) | Point the VM's clone at the repository's new address, after the first deployment that carries I-40 | Unclassified | C1 | 1 | ⬜ | — |
 | [I-53](./I-53.md) | The feed of sud.ua answers 403 to the service's read | Unclassified | C2 | 1 | ⬜ | — |
-| [I-60](./I-60.md) | A duplicated bot does not take the sites of the library that its original has | Unclassified | C1 | 1 | ⬜ | — |
-| [I-61](./I-61.md) | A domain of an internationalized top-level domain, such as .укр, is refused | Unclassified | C1 | 1 | ⬜ | — |
 | [I-62](./I-62.md) | The checks pull their images without the runner's own Docker Hub login, a stopgap to take out again | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->

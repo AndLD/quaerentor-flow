@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Global, Module } from '@nestjs/common'
 import type { Clock, JobQueue, Logger } from '@quaerentor/kernel'
 import { AccountsModule, USER_KEYS, type UserKeys, UserKeysModule } from '../accounts/index.js'
-import { BOTS, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
+import { BOT_COPIES, BOTS, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, GEMINI_SETTINGS, JOB_QUEUE, LOGGER } from '../nest/index.js'
 import { RUNS, type Runs, RunsRunnerModule } from '../runs/index.js'
@@ -13,6 +13,7 @@ import { CheckFeeds } from './application/check-feeds.js'
 import { FindFeeds } from './application/find-feeds.js'
 import { FindOutlets } from './application/find-outlets.js'
 import { LIBRARY, Library } from './application/library.js'
+import { LibraryCopies } from './application/library-copies.js'
 import { LibraryOutlets } from './application/library-outlets.js'
 import { ProposeTags } from './application/propose-tags.js'
 import { CHECK_FEEDS, FIND_FEEDS, FIND_OUTLETS, PROPOSE_TAGS } from './application/tokens.js'
@@ -30,12 +31,26 @@ const libraryProvider = {
   inject: [DATABASE, JOB_QUEUE, CLOCK]
 }
 
+/** The bot's set of entries, as a copy of a bot takes it; global, as the bots declare what they need and the library gives it. */
+@Global()
+@Module({
+  providers: [
+    {
+      provide: BOT_COPIES,
+      useFactory: (database: Database, clock: Clock) => new LibraryCopies(new PrismaLibraryRepository(database), clock),
+      inject: [DATABASE, CLOCK]
+    }
+  ],
+  exports: [BOT_COPIES]
+})
+class LibraryCopiesModule {}
+
 /**
  * The API's part of the library: the facade that adds, reviews and suggests the sources, the schedules of the work on the feeds, and the
  * routes of the cabinet's choice of a bot's sources (task 12.15).
  */
 @Module({
-  imports: [AccountsModule, BotsModule],
+  imports: [AccountsModule, BotsModule, LibraryCopiesModule],
   controllers: [LibraryController],
   providers: [
     libraryProvider,

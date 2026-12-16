@@ -42,6 +42,7 @@ import type { Result } from '@quaerentor/kernel'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { LIMIT } from '../../plans/index.js'
+import { BOT_COPIES, type BotCopies } from '../application/bot-copies.js'
 import { BOTS, type Bots } from '../application/bots.js'
 import { CHANNEL_REFUSAL } from '../application/channel-check.js'
 import {
@@ -189,7 +190,8 @@ export class BotsController {
   constructor(
     @Inject(BOTS) private readonly bots: Bots,
     @Inject(DESTINATION_TOKENS) private readonly tokens: DestinationTokens,
-    @Inject(REQUEST_SECRETS) private readonly secrets: RequestSecrets
+    @Inject(REQUEST_SECRETS) private readonly secrets: RequestSecrets,
+    @Inject(BOT_COPIES) private readonly copies: BotCopies
   ) {}
 
   private botOf(result: Result<StoredBot, BotFailure | LimitBreach>): Bot {
@@ -237,7 +239,10 @@ export class BotsController {
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(botNameSchema)) body: BotName
   ): Answer<Bot> {
-    return this.bots.duplicate(user, botId, body.name).then((result) => this.botOf(result))
+    return this.bots.duplicate(user, botId, body.name).then(async (result) => {
+      if (result.ok) await this.copies.copy(botId, result.value.id)
+      return this.botOf(result)
+    })
   }
 
   @Delete(':botId')

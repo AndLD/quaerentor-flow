@@ -177,6 +177,34 @@ describe("the API's bots", () => {
     expect(botSchema.parse((await call(ANN, 'GET', `/bots/${bot.id}`)).body)).not.toHaveProperty('nextRunAt')
   })
 
+  it("gives a copy the sites of the library that its original has, and leaves the original's (I-60)", async () => {
+    const bot = await create(ANN)
+    const entryId = '00000000-0000-4000-8000-0000000000e1'
+    await database.libraryEntry.create({
+      data: {
+        id: entryId,
+        kind: 'site',
+        address: 'site.example',
+        name: 'Site',
+        visibility: 'approved',
+        createdAt: now,
+        updatedAt: now
+      }
+    })
+    await database.libraryUse.create({ data: { entryId, botId: bot.id, feedLanguage: 'uk', createdAt: now } })
+
+    const copy = botSchema.parse((await call(ANN, 'POST', `/bots/${bot.id}/duplicate`, { name: 'News 2' })).body)
+
+    const uses = await database.libraryUse.findMany({ where: { entryId }, select: { botId: true, feedLanguage: true } })
+    expect(uses).toHaveLength(2)
+    expect(uses).toEqual(
+      expect.arrayContaining([
+        { botId: bot.id, feedLanguage: 'uk' },
+        { botId: copy.id, feedLanguage: 'uk' }
+      ])
+    )
+  })
+
   it('refuses a bot of another user as if there were none, and a request of no one', async () => {
     const bot = await create(ANN)
     const update = { name: 'Mine now', version: 1, configuration: bot.configuration }

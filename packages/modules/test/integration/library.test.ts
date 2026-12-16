@@ -3,6 +3,7 @@ import { LIBRARY_TASK, libraryQueue } from '@quaerentor/contracts'
 import type { JobQueue } from '@quaerentor/kernel'
 import { createDatabase, type Database, migrateDatabase } from '../../src/database/index.js'
 import { CheckFeeds } from '../../src/library/application/check-feeds.js'
+import { LibraryCopies } from '../../src/library/application/library-copies.js'
 import { PrismaLibraryRepository } from '../../src/library/infrastructure/prisma-library-repository.js'
 import { Library, LIBRARY_FAILURE } from '../../src/library/index.js'
 import { createLogger } from '../../src/logging/index.js'
@@ -131,6 +132,25 @@ describe('the shared library of sources in the store', () => {
     expect(await store.usesOf(bot(1))).toEqual([{ entry: { ...own.value, botsUsing: 1 }, found: false }])
     await store.stopUsing(bot(1), [own.value.id])
     expect(await store.usesOf(bot(1))).toEqual([])
+  })
+
+  it("gives a copy of a bot the set of its original, and leaves the original's (I-60)", async () => {
+    const own = await library.add(ANN, {
+      kind: 'outlet',
+      address: 'copied.example',
+      name: 'Copied',
+      private: true
+    })
+    if (!own.ok) throw new Error('the site was not added')
+    const store = new PrismaLibraryRepository(database)
+    await store.addUse(bot(4), own.value.id, at)
+
+    await new LibraryCopies(store, { now: () => at }).copy(bot(4), bot(5))
+    await store.copyUses(bot(6), bot(7), at)
+
+    expect((await store.usesOf(bot(5))).map(({ entry }) => entry.id)).toEqual([own.value.id])
+    expect(await store.usesOf(bot(4))).toHaveLength(1)
+    expect(await store.usesOf(bot(7))).toEqual([])
   })
 
   it('marks a feed that stopped answering dead by the periodic check, and suggests it no more', async () => {

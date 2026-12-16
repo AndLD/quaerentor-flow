@@ -1,3 +1,4 @@
+import { NO_COPIES } from '../support/no-copies.js'
 import { ONE_JOB_A_STAGE } from '../support/stage-concurrency.js'
 import { RequestSecrets } from '../../src/bots/application/request-secrets.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
@@ -191,7 +192,8 @@ describe('a feed address over HTTP', () => {
       new BotsController(
         bots,
         new DestinationTokens(bots, new MemoryTokens(), null, acceptAll, { now: () => at }),
-        new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) })
+        new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
+        NO_COPIES
       ).create(ANN, { name: 'News', configuration: withFeeds(OLD) })
     ).rejects.toMatchObject({ status: 422, response: { code: 'feed_not_https' } })
   })
@@ -247,7 +249,8 @@ describe('the controller of the bots', () => {
     const controller = new BotsController(
       bots,
       new DestinationTokens(bots, new MemoryTokens(), null, acceptAll, { now: () => at }),
-      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) })
+      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
+      NO_COPIES
     )
     const created = await controller.create(ANN, { name: 'News', configuration: ownerConfiguration })
     const save = { name: 'Renamed', version: 1, configuration: ownerConfiguration }

@@ -34,6 +34,8 @@ export interface LibraryRepository {
   addUse(botId: string, entryId: string, at: Date): Promise<void>
   /** Takes entries from the bot's set, those its runs found too, which may find them again. */
   stopUsing(botId: string, entryIds: readonly string[]): Promise<void>
+  /** Gives a copy of a bot the set of its original, with what is known of each entry. */
+  copyUses(fromBotId: string, toBotId: string, at: Date): Promise<void>
   /** The entries a user added. */
   addedBy(userId: string): Promise<LibraryEntry[]>
   /** The entries that may be suggested: approved, or pending and used by at least `bots` bots; the domain's rule decides. */
