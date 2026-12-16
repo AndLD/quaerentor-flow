@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { after, describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { install, nativePackages } from './install.mjs'
+import { FETCH_TIMEOUT_MS, install, nativePackages, networkFailure } from './install.mjs'
 
 const SCRIPT = fileURLToPath(new URL('./install.mjs', import.meta.url))
 const LOCKFILE = fileURLToPath(new URL('../../package-lock.json', import.meta.url))
@@ -36,12 +36,26 @@ describe('the native packages of a platform', () => {
   })
 })
 
+describe('the failures of npm that another attempt may mend', () => {
+  it('reads the code of a failure of the network or of the registry', () => {
+    for (const code of ['EIDLETIMEOUT', 'ETIMEDOUT', 'ECONNRESET', 'EAI_AGAIN', 'E503']) {
+      assert.equal(networkFailure(`npm warn x\nnpm error code ${code}\nnpm error more`), code)
+    }
+  })
+
+  it('reads none for a failure of the project', () => {
+    for (const code of ['EUSAGE', 'EINTEGRITY', 'E404', 'ERESOLVE']) {
+      assert.equal(networkFailure(`npm error code ${code}\nnpm error ETIMEDOUT in a message`), undefined)
+    }
+  })
+})
+
 describe('the checked install', () => {
-  const attempt = (left) => {
+  const attempt = (left, failures = []) => {
     const lines = []
     let runs = 0
-    const call = () =>
-      install({ run: () => (runs += 1), missing: () => left[runs - 1] ?? [], report: (line) => lines.push(line) })
+    const run = () => failures[runs++]
+    const call = () => install({ run, missing: () => left[runs - 1] ?? [], report: (line) => lines.push(line) })
     return { call, lines, runs: () => runs }
   }
 
@@ -63,10 +77,19 @@ describe('the checked install', () => {
     assert.match(lines[0], /node_modules\/swc/)
   })
 
+  it('installs again after a failure of the network', () => {
+    const { call, lines, runs } = attempt([], ['npm ci failed with EIDLETIMEOUT'])
+
+    call()
+
+    assert.equal(runs(), 2)
+    assert.match(lines[0], /EIDLETIMEOUT/)
+  })
+
   it('stops with a reason after its last attempt', () => {
     const { call, runs } = attempt([['a'], ['a'], ['a']])
 
-    assert.throws(call, /still missing after 3 attempts/)
+    assert.throws(call, /not complete after 3 attempts/)
     assert.equal(runs(), 3)
   })
 })
@@ -77,25 +100,59 @@ describe('the script of the install', { skip: process.platform === 'win32' }, ()
   const lock = { packages: { 'node_modules/binary': { os: [process.platform], cpu: [process.arch] } } }
   writeFileSync(join(folder, 'package-lock.json'), JSON.stringify(lock))
 
-  // A stand-in for npm: it leaves the package out until the call that `from` names
-  const script = (from) => {
+  // A stand-in for npm: until the call that `from` names it fails with `code`, or, with no code, leaves the package out
+  const script = (from, code) => {
     rmSync(join(folder, 'node_modules'), { recursive: true, force: true })
     rmSync(join(folder, 'calls'), { force: true })
-    const npm = `#!/bin/sh\necho "$@" >> calls\n[ "$(wc -l < calls)" -ge ${from} ] || exit 0\nmkdir -p node_modules/binary && touch node_modules/binary/package.json\n`
+    const failure = code ? `{ echo "npm error code ${code}" >&2; exit 1; }` : 'exit 0'
+    const npm = `#!/bin/sh\necho "$@" >> calls\n[ "$(wc -l < calls)" -ge ${from} ] || ${failure}\nmkdir -p node_modules/binary && touch node_modules/binary/package.json\n`
     writeFileSync(join(folder, 'npm'), npm)
     chmodSync(join(folder, 'npm'), 0o755)
     return { cwd: folder, env: { ...process.env, PATH: `${folder}${delimiter}${process.env.PATH}` }, stdio: 'pipe' }
   }
   const calls = () => readFileSync(join(folder, 'calls'), 'utf8').trim().split('\n')
+  const CI = `ci --ignore-scripts --fetch-timeout=${FETCH_TIMEOUT_MS}`
+  const run = (options, args = []) => spawnSync(process.execPath, [SCRIPT, ...args], options)
 
   it('runs npm ci again until the package is there', () => {
     execFileSync(process.execPath, [SCRIPT], script(2))
 
-    assert.deepEqual(calls(), ['ci --ignore-scripts', 'ci --ignore-scripts'])
+    assert.deepEqual(calls(), [CI, CI])
+  })
+
+  it('runs npm ci again after a download that hangs, and shows what npm wrote', () => {
+    const { status, stderr } = run(script(2, 'EIDLETIMEOUT'))
+
+    assert.equal(status, 0)
+    assert.match(stderr.toString(), /npm error code EIDLETIMEOUT/)
+    assert.match(stderr.toString(), /attempt 1 of 3: npm ci failed with EIDLETIMEOUT/)
+    assert.deepEqual(calls(), [CI, CI])
+  })
+
+  it('stops at the bound when the network keeps failing', () => {
+    const { status } = run(script(99, 'ECONNRESET'))
+
+    assert.equal(status, 1)
+    assert.equal(calls().length, 3)
+  })
+
+  it('does not repeat another failure', () => {
+    const { status, stderr } = run(script(99, 'EUSAGE'))
+
+    assert.equal(status, 1)
+    assert.match(stderr.toString(), /npm ci failed with status 1/)
+    assert.equal(calls().length, 1)
+  })
+
+  it('passes its arguments to npm ci, and checks no native package of such an install', () => {
+    const { status } = run(script(99), ['--omit=dev'])
+
+    assert.equal(status, 0)
+    assert.deepEqual(calls(), [`${CI} --omit=dev`])
   })
 
   it('fails the build when the package never arrives', () => {
-    const { status, stderr } = spawnSync(process.execPath, [SCRIPT], script(99))
+    const { status, stderr } = run(script(99))
 
     assert.equal(status, 1)
     assert.match(stderr.toString(), /node_modules\/binary/)

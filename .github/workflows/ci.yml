@@ -195,6 +195,8 @@ jobs:
         if: matrix.runtime == 'podman'
         run: |
           pipx install podman-compose==1.6.0
+          # One image after another: at once, each would run the install of the shared stage `build` itself (I-51)
+          for service in api runner web; do podman-compose -f deploy/service/compose.yaml build "$service"; done
           podman-compose -f deploy/service/compose.yaml up -d --build
       - name: The website and the API answer through the proxy
         run: |
