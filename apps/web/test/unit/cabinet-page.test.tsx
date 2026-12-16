@@ -6,7 +6,19 @@ import { renderIn } from './render'
 
 const mockLimits = jest.fn<Promise<Usage>, []>()
 
+const mockAccount = jest.fn<Promise<{ onboardingDone: boolean }>, []>()
+const mockRedirect = jest.fn<never, [string]>((to) => {
+  throw new Error(`redirect ${to}`)
+})
+
 jest.mock('../../src/lib/limits/read-limits', () => ({ readLimits: () => mockLimits() }))
+jest.mock('../../src/lib/session/guards', () => ({ requireAccount: () => mockAccount() }))
+jest.mock('next/navigation', () => ({
+  ...jest.requireActual<object>('next/navigation'),
+  redirect: (to: string) => mockRedirect(to)
+}))
+
+const params = Promise.resolve({ locale: 'en' })
 
 const free: Usage = {
   plan: 'free',
@@ -18,6 +30,7 @@ const free: Usage = {
 
 beforeEach(() => {
   mockLimits.mockResolvedValue(free)
+  mockAccount.mockResolvedValue({ onboardingDone: true })
 })
 
 describe('the home page of the cabinet', () => {
@@ -41,7 +54,7 @@ describe('the home page of the cabinet', () => {
       ]
     ]
   ] as const)('shows the plan, the runs left and the bots used in %s', async (locale, title, plan, figures) => {
-    renderIn(locale, await CabinetPage())
+    renderIn(locale, await CabinetPage({ params }))
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title)
     const card = screen.getByRole('region', { name: plan })
@@ -66,6 +79,12 @@ describe('the home page of the cabinet', () => {
   it('fails, for the error page, when the API gives no limits', async () => {
     mockLimits.mockRejectedValue(new Error('The API answered 503 to the question of the limits'))
 
-    await expect(CabinetPage()).rejects.toThrow('503')
+    await expect(CabinetPage({ params })).rejects.toThrow('503')
+  })
+
+  it('leads a user who has neither finished nor skipped the onboarding to it', async () => {
+    mockAccount.mockResolvedValue({ onboardingDone: false })
+
+    await expect(CabinetPage({ params })).rejects.toThrow('redirect /en/app/welcome')
   })
 })
