@@ -3,6 +3,7 @@ import { LIBRARY_TASK, libraryQueue } from '@quaerentor/contracts'
 import type { JobQueue } from '@quaerentor/kernel'
 import { createDatabase, type Database, migrateDatabase } from '../../src/database/index.js'
 import { CheckFeeds } from '../../src/library/application/check-feeds.js'
+import { LibraryCopies } from '../../src/library/application/library-copies.js'
 import { PrismaLibraryRepository } from '../../src/library/infrastructure/prisma-library-repository.js'
 import { Library, LIBRARY_FAILURE } from '../../src/library/index.js'
 import { createLogger } from '../../src/logging/index.js'
@@ -144,7 +145,7 @@ describe('the shared library of sources in the store', () => {
     const store = new PrismaLibraryRepository(database)
     await store.addUse(bot(4), own.value.id, at)
 
-    await store.copyUses(bot(4), bot(5), at)
+    await new LibraryCopies(store, { now: () => at }).copy(bot(4), bot(5))
     await store.copyUses(bot(6), bot(7), at)
 
     expect((await store.usesOf(bot(5))).map(({ entry }) => entry.id)).toEqual([own.value.id])

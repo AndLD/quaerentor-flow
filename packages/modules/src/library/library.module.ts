@@ -13,6 +13,7 @@ import { CheckFeeds } from './application/check-feeds.js'
 import { FindFeeds } from './application/find-feeds.js'
 import { FindOutlets } from './application/find-outlets.js'
 import { LIBRARY, Library } from './application/library.js'
+import { LibraryCopies } from './application/library-copies.js'
 import { LibraryOutlets } from './application/library-outlets.js'
 import { ProposeTags } from './application/propose-tags.js'
 import { CHECK_FEEDS, FIND_FEEDS, FIND_OUTLETS, PROPOSE_TAGS } from './application/tokens.js'
@@ -36,10 +37,7 @@ const libraryProvider = {
   providers: [
     {
       provide: BOT_COPIES,
-      useFactory: (database: Database, clock: Clock): BotCopies => {
-        const repository = new PrismaLibraryRepository(database)
-        return { copy: (fromBotId, toBotId) => repository.copyUses(fromBotId, toBotId, clock.now()) }
-      },
+      useFactory: (database: Database, clock: Clock) => new LibraryCopies(new PrismaLibraryRepository(database), clock),
       inject: [DATABASE, CLOCK]
     }
   ],
