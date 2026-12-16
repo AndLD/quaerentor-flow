@@ -724,6 +724,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bots/{botId}/request-secrets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the secret headers saved for a bot's data requests, their masked hints only */
+        get: operations["listRequestSecrets"];
+        /** Keeps a secret header of a bot's data request encrypted and answers its hint only; the saved bot names the header; 503 when secrets cannot be kept */
+        put: operations["setRequestSecret"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bots/{botId}/fixed-item-tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends a fixed item's data requests now, under the guards of a run, and shows each answer and the values the fields pick; 429 data_request_test_limit */
+        post: operations["testFixedItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/bots/{botId}/destinations/{destinationId}/token": {
         parameters: {
             query?: never;
@@ -818,7 +853,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -858,7 +893,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -897,7 +932,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -948,7 +983,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -995,7 +1030,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1041,7 +1076,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1087,7 +1122,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1135,7 +1170,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1192,7 +1227,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1232,7 +1267,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1288,7 +1323,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1327,7 +1362,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1362,7 +1397,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1397,7 +1432,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1447,7 +1482,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1506,7 +1541,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1553,7 +1588,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1609,7 +1644,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1646,7 +1681,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1692,7 +1727,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1742,7 +1777,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1790,7 +1825,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1830,7 +1865,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1872,7 +1907,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1917,7 +1952,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -1962,7 +1997,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -2008,7 +2043,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -2054,7 +2089,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -2100,7 +2135,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -2140,7 +2175,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -2187,7 +2222,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -2243,7 +2278,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -2293,7 +2328,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -2332,7 +2367,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -2381,7 +2416,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -2433,7 +2468,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -3086,7 +3121,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -3440,7 +3475,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -4096,7 +4131,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -4138,7 +4173,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -4498,7 +4533,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -4746,7 +4781,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -5106,7 +5141,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -5460,7 +5495,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -5814,7 +5849,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -5909,7 +5944,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -6002,7 +6037,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -6095,7 +6130,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -6241,7 +6276,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -6284,7 +6319,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -6327,7 +6362,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -6757,7 +6792,236 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    listRequestSecrets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                botId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        secrets: {
+                            name: string;
+                            hint: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    setRequestSecret: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                botId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    itemId: string;
+                    requestId: string;
+                    header: string;
+                    value: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        hint: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    testFixedItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                botId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    requests: {
+                        /** @default main */
+                        id?: string;
+                        /**
+                         * @default GET
+                         * @enum {string}
+                         */
+                        method?: "GET" | "POST";
+                        url: string;
+                        /** @default {} */
+                        query?: {
+                            [key: string]: string;
+                        };
+                        body?: {
+                            [key: string]: string;
+                        };
+                        /** @default {} */
+                        headers?: {
+                            [key: string]: string;
+                        };
+                        /** @default [] */
+                        secretHeaders?: string[];
+                    }[];
+                    /** @default [] */
+                    fields?: ({
+                        name: string;
+                        /** @enum {string} */
+                        highlight?: "number" | "date";
+                        request?: string;
+                        path?: string;
+                        selector?: string;
+                        /** @constant */
+                        type: "number";
+                        min?: number;
+                        max?: number;
+                        decimals?: number;
+                        /** @default false */
+                        decimalComma?: boolean;
+                    } | {
+                        name: string;
+                        /** @enum {string} */
+                        highlight?: "number" | "date";
+                        request?: string;
+                        path?: string;
+                        selector?: string;
+                        /** @constant */
+                        type: "text";
+                        maxLength?: number;
+                    } | {
+                        name: string;
+                        /** @enum {string} */
+                        highlight?: "number" | "date";
+                        request?: string;
+                        path?: string;
+                        selector?: string;
+                        /** @constant */
+                        type: "date";
+                        /** @default dd.MM.yyyy */
+                        format?: string;
+                    })[];
+                    /** @default [] */
+                    secrets?: {
+                        requestId: string;
+                        header: string;
+                        value: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        answers: {
+                            requestId: string;
+                            body?: string;
+                            cut: boolean;
+                            problem?: {
+                                /** @enum {string} */
+                                code: "key_missing" | "refused" | "failed" | "not_json" | "not_found" | "invalid";
+                                detail?: string;
+                            };
+                        }[];
+                        values: {
+                            name: string;
+                            value?: string;
+                            problem?: {
+                                /** @enum {string} */
+                                code: "key_missing" | "refused" | "failed" | "not_json" | "not_found" | "invalid";
+                                detail?: string;
+                            };
+                        }[];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -6808,7 +7072,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -6851,7 +7115,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -6898,7 +7162,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -6951,7 +7215,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;
@@ -6993,7 +7257,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
                         message: string;
                         issues?: {
                             path: string;

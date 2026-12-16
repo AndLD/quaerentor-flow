@@ -3,6 +3,7 @@ import { AccountDataModule } from '@quaerentor/modules/account-data'
 import { AccountsModule, FILE_STORAGE, IDENTITY } from '@quaerentor/modules/accounts'
 import { AccessModule } from '@quaerentor/modules/access'
 import { BotsModule } from '@quaerentor/modules/bots'
+import { FixedItemEditorModule } from '@quaerentor/modules/writing'
 import { RunsModule } from '@quaerentor/modules/runs'
 import { PublishingModule } from '@quaerentor/modules/publishing'
 import { LibraryModule } from '@quaerentor/modules/library'
@@ -31,6 +32,7 @@ import type { ApiServices } from './services.js'
     AccountDataModule,
     AccessModule,
     BotsModule,
+    FixedItemEditorModule,
     RunsModule,
     PublishingModule,
     LibraryModule,

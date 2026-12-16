@@ -119,6 +119,21 @@ export {
 export { limitsSchema, usageSchema, type Limits, type Usage } from './plans/limits.js'
 export { fixedItemSchema, type FixedItem } from './bots/fixed-item-schema.js'
 export {
+  FIXED_ITEM_TEST_PROBLEM,
+  fixedItemTestResultSchema,
+  fixedItemTestSchema,
+  MAX_TESTED_REQUESTS,
+  requestSecretListSchema,
+  requestSecretSchema,
+  requestSecretStatusSchema,
+  type FixedItemTest,
+  type FixedItemTestProblem,
+  type FixedItemTestResult,
+  type RequestSecret,
+  type RequestSecretList,
+  type RequestSecretStatus
+} from './bots/fixed-item-editor.js'
+export {
   botSourcesSchema,
   GOOGLE_NEWS_RSS_URL,
   insecureFeedsOf,

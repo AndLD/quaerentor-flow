@@ -11,16 +11,11 @@ import {
   isFilledOn,
   type SearchFixedItemSettings
 } from '../../domain/fixed-item.js'
-import {
-  checkedValue,
-  type FieldValue,
-  filledText,
-  valueAtPath,
-  withVariables
-} from '../../domain/fixed-item-values.js'
+import { checkedValue, type FieldValue, filledText, withVariables } from '../../domain/fixed-item-values.js'
 import { LanguageModelFailed } from '../language-model-failed.js'
 import type { LanguageModel } from '../language-model.js'
 import { FIXED_ITEM_INSTRUCTION, fixedItemInput } from '../prompts.js'
+import { dataRequestOf, placeOf, rawValueOf } from './api-item.js'
 import { fixedItemAnswerSchema } from './fixed-item-answer.js'
 import type { FixedItemOutcome, FixedItemRecords } from './fixed-item-records.js'
 
@@ -57,8 +52,6 @@ export interface FixedItemsOfBot {
 const MAX_RESULTS = 20
 const RESULT_TEXT_LENGTH = 600
 const HOUR_MS = 60 * 60 * 1000
-/** The JSON path of a whole answer. */
-const WHOLE_ANSWER = '$'
 
 /** A fixed item whose value cannot be read: it is left out of the post. */
 class FieldFailed extends Error {}
@@ -133,17 +126,14 @@ export class FillFixedItems {
       )
     )
     const values = valuesOf(item.fields, (field) => {
-      const body = answers.get(field.request) ?? ''
-      // A field with neither a path nor a selector reads the whole JSON answer
-      const place = field.selector ?? field.path ?? WHOLE_ANSWER
-      const raw =
-        field.selector === undefined
-          ? valueAtPath(jsonOf(body, field.request), place)
-          : this.requests.textAt(body, place)
-      if (raw === undefined) {
-        throw new FieldFailed(`the answer of "${field.request}" has nothing at ${place} for {${field.name}}`)
+      const raw = rawValueOf(field, answers.get(field.request) ?? '', (html, selector) =>
+        this.requests.textAt(html, selector)
+      )
+      if ('notJson' in raw) throw new FieldFailed(`the answer of "${field.request}" is not JSON`)
+      if (raw.value === undefined) {
+        throw new FieldFailed(`the answer of "${field.request}" has nothing at ${placeOf(field)} for {${field.name}}`)
       }
-      return raw
+      return raw.value
     })
     return {
       ...shownOf(item),
@@ -153,16 +143,12 @@ export class FillFixedItems {
     }
   }
 
-  /** A request with the variables of its address, its query and its body replaced by the post's date, and its secret headers opened. */
+  /** A request of an item for the run's post, its secret headers opened. */
   private async specOf(
     item: ApiFixedItemSettings,
     request: ApiRequestSettings,
     bot: FixedItemsOfBot
   ): Promise<DataRequestSpec> {
-    const fill = (text: string, encode?: (value: string) => string): string =>
-      withVariables(text, bot.at, bot.timeZone, encode)
-    const url = new URL(fill(request.url, encodeURIComponent))
-    for (const [name, value] of Object.entries(request.query)) url.searchParams.set(name, fill(value))
     const secret = await Promise.all(
       request.secretHeaders.map(async (header) => {
         const value = await this.headers.headerOf(bot.botId, item.id, request.id, header)
@@ -170,14 +156,7 @@ export class FillFixedItems {
         return [header, value] as const
       })
     )
-    return {
-      method: request.method,
-      url: url.toString(),
-      headers: { ...request.headers, ...Object.fromEntries(secret) },
-      ...(request.body !== undefined && {
-        body: Object.fromEntries(Object.entries(request.body).map(([name, value]) => [name, fill(value)]))
-      })
-    }
+    return dataRequestOf(request, bot, Object.fromEntries(secret))
   }
 
   private async fromSearch(item: SearchFixedItemSettings, bot: FixedItemsOfBot): Promise<FilledFixedItem> {
@@ -209,15 +188,6 @@ const shownOf = (item: FixedItemSettings): Omit<FilledFixedItem, 'text' | 'link'
   subject: item.subject,
   ...(item.emoji !== undefined && { emoji: item.emoji })
 })
-
-/** A JSON answer read. */
-function jsonOf(body: string, requestId: string): unknown {
-  try {
-    return JSON.parse(body) as unknown
-  } catch {
-    throw new FieldFailed(`the answer of "${requestId}" is not JSON`)
-  }
-}
 
 /** Each field's value, checked by its type and formatted; the first that fails its check fails the item. */
 function valuesOf<Field extends FieldSettings>(

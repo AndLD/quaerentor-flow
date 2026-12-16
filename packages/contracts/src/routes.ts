@@ -43,6 +43,13 @@ import {
   destinationTokenSchema,
   destinationTokenStatusSchema
 } from './bots/secrets.js'
+import {
+  fixedItemTestResultSchema,
+  fixedItemTestSchema,
+  requestSecretListSchema,
+  requestSecretSchema,
+  requestSecretStatusSchema
+} from './bots/fixed-item-editor.js'
 import { healthSchema } from './health.js'
 import { usageSchema } from './plans/limits.js'
 import { queuedSchema, runDetailSchema, runListSchema, runSchema } from './runs/run.js'
@@ -488,6 +495,31 @@ export const API_ROUTES = {
       "Adds a channel to a bot as a new version of its configuration, with its Telegram token, once Telegram says the token's bot may post and delete there; 409 version_conflict, 422 secret_refused or channel_*, 503 telegram_unavailable",
     body: addDestinationSchema,
     response: botSchema
+  },
+  listRequestSecrets: {
+    method: 'get',
+    path: '/bots/{botId}/request-secrets',
+    operationId: 'listRequestSecrets',
+    summary: "Lists the secret headers saved for a bot's data requests, their masked hints only",
+    response: requestSecretListSchema
+  },
+  setRequestSecret: {
+    method: 'put',
+    path: '/bots/{botId}/request-secrets',
+    operationId: 'setRequestSecret',
+    summary:
+      "Keeps a secret header of a bot's data request encrypted and answers its hint only; the saved bot names the header; 503 when secrets cannot be kept",
+    body: requestSecretSchema,
+    response: requestSecretStatusSchema
+  },
+  testFixedItem: {
+    method: 'post',
+    path: '/bots/{botId}/fixed-item-tests',
+    operationId: 'testFixedItem',
+    summary:
+      "Sends a fixed item's data requests now, under the guards of a run, and shows each answer and the values the fields pick; 429 data_request_test_limit",
+    body: fixedItemTestSchema,
+    response: fixedItemTestResultSchema
   },
   setDestinationToken: {
     method: 'put',

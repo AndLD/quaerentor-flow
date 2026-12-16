@@ -68,6 +68,8 @@ export const API_ERROR_CODE = {
   TopicLimit: 'topic_limit',
   /** A bot with more fixed items than the user's plan allows a bot. */
   FixedItemLimit: 'fixed_item_limit',
+  /** The user has sent the day's tests of data requests. */
+  DataRequestTestLimit: 'data_request_test_limit',
   /** A bot whose retention period is longer than the user's plan allows. */
   RetentionLimit: 'retention_limit',
   /** The bot is running a run already. */

@@ -1,3 +1,4 @@
+export { FixedItemEditorModule } from './fixed-item-editor.module.js'
 export { WritingModule, WritingPostsModule } from './writing.module.js'
 export { isFixedItemGroup } from './domain/search-criteria.js'
 export { WRITINGS, Writings } from './application/writings.js'
