@@ -25,4 +25,5 @@ the `Reported:` line of the issue that holds it.
 | [I-41](./I-41.md) | Point the VM's clone at the repository's new address, after the first deployment that carries I-40 | Unclassified | C1 | 1 | ⬜ | — |
 | [I-52](./I-52.md) | A bot's Google News source takes any address, which a run reads with no guard of addresses | Unclassified | C2 | 2 | ⬜ | — |
 | [I-53](./I-53.md) | The feed of sud.ua answers 403 to the service's read | Unclassified | C2 | 1 | ⬜ | — |
+| [I-54](./I-54.md) | The service leaves a post that reached a channel only in part as it is: it neither sends the rest by itself nor offers a resend of it | Unclassified | C2 | 3 | ⬜ | — |
 <!-- issue-queue:end -->
