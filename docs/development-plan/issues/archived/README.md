@@ -49,6 +49,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-50](./I-50.md) | The check `service stack (podman)` fails now and then, since a native binary of Next.js is missing after `npm ci` | Unclassified | 1 | — |
 | [I-51](./I-51.md) | The check `service stack (podman)` still fails when the download of a required package hangs, since the install repeats only for a missing optional one | Unclassified | 1 | — |
 | [I-52](./I-52.md) | A bot's Google News source takes any address, which a run reads with no guard of addresses | Unclassified | 2 | — |
+| [I-53](./I-53.md) | The feed of sud.ua answers 403 to the service's read | Unclassified | 1 | — |
 | [I-54](./I-54.md) | The service leaves a post that reached a channel only in part as it is: it neither sends the rest by itself nor offers a resend of it | Unclassified | 3 | — |
 | [I-55](./I-55.md) | The service's later tries of the writing do not stop at the bot's next scheduled run and wait longer than the specification says | Unclassified | 2 | — |
 | [I-56](./I-56.md) | The service logs nothing of a request to Gemini: its tries, the model's version and the tokens | Unclassified | 1 | — |
