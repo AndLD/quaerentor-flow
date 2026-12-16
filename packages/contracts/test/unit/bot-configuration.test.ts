@@ -16,6 +16,7 @@ import {
   stageQueue,
   updateBotSchema
 } from '../../src/index.js'
+import { domain } from '../../src/bots/schema-parts.js'
 import { botSourcesSchema } from '../../src/bots/sources-schema.js'
 
 /** The owner's files and settings of 0.1.0 as one bot's configuration. */
@@ -339,6 +340,13 @@ describe('a fixed item', () => {
 })
 
 describe("a bot's sources", () => {
+  it('takes a domain of an internationalized top-level domain, and refuses an address in numbers (I-61)', () => {
+    expect(domain.safeParse('xn--80aikifvh.xn--j1amh').success).toBe(true)
+    expect(domain.safeParse('news.example.xn--p1ai').success).toBe(true)
+    for (const refused of ['192.168.0.1', 'example.123', 'example.xn--', 'xn--j1amh', 'example.укр'])
+      expect(domain.safeParse(refused).success).toBe(false)
+  })
+
   it('refuses a source, a domain or a feed named twice', () => {
     const sources = clone(owner['sources'] as Json)
     const list = sources['sources'] as Json[]

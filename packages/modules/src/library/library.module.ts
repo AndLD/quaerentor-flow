@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Global, Module } from '@nestjs/common'
 import type { Clock, JobQueue, Logger } from '@quaerentor/kernel'
 import { AccountsModule, USER_KEYS, type UserKeys, UserKeysModule } from '../accounts/index.js'
-import { BOTS, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
+import { BOT_COPIES, type BotCopies, BOTS, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, GEMINI_SETTINGS, JOB_QUEUE, LOGGER } from '../nest/index.js'
 import { RUNS, type Runs, RunsRunnerModule } from '../runs/index.js'
@@ -30,12 +30,29 @@ const libraryProvider = {
   inject: [DATABASE, JOB_QUEUE, CLOCK]
 }
 
+/** The bot's set of entries, as a copy of a bot takes it; global, as the bots declare what they need and the library gives it. */
+@Global()
+@Module({
+  providers: [
+    {
+      provide: BOT_COPIES,
+      useFactory: (database: Database, clock: Clock): BotCopies => {
+        const repository = new PrismaLibraryRepository(database)
+        return { copy: (fromBotId, toBotId) => repository.copyUses(fromBotId, toBotId, clock.now()) }
+      },
+      inject: [DATABASE, CLOCK]
+    }
+  ],
+  exports: [BOT_COPIES]
+})
+class LibraryCopiesModule {}
+
 /**
  * The API's part of the library: the facade that adds, reviews and suggests the sources, the schedules of the work on the feeds, and the
  * routes of the cabinet's choice of a bot's sources (task 12.15).
  */
 @Module({
-  imports: [AccountsModule, BotsModule],
+  imports: [AccountsModule, BotsModule, LibraryCopiesModule],
   controllers: [LibraryController],
   providers: [
     libraryProvider,

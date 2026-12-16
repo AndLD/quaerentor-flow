@@ -10,12 +10,11 @@ export const id = z
 
 export const positiveWhole = z.number().int('must be a whole number').positive('must be more than 0')
 
-export const domain = z
-  .string()
-  .regex(
-    /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/,
-    'must be a domain in lower case, such as example.com, with no scheme or path'
-  )
+export const domain = z.string().regex(
+  // The last label is letters, or an internationalized one as it is written (`xn--j1amh` for .укр): never a number, as an address is
+  /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+(?:[a-z]{2,}|xn--[a-z0-9-]*[a-z0-9])$/,
+  'must be a domain in lower case, such as example.com, with no scheme or path'
+)
 
 /** Adds an issue for each value of `values` that appears before, at the path of that value. */
 export function refuseRepeats(

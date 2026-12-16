@@ -1,3 +1,4 @@
+import { NO_COPIES } from '../support/no-copies.js'
 import { RequestSecrets } from '../../src/bots/application/request-secrets.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
 import { runsQueue, stageQueue } from '@quaerentor/contracts'
@@ -161,7 +162,8 @@ describe("a bot's schedule in the queue", () => {
     const controller = new BotsController(
       bots,
       new DestinationTokens(bots, new MemoryTokens(), null, { refusalOf: () => Promise.resolve(null) }, clock),
-      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) })
+      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
+      NO_COPIES
     )
 
     expect(await controller.pause(ANN, BOT_ID)).toMatchObject({ state: 'paused', pauseReason: 'user' })

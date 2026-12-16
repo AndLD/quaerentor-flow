@@ -62,6 +62,11 @@ export class MemoryLibrary implements LibraryRepository {
     return Promise.resolve()
   }
 
+  copyUses(fromBotId: string, toBotId: string): Promise<void> {
+    this.uses.push(...this.uses.filter((use) => use.botId === fromBotId).map((use) => ({ ...use, botId: toBotId })))
+    return Promise.resolve()
+  }
+
   usesOf(botId: string): Promise<BotEntry[]> {
     return Promise.resolve(
       this.uses.flatMap((use) => {

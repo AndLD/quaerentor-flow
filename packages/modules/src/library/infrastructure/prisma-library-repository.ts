@@ -115,6 +115,14 @@ export class PrismaLibraryRepository implements LibraryRepository {
     await this.database.libraryUse.deleteMany({ where: { botId, entryId: { in: [...entryIds] } } })
   }
 
+  async copyUses(fromBotId: string, toBotId: string, at: Date): Promise<void> {
+    const rows = await this.database.libraryUse.findMany({ where: { botId: fromBotId } })
+    await this.database.libraryUse.createMany({
+      data: rows.map((row) => ({ ...row, botId: toBotId, createdAt: at })),
+      skipDuplicates: true
+    })
+  }
+
   async addedBy(userId: string): Promise<LibraryEntry[]> {
     const rows = await this.database.libraryEntry.findMany({ where: { addedBy: userId }, include: WITH_USES })
     return rows.map(entryOf)

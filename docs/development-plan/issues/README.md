@@ -29,6 +29,4 @@ the `Reported:` line of the issue that holds it.
 | [I-57](./I-57.md) | The service's log and reason of a failed send drop the code of the network error | Unclassified | C1 | 1 | ⬜ | — |
 | [I-58](./I-58.md) | The service gives Gemini's fallback model 30 seconds a request, where 0.1.x gives it 180 | Unclassified | C1 | 1 | ⬜ | — |
 | [I-59](./I-59.md) | A runner handles one job of each stage at a time, so one slow answer holds every bot's runs | Unclassified | C2 | 2 | ⬜ | — |
-| [I-60](./I-60.md) | A duplicated bot does not take the sites of the library that its original has | Unclassified | C1 | 1 | ⬜ | — |
-| [I-61](./I-61.md) | A domain of an internationalized top-level domain, such as .укр, is refused | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->

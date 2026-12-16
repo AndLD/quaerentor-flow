@@ -27,3 +27,4 @@ export {
   type StoredBot,
   type TokenStatus
 } from './application/stored-bot.js'
+export { BOT_COPIES, type BotCopies } from './application/bot-copies.js'

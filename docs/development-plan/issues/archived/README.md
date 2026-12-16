@@ -50,4 +50,6 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-51](./I-51.md) | The check `service stack (podman)` still fails when the download of a required package hangs, since the install repeats only for a missing optional one | Unclassified | 1 | — |
 | [I-52](./I-52.md) | A bot's Google News source takes any address, which a run reads with no guard of addresses | Unclassified | 2 | — |
 | [I-54](./I-54.md) | The service leaves a post that reached a channel only in part as it is: it neither sends the rest by itself nor offers a resend of it | Unclassified | 3 | — |
+| [I-60](./I-60.md) | A duplicated bot does not take the sites of the library that its original has | Unclassified | 1 | — |
+| [I-61](./I-61.md) | A domain of an internationalized top-level domain, such as .укр, is refused | Unclassified | 1 | — |
 <!-- issue-queue:end -->

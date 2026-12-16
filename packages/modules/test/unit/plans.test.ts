@@ -1,3 +1,4 @@
+import { NO_COPIES } from '../support/no-copies.js'
 import { RequestSecrets } from '../../src/bots/application/request-secrets.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
 import { failed, succeeded } from '@quaerentor/kernel'
@@ -244,7 +245,8 @@ describe('the bots under the limits of a plan', () => {
         { refusalOf: () => Promise.resolve(null) },
         { now: () => at }
       ),
-      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) })
+      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
+      NO_COPIES
     )
     await controller.create(ANN, { name: 'One', configuration: small })
 
