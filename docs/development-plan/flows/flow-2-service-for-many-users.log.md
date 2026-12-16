@@ -718,3 +718,15 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 22:45 — step 8g started
 - **Executor:** session · **Worker:** local_76437486-0796-491b-aa3c-75a80043d1fd · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 10 SP, 2.5% (gate GO); cold start; a fresh worker (`reuse` is `never`)
 - **Usage before:** 5-hour 46% (resets 2026-12-16T23:20:00Z) · weekly 70% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 23:25 — decision D3: the checks pull their images without the runner's Docker Hub login (I-62)
+- **Why:** from about 22:15 Docker Hub refused the login that GitHub's runners carry (401, then 429), in six attempts over an hour, and held #312 to #316. The log of #317 proves the login: "Removing login credentials for https://index.docker.io/v1/"
+- **Choice:** `docker logout` as the first step of the six jobs that pull images (#317, merged with all its checks green); no check is changed. I-62 takes it out again or replaces it by a lasting way · **Decided by:** owner
+
+### 2026-12-16 23:25 — decision D2: a later try of the writing lives over a restart of the service (I-55)
+- **Question:** the specification fails a run when the service stops during the wait; the service keeps the try in its queue and makes it after the restart
+- **Own analysis (the recommendations were already seen):** the sentence describes 0.1.x, which holds the wait in memory; an update of the service must not cost a user a post
+- **Choice:** as built, and the specification is amended for the service. The D1 choices of the report stand (all passing failures of the writing wait 10 and 15 minutes; one job of a run and one post into a chat at a time; `xn--` domains) · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 23:25 — decision D0: the merges of step 8g go to its first worker
+- **Why:** it built seven of the eight issues (#313 to #316, Opus found nothing in I-57) and ended at 283,000 tokens; the app starts no session on an automated turn, and this worker knows the conflicts. I-53 waits for a fresh worker
