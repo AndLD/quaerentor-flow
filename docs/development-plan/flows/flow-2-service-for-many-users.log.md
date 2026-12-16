@@ -501,3 +501,22 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 01:15 — step 8 started
 - **Executor:** session · **Worker:** local_228c1434-4a72-4ec5-a5c4-f2ea841c5113 · **Account:** account 1 · **Model:** Opus 5.5 (both tasks are C3) · **Permissions:** auto · **Estimate:** 10 SP, 2.5% (gate WAIT, passed by the owner); cold start; a fresh worker, since the last one's context was 57%
 - **Usage before:** 5-hour 67% (resets 2026-12-16T02:10:00Z) · weekly 34% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 02:00 — step 8 ended: done
+- **Report:** 12.6 (#283) and 12.7 (#285) merged; no real run, channel or key was used. Deviations: the editors also set the bot's language, its time zone and the blocked sites, which the specification asks for and no task had; a bot with no channel has no template to edit until 12.8; the job `service stack (podman)` failed once on #283 (a binary of Next.js missing after `npm ci`) and passed on a rerun, an issue if it comes back
+- **Usage after:** 5-hour 95% (resets 2026-12-16T02:10:00Z) · weekly 38% (resets 2026-12-22T07:00:00Z) · **Used:** 5-hour +28% against 18%, weekly +4% against 2.5% (the orchestrator's own use is in it); worker context 44%
+
+### 2026-12-16 02:02 — decision D3: the contracts of step 8
+- **Options:** as built, or changed: a save of a bot with no name keeps its name; a new `POST /post-previews` renders sample items by the code of a run's post
+- **Own analysis** (the worker's report was seen first): without the first, an editor left open would undo a rename; the second costs no run and leaves the dry run to 12.11
+- **Choice:** both as built; this entry is the approval of the contract's change (#283, #285) · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 02:02 — decision D1: a save raises a source's budget of searches to the bot's number of queries
+- **Choice:** as built: a run over its budget fails, and a new bot's budget was 1; the plan's limits still hold the number of queries · **Decided by:** orchestrator
+
+### 2026-12-16 02:02 — decision D2: the worker's recommendations of step 8
+- **Choice:** the Ukrainian dates of an English bot are I-48 (1 SP, step 8b); the settings that no page has are 12.19 (2 SP, step 8d), so phase 12 is 68 SP; 12.13 (a user's keys) moves forward into 8c after 12.8, since Tavily cannot be switched on without a key, and 12.11 goes to 8d; 12.8 gives a new channel its first template · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 02:02 — stop: usage
+- **Digest:** done: step 8; decided alone: D3 the contracts of step 8, D2 I-48, 12.19 and the order of 8c and 8d, D1 the budget of searches (review later); usage 5-hour 95%, weekly 38%; nothing waits for the owner
+- **Next step:** step 8b (`I-45`, `I-46`, `I-43`, `I-42`, `I-44`, `I-47`, `I-48`, 15 SP) after the reset of 2026-12-16T02:10:00Z (04:10 Kyiv time), at the owner's "Continue flow 2"
