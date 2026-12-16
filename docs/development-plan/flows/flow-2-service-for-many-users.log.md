@@ -703,3 +703,18 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 21:37 — decision D0: step 8f goes on with a third worker, for 12.10
 - **Why:** the second worker merged 12.15 (#311; Opus found three defects, fixed, and no leak) and handed over at 275,000 tokens; 5-hour 26% (resets 2026-12-16T23:20:00Z), weekly 67%, gate GO
 - **Executor:** session · **Worker:** local_aa739884-acdf-45a5-8088-d52e046ca2af · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto; cold start
+
+### 2026-12-16 22:45 — step 8f ended: partial
+- **Report:** all built, and 12.10 waits for its checks. I-52 (#309), 12.14 (#310), 12.15 (#311) merged; 12.10 (#312) built, on auto-merge. Its checks fail only at the image pulls: Docker Hub answers GitHub's runners "401 Unauthorized: incorrect username or password", with no sign-in in our CI; from here it answers well, and no status page names a fault. The orchestrator reruns the failed jobs every 20 minutes. No Opus review of 12.10 (no new API route, the sign-up unchanged). Not tried with a real key, channel or model
+- **Usage after:** 5-hour 46% (resets 2026-12-16T23:20:00Z) · weekly 70% (resets 2026-12-22T07:00:00Z) · **Used:** weekly +9% against 2.8%, over three times the estimate, 0.8% of the week a point; the 5-hour window reset during the step, so its part counts for nothing. The workers' own cost was 32 units for 11 SP (2.9 a point) against 24 for 13 SP (1.8) in 8e: 12.14, 12.15 and 12.10 are bigger than their 3 SP, and each worker ended near 280,000 tokens
+
+### 2026-12-16 22:45 — decision D1: the guides of 12.10
+- **Choice:** as built: `onboardingDone` and `tourDone` on the user, answered and set by `/account` and told by the export; users from before count as past both and can start them from the settings · **Decided by:** orchestrator
+
+### 2026-12-16 22:45 — decision D1: step 8g starts before 12.10 is merged
+- **Why:** what holds #312 is not its code, and 8g's issues are in the runner and the modules, apart from the web of 12.10. The worker does not wait for the checks either; the orchestrator watches them
+- **Choice:** start now · **Decided by:** orchestrator
+
+### 2026-12-16 22:45 — step 8g started
+- **Executor:** session · **Worker:** local_76437486-0796-491b-aa3c-75a80043d1fd · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 10 SP, 2.5% (gate GO); cold start; a fresh worker (`reuse` is `never`)
+- **Usage before:** 5-hour 46% (resets 2026-12-16T23:20:00Z) · weekly 70% (resets 2026-12-22T07:00:00Z)
