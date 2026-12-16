@@ -574,3 +574,16 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 13:02 — stop: usage
 - **Digest:** done: step 8c; decided alone: D2 I-50 as a step of its own (review later), D1 the download's time; usage 5-hour 82%, weekly 49%; nothing waits for the owner but the go-on
 - **Next step:** step 8d (`12.8`, `12.13`, `12.9`, `I-49`, 13 SP) after the reset of 2026-12-16T13:10:00Z (15:10 Kyiv time), at the owner's "Continue flow 2"
+
+### 2026-12-16 14:04 — decision D2: how the steps run from here, to use less of the week
+- **Why:** the steps used 2.1 times their estimate (83% of a week against 39.9%). By the transcripts, about 74% of the use was the conversation read again at every action (a third of the use came above 400,000 tokens of context), and Opus sessions led steps made mostly of C2 tasks
+- **Choice:** "How the steps run since step 8d" in the flow file: short sessions (`reuse` is now `never`), Sonnet 5.5 at high effort with no Opus lead, Opus for 13.1, 16.1 and 16.5 alone, 15.2 and 14.10 on Sonnet, an Opus review of what touches secrets, sign-in, sessions or permissions, one wait per pull request, one record per step. The steps 8d to 15 are split into steps of one to three tasks, each with one model, so that the estimate takes the right rate (AndLD/harness-framework#275). Kept as it is: high effort, every test and check, no Haiku · **Decided by:** owner
+- **Looked at again:** after step 8e, the measured use a point and the fixes that the first two steps needed
+
+### 2026-12-16 14:04 — decision D2: I-51, the Podman check again
+- **Why:** #297 failed on it with the fix of I-50 in its branch: the hung download was of a required package, so `npm ci` failed and the script did not repeat it. The decision D1 of 13:02, to leave the hung download as it is, was wrong
+- **Choice:** I-51 (1 SP), first in step 8d, before the tasks · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 14:04 — stop: usage
+- **Digest:** done: the new way of the steps, I-51; usage 5-hour 90%, weekly 50%
+- **Next step:** step 8d (`I-51`, `12.8`, 4 SP) after the reset of 2026-12-16T13:10:00Z (15:10 Kyiv time), at the owner's "Continue flow 2"
