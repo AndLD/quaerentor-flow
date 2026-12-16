@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals'
 import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
 import { maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@quaerentor/contracts'
 import { PassingFailure, PostBlockKind, RUN_STATE, STAGE } from '@quaerentor/kernel'
@@ -521,6 +522,22 @@ describe("a run's report", () => {
       state: 'deleted',
       deletedAt: now.toISOString()
     })
+  })
+})
+
+describe('a send that is tried again', () => {
+  it('is logged with its reason, the token left out (I-57)', async () => {
+    const { stage, runId, network } = await setUp()
+    network.failures.push(SEND_FAILURE.Passing)
+    const warned = jest.spyOn(log, 'warn')
+
+    await expect(stage.handle(runId, PUBLISHING_ACTION.Publish, false)).rejects.toThrow(PassingFailure)
+
+    expect(warned).toHaveBeenCalledWith(
+      expect.objectContaining({ runId, destinationId: 'main', reason: expect.not.stringContaining(TOKEN) as string }),
+      'a send is tried again'
+    )
+    warned.mockRestore()
   })
 })
 

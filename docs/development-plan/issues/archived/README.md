@@ -51,6 +51,8 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-52](./I-52.md) | A bot's Google News source takes any address, which a run reads with no guard of addresses | Unclassified | 2 | — |
 | [I-54](./I-54.md) | The service leaves a post that reached a channel only in part as it is: it neither sends the rest by itself nor offers a resend of it | Unclassified | 3 | — |
 | [I-55](./I-55.md) | The service's later tries of the writing do not stop at the bot's next scheduled run and wait longer than the specification says | Unclassified | 2 | — |
+| [I-56](./I-56.md) | The service logs nothing of a request to Gemini: its tries, the model's version and the tokens | Unclassified | 1 | — |
+| [I-57](./I-57.md) | The service's log and reason of a failed send drop the code of the network error | Unclassified | 1 | — |
 | [I-58](./I-58.md) | The service gives Gemini's fallback model 30 seconds a request, where 0.1.x gives it 180 | Unclassified | 1 | — |
 | [I-59](./I-59.md) | A runner handles one job of each stage at a time, so one slow answer holds every bot's runs | Unclassified | 2 | — |
 <!-- issue-queue:end -->
