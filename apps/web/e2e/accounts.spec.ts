@@ -55,8 +55,9 @@ for (const language of LANGUAGES) {
       await page.getByLabel(text.password, { exact: true }).fill(PASSWORD)
       await page.getByRole('button', { name: text.signIn }).click()
 
-      await expect(page).toHaveURL(`/${language}/app`)
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.titles.cabinet)
+      // A first sign-in is led to the onboarding (task 12.10)
+      await expect(page).toHaveURL(`/${language}/app/welcome`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.titles.welcome)
       // A phone's header leaves the email to the settings
       await expect(page.getByText(email)).toBeVisible({ visible: (viewport?.width ?? 0) >= 640 })
       expectNoSecretsInTheAddress(page, email, PASSWORD, STUB_CODE)
@@ -158,7 +159,7 @@ for (const language of LANGUAGES) {
       await expect(alertOf(page)).toContainText(text.signInRefused)
       await page.getByLabel(text.password, { exact: true }).fill(NEW_PASSWORD)
       await page.getByRole('button', { name: text.signIn }).click()
-      await expect(page).toHaveURL(`/${language}/app`)
+      await expect(page).toHaveURL(`/${language}/app/welcome`)
     })
 
     test('send a visitor to the sign-in page and bring them back to the area they asked for', async ({
@@ -182,7 +183,7 @@ for (const language of LANGUAGES) {
         await page.goto(`/${language}/sign-in?next=${encodeURIComponent(foreign)}`)
         await fillSignIn(page, language, person.email, person.password)
 
-        await expect(page).toHaveURL(`/${language}/app`)
+        await expect(page).toHaveURL(`/${language}/app/welcome`)
         await page.context().clearCookies()
       }
     })
@@ -209,7 +210,8 @@ for (const language of LANGUAGES) {
 
       await fillSignIn(page, language, person.email, person.password)
 
-      await expect(page).toHaveURL(`/${other}/app`)
+      // The account's first sign-in: the home page leads it to the onboarding (task 12.10)
+      await expect(page).toHaveURL(`/${other}/app/welcome`)
     })
 
     test('send a cookie that the API no longer knows to the sign-in page, and show the page, not a loop', async ({

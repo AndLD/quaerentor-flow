@@ -68,7 +68,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.goto(`/${language}/sign-in`)
       await page.getByRole('link', { name: GOOGLE[language] }).click()
       await chooseAtGoogle(page, email)
-      await expect(page).toHaveURL(`/${language}/app`)
+      await expect(page).toHaveURL(`/${language}/app/welcome`)
 
       await openSecurity(page)
       const methods = card(page, security.methods)
