@@ -1,6 +1,6 @@
 import { jest } from '@jest/globals'
 import { createIdentity } from '../../src/accounts/index.js'
-import type { FederatedSignIn } from '../../src/accounts/application/federated-identity.js'
+import type { FederatedIdentification, FederatedSignIn } from '../../src/accounts/application/federated-identity.js'
 import { codeChallengeOf, GoogleSignIn } from '../../src/accounts/application/federated-sign-in.js'
 import type { Identification } from '../../src/accounts/application/identity-provider.js'
 import type { OpenedSession } from '../../src/accounts/application/sessions.js'
@@ -14,9 +14,10 @@ import {
 } from '../../src/accounts/interfaces/google-sign-in.controller.js'
 import { NO_IDENTITY } from '../support/accounts/no-identity.js'
 
-const identification: Identification = {
+const identification: FederatedIdentification = {
   tokens: { accessToken: 'access', refreshToken: 'refresh' },
-  person: { subject: 'sub-1', email: 'gail@example.com', language: null, emailConfirmed: true, googleOnly: true }
+  person: { subject: 'sub-1', email: 'gail@example.com', language: null, emailConfirmed: true, googleOnly: true },
+  signedInAt: new Date('2026-12-16T10:00:00Z')
 }
 
 const opened: OpenedSession = {
@@ -51,6 +52,8 @@ interface Scripted {
   readonly former?: boolean
   /** Who is signed in where the browser comes back. */
   readonly signedIn?: User | null
+  /** Whether the sign-in is new enough for the session to keep it. */
+  readonly fresh?: boolean
 }
 
 /** The sign-in and its routes over records the test scripts, with what they did at the provider and to the records. */
@@ -59,7 +62,8 @@ function googleOf({
   open = () => Promise.resolve(opened),
   holder = null,
   former = false,
-  signedIn = null
+  signedIn = null,
+  fresh = true
 }: Scripted = {}): { google: GoogleSignIn; controller: GoogleSignInController; did: string[] } {
   const did: string[] = []
   const did1 = (what: string): Promise<void> => Promise.resolve(void did.push(what))
@@ -78,7 +82,10 @@ function googleOf({
   )
   return {
     google,
-    controller: new GoogleSignInController(google, { userOf: () => Promise.resolve(signedIn) }),
+    controller: new GoogleSignInController(google, {
+      userOf: () => Promise.resolve(signedIn),
+      confirm: (secret, at) => did1(`confirm ${String(secret)} ${at.toISOString()}`).then(() => fresh)
+    }),
     did
   }
 }
@@ -310,6 +317,65 @@ describe('linking Google to a signed-in account', () => {
   })
 })
 
+describe('confirming who is at a session by a new sign-in with Google', () => {
+  const ANSWERED = { state: 's', code: 'c' }
+  const flow = { state: 's', codeVerifier: 'v', locale: 'en', retried: false, confirm: true }
+  const cookie = { headers: { cookie: `${flowCookie(flow)}; session=the-secret` } }
+  const security = (notice: string): { url: string } => ({ url: `/en/app/settings/security?notice=${notice}` })
+
+  it('keeps in its cookie that it confirms, and only for the word true', () => {
+    const { controller } = googleOf()
+    const answer = response()
+    controller.start({ confirm: 'true' }, answer)
+    controller.start({ confirm: 'yes' }, answer)
+
+    expect(
+      answer.cookies.map(
+        (line) => JSON.parse(Buffer.from(line.split(';')[0]?.split('=')[1] ?? '', 'base64url').toString()) as object
+      )
+    ).toEqual([expect.objectContaining({ confirm: true }), expect.objectContaining({ confirm: false })])
+  })
+
+  it('keeps the time of the sign-in in the session of its user, ends the tokens and opens no session', async () => {
+    const { controller, did } = googleOf({ holder: 'u1', signedIn: opened.user })
+    const answer = response()
+
+    expect(await controller.finish(ANSWERED, cookie, answer)).toEqual(security('google-confirmed'))
+    expect(did).toEqual(['revoke refresh', 'confirm the-secret 2026-12-16T10:00:00.000Z'])
+    expect(answer.cookies).toEqual([expect.stringMatching(/^google_sign_in=; Max-Age=0/)])
+  })
+
+  it('confirms nothing by another Google account, and deletes one that the choice has just made', async () => {
+    const another = googleOf({ holder: 'u2', signedIn: opened.user })
+    expect(await another.controller.finish(ANSWERED, cookie, response())).toEqual(security('google-not-confirmed'))
+    expect(another.did).toEqual(['revoke refresh'])
+
+    const made = googleOf({ signedIn: opened.user })
+    expect(await made.controller.finish(ANSWERED, cookie, response())).toEqual(security('google-not-confirmed'))
+    expect(made.did).toEqual(['delete access'])
+  })
+
+  it('confirms nothing by an old sign-in, by one of no known time, with no one signed in, or when the pool refuses', async () => {
+    const old = googleOf({ holder: 'u1', signedIn: opened.user, fresh: false })
+    expect(await old.controller.finish(ANSWERED, cookie, response())).toEqual(security('google-confirm-failed'))
+
+    const timeless = googleOf({
+      holder: 'u1',
+      signedIn: opened.user,
+      federation: federation(() => Promise.resolve({ ...identification, signedInAt: null }))
+    })
+    expect(await timeless.controller.finish(ANSWERED, cookie, response())).toEqual(security('google-confirm-failed'))
+    expect(timeless.did).toEqual(['revoke refresh'])
+
+    const nobody = googleOf({ holder: 'u1' })
+    expect(await nobody.controller.finish(ANSWERED, cookie, response())).toEqual(security('google-confirm-failed'))
+    expect(await nobody.controller.finish({ state: 's' }, cookie, response())).toEqual(
+      security('google-confirm-failed')
+    )
+    expect(nobody.did).toEqual([])
+  })
+})
+
 describe("the pool's pages behind the port", () => {
   const settings = {
     domain: 'https://pool.test',
@@ -317,7 +383,9 @@ describe("the pool's pages behind the port", () => {
     clientId: 'client',
     clientSecret: 'secret'
   }
-  const verifier = { personOf: () => Promise.resolve(identification.person) }
+  const verifier = {
+    signInOf: () => Promise.resolve({ person: identification.person, signedInAt: identification.signedInAt })
+  }
   const answering = (status: number, body: unknown): void => {
     jest.spyOn(global, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify(body), { status }))
   }
@@ -342,7 +410,11 @@ describe("the pool's pages behind the port", () => {
     )
     expect(body.get('redirect_uri')).toBe('https://site.test/api/session/google/callback')
     expect(body.get('code_verifier')).toBe('the-verifier')
-    expect(signedIn).toEqual({ tokens: { accessToken: 'a', refreshToken: 'r' }, person: identification.person })
+    expect(signedIn).toEqual({
+      tokens: { accessToken: 'a', refreshToken: 'r' },
+      person: identification.person,
+      signedInAt: identification.signedInAt
+    })
   })
 
   it('sends the browser to Google through the pool, with the scopes of the settings, PKCE and the state', () => {

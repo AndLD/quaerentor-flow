@@ -1,11 +1,10 @@
 import { z } from 'zod'
-import type { AuthorizationRequest, FederatedSignIn } from '../application/federated-identity.js'
-import {
-  type Identification,
-  IDENTITY_REFUSAL,
-  IdentityRefused,
-  IdentityUnavailable
-} from '../application/identity-provider.js'
+import type {
+  AuthorizationRequest,
+  FederatedIdentification,
+  FederatedSignIn
+} from '../application/federated-identity.js'
+import { IDENTITY_REFUSAL, IdentityRefused, IdentityUnavailable } from '../application/identity-provider.js'
 import { COGNITO_TIMEOUT_MS } from './cognito-settings.js'
 import type { CognitoTokenVerifier } from './cognito-token-verifier.js'
 import { GOOGLE_PROVIDER } from './google-user.js'
@@ -35,7 +34,7 @@ const refusedAnswer = z.object({ error: z.string() })
 export class CognitoHostedSignIn implements FederatedSignIn {
   constructor(
     private readonly settings: HostedSignInSettings,
-    private readonly verifier: Pick<CognitoTokenVerifier, 'personOf'>
+    private readonly verifier: Pick<CognitoTokenVerifier, 'signInOf'>
   ) {}
 
   private get redirectUri(): string {
@@ -57,7 +56,7 @@ export class CognitoHostedSignIn implements FederatedSignIn {
     return url.toString()
   }
 
-  async exchange(code: string, codeVerifier: string): Promise<Identification> {
+  async exchange(code: string, codeVerifier: string): Promise<FederatedIdentification> {
     const { clientId, clientSecret } = this.settings
     let response: Response
     try {
@@ -88,6 +87,6 @@ export class CognitoHostedSignIn implements FederatedSignIn {
     if (!response.ok || !tokens.success)
       throw new IdentityUnavailable(`The pool's token endpoint answered ${String(response.status)}`)
     const { access_token: accessToken, id_token: idToken, refresh_token: refreshToken } = tokens.data
-    return { tokens: { accessToken, refreshToken }, person: await this.verifier.personOf(idToken) }
+    return { tokens: { accessToken, refreshToken }, ...(await this.verifier.signInOf(idToken)) }
   }
 }

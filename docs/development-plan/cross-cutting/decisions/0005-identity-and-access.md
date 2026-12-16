@@ -76,6 +76,8 @@ One pool (T10, option 1), the service's own pages (T12, option 2), SES (T12, opt
   email up, and the pre-sign-up trigger confirms it by the person's own access token, which the pool is asked about. The record points to the
   new user from its first sign-in; the Google user is then deleted by the same token, and the next sign-in with Google is linked. Each step
   can fail and be tried again, and every way in reaches the same record meanwhile.
+  Since I-46 the API asks for **a new sign-in with the same Google account** first: it checks the pool's id token itself (the user is the session's,
+  `auth_time` is at most five minutes old) and keeps the time in the session's row, which is then good for five minutes and for that session only.
 - **Languages.** A custom-message trigger writes Cognito's emails (the codes) in the user's language, from the `locale` attribute.
 - **The waiting list and the switches** (Q9) are the API's: a person on the waiting list has a Cognito account and signs in, and the API opens
   only the waiting list's page to them until an admin approves.

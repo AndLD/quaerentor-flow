@@ -41,7 +41,12 @@ const sessions: ActiveSession[] = [
   }
 ]
 
-const PLAIN: AccountSecurity = { password: true, google: { available: true, linked: false }, authenticator: false }
+const PLAIN: AccountSecurity = {
+  password: true,
+  passwordAllowed: false,
+  google: { available: true, linked: false },
+  authenticator: false
+}
 const CHANGED = { changed: true }
 
 async function show(ways: Partial<AccountSecurity> = {}, notice?: string, locale: Locale = 'en'): Promise<void> {
@@ -121,8 +126,12 @@ describe('the ways to sign in', () => {
 
   it('add a password to an account made with Google, which is its only way in until then', async () => {
     const asked = stubApi({ 'POST /api/account/sign-in-methods/password': () => json(CHANGED) })
-    await show({ password: false, google: { available: true, linked: true } })
+    await show(
+      { password: false, passwordAllowed: true, google: { available: true, linked: true } },
+      'google-confirmed'
+    )
     const methods = card(METHODS)
+    expect(methods.getByRole('status')).toHaveTextContent('Confirmed. Add the password within a few minutes.')
     expect(methods.getByRole('button', { name: 'Unlink Google' })).toBeDisabled()
     expect(methods.getByText('Google is your only way in now. Add a password to unlink it.')).toBeInTheDocument()
     expect(card(APP).getByText('It works with a password. Add one above first.')).toBeInTheDocument()
@@ -134,8 +143,46 @@ describe('the ways to sign in', () => {
     fireEvent.change(field, { target: { value: 'a long enough password' } })
     fireEvent.click(methods.getByRole('button', { name: 'Add the password' }))
 
-    expect(await methods.findByRole('status')).toHaveTextContent('The password is added.')
+    await waitFor(() => {
+      expect(methods.getByRole('status')).toHaveTextContent('The password is added.')
+    })
     expect(asked.map(({ body }) => body)).toEqual([{ password: 'a long enough password' }])
+  })
+})
+
+describe('the confirmation with Google before a first password', () => {
+  const GOOGLE_ONLY = { password: false, google: { available: true, linked: true } }
+
+  it.each([
+    [undefined, null],
+    ['google-not-confirmed', 'That is not the Google account you sign in with here.'],
+    ['google-confirm-failed', 'Google did not confirm it is you. Try again.']
+  ])('is asked for in place of the password, with what came of one (%s)', async (notice, text) => {
+    await show(GOOGLE_ONLY, notice)
+
+    const alert = card(METHODS).queryByRole('alert')
+    if (text === null) expect(alert).not.toBeInTheDocument()
+    else expect(alert).toHaveTextContent(text)
+    expect(card(METHODS).queryByLabelText('New password')).not.toBeInTheDocument()
+    expect(card(METHODS).getByRole('link', { name: 'Confirm with Google' })).toHaveAttribute(
+      'href',
+      '/api/session/google?locale=en&confirm=true'
+    )
+  })
+
+  it('is told no more once it is too old', async () => {
+    await show(GOOGLE_ONLY, 'google-confirmed')
+    expect(card(METHODS).queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('is asked for again when the API finds it too old', async () => {
+    stubApi({ 'POST /api/account/sign-in-methods/password': () => refusal('google_confirmation_needed', 403) })
+    await show({ ...GOOGLE_ONLY, passwordAllowed: true })
+    fireEvent.change(card(METHODS).getByLabelText('New password'), { target: { value: 'a long enough password' } })
+    fireEvent.click(card(METHODS).getByRole('button', { name: 'Add the password' }))
+
+    expect(await card(METHODS).findByRole('alert')).toHaveTextContent('The confirmation with Google is too old.')
+    expect(mockRouter.refresh).toHaveBeenCalledTimes(1)
   })
 })
 

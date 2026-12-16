@@ -12,6 +12,8 @@ export const ACCOUNT_SECURITY = Symbol('AccountSecurity')
 /** How a user signs in, as their security page shows it. */
 export interface SecurityState {
   readonly password: boolean
+  /** Whether this session may add a first password: the user has just signed in with Google again in it. */
+  readonly passwordAllowed: boolean
   readonly google: { readonly available: boolean; readonly linked: boolean }
   readonly authenticator: boolean
 }
@@ -33,7 +35,9 @@ export interface SecurityIdentity {
 export class AccountSecurity {
   constructor(
     private readonly users: Pick<UserRepository, 'change'>,
-    private readonly sessions: AccessTokens & Pick<SessionEnding, 'endOthers'> & Pick<Sessions, 'open' | 'signOut'>,
+    private readonly sessions: AccessTokens &
+      Pick<SessionEnding, 'endOthers'> &
+      Pick<Sessions, 'isConfirmed' | 'open' | 'signOut'>,
     private readonly identity: SecurityIdentity,
     private readonly warnings: Warnings
   ) {}
@@ -42,6 +46,7 @@ export class AccountSecurity {
     const { password, google, authenticator } = await this.identity.own.methodsOf(await tokenOf(this.sessions, secret))
     return {
       password,
+      passwordAllowed: !password && (await this.sessions.isConfirmed(secret)),
       google: { available: this.identity.google, linked: google && !user.googleOff },
       authenticator
     }
@@ -62,7 +67,8 @@ export class AccountSecurity {
   }
 
   /**
-   * Adds a password to an account that only Google signs in. The provider cannot give one to a Google user, so it makes a user of the same
+   * Adds a password to an account that only Google signs in, once its user has signed in with that Google account again in this session a few
+   * minutes ago at most (I-46): whoever holds a stolen session must not make a way in that outlives it. The provider cannot give one to a Google user, so it makes a user of the same
    * email beside it, and the record points to that one from its first sign-in, made here. The Google user is then deleted, and the next
    * sign-in with Google is linked to the new one.
    *
@@ -77,6 +83,9 @@ export class AccountSecurity {
     const token = await tokenOf(this.sessions, secret)
     if (user.email === null || (await this.identity.own.methodsOf(token)).password) {
       throw new IdentityRefused(IDENTITY_REFUSAL.PasswordExists)
+    }
+    if (!(await this.sessions.isConfirmed(secret))) {
+      throw new IdentityRefused(IDENTITY_REFUSAL.GoogleConfirmationNeeded)
     }
     const account = { email: user.email, password, language: user.language }
     const opened = await this.sessions.open(await this.passwordIdentityOf(account, token), userAgent)

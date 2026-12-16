@@ -1,5 +1,10 @@
 import type { Database } from '../../database/index.js'
-import type { SessionOfUser, SessionRepository, StoredSession } from '../application/session-repository.js'
+import type {
+  SessionChange,
+  SessionOfUser,
+  SessionRepository,
+  StoredSession
+} from '../application/session-repository.js'
 import { userOfRow, WITH_ERASURE } from './prisma-user-repository.js'
 
 export class PrismaSessionRepository implements SessionRepository {
@@ -24,10 +29,7 @@ export class PrismaSessionRepository implements SessionRepository {
     return { session, user: userOfRow(user), subject: user.subject }
   }
 
-  async touch(
-    id: string,
-    change: Partial<Pick<StoredSession, 'accessToken' | 'refreshToken' | 'lastUsedAt'>>
-  ): Promise<void> {
+  async touch(id: string, change: SessionChange): Promise<void> {
     await this.database.session.updateMany({ where: { id }, data: change })
   }
 
