@@ -57,7 +57,7 @@ export function PostForm({ bot }: { bot: Bot }): JSX.Element {
       }}
     >
       <div className="grid min-w-0 gap-6">
-        <LookCard language={draft.language} topics={draft.topics} onChange={change} />
+        <LookCard draft={draft} errorOf={errorOf} onChange={change} />
         {draft.destinations.length > 1 && (
           <SelectField
             name="destination"

@@ -1,6 +1,6 @@
 'use client'
 
-import { API_ERROR_CODE, type Bot, MIN_MINUTES_BETWEEN_RUNS } from '@quaerentor/contracts'
+import { API_ERROR_CODE, type Bot, MAX_LOOK_BACK_HOURS, MIN_MINUTES_BETWEEN_RUNS } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { CheckField } from '@/components/account/check-field'
@@ -20,7 +20,7 @@ import {
 import { useBotSave, useProblemFocus } from '@/lib/bots/use-bot-save'
 import { timeZoneName } from '@/lib/settings/time-zones'
 
-/** When a bot runs, in which time zone, and for how long its posts stay in the channels. */
+/** When a bot runs, in which time zone, how far back a run looks, and for how long its posts stay in the channels. */
 export function ScheduleForm({
   bot,
   timeZones,
@@ -51,7 +51,7 @@ export function ScheduleForm({
     const kind = problems[field]
     return kind === undefined
       ? undefined
-      : t(`problem.${kind}`, { hours: MIN_MINUTES_BETWEEN_RUNS / 60, limit: dayLimit })
+      : t(`problem.${kind}`, { hours: MIN_MINUTES_BETWEEN_RUNS / 60, limit: dayLimit, window: MAX_LOOK_BACK_HOURS })
   }
   const change = (part: Partial<ScheduleDraft>): void => {
     save.touch()
@@ -128,6 +128,19 @@ export function ScheduleForm({
             </option>
           ))}
         </SelectField>
+      </SettingsCard>
+      <SettingsCard title={t('window')} lead={t('windowLead')}>
+        <TextField
+          name="lookBackHours"
+          label={t('lookBack')}
+          hint={t('lookBackHint', { limit: MAX_LOOK_BACK_HOURS })}
+          inputMode="numeric"
+          value={draft.lookBackHours}
+          error={errorOf('lookBackHours')}
+          onChange={(event) => {
+            change({ lookBackHours: event.target.value })
+          }}
+        />
       </SettingsCard>
       <SettingsCard title={t('retention')} lead={t('retentionLead')}>
         <CheckField

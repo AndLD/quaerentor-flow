@@ -48,6 +48,24 @@ describe('the form of the schedule and the retention', () => {
     expect(screen.getByLabelText('Time 1')).toHaveValue('08:00')
   })
 
+  it('saves how far back a run looks, and refuses more than the longest window on its field', async () => {
+    const asked = stubApi({ [SAVE]: () => json(richBot) })
+    renderIn('en', form())
+
+    type('Look back at most, hours', '200')
+    press('Save')
+    expect(screen.getByLabelText('Look back at most, hours')).toHaveAccessibleDescription(
+      'Enter a whole number of hours from 1 to 168.'
+    )
+    expect(asked).toEqual([])
+
+    type('Look back at most, hours', '48')
+    press('Save')
+    await waitFor(() => {
+      expect(asked[0]).toMatchObject({ body: { configuration: { lookBackHours: 48 } } })
+    })
+  })
+
   it('switches the deletion off, with no period shown', async () => {
     const asked = stubApi({ [SAVE]: () => json(richBot) })
     renderIn('en', form())

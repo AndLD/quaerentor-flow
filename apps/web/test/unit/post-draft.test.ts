@@ -82,8 +82,21 @@ describe("a bot's post in the editor", () => {
     expect(postProblemsOf(changed, saved)).toEqual({})
   })
 
+  it('saves the most items of a post and the notes on the language, one a line', () => {
+    const saved = withPost(rich, { ...draft, itemLimit: '5', languageNotes: ' Plain words \n\nNo calques\n' })
+
+    expect(saved).toMatchObject({ itemLimit: 5, languageNotes: ['Plain words', 'No calques'] })
+    expect(postDraftOf(saved)).toMatchObject({ itemLimit: '5', languageNotes: 'Plain words\nNo calques' })
+  })
+
+  it('refuses a number of items that the contract does not take', () => {
+    for (const itemLimit of ['', '0', '1.5', '101', 'x'])
+      expect(problemsOf({ ...draft, itemLimit })).toEqual({ itemLimit: 'itemLimit' })
+    expect(problemsOf({ ...draft, itemLimit: '100' })).toEqual({})
+  })
+
   it('leaves alone a topic and a destination that it was not given', () => {
-    const saved = withPost(rich, { language: 'uk', topics: [], destinations: [] })
+    const saved = withPost(rich, { ...draft, topics: [], destinations: [] })
 
     expect(saved.destinations).toEqual(rich.destinations)
     expect(saved.topics[0]).not.toHaveProperty('icon')

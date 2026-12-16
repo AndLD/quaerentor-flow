@@ -1,6 +1,6 @@
 // The outside services of a bot's run in the web's end-to-end specs: one local server that answers as Tavily, Gemini and Telegram's Bot API do,
 // by the path. It answers by what it is asked and keeps no queue of answers, so that the specs can run side by side: each search finds one fresh
-// item, the model keeps it and finds nothing to correct, and Telegram takes every message and tells which it got by the bot's token. A bot is an
+// item (two when its query names a pair), the model keeps them and finds nothing to correct, and Telegram takes every message and tells which it got by the bot's token. A bot is an
 // administrator of every channel, with the right to delete in each but one named `@no_delete`. Both providers of the keys know every key but one
 // that starts with `unknown`.
 import { createServer } from 'node:http'
@@ -8,9 +8,18 @@ import { createServer } from 'node:http'
 const HOUR = 3_600_000
 const TELEGRAM_PATH = /^\/bot([^/]+)\/(\w+)$/
 
-/** The item that every search finds. */
-const searchAnswer = () => ({
+/** The second item, which only a search whose query names a pair finds. */
+const secondResult = () => ({
+  title: 'Сонячну станцію відкрили',
+  url: 'https://news.example/news/2026/12/12/solar-station-opens/',
+  content: 'Панелі вже дають струм.',
+  published_date: new Date(Date.now() - 2 * HOUR).toUTCString()
+})
+
+/** The item that every search finds, and the second one of a pair. */
+const searchAnswer = ({ query }) => ({
   results: [
+    ...(String(query).includes('pair') ? [secondResult()] : []),
     {
       title: 'Нова електростанція запрацювала',
       // The address of an article: the search drops a link that looks like the page of a section
@@ -24,16 +33,20 @@ const searchAnswer = () => ({
 /** What the model answers, told by the schema that the request asks the answer in. */
 function modelAnswer({ contents, generationConfig }) {
   const { properties } = generationConfig.responseJsonSchema
+  /** The refs of one kind that the request names, each once. */
+  const refsOf = (letter) => [...new Set(contents[0].parts[0].text.match(new RegExp(`\\b${letter}\\d+\\b`, 'g')))]
   const item = properties.items?.items.properties
   if (item?.verdict !== undefined) {
     const topicId = JSON.stringify(item.topicId).match(/"enum":\["([^"]+)"/)?.[1]
-    return { items: [{ ref: 'c1', verdict: 'keep', topicId, partId: null, importance: 4, excludedGroup: null }] }
+    const kept = { verdict: 'keep', topicId, partId: null, importance: 4, excludedGroup: null }
+    return { items: refsOf('c').map((ref) => ({ ref, ...kept })) }
   }
-  if (properties.events !== undefined) return { events: [{ refs: ['n1'], storedRef: null }] }
-  if (item?.emoji !== undefined) return { items: [{ ref: 'i1', emoji: '💡', numbers: [], dates: [] }], summary: null }
+  if (properties.events !== undefined) return { events: refsOf('n').map((ref) => ({ refs: [ref], storedRef: null })) }
+  if (item?.emoji !== undefined) {
+    return { items: refsOf('i').map((ref) => ({ ref, emoji: '💡', numbers: [], dates: [] })), summary: null }
+  }
   if (properties.texts !== undefined) {
-    const refs = new Set(contents[0].parts[0].text.match(/\bt\d+\b/g))
-    return { texts: [...refs].map((ref) => ({ ref, problems: [], corrected: null, ukrainian: true })) }
+    return { texts: refsOf('t').map((ref) => ({ ref, problems: [], corrected: null, ukrainian: true })) }
   }
   return { text: 'Гарного дня' }
 }
@@ -75,7 +88,7 @@ export class RunServices {
       this.#sent.push({ token, method, body })
       return { ok: true, result: { message_id: this.#sent.length } }
     }
-    if (path.endsWith('/search')) return searchAnswer()
+    if (path.endsWith('/search')) return searchAnswer(body)
     const text = JSON.stringify(modelAnswer(body))
     return { candidates: [{ content: { parts: [{ text }] }, finishReason: 'STOP' }] }
   }

@@ -16,12 +16,15 @@ export const POST_PROBLEM = {
   Fallback: 'fallback',
   MaxLength: 'maxLength',
   Linked: 'linked',
-  MediaUrl: 'mediaUrl'
+  MediaUrl: 'mediaUrl',
+  ItemLimit: 'itemLimit'
 } as const
 export type PostProblemKind = (typeof POST_PROBLEM)[keyof typeof POST_PROBLEM]
 
-/** The problems by the field: `templateField` of the destination and the place in its template, such as `header.text`. */
+/** The problems by the field: `ITEM_LIMIT_FIELD`, or `templateField` of the destination and the place in its template. */
 export type PostProblems = Readonly<Record<string, PostProblemKind>>
+
+export const ITEM_LIMIT_FIELD = 'itemLimit'
 
 /** The field of a template's line among the problems; a line of the footer is named by its key. */
 export const templateField = (destinationId: string, line: string, field: string): string =>
@@ -68,6 +71,7 @@ function problemOf(
 export function postProblemsOf(draft: PostDraft, configuration: BotConfiguration): PostProblems {
   const parsed = botConfigurationSchema.safeParse(configuration)
   const found = (parsed.success ? [] : parsed.error.issues).flatMap(({ path: [area, index, part, ...place] }) => {
+    if (area === 'itemLimit') return [[ITEM_LIMIT_FIELD, POST_PROBLEM.ItemLimit] as const]
     const destination = area === 'destinations' && part === 'template' ? draft.destinations[Number(index)] : undefined
     const problem = destination === undefined ? null : problemOf(place, destination.template)
     return destination === undefined || problem === null

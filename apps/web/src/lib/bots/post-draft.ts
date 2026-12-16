@@ -62,6 +62,10 @@ export interface TopicLookDraft {
 
 export interface PostDraft {
   readonly language: BotLanguage
+  /** The most items one post lists. */
+  readonly itemLimit: string
+  /** The notes to the model on the language, one a line. */
+  readonly languageNotes: string
   readonly topics: readonly TopicLookDraft[]
   readonly destinations: readonly DestinationDraft[]
 }
@@ -97,9 +101,12 @@ function templateDraftOf(template: PostTemplate): TemplateDraft {
 }
 
 /** What the editor shows of a bot's configuration. */
-export function postDraftOf({ language, topics, destinations }: BotConfiguration): PostDraft {
+export function postDraftOf(configuration: BotConfiguration): PostDraft {
+  const { language, itemLimit, languageNotes, topics, destinations } = configuration
   return {
     language,
+    itemLimit: String(itemLimit),
+    languageNotes: languageNotes.join('\n'),
     topics: topics.map(({ id, name, icon, note }) => ({ id, name, icon: icon ?? '', note: note ?? '' })),
     destinations: destinations.map(({ id, channel, template }) => ({
       id,
@@ -170,6 +177,11 @@ export function withPost(configuration: BotConfiguration, draft: PostDraft): Bot
   return {
     ...configuration,
     language: draft.language,
+    itemLimit: Number(draft.itemLimit),
+    languageNotes: draft.languageNotes
+      .split('\n')
+      .map((note) => note.trim())
+      .filter((note) => note !== ''),
     topics: configuration.topics.map((topic) => withLook(topic, draft.topics)),
     destinations: configuration.destinations.map((destination) => {
       const changed = draft.destinations.find(({ id }) => id === destination.id)

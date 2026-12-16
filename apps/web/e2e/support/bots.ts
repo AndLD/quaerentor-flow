@@ -24,8 +24,12 @@ const put = async (page: Page, path: string, data: object): Promise<void> => {
 }
 
 /** A bot with a channel, searching the stub of Tavily with its user's keys, that the specs' runner takes; and its token. */
-export async function makePublishingBot(page: Page, language: Language): Promise<{ id: string; token: string }> {
-  const { name, configuration } = newBotOf({ name: 'Energy news', topic: 'Energy' }, language)
+export async function makePublishingBot(
+  page: Page,
+  language: Language,
+  topic = 'Energy'
+): Promise<{ id: string; token: string }> {
+  const { name, configuration } = newBotOf({ name: 'Energy news', topic }, language)
   const plain = { text: '{name}', style: 'plain' }
   const destination = {
     id: 'main',

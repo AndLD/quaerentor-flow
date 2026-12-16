@@ -1,4 +1,4 @@
-import { PROMPT_PLACEHOLDERS } from '@quaerentor/contracts'
+import { MAX_ITEM_LIMIT, PROMPT_PLACEHOLDERS } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { PostProblems } from '@/lib/bots/post-problems'
 
@@ -13,6 +13,6 @@ export function usePostText(problems: PostProblems): PostErrorOf {
   const t = useTranslations('Bots.post.problem')
   return (field) => {
     const kind = problems[field]
-    return kind === undefined ? undefined : t(kind, { names: writtenOf(PROMPT_PLACEHOLDERS) })
+    return kind === undefined ? undefined : t(kind, { names: writtenOf(PROMPT_PLACEHOLDERS), limit: MAX_ITEM_LIMIT })
   }
 }
