@@ -208,6 +208,8 @@ describe('the form of the fixed items', () => {
     type('Text of the line', 'Dollar {USD}')
     type('What it is about, one per line', 'the dollar')
     press('Add a value')
+    type('Name of the value', 'EUR', 1)
+    expect(screen.getAllByLabelText('Name of the value')[0]).toHaveValue('USD')
     press('Remove value 2')
     const monday = screen.getAllByRole('checkbox', { name: 'Monday' })[0] as HTMLElement
     fireEvent.click(monday)
@@ -220,6 +222,8 @@ describe('the form of the fixed items', () => {
     fireEvent.click(source)
     type('Look back, hours', '48')
     for (let added = 0; added < 4; added += 1) press('Add a request')
+    type('Address', 'https://api.example.com/two', 1)
+    expect(screen.getAllByLabelText('Address')[0]).toHaveValue('https://api.example.com/')
     expect(screen.queryByRole('button', { name: 'Add a request' })).not.toBeInTheDocument()
     for (let number = 5; number > 1; number -= 1) press(`Remove request ${String(number)}`)
     press('Save')
