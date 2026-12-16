@@ -6,6 +6,9 @@ import { defineConfig, devices } from '@playwright/test'
 const EDGE_PORT = 3100
 const WEB_PORT = 3102
 const API_PORT = 3101
+// Where the web server's output is kept for the specs (e2e/support/server-log.ts reads it): beside the folder of the specs' own results,
+// which Playwright empties when it starts
+const WEB_LOG = 'test-results/web-server.log'
 const CI = Boolean(process.env['CI'])
 const channel = CI ? {} : { channel: 'chrome' }
 
@@ -17,6 +20,7 @@ const server = (port: number, path: string): { url: string; reuseExistingServer:
 
 export default defineConfig({
   testDir: './e2e',
+  outputDir: 'test-results/specs',
   fullyParallel: true,
   forbidOnly: CI,
   retries: CI ? 1 : 0,
@@ -36,7 +40,8 @@ export default defineConfig({
       ...server(API_PORT, '/api/ready')
     },
     {
-      command: `npm run build && npm run start -- --port ${String(WEB_PORT)}`,
+      // The server's output goes to a file as well, which the specs that look for errors in its log read
+      command: `mkdir -p test-results && npm run build && npm run start -- --port ${String(WEB_PORT)} 2>&1 | tee ${WEB_LOG}`,
       env: { API_URL: `http://127.0.0.1:${String(API_PORT)}/api` },
       ...server(WEB_PORT, '/uk')
     },
