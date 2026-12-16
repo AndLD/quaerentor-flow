@@ -4,6 +4,8 @@ import {
   FIXED_ITEM_KIND,
   MAX_QUERIES_OF_A_TOPIC,
   MAX_SEARCH_QUERY_LENGTH,
+  MAX_ITEM_LIMIT,
+  MAX_LOOK_BACK_HOURS,
   MIN_MINUTES_BETWEEN_RUNS,
   NETWORK
 } from './configuration-terms.js'
@@ -110,9 +112,9 @@ const configurationShape = {
   sources: botSourcesSchema,
   schedule: scheduleSchema,
   /** The longest time window of a run, in hours (0.1.0's look-back limit). */
-  lookBackHours: positiveWhole.max(168, 'must be at most 168').default(24),
+  lookBackHours: positiveWhole.max(MAX_LOOK_BACK_HOURS, `must be at most ${String(MAX_LOOK_BACK_HOURS)}`).default(24),
   /** The most items one post lists (0.1.0's news limit). */
-  itemLimit: positiveWhole.max(100, 'must be at most 100').default(30),
+  itemLimit: positiveWhole.max(MAX_ITEM_LIMIT, `must be at most ${String(MAX_ITEM_LIMIT)}`).default(30),
   retention: z.strictObject({ enabled: z.boolean(), days: positiveWhole.max(365, 'must be at most 365') }),
   destinations: z.array(destinationSchema).default([])
 }

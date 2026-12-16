@@ -86,6 +86,10 @@ export const MAX_QUERIES_OF_A_TOPIC = 5
 /** The least time between two scheduled runs of a bot, in minutes (the product's bots, The runs). */
 export const MIN_MINUTES_BETWEEN_RUNS = 120
 
+/** The longest look-back limit of a run's time window, in hours, and the most items a post may list. */
+export const MAX_LOOK_BACK_HOURS = 168
+export const MAX_ITEM_LIMIT = 100
+
 /** The placeholders that a text holds, in order, known or not. */
 export function placeholdersOf(text: string): string[] {
   // Split by a pattern with one group, the text alternates with the group's matches: the odd elements are the placeholders

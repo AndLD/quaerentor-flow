@@ -201,6 +201,27 @@ describe('the form of a post', () => {
     expect(channel).toHaveValue('second')
   })
 
+  it('saves the most items and the notes on the language, which only a bot in Ukrainian has', async () => {
+    const asked = stubApi({ [SAVE]: () => json(richBot), [PREVIEW]: textMessage('x') })
+    renderIn('en', <PostForm bot={richBot} />)
+    const limit = screen.getByLabelText('News items in one post, at most')
+
+    type(limit, '101')
+    press('Save')
+    expect(limit).toHaveAccessibleDescription('Enter a whole number from 1 to 100.')
+
+    type(limit, '7')
+    type(screen.getByLabelText('Notes on the language'), 'Plain words\nNo calques')
+    press('Save')
+    await act(() => jest.advanceTimersByTimeAsync(0))
+    expect(asked.filter(({ method }) => method === 'PUT')).toMatchObject([
+      { body: { configuration: { itemLimit: 7, languageNotes: ['Plain words', 'No calques'] } } }
+    ])
+
+    type(screen.getByLabelText('Language of the posts'), 'en')
+    expect(screen.queryByLabelText('Notes on the language')).not.toBeInTheDocument()
+  })
+
   it('says that a bot with no channel has no template, and shows no preview', () => {
     const bot = { ...richBot, configuration: { ...richBot.configuration, destinations: [] } }
     renderIn('en', <PostForm bot={bot} />)

@@ -7,6 +7,8 @@ export interface ScheduleDraft {
   readonly timeZone: string
   readonly deletes: boolean
   readonly days: string
+  /** The longest time window of a run, in hours. */
+  readonly lookBackHours: string
 }
 
 /** What can be wrong with the schedule and the retention; the page has a text for each. */
@@ -16,23 +18,31 @@ export const SCHEDULE_PROBLEM = {
   Repeated: 'repeated',
   Close: 'close',
   Days: 'days',
-  DaysLimit: 'daysLimit'
+  DaysLimit: 'daysLimit',
+  LookBack: 'lookBack'
 } as const
 export type ScheduleProblemKind = (typeof SCHEDULE_PROBLEM)[keyof typeof SCHEDULE_PROBLEM]
 
-/** The problems by the field: `time-<index>`, `times` and `days`. */
+/** The problems by the field: `time-<index>`, `times`, `days` and `lookBackHours`. */
 export type ScheduleProblems = Readonly<Record<string, ScheduleProblemKind>>
 
 /** What the editor shows of a bot's configuration. */
-export function scheduleDraftOf({ schedule, timeZone, retention }: BotConfiguration): ScheduleDraft {
-  return { times: schedule.times, timeZone, deletes: retention.enabled, days: String(retention.days) }
+export function scheduleDraftOf({ schedule, timeZone, retention, lookBackHours }: BotConfiguration): ScheduleDraft {
+  return {
+    times: schedule.times,
+    timeZone,
+    deletes: retention.enabled,
+    days: String(retention.days),
+    lookBackHours: String(lookBackHours)
+  }
 }
 
-/** The configuration with the schedule and the retention of the editor; what the editor does not show stays as it is. */
+/** The configuration with the schedule, the time window and the retention of the editor; what the editor does not show stays as it is. */
 export function withSchedule(configuration: BotConfiguration, draft: ScheduleDraft): BotConfiguration {
   return {
     ...configuration,
     timeZone: draft.timeZone,
+    lookBackHours: Number(draft.lookBackHours),
     schedule: { times: [...draft.times].sort() },
     // A period that is off is not shown: the saved one stays for the day it is on again
     retention: draft.deletes
@@ -53,6 +63,7 @@ export function scheduleProblemsOf(draft: ScheduleDraft, configuration: BotConfi
   const others = (parsed.success ? [] : parsed.error.issues).flatMap(
     ({ path: [area, field, index] }): [string, ScheduleProblemKind][] => {
       if (area === 'retention') return [['days', SCHEDULE_PROBLEM.Days]]
+      if (area === 'lookBackHours') return [['lookBackHours', SCHEDULE_PROBLEM.LookBack]]
       if (area !== 'schedule' || field !== 'times' || index !== undefined) return []
       return [['times', draft.times.length === 0 ? SCHEDULE_PROBLEM.NoTime : SCHEDULE_PROBLEM.Close]]
     }

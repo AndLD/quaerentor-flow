@@ -18,6 +18,7 @@ const POST = {
     sample: 'Приклад ще однієї новини цієї теми',
     back: 'Назад до «Energy news»',
     run: 'Запустити зараз',
+    itemLimit: 'Новин у дописі щонайбільше',
     noChannel: 'Каналу ще немає'
   },
   en: {
@@ -34,6 +35,7 @@ const POST = {
     sample: 'A sample of one more item of this topic',
     back: 'Back to Energy news',
     run: 'Run now',
+    itemLimit: 'News items in one post, at most',
     noChannel: 'No channel yet'
   }
 } as const
@@ -74,6 +76,24 @@ for (const language of ['uk', 'en'] as const) {
       expect(post).toContain('<b>⚡ Energy</b>')
       expect(post).toContain('Нова електростанція запрацювала')
       expect(post).toMatch(/\n\n#changed$/)
+    })
+
+    test('holds a lower limit of news items in the next post that its channel gets', async ({ page }) => {
+      // A search whose topic names a pair finds two news items of the stub
+      const { id, token } = await makePublishingBot(page, language, 'Energy pair')
+      await page.goto(`/${language}/app/bots/${id}/post`)
+      await page.getByLabel(text.itemLimit).fill('1')
+      await noOverflow(page)
+      await page.getByRole('button', { name: text.save }).click()
+      await expect(page.getByRole('status')).toHaveText(text.saved)
+
+      await page.goto(`/${language}/app/bots/${id}`)
+      await page.getByRole('button', { name: text.run }).click()
+
+      await expect.poll(() => sentBy(page, token), { timeout: 20_000 }).toHaveLength(1)
+      const [post = ''] = await sentBy(page, token)
+      const titles = ['Нова електростанція запрацювала', 'Сонячну станцію відкрили']
+      expect(titles.filter((title) => post.includes(title))).toHaveLength(1)
     })
 
     test('refuses a word that a line does not take, on its field, and keeps the last preview', async ({ page }) => {

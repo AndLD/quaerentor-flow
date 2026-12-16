@@ -480,9 +480,14 @@
         "fallback": "Enter a text for when the model gives none.",
         "maxLength": "Enter a whole number from 1 to 1000.",
         "linked": "The text of the item does not hold what is to be linked.",
-        "mediaUrl": "Enter an address that starts with https://."
+        "mediaUrl": "Enter an address that starts with https://.",
+        "itemLimit": "Enter a whole number from 1 to {limit}."
       },
-      "addChannel": "Add a channel"
+      "addChannel": "Add a channel",
+      "itemLimit": "News items in one post, at most",
+      "itemLimitHint": "From 1 to {limit}.",
+      "languageNotes": "Notes on the language",
+      "languageNotesHint": "One rule a line, for the check of the Ukrainian text."
     },
     "schedule": {
       "times": "Runs",
@@ -503,8 +508,13 @@
         "repeated": "This time is there already.",
         "close": "The runs must be at least {hours} hours apart, over midnight too.",
         "days": "Enter a whole number of days from 1 to 365.",
-        "daysLimit": "Your plan allows at most {limit, plural, one {# day} other {# days}}."
-      }
+        "daysLimit": "Your plan allows at most {limit, plural, one {# day} other {# days}}.",
+        "lookBack": "Enter a whole number of hours from 1 to {window}."
+      },
+      "window": "News window",
+      "windowLead": "A run takes the news since the end of the last one, at most this far back.",
+      "lookBack": "Look back at most, hours",
+      "lookBackHint": "From 1 to {limit} hours."
     },
     "channels": {
       "title": "Channels",
