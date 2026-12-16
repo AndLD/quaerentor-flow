@@ -13,12 +13,14 @@ import { PrismaRunRepository } from '../../src/runs/infrastructure/prisma-run-re
 import { WritingStage } from '../../src/writing/application/writing-stage.js'
 import { Writings } from '../../src/writing/application/writings.js'
 import { GeminiModels } from '../../src/writing/infrastructure/gemini-models.js'
+import { PrismaFixedItemRecords } from '../../src/writing/infrastructure/prisma-fixed-item-records.js'
 import { PrismaNewsItemStore } from '../../src/writing/infrastructure/prisma-news-item-store.js'
 import { PrismaWrittenPostRepository } from '../../src/writing/infrastructure/prisma-written-post-repository.js'
 import { FakeCipher } from '../support/fake-cipher.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { createGeminiStub, geminiAnswer, GeminiRoute } from '../support/search/stubs/replay-stub.js'
 import { createTestDatabase } from './support/test-database.js'
+import { aFilledFixedItem } from '../support/writing/builders/fixed-item.js'
 import { NO_FIXED_ITEM_SOURCES } from '../support/writing/fakes/no-fixed-item-sources.js'
 import { largeLimits } from '../support/plans/no-limits.js'
 
@@ -60,6 +62,7 @@ describe('the writing stage against the stub of the model', () => {
   let posts: PrismaWrittenPostRepository
   let bots: Bots
   let nextBotId = BOT_ID
+  let records: PrismaFixedItemRecords
 
   /** A run of the bot at the writing stage, whose search found the candidate `link`. */
   async function searchedRun(link: string, botId = BOT_ID): Promise<string> {
@@ -106,6 +109,7 @@ describe('the writing stage against the stub of the model', () => {
     await new ApiKeys(keys, new FakeCipher(), clock).save(ANN.id, 'gemini', KEY)
     const log = createLogger({ service: 'runner', level: 'silent' })
     posts = new PrismaWrittenPostRepository(database)
+    records = new PrismaFixedItemRecords(database, clock)
     stage = new WritingStage(
       runs,
       bots,
@@ -114,6 +118,7 @@ describe('the writing stage against the stub of the model', () => {
       new PrismaNewsItemStore(database, clock),
       posts,
       NO_FIXED_ITEM_SOURCES,
+      records,
       clock,
       newId,
       log
@@ -215,5 +220,24 @@ describe('the writing stage against the stub of the model', () => {
     expect(await posts.ofRun(runId)).toEqual([
       expect.objectContaining({ media: { kind: 'photo', url: 'https://example.com/a.jpg' } })
     ])
+  })
+
+  it('keeps what a run made of each fixed item, filled or left out, and reads it back by run', async () => {
+    const runId = newId()
+    const filled = aFilledFixedItem()
+    const failed = { itemId: 'losses', reason: 'the search found nothing' }
+
+    await records.save({ runId, botId: BOT_ID }, { filled })
+    await records.save({ runId, botId: BOT_ID }, { failed })
+    await records.save({ runId: newId(), botId: BOT_ID }, { failed: { itemId: 'losses', reason: 'another run' } })
+    await records.save({ runId, botId: BOT_ID }, { failed: { itemId: 'nbu-rates', reason: 'a second record' } })
+
+    expect(await records.ofRun(runId)).toEqual(
+      new Map([
+        ['nbu-rates', { filled }],
+        ['losses', { failed }]
+      ])
+    )
+    expect(await records.ofRun(newId())).toEqual(new Map())
   })
 })

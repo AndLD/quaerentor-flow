@@ -164,6 +164,9 @@ describe('the data of an account', () => {
       await database.writtenPost.create({
         data: { runId, destinationId: 'd1', botId, blocks: [{ text: named('post') }], createdAt: at }
       })
+      await database.runFixedItem.create({
+        data: { runId, itemId: 'rates', botId, reason: named('item'), createdAt: at }
+      })
       await database.delivery.create({
         data: {
           runId,
@@ -214,6 +217,7 @@ describe('the data of an account', () => {
       runCandidates: await database.runCandidate.count(),
       newsItems: await database.newsItem.count(),
       writtenPosts: await database.writtenPost.count(),
+      runFixedItems: await database.runFixedItem.count(),
       deliveries: await database.delivery.count(),
       libraryEntries: await database.libraryEntry.count(),
       libraryUses: await database.libraryUse.count(),
@@ -228,6 +232,7 @@ describe('the data of an account', () => {
     await database.run.deleteMany()
     await database.newsItem.deleteMany()
     await database.writtenPost.deleteMany()
+    await database.runFixedItem.deleteMany()
     await database.delivery.deleteMany()
     await database.bot.deleteMany()
     await database.user.deleteMany()
@@ -361,6 +366,7 @@ describe('the data of an account', () => {
         runCandidates: 2,
         newsItems: 2,
         writtenPosts: 2,
+        runFixedItems: 2,
         deliveries: 2,
         // Bob's three entries and the two that are no one's stay (one was Ann's); her private one goes
         libraryEntries: 5,

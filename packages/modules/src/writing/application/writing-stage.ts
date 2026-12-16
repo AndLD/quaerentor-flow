@@ -27,6 +27,7 @@ import {
   type FixedItemRequests,
   type FixedItemSearch
 } from './fixed-items/fill-fixed-items.js'
+import type { FixedItemRecords } from './fixed-items/fixed-item-records.js'
 import { fixedItemsOf } from './fixed-items/fixed-items-of.js'
 import { DeduplicateEvents } from './deduplication/deduplicate-events.js'
 import { DropKnownLinks } from './deduplication/drop-known-links.js'
@@ -78,6 +79,7 @@ export class WritingStage {
     private readonly items: NewsItemStore,
     private readonly posts: WrittenPostRepository,
     private readonly fixedSources: FixedItemSources,
+    private readonly fixedRecords: FixedItemRecords,
     private readonly clock: Clock,
     private readonly newId: () => string,
     private readonly log: Logger
@@ -131,15 +133,19 @@ export class WritingStage {
   ): Promise<Digest | undefined> {
     const items = fixedItemsOf(configuration)
     const searches = items.filter((item) => item.kind === FixedItemKind.Search).length
-    const fixed = await new FillFixedItems(this.fixedSources.requests, this.fixedSources.headers, model, this.log).fill(
-      items,
-      {
-        botId,
-        at: this.clock.now(),
-        timeZone: configuration.timeZone,
-        search: () => this.fixedSources.searchOf({ userId, botId }, configuration.sources, searches)
-      }
-    )
+    const fixed = await new FillFixedItems(
+      this.fixedSources.requests,
+      this.fixedSources.headers,
+      model,
+      this.fixedRecords,
+      this.log
+    ).fill(items, {
+      runId,
+      botId,
+      at: this.clock.now(),
+      timeZone: configuration.timeZone,
+      search: () => this.fixedSources.searchOf({ userId, botId }, configuration.sources, searches)
+    })
     const stored = this.items.forRun(botId, runId)
     const candidates = (await this.runs.candidatesOf(runId)).map(
       ({ title, link, source, summary, publishedAt, foundBy }) => ({

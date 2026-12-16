@@ -1,4 +1,4 @@
-// The writing module (record 0002): the stories a bot's runs took, and the posts written for each destination of a run.
+// The writing module (record 0002): the stories a bot's runs took, the posts written for each destination of a run, and what a run made of its fixed items.
 
 /// A story a run took, after the selection and the grouping by event: the links and events a later run of the bot does not take again.
 model NewsItem {
@@ -39,4 +39,20 @@ model WrittenPost {
   @@id([runId, destinationId])
   @@index([botId, destinationId, createdAt])
   @@map("written_posts")
+}
+
+/// What a run made of one fixed item, kept so that a later try of the writing stage does not send the item's data requests again.
+model RunFixedItem {
+  runId     String   @map("run_id") @db.Uuid
+  itemId    String   @map("item_id")
+  botId     String   @map("bot_id") @db.Uuid
+  /// The item filled (a FilledFixedItem); none when the item was left out
+  filled    Json?
+  /// Why the item was left out; none when it was filled
+  reason    String?
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+
+  @@id([runId, itemId])
+  @@index([botId])
+  @@map("run_fixed_items")
 }
