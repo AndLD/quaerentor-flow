@@ -252,7 +252,7 @@ describe('the guard of addresses of the HTTPS adapter', () => {
     await expect(
       new HttpsGuardedFetcher({ plainHttp: true, isForbidden: () => false }).send(step)
     ).resolves.toMatchObject({ status: 200 })
-    await expect(new HttpsGuardedFetcher({ isForbidden: () => false }).send(step)).rejects.toThrow(DataRequestFailed)
+    await expect(new HttpsGuardedFetcher({ isForbidden: () => false }).send(step)).rejects.toThrow('not supported')
     await expect(new HttpsGuardedFetcher({ plainHttp: true }).send(step)).rejects.toThrow(DataRequestRefused)
     stub.close()
   })
