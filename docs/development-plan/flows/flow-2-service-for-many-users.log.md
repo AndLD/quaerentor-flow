@@ -520,3 +520,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 02:02 — stop: usage
 - **Digest:** done: step 8; decided alone: D3 the contracts of step 8, D2 I-48, 12.19 and the order of 8c and 8d, D1 the budget of searches (review later); usage 5-hour 95%, weekly 38%; nothing waits for the owner
 - **Next step:** step 8b (`I-45`, `I-46`, `I-43`, `I-42`, `I-44`, `I-47`, `I-48`, 15 SP) after the reset of 2026-12-16T02:10:00Z (04:10 Kyiv time), at the owner's "Continue flow 2"
+
+### 2026-12-16 10:17 — running
+- **Orchestrator:** the same session as before, seamless · **Will run:** step 8b, then 8c as the usage allows · **Usage:** 5-hour 8%, weekly 39%
+
+### 2026-12-16 10:17 — step 8b started
+- **Executor:** session · **Worker:** local_d3d1f2e5-a64d-4820-8076-713b292d73be · **Account:** account 1 · **Model:** Opus 5.5 for the C3 issues, a Sonnet 5.5 subagent for each C2 issue · **Permissions:** auto · **Estimate:** 15 SP, 3.8% (gate GO); cold start; a fresh worker, since a reset came between and the last one's context was 44%
+- **Usage before:** 5-hour 8% (resets 2026-12-16T13:10:00Z) · weekly 39% (resets 2026-12-22T07:00:00Z)
