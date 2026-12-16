@@ -93,6 +93,18 @@ describe('the composition root against the stub Telegram', () => {
     expect(host.listenerCount(signal)).toBe(0)
   })
 
+  it('sets the listeners of both signals before it logs started', async () => {
+    const out = new LogLines()
+    const host = new FakeHost(environment)
+    const setBeforeStarted: string[] = []
+    host.on('newListener', (signal: string) => {
+      if (!out.messages().includes('started')) setBeforeStarted.push(signal)
+    })
+    const application = await run(host, out)
+    await application?.stop()
+    expect(setBeforeStarted.sort()).toEqual(['SIGINT', 'SIGTERM'])
+  })
+
   it('logs an error when Telegram refuses the admin bot, and still stops', async () => {
     telegram.failNext(TelegramMethod.GetMe, { error_code: 401, description: 'Unauthorized' })
     const out = new LogLines()
