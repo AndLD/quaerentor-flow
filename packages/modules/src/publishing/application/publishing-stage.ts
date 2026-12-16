@@ -187,7 +187,13 @@ export class PublishingStage {
         const reason = clean(error.message)
         if (error.failure === SEND_FAILURE.Unanswered) messages[index] = { ...message, unknown: true }
         const stopped = await saveAs(reason)
-        if (error.failure === SEND_FAILURE.Passing && !lastTry) throw new PassingFailure(reason, error.retryAfterMs)
+        if (error.failure === SEND_FAILURE.Passing && !lastTry) {
+          this.log.warn(
+            { runId: delivery.runId, destinationId: delivery.destinationId, reason },
+            'a send is tried again'
+          )
+          throw new PassingFailure(reason, error.retryAfterMs)
+        }
         this.log.warn(
           { runId: delivery.runId, destinationId: delivery.destinationId, reason },
           'a post was not delivered'

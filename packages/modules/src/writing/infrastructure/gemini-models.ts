@@ -37,6 +37,10 @@ export class GeminiModels implements LanguageModels {
         ...(keyFound && { keyFound }),
         onRefusedAnswer: (reason) => {
           this.log.warn({ model: name, reason }, 'an answer of the language model was refused')
+        },
+        // What tells an overload from a spent quota (0.1.x's line): no key and nothing of the request or the answer
+        onRequestEnded: ({ tries, modelVersion, tokens }) => {
+          this.log.info({ model: name, modelVersion, tries, tokens }, 'a request to the language model ended')
         }
       })
     return new LanguageModelWithFallback(
