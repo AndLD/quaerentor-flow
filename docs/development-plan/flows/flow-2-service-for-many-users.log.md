@@ -672,3 +672,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 19:16 — stop: usage
 - **Digest:** done: steps 8d and 8e; usage 5-hour 84%, weekly 61%; nothing waits for the owner
 - **Next step:** step 8f (`I-52`, `12.14`, `12.15`, `12.10`, 11 SP) after the reset of 2026-12-16T18:20:00Z (20:20 Kyiv time), by this session on its own
+
+### 2026-12-16 19:41 — running
+- **Session:** the same orchestrator, seamless, at the owner's "Continue flow 2 now", 38 minutes before the reset · **Steps:** 8f and on · **Usage:** 5-hour 85% (resets 2026-12-16T18:20:00Z) · weekly 61% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 19:41 — decision D0: step 8f starts over the stop at 85%
+- **Why:** the owner's word, where the gate says WAIT. I-52 (2 SP, about 6% of a window) fits before the reset; the worker waits for 20:21 before 12.14 · **Decided by:** owner
+
+### 2026-12-16 19:41 — step 8f started
+- **Executor:** session · **Worker:** local_437c1985-6930-4394-baeb-e61ba793449a · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 11 SP, 2.8% (gate WAIT, overruled by the owner); cold start; a fresh worker (`reuse` is `never`)
+- **Usage before:** 5-hour 85% (resets 2026-12-16T18:20:00Z) · weekly 61% (resets 2026-12-22T07:00:00Z)
