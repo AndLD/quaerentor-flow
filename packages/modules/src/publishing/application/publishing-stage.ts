@@ -1,9 +1,18 @@
-import { PUBLISHING_ACTION, type PublishingAction } from '@quaerentor/contracts'
-import { type Clock, type Logger, PassingFailure, RUN_STATE, secretCleaner, STAGE } from '@quaerentor/kernel'
+import { PUBLISHING_ACTION, type PublishingAction, stageQueue } from '@quaerentor/contracts'
+import { type Clock, type JobQueue, type Logger, PassingFailure, RUN_STATE, secretCleaner, STAGE } from '@quaerentor/kernel'
 import type { BotSecrets, Bots } from '../../bots/index.js'
-import type { Runs, StoredRun } from '../../runs/index.js'
+import { type Runs, STAGE_RETRY, type StoredRun } from '../../runs/index.js'
 import type { Writings } from '../../writing/index.js'
-import { DELIVERY_STATE, deliveryStateOf, type DeliveryMessage, isUnsent, messagesOf } from '../domain/delivery.js'
+import {
+  DELIVERY_STATE,
+  deliveryStateOf,
+  type DeliveryMessage,
+  isUnsent,
+  messagesOf,
+  sendsRestItself,
+  stoppedUnanswered,
+  wentOut
+} from '../domain/delivery.js'
 import { retentionCutoff } from '../domain/retention-cutoff.js'
 import type { Delivery, DeliveryRepository } from './delivery-repository.js'
 import { MessageNotSent, type NetworkPublisher, SEND_FAILURE } from './network-publisher.js'
@@ -14,11 +23,34 @@ export const PUBLISHING_STAGE = Symbol('PublishingStage')
 /** The shortest retention period: the pass of the retention reads the deliveries at least this old. */
 const SHORTEST_RETENTION_DAYS = 1
 
+const MINUTE_MS = 60_000
+
+/**
+ * The waits before the service sends the rest of a post that a channel got only part of: 2 minutes after the run sent it, then 3 more, so
+ * about 2 and 5 minutes later.
+ */
+export const REST_LATER_WAITS_MS: readonly number[] = [2 * MINUTE_MS, 3 * MINUTE_MS]
+
+/** What a publishing job says besides its run and action. */
+export interface PublishingJob {
+  /** The queue's id of the job. */
+  readonly jobId?: string
+  /** Which of the later sendings of the rest it is, from 0. */
+  readonly later?: number
+}
+
+/** How one delivery is sent: whether a passing failure may be tried again, and whether a user asked for it. */
+interface Sending {
+  readonly lastTry: boolean
+  readonly byUser: boolean
+}
+
 /**
  * The third stage of a run (0.1.0's publisher, per bot): each destination's post sent to its channel with the bot's own token, split by
  * Telegram's limits, its media first, every message id saved as soon as Telegram gives it, so that a job delivered again sends only the
- * messages that have none, and a message that got no answer in time is never sent again (record 0002, rule 3). It also sends again what a
- * post did not deliver, takes a post down, and deletes the posts past their bot's retention period.
+ * messages that have none, and a message that got no answer in time is never sent again (record 0002, rule 3). A channel that got only a
+ * part gets the rest later, in order, unless its last message stayed unanswered; the run stays publishing meanwhile, so that no resend works
+ * beside it. It also sends again what a post did not deliver, takes a post down, and deletes the posts past their bot's retention period.
  */
 export class PublishingStage {
   constructor(
@@ -28,28 +60,28 @@ export class PublishingStage {
     private readonly writings: Writings,
     private readonly deliveries: DeliveryRepository,
     private readonly network: NetworkPublisher,
+    private readonly queue: JobQueue,
     private readonly clock: Clock,
     private readonly log: Logger
   ) {}
 
-  async handle(runId: string, action: PublishingAction, lastTry: boolean): Promise<void> {
+  async handle(runId: string, action: PublishingAction, lastTry: boolean, job: PublishingJob = {}): Promise<void> {
     if (action === PUBLISHING_ACTION.TakeDown) return this.takeDown(runId)
-    const run =
-      action === PUBLISHING_ACTION.Resend
-        ? await this.runs.notDelivered(runId)
-        : await this.runs.begin(runId, STAGE.Publishing)
+    if (action === PUBLISHING_ACTION.Resend) return this.resend(runId, job.jobId ?? `${runId}-${action}`, lastTry)
+    const run = await this.runs.begin(runId, STAGE.Publishing)
     if (run === null) return
+    const rest = action === PUBLISHING_ACTION.SendRest
     try {
-      const delivered = await this.deliver(run, lastTry)
-      if (action === PUBLISHING_ACTION.Resend) {
-        if (delivered) await this.runs.markPublished(runId)
-      } else {
-        await this.runs.complete(runId, STAGE.Publishing, delivered ? RUN_STATE.Published : RUN_STATE.NotDelivered)
-      }
+      const deliveries = await this.deliver(run, { lastTry, byUser: false })
+      const delivered = deliveries.some((delivery) => wentOut(delivery.state))
+      if (delivered && (await this.queueRest(run, deliveries, rest ? (job.later ?? 0) + 1 : 0))) return
+      await this.runs.complete(runId, STAGE.Publishing, delivered ? RUN_STATE.Published : RUN_STATE.NotDelivered)
     } catch (error) {
       if (error instanceof PassingFailure) throw error
-      if (action === PUBLISHING_ACTION.Publish) await this.runs.fail(runId, STAGE.Publishing, String(error))
-      else throw error
+      if (!rest) return this.runs.fail(runId, STAGE.Publishing, String(error))
+      // The post is out: the run stays published, and its user may still send the rest
+      this.log.error({ runId, error: String(error) }, 'the rest of a post was not sent')
+      await this.runs.complete(runId, STAGE.Publishing, RUN_STATE.Published)
     }
   }
 
@@ -64,10 +96,45 @@ export class PublishingStage {
     return due.length
   }
 
-  /** Sends what each destination's post has not sent; whether any destination's post went out whole or in part. */
-  private async deliver(run: StoredRun, lastTry: boolean): Promise<boolean> {
+  /** A user's resend: every unsent message of the run's post, but never one that got no answer in time. */
+  private async resend(runId: string, jobId: string, lastTry: boolean): Promise<void> {
+    const run = await this.runs.beginResend(runId, jobId)
+    if (run === null) return
+    try {
+      await this.deliver(run, { lastTry, byUser: true })
+    } catch (error) {
+      if (!(error instanceof PassingFailure)) await this.endResend(runId)
+      throw error
+    }
+    await this.endResend(runId)
+  }
+
+  private async endResend(runId: string): Promise<void> {
+    const delivered = (await this.deliveries.ofRun(runId)).some((delivery) => wentOut(delivery.state))
+    await this.runs.complete(runId, STAGE.Publishing, delivered ? RUN_STATE.Published : RUN_STATE.NotDelivered)
+  }
+
+  /** Sends the rest of the post later, when a channel misses a part that the service sends itself; whether it queued that. */
+  private async queueRest(run: StoredRun, deliveries: readonly Delivery[], later: number): Promise<boolean> {
+    const delayMs = REST_LATER_WAITS_MS[later]
+    if (delayMs === undefined || !deliveries.some(({ state, messages }) => sendsRestItself(state, messages)))
+      return false
+    await this.queue.send(
+      stageQueue(STAGE.Publishing, run.runnerGroup),
+      { runId: run.id, action: PUBLISHING_ACTION.SendRest, later },
+      {
+        id: `${run.id}-${PUBLISHING_ACTION.SendRest}-${String(later)}`,
+        delayMs,
+        retry: STAGE_RETRY[STAGE.Publishing]
+      }
+    )
+    return true
+  }
+
+  /** Sends what each destination's post has not sent; the deliveries as they are then. */
+  private async deliver(run: StoredRun, sending: Sending): Promise<Delivery[]> {
     const configuration = await this.bots.configurationOf(run.botId, run.botVersion)
-    let delivered = false
+    const deliveries: Delivery[] = []
     for (const post of await this.writings.postsOf(run.id)) {
       const destination = configuration?.destinations.find((candidate) => candidate.id === post.destinationId)
       if (destination === undefined) continue
@@ -82,36 +149,42 @@ export class PublishingStage {
         },
         this.clock.now()
       )
-      const sent = await this.send(delivery, lastTry)
-      delivered ||= sent.state === DELIVERY_STATE.Delivered || sent.state === DELIVERY_STATE.Partly
+      deliveries.push(await this.send(delivery, sending))
     }
-    return delivered
+    return deliveries
   }
 
-  /** Sends the unsent messages of one delivery in order, saving each id at once; a passing failure leaves the rest to the queue's next try. */
-  private async send(delivery: Delivery, lastTry: boolean): Promise<Delivery> {
-    const token = await this.secrets.tokenOf(delivery.botId, delivery.destinationId)
-    if (token === null)
-      return this.save({
-        ...delivery,
-        state: deliveryStateOf(delivery.messages),
-        error: 'the destination has no token'
-      })
-    const clean = secretCleaner([token])
+  /**
+   * Sends the unsent messages of one delivery in order, saving each id at once, and stops at the first that fails; a passing failure leaves
+   * the rest to the queue's next try. A delivery that was taken down is left alone, and so is one whose last message stayed unanswered,
+   * unless its user asks: the resend then sends what comes after that message.
+   */
+  private async send(delivery: Delivery, { lastTry, byUser }: Sending): Promise<Delivery> {
+    if (delivery.state === DELIVERY_STATE.Deleted || !delivery.messages.some(isUnsent)) return delivery
+    if (!byUser && stoppedUnanswered(delivery.messages)) return delivery
     const messages: DeliveryMessage[] = [...delivery.messages]
+    // The reason of an earlier try is not this one's
+    const { error: _earlier, ...current } = delivery
+    const saveAs = (reason?: string): Promise<Delivery> =>
+      this.save({
+        ...current,
+        messages,
+        state: deliveryStateOf(messages),
+        ...(reason !== undefined && { error: reason })
+      })
+    const token = await this.secrets.tokenOf(delivery.botId, delivery.destinationId)
+    if (token === null) return saveAs('the destination has no token')
+    const clean = secretCleaner([token])
     for (const [index, message] of messages.entries()) {
       if (!isUnsent(message)) continue
       try {
         messages[index] = { ...message, id: await this.network.send(token, delivery.chat, message) }
-        await this.save({ ...delivery, messages, state: deliveryStateOf(messages) })
+        await saveAs()
       } catch (error) {
         if (!(error instanceof MessageNotSent)) throw error
         const reason = clean(error.message)
-        if (error.failure === SEND_FAILURE.Unanswered) {
-          messages[index] = { ...message, unknown: true }
-          continue
-        }
-        const stopped = await this.save({ ...delivery, messages, state: deliveryStateOf(messages), error: reason })
+        if (error.failure === SEND_FAILURE.Unanswered) messages[index] = { ...message, unknown: true }
+        const stopped = await saveAs(reason)
         if (error.failure === SEND_FAILURE.Passing && !lastTry) throw new PassingFailure(reason, error.retryAfterMs)
         this.log.warn(
           { runId: delivery.runId, destinationId: delivery.destinationId, reason },
@@ -120,7 +193,7 @@ export class PublishingStage {
         return stopped
       }
     }
-    return this.save({ ...delivery, messages, state: deliveryStateOf(messages) })
+    return saveAs()
   }
 
   private async save(delivery: Delivery): Promise<Delivery> {

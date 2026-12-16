@@ -15,6 +15,8 @@ export interface StageRecord {
   readonly error?: string
   readonly startedAt?: string
   readonly finishedAt?: string
+  /** The job of the resend that holds a run in publishing again; only the publishing stage's record has it. */
+  readonly resendJob?: string
 }
 
 export type Stages = Readonly<Record<RunStage, StageRecord>>

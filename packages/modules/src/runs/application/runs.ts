@@ -88,7 +88,10 @@ export class Runs {
   async begin(runId: string, stage: RunStage): Promise<StoredRun | null> {
     const run = await this.repository.find(runId)
     const { before, during } = STAGE_FLOW[stage]
-    const again = run?.state === during && run.stages[stage].state === STAGE_STATE.Running
+    const again =
+      run?.state === during &&
+      run.stages[stage].state === STAGE_STATE.Running &&
+      run.stages[stage].resendJob === undefined
     if (run === null || (run.state !== before && !again)) return null
     return this.repository.move(runId, {
       from: [before, during],
@@ -143,24 +146,30 @@ export class Runs {
     return run?.botId === botId ? run : null
   }
 
-  /** A run whose post reached no destination, which a resend may publish; nothing for a run in any other state. */
-  async notDelivered(runId: string): Promise<StoredRun | null> {
+  /**
+   * Begins a resend of a run that ended with its post published or not delivered: the run is publishing again while the resend works, so that
+   * no second resend and no run of its bot works beside it. Nothing for a run in any other state. `jobId` names the resend's job, which the
+   * queue may deliver again: that one goes on, another is refused.
+   */
+  async beginResend(runId: string, jobId: string): Promise<StoredRun | null> {
     const run = await this.repository.find(runId)
-    return run?.state === RUN_STATE.NotDelivered ? run : null
-  }
-
-  /** A run whose post reached no destination, published by a resend that reached one (record 0002's state machine). */
-  async markPublished(runId: string): Promise<boolean> {
-    const run = await this.repository.find(runId)
-    if (run === null) return false
-    const moved = await this.repository.move(runId, {
-      from: [RUN_STATE.NotDelivered],
-      to: RUN_STATE.Published,
+    if (run === null) return null
+    const record = run.stages[STAGE.Publishing]
+    const again = run.state === RUN_STATE.Publishing && record.resendJob === jobId
+    if (!again && run.state !== RUN_STATE.Published && run.state !== RUN_STATE.NotDelivered) return null
+    return this.repository.move(runId, {
+      from: [run.state],
+      to: RUN_STATE.Publishing,
       stage: STAGE.Publishing,
-      record: { ...run.stages[STAGE.Publishing], state: STAGE_STATE.Done, finishedAt: this.clock.now().toISOString() },
-      at: this.clock.now()
+      record: {
+        state: STAGE_STATE.Running,
+        attempts: record.attempts + 1,
+        startedAt: this.clock.now().toISOString(),
+        resendJob: jobId
+      },
+      at: this.clock.now(),
+      attempts: record.attempts
     })
-    return moved !== null
   }
 
   /** Records what a run's search found, in order (0.1.0's records of the candidates). */

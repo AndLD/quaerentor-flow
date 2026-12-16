@@ -52,6 +52,7 @@ export class PublishingModule {}
         writings: Writings,
         database: Database,
         telegram: string,
+        queue: JobQueue,
         clock: Clock,
         log: Logger
       ) =>
@@ -62,10 +63,11 @@ export class PublishingModule {}
           writings,
           new PrismaDeliveryRepository(database),
           new TelegramPublisher(telegram),
+          queue,
           clock,
           log
         ),
-      inject: [RUNS, BOTS, BOT_SECRETS, WRITINGS, DATABASE, TELEGRAM_API_URL, CLOCK, LOGGER]
+      inject: [RUNS, BOTS, BOT_SECRETS, WRITINGS, DATABASE, TELEGRAM_API_URL, JOB_QUEUE, CLOCK, LOGGER]
     },
     PublishingStageConsumer
   ]
