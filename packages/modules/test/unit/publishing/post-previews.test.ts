@@ -49,6 +49,8 @@ describe('the preview of a post', () => {
       template: { ...plain, item: { text: '{title} {time} {summary}', style: 'plain' } }
     })
 
+    // 07:00 UTC on Wednesday the 16th is 16:00 in Tokyo, the same day
+    expect(text).toContain('News of 16 December')
     expect(text).toContain('<b>A &amp; &lt;b&gt;</b>')
     expect(text).toContain('120 thousand</code> people from <u>1 January</u> 15:00 What the item says')
   })

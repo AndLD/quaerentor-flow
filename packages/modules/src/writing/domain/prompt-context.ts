@@ -1,15 +1,23 @@
-import { dateTextOf, timeTextOf, weekdayNameOf } from './render-post.js'
+import {
+  dateTextOf,
+  POST_LANGUAGE,
+  type PostLanguage,
+  type PostLocale,
+  timeTextOf,
+  weekdayNameOf
+} from './render-post.js'
 import { TemplatePlaceholder } from './template-placeholder.js'
 
-/** The part of the day of a post in the bot's time zone, as a prompt of the template names it (`{partOfDay}`, I-36). */
-export const PartOfDay = {
-  Morning: 'ранок',
-  Day: 'день',
-  Evening: 'вечір',
-  Night: 'ніч'
-} as const
+/** The part of the day of a post in the bot's time zone (`{partOfDay}`, I-36); its name in a prompt is in the bot's language (I-48). */
+export const PartOfDay = { Morning: 'morning', Day: 'day', Evening: 'evening', Night: 'night' } as const
 
 export type PartOfDay = (typeof PartOfDay)[keyof typeof PartOfDay]
+
+/** The name of each part of the day as a prompt of the template writes it, in each language. */
+const PART_OF_DAY_NAMES: Readonly<Record<PostLanguage, Readonly<Record<PartOfDay, string>>>> = {
+  [POST_LANGUAGE.Ukrainian]: { morning: 'ранок', day: 'день', evening: 'вечір', night: 'ніч' },
+  [POST_LANGUAGE.English]: { morning: 'morning', day: 'day', evening: 'evening', night: 'night' }
+}
 
 /** The hour, in the bot's time zone, at which each part of the day starts, in order; the night runs to the morning. */
 const PARTS_OF_DAY: readonly (readonly [number, PartOfDay])[] = [
@@ -41,14 +49,15 @@ export function partOfDayOf(at: Date, timeZone: string): PartOfDay {
 
 /**
  * A prompt of the template with its placeholders filled for a post of the moment `at` (I-36): the date, the weekday, the time and the part of the
- * day, in the bot's time zone. The template's validation allows no other placeholder in a prompt, so none is left.
+ * day, in the bot's time zone and language. The template's validation allows no other placeholder in a prompt, so none is left.
  */
-export function fillPrompt(prompt: string, at: Date, timeZone: string): string {
+export function fillPrompt(prompt: string, at: Date, locale: PostLocale): string {
+  const { timeZone, language } = locale
   const values: Record<(typeof PROMPT_PLACEHOLDERS)[number], string> = {
-    [TemplatePlaceholder.Date]: dateTextOf(at, timeZone),
-    [TemplatePlaceholder.Weekday]: weekdayNameOf(at, timeZone),
+    [TemplatePlaceholder.Date]: dateTextOf(at, locale),
+    [TemplatePlaceholder.Weekday]: weekdayNameOf(at, locale),
     [TemplatePlaceholder.Time]: timeTextOf(at, timeZone),
-    [TemplatePlaceholder.PartOfDay]: partOfDayOf(at, timeZone)
+    [TemplatePlaceholder.PartOfDay]: PART_OF_DAY_NAMES[language][partOfDayOf(at, timeZone)]
   }
   return PROMPT_PLACEHOLDERS.reduce((filled, name) => filled.replaceAll(`{${name}}`, values[name]), prompt)
 }
