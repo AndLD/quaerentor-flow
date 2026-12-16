@@ -15,11 +15,12 @@ export class PublishingStageConsumer implements OnApplicationBootstrap {
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
-    await this.queue.consume(stageQueue(STAGE.Publishing, this.group), ({ payload, attempt }) =>
+    await this.queue.consume(stageQueue(STAGE.Publishing, this.group), ({ id, payload, attempt }) =>
       this.stage.handle(
         payload.runId,
         payload.action ?? PUBLISHING_ACTION.Publish,
-        attempt >= STAGE_RETRY[STAGE.Publishing].attempts
+        attempt >= STAGE_RETRY[STAGE.Publishing].attempts,
+        { jobId: id, ...(payload.later !== undefined && { later: payload.later }) }
       )
     )
     await this.queue.consume(maintenanceQueue, async () => {

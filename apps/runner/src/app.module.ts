@@ -9,7 +9,8 @@ import {
   RUNNER_GROUP,
   SECRET_CIPHER,
   TAVILY_API_URL,
-  TELEGRAM_API_URL
+  TELEGRAM_API_URL,
+  TELEGRAM_TIMEOUT_MS
 } from '@quaerentor/modules/nest'
 import { LibraryRunnerModule } from '@quaerentor/modules/library'
 import { PublishingRunnerModule } from '@quaerentor/modules/publishing'
@@ -25,6 +26,7 @@ export class AppModule {
   static register(services: RunnerServices): DynamicModule {
     const { database, queue, clock, cipher, runSettings, runnerGroup, logger, tavilyApiUrl, gemini, telegramApiUrl } =
       services
+    const { telegramTimeoutMs } = services
     const providers = [
       { provide: DATABASE, useValue: database },
       { provide: JOB_QUEUE, useValue: queue },
@@ -35,7 +37,8 @@ export class AppModule {
       { provide: LOGGER, useValue: logger },
       { provide: TAVILY_API_URL, useValue: tavilyApiUrl },
       { provide: GEMINI_SETTINGS, useValue: gemini },
-      { provide: TELEGRAM_API_URL, useValue: telegramApiUrl }
+      { provide: TELEGRAM_API_URL, useValue: telegramApiUrl },
+      { provide: TELEGRAM_TIMEOUT_MS, useValue: telegramTimeoutMs }
     ]
     return { module: AppModule, global: true, providers, exports: providers.map((provider) => provider.provide) }
   }

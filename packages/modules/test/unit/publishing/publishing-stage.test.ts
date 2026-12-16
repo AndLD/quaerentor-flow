@@ -132,11 +132,17 @@ interface SetUp {
 }
 
 /** A run of Ann's bot whose writing ended with a post with media for its destination, at the publishing stage over memory. */
-async function setUp(options: { token?: boolean; retentionDays?: number } = {}): Promise<SetUp> {
+async function setUp(options: { token?: boolean; retentionDays?: number; second?: boolean } = {}): Promise<SetUp> {
   const queue = new RecordingQueue()
   const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
   const retention = { enabled: options.retentionDays !== undefined, days: options.retentionDays ?? 3 }
-  await bots.create(ANN, { name: 'News', configuration: { ...ownerConfiguration, retention } })
+  const [main] = ownerConfiguration.destinations
+  const ids = options.second === true ? ['main', 'second'] : ['main']
+  const destinations =
+    main === undefined
+      ? []
+      : ids.map((id) => ({ ...main, id, channel: id === 'main' ? main.channel : '@second_channel' }))
+  await bots.create(ANN, { name: 'News', configuration: { ...ownerConfiguration, destinations, retention } })
   const memory = new MemoryRuns()
   const runs = new Runs(
     memory,
@@ -154,29 +160,35 @@ async function setUp(options: { token?: boolean; retentionDays?: number } = {}):
     await runs.complete(runId, stage)
   }
   const posts = new MemoryPosts()
-  await posts.save({
-    runId,
-    destinationId: 'main',
-    botId: BOT_ID,
-    blocks: [{ kind: PostBlockKind.Lines, lines: ['<b>Новини</b>', 'Перша'] }],
-    media: { kind: 'photo', url: 'https://example.com/a.jpg' },
-    createdAt: now
-  })
   const tokens = new MemoryTokens()
-  if (options.token !== false) {
-    const record = new FakeCipher().encrypt(TOKEN, tokenPlace(BOT_ID, 'main'))
-    await tokens.save({ botId: BOT_ID, destinationId: 'main', record, hint: '…saw', keyId: 'k', at: now })
+  for (const destinationId of ids) {
+    await posts.save({
+      runId,
+      destinationId,
+      botId: BOT_ID,
+      blocks: [{ kind: PostBlockKind.Lines, lines: ['<b>Новини</b>', 'Перша'] }],
+      media: { kind: 'photo', url: 'https://example.com/a.jpg' },
+      createdAt: now
+    })
+    if (options.token !== false) {
+      const record = new FakeCipher().encrypt(TOKEN, tokenPlace(BOT_ID, destinationId))
+      await tokens.save({ botId: BOT_ID, destinationId, record, hint: '…saw', keyId: 'k', at: now })
+    }
   }
   const network = new FakeNetwork()
   const deliveries = new MemoryDeliveries()
   const secrets = new BotSecrets(tokens, new MemoryRequestSecrets(), new FakeCipher())
-  const stage = new PublishingStage(runs, bots, secrets, new Writings(posts), deliveries, network, clock, log)
+  const stage = new PublishingStage(runs, bots, secrets, new Writings(posts), deliveries, network, queue, clock, log)
   const publications = new Publications(runs, queue, clock)
   const reports = new RunReports(runs, bots, new Writings(posts), deliveries)
   return { stage, runs, memory, runId, network, deliveries, queue, publications, reports }
 }
 
 const stateOf = (memory: MemoryRuns, runId: string): string | undefined => memory.runs.get(runId)?.state
+const MINUTE = 60_000
+/** The jobs that send the rest of a post later. */
+const restsOf = (queue: RecordingQueue): RecordingQueue['sent'] =>
+  queue.sent.filter(({ id }) => id.includes(PUBLISHING_ACTION.SendRest))
 
 describe('the publishing stage', () => {
   it("publishes the media, then the text, to the destination's channel with the bot's own token, and posts once for a job delivered twice", async () => {
@@ -211,15 +223,111 @@ describe('the publishing stage', () => {
     expect(stateOf(memory, runId)).toBe(RUN_STATE.Published)
   })
 
-  it('never sends again a message that got no answer in time', async () => {
-    const { stage, memory, runId, network, deliveries } = await setUp()
+  it('stops at a message that got no answer in time, and sends what comes after it only for a resend', async () => {
+    const { stage, memory, runId, network, deliveries, queue } = await setUp()
     network.failures.push(SEND_FAILURE.Unanswered)
 
     await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+
+    expect(network.sent).toHaveLength(0)
+    expect(restsOf(queue)).toEqual([])
+    expect([...deliveries.rows.values()][0]).toMatchObject({
+      state: 'partly',
+      messages: [{ kind: 'photo', unknown: true }, { kind: 'text' }]
+    })
+    expect(stateOf(memory, runId)).toBe(RUN_STATE.Published)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, false)
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, false)
 
     expect(network.sent.map(({ message }) => message.kind)).toEqual(['text'])
-    expect([...deliveries.rows.values()][0]?.messages[0]).toMatchObject({ kind: 'photo', unknown: true })
+    expect([...deliveries.rows.values()][0]).toMatchObject({
+      state: 'delivered',
+      messages: [{ unknown: true }, { id: 1 }]
+    })
+    expect([...deliveries.rows.values()][0]?.error).toBeUndefined()
     expect(stateOf(memory, runId)).toBe(RUN_STATE.Published)
+  })
+
+  it('sends the rest itself, to the channel that misses it alone, 2 and then 3 minutes later, and then leaves it', async () => {
+    const { stage, memory, runId, network, deliveries, queue } = await setUp({ second: true })
+    // The first channel gets the photo alone, the second the whole post
+    network.failures.push(null, SEND_FAILURE.Lasting)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    expect(stateOf(memory, runId)).toBe(RUN_STATE.Publishing)
+    expect(restsOf(queue)).toMatchObject([{ payload: { runId, later: 0 }, delayMs: 2 * MINUTE }])
+
+    network.failures.push(SEND_FAILURE.Lasting)
+    await stage.handle(runId, PUBLISHING_ACTION.SendRest, false, { later: 0 })
+    expect(restsOf(queue)[1]).toMatchObject({ payload: { runId, later: 1 }, delayMs: 3 * MINUTE })
+
+    network.failures.push(SEND_FAILURE.Lasting)
+    await stage.handle(runId, PUBLISHING_ACTION.SendRest, false, { later: 1 })
+
+    expect(restsOf(queue)).toHaveLength(2)
+    expect(stateOf(memory, runId)).toBe(RUN_STATE.Published)
+    expect([...deliveries.rows.values()].map(({ state }) => state)).toEqual(['partly', 'delivered'])
+    expect(network.sent.map(({ chat }) => chat)).toEqual(['@owner_channel', '@second_channel', '@second_channel'])
+  })
+
+  it('publishes the run once the rest went out, with the same text, and sends nothing of a post taken down meanwhile', async () => {
+    const sent = await setUp()
+    sent.network.failures.push(null, SEND_FAILURE.Lasting)
+    await sent.stage.handle(sent.runId, PUBLISHING_ACTION.Publish, false)
+    const text = [...sent.deliveries.rows.values()][0]?.messages[1]?.body
+
+    await sent.stage.handle(sent.runId, PUBLISHING_ACTION.SendRest, false)
+
+    expect(sent.network.sent.map(({ message }) => message.body)).toEqual(['https://example.com/a.jpg', text])
+    expect(restsOf(sent.queue)).toHaveLength(1)
+    expect(stateOf(sent.memory, sent.runId)).toBe(RUN_STATE.Published)
+
+    const down = await setUp()
+    down.network.failures.push(null, SEND_FAILURE.Lasting)
+    await down.stage.handle(down.runId, PUBLISHING_ACTION.Publish, false)
+    await down.stage.handle(down.runId, PUBLISHING_ACTION.TakeDown, false)
+    await down.stage.handle(down.runId, PUBLISHING_ACTION.SendRest, false)
+
+    expect(down.network.sent).toHaveLength(1)
+    expect([...down.deliveries.rows.values()][0]).toMatchObject({ state: 'deleted' })
+    expect(stateOf(down.memory, down.runId)).toBe(RUN_STATE.Published)
+  })
+
+  it("never lets a resend work beside the service's own sending of the rest, or beside another resend", async () => {
+    const { stage, runs, memory, runId, network } = await setUp()
+    network.failures.push(null, SEND_FAILURE.Lasting)
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { jobId: 'early' })
+    expect(network.sent).toHaveLength(1)
+
+    await stage.handle(runId, PUBLISHING_ACTION.SendRest, false, { later: 1 })
+    await runs.complete(runId, STAGE.Publishing, RUN_STATE.Published)
+    expect(await runs.beginResend(runId, 'first')).not.toBeNull()
+    expect(await runs.beginResend(runId, 'second')).toBeNull()
+    expect(await runs.begin(runId, STAGE.Publishing)).toBeNull()
+    expect(await runs.beginResend('00000000-0000-4000-8000-0000000000ff', 'first')).toBeNull()
+    expect(await runs.beginResend(runId, 'first')).not.toBeNull()
+    expect(stateOf(memory, runId)).toBe(RUN_STATE.Publishing)
+  })
+
+  it('leaves a post published when sending the rest of it breaks, and tries a passing failure again', async () => {
+    const limited = await setUp()
+    limited.network.failures.push(null, SEND_FAILURE.Lasting, SEND_FAILURE.Passing)
+    await limited.stage.handle(limited.runId, PUBLISHING_ACTION.Publish, false)
+    await expect(limited.stage.handle(limited.runId, PUBLISHING_ACTION.SendRest, false)).rejects.toThrow(PassingFailure)
+    await limited.stage.handle(limited.runId, PUBLISHING_ACTION.SendRest, false)
+    expect(limited.network.sent).toHaveLength(2)
+
+    const broken = await setUp()
+    broken.network.failures.push(null, SEND_FAILURE.Lasting)
+    await broken.stage.handle(broken.runId, PUBLISHING_ACTION.Publish, false)
+    broken.deliveries.open = () => Promise.reject(new Error('the store is down'))
+    await broken.stage.handle(broken.runId, PUBLISHING_ACTION.SendRest, false)
+
+    expect(stateOf(broken.memory, broken.runId)).toBe(RUN_STATE.Published)
   })
 
   it('ends a run not delivered for a refused token or a missing one, and the last try of a passing failure', async () => {
@@ -306,13 +414,15 @@ describe('the publishing stage', () => {
   })
 
   it('takes its jobs and the pass of the retention from the queues', async () => {
-    const { stage, memory, runId, queue } = await setUp()
+    const { stage, memory, runId, queue, network } = await setUp()
+    network.failures.push(null, SEND_FAILURE.Lasting)
     await new PublishingStageConsumer(queue, stage, 'default').onApplicationBootstrap()
     await queue.send(maintenanceQueue, { task: 'retention' }, { id: 'retention-1' })
 
     await queue.runPending()
 
     expect(stateOf(memory, runId)).toBe(RUN_STATE.Published)
+    expect(network.sent).toHaveLength(2)
   })
 })
 

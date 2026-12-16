@@ -18,4 +18,6 @@ export interface RunnerServices {
   readonly tavilyApiUrl: string
   readonly gemini: GeminiSettings
   readonly telegramApiUrl: string
+  /** Without it, the publisher's own wait for an answer. */
+  readonly telegramTimeoutMs?: number
 }

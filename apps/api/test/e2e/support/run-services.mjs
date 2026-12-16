@@ -6,6 +6,7 @@
 import { createServer } from 'node:http'
 
 const HOUR = 3_600_000
+const NO_ANSWER = Symbol('no answer')
 const TELEGRAM_PATH = /^\/bot([^/]+)\/(\w+)$/
 
 /** The second item, which only a search whose query names a pair finds. */
@@ -71,6 +72,8 @@ export class RunServices {
           return
         }
         const answer = this.#answer(pathname, body)
+        // A request left open: Telegram that never answers
+        if (answer === NO_ANSWER) return
         response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(answer))
       },
       () => response.writeHead(400).end()
@@ -86,6 +89,8 @@ export class RunServices {
         return { ok: true, result: { status: 'administrator', ...rights } }
       }
       this.#sent.push({ token, method, body })
+      // A photo of this address is taken and never answered, so that a post goes out only in part
+      if (String(body.photo).includes('unanswered')) return NO_ANSWER
       return { ok: true, result: { message_id: this.#sent.length } }
     }
     if (path.endsWith('/search')) return searchAnswer(body)

@@ -118,11 +118,22 @@ export const runJobSchema = z.object({ botId: z.uuid(), trigger: z.enum(RUN_TRIG
 export type RunJob = z.infer<typeof runJobSchema>
 
 /** What a job of the publishing queue does with a run's posts: publish them (the stage), send again what did not go out, or take them down. */
-export const PUBLISHING_ACTION = { Publish: 'publish', Resend: 'resend', TakeDown: 'take-down' } as const
+export const PUBLISHING_ACTION = {
+  Publish: 'publish',
+  Resend: 'resend',
+  TakeDown: 'take-down',
+  /** The service's own sending of the rest of a post that reached a channel only in part, some minutes after the run sent it. */
+  SendRest: 'send-rest'
+} as const
 export type PublishingAction = (typeof PUBLISHING_ACTION)[keyof typeof PUBLISHING_ACTION]
 
 /** A job of a stage's queue: move one run through that stage; a job of the publishing queue may name another action on its posts. */
-export const stageJobSchema = z.object({ runId: z.uuid(), action: z.enum(PUBLISHING_ACTION).optional() })
+export const stageJobSchema = z.object({
+  runId: z.uuid(),
+  action: z.enum(PUBLISHING_ACTION).optional(),
+  /** Which of the later sendings of the rest the job is, from 0. */
+  later: z.int().nonnegative().optional()
+})
 export type StageJob = z.infer<typeof stageJobSchema>
 
 /** The queue of the starts of the runs of a runner group (record 0004). */

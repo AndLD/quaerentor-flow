@@ -138,7 +138,8 @@ How the items of a bot's search run become one post on the social networks, and 
 - When a channel stops taking the messages of a post after some went out, the post is published and stored with that channel's messages
   so far and the reason, and with the post as it was written, so that the rest is the same text. The service sends the **rest** itself, to that
   channel only, from its first unsent message on and in order, about **2** and **5 minutes** later, inside the run's work. It does not when
-  the channel's last message got no answer in time: that message may be there, which only a person can see.
+  the channel's last message got no answer in time: that message may be there, which only a person can see. In the service the run stays in
+  publishing until then, so no resend works beside it, and a resend never sends that message again: it sends what comes after it.
 - When the rest still does not go out, the bot's user is told, for each such channel, how many of how many messages it got and why, and
   a resend ([administration](./administration.md#what-the-admins-do-with-runs-and-posts)) sends the rest from the first unsent message,
   without writing or checking the post again. A post every channel has whole keeps only its message ids.

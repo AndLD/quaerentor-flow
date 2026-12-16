@@ -48,4 +48,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-49](./I-49.md) | A feed longer than 1 MB fails in every run, as those of rbc.ua and tsn.ua do, and a bot's feed over HTTP is accepted at the save though a run refuses it | Unclassified | 2 | — |
 | [I-50](./I-50.md) | The check `service stack (podman)` fails now and then, since a native binary of Next.js is missing after `npm ci` | Unclassified | 1 | — |
 | [I-51](./I-51.md) | The check `service stack (podman)` still fails when the download of a required package hangs, since the install repeats only for a missing optional one | Unclassified | 1 | — |
+| [I-54](./I-54.md) | The service leaves a post that reached a channel only in part as it is: it neither sends the rest by itself nor offers a resend of it | Unclassified | 3 | — |
 <!-- issue-queue:end -->

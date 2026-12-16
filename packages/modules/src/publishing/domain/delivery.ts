@@ -31,6 +31,24 @@ export function messagesOf(
 /** Whether a message is still to be sent: it has no id, and did not go out unanswered. */
 export const isUnsent = (message: DeliveryMessage): boolean => message.id === undefined && message.unknown !== true
 
+/** Whether sending stopped at a message that got no answer in time: it may be there, which only a person can see. */
+export function stoppedUnanswered(messages: readonly DeliveryMessage[]): boolean {
+  const first = messages.findIndex(isUnsent)
+  return first > 0 && messages[first - 1]?.unknown === true
+}
+
+/**
+ * Whether the service sends the rest of a delivery itself: something is unsent, it was not taken down, and the channel's last message did
+ * not stay unanswered.
+ */
+export function sendsRestItself(state: DeliveryState, messages: readonly DeliveryMessage[]): boolean {
+  return state !== DELIVERY_STATE.Deleted && messages.some(isUnsent) && !stoppedUnanswered(messages)
+}
+
+/** Whether something of a delivery's post went out, or may have: a delivery that was taken down had gone out. */
+export const wentOut = (state: DeliveryState): boolean =>
+  state !== DELIVERY_STATE.Pending && state !== DELIVERY_STATE.Failed
+
 /** The state of a delivery by its messages. */
 export function deliveryStateOf(messages: readonly DeliveryMessage[]): DeliveryState {
   const sent = messages.filter((message) => !isUnsent(message)).length

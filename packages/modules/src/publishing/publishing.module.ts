@@ -3,7 +3,7 @@ import type { Clock, JobQueue, Logger } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import { BOT_SECRETS, BOTS, type BotSecrets, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, TELEGRAM_API_URL } from '../nest/index.js'
+import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, TELEGRAM_API_URL, TELEGRAM_TIMEOUT_MS } from '../nest/index.js'
 import { RUNS, type Runs, RunsModule, RunsRunnerModule } from '../runs/index.js'
 import { WRITINGS, type Writings, WritingModule, WritingPostsModule } from '../writing/index.js'
 import { POST_PREVIEWS, PostPreviews } from './application/post-previews.js'
@@ -52,8 +52,10 @@ export class PublishingModule {}
         writings: Writings,
         database: Database,
         telegram: string,
+        queue: JobQueue,
         clock: Clock,
-        log: Logger
+        log: Logger,
+        telegramTimeoutMs?: number
       ) =>
         new PublishingStage(
           runs,
@@ -61,11 +63,23 @@ export class PublishingModule {}
           secrets,
           writings,
           new PrismaDeliveryRepository(database),
-          new TelegramPublisher(telegram),
+          new TelegramPublisher(telegram, telegramTimeoutMs),
+          queue,
           clock,
           log
         ),
-      inject: [RUNS, BOTS, BOT_SECRETS, WRITINGS, DATABASE, TELEGRAM_API_URL, CLOCK, LOGGER]
+      inject: [
+        RUNS,
+        BOTS,
+        BOT_SECRETS,
+        WRITINGS,
+        DATABASE,
+        TELEGRAM_API_URL,
+        JOB_QUEUE,
+        CLOCK,
+        LOGGER,
+        { token: TELEGRAM_TIMEOUT_MS, optional: true }
+      ]
     },
     PublishingStageConsumer
   ]

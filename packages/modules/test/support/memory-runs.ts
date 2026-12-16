@@ -29,7 +29,7 @@ const USER_ID = '00000000-0000-4000-8000-00000000000a'
 /** A queue that keeps what was scheduled and sent, as the tests read it, and runs the rest in memory. */
 export class RecordingQueue implements JobQueue {
   readonly schedules = new Map<string, { queue: string; schedule: Schedule; payload: unknown }>()
-  readonly sent: { queue: string; payload: unknown; id: string }[] = []
+  readonly sent: { queue: string; payload: unknown; id: string; delayMs?: number }[] = []
   private readonly inner = new InMemoryJobQueue()
 
   schedule<Payload>(queue: QueueDefinition<Payload>, id: string, schedule: Schedule, payload: Payload): Promise<void> {
@@ -47,7 +47,12 @@ export class RecordingQueue implements JobQueue {
   }
 
   send<Payload>(queue: QueueDefinition<Payload>, payload: Payload, options: SendOptions): Promise<void> {
-    this.sent.push({ queue: queue.name, payload, id: options.id })
+    this.sent.push({
+      queue: queue.name,
+      payload,
+      id: options.id,
+      ...(options.delayMs !== undefined && { delayMs: options.delayMs })
+    })
     return this.inner.send(queue, payload, options)
   }
 

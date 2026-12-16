@@ -206,7 +206,30 @@ describe('the posts of a run', () => {
     expect(channel).toHaveTextContent('This message was not sent.')
     expect(channel).toHaveTextContent('this message may have gone out')
     expect(channel).toHaveTextContent('https://a.example/p.png')
+    expect(channel).toHaveTextContent('Messages that reached the channel: 1 of 3.')
     expect(screen.queryByRole('button', { name: 'Send again' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Send the rest' })).toBeEnabled()
+  })
+
+  it('tells that the rest comes by itself while the run is publishing, and offers no resend then', () => {
+    show('publishing')
+
+    expect(screen.getByRole('region', { name: '@news' })).toHaveTextContent('The service sends the rest by itself')
+    expect(screen.queryByRole('button', { name: 'Send the rest' })).not.toBeInTheDocument()
+  })
+
+  it('sends the rest held back after a message with no answer, only when asked', async () => {
+    const [sent, left, unanswered] = post.messages
+    const asked = stubApi({ [`POST ${path}/resend`]: () => json({ queued: true }) })
+    show('published', [{ ...post, messages: [sent, unanswered, left].flatMap((message) => message ?? []) }])
+
+    expect(screen.getByRole('region', { name: '@news' })).toHaveTextContent('The service does not send the rest')
+    fireEvent.click(screen.getByRole('button', { name: 'Send the rest' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent('Asked to send it again.')
+    })
+    expect(asked.map(({ method, path: to }) => `${method} ${to}`)).toEqual([`POST ${path}/resend`])
   })
 
   it('takes a post down once confirmed, and asks for the page again for a while', async () => {

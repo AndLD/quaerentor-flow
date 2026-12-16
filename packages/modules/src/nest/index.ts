@@ -11,6 +11,7 @@ export {
   SECRET_ENCRYPTER,
   TAVILY_API_URL,
   TELEGRAM_API_URL,
+  TELEGRAM_TIMEOUT_MS,
   type Answer
 } from './tokens.js'
 export { ZodValidationPipe } from './zod-validation.pipe.js'

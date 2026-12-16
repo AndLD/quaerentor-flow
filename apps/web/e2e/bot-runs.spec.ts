@@ -14,6 +14,8 @@ const RUNS = {
     takeDown: 'Видалити допис',
     yes: 'Так, видалити',
     deleted: 'Видалено з каналу',
+    reached: 'До каналу дійшло повідомлень: 0 з 2.',
+    rest: 'Надіслати решту',
     breakdown: 'Що сталося з новинами',
     found: 'Знайдено',
     kept: 'Новини, що пройшли відбір',
@@ -31,6 +33,8 @@ const RUNS = {
     takeDown: 'Take the post down',
     yes: 'Yes, take it down',
     deleted: 'Taken down',
+    reached: 'Messages that reached the channel: 0 of 2.',
+    rest: 'Send the rest',
     breakdown: 'What became of the news',
     found: 'Found',
     kept: 'News that passed',
@@ -72,6 +76,35 @@ for (const language of ['uk', 'en'] as const) {
       await expect.poll(() => deletedBy(page, token), { timeout: 20_000 }).toHaveLength(1)
       await expect(post.getByText(text.deleted, { exact: true })).toBeVisible({ timeout: 20_000 })
       await expect(page.getByRole('button', { name: text.takeDown })).toHaveCount(0)
+    })
+
+    test('send the rest of a post that went out in part, but never the message that got no answer', async ({
+      page
+    }) => {
+      const photo = 'https://news.example/unanswered.png'
+      const { id, token } = await makePublishingBot(page, language, 'Energy', photo)
+      await page.goto(`/${language}/app/bots/${id}`)
+      await page.getByRole('button', { name: text.run }).click()
+      await expect.poll(() => sentBy(page, token), { timeout: 20_000 }).toHaveLength(0)
+
+      await page.getByRole('link', { name: text.runs }).click()
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.runs)
+      await page.getByRole('listitem').getByRole('link').click()
+      // The reloads below must not cut the opening of the run's page short
+      await page.waitForURL(/\/runs\//)
+      const post = page.getByRole('region', { name: '@energy_channel' })
+      await expect(async () => {
+        await page.reload()
+        await expect(post).toContainText(text.reached, { timeout: 1000 })
+        await expect(page.getByRole('button', { name: text.rest })).toBeVisible({ timeout: 1000 })
+      }).toPass({ timeout: 20_000 })
+      await noOverflow(page)
+
+      await page.getByRole('button', { name: text.rest }).click()
+
+      await expect.poll(() => sentBy(page, token), { timeout: 20_000 }).toHaveLength(1)
+      await expect(page.getByRole('button', { name: text.rest })).toHaveCount(0, { timeout: 20_000 })
+      expect((await sentBy(page, token))[0]).toContain('Нова електростанція запрацювала')
     })
 
     test('preview a post, which reaches no channel and leaves its news to the next run', async ({ page }) => {

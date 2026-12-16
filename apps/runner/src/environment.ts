@@ -21,5 +21,7 @@ export const environmentSchema = z.object({
   GEMINI_FALLBACK_MODEL: z.string().min(1).optional(),
   /** Telegram's Bot API, which the publishing stage calls with each bot's own token. */
   TELEGRAM_API_URL: z.url().default('https://api.telegram.org'),
+  /** How long a message waits for Telegram's answer before it counts as unanswered, and so is never sent again. */
+  TELEGRAM_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
   LOG_LEVEL: logLevelSchema
 })

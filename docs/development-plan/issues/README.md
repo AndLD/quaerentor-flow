@@ -25,5 +25,9 @@ the `Reported:` line of the issue that holds it.
 | [I-41](./I-41.md) | Point the VM's clone at the repository's new address, after the first deployment that carries I-40 | Unclassified | C1 | 1 | ⬜ | — |
 | [I-52](./I-52.md) | A bot's Google News source takes any address, which a run reads with no guard of addresses | Unclassified | C2 | 2 | ⬜ | — |
 | [I-53](./I-53.md) | The feed of sud.ua answers 403 to the service's read | Unclassified | C2 | 1 | ⬜ | — |
-| [I-54](./I-54.md) | The service leaves a post that reached a channel only in part as it is: it neither sends the rest by itself nor offers a resend of it | Unclassified | C2 | 3 | ⬜ | — |
+| [I-55](./I-55.md) | The service's later tries of the writing do not stop at the bot's next scheduled run and wait longer than the specification says | Unclassified | C2 | 2 | ⬜ | — |
+| [I-56](./I-56.md) | The service logs nothing of a request to Gemini: its tries, the model's version and the tokens | Unclassified | C1 | 1 | ⬜ | — |
+| [I-57](./I-57.md) | The service's log and reason of a failed send drop the code of the network error | Unclassified | C1 | 1 | ⬜ | — |
+| [I-58](./I-58.md) | The service gives Gemini's fallback model 30 seconds a request, where 0.1.x gives it 180 | Unclassified | C1 | 1 | ⬜ | — |
+| [I-59](./I-59.md) | A runner handles one job of each stage at a time, so one slow answer holds every bot's runs | Unclassified | C2 | 2 | ⬜ | — |
 <!-- issue-queue:end -->

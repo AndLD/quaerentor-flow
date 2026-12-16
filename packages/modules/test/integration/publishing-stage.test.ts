@@ -106,6 +106,7 @@ describe('the publishing stage against the stub of Telegram', () => {
       new Writings(posts),
       new PrismaDeliveryRepository(database),
       new TelegramPublisher(telegram.url),
+      queue,
       clock,
       createLogger({ service: 'runner', level: 'silent' })
     )
@@ -172,6 +173,46 @@ describe('the publishing stage against the stub of Telegram', () => {
     expect(await database.delivery.findMany({ where: { runId: shown } })).toEqual([
       expect.objectContaining({ state: 'deleted' })
     ])
+  })
+
+  it('sends the rest of a post later by itself, and by a resend after a message with no answer', async () => {
+    telegram.calls.length = 0
+    const refused = { status: 400, body: { ok: false, error_code: 400, description: 'Bad Request' } }
+    const sentFirst = { status: 200, body: { ok: true, result: { message_id: 500 } } }
+    const runId = await writtenRun()
+    telegram.queue(sentFirst, refused)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    expect(await database.run.findUnique({ where: { id: runId } })).toMatchObject({ state: 'publishing' })
+    await stage.handle(runId, PUBLISHING_ACTION.SendRest, false, { later: 0 })
+
+    expect(telegram.calls.map(({ method, body }) => [method, body['chat_id']])).toEqual([
+      ['sendPhoto', '@owner_channel'],
+      ['sendMessage', '@owner_channel'],
+      ['sendMessage', '@owner_channel']
+    ])
+    expect(telegram.calls[2]?.body['text']).toBe(telegram.calls[1]?.body['text'])
+    expect(await database.run.findUnique({ where: { id: runId } })).toMatchObject({ state: 'published' })
+
+    const left = await writtenRun()
+    telegram.queue(sentFirst, refused, refused, refused)
+    await stage.handle(left, PUBLISHING_ACTION.Publish, false)
+    await stage.handle(left, PUBLISHING_ACTION.SendRest, false, { later: 0 })
+    await stage.handle(left, PUBLISHING_ACTION.SendRest, false, { later: 1 })
+    expect(await database.delivery.findMany({ where: { runId: left } })).toEqual([
+      expect.objectContaining({ state: 'partly' })
+    ])
+    telegram.calls.length = 0
+    await Promise.all([
+      stage.handle(left, PUBLISHING_ACTION.Resend, false, { jobId: 'one' }),
+      stage.handle(left, PUBLISHING_ACTION.Resend, false, { jobId: 'two' })
+    ])
+
+    expect(telegram.calls.map(({ method }) => method)).toEqual(['sendMessage'])
+    expect(await database.delivery.findMany({ where: { runId: left } })).toEqual([
+      expect.objectContaining({ state: 'delivered', error: null })
+    ])
+    expect(await database.run.findUnique({ where: { id: left } })).toMatchObject({ state: 'published' })
   })
 
   it('keeps a delivery with no retention, and its error', async () => {

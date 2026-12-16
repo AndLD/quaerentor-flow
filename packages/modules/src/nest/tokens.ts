@@ -22,6 +22,9 @@ export const API_KEY_CHECK = Symbol('ApiKeyCheck')
 /** The address of Telegram's Bot API (a stub's in the tests). */
 export const TELEGRAM_API_URL = Symbol('TelegramApiUrl')
 
+/** How long the runner waits for Telegram's answer to a call, in milliseconds; a process without it keeps the publisher's own wait. */
+export const TELEGRAM_TIMEOUT_MS = Symbol('TelegramTimeoutMs')
+
 /** The runner group of the process (a string): a runner consumes only the queues of its group (record 0002). */
 export const RUNNER_GROUP = Symbol('RunnerGroup')
 
