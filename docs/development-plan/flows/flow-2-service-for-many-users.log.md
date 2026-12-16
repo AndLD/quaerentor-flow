@@ -552,3 +552,42 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 11:59 — stop: usage, and step 8b used over twice its estimate
 - **Digest:** done: step 8b; decided alone: D3 the contract of a first password, D2 Google's email, the feeds' guard with I-49, I-50 and the note on 12.9 (review later); usage 5-hour 68%, weekly 47%; the steps use about 4% of a 5-hour window and 0.5% of the week a point, over twice the table, so step 8c (14 SP) takes about 56% of a window and phase 12 ends near 62% of the week. Nothing waits for the owner but the go-on; Google's sign-in can be turned on when they like (the guide, section 7)
 - **Next step:** step 8c (`I-50`, `12.8`, `12.13`, `12.9`, `I-49`) after the reset of 2026-12-16T13:10:00Z (15:10 Kyiv time), at the owner's "Continue flow 2"
+
+### 2026-12-16 12:12 — running
+- **Orchestrator:** the same session as before, seamless, at the owner's "Continue flow 2" before the reset · **Will run:** step 8c now, step 8d after the reset · **Usage:** 5-hour 73%, weekly 47%
+
+### 2026-12-16 12:12 — decision D2: I-50 becomes a step of its own
+- **Why:** `develop`'s CI is red at 3134ff3 and #295 failed, both on `service stack (podman)`, so it holds the merges; the gate says WAIT for the whole of step 8c and GO for this 1 SP
+- **Choice:** step 8c is `I-50`; the rest of it is 8d (`12.8`, `12.13`, `12.9`, `I-49`, 13 SP) and the old 8d is 8e; where the entries above say 8c or 8d, they mean the old numbers · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 12:12 — step 8c started
+- **Executor:** session · **Worker:** local_38cd6960-e059-49cd-9cd0-c0aaf14ea21f · **Account:** account 1 · **Model:** Sonnet 5.5 · **Permissions:** auto · **Estimate:** 1 SP, 0.3% (gate GO); cold start; a fresh worker, since the model differs
+- **Usage before:** 5-hour 73% (resets 2026-12-16T13:10:00Z) · weekly 47% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 13:02 — step 8c ended: done
+- **Report:** I-50 merged (#296): one of three parallel `npm ci` waits 5 minutes on a download and goes on without Next.js's native package, which npm does not report; the image's build now checks for it and installs again, three times at most. The job passed three times in a row, and in the second run the fault came and was recovered. Not tried on a VM of the real deployments
+- **Usage after:** 5-hour 82% (resets 2026-12-16T13:10:00Z) · weekly 49% (resets 2026-12-22T07:00:00Z) · **Used:** 5-hour +9% against 1.8%, weekly +2% against 0.3%, over twice the estimate (the orchestrator's own use and seven short turns of waiting for CI are in it); worker context 16%
+
+### 2026-12-16 13:02 — decision D1: a hung download still costs the Podman job 5 minutes
+- **Choice:** left as it is (the worker's one recommendation, a shorter `fetch-timeout`): a slow check merges, and a short limit could fail a slow but good download · **Decided by:** orchestrator
+
+### 2026-12-16 13:02 — stop: usage
+- **Digest:** done: step 8c; decided alone: D2 I-50 as a step of its own (review later), D1 the download's time; usage 5-hour 82%, weekly 49%; nothing waits for the owner but the go-on
+- **Next step:** step 8d (`12.8`, `12.13`, `12.9`, `I-49`, 13 SP) after the reset of 2026-12-16T13:10:00Z (15:10 Kyiv time), at the owner's "Continue flow 2"
+
+### 2026-12-16 14:04 — decision D2: how the steps run from here, to use less of the week
+- **Why:** the steps used 2.1 times their estimate (83% of a week against 39.9%). By the transcripts, about 74% of the use was the conversation read again at every action (a third of the use came above 400,000 tokens of context), and Opus sessions led steps made mostly of C2 tasks
+- **Choice:** "How the steps run since step 8d" in the flow file: short sessions (`reuse` is now `never`), Sonnet 5.5 at high effort with no Opus lead, Opus for 13.1, 16.1 and 16.5 alone, 15.2 and 14.10 on Sonnet, an Opus review of what touches secrets, sign-in, sessions or permissions, one wait per pull request, one record per step. The steps 8d to 15 are split into steps of one to three tasks, each with one model, so that the estimate takes the right rate (AndLD/harness-framework#275). Kept as it is: high effort, every test and check, no Haiku · **Decided by:** owner
+- **Looked at again:** after step 8e, the measured use a point and the fixes that the first two steps needed
+
+### 2026-12-16 14:04 — decision D2: I-51, the Podman check again
+- **Why:** #297 failed on it with the fix of I-50 in its branch: the hung download was of a required package, so `npm ci` failed and the script did not repeat it. The decision D1 of 13:02, to leave the hung download as it is, was wrong
+- **Choice:** I-51 (1 SP), first in step 8d, before the tasks · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 14:04 — stop: usage
+- **Digest:** done: the new way of the steps, I-51; usage 5-hour 90%, weekly 50%
+- **Next step:** step 8d (`I-51`, `12.8`, 4 SP) after the reset of 2026-12-16T13:10:00Z (15:10 Kyiv time), at the owner's "Continue flow 2"
+
+### 2026-12-16 14:09 — decision D2: 17 steps in place of 30 for the rest of the flow
+- **Why:** the split of the entry before left steps of about 5 points and did not count the orchestrator's own part of a step, measured at 1.2 to 2.4 million units against 0.1 to 0.3 million for a worker's cold start. Simulated on the sessions of steps 2, 4 and 8, a point costs the least at 8 to 15 points a session
+- **Choice:** steps of about ten points, the three Opus tasks alone, a hand-over at about 300,000 tokens; no task is added, dropped or moved to another release. The next step, 8d, is `I-51`, `12.8`, `12.13`, `I-49` (9 SP) · **Decided by:** owner
