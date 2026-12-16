@@ -140,7 +140,7 @@ describe('the writing stage against the stub of the model', () => {
     for (const answer of KEPT.slice(0, -1)) gemini.queueReply(GeminiRoute.GenerateContent, geminiAnswer(answer))
     const runId = await searchedRun('https://example.com/english', ENGLISH_BOT_ID)
 
-    await stage.handle(runId, false)
+    await stage.handle(runId, 1)
 
     const [post] = await new Writings(posts).postsOf(runId)
     expect(JSON.stringify(post?.blocks)).toMatch(/12 DECEMBER|12 December/)
@@ -153,7 +153,7 @@ describe('the writing stage against the stub of the model', () => {
     for (const answer of [...KEPT, ...KEPT]) gemini.queueReply(GeminiRoute.GenerateContent, geminiAnswer(answer))
     const preview = await searchedRun('https://example.com/preview', PREVIEW_BOT_ID, true)
 
-    await stage.handle(preview, false)
+    await stage.handle(preview, 1)
 
     expect(await database.run.findUnique({ where: { id: preview } })).toMatchObject({
       state: 'previewed',
@@ -170,7 +170,7 @@ describe('the writing stage against the stub of the model', () => {
     const run = await database.run.findUniqueOrThrow({ where: { id: next } })
     // The preview covered no window, so the next run looks at its news again, and takes it
     expect(run.windowFrom?.getTime()).toBeLessThan(previewed.windowTo?.getTime() ?? 0)
-    await stage.handle(next, false)
+    await stage.handle(next, 1)
     expect(await database.newsItem.count({ where: { runId: next } })).toBe(1)
   })
 
@@ -178,7 +178,7 @@ describe('the writing stage against the stub of the model', () => {
     for (const answer of KEPT) gemini.queueReply(GeminiRoute.GenerateContent, geminiAnswer(answer))
     const first = await searchedRun('https://example.com/rate')
 
-    await stage.handle(first, false)
+    await stage.handle(first, 1)
 
     const [post] = await new Writings(posts).postsOf(first)
     expect(post).toMatchObject({ destinationId: 'main', botId: BOT_ID, generatedText: 'Гарного вам дня' })
@@ -190,7 +190,7 @@ describe('the writing stage against the stub of the model', () => {
     await database.run.update({ where: { id: first }, data: { state: 'published' } })
     now = new Date(now.getTime() + 3 * 3_600_000)
     const second = await searchedRun('https://www.example.com/rate/')
-    await stage.handle(second, false)
+    await stage.handle(second, 1)
 
     expect(await database.run.findUnique({ where: { id: second } })).toMatchObject({ state: 'rejected' })
     expect(await new Writings(posts).postsOf(second)).toEqual([])
@@ -208,7 +208,7 @@ describe('the writing stage against the stub of the model', () => {
       gemini.queueReply(GeminiRoute.GenerateContent, geminiAnswer({ items: [{ ref: 'c9', verdict: 'nonsense' }] }))
     }
 
-    await stage.handle(runId, false)
+    await stage.handle(runId, 1)
 
     expect(gemini.requestsOf(GeminiRoute.GenerateContent).length - before).toBeGreaterThan(1)
     const run = await database.run.findUnique({ where: { id: runId } })

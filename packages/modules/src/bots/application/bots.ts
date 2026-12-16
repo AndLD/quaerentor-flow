@@ -69,6 +69,14 @@ export class Bots {
       : null
   }
 
+  /** The time of a bot's first scheduled run after a moment; none for a paused or deleted bot. */
+  async nextScheduledRunAfter(userId: string, botId: string, after: Date): Promise<Date | null> {
+    const bot = await this.repository.find(userId, botId)
+    return bot?.state === BOT_STATE.Active
+      ? nextRunOf(bot.configuration.schedule.times, bot.configuration.timeZone, after)
+      : null
+  }
+
   /** A new bot of the user, refused with the limit it would pass when their plan allows no such bot. */
   async create(
     owner: BotOwner,
