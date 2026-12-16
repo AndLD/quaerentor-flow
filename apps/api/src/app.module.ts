@@ -10,7 +10,15 @@ import { PlansModule } from '@quaerentor/modules/plans'
 import { NotificationsModule } from '@quaerentor/modules/notifications'
 import { SiteModule } from '@quaerentor/modules/site'
 import { OperationsModule } from '@quaerentor/modules/operations'
-import { CLOCK, DATABASE, JOB_QUEUE, RUN_SETTINGS, SECRET_ENCRYPTER, TELEGRAM_API_URL } from '@quaerentor/modules/nest'
+import {
+  API_KEY_CHECK,
+  CLOCK,
+  DATABASE,
+  JOB_QUEUE,
+  RUN_SETTINGS,
+  SECRET_ENCRYPTER,
+  TELEGRAM_API_URL
+} from '@quaerentor/modules/nest'
 import { HealthController } from './health/health.controller.js'
 import { OpenApiController } from './http/openapi.controller.js'
 import { READINESS } from './readiness.js'
@@ -36,7 +44,8 @@ import type { ApiServices } from './services.js'
 export class AppModule {
   /** The services of the process, given to every module (record 0002: the API is the composition root). */
   static register(services: ApiServices): DynamicModule {
-    const { isReady, database, identity, files, clock, encrypter, telegramApiUrl, queue, runSettings } = services
+    const { isReady, database, identity, files, clock, encrypter, telegramApiUrl, keyCheck, queue, runSettings } =
+      services
     const providers = [
       { provide: READINESS, useValue: isReady },
       { provide: DATABASE, useValue: database },
@@ -45,6 +54,7 @@ export class AppModule {
       { provide: CLOCK, useValue: clock },
       { provide: SECRET_ENCRYPTER, useValue: encrypter },
       { provide: TELEGRAM_API_URL, useValue: telegramApiUrl },
+      { provide: API_KEY_CHECK, useValue: keyCheck },
       { provide: JOB_QUEUE, useValue: queue },
       { provide: RUN_SETTINGS, useValue: runSettings }
     ]

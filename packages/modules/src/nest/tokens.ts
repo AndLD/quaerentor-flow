@@ -16,6 +16,9 @@ export const SECRET_ENCRYPTER = Symbol('SecretEncrypter')
 /** A runner's `SecretCipher`, with the private keys (record 0008). */
 export const SECRET_CIPHER = Symbol('SecretCipher')
 
+/** The API's check of a user's key with its provider (`ApiKeyCheck` of the accounts module). */
+export const API_KEY_CHECK = Symbol('ApiKeyCheck')
+
 /** The address of Telegram's Bot API (a stub's in the tests). */
 export const TELEGRAM_API_URL = Symbol('TelegramApiUrl')
 

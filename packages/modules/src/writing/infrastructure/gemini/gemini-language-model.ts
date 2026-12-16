@@ -1,5 +1,7 @@
+import { API_KEY_STATE } from '@quaerentor/contracts'
 import { z } from 'zod'
 
+import type { KeyFinding } from '../../../accounts/index.js'
 import { LanguageModelAnswerRefused } from '../../application/language-model-answer-refused.js'
 import { LanguageModelFailed } from '../../application/language-model-failed.js'
 import { LanguageModelUnavailable } from '../../application/language-model-unavailable.js'
@@ -34,6 +36,8 @@ export interface GeminiLanguageModelOptions {
   readonly onRefusedAnswer?: (reason: string) => void
   /** Told of every request once its tries end, answered or not (I-35). */
   readonly onRequestEnded?: (report: GeminiRequestReport) => void
+  /** Told what a request finds of the key: that it works, that Gemini refuses it, or that its quota is used up. */
+  readonly keyFound?: KeyFinding
 }
 
 /** What one try of a request came to: the HTTP status, or why there is none. */
@@ -85,8 +89,15 @@ interface RequestRecord {
   answer?: GenerateContentResponse
 }
 
-/** The error answer of the Gemini API, of which the adapter reads the message. */
-const errorResponseSchema = z.object({ error: z.object({ message: z.string() }) })
+/** The error answer of the Gemini API, of which the adapter reads the message and the reasons. */
+const errorResponseSchema = z.object({
+  error: z.object({ message: z.string(), details: z.array(z.object({ reason: z.string().optional() })).optional() })
+})
+
+const BAD_REQUEST = 400
+const REFUSALS = [401, 403]
+/** Gemini's reason of a key it does not know, which it answers with a 400. */
+const INVALID_KEY_REASON = 'API_KEY_INVALID'
 
 /** The answer was not usable: this is the model's fault and worth one more request. */
 class MalformedAnswer extends Error {}
@@ -147,6 +158,10 @@ export class GeminiLanguageModel implements LanguageModel {
           new LanguageModelUnavailable(`${failure.message}, tries made: ${String(this.maxTries)}`, failure)
       })
     } finally {
+      // A limit of requests that no try got past is the quota used up
+      if (record.tries.at(-1) === HttpStatus.TooManyRequests) {
+        await this.options.keyFound?.(API_KEY_STATE.QuotaUsedUp)
+      }
       this.options.onRequestEnded?.(reportOf(record))
     }
   }
@@ -179,7 +194,13 @@ export class GeminiLanguageModel implements LanguageModel {
       throw new RetryableFailure(`Gemini answered with status ${String(response.status)}`)
     }
     if (!response.ok) {
-      const message = await this.errorMessageOf(response)
+      const { message, reasons } = await this.errorOf(response)
+      if (
+        REFUSALS.includes(response.status) ||
+        (response.status === BAD_REQUEST && reasons.includes(INVALID_KEY_REASON))
+      ) {
+        await this.options.keyFound?.(API_KEY_STATE.Invalid)
+      }
       throw new LanguageModelFailed(
         `Gemini answered with status ${String(response.status)}${message === '' ? '' : `: ${message}`}`
       )
@@ -194,26 +215,30 @@ export class GeminiLanguageModel implements LanguageModel {
     if (!parsed.success) {
       throw new LanguageModelFailed('Gemini answered in an unexpected shape', parsed.error)
     }
+    await this.options.keyFound?.(API_KEY_STATE.Valid)
     record.answer = parsed.data
     return parsed.data.candidates?.[0]?.content?.parts?.[0]?.text
   }
 
-  /** What an error answer says, on one line, without the key and cut to `ERROR_MESSAGE_LENGTH`; empty when it has no readable message. */
-  private async errorMessageOf(response: Response): Promise<string> {
+  /**
+   * What an error answer says: its message on one line, without the key and cut to `ERROR_MESSAGE_LENGTH`, and the reasons it names; both
+   * empty when it cannot be read.
+   */
+  private async errorOf(response: Response): Promise<{ message: string; reasons: readonly (string | undefined)[] }> {
     let payload: unknown
     try {
       payload = await response.json()
     } catch {
-      return ''
+      return { message: '', reasons: [] }
     }
     const parsed = errorResponseSchema.safeParse(payload)
-    return parsed.success
-      ? parsed.data.error.message
-          .replaceAll(this.options.apiKey, '[key]')
-          .replace(/\s+/g, ' ')
-          .trim()
-          .slice(0, ERROR_MESSAGE_LENGTH)
-      : ''
+    if (!parsed.success) return { message: '', reasons: [] }
+    const message = parsed.data.error.message
+      .replaceAll(this.options.apiKey, '[key]')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, ERROR_MESSAGE_LENGTH)
+    return { message, reasons: (parsed.data.error.details ?? []).map(({ reason }) => reason) }
   }
 }
 

@@ -1,10 +1,11 @@
 import { Logger, Module } from '@nestjs/common'
 import type { Clock, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE, SECRET_CIPHER, SECRET_ENCRYPTER } from '../nest/index.js'
+import { API_KEY_CHECK, CLOCK, DATABASE, SECRET_CIPHER, SECRET_ENCRYPTER } from '../nest/index.js'
 import { ACCOUNT_CREDENTIALS, AccountCredentials } from './application/account-credentials.js'
 import { ACCOUNT_SECURITY, AccountSecurity } from './application/account-security.js'
 import { ACCOUNT_SETTINGS, AccountSettings } from './application/account-settings.js'
+import type { ApiKeyCheck } from './application/api-key-check.js'
 import { API_KEYS, ApiKeys, USER_KEYS, UserKeys } from './application/api-keys.js'
 import { GOOGLE_SIGN_IN, GoogleSignIn } from './application/federated-sign-in.js'
 import { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
@@ -94,9 +95,9 @@ export const IDENTITY = Symbol('Identity')
     },
     {
       provide: API_KEYS,
-      useFactory: (database: Database, encrypter: SecretEncrypter | null, clock: Clock) =>
-        new ApiKeys(new PrismaApiKeyRepository(database), encrypter, clock),
-      inject: [DATABASE, SECRET_ENCRYPTER, CLOCK]
+      useFactory: (database: Database, encrypter: SecretEncrypter | null, check: ApiKeyCheck, clock: Clock) =>
+        new ApiKeys(new PrismaApiKeyRepository(database), encrypter, check, clock),
+      inject: [DATABASE, SECRET_ENCRYPTER, API_KEY_CHECK, CLOCK]
     },
     SignedIn
   ],

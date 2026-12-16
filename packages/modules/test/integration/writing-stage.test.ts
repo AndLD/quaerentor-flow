@@ -1,3 +1,4 @@
+import { keysAre } from '../support/key-check.js'
 import { STAGE } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../src/accounts/index.js'
 import { PrismaApiKeyRepository } from '../../src/accounts/infrastructure/prisma-api-key-repository.js'
@@ -106,7 +107,7 @@ describe('the writing stage against the stub of the model', () => {
       largeLimits({ runsPer24Hours: 50 })
     )
     const keys = new PrismaApiKeyRepository(database)
-    await new ApiKeys(keys, new FakeCipher(), clock).save(ANN.id, 'gemini', KEY)
+    await new ApiKeys(keys, new FakeCipher(), keysAre(), clock).save(ANN.id, 'gemini', KEY)
     const log = createLogger({ service: 'runner', level: 'silent' })
     posts = new PrismaWrittenPostRepository(database)
     records = new PrismaFixedItemRecords(database, clock)

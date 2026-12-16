@@ -1,3 +1,4 @@
+import { keysAre } from '../support/key-check.js'
 import type { BotConfiguration, Source } from '@quaerentor/contracts'
 import { RUN_TRIGGER, STAGE } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../src/accounts/index.js'
@@ -97,7 +98,7 @@ describe('the search stage against the stub servers of the sources', () => {
       largeLimits()
     )
     const keys = new PrismaApiKeyRepository(database)
-    await new ApiKeys(keys, new FakeCipher(), clock).save(ANN.id, 'tavily', KEY)
+    await new ApiKeys(keys, new FakeCipher(), keysAre(), clock).save(ANN.id, 'tavily', KEY)
     const log = createLogger({ service: 'runner', level: 'silent' })
     const stage = new SearchStage(
       runs,

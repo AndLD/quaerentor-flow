@@ -99,13 +99,22 @@ describe('the repositories of the secrets', () => {
   })
 
   it("keep a user's keys by provider, and rotate them as the tokens", async () => {
-    await keys.save({ userId: ANN, provider: 'tavily', record: 'tavily-record', hint: '…aaaa', keyId: 'old', at })
+    await keys.save({
+      userId: ANN,
+      provider: 'tavily',
+      record: 'tavily-record',
+      hint: '…aaaa',
+      keyId: 'old',
+      state: 'valid',
+      at
+    })
     await keys.save({
       userId: ANN,
       provider: 'gemini',
       record: 'gemini-record',
       hint: '…bbbb',
       keyId: 'new',
+      state: 'valid',
       at: later
     })
 
@@ -120,6 +129,11 @@ describe('the repositories of the secrets', () => {
     expect(stale.provider).toBe('tavily')
     await keys.replaceRecord({ ...stale, record: 'moved', keyId: 'new' }, 'tavily-record')
     expect(await keys.recordOf(ANN, 'tavily')).toBe('moved')
+    // A finding of a run lands on the record it used only
+    await keys.setState(ANN, 'tavily', 'tavily-record', 'invalid')
+    expect((await keys.list(ANN)).map(({ state }) => state)).toEqual(['valid', 'valid'])
+    await keys.setState(ANN, 'tavily', 'moved', 'quota_used_up')
+    expect((await keys.list(ANN)).map(({ state }) => state)).toEqual(['valid', 'quota_used_up'])
     expect(await keys.delete(ANN, 'tavily')).toBe(true)
     expect(await keys.delete(ANN, 'tavily')).toBe(false)
   })

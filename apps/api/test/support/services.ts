@@ -15,6 +15,7 @@ export const testServices = (overrides: Partial<ApiServices> = {}): ApiServices 
   clock: systemClock,
   encrypter: null,
   telegramApiUrl: 'http://localhost:9',
+  keyCheck: { verdictOf: () => Promise.resolve('valid') },
   queue: new InMemoryJobQueue(),
   runSettings: { pauseAfterFailures: 3 },
   ...overrides

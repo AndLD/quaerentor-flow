@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
+import { KeysCard } from '@/components/cabinet/keys-card'
 import { LimitsCard } from '@/components/cabinet/limits-card'
 import { readLimits } from '@/lib/limits/read-limits'
 
@@ -20,6 +21,7 @@ export default async function CabinetPage(): Promise<JSX.Element> {
     <div className="mx-auto grid max-w-2xl gap-6">
       <CabinetTitle />
       <LimitsCard usage={usage} />
+      <KeysCard />
     </div>
   )
 }

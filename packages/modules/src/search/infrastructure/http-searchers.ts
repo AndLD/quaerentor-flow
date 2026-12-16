@@ -1,4 +1,5 @@
 import type { Logger } from '@quaerentor/kernel'
+import type { KeyFinding } from '../../accounts/index.js'
 import type { ActiveOutlets } from '../application/active-outlets.js'
 import type { FeedReader } from '../application/feed-reader.js'
 import type { NewsSearcher } from '../application/news-searcher.js'
@@ -16,7 +17,12 @@ export class HttpSearchers implements SearcherFactory {
     private readonly log: Logger
   ) {}
 
-  searcherOf(settings: SourceSettings, tavilyKey: string | null, outlets: ActiveOutlets): NewsSearcher {
+  searcherOf(
+    settings: SourceSettings,
+    tavilyKey: string | null,
+    outlets: ActiveOutlets,
+    keyFound?: KeyFinding
+  ): NewsSearcher {
     switch (settings.kind) {
       case SourceKind.Tavily:
         return new TavilyNewsSearcher({
@@ -24,7 +30,8 @@ export class HttpSearchers implements SearcherFactory {
           apiUrl: this.tavilyApiUrl,
           domains: settings.domains,
           outlets,
-          ...(settings.language && { language: settings.language })
+          ...(settings.language && { language: settings.language }),
+          ...(keyFound && { keyFound })
         })
       case SourceKind.GoogleNewsRss:
         return new GoogleNewsSearcher({

@@ -1,6 +1,6 @@
 import { type LookupAddress, promises as dns } from 'node:dns'
-import type { IncomingMessage } from 'node:http'
-import { request } from 'node:https'
+import { type IncomingMessage, request as httpRequest } from 'node:http'
+import { request as httpsRequest } from 'node:https'
 import type { LookupFunction } from 'node:net'
 import { isIP } from 'node:net'
 import { DATA_REQUEST_LIMITS, DATA_REQUEST_REFUSAL, hostOf, isForbiddenAddress } from '../../domain/data-request.js'
@@ -15,11 +15,15 @@ import {
 /** Resolves a name to its addresses. */
 export type Resolve = (host: string) => Promise<readonly LookupAddress[]>
 
-/** What the tests change: the resolver, the guard of addresses (to reach their local server) and the authority of its certificate. */
+/**
+ * What the tests change: the resolver, the guard of addresses (to reach their local server) and the authority of its certificate. A process
+ * whose operator gave a provider's address over plain HTTP, a stub's on its machine, also allows that protocol; a user's request never does.
+ */
 export interface HttpsGuardedFetcherOptions {
   readonly resolve?: Resolve
   readonly isForbidden?: (address: string) => boolean
   readonly ca?: string
+  readonly plainHttp?: boolean
 }
 
 const ACCEPT = 'application/json, text/html;q=0.9, */*;q=0.8'
@@ -50,7 +54,8 @@ export class HttpsGuardedFetcher implements GuardedFetcher {
       const fail = (error: unknown): void => {
         reject(this.failureOf(error, step, host))
       }
-      const outgoing = request(step.url, {
+      const send = this.options.plainHttp === true && step.url.protocol === 'http:' ? httpRequest : httpsRequest
+      const outgoing = send(step.url, {
         method: step.method,
         headers: {
           ...step.headers,

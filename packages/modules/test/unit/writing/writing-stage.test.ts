@@ -1,3 +1,4 @@
+import { keysAre } from '../../support/key-check.js'
 import { PassingFailure, RUN_STATE, STAGE } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
@@ -146,7 +147,8 @@ async function setUp(
   ])
   await facade.complete(runId, STAGE.Search)
   const store = new MemoryKeys()
-  if (options.withKey !== false) await new ApiKeys(store, new FakeCipher(), clock).save(ANN.id, 'gemini', KEY)
+  if (options.withKey !== false)
+    await new ApiKeys(store, new FakeCipher(), keysAre(), clock).save(ANN.id, 'gemini', KEY)
   const model = new FakeLanguageModel().reply(...replies)
   const posts = new MemoryPosts()
   const stage = new WritingStage(

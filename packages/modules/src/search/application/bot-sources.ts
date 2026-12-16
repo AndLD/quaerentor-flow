@@ -1,6 +1,6 @@
 import { API_KEY_PROVIDER, type BotConfiguration } from '@quaerentor/contracts'
 import type { Logger } from '@quaerentor/kernel'
-import type { UserKeys } from '../../accounts/index.js'
+import type { OpenedKey, UserKeys } from '../../accounts/index.js'
 import { ActiveOutlets, type OutletsOfBots } from './active-outlets.js'
 import { SourceKind, type SourceSettings } from '../domain/news-source.js'
 import { RunSources } from './run-sources.js'
@@ -40,13 +40,17 @@ export class BotSources {
     queries: number
   ): Promise<SourcesOfRun> {
     const enabled = sources.sources.filter((source) => source.enabled) as SourceSettings[]
-    let key: string | null = null
+    let opened: OpenedKey | null = null
     if (enabled.some((source) => source.kind === SourceKind.Tavily)) {
-      key = await this.keys.keyOf(userId, API_KEY_PROVIDER.Tavily)
-      if (key === null) throw new SearchFailed("the bot's user has no key of Tavily")
+      opened = await this.keys.open(userId, API_KEY_PROVIDER.Tavily)
+      if (opened === null) throw new SearchFailed("the bot's user has no key of Tavily")
     }
+    const key = opened?.key ?? null
     const outlets = new ActiveOutlets(this.outlets, botId, sources.blocked, this.log)
-    const run = enabled.map((settings) => ({ settings, searcher: this.searchers.searcherOf(settings, key, outlets) }))
+    const run = enabled.map((settings) => ({
+      settings,
+      searcher: this.searchers.searcherOf(settings, key, outlets, opened?.found)
+    }))
     return { sources: new RunSources(run, queries, sources.blocked, this.log), key }
   }
 

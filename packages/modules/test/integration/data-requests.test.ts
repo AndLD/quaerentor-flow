@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { createUser } from '../support/accounts/create-user.js'
 import { createDatabase, type Database, migrateDatabase } from '../../src/database/index.js'
 import { createLogger } from '../../src/logging/index.js'
@@ -237,5 +239,21 @@ describe('the guard of addresses of the HTTPS adapter', () => {
       signal: AbortSignal.timeout(200)
     } as const
     await expect(fetcher.send(step)).rejects.toMatchObject({ refusal: DATA_REQUEST_REFUSAL.Timeout })
+  })
+
+  it("sends over plain HTTP only when the operator's own address asks for it (task 12.13)", async () => {
+    const stub = createServer((_request, response) => {
+      response.writeHead(200, { 'content-type': 'application/json' }).end('{}')
+    })
+    await new Promise<void>((resolve) => stub.listen(0, LOOPBACK, resolve))
+    const url = new URL(`http://${LOOPBACK}:${String((stub.address() as AddressInfo).port)}/usage`)
+    const step = { method: 'GET', url, headers: {}, signal: AbortSignal.timeout(2000) } as const
+
+    await expect(
+      new HttpsGuardedFetcher({ plainHttp: true, isForbidden: () => false }).send(step)
+    ).resolves.toMatchObject({ status: 200 })
+    await expect(new HttpsGuardedFetcher({ isForbidden: () => false }).send(step)).rejects.toThrow('not supported')
+    await expect(new HttpsGuardedFetcher({ plainHttp: true }).send(step)).rejects.toThrow(DataRequestRefused)
+    stub.close()
   })
 })

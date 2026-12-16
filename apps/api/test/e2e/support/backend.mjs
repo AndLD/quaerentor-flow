@@ -160,6 +160,8 @@ try {
     FILES_SECRET_ACCESS_KEY: files.secretAccessKey,
     SECRETS_PUBLIC_KEY: secrets.publicKey,
     TELEGRAM_API_URL: services.url,
+    TAVILY_API_URL: services.url,
+    GEMINI_API_URL: services.url,
     // A key of this run only: the sessions of one run are never read by another
     SESSIONS_KEY: randomBytes(32).toString('base64url'),
     LOG_LEVEL: 'warn'

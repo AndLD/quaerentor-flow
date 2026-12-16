@@ -9,8 +9,8 @@ export async function makeBot(page: Page, language: Language, name = 'Energy new
   return ((await response.json()) as { id: string }).id
 }
 
-/** The page does not scroll sideways. */
+/** The page does not scroll sideways: by the device's width, since a phone's layout grows with what overflows it. */
 export const noOverflow = async (page: Page): Promise<void> => {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-  expect(overflow).toBeLessThanOrEqual(0)
+  const width = await page.evaluate(() => document.documentElement.scrollWidth)
+  expect(width).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0)
 }

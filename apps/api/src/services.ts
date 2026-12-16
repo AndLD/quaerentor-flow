@@ -1,6 +1,6 @@
 import type { Clock, JobQueue, SecretEncrypter } from '@quaerentor/kernel'
 import type { RunSettings } from '@quaerentor/modules/runs'
-import type { FileStorage, Identity } from '@quaerentor/modules/accounts'
+import type { ApiKeyCheck, FileStorage, Identity } from '@quaerentor/modules/accounts'
 import type { Database } from '@quaerentor/modules/database'
 import type { Readiness } from './readiness.js'
 
@@ -17,6 +17,8 @@ export interface ApiServices {
   readonly encrypter: SecretEncrypter | null
   /** The address of Telegram's Bot API, which checks a destination's token. */
   readonly telegramApiUrl: string
+  /** The check of a user's key with its provider when it is saved. */
+  readonly keyCheck: ApiKeyCheck
   readonly queue: JobQueue
   readonly runSettings: RunSettings
 }
