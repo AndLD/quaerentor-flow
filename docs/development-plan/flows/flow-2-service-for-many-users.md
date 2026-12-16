@@ -45,7 +45,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 7b | tasks | `12.4`, `12.5`, `12.12`, `12.16`, `12.17`, `12.18` | 7 | — | 20 | 5% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ✅ |
 | 8 | tasks | `12.6`, `12.7` | 7b | — | 10 | 2.5% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ✅ |
 | 8b | tasks | `I-45`, `I-46`, `I-43`, `I-42`, `I-44`, `I-47`, `I-48` | 8 | — | 15 | 3.8% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ✅ |
-| 8c | tasks | `I-50` | 8b | — | 1 | 0.3% | Sonnet 5.5 | 🟡 |
+| 8c | tasks | `I-50` | 8b | — | 1 | 0.3% | Sonnet 5.5 | ✅ |
 | 8d | tasks | `12.8`, `12.13`, `12.9`, `I-49` | 8c | — | 13 | 3.3% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
 | 8e | tasks | `12.11`, `12.14`, `12.15`, `12.19`, `12.10` | 8d | — | 14 | 3.5% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
 | 9 | cut | `0.2.0-dev.3` | 8e | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |

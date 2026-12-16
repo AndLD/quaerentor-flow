@@ -563,3 +563,14 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 12:12 — step 8c started
 - **Executor:** session · **Worker:** local_38cd6960-e059-49cd-9cd0-c0aaf14ea21f · **Account:** account 1 · **Model:** Sonnet 5.5 · **Permissions:** auto · **Estimate:** 1 SP, 0.3% (gate GO); cold start; a fresh worker, since the model differs
 - **Usage before:** 5-hour 73% (resets 2026-12-16T13:10:00Z) · weekly 47% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 13:02 — step 8c ended: done
+- **Report:** I-50 merged (#296): one of three parallel `npm ci` waits 5 minutes on a download and goes on without Next.js's native package, which npm does not report; the image's build now checks for it and installs again, three times at most. The job passed three times in a row, and in the second run the fault came and was recovered. Not tried on a VM of the real deployments
+- **Usage after:** 5-hour 82% (resets 2026-12-16T13:10:00Z) · weekly 49% (resets 2026-12-22T07:00:00Z) · **Used:** 5-hour +9% against 1.8%, weekly +2% against 0.3%, over twice the estimate (the orchestrator's own use and seven short turns of waiting for CI are in it); worker context 16%
+
+### 2026-12-16 13:02 — decision D1: a hung download still costs the Podman job 5 minutes
+- **Choice:** left as it is (the worker's one recommendation, a shorter `fetch-timeout`): a slow check merges, and a short limit could fail a slow but good download · **Decided by:** orchestrator
+
+### 2026-12-16 13:02 — stop: usage
+- **Digest:** done: step 8c; decided alone: D2 I-50 as a step of its own (review later), D1 the download's time; usage 5-hour 82%, weekly 49%; nothing waits for the owner but the go-on
+- **Next step:** step 8d (`12.8`, `12.13`, `12.9`, `I-49`, 13 SP) after the reset of 2026-12-16T13:10:00Z (15:10 Kyiv time), at the owner's "Continue flow 2"
