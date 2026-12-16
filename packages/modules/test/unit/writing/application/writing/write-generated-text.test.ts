@@ -7,7 +7,7 @@ import {
 import type { PostTemplate } from '../../../../../src/writing/domain/post-template.js'
 import { FakeLanguageModel } from '../../../../support/writing/fakes/fake-language-model.js'
 
-const KYIV = 'Europe/Kyiv'
+const KYIV = { timeZone: 'Europe/Kyiv', language: 'uk' } as const
 
 // 22:30 UTC on Tuesday the 1st is already Wednesday the 2nd in Kyiv
 const at = new Date('2026-12-01T22:30:00Z')
@@ -85,6 +85,27 @@ describe('WriteGeneratedText', () => {
     await useCase.write(timed, new Date('2026-12-02T05:00:00Z'), KYIV)
 
     expect(model.requests[0]?.instruction).toContain('Пост виходить: Середа, 2 грудня, о 07:00; пора доби: ранок.')
+  })
+
+  it('asks an English bot with an English date, weekday and part of the day (I-48)', async () => {
+    const { useCase, model } = setUp()
+    model.reply({ answer: { text: 'Good morning' } })
+    const timed: PostTemplate = {
+      ...plain,
+      footer: [
+        {
+          text: '{generated}',
+          style: 'spoiler',
+          prompt: '{weekday}, {date}, {time}: {partOfDay}.',
+          fallback: 'Take care'
+        }
+      ]
+    }
+
+    await useCase.write(timed, new Date('2026-12-02T05:00:00Z'), { ...KYIV, language: 'en' })
+
+    expect(model.requests[0]?.instruction).toContain('Wednesday, 2 December, 07:00: morning.')
+    expect(JSON.parse(model.requests[0]?.input ?? '')).toMatchObject({ date: '2 December', weekday: 'Wednesday' })
   })
 
   it('gives the problem of an unusable text, and checks a correction by the same rules', async () => {

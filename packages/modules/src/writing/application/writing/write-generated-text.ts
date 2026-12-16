@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { cleanGeneratedText, generatedTextProblem } from '../../domain/generated-text.js'
 import { generatedLineOf, type PostTemplate } from '../../domain/post-template.js'
 import { fillPrompt } from '../../domain/prompt-context.js'
-import { dateTextOf, weekdayNameOf } from '../../domain/render-post.js'
+import { dateTextOf, type PostLocale, weekdayNameOf } from '../../domain/render-post.js'
 import { LanguageModelFailed } from '../language-model-failed.js'
 import type { LanguageModel } from '../language-model.js'
 import { generatedTextInput, generatedTextInstruction } from '../prompts.js'
@@ -35,8 +35,8 @@ export class WriteGeneratedText {
     private readonly posts: EarlierTexts
   ) {}
 
-  /** The text for a post of the moment `at` in a time zone; undefined when the template has no generated line. */
-  async write(template: PostTemplate, at: Date, timeZone: string): Promise<GeneratedText | undefined> {
+  /** The text for a post of the moment `at` in a time zone and a language; undefined when the template has no generated line. */
+  async write(template: PostTemplate, at: Date, locale: PostLocale): Promise<GeneratedText | undefined> {
     const line = generatedLineOf(template)
     if (line === undefined) {
       return undefined
@@ -44,8 +44,8 @@ export class WriteGeneratedText {
     try {
       const earlierTexts = await this.posts.lastGeneratedTexts(EARLIER_TEXTS)
       const answer = await this.model.generateStructured({
-        instruction: generatedTextInstruction(fillPrompt(line.prompt, at, timeZone), line.maxLength),
-        input: generatedTextInput(dateTextOf(at, timeZone), weekdayNameOf(at, timeZone), earlierTexts),
+        instruction: generatedTextInstruction(fillPrompt(line.prompt, at, locale), line.maxLength),
+        input: generatedTextInput(dateTextOf(at, locale), weekdayNameOf(at, locale), earlierTexts),
         answer: answerSchema
       })
       const text = cleanGeneratedText(answer.text)

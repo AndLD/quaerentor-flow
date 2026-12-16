@@ -44,4 +44,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-45](./I-45.md) | A sign-in with Google puts Google's email back on a linked account, even when Google is unlinked, so an old Google account could bring its email back and take the password reset's code | Unclassified | 3 | — |
 | [I-46](./I-46.md) | A person with only Google adds a password with no fresh proof, so a stolen session could keep a way into the account | Unclassified | 2 | — |
 | [I-47](./I-47.md) | The bot's process logs "started" before it listens for the stop signal, so a signal that comes right after kills it, and an end-to-end test fails now and then | Unclassified | 1 | — |
+| [I-48](./I-48.md) | The dates and the weekdays in a post are in Ukrainian, also for a bot whose language is English | Unclassified | 1 | — |
 <!-- issue-queue:end -->

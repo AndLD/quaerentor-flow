@@ -107,5 +107,10 @@ export function renderSamplePost({ template, topics, language, timeZone }: Sampl
     summary: { text: sample.summary, highlights: [] }
   }
   const window = { from: new Date(at.getTime() - WINDOW_HOURS * HOUR), to: at }
-  return renderPost(digest ?? { sections: [], listed: [], skipped: [] }, template, { at, window, timeZone }, writing)
+  return renderPost(
+    digest ?? { sections: [], listed: [], skipped: [] },
+    template,
+    { at, window, timeZone, language },
+    writing
+  )
 }

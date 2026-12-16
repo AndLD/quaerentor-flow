@@ -21,15 +21,15 @@ describe('fillPrompt', () => {
     const prompt = 'Сьогодні {weekday}, {date}, {time}: {partOfDay}. Ще раз: {partOfDay}.'
 
     // 22:30 UTC on Tuesday the 1st is 00:30 on Wednesday the 2nd in Kyiv
-    expect(fillPrompt(prompt, new Date('2026-12-01T22:30:00Z'), 'Europe/Kyiv')).toBe(
+    expect(fillPrompt(prompt, new Date('2026-12-01T22:30:00Z'), { timeZone: 'Europe/Kyiv', language: 'uk' })).toBe(
       'Сьогодні Середа, 2 грудня, 00:30: ніч. Ще раз: ніч.'
     )
   })
 
   it('leaves a prompt without placeholders as it is', () => {
-    expect(fillPrompt('Напиши добрі слова.', new Date('2026-12-02T05:00:00Z'), 'Europe/Kyiv')).toBe(
-      'Напиши добрі слова.'
-    )
+    expect(
+      fillPrompt('Напиши добрі слова.', new Date('2026-12-02T05:00:00Z'), { timeZone: 'Europe/Kyiv', language: 'uk' })
+    ).toBe('Напиши добрі слова.')
   })
 })
 
@@ -60,14 +60,38 @@ describe('a prompt in the time zone of the bot', () => {
     const prompt = '{weekday}, {date}, {time}: {partOfDay}'
     const at = new Date('2026-12-02T03:30:00Z')
 
-    expect(fillPrompt(prompt, at, NEW_YORK)).toBe('Вівторок, 1 грудня, 22:30: ніч')
-    expect(fillPrompt(prompt, at, 'Europe/Kyiv')).toBe('Середа, 2 грудня, 05:30: ранок')
+    expect(fillPrompt(prompt, at, { timeZone: NEW_YORK, language: 'uk' })).toBe('Вівторок, 1 грудня, 22:30: ніч')
+    expect(fillPrompt(prompt, at, { timeZone: 'Europe/Kyiv', language: 'uk' })).toBe('Середа, 2 грудня, 05:30: ранок')
   })
 
   it('fills the time over the changes to and from summer time', () => {
     const prompt = '{weekday}, {date}, {time}'
 
-    expect(fillPrompt(prompt, new Date('2027-03-14T07:30:00Z'), NEW_YORK)).toBe('Неділя, 14 березня, 03:30')
-    expect(fillPrompt(prompt, new Date('2026-11-01T06:30:00Z'), NEW_YORK)).toBe('Неділя, 1 листопада, 01:30')
+    expect(fillPrompt(prompt, new Date('2027-03-14T07:30:00Z'), { timeZone: NEW_YORK, language: 'uk' })).toBe(
+      'Неділя, 14 березня, 03:30'
+    )
+    expect(fillPrompt(prompt, new Date('2026-11-01T06:30:00Z'), { timeZone: NEW_YORK, language: 'uk' })).toBe(
+      'Неділя, 1 листопада, 01:30'
+    )
+  })
+})
+
+describe('a prompt in the language of the bot (I-48)', () => {
+  const prompt = '{weekday}, {date}, {time}: {partOfDay}'
+  const kyiv = { timeZone: 'Europe/Kyiv', language: 'en' } as const
+
+  it.each([
+    ['2026-12-02T03:00:00Z', 'Wednesday, 2 December, 05:00: morning'],
+    ['2026-12-02T10:00:00Z', 'Wednesday, 2 December, 12:00: day'],
+    ['2026-12-02T15:00:00Z', 'Wednesday, 2 December, 17:00: evening'],
+    ['2026-12-02T20:00:00Z', 'Wednesday, 2 December, 22:00: night']
+  ])('fills an English bot at %s as %s', (at, expected) => {
+    expect(fillPrompt(prompt, new Date(at), kyiv)).toBe(expected)
+  })
+
+  it('fills the same moment in Ukrainian for a Ukrainian bot', () => {
+    expect(fillPrompt(prompt, new Date('2026-12-02T15:00:00Z'), { ...kyiv, language: 'uk' })).toBe(
+      'Середа, 2 грудня, 17:00: вечір'
+    )
   })
 })

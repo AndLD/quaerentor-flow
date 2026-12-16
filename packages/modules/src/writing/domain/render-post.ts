@@ -22,12 +22,27 @@ export interface RenderedPost {
   readonly media?: PostMedia
 }
 
-/** The moments a post shows, when it is written and the window of its search run (task 6.13, I-32), and the time zone of the bot they are shown in. */
-export interface PostTimes {
-  readonly at: Date
-  readonly window: TimeWindow
+/** The languages a post is written in; the values of a bot's language (`uk`, `en`). */
+export const POST_LANGUAGE = { Ukrainian: 'uk', English: 'en' } as const
+export type PostLanguage = (typeof POST_LANGUAGE)[keyof typeof POST_LANGUAGE]
+
+/** Where and how a post writes its dates and times: the time zone of the bot and the language of its post (I-48). */
+export interface PostLocale {
   /** The time zone of the bot (an IANA name such as `Europe/Kyiv`): every date and time of the post is written in it. */
   readonly timeZone: string
+  readonly language: PostLanguage
+}
+
+/** The moments a post shows, when it is written and the window of its search run (task 6.13, I-32), and the time zone and language they are shown in. */
+export interface PostTimes extends PostLocale {
+  readonly at: Date
+  readonly window: TimeWindow
+}
+
+/** The locale that writes the dates of a post in each language: Ukrainian as before, English with the day before the month (`16 December`). */
+const DATE_LOCALES: Readonly<Record<PostLanguage, string>> = {
+  [POST_LANGUAGE.Ukrainian]: 'uk-UA',
+  [POST_LANGUAGE.English]: 'en-GB'
 }
 
 type Values = Partial<Record<TemplatePlaceholder, string | MarkedText | readonly TextSegment[]>>
@@ -50,19 +65,20 @@ const TIME_IN_LINE = new RegExp(
 export function renderPost(
   digest: Digest,
   template: PostTemplate,
-  { at, window, timeZone }: PostTimes,
+  { at, window, timeZone, language }: PostTimes,
   writing: PostWriting = NO_WRITING
 ): RenderedPost {
   const { from, to } = window
+  const locale: PostLocale = { timeZone, language }
   // The header gives the day of the post, so the ends of a window inside that day need no date (I-32)
-  const dated = [from, to].some((end) => dateTextOf(end, timeZone) !== dateTextOf(at, timeZone))
+  const dated = [from, to].some((end) => dateTextOf(end, locale) !== dateTextOf(at, locale))
   const dates: Values = {
-    [TemplatePlaceholder.Date]: dateTextOf(at, timeZone),
-    [TemplatePlaceholder.Weekday]: weekdayNameOf(at, timeZone),
+    [TemplatePlaceholder.Date]: dateTextOf(at, locale),
+    [TemplatePlaceholder.Weekday]: weekdayNameOf(at, locale),
     [TemplatePlaceholder.FromTime]: timeTextOf(from, timeZone),
-    [TemplatePlaceholder.FromDate]: dateTextOf(from, timeZone),
-    [TemplatePlaceholder.Since]: windowEndOf(from, dated, timeZone),
-    [TemplatePlaceholder.Until]: windowEndOf(to, dated, timeZone)
+    [TemplatePlaceholder.FromDate]: dateTextOf(from, locale),
+    [TemplatePlaceholder.Since]: windowEndOf(from, dated, locale),
+    [TemplatePlaceholder.Until]: windowEndOf(to, dated, locale)
   }
   const header = [line(template.header, dates)]
   if (template.subheader !== undefined) {
@@ -102,15 +118,15 @@ export function escapeHtml(text: string): string {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 }
 
-/** The date of a moment as a post writes it, in a time zone. */
-export function dateTextOf(at: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long', timeZone }).format(at)
+/** The date of a moment as a post writes it, in a time zone and a language. */
+export function dateTextOf(at: Date, { timeZone, language }: PostLocale): string {
+  return new Intl.DateTimeFormat(DATE_LOCALES[language], { day: 'numeric', month: 'long', timeZone }).format(at)
 }
 
-/** The weekday of a moment as a post writes it, in a time zone, with a capital letter. */
-export function weekdayNameOf(at: Date, timeZone: string): string {
-  const weekday = new Intl.DateTimeFormat('uk-UA', { weekday: 'long', timeZone }).format(at)
-  return weekday.charAt(0).toLocaleUpperCase('uk-UA') + weekday.slice(1)
+/** The weekday of a moment as a post writes it, in a time zone and a language, with a capital letter. */
+export function weekdayNameOf(at: Date, { timeZone, language }: PostLocale): string {
+  const weekday = new Intl.DateTimeFormat(DATE_LOCALES[language], { weekday: 'long', timeZone }).format(at)
+  return weekday.charAt(0).toLocaleUpperCase(DATE_LOCALES[language]) + weekday.slice(1)
 }
 
 /** The time of a moment as a post writes it, in a time zone. */
@@ -118,9 +134,9 @@ export function timeTextOf(at: Date, timeZone: string): string {
   return new Intl.DateTimeFormat('uk-UA', { hour: '2-digit', minute: '2-digit', timeZone }).format(at)
 }
 
-function windowEndOf(end: Date, dated: boolean, timeZone: string): string {
-  const time = timeTextOf(end, timeZone)
-  return dated ? `${time} ${dateTextOf(end, timeZone)}` : time
+function windowEndOf(end: Date, dated: boolean, locale: PostLocale): string {
+  const time = timeTextOf(end, locale.timeZone)
+  return dated ? `${time} ${dateTextOf(end, locale)}` : time
 }
 
 function headingOf(section: DigestSection, template: PostTemplate): string {

@@ -4,7 +4,7 @@ import { MediaKind } from '../../../../src/writing/domain/media-kind.js'
 import type { PostTemplate } from '../../../../src/writing/domain/post-template.js'
 import { HighlightKind } from '../../../../src/writing/domain/post-writing.js'
 import { PostBlockKind } from '@quaerentor/kernel'
-import { escapeHtml, renderPost } from '../../../../src/writing/domain/render-post.js'
+import { escapeHtml, type PostLanguage, renderPost } from '../../../../src/writing/domain/render-post.js'
 import type { Topic } from '../../../../src/writing/domain/topic.js'
 import { aFilledFixedItem } from '../../../support/writing/builders/fixed-item.js'
 import { aNewsItem } from '../../../support/writing/builders/news-item.js'
@@ -41,7 +41,8 @@ const template: PostTemplate = {
 const times = {
   at: new Date('2026-12-01T22:30:00Z'),
   window: { from: new Date('2026-12-01T17:54:00Z'), to: new Date('2026-12-01T22:30:00Z') },
-  timeZone: 'Europe/Kyiv'
+  timeZone: 'Europe/Kyiv',
+  language: 'uk' as const
 }
 
 function digestOf(...items: Parameters<typeof aNewsItem>[0][]): Digest {
@@ -357,7 +358,8 @@ describe('renderPost: the span of the news and the time of each item (task 6.13)
     renderPost(digestOf({ ...economy, publishedAt: new Date(publishedAt) }), template, {
       at: new Date(at),
       window: { from: new Date(from), to: new Date(at) },
-      timeZone: 'Europe/Kyiv'
+      timeZone: 'Europe/Kyiv',
+      language: 'uk'
     }).blocks.flatMap((block) => block.lines)
 
   it('shows the day of the post and, under it, where its window starts on the day before, in Kyiv time', () => {
@@ -414,7 +416,8 @@ describe('renderPost: the span of the news and the time of each item (task 6.13)
     const rendered = renderPost(digestOf(economy), span, {
       at: new Date(at ?? ''),
       window: { from: new Date(from ?? ''), to: new Date(to ?? '') },
-      timeZone: 'Europe/Kyiv'
+      timeZone: 'Europe/Kyiv',
+      language: 'uk'
     })
 
     expect(rendered.blocks[0]?.lines[1]).toBe(expected)
@@ -452,7 +455,8 @@ describe('renderPost in the time zone of the bot', () => {
     const rendered = renderPost(digestOf({ ...news, publishedAt: new Date(publishedAt) }), span, {
       at: new Date(at),
       window: { from: new Date(from), to: new Date(at) },
-      timeZone
+      timeZone,
+      language: 'uk'
     })
     return [...(rendered.blocks[0]?.lines ?? []), ...(rendered.blocks[1]?.lines ?? [])]
   }
@@ -498,5 +502,40 @@ describe('renderPost in the time zone of the bot', () => {
       'Неділя · з 01:30 до 01:30',
       'Новина (02:15)'
     ])
+  })
+})
+
+describe('renderPost in the language of the bot (I-48)', () => {
+  const dated: PostTemplate = {
+    header: { text: 'News of {date}', style: 'bold' },
+    subheader: { text: '{weekday} · from {since} to {until}', style: 'plain' },
+    topic: { text: '{name}', style: 'bold' },
+    topicPart: { text: '{name}', style: 'italic' },
+    item: { text: '{title} ({time})', style: 'plain' }
+  }
+  const news = {
+    id: 'one',
+    title: 'News',
+    source: 'A',
+    link: 'https://a.ua/1',
+    publishedAt: new Date('2026-12-02T01:05:00Z')
+  }
+  const headerIn = (language: PostLanguage): readonly string[] =>
+    renderPost(digestOf(news), dated, {
+      at: new Date('2026-12-02T04:30:00Z'),
+      window: { from: new Date('2026-12-01T04:00:00Z'), to: new Date('2026-12-02T04:30:00Z') },
+      timeZone: 'Europe/Kyiv',
+      language
+    }).blocks[0]?.lines ?? []
+
+  it('writes the date, the weekday and the ends of the window in English, the times in 24 hours', () => {
+    expect(headerIn('en')).toEqual([
+      '<b>News of 2 December</b>',
+      'Wednesday · from 06:00 1 December to 06:30 2 December'
+    ])
+  })
+
+  it('writes them in Ukrainian for a Ukrainian bot', () => {
+    expect(headerIn('uk')).toEqual(['<b>News of 2 грудня</b>', 'Середа · from 06:00 1 грудня to 06:30 2 грудня'])
   })
 })

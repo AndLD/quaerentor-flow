@@ -32,6 +32,7 @@ const ANN = {
   createdAt: new Date(0)
 }
 const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
+const ENGLISH_BOT_ID = '00000000-0000-4000-8000-0000000000b2'
 const KEY = `AIza${'k'.repeat(35)}`
 let now = new Date('2026-12-12T10:00:00Z')
 const clock = { now: () => now }
@@ -59,11 +60,13 @@ describe('the writing stage against the stub of the model', () => {
   let runs: Runs
   let stage: WritingStage
   let posts: PrismaWrittenPostRepository
+  let bots: Bots
+  let nextBotId = BOT_ID
   let records: PrismaFixedItemRecords
 
   /** A run of the bot at the writing stage, whose search found the candidate `link`. */
-  async function searchedRun(link: string): Promise<string> {
-    const started = await runs.runNow(ANN, BOT_ID)
+  async function searchedRun(link: string, botId = BOT_ID): Promise<string> {
+    const started = await runs.runNow(ANN, botId)
     const runId = started.ok ? started.value.id : ''
     await runs.begin(runId, STAGE.Search)
     await runs.recordCandidates(runId, [
@@ -91,13 +94,7 @@ describe('the writing stage against the stub of the model', () => {
     database = createDatabase(test.url)
     await createUser(database, ANN.id, now)
     const queue = new InMemoryJobQueue()
-    const bots = new Bots(
-      new PrismaBotRepository(database),
-      new BotSchedules(queue),
-      clock,
-      () => BOT_ID,
-      largeLimits()
-    )
+    bots = new Bots(new PrismaBotRepository(database), new BotSchedules(queue), clock, () => nextBotId, largeLimits())
     await bots.create(ANN, { name: 'News', configuration: ownerConfiguration })
     runs = new Runs(
       new PrismaRunRepository(database),
@@ -132,6 +129,20 @@ describe('the writing stage against the stub of the model', () => {
     await gemini.stop()
     await database.$disconnect()
     await drop()
+  })
+
+  it('writes the date of the post in English for a bot whose language is English (I-48)', async () => {
+    nextBotId = ENGLISH_BOT_ID
+    await bots.create(ANN, { name: 'English news', configuration: { ...ownerConfiguration, language: 'en' } })
+    // The language check of an English bot is skipped, so its reply is not asked
+    for (const answer of KEPT.slice(0, -1)) gemini.queueReply(GeminiRoute.GenerateContent, geminiAnswer(answer))
+    const runId = await searchedRun('https://example.com/english', ENGLISH_BOT_ID)
+
+    await stage.handle(runId, false)
+
+    const [post] = await new Writings(posts).postsOf(runId)
+    expect(JSON.stringify(post?.blocks)).toMatch(/12 DECEMBER|12 December/)
+    expect(JSON.stringify(post?.blocks)).not.toMatch(/грудня|ГРУДНЯ/)
   })
 
   it("keeps the run's story and the post of its destination, and a later run does not take the same link again", async () => {
