@@ -429,7 +429,9 @@ describe('the feed addresses that are not HTTPS', () => {
           searchesPerRun: 1,
           edition: { hl: 'uk', gl: 'UA', ceid: 'UA:uk' },
           url: 'http://news.example/rss'
-        }
+        },
+        // A search by a service has no address of a feed
+        { id: 'tavily', kind: 'tavily', enabled: true, maxCandidates: 10, searchesPerRun: 1 }
       ]
     })
 
