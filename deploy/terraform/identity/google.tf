@@ -19,11 +19,14 @@ resource "aws_cognito_identity_provider" "google" {
     authorize_scopes = "openid email profile"
   }
 
-  # The id at Google is the federated user's name; the trigger links by the email only when Google has verified it
+  # The id at Google is the federated user's name. Cognito writes the mapped attributes at every sign-in with Google, to a linked account
+  # too, so Google's email and whether Google has verified it never go to `email` and `email_verified`, which the sign-in and the reset of
+  # the password use (I-45). They go to two attributes that nothing else here uses: `name`, which the pool can be searched by, as it cannot
+  # by a custom one, and `nickname`. The trigger (pre-sign-up) and the API (google-user.ts) read them there.
   attribute_mapping = {
-    username       = "sub"
-    email          = "email"
-    email_verified = "email_verified"
+    username = "sub"
+    name     = "email"
+    nickname = "email_verified"
   }
 }
 

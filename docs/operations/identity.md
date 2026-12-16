@@ -153,7 +153,12 @@ It passed when all four work; tell the agent of the flow, who records it in [the
 
 ## 7. The sign-in with Google
 
-> **Not yet.** Wait until [I-45](../development-plan/issues/I-45.md) is merged: until then a sign-in with Google can put an old email back on an account, and a password reset would go to it.
+> **Apply before you use it.** Google goes on only by a plan of a commit that has [I-45](../development-plan/issues/archived/I-45.md): with the mapping before it, a sign-in with
+> Google could put an old email back on an account, and a password reset would go to it. Nothing of Google is in a real pool yet, so the one apply of step 3 below brings
+> Google with the right mapping; until then keep `COGNITO_DOMAIN` out of the API's environment.
+
+What Google says of its email goes to the pool's attributes `name` and `nickname`, which neither the sign-in nor the reset uses; an account's own `email` is never written by a
+sign-in with Google.
 
 The service works without it: with no Google client the plan makes no provider and no domain, and the account pages show no Google button
 ([task 12.12](../development-plan/phases/phase-12-accounts-and-cabinet/12.12.md)). To turn it on, once per environment:
@@ -179,9 +184,10 @@ The service works without it: with no Google client the plan makes no provider a
    terraform plan -var environment=development -var google_client_id=<the client id> -var site_url=http://localhost:8080 -out development.tfplan
    ```
 
-   Read the plan. It adds the Google provider and the pool's domain, and changes the pool (its pre-sign-up trigger) and its client (the sign-in
-   through the pool's pages) **in place**: it must say `0 to destroy`, and nothing `must be replaced`. A replaced pool deletes every account; stop and ask.
-   Then apply exactly what you read, as in step 3.
+   Read the plan. For the pool of development as it was applied on 2026-12-16 it says **2 to add, 2 to change, 0 to destroy**: it adds the Google provider and the pool's
+   domain, and changes the client (the sign-in through the pool's pages) and the pre-sign-up function (its code) **in place**. The pool itself is not in the plan, the
+   provider's `attribute_mapping` has `name`, `nickname` and `username` and **no `email`**, and nothing `must be replaced`. A replaced pool deletes every account; stop and ask.
+   Then apply exactly what you read, as in step 3. Without the Google variables the plan says `0 to add, 1 to change, 0 to destroy`: the function's code.
 4. Add the two new values to the API's environment, as in step 4, and start the service again:
 
    ```bash
@@ -190,12 +196,14 @@ The service works without it: with no Google client the plan makes no provider a
 
 5. The check, once: on <http://localhost:8080/uk/sign-in> choose "Продовжити з Google" with the Google account of the email you signed up with in step 6.
    The first time Google may ask you to choose the account twice (the pool links it into your account on the first). You land in your cabinet, with
-   the same bots and settings; the settings' changes work too. Tell the agent of the flow, who records it in
+   the same bots and settings; the settings' changes work too. Then change your email in the settings to another one you read, sign out, and choose
+   "Продовжити з Google" with the same Google account: you land in the same account, and the settings still show the **new** email. Tell the agent of the flow, who records it in
    [the log of 12.12](../development-plan/phases/phase-12-accounts-and-cabinet/12.12.log.md).
 
 | What you see | Why |
 | ------------ | --- |
 | "Вхід через Google не вдався" | the API logs why (`docker compose -f deploy/service/compose.yaml logs api`): a redirect URI of the client that is not step 2's, a `SITE_URL` that is not the address you opened, or an email that Google has not verified |
+| The API's log says that `email` is required | the pool requires an email of every user, which this one does not by its code: stop and tell the agent, who has to map it another way ([I-45](../development-plan/issues/archived/I-45.log.md)) |
 | Google answers `redirect_uri_mismatch` | the redirect URI of step 2 is not the pool's |
 | A sign-up with a password says the email has an account | a Google account holds that email: sign in with Google |
 

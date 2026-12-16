@@ -26,7 +26,8 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
   - a user who signed up with Google **adds a password** there, and the account, its bots and its settings stay the same;
   - **unlinking Google** needs a password on the account. The service refuses a sign-in with Google from then on and says to use the password;
     the identity provider keeps the link itself until the account is deleted, so **linking Google again** is one sign-in with Google from the
-    security page. Only the Google account with the same email can be linked.
+    security page. Only the Google account with the same email can be linked;
+  - an email changed in the settings stays the account's email whatever the linked Google account has: a sign-in with Google never changes it.
 - **Multi-factor sign-in** is an option of every user, and is required of anyone who holds a [role](./administration.md#admins-roles-and-permissions):
   the sign-in with the password then asks for a code of an authenticator app. A sign-in with Google does not ask for it. Turning it on and off
   asks for the password.
