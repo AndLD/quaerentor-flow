@@ -5,7 +5,7 @@
 **Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 The public face of the service, in Ukrainian and English: what the landing page says is Q17, the social project's page Q18, the legal pages Q22,
-the donation service Q23 and the maintenance mode Q24. Payments come in `0.3.0` (phase 17), so the plans and the checkout are stub pages here. Release: `0.2.0-dev.5` ([releases](../../releases.md)).
+the donation service Q23 and the maintenance mode Q24. Payments come in `0.3.0` (phase 17), so the plans and the checkout are stub pages here. Releases: `0.2.3`, and `0.2.4` (14.6, 14.10, 14.11) ([releases](../../releases.md)).
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |

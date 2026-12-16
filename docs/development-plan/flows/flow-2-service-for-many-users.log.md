@@ -756,3 +756,14 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-17 00:29 — stop: usage
 - **Digest:** done: steps 8d to 9, phase 12, `0.2.0-dev.3`; 45 SP took 25% of the week (0.56% a point). 5-hour 84%, weekly 75%: about 26 points fit before the stop at 90%
 - **Next step:** step 10 (`13.1`, 5 SP, Opus 5.5 at high effort) after the reset of 2026-12-16T23:20:00Z (01:20 Kyiv time); the app starts a session only on a turn of the owner
+
+### 2026-12-17 01:01 — decision D3: `0.2.0` is the core, the rest goes to `0.2.1` to `0.2.4`
+- **Why:** the owner wants to test the core functions by hand sooner; 119 SP were left before `0.2.0`
+- **Options:** hosting alone (17 SP); the core: hosting and the first admin pages (38 SP); hosting and the whole admin area (65 SP)
+- **Choice:** the core, 40 SP with the added task and the cuts, hosting first: steps 10 to 16 are rewritten, and the new flow 6 delivers the move of the owner's channel (`0.2.1`), the notifications (`0.2.2`), the website (`0.2.3`) and the rest of the admin area (`0.2.4`). Flow 3 waits for flow 6 · **Decided by:** owner
+- **Accepted by the owner with it:** no audit log before `0.2.1`, though the specification asks for one of every admin action; the sign-up closed to the public until the legal pages of `0.2.3`
+- **Added:** 13.14 (the default schedule and limits) and 15.6 (a notice to every user), which the specification has and no task had; 13.15 (why the admin area is closed, 1 SP); several roles of one user said and tested in 13.1 and 13.2
+- **Kept, not dropped:** 14.7, the stub pages of the plans, is in `0.2.3`; the orchestrator suggested dropping it and the owner has not said so
+
+### 2026-12-17 01:01 — running
+- **Session:** the same orchestrator, seamless · **Steps:** 10 and on · **Usage:** 5-hour 90% (resets 2026-12-16T23:20:00Z) · weekly 75% (resets 2026-12-22T07:00:00Z); orchestrator context 36%
