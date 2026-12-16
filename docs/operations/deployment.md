@@ -8,7 +8,7 @@ first: you need the tokens, the channel names, the admin chat id and the API key
 
 **Status:** `0.1.0` runs on the VM from `develop` until its merge into `main`, which is the first deployment of the workflow Deploy (section 7); this guide is [phase 7](../development-plan/phases/phase-7-hosting/README.md) of the plan, part of release `0.1.0`.
 
-**The service for many users** (release `0.2.0`) is hosted by [design record 0006](../development-plan/cross-cutting/decisions/0006-hosting-edge-and-tls.md): Caddy, the web app, the API, the runner and Redis 8 in containers on an Ampere VM of the free tier per environment (two AMD micro VMs the fallback), the database on Neon, the files in Oracle's Object Storage, the cloud resources made by Terraform. Its sections join this guide as phase 16 builds them; until then this guide is the first version's.
+**The service for many users** (release `0.2.0`) is hosted by [design record 0006](../development-plan/cross-cutting/decisions/0006-hosting-edge-and-tls.md): Caddy, the web app, the API, the runner and Redis 8 in containers on an Ampere VM of the free tier per environment (two AMD micro VMs the fallback), the database on Neon, the files in Oracle's Object Storage, the cloud resources made by Terraform. Its servers have [a guide of their own](./hosting.md); the rest joins as phase 16 builds it, and this guide is the first version's.
 
 **The runner's jobs at once** (the service). Each stage of a run has its own number, `RUNNER_RUNS_CONCURRENCY`, `RUNNER_SEARCH_CONCURRENCY`, `RUNNER_WRITING_CONCURRENCY` and `RUNNER_PUBLISHING_CONCURRENCY` (4 each, 1 to 16), so that a slow answer holds one job and not every bot's runs. The default fits the runner's 512 MB and its store's pool of 10 connections; raise a number only with the memory and the connections to carry it. A runner group has one runner: the order of one run's publishing jobs and of one chat's posts, and the pause between Google News requests, hold inside that process.
 
@@ -20,7 +20,7 @@ The files this guide uses are in [`deploy/`](../../deploy): `news-bot.container`
 
 1. In the Oracle Cloud console create an instance in your **home region** with an **Always Free** shape:
    - `VM.Standard.E2.1.Micro` (AMD, x86-64, 1 GB): the shape news-bot runs on (the owner's choice of 2026-12-03, as `eu-milan-1` had no Arm capacity). It is enough for the process under Podman; building the image there is slow and needs the 2 GB swap file that `prepare-vm.sh` creates (section 2); or
-   - `VM.Standard.A1.Flex` (Ampere, ARM): 1 OCPU and 6 GB are plenty (the free tier allows up to 4 OCPU and 24 GB in all), when the region has the capacity.
+   - `VM.Standard.A1.Flex` (Ampere, ARM): 1 OCPU and 6 GB are plenty (the free tier allows up to 2 OCPU and 12 GB in all), when the region has the capacity.
    Image: Ubuntu 24.04 (Canonical). Both architectures are fine: the image is built on the VM itself.
 2. Give it your SSH public key, and keep the default network: only port 22 needs to be open in the security list.
 3. Note the public IP of the instance. It is the address you let into MongoDB (step 4); make it a **reserved public IP** (Networking → Reserved public IPs →

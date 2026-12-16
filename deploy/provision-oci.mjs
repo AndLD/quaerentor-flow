@@ -11,7 +11,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-/** Always Free limits per shape (the free tier allows up to 4 OCPU and 24 GB of Ampere in all, and one micro instance at a fixed size). */
+/** Always Free limits per shape (Ampere as it was when 0.1.0 was made, 4 OCPU and 24 GB in all, now 2 and 12; and two micro instances of a fixed size). */
 export const FREE_SHAPES = {
   'VM.Standard.A1.Flex': { flexible: true, maxOcpus: 4, maxMemoryGb: 24 },
   'VM.Standard.E2.1.Micro': { flexible: false }
