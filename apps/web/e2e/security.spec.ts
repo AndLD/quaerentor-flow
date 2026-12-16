@@ -100,7 +100,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await expect(page).toHaveURL(new RegExp(`/${language}/sign-in`))
       await expect(page.getByRole('main').getByRole('alert')).toContainText(security.googleOff)
       await signInWithPassword(page, email)
-      await expect(page).toHaveURL(`/${language}/app`)
+      await expect(page).toHaveURL(`/${language}/app/welcome`)
 
       await openSecurity(page)
       await methods.getByRole('link', { name: security.linkGoogle }).click()
