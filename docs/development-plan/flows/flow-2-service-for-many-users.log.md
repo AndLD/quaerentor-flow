@@ -767,3 +767,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-17 01:01 — running
 - **Session:** the same orchestrator, seamless · **Steps:** 10 and on · **Usage:** 5-hour 90% (resets 2026-12-16T23:20:00Z) · weekly 75% (resets 2026-12-22T07:00:00Z); orchestrator context 36%
+
+### 2026-12-17 01:01 — step 10 started
+- **Executor:** session · **Worker:** local_4a202716-6a34-4317-a494-3dacd11a2bc5 · **Account:** account 1 · **Model:** Opus 5.5 at high effort · **Permissions:** auto · **Estimate:** 3 SP, 1.8%; cold start; a fresh worker. The gate says WAIT, so the worker waits for the reset of 2026-12-16T23:20:00Z before it begins; it makes nothing in a cloud
+- **Usage before:** 5-hour 90% (resets 2026-12-16T23:20:00Z) · weekly 75% (resets 2026-12-22T07:00:00Z)
