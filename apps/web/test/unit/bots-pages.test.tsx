@@ -1,5 +1,6 @@
 import type { Account, Run, Usage } from '@quaerentor/contracts'
 import { screen, within } from '@testing-library/react'
+import ChannelsPage from '../../src/app/[locale]/app/bots/[botId]/channels/page'
 import BotPage from '../../src/app/[locale]/app/bots/[botId]/page'
 import PostTemplatePage from '../../src/app/[locale]/app/bots/[botId]/post/page'
 import SchedulePage from '../../src/app/[locale]/app/bots/[botId]/schedule/page'
@@ -136,6 +137,8 @@ describe("a bot's page", () => {
 
 describe("the editors of a bot's configuration", () => {
   it.each([
+    ['en', ChannelsPage, 'channels', 'Its channels', 'Back to News'],
+    ['uk', ChannelsPage, 'channels', 'Його канали', 'Назад до «News»'],
     ['en', SearchCriteriaPage, 'search', 'What it looks for', 'Back to News'],
     ['uk', SearchCriteriaPage, 'search', 'Що він шукає', 'Назад до «News»'],
     ['en', PostTemplatePage, 'post', 'How its posts look', 'Back to News'],
@@ -157,7 +160,7 @@ describe("the editors of a bot's configuration", () => {
     }
   )
 
-  it.each([SearchCriteriaPage, PostTemplatePage, SchedulePage])(
+  it.each([ChannelsPage, SearchCriteriaPage, PostTemplatePage, SchedulePage])(
     'are not found for a bot the visitor has not',
     async (Page) => {
       mockSetup.mockResolvedValue(null)

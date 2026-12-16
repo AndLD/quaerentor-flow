@@ -239,7 +239,7 @@ describe('the bots under the limits of a plan', () => {
         bots,
         new MemoryTokens(),
         null,
-        { isAccepted: () => Promise.resolve(true) },
+        { refusalOf: () => Promise.resolve(null) },
         { now: () => at }
       )
     )

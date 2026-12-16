@@ -158,7 +158,7 @@ describe("a bot's schedule in the queue", () => {
     const { bots } = await oneBot()
     const controller = new BotsController(
       bots,
-      new DestinationTokens(bots, new MemoryTokens(), null, { isAccepted: () => Promise.resolve(true) }, clock)
+      new DestinationTokens(bots, new MemoryTokens(), null, { refusalOf: () => Promise.resolve(null) }, clock)
     )
 
     expect(await controller.pause(ANN, BOT_ID)).toMatchObject({ state: 'paused', pauseReason: 'user' })

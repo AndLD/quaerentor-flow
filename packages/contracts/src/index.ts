@@ -98,6 +98,8 @@ export {
   createBotSchema,
   deletedSchema,
   updateBotSchema,
+  addDestinationSchema,
+  type AddDestination,
   type Bot,
   type BotList,
   type BotName,
