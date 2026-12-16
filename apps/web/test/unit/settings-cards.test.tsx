@@ -26,6 +26,8 @@ const ann = {
   timeZone: 'Europe/Kyiv',
   access: 'active',
   eraseAt: null,
+  onboardingDone: true,
+  tourDone: true,
   createdAt: '2026-12-12T10:00:00.000Z'
 }
 

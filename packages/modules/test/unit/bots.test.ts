@@ -65,6 +65,8 @@ const ANN = {
   timeZone: 'Europe/London',
   access: 'active' as const,
   googleOff: false,
+  onboardingDone: false,
+  tourDone: false,
   eraseAt: null,
   createdAt: new Date(0)
 }

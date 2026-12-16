@@ -125,6 +125,22 @@ describe('the profile and the settings through the API', () => {
     ])
   })
 
+  it('keeps that the onboarding and the tour are behind the person, for every device of theirs', async () => {
+    const { cookie } = await person('guides@example.com')
+    expect(accountOf(await call('GET', '/account', cookie))).toMatchObject({ onboardingDone: false, tourDone: false })
+
+    expect(accountOf(await call('PATCH', '/account', cookie, { onboardingDone: true }))).toMatchObject({
+      onboardingDone: true,
+      tourDone: false
+    })
+    await call('PATCH', '/account', cookie, { tourDone: true })
+    expect(accountOf(await call('PATCH', '/account', cookie, { tourDone: false }))).toMatchObject({
+      onboardingDone: true,
+      tourDone: false
+    })
+    expect((await call('PATCH', '/account', cookie, { tourDone: 'yes' })).status).toBe(400)
+  })
+
   it('sets a name, trimmed, and clears it with an empty one, and sets a time zone, and refuses what is none', async () => {
     const { cookie } = await person('name@example.com')
 

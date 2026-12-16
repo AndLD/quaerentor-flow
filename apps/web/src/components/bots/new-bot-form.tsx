@@ -8,6 +8,7 @@ import { FormFailure } from '@/components/account/form-failure'
 import { SubmitButton } from '@/components/account/submit-button'
 import { TextField } from '@/components/account/text-field'
 import { SettingsCard } from '@/components/settings/settings-card'
+import { Button } from '@/components/ui/button'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { newBotOf } from '@/lib/bots/new-bot'
@@ -23,18 +24,44 @@ const newBotFormSchema = z.object({
   topic: z.string().trim().min(1).max(TOPIC_MAX)
 })
 
+/** A topic to start from: what it fills the two fields with. */
+export interface TopicExample {
+  readonly id: string
+  readonly label: string
+  readonly name: string
+  readonly topic: string
+}
+
+interface NewBotFormProps {
+  language: string
+  botLimit: number
+  /** Topics the user may start from, under their label (the onboarding, task 12.10). */
+  examples?: readonly TopicExample[]
+  examplesLabel?: string
+  /** Where to go with the new bot; its own page when nothing else is asked. */
+  onCreated?: (botId: string) => void
+}
+
 /** The form of a new bot: a name and what it follows; the rest is the default setup, which the bot's own pages change. */
-export function NewBotForm({ language, botLimit }: { language: string; botLimit: number }): JSX.Element {
+export function NewBotForm({
+  language,
+  botLimit,
+  examples = [],
+  examplesLabel,
+  onCreated
+}: NewBotFormProps): JSX.Element {
   const t = useTranslations('Bots')
   const router = useRouter()
   const [api] = useState(() => createApiClient())
   const [limited, setLimited] = useState(false)
+  const [example, setExample] = useState<TopicExample>()
 
   const form = useApiForm({
     schema: newBotFormSchema,
     send: (body) => api.POST('/bots', { body: newBotOf(body, language) }),
     onSuccess: (_body, bot) => {
-      router.push(`/app/bots/${bot.id}`)
+      if (onCreated === undefined) router.push(`/app/bots/${bot.id}`)
+      else onCreated(bot.id)
     },
     onRefused: (failure) => {
       if (failure !== API_ERROR_CODE.BotLimit) return false
@@ -53,13 +80,39 @@ export function NewBotForm({ language, botLimit }: { language: string; botLimit:
         }}
         className="grid gap-4"
       >
+        {examples.length > 0 && (
+          <fieldset className="grid gap-2">
+            <legend className="mb-2 text-sm font-medium">{examplesLabel}</legend>
+            <div className="flex flex-wrap gap-2">
+              {examples.map((each) => (
+                <Button
+                  key={each.id}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  aria-pressed={example?.id === each.id}
+                  className="aria-pressed:border-primary aria-pressed:bg-accent"
+                  onClick={() => {
+                    setExample(each)
+                  }}
+                >
+                  {each.label}
+                </Button>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <TextField
+          key={`name-${example?.id ?? ''}`}
+          defaultValue={example?.name}
           name="name"
           label={t('new.name')}
           maxLength={NAME_MAX}
           error={form.invalid.includes('name') ? t('nameError') : undefined}
         />
         <TextField
+          key={`topic-${example?.id ?? ''}`}
+          defaultValue={example?.topic}
           name="topic"
           label={t('new.topic')}
           hint={t('new.topicHint')}

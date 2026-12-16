@@ -268,7 +268,7 @@ for (const language of LANGUAGES) {
     test('fits the screen with every card', async ({ page }) => {
       await openSettings(page, language)
 
-      await expect(page.getByRole('region')).toHaveCount(5)
+      await expect(page.getByRole('region')).toHaveCount(6)
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       expect(overflow).toBeLessThanOrEqual(0)
     })

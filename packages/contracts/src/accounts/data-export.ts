@@ -124,6 +124,9 @@ export const dataExportSchema = z.object({
     hasAvatar: z.boolean(),
     language: z.string(),
     timeZone: z.string(),
+    /** Whether the onboarding and the tour of the cabinet are behind the user. */
+    onboardingDone: z.boolean(),
+    tourDone: z.boolean(),
     plan: z.string(),
     access: z.string(),
     createdAt: time,
