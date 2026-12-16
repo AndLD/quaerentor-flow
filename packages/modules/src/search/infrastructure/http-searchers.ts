@@ -9,7 +9,7 @@ import { GoogleNewsSearcher } from './google-news/google-news-searcher.js'
 import { RssFeedsSearcher } from './rss/rss-feeds-searcher.js'
 import { TavilyNewsSearcher } from './tavily/tavily-news-searcher.js'
 
-/** The searches of 0.1.0's adapters, for a bot's sources: Tavily with its user's key, Google News' feed, and the bot's feeds. */
+/** The searches of 0.1.0's adapters, for a bot's sources: Tavily with its user's key, Google News' feed, and the bot's feeds (both read by `feeds`). */
 export class HttpSearchers implements SearcherFactory {
   constructor(
     private readonly tavilyApiUrl: string,
@@ -36,6 +36,7 @@ export class HttpSearchers implements SearcherFactory {
       case SourceKind.GoogleNewsRss:
         return new GoogleNewsSearcher({
           url: settings.url,
+          reader: this.feeds,
           edition: settings.edition,
           requestSpacingMs: settings.requestSpacingMs
         })
