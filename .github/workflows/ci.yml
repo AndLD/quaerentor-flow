@@ -105,7 +105,7 @@ jobs:
         tool: [terraform, tofu]
     defaults:
       run:
-        working-directory: deploy/terraform/identity
+        working-directory: deploy/terraform
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
@@ -119,9 +119,14 @@ jobs:
           tofu_version: 1.13.11
           tofu_wrapper: false
       - run: ${{ matrix.tool }} fmt -check -recursive -diff
-      - run: ${{ matrix.tool }} init -backend=false -input=false
-      - run: ${{ matrix.tool }} validate
-      - run: ${{ matrix.tool }} test
+      - name: Check and test each part (identity, hosting)
+        run: |
+          for part in */; do
+            echo "== $part"
+            ${{ matrix.tool }} -chdir="$part" init -backend=false -input=false
+            ${{ matrix.tool }} -chdir="$part" validate
+            ${{ matrix.tool }} -chdir="$part" test
+          done
 
   bot:
     # The tests of packages/bot with the coverage gate (Jest's threshold, from the profile file). The node-ts layout names a job and its shard after the

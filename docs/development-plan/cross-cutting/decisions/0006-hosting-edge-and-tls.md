@@ -82,6 +82,8 @@ Oracle's Always Free compute exists only in the account's **home region**, `eu-m
 
 - Production's shape is tried in this order: **3 OCPU and 18 GB** (its share), then 4 GB, then 2 GB; development's 1 OCPU and 6 GB. With 2 GB the
   limits above hold about 50 users, as the owner expects; with more, the runner's limit and its concurrency grow first.
+- **Since 2026-12-17:** Oracle gives 2 OCPU and 12 GB of Ampere free in all, half of what this record counted on, so the code of [16.1](../../phases/phase-16-service-hosting/16.1.log.md) refuses more and makes 1 OCPU and 6 GB for each environment;
+  the split is the owner's to confirm.
 - Without Ampere capacity each environment runs on two AMD micro VMs, with the limits of [T17's fallback](#t17-production-and-development-without-ampere-capacity).
 - The images are built in CI for **both `arm64` and `amd64`** (the Ampere and the AMD shapes), pushed to GitHub's container registry, and
   pulled by digest; nothing is built on a VM.
