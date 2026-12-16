@@ -37,17 +37,19 @@ model User {
 
 /// A signed-in browser (record 0005): its cookie by the digest, the identity provider's tokens encrypted (record 0008).
 model Session {
-  id           String   @id @db.Uuid
-  secretDigest String   @unique @map("secret_digest")
-  userId       String   @map("user_id") @db.Uuid
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                String    @id @db.Uuid
+  secretDigest      String    @unique @map("secret_digest")
+  userId            String    @map("user_id") @db.Uuid
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// What the browser said of itself when it signed in
-  device       String
-  accessToken  String   @map("access_token")
-  refreshToken String   @map("refresh_token")
-  createdAt    DateTime @map("created_at") @db.Timestamptz(3)
-  lastUsedAt   DateTime @map("last_used_at") @db.Timestamptz(3)
-  expiresAt    DateTime @map("expires_at") @db.Timestamptz(3)
+  device            String
+  accessToken       String    @map("access_token")
+  refreshToken      String    @map("refresh_token")
+  createdAt         DateTime  @map("created_at") @db.Timestamptz(3)
+  lastUsedAt        DateTime  @map("last_used_at") @db.Timestamptz(3)
+  expiresAt         DateTime  @map("expires_at") @db.Timestamptz(3)
+  /// When the user last signed in with Google again in this session, to confirm who they are (I-46); none for most
+  googleConfirmedAt DateTime? @map("google_confirmed_at") @db.Timestamptz(3)
 
   @@index([userId])
   @@map("sessions")

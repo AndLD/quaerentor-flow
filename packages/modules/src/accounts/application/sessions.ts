@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { SecretRefused, type Clock, type SecretCipher, type SecretPlace } from '@quaerentor/kernel'
-import { deviceName, isLastUseStale, sessionEnd } from '../domain/session.js'
+import { deviceName, isFreshSignIn, isLastUseStale, sessionEnd } from '../domain/session.js'
 import type { User } from '../domain/user.js'
 import type { AccessTokenVerifier } from './access-token-verifier.js'
 import type { AccessTokens, EndedSessions, SessionEnding } from './access-tokens.js'
@@ -147,7 +147,8 @@ export class Sessions implements AccessTokens, SessionEnding {
       refreshToken: this.seal(id, 'refresh_token', tokens.refreshToken),
       createdAt: now,
       lastUsedAt: now,
-      expiresAt
+      expiresAt,
+      googleConfirmedAt: null
     })
     return { secret, expiresAt, user }
   }
@@ -164,6 +165,23 @@ export class Sessions implements AccessTokens, SessionEnding {
     }
     if (isLastUseStale(session.lastUsedAt, now)) await this.sessions.touch(session.id, { lastUsedAt: now })
     return user
+  }
+
+  /**
+   * Keeps in a request's session that its user has signed in with Google again at this time (I-46). Whether it is kept: an old sign-in, such
+   * as one the provider's own cookie repeats, confirms nothing.
+   */
+  async confirm(secret: string | undefined, signedInAt: Date): Promise<boolean> {
+    const found = await this.find(secret)
+    if (found === null || !isFreshSignIn(signedInAt, this.clock.now())) return false
+    await this.sessions.touch(found.session.id, { googleConfirmedAt: signedInAt })
+    return true
+  }
+
+  /** Whether the user of a request's session has signed in with Google again in it a few minutes ago at most. */
+  async isConfirmed(secret: string | undefined): Promise<boolean> {
+    const confirmedAt = (await this.find(secret))?.session.googleConfirmedAt ?? null
+    return confirmedAt !== null && isFreshSignIn(confirmedAt, this.clock.now())
   }
 
   /** The access token of a request's session, which the guard has refreshed already; nothing when the session is not there or its token does not open. */

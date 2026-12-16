@@ -65,6 +65,11 @@ const ANSWER_OF: Readonly<Record<IdentityRefusal, { status: HttpStatus; code: Ap
     code: API_ERROR_CODE.LastSignInMethod,
     message: 'The only way the account is signed in stays on'
   },
+  [IDENTITY_REFUSAL.GoogleConfirmationNeeded]: {
+    status: HttpStatus.FORBIDDEN,
+    code: API_ERROR_CODE.GoogleConfirmationNeeded,
+    message: 'A new sign-in with Google is needed first'
+  },
   // The sign-in with Google ends on a page, which tells it by a notice of its own
   [IDENTITY_REFUSAL.GoogleUnlinked]: {
     status: HttpStatus.UNAUTHORIZED,

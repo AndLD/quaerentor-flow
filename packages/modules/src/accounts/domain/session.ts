@@ -12,6 +12,13 @@ const LAST_USED_STEP_MS = 5 * 60 * 1000
 /** The longest name of a device that is kept: it is what the browser says of itself. */
 const LONGEST_DEVICE = 300
 
+/** How old a new sign-in with Google may be for what the session alone must not do (I-46): the time to choose a password, and no more. */
+const CONFIRMATION_MS = 5 * 60 * 1000
+
+/** Whether a sign-in made at this time still confirms who is at the session. */
+export const isFreshSignIn = (signedInAt: Date, now: Date): boolean =>
+  now.getTime() - signedInAt.getTime() <= CONFIRMATION_MS
+
 export const sessionEnd = (start: Date): Date => new Date(start.getTime() + SESSION_DAYS * DAY_MS)
 
 export const isLastUseStale = (lastUsedAt: Date, now: Date): boolean =>

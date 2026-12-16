@@ -77,6 +77,8 @@ export const IDENTITY_REFUSAL = {
   PasswordExists: 'password_exists',
   /** The only way an account is signed in, which is never turned off. */
   LastSignInMethod: 'last_sign_in_method',
+  /** The change needs a new sign-in with Google, which this session does not have. */
+  GoogleConfirmationNeeded: 'google_confirmation_needed',
   /** A sign-in with Google of an account that has Google turned off. */
   GoogleUnlinked: 'google_unlinked'
 } as const

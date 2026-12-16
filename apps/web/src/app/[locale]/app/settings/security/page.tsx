@@ -29,7 +29,12 @@ export default async function SecurityPage({
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <SecurityTitle />
-      <MethodsCard password={ways.password} google={ways.google} notice={linkNoticeOf(notice)} />
+      <MethodsCard
+        password={ways.password}
+        passwordAllowed={ways.passwordAllowed}
+        google={ways.google}
+        notice={linkNoticeOf(notice)}
+      />
       <AuthenticatorCard email={account.email} on={ways.authenticator} password={ways.password} />
       <SessionsCard sessions={sessions} timeZone={timeZoneName(account.timeZone)} />
     </div>

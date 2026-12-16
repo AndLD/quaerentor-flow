@@ -21,6 +21,11 @@ export const activeSessionsSchema = z.object({ sessions: z.array(activeSessionSc
 export const accountSecuritySchema = z.object({
   /** Whether the account has a password; one made with Google has none until it adds one. */
   password: z.boolean(),
+  /**
+   * Whether this session may add a first password now: its user has signed in with the same Google account again in it, a few minutes ago at
+   * most (I-46). The session alone is never enough.
+   */
+  passwordAllowed: z.boolean(),
   google: z.object({
     /** Whether this environment signs in with Google at all. */
     available: z.boolean(),

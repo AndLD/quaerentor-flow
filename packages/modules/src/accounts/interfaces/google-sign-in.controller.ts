@@ -20,7 +20,7 @@ const FLOW_PATH = '/api/session/google'
 const FLOW_SECONDS = 600
 const FLOW_ATTRIBUTES = `Path=${FLOW_PATH}; HttpOnly; Secure; SameSite=Lax`
 
-/** The page that a linking begins on and goes back to. */
+/** The page that a linking or a confirmation begins on and goes back to. */
 const SECURITY_PAGE = '/app/settings/security'
 
 /** The cabinet, where a sign-in goes when it was not on its way to another page. */
@@ -46,6 +46,11 @@ const startQuery = z.object({
   link: z
     .literal('true')
     .transform(() => true)
+    .catch(false),
+  /** Confirms who is at the session, for a first password, in place of signing in (I-46). */
+  confirm: z
+    .literal('true')
+    .transform(() => true)
     .catch(false)
 })
 
@@ -58,7 +63,8 @@ const flowSchema = z.object({
   retried: z.boolean(),
   /** Whether it was begun again once, after the Google user that a password replaced, or that stood in the way of a linking, was deleted. */
   cleared: z.boolean().default(false),
-  link: z.boolean().default(false)
+  link: z.boolean().default(false),
+  confirm: z.boolean().default(false)
 })
 
 type Flow = z.infer<typeof flowSchema>
@@ -93,10 +99,16 @@ function flowOf(request: CookieRequest): Flow | null {
   }
 }
 
-/** The page that tells what came of a sign-in without a session, or of a linking. */
-const pageOf = (flow: Pick<Flow, 'locale' | 'link'> | null, notice: GoogleNotice): Redirection => ({
-  url: `/${flow?.locale ?? BOT_LANGUAGE.Ukrainian}${flow?.link === true ? SECURITY_PAGE : '/sign-in'}?notice=${notice}`
+/** The page that tells what came of a sign-in without a session, or of a linking or a confirmation. */
+const pageOf = (flow: Flow | null, notice: GoogleNotice): Redirection => ({
+  url: `/${flow?.locale ?? BOT_LANGUAGE.Ukrainian}${flow?.link === true || flow?.confirm === true ? SECURITY_PAGE : '/sign-in'}?notice=${notice}`
 })
+
+/** What the page tells when nothing came of it. */
+const failureOf = (flow: Flow | null): GoogleNotice => {
+  if (flow?.confirm === true) return GOOGLE_NOTICE.ConfirmFailed
+  return flow?.link === true ? GOOGLE_NOTICE.LinkFailed : GOOGLE_NOTICE.Failed
+}
 
 /** The sign-in with Google (the routes `getSignInMethods`, `startGoogleSignIn` and `finishGoogleSignIn`), which ends where a password's does. */
 @Controller('session')
@@ -105,7 +117,7 @@ export class GoogleSignInController {
 
   constructor(
     @Inject(GOOGLE_SIGN_IN) private readonly google: GoogleSignIn,
-    @Inject(SESSIONS) private readonly sessions: Pick<Sessions, 'userOf'>
+    @Inject(SESSIONS) private readonly sessions: Pick<Sessions, 'confirm' | 'userOf'>
   ) {}
 
   @Get('methods')
@@ -116,10 +128,10 @@ export class GoogleSignInController {
   @Get('google')
   @Redirect()
   start(@Query() query: unknown, @Res({ passthrough: true }) response: CookiesResponse): Redirection {
-    const { locale, next, link } = startQuery.parse(query ?? {})
+    const { locale, next, link, confirm } = startQuery.parse(query ?? {})
     const started = this.google.start()
     if (started === null) throw new NotFoundException('This environment has no sign-in with Google')
-    const flow = { locale, ...(next !== undefined && { next }), retried: false, cleared: false, link }
+    const flow = { locale, ...(next !== undefined && { next }), retried: false, cleared: false, link, confirm }
     return this.send(started, flow, response)
   }
 
@@ -138,7 +150,7 @@ export class GoogleSignInController {
     }
     const failed = (reason: string): Redirection => {
       this.logger.warn(`A sign-in with Google came back without a session: ${reason}`)
-      return ended(pageOf(flow, flow?.link === true ? GOOGLE_NOTICE.LinkFailed : GOOGLE_NOTICE.Failed))
+      return ended(pageOf(flow, failureOf(flow)))
     }
     if (flow === null) return failed('its cookie is not there')
     if (!answer.success || answer.data.state !== flow.state) return failed('its state is not the one it was sent with')
@@ -149,6 +161,7 @@ export class GoogleSignInController {
       return again ?? failed(`the pool answered ${error ?? 'with no code'}`)
     }
     try {
+      if (flow.confirm) return ended(pageOf(flow, await this.confirm(code, flow, request)))
       if (flow.link) {
         const linking = await this.link(code, flow, request)
         const again =
@@ -176,6 +189,17 @@ export class GoogleSignInController {
       }
       return failed(String(error))
     }
+  }
+
+  /** Confirms the request's session by a new sign-in with the Google account of its user: what the security page tells. */
+  private async confirm(code: string, { codeVerifier }: Flow, request: CookieRequest): Promise<GoogleNotice> {
+    const secret = sessionSecretOf(request)
+    const user = await this.sessions.userOf(secret)
+    if (user === null) throw new Error('no one is signed in to confirm')
+    const signedInAt = await this.google.signedInAgainAt(code, codeVerifier, user)
+    if (signedInAt === null) return GOOGLE_NOTICE.NotConfirmed
+    if (!(await this.sessions.confirm(secret, signedInAt))) throw new Error('the sign-in was not a new one')
+    return GOOGLE_NOTICE.Confirmed
   }
 
   /** Links Google to the account of the request's session, which the browser still has when it comes back. */

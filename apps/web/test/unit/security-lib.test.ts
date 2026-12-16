@@ -48,7 +48,12 @@ describe('the name of a device', () => {
 })
 
 describe('the security of the account, asked of the API on the server', () => {
-  const ways = { password: false, google: { available: true, linked: true }, authenticator: false }
+  const ways = {
+    password: false,
+    passwordAllowed: false,
+    google: { available: true, linked: true },
+    authenticator: false
+  }
   const answering = (answers: Record<string, [number, unknown]>): void => {
     globalThis.fetch = ((input: Request) => {
       const [status, body] = answers[new URL(input.url).pathname] ?? [
