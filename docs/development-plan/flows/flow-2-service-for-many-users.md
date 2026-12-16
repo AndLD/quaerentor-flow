@@ -46,9 +46,9 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 8 | tasks | `12.6`, `12.7` | 7b | — | 10 | 2.5% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ✅ |
 | 8b | tasks | `I-45`, `I-46`, `I-43`, `I-42`, `I-44`, `I-47`, `I-48` | 8 | — | 15 | 3.8% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ✅ |
 | 8c | tasks | `I-50` | 8b | — | 1 | 0.3% | Sonnet 5.5 | ✅ |
-| 8d | tasks | `I-51`, `12.8`, `12.13`, `I-49` | 8c | — | 9 | 2.3% | Sonnet 5.5 at high effort | 🟡 |
+| 8d | tasks | `I-51`, `12.8`, `12.13`, `I-49` | 8c | — | 9 | 2.3% | Sonnet 5.5 at high effort | ✅ |
 | 8e | tasks | `12.9`, `12.11`, `12.19` | 8d | — | 10 | 2.5% | Sonnet 5.5 at high effort | ⬜ |
-| 8f | tasks | `12.14`, `12.15`, `12.10` | 8e | — | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
+| 8f | tasks | `I-52`, `12.14`, `12.15`, `12.10`, `I-53` | 8e | — | 12 | 3% | Sonnet 5.5 at high effort | ⬜ |
 | 9 | cut | `0.2.0-dev.3` | 8f | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 10 | tasks | `13.1` | 9 | — | 5 | 3% | Opus 5.5 at high effort | ⬜ |
 | 10b | tasks | `13.2`, `13.3`, `13.4` | 10 | — | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
@@ -76,7 +76,7 @@ A release takes as many tasks steps as it needs for the sessions to stay short (
 
 The owner's decision of 2026-12-16, from the measured use of steps 1 to 8c: about 74% of it was the conversation read again at every action, 14% was what the models wrote.
 
-- **Sessions of 8 to 15 points.** A step has about ten points and a worker of its own; no worker is continued for the next step. Below that, the cold start and the orchestrator's part (1 to 2 million units a step, where 2.65 million are about 1% of a week) cost more than the shorter conversation saves; above it, the reading again does. A worker that passes about 300,000 tokens of context finishes or pushes the task at hand, writes its log and reports "partial"; a fresh one goes on.
+- **Sessions of 8 to 15 points.** A step has about ten points and a worker of its own; no worker is continued for the next step. Below that, the cold start and the orchestrator's part (1 to 2 million units a step, where 2.65 million are about 1% of a week) cost more than the shorter conversation saves; above it, the reading again does. A worker that passes about 300,000 tokens of context finishes or pushes the task at hand, writes its log and reports "partial"; a fresh one goes on. It reads its context with the app's `get_usage` (`context.tokensUsed`) each time it has opened a pull request and before it starts the next task: the worker of step 8d did not, went to 474,000 tokens, and 13.5 of its 19.5 cost units came after 300,000.
 - **The worker builds its tasks itself.** Sonnet 5.5 at high effort leads and builds the C1 and C2 tasks, with no Opus session above it. Opus 5.5 at high effort builds 13.1, 16.1 and 16.5, each in a step of its own. 15.2 and 14.10 are C3 and go to Sonnet.
 - **A review by Opus** of the changes that touch secrets, sign-in, sessions or permissions, before their merge: one Opus subagent reads only that diff and its tests, and the worker fixes what it finds. Known so far: 12.8, 12.13, 12.14, 13.2, 13.3, 13.11, 15.2, 14.10, 16.2, 16.3; a worker adds one that turns out to touch them.
 - **Waiting for checks** is one background wait per pull request, not repeated looks.
