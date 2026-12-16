@@ -53,7 +53,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 8f | tasks | `I-52`, `12.14`, `12.15`, `12.10` | 8e | — | 11 | 2.8% | Sonnet 5.5 at high effort | ✅ |
 | 8g | tasks | `I-59`, `I-58`, `I-55`, `I-56`, `I-57`, `I-60`, `I-61`, `I-53` | 8f | — | 10 | 2.5% | Sonnet 5.5 at high effort | ✅ |
 | 9 | cut | `0.2.0-dev.3` | 8g | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
-| 10 | tasks | `16.1` | 9 | the owner's confirmations in the clouds | 3 | 1.8% | Opus 5.5 at high effort | 🟡 |
+| 10 | tasks | `16.1` | 9 | the owner's confirmations in the clouds | 3 | 1.8% | Opus 5.5 at high effort | ⏸ |
 | 11 | tasks | `16.2`, `16.3` | 10 | the owner's confirmations in the clouds and the domain | 8 | 2% | Sonnet 5.5 at high effort | ⬜ |
 | 12 | cut | `0.2.0-dev.4` | 11 | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 13 | tasks | `13.1` | 12 | — | 5 | 3% | Opus 5.5 at high effort | ⬜ |
