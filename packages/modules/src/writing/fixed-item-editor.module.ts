@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common'
 import type { Clock } from '@quaerentor/kernel'
+import { AccountsModule } from '../accounts/index.js'
 import { BOTS, type Bots, BotsModule } from '../bots/index.js'
 import { CLOCK } from '../nest/index.js'
 import {
@@ -14,7 +15,7 @@ import { FixedItemTestsController } from './interfaces/fixed-item-tests.controll
 
 /** The API's part of the fixed items: the test of the editor of their requests (12.14). */
 @Module({
-  imports: [BotsModule, DataRequestTestsModule],
+  imports: [AccountsModule, BotsModule, DataRequestTestsModule],
   controllers: [FixedItemTestsController],
   providers: [
     {

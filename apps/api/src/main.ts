@@ -28,6 +28,7 @@ try {
       identity: createIdentity(environment),
       files: createFileStorage(environment),
       clock: systemClock,
+      log: logger,
       // The API holds the public key only: it encrypts a secret and can never open one (record 0008)
       encrypter:
         environment.SECRETS_PUBLIC_KEY === '' ? null : new HybridSecretEncrypter(environment.SECRETS_PUBLIC_KEY),

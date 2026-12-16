@@ -113,6 +113,42 @@ describe("the API's secrets", () => {
     await drop()
   })
 
+  it("keeps a data request's secret header, shows its hint only, and tests a request under the guards", async () => {
+    const configuration = {
+      ...owner,
+      topics: (owner as unknown as { topics: { fixedItems?: { kind: string; requests?: object[] }[] }[] }).topics.map(
+        (topic) => ({
+          ...topic,
+          fixedItems: (topic.fixedItems ?? []).map((item) =>
+            item.kind === 'api'
+              ? { ...item, requests: (item.requests ?? []).map((one) => ({ ...one, secretHeaders: ['X-Key'] })) }
+              : item
+          )
+        })
+      )
+    }
+    const bot = botSchema.parse((await call('POST', '/bots', { name: 'Keyed', configuration })).body)
+    const target = { itemId: 'nbu-rates', requestId: 'usd', header: 'X-Key' }
+
+    const saved = await call('PUT', `/bots/${bot.id}/request-secrets`, { ...target, value: KEY })
+    const listed = await call('GET', `/bots/${bot.id}/request-secrets`)
+    const unnamed = await call('PUT', `/bots/${bot.id}/request-secrets`, { ...target, header: 'X-Other', value: KEY })
+    const tested = await call('POST', `/bots/${bot.id}/fixed-item-tests`, {
+      requests: [{ url: 'https://127.0.0.1/rates' }]
+    })
+    const unknown = await call('POST', '/bots/00000000-0000-4000-8000-000000000000/fixed-item-tests', {
+      requests: [{ url: 'https://example.com/' }]
+    })
+
+    expect(saved.body).toMatchObject({ name: 'nbu-rates/usd/x-key', hint: '…-xyz' })
+    expect(listed.body).toMatchObject({ secrets: [{ name: 'nbu-rates/usd/x-key', hint: '…-xyz' }] })
+    expect([unnamed.status, unknown.status]).toEqual([404, 404])
+    expect(tested.body).toMatchObject({
+      answers: [{ requestId: 'main', problem: { code: 'refused', detail: 'forbidden-address' } }]
+    })
+    expect(`${answers.join()}${lines.join()}`).not.toContain(KEY)
+  })
+
   it("keeps a destination's token checked and encrypted, and no answer and no log line holds it", async () => {
     const bot = botSchema.parse((await call('POST', '/bots', { name: 'News', configuration: owner })).body)
 

@@ -14,6 +14,7 @@ import { OperationsModule } from '@quaerentor/modules/operations'
 import {
   API_KEY_CHECK,
   CLOCK,
+  LOGGER,
   DATABASE,
   JOB_QUEUE,
   RUN_SETTINGS,
@@ -46,7 +47,7 @@ import type { ApiServices } from './services.js'
 export class AppModule {
   /** The services of the process, given to every module (record 0002: the API is the composition root). */
   static register(services: ApiServices): DynamicModule {
-    const { isReady, database, identity, files, clock, encrypter, telegramApiUrl, keyCheck, queue, runSettings } =
+    const { isReady, database, identity, files, clock, log, encrypter, telegramApiUrl, keyCheck, queue, runSettings } =
       services
     const providers = [
       { provide: READINESS, useValue: isReady },
@@ -54,6 +55,7 @@ export class AppModule {
       { provide: IDENTITY, useValue: identity },
       { provide: FILE_STORAGE, useValue: files },
       { provide: CLOCK, useValue: clock },
+      { provide: LOGGER, useValue: log },
       { provide: SECRET_ENCRYPTER, useValue: encrypter },
       { provide: TELEGRAM_API_URL, useValue: telegramApiUrl },
       { provide: API_KEY_CHECK, useValue: keyCheck },

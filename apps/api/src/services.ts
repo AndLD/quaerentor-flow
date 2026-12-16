@@ -1,4 +1,4 @@
-import type { Clock, JobQueue, SecretEncrypter } from '@quaerentor/kernel'
+import type { Clock, JobQueue, Logger, SecretEncrypter } from '@quaerentor/kernel'
 import type { RunSettings } from '@quaerentor/modules/runs'
 import type { ApiKeyCheck, FileStorage, Identity } from '@quaerentor/modules/accounts'
 import type { Database } from '@quaerentor/modules/database'
@@ -13,6 +13,7 @@ export interface ApiServices {
   /** The users' files in the bucket of the environment (record 0006), or a storage that keeps none. */
   readonly files: FileStorage
   readonly clock: Clock
+  readonly log: Logger
   /** The public key's encrypter of the secrets (record 0008), or null when none is configured: saving a secret is refused then. */
   readonly encrypter: SecretEncrypter | null
   /** The address of Telegram's Bot API, which checks a destination's token. */
