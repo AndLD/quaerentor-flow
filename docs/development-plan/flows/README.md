@@ -12,7 +12,7 @@ The table is written from the flow files by `harness plan summary`; edit a flow 
 | Flow | Releases | Mode | Size | Est. usage | Status |
 | ---- | -------- | ---- | ---- | ---------- | ------ |
 | [1 — First version](./flow-1-first-version.md) | `0.1.0-dev.1`, `0.1.0-dev.2`, `0.1.0-dev.3`, `0.1.0-dev.4`, `0.1.0-dev.5`, `0.1.0-dev.6`, `0.1.0-dev.7`, `0.1.0-dev.8`, `0.1.0-dev.9`, `0.1.0-dev.10`, `0.1.0-dev.11`, `0.1.0-dev.12`, `0.1.0-dev.13`, `0.1.0-dev.14`, `0.1.0` | seamless | 259 SP | 71.1% (some steps not estimated) | ✅ |
-| [2 — The service for many users](./flow-2-service-for-many-users.md) | `0.2.0-dev.1`, `0.2.0-dev.2`, `0.2.0-dev.3`, `0.2.0-dev.4`, `0.2.0-dev.5`, `0.2.0` | seamless | 303 SP | 83% | 🟡 |
+| [2 — The service for many users](./flow-2-service-for-many-users.md) | `0.2.0-dev.1`, `0.2.0-dev.2`, `0.2.0-dev.3`, `0.2.0-dev.4`, `0.2.0-dev.5`, `0.2.0` | seamless | 306 SP | 83.7% | 🟡 |
 | [3 — Payments, support and the development environment](./flow-3-payments-support-environments.md) | `0.3.0-dev.1`, `0.3.0-dev.2`, `0.3.0` | seamless | 63 SP | 17.2% | ⬜ |
 | [4 — Referral program](./flow-4-referral-program.md) | `0.4.0` | seamless | 15 SP | 4.2% | ⬜ |
 | [5 — Fixes of the first version](./flow-5-fixes-of-the-first-version.md) | `0.1.1` | seamless | 14 SP | 4% | ✅ |

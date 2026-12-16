@@ -591,3 +591,36 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 14:09 — decision D2: 17 steps in place of 30 for the rest of the flow
 - **Why:** the split of the entry before left steps of about 5 points and did not count the orchestrator's own part of a step, measured at 1.2 to 2.4 million units against 0.1 to 0.3 million for a worker's cold start. Simulated on the sessions of steps 2, 4 and 8, a point costs the least at 8 to 15 points a session
 - **Choice:** steps of about ten points, the three Opus tasks alone, a hand-over at about 300,000 tokens; no task is added, dropped or moved to another release. The next step, 8d, is `I-51`, `12.8`, `12.13`, `I-49` (9 SP) · **Decided by:** owner
+
+### 2026-12-16 15:25 — running
+- **Session:** the orchestrator of the entries before, after the owner's "Continue flow 2" · **Mode:** seamless · **Steps:** 8d and on
+- **Usage:** 5-hour 2% (resets 2026-12-16T18:20:00Z) · weekly 50% (resets 2026-12-22T07:00:00Z)
+- **What the changes should save:** the 144 points left at about 50% of a week (35% to 60%) instead of about 90%. Over 0.45% of the week a point in steps 8d and 8e, the saving is smaller than expected, and the owner is told. Four connectors that the flow does not use (Shopify, Figma, Notion, draw.io) are turned off for the owner's account, at their word
+
+### 2026-12-16 15:25 — step 8d started
+- **Executor:** session · **Worker:** local_c2488cc4-7ac7-4a79-b3ef-5b0a4e5ec3f7 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 9 SP, 2.3% (gate GO); cold start; a fresh worker (`reuse` is `never`)
+- **Usage before:** 5-hour 2% (resets 2026-12-16T18:20:00Z) · weekly 50% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 16:37 — step 8d ended: done
+- **Report:** I-51 (#298), 12.8 (#299), 12.13 (#300), I-49 (#301) merged. An Opus subagent reviewed 12.8 and 12.13: no finding, one hardening done. Checked with stubs only: no real Telegram, provider or cloud. Deviation: 12.13 also fixes the forms' buttons that pushed a phone's page sideways. Filed: I-52, I-53. Its "next step: step 9" is wrong, 8e is next
+- **Usage after:** 5-hour 37% (resets 2026-12-16T18:20:00Z) · weekly 55% (resets 2026-12-22T07:00:00Z) · **Used:** 5-hour +35% against 16.2%, weekly +5% against 2.3%, over twice the estimate; 0.56% of the week a point, over the 0.45% of the entry of 15:25 (the orchestrator's own use is in it); worker context 47% (474,000 tokens, past the hand-over at 300,000)
+
+### 2026-12-16 16:37 — decision D3: the contract of a bot's channels (12.8)
+- **Question:** one new route `POST /bots/{botId}/destinations`, and the `PUT` of the token now also checks the bot's rights in its channel, a change of what it accepts; or the check apart from the save
+- **Own analysis (the report's recommendations were already seen, here and below):** a token that cannot post or delete is of no use to a bot, and the refusal at the save tells the user at once; the API has no consumer but the cabinet before `0.2.0`
+- **Choice:** as built · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 16:37 — decision D2: what is refused at the save (12.8, 12.13, I-49)
+- **Choice:** as built: a group where the bot is no administrator is refused, since it cannot delete old posts there; a key is kept only if its provider answers, one with its quota used up is kept with that state; an HTTP feed is refused only when a save adds it, so that a bot saved before stays editable; feeds are read up to 10 MB · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 16:37 — decision D2: I-52 and I-53 join step 8f
+- **Why:** by I-52 a user can make a run ask an address inside the service's network (read in the code, not tried), which has to be closed before the service takes users; both issues are about the requests and the sources that 12.14 and 12.15 work on
+- **Choice:** I-52 first and I-53 last in step 8f, which is now 12 SP; both join `0.2.0-dev.3`. One look at a real channel and a real key of each provider joins the acceptance of step 15d (16.6) · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 16:37 — decision D1: the hand-over at 300,000 tokens gets a fixed check
+- **Why:** 13.5 of the worker's 19.5 cost units came after 300,000 tokens; a hand-over there would have saved about a fifth of the step
+- **Choice:** the worker reads its context after each pull request it opens and before each task, and the brief names the tool · **Decided by:** orchestrator
+
+### 2026-12-16 16:37 — stop: escalation, step 8d used over twice its estimate
+- **Digest:** done: step 8d; decided alone: the entries above; usage 5-hour 37%, weekly 55%. The 138 points left take about 55% to 60% of a week with the hand-over kept, about 77% at the rate of 8d
+- **Next step:** step 8e (`12.9`, `12.11`, `12.19`, 10 SP, about 5% of the week at the measured rate) at the owner's go-on
