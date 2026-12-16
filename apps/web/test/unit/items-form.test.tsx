@@ -24,9 +24,14 @@ const form = (itemLimit = 5): JSX.Element => <ItemsForm bot={richBot} itemLimit=
 
 const secret = { name: 'x/main/x-key', hint: '…1234', updatedAt: '2026-12-16T10:00:00.000Z' }
 
-/** Fills a new item filled by a request, with a header that holds a key. */
+/** Adds an item filled by a request to the first topic and fills it, with a header that holds a key. */
 function fillItem(): void {
   press('Add an item filled by a request')
+  fillFirst()
+}
+
+/** Fills the first item on the page; the fixture's own item, filled by a search, stands after it. */
+function fillFirst(): void {
   type('Text of the line', 'USD {USD}')
   type('What it is about, one per line', 'dollar')
   type('Link of the source', 'https://example.com/')
@@ -56,7 +61,7 @@ describe('the form of the fixed items', () => {
   })
 
   it('says why a key was not saved', async () => {
-    stubApi({ [SAVE]: () => json(richBot), [SECRET]: () => refusal(503, 'secret_store_unavailable') })
+    stubApi({ [SAVE]: () => json(richBot), [SECRET]: () => refusal('provider_unavailable', 503) })
     renderIn('en', form())
 
     fillItem()
@@ -67,16 +72,16 @@ describe('the form of the fixed items', () => {
 
   it('shows what is wrong, sends nothing, and stops at the limit of the plan', () => {
     const asked = stubApi({})
-    renderIn('en', form(1))
+    renderIn('en', form(2))
 
     press('Add an item filled by a request')
     press('Save')
 
-    expect(screen.getByText('Enter an HTTPS address.')).toBeInTheDocument()
-    expect(screen.getByText('Your plan allows no more than 1 fixed item in a bot.')).toBeInTheDocument()
+    expect(screen.getAllByText('Enter an HTTPS address.')).toHaveLength(2)
+    expect(screen.getByText('Your plan allows no more than 2 fixed items in a bot.')).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Add an item filled by a request' })[0]).toBeDisabled()
     press('Remove item 1')
-    expect(screen.queryByLabelText('Text of the line')).not.toBeInTheDocument()
+    expect(screen.getAllByLabelText('Text of the line')).toHaveLength(1)
     expect(asked).toHaveLength(0)
   })
 
@@ -87,9 +92,9 @@ describe('the form of the fixed items', () => {
     fillItem()
     type('Emoji (optional)', '$')
     type('Place in the topic', '2')
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Monday' }))
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Monday' }))
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Highlight the value' }))
+    fireEvent.click(screen.getAllByRole('checkbox', { name: 'Monday' })[0] as HTMLElement)
+    fireEvent.click(screen.getAllByRole('checkbox', { name: 'Monday' })[0] as HTMLElement)
+    fireEvent.click(screen.getAllByRole('checkbox', { name: 'Highlight the value' })[0] as HTMLElement)
     type('Method', 'POST')
     type('Query, one name=value per line', 'a=1')
     type('Body, one name=value per line', 'b=2')
@@ -97,7 +102,7 @@ describe('the form of the fixed items', () => {
     type('Lowest allowed', '1')
     type('Highest allowed', '9')
     type('Decimals shown', '2')
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Show a comma for the decimal point' }))
+    fireEvent.click(screen.getAllByRole('checkbox', { name: 'Show a comma for the decimal point' })[0] as HTMLElement)
     type('Read it by', 'selector')
     type('Selector of a page', '.rate')
     type('Type', 'text')
@@ -125,7 +130,7 @@ describe('the form of the fixed items', () => {
     stubApi({
       [TEST]: () =>
         limited
-          ? refusal(429, 'data_request_test_limit')
+          ? refusal('data_request_test_limit', 429)
           : json({
               answers: [
                 { requestId: 'main', body: '{"rate": 41}', cut: true },
@@ -142,15 +147,15 @@ describe('the form of the fixed items', () => {
     press('Add an item filled by a request')
     press('Test the request')
     expect(await screen.findByRole('alert')).toHaveTextContent('Fill in the requests')
-    fillItem()
-    press('Test the request', 1)
+    fillFirst()
+    press('Test the request')
 
     expect(await screen.findByText('41')).toBeInTheDocument()
     expect(screen.getByText('The request was blocked (forbidden-address)')).toBeInTheDocument()
     expect(screen.getByText('Only the start of the answer is shown.')).toBeInTheDocument()
     expect(screen.getByText('Nothing was found here')).toBeInTheDocument()
     limited = true
-    press('Test the request', 1)
+    press('Test the request')
     expect(await screen.findByText(/all the request tests/)).toBeInTheDocument()
   })
 })
