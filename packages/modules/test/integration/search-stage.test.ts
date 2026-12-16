@@ -15,6 +15,7 @@ import { SearchStage } from '../../src/search/application/search-stage.js'
 import { HttpSearchers } from '../../src/search/infrastructure/http-searchers.js'
 import { FakeCipher } from '../support/fake-cipher.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
+import { NO_OUTLETS, stubFeedReader } from '../support/search/no-outlets.js'
 import { createOutletFeedStub, createTavilyStub, TavilyRoute } from '../support/search/stubs/replay-stub.js'
 import { createTestDatabase } from './support/test-database.js'
 import { BotSources } from '../../src/search/application/bot-sources.js'
@@ -101,7 +102,12 @@ describe('the search stage against the stub servers of the sources', () => {
     const stage = new SearchStage(
       runs,
       bots,
-      new BotSources(new UserKeys(keys, new FakeCipher()), new HttpSearchers(tavily.url, log), log)
+      new BotSources(
+        new UserKeys(keys, new FakeCipher()),
+        new HttpSearchers(tavily.url, stubFeedReader, log),
+        NO_OUTLETS,
+        log
+      )
     )
     tavily.queueReply(TavilyRoute.Search, { fixture: 'tavily/search-news.json' })
     const started = await runs.runNow(ANN, BOT_ID)

@@ -34,6 +34,9 @@ export const LIBRARY = Symbol('Library')
 /** When the runners check the feeds: once a day. */
 const CHECK_SCHEDULE = { cron: '0 4 * * *', timeZone: 'UTC' }
 
+/** When the runners look for the outlets whose feed is due a search: every hour, each outlet once a week at most. */
+const FIND_FEEDS_SCHEDULE = { cron: '30 * * * *', timeZone: 'UTC' }
+
 /**
  * The shared library of sources (product: the library of sources; Q12): a source a user adds is theirs at once and joins the library without
  * its author unless it is private; the model proposes its tags in a runner, with the key of that user; it is suggested to other bots once an
@@ -100,8 +103,11 @@ export class Library {
     return (await this.repository.suggestible(SUGGESTED_AFTER_BOTS)).filter(isSuggested)
   }
 
-  /** The repeated check of the feeds, which the API keeps in the queue at its start (record 0004). */
-  scheduleChecks(): Promise<void> {
-    return this.queue.schedule(libraryQueue, LIBRARY_TASK.CheckFeeds, CHECK_SCHEDULE, { task: LIBRARY_TASK.CheckFeeds })
+  /** The repeated check of the feeds and search of those that are missing, which the API keeps in the queue at its start (record 0004). */
+  async scheduleChecks(): Promise<void> {
+    await this.queue.schedule(libraryQueue, LIBRARY_TASK.CheckFeeds, CHECK_SCHEDULE, { task: LIBRARY_TASK.CheckFeeds })
+    await this.queue.schedule(libraryQueue, LIBRARY_TASK.FindFeeds, FIND_FEEDS_SCHEDULE, {
+      task: LIBRARY_TASK.FindFeeds
+    })
   }
 }

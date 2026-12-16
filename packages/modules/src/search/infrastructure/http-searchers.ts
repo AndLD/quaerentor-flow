@@ -1,4 +1,6 @@
 import type { Logger } from '@quaerentor/kernel'
+import type { ActiveOutlets } from '../application/active-outlets.js'
+import type { FeedReader } from '../application/feed-reader.js'
 import type { NewsSearcher } from '../application/news-searcher.js'
 import type { SearcherFactory } from '../application/searcher-factory.js'
 import { SourceKind, type SourceSettings } from '../domain/news-source.js'
@@ -10,16 +12,18 @@ import { TavilyNewsSearcher } from './tavily/tavily-news-searcher.js'
 export class HttpSearchers implements SearcherFactory {
   constructor(
     private readonly tavilyApiUrl: string,
+    private readonly feeds: FeedReader,
     private readonly log: Logger
   ) {}
 
-  searcherOf(settings: SourceSettings, tavilyKey: string | null): NewsSearcher {
+  searcherOf(settings: SourceSettings, tavilyKey: string | null, outlets: ActiveOutlets): NewsSearcher {
     switch (settings.kind) {
       case SourceKind.Tavily:
         return new TavilyNewsSearcher({
           apiKey: tavilyKey ?? '',
           apiUrl: this.tavilyApiUrl,
           domains: settings.domains,
+          outlets,
           ...(settings.language && { language: settings.language })
         })
       case SourceKind.GoogleNewsRss:
@@ -31,6 +35,8 @@ export class HttpSearchers implements SearcherFactory {
       default:
         return new RssFeedsSearcher({
           feeds: settings.feeds,
+          outlets,
+          reader: this.feeds,
           onFeedFailed: (feed, reason) => {
             this.log.warn({ feed: feed.url, reason }, 'a feed of a bot failed')
           }

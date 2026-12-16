@@ -1,6 +1,13 @@
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
-import type { MigrationRows, MigrationStore, MigrationTable } from '../application/migration-rows.js'
+import { LIBRARY_VISIBILITY, type LibraryKind } from '@quaerentor/kernel'
+import {
+  keyOfAddress,
+  type LibraryAddress,
+  type MigrationRows,
+  type MigrationStore,
+  type MigrationTable
+} from '../application/migration-rows.js'
 
 const json = (value: unknown): Prisma.InputJsonValue => value as Prisma.InputJsonValue
 
@@ -70,7 +77,29 @@ export class PrismaMigrationStore implements MigrationStore {
           }),
           ({ runId, destinationId }) => `${runId}/${destinationId}`
         )
+      case 'libraryEntries':
+        return keysOf(
+          await database.libraryEntry.findMany({ where: { id: { in: ids } }, select: { id: true } }),
+          ({ id }) => id
+        )
+      case 'libraryUses':
+        return keysOf(
+          await database.libraryUse.findMany({
+            where: { OR: parts.map(([entryId, botId]) => ({ entryId: String(entryId), botId: String(botId) })) },
+            select: { entryId: true, botId: true }
+          }),
+          ({ entryId, botId }) => `${entryId}/${botId}`
+        )
     }
+  }
+
+  async publicEntries(addresses: readonly LibraryAddress[]): Promise<ReadonlyMap<string, string>> {
+    if (addresses.length === 0) return new Map()
+    const rows = await this.database.libraryEntry.findMany({
+      where: { visibility: { not: LIBRARY_VISIBILITY.Private }, OR: [...addresses] },
+      select: { id: true, kind: true, address: true }
+    })
+    return new Map(rows.map(({ id, kind, address }) => [keyOfAddress({ kind: kind as LibraryKind, address }), id]))
   }
 
   async insert<Table extends MigrationTable>(table: Table, rows: MigrationRows[Table]): Promise<void> {
@@ -113,6 +142,18 @@ export class PrismaMigrationStore implements MigrationStore {
       case 'deliveries':
         await database.delivery.createMany({
           data: (rows as MigrationRows['deliveries']).map((row) => ({ ...row, messages: json(row.messages) })),
+          skipDuplicates
+        })
+        return
+      case 'libraryEntries':
+        await database.libraryEntry.createMany({
+          data: [...(rows as MigrationRows['libraryEntries'])],
+          skipDuplicates
+        })
+        return
+      case 'libraryUses':
+        await database.libraryUse.createMany({
+          data: (rows as MigrationRows['libraryUses']).map((row) => ({ ...row, topics: [...row.topics] })),
           skipDuplicates
         })
         return

@@ -46,8 +46,11 @@ model RunCandidate {
   publishedAt DateTime @map("published_at") @db.Timestamptz(3)
   /// The ids of the sources that found its link
   foundBy     String[] @map("found_by")
-  /// found by the search; the writing stage sets what became of it
+  /// What became of it: found by the search until the writing stage judges it (the runs module's `CANDIDATE_FATE`)
   fate        String
+  /// The topic (and its part) the model put a kept candidate in; none for one it did not keep
+  keptTopicId String?  @map("kept_topic_id")
+  keptPartId  String?  @map("kept_part_id")
 
   @@id([runId, position])
   @@map("run_candidates")

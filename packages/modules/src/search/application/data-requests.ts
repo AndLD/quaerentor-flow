@@ -66,7 +66,7 @@ export class DataRequests {
       const answer = await this.fetcher.send({ method, url, headers, ...(body !== undefined && { body }), signal })
       if (!REDIRECTS.has(answer.status) || answer.location === undefined) {
         if (answer.status < 200 || answer.status > 299) {
-          throw new DataRequestFailed(`${hostOf(url)} answered ${String(answer.status)}`)
+          throw new DataRequestFailed(`${hostOf(url)} answered ${String(answer.status)}`, answer.status)
         }
         return answer
       }

@@ -109,7 +109,9 @@ describe('the export of 0.1.0', () => {
       scheduleTimes: ['08:00', '17:00'],
       sourceSwitches: { 'google-news': true, rss: false }
     })
-    expect(data.untransferred).toEqual({ outlets: 1, feedStates: 0, candidates: 1 })
+    expect(data.untransferred).toEqual({ candidates: 1 })
+    expect(data.outlets.map(({ domain }) => domain)).toContain('off.example')
+    expect(data.feedStates[0]?.failedAt?.toISOString()).toBe('2026-12-02T07:00:00.000Z')
   })
 
   it('names the file and the line of a document that is not JSON or not a run', () => {

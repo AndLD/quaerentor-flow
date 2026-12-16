@@ -2,6 +2,8 @@ import { FEED_STATE, type Logger } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
 import type { LibraryRepository } from '../../../src/library/application/library-repository.js'
 import { CheckFeeds } from '../../../src/library/application/check-feeds.js'
+import type { FindFeeds } from '../../../src/library/application/find-feeds.js'
+import type { FindOutlets } from '../../../src/library/application/find-outlets.js'
 import { ProposeTags, type TagModels } from '../../../src/library/application/propose-tags.js'
 import {
   afterCheck,
@@ -171,7 +173,7 @@ describe("the runner's work for the library", () => {
 })
 
 describe("the runner's consumer of the library's queue", () => {
-  it('hands the check of the feeds and the tags of an entry to their use cases', async () => {
+  it('hands each task to its use case', async () => {
     const queue = new InMemoryJobQueue()
     const done: string[] = []
     const consumer = new LibraryConsumer(
@@ -187,12 +189,26 @@ describe("the runner's consumer of the library's queue", () => {
           done.push(`tags of ${entryId}`)
           return Promise.resolve()
         }
-      } as unknown as ProposeTags
+      } as unknown as ProposeTags,
+      {
+        update: (runId: string) => {
+          done.push(`outlets of ${runId}`)
+          return Promise.resolve()
+        }
+      } as unknown as FindOutlets,
+      {
+        searchDue: () => {
+          done.push('feeds')
+          return Promise.resolve()
+        }
+      } as unknown as FindFeeds
     )
     await consumer.onApplicationBootstrap()
     await queue.send(libraryQueue, { task: 'check-feeds' }, { id: 'c' })
     await queue.send(libraryQueue, { task: 'propose-tags', entryId: BEN, userId: ANN }, { id: 't' })
+    await queue.send(libraryQueue, { task: 'find-outlets', runId: BEN }, { id: 'o' })
+    await queue.send(libraryQueue, { task: 'find-feeds' }, { id: 'f' })
     await queue.runPending()
-    expect(done).toEqual(['check', `tags of ${BEN}`])
+    expect(done).toEqual(['check', `tags of ${BEN}`, `outlets of ${BEN}`, 'feeds'])
   })
 })

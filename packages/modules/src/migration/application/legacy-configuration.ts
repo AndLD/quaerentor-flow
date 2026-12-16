@@ -1,6 +1,7 @@
 import { botConfigurationSchema, type BotConfiguration, NETWORK, BOT_LANGUAGE } from '@quaerentor/contracts'
 import { z } from 'zod'
 import type { LegacyData } from '../domain/legacy-data.js'
+import { switchedOffOutlets } from './plan-library.js'
 
 /** The bot keeps the time zone of 0.1.0, which wrote every date of a post in Kyiv time, so its posts do not change. */
 export const LEGACY_TIME_ZONE = 'Europe/Kyiv'
@@ -24,7 +25,9 @@ const filesSchema = z.object({
   searchCriteria: z.object({ scope: z.string(), include: z.array(z.unknown()), exclude: z.array(z.unknown()) }),
   postTemplate: z.unknown(),
   languageRules: z.object({ notes: z.array(z.string()).default([]) }),
-  sources: z.object({ sources: z.array(z.record(z.string(), z.unknown())) }).loose()
+  sources: z
+    .object({ sources: z.array(z.record(z.string(), z.unknown())), blocked: z.array(z.string()).default([]) })
+    .loose()
 })
 
 const whole = (value: string | undefined, fallback: number): number => (value === undefined ? fallback : Number(value))
@@ -73,6 +76,8 @@ export function legacyConfiguration(data: LegacyData): BotConfiguration {
     languageNotes: languageRules.notes,
     sources: {
       ...sources,
+      // An outlet that the owner switched off is one the bot blocks: no source uses it, and no run adds it again
+      blocked: [...new Set([...sources.blocked, ...switchedOffOutlets(data)])],
       sources: sources.sources.map((source) => {
         const switched = data.settings.sourceSwitches[String(source['id'])]
         return switched === undefined ? source : { ...source, enabled: switched }

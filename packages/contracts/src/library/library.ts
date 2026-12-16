@@ -18,12 +18,22 @@ export const libraryTagsSchema = z.object({
 })
 export type LibraryTags = z.infer<typeof libraryTagsSchema>
 
-/** The library's own work in the runners: the periodic check of the feeds, and the tags proposed for a new entry. */
-export const LIBRARY_TASK = { CheckFeeds: 'check-feeds', ProposeTags: 'propose-tags' } as const
+/**
+ * The library's own work in the runners: the periodic check of the feeds, the tags proposed for a new entry, the outlets of the news a run
+ * kept, and the periodic search of the feeds of the outlets that need one (I-43).
+ */
+export const LIBRARY_TASK = {
+  CheckFeeds: 'check-feeds',
+  ProposeTags: 'propose-tags',
+  FindOutlets: 'find-outlets',
+  FindFeeds: 'find-feeds'
+} as const
 
 export const libraryJobSchema = z.discriminatedUnion('task', [
   z.object({ task: z.literal(LIBRARY_TASK.CheckFeeds) }),
-  z.object({ task: z.literal(LIBRARY_TASK.ProposeTags), entryId: z.uuid(), userId: z.uuid() })
+  z.object({ task: z.literal(LIBRARY_TASK.ProposeTags), entryId: z.uuid(), userId: z.uuid() }),
+  z.object({ task: z.literal(LIBRARY_TASK.FindOutlets), runId: z.uuid() }),
+  z.object({ task: z.literal(LIBRARY_TASK.FindFeeds) })
 ])
 export type LibraryJob = z.infer<typeof libraryJobSchema>
 

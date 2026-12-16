@@ -14,7 +14,13 @@ import { rollingWindowStart } from '../../plans/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
 import type { RunRepository, StartOutcome, StartRequest } from '../application/run-repository.js'
 import { RUN_FAILURE, type RunFailure, type StoredRun } from '../application/stored-run.js'
-import type { CandidateFate, CandidateRecord } from '../application/candidate-record.js'
+import {
+  type CandidateFate,
+  type CandidateRecord,
+  type JudgedCandidate,
+  KEPT_FATES,
+  type KeptHost
+} from '../application/candidate-record.js'
 import { WAITING_STAGES, type StageRecord, type Stages } from '../domain/run-flow.js'
 
 /** The finished states after which a run's window is covered: the next run starts where it ended. */
@@ -199,5 +205,39 @@ export class PrismaRunRepository implements RunRepository {
       foundBy,
       fate: fate as CandidateFate
     }))
+  }
+
+  async judgeCandidates(runId: string, judged: readonly JudgedCandidate[]): Promise<void> {
+    // One update for the candidates of one fate and topic, so that a run of hundreds costs a few
+    const groups = new Map<string, { readonly of: JudgedCandidate; readonly positions: number[] }>()
+    for (const one of judged) {
+      const key = [one.fate, one.keptIn?.topicId ?? '', one.keptIn?.partId ?? ''].join('/')
+      const group = groups.get(key) ?? { of: one, positions: [] }
+      group.positions.push(one.position)
+      groups.set(key, group)
+    }
+    await this.database.$transaction(
+      [...groups.values()].map(({ of: { fate, keptIn }, positions }) =>
+        this.database.runCandidate.updateMany({
+          where: { runId, position: { in: positions } },
+          data: { fate, keptTopicId: keptIn?.topicId ?? null, keptPartId: keptIn?.partId ?? null }
+        })
+      )
+    )
+  }
+
+  async keptHosts(botId: string): Promise<KeptHost[]> {
+    const rows = await this.database.runCandidate.groupBy({
+      by: ['source', 'runId', 'keptTopicId', 'keptPartId'],
+      where: { run: { botId }, fate: { in: [...KEPT_FATES] } }
+    })
+    const byHost = new Map<string, { runIds: Set<string>; topics: Set<string> }>()
+    for (const { source, runId, keptTopicId, keptPartId } of rows) {
+      const kept = byHost.get(source) ?? { runIds: new Set<string>(), topics: new Set<string>() }
+      kept.runIds.add(runId)
+      if (keptTopicId !== null) kept.topics.add(keptPartId === null ? keptTopicId : `${keptTopicId}/${keptPartId}`)
+      byHost.set(source, kept)
+    }
+    return [...byHost].map(([host, { runIds, topics }]) => ({ host, runIds: [...runIds], topics: [...topics].sort() }))
   }
 }

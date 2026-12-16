@@ -1,3 +1,4 @@
+import { type FeedReader, FeedUnread } from '../../application/feed-reader.js'
 import { SearchFailed } from '../../application/search-failed.js'
 import type { NewsSearcher } from '../../application/news-searcher.js'
 import type { FoundNews } from '@quaerentor/kernel'
@@ -7,18 +8,14 @@ import { hasTerm } from '../../domain/topic-terms.js'
 import { feedItemsOf } from './rss-feed.js'
 import { feedNewsOf } from './rss-feed-news.js'
 
-const REQUEST_TIMEOUT_MS = 30_000
-
 export interface RssFeedsSearcherOptions {
   /** The owner's feeds. */
   readonly feeds: readonly RssFeed[]
   /** The owner's feeds with those of the active outlets the runs found (task 8.5), read once a run; without it, the owner's alone. */
   readonly outlets?: { feeds(owner: readonly RssFeed[]): Promise<RssFeed[]> }
-  /** Told of a feed that answered in a run, with how many items (task 8.8). */
-  readonly onFeedRead?: (feed: RssFeed, items: number) => void
   /** Told of a feed that failed in a run, which goes on with the others. */
   readonly onFeedFailed: (feed: RssFeed, reason: string, error?: unknown) => void
-  readonly requestTimeoutMs?: number
+  readonly reader: FeedReader
 }
 
 /** The feeds with each address once, whichever outlets name it (I-21), `www.` aside; the first to name it keeps it. */
@@ -33,29 +30,15 @@ function eachOnce(feeds: readonly RssFeed[]): RssFeed[] {
   return [...byAddress.values()]
 }
 
-/** A feed that could not be read, and why. */
-class FeedFailed extends Error {
-  constructor(
-    readonly reason: string,
-    options?: ErrorOptions
-  ) {
-    super(reason, options)
-    this.name = 'FeedFailed'
-  }
-}
-
 /**
  * The outlets' own feeds as a source (task 8.3). A feed has no search, so the first query of a run reads every feed once, at the same time,
  * and each query of the run keeps the news of the window whose title or summary has one of its terms, newest first. A feed that fails is
  * reported and left out of the run; the source fails (`SearchFailed`) only when every feed does. With no feed it finds nothing.
  */
 export class RssFeedsSearcher implements NewsSearcher {
-  private readonly requestTimeoutMs: number
   private run: { readonly key: string; readonly news: Promise<FoundNews[]> } | undefined
 
-  constructor(private readonly options: RssFeedsSearcherOptions) {
-    this.requestTimeoutMs = options.requestTimeoutMs ?? REQUEST_TIMEOUT_MS
-  }
+  constructor(private readonly options: RssFeedsSearcherOptions) {}
 
   async search(_query: string, window: TimeWindow, terms: readonly string[]): Promise<FoundNews[]> {
     const news = await this.newsOf(window)
@@ -82,7 +65,7 @@ export class RssFeedsSearcher implements NewsSearcher {
       if (result.status === 'fulfilled') {
         news.push(...result.value)
       } else {
-        const reason = result.reason instanceof FeedFailed ? result.reason.reason : String(result.reason)
+        const reason = result.reason instanceof FeedUnread ? result.reason.reason : String(result.reason)
         failures.push(`${feed.domain}: ${reason}`)
         onFeedFailed(feed, reason, result.reason)
       }
@@ -94,41 +77,16 @@ export class RssFeedsSearcher implements NewsSearcher {
   }
 
   private async read(feed: RssFeed, window: TimeWindow): Promise<FoundNews[]> {
-    const text = await this.get(feed.url)
+    const text = await this.options.reader.read(feed.url)
     try {
-      const items = feedItemsOf(text)
-      this.options.onFeedRead?.(feed, items.length)
-      return feedNewsOf(items, feed.domain, window)
+      return feedNewsOf(feedItemsOf(text), feed.domain, window)
     } catch (error) {
-      throw new FeedFailed(
+      throw new FeedUnread(
         `the feed answered with a text that is ${error instanceof Error ? error.message : String(error)}`,
         {
           cause: error
         }
       )
-    }
-  }
-
-  private async get(address: string): Promise<string> {
-    let response: Response
-    try {
-      response = await fetch(address, {
-        headers: { accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml' },
-        signal: AbortSignal.timeout(this.requestTimeoutMs)
-      })
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'TimeoutError') {
-        throw new FeedFailed('the feed did not answer in time', { cause: error })
-      }
-      throw new FeedFailed('the feed could not be reached', { cause: error })
-    }
-    if (!response.ok) {
-      throw new FeedFailed(`the feed answered with status ${String(response.status)}`)
-    }
-    try {
-      return await response.text()
-    } catch (error) {
-      throw new FeedFailed('the feed answered with a body that could not be read', { cause: error })
     }
   }
 }

@@ -7,6 +7,7 @@ import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, LOGGER, TAVILY_API_URL } from '../nest/index.js'
 import { RUNS, type Runs, RunsRunnerModule } from '../runs/index.js'
 import { DATA_REQUEST_LIMITS } from './domain/data-request.js'
+import { OUTLETS_OF_BOTS, type OutletsOfBots } from './application/active-outlets.js'
 import { BOT_SOURCES, BotSources } from './application/bot-sources.js'
 import { DATA_REQUEST_TESTS, DataRequestTests } from './application/data-request-tests.js'
 import { DATA_REQUESTS, DataRequests } from './application/data-requests.js'
@@ -16,6 +17,7 @@ import { HttpsGuardedFetcher } from './infrastructure/data-requests/https-guarde
 import { PrismaBlockedDomains } from './infrastructure/data-requests/prisma-blocked-domains.js'
 import { PrismaDataRequestTestRepository } from './infrastructure/data-requests/prisma-data-request-test-repository.js'
 import { HttpSearchers } from './infrastructure/http-searchers.js'
+import { GuardedFeedReader } from './infrastructure/rss/guarded-feed-reader.js'
 import { SearchStageConsumer } from './interfaces/search-stage.consumer.js'
 
 /**
@@ -27,9 +29,9 @@ import { SearchStageConsumer } from './interfaces/search-stage.consumer.js'
   providers: [
     {
       provide: BOT_SOURCES,
-      useFactory: (keys: UserKeys, tavilyApiUrl: string, log: Logger) =>
-        new BotSources(keys, new HttpSearchers(tavilyApiUrl, log), log),
-      inject: [USER_KEYS, TAVILY_API_URL, LOGGER]
+      useFactory: (keys: UserKeys, tavilyApiUrl: string, requests: DataRequests, outlets: OutletsOfBots, log: Logger) =>
+        new BotSources(keys, new HttpSearchers(tavilyApiUrl, new GuardedFeedReader(requests), log), outlets, log),
+      inject: [USER_KEYS, TAVILY_API_URL, DATA_REQUESTS, OUTLETS_OF_BOTS, LOGGER]
     },
     {
       provide: DATA_REQUESTS,

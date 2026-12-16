@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { FEED_MISSING } from '@quaerentor/kernel'
 import { z } from 'zod'
 import type { LegacyData, LegacySettings } from '../domain/legacy-data.js'
 
@@ -81,6 +82,26 @@ const postSchema = z.object({
   deletedAt: z.coerce.date().optional(),
   messages: z.array(channelMessages).default([]),
   missed: z.array(channelMessages.extend({ reason: z.string() })).default([])
+})
+
+const outletSchema = z.object({
+  domain: z.string(),
+  state: z.enum(['active', 'off']),
+  topics: z.array(z.string()).default([]),
+  keptRuns: z.number().default(0),
+  feedUrl: z.string().optional(),
+  feedMissing: z.enum(FEED_MISSING).optional(),
+  feedSearchedAt: z.coerce.date().optional(),
+  feedByHand: z.boolean().optional(),
+  addedByHand: z.boolean().optional(),
+  addedByRun: z.string().optional(),
+  addedAt: z.coerce.date()
+})
+
+const feedStateSchema = z.object({
+  url: z.string(),
+  answeredAt: z.coerce.date().optional(),
+  failedAt: z.coerce.date().optional()
 })
 
 /** A document of the settings: the schedule's switch, its times, or the switch of a source (`source:<id>`). */
@@ -188,10 +209,8 @@ export function readLegacyExport(directory: string, environmentFile: string): Le
     runs: documents(directory, COLLECTIONS.runs, runSchema),
     newsItems: documents(directory, COLLECTIONS.newsItems, newsItemSchema),
     posts: documents(directory, COLLECTIONS.posts, postSchema),
-    untransferred: {
-      outlets: readLines(directory, COLLECTIONS.outlets).lines.length,
-      feedStates: readLines(directory, COLLECTIONS.feedStates).lines.length,
-      candidates: readLines(directory, COLLECTIONS.candidates).lines.length
-    }
+    outlets: documents(directory, COLLECTIONS.outlets, outletSchema),
+    feedStates: documents(directory, COLLECTIONS.feedStates, feedStateSchema),
+    untransferred: { candidates: readLines(directory, COLLECTIONS.candidates).lines.length }
   }
 }
