@@ -109,15 +109,13 @@ describe('GoogleNewsSearcher', () => {
     expect(stub.requestsOf(GoogleNewsRoute.Search)).toHaveLength(1)
   })
 
-  it('passes on a fault of the reading of the feed that is not the feed’s', async () => {
-    const broken = new GoogleNewsSearcher({
-      url: `${stub.url}/rss/search`,
-      reader: { read: () => Promise.resolve(undefined as unknown as string) },
-      edition: EDITION,
-      requestSpacingMs: 0,
-      pacer: new RequestPacer()
-    })
-    await expect(broken.search(QUERY, day)).rejects.toThrow(TypeError)
+  it('passes on a fault of the code while the feed’s items are read', async () => {
+    const from = new Date(day.from)
+    from.valueOf = () => {
+      throw new TypeError('a fault of the code')
+    }
+
+    await expect(searcher.search(QUERY, { from, to: day.to })).rejects.toThrow(TypeError)
   })
 
   it('passes on an error that is not the reader’s', async () => {
