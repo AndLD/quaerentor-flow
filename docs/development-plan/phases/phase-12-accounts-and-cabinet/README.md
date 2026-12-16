@@ -2,7 +2,7 @@
 
 # Phase 12 — Accounts and the user cabinet: sign-up and sign-in with Amazon Cognito, settings, security, the sign-up's gate, limits, a user's keys, bots and their editors, runs and posts, data export, onboarding and the tutorial (68 SP)
 
-**Status:** 🟡 In progress · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
+**Status:** ✅ Done · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 A person signs up, confirms the email, and manages their bots in the cabinet: what the owner does today with files and the admin bot, a
 user does with forms, in Ukrainian or English, on a phone or a desktop. Cognito keeps the passwords and their flows (record 0005); the
