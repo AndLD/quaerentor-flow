@@ -643,3 +643,12 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 18:11 — decision D0: step 8e goes on with a fresh worker
 - **Why:** the first worker merged 12.9 (#303) and handed over at 258,000 tokens by the rule of the step; 2% of the week for 5 SP (0.4% a point), 5-hour +16%. Its Opus review found nothing of another user's within reach
 - **Executor:** session · **Worker:** local_a51218d4-c035-478d-b921-62c233397ffb · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Does:** `12.11`, `12.19`, `I-54` (8 SP, gate GO at 5-hour 55%, weekly 57%); cold start
+
+### 2026-12-16 18:38 — decision D2: what a preview looks at (12.11)
+- **Question:** the same window and the same known news as a run started now, so that it may find nothing right after a publication; or the whole look-back limit, with news already published
+- **Own analysis (the recommendations were already seen):** a preview answers "what would my bot post now"; news that the channel already had would show a post that will never come. A new bot has published nothing, so its first preview sees the whole look-back limit, and that is when criteria are tried most
+- **Choice:** as built; 12.10 makes an empty preview say why it is empty and what to do · **Decided by:** orchestrator (review later, with the owner's acceptance in 16.6)
+
+### 2026-12-16 18:38 — decision D0: step 8e goes on with a third worker, for I-54 alone
+- **Why:** the second worker merged 12.11 (#304) and 12.19 (#306) and handed over at 252,000 tokens; 2% of the week for 5 SP, 5-hour +14%. At 5-hour 69% the 3 SP of I-54 fit the window (about 9% at the measured rate), a longer step does not. Its D1 choices stand: the state `previewed`, the route of the preview, no preview of a paused bot
+- **Executor:** session · **Worker:** local_be5f7136-f46f-4ce7-bd7e-c330c131d559 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto; cold start
