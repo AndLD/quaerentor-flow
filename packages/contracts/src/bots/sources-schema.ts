@@ -93,3 +93,17 @@ export const botSourcesSchema = z
 
 export type BotSources = z.infer<typeof botSourcesSchema>
 export type Source = z.infer<typeof sourceSchema>
+
+const INSECURE_ADDRESS = /^http:/i
+
+/**
+ * The addresses of a bot's feeds that are not HTTPS, which no run reads (I-49): the feeds of its RSS sources and the address of Google News.
+ * The schema still takes them, so that a bot saved before the rule loads; the API refuses one that a save adds.
+ */
+export function insecureFeedsOf({ sources }: BotSources): string[] {
+  const addresses = sources.flatMap((source) => {
+    if (source.kind === SOURCE_KIND.Rss) return source.feeds.map((feed) => feed.url)
+    return source.kind === SOURCE_KIND.GoogleNewsRss ? [source.url] : []
+  })
+  return addresses.filter((address) => INSECURE_ADDRESS.test(address))
+}

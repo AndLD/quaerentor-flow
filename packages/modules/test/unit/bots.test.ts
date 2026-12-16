@@ -126,6 +126,70 @@ describe('the bots', () => {
   })
 })
 
+/** The owner's configuration with the sources of a bot saved before feeds had to be HTTPS. */
+const withFeeds = (...addresses: string[]): BotConfiguration => ({
+  ...ownerConfiguration,
+  topics: ownerConfiguration.topics.map((topic) => ({ ...topic, fixedItems: [] })),
+  sources: {
+    ...ownerConfiguration.sources,
+    sources: [
+      {
+        id: 'rss',
+        kind: 'rss',
+        enabled: true,
+        maxCandidates: 10,
+        feeds: addresses.map((url, index) => ({ domain: `feed${String(index)}.example`, url }))
+      }
+    ]
+  }
+})
+
+const OLD = 'http://old.example/rss'
+
+describe('a feed address over HTTP', () => {
+  it('is refused for a new bot and when a save adds it, and kept where it was saved before (I-49)', async () => {
+    const repository = new MemoryBots()
+    const bots = botsOf(repository, idsFrom())
+    const insecure = { ok: false, error: 'insecure-feed' }
+
+    expect(await bots.create(ANN, { name: 'News', configuration: withFeeds(OLD) })).toEqual(insecure)
+    // A bot saved before the rule, as the store holds it
+    await repository.create(
+      {
+        id: BOT_ID,
+        userId: ANN.id,
+        name: 'Old',
+        state: 'active',
+        runnerGroup: 'default',
+        version: 1,
+        configuration: withFeeds(OLD),
+        tokens: [],
+        createdAt: at,
+        updatedAt: at
+      },
+      10
+    )
+
+    expect((await bots.read(ANN, BOT_ID)).ok).toBe(true)
+    expect(
+      await bots.update(ANN, BOT_ID, {
+        version: 1,
+        configuration: withFeeds(OLD, 'HTTP://new.example/rss')
+      })
+    ).toEqual(insecure)
+    expect(
+      await bots.update(ANN, BOT_ID, { version: 1, configuration: withFeeds(OLD, 'https://new.example/rss') })
+    ).toMatchObject({ ok: true, value: { version: 2 } })
+    expect(await bots.duplicate(ANN, BOT_ID, 'Copy')).toMatchObject({ ok: true })
+    await expect(
+      new BotsController(
+        bots,
+        new DestinationTokens(bots, new MemoryTokens(), null, acceptAll, { now: () => at })
+      ).create(ANN, { name: 'News', configuration: withFeeds(OLD) })
+    ).rejects.toMatchObject({ status: 422, response: { code: 'feed_not_https' } })
+  })
+})
+
 describe('the bots renamed, copied and listed with their next run', () => {
   it('rename a bot of the user only, and leave its version and configuration as they are', async () => {
     const bots = botsOf()

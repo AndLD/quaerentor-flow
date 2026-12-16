@@ -34,6 +34,8 @@ const KEY = `tvly-${'k'.repeat(32)}`
 /** After the items of the recorded answers, which a week's window holds. */
 const at = new Date('2026-12-02T12:00:00Z')
 
+const secure = (url: string): string => url.replace('http:', 'https:')
+
 describe('the search stage against the stub servers of the sources', () => {
   const tavily = createTavilyStub()
   const feeds = createOutletFeedStub()
@@ -70,9 +72,10 @@ describe('the search stage against the stub servers of the sources', () => {
           {
             ...(rssSource as Extract<Source, { kind: 'rss' }>),
             enabled: true,
+            // A bot's feeds are HTTPS (I-49); the test's reader asks the plain stub for them
             feeds: [
-              { domain: 'outlet.example', url: `${feeds.url}/rss/` },
-              { domain: 'gone.example', url: `${feeds.url}/gone.xml` }
+              { domain: 'outlet.example', url: `${secure(feeds.url)}/rss/` },
+              { domain: 'gone.example', url: `${secure(feeds.url)}/gone.xml` }
             ]
           }
         ]
@@ -105,7 +108,11 @@ describe('the search stage against the stub servers of the sources', () => {
       bots,
       new BotSources(
         new UserKeys(keys, new FakeCipher()),
-        new HttpSearchers(tavily.url, stubFeedReader, log),
+        new HttpSearchers(
+          tavily.url,
+          { read: (address) => stubFeedReader.read(address.replace('https:', 'http:')) },
+          log
+        ),
         NO_OUTLETS,
         log
       )

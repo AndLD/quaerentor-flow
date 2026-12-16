@@ -46,6 +46,8 @@ export const API_ERROR_CODE = {
   VersionConflict: 'version_conflict',
   /** A token or a key that its service refused when it was checked. */
   SecretRefused: 'secret_refused',
+  /** A feed address that is not HTTPS, added to a bot's sources: no run could read it. */
+  FeedNotHttps: 'feed_not_https',
   /** The network does not show a channel to the token's bot: a wrong address, or the bot is not in it. */
   ChannelNotFound: 'channel_not_found',
   /** The token's bot is in the channel but is not its administrator. */

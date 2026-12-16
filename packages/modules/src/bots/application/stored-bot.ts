@@ -47,7 +47,9 @@ export const BOT_FAILURE = {
   /** No bot of this id belongs to the user (another user's bot is not told apart from none). */
   NotFound: 'not-found',
   /** The save named a version that is no longer the newest: another tab or device saved meanwhile. */
-  StaleVersion: 'stale-version'
+  StaleVersion: 'stale-version',
+  /** The save adds a feed address that is not HTTPS, which no run reads. */
+  InsecureFeed: 'insecure-feed'
 } as const
 export type BotFailure = (typeof BOT_FAILURE)[keyof typeof BOT_FAILURE]
 

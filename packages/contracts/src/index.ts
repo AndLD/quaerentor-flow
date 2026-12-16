@@ -121,6 +121,7 @@ export { fixedItemSchema, type FixedItem } from './bots/fixed-item-schema.js'
 export {
   botSourcesSchema,
   GOOGLE_NEWS_RSS_URL,
+  insecureFeedsOf,
   sourceSchema,
   type BotSources,
   type Source
