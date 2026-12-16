@@ -38,7 +38,8 @@ export class AccountSettings {
     private readonly passwords: Pick<IdentityProvider, 'checkPassword'>
   ) {}
 
-  async update({ user, secret }: Caller, { name, language, timeZone }: UpdateAccount): Promise<User> {
+  async update({ user, secret }: Caller, change: UpdateAccount): Promise<User> {
+    const { name, language, timeZone, onboardingDone, tourDone } = change
     // The provider's own value is the one its emails follow: it is written when the language changes
     if (language !== undefined && language !== user.language) {
       await this.identity.setLanguage(await tokenOf(this.sessions, secret), language)
@@ -46,7 +47,9 @@ export class AccountSettings {
     return this.users.change(user.id, {
       ...(name !== undefined && { name: name === '' ? null : name }),
       ...(language !== undefined && { language }),
-      ...(timeZone !== undefined && { timeZone })
+      ...(timeZone !== undefined && { timeZone }),
+      ...(onboardingDone !== undefined && { onboardingDone }),
+      ...(tourDone !== undefined && { tourDone })
     })
   }
 

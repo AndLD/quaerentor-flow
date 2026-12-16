@@ -26,7 +26,10 @@ export const updateAccountSchema = z
     /** An empty name clears it. */
     name: z.string().trim().max(LONGEST_NAME).optional(),
     language: z.enum(BOT_LANGUAGE).optional(),
-    timeZone: z.string().refine(isTimeZone, 'must be a time zone such as Europe/Kyiv').optional()
+    timeZone: z.string().refine(isTimeZone, 'must be a time zone such as Europe/Kyiv').optional(),
+    /** Finished or skipped, or `false` to start it again (task 12.10). */
+    onboardingDone: z.boolean().optional(),
+    tourDone: z.boolean().optional()
   })
   .refine((change) => Object.keys(change).length > 0, 'Change at least one value')
 

@@ -2,7 +2,9 @@ import type { User } from '../domain/user.js'
 import type { IdentifiedPerson } from './identity-provider.js'
 
 /** What a user changes of their own record. */
-export type UserChange = Partial<Pick<User, 'name' | 'avatarKey' | 'email' | 'language' | 'timeZone' | 'googleOff'>>
+export type UserChange = Partial<
+  Pick<User, 'name' | 'avatarKey' | 'email' | 'language' | 'timeZone' | 'googleOff' | 'onboardingDone' | 'tourDone'>
+>
 
 export interface UserRepository {
   /**
