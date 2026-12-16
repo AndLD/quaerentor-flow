@@ -20,7 +20,7 @@ export interface LibraryRepository {
   /** Sets a pending entry approved or rejected; nothing when it is not pending. */
   review(id: string, verdict: LibraryVisibility, at: Date): Promise<LibraryEntry | null>
   setTags(id: string, tags: LibraryTags, at: Date): Promise<void>
-  /** Makes `entryIds` the bot's set of entries. */
+  /** Makes `entryIds` the bot's set of entries, beside the outlets that its runs found. */
   useBy(botId: string, entryIds: readonly string[], at: Date): Promise<void>
   /** The entries a user added. */
   addedBy(userId: string): Promise<LibraryEntry[]>

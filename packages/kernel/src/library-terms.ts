@@ -20,6 +20,10 @@ export type LibraryVisibility = (typeof LIBRARY_VISIBILITY)[keyof typeof LIBRARY
 export const FEED_STATE = { Answering: 'answering', Dead: 'dead' } as const
 export type FeedState = (typeof FEED_STATE)[keyof typeof FEED_STATE]
 
+/** Why an outlet has no feed: the site refused the search's request, none was found, or an admin took it away, and no search brings it back. */
+export const FEED_MISSING = { None: 'none', Refused: 'refused', Removed: 'removed' } as const
+export type FeedMissing = (typeof FEED_MISSING)[keyof typeof FEED_MISSING]
+
 /** The tags of an entry: its topics, its country, its language and its kind of content. */
 export interface LibraryTags {
   readonly topics: readonly string[]

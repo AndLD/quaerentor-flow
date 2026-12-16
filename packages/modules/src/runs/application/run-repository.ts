@@ -1,7 +1,7 @@
 import type { RunStage, RunState, RunTrigger } from '@quaerentor/kernel'
 import type { StageRecord } from '../domain/run-flow.js'
 import type { TimeWindow } from '../domain/time-window.js'
-import type { CandidateRecord } from './candidate-record.js'
+import type { CandidateRecord, JudgedCandidate, KeptHost } from './candidate-record.js'
 import type { RunFailure, StoredRun } from './stored-run.js'
 
 export interface StartRequest {
@@ -45,4 +45,8 @@ export interface RunRepository {
   /** Replaces a run's candidates, in their order: a stage tried again records them once. */
   replaceCandidates(runId: string, candidates: readonly CandidateRecord[]): Promise<void>
   candidatesOf(runId: string): Promise<CandidateRecord[]>
+  /** Sets what became of a run's candidates, by their places. */
+  judgeCandidates(runId: string, judged: readonly JudgedCandidate[]): Promise<void>
+  /** The hosts whose news the selection kept in the recorded runs of a bot. */
+  keptHosts(botId: string): Promise<KeptHost[]>
 }

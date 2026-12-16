@@ -174,7 +174,14 @@ describe('the writing stage', () => {
     expect(post).toMatchObject({ runId, destinationId: 'main', botId: BOT_ID, generatedText: 'Гарного вам дня' })
     expect(JSON.stringify(post?.blocks)).toContain('НБУ зберіг облікову ставку')
     expect(JSON.stringify(post?.blocks)).toContain('💵')
-    expect(queue.sent.map((job) => job.queue)).toEqual(['default.search', 'default.writing', 'default.publishing'])
+    expect(queue.sent.map((job) => job.queue)).toEqual([
+      'default.search',
+      'default.writing',
+      'default.publishing',
+      'library'
+    ])
+    expect(queue.sent.at(-1)?.payload).toEqual({ task: 'find-outlets', runId })
+    expect(runs.judged.get(runId)).toEqual([{ position: 0, fate: 'taken', keptIn: { topicId: 'economy' } }])
   })
 
   it("fills the bot's fixed items on their days through the guarded requests, and shows them in the post", async () => {
@@ -214,6 +221,7 @@ describe('the writing stage', () => {
 
     expect(runs.runs.get(runId)?.state).toBe(RUN_STATE.Rejected)
     expect(posts.posts).toEqual([])
+    expect(runs.judged.get(runId)).toEqual([{ position: 0, fate: 'out_of_scope' }])
   })
 
   it('writes no post for a destination whose check leaves no item in Ukrainian', async () => {
@@ -279,6 +287,17 @@ describe('the writing stage', () => {
     const run = runs.runs.get(runId)
     expect(run).toMatchObject({ state: 'failed', stages: { writing: { state: 'failed', attempts: 2 } } })
     expect(run?.stages.writing.error).not.toContain(KEY)
+  })
+
+  it('records how far the candidates came when the model fails on the way, and goes on when the records fail', async () => {
+    const cut = await setUp([KEPT[0] as FakeReply, { failure: new LanguageModelFailed('no answer') }])
+    await cut.stage.handle(cut.runId, false)
+    expect(cut.runs.judged.get(cut.runId)).toEqual([{ position: 0, fate: 'kept', keptIn: { topicId: 'economy' } }])
+
+    const unrecorded = await setUp(KEPT)
+    unrecorded.runs.judgeCandidates = () => Promise.reject(new Error('the store is down'))
+    await unrecorded.stage.handle(unrecorded.runId, false)
+    expect(unrecorded.posts.posts).toHaveLength(1)
   })
 
   it('fails the run at once for a malformed answer, and for a user with no key of Gemini', async () => {

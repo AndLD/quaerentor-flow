@@ -39,6 +39,13 @@ class MemoryStore implements MigrationStore {
     return Promise.resolve()
   }
 
+  /** The public entries of the library that another user added, by kind and address. */
+  readonly known = new Map<string, string>()
+
+  publicEntries(): Promise<ReadonlyMap<string, string>> {
+    return Promise.resolve(this.known)
+  }
+
   rows(table: MigrationTable): AnyRow[] {
     return [...(this.tables.get(table)?.values() ?? [])]
   }
@@ -205,5 +212,22 @@ describe('the move', () => {
     const again = await move(store, base, { apply: true, encrypter: null })
 
     expect(again.tables.every(({ written }) => written === 0)).toBe(true)
+  })
+})
+
+describe('an outlet or a feed that another user added to the library before the move', () => {
+  it('is the one the bot of the owner uses, and the outlets of one domain are one', async () => {
+    const store = new MemoryStore()
+    const feedId = '00000000-0000-4000-8000-0000000000f1'
+    const outletId = '00000000-0000-4000-8000-0000000000f2'
+    store.known.set('feed https://found.example/rss', feedId).set('outlet found.example', outletId)
+    const found = base.outlets.filter(({ domain }) => domain === 'found.example')
+    const city = { ...(found[0] as (typeof found)[number]), domain: 'city.found.example', keptRuns: 1 }
+
+    await move(store, { ...base, outlets: [city, ...found], feedStates: [] })
+
+    const outlets = store.rows('libraryEntries').filter((row) => 'feedId' in row && row.feedId !== null)
+    expect(outlets).toEqual([expect.objectContaining({ id: outletId, address: 'found.example', feedId })])
+    expect(store.rows('libraryUses')).toContainEqual(expect.objectContaining({ entryId: outletId, keptRuns: 4 }))
   })
 })

@@ -141,6 +141,6 @@ describe('the shared library of sources in the store', () => {
   it('keeps the repeated check of the feeds in the queue', async () => {
     const queue = new InMemoryJobQueue()
     await new Library(new PrismaLibraryRepository(database), queue, { now: () => at }, randomUUID).scheduleChecks()
-    expect(await queue.scheduleIds(libraryQueue)).toEqual([LIBRARY_TASK.CheckFeeds])
+    expect(await queue.scheduleIds(libraryQueue)).toEqual([LIBRARY_TASK.CheckFeeds, LIBRARY_TASK.FindFeeds])
   })
 })

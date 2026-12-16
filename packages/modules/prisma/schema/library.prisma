@@ -2,26 +2,36 @@
 
 /// A source, outlet or feed of the shared library. Its author is kept to tell them of the review and to keep a private entry theirs; no page shows it to others.
 model LibraryEntry {
-  id           String       @id @db.Uuid
+  id             String         @id @db.Uuid
   /// feed, domain or outlet
-  kind         String
+  kind           String
   /// The feed's address, or the domain, normalized: the same address is one public entry
-  address      String
-  name         String
+  address        String
+  name           String
   /// private, pending, approved or rejected
-  visibility   String
-  addedBy      String?      @map("added_by") @db.Uuid
+  visibility     String
+  addedBy        String?        @map("added_by") @db.Uuid
   /// The topics, the country, the language and the kind of content; empty until the model proposes them
-  tags         Json?
+  tags           Json?
   /// A feed's state by the periodic check: answering or dead
-  feedState    String?      @map("feed_state")
+  feedState      String?        @map("feed_state")
   /// The checks in a row a feed did not answer
-  failedChecks Int          @default(0) @map("failed_checks")
-  checkedAt    DateTime?    @map("checked_at") @db.Timestamptz(3)
-  reviewedAt   DateTime?    @map("reviewed_at") @db.Timestamptz(3)
-  createdAt    DateTime     @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime     @map("updated_at") @db.Timestamptz(3)
-  uses         LibraryUse[]
+  failedChecks   Int            @default(0) @map("failed_checks")
+  checkedAt      DateTime?      @map("checked_at") @db.Timestamptz(3)
+  reviewedAt     DateTime?      @map("reviewed_at") @db.Timestamptz(3)
+  createdAt      DateTime       @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime       @map("updated_at") @db.Timestamptz(3)
+  uses           LibraryUse[]
+  /// An outlet's own feed, found by a search or chosen by hand (I-43)
+  feedId         String?        @map("feed_id") @db.Uuid
+  feed           LibraryEntry?  @relation("OutletFeed", fields: [feedId], references: [id], onDelete: SetNull)
+  feedOf         LibraryEntry[] @relation("OutletFeed")
+  /// Why an outlet has no feed: none, refused or removed; empty while it was not searched, and with a feed
+  feedMissing    String?        @map("feed_missing")
+  /// The feed was chosen by hand, so no search replaces it
+  feedByHand     Boolean        @default(false) @map("feed_by_hand")
+  /// When the outlet's feed was last searched
+  feedSearchedAt DateTime?      @map("feed_searched_at") @db.Timestamptz(3)
 
   @@index([kind, address])
   @@index([addedBy])
@@ -30,10 +40,19 @@ model LibraryEntry {
 
 /// A bot that uses an entry: several bots using one make it suggested to others.
 model LibraryUse {
-  entryId   String       @map("entry_id") @db.Uuid
-  entry     LibraryEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
-  botId     String       @map("bot_id") @db.Uuid
-  createdAt DateTime     @map("created_at") @db.Timestamptz(3)
+  entryId      String       @map("entry_id") @db.Uuid
+  entry        LibraryEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  botId        String       @map("bot_id") @db.Uuid
+  /// Whether the bot's runs found it, an outlet whose news they keep (I-43); its user chose it otherwise
+  found        Boolean      @default(false)
+  /// In how many of the bot's runs the selection kept its news, and in which topics (`topic` or `topic/part`)
+  keptRuns     Int          @default(0) @map("kept_runs")
+  topics       String[]     @default([])
+  /// The run that added it, by which it goes when that run is cleared
+  foundByRun   String?      @map("found_by_run") @db.Uuid
+  /// The language of the feed the bot wants of the outlet; none when it wants none
+  feedLanguage String?      @map("feed_language")
+  createdAt    DateTime     @map("created_at") @db.Timestamptz(3)
 
   @@id([entryId, botId])
   @@index([botId])

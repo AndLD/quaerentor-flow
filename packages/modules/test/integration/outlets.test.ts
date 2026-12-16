@@ -1,0 +1,326 @@
+import { randomUUID } from 'node:crypto'
+import { type BotConfiguration, LIBRARY_TASK } from '@quaerentor/contracts'
+import { STAGE } from '@quaerentor/kernel'
+import { UserKeys } from '../../src/accounts/index.js'
+import { PrismaApiKeyRepository } from '../../src/accounts/infrastructure/prisma-api-key-repository.js'
+import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
+import { Bots } from '../../src/bots/index.js'
+import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
+import { createDatabase, type Database, migrateDatabase } from '../../src/database/index.js'
+import type { Prisma } from '../../src/generated/prisma/client.js'
+import { FindFeeds } from '../../src/library/application/find-feeds.js'
+import { FindOutlets } from '../../src/library/application/find-outlets.js'
+import { LibraryOutlets } from '../../src/library/application/library-outlets.js'
+import { Library } from '../../src/library/index.js'
+import { HomepageFeedFinder } from '../../src/library/infrastructure/homepage-feed-finder.js'
+import { PrismaLibraryRepository } from '../../src/library/infrastructure/prisma-library-repository.js'
+import { PrismaOutletRepository } from '../../src/library/infrastructure/prisma-outlet-repository.js'
+import { createLogger } from '../../src/logging/index.js'
+import { CANDIDATE_FATE, type CandidateRecord, Runs } from '../../src/runs/index.js'
+import { PrismaRunRepository } from '../../src/runs/infrastructure/prisma-run-repository.js'
+import { BotSources } from '../../src/search/application/bot-sources.js'
+import { SearchStage } from '../../src/search/application/search-stage.js'
+import { HttpSearchers } from '../../src/search/infrastructure/http-searchers.js'
+import { GuardedFeedReader } from '../../src/search/infrastructure/rss/guarded-feed-reader.js'
+import { createUser } from '../support/accounts/create-user.js'
+import { FakeCipher } from '../support/fake-cipher.js'
+import { RecordingQueue } from '../support/memory-runs.js'
+import { ownerConfiguration } from '../support/owner-configuration.js'
+import { largeLimits } from '../support/plans/no-limits.js'
+import { FakeWeb, rssOf } from '../support/search/fake-web.js'
+import { createTestDatabase } from './support/test-database.js'
+
+// The outlets of the runs (I-43), from the candidates that a run kept to the feeds that the next one reads, in the store: every request to a
+// site goes through the guarded requests, whose answers are the pages of the test.
+
+const ANN = {
+  id: '00000000-0000-4000-8000-00000000000a',
+  email: 'ann@example.com',
+  language: 'uk',
+  timeZone: 'Europe/Kyiv',
+  createdAt: new Date(0)
+}
+const DAY = 24 * 3_600_000
+const start = new Date('2026-12-02T12:00:00Z')
+
+describe("the outlets that a bot's runs find", () => {
+  const log = createLogger({ service: 'runner', level: 'silent' })
+  let database: Database
+  let drop: () => Promise<void>
+  let now: Date
+  const clock = { now: () => now }
+  let web: FakeWeb
+  let queue: RecordingQueue
+  let runs: Runs
+  let bots: Bots
+  let library: Library
+  let feeds: FindFeeds
+  let outlets: FindOutlets
+  let search: SearchStage
+  let botId: string
+
+  /** The bot of Ann with one source, its own feeds, and the numbers of the outlets that a test sets. */
+  const configurationOf = (changes: Partial<BotConfiguration['sources']> = {}): BotConfiguration => ({
+    ...ownerConfiguration,
+    lookBackHours: 168,
+    sources: {
+      sources: [{ id: 'rss', kind: 'rss', enabled: true, maxCandidates: 100, feeds: [] }],
+      blocked: [],
+      outlets: { minKeptRuns: 1, maxAdded: 30, findFeeds: true, neverAdd: [] },
+      ...changes
+    }
+  })
+
+  async function createBot(changes: Partial<BotConfiguration['sources']> = {}): Promise<void> {
+    const created = await bots.create(ANN, { name: 'News', configuration: configurationOf(changes) })
+    if (!created.ok) throw new Error('the bot was not created')
+    botId = created.value.id
+  }
+
+  const candidate = (source: string): CandidateRecord => ({
+    topicId: 'economy',
+    query: 'курс',
+    title: 'НБУ зберіг облікову ставку',
+    link: `https://${source}/a`,
+    source,
+    summary: '',
+    publishedAt: start,
+    foundBy: ['tavily'],
+    fate: CANDIDATE_FATE.Found
+  })
+
+  /** A run that found news of these hosts and kept it, or did not, taken to the end of its writing. */
+  async function runThatKept(hosts: readonly string[], dropped: readonly string[] = []): Promise<string> {
+    now = new Date(now.getTime() + DAY)
+    const started = await runs.runNow(ANN, botId)
+    if (!started.ok) throw new Error(`the run did not start: ${started.error}`)
+    const { id } = started.value
+    await runs.begin(id, STAGE.Search)
+    await runs.recordCandidates(id, [...hosts, ...dropped].map(candidate))
+    await runs.judgeCandidates(id, [
+      ...hosts.map((_host, position) => ({
+        position,
+        fate: position === 0 ? CANDIDATE_FATE.Taken : CANDIDATE_FATE.SameEvent,
+        keptIn: { topicId: 'economy', partId: 'rates' }
+      })),
+      ...dropped.map((_host, index) => ({ position: hosts.length + index, fate: CANDIDATE_FATE.OutOfScope }))
+    ])
+    await runs.complete(id, STAGE.Search)
+    await runs.begin(id, STAGE.Writing)
+    await runs.complete(id, STAGE.Writing, 'rejected')
+    return id
+  }
+
+  type UseRow = Prisma.LibraryUseGetPayload<{ include: { entry: { include: { feed: true } } } }>
+  type OutletRow = Prisma.LibraryEntryGetPayload<{ include: { feed: true } }>
+
+  const outletsOfBot = (): Promise<UseRow[]> =>
+    database.libraryUse.findMany({ where: { botId }, include: { entry: { include: { feed: true } } } })
+
+  beforeAll(async () => {
+    const test = await createTestDatabase('outlets')
+    drop = test.drop
+    await migrateDatabase(test.url)
+    database = createDatabase(test.url)
+    await createUser(database, ANN.id, start)
+  })
+
+  afterAll(async () => {
+    await database.$disconnect()
+    await drop()
+  })
+
+  beforeEach(async () => {
+    await database.libraryEntry.deleteMany()
+    await database.run.deleteMany()
+    now = start
+    web = new FakeWeb()
+    queue = new RecordingQueue()
+    const limits = largeLimits()
+    bots = new Bots(new PrismaBotRepository(database), new BotSchedules(queue), clock, randomUUID, limits)
+    runs = new Runs(
+      new PrismaRunRepository(database),
+      bots,
+      queue,
+      clock,
+      randomUUID,
+      { pauseAfterFailures: 3 },
+      limits
+    )
+    const store = new PrismaOutletRepository(database)
+    const entries = new PrismaLibraryRepository(database)
+    library = new Library(entries, queue, clock, randomUUID)
+    feeds = new FindFeeds(store, entries, new HomepageFeedFinder(web.requests), clock, randomUUID, log)
+    outlets = new FindOutlets(runs, bots, library, store, feeds, clock, log)
+    search = new SearchStage(
+      runs,
+      bots,
+      new BotSources(
+        new UserKeys(new PrismaApiKeyRepository(database), new FakeCipher()),
+        new HttpSearchers('http://127.0.0.1:1', new GuardedFeedReader(web.requests), log),
+        new LibraryOutlets(store),
+        log
+      )
+    )
+  })
+
+  it('are read by the second run through the feed that the first one discovered, and join the library', async () => {
+    web.pages.set('https://news.example/', '<a href="/rss/all">RSS</a>')
+    web.pages.set('https://news.example/rss/all', rssOf('news.example', ['Її курс: НБУ підвищив ставку'], start))
+    await createBot()
+    const first = await runThatKept(['www.news.example', 'city.news.example'], ['dropped.example'])
+    expect(queue.sent.at(-1)).toMatchObject({
+      queue: 'library',
+      payload: { task: LIBRARY_TASK.FindOutlets, runId: first }
+    })
+
+    await outlets.update(first)
+
+    const [use, ...others] = await outletsOfBot()
+    expect(others).toEqual([])
+    expect(use).toMatchObject({
+      found: true,
+      keptRuns: 1,
+      topics: ['economy/rates'],
+      foundByRun: first,
+      entry: {
+        kind: 'outlet',
+        address: 'news.example',
+        visibility: 'pending',
+        addedBy: ANN.id,
+        feed: { kind: 'feed', address: 'https://news.example/rss/all', feedState: 'answering' }
+      }
+    })
+    expect(queue.sent.at(-1)?.payload).toEqual({
+      task: LIBRARY_TASK.ProposeTags,
+      entryId: use?.entryId,
+      userId: ANN.id
+    })
+
+    now = new Date(now.getTime() + DAY)
+    const second = await runs.runNow(ANN, botId)
+    const runId = second.ok ? second.value.id : ''
+    await search.handle(runId, true)
+    expect(web.asked.at(-1)).toBe('https://news.example/rss/all')
+    expect((await database.run.findUniqueOrThrow({ where: { id: runId } })).stages).toMatchObject({
+      search: { state: 'done' }
+    })
+  })
+
+  it('gives the candidates of the feed to the run, under the name of the outlet', async () => {
+    web.pages.set('https://news.example/feed', rssOf('news.example', ['Курс: НБУ підвищив ставку'], start))
+    await createBot()
+    await outlets.update(await runThatKept(['news.example']))
+    // The window of a run begins where the last one ended: the item is of the time after it
+    const item = new Date(now.getTime() + 3_600_000)
+    web.pages.set('https://news.example/feed', rssOf('news.example', ['Курс: НБУ підвищив ставку'], item))
+    now = new Date(now.getTime() + DAY)
+    const run = await runs.runNow(ANN, botId)
+    const runId = run.ok ? run.value.id : ''
+    await search.handle(runId, true)
+
+    const found = await runs.candidatesOf(runId)
+    expect(found.length).toBeGreaterThan(0)
+    expect(new Set(found.flatMap(({ foundBy }) => foundBy))).toEqual(new Set(['rss:news.example']))
+  })
+
+  it('are only those kept in enough runs, up to the cap, never a blocked or a rejected one', async () => {
+    await createBot({
+      blocked: ['blocked.example'],
+      outlets: { minKeptRuns: 2, maxAdded: 1, findFeeds: false, neverAdd: ['never.example'] }
+    })
+    const rejected = await library.add(ANN.id, {
+      kind: 'outlet',
+      address: 'a-rejected.example',
+      name: 'x',
+      private: false
+    })
+    if (rejected.ok) await library.review(rejected.value.id, false)
+    const hosts = ['b-one.example', 'c-two.example', 'a-rejected.example', 'blocked.example', 'never.example']
+    await outlets.update(await runThatKept(hosts))
+    expect(await outletsOfBot()).toEqual([])
+
+    await outlets.update(await runThatKept(hosts))
+    expect((await outletsOfBot()).map(({ entry, keptRuns }) => [entry.address, keptRuns])).toEqual([
+      ['b-one.example', 2]
+    ])
+    expect(web.asked).toEqual([])
+
+    await outlets.update(await runThatKept(['b-one.example']))
+    expect((await outletsOfBot()).map(({ keptRuns }) => keptRuns)).toEqual([3])
+  })
+
+  it('have no feed over HTTP, keep why, and are searched again after a week; a silent feed gives way to a new one', async () => {
+    web.pages.set(
+      'https://news.example/',
+      '<link rel="alternate" type="application/rss+xml" href="http://news.example/plain.xml">'
+    )
+    await createBot()
+    await outlets.update(await runThatKept(['news.example']))
+    const outlet = (): Promise<OutletRow> =>
+      database.libraryEntry.findFirstOrThrow({ where: { kind: 'outlet' }, include: { feed: true } })
+    expect(await outlet()).toMatchObject({ feed: null, feedMissing: 'none', feedSearchedAt: now })
+    expect(web.asked.every((address) => address.startsWith('https://'))).toBe(true)
+
+    const asked = web.asked.length
+    web.pages.set('https://news.example/rss', rssOf('news.example', ['Її курс']))
+    await feeds.searchDue()
+    expect(web.asked).toHaveLength(asked)
+    now = new Date(now.getTime() + 7 * DAY)
+    await feeds.searchDue()
+    expect(await outlet()).toMatchObject({ feed: { address: 'https://news.example/rss' }, feedMissing: null })
+
+    // The daily check found the feed silent: a search that finds none leaves it, and one that finds another takes that
+    await database.libraryEntry.updateMany({ where: { kind: 'feed' }, data: { failedChecks: 1 } })
+    web.pages.delete('https://news.example/rss')
+    now = new Date(now.getTime() + 7 * DAY)
+    await feeds.searchDue()
+    expect(await outlet()).toMatchObject({ feed: { address: 'https://news.example/rss' } })
+    web.pages.set('https://news.example/feed', rssOf('news.example', ['Її курс']))
+    now = new Date(now.getTime() + 7 * DAY)
+    await feeds.searchDue()
+    expect(await outlet()).toMatchObject({ feed: { address: 'https://news.example/feed' } })
+  })
+
+  it('are searched by one runner, and want no feed of an outlet whose feed the bot has itself', async () => {
+    const store = new PrismaOutletRepository(database)
+    await createBot({
+      sources: [
+        {
+          id: 'rss',
+          kind: 'rss',
+          enabled: true,
+          maxCandidates: 100,
+          feeds: [{ domain: 'www.own.example', url: 'https://own.example/rss' }]
+        }
+      ]
+    })
+    await outlets.update(await runThatKept(['own.example', 'other.example']))
+    expect((await store.wantingFeeds()).map(({ domain, language }) => [domain, language])).toEqual([
+      ['other.example', 'uk']
+    ])
+    const [{ entryId } = { entryId: '' }] = await store.wantingFeeds()
+    const later = new Date(now.getTime() + 8 * DAY)
+    const claims = [store.claimSearch(entryId, now, later), store.claimSearch(entryId, now, later)]
+    expect((await Promise.all(claims)).sort()).toEqual([false, true])
+  })
+
+  it("stay with the bot when its user changes the bot's set, and a feed that died is read no more", async () => {
+    web.pages.set('https://news.example/rss', rssOf('news.example', ['Її курс']))
+    await createBot()
+    await outlets.update(await runThatKept(['news.example']))
+    await library.useBy(ANN.id, botId, [])
+    const active = new LibraryOutlets(new PrismaOutletRepository(database))
+    expect(await active.activeOf(botId)).toEqual([{ domain: 'news.example', feedUrl: 'https://news.example/rss' }])
+
+    await database.libraryEntry.updateMany({ where: { kind: 'feed' }, data: { feedState: 'dead' } })
+    expect(await active.activeOf(botId)).toEqual([{ domain: 'news.example' }])
+    await library.review((await outletsOfBot())[0]?.entryId ?? '', false)
+    expect(await active.activeOf(botId)).toEqual([])
+  })
+
+  it('are none of a run that is not there', async () => {
+    await outlets.update(randomUUID())
+    expect(await database.libraryEntry.count()).toBe(0)
+  })
+})

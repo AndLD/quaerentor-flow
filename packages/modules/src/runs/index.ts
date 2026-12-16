@@ -4,4 +4,11 @@ export { RUN_FAILURE, type RunFailure, type StoredRun } from './application/stor
 export { STAGE_RETRY, type Stages, type StageRecord } from './domain/run-flow.js'
 export type { TimeWindow } from './domain/time-window.js'
 export { runSettingsEnvironment, runSettingsOf } from './run-settings.js'
-export { CANDIDATE_FATE, type CandidateFate, type CandidateRecord } from './application/candidate-record.js'
+export {
+  CANDIDATE_FATE,
+  type CandidateFate,
+  type CandidatePlacement,
+  type CandidateRecord,
+  type JudgedCandidate,
+  type KeptHost
+} from './application/candidate-record.js'

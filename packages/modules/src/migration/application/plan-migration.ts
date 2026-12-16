@@ -10,6 +10,7 @@ import type { Stages } from '../../runs/index.js'
 import { DELIVERY_STATE } from '../../publishing/index.js'
 import type { LegacyData, LegacyPost, LegacyRun } from '../domain/legacy-data.js'
 import { stableId } from '../domain/stable-id.js'
+import { planLibrary } from './plan-library.js'
 import { channelsOf, destinationIdOf, LEGACY_TIME_ZONE, legacyConfiguration } from './legacy-configuration.js'
 import type {
   BotRow,
@@ -183,9 +184,14 @@ function secretsOf(
 
 /**
  * What the move of 0.1.0 writes for its owner: the account, the bot with the first version of its configuration, and the bot's runs, news
- * items and deliveries, each with an id made of the owner and the record of 0.1.0, so that a second run finds every row it wrote.
+ * items, deliveries, outlets and feeds, each with an id made of the owner and the record of 0.1.0, so that a second run finds every row it wrote.
  */
-export function planMigration(data: LegacyData, request: MigrationRequest, seal: Sealer): MigrationPlan {
+export function planMigration(
+  data: LegacyData,
+  request: MigrationRequest,
+  seal: Sealer,
+  knownEntries: ReadonlyMap<string, string>
+): MigrationPlan {
   const { owner, botName, at } = request
   const configuration: BotConfiguration = legacyConfiguration(data)
   const botId = stableId(owner, 'bot', 'owner')
@@ -241,7 +247,8 @@ export function planMigration(data: LegacyData, request: MigrationRequest, seal:
       : deliveriesOf(post, { runId: stableId(owner, 'run', run.id), botId, destinations, retentionDays }, unmatched)
   })
 
-  const { outlets, feedStates, candidates } = data.untransferred
+  const { candidates } = data.untransferred
+  const library = planLibrary(data, configuration, { owner, botId, at, known: knownEntries, runIds })
   const runIdsOfPosts = new Set(data.posts.map((post) => post.runId))
   const orphanPosts = [...runIdsOfPosts].filter((runId) => !runIds.has(runId)).length
   return {
@@ -252,14 +259,16 @@ export function planMigration(data: LegacyData, request: MigrationRequest, seal:
       ...secretsOf(data, owner, botId, [...destinations.values()], seal),
       runs,
       newsItems,
-      deliveries
+      deliveries,
+      libraryEntries: library.libraryEntries,
+      libraryUses: library.libraryUses
     },
     left: [
-      `${String(outlets)} outlets and ${String(feedStates)} feed states: the shared library of sources and outlets is task 11.11's`,
       `${String(candidates)} candidates of the runs: they are diagnostics that 0.1.0 deletes after its clean-up days, and the service keeps no such record of a moved run`,
       'the token and the chat of the admin bot: the service has no admin bot, its operations are the web pages and the admin notifications'
     ],
     notes: [
+      ...library.notes,
       ...(unmatched.size === 0
         ? []
         : [
