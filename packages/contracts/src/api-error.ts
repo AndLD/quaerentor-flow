@@ -54,6 +54,8 @@ export const API_ERROR_CODE = {
   ChannelNoPostRight: 'channel_no_post_right',
   /** The token's bot may not delete messages in the channel, which the retention needs. */
   ChannelNoDeleteRight: 'channel_no_delete_right',
+  /** A provider of the search or of the model gives no answer: a key cannot be checked now. */
+  ProviderUnavailable: 'provider_unavailable',
   /** The network gives no answer: a token and its channel cannot be checked now. */
   TelegramUnavailable: 'telegram_unavailable',
   /** The runs of the rolling 24 hours are used up. */

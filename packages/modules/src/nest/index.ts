@@ -1,4 +1,5 @@
 export {
+  API_KEY_CHECK,
   CLOCK,
   GEMINI_SETTINGS,
   DATABASE,

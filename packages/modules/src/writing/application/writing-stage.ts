@@ -93,9 +93,10 @@ export class WritingStage {
       const configuration = await this.bots.configurationOf(run.botId, run.botVersion)
       if (configuration === null || run.timeWindow === undefined)
         throw new WritingFailed('the run has no configuration or window')
-      key = await this.keys.keyOf(run.userId, API_KEY_PROVIDER.Gemini)
-      if (key === null) throw new WritingFailed("the bot's user has no key of Gemini")
-      const model = this.models.modelOf(key)
+      const opened = await this.keys.open(run.userId, API_KEY_PROVIDER.Gemini)
+      if (opened === null) throw new WritingFailed("the bot's user has no key of Gemini")
+      key = opened.key
+      const model = this.models.modelOf(opened.key, opened.found)
       const digest = await this.takeStories(
         model,
         { botId: run.botId, userId: run.userId, runId },

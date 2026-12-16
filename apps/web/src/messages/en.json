@@ -21,7 +21,12 @@
     "empty": "Your bots will appear here.",
     "settings": "Settings",
     "bots": "Bots",
-    "security": "Security"
+    "security": "Security",
+    "keys": {
+      "title": "Your API keys",
+      "lead": "Your bots search and write with your own keys of the providers.",
+      "open": "Manage your keys"
+    }
   },
   "Limits": {
     "title": "Your plan: {plan}",
@@ -114,7 +119,8 @@
     "channelNotAdmin": "Your bot is not an administrator of this channel. Make it one, with the rights to post and to delete messages.",
     "channelNoPostRight": "Your bot may not post in this channel. Turn on “Post messages” in its administrator rights.",
     "channelNoDeleteRight": "Your bot may not delete messages in this channel. Turn on “Delete messages” in its administrator rights.",
-    "telegramUnavailable": "Telegram does not answer now. Try again a little later."
+    "telegramUnavailable": "Telegram does not answer now. Try again a little later.",
+    "providerUnavailable": "The provider does not answer now. Try again a little later."
   },
   "SignIn": {
     "title": "Sign in",
@@ -616,5 +622,36 @@
     "keep": "Keep my account",
     "keeping": "Keeping…",
     "paused": "If you keep it, your bots stay paused until you resume them."
+  },
+  "Keys": {
+    "title": "API keys",
+    "back": "Back to the cabinet",
+    "lead": "Your bots search and write with your own keys. A key is checked with its provider, kept encrypted and never shown again.",
+    "about": {
+      "gemini": "The language model that picks the news and writes the posts. Every bot needs it.",
+      "tavily": "A news search. A bot needs it only if it searches with Tavily."
+    },
+    "none": "No key yet.",
+    "kept": "Key set, ending {hint}",
+    "state": {
+      "unchecked": "Not checked yet.",
+      "valid": "It worked the last time it was used.",
+      "invalid": "The provider refuses this key. Replace it.",
+      "quota_used_up": "Its quota is used up. Wait for the provider to renew it, or use another key."
+    },
+    "make": "Make a key at {name}",
+    "key": "{name} key",
+    "newKey": "New {name} key",
+    "keyError": "Copy the whole key: at least 16 characters and no space.",
+    "save": "Check and save the {name} key",
+    "checking": "Checking the key…",
+    "saved": "The key is saved.",
+    "delete": {
+      "button": "Delete the {name} key",
+      "confirm": "Delete the {name} key? Runs that need it will fail until you add another.",
+      "yes": "Yes, delete",
+      "no": "Keep it",
+      "working": "Deleting…"
+    }
   }
 }

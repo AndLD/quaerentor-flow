@@ -1,3 +1,4 @@
+import { keysAre } from '../../support/key-check.js'
 import { RUN_STATE, PassingFailure, STAGE, type RunState } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
@@ -88,7 +89,7 @@ async function setUp(
   )
   const started = await facade.runNow(ANN, BOT_ID)
   const store = new MemoryKeys()
-  if (withKey) await new ApiKeys(store, new FakeCipher(), clock).save(ANN.id, 'tavily', KEY)
+  if (withKey) await new ApiKeys(store, new FakeCipher(), keysAre(), clock).save(ANN.id, 'tavily', KEY)
   const searchers = new FakeSearchers(answer)
   const stage = new SearchStage(
     facade,

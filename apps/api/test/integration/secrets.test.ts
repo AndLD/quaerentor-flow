@@ -10,6 +10,7 @@ import { SECRET_ENCRYPTER } from '@quaerentor/modules/nest'
 import { generateSecretKeyPair, HybridSecretCipher, HybridSecretEncrypter } from '@quaerentor/modules/secrets'
 import { tokenPlace } from '@quaerentor/modules/bots'
 import { createApp } from '../../src/create-app.js'
+import { keyCheckOf } from '../../src/key-check.js'
 import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
 import { raiseLimits } from '../../../../packages/modules/test/support/plans/raise-limits.js'
 import { signedIn, stubIdentity, type SignedInUser } from '../support/signed-in.js'
@@ -57,6 +58,15 @@ describe("the API's secrets", () => {
       const chunks: Buffer[] = []
       request.on('data', (chunk: Buffer) => chunks.push(chunk))
       request.on('end', () => {
+        // The providers of the users' keys: they know one key, and the model's answers an unknown one as Gemini does
+        const key = request.headers['x-goog-api-key'] ?? request.headers.authorization?.replace('Bearer ', '')
+        if (request.url === '/usage' || String(request.url).startsWith('/v1beta/')) {
+          const unknown = { error: { details: [{ reason: 'API_KEY_INVALID' }] } }
+          response
+            .writeHead(key === KEY ? 200 : 400, { 'content-type': 'application/json' })
+            .end(JSON.stringify(key === KEY ? {} : unknown))
+          return
+        }
         const good = String(request.url).startsWith(`/bot${TOKEN}/`)
         const { chat_id: chat } = JSON.parse(Buffer.concat(chunks).toString()) as { chat_id?: string }
         // In a channel of this name the token's bot may not delete messages
@@ -79,13 +89,15 @@ describe("the API's secrets", () => {
     })
     const logger = new NestLogger(createLogger({ service: 'api', level: 'trace', destination }))
     await cognito.start()
+    const stubUrl = `http://localhost:${String((telegram.address() as AddressInfo).port)}`
     app = await createApp(
       { logger },
       testServices({
         database: test.database,
         identity: stubIdentity(cognito),
         encrypter: new HybridSecretEncrypter(keys.publicKey),
-        telegramApiUrl: `http://localhost:${String((telegram.address() as AddressInfo).port)}`
+        telegramApiUrl: stubUrl,
+        keyCheck: keyCheckOf({ tavilyApiUrl: stubUrl, geminiApiUrl: stubUrl })
       })
     )
     await app.listen(0)
@@ -149,6 +161,26 @@ describe("the API's secrets", () => {
     expect(added.tokens).toEqual([expect.objectContaining({ destinationId: 'second', hint: '…Dsaw' })])
     expect(botSchema.parse((await call('GET', `/bots/${bot.id}`)).body).version).toBe(bot.version + 1)
     for (const text of [...answers, ...lines]) expect(text).not.toContain(TOKEN)
+  })
+
+  it('checks a key with its provider, keeps it encrypted with its state, and no answer or log line holds it', async () => {
+    const unknown = `AIzaSy-${'u'.repeat(30)}`
+
+    const refused = await call('PUT', '/account/keys/gemini', { key: unknown })
+    const saved = await call('PUT', '/account/keys/gemini', { key: KEY })
+    const listed = await call('GET', '/account/keys')
+
+    expect([refused.status, apiErrorSchema.parse(refused.body).code]).toEqual([422, 'secret_refused'])
+    expect(saved.body).toMatchObject({ provider: 'gemini', hint: '…-xyz', state: 'valid' })
+    expect(listed.body).toMatchObject({ keys: [{ provider: 'gemini', state: 'valid' }] })
+    const { record } = await database.userApiKey.findUniqueOrThrow({
+      where: { userId_provider: { userId: ANN.id, provider: 'gemini' } }
+    })
+    expect(record).not.toContain(KEY)
+    for (const text of [...answers, ...lines]) {
+      expect(text).not.toContain(KEY)
+      expect(text).not.toContain(unknown)
+    }
   })
 
   it('holds an encrypter that cannot open what it stored', () => {

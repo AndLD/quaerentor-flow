@@ -8,9 +8,11 @@ import {
   Param,
   Put,
   ServiceUnavailableException,
+  UnprocessableEntityException,
   UseGuards
 } from '@nestjs/common'
 import {
+  API_ERROR_CODE,
   API_KEY_PROVIDER,
   apiKeySchema,
   type ApiKey,
@@ -19,15 +21,34 @@ import {
   type ApiKeyStatus as ApiKeyAnswer
 } from '@quaerentor/contracts'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
-import { API_KEYS, type ApiKeys, type ApiKeyStatus } from '../application/api-keys.js'
+import {
+  API_KEY_FAILURE,
+  API_KEYS,
+  type ApiKeyFailure,
+  type ApiKeys,
+  type ApiKeyStatus
+} from '../application/api-keys.js'
 import type { User } from '../domain/user.js'
 import { CurrentUser, SignedIn } from './signed-in.guard.js'
 
-const answerOf = ({ provider, hint, updatedAt }: ApiKeyStatus): ApiKeyAnswer => ({
+const answerOf = ({ provider, hint, state, updatedAt }: ApiKeyStatus): ApiKeyAnswer => ({
   provider,
   hint,
+  state,
   updatedAt: updatedAt.toISOString()
 })
+
+/** The HTTP error of a key that was not saved. */
+function keyRefusal(failure: ApiKeyFailure): Error {
+  if (failure === API_KEY_FAILURE.Refused) return new UnprocessableEntityException('The provider refused the key')
+  if (failure === API_KEY_FAILURE.NotConfigured) {
+    return new ServiceUnavailableException('The secrets cannot be kept now')
+  }
+  return new ServiceUnavailableException({
+    code: API_ERROR_CODE.ProviderUnavailable,
+    message: 'The provider does not answer now'
+  })
+}
 
 /** A provider named by the path, or 404 for one the service does not know. */
 function providerOf(name: string): ApiKeyProvider {
@@ -53,9 +74,9 @@ export class ApiKeysController {
     @Param('provider') name: string,
     @Body(new ZodValidationPipe(apiKeySchema)) body: ApiKey
   ): Answer<ApiKeyAnswer> {
-    return this.keys.save(user.id, providerOf(name), body.key).then((status) => {
-      if (status === null) throw new ServiceUnavailableException('The secrets cannot be kept now')
-      return answerOf(status)
+    return this.keys.save(user.id, providerOf(name), body.key).then((result) => {
+      if (!result.ok) throw keyRefusal(result.error)
+      return answerOf(result.value)
     })
   }
 

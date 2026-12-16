@@ -502,7 +502,8 @@ export const API_ROUTES = {
     method: 'put',
     path: '/account/keys/{provider}',
     operationId: 'setApiKey',
-    summary: "Keeps the signed-in user's key of a provider encrypted; answers its hint only",
+    summary:
+      "Checks the signed-in user's key of a provider with it and keeps it encrypted; answers its hint and state only; 422 secret_refused, 503 provider_unavailable",
     body: apiKeySchema,
     response: apiKeyStatusSchema
   },

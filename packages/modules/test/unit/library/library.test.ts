@@ -1,3 +1,4 @@
+import { keysAre } from '../../support/key-check.js'
 import { FEED_STATE, type Logger } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
 import type { LibraryRepository } from '../../../src/library/application/library-repository.js'
@@ -137,7 +138,7 @@ describe("the runner's work for the library", () => {
 
   it("proposes an entry's tags with its user's key, and leaves them to the admins without a key or a usable answer", async () => {
     const keys = new MemoryKeys()
-    await new ApiKeys(keys, new FakeCipher(), clock).save(ANN, 'gemini', 'gemini-key')
+    await new ApiKeys(keys, new FakeCipher(), keysAre(), clock).save(ANN, 'gemini', 'gemini-key')
     const tags = { topics: ['economy'], country: 'Ukraine', language: 'Ukrainian', content: 'news' }
     const replies: unknown[] = [tags, new LanguageModelFailed('no usable answer')]
     const usedKeys: string[] = []

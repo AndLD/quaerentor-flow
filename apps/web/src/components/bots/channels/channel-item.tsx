@@ -23,8 +23,8 @@ export function ChannelItem({ bot, destination, onChanged }: ChannelItemProps): 
   const { channel } = destination
   const hint = bot.tokens.find((token) => token.destinationId === destination.id)?.hint
   return (
-    <li className="grid gap-3">
-      <h3 className="font-medium break-all">{channel}</h3>
+    <li className="grid min-w-0 gap-3 wrap-anywhere">
+      <h3 className="font-medium">{channel}</h3>
       <p className="text-sm text-muted-foreground">{hint === undefined ? t('noToken') : t('hasToken', { hint })}</p>
       <TokenForm bot={bot} destination={destination} onChanged={onChanged} />
       <RemoveChannel bot={bot} destination={destination} onChanged={onChanged} />
@@ -100,7 +100,7 @@ function RemoveChannel({ bot, destination, onChanged }: ChannelItemProps): JSX.E
     return (
       <Button
         variant="outline"
-        className="w-fit border-destructive text-destructive"
+        className="h-auto min-h-9 w-fit max-w-full whitespace-normal border-destructive text-destructive"
         onClick={() => {
           setConfirming(true)
         }}

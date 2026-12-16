@@ -1,3 +1,4 @@
+import { keysAre } from '../../../support/key-check.js'
 import type { BotConfiguration } from '@quaerentor/contracts'
 import type { Logger } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../../../src/accounts/index.js'
@@ -36,7 +37,7 @@ describe("a bot's sources for a run", () => {
       new SearchFailed("the bot's user has no key of Tavily")
     )
     expect((await sources.forRun(BOT, withoutTavily, 1)).key).toBeNull()
-    await new ApiKeys(store, new FakeCipher(), { now: () => new Date(0) }).save(USER, 'tavily', 'tvly-key')
+    await new ApiKeys(store, new FakeCipher(), keysAre(), { now: () => new Date(0) }).save(USER, 'tavily', 'tvly-key')
     expect((await sources.forRun(BOT, ownerConfiguration.sources, 1)).key).toBe('tvly-key')
     expect(
       await (

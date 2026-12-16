@@ -10,5 +10,9 @@ export {
 export { DATA_REQUESTS, DataRequests, type DataRequestSpec } from './application/data-requests.js'
 export { type DataRequestAnswer, DataRequestFailed, DataRequestRefused } from './application/guarded-fetcher.js'
 export { SearchFailed } from './application/search-failed.js'
+export {
+  HttpsGuardedFetcher,
+  type HttpsGuardedFetcherOptions
+} from './infrastructure/data-requests/https-guarded-fetcher.js'
 export { feedItemsOf, type RssItem } from './infrastructure/rss/rss-feed.js'
 export { DATA_REQUEST_LIMITS, DATA_REQUEST_REFUSAL, type DataRequestRefusal } from './domain/data-request.js'

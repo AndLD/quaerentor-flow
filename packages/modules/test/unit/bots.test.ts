@@ -1,3 +1,4 @@
+import { keysAre } from '../support/key-check.js'
 import 'reflect-metadata'
 import { AccountDataModule } from '../../src/account-data/index.js'
 import { ACCOUNT_DELETIONS, AccountDeletions } from '../../src/account-data/application/account-deletions.js'
@@ -25,6 +26,7 @@ import { withOwnerDefaults } from '../../src/bots/domain/bot-version.js'
 import { BotsController } from '../../src/bots/interfaces/bots.controller.js'
 import { createDatabase } from '../../src/database/index.js'
 import {
+  API_KEY_CHECK,
   CLOCK,
   DATABASE,
   GEMINI_SETTINGS,
@@ -224,6 +226,7 @@ describe('the Nest modules of the bots and the accounts', () => {
         { provide: SECRET_ENCRYPTER, useValue: new FakeCipher() },
         { provide: SECRET_CIPHER, useValue: new FakeCipher() },
         { provide: TELEGRAM_API_URL, useValue: 'http://localhost:9' },
+        { provide: API_KEY_CHECK, useValue: keysAre() },
         { provide: JOB_QUEUE, useValue: new InMemoryJobQueue() },
         { provide: RUN_SETTINGS, useValue: { pauseAfterFailures: 3 } },
         { provide: RUNNER_GROUP, useValue: 'default' },
@@ -239,6 +242,7 @@ describe('the Nest modules of the bots and the accounts', () => {
         SECRET_ENCRYPTER,
         SECRET_CIPHER,
         TELEGRAM_API_URL,
+        API_KEY_CHECK,
         JOB_QUEUE,
         RUN_SETTINGS,
         RUNNER_GROUP,

@@ -17,6 +17,9 @@ export const environmentSchema = z.object({
   SECRETS_PUBLIC_KEY: z.string().default(''),
   /** Telegram's Bot API, which checks a destination's token when it is saved. */
   TELEGRAM_API_URL: z.url().default('https://api.telegram.org'),
+  /** The providers of the search and of the model, which check a user's key when it is saved. */
+  TAVILY_API_URL: z.url().default('https://api.tavily.com'),
+  GEMINI_API_URL: z.url().default('https://generativelanguage.googleapis.com'),
   ...runSettingsEnvironment,
   LOG_LEVEL: logLevelSchema
 })

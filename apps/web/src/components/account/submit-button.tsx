@@ -12,7 +12,7 @@ export function SubmitButton({
   pendingLabel: string
 }): JSX.Element {
   return (
-    <Button type="submit" disabled={pending} className="w-full">
+    <Button type="submit" disabled={pending} className="h-auto min-h-9 w-full whitespace-normal">
       {pending ? pendingLabel : label}
     </Button>
   )
