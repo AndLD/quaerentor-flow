@@ -2,7 +2,7 @@
 
 # Flow 3 — Payments, support and the development environment
 
-**Releases:** `0.3.0-dev.1`, `0.3.0-dev.2`, `0.3.0` · **Needs:** flow 2 · **Log:** [`flow-3-payments-support-environments.log.md`](./flow-3-payments-support-environments.log.md)
+**Releases:** `0.3.0-dev.1`, `0.3.0-dev.2`, `0.3.0` · **Needs:** flow 6 · **Log:** [`flow-3-payments-support-environments.log.md`](./flow-3-payments-support-environments.log.md)
 
 Delivers release `0.3.0` of the [releases file](../releases.md): first the hosted development environment and the free domains (so that payments are tried there before production), then payments and subscriptions, then support and incidents, each closed by its cut. Each phase starts with its design record, which stops for the owner. Planned on 2026-12-09; the owner has not approved it yet.
 
