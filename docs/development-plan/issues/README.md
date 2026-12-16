@@ -30,4 +30,5 @@ the `Reported:` line of the issue that holds it.
 | [I-58](./I-58.md) | The service gives Gemini's fallback model 30 seconds a request, where 0.1.x gives it 180 | Unclassified | C1 | 1 | ⬜ | — |
 | [I-60](./I-60.md) | A duplicated bot does not take the sites of the library that its original has | Unclassified | C1 | 1 | ⬜ | — |
 | [I-61](./I-61.md) | A domain of an internationalized top-level domain, such as .укр, is refused | Unclassified | C1 | 1 | ⬜ | — |
+| [I-62](./I-62.md) | The checks pull their images without the runner's own Docker Hub login, a stopgap to take out again | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->
