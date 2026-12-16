@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals'
 import { keysAre } from '../../support/key-check.js'
 import { PassingFailure, RUN_STATE, STAGE } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
@@ -349,6 +350,14 @@ describe('the writing stage', () => {
     expect(run?.stages.writing.error).toContain('overloaded')
     expect(run?.stages.writing.error?.includes('later tries made')).toBe(made > 0)
     at = before
+  })
+
+  it('still tries again when the next scheduled run cannot be read', async () => {
+    const { stage, runId } = await setUp([unavailable])
+    const schedule = jest.spyOn(Bots.prototype, 'nextScheduledRunAfter').mockRejectedValueOnce(new Error('store down'))
+
+    expect(await waitOf(stage.handle(runId, 1))).toBe(10 * MINUTE)
+    schedule.mockRestore()
   })
 
   it('leaves an unavailable model to the queue to try again, and fails the run at the last try', async () => {
