@@ -624,3 +624,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 16:37 — stop: escalation, step 8d used over twice its estimate
 - **Digest:** done: step 8d; decided alone: the entries above; usage 5-hour 37%, weekly 55%. The 138 points left take about 55% to 60% of a week with the hand-over kept, about 77% at the rate of 8d
 - **Next step:** step 8e (`12.9`, `12.11`, `12.19`, 10 SP, about 5% of the week at the measured rate) at the owner's go-on
+
+### 2026-12-16 17:43 — running
+- **Session:** the same orchestrator, seamless · **Steps:** 8e and on · **Usage:** 5-hour 39% (resets 2026-12-16T18:20:00Z) · weekly 55% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 17:43 — decision D2: no stop for the owner between the steps
+- **Choice:** the owner's words: "Continue flow 2 without asking me for each step, ask only if needed". A step over twice its estimate is logged and the flow goes on; it still stops for a blocker, a "Stops for" column, what the entry file keeps for the owner and the usage limits · **Decided by:** owner
+
+### 2026-12-16 17:43 — step 8e started
+- **Executor:** session · **Worker:** local_3a5cb427-aad0-4772-bf15-70192ff4d3d4 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 10 SP, 2.5% (gate GO); cold start; a fresh worker (`reuse` is `never`)
+- **Usage before:** 5-hour 39% (resets 2026-12-16T18:20:00Z) · weekly 55% (resets 2026-12-22T07:00:00Z)
