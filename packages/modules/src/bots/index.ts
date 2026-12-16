@@ -6,8 +6,10 @@ export {
   DESTINATION_TOKENS,
   DestinationTokens,
   TOKEN_FAILURE,
+  type ConnectFailure,
   type TokenFailure
 } from './application/destination-tokens.js'
+export { CHANNEL_REFUSAL, type ChannelCheck, type ChannelRefusal } from './application/channel-check.js'
 export {
   REQUEST_SECRETS,
   RequestSecrets,

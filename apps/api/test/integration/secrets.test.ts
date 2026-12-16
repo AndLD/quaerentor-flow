@@ -54,10 +54,18 @@ describe("the API's secrets", () => {
   beforeAll(async () => {
     // Telegram's stub: one token is a bot's, any other is refused as Telegram refuses it
     telegram = createServer((request, response) => {
-      const good = request.url === `/bot${TOKEN}/getMe`
-      response
-        .writeHead(good ? 200 : 401, { 'content-type': 'application/json' })
-        .end(JSON.stringify(good ? { ok: true, result: { is_bot: true } } : { ok: false, error_code: 401 }))
+      const chunks: Buffer[] = []
+      request.on('data', (chunk: Buffer) => chunks.push(chunk))
+      request.on('end', () => {
+        const good = String(request.url).startsWith(`/bot${TOKEN}/`)
+        const { chat_id: chat } = JSON.parse(Buffer.concat(chunks).toString()) as { chat_id?: string }
+        // In a channel of this name the token's bot may not delete messages
+        const member = { status: 'administrator', can_post_messages: true, can_delete_messages: chat !== '@no_delete' }
+        const result = request.url?.endsWith('/getMe') === true ? { id: 7, is_bot: true } : member
+        response
+          .writeHead(good ? 200 : 401, { 'content-type': 'application/json' })
+          .end(JSON.stringify(good ? { ok: true, result } : { ok: false, error_code: 401 }))
+      })
     })
     await new Promise<void>((resolve) => telegram.listen(0, resolve))
     const test = await createTestDatabase('api_secrets')
@@ -119,6 +127,28 @@ describe("the API's secrets", () => {
       expect(text).not.toContain(REFUSED)
       expect(text).not.toContain(KEY)
     }
+  })
+
+  it('adds a channel with its token only when the token may delete there, and no answer or log line holds it', async () => {
+    const bot = botSchema.parse((await call('POST', '/bots', { name: 'Channels', configuration: owner })).body)
+    const [first] = bot.configuration.destinations
+    const add = (channel: string, token = TOKEN): Promise<{ status: number; body: unknown }> =>
+      call('POST', `/bots/${bot.id}/destinations`, {
+        version: bot.version,
+        token,
+        destination: { ...first, id: 'second', channel }
+      })
+
+    const wrong = await add('@second_news', REFUSED)
+    const keeps = await add('@no_delete')
+    const added = botSchema.parse((await add('@second_news')).body)
+
+    expect([wrong.status, apiErrorSchema.parse(wrong.body).code]).toEqual([422, 'secret_refused'])
+    expect([keeps.status, apiErrorSchema.parse(keeps.body).code]).toEqual([422, 'channel_no_delete_right'])
+    expect(added.configuration.destinations.map(({ channel }) => channel)).toContain('@second_news')
+    expect(added.tokens).toEqual([expect.objectContaining({ destinationId: 'second', hint: '…Dsaw' })])
+    expect(botSchema.parse((await call('GET', `/bots/${bot.id}`)).body).version).toBe(bot.version + 1)
+    for (const text of [...answers, ...lines]) expect(text).not.toContain(TOKEN)
   })
 
   it('holds an encrypter that cannot open what it stored', () => {

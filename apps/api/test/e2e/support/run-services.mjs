@@ -1,6 +1,7 @@
 // The outside services of a bot's run in the web's end-to-end specs: one local server that answers as Tavily, Gemini and Telegram's Bot API do,
 // by the path. It answers by what it is asked and keeps no queue of answers, so that the specs can run side by side: each search finds one fresh
-// item, the model keeps it and finds nothing to correct, and Telegram takes every message and tells which it got by the bot's token.
+// item, the model keeps it and finds nothing to correct, and Telegram takes every message and tells which it got by the bot's token. A bot is an
+// administrator of every channel, with the right to delete in each but one named `@no_delete`.
 import { createServer } from 'node:http'
 
 const HOUR = 3_600_000
@@ -58,6 +59,10 @@ export class RunServices {
     const [, token, method] = TELEGRAM_PATH.exec(path) ?? []
     if (token !== undefined) {
       if (method === 'getMe') return { ok: true, result: { id: 1, is_bot: true } }
+      if (method === 'getChatMember') {
+        const rights = { can_post_messages: true, can_delete_messages: body.chat_id !== '@no_delete' }
+        return { ok: true, result: { status: 'administrator', ...rights } }
+      }
       this.#sent.push({ token, body })
       return { ok: true, result: { message_id: this.#sent.length } }
     }

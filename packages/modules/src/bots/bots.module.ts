@@ -13,7 +13,7 @@ import { REQUEST_SECRETS, RequestSecrets } from './application/request-secrets.j
 import { PrismaBotRepository } from './infrastructure/prisma-bot-repository.js'
 import { PrismaDestinationTokenRepository } from './infrastructure/prisma-destination-token-repository.js'
 import { PrismaRequestSecretRepository } from './infrastructure/prisma-request-secret-repository.js'
-import { TelegramTokenCheck } from './infrastructure/telegram-token-check.js'
+import { TelegramChannelCheck } from './infrastructure/telegram-channel-check.js'
 import { BotsController } from './interfaces/bots.controller.js'
 
 /** The facade of the bots, which both processes take. */
@@ -37,7 +37,7 @@ const botsProvider = {
           bots,
           new PrismaDestinationTokenRepository(database),
           encrypter,
-          new TelegramTokenCheck(telegram),
+          new TelegramChannelCheck(telegram),
           clock
         ),
       inject: [BOTS, DATABASE, SECRET_ENCRYPTER, TELEGRAM_API_URL, CLOCK]

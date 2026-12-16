@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   ConflictException,
   Controller,
@@ -17,6 +18,8 @@ import {
   UseGuards
 } from '@nestjs/common'
 import {
+  type AddDestination,
+  addDestinationSchema,
   API_ERROR_CODE,
   type ApiErrorCode,
   type Bot,
@@ -36,7 +39,9 @@ import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { LIMIT } from '../../plans/index.js'
 import { BOTS, type Bots } from '../application/bots.js'
+import { CHANNEL_REFUSAL } from '../application/channel-check.js'
 import {
+  type ConnectFailure,
   DESTINATION_TOKENS,
   type DestinationTokens,
   TOKEN_FAILURE,
@@ -73,11 +78,40 @@ const answerOf = (
   updatedAt: updatedAt.toISOString()
 })
 
+/** What a channel's check refuses a token for, and how it is said to the user. */
+const CHANNEL_REFUSALS: Readonly<
+  Record<Exclude<TokenFailure, 'not-found' | 'not-configured' | 'unavailable'>, { code: ApiErrorCode; message: string }>
+> = {
+  [CHANNEL_REFUSAL.Token]: { code: API_ERROR_CODE.SecretRefused, message: 'Telegram refused the token' },
+  [CHANNEL_REFUSAL.NotFound]: {
+    code: API_ERROR_CODE.ChannelNotFound,
+    message: 'Telegram does not show this channel to the bot of the token'
+  },
+  [CHANNEL_REFUSAL.NotAdmin]: {
+    code: API_ERROR_CODE.ChannelNotAdmin,
+    message: 'The bot is not an administrator of the channel'
+  },
+  [CHANNEL_REFUSAL.NoPostRight]: {
+    code: API_ERROR_CODE.ChannelNoPostRight,
+    message: 'The bot may not post messages in the channel'
+  },
+  [CHANNEL_REFUSAL.NoDeleteRight]: {
+    code: API_ERROR_CODE.ChannelNoDeleteRight,
+    message: 'The bot may not delete messages in the channel'
+  }
+}
+
 /** The HTTP error of a token that was not saved. */
 function tokenRefusal(failure: TokenFailure): Error {
-  if (failure === TOKEN_FAILURE.Refused) return new UnprocessableEntityException('Telegram refused the token')
+  if (failure === TOKEN_FAILURE.NotFound) return new NotFoundException('No such bot or destination')
   if (failure === TOKEN_FAILURE.NotConfigured) return new ServiceUnavailableException('The secrets cannot be kept now')
-  return new NotFoundException('No such bot or destination')
+  if (failure === CHANNEL_REFUSAL.Unavailable) {
+    return new ServiceUnavailableException({
+      code: API_ERROR_CODE.TelegramUnavailable,
+      message: 'Telegram does not answer now'
+    })
+  }
+  return new UnprocessableEntityException(CHANNEL_REFUSALS[failure])
 }
 
 /** What a refused limit is told by, and how it is said to the user. */
@@ -99,6 +133,21 @@ const summaryOf = ({ nextRunAt, updatedAt, ...bot }: BotOverview): BotList['bots
   ...(nextRunAt && { nextRunAt: nextRunAt.toISOString() }),
   updatedAt: updatedAt.toISOString()
 })
+
+/** The HTTP error of a channel that was not added. */
+function connectRefusal(failure: ConnectFailure): Error {
+  if (failure === TOKEN_FAILURE.InvalidDestination) {
+    return new BadRequestException({
+      code: API_ERROR_CODE.ValidationFailed,
+      message: 'The bot has this channel already'
+    })
+  }
+  if (typeof failure === 'object') return new ForbiddenException(LIMIT_REFUSAL[failure.limit])
+  if (failure === BOT_FAILURE.StaleVersion) {
+    return new ConflictException('The bot was saved meanwhile; read it again before saving')
+  }
+  return tokenRefusal(failure)
+}
 
 /** The bot of a result, with the time of its next run, or the HTTP error of its failure. */
 function botOf(result: Result<StoredBot, BotFailure | LimitBreach>, nextRunOf: (bot: StoredBot) => Date | null): Bot {
@@ -185,6 +234,19 @@ export class BotsController {
   @HttpCode(200)
   resume(@CurrentUser() user: User, @Param('botId') botId: string): Answer<Bot> {
     return this.bots.resume(user, botId).then((result) => this.botOf(result))
+  }
+
+  @Post(':botId/destinations')
+  @HttpCode(200)
+  addDestination(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Body(new ZodValidationPipe(addDestinationSchema)) body: AddDestination
+  ): Answer<Bot> {
+    return this.tokens.connect(user, botId, body).then((result) => {
+      if (!result.ok) throw connectRefusal(result.error)
+      return answerOf(result.value, this.bots.nextRunOf(result.value))
+    })
   }
 
   @Put(':botId/destinations/:destinationId/token')

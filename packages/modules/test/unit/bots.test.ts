@@ -68,7 +68,7 @@ const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
 const at = new Date('2026-12-12T10:00:00Z')
 
 /** Accepts every token, as Telegram would a good one. */
-const acceptAll = { isAccepted: () => Promise.resolve(true) }
+const acceptAll = { refusalOf: () => Promise.resolve(null) }
 
 const withoutDefaults = Object.fromEntries(
   Object.entries(ownerConfiguration).filter(([key]) => key !== 'language' && key !== 'timeZone')
