@@ -27,7 +27,8 @@ const put = async (page: Page, path: string, data: object): Promise<void> => {
 export async function makePublishingBot(
   page: Page,
   language: Language,
-  topic = 'Energy'
+  topic = 'Energy',
+  photo?: string
 ): Promise<{ id: string; token: string }> {
   const { name, configuration } = newBotOf({ name: 'Energy news', topic }, language)
   const plain = { text: '{name}', style: 'plain' }
@@ -40,7 +41,8 @@ export async function makePublishingBot(
       topic: { text: '{icon} {name}', style: 'bold' },
       topicPart: plain,
       item: { text: '{emoji} {title} · {source}', style: 'plain', linked: 'source' },
-      footer: [{ text: '#first', style: 'plain' }]
+      footer: [{ text: '#first', style: 'plain' }],
+      ...(photo !== undefined && { media: { kind: 'photo', url: photo } })
     }
   }
   const tavily = { id: 'tavily', kind: 'tavily', enabled: true, maxCandidates: 30, searchesPerRun: 1, domains: [] }

@@ -414,13 +414,15 @@ describe('the publishing stage', () => {
   })
 
   it('takes its jobs and the pass of the retention from the queues', async () => {
-    const { stage, memory, runId, queue } = await setUp()
+    const { stage, memory, runId, queue, network } = await setUp()
+    network.failures.push(null, SEND_FAILURE.Lasting)
     await new PublishingStageConsumer(queue, stage, 'default').onApplicationBootstrap()
     await queue.send(maintenanceQueue, { task: 'retention' }, { id: 'retention-1' })
 
     await queue.runPending()
 
     expect(stateOf(memory, runId)).toBe(RUN_STATE.Published)
+    expect(network.sent).toHaveLength(2)
   })
 })
 

@@ -182,6 +182,8 @@ try {
     TAVILY_API_URL: services.url,
     GEMINI_API_URL: services.url,
     TELEGRAM_API_URL: services.url,
+    // A spec has Telegram leave a message unanswered, and the one publishing queue waits meanwhile
+    TELEGRAM_TIMEOUT_MS: '2000',
     LOG_LEVEL: 'warn'
   })
 } catch (error) {
