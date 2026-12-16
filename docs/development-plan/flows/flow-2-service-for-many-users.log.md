@@ -552,3 +552,14 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 11:59 — stop: usage, and step 8b used over twice its estimate
 - **Digest:** done: step 8b; decided alone: D3 the contract of a first password, D2 Google's email, the feeds' guard with I-49, I-50 and the note on 12.9 (review later); usage 5-hour 68%, weekly 47%; the steps use about 4% of a 5-hour window and 0.5% of the week a point, over twice the table, so step 8c (14 SP) takes about 56% of a window and phase 12 ends near 62% of the week. Nothing waits for the owner but the go-on; Google's sign-in can be turned on when they like (the guide, section 7)
 - **Next step:** step 8c (`I-50`, `12.8`, `12.13`, `12.9`, `I-49`) after the reset of 2026-12-16T13:10:00Z (15:10 Kyiv time), at the owner's "Continue flow 2"
+
+### 2026-12-16 12:12 — running
+- **Orchestrator:** the same session as before, seamless, at the owner's "Continue flow 2" before the reset · **Will run:** step 8c now, step 8d after the reset · **Usage:** 5-hour 73%, weekly 47%
+
+### 2026-12-16 12:12 — decision D2: I-50 becomes a step of its own
+- **Why:** `develop`'s CI is red at 3134ff3 and #295 failed, both on `service stack (podman)`, so it holds the merges; the gate says WAIT for the whole of step 8c and GO for this 1 SP
+- **Choice:** step 8c is `I-50`; the rest of it is 8d (`12.8`, `12.13`, `12.9`, `I-49`, 13 SP) and the old 8d is 8e; where the entries above say 8c or 8d, they mean the old numbers · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 12:12 — step 8c started
+- **Executor:** session · **Worker:** local_38cd6960-e059-49cd-9cd0-c0aaf14ea21f · **Account:** account 1 · **Model:** Sonnet 5.5 · **Permissions:** auto · **Estimate:** 1 SP, 0.3% (gate GO); cold start; a fresh worker, since the model differs
+- **Usage before:** 5-hour 73% (resets 2026-12-16T13:10:00Z) · weekly 47% (resets 2026-12-22T07:00:00Z)
