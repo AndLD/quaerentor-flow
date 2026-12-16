@@ -34,6 +34,7 @@ const ANN = {
 }
 const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
 const ENGLISH_BOT_ID = '00000000-0000-4000-8000-0000000000b2'
+const PREVIEW_BOT_ID = '00000000-0000-4000-8000-0000000000b3'
 const KEY = `AIza${'k'.repeat(35)}`
 let now = new Date('2026-12-12T10:00:00Z')
 const clock = { now: () => now }
@@ -66,8 +67,8 @@ describe('the writing stage against the stub of the model', () => {
   let records: PrismaFixedItemRecords
 
   /** A run of the bot at the writing stage, whose search found the candidate `link`. */
-  async function searchedRun(link: string, botId = BOT_ID): Promise<string> {
-    const started = await runs.runNow(ANN, botId)
+  async function searchedRun(link: string, botId = BOT_ID, preview = false): Promise<string> {
+    const started = await (preview ? runs.preview(ANN, botId) : runs.runNow(ANN, botId))
     const runId = started.ok ? started.value.id : ''
     await runs.begin(runId, STAGE.Search)
     await runs.recordCandidates(runId, [
@@ -144,6 +145,33 @@ describe('the writing stage against the stub of the model', () => {
     const [post] = await new Writings(posts).postsOf(runId)
     expect(JSON.stringify(post?.blocks)).toMatch(/12 DECEMBER|12 December/)
     expect(JSON.stringify(post?.blocks)).not.toMatch(/грудня|ГРУДНЯ/)
+  })
+
+  it('ends a preview as previewed, keeps none of its news, and leaves its news to the next run', async () => {
+    nextBotId = PREVIEW_BOT_ID
+    await bots.create(ANN, { name: 'Previewed news', configuration: ownerConfiguration })
+    for (const answer of [...KEPT, ...KEPT]) gemini.queueReply(GeminiRoute.GenerateContent, geminiAnswer(answer))
+    const preview = await searchedRun('https://example.com/preview', PREVIEW_BOT_ID, true)
+
+    await stage.handle(preview, false)
+
+    expect(await database.run.findUnique({ where: { id: preview } })).toMatchObject({
+      state: 'previewed',
+      trigger: 'preview'
+    })
+    const [post] = await new Writings(posts).postsOf(preview)
+    expect(JSON.stringify(post?.blocks)).toContain('15,5')
+    expect(post?.generatedText).toBeUndefined()
+    expect(await database.newsItem.count({ where: { runId: preview } })).toBe(0)
+
+    const previewed = await database.run.findUniqueOrThrow({ where: { id: preview } })
+    now = new Date(now.getTime() + 3 * 3_600_000)
+    const next = await searchedRun('https://example.com/preview', PREVIEW_BOT_ID)
+    const run = await database.run.findUniqueOrThrow({ where: { id: next } })
+    // The preview covered no window, so the next run looks at its news again, and takes it
+    expect(run.windowFrom?.getTime()).toBeLessThan(previewed.windowTo?.getTime() ?? 0)
+    await stage.handle(next, false)
+    expect(await database.newsItem.count({ where: { runId: next } })).toBe(1)
   })
 
   it("keeps the run's story and the post of its destination, and a later run does not take the same link again", async () => {

@@ -162,7 +162,7 @@ The API and the runners share one database; these rules close the races of a run
    (one run of a bot at a time), always in that order. The job that starts a bot's run has a **fixed id per bot**, so a second start while one
    waits is dropped by the queue; the transaction stays the guard.
 2. **A run is a state machine** (`queued`, `searching`, `writing`, `publishing`, then `published`, `rejected`, `not delivered`, `failed` or
-   `cleared`), moved only by a **conditional update** (`… where state = <expected>`); an update that changes no row means that another
+   `cleared`; a preview ends `previewed` after its writing), moved only by a **conditional update** (`… where state = <expected>`); an update that changes no row means that another
    worker moved the run, and the job stops without harm.
 3. **Publishing is idempotent.** Each delivery of a post to a destination stores every message id as soon as the network gives it; a retried
    job sends only the messages that have none. A message that got no answer in time is not sent again (the rule of 0.1.0).

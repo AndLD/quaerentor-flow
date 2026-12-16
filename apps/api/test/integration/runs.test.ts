@@ -119,6 +119,25 @@ describe("the API's runs", () => {
     expect(runs.map((run) => run.state).sort()).toEqual([...Array<string>(5).fill('published'), 'skipped', 'skipped'])
   })
 
+  it("previews only the caller's own bot, counting it against the runs of 24 hours", async () => {
+    const bot = await createBot()
+
+    const foreign = await call('POST', `/bots/${bot.id}/runs/preview`, undefined, BOB)
+    const preview = runSchema.parse((await call('POST', `/bots/${bot.id}/runs/preview`)).body)
+    const running = await call('POST', `/bots/${bot.id}/runs/preview`)
+    await finishRuns()
+    for (let count = 0; count < 4; count += 1) {
+      await call('POST', `/bots/${bot.id}/runs/preview`)
+      await finishRuns()
+    }
+    const sixth = await call('POST', `/bots/${bot.id}/runs`)
+
+    expect([foreign.status, apiErrorSchema.parse(foreign.body).code]).toEqual([404, 'not_found'])
+    expect(preview).toMatchObject({ botId: bot.id, trigger: 'preview', state: 'queued' })
+    expect([running.status, apiErrorSchema.parse(running.body).code]).toEqual([409, 'run_in_progress'])
+    expect([sixth.status, apiErrorSchema.parse(sixth.body).code]).toEqual([429, 'run_limit'])
+  })
+
   it('starts one run when a schedule ticks while its user runs the bot', async () => {
     const bot = await createBot()
 

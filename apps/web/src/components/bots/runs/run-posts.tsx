@@ -24,12 +24,14 @@ interface RunPostsProps {
   botId: string
   runId: string
   state: RunState
+  /** A preview's posts go to no channel. */
+  preview: boolean
   posts: RunDetail['posts']
   timeZone: string
 }
 
 /** A run's post in each channel, with where it stands, and the ways to send it again or to take it down. */
-export function RunPosts({ botId, runId, state, posts, timeZone }: RunPostsProps): JSX.Element {
+export function RunPosts({ botId, runId, state, preview, posts, timeZone }: RunPostsProps): JSX.Element {
   const t = useTranslations('Runs.posts')
   const router = useRouter()
   const [api] = useState(() => createApiClient())
@@ -69,10 +71,10 @@ export function RunPosts({ botId, runId, state, posts, timeZone }: RunPostsProps
   const canResend = state === RUN_STATE.NotDelivered
 
   return (
-    <SettingsCard title={t('title')} lead={t('lead')}>
+    <SettingsCard title={t('title')} lead={preview ? t('previewLead') : t('lead')}>
       {posts.length === 0 && <p>{t('none')}</p>}
       {posts.map((post) => (
-        <Post key={post.destinationId} post={post} timeZone={timeZone} />
+        <Post key={post.destinationId} post={post} preview={preview} timeZone={timeZone} />
       ))}
       {canResend && (
         <Button className="w-fit" disabled={resend.pending} onClick={() => void resend.run({})}>
@@ -120,14 +122,20 @@ export function RunPosts({ botId, runId, state, posts, timeZone }: RunPostsProps
   )
 }
 
-function Post({ post, timeZone }: { post: RunDetail['posts'][number]; timeZone: string }): JSX.Element {
+interface PostProps {
+  post: RunDetail['posts'][number]
+  preview: boolean
+  timeZone: string
+}
+
+function Post({ post, preview, timeZone }: PostProps): JSX.Element {
   const t = useTranslations('Runs.posts')
   const when = useRunTime(timeZone)
   const { channel, state, error, messages, deliveredAt, deletedAt } = post
   return (
     <section aria-label={channel} className="grid min-w-0 gap-2">
       <h3 className="font-semibold break-all">{channel}</h3>
-      <p>{t(`state.${state}`)}</p>
+      <p>{preview ? t('previewed') : t(`state.${state}`)}</p>
       {deliveredAt !== undefined && (
         <p className="text-sm text-muted-foreground">{t('sentAt', { when: when(deliveredAt) })}</p>
       )}

@@ -194,6 +194,7 @@ export {
   type CandidateFate,
   DELIVERY_STATE,
   type DeliveryState,
+  FINISHED_RUN_STATES,
   RUN_STATE,
   type RunState,
   RUN_TRIGGER,

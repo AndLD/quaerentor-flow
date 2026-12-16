@@ -10,7 +10,7 @@ model Run {
   botVersion    Int            @map("bot_version")
   /// scheduled, manual or preview
   trigger       String
-  /// queued, searching, writing, publishing, published, rejected, not_delivered, failed, cleared or skipped
+  /// queued, searching, writing, publishing, published, previewed, rejected, not_delivered, failed, cleared or skipped
   state         String
   /// Why a skipped run did not start: limit, running or paused
   skipReason    String?        @map("skip_reason")

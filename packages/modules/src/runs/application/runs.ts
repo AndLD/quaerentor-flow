@@ -63,6 +63,13 @@ export class Runs {
     return this.start(botId, RUN_TRIGGER.Manual)
   }
 
+  /** A user's preview: a run that stops before the publishing stage, and is refused as "run now" is. */
+  async preview(owner: BotOwner, botId: string): Promise<Result<StoredRun, RunFailure>> {
+    const bot = await this.bots.read(owner, botId)
+    if (!bot.ok) return failed(RUN_FAILURE.NotFound)
+    return this.start(botId, RUN_TRIGGER.Preview)
+  }
+
   /** A schedule's tick: a refusal is recorded on a skipped run, and nothing more. */
   async startScheduled(botId: string): Promise<void> {
     await this.start(botId, RUN_TRIGGER.Scheduled)
@@ -114,7 +121,8 @@ export class Runs {
         { id: `${runId}-${next}`, retry: STAGE_RETRY[next] }
       )
     }
-    if (run !== null && stage === STAGE.Writing) {
+    // A preview's news is not the bot's: it counts in nothing, so no outlet is looked for in it
+    if (run !== null && stage === STAGE.Writing && run.trigger !== RUN_TRIGGER.Preview) {
       await this.queue.send(libraryQueue, { task: LIBRARY_TASK.FindOutlets, runId }, { id: `outlets-${runId}` })
     }
     return run !== null

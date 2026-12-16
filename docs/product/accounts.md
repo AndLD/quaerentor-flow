@@ -81,7 +81,8 @@ The signed-in part of the website, where a user runs their bots. Every page work
   criteria, its sources from the [library](./source-library.md), its fixed items with the editor of their [data requests](./data-requests.md), its
   destinations and their templates (with a preview), its schedule and time zone, its retention period and its language.
 - **A bot's runs and posts:** each run with its breakdown, each post with its take-down and its resend, and a **preview** of a post that is not
-  published (counted as a run).
+  published (counted as a run). A preview writes what a run started now would write and sends nothing; its news is not taken, so the next run
+  may still publish it.
 - **The usage and limits** of the user's plan, and the **plans** ([plans and limits](./plans-and-limits.md), [billing](./billing.md)).
 - **The notifications** ([notifications](./notifications.md)).
 - **The settings** and **the API keys** (above).
