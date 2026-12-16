@@ -11,10 +11,12 @@ import {
 } from '../../../src/publishing/application/network-publisher.js'
 import { Publications } from '../../../src/publishing/application/publications.js'
 import { PublishingStage } from '../../../src/publishing/application/publishing-stage.js'
+import { RunReports } from '../../../src/publishing/application/run-reports.js'
 import type { DeliveryMessage } from '../../../src/publishing/domain/delivery.js'
 import { PublicationsController } from '../../../src/publishing/interfaces/publications.controller.js'
 import { PublishingStageConsumer } from '../../../src/publishing/interfaces/publishing-stage.consumer.js'
-import { Runs } from '../../../src/runs/index.js'
+import { RunReportsController } from '../../../src/publishing/interfaces/run-reports.controller.js'
+import { type CandidateRecord, Runs } from '../../../src/runs/index.js'
 import { Writings } from '../../../src/writing/application/writings.js'
 import type { WrittenPost, WrittenPostRepository } from '../../../src/writing/application/written-post.js'
 import { FakeCipher } from '../../support/fake-cipher.js'
@@ -126,6 +128,7 @@ interface SetUp {
   deliveries: MemoryDeliveries
   queue: RecordingQueue
   publications: Publications
+  reports: RunReports
 }
 
 /** A run of Ann's bot whose writing ended with a post with media for its destination, at the publishing stage over memory. */
@@ -168,7 +171,9 @@ async function setUp(options: { token?: boolean; retentionDays?: number } = {}):
   const deliveries = new MemoryDeliveries()
   const secrets = new BotSecrets(tokens, new MemoryRequestSecrets(), new FakeCipher())
   const stage = new PublishingStage(runs, bots, secrets, new Writings(posts), deliveries, network, clock, log)
-  return { stage, runs, memory, runId, network, deliveries, queue, publications: new Publications(runs, queue, clock) }
+  const publications = new Publications(runs, queue, clock)
+  const reports = new RunReports(runs, bots, new Writings(posts), deliveries)
+  return { stage, runs, memory, runId, network, deliveries, queue, publications, reports }
 }
 
 const stateOf = (memory: MemoryRuns, runId: string): string | undefined => memory.runs.get(runId)?.state
@@ -328,6 +333,80 @@ describe("a user's resend and take-down", () => {
       queue: 'maintenance',
       schedule: { cron: '0 * * * *', timeZone: 'UTC' },
       payload: { task: 'retention' }
+    })
+  })
+})
+
+describe("a run's report", () => {
+  const found = (title: string): CandidateRecord => ({
+    topicId: 'economy',
+    query: 'q',
+    title,
+    link: `https://a.example/${title}`,
+    source: 'a.example',
+    summary: '',
+    publishedAt: now,
+    foundBy: ['tavily'],
+    fate: 'found'
+  })
+
+  it("tells the run's bot's user alone what became of its news and its post, before and after it went out", async () => {
+    const { stage, memory, runId, reports } = await setUp()
+    const part = ownerConfiguration.topics.find((topic) => topic.parts.length > 0)
+    const partId = part?.parts[0]?.id ?? ''
+    const placed = { topicId: part?.id ?? '', partId }
+    memory.candidates.set(runId, [
+      { ...found('Taken'), ...placed, fate: 'taken', keptIn: placed, importance: 4 } as CandidateRecord,
+      { ...found('Fixed'), fate: 'excluded', excludedGroup: 'fixed:usd' } as CandidateRecord,
+      { ...found('War'), fate: 'excluded', excludedGroup: 'war' } as CandidateRecord,
+      {
+        ...found('Gone'),
+        topicId: 'gone',
+        partId: 'gone',
+        fate: 'kept',
+        keptIn: { topicId: 'gone' }
+      } as CandidateRecord
+    ])
+    const controller = new RunReportsController(reports)
+
+    const before = await controller.get(ANN, BOT_ID, runId)
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    const after = await controller.get(ANN, BOT_ID, runId)
+
+    const name = `${part?.name ?? ''}: ${part?.parts[0]?.name ?? ''}`
+    expect(before.topics.map((topic) => topic.name)).toEqual([name, expect.any(String), 'gone: gone'])
+    expect(before.topics[1]?.byGroup).toEqual([{ count: 1 }, { group: 'war', count: 1 }])
+    expect(before.topics[1]?.bySource).toEqual([{ source: 'tavily', count: 2 }])
+    expect(before.kept).toEqual([
+      expect.objectContaining({ title: 'Taken', topic: name, importance: 4 }),
+      expect.objectContaining({ title: 'Gone', topic: 'gone' })
+    ])
+    expect(before.posts).toEqual([
+      expect.objectContaining({ destinationId: 'main', channel: '@owner_channel', state: 'pending' })
+    ])
+    expect(before.posts[0]?.messages.map(({ kind, sent }) => [kind, sent])).toEqual([
+      ['photo', false],
+      ['text', false]
+    ])
+    expect(after.posts[0]).toMatchObject({ state: 'delivered', deliveredAt: now.toISOString() })
+    expect(after.posts[0]?.messages.every((message) => message.sent)).toBe(true)
+    await expect(controller.get({ ...ANN, id: 'bob' }, BOT_ID, runId)).rejects.toMatchObject({ status: 404 })
+    await expect(controller.get(ANN, BOT_ID, 'other-run')).rejects.toMatchObject({ status: 404 })
+  })
+
+  it('tells why a post did not go out, and when it was taken down', async () => {
+    const { stage, runId, reports } = await setUp({ token: false })
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+
+    const report = await reports.of(ANN, BOT_ID, runId)
+
+    expect(report?.posts[0]).toMatchObject({ state: 'failed', error: 'the destination has no token' })
+    const taken = await setUp()
+    await taken.stage.handle(taken.runId, PUBLISHING_ACTION.Publish, false)
+    await taken.stage.handle(taken.runId, PUBLISHING_ACTION.TakeDown, false)
+    expect((await taken.reports.of(ANN, BOT_ID, taken.runId))?.posts[0]).toMatchObject({
+      state: 'deleted',
+      deletedAt: now.toISOString()
     })
   })
 })

@@ -91,7 +91,8 @@ const detail: RunDetail = {
       fate: 'taken',
       topic: 'Energy',
       importance: 5
-    }
+    },
+    { title: 'Older', link: 'https://a.example/3', source: 'a.example', publishedAt: AT, fate: 'kept' }
   ]
 }
 
