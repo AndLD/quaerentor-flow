@@ -672,3 +672,67 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 19:16 — stop: usage
 - **Digest:** done: steps 8d and 8e; usage 5-hour 84%, weekly 61%; nothing waits for the owner
 - **Next step:** step 8f (`I-52`, `12.14`, `12.15`, `12.10`, 11 SP) after the reset of 2026-12-16T18:20:00Z (20:20 Kyiv time), by this session on its own
+
+### 2026-12-16 19:41 — running
+- **Session:** the same orchestrator, seamless, at the owner's "Continue flow 2 now", 38 minutes before the reset · **Steps:** 8f and on · **Usage:** 5-hour 85% (resets 2026-12-16T18:20:00Z) · weekly 61% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 19:41 — decision D0: step 8f starts over the stop at 85%
+- **Why:** the owner's word, where the gate says WAIT. I-52 (2 SP, about 6% of a window) fits before the reset; the worker waits for 20:21 before 12.14 · **Decided by:** owner
+
+### 2026-12-16 19:41 — step 8f started
+- **Executor:** session · **Worker:** local_437c1985-6930-4394-baeb-e61ba793449a · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 11 SP, 2.8% (gate WAIT, overruled by the owner); cold start; a fresh worker (`reuse` is `never`)
+- **Usage before:** 5-hour 85% (resets 2026-12-16T18:20:00Z) · weekly 61% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 19:58 — decision D0: step 8f goes on before the reset
+- **Why:** I-52 is merged (#309, Opus found nothing); the owner wrote "Continue flow 2" at 5-hour 90%, weekly 62%. The worker starts 12.14 now, pushes part by part, and its timer of 20:21 wakes it if the window fills up · **Decided by:** owner
+
+### 2026-12-16 21:04 — decision D1: the test of a fixed item's request (12.14)
+- **Choice:** as built: the API cannot open a saved key (record 0008), so a test asks for it again; each request of a test counts as one of the day's tests · **Decided by:** orchestrator
+
+### 2026-12-16 21:04 — decision D0: step 8f goes on with a second worker
+- **Why:** the first one merged I-52 (#309) and 12.14 (#310), both reviewed by Opus (one low finding, fixed), and handed over at 290,000 tokens; the usage limit cut it once before the reset, and it went on after it with nothing lost. About 3% of the week for 5 SP. The gate at 5-hour 7% (resets 2026-12-16T23:20:00Z), weekly 64%: GO
+- **Executor:** session · **Worker:** local_3f0c46e5-a5e0-4128-a581-148339585a66 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Does:** `12.15`, `12.10` (6 SP); cold start
+
+### 2026-12-16 21:37 — decision D1: where a bot's chosen source lives (12.15)
+- **Choice:** as built: a feed in the bot's configuration, which the runs read already, a site in the bot's set of the library; one feed of a site in a bot, a second one is refused. The new routes are `/library` and `/bots/{id}/sources` · **Decided by:** orchestrator
+
+### 2026-12-16 21:37 — decision D2: I-60 and I-61 join step 8g
+- **Why:** a copied bot searches fewer sites than its original and does not say so, against the specification (I-60); `.укр` domains are refused (I-61). Both were found in 12.15 and are 1 SP each
+- **Choice:** step 8g is 10 SP now; both join `0.2.0-dev.3` · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 21:37 — decision D0: step 8f goes on with a third worker, for 12.10
+- **Why:** the second worker merged 12.15 (#311; Opus found three defects, fixed, and no leak) and handed over at 275,000 tokens; 5-hour 26% (resets 2026-12-16T23:20:00Z), weekly 67%, gate GO
+- **Executor:** session · **Worker:** local_aa739884-acdf-45a5-8088-d52e046ca2af · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto; cold start
+
+### 2026-12-16 22:45 — step 8f ended: partial
+- **Report:** all built, and 12.10 waits for its checks. I-52 (#309), 12.14 (#310), 12.15 (#311) merged; 12.10 (#312) built, on auto-merge. Its checks fail only at the image pulls: Docker Hub answers GitHub's runners "401 Unauthorized: incorrect username or password", with no sign-in in our CI; from here it answers well, and no status page names a fault. The orchestrator reruns the failed jobs every 20 minutes. No Opus review of 12.10 (no new API route, the sign-up unchanged). Not tried with a real key, channel or model
+- **Usage after:** 5-hour 46% (resets 2026-12-16T23:20:00Z) · weekly 70% (resets 2026-12-22T07:00:00Z) · **Used:** weekly +9% against 2.8%, over three times the estimate, 0.8% of the week a point; the 5-hour window reset during the step, so its part counts for nothing. The workers' own cost was 32 units for 11 SP (2.9 a point) against 24 for 13 SP (1.8) in 8e: 12.14, 12.15 and 12.10 are bigger than their 3 SP, and each worker ended near 280,000 tokens
+
+### 2026-12-16 22:45 — decision D1: the guides of 12.10
+- **Choice:** as built: `onboardingDone` and `tourDone` on the user, answered and set by `/account` and told by the export; users from before count as past both and can start them from the settings · **Decided by:** orchestrator
+
+### 2026-12-16 22:45 — decision D1: step 8g starts before 12.10 is merged
+- **Why:** what holds #312 is not its code, and 8g's issues are in the runner and the modules, apart from the web of 12.10. The worker does not wait for the checks either; the orchestrator watches them
+- **Choice:** start now · **Decided by:** orchestrator
+
+### 2026-12-16 22:45 — step 8g started
+- **Executor:** session · **Worker:** local_76437486-0796-491b-aa3c-75a80043d1fd · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 10 SP, 2.5% (gate GO); cold start; a fresh worker (`reuse` is `never`)
+- **Usage before:** 5-hour 46% (resets 2026-12-16T23:20:00Z) · weekly 70% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 23:25 — decision D3: the checks pull their images without the runner's Docker Hub login (I-62)
+- **Why:** from about 22:15 Docker Hub refused the login that GitHub's runners carry (401, then 429), in six attempts over an hour, and held #312 to #316. The log of #317 proves the login: "Removing login credentials for https://index.docker.io/v1/"
+- **Choice:** `docker logout` as the first step of the six jobs that pull images (#317, merged with all its checks green); no check is changed. I-62 takes it out again or replaces it by a lasting way · **Decided by:** owner
+
+### 2026-12-16 23:25 — decision D2: a later try of the writing lives over a restart of the service (I-55)
+- **Question:** the specification fails a run when the service stops during the wait; the service keeps the try in its queue and makes it after the restart
+- **Own analysis (the recommendations were already seen):** the sentence describes 0.1.x, which holds the wait in memory; an update of the service must not cost a user a post
+- **Choice:** as built, and the specification is amended for the service. The D1 choices of the report stand (all passing failures of the writing wait 10 and 15 minutes; one job of a run and one post into a chat at a time; `xn--` domains) · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 23:25 — decision D0: the merges of step 8g go to its first worker
+- **Why:** it built seven of the eight issues (#313 to #316, Opus found nothing in I-57) and ended at 283,000 tokens; the app starts no session on an automated turn, and this worker knows the conflicts. I-53 waits for a fresh worker
+
+### 2026-12-17 00:04 — step 8f ended: done
+- **Report:** 12.10 merged (#312) once `develop` with #317 was in it: step 8f is whole
+
+### 2026-12-17 00:04 — decision D0: I-53 goes with step 9 to one worker
+- **Why:** seven of the eight issues of step 8g are merged (#313 to #316, each with its checks green on the first run); I-53 is 1 SP and the cut too, and a worker for each would cost two cold starts. Usage 5-hour 74% (resets 2026-12-16T23:20:00Z), weekly 73%. The app starts no session on an automated turn, so the worker is proposed to the owner as a card
