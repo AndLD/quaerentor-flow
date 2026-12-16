@@ -6,6 +6,9 @@ const RUNS = {
   uk: {
     runs: 'Запуски й дописи',
     run: 'Запустити зараз',
+    preview: 'Переглянути допис',
+    previewed: 'Перегляд готовий',
+    notSent: 'Не надіслано: це перегляд',
     published: 'Опубліковано',
     sent: 'Надіслано',
     takeDown: 'Видалити допис',
@@ -20,6 +23,9 @@ const RUNS = {
   en: {
     runs: 'Runs and posts',
     run: 'Run now',
+    preview: 'Preview a post',
+    previewed: 'Preview ready',
+    notSent: 'Not sent: a preview',
     published: 'Published',
     sent: 'Sent',
     takeDown: 'Take the post down',
@@ -66,6 +72,23 @@ for (const language of ['uk', 'en'] as const) {
       await expect.poll(() => deletedBy(page, token), { timeout: 20_000 }).toHaveLength(1)
       await expect(post.getByText(text.deleted, { exact: true })).toBeVisible({ timeout: 20_000 })
       await expect(page.getByRole('button', { name: text.takeDown })).toHaveCount(0)
+    })
+
+    test('preview a post, which reaches no channel and leaves its news to the next run', async ({ page }) => {
+      const { id, token } = await makePublishingBot(page, language)
+      await page.goto(`/${language}/app/bots/${id}`)
+      await page.getByRole('button', { name: text.preview }).click()
+
+      const post = page.getByRole('region', { name: '@energy_channel' })
+      await expect(page.getByText(text.previewed, { exact: true })).toBeVisible({ timeout: 20_000 })
+      await expect(post).toContainText('Нова електростанція запрацювала')
+      await expect(post.getByText(text.notSent, { exact: true })).toBeVisible()
+      await noOverflow(page)
+      expect(await sentBy(page, token)).toHaveLength(0)
+
+      await page.goto(`/${language}/app/bots/${id}`)
+      await page.getByRole('button', { name: text.run }).click()
+      await expect.poll(() => sentBy(page, token), { timeout: 20_000 }).toHaveLength(1)
     })
 
     test('say so while a bot has no run, and find no page for a run that is not there', async ({ page }) => {

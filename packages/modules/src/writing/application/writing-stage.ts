@@ -4,6 +4,7 @@ import {
   type Logger,
   PassingFailure,
   RUN_STATE,
+  RUN_TRIGGER,
   secretCleaner,
   STAGE,
   type TimeWindow
@@ -68,7 +69,8 @@ const EARLIER_TEXTS = 30
  * bot's description, topics and excluding groups, the grouping by event against the bot's recent stories, the stories kept, and for each
  * destination the post written by its template, checked for its language and rendered, kept for the publishing stage. No story ends the run
  * `rejected`. A model that is unavailable is a passing failure, which the queue's backoff tries again (0.1.0's later tries); a model that
- * gives no usable answer, or a missing key, fails the run at this stage.
+ * gives no usable answer, or a missing key, fails the run at this stage. A preview ends here as `previewed`: its posts are kept to be shown,
+ * and it keeps no story, so that the next run may still publish its news.
  */
 export class WritingStage {
   constructor(
@@ -97,9 +99,10 @@ export class WritingStage {
       if (opened === null) throw new WritingFailed("the bot's user has no key of Gemini")
       key = opened.key
       const model = this.models.modelOf(opened.key, opened.found)
+      const preview = run.trigger === RUN_TRIGGER.Preview
       const digest = await this.takeStories(
         model,
-        { botId: run.botId, userId: run.userId, runId },
+        { botId: run.botId, userId: run.userId, runId, preview },
         configuration,
         run.timeWindow
       )
@@ -111,10 +114,11 @@ export class WritingStage {
         await this.write(model, { runId, botId: run.botId, destinationId: destination.id }, digest, {
           template: destination.template,
           window: run.timeWindow,
-          configuration
+          configuration,
+          preview
         })
       }
-      await this.runs.complete(runId, STAGE.Writing)
+      await this.runs.complete(runId, STAGE.Writing, preview ? RUN_STATE.Previewed : undefined)
     } catch (error) {
       const clean = secretCleaner(key === null ? [] : [key])
       const passing =
@@ -128,7 +132,12 @@ export class WritingStage {
   /** The stories the run takes, kept, and the digest of the bot's topics they make; none when the run takes no story. */
   private async takeStories(
     model: LanguageModel,
-    { botId, userId, runId }: { readonly botId: string; readonly userId: string; readonly runId: string },
+    {
+      botId,
+      userId,
+      runId,
+      preview
+    }: { readonly botId: string; readonly userId: string; readonly runId: string; readonly preview: boolean },
     configuration: BotConfiguration,
     window: TimeWindow
   ): Promise<Digest | undefined> {
@@ -181,7 +190,7 @@ export class WritingStage {
         importance: story.importance
       })
     )
-    await stored.addRun(taken)
+    if (!preview) await stored.addRun(taken)
     return composeDigest(taken, configuration.topics, configuration.itemLimit, fixed.filled)
   }
 
@@ -199,7 +208,12 @@ export class WritingStage {
     model: LanguageModel,
     at: { readonly runId: string; readonly botId: string; readonly destinationId: string },
     digest: Digest,
-    { template, window, configuration }: { template: PostTemplate; window: TimeWindow; configuration: BotConfiguration }
+    {
+      template,
+      window,
+      configuration,
+      preview
+    }: { template: PostTemplate; window: TimeWindow; configuration: BotConfiguration; preview: boolean }
   ): Promise<void> {
     const now = this.clock.now()
     const writing = await this.writePost(model, digest, template)
@@ -239,7 +253,8 @@ export class WritingStage {
       ...at,
       blocks: rendered.blocks,
       ...(rendered.media && { media: rendered.media }),
-      ...(checked.generatedText !== undefined && { generatedText: checked.generatedText }),
+      // A preview's footer text was not published, so the next posts may still say it
+      ...(!preview && checked.generatedText !== undefined && { generatedText: checked.generatedText }),
       createdAt: now
     })
   }

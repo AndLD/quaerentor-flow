@@ -9,6 +9,8 @@ export const RUN_STATE = {
   Writing: 'writing',
   Publishing: 'publishing',
   Published: 'published',
+  /** A preview whose posts are written; none is sent. */
+  Previewed: 'previewed',
   /** The writing found nothing worth a post. */
   Rejected: 'rejected',
   /** The post reached none of its destinations. */
@@ -23,6 +25,7 @@ export type RunState = (typeof RUN_STATE)[keyof typeof RUN_STATE]
 /** The states a run ends in. */
 export const FINISHED_RUN_STATES: readonly RunState[] = [
   RUN_STATE.Published,
+  RUN_STATE.Previewed,
   RUN_STATE.Rejected,
   RUN_STATE.NotDelivered,
   RUN_STATE.Failed,

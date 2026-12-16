@@ -51,7 +51,7 @@ function refusal(failure: RunFailure): HttpException {
   }
 }
 
-/** A bot's runs (the routes `startRun` and `listRuns` of the contracts). */
+/** A bot's runs (the routes `startRun`, `previewRun` and `listRuns` of the contracts). */
 @Controller('bots/:botId/runs')
 @UseGuards(SignedIn)
 export class RunsController {
@@ -61,6 +61,15 @@ export class RunsController {
   @HttpCode(200)
   start(@CurrentUser() user: User, @Param('botId') botId: string): Answer<Run> {
     return this.runs.runNow(user, botId).then((result) => {
+      if (!result.ok) throw refusal(result.error)
+      return runAnswerOf(result.value)
+    })
+  }
+
+  @Post('preview')
+  @HttpCode(200)
+  preview(@CurrentUser() user: User, @Param('botId') botId: string): Answer<Run> {
+    return this.runs.preview(user, botId).then((result) => {
       if (!result.ok) throw refusal(result.error)
       return runAnswerOf(result.value)
     })

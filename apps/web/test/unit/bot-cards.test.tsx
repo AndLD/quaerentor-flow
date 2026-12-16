@@ -104,6 +104,20 @@ describe('the controls of a bot', () => {
     expect(asked.map(({ method, path }) => `${method} ${path}`)).toEqual([`POST /api/bots/${BOT_ID}/pause`])
   })
 
+  it('previews the post of a bot and goes to the run that writes it', async () => {
+    const runId = '00000000-0000-4000-8000-0000000000e1'
+    const asked = stubApi({ [`POST /api/bots/${BOT_ID}/runs/preview`]: () => json({ id: runId }) })
+    renderIn('en', <BotControls botId={BOT_ID} state="active" />)
+
+    expect(screen.getByText('A preview writes the post and sends it to no channel. It counts as a run.')).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Preview a post' }))
+
+    await waitFor(() => {
+      expect(mockRouter.push).toHaveBeenCalledWith(`/en/app/bots/${BOT_ID}/runs/${runId}`)
+    })
+    expect(asked.map(({ path }) => path)).toEqual([`/api/bots/${BOT_ID}/runs/preview`])
+  })
+
   it('resumes a paused bot, and does not run it now while it is paused', async () => {
     const asked = stubApi({ [`POST /api/bots/${BOT_ID}/resume`]: () => json({ id: BOT_ID }) })
     renderIn('uk', <BotControls botId={BOT_ID} state="paused" />)

@@ -259,6 +259,7 @@
       "writing": "Writing the post",
       "publishing": "Publishing",
       "published": "Published",
+      "previewed": "Preview ready",
       "rejected": "Nothing worth a post was found",
       "not_delivered": "The post reached no channel",
       "failed": "Failed",
@@ -281,7 +282,9 @@
       "resume": "Resume",
       "run": "Run now",
       "working": "Working…",
-      "started": "The run has started."
+      "started": "The run has started.",
+      "preview": "Preview a post",
+      "previewHint": "A preview writes the post and sends it to no channel. It counts as a run."
     },
     "rename": {
       "title": "Rename",
@@ -682,7 +685,8 @@
       "skipped": "Why it did not start",
       "window": "News published",
       "between": "{from} to {to}",
-      "failed": "{stage}: {error}"
+      "failed": "{stage}: {error}",
+      "inProgress": "The run is still going. This page updates itself."
     },
     "stage": {
       "search": "Search",
@@ -719,7 +723,9 @@
       "asked": {
         "resend": "Asked to send it again. This page updates itself for a while.",
         "takeDown": "Asked to take it down. This page updates itself for a while."
-      }
+      },
+      "previewLead": "The post each channel would get. A preview sends nothing.",
+      "previewed": "Not sent: a preview"
     },
     "breakdown": {
       "title": "What became of the news",
