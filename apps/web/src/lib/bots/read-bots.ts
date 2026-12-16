@@ -1,4 +1,4 @@
-import type { ApiKeyProvider, Bot, BotList, Run } from '@quaerentor/contracts'
+import type { ApiKeyProvider, Bot, BotList, Run, RequestSecretStatus } from '@quaerentor/contracts'
 import { answerOf } from '@/lib/api/answer-of'
 import { createServerApi } from '@/lib/api/server-client'
 
@@ -14,6 +14,13 @@ export async function readBotSetup(botId: string): Promise<Bot | null> {
   const answer = await api.GET('/bots/{botId}', { params: { path: { botId } } })
   if (answer.response.status === 404) return null
   return answerOf(answer, 'a bot')
+}
+
+/** The secret headers saved for a bot's data requests, their hints only. */
+export async function readRequestSecrets(botId: string): Promise<RequestSecretStatus[]> {
+  const api = await createServerApi()
+  const answer = await api.GET('/bots/{botId}/request-secrets', { params: { path: { botId } } })
+  return (await answerOf(answer, 'the secret headers')).secrets
 }
 
 /** Whether the visitor keeps a key of a provider, which the sources and the models of their bots use. */

@@ -33,6 +33,8 @@ const RUNNER_GROUP = 'web-e2e'
 const POSTGRES_IMAGE = 'docker.io/library/postgres:17-alpine'
 const REDIS_IMAGE = 'docker.io/library/redis:8-alpine'
 const API_ENTRY = fileURLToPath(new URL('../../../dist/main.js', import.meta.url))
+// The outside API of the specs' data requests (local-data-api.mjs): loaded into the API's process of the specs only
+const LOCAL_DATA_API = new URL('./local-data-api.mjs', import.meta.url).href
 const RUNNER_ENTRY = fileURLToPath(new URL('../../../../runner/dist/main.js', import.meta.url))
 
 const stoppers = []
@@ -46,8 +48,11 @@ async function stop(code) {
 }
 
 /** Starts a built process, stopped with the backend; its ending by itself is a failure of the specs, not a stop. */
-function start(entry, env) {
-  const child = spawn(process.execPath, [entry], { stdio: 'inherit', env: { PATH: process.env.PATH, ...env } })
+function start(entry, env, options = []) {
+  const child = spawn(process.execPath, [...options, entry], {
+    stdio: 'inherit',
+    env: { PATH: process.env.PATH, ...env }
+  })
   stoppers.push(
     () =>
       new Promise((resolve) => {
@@ -132,8 +137,11 @@ try {
         if (count === 0) throw new Error('No such account')
         return
       }
-      const user = await db.user.findFirstOrThrow({ where: { email: query.get('raiseBotsOf') } })
-      const data = { bots: 100, updatedAt: new Date() }
+      const itemsOf = query.get('allowItemOf')
+      const user = await db.user.findFirstOrThrow({ where: { email: itemsOf ?? query.get('raiseBotsOf') } })
+      // The Free plan has no fixed item: the specs of their editor get one
+      const limit = itemsOf === null ? { bots: 100 } : { fixedItemsPerBot: 1 }
+      const data = { ...limit, updatedAt: new Date() }
       await db.userLimitOverride.upsert({
         where: { userId: user.id },
         create: { userId: user.id, ...data },
@@ -147,30 +155,34 @@ try {
   })
   await new Promise((resolve) => admin.listen(ADMIN_PORT, '127.0.0.1', resolve))
   stoppers.push(() => new Promise((resolve) => admin.close(resolve)))
-  start(API_ENTRY, {
-    API_PORT,
-    DATABASE_URL: database,
-    DIRECT_DATABASE_URL: database,
-    REDIS_URL: redis.getConnectionUrl(),
-    COGNITO_USER_POOL_ID: cognito.userPoolId,
-    COGNITO_CLIENT_ID: cognito.clientId,
-    COGNITO_CLIENT_SECRET: cognito.clientSecret,
-    COGNITO_ENDPOINT: cognito.url,
-    COGNITO_DOMAIN: cognito.url,
-    SITE_URL,
-    FILES_ENDPOINT: files.url,
-    FILES_REGION: files.region,
-    FILES_BUCKET: files.bucket,
-    FILES_ACCESS_KEY_ID: files.accessKeyId,
-    FILES_SECRET_ACCESS_KEY: files.secretAccessKey,
-    SECRETS_PUBLIC_KEY: secrets.publicKey,
-    TELEGRAM_API_URL: services.url,
-    TAVILY_API_URL: services.url,
-    GEMINI_API_URL: services.url,
-    // A key of this run only: the sessions of one run are never read by another
-    SESSIONS_KEY: randomBytes(32).toString('base64url'),
-    LOG_LEVEL: 'warn'
-  })
+  start(
+    API_ENTRY,
+    {
+      API_PORT,
+      DATABASE_URL: database,
+      DIRECT_DATABASE_URL: database,
+      REDIS_URL: redis.getConnectionUrl(),
+      COGNITO_USER_POOL_ID: cognito.userPoolId,
+      COGNITO_CLIENT_ID: cognito.clientId,
+      COGNITO_CLIENT_SECRET: cognito.clientSecret,
+      COGNITO_ENDPOINT: cognito.url,
+      COGNITO_DOMAIN: cognito.url,
+      SITE_URL,
+      FILES_ENDPOINT: files.url,
+      FILES_REGION: files.region,
+      FILES_BUCKET: files.bucket,
+      FILES_ACCESS_KEY_ID: files.accessKeyId,
+      FILES_SECRET_ACCESS_KEY: files.secretAccessKey,
+      SECRETS_PUBLIC_KEY: secrets.publicKey,
+      TELEGRAM_API_URL: services.url,
+      TAVILY_API_URL: services.url,
+      GEMINI_API_URL: services.url,
+      // A key of this run only: the sessions of one run are never read by another
+      SESSIONS_KEY: randomBytes(32).toString('base64url'),
+      LOG_LEVEL: 'warn'
+    },
+    ['--import', LOCAL_DATA_API]
+  )
   await apiIsReady()
   start(RUNNER_ENTRY, {
     DATABASE_URL: database,
