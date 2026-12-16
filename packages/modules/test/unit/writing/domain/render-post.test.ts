@@ -520,7 +520,7 @@ describe('renderPost in the language of the bot (I-48)', () => {
     link: 'https://a.ua/1',
     publishedAt: new Date('2026-12-02T01:05:00Z')
   }
-  const headerIn = (language: PostLanguage): string[] =>
+  const headerIn = (language: PostLanguage): readonly string[] =>
     renderPost(digestOf(news), dated, {
       at: new Date('2026-12-02T04:30:00Z'),
       window: { from: new Date('2026-12-01T04:00:00Z'), to: new Date('2026-12-02T04:30:00Z') },
