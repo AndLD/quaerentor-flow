@@ -22,7 +22,9 @@ export class CandidateFates {
 
   selected({ kept, excluded, outOfScope, unjudged }: Selection): void {
     for (const selected of kept) this.judgeKept(selected, CANDIDATE_FATE.Kept)
-    for (const { candidate } of excluded) this.judged.set(candidate, { fate: CANDIDATE_FATE.Excluded })
+    for (const { candidate, group } of excluded) {
+      this.judged.set(candidate, { fate: CANDIDATE_FATE.Excluded, excludedGroup: group })
+    }
     for (const candidate of outOfScope) this.judged.set(candidate, { fate: CANDIDATE_FATE.OutOfScope })
     for (const candidate of unjudged) this.judged.set(candidate, { fate: CANDIDATE_FATE.Unjudged })
   }
@@ -43,8 +45,8 @@ export class CandidateFates {
     })
   }
 
-  private judgeKept({ candidate, placement }: SelectedCandidate, fate: JudgedCandidate['fate']): void {
+  private judgeKept({ candidate, placement, importance }: SelectedCandidate, fate: JudgedCandidate['fate']): void {
     const { topicId, partId } = placement
-    this.judged.set(candidate, { fate, keptIn: { topicId, ...(partId !== undefined && { partId }) } })
+    this.judged.set(candidate, { fate, importance, keptIn: { topicId, ...(partId !== undefined && { partId }) } })
   }
 }

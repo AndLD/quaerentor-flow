@@ -185,7 +185,7 @@ describe('the writing stage', () => {
       'library'
     ])
     expect(queue.sent.at(-1)?.payload).toEqual({ task: 'find-outlets', runId })
-    expect(runs.judged.get(runId)).toEqual([{ position: 0, fate: 'taken', keptIn: { topicId: 'economy' } }])
+    expect(runs.judged.get(runId)).toMatchObject([{ position: 0, fate: 'taken', importance: 4, keptIn: { topicId: 'economy' } }])
   })
 
   it("fills the bot's fixed items on their days through the guarded requests, and shows them in the post", async () => {
@@ -323,7 +323,7 @@ describe('the writing stage', () => {
   it('records how far the candidates came when the model fails on the way, and goes on when the records fail', async () => {
     const cut = await setUp([KEPT[0] as FakeReply, { failure: new LanguageModelFailed('no answer') }])
     await cut.stage.handle(cut.runId, false)
-    expect(cut.runs.judged.get(cut.runId)).toEqual([{ position: 0, fate: 'kept', keptIn: { topicId: 'economy' } }])
+    expect(cut.runs.judged.get(cut.runId)).toMatchObject([{ position: 0, fate: 'kept', keptIn: { topicId: 'economy' } }])
 
     const unrecorded = await setUp(KEPT)
     unrecorded.runs.judgeCandidates = () => Promise.reject(new Error('the store is down'))

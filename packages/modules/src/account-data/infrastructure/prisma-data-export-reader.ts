@@ -134,7 +134,7 @@ export class PrismaDataExportReader implements DataExportReader {
               createdAt: iso(run.createdAt),
               updatedAt: iso(run.updatedAt),
               candidates: run.runCandidates.map(
-                ({ publishedAt, position, topicId, partId, query, title, link, source, summary, foundBy, fate }) => ({
+                ({ publishedAt, position, topicId, partId, query, title, link, source, summary, foundBy, ...judged }) => ({
                   position,
                   topicId,
                   partId,
@@ -145,7 +145,11 @@ export class PrismaDataExportReader implements DataExportReader {
                   summary,
                   publishedAt: iso(publishedAt),
                   foundBy,
-                  fate
+                  fate: judged.fate,
+                  keptTopicId: judged.keptTopicId,
+                  keptPartId: judged.keptPartId,
+                  importance: judged.importance,
+                  excludedGroup: judged.excludedGroup
                 })
               )
             })),

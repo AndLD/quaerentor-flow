@@ -15,9 +15,22 @@ import { PrismaNewsItemStore } from './infrastructure/prisma-news-item-store.js'
 import { PrismaWrittenPostRepository } from './infrastructure/prisma-written-post-repository.js'
 import { WritingStageConsumer } from './interfaces/writing-stage.consumer.js'
 
+/** The posts that the runs wrote, which the publishing sends and the API shows. */
+@Module({
+  providers: [
+    {
+      provide: WRITINGS,
+      useFactory: (database: Database) => new Writings(new PrismaWrittenPostRepository(database)),
+      inject: [DATABASE]
+    }
+  ],
+  exports: [WRITINGS]
+})
+export class WritingPostsModule {}
+
 /** The runner's writing stage (record 0002): the consumer of its group's `writing` queue, and the posts it wrote for the publishing. */
 @Module({
-  imports: [RunsRunnerModule, BotsRunnerModule, UserKeysModule, SearchSourcesModule],
+  imports: [RunsRunnerModule, BotsRunnerModule, UserKeysModule, SearchSourcesModule, WritingPostsModule],
   providers: [
     {
       provide: WRITING_STAGE,
@@ -48,13 +61,8 @@ import { WritingStageConsumer } from './interfaces/writing-stage.consumer.js'
         ),
       inject: [RUNS, BOTS, USER_KEYS, DATABASE, GEMINI_SETTINGS, CLOCK, LOGGER, DATA_REQUESTS, BOT_SECRETS, BOT_SOURCES]
     },
-    {
-      provide: WRITINGS,
-      useFactory: (database: Database) => new Writings(new PrismaWrittenPostRepository(database)),
-      inject: [DATABASE]
-    },
     WritingStageConsumer
   ],
-  exports: [WRITINGS]
+  exports: [WritingPostsModule]
 })
 export class WritingModule {}

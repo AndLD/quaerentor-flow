@@ -45,7 +45,7 @@ import {
 } from './bots/secrets.js'
 import { healthSchema } from './health.js'
 import { usageSchema } from './plans/limits.js'
-import { queuedSchema, runListSchema, runSchema } from './runs/run.js'
+import { queuedSchema, runDetailSchema, runListSchema, runSchema } from './runs/run.js'
 
 /** An answer that is the bytes of a file, not JSON: its media type. */
 export interface FileAnswer {
@@ -451,6 +451,13 @@ export const API_ROUTES = {
     operationId: 'listRuns',
     summary: "A bot's newest runs, with each stage's state",
     response: runListSchema
+  },
+  getRun: {
+    method: 'get',
+    path: '/bots/{botId}/runs/{runId}',
+    operationId: 'getRun',
+    summary: "A run with its breakdown and its posts; 404 for another user's bot or run",
+    response: runDetailSchema
   },
   resendRun: {
     method: 'post',

@@ -38,8 +38,9 @@ describe('the fates of the candidates of a run', () => {
 
     fates.deduplicated(kept, kept.slice(1))
     expect(fates.records().slice(4)).toEqual([
-      { position: 4, fate: 'same_event', keptIn: { topicId: 'economy' } },
-      { position: 5, fate: 'taken', keptIn: { topicId: 'economy', partId: 'rates' } }
+      { position: 4, fate: 'same_event', importance: 3, keptIn: { topicId: 'economy' } },
+      { position: 5, fate: 'taken', importance: 3, keptIn: { topicId: 'economy', partId: 'rates' } }
     ])
+    expect(fates.records()[1]).toEqual({ position: 1, fate: 'excluded', excludedGroup: 'war' })
   })
 })
