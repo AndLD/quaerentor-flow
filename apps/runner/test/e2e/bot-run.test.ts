@@ -13,6 +13,7 @@ import { createdBot } from '../../../../packages/modules/test/support/plans/crea
 import { raiseLimits } from '../../../../packages/modules/test/support/plans/raise-limits.js'
 import { ownerConfiguration } from '../../../../packages/modules/test/support/owner-configuration.js'
 import { TelegramStub } from '../../../../packages/modules/test/support/publishing/telegram-stub.js'
+import type { RecordedRequest, StubReply } from '../../../../packages/modules/test/support/search/stubs/stub-server.js'
 import {
   createGeminiStub,
   createTavilyStub,
@@ -32,6 +33,8 @@ const ANN = {
   createdAt: new Date(0)
 }
 const TOKEN = '123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw'
+const HELD_TOKEN = `123456:HELD${'x'.repeat(31)}`
+const OTHER_TOKEN = `123457:OTHER${'x'.repeat(30)}`
 const NEW_YORK_TOKEN = '987654321:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw'
 const DAY = 24 * 60 * 60 * 1000
 let now = new Date('2026-12-12T10:00:00Z')
@@ -45,10 +48,33 @@ async function eventually(check: () => Promise<boolean>): Promise<void> {
   throw new Error('the runner did not get there in time')
 }
 
+/** A Telegram that does not answer one bot's messages until a test lets it. */
+class HeldTelegramStub extends TelegramStub {
+  private readonly held = new Map<string, Promise<void>>()
+
+  /** Holds the answers to the bot of this token; the returned function gives them. */
+  hold(token: string): () => void {
+    let release = (): void => undefined
+    this.held.set(
+      token,
+      new Promise((resolve) => {
+        release = resolve
+      })
+    )
+    return release
+  }
+
+  protected override handle(request: RecordedRequest): StubReply | Promise<StubReply> {
+    const answer = super.handle(request)
+    const held = this.held.get(this.calls.at(-1)?.token ?? '')
+    return held === undefined ? answer : held.then(() => answer)
+  }
+}
+
 describe("a bot's run through the runner", () => {
   const tavily = createTavilyStub()
   const gemini = createGeminiStub()
-  const telegram = new TelegramStub()
+  const telegram = new HeldTelegramStub()
   let database: Database
   let queue: BullMqJobQueue
   let runner: INestApplicationContext
@@ -84,6 +110,7 @@ describe("a bot's run through the runner", () => {
         cipher,
         runSettings: { pauseAfterFailures: 3 },
         runnerGroup: DEFAULT_RUNNER_GROUP,
+        stageConcurrency: { runs: 1, search: 1, writing: 1, publishing: 2 },
         logger: createLogger({ service: 'runner', level: 'silent' }),
         tavilyApiUrl: tavily.url,
         gemini: { apiUrl: gemini.url, model: 'gemini-test', fallbackModel: undefined },
@@ -214,5 +241,38 @@ describe("a bot's run through the runner", () => {
     expect(text).toContain('Субота')
     expect(text).toContain('(21:30)')
     expect(text).not.toContain('20 ГРУДНЯ')
+  })
+
+  it("publishes another bot's post while one bot's waits for Telegram's answer (I-59)", async () => {
+    /** A bot of its own, so that no earlier news of another counts as a repeat. */
+    const botWithToken = async (name: string, token: string, channel: string): Promise<string> => {
+      const destinations = ownerConfiguration.destinations.map((destination) => ({ ...destination, channel }))
+      const configuration = { ...ownerConfiguration, destinations }
+      const id = await createdBot(runner.get<Bots>(BOTS), ANN, { name, configuration })
+      const record = cipher.encrypt(token, tokenPlace(id, 'main'))
+      await database.botSecret.create({
+        data: { botId: id, destinationId: 'main', record, hint: '…Dsaw', keyId: 'e2e', createdAt: now, updatedAt: now }
+      })
+      return id
+    }
+    const runNow = async (id: string): Promise<string> => {
+      queueRunReplies()
+      const started = await runner.get<Runs>(RUNS).runNow(ANN, id)
+      return started.ok ? started.value.id : ''
+    }
+    const stateOf = async (id: string): Promise<string | undefined> =>
+      (await database.run.findUnique({ where: { id } }))?.state
+    const sentBy = (token: string): number =>
+      telegram.calls.filter((call) => call.token === token && call.method === 'sendMessage').length
+    const release = telegram.hold(HELD_TOKEN)
+
+    const waiting = await runNow(await botWithToken('Waits', HELD_TOKEN, '@held_channel'))
+    await eventually(() => Promise.resolve(sentBy(HELD_TOKEN) === 1))
+    const other = await runNow(await botWithToken('Goes on', OTHER_TOKEN, '@other_channel'))
+    await eventually(async () => (await stateOf(other)) === 'published')
+
+    expect(await stateOf(waiting)).toBe('publishing')
+    release()
+    await eventually(async () => (await stateOf(waiting)) === 'published')
   })
 })

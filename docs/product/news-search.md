@@ -76,7 +76,8 @@ examples below (Ukrainian, Kyiv time, the outlets) are those of the owner's bot.
   spent their tries on an overload, a rate limit or a timeout), the run keeps the candidates it found and asks that stage again **10 minutes**
   later, and once more **15 minutes** after that, about 25 minutes after the first failure; a later try that would start at or after the next
   scheduled run is not made. Only then does the run fail, its reason saying how many later tries it made, and a scheduled run tells the bot's user
-  as before. Each later try is logged; a stop of the service during the wait fails the run. Every request to the language model is logged
+  as before. Each later try is logged; a stop of 0.1.x during the wait fails the run,
+  while the service keeps the later try over its own restart and makes it then. Every request to the language model is logged
   with the status of each of its tries, the version of the model that answered, and its tokens (the prompt, the answer, the thinking and the
   total, as Gemini counts them).
 - **A few mistakes in an answer of the language model do not fail a run.** The model names the items by short references, and in a long answer

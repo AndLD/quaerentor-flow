@@ -23,6 +23,9 @@ model User {
   googleOff     Boolean            @default(false) @map("google_off")
   /// The Google user that `subject` was before the user added a password; none for everyone else
   formerSubject String?            @unique @map("former_subject")
+  /// Whether the user finished or skipped the onboarding and the tour of the cabinet (task 12.10)
+  onboardingDone Boolean            @default(false) @map("onboarding_done")
+  tourDone      Boolean            @default(false) @map("tour_done")
   createdAt     DateTime           @map("created_at") @db.Timestamptz(3)
   sessions      Session[]
   bots          Bot[]

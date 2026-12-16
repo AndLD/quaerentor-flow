@@ -1,4 +1,5 @@
 import { jest } from '@jest/globals'
+import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
 import { keysAre } from '../../support/key-check.js'
 import { PassingFailure, RUN_STATE, STAGE } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
@@ -408,7 +409,7 @@ describe('the writing stage', () => {
 
   it("takes its group's writing jobs from the queue", async () => {
     const { stage, runs, runId, queue } = await setUp(KEPT)
-    await new WritingStageConsumer(queue, stage, 'default').onApplicationBootstrap()
+    await new WritingStageConsumer(queue, stage, 'default', ONE_JOB_A_STAGE).onApplicationBootstrap()
 
     await queue.runPending()
 

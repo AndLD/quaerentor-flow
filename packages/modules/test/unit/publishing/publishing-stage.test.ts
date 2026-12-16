@@ -1,3 +1,4 @@
+import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
 import { maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@quaerentor/contracts'
 import { PassingFailure, PostBlockKind, RUN_STATE, STAGE } from '@quaerentor/kernel'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
@@ -36,6 +37,8 @@ const ANN = {
   timeZone: 'Europe/Kyiv',
   access: 'active' as const,
   googleOff: false,
+  onboardingDone: false,
+  tourDone: false,
   eraseAt: null,
   createdAt: new Date(0)
 }
@@ -416,7 +419,7 @@ describe('the publishing stage', () => {
   it('takes its jobs and the pass of the retention from the queues', async () => {
     const { stage, memory, runId, queue, network } = await setUp()
     network.failures.push(null, SEND_FAILURE.Lasting)
-    await new PublishingStageConsumer(queue, stage, 'default').onApplicationBootstrap()
+    await new PublishingStageConsumer(queue, stage, 'default', ONE_JOB_A_STAGE).onApplicationBootstrap()
     await queue.send(maintenanceQueue, { task: 'retention' }, { id: 'retention-1' })
 
     await queue.runPending()
@@ -518,5 +521,40 @@ describe("a run's report", () => {
       state: 'deleted',
       deletedAt: now.toISOString()
     })
+  })
+})
+
+/** Holds the network's next send until the returned function lets it, and counts the sends it has taken. */
+function holdSends(network: FakeNetwork): { readonly taken: () => number; readonly release: () => void } {
+  const send = network.send.bind(network)
+  let release = (): void => undefined
+  const held = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  let taken = 0
+  network.send = async (...call) => {
+    taken += 1
+    if (taken === 1) await held
+    return send(...call)
+  }
+  return { taken: () => taken, release }
+}
+
+const settle = (): Promise<void> => new Promise((resolve) => setImmediate(resolve))
+
+describe('publishing jobs at once', () => {
+  it("takes a run's post down only after the job that publishes it has ended, so that no message stays in the channel", async () => {
+    const { stage, runId, network, deliveries } = await setUp()
+    const sends = holdSends(network)
+
+    const publishing = stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    const takingDown = stage.handle(runId, PUBLISHING_ACTION.TakeDown, false)
+    await settle()
+    expect(network.deleted).toEqual([])
+    sends.release()
+    await Promise.all([publishing, takingDown])
+
+    expect(network.deleted).toEqual([1, 2])
+    expect((await deliveries.ofRun(runId)).map(({ state }) => state)).toEqual(['deleted'])
   })
 })

@@ -1266,6 +1266,8 @@ export interface operations {
                         /** @enum {string} */
                         access: "active" | "waiting";
                         eraseAt: string | null;
+                        onboardingDone: boolean;
+                        tourDone: boolean;
                         /** Format: date-time */
                         createdAt: string;
                     };
@@ -1362,6 +1364,8 @@ export interface operations {
                         /** @enum {string} */
                         access: "active" | "waiting";
                         eraseAt: string | null;
+                        onboardingDone: boolean;
+                        tourDone: boolean;
                         /** Format: date-time */
                         createdAt: string;
                     };
@@ -1521,6 +1525,8 @@ export interface operations {
                         /** @enum {string} */
                         access: "active" | "waiting";
                         eraseAt: string | null;
+                        onboardingDone: boolean;
+                        tourDone: boolean;
                         /** Format: date-time */
                         createdAt: string;
                     };
@@ -1559,6 +1565,8 @@ export interface operations {
                     /** @enum {string} */
                     language?: "uk" | "en";
                     timeZone?: string;
+                    onboardingDone?: boolean;
+                    tourDone?: boolean;
                 };
             };
         };
@@ -1580,6 +1588,8 @@ export interface operations {
                         /** @enum {string} */
                         access: "active" | "waiting";
                         eraseAt: string | null;
+                        onboardingDone: boolean;
+                        tourDone: boolean;
                         /** Format: date-time */
                         createdAt: string;
                     };
@@ -1683,6 +1693,8 @@ export interface operations {
                         /** @enum {string} */
                         access: "active" | "waiting";
                         eraseAt: string | null;
+                        onboardingDone: boolean;
+                        tourDone: boolean;
                         /** Format: date-time */
                         createdAt: string;
                     };
@@ -1816,6 +1828,8 @@ export interface operations {
                         /** @enum {string} */
                         access: "active" | "waiting";
                         eraseAt: string | null;
+                        onboardingDone: boolean;
+                        tourDone: boolean;
                         /** Format: date-time */
                         createdAt: string;
                     };
@@ -2317,6 +2331,8 @@ export interface operations {
                         /** @enum {string} */
                         access: "active" | "waiting";
                         eraseAt: string | null;
+                        onboardingDone: boolean;
+                        tourDone: boolean;
                         /** Format: date-time */
                         createdAt: string;
                     };
@@ -2367,6 +2383,8 @@ export interface operations {
                         /** @enum {string} */
                         access: "active" | "waiting";
                         eraseAt: string | null;
+                        onboardingDone: boolean;
+                        tourDone: boolean;
                         /** Format: date-time */
                         createdAt: string;
                     };

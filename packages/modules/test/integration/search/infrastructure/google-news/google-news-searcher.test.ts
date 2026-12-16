@@ -6,6 +6,7 @@ import { GuardedFeedReader } from '../../../../../src/search/infrastructure/rss/
 import { SearchFailed } from '../../../../../src/search/application/search-failed.js'
 import { createTimeWindow } from '@quaerentor/kernel'
 import { GoogleNewsSearcher } from '../../../../../src/search/infrastructure/google-news/google-news-searcher.js'
+import { RequestPacer } from '../../../../../src/search/infrastructure/google-news/request-pacer.js'
 import { createGoogleNewsStub, fixtureReply, GoogleNewsRoute } from '../../../../support/search/stubs/replay-stub.js'
 
 /** Reads the stub over plain HTTP on this machine, which the guarded reader never does; the guards have their own tests below. */
@@ -54,12 +55,14 @@ describe('GoogleNewsSearcher', () => {
       reader: stubReader,
       edition: EDITION,
       requestSpacingMs: 2000,
-      now: () => now,
-      sleep: (ms) => {
-        sleeps.push(ms)
-        now += ms
-        return Promise.resolve()
-      }
+      pacer: new RequestPacer(
+        (ms) => {
+          sleeps.push(ms)
+          now += ms
+          return Promise.resolve()
+        },
+        () => now
+      )
     })
   })
 
@@ -106,12 +109,22 @@ describe('GoogleNewsSearcher', () => {
     expect(stub.requestsOf(GoogleNewsRoute.Search)).toHaveLength(1)
   })
 
+  it('passes on a fault of the code while the feed’s items are read', async () => {
+    const from = new Date(day.from)
+    from.valueOf = () => {
+      throw new TypeError('a fault of the code')
+    }
+
+    await expect(searcher.search(QUERY, { from, to: day.to })).rejects.toThrow(TypeError)
+  })
+
   it('passes on an error that is not the reader’s', async () => {
     const broken = new GoogleNewsSearcher({
       url: `${stub.url}/rss/search`,
       reader: { read: () => Promise.reject(new Error('a fault of the code')) },
       edition: EDITION,
-      requestSpacingMs: 0
+      requestSpacingMs: 0,
+      pacer: new RequestPacer()
     })
     await expect(broken.search(QUERY, day)).rejects.toThrow('a fault of the code')
   })
@@ -126,7 +139,8 @@ describe('GoogleNewsSearcher', () => {
       url: addressOf(new URL(stub.url).port),
       reader: guardedReader,
       edition: EDITION,
-      requestSpacingMs: 0
+      requestSpacingMs: 0,
+      pacer: new RequestPacer()
     })
 
     await expect(guarded.search(QUERY, day)).rejects.toMatchObject({

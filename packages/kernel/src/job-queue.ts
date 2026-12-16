@@ -51,7 +51,11 @@ export class PassingFailure extends Error {
   }
 }
 
+/** How many jobs of each stage's queue one runner handles at once. */
+export type StageConcurrency = Readonly<Record<Stage, number>>
+
 export interface ConsumeOptions {
+  /** How many jobs of the queue are handled at once; one without it. */
   readonly concurrency?: number
 }
 
