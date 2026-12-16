@@ -298,7 +298,7 @@ export const API_ROUTES = {
     path: '/account/sign-in-methods/password',
     operationId: 'addPassword',
     summary:
-      "Adds a password to an account made with Google, ends the account's other sessions and sets a new session's cookie; 409 password_exists, 422 password_refused, 429 too_many_attempts, 503 identity_unavailable",
+      "Adds a password to an account made with Google, after a new sign-in with it in this session (`startGoogleSignIn` with `confirm=true`) a few minutes ago at most; ends the account's other sessions and sets a new session's cookie; 403 google_confirmation_needed, 409 password_exists, 422 password_refused, 429 too_many_attempts, 503 identity_unavailable",
     body: addPasswordSchema,
     response: changedSchema
   },

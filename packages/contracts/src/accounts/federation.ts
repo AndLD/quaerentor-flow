@@ -17,7 +17,13 @@ export const GOOGLE_NOTICE = {
   /** The security page: the Google account chosen has another email, or is another user. */
   OtherAccount: 'google-other-account',
   /** The security page: nothing came of it, and nothing changed. */
-  LinkFailed: 'google-link-failed'
+  LinkFailed: 'google-link-failed',
+  /** The security page: the person has just signed in with the Google account of theirs again, and may add a password now (I-46). */
+  Confirmed: 'google-confirmed',
+  /** The security page: the Google account chosen is not the one that signs this account in. */
+  NotConfirmed: 'google-not-confirmed',
+  /** The security page: no new sign-in with Google came of it. */
+  ConfirmFailed: 'google-confirm-failed'
 } as const
 
 export type GoogleNotice = (typeof GOOGLE_NOTICE)[keyof typeof GOOGLE_NOTICE]

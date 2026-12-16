@@ -16,6 +16,7 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.SignInExpired]: 'signInExpired',
   [API_ERROR_CODE.PasswordExists]: 'passwordExists',
   [API_ERROR_CODE.LastSignInMethod]: 'lastSignInMethod',
+  [API_ERROR_CODE.GoogleConfirmationNeeded]: 'googleConfirmationNeeded',
   [API_ERROR_CODE.SignUpClosed]: 'signUpClosed',
   [API_ERROR_CODE.AwaitingApproval]: 'awaitingApproval',
   [API_ERROR_CODE.AccountDeleting]: 'accountDeleting',

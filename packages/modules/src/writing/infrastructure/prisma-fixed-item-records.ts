@@ -19,9 +19,9 @@ export class PrismaFixedItemRecords implements FixedItemRecords {
     return new Map(
       rows.map((row): [string, FixedItemOutcome] => [
         row.itemId,
-        row.filled === null
-          ? { failed: { itemId: row.itemId, reason: row.reason ?? '' } }
-          : { filled: row.filled as unknown as FilledFixedItem }
+        row.reason === null
+          ? { filled: row.filled as unknown as FilledFixedItem }
+          : { failed: { itemId: row.itemId, reason: row.reason } }
       ])
     )
   }

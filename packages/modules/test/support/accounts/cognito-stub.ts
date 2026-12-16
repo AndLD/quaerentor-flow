@@ -113,6 +113,8 @@ export class CognitoStub {
   failing: string | null = null
   /** The exceptions that answer single calls, by the call's name: a failure in the middle of a flow. */
   readonly refusing = new Map<string, string>()
+  /** How long before its code a sign-in with Google was made, as when the pool's own cookie repeats an old one. */
+  googleSignInAge = 0
   /** Whether the pool publishes its keys: `false` is an outage. */
   publishesKeys = true
   /** Whether `GetUser` leaves the email out of its answer, which a pool does not do. */
@@ -530,7 +532,7 @@ export class CognitoStub {
     return googleId === undefined ? linkedGoogleIds : [googleId]
   }
 
-  private tokensOf(person: StubPerson, refreshToken: string): Record<string, unknown> {
+  private tokensOf(person: StubPerson, refreshToken: string, age = 0): Record<string, unknown> {
     const { locale } = person
     const { email_verified: verified, ...identity } = this.identityOf(person)
     return {
@@ -541,6 +543,7 @@ export class CognitoStub {
         'cognito:username': this.usernameOf(person),
         ...(locale !== undefined && { locale }),
         token_use: 'id',
+        auth_time: Math.floor(Date.now() / 1000) - age,
         aud: this.clientId,
         exp: Math.floor(Date.now() / 1000) + 900
       }),
@@ -727,7 +730,7 @@ export class CognitoStub {
       return { error: 'invalid_grant' }
     }
     const refreshToken = this.refreshTokenOf(found.person)
-    const tokens = this.tokensOf(found.person, refreshToken)
+    const tokens = this.tokensOf(found.person, refreshToken, this.googleSignInAge)
     return {
       access_token: tokens['AccessToken'],
       id_token: tokens['IdToken'],

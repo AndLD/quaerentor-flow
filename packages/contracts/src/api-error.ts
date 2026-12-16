@@ -18,6 +18,8 @@ export const API_ERROR_CODE = {
   PasswordExists: 'password_exists',
   /** The only way the account is signed in, which is never turned off. */
   LastSignInMethod: 'last_sign_in_method',
+  /** The change needs a new sign-in with Google of this account, made in this session a few minutes ago at most. */
+  GoogleConfirmationNeeded: 'google_confirmation_needed',
   /** A sign-up with an email that has an account. */
   EmailTaken: 'email_taken',
   /** The admins have closed the sign-up: no new account is made (task 12.16). */

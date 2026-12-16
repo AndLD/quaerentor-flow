@@ -78,6 +78,11 @@ describe('the ways an account signs in, through the API', () => {
       return location
     }
 
+    /** Signs in with the Google account of this email again, to confirm who is at the session. */
+    confirm(email: string): Promise<string> {
+      return this.google(email, 'locale=en&confirm=true')
+    }
+
     signIn(email: string, password = PASSWORD): Promise<Response> {
       return this.call('POST', '/session', { email, password })
     }
@@ -172,6 +177,7 @@ describe('the ways an account signs in, through the API', () => {
     const id = await bob.accountId()
     expect(await bob.security()).toEqual({
       password: true,
+      passwordAllowed: false,
       google: { available: true, linked: false },
       authenticator: false
     })
@@ -250,6 +256,7 @@ describe('the ways an account signs in, through the API', () => {
       'last_sign_in_method'
     ])
 
+    expect(await dee.confirm('dee@example.com')).toBe(`/en${SECURITY_PAGE}?notice=google-confirmed`)
     const added = await dee.call('POST', '/account/sign-in-methods/password', { password: PASSWORD })
     expect(added.status).toBe(200)
 
@@ -268,6 +275,45 @@ describe('the ways an account signs in, through the API', () => {
     ])
   })
 
+  it('adds no password for the session alone, for another Google account, or for a sign-in that is not new', async () => {
+    const ivy = new Browser()
+    await ivy.google('ivy@example.com')
+    const add = (): Promise<Response> => ivy.call('POST', '/account/sign-in-methods/password', { password: PASSWORD })
+    const needed = [403, 'google_confirmation_needed']
+    expect(await ivy.security()).toMatchObject({ password: false, passwordAllowed: false })
+    expect(await codeOf(await add())).toEqual(needed)
+
+    // Another Google account, which had no account here and has none after, and one that is another user's
+    await new Browser().google('jay@example.com')
+    for (const other of ['not-ivy@example.com', 'jay@example.com']) {
+      expect(await ivy.confirm(other)).toBe(`/en${SECURITY_PAGE}?notice=google-not-confirmed`)
+      expect(await codeOf(await add())).toEqual(needed)
+    }
+    expect(cognito.people.some(({ email }) => email === 'not-ivy@example.com')).toBe(false)
+
+    cognito.googleSignInAge = 6 * 60
+    expect(await ivy.confirm('ivy@example.com')).toBe(`/en${SECURITY_PAGE}?notice=google-confirm-failed`)
+    expect(await codeOf(await add())).toEqual(needed)
+    cognito.googleSignInAge = 0
+
+    // A confirmation grows old in the session too, and is of this session only
+    expect(await ivy.confirm('ivy@example.com')).toBe(`/en${SECURITY_PAGE}?notice=google-confirmed`)
+    expect(await ivy.security()).toMatchObject({ passwordAllowed: true })
+    const elsewhere = new Browser()
+    await elsewhere.google('ivy@example.com')
+    expect(await elsewhere.security()).toMatchObject({ passwordAllowed: false })
+    await database.session.updateMany({
+      where: { googleConfirmedAt: { not: null } },
+      data: { googleConfirmedAt: new Date(Date.now() - 6 * 60 * 1000) }
+    })
+    expect(await ivy.security()).toMatchObject({ passwordAllowed: false })
+    expect(await codeOf(await add())).toEqual(needed)
+
+    await ivy.confirm('ivy@example.com')
+    expect((await add()).status).toBe(200)
+    expect(await ivy.security()).toMatchObject({ password: true, passwordAllowed: false })
+  })
+
   describe('a password whose adding was cut', () => {
     const addTo = (browser: Browser, password = PASSWORD): Promise<Response> =>
       browser.call('POST', '/account/sign-in-methods/password', { password })
@@ -277,6 +323,7 @@ describe('the ways an account signs in, through the API', () => {
       const browser = new Browser()
       await browser.google(email)
       const id = await browser.accountId()
+      await browser.confirm(email)
       cognito.refusing.set(call, 'InternalErrorException')
       await addTo(browser)
       cognito.refusing.clear()

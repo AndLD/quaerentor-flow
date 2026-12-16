@@ -184,6 +184,25 @@ describe('a session', () => {
     expect(await sessions.accessTokenOf(secret)).toBeNull()
   })
 
+  it('keeps a new sign-in with Google for five minutes, and never an old one', async () => {
+    const { sessions, pass } = signInOf()
+    const { secret } = await sessions.signIn(person.email, 'password', undefined)
+    const MINUTE = 60 * 1000
+    expect(await sessions.isConfirmed(secret)).toBe(false)
+
+    expect(await sessions.confirm(secret, new Date(+start - 5 * MINUTE - 1))).toBe(false)
+    expect(await sessions.isConfirmed(secret)).toBe(false)
+    expect(await sessions.confirm('another secret', start)).toBe(false)
+    expect(await sessions.confirm(secret, start)).toBe(true)
+    expect(await sessions.isConfirmed(secret)).toBe(true)
+    expect(await sessions.isConfirmed('another secret')).toBe(false)
+
+    pass(5 * MINUTE)
+    expect(await sessions.isConfirmed(secret)).toBe(true)
+    pass(1)
+    expect(await sessions.isConfirmed(secret)).toBe(false)
+  })
+
   it('waits for the code of an authenticator app, with nothing of the wait readable in what the browser keeps', async () => {
     const { sessions, rows, provider } = signInOf()
     provider.failure = new SecondFactorNeeded({ username: 'ann-at-the-pool', session: 'the-wait' })
