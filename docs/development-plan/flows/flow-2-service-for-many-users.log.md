@@ -736,3 +736,23 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-17 00:04 — decision D0: I-53 goes with step 9 to one worker
 - **Why:** seven of the eight issues of step 8g are merged (#313 to #316, each with its checks green on the first run); I-53 is 1 SP and the cut too, and a worker for each would cost two cold starts. Usage 5-hour 74% (resets 2026-12-16T23:20:00Z), weekly 73%. The app starts no session on an automated turn, so the worker is proposed to the owner as a card
+
+### 2026-12-17 00:29 — step 8g ended: done
+- **Report:** I-59 (#313), I-58 and I-55 (#314), I-56 and I-57 (#315), I-60 and I-61 (#316), I-53 (#319) merged. I-53 closed with no code change: sud.ua answers the service's request with 200 again, and what made the 403 is not known; not tried from a server
+- **Usage after (with step 9):** 5-hour 84% (resets 2026-12-16T23:20:00Z) · weekly 75% (resets 2026-12-22T07:00:00Z) · **Used:** 5-hour +38% against 18% and the cut's, weekly +5% against 3.2%, under twice the estimate; 0.45% of the week a point
+
+### 2026-12-17 00:29 — step 9 started
+- **Executor:** session, the card proposed when the app refused a start from an automated turn, started by the owner · **Worker:** local_6fced1f4-b3d6-4d51-be93-40a8d9611282, with I-53 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%
+
+### 2026-12-17 00:29 — step 9 ended: done
+- **Report:** phase 12 closed (#320, #321); `develop` merged into `release/0.2.0`, the version `0.2.0-dev.3` and its [migration note](https://github.com/AndLD/quaerentor-flow/blob/0.2.0-dev.3/docs/migrations/0.2.0-dev.3.md) at e192030; #235 updated and left open. Changelog fragments of 12.11, 12.14, 12.15 and 12.19 were missing and are added on the release branch
+
+### 2026-12-17 00:29 — decision D1: the cut of `0.2.0-dev.3`
+- **Note reviewed:** read in full, after the report had named its content, so no list of my own came first; compared with the merged pull requests of steps 7 to 8g: accounts, cabinet, limits, sessions in place of the tokens, the changed answers, twelve migrations, the new name of the local stack with its empty database, the gaps (no notices, no admin screens, Google off, nothing tried with a real channel or key); no TODO; the bot of production has one fix, I-47
+- **Checks seen:** #235 at e192030, 18 green; `develop` green at 69a11e5
+- **Choice:** tag `0.2.0-dev.3` (annotated, no `v`) at e192030; #235 stays open, nothing merged into `main` · **Decided by:** orchestrator
+- **For the owner, later:** one more apply of the development pool (0 to add, 1 to change, 0 to destroy), before Google is turned on
+
+### 2026-12-17 00:29 — stop: usage
+- **Digest:** done: steps 8d to 9, phase 12, `0.2.0-dev.3`; 45 SP took 25% of the week (0.56% a point). 5-hour 84%, weekly 75%: about 26 points fit before the stop at 90%
+- **Next step:** step 10 (`13.1`, 5 SP, Opus 5.5 at high effort) after the reset of 2026-12-16T23:20:00Z (01:20 Kyiv time); the app starts a session only on a turn of the owner
