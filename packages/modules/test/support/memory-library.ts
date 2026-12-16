@@ -1,0 +1,112 @@
+import {
+  FEED_STATE,
+  type FeedState,
+  LIBRARY_VISIBILITY,
+  type LibraryTags,
+  type LibraryVisibility
+} from '@quaerentor/contracts'
+import type { BotEntry, LibraryRepository, NewLibraryEntry } from '../../src/library/application/library-repository.js'
+import type { LibraryEntry } from '../../src/library/domain/library-entry.js'
+
+/** The store of the library in memory, with the rules of the repository's port. */
+export class MemoryLibrary implements LibraryRepository {
+  readonly entries = new Map<string, LibraryEntry>()
+  readonly uses: { botId: string; entryId: string; found: boolean }[] = []
+
+  add({
+    id,
+    kind,
+    address,
+    name,
+    visibility,
+    addedBy
+  }: NewLibraryEntry): Promise<{ entry: LibraryEntry; created: boolean }> {
+    const added = { id, kind, address, name, visibility, addedBy }
+    const isPrivate = added.visibility === LIBRARY_VISIBILITY.Private
+    const held = [...this.entries.values()].find(
+      (entry) =>
+        !isPrivate &&
+        entry.visibility !== LIBRARY_VISIBILITY.Private &&
+        entry.kind === added.kind &&
+        entry.address === added.address
+    )
+    if (held) return Promise.resolve({ entry: this.counted(held), created: false })
+    const entry = { ...added, tags: null, feedState: FEED_STATE.Answering, failedChecks: 0, botsUsing: 0 }
+    this.entries.set(entry.id, entry)
+    return Promise.resolve({ entry, created: true })
+  }
+
+  get(id: string): Promise<LibraryEntry | null> {
+    const entry = this.entries.get(id)
+    return Promise.resolve(entry ? this.counted(entry) : null)
+  }
+
+  review(id: string, verdict: LibraryVisibility): Promise<LibraryEntry | null> {
+    return this.change(id, { visibility: verdict })
+  }
+
+  async setTags(id: string, tags: LibraryTags): Promise<void> {
+    await this.change(id, { tags })
+  }
+
+  async saveCheck(id: string, check: { feedState: FeedState; failedChecks: number }): Promise<void> {
+    await this.change(id, check)
+  }
+
+  useBy(botId: string, entryIds: readonly string[]): Promise<void> {
+    const kept = this.uses.filter((use) => use.botId !== botId || use.found || entryIds.includes(use.entryId))
+    const added = entryIds
+      .filter((entryId) => !kept.some((use) => use.botId === botId && use.entryId === entryId))
+      .map((entryId) => ({ botId, entryId, found: false }))
+    this.uses.splice(0, this.uses.length, ...kept, ...added)
+    return Promise.resolve()
+  }
+
+  usesOf(botId: string): Promise<BotEntry[]> {
+    return Promise.resolve(
+      this.uses.flatMap((use) => {
+        const entry = this.entries.get(use.entryId)
+        return use.botId === botId && entry ? [{ entry: this.counted(entry), found: use.found }] : []
+      })
+    )
+  }
+
+  addUse(botId: string, entryId: string): Promise<void> {
+    if (!this.uses.some((use) => use.botId === botId && use.entryId === entryId)) {
+      this.uses.push({ botId, entryId, found: false })
+    }
+    return Promise.resolve()
+  }
+
+  stopUsing(botId: string, entryIds: readonly string[]): Promise<void> {
+    const kept = this.uses.filter((use) => use.botId !== botId || !entryIds.includes(use.entryId))
+    this.uses.splice(0, this.uses.length, ...kept)
+    return Promise.resolve()
+  }
+
+  addedBy(userId: string): Promise<LibraryEntry[]> {
+    return Promise.resolve(this.all().filter((entry) => entry.addedBy === userId))
+  }
+
+  suggestible(): Promise<LibraryEntry[]> {
+    return Promise.resolve(this.all())
+  }
+
+  feeds(): Promise<LibraryEntry[]> {
+    return Promise.resolve(this.all())
+  }
+
+  private all(): LibraryEntry[] {
+    return [...this.entries.values()].map((entry) => this.counted(entry))
+  }
+
+  private counted(entry: LibraryEntry): LibraryEntry {
+    return { ...entry, botsUsing: this.uses.filter((use) => use.entryId === entry.id).length }
+  }
+
+  private change(id: string, changed: Partial<LibraryEntry>): Promise<LibraryEntry | null> {
+    const entry = this.entries.get(id)
+    if (entry) this.entries.set(id, { ...entry, ...changed })
+    return this.get(id)
+  }
+}

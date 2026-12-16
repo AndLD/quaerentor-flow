@@ -52,6 +52,7 @@ import {
 } from './bots/fixed-item-editor.js'
 import { healthSchema } from './health.js'
 import { usageSchema } from './plans/limits.js'
+import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
 import { queuedSchema, runDetailSchema, runListSchema, runSchema } from './runs/run.js'
 
 /** An answer that is the bytes of a file, not JSON: its media type. */
@@ -458,6 +459,40 @@ export const API_ROUTES = {
     operationId: 'previewRun',
     summary: 'Writes the posts of a bot without publishing them; counted as a run, and refused as startRun is',
     response: runSchema
+  },
+  listLibrary: {
+    method: 'get',
+    path: '/library',
+    operationId: 'listLibrary',
+    summary:
+      'The sources and outlets of the library that the signed-in user may see: their own and those suggested to every bot, with their tags; never who added one',
+    response: librarySchema
+  },
+  listBotSources: {
+    method: 'get',
+    path: '/bots/{botId}/sources',
+    operationId: 'listBotSources',
+    summary:
+      "What a bot takes from the library: the feeds of its configuration and the sites of its set; 404 for another user's bot",
+    response: botSourceListSchema
+  },
+  addBotSource: {
+    method: 'post',
+    path: '/bots/{botId}/sources',
+    operationId: 'addBotSource',
+    summary:
+      "Adds a source of the library to a bot, or one of the user's own, which joins the library (private or shared); a feed is saved in a new version of the bot; 404 for another user's bot or private source, 409 when the bot was saved meanwhile, 422 source_address or feed_site_taken",
+    body: addBotSourceSchema,
+    response: botSourceListSchema
+  },
+  removeBotSource: {
+    method: 'post',
+    path: '/bots/{botId}/sources/removals',
+    operationId: 'removeBotSource',
+    summary:
+      "Takes a source from a bot; the library keeps it; a feed leaves in a new version of the bot; 404 for another user's bot, 409 when the bot was saved meanwhile",
+    body: removeBotSourceSchema,
+    response: botSourceListSchema
   },
   listRuns: {
     method: 'get',

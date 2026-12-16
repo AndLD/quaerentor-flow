@@ -12,6 +12,12 @@ export interface NewLibraryEntry {
   readonly at: Date
 }
 
+/** An entry of a bot's set: chosen by its user, or found by its runs. */
+export interface BotEntry {
+  readonly entry: LibraryEntry
+  readonly found: boolean
+}
+
 /** The store of the library. */
 export interface LibraryRepository {
   /** Adds an entry; a public one of the same kind and address that is already there is given instead, so the library holds one. */
@@ -22,6 +28,12 @@ export interface LibraryRepository {
   setTags(id: string, tags: LibraryTags, at: Date): Promise<void>
   /** Makes `entryIds` the bot's set of entries, beside the outlets that its runs found. */
   useBy(botId: string, entryIds: readonly string[], at: Date): Promise<void>
+  /** The bot's set of entries. */
+  usesOf(botId: string): Promise<BotEntry[]>
+  /** Puts one entry into the bot's set, and leaves the rest of the set as it is. */
+  addUse(botId: string, entryId: string, at: Date): Promise<void>
+  /** Takes entries from the bot's set, those its runs found too, which may find them again. */
+  stopUsing(botId: string, entryIds: readonly string[]): Promise<void>
   /** The entries a user added. */
   addedBy(userId: string): Promise<LibraryEntry[]>
   /** The entries that may be suggested: approved, or pending and used by at least `bots` bots; the domain's rule decides. */

@@ -116,6 +116,23 @@ describe('the shared library of sources in the store', () => {
     expect(await library.suggested()).toEqual([])
   })
 
+  it("gives a bot's set, those its runs found marked, and takes entries from it", async () => {
+    const own = await library.add(ANN, {
+      kind: 'outlet',
+      address: 'site.example',
+      name: 'Site',
+      private: true
+    })
+    if (!own.ok) throw new Error('the site was not added')
+    const store = new PrismaLibraryRepository(database)
+    await store.addUse(bot(1), own.value.id, at)
+    await store.addUse(bot(1), own.value.id, at)
+
+    expect(await store.usesOf(bot(1))).toEqual([{ entry: { ...own.value, botsUsing: 1 }, found: false }])
+    await store.stopUsing(bot(1), [own.value.id])
+    expect(await store.usesOf(bot(1))).toEqual([])
+  })
+
   it('marks a feed that stopped answering dead by the periodic check, and suggests it no more', async () => {
     const feed = await library.add(ANN, {
       kind: 'feed',

@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto'
 import { Global, Module } from '@nestjs/common'
 import type { Clock, JobQueue, Logger } from '@quaerentor/kernel'
-import { USER_KEYS, type UserKeys, UserKeysModule } from '../accounts/index.js'
-import { BOTS, type Bots, BotsRunnerModule } from '../bots/index.js'
+import { AccountsModule, USER_KEYS, type UserKeys, UserKeysModule } from '../accounts/index.js'
+import { BOTS, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, GEMINI_SETTINGS, JOB_QUEUE, LOGGER } from '../nest/index.js'
 import { RUNS, type Runs, RunsRunnerModule } from '../runs/index.js'
 import { DATA_REQUESTS, type DataRequests, OUTLETS_OF_BOTS, SearchSourcesModule } from '../search/index.js'
 import { GeminiModels, type GeminiSettings } from '../writing/index.js'
+import { BOT_LIBRARY, BotLibrary } from './application/bot-library.js'
 import { CheckFeeds } from './application/check-feeds.js'
 import { FindFeeds } from './application/find-feeds.js'
 import { FindOutlets } from './application/find-outlets.js'
@@ -20,6 +21,7 @@ import { HomepageFeedFinder } from './infrastructure/homepage-feed-finder.js'
 import { PrismaLibraryRepository } from './infrastructure/prisma-library-repository.js'
 import { PrismaOutletRepository } from './infrastructure/prisma-outlet-repository.js'
 import { LibraryConsumer } from './interfaces/library.consumer.js'
+import { LibraryController } from './interfaces/library.controller.js'
 
 const libraryProvider = {
   provide: LIBRARY,
@@ -28,8 +30,24 @@ const libraryProvider = {
   inject: [DATABASE, JOB_QUEUE, CLOCK]
 }
 
-/** The API's part of the library: the facade that adds, reviews and suggests the sources, and the schedules of the work on the feeds. */
-@Module({ providers: [libraryProvider], exports: [LIBRARY] })
+/**
+ * The API's part of the library: the facade that adds, reviews and suggests the sources, the schedules of the work on the feeds, and the
+ * routes of the cabinet's choice of a bot's sources (task 12.15).
+ */
+@Module({
+  imports: [AccountsModule, BotsModule],
+  controllers: [LibraryController],
+  providers: [
+    libraryProvider,
+    {
+      provide: BOT_LIBRARY,
+      useFactory: (bots: Bots, library: Library, database: Database, clock: Clock) =>
+        new BotLibrary(bots, library, new PrismaLibraryRepository(database), clock),
+      inject: [BOTS, LIBRARY, DATABASE, CLOCK]
+    }
+  ],
+  exports: [LIBRARY]
+})
 export class LibraryModule {}
 
 /**

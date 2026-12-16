@@ -122,7 +122,9 @@
     "telegramUnavailable": "Telegram does not answer now. Try again a little later.",
     "providerUnavailable": "The provider does not answer now. Try again a little later.",
     "feedNotHttps": "A feed’s address must start with https://. A feed over http:// cannot be read.",
-    "testLimit": "You have used all the request tests of the last 24 hours. Try again later."
+    "testLimit": "You have used all the request tests of the last 24 hours. Try again later.",
+    "sourceAddress": "This address cannot be used. Write a feed’s full address that starts with https://, or a site such as example.com.",
+    "feedSiteTaken": "This bot already reads a feed of this site. Remove it first."
   },
   "SignIn": {
     "title": "Sign in",
@@ -320,14 +322,16 @@
         "post": "How its posts look",
         "schedule": "When it runs",
         "channels": "Its channels",
-        "items": "Its fixed items"
+        "items": "Its fixed items",
+        "sources": "Its sources"
       },
       "about": {
         "search": "The topics with their queries, what is left out, and the sources.",
         "post": "The language, the topics’ icons and the template of each channel, with a preview.",
         "schedule": "The times and the time zone of its runs, and when its posts are deleted.",
         "channels": "The Telegram channels it posts to, and the token it posts with.",
-        "items": "The lines a post always has, such as a rate or a price, filled by a request or by a search."
+        "items": "The lines a post always has, such as a rate or a price, filled by a request or by a search.",
+        "sources": "Sources and sites from the shared library, and your own."
       },
       "save": "Save",
       "saving": "Saving…",
@@ -388,7 +392,8 @@
         "groupName": "Enter a name of the group.",
         "domain": "Line {line} is not a domain such as example.com.",
         "noSource": "Switch on at least one source."
-      }
+      },
+      "library": "Choose feeds and sites from the library"
     },
     "post": {
       "look": "Language and topics",
@@ -673,6 +678,66 @@
         "maxLength": "Enter a whole number above 0.",
         "format": "Use yyyy, yy, MM or dd."
       }
+    },
+    "sources": {
+      "kind": {
+        "feed": "Feed",
+        "domain": "Site",
+        "outlet": "Site"
+      },
+      "found": "found by the runs",
+      "dead": "does not answer",
+      "own": {
+        "private": "private",
+        "pending": "yours, shared",
+        "approved": "yours, suggested to all",
+        "rejected": "yours, not accepted"
+      },
+      "chosen": {
+        "title": "This bot’s sources",
+        "lead": "Every run reads these feeds. The web search looks in these sites first.",
+        "none": "No feeds or sites yet. Add them from the library or add your own.",
+        "remove": "Remove",
+        "removeName": "Remove {name}"
+      },
+      "library": {
+        "title": "Library",
+        "lead": "Sources shared by everyone, and your own.",
+        "empty": "The library has nothing to suggest yet. Add your own source.",
+        "search": "Search the library",
+        "tags": "Tags",
+        "nothing": "Nothing matches.",
+        "add": "Add",
+        "addName": "Add {name}",
+        "added": "Added"
+      },
+      "add": {
+        "title": "Add your own source",
+        "lead": "It is added to this bot and to the library, without your name.",
+        "kind": "What it is",
+        "feed": "Feed (RSS or Atom)",
+        "site": "Site",
+        "kindHint": {
+          "feed": "Every run reads it.",
+          "outlet": "The web search (Tavily) looks in it first, so it needs that search switched on."
+        },
+        "address": {
+          "feed": "Feed address",
+          "outlet": "Site"
+        },
+        "addressError": {
+          "feed": "Write the feed’s address.",
+          "outlet": "Write the site, such as example.com."
+        },
+        "name": "Name",
+        "nameError": "Write a name, up to 100 characters.",
+        "private": "Keep it private",
+        "privateHint": "Only your bots use it, and nobody else sees it.",
+        "submit": "Add source",
+        "adding": "Adding…",
+        "added": "{name} is added."
+      },
+      "off": "switched off"
     }
   },
   "Waiting": {
