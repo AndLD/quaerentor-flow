@@ -6,6 +6,12 @@ import { deviceNameOf } from '../../src/lib/security/device-name'
 import { hasPassword, readSecurity } from '../../src/lib/security/read-security'
 
 jest.mock('next/headers', () => ({ cookies: () => Promise.resolve({ get: () => ({ value: 'abc' }) }) }))
+jest.mock('next-intl/server', () => ({ getLocale: () => Promise.resolve('uk') }))
+jest.mock('next/navigation', () => ({
+  redirect: (to: string) => {
+    throw new Error(`REDIRECT ${to}`)
+  }
+}))
 
 describe('what an authenticator app is given', () => {
   it('names the service and the account, both escaped, with the secret', () => {
@@ -74,6 +80,19 @@ describe('the security of the account, asked of the API on the server', () => {
     await expect(readSecurity()).rejects.toThrow('503 to the question of the sessions')
     answering({ '/api/account/sessions': [200, { sessions: [] }] })
     await expect(readSecurity()).rejects.toThrow('503 to the question of the security')
+  })
+
+  it('sends a visitor with no session to the sign-in, and throws the error of a failing API', async () => {
+    const unauthenticated: [number, unknown] = [401, { code: 'unauthenticated', message: '' }]
+    answering({
+      '/api/account': unauthenticated,
+      '/api/account/security': unauthenticated,
+      '/api/account/sessions': unauthenticated
+    })
+    await expect(readSecurity()).rejects.toThrow('REDIRECT /uk/sign-in?next=%2Fapp')
+
+    answering({ '/api/account/security': [500, {}], '/api/account/sessions': [500, {}] })
+    await expect(readSecurity()).rejects.toThrow('500 to the question of')
   })
 
   it('tells whether there is a password to change, and takes it for granted when the API does not say', async () => {

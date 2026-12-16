@@ -38,6 +38,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-32](./I-32.md) | The post's header shows where the news starts and not where it ends, so its two dates look wrong | Unclassified | 2 | — |
 | [I-39](./I-39.md) | `.nvmrc` and the root `engines` still name Node.js 22, while the service's workspaces need 24.7 or later | Unclassified | 1 | — |
 | [I-40](./I-40.md) | After the repository's rename, the workflow Deploy pushes the image to `ghcr.io/andld/quaerentor-flow` while the VM pulls it from `ghcr.io/andld/news-bot` | Unclassified | 1 | — |
+| [I-44](./I-44.md) | Each page of the cabinet that shows the plan's limits logs an error when a visitor with no session is sent to the sign-in | Unclassified | 1 | — |
 | [I-45](./I-45.md) | A sign-in with Google puts Google's email back on a linked account, even when Google is unlinked, so an old Google account could bring its email back and take the password reset's code | Unclassified | 3 | — |
 | [I-46](./I-46.md) | A person with only Google adds a password with no fresh proof, so a stolen session could keep a way into the account | Unclassified | 2 | — |
 <!-- issue-queue:end -->
