@@ -36,6 +36,7 @@ const chosen: BotSource = {
   name: 'Sport site',
   sourceId: site.id,
   dead: true,
+  off: false,
   found: true
 }
 const added: BotSource = {
@@ -44,6 +45,7 @@ const added: BotSource = {
   name: grid.name,
   sourceId: grid.id,
   dead: false,
+  off: false,
   found: false
 }
 
@@ -77,12 +79,14 @@ describe("the choice of a bot's sources", () => {
       address: 'http://old.example/rss',
       name: 'old.example',
       dead: false,
+      off: true,
       found: false
     }
     renderIn('en', editor([chosen, bare]))
 
     const taken = region('This bot’s sources')
     expect(taken.getByText('http://old.example/rss')).toBeInTheDocument()
+    expect(taken.getByText('Feed · switched off')).toBeInTheDocument()
     expect(taken.getByText('Site · found by the runs · does not answer')).toBeInTheDocument()
     const library = region('Library')
     expect(library.getByText('Feed · energy · news · Ukraine')).toBeInTheDocument()

@@ -107,6 +107,10 @@ export class PrismaLibraryRepository implements LibraryRepository {
     return rows.map(({ entry, found }) => ({ entry: entryOf(entry), found }))
   }
 
+  async addUse(botId: string, entryId: string, at: Date): Promise<void> {
+    await this.database.libraryUse.createMany({ data: [{ botId, entryId, createdAt: at }], skipDuplicates: true })
+  }
+
   async stopUsing(botId: string, entryIds: readonly string[]): Promise<void> {
     await this.database.libraryUse.deleteMany({ where: { botId, entryId: { in: [...entryIds] } } })
   }

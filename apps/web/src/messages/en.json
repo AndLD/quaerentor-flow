@@ -736,7 +736,8 @@
         "submit": "Add source",
         "adding": "Adding…",
         "added": "{name} is added."
-      }
+      },
+      "off": "switched off"
     }
   },
   "Waiting": {

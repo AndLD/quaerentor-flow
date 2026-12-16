@@ -32,6 +32,8 @@ export const botSourceSchema = z.object({
   /** The entry of the library, when it has one that the user may see. */
   sourceId: z.uuid().optional(),
   dead: z.boolean(),
+  /** A feed of a source that is switched off in the bot's configuration, which no run reads. */
+  off: z.boolean(),
   /** A site that the bot's runs found. */
   found: z.boolean()
 })

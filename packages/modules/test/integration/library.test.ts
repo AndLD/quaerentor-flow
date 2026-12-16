@@ -125,7 +125,8 @@ describe('the shared library of sources in the store', () => {
     })
     if (!own.ok) throw new Error('the site was not added')
     const store = new PrismaLibraryRepository(database)
-    await library.useBy(ANN, bot(1), [own.value.id])
+    await store.addUse(bot(1), own.value.id, at)
+    await store.addUse(bot(1), own.value.id, at)
 
     expect(await store.usesOf(bot(1))).toEqual([{ entry: { ...own.value, botsUsing: 1 }, found: false }])
     await store.stopUsing(bot(1), [own.value.id])

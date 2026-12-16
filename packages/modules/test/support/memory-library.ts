@@ -71,6 +71,13 @@ export class MemoryLibrary implements LibraryRepository {
     )
   }
 
+  addUse(botId: string, entryId: string): Promise<void> {
+    if (!this.uses.some((use) => use.botId === botId && use.entryId === entryId)) {
+      this.uses.push({ botId, entryId, found: false })
+    }
+    return Promise.resolve()
+  }
+
   stopUsing(botId: string, entryIds: readonly string[]): Promise<void> {
     const kept = this.uses.filter((use) => use.botId !== botId || !entryIds.includes(use.entryId))
     this.uses.splice(0, this.uses.length, ...kept)

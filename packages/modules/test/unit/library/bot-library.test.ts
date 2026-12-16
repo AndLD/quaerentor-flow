@@ -32,7 +32,7 @@ describe("the choice of a bot's sources from the library", () => {
     const queue = new InMemoryJobQueue()
     bots = new Bots(new MemoryBots(), new BotSchedules(queue), { now: () => at }, randomUUID, largeLimits())
     library = new Library(repository, queue, { now: () => at }, randomUUID)
-    controller = new LibraryController(new BotLibrary(bots, library, repository))
+    controller = new LibraryController(new BotLibrary(bots, library, repository, { now: () => at }))
   })
 
   const botOf = async (user: User, configuration: BotConfiguration = base): Promise<string> => {
@@ -80,18 +80,63 @@ describe("the choice of a bot's sources from the library", () => {
     expect(repository.entries.size).toBe(1)
   })
 
-  it('switches on the source of feeds it adds to, keeps one feed a site, and takes the same source again as it is', async () => {
-    const rss: Source = { id: 'rss', kind: 'rss', enabled: false, maxCandidates: 5, feeds: [] }
-    const botId = await botOf(ANN, { ...base, sources: { ...base.sources, sources: [rss] } })
-    await controller.add(ANN, botId, feed('https://grid.example/rss'))
-    expect(await sourcesOf(botId)).toEqual([expect.objectContaining({ enabled: true, maxCandidates: 5 })])
+  it('adds beside a switched off source of feeds, keeps one feed a site, and takes the same source again as it is', async () => {
+    const off: Source = {
+      id: 'rss',
+      kind: 'rss',
+      enabled: false,
+      maxCandidates: 5,
+      feeds: [{ domain: 'old.example', url: 'https://old.example/rss' }]
+    }
+    const botId = await botOf(ANN, { ...base, sources: { ...base.sources, sources: [off] } })
+    const added = await controller.add(ANN, botId, feed('https://grid.example/rss'))
 
+    expect(await sourcesOf(botId)).toEqual([off, expect.objectContaining({ id: 'rss-2', enabled: true })])
+    expect(added.sources.map((source) => [source.address, source.off])).toEqual([
+      ['https://old.example/rss', true],
+      ['https://grid.example/rss', false]
+    ])
     await controller.add(ANN, botId, feed('https://grid.example/rss'))
     expect(repository.entries.size).toBe(1)
     await expect(controller.add(ANN, botId, feed('https://grid.example/other'))).rejects.toMatchObject({
       status: 422,
       response: { code: 'feed_site_taken' }
     })
+    // Nothing of a refused feed joins the library
+    expect(repository.entries.size).toBe(1)
+
+    // The feed itself, asked for again, is switched on where it is
+    await controller.add(ANN, botId, feed('https://old.example/rss'))
+    expect((await sourcesOf(botId))[0]).toEqual({ ...off, enabled: true })
+  })
+
+  it('refuses a second feed of a site from the library too', async () => {
+    const botId = await botOf(ANN)
+    await controller.add(ANN, botId, feed('https://grid.example/rss'))
+    const other = await library.add(BEN.id, feed('https://grid.example/other'))
+    if (!other.ok) throw new Error('no entry was made')
+
+    await expect(controller.add(ANN, botId, { sourceId: other.value.id })).rejects.toMatchObject({ status: 422 })
+  })
+
+  it('keeps both of two sites added at once', async () => {
+    const botId = await botOf(ANN)
+    const site = (address: string): { kind: 'outlet'; address: string; name: string; private: boolean } => ({
+      kind: 'outlet',
+      address,
+      name: address,
+      private: false
+    })
+
+    await Promise.all([
+      controller.add(ANN, botId, site('one.example')),
+      controller.add(ANN, botId, site('two.example'))
+    ])
+
+    expect((await controller.list(ANN, botId)).sources.map((source) => source.address)).toEqual([
+      'one.example',
+      'two.example'
+    ])
   })
 
   it('keeps a site in the set of the bot by its registrable domain, those the runs found marked, and takes it off', async () => {
@@ -176,7 +221,7 @@ describe("the choice of a bot's sources from the library", () => {
       read: bots.read.bind(bots),
       update: () => Promise.resolve({ ok: false, error } as never)
     }
-    const refused = new LibraryController(new BotLibrary(failing, library, repository))
+    const refused = new LibraryController(new BotLibrary(failing, library, repository, { now: () => at }))
 
     await expect(refused.add(ANN, botId, feed('https://grid.example/rss'))).rejects.toMatchObject({ status })
   })
@@ -204,10 +249,10 @@ describe("the choice of a bot's sources from the library", () => {
       },
       update: bots.update.bind(bots)
     }
-    const old = new LibraryController(new BotLibrary(stored, library, repository))
+    const old = new LibraryController(new BotLibrary(stored, library, repository, { now: () => at }))
 
     expect((await old.list(ANN, bot.value.id)).sources).toEqual([
-      { kind: 'feed', address: 'http://old.example/rss', name: 'old.example', dead: false, found: false }
+      { kind: 'feed', address: 'http://old.example/rss', name: 'old.example', dead: false, off: false, found: false }
     ])
     await old.remove(ANN, bot.value.id, { kind: 'feed', address: 'http://old.example/rss' })
     expect(await sourcesOf(bot.value.id)).toEqual([expect.objectContaining({ feeds: [] })])
@@ -239,7 +284,7 @@ describe("the choice of a bot's sources from the library", () => {
       read: bots.read.bind(bots),
       update: () => Promise.resolve({ ok: false, error: 'stale-version' } as const)
     }
-    const refused = new LibraryController(new BotLibrary(stale, library, repository))
+    const refused = new LibraryController(new BotLibrary(stale, library, repository, { now: () => at }))
 
     await expect(refused.add(ANN, botId, feed('https://grid.example/rss'))).rejects.toMatchObject({ status: 409 })
     expect(repository.uses).toEqual([])

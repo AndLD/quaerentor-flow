@@ -6274,6 +6274,7 @@ export interface operations {
                             /** Format: uuid */
                             sourceId?: string;
                             dead: boolean;
+                            off: boolean;
                             found: boolean;
                         }[];
                     };
@@ -6337,6 +6338,7 @@ export interface operations {
                             /** Format: uuid */
                             sourceId?: string;
                             dead: boolean;
+                            off: boolean;
                             found: boolean;
                         }[];
                     };
@@ -6395,6 +6397,7 @@ export interface operations {
                             /** Format: uuid */
                             sourceId?: string;
                             dead: boolean;
+                            off: boolean;
                             found: boolean;
                         }[];
                     };

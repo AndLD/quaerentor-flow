@@ -28,7 +28,11 @@ export function ChosenCard({
                 kind={source.kind}
                 name={source.name}
                 address={source.address}
-                marks={[...(source.found ? [t('found')] : []), ...(source.dead ? [t('dead')] : [])]}
+                marks={[
+                  ...(source.found ? [t('found')] : []),
+                  ...(source.off ? [t('off')] : []),
+                  ...(source.dead ? [t('dead')] : [])
+                ]}
               />
               <Button
                 variant="outline"

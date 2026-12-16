@@ -12,7 +12,7 @@ import {
   type Source,
   SOURCE_KIND
 } from '@quaerentor/contracts'
-import { failed, outletDomainOf, type Result, succeeded } from '@quaerentor/kernel'
+import { type Clock, failed, outletDomainOf, type Result, succeeded } from '@quaerentor/kernel'
 import {
   BOT_FAILURE,
   type BotFailure,
@@ -65,8 +65,9 @@ const rssSourcesOf = (bot: StoredBot): RssSource[] => bot.configuration.sources.
 export class BotLibrary {
   constructor(
     private readonly bots: Pick<Bots, 'read' | 'update'>,
-    private readonly library: Pick<Library, 'add' | 'useBy' | 'visibleTo'>,
-    private readonly repository: LibraryRepository
+    private readonly library: Pick<Library, 'add' | 'visibleTo'>,
+    private readonly repository: LibraryRepository,
+    private readonly clock: Clock
   ) {}
 
   /** The entries a user sees. */
@@ -86,14 +87,15 @@ export class BotLibrary {
   async add(owner: BotOwner, botId: string, added: AddBotSource): Promise<Result<BotSource[], BotLibraryFailure>> {
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return bot
-    const entry = 'sourceId' in added ? await this.usable(owner.id, added.sourceId) : await this.own(owner.id, added)
+    const entry =
+      'sourceId' in added ? await this.usable(owner.id, added.sourceId) : await this.own(owner.id, bot.value, added)
     if (!entry.ok) return entry
     if (entry.value.kind === LIBRARY_KIND.Feed) {
       const saved = await this.addFeed(owner, bot.value, entry.value.address)
       if (!saved.ok) return saved
     }
-    const chosen = (await this.repository.usesOf(botId)).filter(({ found }) => !found).map(({ entry }) => entry.id)
-    await this.library.useBy(owner.id, botId, [...new Set([...chosen, entry.value.id])])
+    // One row of its own, never the whole set over: two additions at once both stay
+    await this.repository.addUse(botId, entry.value.id, this.clock.now())
     return this.sourcesOf(owner, botId)
   }
 
@@ -118,10 +120,10 @@ export class BotLibrary {
 
   /** The bot's feeds, each with its entry: the one of its set, else one that the user sees. */
   private async feedsOf(userId: string, bot: StoredBot, uses: readonly BotEntry[]): Promise<BotSource[]> {
-    const feeds = rssSourcesOf(bot).flatMap((source) => source.feeds)
+    const feeds = rssSourcesOf(bot).flatMap((source) => source.feeds.map((feed) => ({ ...feed, off: !source.enabled })))
     if (feeds.length === 0) return []
     const entries = [...uses.map(({ entry }) => entry), ...(await this.library.visibleTo(userId))]
-    return feeds.map(({ domain, url }) => {
+    return feeds.map(({ domain, url, off }) => {
       const address = feedAddressOf(url)
       const entry = entries.find(
         (candidate) =>
@@ -133,6 +135,7 @@ export class BotLibrary {
         name: entry?.name ?? domain,
         ...(entry && { sourceId: entry.id }),
         dead: entry?.feedState === FEED_STATE.Dead,
+        off,
         found: false
       }
     })
@@ -144,7 +147,11 @@ export class BotLibrary {
   }
 
   /** The user's own entry of an address: the one they added already, private or shared alike, else a new one. */
-  private async own(userId: string, added: OwnSource): Promise<Result<LibraryEntry, BotLibraryFailure>> {
+  private async own(
+    userId: string,
+    bot: StoredBot,
+    added: OwnSource
+  ): Promise<Result<LibraryEntry, BotLibraryFailure>> {
     const read = normalizedAddress(added.kind, added.address)
     if (read === undefined) return failed(BOT_LIBRARY_FAILURE.BadAddress)
     // A site is known by its registrable domain (product: the glossary's outlet)
@@ -152,6 +159,8 @@ export class BotLibrary {
     if (!isSiteName(added.kind === LIBRARY_KIND.Feed ? siteOf(address) : address)) {
       return failed(BOT_LIBRARY_FAILURE.BadAddress)
     }
+    // A feed that the bot cannot take is refused before it joins the library
+    if (added.kind === LIBRARY_KIND.Feed && isSiteTaken(bot, address)) return failed(BOT_LIBRARY_FAILURE.SiteTaken)
     const mine = (await this.repository.addedBy(userId)).find(
       (entry) =>
         entry.kind === added.kind &&
@@ -161,29 +170,27 @@ export class BotLibrary {
     return mine === undefined ? this.library.add(userId, { ...added, address }) : succeeded(mine)
   }
 
-  /** Saves a feed in the bot's source of feeds, a new one when it has none; a feed that it reads already is only switched on. */
+  /**
+   * Saves a feed in a source of feeds that is switched on, a new one when the bot has none: one that is switched off stays so, with its
+   * feeds. A feed that the bot has already is only switched on.
+   */
   private async addFeed(owner: BotOwner, bot: StoredBot, address: string): Promise<Result<true, BotLibraryFailure>> {
     const { sources } = bot.configuration.sources
-    const holder = rssSourcesOf(bot).find((source) => source.feeds.some((feed) => feedAddressOf(feed.url) === address))
+    const holder = holderOf(bot, address)
     if (holder?.enabled === true) return succeeded(true)
-    const site = siteOf(address)
-    // One feed a site: a source of feeds names each site once
-    if (holder === undefined && rssSourcesOf(bot).some((source) => source.feeds.some((feed) => feed.domain === site))) {
-      return failed(BOT_LIBRARY_FAILURE.SiteTaken)
-    }
+    if (isSiteTaken(bot, address)) return failed(BOT_LIBRARY_FAILURE.SiteTaken)
     const target: RssSource = holder ??
-      rssSourcesOf(bot)[0] ?? {
+      rssSourcesOf(bot).find((source) => source.enabled) ?? {
         id: freeId(bot),
         kind: SOURCE_KIND.Rss,
         enabled: true,
         maxCandidates: FEED_CANDIDATES,
         feeds: []
       }
-    // A feed added to a source that is switched off would not be read
     const changed: RssSource = {
       ...target,
       enabled: true,
-      feeds: holder === undefined ? [...target.feeds, { domain: site, url: address }] : target.feeds
+      feeds: holder === undefined ? [...target.feeds, { domain: siteOf(address), url: address }] : target.feeds
     }
     return this.save(
       owner,
@@ -219,6 +226,15 @@ export class BotLibrary {
   }
 }
 
+/** The bot's source of feeds that has a feed. */
+const holderOf = (bot: StoredBot, address: string): RssSource | undefined =>
+  rssSourcesOf(bot).find((source) => source.feeds.some((feed) => feedAddressOf(feed.url) === address))
+
+/** Whether the bot reads another feed of the site: one feed a site, as a source of feeds names each site once. */
+const isSiteTaken = (bot: StoredBot, address: string): boolean =>
+  holderOf(bot, address) === undefined &&
+  rssSourcesOf(bot).some((source) => source.feeds.some((feed) => feed.domain === siteOf(address)))
+
 /** An id for a new source of feeds that no source of the bot has. */
 function freeId(bot: StoredBot): string {
   const taken = new Set(bot.configuration.sources.sources.map((source) => source.id))
@@ -239,6 +255,7 @@ function sitesOf(userId: string, uses: readonly BotEntry[]): BotSource[] {
             name: entry.name,
             ...(isVisibleTo(entry, userId) && { sourceId: entry.id }),
             dead: false,
+            off: false,
             found
           }
         ]

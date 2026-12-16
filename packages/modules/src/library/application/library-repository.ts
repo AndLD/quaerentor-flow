@@ -30,6 +30,8 @@ export interface LibraryRepository {
   useBy(botId: string, entryIds: readonly string[], at: Date): Promise<void>
   /** The bot's set of entries. */
   usesOf(botId: string): Promise<BotEntry[]>
+  /** Puts one entry into the bot's set, and leaves the rest of the set as it is. */
+  addUse(botId: string, entryId: string, at: Date): Promise<void>
   /** Takes entries from the bot's set, those its runs found too, which may find them again. */
   stopUsing(botId: string, entryIds: readonly string[]): Promise<void>
   /** The entries a user added. */

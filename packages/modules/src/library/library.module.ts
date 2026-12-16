@@ -41,9 +41,9 @@ const libraryProvider = {
     libraryProvider,
     {
       provide: BOT_LIBRARY,
-      useFactory: (bots: Bots, library: Library, database: Database) =>
-        new BotLibrary(bots, library, new PrismaLibraryRepository(database)),
-      inject: [BOTS, LIBRARY, DATABASE]
+      useFactory: (bots: Bots, library: Library, database: Database, clock: Clock) =>
+        new BotLibrary(bots, library, new PrismaLibraryRepository(database), clock),
+      inject: [BOTS, LIBRARY, DATABASE, CLOCK]
     }
   ],
   exports: [LIBRARY]
