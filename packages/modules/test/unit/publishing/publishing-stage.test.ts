@@ -178,17 +178,7 @@ async function setUp(options: { token?: boolean; retentionDays?: number; second?
   const network = new FakeNetwork()
   const deliveries = new MemoryDeliveries()
   const secrets = new BotSecrets(tokens, new MemoryRequestSecrets(), new FakeCipher())
-  const stage = new PublishingStage(
-    runs,
-    bots,
-    secrets,
-    new Writings(posts),
-    deliveries,
-    network,
-    queue,
-    clock,
-    log
-  )
+  const stage = new PublishingStage(runs, bots, secrets, new Writings(posts), deliveries, network, queue, clock, log)
   const publications = new Publications(runs, queue, clock)
   const reports = new RunReports(runs, bots, new Writings(posts), deliveries)
   return { stage, runs, memory, runId, network, deliveries, queue, publications, reports }

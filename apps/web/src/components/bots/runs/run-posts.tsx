@@ -68,17 +68,19 @@ export function RunPosts({ botId, runId, state, preview, posts, timeZone }: RunP
     }
   })
   const out = posts.some((post) => post.state === DELIVERY_STATE.Delivered || post.state === DELIVERY_STATE.Partly)
-  const canResend = state === RUN_STATE.NotDelivered
+  // A published run's post may still miss messages in a channel; while it is publishing, the service sends them itself
+  const restMissing = state === RUN_STATE.Published && posts.some(missesRest)
+  const canResend = state === RUN_STATE.NotDelivered || restMissing
 
   return (
     <SettingsCard title={t('title')} lead={preview ? t('previewLead') : t('lead')}>
       {posts.length === 0 && <p>{t('none')}</p>}
       {posts.map((post) => (
-        <Post key={post.destinationId} post={post} preview={preview} timeZone={timeZone} />
+        <Post key={post.destinationId} post={post} runState={state} preview={preview} timeZone={timeZone} />
       ))}
       {canResend && (
         <Button className="w-fit" disabled={resend.pending} onClick={() => void resend.run({})}>
-          {resend.pending ? t('working') : t('resend')}
+          {resend.pending ? t('working') : t(restMissing ? 'resendRest' : 'resend')}
         </Button>
       )}
       {out &&
@@ -122,16 +124,36 @@ export function RunPosts({ botId, runId, state, preview, posts, timeZone }: RunP
   )
 }
 
+type ShownPost = RunDetail['posts'][number]
+
+/** Whether a channel misses messages that a resend sends: never the one that got no answer in time. */
+function missesRest({ state, messages }: ShownPost): boolean {
+  return (
+    (state === DELIVERY_STATE.Partly || state === DELIVERY_STATE.Failed) &&
+    messages.some((message) => !message.sent && !message.unknown)
+  )
+}
+
+/** What becomes of the messages a channel misses: sent later by the service, held after a message with no answer, or left to its user. */
+function restNote(post: ShownPost, runState: RunState): 'restSoon' | 'restHeld' | null {
+  if (!missesRest(post)) return null
+  const first = post.messages.findIndex((message) => !message.sent && !message.unknown)
+  if (post.messages[first - 1]?.unknown === true) return 'restHeld'
+  return runState === RUN_STATE.Publishing ? 'restSoon' : null
+}
+
 interface PostProps {
-  post: RunDetail['posts'][number]
+  post: ShownPost
+  runState: RunState
   preview: boolean
   timeZone: string
 }
 
-function Post({ post, preview, timeZone }: PostProps): JSX.Element {
+function Post({ post, runState, preview, timeZone }: PostProps): JSX.Element {
   const t = useTranslations('Runs.posts')
   const when = useRunTime(timeZone)
   const { channel, state, error, messages, deliveredAt, deletedAt } = post
+  const note = restNote(post, runState)
   return (
     <section aria-label={channel} className="grid min-w-0 gap-2">
       <h3 className="font-semibold break-all">{channel}</h3>
@@ -142,7 +164,13 @@ function Post({ post, preview, timeZone }: PostProps): JSX.Element {
       {deletedAt !== undefined && (
         <p className="text-sm text-muted-foreground">{t('deletedAt', { when: when(deletedAt) })}</p>
       )}
+      {missesRest(post) && (
+        <p className="text-sm">
+          {t('reached', { sent: messages.filter((message) => message.sent).length, total: messages.length })}
+        </p>
+      )}
       {error !== undefined && <p className="text-sm break-words text-destructive">{error}</p>}
+      {note !== null && <p className="text-sm">{t(note)}</p>}
       {messages.map((message, index) => (
         <PostMessage key={index} kind={message.kind} body={message.body}>
           {message.unknown && <p className="text-sm text-destructive">{t('unknown')}</p>}

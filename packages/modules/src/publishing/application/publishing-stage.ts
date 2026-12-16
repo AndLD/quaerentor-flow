@@ -1,5 +1,13 @@
 import { PUBLISHING_ACTION, type PublishingAction, stageQueue } from '@quaerentor/contracts'
-import { type Clock, type JobQueue, type Logger, PassingFailure, RUN_STATE, secretCleaner, STAGE } from '@quaerentor/kernel'
+import {
+  type Clock,
+  type JobQueue,
+  type Logger,
+  PassingFailure,
+  RUN_STATE,
+  secretCleaner,
+  STAGE
+} from '@quaerentor/kernel'
 import type { BotSecrets, Bots } from '../../bots/index.js'
 import { type Runs, STAGE_RETRY, type StoredRun } from '../../runs/index.js'
 import type { Writings } from '../../writing/index.js'
@@ -163,15 +171,9 @@ export class PublishingStage {
     if (delivery.state === DELIVERY_STATE.Deleted || !delivery.messages.some(isUnsent)) return delivery
     if (!byUser && stoppedUnanswered(delivery.messages)) return delivery
     const messages: DeliveryMessage[] = [...delivery.messages]
-    // The reason of an earlier try is not this one's
-    const { error: _earlier, ...current } = delivery
+    // The reason is this try's: a try that sends everything clears an earlier one
     const saveAs = (reason?: string): Promise<Delivery> =>
-      this.save({
-        ...current,
-        messages,
-        state: deliveryStateOf(messages),
-        ...(reason !== undefined && { error: reason })
-      })
+      this.save({ ...delivery, messages, state: deliveryStateOf(messages), error: reason })
     const token = await this.secrets.tokenOf(delivery.botId, delivery.destinationId)
     if (token === null) return saveAs('the destination has no token')
     const clean = secretCleaner([token])
