@@ -1,6 +1,9 @@
-import { logLevelSchema, portSchema, runnerGroupSchema } from '@quaerentor/kernel'
+import { logLevelSchema, portSchema, runnerGroupSchema, STAGE, type StageConcurrency } from '@quaerentor/kernel'
 import { runSettingsEnvironment } from '@quaerentor/modules/runs'
 import { z } from 'zod'
+
+/** Jobs wait for answers most of the time, so several fit in the runner; the bound keeps them within its memory and its store's connections. */
+const concurrencySchema = z.coerce.number().int().min(1).max(16).default(4)
 
 export const environmentSchema = z.object({
   /** The pooled connection (record 0003). */
@@ -9,6 +12,11 @@ export const environmentSchema = z.object({
   /** The runner group this runner takes the bots of (record 0002); a second runner on another host or behind a proxy names another. */
   RUNNER_GROUP: runnerGroupSchema,
   RUNNER_HEALTH_PORT: portSchema.default(3002),
+  /** How many jobs of each stage run at once (record 0002): a slow answer then holds one of them, not every bot's runs. */
+  RUNNER_RUNS_CONCURRENCY: concurrencySchema,
+  RUNNER_SEARCH_CONCURRENCY: concurrencySchema,
+  RUNNER_WRITING_CONCURRENCY: concurrencySchema,
+  RUNNER_PUBLISHING_CONCURRENCY: concurrencySchema,
   /** The secrets (record 0008): the current public key, and the private keys, the retiring ones too, separated by commas; none refuses the runs that need a secret. */
   SECRETS_PUBLIC_KEY: z.string().default(''),
   SECRETS_PRIVATE_KEYS: z.string().default(''),
@@ -25,3 +33,13 @@ export const environmentSchema = z.object({
   TELEGRAM_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
   LOG_LEVEL: logLevelSchema
 })
+
+/** The setting of each stage, as the modules take it. */
+export function stageConcurrencyOf(environment: z.infer<typeof environmentSchema>): StageConcurrency {
+  return {
+    [STAGE.Runs]: environment.RUNNER_RUNS_CONCURRENCY,
+    [STAGE.Search]: environment.RUNNER_SEARCH_CONCURRENCY,
+    [STAGE.Writing]: environment.RUNNER_WRITING_CONCURRENCY,
+    [STAGE.Publishing]: environment.RUNNER_PUBLISHING_CONCURRENCY
+  }
+}
