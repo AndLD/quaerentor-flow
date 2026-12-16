@@ -235,6 +235,12 @@
         "pending": "Deleting…",
         "cancel": "Keep the account"
       }
+    },
+    "guide": {
+      "title": "Setup and tour",
+      "lead": "Go through the setup of a bot again, or take the tour of the cabinet.",
+      "onboarding": "Start the setup again",
+      "tour": "Show the tour again"
     }
   },
   "Bots": {
@@ -963,6 +969,114 @@
         "kept": "passed",
         "same_event": "same event",
         "taken": "taken"
+      }
+    },
+    "emptyPreview": {
+      "window": "A preview looks at what a run started now would look at: the news from {from} to {to}.",
+      "nothingFound": "No source found anything in that time.",
+      "nothingKept": "The sources found {found, plural, one {# item} other {# items}}, but none made a post: they were known already, or did not pass your criteria.",
+      "retry": "Right after a publication there is little new: try again later. Or widen what the bot looks at:",
+      "change": {
+        "search": "Change the topics and words",
+        "sources": "Change the sources",
+        "schedule": "Look further back"
+      },
+      "noChannel": "The bot has no channel, so there is no post to show.",
+      "addChannel": "Add a channel",
+      "notWritten": "No post could be written: the text of the model was not in the bot’s language. Try again."
+    }
+  },
+  "Guide": {
+    "title": "Set up your first bot",
+    "lead": "A few steps, and your bot can write its first post. You can skip them and come back from the settings.",
+    "stepsLabel": "Steps of the setup",
+    "steps": {
+      "keys": "Keys",
+      "bot": "Your bot",
+      "channel": "Channel",
+      "post": "Post template",
+      "ready": "Ready"
+    },
+    "nav": {
+      "back": "Back",
+      "next": "Continue",
+      "skip": "Skip the setup",
+      "finish": "Finish and open the bot"
+    },
+    "examples": {
+      "title": "Start from an example",
+      "technology": {
+        "label": "Technology",
+        "name": "Tech news",
+        "topic": "Artificial intelligence"
+      },
+      "space": {
+        "label": "Space",
+        "name": "Space news",
+        "topic": "Space exploration"
+      },
+      "energy": {
+        "label": "Energy",
+        "name": "Energy news",
+        "topic": "Renewable energy"
+      },
+      "cars": {
+        "label": "Cars",
+        "name": "Electric cars",
+        "topic": "Electric cars"
+      }
+    },
+    "noBot": {
+      "title": "There is no bot yet",
+      "make": "Make your first bot"
+    },
+    "made": {
+      "title": "Your bot is made",
+      "lead": "The next steps set up “{name}”."
+    },
+    "noChannel": {
+      "title": "Add a channel first",
+      "lead": "The template says how a post looks in a channel.",
+      "add": "Go to the channel step"
+    },
+    "ready": {
+      "title": "Your bot is ready to run",
+      "almost": "Almost ready",
+      "lead": "“{name}” writes and publishes on its schedule: every day at {times}.",
+      "missing": "Before “{name}” can publish:",
+      "need": {
+        "keys": "Save your Google Gemini key: it writes the posts.",
+        "channel": "Add a channel to publish to."
+      },
+      "try": "Preview the post or run it now on the bot’s page."
+    },
+    "tour": {
+      "progress": "Tour: {n} of {total}",
+      "back": "Back",
+      "next": "Next",
+      "end": "End the tour",
+      "finish": "Finish the tour",
+      "stops": {
+        "start": {
+          "title": "A short tour of the cabinet",
+          "text": "See where everything is. It takes a minute."
+        },
+        "home": {
+          "title": "Overview",
+          "text": "Your limits and your keys at a glance."
+        },
+        "bots": {
+          "title": "Bots",
+          "text": "Each bot has its own search, sources, channels, post template and schedule. Open a bot to preview its post or to run it now."
+        },
+        "keys": {
+          "title": "Keys",
+          "text": "Your own keys of Google Gemini and Tavily. They are kept encrypted, and only their last characters are shown."
+        },
+        "settings": {
+          "title": "Settings",
+          "text": "Your profile, language and time zone, and your data. Here you can also start the setup and this tour again."
+        }
       }
     }
   }

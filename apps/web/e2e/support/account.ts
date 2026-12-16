@@ -36,10 +36,15 @@ export async function createAccount(
   return account
 }
 
-/** Signs a page in through the API, as the sign-in page does, without the page: the fast way to a signed-in browser. */
+/**
+ * Signs a page in through the API, as the sign-in page does, without the page: the fast way to a signed-in browser. The onboarding and the
+ * tour are behind the account that results (task 12.10), so that the specs of the cabinet's pages open them as their users find them.
+ */
 export async function signInThroughApi(page: Page, { email, password }: Account): Promise<void> {
   const response = await page.request.post('/api/session', { data: { email, password } })
   if (!response.ok()) throw new Error(`The sign-in of a test account failed: ${String(response.status())}`)
+  // A waiting account may change nothing, and needs neither: it has only its waiting page
+  await page.request.patch('/api/account', { data: { onboardingDone: true, tourDone: true } })
 }
 
 /** A made account, signed in. */

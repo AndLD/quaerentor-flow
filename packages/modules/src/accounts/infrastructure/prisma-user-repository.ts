@@ -28,6 +28,8 @@ export const userOfRow = ({
   timeZone,
   access,
   googleOff,
+  onboardingDone,
+  tourDone,
   deletion,
   createdAt
 }: UserRow): User => ({
@@ -39,6 +41,8 @@ export const userOfRow = ({
   timeZone,
   access: accessOf(access),
   googleOff,
+  onboardingDone,
+  tourDone,
   eraseAt: deletion === null ? null : deletion.eraseAt,
   createdAt
 })

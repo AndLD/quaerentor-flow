@@ -14,3 +14,6 @@ export type AreaPath = (typeof AREA_PATH)[keyof typeof AREA_PATH]
 
 /** The page of a person whose account is being deleted, without its language (task 12.18): the only page they have until the data is erased or they keep the account. */
 export const DELETION_PATH = '/deletion'
+
+/** The page of the onboarding, which makes the first bot in a few steps, without its language (task 12.10). */
+export const WELCOME_PATH = '/app/welcome'
