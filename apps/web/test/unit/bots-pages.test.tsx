@@ -6,6 +6,7 @@ import PostTemplatePage from '../../src/app/[locale]/app/bots/[botId]/post/page'
 import SchedulePage from '../../src/app/[locale]/app/bots/[botId]/schedule/page'
 import FixedItemsPage from '../../src/app/[locale]/app/bots/[botId]/items/page'
 import SearchCriteriaPage from '../../src/app/[locale]/app/bots/[botId]/search/page'
+import SourcesPage from '../../src/app/[locale]/app/bots/[botId]/sources/page'
 import BotsPage from '../../src/app/[locale]/app/bots/page'
 import { richBot } from './bot-fixture'
 import { renderIn } from './render'
@@ -15,6 +16,7 @@ const mockBots = jest.fn()
 const mockBot = jest.fn()
 const mockSetup = jest.fn()
 const mockLimits = jest.fn<Promise<Usage>, []>()
+const mockSources = jest.fn()
 
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
 jest.mock('../../src/lib/bots/read-bots', () => ({
@@ -23,6 +25,10 @@ jest.mock('../../src/lib/bots/read-bots', () => ({
   readBotSetup: () => mockSetup() as unknown,
   readRequestSecrets: () => Promise.resolve([]),
   hasKeyOf: () => Promise.resolve(false)
+}))
+jest.mock('../../src/lib/bots/read-library', () => ({
+  readBotSources: () => mockSources() as unknown,
+  readLibrary: () => Promise.resolve([])
 }))
 jest.mock('../../src/lib/limits/read-limits', () => ({ readLimits: () => mockLimits() }))
 jest.mock('next/navigation', () => ({
@@ -73,6 +79,7 @@ beforeEach(() => {
   mockSession.mockResolvedValue(ann)
   mockLimits.mockResolvedValue(usage)
   mockBots.mockResolvedValue([active])
+  mockSources.mockResolvedValue([])
   mockBot.mockResolvedValue({
     bot: { ...active, configuration: {}, tokens: [], createdAt: active.updatedAt },
     lastRun: run
@@ -143,6 +150,8 @@ describe("the editors of a bot's configuration", () => {
     ['uk', ChannelsPage, 'channels', 'Його канали', 'Назад до «News»'],
     ['en', SearchCriteriaPage, 'search', 'What it looks for', 'Back to News'],
     ['en', FixedItemsPage, 'items', 'Its fixed items', 'Back to News'],
+    ['en', SourcesPage, 'sources', 'Its sources', 'Back to News'],
+    ['uk', SourcesPage, 'sources', 'Його джерела', 'Назад до «News»'],
     ['uk', FixedItemsPage, 'items', 'Його сталі рядки', 'Назад до «News»'],
     ['uk', SearchCriteriaPage, 'search', 'Що він шукає', 'Назад до «News»'],
     ['en', PostTemplatePage, 'post', 'How its posts look', 'Back to News'],
@@ -164,7 +173,7 @@ describe("the editors of a bot's configuration", () => {
     }
   )
 
-  it.each([ChannelsPage, FixedItemsPage, SearchCriteriaPage, PostTemplatePage, SchedulePage])(
+  it.each([ChannelsPage, FixedItemsPage, SearchCriteriaPage, SourcesPage, PostTemplatePage, SchedulePage])(
     'are not found for a bot the visitor has not',
     async (Page) => {
       mockSetup.mockResolvedValue(null)
@@ -172,4 +181,11 @@ describe("the editors of a bot's configuration", () => {
       await expect(Page({ params: params('en') })).rejects.toThrow('NOT FOUND')
     }
   )
+
+  it('are not found when the sources of the bot are not', async () => {
+    mockSetup.mockResolvedValue(richBot)
+    mockSources.mockResolvedValue(null)
+
+    await expect(SourcesPage({ params: params('en') })).rejects.toThrow('NOT FOUND')
+  })
 })

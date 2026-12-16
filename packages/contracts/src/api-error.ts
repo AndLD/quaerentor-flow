@@ -48,6 +48,10 @@ export const API_ERROR_CODE = {
   SecretRefused: 'secret_refused',
   /** A feed address that is not HTTPS, added to a bot's sources: no run could read it. */
   FeedNotHttps: 'feed_not_https',
+  /** A source's address that cannot be read: a feed's is an HTTPS URL of a site with a name, a site's is its domain. */
+  SourceAddress: 'source_address',
+  /** A second feed of a site that the bot reads a feed of already. */
+  FeedSiteTaken: 'feed_site_taken',
   /** The network does not show a channel to the token's bot: a wrong address, or the bot is not in it. */
   ChannelNotFound: 'channel_not_found',
   /** The token's bot is in the channel but is not its administrator. */

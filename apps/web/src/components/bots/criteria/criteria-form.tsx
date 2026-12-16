@@ -84,6 +84,7 @@ export function CriteriaForm({
         }}
       />
       <SourcesCard
+        botId={bot.id}
         sources={draft.sources}
         blocked={draft.blocked}
         searches={searchesOf(draft)}

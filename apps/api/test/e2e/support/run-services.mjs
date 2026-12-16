@@ -34,6 +34,10 @@ const searchAnswer = ({ query }) => ({
 /** What the model answers, told by the schema that the request asks the answer in. */
 function modelAnswer({ contents, generationConfig }) {
   const { properties } = generationConfig.responseJsonSchema
+  // The tags the library asks for a new entry
+  if (properties.topics !== undefined && properties.country !== undefined) {
+    return { topics: ['energy'], country: 'Ukraine', language: 'Ukrainian', content: 'news' }
+  }
   /** The refs of one kind that the request names, each once. */
   const refsOf = (letter) => [...new Set(contents[0].parts[0].text.match(new RegExp(`\\b${letter}\\d+\\b`, 'g')))]
   const item = properties.items?.items.properties

@@ -1,0 +1,122 @@
+import {
+  BadRequestException,
+  Body,
+  ConflictException,
+  Controller,
+  ForbiddenException,
+  Get,
+  HttpCode,
+  Inject,
+  NotFoundException,
+  Param,
+  Post,
+  UnprocessableEntityException,
+  UseGuards
+} from '@nestjs/common'
+import {
+  type AddBotSource,
+  addBotSourceSchema,
+  API_ERROR_CODE,
+  type BotSource,
+  type BotSourceList,
+  FEED_STATE,
+  type Library,
+  type LibrarySource,
+  type RemoveBotSource,
+  removeBotSourceSchema
+} from '@quaerentor/contracts'
+import type { Result } from '@quaerentor/kernel'
+import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
+import { ZodValidationPipe } from '../../nest/index.js'
+import {
+  BOT_LIBRARY,
+  BOT_LIBRARY_FAILURE,
+  type BotLibrary,
+  type BotLibraryFailure
+} from '../application/bot-library.js'
+import type { LibraryEntry } from '../domain/library-entry.js'
+
+/** An entry as a user sees it: who added it is never told, only that it is theirs. */
+const sourceOf = (
+  userId: string,
+  { id, kind, address, name, tags, feedState, addedBy, visibility }: LibraryEntry
+): LibrarySource => ({
+  id,
+  kind,
+  address,
+  name,
+  ...(tags && { tags: { ...tags, topics: [...tags.topics] } }),
+  dead: feedState === FEED_STATE.Dead,
+  ...(addedBy === userId && { own: visibility })
+})
+
+/** The HTTP error of a source that was not added or taken. */
+function refusalOf(failure: BotLibraryFailure): Error {
+  if (typeof failure === 'object') return new ForbiddenException('The plan allows no such bot')
+  if (failure === BOT_LIBRARY_FAILURE.BadAddress) {
+    return new UnprocessableEntityException({
+      code: API_ERROR_CODE.SourceAddress,
+      message: 'A feed address must be an HTTPS URL, and a site a domain name'
+    })
+  }
+  if (failure === BOT_LIBRARY_FAILURE.SiteTaken) {
+    return new UnprocessableEntityException({
+      code: API_ERROR_CODE.FeedSiteTaken,
+      message: 'The bot reads a feed of this site already'
+    })
+  }
+  if (failure === BOT_LIBRARY_FAILURE.StaleVersion) {
+    return new ConflictException('The bot was saved meanwhile; read it again before saving')
+  }
+  if (failure === BOT_LIBRARY_FAILURE.InsecureFeed) {
+    return new BadRequestException({
+      code: API_ERROR_CODE.FeedNotHttps,
+      message: 'A feed address must start with https://'
+    })
+  }
+  return new NotFoundException('No such bot or source')
+}
+
+function listOf(result: Result<BotSource[], BotLibraryFailure>): BotSourceList {
+  if (!result.ok) throw refusalOf(result.error)
+  return { sources: result.value }
+}
+
+/** The library as the cabinet reads it, and the choice of a bot's sources (the routes `listLibrary` to `removeBotSource`). */
+@Controller()
+@UseGuards(SignedIn)
+export class LibraryController {
+  constructor(@Inject(BOT_LIBRARY) private readonly library: BotLibrary) {}
+
+  @Get('library')
+  catalog(@CurrentUser() user: User): Promise<Library> {
+    return this.library
+      .catalog(user.id)
+      .then((entries) => ({ sources: entries.map((entry) => sourceOf(user.id, entry)) }))
+  }
+
+  @Get('bots/:botId/sources')
+  list(@CurrentUser() user: User, @Param('botId') botId: string): Promise<BotSourceList> {
+    return this.library.sourcesOf(user, botId).then(listOf)
+  }
+
+  @Post('bots/:botId/sources')
+  @HttpCode(200)
+  add(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Body(new ZodValidationPipe(addBotSourceSchema)) body: AddBotSource
+  ): Promise<BotSourceList> {
+    return this.library.add(user, botId, body).then(listOf)
+  }
+
+  @Post('bots/:botId/sources/removals')
+  @HttpCode(200)
+  remove(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Body(new ZodValidationPipe(removeBotSourceSchema)) body: RemoveBotSource
+  ): Promise<BotSourceList> {
+    return this.library.remove(user, botId, body).then(listOf)
+  }
+}

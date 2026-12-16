@@ -21,6 +21,9 @@ with its tags. How a run uses a source is in [news search](./news-search.md#the-
 - A source is suggested to other bots only once an admin approves it, or once several bots (three) use it. The user who added it is told when it is
   approved or rejected.
 - A bot keeps its own set of sources, and its own preferences of outlets: blocked and preferred.
+- In the cabinet a bot's user chooses them, searching the library by words and tags, or adds their own: a **feed** is saved in the bot's
+  configuration (one feed a site), and a **site** in the bot's set, known by its registrable domain. Every run reads the feeds; the web search
+  prefers the sites. Taking a source from a bot leaves it in the library.
 
 ## The admins
 

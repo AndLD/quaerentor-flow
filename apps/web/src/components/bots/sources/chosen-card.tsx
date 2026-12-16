@@ -1,0 +1,49 @@
+import type { BotSource } from '@quaerentor/contracts'
+import { useTranslations } from 'next-intl'
+import type { JSX } from 'react'
+import { SettingsCard } from '@/components/settings/settings-card'
+import { Button } from '@/components/ui/button'
+import { SourceFacts } from './source-facts'
+
+/** What the bot takes from the library, each with the way to take it off the bot. */
+export function ChosenCard({
+  sources,
+  pending,
+  onRemove
+}: {
+  sources: readonly BotSource[]
+  pending: boolean
+  onRemove: (source: BotSource) => void
+}): JSX.Element {
+  const t = useTranslations('Bots.sources')
+  return (
+    <SettingsCard title={t('chosen.title')} lead={t('chosen.lead')}>
+      {sources.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t('chosen.none')}</p>
+      ) : (
+        <ul className="grid gap-4">
+          {sources.map((source) => (
+            <li key={`${source.kind} ${source.address}`} className="flex flex-wrap items-start justify-between gap-2">
+              <SourceFacts
+                kind={source.kind}
+                name={source.name}
+                address={source.address}
+                marks={[...(source.found ? [t('found')] : []), ...(source.dead ? [t('dead')] : [])]}
+              />
+              <Button
+                variant="outline"
+                disabled={pending}
+                aria-label={t('chosen.removeName', { name: source.name })}
+                onClick={() => {
+                  onRemove(source)
+                }}
+              >
+                {t('chosen.remove')}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </SettingsCard>
+  )
+}

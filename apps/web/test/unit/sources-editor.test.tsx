@@ -1,0 +1,157 @@
+import type { BotSource, LibrarySource } from '@quaerentor/contracts'
+import { type BoundFunctions, fireEvent, type queries, screen, waitFor, within } from '@testing-library/react'
+import type { JSX } from 'react'
+import { SourcesEditor } from '../../src/components/bots/sources/sources-editor'
+import { matchesSearch, tagsOf } from '../../src/lib/bots/library-search'
+import { json, refusal, stubApi } from './api-stub'
+import { BOT_ID } from './bot-fixture'
+import { renderIn } from './render'
+
+const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
+
+jest.mock('next/navigation', () => ({ usePathname: () => '/en/app/bots', useRouter: () => mockRouter }))
+
+const ADD = `POST /api/bots/${BOT_ID}/sources`
+const REMOVE = `POST /api/bots/${BOT_ID}/sources/removals`
+
+const grid: LibrarySource = {
+  id: '00000000-0000-4000-8000-0000000000e1',
+  kind: 'feed',
+  address: 'https://grid.example/rss',
+  name: 'Grid feed',
+  tags: { topics: ['energy'], country: 'Ukraine', language: null, content: 'news' },
+  dead: false
+}
+const site: LibrarySource = {
+  id: '00000000-0000-4000-8000-0000000000e2',
+  kind: 'outlet',
+  address: 'sport.example',
+  name: 'Sport site',
+  dead: true,
+  own: 'private'
+}
+const chosen: BotSource = {
+  kind: 'outlet',
+  address: 'sport.example',
+  name: 'Sport site',
+  sourceId: site.id,
+  dead: true,
+  found: true
+}
+const added: BotSource = {
+  kind: 'feed',
+  address: grid.address,
+  name: grid.name,
+  sourceId: grid.id,
+  dead: false,
+  found: false
+}
+
+const editor = (sources: BotSource[] = [chosen], library: LibrarySource[] = [grid, site]): JSX.Element => (
+  <SourcesEditor botId={BOT_ID} initialSources={sources} library={library} />
+)
+
+const region = (name: string): BoundFunctions<typeof queries> => within(screen.getByRole('region', { name }))
+const type = (label: string, value: string): void => {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } })
+}
+const press = (name: string): void => {
+  fireEvent.click(screen.getByRole('button', { name }))
+}
+
+describe("the search of the library's entries", () => {
+  it('matches every word in the name, the address or a tag, and the tag chosen', () => {
+    expect(tagsOf([grid, site])).toEqual(['energy', 'news', 'Ukraine'])
+    expect(matchesSearch(grid, 'GRID ukraine', null)).toBe(true)
+    expect(matchesSearch(grid, 'grid sport', null)).toBe(false)
+    expect(matchesSearch(grid, '', 'energy')).toBe(true)
+    expect(matchesSearch(site, '', 'energy')).toBe(false)
+  })
+})
+
+describe("the choice of a bot's sources", () => {
+  it("shows what the bot takes with its marks, and the library with its tags and one's own entries", () => {
+    renderIn('en', editor())
+
+    const taken = region('This bot’s sources')
+    expect(taken.getByText('Site · found by the runs · does not answer')).toBeInTheDocument()
+    const library = region('Library')
+    expect(library.getByText('Feed · energy · news · Ukraine')).toBeInTheDocument()
+    expect(library.getByText('Site · private · does not answer')).toBeInTheDocument()
+    expect(library.getByText('Added')).toBeInTheDocument()
+  })
+
+  it('finds an entry by words and by a tag, and says when nothing matches', () => {
+    renderIn('en', editor([]))
+
+    type('Search the library', 'sport')
+    expect(screen.queryByRole('button', { name: 'Add Grid feed' })).not.toBeInTheDocument()
+    type('Search the library', 'nothing at all')
+    expect(screen.getByText('Nothing matches.')).toBeInTheDocument()
+    type('Search the library', '')
+    press('energy')
+    expect(screen.getByRole('button', { name: 'energy' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByRole('button', { name: 'Add Sport site' })).not.toBeInTheDocument()
+    press('energy')
+    expect(screen.getByRole('button', { name: 'Add Sport site' })).toBeInTheDocument()
+  })
+
+  it('adds an entry of the library and takes one off the bot', async () => {
+    const asked = stubApi({
+      [ADD]: () => json({ sources: [chosen, added] }),
+      [REMOVE]: () => json({ sources: [chosen] })
+    })
+    renderIn('en', editor())
+
+    press('Add Grid feed')
+    expect(await screen.findByRole('button', { name: 'Remove Grid feed' })).toBeInTheDocument()
+    expect(mockRouter.refresh).toHaveBeenCalled()
+    press('Remove Grid feed')
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Remove Grid feed' })).not.toBeInTheDocument()
+    })
+    expect(asked.map(({ body }) => body)).toEqual([{ sourceId: grid.id }, { kind: 'feed', address: grid.address }])
+  })
+
+  it('tells why an entry was not added', async () => {
+    stubApi({ [ADD]: () => refusal('feed_site_taken') })
+    renderIn('en', editor())
+
+    press('Add Grid feed')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('already reads a feed of this site')
+  })
+
+  it("adds a source of one's own, private or shared, and empties the form", async () => {
+    const asked = stubApi({ [ADD]: () => json({ sources: [added] }) })
+    renderIn('en', editor([], []))
+    expect(screen.getByText('No feeds or sites yet. Add them from the library or add your own.')).toBeInTheDocument()
+    expect(screen.getByText(/nothing to suggest yet/)).toBeInTheDocument()
+
+    type('What it is', 'outlet')
+    expect(screen.getByText(/needs that search switched on/)).toBeInTheDocument()
+    type('Site', ' grid.example ')
+    type('Name', ' Grid ')
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Keep it private' }))
+    press('Add source')
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Grid is added.')
+    expect(asked[0]?.body).toEqual({ kind: 'outlet', address: 'grid.example', name: 'Grid', private: true })
+    expect(screen.getByLabelText('Site')).toHaveValue('')
+    expect(screen.getByLabelText('Name')).toHaveValue('')
+  })
+
+  it('sends no source without an address and a name, and tells what the API refused', async () => {
+    const asked = stubApi({ [ADD]: () => refusal('source_address') })
+    renderIn('uk', editor([], []))
+
+    press('Додати джерело')
+    expect(screen.getByLabelText('Адреса стрічки')).toHaveAccessibleDescription('Напишіть адресу стрічки.')
+    expect(asked).toEqual([])
+
+    type('Адреса стрічки', 'http://grid.example/rss')
+    type('Назва', 'Мережа')
+    press('Додати джерело')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Цю адресу не можна використати')
+  })
+})

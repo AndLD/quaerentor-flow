@@ -205,6 +205,22 @@ export {
   type LibraryVisibility
 } from './library/library.js'
 export {
+  addBotSourceSchema,
+  type AddBotSource,
+  botSourceListSchema,
+  type BotSourceList,
+  botSourceSchema,
+  type BotSource,
+  librarySchema,
+  type Library,
+  librarySourceSchema,
+  type LibrarySource,
+  ownSourceSchema,
+  type OwnSource,
+  removeBotSourceSchema,
+  type RemoveBotSource
+} from './library/bot-sources.js'
+export {
   CANDIDATE_FATE,
   type CandidateFate,
   DELIVERY_STATE,

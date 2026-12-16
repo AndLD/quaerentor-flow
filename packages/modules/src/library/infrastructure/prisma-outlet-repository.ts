@@ -26,7 +26,8 @@ export class PrismaOutletRepository implements OutletRepository {
 
   async ofBot(botId: string): Promise<BotOutlet[]> {
     const rows = await this.database.libraryUse.findMany({
-      where: { botId, entry: { kind: LIBRARY_KIND.Outlet } },
+      // A domain of the library is a site too: whatever a user chose, the runs read
+      where: { botId, entry: { kind: { in: [LIBRARY_KIND.Outlet, LIBRARY_KIND.Domain] } } },
       include: { entry: { include: { feed: true } } },
       orderBy: { entry: { address: 'asc' } }
     })

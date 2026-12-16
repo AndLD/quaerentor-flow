@@ -5,6 +5,8 @@ import { TextAreaField } from '@/components/account/text-area-field'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
+import { Link } from '@/i18n/navigation'
+import { editorPath } from '@/lib/bots/bot-editors'
 import type { CriteriaDraft, SourceDraft } from '@/lib/bots/criteria-draft'
 import type { ErrorOf } from './use-problem-text'
 
@@ -43,8 +45,9 @@ function SourceSwitch({
   )
 }
 
-/** The sources a run asks, switched on and off, and the domains none of them uses. The library's are chosen on a page of their own (12.15). */
+/** The sources a run asks, switched on and off, and the domains none of them uses. The library's are chosen on a page of their own. */
 export function SourcesCard({
+  botId,
   sources,
   blocked,
   searches,
@@ -52,6 +55,7 @@ export function SourcesCard({
   errorOf,
   onChange
 }: {
+  botId: string
   sources: readonly SourceDraft[]
   blocked: string
   searches: number
@@ -79,6 +83,9 @@ export function SourcesCard({
           />
         )
       })}
+      <Link href={editorPath(botId, 'sources')} className="text-sm font-medium underline-offset-4 hover:underline">
+        {t('library')}
+      </Link>
       {noSource !== undefined && <p className="text-sm text-destructive">{noSource}</p>}
       <TextAreaField
         name="blocked"

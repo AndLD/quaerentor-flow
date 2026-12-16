@@ -10,7 +10,7 @@ import {
 } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
-import type { LibraryRepository, NewLibraryEntry } from '../application/library-repository.js'
+import type { BotEntry, LibraryRepository, NewLibraryEntry } from '../application/library-repository.js'
 import type { LibraryEntry } from '../domain/library-entry.js'
 
 const WITH_USES = { _count: { select: { uses: true } } } as const
@@ -96,6 +96,19 @@ export class PrismaLibraryRepository implements LibraryRepository {
         skipDuplicates: true
       })
     ])
+  }
+
+  async usesOf(botId: string): Promise<BotEntry[]> {
+    const rows = await this.database.libraryUse.findMany({
+      where: { botId },
+      include: { entry: { include: WITH_USES } },
+      orderBy: { entry: { address: 'asc' } }
+    })
+    return rows.map(({ entry, found }) => ({ entry: entryOf(entry), found }))
+  }
+
+  async stopUsing(botId: string, entryIds: readonly string[]): Promise<void> {
+    await this.database.libraryUse.deleteMany({ where: { botId, entryId: { in: [...entryIds] } } })
   }
 
   async addedBy(userId: string): Promise<LibraryEntry[]> {
