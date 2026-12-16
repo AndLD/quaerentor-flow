@@ -71,9 +71,18 @@ describe("the search of the library's entries", () => {
 
 describe("the choice of a bot's sources", () => {
   it("shows what the bot takes with its marks, and the library with its tags and one's own entries", () => {
-    renderIn('en', editor())
+    // A feed that the configuration has and the library has not
+    const bare: BotSource = {
+      kind: 'feed',
+      address: 'http://old.example/rss',
+      name: 'old.example',
+      dead: false,
+      found: false
+    }
+    renderIn('en', editor([chosen, bare]))
 
     const taken = region('This bot’s sources')
+    expect(taken.getByText('http://old.example/rss')).toBeInTheDocument()
     expect(taken.getByText('Site · found by the runs · does not answer')).toBeInTheDocument()
     const library = region('Library')
     expect(library.getByText('Feed · energy · news · Ukraine')).toBeInTheDocument()

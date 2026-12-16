@@ -27,7 +27,7 @@ import {
 } from '@quaerentor/contracts'
 import type { Result } from '@quaerentor/kernel'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
-import { ZodValidationPipe } from '../../nest/index.js'
+import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import {
   BOT_LIBRARY,
   BOT_LIBRARY_FAILURE,
@@ -89,14 +89,14 @@ export class LibraryController {
   constructor(@Inject(BOT_LIBRARY) private readonly library: BotLibrary) {}
 
   @Get('library')
-  catalog(@CurrentUser() user: User): Promise<Library> {
+  catalog(@CurrentUser() user: User): Answer<Library> {
     return this.library
       .catalog(user.id)
       .then((entries) => ({ sources: entries.map((entry) => sourceOf(user.id, entry)) }))
   }
 
   @Get('bots/:botId/sources')
-  list(@CurrentUser() user: User, @Param('botId') botId: string): Promise<BotSourceList> {
+  list(@CurrentUser() user: User, @Param('botId') botId: string): Answer<BotSourceList> {
     return this.library.sourcesOf(user, botId).then(listOf)
   }
 
@@ -106,7 +106,7 @@ export class LibraryController {
     @CurrentUser() user: User,
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(addBotSourceSchema)) body: AddBotSource
-  ): Promise<BotSourceList> {
+  ): Answer<BotSourceList> {
     return this.library.add(user, botId, body).then(listOf)
   }
 
@@ -116,7 +116,7 @@ export class LibraryController {
     @CurrentUser() user: User,
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(removeBotSourceSchema)) body: RemoveBotSource
-  ): Promise<BotSourceList> {
+  ): Answer<BotSourceList> {
     return this.library.remove(user, botId, body).then(listOf)
   }
 }
