@@ -33,8 +33,9 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       // The pool ends the first sign-in of an account it has just linked; the API begins it again, and the person chooses again
       await chooseAtGoogle(page, account.email)
 
-      await expect(page).toHaveURL(`/${language}/app`)
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.titles.cabinet)
+      // The account has not been through the onboarding, which the cabinet's home leads to
+      await expect(page).toHaveURL(`/${language}/app/welcome`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.titles.welcome)
       expect(await accountIdOf(page)).toBe(id)
     })
 
@@ -43,8 +44,9 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.getByRole('link', { name: GOOGLE[language] }).click()
       await chooseAtGoogle(page, uniqueEmail('google-new'))
 
-      await expect(page).toHaveURL(`/${language}/app`)
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.titles.cabinet)
+      // The account has not been through the onboarding, which the cabinet's home leads to
+      await expect(page).toHaveURL(`/${language}/app/welcome`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.titles.welcome)
     })
   })
 }

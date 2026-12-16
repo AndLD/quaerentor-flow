@@ -1,4 +1,4 @@
-import { DEFAULT_RUNNER_GROUP, systemClock } from '@quaerentor/kernel'
+import { DEFAULT_RUNNER_GROUP, STAGE, systemClock } from '@quaerentor/kernel'
 import { createDatabase } from '@quaerentor/modules/database'
 import { createLogger } from '@quaerentor/modules/logging'
 import { InMemoryJobQueue } from '@quaerentor/modules/queue'
@@ -13,6 +13,7 @@ export const testServices = (overrides: Partial<RunnerServices> = {}): RunnerSer
   cipher: new MissingSecretKeys(),
   runSettings: { pauseAfterFailures: 3 },
   runnerGroup: DEFAULT_RUNNER_GROUP,
+  stageConcurrency: { [STAGE.Runs]: 2, [STAGE.Search]: 2, [STAGE.Writing]: 2, [STAGE.Publishing]: 2 },
   logger: createLogger({ service: 'runner', level: 'silent' }),
   tavilyApiUrl: 'http://localhost:9',
   gemini: { apiUrl: 'http://localhost:9', model: 'test-model', fallbackModel: undefined },

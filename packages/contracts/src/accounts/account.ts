@@ -34,6 +34,9 @@ export const accountSchema = z.object({
   access: z.enum(ACCOUNT_ACCESS),
   /** When the data of an account being deleted is erased; none for an account that is not (task 12.18). */
   eraseAt: z.iso.datetime().nullable(),
+  /** Whether the user finished or skipped the onboarding, and the tour of the cabinet; kept here so that no other device starts them again. */
+  onboardingDone: z.boolean(),
+  tourDone: z.boolean(),
   createdAt: z.iso.datetime()
 })
 

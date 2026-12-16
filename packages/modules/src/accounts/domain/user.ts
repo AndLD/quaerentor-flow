@@ -22,8 +22,18 @@ export interface User {
   readonly googleOff: boolean
   /** When the user's data is erased, once they have asked to delete the account; none for an account that is not being deleted (task 12.18). */
   readonly eraseAt: Date | null
+  /** Whether the user finished or skipped the onboarding, so that no device starts it again (task 12.10). */
+  readonly onboardingDone: boolean
+  /** Whether the user finished or ended the tour of the cabinet. */
+  readonly tourDone: boolean
   readonly createdAt: Date
 }
 
 /** What a user's record holds before they set anything (the product's accounts: Ukrainian and Kyiv first). */
-export const USER_DEFAULTS = { language: 'uk', timeZone: 'Europe/Kyiv', googleOff: false } as const
+export const USER_DEFAULTS = {
+  language: 'uk',
+  timeZone: 'Europe/Kyiv',
+  googleOff: false,
+  onboardingDone: false,
+  tourDone: false
+} as const

@@ -30,6 +30,8 @@ export class PrismaDataExportReader implements DataExportReader {
             timeZone: true,
             plan: true,
             access: true,
+            onboardingDone: true,
+            tourDone: true,
             createdAt: true,
             limitOverride: true,
             apiKeys: { select: { provider: true, ...SECRET_TRACE }, orderBy: { provider: 'asc' } }
@@ -77,6 +79,8 @@ export class PrismaDataExportReader implements DataExportReader {
             hasAvatar: user.avatarKey !== null,
             language: user.language,
             timeZone: user.timeZone,
+            onboardingDone: user.onboardingDone,
+            tourDone: user.tourDone,
             plan: user.plan,
             access: user.access,
             createdAt: iso(user.createdAt),

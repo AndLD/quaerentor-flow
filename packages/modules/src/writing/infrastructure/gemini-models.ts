@@ -13,8 +13,11 @@ export interface GeminiSettings {
   readonly fallbackModel: string | undefined
 }
 
-/** A second model gets less time, so that a run in a slot ends (0.1.0's number). */
-const FALLBACK_REQUEST_TIMEOUT_MS = 30_000
+/**
+ * The wait for one answer of the second model (0.1.x's number): in an overload a large selection sent to it can take much longer than the
+ * first model's minute.
+ */
+const FALLBACK_REQUEST_TIMEOUT_MS = 180_000
 
 export class GeminiModels implements LanguageModels {
   constructor(

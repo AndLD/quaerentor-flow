@@ -2,7 +2,7 @@
 
 import { DELIVERY_STATE, type RunDetail, RUN_STATE, type RunState } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
-import { type JSX, useEffect, useState } from 'react'
+import { type JSX, type ReactNode, useEffect, useState } from 'react'
 import { z } from 'zod'
 import { FormFailure } from '@/components/account/form-failure'
 import { FormStatus } from '@/components/account/form-status'
@@ -28,10 +28,12 @@ interface RunPostsProps {
   preview: boolean
   posts: RunDetail['posts']
   timeZone: string
+  /** What to say in place of the posts, when there is more to say than that there is none. */
+  empty?: ReactNode
 }
 
 /** A run's post in each channel, with where it stands, and the ways to send it again or to take it down. */
-export function RunPosts({ botId, runId, state, preview, posts, timeZone }: RunPostsProps): JSX.Element {
+export function RunPosts({ botId, runId, state, preview, posts, timeZone, empty }: RunPostsProps): JSX.Element {
   const t = useTranslations('Runs.posts')
   const router = useRouter()
   const [api] = useState(() => createApiClient())
@@ -74,7 +76,7 @@ export function RunPosts({ botId, runId, state, preview, posts, timeZone }: RunP
 
   return (
     <SettingsCard title={t('title')} lead={preview ? t('previewLead') : t('lead')}>
-      {posts.length === 0 && <p>{t('none')}</p>}
+      {posts.length === 0 && (empty ?? <p>{t('none')}</p>)}
       {posts.map((post) => (
         <Post key={post.destinationId} post={post} runState={state} preview={preview} timeZone={timeZone} />
       ))}

@@ -5,7 +5,7 @@ import { BullMqJobQueue } from '@quaerentor/modules/queue'
 import { runSettingsOf } from '@quaerentor/modules/runs'
 import { HybridSecretCipher, MissingSecretKeys } from '@quaerentor/modules/secrets'
 import { createRunner } from './create-runner.js'
-import { environmentSchema } from './environment.js'
+import { environmentSchema, stageConcurrencyOf } from './environment.js'
 import { startHealthServer } from './health-server.js'
 
 const environment = readEnvironment(environmentSchema, process.env)
@@ -27,6 +27,7 @@ try {
       cipher: keys === '' ? new MissingSecretKeys() : new HybridSecretCipher(environment.SECRETS_PUBLIC_KEY, keys),
       runSettings: runSettingsOf(environment),
       runnerGroup: environment.RUNNER_GROUP,
+      stageConcurrency: stageConcurrencyOf(environment),
       logger,
       tavilyApiUrl: environment.TAVILY_API_URL,
       gemini: {

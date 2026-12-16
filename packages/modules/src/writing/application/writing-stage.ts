@@ -11,7 +11,7 @@ import {
 } from '@quaerentor/kernel'
 import type { UserKeys } from '../../accounts/index.js'
 import type { Bots } from '../../bots/index.js'
-import type { Runs } from '../../runs/index.js'
+import { type Runs, type StoredRun, writingLaterWait } from '../../runs/index.js'
 import { composeDigest, type Digest, withItems, withoutItems } from '../domain/digest.js'
 import { ukrainianRules } from '../domain/language-pack.js'
 import { LanguageVerdict } from '../domain/language-verdict.js'
@@ -87,7 +87,8 @@ export class WritingStage {
     private readonly log: Logger
   ) {}
 
-  async handle(runId: string, lastTry: boolean): Promise<void> {
+  /** `attempt` is the try of the run's writing, the first 1: a passing failure is tried again later inside the run's slot. */
+  async handle(runId: string, attempt: number): Promise<void> {
     const run = await this.runs.begin(runId, STAGE.Writing)
     if (run === null) return
     let key: string | null = null
@@ -124,9 +125,21 @@ export class WritingStage {
       const passing =
         error instanceof LanguageModelUnavailable ||
         !(error instanceof WritingFailed || error instanceof LanguageModelFailed)
-      if (passing && !lastTry) throw new PassingFailure(clean(String(error)))
-      await this.runs.fail(runId, STAGE.Writing, clean(error instanceof WritingFailed ? error.reason : String(error)))
+      const made = attempt - 1
+      if (passing) {
+        const waitMs = await this.waitBeforeLaterTry(run, made)
+        if (waitMs !== undefined) throw new PassingFailure(clean(String(error)), waitMs)
+      }
+      const reason = clean(error instanceof WritingFailed ? error.reason : String(error))
+      const later = made > 0 ? `, later tries made: ${String(made)}` : ''
+      await this.runs.fail(runId, STAGE.Writing, `${reason}${later}`)
     }
+  }
+
+  private async waitBeforeLaterTry(run: StoredRun, made: number): Promise<number | undefined> {
+    // A schedule that cannot be read does not stop the try: the store that fails it will fail the run's end too
+    const nextRun = await this.bots.nextScheduledRunAfter(run.userId, run.botId, run.createdAt).catch(() => null)
+    return writingLaterWait(made, this.clock.now(), nextRun)
   }
 
   /** The stories the run takes, kept, and the digest of the bot's topics they make; none when the run takes no story. */
