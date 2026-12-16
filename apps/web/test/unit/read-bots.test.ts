@@ -8,6 +8,14 @@ jest.mock('next/headers', () => ({
   cookies: () => Promise.resolve({ get: () => ({ value: 'abc' }) })
 }))
 
+jest.mock('next-intl/server', () => ({ getLocale: () => Promise.resolve('uk') }))
+
+jest.mock('next/navigation', () => ({
+  redirect: (to: string) => {
+    throw new Error(`REDIRECT ${to}`)
+  }
+}))
+
 const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
 const bot = { id: BOT_ID, name: 'News' } as unknown as Bot
 const run = { id: '00000000-0000-4000-8000-0000000000c1', botId: BOT_ID, state: 'published' } as unknown as Run
@@ -85,5 +93,31 @@ describe('what an editor of a bot needs of the API', () => {
 
     routes['GET /api/account/keys'] = () => answer(503, {})
     await expect(hasKeyOf('tavily')).rejects.toThrow('503')
+  })
+})
+
+describe('a visitor the cabinet does not let in, asking for what is under it', () => {
+  const refused = (): Response => answer(401, { code: 'unauthenticated', message: 'Not signed in' })
+
+  it('is sent to the sign-in by every read, with no error of the API', async () => {
+    routes['GET /api/bots'] = refused
+    routes[`GET /api/bots/${BOT_ID}`] = refused
+    routes[`GET /api/bots/${BOT_ID}/runs`] = refused
+    routes['GET /api/account/keys'] = refused
+    routes['GET /api/account'] = refused
+
+    await expect(readBots()).rejects.toThrow('REDIRECT /uk/sign-in')
+    await expect(readBotSetup(BOT_ID)).rejects.toThrow('REDIRECT /uk/sign-in')
+    await expect(readBot(BOT_ID)).rejects.toThrow('REDIRECT /uk/sign-in')
+    await expect(hasKeyOf('tavily')).rejects.toThrow('REDIRECT /uk/sign-in')
+  })
+
+  it('is sent to the waiting page when on the waiting list, and gets the error when the API says 403 of an active account', async () => {
+    routes['GET /api/bots'] = () => answer(403, { code: 'forbidden', message: 'Waiting' })
+    routes['GET /api/account'] = () => answer(200, { access: 'waiting', eraseAt: null })
+    await expect(readBots()).rejects.toThrow('REDIRECT /uk/waiting')
+
+    routes['GET /api/account'] = () => answer(200, { access: 'active', eraseAt: null })
+    await expect(readBots()).rejects.toThrow('403 to the question of the bots')
   })
 })

@@ -1,18 +1,15 @@
 import type { AccountSecurity, ActiveSession } from '@quaerentor/contracts'
+import { answerOf } from '@/lib/api/answer-of'
 import { createServerApi } from '@/lib/api/server-client'
 
 async function readWays(): Promise<AccountSecurity> {
   const api = await createServerApi()
-  const { data, response } = await api.GET('/account/security')
-  if (data === undefined) throw new Error(`The API answered ${String(response.status)} to the question of the security`)
-  return data
+  return answerOf(await api.GET('/account/security'), 'the security')
 }
 
 async function readSessions(): Promise<ActiveSession[]> {
   const api = await createServerApi()
-  const { data, response } = await api.GET('/account/sessions')
-  if (data === undefined) throw new Error(`The API answered ${String(response.status)} to the question of the sessions`)
-  return data.sessions
+  return (await answerOf(await api.GET('/account/sessions'), 'the sessions')).sessions
 }
 
 /** How the signed-in visitor signs in, and their sessions, asked of the API on the server; an API that does not answer throws. */
