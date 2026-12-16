@@ -43,9 +43,9 @@ function specOf(
 ): DataRequestSpec | undefined {
   try {
     return dataRequestOf(request, date, secrets)
-  } catch (error) {
-    if (error instanceof TypeError) return undefined
-    throw error
+  } catch {
+    // Only the address can fail here: the rest of the request is copied as it is
+    return undefined
   }
 }
 
