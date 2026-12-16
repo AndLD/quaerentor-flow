@@ -166,6 +166,73 @@ describe("the choice of a bot's sources from the library", () => {
     expect(await sourcesOf(botId)).toEqual([])
   })
 
+  it.each([
+    [{ limit: 'topicsPerBot' }, 403],
+    ['insecure-feed', 400],
+    ['not-found', 404]
+  ])('tells the refusal of %o of the save by its status', async (error, status) => {
+    const botId = await botOf(ANN)
+    const failing = {
+      read: bots.read.bind(bots),
+      update: () => Promise.resolve({ ok: false, error } as never)
+    }
+    const refused = new LibraryController(new BotLibrary(failing, library, repository))
+
+    await expect(refused.add(ANN, botId, feed('https://grid.example/rss'))).rejects.toMatchObject({ status })
+  })
+
+  it('lists a feed that the configuration has with no entry of the library by its site, and removes it', async () => {
+    const rss: Source = {
+      id: 'rss',
+      kind: 'rss',
+      enabled: true,
+      maxCandidates: 5,
+      feeds: [{ domain: 'old.example', url: 'http://old.example/rss' }]
+    }
+    const bot = await bots.create(ANN, { name: 'News', configuration: base })
+    if (!bot.ok) throw new Error('no bot was made')
+    const read = bots.read.bind(bots)
+    const stored = {
+      read: async (user: User, id: string) => {
+        const result = await read(user, id)
+        if (!result.ok) return result
+        const sources = { ...result.value.configuration.sources, sources: [rss] }
+        return {
+          ok: true as const,
+          value: { ...result.value, configuration: { ...result.value.configuration, sources } }
+        }
+      },
+      update: bots.update.bind(bots)
+    }
+    const old = new LibraryController(new BotLibrary(stored, library, repository))
+
+    expect((await old.list(ANN, bot.value.id)).sources).toEqual([
+      { kind: 'feed', address: 'http://old.example/rss', name: 'old.example', dead: false, found: false }
+    ])
+    await old.remove(ANN, bot.value.id, { kind: 'feed', address: 'http://old.example/rss' })
+    expect(await sourcesOf(bot.value.id)).toEqual([expect.objectContaining({ feeds: [] })])
+  })
+
+  it('names a new source of feeds apart from a source of that name, and leaves other sources as they are', async () => {
+    const taken: Source = {
+      id: 'rss',
+      kind: 'google-news-rss',
+      enabled: true,
+      maxCandidates: 5,
+      searchesPerRun: 1,
+      edition: { hl: 'uk', gl: 'UA', ceid: 'UA:uk' },
+      url: 'https://news.google.com/rss/search',
+      requestSpacingMs: 0
+    }
+    const botId = await botOf(ANN, { ...base, sources: { ...base.sources, sources: [taken] } })
+    await controller.add(ANN, botId, feed('https://grid.example/rss'))
+
+    expect((await sourcesOf(botId)).map((source) => source.id)).toEqual(['rss', 'rss-2'])
+    await controller.remove(ANN, botId, { kind: 'feed', address: 'https://grid.example/rss' })
+    await controller.remove(ANN, botId, { kind: 'feed', address: 'https://grid.example/rss' })
+    expect((await sourcesOf(botId))[0]).toEqual(taken)
+  })
+
   it('refuses a change over a version that was saved meanwhile', async () => {
     const botId = await botOf(ANN)
     const stale = {

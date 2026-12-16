@@ -6,12 +6,12 @@ export function SourceFacts({
   kind,
   name,
   address,
-  marks = []
+  marks
 }: {
   kind: 'feed' | 'domain' | 'outlet'
   name: string
   address: string
-  marks?: readonly string[]
+  marks: readonly string[]
 }): JSX.Element {
   const t = useTranslations('Bots.sources')
   return (

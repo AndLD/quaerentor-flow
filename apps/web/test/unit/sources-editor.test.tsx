@@ -113,6 +113,16 @@ describe("the choice of a bot's sources", () => {
     expect(asked.map(({ body }) => body)).toEqual([{ sourceId: grid.id }, { kind: 'feed', address: grid.address }])
   })
 
+  it('tells why an entry was not taken off', async () => {
+    stubApi({ [REMOVE]: () => refusal('version_conflict', 409) })
+    renderIn('en', editor())
+
+    press('Remove Sport site')
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Remove Sport site' })).toBeEnabled()
+  })
+
   it('tells why an entry was not added', async () => {
     stubApi({ [ADD]: () => refusal('feed_site_taken') })
     renderIn('en', editor())
