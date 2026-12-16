@@ -1,4 +1,4 @@
-import { fixedItemTestSchema } from '@quaerentor/contracts'
+import { type FixedItemTest, fixedItemTestSchema } from '@quaerentor/contracts'
 import { failed, succeeded } from '@quaerentor/kernel'
 import {
   FixedItemTests,
@@ -11,7 +11,11 @@ const OWNER = { id: 'ann', language: 'uk', timeZone: 'Europe/Kyiv' } as const
 const clock = { now: () => new Date('2026-12-04T23:30:00Z') }
 const pages = new HtmlPageReader()
 
-const field = (name: string, rest: Record<string, unknown>) => ({ name, type: 'text', ...rest })
+const field = (name: string, rest: Record<string, unknown>): Record<string, unknown> => ({
+  name,
+  type: 'text',
+  ...rest
+})
 
 describe('the test of a fixed item', () => {
   let sent: DataRequestSpec[]
@@ -44,7 +48,7 @@ describe('the test of a fixed item', () => {
     )
   })
 
-  const item = (requests: unknown[], fields: unknown[] = [], secrets: unknown[] = []) =>
+  const item = (requests: unknown[], fields: unknown[] = [], secrets: unknown[] = []): FixedItemTest =>
     fixedItemTestSchema.parse({ requests, fields, secrets })
 
   it('sends each request with the date of the bot’s day and the keys given, and shows the values picked', async () => {
@@ -72,7 +76,7 @@ describe('the test of a fixed item', () => {
         values: [
           { name: 'USD', value: '41.50' },
           { name: 'MISSING', problem: { code: 'not_found', detail: '$.other' } },
-          { name: 'LONG', problem: { code: 'invalid', detail: expect.any(String) } }
+          { name: 'LONG', problem: { code: 'invalid', detail: expect.any(String) as string } }
         ]
       })
     )
