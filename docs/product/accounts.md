@@ -23,7 +23,8 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
 - A user signs in with the email and the password, or with Google. An account that signs in both ways is **one user**: Google is linked to it,
   and the settings link or unlink it. A password is reset by email.
 - **The ways to sign in** are on the security page. The last one is never turned off:
-  - a user who signed up with Google **adds a password** there, and the account, its bots and its settings stay the same;
+  - a user who signed up with Google **adds a password** there, and the account, its bots and its settings stay the same. The page first asks them to
+    sign in with the same Google account again, at most five minutes before, so that a session left open or stolen is not enough;
   - **unlinking Google** needs a password on the account. The service refuses a sign-in with Google from then on and says to use the password;
     the identity provider keeps the link itself until the account is deleted, so **linking Google again** is one sign-in with Google from the
     security page. Only the Google account with the same email can be linked;

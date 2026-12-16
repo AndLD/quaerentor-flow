@@ -14,11 +14,14 @@ export const NOTICE = {
 
 export type Notice = (typeof NOTICE)[keyof typeof NOTICE]
 
-/** What the security page tells a person whom Google brought back to it (task 12.17). */
+/** What the security page tells a person whom Google brought back to it: from a linking (task 12.17), or a confirmation (I-46). */
 export const LINK_NOTICE = {
   Linked: GOOGLE_NOTICE.Linked,
   OtherAccount: GOOGLE_NOTICE.OtherAccount,
-  Failed: GOOGLE_NOTICE.LinkFailed
+  Failed: GOOGLE_NOTICE.LinkFailed,
+  Confirmed: GOOGLE_NOTICE.Confirmed,
+  NotConfirmed: GOOGLE_NOTICE.NotConfirmed,
+  ConfirmFailed: GOOGLE_NOTICE.ConfirmFailed
 } as const
 
 export type LinkNotice = (typeof LINK_NOTICE)[keyof typeof LINK_NOTICE]

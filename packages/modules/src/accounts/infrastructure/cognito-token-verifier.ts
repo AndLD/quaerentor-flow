@@ -11,6 +11,7 @@ import {
 import { SimpleJwksCache } from 'aws-jwt-verify/jwk'
 import { z } from 'zod'
 import type { AccessTokenVerifier, TokenVerdict } from '../application/access-token-verifier.js'
+import type { FederatedIdentification } from '../application/federated-identity.js'
 import { IdentityUnavailable, type IdentifiedPerson } from '../application/identity-provider.js'
 import { COGNITO_TIMEOUT_MS, type CognitoSettings, regionOf } from './cognito-settings.js'
 import { GOOGLE_EMAIL, GOOGLE_EMAIL_VERIFIED, isGoogleUser } from './google-user.js'
@@ -21,7 +22,9 @@ const KEYS_NOT_READ = [FetchError, JwksValidationError, JwkValidationError, Wait
 const idTokenClaims = z.object({
   sub: z.string(),
   locale: z.string().optional(),
-  'cognito:username': z.string()
+  'cognito:username': z.string(),
+  /** When the person signed in, in seconds; a refresh does not change it. */
+  auth_time: z.number().optional()
 })
 
 /** The email of an account of the pool, which is the account's own whatever Google says. */
@@ -80,16 +83,24 @@ export class CognitoTokenVerifier implements AccessTokenVerifier {
 
   /** The person an id token names; throws when it is not one of this pool's client. */
   async personOf(idToken: string): Promise<IdentifiedPerson> {
+    return (await this.signInOf(idToken)).person
+  }
+
+  /** The person an id token names, and when they signed in. */
+  async signInOf(idToken: string): Promise<Pick<FederatedIdentification, 'person' | 'signedInAt'>> {
     const verified = await this.idTokens.verify(idToken)
     const claims = idTokenClaims.parse(verified)
     const googleOnly = isGoogleUser(claims['cognito:username'])
     const { email, email_verified: emailConfirmed } = (googleOnly ? googleEmailClaims : ownEmailClaims).parse(verified)
     return {
-      subject: claims.sub,
-      email,
-      language: Object.values(BOT_LANGUAGE).find((known) => known === claims.locale) ?? null,
-      emailConfirmed,
-      googleOnly
+      person: {
+        subject: claims.sub,
+        email,
+        language: Object.values(BOT_LANGUAGE).find((known) => known === claims.locale) ?? null,
+        emailConfirmed,
+        googleOnly
+      },
+      signedInAt: claims.auth_time === undefined ? null : new Date(claims.auth_time * 1000)
     }
   }
 }

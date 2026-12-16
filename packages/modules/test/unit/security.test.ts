@@ -99,6 +99,8 @@ function securityOf(user: User = ann): {
   fail: { addPassword?: Error; signIn?: Error }
   caller: { user: User; secret: string }
   openFor: (owner: User) => void
+  /** Whether the session has a new sign-in with Google. */
+  confirmed: (is: boolean) => void
 } {
   const users = new MemoryUsers(user)
   const own = new FakeOwnIdentity()
@@ -106,7 +108,9 @@ function securityOf(user: User = ann): {
   const warnings: string[] = []
   const fail: { addPassword?: Error; signIn?: Error } = {}
   let owner = user
+  let confirmed = true
   const sessions = {
+    isConfirmed: () => Promise.resolve(confirmed),
     accessTokenOf: (secret: string | undefined) => Promise.resolve(secret === undefined ? null : 'access-1'),
     open: () => {
       did.push('open')
@@ -154,6 +158,9 @@ function securityOf(user: User = ann): {
     caller: { user, secret: 's' },
     openFor: (other) => {
       owner = other
+    },
+    confirmed: (is) => {
+      confirmed = is
     }
   }
 }
@@ -167,6 +174,7 @@ describe('the ways an account signs in', () => {
 
     expect(await security.read(caller)).toEqual({
       password: true,
+      passwordAllowed: false,
       google: { available: true, linked: true },
       authenticator: false
     })
@@ -228,6 +236,19 @@ describe('a password added to an account made with Google', () => {
     ])
     expect(own.calls).toEqual(['methodsOf access-1', 'deleteIdentity access-1'])
     expect(warnings).toEqual([])
+  })
+
+  it('is refused to the session alone: it needs a new sign-in with Google, which the page is told of', async () => {
+    const { security, own, did, caller, confirmed } = securityOf()
+    own.methods = GOOGLE_ONLY
+    expect((await security.read(caller)).passwordAllowed).toBe(true)
+    confirmed(false)
+
+    expect((await security.read(caller)).passwordAllowed).toBe(false)
+    await expect(security.addPassword(caller, PASSWORD, undefined)).rejects.toMatchObject(
+      refused(IDENTITY_REFUSAL.GoogleConfirmationNeeded)
+    )
+    expect(did).toEqual([])
   })
 
   it('goes on from a try that was cut after the password was made, and holds when the Google user stays', async () => {

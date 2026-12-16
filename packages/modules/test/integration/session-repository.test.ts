@@ -49,7 +49,8 @@ describe('the repositories of the users and their sessions', () => {
     refreshToken: 'r',
     createdAt: at,
     lastUsedAt: at,
-    expiresAt
+    expiresAt,
+    googleConfirmedAt: null
   })
 
   it("makes a user's record once, however many sign in first at the same time, and keeps its email new", async () => {

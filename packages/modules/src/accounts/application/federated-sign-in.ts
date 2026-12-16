@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 import type { User } from '../domain/user.js'
-import type { FederatedSignIn } from './federated-identity.js'
-import type { Identification, IdentityProvider } from './identity-provider.js'
+import type { FederatedIdentification, FederatedSignIn } from './federated-identity.js'
+import type { IdentityProvider } from './identity-provider.js'
 import type { OwnIdentity } from './own-identity.js'
 import { type OpenedSession, type Sessions, SIGN_IN_WITH } from './sessions.js'
 import type { UserRepository } from './user-repository.js'
@@ -96,7 +96,7 @@ export class GoogleSignIn {
     const { tokens, person } = await this.exchange(code, codeVerifier)
     const holder = await this.users.holderOf(person.subject)
     if (holder === null && person.googleOnly) {
-      // A Google user with no account here, made by this choice or before it: the provider links no Google account that has a user of its own
+      // The provider links no Google account that has a user of its own
       await this.identity.own.deleteIdentity(tokens.accessToken)
       const same = person.emailConfirmed && person.email.toLowerCase() === user.email?.toLowerCase()
       return same ? LINKING.Again : LINKING.OtherAccount
@@ -107,7 +107,26 @@ export class GoogleSignIn {
     return LINKING.Linked
   }
 
-  private exchange(code: string, codeVerifier: string): Promise<Identification> {
+  /**
+   * When a signed-in user has signed in with their own Google account again, by the code the browser came back with (I-46); nothing for a
+   * Google account that is not the one of this user. It opens no session, and its tokens end. Throws an `IdentityRefused`, or an
+   * `IdentityUnavailable`.
+   */
+  async signedInAgainAt(code: string, codeVerifier: string, user: User): Promise<Date | null> {
+    const { tokens, person, signedInAt } = await this.exchange(code, codeVerifier)
+    const holder = await this.users.holderOf(person.subject)
+    if (holder === null && person.googleOnly) {
+      // The wrong choice made this Google user: it leaves nothing behind
+      await this.identity.own.deleteIdentity(tokens.accessToken)
+      return null
+    }
+    await this.identity.provider.revoke(tokens.refreshToken)
+    if (holder !== user.id) return null
+    if (signedInAt === null) throw new Error('The provider did not say when the person signed in')
+    return signedInAt
+  }
+
+  private exchange(code: string, codeVerifier: string): Promise<FederatedIdentification> {
     if (this.federation === null) throw new Error('This environment has no sign-in with Google')
     return this.federation.exchange(code, codeVerifier)
   }
