@@ -24,5 +24,4 @@ the `Reported:` line of the issue that holds it.
 | [I-38](./I-38.md) | `npm audit` reports a critical advisory in the MongoDB driver 6 of `packages/bot` | Unclassified | C2 | 2 | ⬜ | — |
 | [I-41](./I-41.md) | Point the VM's clone at the repository's new address, after the first deployment that carries I-40 | Unclassified | C1 | 1 | ⬜ | — |
 | [I-49](./I-49.md) | A feed longer than 1 MB fails in every run, as those of rbc.ua and tsn.ua do, and a bot's feed over HTTP is accepted at the save though a run refuses it | Unclassified | C2 | 2 | ⬜ | — |
-| [I-50](./I-50.md) | The check `service stack (podman)` fails now and then, since a native binary of Next.js is missing after `npm ci` | Unclassified | C2 | 1 | 🟡 | — |
 <!-- issue-queue:end -->
