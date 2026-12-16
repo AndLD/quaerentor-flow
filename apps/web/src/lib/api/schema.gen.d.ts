@@ -639,6 +639,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bots/{botId}/runs/{runId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A run with its breakdown and its posts; 404 for another user's bot or run */
+        get: operations["getRun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/bots/{botId}/runs/{runId}/resend": {
         parameters: {
             query?: never;
@@ -5957,6 +5974,152 @@ export interface operations {
                         createdAt: string;
                         /** Format: date-time */
                         updatedAt: string;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                botId: string;
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        run: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            botId: string;
+                            /** @enum {string} */
+                            trigger: "scheduled" | "manual" | "preview";
+                            /** @enum {string} */
+                            state: "queued" | "searching" | "writing" | "publishing" | "published" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
+                            botVersion: number;
+                            /** @enum {string} */
+                            skipReason?: "limit" | "running" | "paused";
+                            timeWindow?: {
+                                /** Format: date-time */
+                                from: string;
+                                /** Format: date-time */
+                                to: string;
+                            };
+                            stages: {
+                                search: {
+                                    /** @enum {string} */
+                                    state: "waiting" | "running" | "done" | "failed";
+                                    attempts: number;
+                                    error?: string;
+                                    /** Format: date-time */
+                                    startedAt?: string;
+                                    /** Format: date-time */
+                                    finishedAt?: string;
+                                };
+                                writing: {
+                                    /** @enum {string} */
+                                    state: "waiting" | "running" | "done" | "failed";
+                                    attempts: number;
+                                    error?: string;
+                                    /** Format: date-time */
+                                    startedAt?: string;
+                                    /** Format: date-time */
+                                    finishedAt?: string;
+                                };
+                                publishing: {
+                                    /** @enum {string} */
+                                    state: "waiting" | "running" | "done" | "failed";
+                                    attempts: number;
+                                    error?: string;
+                                    /** Format: date-time */
+                                    startedAt?: string;
+                                    /** Format: date-time */
+                                    finishedAt?: string;
+                                };
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                        topics: {
+                            topicId: string;
+                            partId?: string;
+                            name: string;
+                            found: number;
+                            sameLinks: number;
+                            outOfScope: number;
+                            excluded: number;
+                            unjudged: number;
+                            kept: number;
+                            sameEvents: number;
+                            taken: number;
+                            byGroup: {
+                                group?: string;
+                                count: number;
+                            }[];
+                            bySource: {
+                                source: string;
+                                count: number;
+                            }[];
+                        }[];
+                        kept: {
+                            title: string;
+                            link: string;
+                            source: string;
+                            /** Format: date-time */
+                            publishedAt: string;
+                            /** @enum {string} */
+                            fate: "found" | "same_link" | "excluded" | "out_of_scope" | "unjudged" | "kept" | "same_event" | "taken";
+                            topic?: string;
+                            importance?: number;
+                        }[];
+                        posts: {
+                            destinationId: string;
+                            channel: string;
+                            /** @enum {string} */
+                            state: "pending" | "delivered" | "partly" | "failed" | "deleted";
+                            error?: string;
+                            messages: {
+                                /** @enum {string} */
+                                kind: "photo" | "video" | "text";
+                                body: string;
+                                sent: boolean;
+                                unknown: boolean;
+                            }[];
+                            /** Format: date-time */
+                            deliveredAt?: string;
+                            /** Format: date-time */
+                            deletedAt?: string;
+                        }[];
                     };
                 };
             };

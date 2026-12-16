@@ -12,11 +12,7 @@ export class RunReportsController {
   constructor(@Inject(RUN_REPORTS) private readonly reports: RunReports) {}
 
   @Get()
-  get(
-    @CurrentUser() user: User,
-    @Param('botId') botId: string,
-    @Param('runId') runId: string
-  ): Answer<RunDetail> {
+  get(@CurrentUser() user: User, @Param('botId') botId: string, @Param('runId') runId: string): Answer<RunDetail> {
     return this.reports.of(user, botId, runId).then((report) => {
       if (report === null) throw new NotFoundException('No such run')
       const { run, topics, kept, posts } = report

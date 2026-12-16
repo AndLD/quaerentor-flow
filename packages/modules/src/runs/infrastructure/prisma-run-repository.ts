@@ -64,7 +64,9 @@ function candidateOf(row: Prisma.RunCandidateModel): JudgedCandidateRecord {
     publishedAt,
     foundBy,
     fate: fate as CandidateFate,
-    ...(keptTopicId !== null && { keptIn: { topicId: keptTopicId, ...(keptPartId !== null && { partId: keptPartId }) } }),
+    ...(keptTopicId !== null && {
+      keptIn: { topicId: keptTopicId, ...(keptPartId !== null && { partId: keptPartId }) }
+    }),
     ...(importance !== null && { importance }),
     ...(excludedGroup !== null && { excludedGroup })
   }

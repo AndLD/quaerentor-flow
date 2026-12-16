@@ -134,7 +134,19 @@ export class PrismaDataExportReader implements DataExportReader {
               createdAt: iso(run.createdAt),
               updatedAt: iso(run.updatedAt),
               candidates: run.runCandidates.map(
-                ({ publishedAt, position, topicId, partId, query, title, link, source, summary, foundBy, ...judged }) => ({
+                ({
+                  publishedAt,
+                  position,
+                  topicId,
+                  partId,
+                  query,
+                  title,
+                  link,
+                  source,
+                  summary,
+                  foundBy,
+                  ...judged
+                }) => ({
                   position,
                   topicId,
                   partId,
