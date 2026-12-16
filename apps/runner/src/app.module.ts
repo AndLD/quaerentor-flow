@@ -8,6 +8,7 @@ import {
   RUN_SETTINGS,
   RUNNER_GROUP,
   SECRET_CIPHER,
+  STAGE_CONCURRENCY,
   TAVILY_API_URL,
   TELEGRAM_API_URL,
   TELEGRAM_TIMEOUT_MS
@@ -26,7 +27,7 @@ export class AppModule {
   static register(services: RunnerServices): DynamicModule {
     const { database, queue, clock, cipher, runSettings, runnerGroup, logger, tavilyApiUrl, gemini, telegramApiUrl } =
       services
-    const { telegramTimeoutMs } = services
+    const { telegramTimeoutMs, stageConcurrency } = services
     const providers = [
       { provide: DATABASE, useValue: database },
       { provide: JOB_QUEUE, useValue: queue },
@@ -34,6 +35,7 @@ export class AppModule {
       { provide: SECRET_CIPHER, useValue: cipher },
       { provide: RUN_SETTINGS, useValue: runSettings },
       { provide: RUNNER_GROUP, useValue: runnerGroup },
+      { provide: STAGE_CONCURRENCY, useValue: stageConcurrency },
       { provide: LOGGER, useValue: logger },
       { provide: TAVILY_API_URL, useValue: tavilyApiUrl },
       { provide: GEMINI_SETTINGS, useValue: gemini },

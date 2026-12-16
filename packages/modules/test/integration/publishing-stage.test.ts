@@ -249,6 +249,20 @@ describe('the publishing stage against the stub of Telegram', () => {
     silent.close()
   })
 
+  it('tells the code of the network error of a dropped send, never the token (I-57)', async () => {
+    telegram.queue({ status: 200, body: {}, broken: true })
+
+    const failure = await new TelegramPublisher(telegram.url)
+      .send(TOKEN, '@c', { kind: 'text', body: 'x' })
+      .catch((error: unknown) => error as MessageNotSent)
+
+    expect(failure).toMatchObject({ failure: 'passing' })
+    expect((failure as MessageNotSent).message).toMatch(
+      /^Telegram could not be reached for sendMessage: (ECONNRESET|UND_ERR_SOCKET)$/
+    )
+    expect((failure as MessageNotSent).message).not.toContain(TOKEN)
+  })
+
   it("answers Telegram's refusals by their kind, never naming the token, and takes a deleted message as gone", async () => {
     const publisher = new TelegramPublisher(telegram.url)
     telegram.queue({ status: 401, body: { ok: false, error_code: 401, description: 'Unauthorized' } })

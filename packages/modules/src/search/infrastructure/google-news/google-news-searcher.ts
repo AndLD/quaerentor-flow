@@ -4,9 +4,9 @@ import type { NewsSearcher } from '../../application/news-searcher.js'
 import type { FoundNews } from '@quaerentor/kernel'
 import type { GoogleNewsEdition } from '../../domain/news-source.js'
 import type { TimeWindow } from '@quaerentor/kernel'
-import { wait } from '../../../http/index.js'
 import { NotAFeed, rssItemsOf } from '../rss/rss-feed.js'
 import { googleNewsOf } from './google-news-items.js'
+import type { RequestPacer } from './request-pacer.js'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -18,10 +18,8 @@ export interface GoogleNewsSearcherOptions {
   readonly edition: GoogleNewsEdition
   /** The shortest time between two requests, in milliseconds: an unofficial feed is asked gently. */
   readonly requestSpacingMs: number
-  /** Waits before a request that comes too soon after the last one; a test passes a fake. */
-  readonly sleep?: (ms: number) => Promise<void>
-  /** The time now, in milliseconds; a test passes a fake. */
-  readonly now?: () => number
+  /** Spaces the requests of every search of the process, so that bots' runs at once keep the spacing too. */
+  readonly pacer: RequestPacer
 }
 
 /** The age of the news a query asks for (`when:`): the whole days that hold the window, at least one. */
@@ -37,14 +35,7 @@ export function ageOf(window: TimeWindow): string {
  * the run (8.1) and never the run.
  */
 export class GoogleNewsSearcher implements NewsSearcher {
-  private readonly sleep: (ms: number) => Promise<void>
-  private readonly now: () => number
-  private lastRequestAt: number | undefined
-
-  constructor(private readonly options: GoogleNewsSearcherOptions) {
-    this.sleep = options.sleep ?? wait
-    this.now = options.now ?? Date.now
-  }
+  constructor(private readonly options: GoogleNewsSearcherOptions) {}
 
   async search(query: string, window: TimeWindow): Promise<FoundNews[]> {
     const { hl, gl, ceid } = this.options.edition
@@ -62,22 +53,12 @@ export class GoogleNewsSearcher implements NewsSearcher {
   }
 
   private async get(address: string): Promise<string> {
-    await this.keepSpacing()
+    await this.options.pacer.turn(this.options.requestSpacingMs)
     try {
       return await this.options.reader.read(address)
     } catch (error) {
       if (error instanceof FeedUnread) throw new SearchFailed(`Google News could not be read: ${error.reason}`, error)
       throw error
     }
-  }
-
-  private async keepSpacing(): Promise<void> {
-    if (this.lastRequestAt !== undefined) {
-      const left = this.lastRequestAt + this.options.requestSpacingMs - this.now()
-      if (left > 0) {
-        await this.sleep(left)
-      }
-    }
-    this.lastRequestAt = this.now()
   }
 }

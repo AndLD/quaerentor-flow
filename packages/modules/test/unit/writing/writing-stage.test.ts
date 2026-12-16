@@ -1,3 +1,5 @@
+import { jest } from '@jest/globals'
+import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
 import { keysAre } from '../../support/key-check.js'
 import { PassingFailure, RUN_STATE, STAGE } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
@@ -171,7 +173,7 @@ describe('the writing stage', () => {
   it('writes, checks and renders the post of each destination by its template, and hands the run to the publishing', async () => {
     const { stage, runs, runId, posts, queue } = await setUp(KEPT)
 
-    await stage.handle(runId, false)
+    await stage.handle(runId, 1)
 
     expect(runs.runs.get(runId)).toMatchObject({ state: RUN_STATE.Writing, stages: { writing: { state: 'done' } } })
     const [post] = await new Writings(posts).postsOf(runId)
@@ -205,7 +207,7 @@ describe('the writing stage', () => {
     }
     const { stage, runId, posts } = await setUp(KEPT, { fixedSources })
 
-    await stage.handle(runId, false)
+    await stage.handle(runId, 1)
 
     at = new Date('2026-12-12T10:00:00Z')
     expect(sent).toHaveLength(2)
@@ -231,9 +233,9 @@ describe('the writing stage', () => {
     const replies = [{ failure: new LanguageModelUnavailable('overloaded') }, ...KEPT]
     const { stage, runId, posts } = await setUp(replies, { fixedSources })
 
-    await expect(stage.handle(runId, false)).rejects.toThrow(PassingFailure)
+    await expect(stage.handle(runId, 1)).rejects.toThrow(PassingFailure)
     at = new Date('2026-12-15T00:30:00Z')
-    await stage.handle(runId, false)
+    await stage.handle(runId, 1)
 
     at = new Date('2026-12-12T10:00:00Z')
     expect(sent).toHaveLength(2)
@@ -250,7 +252,7 @@ describe('the writing stage', () => {
     }
     const { stage, runs, runId, posts } = await setUp([{ answer: out }])
 
-    await stage.handle(runId, false)
+    await stage.handle(runId, 1)
 
     expect(runs.runs.get(runId)?.state).toBe(RUN_STATE.Rejected)
     expect(posts.posts).toEqual([])
@@ -266,7 +268,7 @@ describe('the writing stage', () => {
     ]
     const { stage, runs, runId, posts } = await setUp(replies)
 
-    await stage.handle(runId, false)
+    await stage.handle(runId, 1)
 
     expect(posts.posts).toEqual([])
     expect(runs.runs.get(runId)?.stages.writing.state).toBe('done')
@@ -276,7 +278,7 @@ describe('the writing stage', () => {
     const replies = [...KEPT.slice(0, 2), { failure: new LanguageModelFailed('no answer') }, KEPT[3] as FakeReply]
     const { stage, posts, runId, model } = await setUp(replies, { language: 'en' })
 
-    await stage.handle(runId, false)
+    await stage.handle(runId, 1)
 
     expect(posts.posts).toHaveLength(1)
     expect(model.requests).toHaveLength(4)
@@ -296,7 +298,7 @@ describe('the writing stage', () => {
     }
     const { stage, posts, runId } = await setUp([...KEPT.slice(0, 2), writing], { language: 'en', template })
 
-    await stage.handle(runId, false)
+    await stage.handle(runId, 1)
 
     expect(posts.posts[0]).toMatchObject({ media: { kind: 'photo' } })
     expect(posts.posts[0]).not.toHaveProperty('generatedText')
@@ -307,15 +309,64 @@ describe('the writing stage', () => {
     const replies = [...KEPT.slice(0, 2), { failure: new LanguageModelUnavailable('overloaded') }]
     const { stage, runId } = await setUp(replies)
 
-    await expect(stage.handle(runId, false)).rejects.toThrow(PassingFailure)
+    await expect(stage.handle(runId, 1)).rejects.toThrow(PassingFailure)
+  })
+
+  /** The wait the queue is asked for before the next try. */
+  const waitOf = (tried: Promise<void>): Promise<number | undefined> =>
+    tried.then(
+      () => undefined,
+      (error: unknown) => (error as PassingFailure).retryAfterMs
+    )
+  const unavailable = { failure: new LanguageModelUnavailable('overloaded') }
+  const MINUTE = 60_000
+
+  it('tries again about 10 and 25 minutes after the first failure, and then fails saying how many later tries it made (I-55)', async () => {
+    const { stage, runs, runId } = await setUp([unavailable, unavailable, unavailable])
+
+    expect(await waitOf(stage.handle(runId, 1))).toBe(10 * MINUTE)
+    expect(await waitOf(stage.handle(runId, 2))).toBe(15 * MINUTE)
+    await stage.handle(runId, 3)
+
+    expect(runs.runs.get(runId)?.stages.writing.error).toMatch(/overloaded, later tries made: 2$/)
+  })
+
+  it.each([
+    // The bot runs at 07:00 and 16:00 in Kyiv, so the next run after 13:45 UTC starts at 14:00 UTC
+    ['the second would start at the next run', '2026-12-12T13:45:00Z', 1],
+    ['even the first would', '2026-12-12T13:55:00Z', 0]
+  ])('makes no later try at or after the next scheduled run: %s (I-55)', async (_case, startedAt, made) => {
+    const before = at
+    at = new Date(startedAt)
+    const { stage, runs, runId } = await setUp([unavailable, unavailable])
+
+    for (let attempt = 1; attempt <= made; attempt += 1) {
+      expect(await waitOf(stage.handle(runId, attempt))).toBe(10 * MINUTE)
+      at = new Date(at.getTime() + 10 * MINUTE)
+    }
+    await stage.handle(runId, made + 1)
+
+    const run = runs.runs.get(runId)
+    expect(run?.state).toBe('failed')
+    expect(run?.stages.writing.error).toContain('overloaded')
+    expect(run?.stages.writing.error?.includes('later tries made')).toBe(made > 0)
+    at = before
+  })
+
+  it('still tries again when the next scheduled run cannot be read', async () => {
+    const { stage, runId } = await setUp([unavailable])
+    const schedule = jest.spyOn(Bots.prototype, 'nextScheduledRunAfter').mockRejectedValueOnce(new Error('store down'))
+
+    expect(await waitOf(stage.handle(runId, 1))).toBe(10 * MINUTE)
+    schedule.mockRestore()
   })
 
   it('leaves an unavailable model to the queue to try again, and fails the run at the last try', async () => {
     const unavailable = { failure: new LanguageModelUnavailable(`overloaded ${KEY}`) }
     const { stage, runs, runId } = await setUp([unavailable, unavailable])
 
-    await expect(stage.handle(runId, false)).rejects.toThrow(PassingFailure)
-    await stage.handle(runId, true)
+    await expect(stage.handle(runId, 1)).rejects.toThrow(PassingFailure)
+    await stage.handle(runId, 3)
 
     const run = runs.runs.get(runId)
     expect(run).toMatchObject({ state: 'failed', stages: { writing: { state: 'failed', attempts: 2 } } })
@@ -324,24 +375,24 @@ describe('the writing stage', () => {
 
   it('records how far the candidates came when the model fails on the way, and goes on when the records fail', async () => {
     const cut = await setUp([KEPT[0] as FakeReply, { failure: new LanguageModelFailed('no answer') }])
-    await cut.stage.handle(cut.runId, false)
+    await cut.stage.handle(cut.runId, 1)
     expect(cut.runs.judged.get(cut.runId)).toMatchObject([
       { position: 0, fate: 'kept', keptIn: { topicId: 'economy' } }
     ])
 
     const unrecorded = await setUp(KEPT)
     unrecorded.runs.judgeCandidates = () => Promise.reject(new Error('the store is down'))
-    await unrecorded.stage.handle(unrecorded.runId, false)
+    await unrecorded.stage.handle(unrecorded.runId, 1)
     expect(unrecorded.posts.posts).toHaveLength(1)
   })
 
   it('fails the run at once for a malformed answer, and for a user with no key of Gemini', async () => {
     const malformed = await setUp([{ answer: { items: 'nonsense' } }])
-    await malformed.stage.handle(malformed.runId, false)
+    await malformed.stage.handle(malformed.runId, 1)
     expect(malformed.runs.runs.get(malformed.runId)?.stages.writing.error).toContain('the language model failed')
 
     const keyless = await setUp([], { withKey: false })
-    await keyless.stage.handle(keyless.runId, false)
+    await keyless.stage.handle(keyless.runId, 1)
     expect(keyless.runs.runs.get(keyless.runId)?.stages.writing.error).toBe("the bot's user has no key of Gemini")
   })
 
@@ -350,15 +401,15 @@ describe('the writing stage', () => {
     const run = runs.runs.get(runId)
     if (run) runs.runs.set(runId, { ...run, botVersion: 9 })
 
-    await stage.handle(runId, false)
-    await stage.handle(runId, false)
+    await stage.handle(runId, 1)
+    await stage.handle(runId, 1)
 
     expect(runs.runs.get(runId)?.stages.writing.error).toBe('the run has no configuration or window')
   })
 
   it("takes its group's writing jobs from the queue", async () => {
     const { stage, runs, runId, queue } = await setUp(KEPT)
-    await new WritingStageConsumer(queue, stage, 'default').onApplicationBootstrap()
+    await new WritingStageConsumer(queue, stage, 'default', ONE_JOB_A_STAGE).onApplicationBootstrap()
 
     await queue.runPending()
 

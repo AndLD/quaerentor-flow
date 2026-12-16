@@ -13,6 +13,8 @@ const empty: DataExport = {
     hasAvatar: false,
     language: 'uk',
     timeZone: 'Europe/Kyiv',
+    onboardingDone: false,
+    tourDone: false,
     plan: 'free',
     access: 'active',
     createdAt: at.toISOString(),

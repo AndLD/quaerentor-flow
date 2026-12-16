@@ -23,7 +23,7 @@ export class TelegramStub extends StubServer {
     this.queued.push(...replies)
   }
 
-  protected handle(request: RecordedRequest): StubReply {
+  protected handle(request: RecordedRequest): StubReply | Promise<StubReply> {
     const [, token = '', method = ''] = PATH.exec(request.path) ?? []
     this.calls.push({ token, method, body: request.body as Record<string, unknown> })
     const queued = this.queued.shift()

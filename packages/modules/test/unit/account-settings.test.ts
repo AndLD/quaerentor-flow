@@ -135,6 +135,19 @@ describe("the user's settings", () => {
     expect(users.rows.get(ann.id)).toMatchObject({ name: null, timeZone: 'Europe/London' })
   })
 
+  it('keep that the onboarding and the tour are behind the user, and take the tour back to start it again', async () => {
+    const { settings, caller, identity, users } = settingsOf()
+
+    expect(await settings.update(caller, { onboardingDone: true, tourDone: true })).toMatchObject({
+      onboardingDone: true,
+      tourDone: true
+    })
+    expect(await settings.update(caller, { tourDone: false })).toMatchObject({ onboardingDone: true, tourDone: false })
+
+    expect(identity.calls).toEqual([])
+    expect(users.rows.get(ann.id)).toMatchObject({ onboardingDone: true, tourDone: false })
+  })
+
   it('write a new language to the provider first, and keep the old one when the provider refuses', async () => {
     const { settings, caller, identity, users } = settingsOf()
 

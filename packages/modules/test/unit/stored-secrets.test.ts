@@ -39,6 +39,8 @@ const ANN = {
   timeZone: 'Europe/Kyiv',
   access: 'active' as const,
   googleOff: false,
+  onboardingDone: false,
+  tourDone: false,
   eraseAt: null,
   createdAt: new Date(0)
 }

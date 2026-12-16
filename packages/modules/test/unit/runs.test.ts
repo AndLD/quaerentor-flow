@@ -1,4 +1,5 @@
 import { NO_COPIES } from '../support/no-copies.js'
+import { ONE_JOB_A_STAGE } from '../support/stage-concurrency.js'
 import { RequestSecrets } from '../../src/bots/application/request-secrets.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
 import { runsQueue, stageQueue } from '@quaerentor/contracts'
@@ -29,6 +30,8 @@ const ANN = {
   timeZone: 'Europe/Kyiv',
   access: 'active' as const,
   googleOff: false,
+  onboardingDone: false,
+  tourDone: false,
   eraseAt: null,
   createdAt: new Date(0)
 }
@@ -335,7 +338,7 @@ describe('the runs', () => {
 
   it("start on a schedule's tick, consumed by the runner", async () => {
     const { runs, repository, queue } = await setUp()
-    await new RunStartConsumer(queue, runs, 'default').onApplicationBootstrap()
+    await new RunStartConsumer(queue, runs, 'default', ONE_JOB_A_STAGE).onApplicationBootstrap()
 
     await queue.send(runsQueue(), { botId: BOT_ID, trigger: RUN_TRIGGER.Scheduled }, { id: 'tick' })
     await queue.runPending()

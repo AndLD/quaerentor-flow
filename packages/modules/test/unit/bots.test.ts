@@ -1,4 +1,5 @@
 import { NO_COPIES } from '../support/no-copies.js'
+import { ONE_JOB_A_STAGE } from '../support/stage-concurrency.js'
 import { RequestSecrets } from '../../src/bots/application/request-secrets.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
 import { keysAre } from '../support/key-check.js'
@@ -37,6 +38,7 @@ import {
   LOGGER,
   RUN_SETTINGS,
   RUNNER_GROUP,
+  STAGE_CONCURRENCY,
   SECRET_CIPHER,
   SECRET_ENCRYPTER,
   TAVILY_API_URL,
@@ -66,6 +68,8 @@ const ANN = {
   timeZone: 'Europe/London',
   access: 'active' as const,
   googleOff: false,
+  onboardingDone: false,
+  tourDone: false,
   eraseAt: null,
   createdAt: new Date(0)
 }
@@ -301,6 +305,7 @@ describe('the Nest modules of the bots and the accounts', () => {
         { provide: JOB_QUEUE, useValue: new InMemoryJobQueue() },
         { provide: RUN_SETTINGS, useValue: { pauseAfterFailures: 3 } },
         { provide: RUNNER_GROUP, useValue: 'default' },
+        { provide: STAGE_CONCURRENCY, useValue: ONE_JOB_A_STAGE },
         { provide: LOGGER, useValue: createLogger({ service: 'test', level: 'silent' }) },
         { provide: TAVILY_API_URL, useValue: 'http://localhost:9' },
         { provide: GEMINI_SETTINGS, useValue: { apiUrl: 'http://localhost:9', model: 'm', fallbackModel: 'f' } }
@@ -317,6 +322,7 @@ describe('the Nest modules of the bots and the accounts', () => {
         JOB_QUEUE,
         RUN_SETTINGS,
         RUNNER_GROUP,
+        STAGE_CONCURRENCY,
         LOGGER,
         TAVILY_API_URL,
         GEMINI_SETTINGS

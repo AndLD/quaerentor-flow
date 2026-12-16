@@ -89,4 +89,6 @@ The signed-in part of the website, where a user runs their bots. Every page work
 - **The waiting list's page**, for a person who waits for approval.
 - "Report a problem" ([support](./support.md)).
 - **The documentation** and **"Support us"** ([the website](./website.md)).
-- A first visit is guided: the onboarding leads a new user to the keys, a first bot and its first destination.
+- A first visit is guided: the **onboarding** leads a new user, a step a page, to the keys, a first bot (its topic may be taken from examples), its first
+  destination and then the look of its post, and ends at a bot ready to run. A **tour** of the cabinet's parts follows it. Each can be skipped at any
+  step, and started again from the settings. That a user finished or skipped them is kept with the account, so no other device starts them again.

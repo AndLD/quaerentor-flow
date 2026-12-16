@@ -33,6 +33,8 @@ describe('the request of a deletion', () => {
       avatarUrl: null,
       language: 'uk',
       timeZone: 'Europe/Kyiv',
+      onboardingDone: true,
+      tourDone: false,
       access: 'active',
       createdAt: at
     }
@@ -61,6 +63,8 @@ describe('the file of the export', () => {
       hasAvatar: false,
       language: 'uk',
       timeZone: 'Europe/Kyiv',
+      onboardingDone: true,
+      tourDone: false,
       plan: 'free',
       access: 'active',
       createdAt: at,
