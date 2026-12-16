@@ -685,3 +685,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-16 19:58 — decision D0: step 8f goes on before the reset
 - **Why:** I-52 is merged (#309, Opus found nothing); the owner wrote "Continue flow 2" at 5-hour 90%, weekly 62%. The worker starts 12.14 now, pushes part by part, and its timer of 20:21 wakes it if the window fills up · **Decided by:** owner
+
+### 2026-12-16 21:04 — decision D1: the test of a fixed item's request (12.14)
+- **Choice:** as built: the API cannot open a saved key (record 0008), so a test asks for it again; each request of a test counts as one of the day's tests · **Decided by:** orchestrator
+
+### 2026-12-16 21:04 — decision D0: step 8f goes on with a second worker
+- **Why:** the first one merged I-52 (#309) and 12.14 (#310), both reviewed by Opus (one low finding, fixed), and handed over at 290,000 tokens; the usage limit cut it once before the reset, and it went on after it with nothing lost. About 3% of the week for 5 SP. The gate at 5-hour 7% (resets 2026-12-16T23:20:00Z), weekly 64%: GO
+- **Executor:** session · **Worker:** local_3f0c46e5-a5e0-4128-a581-148339585a66 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Does:** `12.15`, `12.10` (6 SP); cold start
