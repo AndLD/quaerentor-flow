@@ -1,10 +1,7 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { newBotOf } from '../src/lib/bots/new-bot'
-import { type Language, signedInAccount } from './support/account'
-import { noOverflow } from './support/bots'
-
-/** Where the backend of the specs gives a bot to its runner, and tells what a bot has sent (apps/api/test/e2e/support/backend.mjs). */
-const ADMIN_URL = 'http://127.0.0.1:3105'
+import { signedInAccount } from './support/account'
+import { makePublishingBot, noOverflow, sentBy } from './support/bots'
 
 const POST = {
   uk: {
@@ -40,53 +37,6 @@ const POST = {
     noChannel: 'No channel yet'
   }
 } as const
-
-const put = async (page: Page, path: string, data: object): Promise<void> => {
-  const response = await page.request.put(`/api${path}`, { data })
-  if (!response.ok()) throw new Error(`The setting of ${path} failed: ${String(response.status())}`)
-}
-
-/** A bot with a channel, searching the stub of Tavily with its user's keys, that the specs' runner takes; and its token. */
-async function makePublishingBot(page: Page, language: Language): Promise<{ id: string; token: string }> {
-  const { name, configuration } = newBotOf({ name: 'Energy news', topic: 'Energy' }, language)
-  const plain = { text: '{name}', style: 'plain' }
-  const destination = {
-    id: 'main',
-    network: 'telegram',
-    channel: '@energy_channel',
-    template: {
-      header: { text: 'News of {date}', style: 'bold' },
-      topic: { text: '{icon} {name}', style: 'bold' },
-      topicPart: plain,
-      item: { text: '{emoji} {title} · {source}', style: 'plain', linked: 'source' },
-      footer: [{ text: '#first', style: 'plain' }]
-    }
-  }
-  const tavily = { id: 'tavily', kind: 'tavily', enabled: true, maxCandidates: 30, searchesPerRun: 1, domains: [] }
-  const response = await page.request.post('/api/bots', {
-    data: {
-      name,
-      configuration: {
-        ...configuration,
-        sources: { ...configuration.sources, sources: [tavily] },
-        destinations: [destination]
-      }
-    }
-  })
-  if (!response.ok()) throw new Error(`The making of a test bot failed: ${String(response.status())}`)
-  const { id } = (await response.json()) as { id: string }
-  // A token and keys of this bot alone, for the stubs of this run
-  const token = `${String(Math.floor(Math.random() * 1e9) + 1e9)}:${'s'.repeat(35)}`
-  await put(page, '/account/keys/tavily', { key: 'stub-key-of-the-search' })
-  await put(page, '/account/keys/gemini', { key: 'stub-key-of-the-model' })
-  await put(page, `/bots/${id}/destinations/main/token`, { token })
-  const moved = await page.request.post(`${ADMIN_URL}/?runBot=${id}`)
-  if (!moved.ok()) throw new Error(`The move of a test bot failed: ${String(moved.status())}`)
-  return { id, token }
-}
-
-const sentBy = async (page: Page, token: string): Promise<string[]> =>
-  (await (await page.request.get(`${ADMIN_URL}/?sentBy=${encodeURIComponent(token)}`)).json()) as string[]
 
 for (const language of ['uk', 'en'] as const) {
   const text = POST[language]

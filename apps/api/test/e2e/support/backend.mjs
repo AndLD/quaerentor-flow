@@ -111,6 +111,11 @@ try {
       response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(services.textsOf(token)))
       return
     }
+    const deleter = query.get('deletedBy')
+    if (deleter !== null) {
+      response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(services.deletedBy(deleter)))
+      return
+    }
     const raise = async () => {
       const moved = query.get('runBot')
       if (moved !== null) {

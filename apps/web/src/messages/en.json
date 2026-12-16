@@ -545,7 +545,8 @@
         "no": "Keep it",
         "working": "Removing…"
       }
-    }
+    },
+    "runs": "Runs and posts"
   },
   "Waiting": {
     "title": "You are on the waiting list",
@@ -653,6 +654,117 @@
       "yes": "Yes, delete",
       "no": "Keep it",
       "working": "Deleting…"
+    }
+  },
+  "Runs": {
+    "title": "Runs and posts",
+    "run": "Run",
+    "toRuns": "All runs",
+    "back": "Back to {name}",
+    "list": {
+      "title": "Its runs",
+      "lead": "The newest 50 runs, each with what became of its news and its posts."
+    },
+    "trigger": {
+      "scheduled": "Started by the schedule",
+      "manual": "Started by you",
+      "preview": "A preview"
+    },
+    "skipped": {
+      "limit": "The runs of 24 hours were used up",
+      "running": "Another run of the bot was not finished",
+      "paused": "The bot was paused"
+    },
+    "facts": {
+      "title": "How it went",
+      "result": "Result",
+      "started": "Started",
+      "skipped": "Why it did not start",
+      "window": "News published",
+      "between": "{from} to {to}",
+      "failed": "{stage}: {error}"
+    },
+    "stage": {
+      "search": "Search",
+      "writing": "Writing",
+      "publishing": "Publishing"
+    },
+    "stageState": {
+      "waiting": "Not started",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed"
+    },
+    "posts": {
+      "title": "Posts",
+      "lead": "The post of each channel, as the channel got it.",
+      "none": "This run wrote no post.",
+      "state": {
+        "pending": "Not sent yet",
+        "delivered": "Sent",
+        "partly": "Sent in part",
+        "failed": "Did not reach the channel",
+        "deleted": "Taken down"
+      },
+      "sentAt": "Sent {when}",
+      "deletedAt": "Taken down {when}",
+      "unsent": "This message was not sent.",
+      "unknown": "Telegram did not answer in time: this message may have gone out, so it is never sent again.",
+      "resend": "Send again",
+      "takeDown": "Take the post down",
+      "confirm": "Delete the post from every channel? This cannot be undone.",
+      "yes": "Yes, take it down",
+      "no": "Keep it",
+      "working": "Working…",
+      "asked": {
+        "resend": "Asked to send it again. This page updates itself for a while.",
+        "takeDown": "Asked to take it down. This page updates itself for a while."
+      }
+    },
+    "breakdown": {
+      "title": "What became of the news",
+      "lead": "By the topic whose search found each news item.",
+      "none": "Nothing was recorded for this run.",
+      "help": "What the numbers mean",
+      "count": {
+        "found": "Found",
+        "sameLinks": "Same link",
+        "outOfScope": "Not about the topics",
+        "excluded": "Left out",
+        "unjudged": "Not judged",
+        "kept": "Passed",
+        "sameEvents": "Same event",
+        "taken": "Taken"
+      },
+      "about": {
+        "found": "All that the sources gave for the queries.",
+        "sameLinks": "Its link is already in this run or in an earlier story, so it is not judged again.",
+        "outOfScope": "The model found it about none of the topics of the bot.",
+        "excluded": "About a subject that the bot leaves out, or that a fixed item of the post already shows.",
+        "unjudged": "The model gave no usable judgement, so the run did not take it.",
+        "kept": "About the topics and not left out. Repeated events are still removed from these.",
+        "sameEvents": "Another news item, of this run or an earlier one, tells of the same event.",
+        "taken": "The news items the run kept; the post is made of them."
+      },
+      "byGroup": "Left out by: {groups}",
+      "bySource": "Found by: {sources}",
+      "fixedItems": "shown by fixed items"
+    },
+    "kept": {
+      "title": "News that passed",
+      "lead": "The most important first; 5 is the highest importance.",
+      "none": "No news passed the selection.",
+      "importance": "importance {importance}",
+      "fate": {
+        "found": "not judged",
+        "same_link": "same link",
+        "excluded": "left out",
+        "out_of_scope": "not about the topics",
+        "unjudged": "not judged",
+        "kept": "passed",
+        "same_event": "same event",
+        "taken": "taken"
+      }
     }
   }
 }

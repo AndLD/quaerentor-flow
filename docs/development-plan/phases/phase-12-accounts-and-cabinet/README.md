@@ -19,7 +19,7 @@ cabinet's features are the product specification's answer to Q15. Release: `0.2.
 | [12.6](./12.6.md) | Edit a bot's search criteria: its topics with their queries, the words that include and exclude, and the sources it uses | C3 | 5 | ✅ |
 | [12.7](./12.7.md) | Edit a bot's post template with a live preview, and its schedule and retention period | C3 | 5 | ✅ |
 | [12.8](./12.8.md) | Connect a bot's channels: its Telegram bot token checked with Telegram, the channels added, and the rights to post and to delete checked | C2 | 3 | ✅ |
-| [12.9](./12.9.md) | Show a bot's runs and posts: the runs with their breakdown, the posts with their state, the take-down and the resend | C2 | 5 | ⬜ |
+| [12.9](./12.9.md) | Show a bot's runs and posts: the runs with their breakdown, the posts with their state, the take-down and the resend | C2 | 5 | ✅ |
 | [12.10](./12.10.md) | Guide a new user: an onboarding that makes the first bot in a few steps, and a tutorial tour of the cabinet that can be started again | C2 | 3 | ⬜ |
 | [12.11](./12.11.md) | Preview a bot's post without publishing it (a dry run), counted against the limit by Q15 | C2 | 3 | ⬜ |
 | [12.12](./12.12.md) | Sign in with Google beside email and password: Google as an identity provider of the user pool, its button on the account pages, and an account that signs in both ways linked into one user | C3 | 3 | ✅ |

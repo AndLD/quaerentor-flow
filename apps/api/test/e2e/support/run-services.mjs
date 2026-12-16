@@ -72,12 +72,19 @@ export class RunServices {
         const rights = { can_post_messages: true, can_delete_messages: body.chat_id !== '@no_delete' }
         return { ok: true, result: { status: 'administrator', ...rights } }
       }
-      this.#sent.push({ token, body })
+      this.#sent.push({ token, method, body })
       return { ok: true, result: { message_id: this.#sent.length } }
     }
     if (path.endsWith('/search')) return searchAnswer()
     const text = JSON.stringify(modelAnswer(body))
     return { candidates: [{ content: { parts: [{ text }] }, finishReason: 'STOP' }] }
+  }
+
+  /** The ids of the messages that the bot of a token has deleted. */
+  deletedBy(token) {
+    return this.#sent
+      .filter((call) => call.token === token && call.method === 'deleteMessage')
+      .map(({ body }) => body.message_id)
   }
 
   /** The texts that the bot of a token has sent. */
