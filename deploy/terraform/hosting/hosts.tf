@@ -1,13 +1,15 @@
 locals {
-  # Always Free shapes only, and no variable can name another. The keys differ between the two layouts because an Ampere VM and a micro one are
-  # different machines: one is made and the other removed, never changed into it
-  hosts = var.capacity == "ampere" ? {
-    service = { shape = "VM.Standard.A1.Flex", subnet = "edge" }
-    } : {
+  # Always Free shapes only, and no variable can name another. An Ampere VM and a micro one are different machines, so each has a key of its own:
+  # one is made and the other removed, never changed into it
+  ampere = { service = { shape = "VM.Standard.A1.Flex", subnet = "edge" } }
+  micro = {
     web     = { shape = "VM.Standard.E2.1.Micro", subnet = "edge" }
     backend = { shape = "VM.Standard.E2.1.Micro", subnet = "backend" }
   }
-  edge_host = var.capacity == "ampere" ? "service" : "web"
+  hosts = merge(var.capacity != "micro" ? local.ampere : {}, var.capacity != "ampere" ? local.micro : {})
+
+  # The website's address moves only once the Ampere VM is made
+  edge_host = var.capacity == "micro" ? "web" : "service"
 
   # 200 GB of disks are free in all, and the micro VM of 0.1.0 has 47 of them
   disk_gb = 50
@@ -56,8 +58,8 @@ resource "oci_core_instance" "host" {
 
   create_vnic_details {
     subnet_id = oci_core_subnet.subnet[each.value.subnet].id
-    # The VM of the website gets the reserved address below; the backend's is only its way out, and SSH's way in
-    assign_public_ip = each.key != local.edge_host
+    # A VM that can be the website's takes the reserved address below; the backend's is only its way out, and SSH's way in
+    assign_public_ip = each.value.subnet == "backend"
   }
 
   # A request that the service is tricked into making cannot read the VM's own metadata without its header

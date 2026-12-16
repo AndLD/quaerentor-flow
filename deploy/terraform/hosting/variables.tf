@@ -42,13 +42,13 @@ variable "compartment_ocid" {
 }
 
 variable "capacity" {
-  description = "ampere: one Ampere VM. micro: the fallback of record 0006, two AMD micro VMs, when the region has no Ampere capacity."
+  description = "ampere: one Ampere VM. micro: the fallback of record 0006, two AMD micro VMs. both: the step from micro to ampere, which adds the Ampere VM and gives it the address before the next plan removes the two."
   type        = string
   default     = "ampere"
 
   validation {
-    condition     = contains(["ampere", "micro"], var.capacity)
-    error_message = "Only the free shapes are made: ampere or micro."
+    condition     = contains(["ampere", "micro", "both"], var.capacity)
+    error_message = "Only the free shapes are made: ampere, micro, or both on the way from micro to ampere."
   }
 }
 

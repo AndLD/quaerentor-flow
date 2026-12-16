@@ -16,6 +16,7 @@ never touched by it.
 | 200 GB of disks | 50 GB a VM | the VM of 0.1.0, 47 GB |
 | files: 20 GB (10 GB on a Pay As You Go account), 50,000 requests a month | the photos, small pictures | the state of Terraform |
 | two networks on a free account | one | 0.1.0 has the other one |
+| reserved addresses: the account's limit, read in section 1 | one | 0.1.0 has one |
 
 **Status:** the code is checked in CI by Terraform and OpenTofu without an account. Nothing of it exists yet: the result of the first apply goes to
 [the log of 16.1](../development-plan/phases/phase-16-service-hosting/16.1.log.md).
@@ -26,7 +27,8 @@ The commands are for `production`; for `development` put that word in its place 
 
 1. Terraform, the bucket of the state and its profile `news-service-state`, from sections 1 and 2 of [the guide of the sign-in](./identity.md#2-the-bucket-of-the-state). They exist already if you made
    development's user pool.
-2. The OCI CLI with a profile of an administrator of the account (`~/.oci/config`, `DEFAULT`): the plan makes a user, a policy and a budget, which a narrower user may not.
+2. The OCI CLI with a profile of an administrator of the account (`~/.oci/config`, `DEFAULT`): the plan makes a user, a policy and a budget, which a narrower user may not. For another
+   profile, such as the one of a second account, put `oci_profile = "<its name>"` in the file of step 4 and, in the terminal, `export OCI_CLI_PROFILE=<its name>`.
 3. An SSH key for these servers alone:
 
    ```bash
@@ -41,6 +43,17 @@ The commands are for `production`; for `development` put that word in its place 
 
    ```bash
    cp deploy/terraform/hosting/example.tfvars deploy/terraform/hosting/production.tfvars
+   ```
+
+5. What the account allows. The first answer has to be **2 or more**, for the address of 0.1.0 and this one; with 1, stop and tell the agent, because the apply would make the VM and then be refused its address.
+   The second is the free processors of Ampere, 2 or 4; tell the agent which:
+
+   ```bash
+   oci limits value list --compartment-id <tenancy ocid> --service-name vcn --name reserved-public-ip-count --query 'data[].value'
+   ```
+
+   ```bash
+   oci limits value list --compartment-id <tenancy ocid> --service-name compute --name standard-a1-core-count --query 'data[].value'
    ```
 
 ## 2. The plan and the apply
@@ -123,8 +136,8 @@ Tell the agent of the flow the results, who records them in the log without an a
 
 The choices and their costs are in [the log of 16.1](../development-plan/phases/phase-16-service-hosting/16.1.log.md#without-ampere-capacity); the owner picks. The two that cost nothing and that this code makes:
 
-- **Ask again until there is room.** This runs on your machine and asks every ten minutes; leave it running (`Ctrl+C` stops it). It applies only a plan that adds the one free VM and its address, and stops at
-  anything else. Your start of it is the confirmation of that one VM:
+- **Ask again until there is room.** This runs on your machine and asks every ten minutes; leave it running. `Ctrl+C`, pressed once, lets the call that runs end well and stops it; do not close
+  the terminal instead, which could leave a VM that the state does not know. It applies only a plan that adds the one free VM and its address, and stops at anything else. Your start of it is the confirmation of that one VM:
 
   ```bash
   caffeinate -i node retry-capacity.mjs --var-file production.tfvars
@@ -134,7 +147,11 @@ The choices and their costs are in [the log of 16.1](../development-plan/phases/
   Add `capacity = "micro"` to `production.tfvars` and plan as in section 2. It says `18 to add`, or `5 to add` when the rest exists: two instances of `VM.Standard.E2.1.Micro`, a second subnet and its security list, which opens
   SSH to the world and the API's port to the first VM only, and the reserved address.
 
-When Ampere comes later, take the line out and plan again: the new VM is made, the micro ones are removed with all that is on them, and the website's address moves to the new VM.
+**From the micro VMs to Ampere**, in two plans and never in one: a single plan would remove the micro VMs even when Oracle then has no room for the new one.
+
+1. Put `capacity = "both"` in the file and plan: `1 to add, 1 to change, 0 to destroy`, the Ampere VM and the address that moves to it. With no capacity nothing changes, the site stays where it is, and
+   `retry-capacity.mjs` asks again. Once it is made, the site is away until the service is deployed to the new VM; to go back, put `micro` again.
+2. When the site answers from the new VM, take the line out and plan: `0 to add, 0 to change, 4 to destroy`, the two micro VMs, the second subnet and its list.
 
 ## 5. Undoing it
 

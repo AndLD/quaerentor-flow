@@ -52,6 +52,35 @@ run "one_free_ampere_vm" {
   }
 }
 
+# The state of the run above stays, so this is the owner's next plan, when Ubuntu has a newer image and the file another key
+run "a_later_plan_keeps_the_vm" {
+  command = plan
+
+  variables {
+    ssh_public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOTHER owner"
+  }
+
+  override_data {
+    target = data.oci_core_images.ubuntu
+    values = { images = [{ id = "ocid1.image.newer" }] }
+  }
+
+  assert {
+    condition     = data.oci_core_images.ubuntu["VM.Standard.A1.Flex"].images[0].id == "ocid1.image.newer"
+    error_message = "This plan has to see another image, or it proves nothing."
+  }
+
+  assert {
+    condition     = one(oci_core_instance.host["service"].source_details).source_id == "ocid1.image.mock" && strcontains(oci_core_instance.host["service"].metadata.ssh_authorized_keys, "IMOCK")
+    error_message = "A newer image or another key must not replace the VM."
+  }
+
+  assert {
+    condition     = oci_core_instance.host["service"].private_ip == run.one_free_ampere_vm.hosts["service"].private
+    error_message = "The VM is the same one."
+  }
+}
+
 run "opens_only_ssh_and_the_website" {
   command = apply
 
@@ -82,6 +111,11 @@ run "opens_only_ssh_and_the_website" {
   assert {
     condition     = oci_core_subnet.subnet["edge"].security_list_ids == toset([oci_core_security_list.subnet["edge"].id])
     error_message = "The subnet has this list, and not the network's default one."
+  }
+
+  assert {
+    condition     = one(oci_core_route_table.service.route_rules).destination == "0.0.0.0/0" && one(oci_core_route_table.service.route_rules).network_entity_id == oci_core_internet_gateway.service.id && oci_core_subnet.subnet["edge"].route_table_id == oci_core_route_table.service.id
+    error_message = "The subnet has its way to the world."
   }
 }
 
@@ -150,6 +184,29 @@ run "the_fallback_is_two_micro_vms" {
     condition     = one(oci_core_instance.host["web"].create_vnic_details).assign_public_ip == "false" && one(oci_core_instance.host["backend"].create_vnic_details).assign_public_ip == "true"
     error_message = "The website has the reserved address; the backend has one of its own to reach the world."
   }
+
+  assert {
+    condition     = data.oci_core_private_ips.edge.ip_address == oci_core_instance.host["web"].private_ip && data.oci_core_private_ips.edge.subnet_id == oci_core_subnet.subnet["edge"].id
+    error_message = "The reserved address leads to the VM of the website."
+  }
+}
+
+run "the_step_to_ampere_keeps_the_micro_vms" {
+  command = apply
+
+  variables {
+    capacity = "both"
+  }
+
+  assert {
+    condition     = keys(oci_core_instance.host) == ["backend", "service", "web"] && keys(oci_core_subnet.subnet) == ["backend", "edge"]
+    error_message = "Nothing is removed before the Ampere VM is there."
+  }
+
+  assert {
+    condition     = data.oci_core_private_ips.edge.ip_address == oci_core_instance.host["service"].private_ip && one(oci_core_instance.host["service"].create_vnic_details).assign_public_ip == "false"
+    error_message = "The address goes to the Ampere VM."
+  }
 }
 
 run "the_files_are_private_to_one_user" {
@@ -163,6 +220,11 @@ run "the_files_are_private_to_one_user" {
   assert {
     condition     = oci_identity_policy.files.statements == tolist(["Allow group quaerentor-production-files to manage objects in tenancy where target.bucket.name = 'quaerentor-production-files'"])
     error_message = "The API's user has the objects of one bucket, and nothing else."
+  }
+
+  assert {
+    condition     = oci_identity_user_group_membership.files.user_id == oci_identity_user.files.id && oci_identity_user_group_membership.files.group_id == oci_identity_group.files.id
+    error_message = "The API's user is in the group of the policy, and in no other."
   }
 
   assert {
@@ -201,6 +263,11 @@ run "the_owner_hears_of_the_first_cost" {
   assert {
     condition     = oci_budget_budget.nothing.amount == 1 && oci_budget_budget.nothing.targets == tolist([var.tenancy_ocid]) && oci_budget_alert_rule.spent.threshold == 1 && oci_budget_alert_rule.spent.threshold_type == "ABSOLUTE"
     error_message = "The alarm covers the whole account and rings at 1."
+  }
+
+  assert {
+    condition     = oci_budget_alert_rule.spent.recipients == "owner@example.com" && oci_budget_alert_rule.spent.type == "ACTUAL"
+    error_message = "The owner hears it, when it is spent."
   }
 }
 

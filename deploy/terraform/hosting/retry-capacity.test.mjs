@@ -21,8 +21,14 @@ function tool({ plan = onlyTheVm, applies }) {
   return { run, asked }
 }
 
-const retry = (run, waits = []) =>
-  retryUntilCapacity({ run, wait: async () => waits.push('wait'), log: () => {}, varFile: 'production.tfvars' })
+const retry = (run, waits = [], stopping = new AbortController()) =>
+  retryUntilCapacity({
+    run: async (args) => run(args),
+    wait: async () => waits.push('wait'),
+    log: () => {},
+    varFile: 'production.tfvars',
+    stop: stopping.signal
+  })
 
 test('asks again, with a new plan each time, until there is capacity', async () => {
   const { run, asked } = tool({ applies: [full, full, done] })
@@ -42,7 +48,15 @@ test('applies nothing when the plan is not the free VM alone', async () => {
     change: [vm, address, change('oci_core_security_list.subnet["edge"]', ['update'])],
     replacement: [change(VM, ['delete', 'create'], { shape: 'VM.Standard.A1.Flex' })],
     'other shape': [change(VM, ['create'], { shape: 'VM.Standard.E4.Flex' })],
-    nothing: [change(VM, ['no-op'])]
+    nothing: [change(VM, ['no-op'])],
+    'another change of the address': [
+      vm,
+      {
+        ...address,
+        change: { actions: ['update'], before: { lifetime: 'RESERVED' }, after: { lifetime: 'EPHEMERAL' } }
+      }
+    ],
+    'a new address in place of the old': [vm, change('oci_core_public_ip.edge', ['delete', 'create'])]
   }
   for (const [name, resource_changes] of Object.entries(plans)) {
     const { run, asked } = tool({ plan: { resource_changes }, applies: [] })
@@ -60,6 +74,33 @@ test('stops at any other error of the apply or the plan', async () => {
     retry(() => refused),
     /plan failed/
   )
+})
+
+test('moves the address that exists already to the new VM', () => {
+  const kept = { lifetime: 'RESERVED', ip_address: '192.0.2.1' }
+  const moved = { actions: ['update'], before: { ...kept, private_ip_id: 'old' }, after: kept }
+  assert.deepEqual(surprises({ resource_changes: [vm, { ...address, change: moved }] }), [])
+})
+
+test('a stop ends it between two calls: no apply is begun, and one that ends well counts', async () => {
+  const early = new AbortController()
+  const first = tool({ applies: [] })
+  const stopInPlan = (args) => {
+    if (args[0] === 'plan') early.abort()
+    return first.run(args)
+  }
+  await assert.rejects(retry(stopInPlan, [], early), /stopped by you/)
+  assert.deepEqual(
+    first.asked.map(([command]) => command),
+    ['plan']
+  )
+  const late = new AbortController()
+  const second = tool({ applies: [done] })
+  const stopInApply = (args) => {
+    if (args[0] === 'apply') late.abort()
+    return second.run(args)
+  }
+  assert.equal(await retry(stopInApply, [], late), 1)
 })
 
 test('reads of data are no surprise', () => {

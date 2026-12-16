@@ -2,7 +2,7 @@
 
 # Phase 16 — Hosting the service: the capacity, the reverse proxy and TLS, the deployment of every service, backups and monitoring, the email sender, the move of production from 0.1.0, and the owner's acceptance (23 SP)
 
-**Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
+**Status:** 🟡 In progress · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 The service goes to production by record 0006, and the owner's channel moves from `packages/bot` to the service without a gap or a doubled post.
 Each creation in a cloud console waits for the owner's confirmation, as in phase 7. Releases: `0.2.0`, `0.2.1` (16.5), `0.2.2` (16.7) ([releases](../../releases.md)).
