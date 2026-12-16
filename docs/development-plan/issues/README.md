@@ -23,7 +23,6 @@ the `Reported:` line of the issue that holds it.
 | [I-37](./I-37.md) | The deduplication's request grows with the stored news items, so it should send only those of a bounded span | Unclassified | C2 | 2 | ⬜ | — |
 | [I-38](./I-38.md) | `npm audit` reports a critical advisory in the MongoDB driver 6 of `packages/bot` | Unclassified | C2 | 2 | ⬜ | — |
 | [I-41](./I-41.md) | Point the VM's clone at the repository's new address, after the first deployment that carries I-40 | Unclassified | C1 | 1 | ⬜ | — |
-| [I-42](./I-42.md) | A writing stage tried again after the model's outage fills the fixed items again, so a user's data request may be sent twice in one run | Unclassified | C2 | 2 | ⬜ | — |
 | [I-44](./I-44.md) | Each page of the cabinet that shows the plan's limits logs an error when a visitor with no session is sent to the sign-in | Unclassified | C2 | 1 | ⬜ | — |
 | [I-46](./I-46.md) | A person with only Google adds a password with no fresh proof, so a stolen session could keep a way into the account | Unclassified | C3 | 2 | ⬜ | — |
 | [I-47](./I-47.md) | The bot's process logs "started" before it listens for the stop signal, so a signal that comes right after kills it, and an end-to-end test fails now and then | Unclassified | C2 | 1 | ⬜ | — |
