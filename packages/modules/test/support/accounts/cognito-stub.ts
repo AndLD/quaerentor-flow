@@ -38,6 +38,9 @@ export interface StubPerson {
   pendingEmail?: string
   /** The id at Google of a person whom only Google signs in (the pool's `EXTERNAL_PROVIDER`, named `Google_<id>`); none for an account of the pool. */
   readonly googleId?: string
+  /** What the pool keeps of Google's answer (`googleMapping`): written at every sign-in with Google, to a linked account too. */
+  name?: string
+  nickname?: string
   /** The ids at Google linked into this account: a sign-in with one of them is a sign-in as this person. */
   readonly linkedGoogleIds: string[]
   /** The authenticator app: its secret was given, its first code was right, and whether a sign-in asks for it. */
@@ -76,6 +79,12 @@ interface HostedCode {
 export const googleIdOf = (email: string): string =>
   BigInt(`0x${createHash('sha256').update(email.toLowerCase()).digest('hex').slice(0, 15)}`).toString()
 
+/** The attributes of a user that Google's claims are written to, by the attribute: the mapping of deploy/terraform/identity/google.tf. */
+export const GOOGLE_MAPPING: Readonly<Partial<Record<'email' | 'name' | 'nickname', 'email' | 'email_verified'>>> = {
+  name: 'email',
+  nickname: 'email_verified'
+}
+
 interface Refusal {
   readonly refused: string
   readonly message?: string
@@ -87,6 +96,8 @@ type Answer = Record<string, unknown> | Refusal
 const refuse = (refused: string, message?: string): Refusal => ({ refused, ...(message !== undefined && { message }) })
 const text = (value: unknown): string => (typeof value === 'string' ? value : '')
 const digestOf = (token: string): string => createHash('sha256').update(token).digest('hex')
+const attributesOf = (values: Readonly<Record<string, string>>): { Name: string; Value: string }[] =>
+  Object.entries(values).map(([Name, Value]) => ({ Name, Value }))
 const encode = (value: object): string => Buffer.from(JSON.stringify(value)).toString('base64url')
 
 export class CognitoStub {
@@ -186,6 +197,7 @@ export class CognitoStub {
       code: STUB_CODE,
       linkedGoogleIds: [],
       authenticator: 'none' as const,
+      ...(person.googleId !== undefined && { name: person.email, nickname: 'true' }),
       ...person
     }
     this.people.push(added)
@@ -460,9 +472,7 @@ export class CognitoStub {
       Username: this.usernameOf(person),
       ...(person.authenticator === 'on' && { UserMFASettingList: ['SOFTWARE_TOKEN_MFA'] }),
       UserAttributes: [
-        { Name: 'sub', Value: person.sub },
-        ...(this.hidesEmail ? [] : [{ Name: 'email', Value: person.email }]),
-        { Name: 'email_verified', Value: 'true' },
+        ...attributesOf(this.identityOf(person)).filter(({ Name }) => !(this.hidesEmail && Name === 'email')),
         ...(googleIds.length === 0
           ? []
           : [
@@ -486,9 +496,20 @@ export class CognitoStub {
     return {}
   }
 
-  /** Whether another person has this email, as an account of the pool has it by any case. */
+  /** Whether another account of the pool has this email, by any case; a person whom only Google signs in has none in the pool. */
   private taken(email: string, except: StubPerson): boolean {
-    return this.people.some((known) => known !== except && known.email.toLowerCase() === email.toLowerCase())
+    const holder = this.find(email)
+    return holder !== undefined && holder !== except
+  }
+
+  /** The attributes of a user that say who they are: an account has an email of its own, and Google's is apart from it. */
+  private identityOf({ sub, email, confirmed, googleId, name, nickname }: StubPerson): Record<string, string> {
+    return {
+      sub,
+      ...(googleId === undefined && { email, email_verified: String(confirmed) }),
+      ...(name !== undefined && { name }),
+      ...(nickname !== undefined && { nickname })
+    }
   }
 
   private refreshTokenOf(person: StubPerson): string {
@@ -510,13 +531,13 @@ export class CognitoStub {
   }
 
   private tokensOf(person: StubPerson, refreshToken: string): Record<string, unknown> {
-    const { sub, email, locale } = person
+    const { locale } = person
+    const { email_verified: verified, ...identity } = this.identityOf(person)
     return {
       AccessToken: this.accessTokenOf(person, refreshToken),
       IdToken: this.sign({
-        sub,
-        email,
-        email_verified: true,
+        ...identity,
+        ...(verified !== undefined && { email_verified: verified === 'true' }),
         'cognito:username': this.usernameOf(person),
         ...(locale !== undefined && { locale }),
         token_use: 'id',
@@ -555,22 +576,21 @@ export class CognitoStub {
     return person.confirmed ? 'CONFIRMED' : 'UNCONFIRMED'
   }
 
-  /** The users whose email is the filter's, as `email = "<address>"` asks. */
+  /** The users with the attribute of the filter, as `email = "<address>"` asks; only an email is found by any case. */
   private listUsers(input: Input): Answer {
-    const filter = /^email = "(.*)"$/.exec(text(input['Filter']))
+    const filter = /^(email|name) = "(.*)"$/.exec(text(input['Filter']))
     if (input['UserPoolId'] !== this.userPoolId || filter === null) return refuse('InvalidParameterException')
-    const email = (filter[1] ?? '').replaceAll('\\"', '"').replaceAll('\\\\', '\\').toLowerCase()
+    const attribute = filter[1] ?? ''
+    const folded = (value: string | undefined): string | undefined =>
+      attribute === 'email' ? value?.toLowerCase() : value
+    const asked = folded((filter[2] ?? '').replaceAll('\\"', '"').replaceAll('\\\\', '\\'))
     return {
       Users: this.people
-        .filter((person) => person.email.toLowerCase() === email)
+        .filter((person) => folded(this.identityOf(person)[attribute]) === asked)
         .map((person) => ({
           Username: this.usernameOf(person),
           UserStatus: this.statusOf(person),
-          Attributes: [
-            { Name: 'sub', Value: person.sub },
-            { Name: 'email', Value: person.email },
-            { Name: 'email_verified', Value: String(person.confirmed) }
-          ]
+          Attributes: attributesOf(this.identityOf(person))
         }))
     }
   }
@@ -657,6 +677,8 @@ export class CognitoStub {
     this.hostedRequests.delete(form.get('request') ?? '')
     const email = form.get('email') ?? ''
     const googleId = googleIdOf(email)
+    const claims = { email, email_verified: String(form.get('verified') === 'on') }
+    const mapped = Object.fromEntries(Object.entries(GOOGLE_MAPPING).map(([name, claim]) => [name, claims[claim]]))
     const back = (
       parameters: Record<string, string>
     ): { status: number; headers: Record<string, string>; body: string } => {
@@ -670,7 +692,7 @@ export class CognitoStub {
       const { refused } = await this.trigger({
         triggerSource: 'PreSignUp_ExternalProvider',
         userName,
-        userAttributes: { email, email_verified: String(form.get('verified') === 'on') }
+        userAttributes: mapped
       })
       if (refused !== null)
         return back({ error: 'invalid_request', error_description: `PreSignUp failed with error ${refused}. ` })
@@ -680,6 +702,8 @@ export class CognitoStub {
       }
       person = this.add({ email, password: '', googleId })
     }
+    // Cognito writes the mapped attributes at every sign-in, to the account that Google is linked into too
+    Object.assign(person, mapped)
     const code = randomBytes(16).toString('base64url')
     this.hostedCodes.set(code, { person, request })
     return back({ code })

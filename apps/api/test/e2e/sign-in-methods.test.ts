@@ -7,7 +7,8 @@ import type { Database } from '@quaerentor/modules/database'
 import {
   CognitoStub,
   type PreSignUpEvent,
-  STUB_AUTHENTICATOR_CODE
+  STUB_AUTHENTICATOR_CODE,
+  STUB_CODE
 } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
 import { createApp } from '../../src/create-app.js'
 import { createTestDatabase } from '../integration/support/test-database.js'
@@ -192,6 +193,37 @@ describe('the ways an account signs in, through the API', () => {
     expect(await bob.google('bob@example.com', 'locale=en&link=true')).toBe(`/en${SECURITY_PAGE}?notice=google-linked`)
     expect(await elsewhere.google('bob@example.com')).toBe('/uk/app')
     expect(await elsewhere.accountId()).toBe(id)
+  })
+
+  it("keeps an email changed in the settings through a sign-in with the old email's Google, linked and unlinked", async () => {
+    const person = cognito.add({ email: 'old-eve@example.com', password: PASSWORD })
+    const eve = new Browser()
+    await eve.signIn('old-eve@example.com')
+    const id = await eve.accountId()
+    await eve.google('old-eve@example.com', 'locale=en&link=true')
+    await eve.call('POST', '/account/email', { email: 'new-eve@example.com', password: PASSWORD })
+    expect((await eve.call('POST', '/account/email/confirm', { code: STUB_CODE })).status).toBe(200)
+    const emails = async (): Promise<unknown[]> => [
+      person.email,
+      accountSchema.parse(await (await eve.call('GET', '/account')).json()).email
+    ]
+
+    const linked = new Browser()
+    expect(await linked.google('old-eve@example.com')).toBe('/uk/app')
+    expect(await linked.accountId()).toBe(id)
+    expect(await emails()).toEqual(['new-eve@example.com', 'new-eve@example.com'])
+
+    await eve.call('DELETE', '/account/sign-in-methods/google')
+    expect(await linked.google('old-eve@example.com')).toBe('/en/sign-in?notice=google-unlinked')
+    expect(await emails()).toEqual(['new-eve@example.com', 'new-eve@example.com'])
+
+    // The code of a reset goes to the changed email: the old one names no account
+    const reset = (email: string): Promise<Response> =>
+      new Browser().call('POST', '/password/reset', { email, code: STUB_CODE, password: 'another good password' })
+    expect(await codeOf(await reset('old-eve@example.com'))).toEqual([422, 'code_refused'])
+    expect(person.password).toBe(PASSWORD)
+    expect((await reset('new-eve@example.com')).status).toBe(200)
+    expect(person.password).toBe('another good password')
   })
 
   it('links no Google account of another email, and leaves nothing of the wrong choice behind', async () => {

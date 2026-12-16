@@ -10,6 +10,8 @@
 //   with Google. The one exception is that person themselves, signed in, who adds a password in their settings (task 12.17): the API
 //   passes on their access token, and the pool names its holder. Google has verified the email already, so it needs no code.
 //
+// What Google says of its account is in attributes of its own (google.tf, I-45): the `email` of the pool is only ever an account's own.
+//
 // The runtime of Lambda has the SDK; the tests give the handler a client of a stub instead.
 import {
   AdminDeleteUserCommand,
@@ -22,6 +24,10 @@ import {
 /** The name of Google among the pool's identity providers (deploy/terraform/identity/google.tf). */
 export const GOOGLE = 'Google'
 
+/** Where the pool keeps Google's email and whether Google has verified it (the mapping of google.tf). */
+export const GOOGLE_EMAIL = 'name'
+export const GOOGLE_EMAIL_VERIFIED = 'nickname'
+
 /** The message of a refused sign-up with a password; the pool answers it as `UserLambdaValidationException`. */
 export const GOOGLE_HOLDS_THE_EMAIL = 'This email signs in with Google'
 /** The name of the access token of a Google user who adds a password, in what the API tells the trigger. */
@@ -31,13 +37,13 @@ export const EMAIL_NOT_VERIFIED = 'Google has not verified this email'
 /** A value inside the double quotes of a filter of ListUsers. */
 const quoted = (value) => value.replaceAll('\\', '\\\\').replaceAll('"', '\\"')
 
-const attributeOf = (user, name) => user.Attributes?.find((attribute) => attribute.Name === name)?.Value
+const attributeOf = (attributes, name) => attributes?.find((attribute) => attribute.Name === name)?.Value
 
 const isExternal = (user) => user.UserStatus === 'EXTERNAL_PROVIDER'
 
-async function usersOf(client, userPoolId, email) {
+async function usersOf(client, userPoolId, attribute, value) {
   const answer = await client.send(
-    new ListUsersCommand({ UserPoolId: userPoolId, Filter: `email = "${quoted(email)}"` })
+    new ListUsersCommand({ UserPoolId: userPoolId, Filter: `${attribute} = "${quoted(value)}"` })
   )
   return answer.Users ?? []
 }
@@ -52,11 +58,11 @@ function federatedOf(userName) {
 async function linkGoogle(client, event) {
   const federated = federatedOf(event.userName)
   if (federated === null) return
-  const { email, email_verified: verified } = event.request.userAttributes
-  if (verified !== 'true') throw new Error(EMAIL_NOT_VERIFIED)
-  const own = (await usersOf(client, event.userPoolId, email)).filter((user) => !isExternal(user))
+  const { [GOOGLE_EMAIL]: email, [GOOGLE_EMAIL_VERIFIED]: verified } = event.request.userAttributes
+  if (!email || verified !== 'true') throw new Error(EMAIL_NOT_VERIFIED)
+  const own = (await usersOf(client, event.userPoolId, 'email', email)).filter((user) => !isExternal(user))
   for (const user of own) {
-    if (attributeOf(user, 'email_verified') === 'true' && user.UserStatus !== 'UNCONFIRMED') {
+    if (attributeOf(user.Attributes, 'email_verified') === 'true' && user.UserStatus !== 'UNCONFIRMED') {
       await client.send(
         new AdminLinkProviderForUserCommand({
           UserPoolId: event.userPoolId,
@@ -76,26 +82,38 @@ async function linkGoogle(client, event) {
   }
 }
 
-/** The name of the user an access token of this pool is of, or nothing for one that the pool does not take. */
-async function holderOf(client, accessToken) {
-  if (accessToken === undefined) return undefined
+/** Whether the access token is that of the person whom only Google signs in with this email, verified by Google. */
+async function provesGoogle(client, accessToken, email) {
+  if (accessToken === undefined) return false
   try {
-    return (await client.send(new GetUserCommand({ AccessToken: accessToken }))).Username
+    const { Username, UserAttributes } = await client.send(new GetUserCommand({ AccessToken: accessToken }))
+    return (
+      federatedOf(Username) !== null &&
+      attributeOf(UserAttributes, GOOGLE_EMAIL)?.toLowerCase() === email.toLowerCase() &&
+      attributeOf(UserAttributes, GOOGLE_EMAIL_VERIFIED) === 'true'
+    )
   } catch (error) {
-    if (error.name === 'NotAuthorizedException') return undefined
+    if (error.name === 'NotAuthorizedException') return false
     throw error
   }
 }
 
+/** Whether a user whom only Google signs in has this email; the search minds the case, and Google writes an email in small letters. */
+async function googleHolds(client, userPoolId, email) {
+  for (const spelling of new Set([email, email.toLowerCase()])) {
+    if ((await usersOf(client, userPoolId, GOOGLE_EMAIL, spelling)).some(isExternal)) return true
+  }
+  return false
+}
+
 async function refuseHeldByGoogle(client, event) {
-  const users = await usersOf(client, event.userPoolId, event.request.userAttributes.email)
-  const google = users.filter(isExternal)
-  if (google.length === 0) return
-  const holder = await holderOf(client, event.request.clientMetadata?.[GOOGLE_PROOF])
-  const own = google.find((user) => user.Username === holder)
-  if (own === undefined || attributeOf(own, 'email_verified') !== 'true') throw new Error(GOOGLE_HOLDS_THE_EMAIL)
-  event.response.autoConfirmUser = true
-  event.response.autoVerifyEmail = true
+  const { email } = event.request.userAttributes
+  if (await provesGoogle(client, event.request.clientMetadata?.[GOOGLE_PROOF], email)) {
+    event.response.autoConfirmUser = true
+    event.response.autoVerifyEmail = true
+  } else if (await googleHolds(client, event.userPoolId, email)) {
+    throw new Error(GOOGLE_HOLDS_THE_EMAIL)
+  }
 }
 
 /** The trigger with its client of the pool. */

@@ -79,29 +79,50 @@ describe('the adapters of Cognito', () => {
 
   describe('the person of an id token', () => {
     const idTokenWith = (claims: Record<string, unknown>): string =>
-      cognito.sign({
-        sub: 'gail',
-        email: 'gail@example.com',
-        token_use: 'id',
-        aud: cognito.clientId,
-        'cognito:username': 'google_1',
-        ...claims
-      })
+      cognito.sign({ sub: 'gail', token_use: 'id', aud: cognito.clientId, ...claims })
+    const google = (nickname?: string): string =>
+      idTokenWith({ 'cognito:username': 'google_1', name: 'gail@example.com', ...(nickname && { nickname }) })
 
-    it.each<[unknown, boolean]>([
-      [true, true],
+    it.each<[string | undefined, boolean]>([
       ['true', true],
       ['false', false],
       [undefined, false]
-    ])(
-      'has an email that is confirmed or not (%s), and is a Google user by the name',
-      async (claim, emailConfirmed) => {
-        expect(await verifier.personOf(idTokenWith({ email_verified: claim }))).toMatchObject({
-          emailConfirmed,
-          googleOnly: true
+    ])('whom only Google signs in has the email of Google, confirmed or not (%s)', async (claim, emailConfirmed) => {
+      expect(await verifier.personOf(google(claim))).toMatchObject({
+        email: 'gail@example.com',
+        emailConfirmed,
+        googleOnly: true
+      })
+    })
+
+    it.each([true, false])(
+      "of an account has the account's own email, whatever Google says (%s)",
+      async (confirmed) => {
+        const token = idTokenWith({
+          'cognito:username': 'the-sub',
+          email: 'own@example.com',
+          email_verified: confirmed,
+          name: 'google@example.com',
+          nickname: String(!confirmed)
+        })
+        expect(await verifier.personOf(token)).toMatchObject({
+          email: 'own@example.com',
+          emailConfirmed: confirmed,
+          googleOnly: false
         })
       }
     )
+
+    it('is refused without the email its kind of user is known by', async () => {
+      const own = idTokenWith({ 'cognito:username': 'the-sub', name: 'google@example.com', nickname: 'true' })
+      await expect(verifier.personOf(own)).rejects.toThrow()
+      const onlyGoogle = idTokenWith({
+        'cognito:username': 'google_1',
+        email: 'gail@example.com',
+        email_verified: true
+      })
+      await expect(verifier.personOf(onlyGoogle)).rejects.toThrow()
+    })
   })
 
   describe('the sign-in', () => {

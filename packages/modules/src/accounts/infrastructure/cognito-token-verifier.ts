@@ -13,21 +13,27 @@ import { z } from 'zod'
 import type { AccessTokenVerifier, TokenVerdict } from '../application/access-token-verifier.js'
 import { IdentityUnavailable, type IdentifiedPerson } from '../application/identity-provider.js'
 import { COGNITO_TIMEOUT_MS, type CognitoSettings, regionOf } from './cognito-settings.js'
-import { isGoogleUser } from './google-user.js'
+import { GOOGLE_EMAIL, GOOGLE_EMAIL_VERIFIED, isGoogleUser } from './google-user.js'
 
 /** Failures that say nothing of the token: the pool's published keys could not be read. */
 const KEYS_NOT_READ = [FetchError, JwksValidationError, JwkValidationError, WaitPeriodNotYetEndedJwkError]
 
 const idTokenClaims = z.object({
   sub: z.string(),
-  email: z.email(),
   locale: z.string().optional(),
-  // A claim that Google's answer is mapped to comes as a text
-  email_verified: z
-    .union([z.boolean(), z.enum(['true', 'false']).transform((value) => value === 'true')])
-    .default(false),
   'cognito:username': z.string()
 })
+
+/** The email of an account of the pool, which is the account's own whatever Google says. */
+const ownEmailClaims = z.object({ email: z.email(), email_verified: z.boolean().default(false) })
+
+/** The email of a person whom only Google signs in, where the pool keeps what Google says of it. */
+const googleEmailClaims = z
+  .object({ [GOOGLE_EMAIL]: z.email(), [GOOGLE_EMAIL_VERIFIED]: z.string().optional() })
+  .transform((claims) => ({
+    email: claims[GOOGLE_EMAIL],
+    email_verified: claims[GOOGLE_EMAIL_VERIFIED] === 'true'
+  }))
 
 const verifierOf = (
   { userPoolId, clientId }: CognitoSettings,
@@ -74,13 +80,16 @@ export class CognitoTokenVerifier implements AccessTokenVerifier {
 
   /** The person an id token names; throws when it is not one of this pool's client. */
   async personOf(idToken: string): Promise<IdentifiedPerson> {
-    const claims = idTokenClaims.parse(await this.idTokens.verify(idToken))
+    const verified = await this.idTokens.verify(idToken)
+    const claims = idTokenClaims.parse(verified)
+    const googleOnly = isGoogleUser(claims['cognito:username'])
+    const { email, email_verified: emailConfirmed } = (googleOnly ? googleEmailClaims : ownEmailClaims).parse(verified)
     return {
       subject: claims.sub,
-      email: claims.email,
+      email,
       language: Object.values(BOT_LANGUAGE).find((known) => known === claims.locale) ?? null,
-      emailConfirmed: claims.email_verified,
-      googleOnly: isGoogleUser(claims['cognito:username'])
+      emailConfirmed,
+      googleOnly
     }
   }
 }

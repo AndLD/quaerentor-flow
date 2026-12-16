@@ -132,8 +132,8 @@ run "signs_in_with_google_by_the_owners_client" {
   }
 
   assert {
-    condition     = aws_cognito_identity_provider.google[0].attribute_mapping["email_verified"] == "email_verified"
-    error_message = "Whether Google verified the email reaches the trigger."
+    condition     = aws_cognito_identity_provider.google[0].attribute_mapping == tomap({ username = "sub", name = "email", nickname = "email_verified" })
+    error_message = "Google's email and whether Google verified it reach the trigger, and never the account's own email (I-45)."
   }
 
   assert {
