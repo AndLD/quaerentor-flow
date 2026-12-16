@@ -315,6 +315,19 @@ describe('the runs', () => {
     await expect(paused.start(ANN, BOT_ID)).rejects.toMatchObject({ status: 409, response: { code: 'bot_paused' } })
   })
 
+  it('preview a bot by its route, refused as a run is', async () => {
+    const { runs, repository } = await setUp()
+    const controller = new RunsController(runs)
+
+    expect(await controller.preview(ANN, BOT_ID)).toMatchObject({ state: 'queued', trigger: 'preview' })
+    await expect(controller.preview(ANN, 'other')).rejects.toMatchObject({ status: 404 })
+    repository.outcome = 'limit'
+    await expect(controller.preview(ANN, BOT_ID)).rejects.toMatchObject({
+      status: 429,
+      response: { code: 'run_limit' }
+    })
+  })
+
   it("start on a schedule's tick, consumed by the runner", async () => {
     const { runs, repository, queue } = await setUp()
     await new RunStartConsumer(queue, runs, 'default').onApplicationBootstrap()
