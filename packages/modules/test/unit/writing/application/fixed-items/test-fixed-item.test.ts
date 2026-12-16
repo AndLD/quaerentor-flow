@@ -6,6 +6,7 @@ import {
 } from '../../../../../src/writing/application/fixed-items/test-fixed-item.js'
 import { DataRequestFailed, DataRequestRefused, type DataRequestSpec } from '../../../../../src/search/index.js'
 import { FixedItemTestsController } from '../../../../../src/writing/interfaces/fixed-item-tests.controller.js'
+import { FixedItemEditorModule } from '../../../../../src/writing/fixed-item-editor.module.js'
 import { HtmlPageReader } from '../../../../../src/search/infrastructure/data-requests/html-page-reader.js'
 
 const OWNER = { id: 'ann', language: 'uk', timeZone: 'Europe/Kyiv' } as const
@@ -148,5 +149,22 @@ describe('the test of a fixed item', () => {
       status: 429,
       response: { code: 'data_request_test_limit' }
     })
+  })
+
+  it('is made by its module from the bots, the data requests and the clock', async () => {
+    const [provider] = Reflect.getMetadata('providers', FixedItemEditorModule) as {
+      useFactory: (...services: unknown[]) => FixedItemTests
+    }[]
+    const bots = { read: () => Promise.resolve(succeeded({ configuration: { timeZone: 'Europe/Kyiv' } })) }
+    const sending = { test: () => Promise.resolve(succeeded({ body: '<p>7</p>' })) }
+    const made = provider?.useFactory(bots, sending, { textAt: pages.textAt.bind(pages) }, clock)
+
+    const result = await made?.test(
+      OWNER,
+      'bot',
+      item([{ url: 'https://example.com/' }], [field('A', { selector: 'p' })])
+    )
+
+    expect(result?.ok && result.value.values).toEqual([{ name: 'A', value: '7' }])
   })
 })
