@@ -66,6 +66,24 @@ describe("the search of an outlet's feed on its site", () => {
     expect(await find(pagesOf(pages), 'en')).toEqual({ feedUrl: `${SITE}/en/rss` })
   })
 
+  it('passes over the links of a page that name no feed or no address, and a section that it asked already', async () => {
+    const web = pagesOf({
+      '/': [
+        '<link rel="alternate" href="/untyped.xml"><link type="application/rss+xml" href="/unrelated.xml">',
+        '<link rel="alternate" type="application/atom+xml"><link rel="alternate" type="application/atom+xml" href="http://[bad">',
+        '<a name="top">top</a><a href="/about">about</a><a href="/a-long-name-of-an-article-on-rss">article</a>',
+        '<a href="/uk/rss">RSS</a><a href="/all/rss">RSS</a><a href="/uk/all/rss">RSS</a>'
+      ].join(''),
+      '/uk/rss': '<rss><channel><item><link>https://news.example/1</link></item></channel></rss>',
+      '/all/rss': rssOf('news.example', [...RUSSIAN, 'Ещё'])
+    })
+
+    expect(await find(web)).toEqual({ feedUrl: `${SITE}/all/rss` })
+    const paths = web.asked.map((address) => address.slice(SITE.length))
+    expect(paths.filter((path) => /untyped|unrelated|about|article/.test(path))).toEqual([])
+    expect(new Set(paths).size).toBe(paths.length)
+  })
+
   it('says that the site refused its homepage or an address it names, and not a path only guessed', async () => {
     expect(await find(pagesOf({ '/': 403 }))).toEqual({ missing: 'refused' })
     expect(await find(pagesOf({ '/': '<a href="/my-rss">RSS</a>', '/my-rss': 429 }))).toEqual({ missing: 'refused' })

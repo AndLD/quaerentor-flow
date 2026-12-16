@@ -119,6 +119,22 @@ describe('RssFeedsSearcher', () => {
     expect(failed).toEqual([`news.example.ua: ${reason}`])
   })
 
+  it('reports a feed whose reading broke by its error', async () => {
+    const breaking = new RssFeedsSearcher({
+      feeds,
+      reader: {
+        read: (address) =>
+          address.endsWith('/rss/') ? Promise.reject(new Error('a fault')) : stubFeedReader.read(address)
+      },
+      onFeedFailed: (feed, reason) => {
+        failed.push(`${feed.domain}: ${reason}`)
+      }
+    })
+
+    expect(await breaking.search('НБУ', day, ECONOMY)).toHaveLength(1)
+    expect(failed).toEqual(['news.example.ua: Error: a fault'])
+  })
+
   it('fails the source when every feed fails, with the reason of each', async () => {
     const unreachable = searcherOf([{ domain: 'news.example.ua', url: 'http://127.0.0.1:1/rss/' }])
 
