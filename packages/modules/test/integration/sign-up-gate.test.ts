@@ -1,4 +1,5 @@
 import { createServerAdmission } from '../../src/accounts/infrastructure/create-server-admission.js'
+import { createUserLimits } from '../../src/plans/infrastructure/create-user-limits.js'
 import { PrismaSignUpSettings } from '../../src/accounts/infrastructure/prisma-sign-up-settings.js'
 import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
@@ -97,6 +98,11 @@ describe('the gate of the sign-up in the store', () => {
     expect(await admission.admit('ANN@example.com')).toEqual({ id: waiting?.id, approved: true })
     expect(await admission.admit('ann@example.com')).toEqual({ id: waiting?.id, approved: false })
     expect(await admission.admit('bob@example.com')).toEqual({ refusal: 'no-account' })
+    const limits = createUserLimits(database, { now: () => at })
+    expect(await limits.setOverride(waiting?.id ?? '', { runsPer24Hours: 24 })).toMatchObject({
+      ok: true,
+      value: { runsPer24Hours: 24 }
+    })
   })
 
   it('leaves the switches an admin has set, and lets nobody in by an email that two accounts have', async () => {
