@@ -27,18 +27,23 @@ export function requiredOf(controller: object, handler: object): readonly Permis
   return Array.isArray(named) ? (named as Permission[]) : []
 }
 
-/** Whether a route is under the admin area, by the paths of its controller and its handler. */
+const pathsOf = (target: object): readonly string[] => {
+  const path: unknown = Reflect.getMetadata(PATH_METADATA, target)
+  const paths = (Array.isArray(path) ? path : [path]).filter((each): each is string => typeof each === 'string')
+  return paths.length > 0 ? paths : ['']
+}
+
+/**
+ * Whether a route is under the admin area: any of the paths its controller and its handler join into starts with it. Routes are not
+ * mounted by `RouterModule` in this API; a module mounted under `admin` that way would not be seen here.
+ */
 export function isAdminRoute(controller: object, handler: object): boolean {
-  const paths = [controller, handler].flatMap((target): unknown[] => {
-    const path: unknown = Reflect.getMetadata(PATH_METADATA, target)
-    return Array.isArray(path) ? path : [path]
-  })
-  const [first = ''] = paths
-    .filter((path): path is string => typeof path === 'string')
-    .join('/')
-    .split('/')
-    .filter((segment) => segment.length > 0)
-  return first.toLowerCase() === ADMIN_PATH
+  return pathsOf(controller).some((base) =>
+    pathsOf(handler).some((path) => {
+      const [first = ''] = `${base}/${path}`.split('/').filter((segment) => segment.length > 0)
+      return first.toLowerCase() === ADMIN_PATH
+    })
+  )
 }
 
 const missing = (): ForbiddenException =>

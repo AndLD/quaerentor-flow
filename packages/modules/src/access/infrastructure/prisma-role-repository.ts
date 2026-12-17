@@ -1,3 +1,4 @@
+import { PERMISSIONS, type Permission } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import {
   type RoleDraft,
@@ -6,7 +7,7 @@ import {
   type RoleWriteFailure
 } from '../application/role-repository.js'
 import { type AccessRole as Role, isPermission } from '../application/permissions.js'
-import type { Admin } from '../domain/role.js'
+import { type Admin, holdsAll } from '../domain/role.js'
 
 interface RoleRow {
   readonly id: string
@@ -58,12 +59,21 @@ const adminOf = ({ id, email, name, roles }: UserRow): Admin => ({
 const isNameTaken = (error: unknown): boolean =>
   typeof error === 'object' && error !== null && (error as { code?: unknown }).code === 'P2002'
 
-/** Whether the store found no row to change (Prisma's code). */
-const isMissing = (error: unknown): boolean =>
-  typeof error === 'object' && error !== null && (error as { code?: unknown }).code === 'P2025'
+/** Ends the transaction of a refused write, which rolls it back. */
+class Refused extends Error {
+  constructor(readonly failure: RoleWriteFailure) {
+    super(failure)
+  }
+}
 
-/** Ends the transaction of a revoke that took a role from its last holder, which rolls it back. */
-class LastHolder extends Error {}
+/** The client of a transaction of the store. */
+type Transaction = Parameters<Parameters<Database['$transaction']>[0]>[0]
+
+/** The role as its locked row has it. */
+interface LockedRole {
+  readonly built_in: boolean
+  readonly permissions: string[]
+}
 
 export class PrismaRoleRepository implements RoleRepository {
   constructor(private readonly database: Database) {}
@@ -104,26 +114,35 @@ export class PrismaRoleRepository implements RoleRepository {
     }
   }
 
-  async update(id: string, { name, permissions }: RoleDraft): Promise<Role | RoleWriteFailure> {
-    try {
-      return roleOf(
-        await this.database.role.update({
-          // The built-in role is never written, whoever asks
-          where: { id, builtIn: false },
-          data: { name, permissions: [...permissions] },
-          select: ROLE_FIELDS
-        })
-      )
-    } catch (error) {
-      if (isNameTaken(error)) return ROLE_WRITE_FAILURE.NameTaken
-      if (isMissing(error)) return ROLE_WRITE_FAILURE.NotFound
-      throw error
-    }
+  async update(
+    id: string,
+    { name, permissions }: RoleDraft,
+    within: readonly Permission[]
+  ): Promise<Role | RoleWriteFailure> {
+    return this.locked(id, within, async (transaction, role) => {
+      // The built-in role is never written, whoever asks
+      if (role.built_in) throw new Refused(ROLE_WRITE_FAILURE.NotFound)
+      try {
+        return roleOf(
+          await transaction.role.update({
+            where: { id },
+            data: { name, permissions: [...permissions] },
+            select: ROLE_FIELDS
+          })
+        )
+      } catch (error) {
+        if (isNameTaken(error)) throw new Refused(ROLE_WRITE_FAILURE.NameTaken)
+        throw error
+      }
+    })
   }
 
-  async delete(id: string): Promise<boolean> {
-    const { count } = await this.database.role.deleteMany({ where: { id, builtIn: false } })
-    return count === 1
+  async delete(id: string, within: readonly Permission[]): Promise<true | RoleWriteFailure> {
+    return this.locked(id, within, async (transaction, role) => {
+      if (role.built_in) throw new Refused(ROLE_WRITE_FAILURE.NotFound)
+      await transaction.role.delete({ where: { id } })
+      return true as const
+    })
   }
 
   async admins(): Promise<readonly Admin[]> {
@@ -149,27 +168,62 @@ export class PrismaRoleRepository implements RoleRepository {
     return rows.map(adminOf)
   }
 
-  async grant(userId: string, roleId: string, by: string | null, at: Date): Promise<void> {
-    await this.database.userRole.upsert({
-      where: { userId_roleId: { userId, roleId } },
-      create: { userId, roleId, grantedBy: by, grantedAt: at },
-      update: {}
+  async grant(
+    userId: string,
+    roleId: string,
+    by: string,
+    at: Date,
+    within: readonly Permission[]
+  ): Promise<true | RoleWriteFailure> {
+    return this.locked(roleId, within, async (transaction) => {
+      await transaction.userRole.upsert({
+        where: { userId_roleId: { userId, roleId } },
+        create: { userId, roleId, grantedBy: by, grantedAt: at },
+        update: {}
+      })
+      return true as const
     })
   }
 
-  async revoke(userId: string, roleId: string, keepOne: boolean): Promise<boolean> {
+  async grantFirst(userId: string, roleId: string, at: Date): Promise<boolean> {
+    const done = await this.locked(roleId, PERMISSIONS, async (transaction) => {
+      if ((await transaction.userRole.count({ where: { roleId } })) > 0) throw new Refused(ROLE_WRITE_FAILURE.NotHeld)
+      await transaction.userRole.create({ data: { userId, roleId, grantedBy: null, grantedAt: at } })
+      return true as const
+    })
+    return done === true
+  }
+
+  async revoke(userId: string, roleId: string, within: readonly Permission[]): Promise<true | RoleWriteFailure> {
+    return this.locked(roleId, within, async (transaction, role) => {
+      const { count } = await transaction.userRole.deleteMany({ where: { userId, roleId } })
+      // Taken from its last holder: undone with the transaction
+      if (role.built_in && count > 0 && (await transaction.userRole.count({ where: { roleId } })) === 0) {
+        throw new Refused(ROLE_WRITE_FAILURE.LastHolder)
+      }
+      return true as const
+    })
+  }
+
+  /**
+   * Does a write of a role in one transaction that locks the role first, so that the check of the admin's permissions and the write see
+   * the same role: refused when the role is gone, or gives a permission that `within` lacks by then.
+   */
+  private async locked<Value>(
+    roleId: string,
+    within: readonly Permission[],
+    write: (transaction: Transaction, role: LockedRole) => Promise<Value>
+  ): Promise<Value | RoleWriteFailure> {
     return this.database
       .$transaction(async (transaction) => {
-        await transaction.$queryRaw`select id from roles where id = ${roleId}::uuid for update`
-        const { count } = await transaction.userRole.deleteMany({ where: { userId, roleId } })
-        // Taken from its last holder: undone with the transaction
-        if (keepOne && count > 0 && (await transaction.userRole.count({ where: { roleId } })) === 0) {
-          throw new LastHolder()
-        }
-        return true
+        const [role] = await transaction.$queryRaw<LockedRole[]>`
+          select built_in, permissions from roles where id = ${roleId}::uuid for update`
+        if (role === undefined) throw new Refused(ROLE_WRITE_FAILURE.NotFound)
+        if (!holdsAll(within, role.permissions.filter(isPermission))) throw new Refused(ROLE_WRITE_FAILURE.NotHeld)
+        return write(transaction, role)
       })
       .catch((error: unknown) => {
-        if (error instanceof LastHolder) return false
+        if (error instanceof Refused) return error.failure
         throw error
       })
   }

@@ -57,29 +57,40 @@ describe('the roles in the store', () => {
     expect(await roles.create(randomUUID(), { name: 'support', permissions: [] }, at)).toBe(
       ROLE_WRITE_FAILURE.NameTaken
     )
-    expect(await roles.update(made.id, { name: 'super-admin', permissions: [] })).toBe(ROLE_WRITE_FAILURE.NameTaken)
-    expect(await roles.update(randomUUID(), { name: 'x', permissions: [] })).toBe(ROLE_WRITE_FAILURE.NotFound)
-    expect(await roles.update(made.id, { name: 'helpers', permissions: [PERMISSION.BotsView] })).toMatchObject({
+    expect(await roles.update(made.id, { name: 'super-admin', permissions: [] }, PERMISSIONS)).toBe(
+      ROLE_WRITE_FAILURE.NameTaken
+    )
+    expect(await roles.update(made.id, { name: 'x', permissions: [] }, [PERMISSION.BotsView])).toBe(
+      ROLE_WRITE_FAILURE.NotHeld
+    )
+    expect(await roles.update(randomUUID(), { name: 'x', permissions: [] }, PERMISSIONS)).toBe(
+      ROLE_WRITE_FAILURE.NotFound
+    )
+    expect(
+      await roles.update(made.id, { name: 'helpers', permissions: [PERMISSION.BotsView] }, PERMISSIONS)
+    ).toMatchObject({
       name: 'helpers',
       permissions: [PERMISSION.BotsView]
     })
     expect((await roles.list()).map((role) => role.name)).toEqual(['super-admin', 'helpers'])
-    expect(await roles.delete(made.id)).toBe(true)
-    expect(await roles.delete(made.id)).toBe(false)
+    expect(await roles.delete(made.id, PERMISSIONS)).toBe(true)
+    expect(await roles.delete(made.id, PERMISSIONS)).toBe(ROLE_WRITE_FAILURE.NotFound)
   })
 
   it('never writes or deletes the super-admin role, whoever asks', async () => {
-    expect(await roles.update(SUPER_ADMIN_ROLE_ID, { name: 'mine', permissions: [] })).toBe(ROLE_WRITE_FAILURE.NotFound)
-    expect(await roles.delete(SUPER_ADMIN_ROLE_ID)).toBe(false)
+    expect(await roles.update(SUPER_ADMIN_ROLE_ID, { name: 'mine', permissions: [] }, PERMISSIONS)).toBe(
+      ROLE_WRITE_FAILURE.NotFound
+    )
+    expect(await roles.delete(SUPER_ADMIN_ROLE_ID, PERMISSIONS)).toBe(ROLE_WRITE_FAILURE.NotFound)
     expect((await roles.byId(SUPER_ADMIN_ROLE_ID))?.permissions).toEqual(PERMISSIONS)
   })
 
   it('gives roles once, reads them at each call, and takes them with the role or the user', async () => {
     const made = await roles.create(randomUUID(), { name: 'support', permissions: [PERMISSION.UsersView] }, at)
     if (typeof made === 'string') throw new Error(made)
-    await roles.grant(ann, made.id, bob, at)
-    await roles.grant(ann, made.id, bob, at)
-    await roles.grant(ann, SUPER_ADMIN_ROLE_ID, null, at)
+    await roles.grant(ann, made.id, bob, at, PERMISSIONS)
+    await roles.grant(ann, made.id, bob, at, PERMISSIONS)
+    await roles.grantFirst(ann, SUPER_ADMIN_ROLE_ID, at)
 
     expect((await roles.rolesOf(ann)).map((role) => role.name)).toEqual(['super-admin', 'support'])
     expect(await roles.admin(ann)).toEqual({
@@ -94,7 +105,7 @@ describe('the roles in the store', () => {
     expect((await roles.admins()).map((admin) => admin.id)).toEqual([ann])
     expect(await roles.admin(randomUUID())).toBeNull()
 
-    await roles.delete(made.id)
+    await roles.delete(made.id, PERMISSIONS)
     expect((await roles.rolesOf(ann)).map((role) => role.name)).toEqual(['super-admin'])
     await database.user.delete({ where: { id: ann } })
     expect((await roles.byId(SUPER_ADMIN_ROLE_ID))?.holders).toBe(0)
@@ -106,23 +117,38 @@ describe('the roles in the store', () => {
   })
 
   it('keeps the last holder of the super-admin role, even when two take it from each other at once', async () => {
-    await roles.grant(ann, SUPER_ADMIN_ROLE_ID, null, at)
-    await roles.grant(bob, SUPER_ADMIN_ROLE_ID, ann, at)
+    await roles.grantFirst(ann, SUPER_ADMIN_ROLE_ID, at)
+    await roles.grant(bob, SUPER_ADMIN_ROLE_ID, ann, at, PERMISSIONS)
 
     const both = await Promise.all([
-      roles.revoke(ann, SUPER_ADMIN_ROLE_ID, true),
-      roles.revoke(bob, SUPER_ADMIN_ROLE_ID, true)
+      roles.revoke(ann, SUPER_ADMIN_ROLE_ID, PERMISSIONS),
+      roles.revoke(bob, SUPER_ADMIN_ROLE_ID, PERMISSIONS)
+    ])
+
+    expect(both.sort()).toEqual([ROLE_WRITE_FAILURE.LastHolder, true].sort())
+    expect((await roles.byId(SUPER_ADMIN_ROLE_ID))?.holders).toBe(1)
+    // A role that need not keep one goes from its last holder, and taking one not held changes nothing
+    const made = await roles.create(randomUUID(), { name: 'support', permissions: [PERMISSION.UsersView] }, at)
+    if (typeof made === 'string') throw new Error(made)
+    await roles.grant(ann, made.id, bob, at, [PERMISSION.UsersView])
+    expect(await roles.revoke(ann, made.id, [])).toBe(ROLE_WRITE_FAILURE.NotHeld)
+    expect(await roles.revoke(ann, made.id, [PERMISSION.UsersView])).toBe(true)
+    expect(await roles.revoke(ann, made.id, [PERMISSION.UsersView])).toBe(true)
+    expect((await roles.byId(made.id))?.holders).toBe(0)
+  })
+
+  it('gives the first holder of a role once, even when two ask at once, and gives no role whose permissions are not held', async () => {
+    const both = await Promise.all([
+      roles.grantFirst(ann, SUPER_ADMIN_ROLE_ID, at),
+      roles.grantFirst(bob, SUPER_ADMIN_ROLE_ID, at)
     ])
 
     expect(both.filter(Boolean)).toHaveLength(1)
     expect((await roles.byId(SUPER_ADMIN_ROLE_ID))?.holders).toBe(1)
-    // A role that need not keep one goes from its last holder, and taking one not held changes nothing
-    const made = await roles.create(randomUUID(), { name: 'support', permissions: [] }, at)
-    if (typeof made === 'string') throw new Error(made)
-    await roles.grant(ann, made.id, null, at)
-    expect(await roles.revoke(ann, made.id, false)).toBe(true)
-    expect(await roles.revoke(ann, made.id, false)).toBe(true)
-    expect((await roles.byId(made.id))?.holders).toBe(0)
+    expect(await roles.grant(ann, SUPER_ADMIN_ROLE_ID, bob, at, [PERMISSION.UsersView])).toBe(
+      ROLE_WRITE_FAILURE.NotHeld
+    )
+    expect(await roles.grant(ann, randomUUID(), bob, at, PERMISSIONS)).toBe(ROLE_WRITE_FAILURE.NotFound)
   })
 
   it('gives nothing for a stored name the catalog no longer has', async () => {

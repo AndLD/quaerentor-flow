@@ -34,6 +34,18 @@ class Rooted {
   near(): void {}
 }
 
+@Controller(['x', 'admin'])
+class Aliased {
+  @Get()
+  list(): void {}
+}
+
+@Controller()
+class Several {
+  @Get(['list', 'admin/list'])
+  list(): void {}
+}
+
 @Controller('bots')
 class Bots {
   @Get()
@@ -84,6 +96,8 @@ describe('the guard of the permissions', () => {
     expect(isAdminRoute(Rooted, handler(Rooted, 'hidden'))).toBe(true)
     expect(isAdminRoute(Rooted, handler(Rooted, 'near'))).toBe(false)
     expect(isAdminRoute(Bots, handler(Bots, 'list'))).toBe(false)
+    expect(isAdminRoute(Aliased, handler(Aliased, 'list'))).toBe(true)
+    expect(isAdminRoute(Several, handler(Several, 'list'))).toBe(true)
   })
 
   it('refuses a route of the admin area that names no permission, to anyone', async () => {

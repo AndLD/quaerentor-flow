@@ -76,7 +76,7 @@ export async function runOperatorCommand(
     // The answer names the account by its id only: what the command prints may end in a log
     const made = await access.firstSuperAdmin(command.email)
     if (!made.ok) throw new Error(SUPER_ADMIN_REFUSED[made.error])
-    return `Account ${made.value.id} is the super-admin. It opens the admin area once it signs in with multi-factor sign-in.`
+    return `Account ${made.value.id} is the super-admin.`
   }
   if (command.name === OPERATOR_COMMAND.StartWaitingList) {
     return (await admission.startWithWaitingList())

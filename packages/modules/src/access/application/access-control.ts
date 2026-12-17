@@ -2,7 +2,7 @@ import { PERMISSIONS, type Permission } from '@quaerentor/contracts'
 import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
 import { type Admin, holdsAll, SUPER_ADMIN_ROLE_ID } from '../domain/role.js'
 import { type AccessRole as Role, permissionsOf } from './permissions.js'
-import { type RoleDraft, type RoleRepository, ROLE_WRITE_FAILURE } from './role-repository.js'
+import { type RoleDraft, type RoleRepository, ROLE_WRITE_FAILURE, type RoleWriteFailure } from './role-repository.js'
 
 export const ACCESS_CONTROL = Symbol('AccessControl')
 
@@ -31,6 +31,15 @@ export const FIRST_SUPER_ADMIN_REFUSAL = {
 } as const
 
 export type FirstSuperAdminRefusal = (typeof FIRST_SUPER_ADMIN_REFUSAL)[keyof typeof FIRST_SUPER_ADMIN_REFUSAL]
+
+const REFUSAL_OF_WRITE: Readonly<Record<RoleWriteFailure, AccessRefusal>> = {
+  [ROLE_WRITE_FAILURE.NotFound]: ACCESS_REFUSAL.NotFound,
+  [ROLE_WRITE_FAILURE.NameTaken]: ACCESS_REFUSAL.NameTaken,
+  [ROLE_WRITE_FAILURE.NotHeld]: ACCESS_REFUSAL.NotHeld,
+  [ROLE_WRITE_FAILURE.LastHolder]: ACCESS_REFUSAL.LastSuperAdmin
+}
+
+const refusalOf = (failure: RoleWriteFailure): AccessRefusal => REFUSAL_OF_WRITE[failure]
 
 /** What is told of every change of the roles until the audit log keeps it (task 13.8): ids only, never an email. */
 export interface AccessLog {
@@ -83,9 +92,8 @@ export class AccessControl {
   async updateRole(actorId: string, roleId: string, draft: RoleDraft): Promise<Result<Role, AccessRefusal>> {
     const checked = await this.changeable(actorId, roleId, draft.permissions)
     if (!checked.ok) return checked
-    const changed = await this.roles.update(roleId, draft)
-    if (changed === ROLE_WRITE_FAILURE.NotFound) return failed(ACCESS_REFUSAL.NotFound)
-    if (changed === ROLE_WRITE_FAILURE.NameTaken) return failed(ACCESS_REFUSAL.NameTaken)
+    const changed = await this.roles.update(roleId, draft, checked.value)
+    if (typeof changed === 'string') return failed(refusalOf(changed))
     this.log.log(`Role ${roleId} changed by ${actorId}`)
     return succeeded(changed)
   }
@@ -93,7 +101,8 @@ export class AccessControl {
   async deleteRole(actorId: string, roleId: string): Promise<Result<true, AccessRefusal>> {
     const checked = await this.changeable(actorId, roleId, [])
     if (!checked.ok) return checked
-    if (!(await this.roles.delete(roleId))) return failed(ACCESS_REFUSAL.NotFound)
+    const deleted = await this.roles.delete(roleId, checked.value)
+    if (deleted !== true) return failed(refusalOf(deleted))
     this.log.log(`Role ${roleId} deleted by ${actorId}`)
     return succeeded(true)
   }
@@ -109,48 +118,48 @@ export class AccessControl {
   }
 
   async grant(actorId: string, userId: string, roleId: string): Promise<Result<Admin, AccessRefusal>> {
-    const role = await this.roles.byId(roleId)
-    if (role === null || (await this.roles.admin(userId)) === null) return failed(ACCESS_REFUSAL.NotFound)
-    if (!holdsAll(await this.permissionsOf(actorId), role.permissions)) return failed(ACCESS_REFUSAL.NotHeld)
-    await this.roles.grant(userId, roleId, actorId, this.clock.now())
+    if ((await this.roles.admin(userId)) === null) return failed(ACCESS_REFUSAL.NotFound)
+    const granted = await this.roles.grant(userId, roleId, actorId, this.clock.now(), await this.permissionsOf(actorId))
+    if (granted !== true) return failed(refusalOf(granted))
     this.log.log(`Role ${roleId} given to ${userId} by ${actorId}`)
     return this.adminNow(userId)
   }
 
   async revoke(actorId: string, userId: string, roleId: string): Promise<Result<Admin, AccessRefusal>> {
-    const role = await this.roles.byId(roleId)
-    if (role === null || (await this.roles.admin(userId)) === null) return failed(ACCESS_REFUSAL.NotFound)
-    if (!holdsAll(await this.permissionsOf(actorId), role.permissions)) return failed(ACCESS_REFUSAL.NotHeld)
-    if (!(await this.roles.revoke(userId, roleId, role.builtIn))) return failed(ACCESS_REFUSAL.LastSuperAdmin)
+    if ((await this.roles.admin(userId)) === null) return failed(ACCESS_REFUSAL.NotFound)
+    const revoked = await this.roles.revoke(userId, roleId, await this.permissionsOf(actorId))
+    if (revoked !== true) return failed(refusalOf(revoked))
     this.log.log(`Role ${roleId} taken from ${userId} by ${actorId}`)
     return this.adminNow(userId)
   }
 
   /** Gives the super-admin role to the one user of an email, when no one holds it yet (the server's command, record 0005). */
   async firstSuperAdmin(email: string): Promise<Result<Admin, FirstSuperAdminRefusal>> {
-    const role = await this.roles.byId(SUPER_ADMIN_ROLE_ID)
-    if (role === null || role.holders > 0) return failed(FIRST_SUPER_ADMIN_REFUSAL.Exists)
     const users = await this.roles.usersOf(email)
     const [user] = users
     if (user === undefined) return failed(FIRST_SUPER_ADMIN_REFUSAL.NoUser)
     if (users.length > 1) return failed(FIRST_SUPER_ADMIN_REFUSAL.Several)
-    await this.roles.grant(user.id, SUPER_ADMIN_ROLE_ID, null, this.clock.now())
+    if (!(await this.roles.grantFirst(user.id, SUPER_ADMIN_ROLE_ID, this.clock.now()))) {
+      return failed(FIRST_SUPER_ADMIN_REFUSAL.Exists)
+    }
     this.log.log(`The first super-admin is ${user.id}`)
-    return succeeded({ ...user, roles: [...user.roles, { id: role.id, name: role.name }] })
+    const made = await this.roles.admin(user.id)
+    return succeeded(made ?? user)
   }
 
-  /** A role the admin may change: not the super-admin, and every permission it gives before and after held by the admin. */
+  /** A role the admin may change: not the super-admin, and every permission it gives after held by the admin; answers what they hold. */
   private async changeable(
     actorId: string,
     roleId: string,
     after: readonly Permission[]
-  ): Promise<Result<Role, AccessRefusal>> {
+  ): Promise<Result<readonly Permission[], AccessRefusal>> {
     const role = await this.roles.byId(roleId)
     if (role === null) return failed(ACCESS_REFUSAL.NotFound)
     if (role.builtIn) return failed(ACCESS_REFUSAL.BuiltIn)
     const held = await this.permissionsOf(actorId)
-    if (!holdsAll(held, role.permissions) || !holdsAll(held, after)) return failed(ACCESS_REFUSAL.NotHeld)
-    return succeeded(role)
+    // The role as it is now is checked again by the store, under its lock
+    if (!holdsAll(held, after)) return failed(ACCESS_REFUSAL.NotHeld)
+    return succeeded(held)
   }
 
   private async adminNow(userId: string): Promise<Result<Admin, AccessRefusal>> {

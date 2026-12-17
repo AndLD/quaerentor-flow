@@ -59,9 +59,22 @@ class MemoryRoles implements RoleRepository {
     return this.byId(id) as Promise<AccessRole>
   }
 
-  update(id: string, { name, permissions }: RoleDraft): Promise<AccessRole | RoleWriteFailure> {
+  /** The store's check under its lock: the role as it is now, within what the admin holds. */
+  private refusal(id: string, within: readonly Permission[]): RoleWriteFailure | null {
     const stored = this.roles.get(id)
-    if (stored === undefined || stored.builtIn) return Promise.resolve(ROLE_WRITE_FAILURE.NotFound)
+    if (stored === undefined) return ROLE_WRITE_FAILURE.NotFound
+    return holdsAll(within, stored.permissions) ? null : ROLE_WRITE_FAILURE.NotHeld
+  }
+
+  update(
+    id: string,
+    { name, permissions }: RoleDraft,
+    within: readonly Permission[]
+  ): Promise<AccessRole | RoleWriteFailure> {
+    const refused = this.refusal(id, within)
+    if (refused !== null) return Promise.resolve(refused)
+    const stored = this.roles.get(id) as StoredRole
+    if (stored.builtIn) return Promise.resolve(ROLE_WRITE_FAILURE.NotFound)
     if ([...this.roles.values()].some((role) => role.name === name && role.id !== id)) {
       return Promise.resolve(ROLE_WRITE_FAILURE.NameTaken)
     }
@@ -69,8 +82,10 @@ class MemoryRoles implements RoleRepository {
     return this.byId(id) as Promise<AccessRole>
   }
 
-  delete(id: string): Promise<boolean> {
-    if (this.roles.get(id)?.builtIn !== false) return Promise.resolve(false)
+  delete(id: string, within: readonly Permission[]): Promise<true | RoleWriteFailure> {
+    const refused = this.refusal(id, within)
+    if (refused !== null) return Promise.resolve(refused)
+    if (this.roles.get(id)?.builtIn === true) return Promise.resolve(ROLE_WRITE_FAILURE.NotFound)
     this.roles.delete(id)
     for (const key of this.held) if (key.endsWith(`/${id}`)) this.held.delete(key)
     return Promise.resolve(true)
@@ -100,14 +115,33 @@ class MemoryRoles implements RoleRepository {
     )
   }
 
-  grant(userId: string, roleId: string): Promise<void> {
+  grant(
+    userId: string,
+    roleId: string,
+    _by: string,
+    _at: Date,
+    within: readonly Permission[]
+  ): Promise<true | RoleWriteFailure> {
+    const refused = this.refusal(roleId, within)
+    if (refused !== null) return Promise.resolve(refused)
     this.held.add(`${userId}/${roleId}`)
-    return Promise.resolve()
+    return Promise.resolve(true)
   }
 
-  revoke(userId: string, roleId: string, keepOne: boolean): Promise<boolean> {
+  grantFirst(userId: string, roleId: string): Promise<boolean> {
+    if (!this.roles.has(roleId) || [...this.held].some((key) => key.endsWith(`/${roleId}`)))
+      return Promise.resolve(false)
+    this.held.add(`${userId}/${roleId}`)
+    return Promise.resolve(true)
+  }
+
+  revoke(userId: string, roleId: string, within: readonly Permission[]): Promise<true | RoleWriteFailure> {
+    const refused = this.refusal(roleId, within)
+    if (refused !== null) return Promise.resolve(refused)
     const holders = [...this.held].filter((key) => key.endsWith(`/${roleId}`))
-    if (keepOne && holders.length === 1 && holders[0] === `${userId}/${roleId}`) return Promise.resolve(false)
+    if (this.roles.get(roleId)?.builtIn === true && holders.length === 1 && holders[0] === `${userId}/${roleId}`) {
+      return Promise.resolve(ROLE_WRITE_FAILURE.LastHolder)
+    }
     this.held.delete(`${userId}/${roleId}`)
     return Promise.resolve(true)
   }
@@ -156,7 +190,7 @@ describe('the permissions', () => {
 describe('the access control', () => {
   it('gives a user what any of their roles allows, and takes at once only what no other role gives', async () => {
     const { roles, access: control } = setUp()
-    await roles.grant('owner', SUPER_ADMIN_ROLE_ID)
+    await roles.grantFirst('owner', SUPER_ADMIN_ROLE_ID)
     const first = await control.createRole('owner', support)
     const second = await control.createRole('owner', { name: 'viewer', permissions: [PERMISSION.UsersView] })
     if (!first.ok || !second.ok) throw new Error('not made')
@@ -172,7 +206,7 @@ describe('the access control', () => {
 
   it('lets nobody make, change, give or take a role with a permission they do not hold', async () => {
     const { roles, access: control } = setUp()
-    await roles.grant('owner', SUPER_ADMIN_ROLE_ID)
+    await roles.grantFirst('owner', SUPER_ADMIN_ROLE_ID)
     const made = await control.createRole('owner', access)
     if (!made.ok) throw new Error('not made')
     await control.grant('owner', 'ann', made.value.id)
@@ -208,9 +242,35 @@ describe('the access control', () => {
     expect(given.ok && given.value.roles.map((role) => role.name)).toEqual(['access'])
   })
 
+  it('checks the role as the store has it at the write, not as it was read before', async () => {
+    const { roles, access: control } = setUp()
+    await roles.grantFirst('owner', SUPER_ADMIN_ROLE_ID)
+    const keepers = await control.createRole('owner', access)
+    const target = await control.createRole('owner', { name: 'target', permissions: [PERMISSION.UsersView] })
+    if (!keepers.ok || !target.ok) throw new Error('not made')
+    await control.grant('owner', 'ann', keepers.value.id)
+    // Meanwhile the role gains a permission Ann does not hold
+    const byId = roles.byId.bind(roles)
+    roles.byId = async (id) => {
+      const read = await byId(id)
+      roles.roles.set(target.value.id, {
+        ...(roles.roles.get(target.value.id) as StoredRole),
+        permissions: [PERMISSION.BotsManage]
+      })
+      return read
+    }
+
+    expect(await control.updateRole('ann', target.value.id, { name: 'target', permissions: [] })).toEqual({
+      ok: false,
+      error: ACCESS_REFUSAL.NotHeld
+    })
+    expect(await control.grant('ann', 'ann', target.value.id)).toEqual({ ok: false, error: ACCESS_REFUSAL.NotHeld })
+    expect(await control.deleteRole('ann', target.value.id)).toEqual({ ok: false, error: ACCESS_REFUSAL.NotHeld })
+  })
+
   it('never changes or deletes the super-admin role, and keeps its last holder', async () => {
     const { roles, access: control, told } = setUp()
-    await roles.grant('owner', SUPER_ADMIN_ROLE_ID)
+    await roles.grantFirst('owner', SUPER_ADMIN_ROLE_ID)
 
     expect(await control.updateRole('owner', SUPER_ADMIN_ROLE_ID, { name: 'x', permissions: [] })).toEqual({
       ok: false,
@@ -231,7 +291,7 @@ describe('the access control', () => {
 
   it('answers a missing role or user, a name taken and a role deleted', async () => {
     const { roles, access: control } = setUp()
-    await roles.grant('owner', SUPER_ADMIN_ROLE_ID)
+    await roles.grantFirst('owner', SUPER_ADMIN_ROLE_ID)
     const made = await control.createRole('owner', support)
     if (!made.ok) throw new Error('not made')
 
