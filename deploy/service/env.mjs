@@ -10,8 +10,17 @@ import { parseEnvFile } from '../sync-github-env.mjs'
 
 const EXAMPLE = fileURLToPath(new URL('./.env.example', import.meta.url))
 
+// The address of the pool's own pages: https:// and a host name, no path, port or trailing slash
+const POOL_ADDRESS = /^https:\/\/(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/
+
 /** The names that may be left out: each has a default in the code, or turns something off. */
-export const OPTIONAL = Object.freeze(['CERTIFICATE_TRIAL', 'GEMINI_MODEL', 'GEMINI_FALLBACK_MODEL', 'LOG_LEVEL'])
+export const OPTIONAL = Object.freeze([
+  'CERTIFICATE_TRIAL',
+  'COGNITO_DOMAIN',
+  'GEMINI_MODEL',
+  'GEMINI_FALLBACK_MODEL',
+  'LOG_LEVEL'
+])
 
 // A name the site is reached by: no scheme, path or port, which the Caddyfile and the guides add themselves
 const HOST_NAME = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/
@@ -24,11 +33,14 @@ export function serviceValues(exampleText, env) {
   const unfit = names.filter((name) => /[\r\n']/.test(env[name] ?? ''))
   if (unfit.length > 0) throw new Error(`the value of ${unfit.join(', ')} has a quote or more than one line`)
   if (!HOST_NAME.test(env.SITE_DOMAIN ?? '')) throw new Error('SITE_DOMAIN is a domain name, such as example.com')
+  if (env.COGNITO_DOMAIN && !POOL_ADDRESS.test(env.COGNITO_DOMAIN))
+    throw new Error("COGNITO_DOMAIN is the pool's address: https:// and a host name")
   if (env.CERTIFICATE_TRIAL && env.CERTIFICATE_TRIAL !== 'on') throw new Error('CERTIFICATE_TRIAL is on or not set')
-  return names
-    .filter((name) => env[name])
-    .map((name) => `${name}=${env[name]}\n`)
-    .join('')
+  const values = names.filter((name) => env[name]).map((name) => `${name}=${env[name]}\n`)
+  // With the pool's address the API turns the sign-in with Google on, and needs the site's own address, which the pool sends it back to:
+  // derived from the domain, so that no second value can disagree with it
+  if (env.COGNITO_DOMAIN) values.push(`SITE_URL=https://${env.SITE_DOMAIN}\n`)
+  return values.join('')
 }
 
 function main() {

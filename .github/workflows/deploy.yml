@@ -231,6 +231,7 @@ jobs:
           COGNITO_USER_POOL_ID: ${{ secrets.COGNITO_USER_POOL_ID }}
           COGNITO_CLIENT_ID: ${{ secrets.COGNITO_CLIENT_ID }}
           COGNITO_CLIENT_SECRET: ${{ secrets.COGNITO_CLIENT_SECRET }}
+          COGNITO_DOMAIN: ${{ vars.COGNITO_DOMAIN }}
           SESSIONS_KEY: ${{ secrets.SESSIONS_KEY }}
           FILES_ENDPOINT: ${{ secrets.FILES_ENDPOINT }}
           FILES_REGION: ${{ vars.FILES_REGION }}

@@ -281,3 +281,13 @@ The values go into the file of the service, which the deployment reads ([the gui
 
 The check of the pool is a sign-up on the deployed site: a code arrives from `no-reply@verificationemail.com` (Cognito's own sender, 50 emails a day; SES comes with 16.7). Record it in
 [the log of 16.2](../development-plan/phases/phase-16-service-hosting/16.2.log.md) with the date and no email address.
+
+**With Google on in production** (the client of step 7 made for the production pool, and its plan applied, which every later plan of this pool needs the Google variables for, or it removes Google again): the
+button shows when the deployment passes the pool's address. It is not secret, so it is a variable of the environment `production`, and the deployment adds `SITE_URL` itself (`https://` and `SITE_DOMAIN`):
+
+```bash
+(cd deploy/terraform/identity && echo "COGNITO_DOMAIN=$(terraform output -raw COGNITO_DOMAIN)" >> ../../service/.env.production)
+node deploy/sync-github-env.mjs production --file deploy/service/.env.production --example deploy/service/.env.example
+```
+
+Then deploy as in [the guide of the service](./service-deployment.md#5-deploy-check-roll-back). With the variable empty the API shows no Google button, and the service works as before.
