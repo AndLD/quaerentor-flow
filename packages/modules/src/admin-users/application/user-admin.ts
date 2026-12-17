@@ -1,5 +1,6 @@
 import {
   ADMIN_USERS_PAGE_SIZE,
+  BOT_STATE,
   type AdminUser,
   type AdminUserDetail,
   type AdminUserLimits,
@@ -10,6 +11,7 @@ import {
 } from '@quaerentor/contracts'
 import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
 import type { Sessions } from '../../accounts/index.js'
+import type { Bots } from '../../bots/index.js'
 import { LIMIT, type LimitName, type LimitOverride as Raised, type UserLimits } from '../../plans/index.js'
 import type { AdminUserRecord, UserAdminStore } from './user-admin-store.js'
 
@@ -60,6 +62,7 @@ export class UserAdmin {
     private readonly store: UserAdminStore,
     private readonly limits: UserLimits,
     private readonly sessions: Pick<Sessions, 'endAll'>,
+    private readonly bots: Pick<Bots, 'syncSchedule'>,
     private readonly clock: Clock
   ) {}
 
@@ -108,7 +111,11 @@ export class UserAdmin {
     }
     // Also for a user blocked already: an end that failed after the block is made good by a second block, and it ends nothing twice
     await this.sessions.endAll(userId)
-    return this.detailOf(userId)
+    const detail = await this.detailOf(userId)
+    // The store paused the bots; their schedules in the queue stop as a pause of their own stops them (I-66), and for a user blocked
+    // already they are made good here too
+    if (detail.ok) await this.stopSchedules(userId, detail.value)
+    return detail
   }
 
   /** Lets a blocked user in again; their bots stay paused (a pause with the reason `blocked`) for them to resume. */
@@ -124,6 +131,10 @@ export class UserAdmin {
     // The contract's schema has accepted every value, so only a user who is not there is refused
     if (!saved.ok) return failed(USER_ADMIN_REFUSAL.NotFound)
     return succeeded(await this.limitsOf(userId))
+  }
+
+  private async stopSchedules(userId: string, { bots }: AdminUserDetail): Promise<void> {
+    for (const { id, state } of bots) if (state === BOT_STATE.Paused) await this.bots.syncSchedule(userId, id)
   }
 
   private async detailOf(userId: string): Promise<Result<AdminUserDetail, UserAdminRefusal>> {

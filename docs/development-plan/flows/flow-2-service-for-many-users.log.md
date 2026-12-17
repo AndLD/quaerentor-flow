@@ -974,4 +974,4 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-17 19:02 — decision D2: the worker's two follow-ups
 - **Own pick (the recommendations were already seen in the app's note):** a blocked user's queued run may still publish once, a gap of the block itself: an issue first in step 13c, beside 13.4, which controls the bots; the Google sign-in of a blocked user has no notice yet, and production has no Google button until I-65: an issue of the queue, not in this flow. I-65 joins 13c, as the handoff of 15:10 said. Step 13c: 14 SP, 3.5% · **Decided by:** orchestrator (review later)
-- **Filed:** [I-66](../issues/I-66.md), [I-67](../issues/I-67.md)
+- **Filed:** [I-66](../issues/archived/I-66.md), [I-67](../issues/I-67.md)

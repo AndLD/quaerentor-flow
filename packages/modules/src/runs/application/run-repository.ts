@@ -1,4 +1,4 @@
-import type { RunStage, RunState, RunTrigger } from '@quaerentor/kernel'
+import type { RunStage, RunState, RunTrigger, SkipReason } from '@quaerentor/kernel'
 import type { StageRecord } from '../domain/run-flow.js'
 import type { TimeWindow } from '../domain/time-window.js'
 import type { CandidateRecord, JudgedCandidate, JudgedCandidateRecord, KeptHost } from './candidate-record.js'
@@ -38,8 +38,12 @@ export interface RunRepository {
       readonly at: Date
       /** The tries the stage must still have, so that of two workers that begin it at once only one does. */
       readonly attempts?: number
+      /** Why a run that never began its work ends skipped (a queued run of a blocked user's bot). */
+      readonly skipReason?: SkipReason
     }
   ): Promise<StoredRun | null>
+  /** Whether the user is blocked: none of their runs goes on. */
+  isBlocked(userId: string): Promise<boolean>
   /** The states of a bot's newest scheduled runs that started, newest first. */
   newestScheduledStates(botId: string, count: number): Promise<RunState[]>
   /** Replaces a run's candidates, in their order: a stage tried again records them once. */

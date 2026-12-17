@@ -178,6 +178,15 @@ export class Bots {
     await this.setState(null, botId, BOT_STATE.Paused, PAUSE_REASON.Failures)
   }
 
+  /**
+   * Mirrors one bot's schedule in the queue after its state was changed in the store by another module (the block of its user, I-66): a
+   * paused bot has none. Nothing when the user has no such bot.
+   */
+  async syncSchedule(userId: string, botId: string): Promise<void> {
+    const bot = UUID.test(botId) ? await this.repository.find(userId, botId) : null
+    if (bot !== null) await this.schedules.sync(bot.runnerGroup, botId, scheduleOf(bot))
+  }
+
   /** Mirrors every active bot's schedule in the queue: the API does it at its start. */
   async reconcileSchedules(): Promise<void> {
     await this.schedules.reconcile(await this.repository.activeSchedules())
