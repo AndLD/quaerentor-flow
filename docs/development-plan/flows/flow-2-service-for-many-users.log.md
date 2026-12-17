@@ -767,3 +767,34 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-17 01:01 — running
 - **Session:** the same orchestrator, seamless · **Steps:** 10 and on · **Usage:** 5-hour 90% (resets 2026-12-16T23:20:00Z) · weekly 75% (resets 2026-12-22T07:00:00Z); orchestrator context 36%
+
+### 2026-12-17 01:01 — step 10 started
+- **Executor:** session · **Worker:** local_4a202716-6a34-4317-a494-3dacd11a2bc5 · **Account:** account 1 · **Model:** Opus 5.5 at high effort · **Permissions:** auto · **Estimate:** 3 SP, 1.8%; cold start; a fresh worker. The gate says WAIT, so the worker waits for the reset of 2026-12-16T23:20:00Z before it begins; it makes nothing in a cloud
+- **Usage before:** 5-hour 90% (resets 2026-12-16T23:20:00Z) · weekly 75% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 01:50 — step 10 ended: partial
+- **Report:** the servers as code, their tests and the owner's guide merged (#324); nothing made in a cloud, so 16.1 stays 🟡 until the apply. In the same session an Opus review, its six findings fixed
+- **Usage after:** 5-hour 16% (resets 2026-12-17T04:20:00Z) · weekly 78% (resets 2026-12-22T07:00:00Z), with the orchestrator's talks in it: +3% of the week against 1.8%
+
+### 2026-12-17 01:50 — decision D2: the size of an environment's machine
+- **Options:** 1 OCPU and 6 GB for each environment; 2 and 12 for production until development exists
+- **Choice:** 1 and 6, the code's default: three times the need, and a larger one could look idle to Oracle and be taken back. The worker's recommendation was read before this pick, and is the same · **Decided by:** orchestrator
+
+### 2026-12-17 01:50 — decision D3: the machine while Oracle has no free Ampere (open)
+- **Read from the account by the orchestrator, nothing made:** the plan over the real state says 15 to add, 0 to change, 0 to destroy, the values the guide names; reserved addresses 6; Ampere limit 41 OCPU, none used, but the capacity report of Milan says out of capacity for 1 and for 2 OCPU, and for E4 and the micro shape; E5 and Standard3 are available. The account is a trial with credits of 250 EUR, from 2026-12-03 to 2027-01-01
+- **Options:** the seven of the log of 16.1; an eighth the worker did not know of: a paid E5 machine now, on the trial's credits, and a move to Ampere when there is room
+- **Orchestrator's pick:** the eighth, for tests on a real address now; it needs a small change of the code, which refuses paid shapes. The worker's recommendation (Pay As You Go, then retry) was read before the pick; it did not know of the trial
+- **Waits for:** the owner
+
+### 2026-12-17 01:50 — stop: waits for the owner
+- **Digest:** step 10 is code, merged and planned against the account; the apply and the machine are the owner's
+- **Next step:** the owner's choice of the machine and the confirmation of the apply, then step 10 again in its session
+
+### 2026-12-17 02:03 — decision D3: the machine while Oracle has no free Ampere (open, worked out with the owner)
+- **Proposed to the owner, not approved yet:** a paid E5 machine (`VM.Standard.E5.Flex`, 1 OCPU, 4 to 6 GB) now, and beside it `retry-capacity.mjs` on the owner's machine, which goes on asking for the free Ampere one of 1 OCPU and 6 GB
+- **Cost:** 28 to 31 USD a month by Oracle's public price list of 2026-12-17, about 15 USD until 2027-01-01, from the trial's credit; no card is needed for that. What is left of the credit was not read
+- **By 2027-01-01, the trial's end,** one of: the service moved to Ampere; Pay As You Go with a card; the site offline, the database dumped first. A paid machine is not expected to outlive the trial (Oracle's rules as the orchestrator knows them, not read again)
+- **The move to Ampere:** the service deployed there, the database copied, the address moved, the site checked, then the E5 machine removed; within days of getting it, since an idle free machine may be taken back
+- **What the code needs, if approved:** the E5 shape beside the Ampere one, the first as the only paid thing it lets through; a retry that works beside it and adds only the free machine, without touching the address; the budget's alarm, now at 1 USD, at an amount that the E5 machine does not reach by itself. The retry is stopped while the servers are changed
+- **Goes with step 11:** the images for `arm64` and `amd64`, which record 0006 has and the text of 16.3 does not name
+- **After the approval:** a dated note in record 0006 and the guide of the hosting, in the pull request of the code · **Waits for:** the owner
