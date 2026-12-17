@@ -891,3 +891,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-17 12:25 — step 13 started
 - **Executor:** session · **Worker:** local_bf1ae366-d8be-4323-b8cd-acfc64dc4391 · **Account:** account 1 · **Model:** Opus 5.5 at high effort · **Permissions:** auto · **Estimate:** 5 SP, 3%; cold start; a fresh worker
 - **Usage before:** 5-hour 10% (resets 2026-12-17T09:20:00Z) · weekly 88% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 12:37 — decision D0: the tag `0.2.0-dev.4` pushed
+- **Why:** Docker Desktop answers again, restarted by the worker that had started it; the pre-push gate passed, and the tag is on the host at 9bce2b08. Step 12 is ✅; step 11 stays 🟡 until the owner's sign-up and the photo
