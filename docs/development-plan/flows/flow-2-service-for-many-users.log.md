@@ -879,3 +879,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Digest:** done: steps 10, 11 and 12; production's servers, its pool, its database, the deployment of `0.2.0-dev.4` on `quaerentor.duckdns.org`. Decided alone: the cut (D1); the release branch admitted until `0.2.0` (D2); the deployment's check required with 16.4 (D2). Weekly 88%; step 13 (13.1, Opus, 5 SP) does not fit under 90%
 - **For the owner:** sign up on the site; the three limits of the server's SSH (asked, not answered); quit the hanging Docker Desktop so that the tag can be pushed; back up `deploy/service/.env.production`
 - **Next step:** after the reset of 2026-12-22T07:00:00Z: the tag pushed, 16.2 and 16.3 closed, then step 13 (`p13.txt`); the app starts a session only on a turn of the owner
+
+### 2026-12-17 11:34 — decision D3: the limits of SSH on production's server
+- **Choice:** `LoginGraceTime 20`, `PerSourceMaxStartups 3`, `MaxStartups 100:30:300`, on the server by hand and in `prepare.sh` by [I-63](../issues/I-63.md) · **Decided by:** owner ("Approve the SSH limits")
+- **Done:** the file checked by `sshd -t` and SSH reloaded over a connection held open; 10 of 10 connections of the owner's key and 5 of 5 of the deployment's got in after it, while the bots' connections were still closed (21 in 3 minutes)
