@@ -1,6 +1,7 @@
 import { PERMISSIONS, type Permission } from '@quaerentor/contracts'
 import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
-import { type Admin, holdsAll, permissionsOf, type Role, SUPER_ADMIN_ROLE_ID } from '../domain/role.js'
+import { type Admin, holdsAll, SUPER_ADMIN_ROLE_ID } from '../domain/role.js'
+import { type AccessRole as Role, permissionsOf } from './permissions.js'
 import { type RoleDraft, type RoleRepository, ROLE_WRITE_FAILURE } from './role-repository.js'
 
 export const ACCESS_CONTROL = Symbol('AccessControl')

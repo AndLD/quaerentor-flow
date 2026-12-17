@@ -1,5 +1,6 @@
 import type { Permission } from '@quaerentor/contracts'
-import type { Admin, Role } from '../domain/role.js'
+import type { Admin } from '../domain/role.js'
+import type { AccessRole as Role } from './permissions.js'
 
 /** A role as it is written: its name and its permissions. */
 export interface RoleDraft {

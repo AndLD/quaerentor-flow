@@ -1,5 +1,3 @@
-import { PERMISSIONS, type Permission } from '@quaerentor/contracts'
-
 /** The id of the super-admin role, which the migration of 13.1 makes (record 0005). */
 export const SUPER_ADMIN_ROLE_ID = '00000000-0000-4000-8000-000000000001'
 
@@ -9,9 +7,9 @@ export interface HeldRole {
   readonly name: string
 }
 
-/** A named set of permissions of the catalog; the super-admin role is built in and holds them all. */
-export interface Role extends HeldRole {
-  readonly permissions: readonly Permission[]
+/** A named set of permissions of the catalog, `Name` the names of the catalog; the super-admin role is built in and holds them all. */
+export interface Role<Name extends string = string> extends HeldRole {
+  readonly permissions: readonly Name[]
   readonly builtIn: boolean
   /** How many users hold it. */
   readonly holders: number
@@ -25,17 +23,6 @@ export interface Admin {
   readonly roles: readonly HeldRole[]
 }
 
-const CATALOG: ReadonlySet<string> = new Set(PERMISSIONS)
-
-/** Whether a stored name is a permission of the catalog: a name the catalog no longer has gives nothing. */
-export const isPermission = (name: string): name is Permission => CATALOG.has(name)
-
-/** Every permission that any of the roles gives, in the catalog's order. */
-export function permissionsOf(roles: readonly Pick<Role, 'permissions'>[]): readonly Permission[] {
-  const given = new Set(roles.flatMap((role) => role.permissions))
-  return PERMISSIONS.filter((permission) => given.has(permission))
-}
-
 /** Whether `held` covers every permission of `wanted`: nobody gives, takes or changes a permission they do not hold (record 0005). */
-export const holdsAll = (held: readonly Permission[], wanted: readonly Permission[]): boolean =>
+export const holdsAll = <Name extends string>(held: readonly Name[], wanted: readonly Name[]): boolean =>
   wanted.every((permission) => held.includes(permission))

@@ -5,7 +5,8 @@ import {
   ROLE_WRITE_FAILURE,
   type RoleWriteFailure
 } from '../application/role-repository.js'
-import { type Admin, isPermission, type Role } from '../domain/role.js'
+import { type AccessRole as Role, isPermission } from '../application/permissions.js'
+import type { Admin } from '../domain/role.js'
 
 interface RoleRow {
   readonly id: string

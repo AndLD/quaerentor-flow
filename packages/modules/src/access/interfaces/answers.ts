@@ -1,5 +1,6 @@
 import type { Admin as AdminAnswer, Role as RoleAnswer } from '@quaerentor/contracts'
-import type { Admin, Role } from '../domain/role.js'
+import type { AccessRole as Role } from '../application/permissions.js'
+import type { Admin } from '../domain/role.js'
 
 export const roleAnswer = ({ id, name, permissions, builtIn, holders }: Role): RoleAnswer => ({
   id,

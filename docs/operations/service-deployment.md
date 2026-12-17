@@ -125,6 +125,12 @@ On the server, over your own key, `~/quaerentor/deploy/service/server/service.sh
 ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/server/service.sh account admit <email> --runs-per-day 24 --fixed-items 5
 ```
 
+**Make the first super-admin** (record 0005, task 13.1): once, for the owner's account, after it has signed up and signed in once; the email is typed here and kept nowhere else. After that, only an admin gives roles, in the admin area:
+
+```bash
+ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/server/service.sh account first-super-admin <email>
+```
+
 After the first deployment: the check of section 1, a sign-up whose code arrives, and **a photo** saved in the cabinet's settings, shown after a reload, one object more in the bucket ([hosting guide](./hosting.md#3-the-check)).
 
 ## 6. The move to a second server
