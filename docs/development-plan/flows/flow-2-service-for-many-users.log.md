@@ -789,3 +789,12 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-17 01:50 — stop: waits for the owner
 - **Digest:** step 10 is code, merged and planned against the account; the apply and the machine are the owner's
 - **Next step:** the owner's choice of the machine and the confirmation of the apply, then step 10 again in its session
+
+### 2026-12-17 02:03 — decision D3: the machine while Oracle has no free Ampere (open, worked out with the owner)
+- **Proposed to the owner, not approved yet:** a paid E5 machine (`VM.Standard.E5.Flex`, 1 OCPU, 4 to 6 GB) now, and beside it `retry-capacity.mjs` on the owner's machine, which goes on asking for the free Ampere one of 1 OCPU and 6 GB
+- **Cost:** 28 to 31 USD a month by Oracle's public price list of 2026-12-17, about 15 USD until 2027-01-01, from the trial's credit; no card is needed for that. What is left of the credit was not read
+- **By 2027-01-01, the trial's end,** one of: the service moved to Ampere; Pay As You Go with a card; the site offline, the database dumped first. A paid machine is not expected to outlive the trial (Oracle's rules as the orchestrator knows them, not read again)
+- **The move to Ampere:** the service deployed there, the database copied, the address moved, the site checked, then the E5 machine removed; within days of getting it, since an idle free machine may be taken back
+- **What the code needs, if approved:** the E5 shape beside the Ampere one, the first as the only paid thing it lets through; a retry that works beside it and adds only the free machine, without touching the address; the budget's alarm, now at 1 USD, at an amount that the E5 machine does not reach by itself. The retry is stopped while the servers are changed
+- **Goes with step 11:** the images for `arm64` and `amd64`, which record 0006 has and the text of 16.3 does not name
+- **After the approval:** a dated note in record 0006 and the guide of the hosting, in the pull request of the code · **Waits for:** the owner
