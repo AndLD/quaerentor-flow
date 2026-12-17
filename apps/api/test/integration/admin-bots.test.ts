@@ -7,7 +7,10 @@ import {
   apiErrorSchema,
   PERMISSION,
   roleSchema,
+  clearRunAnswerSchema,
+  PUBLISHING_ACTION,
   runsQueue,
+  stageQueue,
   runDetailSchema,
   runListSchema,
   runSchema
@@ -15,6 +18,7 @@ import {
 import { ACCESS_CONTROL, type AccessControl } from '@quaerentor/modules/access'
 import type { Database } from '@quaerentor/modules/database'
 import { InMemoryJobQueue } from '@quaerentor/modules/queue'
+import { STAGE } from '@quaerentor/kernel'
 import { createApp } from '../../src/create-app.js'
 import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
 import { testServices } from '../support/services.js'
@@ -153,5 +157,57 @@ describe("the API's bots and runs of the admin area", () => {
     expect((await call(VIEWER, 'GET', `/admin/bots/${NONE}/runs`)).status).toBe(404)
     expect((await call(OWNER, 'POST', `/admin/bots/${NONE}/runs`)).status).toBe(404)
     expect(await database.run.count({ where: { botId } })).toBe(2)
+  })
+
+  it('shows what clearing a run takes, and begins it only when the same admin confirms, not while a run works', async () => {
+    const running = (await database.run.findFirstOrThrow({ where: { botId, state: 'queued' } })).id
+    const path = `/admin/bots/${botId}/runs/${running}/clear`
+    expect(code(await call(OWNER, 'POST', path, {}))).toBe('run_in_progress')
+    await database.run.updateMany({ where: { botId }, data: { state: 'published' } })
+    await database.runCandidate.create({
+      data: {
+        runId: running,
+        position: 0,
+        topicId: 'economy',
+        query: 'q',
+        title: 't',
+        link: 'https://a.example/1',
+        source: 'a.example',
+        summary: '',
+        publishedAt: new Date(),
+        foundBy: [],
+        fate: 'taken'
+      }
+    })
+    const jobs: unknown[] = []
+    await queue.consume(stageQueue(STAGE.Publishing), (job) => {
+      jobs.push(job.payload)
+      return Promise.resolve()
+    })
+
+    const shown = clearRunAnswerSchema.parse((await call(OWNER, 'POST', path, {})).body)
+    expect(shown).toMatchObject({
+      outcome: 'shown',
+      shown: {
+        runId: running,
+        state: 'published',
+        candidates: 1,
+        items: 0,
+        posts: [],
+        outlets: { goes: [], stays: [] }
+      }
+    })
+    // Another admin's confirmation is no confirmation, and the viewer has no permission to clear
+    expect(code(await call(VIEWER, 'POST', path, { confirm: true }))).toBe('permission_missing')
+    expect(await call(OWNER, 'POST', path, { confirm: 'yes' })).toMatchObject({ status: 400 })
+    await queue.runPending()
+    expect(jobs).toEqual([])
+
+    const confirmed = clearRunAnswerSchema.parse((await call(OWNER, 'POST', path, { confirm: true })).body)
+    expect(confirmed).toEqual({ outcome: 'queued', runId: running })
+    await queue.runPending()
+    expect(jobs).toEqual([{ runId: running, action: PUBLISHING_ACTION.Clear, clearedBy: OWNER.id }])
+    expect((await call(OWNER, 'POST', `/admin/bots/${botId}/runs/${NONE}/clear`, {})).status).toBe(404)
+    expect((await call(OWNER, 'POST', `/admin/bots/${NONE}/runs/${running}/clear`, {})).status).toBe(404)
   })
 })

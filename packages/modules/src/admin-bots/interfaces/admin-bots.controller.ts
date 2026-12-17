@@ -15,6 +15,9 @@ import {
 import {
   adminBotSearchSchema,
   API_ERROR_CODE,
+  type ClearRunAnswer,
+  type ClearRunRequest,
+  clearRunRequestSchema,
   type AdminBot,
   type AdminBotDetail,
   type AdminBotList,
@@ -26,10 +29,12 @@ import {
 } from '@quaerentor/contracts'
 import { z } from 'zod'
 import { Requires } from '../../access/index.js'
+import { CurrentUser, type User } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { runAnswerOf } from '../../runs/index.js'
 import { RUN_FAILURE, type RunFailure } from '../../runs/index.js'
 import { BOT_ADMIN, type BotAdmin } from '../application/bot-admin.js'
+import { CLEARING_REFUSAL } from '../application/run-clearing.js'
 
 const uuid = z.uuid()
 
@@ -105,6 +110,26 @@ export class AdminBotsController {
     return this.bots.runsOf(idOf(botId, 'bot')).then((runs) => {
       if (runs === null) throw new NotFoundException('No such bot')
       return { runs: runs.map(runAnswerOf) }
+    })
+  }
+
+  @Post(':botId/runs/:runId/clear')
+  @HttpCode(200)
+  @Requires(PERMISSION.RunsManage)
+  clear(
+    @CurrentUser() admin: User,
+    @Param('botId') botId: string,
+    @Param('runId') runId: string,
+    @Body(new ZodValidationPipe(clearRunRequestSchema)) body: ClearRunRequest
+  ): Answer<ClearRunAnswer> {
+    return this.bots.clear(admin.id, idOf(botId, 'bot'), idOf(runId, 'run'), body.confirm === true).then((result) => {
+      if ('answer' in result) return result.answer
+      if (result.refused === CLEARING_REFUSAL.Running)
+        throw new ConflictException({
+          code: API_ERROR_CODE.RunInProgress,
+          message: 'The bot is running a run: a run is cleared when none works'
+        })
+      throw new NotFoundException('No such run')
     })
   }
 

@@ -69,7 +69,14 @@ import {
   limitOverrideSchema,
   userSearchSchema
 } from './admin/users.js'
-import { adminBotDetailSchema, adminBotListSchema, adminBotSchema, adminBotSearchSchema } from './admin/bots.js'
+import {
+  adminBotDetailSchema,
+  adminBotListSchema,
+  adminBotSchema,
+  adminBotSearchSchema,
+  clearRunAnswerSchema,
+  clearRunRequestSchema
+} from './admin/bots.js'
 import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
 import { queuedSchema, runDetailSchema, runListSchema, runSchema } from './runs/run.js'
 
@@ -777,5 +784,14 @@ export const API_ROUTES = {
     operationId: 'getAdminBotRun',
     summary: 'A run with its breakdown, what it kept and its posts; runs.view; 404',
     response: runDetailSchema
+  },
+  clearAdminBotRun: {
+    method: 'post',
+    path: '/admin/bots/{botId}/runs/{runId}/clear',
+    operationId: 'clearAdminBotRun',
+    summary:
+      'Shows what clearing a run takes, and with `confirm` by the same admin within 10 minutes begins to clear it: its messages come down, then the run and all it left go; runs.manage; 404, 409 run_in_progress',
+    body: clearRunRequestSchema,
+    response: clearRunAnswerSchema
   }
 } as const satisfies Record<string, ApiRoute>

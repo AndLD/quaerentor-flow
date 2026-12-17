@@ -10,6 +10,7 @@ import { type BotOwner, type Bots } from '../../bots/index.js'
 import type { RunReport, RunReports } from '../../publishing/index.js'
 import { RUN_FAILURE, type RunFailure, type Runs, type StoredRun } from '../../runs/index.js'
 import type { AdminBotRecord, BotAdminStore } from './bot-admin-store.js'
+import { CLEARING_REFUSAL, type ClearingResult, type RunClearing } from './run-clearing.js'
 
 /** The token of `BotAdmin` among the providers. */
 export const BOT_ADMIN = Symbol('BotAdmin')
@@ -39,7 +40,8 @@ export class BotAdmin {
     private readonly store: BotAdminStore,
     private readonly bots: Bots,
     private readonly runs: Runs,
-    private readonly reports: RunReports
+    private readonly reports: RunReports,
+    private readonly clearing: RunClearing
   ) {}
 
   /** A page of the bots, the newest first, with the cursor of the next page when there is one. */
@@ -90,6 +92,14 @@ export class BotAdmin {
   async report(botId: string, runId: string): Promise<RunReport | null> {
     const record = await this.store.find(botId)
     return record === null ? null : this.reports.of(ownerOf(record), botId, runId)
+  }
+
+  /** Shows what clearing a run takes, or, asked again by the same admin within 10 minutes, begins to clear it. */
+  async clear(adminId: string, botId: string, runId: string, confirm: boolean): Promise<ClearingResult> {
+    const record = await this.store.find(botId)
+    return record === null
+      ? { refused: CLEARING_REFUSAL.NotFound }
+      : this.clearing.clear(adminId, ownerOf(record), botId, runId, confirm)
   }
 
   private async change(

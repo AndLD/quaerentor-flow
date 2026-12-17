@@ -6,10 +6,12 @@ import { BOT_ADMIN, BotAdmin } from '../../src/admin-bots/application/bot-admin.
 import type { AdminBotRecord, BotAdminStore } from '../../src/admin-bots/application/bot-admin-store.js'
 import { AdminBotsController } from '../../src/admin-bots/interfaces/admin-bots.controller.js'
 import type { Bots } from '../../src/bots/index.js'
+import type { RunClearing } from '../../src/admin-bots/application/run-clearing.js'
 import type { RunReports } from '../../src/publishing/index.js'
 import { RUN_FAILURE, type RunFailure, type Runs } from '../../src/runs/index.js'
 
 const at = new Date('2026-12-17T10:00:00Z')
+const ownerOf = (id: string): object => ({ id, language: 'en', timeZone: 'UTC' })
 const idOf = (n: number): string => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const recordOf = (n: number): AdminBotRecord => ({
   id: idOf(n),
@@ -89,7 +91,13 @@ function setUp(count = 3): { admin: BotAdmin; seen: string[]; controller: AdminB
           : null
       )
   } as unknown as RunReports
-  const admin = new BotAdmin(store, bots, runs, reports)
+  const clearing = {
+    clear: (...asked: unknown[]) => {
+      seen.push(`clear ${JSON.stringify(asked)}`)
+      return Promise.resolve({ refused: 'not-found' })
+    }
+  } as unknown as RunClearing
+  const admin = new BotAdmin(store, bots, runs, reports, clearing)
   return { admin, seen, controller: new AdminBotsController(admin) }
 }
 
@@ -156,6 +164,18 @@ describe('the bots of the admin area', () => {
     expect(await controller.report(idOf(1), idOf(7))).toMatchObject({ run: { id: idOf(7) }, topics: [], posts: [] })
   })
 
+  it('passes the clearing of a run to its service in the name of the admin, and answers a refusal with its HTTP error', async () => {
+    const { admin, seen, controller } = setUp()
+    const admin1 = { id: idOf(800) } as never
+
+    await expect(controller.clear(admin1, idOf(1), idOf(7), { confirm: true })).rejects.toMatchObject({ status: 404 })
+    await expect(controller.clear(admin1, idOf(99), idOf(7), {})).rejects.toMatchObject({ status: 404 })
+    expect(await admin.clear(idOf(800), idOf(99), idOf(7), false)).toEqual({ refused: 'not-found' })
+    expect(seen.filter((line) => line.startsWith('clear'))).toEqual([
+      `clear ${JSON.stringify([idOf(800), ownerOf(idOf(900)), idOf(1), idOf(7), true])}`
+    ])
+  })
+
   it('is made over the store by the provider of the module', () => {
     const providers = Reflect.getMetadata('providers', AdminBotsModule) as {
       provide: unknown
@@ -163,7 +183,7 @@ describe('the bots of the admin area', () => {
     }[]
     const provider = providers.find((each) => each.provide === BOT_ADMIN)
 
-    expect(provider?.useFactory?.({}, {}, {}, {})).toBeInstanceOf(BotAdmin)
+    expect(provider?.useFactory?.({}, {}, {}, {}, {}, {}, {})).toBeInstanceOf(BotAdmin)
   })
 
   it('names the permission of each route: view for the list, the page and the runs, manage for the actions', () => {
@@ -175,5 +195,6 @@ describe('the bots of the admin area', () => {
     for (const name of ['pause', 'resume', 'run'] as const) expect(permission(name)).toEqual([PERMISSION.BotsManage])
     expect(permission('runs')).toEqual([PERMISSION.RunsView])
     expect(permission('report')).toEqual([PERMISSION.RunsView])
+    expect(permission('clear')).toEqual([PERMISSION.RunsManage])
   })
 })

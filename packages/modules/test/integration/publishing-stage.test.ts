@@ -11,6 +11,7 @@ import { createDatabase, migrateDatabase, type Database } from '../../src/databa
 import { createLogger } from '../../src/logging/index.js'
 import { MessageNotSent } from '../../src/publishing/application/network-publisher.js'
 import { PublishingStage } from '../../src/publishing/application/publishing-stage.js'
+import { PrismaRunEraser } from '../../src/publishing/infrastructure/prisma-run-eraser.js'
 import { PrismaDeliveryRepository } from '../../src/publishing/infrastructure/prisma-delivery-repository.js'
 import { TelegramPublisher } from '../../src/publishing/infrastructure/telegram-publisher.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
@@ -108,7 +109,8 @@ describe('the publishing stage against the stub of Telegram', () => {
       new TelegramPublisher(telegram.url),
       queue,
       clock,
-      createLogger({ service: 'runner', level: 'silent' })
+      createLogger({ service: 'runner', level: 'silent' }),
+      new PrismaRunEraser(database)
     )
   })
 

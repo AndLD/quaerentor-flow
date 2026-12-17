@@ -12,6 +12,7 @@ import {
   type SendFailure
 } from '../../../src/publishing/application/network-publisher.js'
 import { Publications } from '../../../src/publishing/application/publications.js'
+import type { EraseOutcome, RunEraser } from '../../../src/publishing/application/run-eraser.js'
 import { PublishingStage } from '../../../src/publishing/application/publishing-stage.js'
 import { RunReports } from '../../../src/publishing/application/run-reports.js'
 import type { DeliveryMessage } from '../../../src/publishing/domain/delivery.js'
@@ -55,6 +56,8 @@ class FakeNetwork {
   readonly sent: { token: string; chat: string; message: DeliveryMessage }[] = []
   readonly deleted: number[] = []
   readonly failures: (SendFailure | null)[] = []
+  /** Whether the messages cannot be deleted. */
+  refusesDeleting = false
   private nextId = 1
 
   send(token: string, chat: string, message: DeliveryMessage): Promise<number> {
@@ -65,8 +68,27 @@ class FakeNetwork {
   }
 
   delete(_token: string, _chat: string, id: number): Promise<void> {
+    if (this.refusesDeleting) return Promise.reject(new MessageNotSent(SEND_FAILURE.Lasting, `refused with ${TOKEN}`))
     this.deleted.push(id)
     return Promise.resolve()
+  }
+}
+
+/** The store of what a run left, which deletes nothing but says what it was asked. */
+class FakeEraser implements RunEraser {
+  readonly erased: { runId: string; minKeptRuns: number }[] = []
+  outcome: EraseOutcome = {
+    erased: { posts: 1, deliveries: 1, fixedItems: 0, items: 2, candidates: 5, outlets: { removed: 1, kept: 0 } },
+    left: []
+  }
+
+  read(): Promise<null> {
+    return Promise.resolve(null)
+  }
+
+  erase(runId: string, minKeptRuns: number): Promise<EraseOutcome> {
+    this.erased.push({ runId, minKeptRuns })
+    return Promise.resolve(this.outcome)
   }
 }
 
@@ -130,6 +152,7 @@ interface SetUp {
   runId: string
   network: FakeNetwork
   deliveries: MemoryDeliveries
+  eraser: FakeEraser
   queue: RecordingQueue
   publications: Publications
   reports: RunReports
@@ -182,10 +205,22 @@ async function setUp(options: { token?: boolean; retentionDays?: number; second?
   const network = new FakeNetwork()
   const deliveries = new MemoryDeliveries()
   const secrets = new BotSecrets(tokens, new MemoryRequestSecrets(), new FakeCipher())
-  const stage = new PublishingStage(runs, bots, secrets, new Writings(posts), deliveries, network, queue, clock, log)
+  const eraser = new FakeEraser()
+  const stage = new PublishingStage(
+    runs,
+    bots,
+    secrets,
+    new Writings(posts),
+    deliveries,
+    network,
+    queue,
+    clock,
+    log,
+    eraser
+  )
   const publications = new Publications(runs, queue, clock)
   const reports = new RunReports(runs, bots, new Writings(posts), deliveries)
-  return { stage, runs, memory, runId, network, deliveries, queue, publications, reports }
+  return { stage, runs, memory, runId, network, deliveries, eraser, queue, publications, reports }
 }
 
 const stateOf = (memory: MemoryRuns, runId: string): string | undefined => memory.runs.get(runId)?.state
@@ -448,6 +483,70 @@ describe("a user's resend and take-down", () => {
       schedule: { cron: '0 * * * *', timeZone: 'UTC' },
       payload: { task: 'retention' }
     })
+  })
+})
+
+describe("an admin's clearing of a run", () => {
+  it('takes every message of the post down first, then lets the store delete the run, with the minimum of kept runs of its bot', async () => {
+    const { stage, runId, network, eraser } = await setUp({ second: true })
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Clear, false, { clearedBy: ANN.id })
+
+    expect(network.deleted).toEqual([1, 2, 3, 4])
+    expect(eraser.erased).toEqual([{ runId, minKeptRuns: ownerConfiguration.sources.outlets.minKeptRuns }])
+  })
+
+  it('counts a message already gone as deleted, and skips a post that was taken down', async () => {
+    const { stage, runId, network, eraser } = await setUp()
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    await stage.handle(runId, PUBLISHING_ACTION.TakeDown, false)
+    network.deleted.length = 0
+
+    await stage.handle(runId, PUBLISHING_ACTION.Clear, false)
+
+    expect(network.deleted).toEqual([])
+    expect(eraser.erased).toHaveLength(1)
+  })
+
+  it('leaves the store as it is when a message cannot be deleted, keeps the reason without the token, and works again when asked again', async () => {
+    const { stage, runId, network, eraser, deliveries } = await setUp()
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    network.refusesDeleting = true
+
+    await stage.handle(runId, PUBLISHING_ACTION.Clear, false)
+
+    expect(eraser.erased).toEqual([])
+    const [delivery] = [...deliveries.rows.values()]
+    expect(delivery?.error).toContain('could not be cleared')
+    expect(delivery?.error).not.toContain(TOKEN)
+    network.refusesDeleting = false
+    await stage.handle(runId, PUBLISHING_ACTION.Clear, false)
+    expect(eraser.erased).toHaveLength(1)
+  })
+
+  it('does not delete when the destination has no token, and does nothing for a run that is gone, one a run works beside or one refused', async () => {
+    const { stage, runId, eraser, deliveries } = await setUp({ token: false })
+    await deliveries.save({
+      runId,
+      destinationId: 'main',
+      botId: BOT_ID,
+      chat: '@c',
+      messages: [{ kind: 'text', body: 'b', id: 5 }],
+      state: 'delivered'
+    })
+
+    await stage.handle(runId, PUBLISHING_ACTION.Clear, false)
+    expect(eraser.erased).toEqual([])
+
+    const second = await setUp()
+    await second.stage.handle(second.runId, PUBLISHING_ACTION.Publish, false)
+    second.eraser.outcome = { refused: 'running' }
+    await second.stage.handle(second.runId, PUBLISHING_ACTION.Clear, false)
+    expect(second.eraser.erased).toHaveLength(1)
+
+    await second.stage.handle('00000000-0000-4000-8000-0000000000ff', PUBLISHING_ACTION.Clear, false)
+    expect(second.eraser.erased).toHaveLength(1)
   })
 })
 
