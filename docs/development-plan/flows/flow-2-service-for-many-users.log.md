@@ -902,3 +902,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-17 12:46 — step 11 ended: done
 - **Report:** the owner saved a photo in the cabinet on production; it is in the private bucket, and a read without a key is refused. 16.2 and 16.3 are ✅; their logs say what is still not tried (the certificate's renewal, a WebSocket, a deployment from `main` and a rollback)
+
+### 2026-12-17 13:03 — step 13 ended: done
+- **Report:** 13.1 merged (#330): the catalog of permissions, roles made at run time, several roles of one user, every `/admin` route refused without a permission (a test walks them all), permissions read from the store at each request, nobody gives what they lack, the last super-admin kept, the first one made by `service.sh account first-super-admin`. An Opus review, its three findings fixed. No open decision
+- **Deviations, taken as they are:** the first super-admin by the server's command and not by a setting (record 0005's one-off command; no address kept anywhere); the second factor of the admin area left to 13.2's sign-in, first in step 13b's brief; the audit log is 13.8's, in `0.2.1`, as the owner accepted
+- **Filed:** [I-64](../issues/I-64.md), from the review
+- **Usage after:** 5-hour 40% (resets 2026-12-17T14:30:00Z) · weekly 93% (resets 2026-12-22T07:00:00Z) · **Used:** weekly +5% against 3%
