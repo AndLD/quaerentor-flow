@@ -1,6 +1,10 @@
 import { jest } from '@jest/globals'
-import { ADMIN_WAITING_PAGE_SIZE } from '@quaerentor/contracts'
-import { SIGN_UP_REFUSAL, SignUpAdmin } from '../../src/admin-signup/application/sign-up-admin.js'
+import { NotFoundException } from '@nestjs/common'
+import { ADMIN_WAITING_PAGE_SIZE, PERMISSION } from '@quaerentor/contracts'
+import { requiredOf } from '../../src/access/index.js'
+import { AdminSignUpModule } from '../../src/admin-signup/admin-signup.module.js'
+import { AdminSignUpController } from '../../src/admin-signup/interfaces/admin-signup.controller.js'
+import { SIGN_UP_ADMIN, SIGN_UP_REFUSAL, SignUpAdmin } from '../../src/admin-signup/application/sign-up-admin.js'
 import type { SignUpAdminStore, WaitingRecord } from '../../src/admin-signup/application/sign-up-admin-store.js'
 import type { Sessions, SignUpGate } from '../../src/accounts/index.js'
 
@@ -75,5 +79,40 @@ describe("the admin area's sign-up", () => {
     // Approved between the check and the delete: the store deletes nothing
     const raced = setUp({ removeWaiting: () => Promise.resolve(false) })
     expect(await raced.admin.remove('a')).toBe(SIGN_UP_REFUSAL.NotWaiting)
+  })
+
+  it('builds the service from the gate, the database and the sessions', () => {
+    const providers = Reflect.getMetadata('providers', AdminSignUpModule) as {
+      provide: unknown
+      useFactory?: (...services: unknown[]) => unknown
+    }[]
+    const provider = providers.find((each) => each.provide === SIGN_UP_ADMIN)
+    expect(provider?.useFactory?.({}, {}, {})).toBeInstanceOf(SignUpAdmin)
+  })
+
+  it('names the permission of each route: either for the reads, approve for an approval, manage for the switches and the removal', () => {
+    const permission = (name: keyof AdminSignUpController): readonly string[] =>
+      requiredOf(AdminSignUpController, Reflect.get(AdminSignUpController.prototype, name))
+
+    expect(permission('settings')).toEqual([PERMISSION.SignupManage, PERMISSION.WaitlistApprove])
+    expect(permission('waiting')).toEqual([PERMISSION.SignupManage, PERMISSION.WaitlistApprove])
+    expect(permission('set')).toEqual([PERMISSION.SignupManage])
+    expect(permission('approve')).toEqual([PERMISSION.WaitlistApprove])
+    expect(permission('remove')).toEqual([PERMISSION.SignupManage])
+  })
+
+  it('answers the list of a change, and 404 for a person who does not wait or an id that cannot be one', async () => {
+    const controller = new AdminSignUpController(setUp().admin)
+    expect(await controller.settings()).toMatchObject({ activeAccounts: 7 })
+    expect(await controller.set({ open: true, waitingList: false, cap: null })).toMatchObject({ waiting: 1 })
+    expect(await controller.waiting()).toMatchObject({ total: 1 })
+    const id = '00000000-0000-4000-8000-000000000001'
+    expect(await controller.approve(id)).toMatchObject({ total: 1 })
+    expect(await controller.remove(id)).toMatchObject({ total: 1 })
+
+    const nobody = new AdminSignUpController(setUp({ isWaiting: () => Promise.resolve(false) }, false).admin)
+    await expect(nobody.approve(id)).rejects.toBeInstanceOf(NotFoundException)
+    await expect(nobody.remove(id)).rejects.toBeInstanceOf(NotFoundException)
+    expect(() => nobody.approve('not-an-id')).toThrow(NotFoundException)
   })
 })
