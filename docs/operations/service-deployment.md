@@ -142,3 +142,70 @@ With the addresses of [the hosting guide](./hosting.md#the-paid-e5-machine-until
 3. `service.sh stop` on the old server, then the plan `ampere-and-e5` moves the address.
 4. Set `SERVICE_VM_HOST_KEY` to the new server's (the address stays) and run a normal deployment: it takes over, with a new queue whose schedules the API makes again, and asks Let's Encrypt for new certificates.
 
+
+## 7. Backups and the watch
+
+Task 16.4. Every day at 03:15 UTC a timer of the server dumps the database (Neon's direct connection of the current release), **encrypts it to your public key with `age`**, and puts it into the private bucket `…-backups`, which deletes what is older than 30 days. A timer every minute (`monitoring.sh check`) tells the **alarm chat** ([the administration spec](../product/administration.md)) once when a service of the release is not running and healthy, when the website does not answer, or when the last backup is older than 36 hours, and once more when it works again. A failed backup rings at once. `service.sh stop` silences the watch until `service.sh up`; a deployment that runs is not judged.
+The server's key for the bucket only **creates and inspects** objects, and the private key of `age` stays on your machine: a server that is taken over can read and delete no backup. A server that is off cannot ring; that is [I-68](../development-plan/issues/I-68.md).
+
+Once, in order. `<address>` is the server's; the commands of Terraform run in `deploy/terraform/hosting`.
+
+1. **The bucket.** Add `backups_user_email = "…"` to the git-ignored `production.tfvars` (an email that no other user has: yours with `+backups`), then:
+
+   ```bash
+   terraform plan -var-file=production.tfvars -out production.tfplan
+   ```
+
+   Read it: it only adds a bucket, its rule, a user, a group, a membership and two policies. Then:
+
+   ```bash
+   terraform apply production.tfplan
+   ```
+
+2. **The pair of `age`** on your machine. The private key goes to your password manager or a place off the server; the public line (`age1…`) is not secret:
+
+   ```bash
+   age-keygen -o ~/.ssh/quaerentor-backup.age
+   ```
+
+3. **The bucket's key** for the server's user, written with the bucket's values into a git-ignored file, without showing it (once; before another time delete the old lines and the old key in Oracle's console). Add the public line of step 2 as `BACKUP_AGE_RECIPIENT=age1…`, and the alarm's two values: the token of the bot that BotFather made, and the id of the alarm chat (the admin chat of 0.1.0 may be used; the bot must be a member of it):
+
+   ```bash
+   (umask 077; for name in BACKUP_ENDPOINT BACKUP_REGION BACKUP_BUCKET; do echo "$name=$(terraform output -raw $name)"; done > ../../service/.env.monitoring)
+   ```
+
+   ```bash
+   (umask 077; oci iam customer-secret-key create --user-id "$(terraform output -raw backups_user_id)" --display-name server | node -p 'const { data } = JSON.parse(fs.readFileSync(0)); `BACKUP_ACCESS_KEY_ID=${data.id}\nBACKUP_SECRET_ACCESS_KEY=${data.key}`' >> ../../service/.env.monitoring)
+   ```
+
+   The file holds five `BACKUP_*` lines; edit the three others in by hand, with no quotes: `BACKUP_AGE_RECIPIENT`, `ALARM_TELEGRAM_TOKEN` and `ALARM_TELEGRAM_CHAT`, one `NAME=value` per line.
+
+4. **The scripts and the timers** on a server that already runs: `prepare.sh` again (section 3; it changes nothing twice; it installs `age` and `curl` and sets the two timers), then the values, from your machine, into the server's git-ignored `state/monitoring.env` (mode 600; read by name, never run):
+
+   ```bash
+   ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/server/monitoring.sh configure < deploy/service/.env.monitoring
+   ```
+
+5. **A backup, by hand,** and the timers' state. Its last line tells the name and the size of the object; the bucket holds it (Oracle's console, Object Storage):
+
+   ```bash
+   ssh -i ~/.ssh/quaerentor-production ubuntu@<address> 'quaerentor/deploy/service/server/backup.sh run && systemctl --user list-timers "quaerentor-*"'
+   ```
+
+6. **The alarm,** once: stop one container of the release (not `service.sh stop`, which is silent) and wait two minutes for the message in the alarm chat; start it again for the second message, "works again":
+
+   ```bash
+   ssh -i ~/.ssh/quaerentor-production ubuntu@<address> 'podman stop quaerentor-server_web_1; sleep 150; podman start quaerentor-server_web_1'
+   ```
+
+   If the name differs, `service.sh status` names the containers. Remove `deploy/service/.env.monitoring` after step 4 (or keep it off the repository's folder).
+
+7. **A restore, tried once** into a scratch database. Download the newest object from Oracle's console (your own login reads it; the server's key cannot), make an empty Postgres of your own (a free Neon branch, or `docker run --rm -e POSTGRES_PASSWORD=scratch -p 55432:5432 postgres:17-alpine`), and run, on your machine or on the server:
+
+   ```bash
+   deploy/service/server/backup.sh restore ~/Downloads/<object>.dump.age ~/.ssh/quaerentor-backup.age postgresql://postgres:scratch@localhost:55432/postgres
+   ```
+
+   The script refuses a target on the host of the store that runs, but it knows that store only on the server (on your machine it checks nothing): never aim it at the real database. A restore into the real store is by hand, after your decision. Check a table (`psql … -c 'select count(*) from "User"'`), then remove the scratch database. Write the date in the log of 16.4.
+
+**The logs.** Every container of the release keeps up to 50 MB of its own log, newest lines last (`compose.server.yaml`); a service's last lines are `service.sh logs <service>`, the backup's and the watch's are `journalctl --user -u quaerentor-backup` and `-u quaerentor-monitor`. Nothing leaves the server.

@@ -1,0 +1,374 @@
+// The watch and the backup of a server (monitoring.sh, backup.sh), against stand-ins for the container runtime, curl and age that write down what
+// they were asked. The real tools are tried by the restore of 16.4 (its log) and by the owner on the server.
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { afterEach, beforeEach, describe, it } from 'node:test'
+
+const path = (name) => fileURLToPath(new URL(name, import.meta.url))
+const TOKEN = '123456:secret-token'
+const SETTINGS = [
+  `ALARM_TELEGRAM_TOKEN=${TOKEN}`,
+  'ALARM_TELEGRAM_CHAT=-100500',
+  'BACKUP_ENDPOINT=https://ns.compat.objectstorage.eu-frankfurt-1.oraclecloud.com',
+  'BACKUP_REGION=eu-frankfurt-1',
+  'BACKUP_BUCKET=backups',
+  'BACKUP_ACCESS_KEY_ID=key-id',
+  'BACKUP_SECRET_ACCESS_KEY=key-secret',
+  'BACKUP_AGE_RECIPIENT=age1recipient'
+].join('\n')
+
+const STUBS = {
+  // `ps` prints the file FAKE_PS; `run` is the dump (postgres image), the upload (aws-cli image: standard input into FAKE_UPLOADS) or the restore
+  runtime: `#!/bin/sh
+echo "runtime $*" >>"$FAKE_LOG"
+case "$1" in
+  ps) cat "$FAKE_PS" ;;
+  run)
+    case "$*" in
+      *pg_dump*) [ -z "\${FAKE_DUMP_FAIL:-}" ] || exit 1; printf 'PGDMP-rows' ;;
+      *pg_restore*) cat >"$FAKE_UPLOADS/restored"; echo "PGURL=$PGURL" >>"$FAKE_LOG" ;;
+      *s3\\ cp*) [ -z "\${FAKE_UPLOAD_FAIL:-}" ] || exit 1; for last; do :; done; cat >"$FAKE_UPLOADS/\${last##*/}" ;;
+    esac ;;
+esac
+`,
+  curl: `#!/bin/sh
+echo "curl $*" >>"$FAKE_LOG"
+case "$*" in
+  *--config*) cat >>"$FAKE_LOG"; [ -z "\${FAKE_ALARM_FAIL:-}" ] || exit 22 ;;
+  *) [ -z "\${FAKE_SITE_DOWN:-}" ] || exit 22 ;;
+esac
+`,
+  age: `#!/bin/sh
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --output) out="$2"; shift ;;
+    --decrypt) mode=decrypt ;;
+    --recipient | --identity) shift ;;
+    *) in="$1" ;;
+  esac
+  shift
+done
+if [ "\${mode:-}" = decrypt ]; then sed 's/^AGE://' "$in" >"$out"; else { printf 'AGE:'; cat "$in"; } >"$out"; fi
+`
+}
+
+describe('the watch and the backup of a server', () => {
+  let folder
+  let env
+
+  const sh = (script, ...args) => spawnSync('sh', [path(script), ...args], { env, encoding: 'utf8' })
+  const log = () => (existsSync(env.FAKE_LOG) ? readFileSync(env.FAKE_LOG, 'utf8') : '')
+  const alarms = () =>
+    log()
+      .split('\n')
+      .filter((line) => line.startsWith('text=') || line.includes('text=')).length
+  const state = (name) => join(folder, 'state', name)
+  const setProcesses = (lines) => writeFileSync(env.FAKE_PS, lines.join('\n') + '\n')
+  const ALL_UP = ['caddy', 'web', 'api', 'redis', 'runner'].map((name) => `${name}|Up 3 minutes (healthy)`)
+
+  beforeEach(() => {
+    folder = mkdtempSync(join(tmpdir(), 'monitoring-'))
+    const bin = join(folder, 'bin')
+    mkdirSync(bin)
+    for (const [name, script] of Object.entries(STUBS)) {
+      writeFileSync(join(bin, name), script)
+      chmodSync(join(bin, name), 0o755)
+    }
+    mkdirSync(join(folder, 'uploads'))
+    mkdirSync(join(folder, 'state'))
+    mkdirSync(join(folder, 'releases/r1'), { recursive: true })
+    writeFileSync(join(folder, 'releases/r1/services'), 'caddy web api redis runner\n')
+    writeFileSync(join(folder, 'releases/r1/stack.env'), "SITE_DOMAIN='example.com'\nCADDYFILE='Caddyfile.server'\n")
+    writeFileSync(
+      join(folder, 'releases/r1/api.env'),
+      "DIRECT_DATABASE_URL='postgresql://u:p@store.example.com/db?sslmode=require'\n"
+    )
+    writeFileSync(state('current'), 'r1\n')
+    env = {
+      PATH: `${bin}:${process.env.PATH}`,
+      SERVICE_ROOT: folder,
+      SERVICE_RUNTIME: 'runtime',
+      FAKE_LOG: join(folder, 'log'),
+      FAKE_PS: join(folder, 'ps'),
+      FAKE_UPLOADS: join(folder, 'uploads')
+    }
+    setProcesses(ALL_UP)
+  })
+
+  afterEach(() => rmSync(folder, { recursive: true, force: true }))
+
+  const configure = () =>
+    spawnSync('sh', [path('./monitoring.sh'), 'configure'], { env, input: SETTINGS + '\n', encoding: 'utf8' })
+
+  describe('configure', () => {
+    it('keeps the settings in a file only its user reads, and keeps the names it was not given', () => {
+      assert.equal(configure().status, 0)
+      assert.equal(readFileSync(state('monitoring.env'), 'utf8').trim(), SETTINGS)
+      assert.equal(statSync(state('monitoring.env')).mode & 0o777, 0o600)
+
+      const again = spawnSync('sh', [path('./monitoring.sh'), 'configure'], {
+        env,
+        input: 'ALARM_TELEGRAM_CHAT=-7\n',
+        encoding: 'utf8'
+      })
+
+      assert.equal(again.status, 0)
+      const lines = readFileSync(state('monitoring.env'), 'utf8').trim().split('\n')
+      assert.equal(lines.length, 8)
+      assert.ok(lines.includes('ALARM_TELEGRAM_CHAT=-7'))
+      assert.ok(lines.includes(`ALARM_TELEGRAM_TOKEN=${TOKEN}`))
+    })
+
+    it('refuses a name it does not know, a quote and an empty input, and says only the line numbers', () => {
+      for (const input of ['PATH=/x\n', "ALARM_TELEGRAM_CHAT='1'\n", '']) {
+        const result = spawnSync('sh', [path('./monitoring.sh'), 'configure'], { env, input, encoding: 'utf8' })
+        assert.equal(result.status, 1, input)
+        assert.doesNotMatch(result.stderr, /PATH=|'1'/)
+      }
+      assert.equal(existsSync(state('monitoring.env')), false)
+    })
+  })
+
+  describe('the alarm', () => {
+    it('refuses to run unset, and sends the chat the text, with the token only on curl’s standard input', () => {
+      assert.equal(sh('./monitoring.sh', 'alarm', 'hello').status, 1)
+
+      configure()
+      const sent = sh('./monitoring.sh', 'alarm', 'hello')
+
+      assert.equal(sent.status, 0)
+      const lines = log().split('\n')
+      const call = lines.find((line) => line.startsWith('curl '))
+      assert.doesNotMatch(call, /secret-token/)
+      assert.match(call, /text=hello/)
+      assert.match(call, /chat_id=-100500/)
+      assert.match(log(), /api\.telegram\.org\/bot123456:secret-token\/sendMessage/)
+    })
+
+    it('fails when the message does not go', () => {
+      configure()
+      env.FAKE_ALARM_FAIL = '1'
+
+      const result = sh('./monitoring.sh', 'alarm', 'hello')
+
+      assert.equal(result.status, 1)
+      assert.doesNotMatch(result.stderr, /secret-token/)
+    })
+  })
+
+  describe('check', () => {
+    beforeEach(() => {
+      configure()
+      writeFileSync(state('backup-last'), `${Math.floor(Date.now() / 1000)}\n`)
+    })
+
+    it('says nothing while all runs and answers', () => {
+      assert.equal(sh('./monitoring.sh', 'check').status, 0)
+      assert.equal(alarms(), 0)
+    })
+
+    it('rings once for a stopped service, says again after six hours, and says when it works again', () => {
+      setProcesses(ALL_UP.map((line) => (line.startsWith('api|') ? 'api|Exited (1) 2 minutes ago' : line)))
+
+      assert.equal(sh('./monitoring.sh', 'check').status, 0)
+      assert.match(log(), /text=ALARM .*not working: api /)
+      assert.equal(alarms(), 1)
+
+      sh('./monitoring.sh', 'check')
+      assert.equal(alarms(), 1)
+
+      writeFileSync(state('alarm-sent'), `${Math.floor(Date.now() / 1000) - 22000}\n`)
+      sh('./monitoring.sh', 'check')
+      assert.match(log(), /text=STILL NOT WORKING/)
+
+      setProcesses(ALL_UP)
+      sh('./monitoring.sh', 'check')
+      assert.match(log(), /text=OK .*working again/)
+      sh('./monitoring.sh', 'check')
+      assert.equal(alarms(), 3)
+    })
+
+    it('rings for a service that is missing, for one that is unhealthy, and for a website that does not answer', () => {
+      setProcesses(
+        ALL_UP.filter((line) => !line.startsWith('redis|')).map((line) =>
+          line.replace('web|Up 3 minutes (healthy)', 'web|Up 1 minute (unhealthy)')
+        )
+      )
+      env.FAKE_SITE_DOWN = '1'
+
+      sh('./monitoring.sh', 'check')
+
+      assert.match(log(), /not working: web redis website /)
+    })
+
+    it('does not ring for a service that the owner stopped on purpose', () => {
+      setProcesses([])
+      writeFileSync(state('stopped'), '')
+
+      assert.equal(sh('./monitoring.sh', 'check').status, 0)
+      assert.equal(alarms(), 0)
+    })
+
+    it('rings when the last backup is older than 36 hours, and starts the count at the first look', () => {
+      writeFileSync(state('backup-last'), `${Math.floor(Date.now() / 1000) - 37 * 3600}\n`)
+
+      sh('./monitoring.sh', 'check')
+
+      assert.match(log(), /not working: backup /)
+
+      rmSync(state('backup-last'))
+      rmSync(state('alarm-state'))
+      rmSync(env.FAKE_LOG)
+      sh('./monitoring.sh', 'check')
+
+      assert.equal(alarms(), 0)
+      assert.ok(existsSync(state('backup-last')))
+    })
+
+    it('tries again at the next look when the alarm did not go', () => {
+      setProcesses([])
+      env.FAKE_ALARM_FAIL = '1'
+      assert.equal(sh('./monitoring.sh', 'check').status, 1)
+      delete env.FAKE_ALARM_FAIL
+
+      sh('./monitoring.sh', 'check')
+
+      assert.match(log(), /text=ALARM/)
+    })
+
+    it('rings, and does not die, when the runtime cannot be asked or the release has no list of services', () => {
+      env.FAKE_PS = join(folder, 'no-such-file')
+      assert.equal(sh('./monitoring.sh', 'check').status, 0)
+      assert.match(log(), /not working: runtime /)
+
+      rmSync(state('alarm-state'))
+      rmSync(join(folder, 'releases/r1/services'))
+      assert.equal(sh('./monitoring.sh', 'check').status, 0)
+      assert.match(log(), /not working: release /)
+    })
+
+    it('counts a last backup that is empty or not a number as none', () => {
+      for (const content of ['', 'garbage\n']) {
+        writeFileSync(state('backup-last'), content)
+        rmSync(state('alarm-state'), { force: true })
+        rmSync(env.FAKE_LOG, { force: true })
+
+        assert.equal(sh('./monitoring.sh', 'check').status, 0)
+        assert.match(log(), /not working: backup /)
+      }
+    })
+  })
+
+  describe('backup', () => {
+    beforeEach(() => configure())
+
+    it('stores an encrypted dump under a name with its time, and leaves nothing on the disk', () => {
+      const result = sh('./backup.sh', 'run')
+
+      assert.equal(result.status, 0, result.stderr)
+      const [name] = readdirSync(join(folder, 'uploads'))
+      assert.match(name, /^quaerentor-\d{8}T\d{6}Z\.dump\.age$/)
+      assert.equal(readFileSync(join(folder, 'uploads', name), 'utf8'), 'AGE:PGDMP-rows')
+      assert.match(
+        log(),
+        /s3 cp --endpoint-url https:\/\/ns\.compat\.objectstorage\.eu-frankfurt-1\.oraclecloud\.com --only-show-errors - s3:\/\/backups\/quaerentor-/
+      )
+      assert.ok(Number(readFileSync(state('backup-last'), 'utf8')) > 0)
+      assert.deepEqual(
+        readdirSync(join(folder, 'state')).filter((entry) => entry.startsWith('backup.')),
+        []
+      )
+      assert.doesNotMatch(log(), /key-secret|store\.example\.com|u:p@/)
+    })
+
+    it('keeps what its containers print out of the runtime’s log, and runs images that are pinned by digest', () => {
+      sh('./backup.sh', 'run')
+
+      const runs = log()
+        .split('\n')
+        .filter((line) => line.startsWith('runtime run'))
+      assert.equal(runs.length, 2)
+      for (const run of runs) {
+        assert.match(run, / --log-driver=none /)
+        assert.match(run, /@sha256:[0-9a-f]{64}/)
+      }
+    })
+
+    for (const [what, variable] of [
+      ['a dump that fails', 'FAKE_DUMP_FAIL'],
+      ['an upload that fails', 'FAKE_UPLOAD_FAIL']
+    ]) {
+      it(`tells the alarm chat of ${what}, and does not count it as a backup`, () => {
+        env[variable] = '1'
+
+        const result = sh('./backup.sh', 'run')
+
+        assert.equal(result.status, 1)
+        assert.match(log(), /text=BACKUP FAILED/)
+        assert.equal(existsSync(state('backup-last')), false)
+        assert.deepEqual(
+          readdirSync(join(folder, 'state')).filter((entry) => entry.startsWith('backup.')),
+          []
+        )
+      })
+    }
+
+    it('refuses to run before it is set', () => {
+      rmSync(state('monitoring.env'))
+
+      const result = sh('./backup.sh', 'run')
+
+      assert.equal(result.status, 1)
+      assert.match(result.stderr, /BACKUP_ENDPOINT is not set/)
+    })
+
+    it('restores a backup with the identity into another database, and refuses the host of the store that runs', () => {
+      sh('./backup.sh', 'run')
+      const [name] = readdirSync(join(folder, 'uploads'))
+      const file = join(folder, name)
+      writeFileSync(file, readFileSync(join(folder, 'uploads', name)))
+      writeFileSync(join(folder, 'identity'), 'AGE-SECRET-KEY-x\n')
+
+      const refused = sh(
+        './backup.sh',
+        'restore',
+        file,
+        join(folder, 'identity'),
+        'postgresql://x:y@store.example.com/other'
+      )
+      assert.equal(refused.status, 1)
+      assert.match(refused.stderr, /host of the store that runs/)
+
+      const restored = sh(
+        './backup.sh',
+        'restore',
+        file,
+        join(folder, 'identity'),
+        'postgresql://x:y@127.0.0.1/scratch'
+      )
+      assert.equal(restored.status, 0, restored.stderr)
+      assert.equal(readFileSync(join(folder, 'uploads/restored'), 'utf8'), 'PGDMP-rows')
+      assert.doesNotMatch(
+        log()
+          .split('\n')
+          .filter((line) => line.startsWith('runtime'))
+          .join('\n'),
+        /x:y@/
+      )
+    })
+  })
+})
