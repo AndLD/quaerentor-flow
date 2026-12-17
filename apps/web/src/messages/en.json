@@ -112,7 +112,7 @@
     "limitsTitle": "Limits",
     "limitsLead": "Raise a limit above the plan's for this user. Leave a field empty for the plan's own; a number below the plan's changes nothing.",
     "limit": {
-      "bots": "Bots",
+      "bots": "Number of bots",
       "topicsPerBot": "Topics in a bot",
       "runsPer24Hours": "Runs in 24 hours",
       "fixedItemsPerBot": "Fixed items in a bot",

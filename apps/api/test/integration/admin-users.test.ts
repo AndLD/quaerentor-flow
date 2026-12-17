@@ -1,0 +1,199 @@
+import { readFileSync } from 'node:fs'
+import type { INestApplication } from '@nestjs/common'
+import {
+  adminUserDetailSchema,
+  adminUserLimitsSchema,
+  adminUserListSchema,
+  apiErrorSchema,
+  botListSchema,
+  PERMISSION,
+  roleSchema,
+  usageSchema
+} from '@quaerentor/contracts'
+import { ACCESS_CONTROL, type AccessControl } from '@quaerentor/modules/access'
+import type { Database } from '@quaerentor/modules/database'
+import { createApp } from '../../src/create-app.js'
+import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
+import { testServices } from '../support/services.js'
+import { signedIn, signedInWithSecondFactor, stubIdentity, type SignedInUser } from '../support/signed-in.js'
+import { createTestDatabase } from './support/test-database.js'
+
+const owner = JSON.parse(
+  readFileSync(
+    new URL('../../../../packages/contracts/test/fixtures/owner-configuration.json', import.meta.url),
+    'utf8'
+  )
+) as { topics: { id: string; fixedItems?: unknown[] }[]; include: { topicId: string }[] } & Record<string, unknown>
+const ids = ['armed-forces', 'mobilisation']
+const freeConfiguration = {
+  ...owner,
+  topics: owner.topics.filter((topic) => ids.includes(topic.id)).map((topic) => ({ ...topic, fixedItems: [] })),
+  include: owner.include.filter((words) => ids.includes(words.topicId)),
+  retention: { enabled: true, days: 14 }
+}
+const NONE = '00000000-0000-4000-8000-00000000ffff'
+
+describe("the API's users of the admin area", () => {
+  let app: INestApplication
+  let url: string
+  let database: Database
+  let drop: () => Promise<void>
+  let OWNER: SignedInUser
+  let VIEWER: SignedInUser
+  let ANN: SignedInUser
+  let BOB: SignedInUser
+  let annPassword: string
+  const cognito = new CognitoStub()
+
+  async function call(
+    user: SignedInUser | null,
+    method: string,
+    path: string,
+    body?: unknown
+  ): Promise<{ status: number; body: unknown }> {
+    const response = await fetch(`${url}/api${path}`, {
+      method,
+      headers: { 'content-type': 'application/json', ...(user && { cookie: user.cookie }) },
+      ...(body !== undefined && { body: JSON.stringify(body) })
+    })
+    return { status: response.status, body: await response.json() }
+  }
+
+  const code = (answer: { body: unknown }): string => apiErrorSchema.parse(answer.body).code
+  const none = { bots: null, topicsPerBot: null, runsPer24Hours: null, fixedItemsPerBot: null, retentionDays: null }
+  const search = async (as: SignedInUser, body: unknown): ReturnType<typeof call> =>
+    call(as, 'POST', '/admin/users/search', body)
+
+  beforeAll(async () => {
+    const test = await createTestDatabase('api_admin_users')
+    database = test.database
+    drop = test.drop
+    await cognito.start()
+    app = await createApp({ logger: false }, testServices({ database, identity: stubIdentity(cognito) }))
+    await app.listen(0)
+    url = await app.getUrl()
+    OWNER = await signedInWithSecondFactor(url, cognito, 'owner@example.com')
+    VIEWER = await signedInWithSecondFactor(url, cognito, 'viewer@example.com')
+    expect((await app.get<AccessControl>(ACCESS_CONTROL).firstSuperAdmin('owner@example.com')).ok).toBe(true)
+    const role = roleSchema.parse(
+      (await call(OWNER, 'POST', '/admin/roles', { name: 'viewers', permissions: [PERMISSION.UsersView] })).body
+    )
+    expect((await call(OWNER, 'PUT', `/admin/admins/${VIEWER.id}/roles/${role.id}`)).status).toBe(200)
+    annPassword = cognito.add({ email: 'ann@example.com' }).password
+    const signedAnn = await fetch(`${url}/api/session`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'ann@example.com', password: annPassword })
+    })
+    ANN = {
+      id: ((await signedAnn.json()) as { id: string }).id,
+      cookie: (signedAnn.headers.get('set-cookie') ?? '').split(';')[0] ?? ''
+    }
+    BOB = await signedIn(url, cognito, 'bob@example.com')
+    expect((await call(ANN, 'POST', '/bots', { name: 'News', configuration: freeConfiguration })).status).toBe(200)
+  })
+
+  afterAll(async () => {
+    await app.close()
+    await cognito.stop()
+    await drop()
+  })
+
+  it('lists the users with a search by part of an email, and answers a user with their bots and limits', async () => {
+    const all = adminUserListSchema.parse((await search(OWNER, {})).body)
+    expect(all.users.map(({ email }) => email)).toEqual(
+      expect.arrayContaining(['ann@example.com', 'bob@example.com', 'owner@example.com'])
+    )
+    expect(all.users.find(({ id }) => id === OWNER.id)?.admin).toBe(true)
+    expect(all.next).toBeNull()
+
+    const found = adminUserListSchema.parse((await search(VIEWER, { search: 'ANN@' })).body)
+    expect(found.users).toMatchObject([{ id: ANN.id, access: 'active', plan: 'free', admin: false }])
+    expect(adminUserListSchema.parse((await search(VIEWER, { search: ANN.id })).body).users).toHaveLength(1)
+    expect((await search(VIEWER, { search: 'no one at all' })).body).toEqual({ users: [], next: null })
+
+    const page = adminUserDetailSchema.parse((await call(VIEWER, 'GET', `/admin/users/${ANN.id}`)).body)
+    expect(page.user.id).toBe(ANN.id)
+    expect(page.bots).toMatchObject([{ name: 'News', state: 'active' }])
+    expect(page.limits.usage).toMatchObject({ plan: 'free', botsUsed: 1, limits: { bots: 1 } })
+    expect(page.limits.override).toEqual(none)
+    expect((await call(VIEWER, 'GET', `/admin/users/${NONE}`)).status).toBe(404)
+    expect((await call(VIEWER, 'GET', '/admin/users/not-an-id')).status).toBe(404)
+    expect((await search(VIEWER, { search: 'x', after: { createdAt: 'yesterday', id: 'x' } })).status).toBe(400)
+  })
+
+  it('lets a permission through to its own routes only', async () => {
+    expect((await call(VIEWER, 'PUT', `/admin/users/${BOB.id}/block`)).status).toBe(403)
+    expect(code(await call(VIEWER, 'PUT', `/admin/users/${BOB.id}/limits`, none))).toBe('permission_missing')
+    expect((await call(BOB, 'POST', '/admin/users/search', {})).status).toBe(403)
+    expect((await call(null, 'POST', '/admin/users/search', {})).status).toBe(401)
+    expect((await call(OWNER, 'PUT', `/admin/users/${BOB.id}/limits`, { ...none, bots: -1 })).status).toBe(400)
+  })
+
+  it('raises a limit, and the user sees it in their cabinet; an empty override is the plan again', async () => {
+    const raised = adminUserLimitsSchema.parse(
+      (await call(OWNER, 'PUT', `/admin/users/${ANN.id}/limits`, { ...none, bots: 7, runsPer24Hours: 40 })).body
+    )
+    expect(raised.override).toEqual({ ...none, bots: 7, runsPer24Hours: 40 })
+    expect(raised.usage.limits).toMatchObject({ bots: 7, runsPer24Hours: 40, topicsPerBot: 2 })
+    expect(usageSchema.parse((await call(ANN, 'GET', '/account/limits')).body).limits).toMatchObject({
+      bots: 7,
+      runsPer24Hours: 40
+    })
+
+    expect((await call(OWNER, 'PUT', `/admin/users/${ANN.id}/limits`, none)).status).toBe(200)
+    expect(usageSchema.parse((await call(ANN, 'GET', '/account/limits')).body).limits.bots).toBe(1)
+    expect((await call(OWNER, 'PUT', `/admin/users/${NONE}/limits`, none)).status).toBe(404)
+  })
+
+  it('refuses to block a user who holds a role, and a user who is not there', async () => {
+    expect(code(await call(OWNER, 'PUT', `/admin/users/${VIEWER.id}/block`))).toBe('user_is_admin')
+    expect((await call(OWNER, 'PUT', `/admin/users/${OWNER.id}/block`)).status).toBe(409)
+    expect((await call(OWNER, 'PUT', `/admin/users/${NONE}/block`)).status).toBe(404)
+    expect((await call(VIEWER, 'GET', '/account/access')).status).toBe(200)
+  })
+
+  it('blocks a user: their next request and their sign-in are refused and their bots are paused; an unblock lets them in', async () => {
+    const blocked = adminUserDetailSchema.parse((await call(OWNER, 'PUT', `/admin/users/${ANN.id}/block`)).body)
+    expect(blocked.user.access).toBe('blocked')
+    expect(blocked.bots).toMatchObject([{ state: 'paused', pauseReason: 'blocked' }])
+
+    // The session that was open ended, and the request is refused whichever the route
+    const refused = await call(ANN, 'GET', '/bots')
+    expect([refused.status, code(refused)]).toEqual([401, 'unauthenticated'])
+    const again = await fetch(`${url}/api/session`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'ann@example.com', password: annPassword })
+    })
+    expect(again.status).toBe(403)
+    expect(apiErrorSchema.parse(await again.json()).code).toBe('account_blocked')
+    expect(await database.session.count({ where: { userId: ANN.id } })).toBe(0)
+    expect(await database.bot.count({ where: { userId: ANN.id, state: 'active' } })).toBe(0)
+
+    // A second block changes nothing; the list shows the state
+    expect((await call(OWNER, 'PUT', `/admin/users/${ANN.id}/block`)).status).toBe(200)
+    expect(adminUserListSchema.parse((await search(OWNER, { search: 'ann@' })).body).users[0]?.access).toBe('blocked')
+
+    const unblocked = adminUserDetailSchema.parse((await call(OWNER, 'DELETE', `/admin/users/${ANN.id}/block`)).body)
+    expect(unblocked.user.access).toBe('active')
+    expect(unblocked.bots).toMatchObject([{ state: 'paused', pauseReason: 'blocked' }])
+    const back = await fetch(`${url}/api/session`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'ann@example.com', password: annPassword })
+    })
+    expect(back.status).toBe(200)
+    const cookie = (back.headers.get('set-cookie') ?? '').split(';')[0] ?? ''
+    expect(botListSchema.parse((await call({ id: ANN.id, cookie }, 'GET', '/bots')).body).bots[0]).toMatchObject({
+      state: 'paused',
+      pauseReason: 'blocked'
+    })
+  })
+
+  it('does not block a user who waits on the waiting list', async () => {
+    await database.user.update({ where: { id: BOB.id }, data: { access: 'waiting' } })
+
+    expect(code(await call(OWNER, 'PUT', `/admin/users/${BOB.id}/block`))).toBe('user_not_active')
+  })
+})

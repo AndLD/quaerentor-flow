@@ -1,18 +1,9 @@
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test'
-import {
-  chooseAtGoogle,
-  createAccount,
-  type Account,
-  type Language,
-  signInThroughApi,
-  STUB_AUTHENTICATOR_CODE,
-  uniqueEmail
-} from './support/account'
+import { chooseAtGoogle, createAccount, type Language, signInThroughApi, uniqueEmail } from './support/account'
+import { adminOf, grant } from './support/admin'
 
 // The admin area's shell, sign-in and pages of roles and admins (task 13.2, record 0005), against the built API and the stub of Cognito. The spec
 // backend gives a role to an account by its email, as the first super-admin's command does on the server (apps/api/test/e2e/support/backend.mjs)
-const ADMIN_URL = 'http://127.0.0.1:3105'
-
 const TEXT = {
   uk: {
     nav: ['Огляд', 'Ролі', 'Адміни'],
@@ -58,32 +49,6 @@ const TEXT = {
   }
 } as const satisfies Record<Language, object>
 
-const grant = async (page: Page, { email }: Account, permissions: readonly string[]): Promise<void> => {
-  const answer = await page.request.post(
-    `${ADMIN_URL}/?grantRole=${encodeURIComponent(email)}&permissions=${permissions.join(',')}`
-  )
-  expect(answer.status()).toBe(204)
-}
-
-/** An account with a role of these permissions, signed in with the code of its authenticator app, as the admin area accepts it. */
-async function adminOf(page: Page, language: Language, permissions: readonly string[]): Promise<Account> {
-  const account = await createAccount(page.request, language, { label: 'admin' })
-  await signInThroughApi(page, account)
-  expect((await page.request.post('/api/account/authenticator', { data: { password: account.password } })).ok()).toBe(
-    true
-  )
-  const code = { code: STUB_AUTHENTICATOR_CODE }
-  expect((await page.request.post('/api/account/authenticator/confirm', { data: code })).ok()).toBe(true)
-  await grant(page, account, permissions)
-  await page.request.delete('/api/session')
-  const waiting = await page.request.post('/api/session', {
-    data: { email: account.email, password: account.password }
-  })
-  expect(waiting.status()).toBe(403)
-  expect((await page.request.post('/api/session/second-factor', { data: code })).ok()).toBe(true)
-  return account
-}
-
 async function pageOf(browser: Browser): Promise<Page> {
   return (await browser.newContext()).newPage()
 }
@@ -106,7 +71,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
     test('shows the pages of a permission to its holder only, and refuses its endpoint without it', async ({
       page
     }) => {
-      await adminOf(page, language, ['users.view'])
+      await adminOf(page, language, ['dashboard.view'])
 
       await page.goto(`/${language}/admin`)
       expect(await links(page)).toEqual([text.nav[0]])
@@ -143,7 +108,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
     }) => {
       const person = await createAccount(page.request, language, { label: 'plain-notice' })
       await signInThroughApi(page, person)
-      await grant(page, person, ['users.view'])
+      await grant(page, person, ['dashboard.view'])
 
       await page.goto(`/${language}/admin`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.closed)
@@ -153,7 +118,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
     })
 
     test('tells a person who signed in with Google that the area needs the password and the code', async ({ page }) => {
-      const person = await adminOf(page, language, ['users.view'])
+      const person = await adminOf(page, language, ['dashboard.view'])
       await page.request.delete('/api/session')
 
       await page.goto(`/${language}/sign-in`)
@@ -175,7 +140,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.getByRole('link', { name: text.google }).click()
       const email = uniqueEmail('google-admin')
       await chooseAtGoogle(page, email)
-      await grant(page, { email, password: '', language }, ['users.view'])
+      await grant(page, { email, password: '', language }, ['dashboard.view'])
 
       await page.goto(`/${language}/admin`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.closed)
@@ -192,7 +157,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const bare = await createAccount(page.request, language, { label: 'bare-admin' })
       const other = await pageOf(browser)
       await signInThroughApi(other, bare)
-      await grant(other, bare, ['users.view'])
+      await grant(other, bare, ['dashboard.view'])
       await other.context().close()
 
       await page.goto(`/${language}/admin/admins`)
@@ -210,9 +175,9 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       browser,
       page
     }) => {
-      await adminOf(page, language, ['roles.manage', 'admins.manage', 'users.view'])
+      await adminOf(page, language, ['roles.manage', 'admins.manage', 'dashboard.view'])
       const other = await pageOf(browser)
-      const user = await adminOf(other, language, ['users.view'])
+      const user = await adminOf(other, language, ['dashboard.view'])
 
       await page.goto(`/${language}/admin`)
       expect(await links(page)).toEqual([...text.nav])

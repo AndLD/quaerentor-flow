@@ -44,17 +44,21 @@ const reasonOf = (reason: string | null): PauseReason | undefined =>
 
 const uuid = z.uuid()
 
+/** A search as the text to find in a column: Prisma passes `contains` to LIKE as it is, so a `%` or a `_` is a character of the text, not a wildcard. */
+const literal = (search: string): string => search.replace(/[\\%_]/g, (character) => `\\${character}`)
+
 /** The users of the service as the admin area reads and changes them, in the store. */
 export class PrismaUserAdminStore implements UserAdminStore {
   constructor(private readonly database: Database) {}
 
   async page(search: string, after: UserPosition | null, size: number): Promise<readonly AdminUserRecord[]> {
+    const text = literal(search)
     const rows = await this.database.user.findMany({
       where: {
         ...(search !== '' && {
           OR: [
-            { email: { contains: search, mode: 'insensitive' } },
-            { name: { contains: search, mode: 'insensitive' } },
+            { email: { contains: text, mode: 'insensitive' } },
+            { name: { contains: text, mode: 'insensitive' } },
             ...(uuid.safeParse(search).success ? [{ id: search }] : [])
           ]
         }),

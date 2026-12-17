@@ -71,7 +71,9 @@ export function UsersPanel({ first }: { first: AdminUserList }): JSX.Element {
                   <span>{t(`access.${user.access}`)}</span>
                   <span>{t('plan', { plan: user.plan })}</span>
                   <span>
-                    {t('registered', { date: format.dateTime(new Date(user.createdAt), { dateStyle: 'medium' }) })}
+                    {t('registered', {
+                      date: format.dateTime(new Date(user.createdAt), { dateStyle: 'medium', timeZone: 'UTC' })
+                    })}
                   </span>
                   {user.admin && <span>{t('admin')}</span>}
                 </p>

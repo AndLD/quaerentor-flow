@@ -33,7 +33,11 @@ export function UserPanel({ detail: read, rights }: { detail: AdminUserDetail; r
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <span>{t(`access.${user.access}`)}</span>
           <span>{t('plan', { plan: user.plan })}</span>
-          <span>{t('registered', { date: format.dateTime(new Date(user.createdAt), { dateStyle: 'medium' }) })}</span>
+          <span>
+            {t('registered', {
+              date: format.dateTime(new Date(user.createdAt), { dateStyle: 'medium', timeZone: 'UTC' })
+            })}
+          </span>
           {user.admin && <span>{t('admin')}</span>}
         </p>
       </SettingsCard>
