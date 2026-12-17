@@ -18,7 +18,7 @@ Each creation in a cloud console waits for the owner's confirmation, as in phase
 | [16.4](./16.4.md) | Back up the database every day and watch the service: a restore tried once, the logs kept, and an alarm to the owner when a service is down | C2 | 3 | 🟡 |
 | [16.5](./16.5.md) | Move production from 0.1.0 to the service: the migration of 11.8 run on production, the process of `packages/bot` stopped, and the owner's channel published by the service | C3 | 3 | ⬜ |
 | [16.6](./16.6.md) | The owner accepts 0.2.0 on production: sign-up, a bot, its runs and posts, and the core of the admin area, on a phone and a desktop | C1 | 3 | ⬜ |
-| [16.7](./16.7.md) | Send the emails of the accounts through Amazon SES: the domain verified in SES by its DNS records, AWS's production access asked for, and the production user pool's sender moved from Cognito's own to SES | C2 | 3 | 🟡 |
+| [16.7](./16.7.md) | Send the emails of the accounts through Amazon SES: the domain verified in SES by its DNS records, AWS's production access asked for, and the production user pool's sender moved from Cognito's own to SES | C2 | 3 | ⬜ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).
