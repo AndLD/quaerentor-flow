@@ -23,7 +23,11 @@ export class PublishingStageConsumer implements OnApplicationBootstrap {
           payload.runId,
           payload.action ?? PUBLISHING_ACTION.Publish,
           attempt >= STAGE_RETRY[STAGE.Publishing].attempts,
-          { jobId: id, ...(payload.later !== undefined && { later: payload.later }) }
+          {
+            jobId: id,
+            ...(payload.later !== undefined && { later: payload.later }),
+            ...(payload.clearedBy !== undefined && { clearedBy: payload.clearedBy })
+          }
         ),
       { concurrency: this.concurrency[STAGE.Publishing] }
     )

@@ -123,6 +123,8 @@ another state since, it shows the run again.
    kept, and in which topics, is counted again from the records of the runs that are left.
 3. The check: the store is asked what still has the run's id, and the answer says that nothing is left, or what is.
 
+**In the service.** The run's outlets are the bot's own uses of the library's entries (the entry itself is never deleted, other bots may use it). The confirmation is kept by the API process, so a restart shows the run again. A message that cannot be deleted leaves its reason on the delivery's error, which the run's page shows, and a failure that may pass (a limit of requests) is tried again by the queue.
+
 **The outlets.** Each outlet holds the id of the run that added it. One that an admin has changed since (switched it off or on, or added or
 removed its feed) stays, and so does one that the other runs alone would have added. An outlet that stays loses the id.
 

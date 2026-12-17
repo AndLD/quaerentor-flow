@@ -1,0 +1,150 @@
+import {
+  Body,
+  ConflictException,
+  Controller,
+  Get,
+  HttpCode,
+  HttpException,
+  HttpStatus,
+  Inject,
+  NotFoundException,
+  Param,
+  Post,
+  Put
+} from '@nestjs/common'
+import {
+  adminBotSearchSchema,
+  API_ERROR_CODE,
+  type ClearRunAnswer,
+  type ClearRunRequest,
+  clearRunRequestSchema,
+  type AdminBot,
+  type AdminBotDetail,
+  type AdminBotList,
+  type AdminBotSearch,
+  PERMISSION,
+  type Run,
+  type RunDetail,
+  type RunList
+} from '@quaerentor/contracts'
+import { z } from 'zod'
+import { Requires } from '../../access/index.js'
+import { CurrentUser, type User } from '../../accounts/index.js'
+import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { runAnswerOf } from '../../runs/index.js'
+import { RUN_FAILURE, type RunFailure } from '../../runs/index.js'
+import { BOT_ADMIN, type BotAdmin } from '../application/bot-admin.js'
+import { CLEARING_REFUSAL } from '../application/run-clearing.js'
+
+const uuid = z.uuid()
+
+/** An id of the path, or 404 for one that cannot be an id. */
+function idOf(value: string, what: string): string {
+  if (!uuid.safeParse(value).success) throw new NotFoundException(`No such ${what}`)
+  return value
+}
+
+/** The HTTP error of a run that did not start, with the code the pages tell the admin by. */
+function refusal(failure: RunFailure): Error {
+  switch (failure) {
+    case RUN_FAILURE.Limit:
+      return new HttpException(
+        { code: API_ERROR_CODE.RunLimit, message: "The owner's runs of the last 24 hours are used up" },
+        HttpStatus.TOO_MANY_REQUESTS
+      )
+    case RUN_FAILURE.Running:
+      return new ConflictException({ code: API_ERROR_CODE.RunInProgress, message: 'The bot is running a run already' })
+    case RUN_FAILURE.Paused:
+      return new ConflictException({ code: API_ERROR_CODE.BotPaused, message: 'The bot is paused' })
+    default:
+      return new NotFoundException('No such bot')
+  }
+}
+
+/** Every bot, its runs and the actions on them in the admin area (task 13.4): each route names the permission it needs. */
+@Controller('admin/bots')
+export class AdminBotsController {
+  constructor(@Inject(BOT_ADMIN) private readonly bots: BotAdmin) {}
+
+  /** By a body, so that a search by an email is in no address and no log of one. */
+  @Post('search')
+  @HttpCode(200)
+  @Requires(PERMISSION.BotsView)
+  search(@Body(new ZodValidationPipe(adminBotSearchSchema)) body: AdminBotSearch): Answer<AdminBotList> {
+    return this.bots.search(body)
+  }
+
+  @Get(':botId')
+  @Requires(PERMISSION.BotsView)
+  read(@Param('botId') botId: string): Answer<AdminBotDetail> {
+    return this.bots.detail(idOf(botId, 'bot')).then((detail) => {
+      if (detail === null) throw new NotFoundException('No such bot')
+      return detail
+    })
+  }
+
+  @Put(':botId/pause')
+  @Requires(PERMISSION.BotsManage)
+  pause(@Param('botId') botId: string): Answer<AdminBot> {
+    return this.bots.pause(idOf(botId, 'bot')).then(changed)
+  }
+
+  @Put(':botId/resume')
+  @Requires(PERMISSION.BotsManage)
+  resume(@Param('botId') botId: string): Answer<AdminBot> {
+    return this.bots.resume(idOf(botId, 'bot')).then(changed)
+  }
+
+  @Post(':botId/runs')
+  @Requires(PERMISSION.BotsManage)
+  run(@Param('botId') botId: string): Answer<Run> {
+    return this.bots.run(idOf(botId, 'bot')).then((result) => {
+      if (!result.ok) throw refusal(result.error)
+      return runAnswerOf(result.value)
+    })
+  }
+
+  @Get(':botId/runs')
+  @Requires(PERMISSION.RunsView)
+  runs(@Param('botId') botId: string): Answer<RunList> {
+    return this.bots.runsOf(idOf(botId, 'bot')).then((runs) => {
+      if (runs === null) throw new NotFoundException('No such bot')
+      return { runs: runs.map(runAnswerOf) }
+    })
+  }
+
+  @Post(':botId/runs/:runId/clear')
+  @HttpCode(200)
+  @Requires(PERMISSION.RunsManage)
+  clear(
+    @CurrentUser() admin: User,
+    @Param('botId') botId: string,
+    @Param('runId') runId: string,
+    @Body(new ZodValidationPipe(clearRunRequestSchema)) body: ClearRunRequest
+  ): Answer<ClearRunAnswer> {
+    return this.bots.clear(admin.id, idOf(botId, 'bot'), idOf(runId, 'run'), body.confirm === true).then((result) => {
+      if ('answer' in result) return result.answer
+      if (result.refused === CLEARING_REFUSAL.Running)
+        throw new ConflictException({
+          code: API_ERROR_CODE.RunInProgress,
+          message: 'The bot is running a run: a run is cleared when none works'
+        })
+      throw new NotFoundException('No such run')
+    })
+  }
+
+  @Get(':botId/runs/:runId')
+  @Requires(PERMISSION.RunsView)
+  report(@Param('botId') botId: string, @Param('runId') runId: string): Answer<RunDetail> {
+    return this.bots.report(idOf(botId, 'bot'), idOf(runId, 'run')).then((report) => {
+      if (report === null) throw new NotFoundException('No such run')
+      const { run, topics, kept, posts } = report
+      return { run: runAnswerOf(run), topics, kept, posts }
+    })
+  }
+}
+
+function changed(bot: AdminBot | null): AdminBot {
+  if (bot === null) throw new NotFoundException('No such bot')
+  return bot
+}

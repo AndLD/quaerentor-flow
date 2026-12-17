@@ -1,10 +1,14 @@
 import type {
+  AdminBotDetail,
+  AdminBotList,
   AdminList,
   AdminUserDetail,
   AdminUserList,
   RoleList,
   SignUpSettings,
-  WaitingList
+  WaitingList,
+  RunDetail,
+  RunList
 } from '@quaerentor/contracts'
 import { answerOf } from '@/lib/api/answer-of'
 import { createServerApi } from '@/lib/api/server-client'
@@ -42,4 +46,34 @@ export async function readSignUp(): Promise<{ settings: SignUpSettings; waiting:
   const api = await createServerApi()
   const [settings, waiting] = await Promise.all([api.GET('/admin/signup'), api.GET('/admin/signup/waiting')])
   return { settings: await answerOf(settings, 'the sign-up'), waiting: await answerOf(waiting, 'the waiting list') }
+}
+
+/** The first page of every user's bots, the newest first, asked of the API on the server. */
+export async function readBots(): Promise<AdminBotList> {
+  const api = await createServerApi()
+  return answerOf(await api.POST('/admin/bots/search', { body: {} }), 'the bots')
+}
+
+/** A bot of any user with its owner and its configuration, asked of the API on the server; nothing when there is no such bot. */
+export async function readBot(botId: string): Promise<AdminBotDetail | null> {
+  const api = await createServerApi()
+  const answer = await api.GET('/admin/bots/{botId}', { params: { path: { botId } } })
+  if (answer.response.status === NOT_FOUND) return null
+  return answerOf(answer, 'the bot')
+}
+
+/** The newest runs of a bot of any user; nothing when there is no such bot. */
+export async function readBotRuns(botId: string): Promise<RunList['runs'] | null> {
+  const api = await createServerApi()
+  const answer = await api.GET('/admin/bots/{botId}/runs', { params: { path: { botId } } })
+  if (answer.response.status === NOT_FOUND) return null
+  return (await answerOf(answer, 'the runs of a bot')).runs
+}
+
+/** A run of a bot of any user with its breakdown and its posts; nothing when there is no such run. */
+export async function readBotRun(botId: string, runId: string): Promise<RunDetail | null> {
+  const api = await createServerApi()
+  const answer = await api.GET('/admin/bots/{botId}/runs/{runId}', { params: { path: { botId, runId } } })
+  if (answer.response.status === NOT_FOUND) return null
+  return answerOf(answer, 'a run')
 }

@@ -3,6 +3,7 @@ import { AccountDataModule } from '@quaerentor/modules/account-data'
 import { AccountsModule, FILE_STORAGE, IDENTITY } from '@quaerentor/modules/accounts'
 import { AccessModule } from '@quaerentor/modules/access'
 import { AdminSignUpModule } from '@quaerentor/modules/admin-signup'
+import { AdminBotsModule } from '@quaerentor/modules/admin-bots'
 import { AdminUsersModule } from '@quaerentor/modules/admin-users'
 import { BotsModule } from '@quaerentor/modules/bots'
 import { FixedItemEditorModule } from '@quaerentor/modules/writing'
@@ -36,6 +37,7 @@ import type { ApiServices } from './services.js'
     AccessModule,
     AdminSignUpModule,
     AdminUsersModule,
+    AdminBotsModule,
     BotsModule,
     FixedItemEditorModule,
     RunsModule,
