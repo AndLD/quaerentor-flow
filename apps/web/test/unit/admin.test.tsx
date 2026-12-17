@@ -258,6 +258,42 @@ describe('the admins page', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Останній суперадмін зберігає роль')
   })
 
+  it('keeps the list in step: a user given a second role stays where they are, and a user found with roles joins it', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.AdminsManage]))
+    const listed: Admin = { ...admin([roles[0] as Role]), email: null, name: 'Ann Nameless' }
+    const joined: Admin = {
+      ...admin([roles[1] as Role]),
+      id: '00000000-0000-4000-8000-0000000000bb',
+      email: 'zed@example.com'
+    }
+    mockGet.mockImplementation((path) =>
+      Promise.resolve({
+        data: path === '/admin/roles' ? { roles } : { admins: [listed] },
+        response: { status: 200 }
+      })
+    )
+    stubApi({
+      [`PUT /api/admin/admins/${user}/roles/${SUPPORT}`]: () => json({ ...listed, roles: admin(roles).roles }),
+      'POST /api/admin/admins/search': () => json(joined)
+    })
+    renderIn('en', await AdminsPage({ params: params('en') }))
+    expect(screen.getByRole('heading', { name: user })).toBeInTheDocument()
+    expect(screen.getByText('Ann Nameless')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Give a role'), { target: { value: SUPPORT } })
+    press('Give the role')
+    expect(await screen.findByRole('button', { name: 'Take the role support' })).toBeInTheDocument()
+
+    type('Email', 'zed@example.com')
+    press('Find')
+    expect(await screen.findByRole('heading', { name: 'zed@example.com' })).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
+      'Find a user',
+      user,
+      'zed@example.com'
+    ])
+  })
+
   it('tells a failure of the network and of the API in the general words', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.AdminsManage]))
     stubApi({})

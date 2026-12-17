@@ -138,17 +138,6 @@ function AdminRoles({
     }
   })
   const [taking, setTaking] = useState<string | null>(null)
-  const take = useApiForm({
-    schema: z.object({}),
-    send: () =>
-      api.DELETE('/admin/admins/{userId}/roles/{roleId}', {
-        params: { path: { userId: admin.id, roleId: taking ?? '' } }
-      }),
-    onSuccess: (_body, changed) => {
-      setTaking(null)
-      onChanged(changed)
-    }
-  })
 
   return (
     <div className="grid gap-3">
@@ -160,25 +149,17 @@ function AdminRoles({
             <li key={role.id} className="flex flex-wrap items-center justify-between gap-2">
               <span>{role.name}</span>
               {taking === role.id ? (
-                <span className="flex flex-wrap gap-2">
-                  <Button
-                    variant="destructive"
-                    disabled={take.pending}
-                    onClick={() => {
-                      void take.run({})
-                    }}
-                  >
-                    {t('takeNow', { name: role.name })}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setTaking(null)
-                    }}
-                  >
-                    {t('cancel')}
-                  </Button>
-                </span>
+                <TakeRole
+                  admin={admin}
+                  role={role}
+                  onChanged={(changed) => {
+                    setTaking(null)
+                    onChanged(changed)
+                  }}
+                  onCancel={() => {
+                    setTaking(null)
+                  }}
+                />
               ) : (
                 <Button
                   variant="outline"
@@ -194,7 +175,6 @@ function AdminRoles({
           ))}
         </ul>
       )}
-      <FormFailure failure={take.failure} />
       {free.length > 0 && (
         <form
           noValidate
@@ -223,5 +203,48 @@ function AdminRoles({
         </form>
       )}
     </div>
+  )
+}
+
+/** The confirmation of taking a role from a user: it sends nothing until it is asked. */
+function TakeRole({
+  admin,
+  role,
+  onChanged,
+  onCancel
+}: {
+  admin: Admin
+  role: Admin['roles'][number]
+  onChanged: (admin: Admin) => void
+  onCancel: () => void
+}): JSX.Element {
+  const t = useTranslations('AdminAdmins')
+  const [api] = useState(() => createApiClient())
+  const take = useApiForm({
+    schema: z.object({}),
+    send: () =>
+      api.DELETE('/admin/admins/{userId}/roles/{roleId}', { params: { path: { userId: admin.id, roleId: role.id } } }),
+    onSuccess: (_body, changed) => {
+      onChanged(changed)
+    }
+  })
+  return (
+    <span className="grid gap-2">
+      <span className="flex flex-wrap gap-2">
+        <Button
+          variant="destructive"
+          disabled={take.pending}
+          onClick={() => {
+            void take.run({})
+          }}
+        >
+          {t('takeNow', { name: role.name })}
+        </Button>
+        <Button variant="outline" onClick={onCancel}>
+          {t('cancel')}
+        </Button>
+      </span>
+      <FormFailure failure={take.failure} />
+    </span>
   )
 }
