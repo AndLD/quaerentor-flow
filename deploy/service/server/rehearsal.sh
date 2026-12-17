@@ -98,10 +98,22 @@ if SERVICE_WAIT_SECONDS=90 deploy "postgresql://news:wrong@$host:5433/news"; the
 fi
 answers
 step 'standing by: no runner, plain HTTP on this machine only; then the address arrives'
+# A server that serves the website refuses to stand by: this one is made a new server first
+if deploy "$good" --standby; then
+  echo 'rehearsal: a server that runs in full took --standby' >&2
+  exit 1
+fi
+service stop
+rm -f "$SERVICE_ROOT/state/current" "$SERVICE_ROOT/state/previous"
 deploy "$good" --standby
 curl -fsS http://127.0.0.1/api/ready >/dev/null
 service status | grep -v '^.*runner.*Up'
 deploy "$good"
+answers
+if service rollback; then
+  echo 'rehearsal: the rollback went back to a release that stood by' >&2
+  exit 1
+fi
 answers
 step 'stop and start'
 service stop
