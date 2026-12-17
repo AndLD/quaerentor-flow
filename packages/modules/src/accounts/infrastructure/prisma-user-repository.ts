@@ -121,6 +121,10 @@ export class PrismaUserRepository implements UserRepository {
     return userOfRow(await this.database.user.update({ where: { id }, data: change, include: WITH_ERASURE }))
   }
 
+  async recordAuthenticator(id: string, authenticator: boolean): Promise<void> {
+    await this.database.user.update({ where: { id }, data: { authenticator } })
+  }
+
   async approve(id: string): Promise<User | null> {
     const { count } = await this.database.user.updateMany({
       where: { id, access: USER_ACCESS.Waiting },

@@ -46,7 +46,10 @@
     "admins": "Admins",
     "closed": {
       "title": "The admin area is closed",
-      "text": "It opens only for a session that passed the code of an authenticator app. Sign out, then sign in with your email, your password and the code."
+      "noAuthenticator": "Your account has no authenticator app. Turn one on in the security settings, then sign in again with your password and its code.",
+      "withGoogle": "You signed in with Google, which does not open the area. Sign out, then sign in with your email, your password and the code of your authenticator app.",
+      "noPassword": "Your account signs in with Google alone, which does not open the area. Make a first password in the security settings, turn on an authenticator app, then sign in with both.",
+      "securityLink": "Open the security settings"
     },
     "rolesPage": {
       "title": "Roles",
@@ -90,6 +93,8 @@
     "cancel": "Cancel",
     "give": "Give a role",
     "giveNow": "Give the role",
+    "giveNote": "To open the admin area, this person needs a password and an authenticator app: a sign-in with Google alone does not open it.",
+    "noAuthenticator": "No authenticator app: this admin cannot open the admin area yet.",
     "saving": "Saving…"
   },
   "NotFound": {

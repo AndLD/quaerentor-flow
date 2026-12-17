@@ -21,6 +21,7 @@ interface UserRow {
   readonly id: string
   readonly email: string | null
   readonly name: string | null
+  readonly authenticator: boolean
   readonly roles: readonly { readonly role: { readonly id: string; readonly name: string } }[]
 }
 
@@ -36,6 +37,7 @@ const ADMIN_FIELDS = {
   id: true,
   email: true,
   name: true,
+  authenticator: true,
   roles: { select: { role: { select: { id: true, name: true } } }, orderBy: { role: { name: 'asc' } } }
 } as const
 
@@ -48,10 +50,11 @@ const roleOf = ({ id, name, permissions, builtIn, _count }: RoleRow): Role => ({
   holders: _count.holders
 })
 
-const adminOf = ({ id, email, name, roles }: UserRow): Admin => ({
+const adminOf = ({ id, email, name, authenticator, roles }: UserRow): Admin => ({
   id,
   email,
   name,
+  authenticator,
   roles: roles.map(({ role }) => role)
 })
 

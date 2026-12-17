@@ -34,7 +34,7 @@ export interface SecurityIdentity {
  */
 export class AccountSecurity {
   constructor(
-    private readonly users: Pick<UserRepository, 'change'>,
+    private readonly users: Pick<UserRepository, 'change' | 'recordAuthenticator'>,
     private readonly sessions: AccessTokens &
       Pick<SessionEnding, 'endOthers'> &
       Pick<Sessions, 'isConfirmed' | 'open' | 'signOut'>,
@@ -44,6 +44,7 @@ export class AccountSecurity {
 
   async read({ user, secret }: Caller): Promise<SecurityState> {
     const { password, google, authenticator } = await this.identity.own.methodsOf(await tokenOf(this.sessions, secret))
+    await this.users.recordAuthenticator(user.id, authenticator)
     return {
       password,
       passwordAllowed: !password && (await this.sessions.isConfirmed(secret)),
@@ -58,12 +59,14 @@ export class AccountSecurity {
     return this.identity.own.startAuthenticator(token)
   }
 
-  async confirmAuthenticator({ secret }: Caller, code: string): Promise<void> {
+  async confirmAuthenticator({ user, secret }: Caller, code: string): Promise<void> {
     await this.identity.own.confirmAuthenticator(await tokenOf(this.sessions, secret), code)
+    await this.users.recordAuthenticator(user.id, true)
   }
 
   async turnOffAuthenticator(caller: Caller, password: string): Promise<void> {
     await this.identity.own.turnOffAuthenticator(await this.provenToken(caller, password))
+    await this.users.recordAuthenticator(caller.user.id, false)
   }
 
   /**

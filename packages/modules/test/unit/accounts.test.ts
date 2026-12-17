@@ -204,7 +204,7 @@ describe('a session', () => {
   })
 
   it('waits for the code of an authenticator app, with nothing of the wait readable in what the browser keeps', async () => {
-    const { sessions, rows, provider } = signInOf()
+    const { sessions, rows, provider, users } = signInOf()
     provider.failure = new SecondFactorNeeded({ username: 'ann-at-the-pool', session: 'the-wait' })
 
     const pending: unknown = await sessions.signIn(person.email, 'password', undefined).catch((error: unknown) => error)
@@ -219,6 +219,11 @@ describe('a session', () => {
     // Only a sign-in that passed the code opens the admin area; one that never asked for it does not
     expect(await sessions.hasSecondFactor(opened.secret)).toBe(true)
     expect(await sessions.hasSecondFactor(undefined)).toBe(false)
+    // A password sign-in that asked for the code shows an authenticator app; one that did not shows none
+    expect(users.authenticators.get(ann.id)).toBe(true)
+    provider.failure = null
+    await sessions.signIn(person.email, 'password', undefined)
+    expect(users.authenticators.get(ann.id)).toBe(false)
   })
 
   it('does not count a sign-in that never asked for the code as one that passed it', async () => {

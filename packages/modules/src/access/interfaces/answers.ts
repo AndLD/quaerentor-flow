@@ -10,9 +10,10 @@ export const roleAnswer = ({ id, name, permissions, builtIn, holders }: Role): R
   holders
 })
 
-export const adminAnswer = ({ id, email, name, roles }: Admin): AdminAnswer => ({
+export const adminAnswer = ({ id, email, name, authenticator, roles }: Admin): AdminAnswer => ({
   id,
   email,
   name,
+  authenticator,
   roles: roles.map((role) => ({ id: role.id, name: role.name }))
 })

@@ -95,6 +95,8 @@ export const adminSchema = z.object({
   id: z.uuid(),
   email: z.string().nullable(),
   name: z.string().nullable(),
+  /** Whether the user has an authenticator app, as the service last saw it; an admin without one cannot open the admin area. */
+  authenticator: z.boolean(),
   roles: z.array(heldRoleSchema)
 })
 

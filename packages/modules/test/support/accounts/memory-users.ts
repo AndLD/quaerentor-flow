@@ -21,6 +21,13 @@ export class MemoryUsers implements UserRepository {
     return Promise.resolve(false)
   }
 
+  readonly authenticators = new Map<string, boolean>()
+
+  recordAuthenticator(id: string, authenticator: boolean): Promise<void> {
+    this.authenticators.set(id, authenticator)
+    return Promise.resolve()
+  }
+
   change(id: string, change: UserChange): Promise<User> {
     const changed = { ...(this.rows.get(id) as User), ...change }
     this.rows.set(id, changed)

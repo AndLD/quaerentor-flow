@@ -90,7 +90,7 @@ export class MemoryRoles implements RoleRepository {
     const roles = [...this.roles.values()]
       .filter(({ id }) => this.held.has(`${user.id}/${id}`))
       .map(({ id, name }) => ({ id, name }))
-    return { id: user.id, email: user.email, name: null, roles }
+    return { id: user.id, email: user.email, name: null, authenticator: false, roles }
   }
 
   admins(): Promise<readonly Admin[]> {
