@@ -10,7 +10,7 @@ output "hosts" {
       public = (
         name == local.layout.edge ? oci_core_public_ip.edge.ip_address :
         name == "service" ? one(oci_core_public_ip.temporary[*].ip_address) :
-        host.public_ip
+        name == "backend" ? host.public_ip : null # an E5 that waits has none, though the state may still show its old one
       )
       private = host.private_ip
     }

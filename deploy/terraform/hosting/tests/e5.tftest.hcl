@@ -100,6 +100,39 @@ run "refuses_to_remove_it_before_ampere_is_there" {
   expect_failures = [oci_core_instance.host]
 }
 
+run "refuses_to_remove_it_when_it_is_stopped" {
+  command = plan
+
+  variables {
+    capacity = "ampere"
+  }
+
+  override_data {
+    target = data.oci_core_instances.now
+    values = { instances = [for name in ["quaerentor-production-e5", "news-bot-vm"] : { display_name = name, state = "STOPPED", agent_config = [], async = false, availability_config = [], availability_domain = "", boot_volume_id = "", capacity_reservation_id = "", cluster_placement_group_id = "", compartment_id = "", compute_cluster_id = "", create_vnic_details = [], dedicated_vm_host_id = "", defined_tags = {}, extended_metadata = {}, fault_domain = "", freeform_tags = {}, hostname_label = "", id = "", image = "", instance_configuration_id = "", instance_options = [], ipxe_script = "", is_ai_enterprise_enabled = false, is_cross_numa_node = false, is_local_nvme_data_loss_acknowledged = false, is_pv_encryption_in_transit_enabled = false, launch_mode = "", launch_options = [], launch_volume_attachments = [], licensing_configs = [], metadata = {}, placement_constraint_details = [], platform_config = [], preemptible_instance_config = [], preserve_boot_volume = false, preserve_data_volumes_created_at_launch = false, private_ip = "", public_ip = "", region = "", security_attributes = {}, security_attributes_state = "", shape = "", shape_config = [], source_details = [], subnet_id = "", system_tags = {}, time_created = "", time_maintenance_reboot_due = "", update_operation_constraint = "" }] }
+  }
+
+  expect_failures = [oci_core_instance.host]
+}
+
+run "forgets_a_machine_that_oracle_has_removed" {
+  command = plan
+
+  variables {
+    capacity = "ampere"
+  }
+
+  override_data {
+    target = data.oci_core_instances.now
+    values = { instances = [for name in ["quaerentor-production-e5", "news-bot-vm"] : { display_name = name, state = "TERMINATED", agent_config = [], async = false, availability_config = [], availability_domain = "", boot_volume_id = "", capacity_reservation_id = "", cluster_placement_group_id = "", compartment_id = "", compute_cluster_id = "", create_vnic_details = [], dedicated_vm_host_id = "", defined_tags = {}, extended_metadata = {}, fault_domain = "", freeform_tags = {}, hostname_label = "", id = "", image = "", instance_configuration_id = "", instance_options = [], ipxe_script = "", is_ai_enterprise_enabled = false, is_cross_numa_node = false, is_local_nvme_data_loss_acknowledged = false, is_pv_encryption_in_transit_enabled = false, launch_mode = "", launch_options = [], launch_volume_attachments = [], licensing_configs = [], metadata = {}, placement_constraint_details = [], platform_config = [], preemptible_instance_config = [], preserve_boot_volume = false, preserve_data_volumes_created_at_launch = false, private_ip = "", public_ip = "", region = "", security_attributes = {}, security_attributes_state = "", shape = "", shape_config = [], source_details = [], subnet_id = "", system_tags = {}, time_created = "", time_maintenance_reboot_due = "", update_operation_constraint = "" }] }
+  }
+
+  assert {
+    condition     = length(local.leaving) == 0
+    error_message = "A machine that is gone holds nothing back."
+  }
+}
+
 run "plans_ampere_without_touching_the_address" {
   command = plan
 
@@ -165,6 +198,29 @@ run "adds_ampere_beside_it" {
   }
 }
 
+run "refuses_to_remove_it_while_it_has_the_website" {
+  command = plan
+
+  variables {
+    capacity = "ampere"
+  }
+
+  override_data {
+    target = data.oci_core_public_ips.now
+    values = { public_ips = [{ display_name = "quaerentor-production", private_ip_id = "ocid1.privateip.e5", assigned_entity_id = "", assigned_entity_type = "", availability_domain = "", compartment_id = "", defined_tags = {}, freeform_tags = {}, id = "", ip_address = "", lifetime = "", public_ip_pool_id = "", scope = "", state = "", time_created = "" }] }
+  }
+  override_data {
+    target = data.oci_core_private_ips.edge
+    values = { private_ips = [{ id = "ocid1.privateip.ampere", availability_domain = "", cidr_prefix_length = 32, compartment_id = "", defined_tags = {}, display_name = "", freeform_tags = {}, hostname_label = "", ip_address = "", ip_state = "", ipv4subnet_cidr_at_creation = "", is_primary = false, is_reserved = false, lifetime = "", route_table_id = "", subnet_id = "", time_created = "", vlan_id = "", vnic_id = "" }] }
+  }
+  override_data {
+    target = data.oci_core_instances.now
+    values = { instances = [for name in ["quaerentor-production-e5", "quaerentor-production-service"] : { display_name = name, state = "RUNNING", agent_config = [], async = false, availability_config = [], availability_domain = "", boot_volume_id = "", capacity_reservation_id = "", cluster_placement_group_id = "", compartment_id = "", compute_cluster_id = "", create_vnic_details = [], dedicated_vm_host_id = "", defined_tags = {}, extended_metadata = {}, fault_domain = "", freeform_tags = {}, hostname_label = "", id = "", image = "", instance_configuration_id = "", instance_options = [], ipxe_script = "", is_ai_enterprise_enabled = false, is_cross_numa_node = false, is_local_nvme_data_loss_acknowledged = false, is_pv_encryption_in_transit_enabled = false, launch_mode = "", launch_options = [], launch_volume_attachments = [], licensing_configs = [], metadata = {}, placement_constraint_details = [], platform_config = [], preemptible_instance_config = [], preserve_boot_volume = false, preserve_data_volumes_created_at_launch = false, private_ip = "", public_ip = "", region = "", security_attributes = {}, security_attributes_state = "", shape = "", shape_config = [], source_details = [], subnet_id = "", system_tags = {}, time_created = "", time_maintenance_reboot_due = "", update_operation_constraint = "" }] }
+  }
+
+  expect_failures = [oci_core_public_ip.edge]
+}
+
 run "moves_the_address_to_ampere" {
   command = apply
 
@@ -189,6 +245,11 @@ run "moves_the_address_to_ampere" {
   assert {
     condition     = length(oci_core_public_ip.temporary) == 0 && alltrue([for host in oci_core_instance.host : one(host.create_vnic_details).assign_public_ip == "false"])
     error_message = "The temporary address has made room, and no VM's own switch was touched: that would delete the reserved address."
+  }
+
+  assert {
+    condition     = output.hosts["e5"].public == null && output.hosts["service"].public == oci_core_public_ip.edge.ip_address
+    error_message = "The outputs do not send the owner to the E5 at an address that is the Ampere VM's now."
   }
 }
 
@@ -221,6 +282,10 @@ run "removes_the_paid_machine_last" {
     capacity = "ampere"
   }
 
+  override_data {
+    target = data.oci_core_public_ips.now
+    values = { public_ips = [{ display_name = "quaerentor-production", private_ip_id = "ocid1.privateip.ampere", assigned_entity_id = "", assigned_entity_type = "", availability_domain = "", compartment_id = "", defined_tags = {}, freeform_tags = {}, id = "", ip_address = "", lifetime = "", public_ip_pool_id = "", scope = "", state = "", time_created = "" }] }
+  }
   override_data {
     target = data.oci_core_private_ips.edge
     values = { private_ips = [{ id = "ocid1.privateip.ampere", availability_domain = "", cidr_prefix_length = 32, compartment_id = "", defined_tags = {}, display_name = "", freeform_tags = {}, hostname_label = "", ip_address = "", ip_state = "", ipv4subnet_cidr_at_creation = "", is_primary = false, is_reserved = false, lifetime = "", route_table_id = "", subnet_id = "", time_created = "", vlan_id = "", vnic_id = "" }] }

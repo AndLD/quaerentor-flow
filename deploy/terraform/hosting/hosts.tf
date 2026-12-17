@@ -21,9 +21,11 @@ locals {
   layout = local.layouts[var.capacity]
   hosts  = { for name in local.layout.hosts : name => local.machines[name] }
 
-  # What runs now, whatever the state says
+  # What Oracle has now, whatever the state says: a machine that is stopped is still lost when it is removed
+  present = [for instance in data.oci_core_instances.now.instances : instance.display_name if !contains(["TERMINATED", "TERMINATING"], instance.state)]
   running = [for instance in data.oci_core_instances.now.instances : instance.display_name if instance.state == "RUNNING"]
-  leaving = [for name in keys(local.machines) : name if contains(local.running, "${local.name}-${name}") && !contains(local.layout.hosts, name)]
+  leaving = [for name in keys(local.machines) : name if contains(local.present, "${local.name}-${name}") && !contains(local.layout.hosts, name)]
+  staying = alltrue([for name in local.layout.hosts : contains(local.running, "${local.name}-${name}")])
 
   # 200 GB of disks are free in all, and the micro VM of 0.1.0 has 47 of them
   disk_gb = 50
@@ -37,6 +39,12 @@ data "oci_identity_availability_domains" "all" {
 
 data "oci_core_instances" "now" {
   compartment_id = local.compartment
+}
+
+data "oci_core_public_ips" "now" {
+  compartment_id = local.compartment
+  scope          = "REGION"
+  lifetime       = "RESERVED"
 }
 
 data "oci_core_images" "ubuntu" {
@@ -108,8 +116,8 @@ resource "oci_core_instance" "host" {
 
     # Oracle may have no room for the new VM, and Terraform would remove the old one all the same
     precondition {
-      condition     = length(local.leaving) == 0 || contains(local.running, "${local.name}-${local.layout.edge}")
-      error_message = "This would remove a server that runs before the one that takes its place exists: ${join(", ", local.leaving)}. Go one capacity at a time (docs/operations/hosting.md, section 4)."
+      condition     = length(local.leaving) == 0 || local.staying
+      error_message = "This would remove a server before those that take its place run: ${join(", ", local.leaving)}. Go one capacity at a time (docs/operations/hosting.md, section 4)."
     }
   }
 }
@@ -118,6 +126,9 @@ resource "oci_core_instance" "host" {
 # and adding one VM would then show the reserved address of the other as changed
 locals {
   private_ips = { for name, host in oci_core_instance.host : name => host.private_ip }
+
+  # Where the website's address is now
+  holders = [for address in data.oci_core_public_ips.now.public_ips : address.private_ip_id if address.display_name == local.name]
 }
 
 data "oci_core_private_ips" "edge" {
@@ -134,6 +145,15 @@ resource "oci_core_public_ip" "edge" {
 
   # A VM has room for one address: the temporary one goes before this one comes
   depends_on = [oci_core_public_ip.temporary]
+
+  lifecycle {
+    # A new VM has nothing on it: the one with the website goes only after the address has moved in a plan of its own. The way back from `both`
+    # to the micro VMs is the exception, as it has no step between
+    precondition {
+      condition     = length(local.leaving) == 0 || var.capacity == "micro" || contains(local.holders, data.oci_core_private_ips.edge.private_ips[0].id)
+      error_message = "This would remove a server while the website's address is not yet on ${local.layout.edge}: ${join(", ", local.leaving)}. Go one capacity at a time (docs/operations/hosting.md, section 4)."
+    }
+  }
 }
 
 data "oci_core_private_ips" "temporary" {

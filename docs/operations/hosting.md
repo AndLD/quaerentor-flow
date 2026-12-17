@@ -141,8 +141,9 @@ Tell the agent of the flow the results, who records them in the log without an a
 One `VM.Standard.E5.Flex` of 1 OCPU, 6 GB and 50 GB of disk: the only paid thing this code makes, and only when you name it. Its price is 0.03 USD an OCPU and 0.002 USD a GB an hour
 ([Oracle's list](https://www.oracle.com/cloud/price-list/), 2026-12-17): about 1 USD a day, 31 USD or 29 EUR a full month before tax. On a trial account that is taken from the trial's credit.
 
-**The trial ends on 2027-01-01.** Oracle then [takes back what is paid](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier.htm) unless the account is upgraded; its page names no days of grace. Ampere within 2 OCPU and
-12 GB stays. Before that day, one of:
+**The trial ends on 2027-01-01,** or sooner if its credit is used up. Oracle [takes back what is paid](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier.htm) unless the account is upgraded. Another page of Oracle's gives
+[30 days of grace](https://docs.oracle.com/iaas/Content/GSG/Tasks/signingup_topic-What_Happens_When_the_Promotion_Expires.htm), in which what runs goes on and nothing paid can be made, so a removed E5 would not come back; do not count on them.
+Ampere within 2 OCPU and 12 GB stays. Before that day, one of:
 
 - the service is on the Ampere VM and the E5 is removed (the three plans below);
 - the account is upgraded to Pay As You Go, with a card: the E5 goes on, at its price;
@@ -177,7 +178,9 @@ servers in any way**, by a plan or by a deployment, and start it again after.
 - **The way back** from the second plan is `capacity = "e5-again"`: 0 to add, 1 to change, 0 to destroy, the address on the E5 again and the Ampere VM kept. From there go forward with `"ampere-and-e5"`, or to `"e5-and-ampere"`
   (1 to add) to give the Ampere VM a temporary address once more. Do not go from `"ampere-and-e5"` straight to `"e5-and-ampere"`: Oracle refuses a second address on the VM.
 - Do not leave the Ampere VM idle for long: Oracle may take back a free machine that does nothing for seven days.
-- A plan that would remove a running server before the one that takes its place exists fails with "This would remove a server that runs".
+- **The plan of `"ampere"` must say 0 to add.** If it would also make a VM, stop and tell the agent: the state does not know the one that runs.
+- In the month in which the E5 is removed the alarm rings once more: the month already holds its cost, and the limit is 1 again.
+- A plan is refused with "This would remove a server" when the machines that stay do not run, or when the website's address is not yet on the one that stays. Go through the capacities in their order.
 
 ### The ways that cost nothing
 
