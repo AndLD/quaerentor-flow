@@ -9,6 +9,7 @@ import {
   type RunStage,
   type RunState,
   type RunTrigger,
+  SKIP_REASON,
   STAGE,
   STAGE_STATE,
   succeeded
@@ -93,6 +94,8 @@ export class Runs {
       run.stages[stage].state === STAGE_STATE.Running &&
       run.stages[stage].resendJob === undefined
     if (run === null || (run.state !== before && !again)) return null
+    // A run queued before its user was blocked ends here, so that it publishes nothing (I-66)
+    if (await this.repository.isBlocked(run.userId)) return this.skipBlocked(run, stage)
     return this.repository.move(runId, {
       from: [before, during],
       to: during,
@@ -194,6 +197,19 @@ export class Runs {
   /** The hosts whose news the selection kept in the recorded runs of a bot. */
   keptHosts(botId: string): Promise<KeptHost[]> {
     return this.repository.keptHosts(botId)
+  }
+
+  /** Ends a run whose user is blocked: skipped as for a paused bot, and none of its stages goes on. */
+  private async skipBlocked(run: StoredRun, stage: RunStage): Promise<null> {
+    await this.repository.move(run.id, {
+      from: [STAGE_FLOW[stage].before, STAGE_FLOW[stage].during],
+      to: RUN_STATE.Skipped,
+      stage,
+      record: run.stages[stage],
+      at: this.clock.now(),
+      skipReason: SKIP_REASON.Paused
+    })
+    return null
   }
 
   private async start(botId: string, trigger: RunTrigger): Promise<Result<StoredRun, RunFailure>> {

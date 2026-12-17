@@ -10,6 +10,7 @@ import {
 } from '@quaerentor/kernel'
 import { BOT_STATE } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
+import { USER_ACCESS } from '../../accounts/index.js'
 import { rollingWindowStart } from '../../plans/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
 import type { RunRepository, StartOutcome, StartRequest } from '../application/run-repository.js'
@@ -171,6 +172,7 @@ export class PrismaRunRepository implements RunRepository {
       record: StageRecord
       at: Date
       attempts?: number
+      skipReason?: SkipReason
     }
   ): Promise<StoredRun | null> {
     return this.database.$transaction(async (transaction) => {
@@ -184,10 +186,19 @@ export class PrismaRunRepository implements RunRepository {
             stages: { path: [change.stage, 'attempts'], equals: change.attempts }
           })
         },
-        data: { state: change.to, stages, updatedAt: change.at }
+        data: {
+          state: change.to,
+          stages,
+          updatedAt: change.at,
+          ...(change.skipReason && { skipReason: change.skipReason })
+        }
       })
       return count === 0 ? null : storedRunOf(await transaction.run.findUniqueOrThrow({ where: { id: runId } }))
     })
+  }
+
+  async isBlocked(userId: string): Promise<boolean> {
+    return (await this.database.user.count({ where: { id: userId, access: USER_ACCESS.Blocked } })) > 0
   }
 
   async newestScheduledStates(botId: string, count: number): Promise<RunState[]> {

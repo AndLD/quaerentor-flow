@@ -26,7 +26,5 @@ the `Reported:` line of the issue that holds it.
 | [I-62](./I-62.md) | The checks pull their images without the runner's own Docker Hub login, a stopgap to take out again | Unclassified | C1 | 1 | ⬜ | — |
 | [I-63](./I-63.md) | `prepare.sh` sets the limits of SSH for who has not signed in, which the production server got by hand | Unclassified | C1 | 1 | ⬜ | — |
 | [I-64](./I-64.md) | The last super-admin who deletes their account takes the role with them | Unclassified | C2 | 2 | ⬜ | — |
-| [I-65](./I-65.md) | The deployment of the service passes `COGNITO_DOMAIN` and `SITE_URL`, so that production shows the sign-in with Google | Unclassified | C1 | 1 | ⬜ | — |
-| [I-66](./I-66.md) | Blocking a user pauses their bots in the store but leaves their schedules, so a run already queued may still publish once | Unclassified | C2 | 2 | ⬜ | — |
 | [I-67](./I-67.md) | A blocked person who signs in with Google lands on the generic failure page instead of being told the account is blocked | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->

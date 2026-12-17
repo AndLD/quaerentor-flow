@@ -949,7 +949,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-17 14:58 — decision D3: the sign-in with Google on production, in testing mode
 - **Choice:** the owner made the Google client of production (testing mode, test users only, scopes `openid`, `email`, `profile`) and approved the apply: 2 added, 1 changed, 0 destroyed (the provider with no `email` in its mapping, the pool's domain `quaerentor-production`, the client in place); the secret went from the owner's file into the plan and was never shown; the plan file is deleted · **Decided by:** owner ("Apply it")
-- **Not yet:** the button, until [I-65](../issues/I-65.md) passes `COGNITO_DOMAIN` and `SITE_URL` to the service. Every later plan of production's pool needs the Google variables, or it removes Google
+- **Not yet:** the button, until [I-65](../issues/archived/I-65.md) passes `COGNITO_DOMAIN` and `SITE_URL` to the service. Every later plan of production's pool needs the Google variables, or it removes Google
 
 ### 2026-12-17 15:10 — handoff: the week's reset, with no file outside the repository
 - **State:** steps 1 to 13 ✅, 13b 🟡 (13.2 #333 and 13.15 #335 merged, 13.3 in the draft #336); production on `0.2.0-dev.4` with the owner let in and Google in its pool (its button waits for I-65); flow 6 and the issues I-63 to I-65 filed
@@ -974,4 +974,4 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-17 19:02 — decision D2: the worker's two follow-ups
 - **Own pick (the recommendations were already seen in the app's note):** a blocked user's queued run may still publish once, a gap of the block itself: an issue first in step 13c, beside 13.4, which controls the bots; the Google sign-in of a blocked user has no notice yet, and production has no Google button until I-65: an issue of the queue, not in this flow. I-65 joins 13c, as the handoff of 15:10 said. Step 13c: 14 SP, 3.5% · **Decided by:** orchestrator (review later)
-- **Filed:** [I-66](../issues/I-66.md), [I-67](../issues/I-67.md)
+- **Filed:** [I-66](../issues/archived/I-66.md), [I-67](../issues/I-67.md)
