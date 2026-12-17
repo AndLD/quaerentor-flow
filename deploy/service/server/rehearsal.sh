@@ -27,6 +27,8 @@ cleanup() {
     "$runtime" inspect --format '{{.State.StartedAt}} {{range .Mounts}}{{.Source}} {{end}} {{json .NetworkSettings.Ports}}' quaerentor-server-caddy-1 || true
     cat "$SERVICE_ROOT/state/failed-deployment.log" 2>/dev/null | tail -60 || true
     "$runtime" ps -a || true
+    "$runtime" inspect --format '{{json .State.Health}}' quaerentor-server-api-1 2>&1 | cut -c1-1500 || true
+    "$runtime" exec quaerentor-server-api-1 node -e "fetch('http://127.0.0.1:3001/api/ready').then((r) => r.text().then((t) => console.log(r.status, t)), (e) => console.log('fetch failed', e.cause ?? e))" 2>&1 | cut -c1-300 || true
   fi
   for folder in "$SERVICE_ROOT"/releases/*; do
     "$runtime" compose -f "$folder/compose.yaml" --env-file "$folder/stack.env" down -v >/dev/null 2>&1 && break
