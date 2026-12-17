@@ -249,6 +249,28 @@ describe('the watch and the backup of a server', () => {
 
       assert.match(log(), /text=ALARM/)
     })
+
+    it('rings, and does not die, when the runtime cannot be asked or the release has no list of services', () => {
+      env.FAKE_PS = join(folder, 'no-such-file')
+      assert.equal(sh('./monitoring.sh', 'check').status, 0)
+      assert.match(log(), /not working: runtime /)
+
+      rmSync(state('alarm-state'))
+      rmSync(join(folder, 'releases/r1/services'))
+      assert.equal(sh('./monitoring.sh', 'check').status, 0)
+      assert.match(log(), /not working: release /)
+    })
+
+    it('counts a last backup that is empty or not a number as none', () => {
+      for (const content of ['', 'garbage\n']) {
+        writeFileSync(state('backup-last'), content)
+        rmSync(state('alarm-state'), { force: true })
+        rmSync(env.FAKE_LOG, { force: true })
+
+        assert.equal(sh('./monitoring.sh', 'check').status, 0)
+        assert.match(log(), /not working: backup /)
+      }
+    })
   })
 
   describe('backup', () => {
@@ -271,6 +293,19 @@ describe('the watch and the backup of a server', () => {
         []
       )
       assert.doesNotMatch(log(), /key-secret|store\.example\.com|u:p@/)
+    })
+
+    it('keeps what its containers print out of the runtime’s log, and runs images that are pinned by digest', () => {
+      sh('./backup.sh', 'run')
+
+      const runs = log()
+        .split('\n')
+        .filter((line) => line.startsWith('runtime run'))
+      assert.equal(runs.length, 2)
+      for (const run of runs) {
+        assert.match(run, / --log-driver=none /)
+        assert.match(run, /@sha256:[0-9a-f]{64}/)
+      }
     })
 
     for (const [what, variable] of [

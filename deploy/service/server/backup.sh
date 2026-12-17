@@ -12,9 +12,12 @@ state="$root/state"
 here="$(cd "$(dirname "$0")" && pwd)"
 runtime="${SERVICE_RUNTIME:-$(cat "$state/runtime" 2>/dev/null || echo podman)}"
 settings="$state/monitoring.env"
-# The client of the dump must be as new as the server's version (Neon: 17); the client of S3 for Oracle's compatible interface
-postgres_image="${BACKUP_POSTGRES_IMAGE:-docker.io/library/postgres:17-alpine}"
-s3_image="${BACKUP_S3_IMAGE:-docker.io/amazon/aws-cli:2.22.35}"
+# The client of the dump must be as new as the server's version (Neon: 17); the client of S3 for Oracle's compatible interface. Both get a secret
+# (the store's URL, the bucket's key), so they are pinned by digest, as the images of compose.server.yaml are (postgres:17-alpine, aws-cli 2.22.35)
+postgres_image="${BACKUP_POSTGRES_IMAGE:-docker.io/library/postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325}"
+s3_image="${BACKUP_S3_IMAGE:-docker.io/amazon/aws-cli@sha256:6977c83ae3dc99f28fcf8276b9ea5eec33833cd5be40574b34112e98113ec7a2}"
+# Podman's default log driver (journald on Ubuntu) would copy what a container prints into the journal: the dump goes to standard output
+log="--log-driver=none"
 umask 077
 
 fail() {
@@ -45,6 +48,8 @@ run() {
   work="$(mktemp -d "$state/backup.XXXXXX")"
   # Whatever fails, the dump is not left on the disk and the alarm chat is told (the script says why)
   trap 'rm -rf "$work"' EXIT
+  # A signal ends the script without its EXIT trap in some shells: the dump must not stay on the disk
+  trap 'exit 1' HUP INT TERM
   stamp="$(date -u +%Y%m%dT%H%M%SZ)"
   key="quaerentor-$stamp.dump.age"
   if ! backup "$url" "$work" "$key"; then
@@ -60,7 +65,7 @@ backup() {
   PGURL="$1"
   export PGURL
   # The dump goes to a file: a pipe of sh would hide the failure of its first command
-  "$runtime" run --rm -e PGURL "$postgres_image" sh -c 'pg_dump --format=custom --no-owner --no-acl "$PGURL"' >"$2/dump" || return 1
+  "$runtime" run --rm $log -e PGURL "$postgres_image" sh -c 'pg_dump --format=custom --no-owner --no-acl "$PGURL"' >"$2/dump" || return 1
   # pg_dump's custom format begins with PGDMP; a short or other file is no dump
   [ "$(head -c 5 "$2/dump")" = PGDMP ] || return 1
   age --recipient "$(setting BACKUP_AGE_RECIPIENT)" --output "$2/dump.age" "$2/dump" || return 1
@@ -70,7 +75,7 @@ backup() {
   AWS_DEFAULT_REGION="$(setting BACKUP_REGION)"
   export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_DEFAULT_REGION
   # Oracle's interface refuses the checksums that new clients add by default
-  "$runtime" run --rm -i -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_DEFAULT_REGION \
+  "$runtime" run --rm -i $log -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_DEFAULT_REGION \
     -e AWS_REQUEST_CHECKSUM_CALCULATION=when_required -e AWS_RESPONSE_CHECKSUM_VALIDATION=when_required \
     "$s3_image" s3 cp --endpoint-url "$(setting BACKUP_ENDPOINT)" --only-show-errors - "s3://$(setting BACKUP_BUCKET)/$3" <"$2/dump.age" || return 1
 }
@@ -86,11 +91,13 @@ restore() {
   fi
   work="$(mktemp -d)"
   trap 'rm -rf "$work"' EXIT
+  # A signal ends the script without its EXIT trap in some shells: the dump must not stay on the disk
+  trap 'exit 1' HUP INT TERM
   age --decrypt --identity "$identity" --output "$work/dump" "$file" || fail "the backup could not be opened with this identity"
   PGURL="$target"
   export PGURL
   # --exit-on-error: a restore that goes wrong is not told as done
-  "$runtime" run --rm -i -e PGURL "$postgres_image" sh -c 'pg_restore --no-owner --no-acl --exit-on-error --dbname "$PGURL"' <"$work/dump" ||
+  "$runtime" run --rm -i $log -e PGURL "$postgres_image" sh -c 'pg_restore --no-owner --no-acl --exit-on-error --dbname "$PGURL"' <"$work/dump" ||
     fail "the restore failed"
   echo "backup: restored $file"
 }

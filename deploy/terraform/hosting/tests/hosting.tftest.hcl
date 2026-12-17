@@ -251,14 +251,11 @@ run "the_backups_are_kept_thirty_days_and_not_read_by_the_server" {
 
   assert {
     condition = (
-      length(oci_objectstorage_object_lifecycle_policy.backups.rules) == 1 &&
-      one(oci_objectstorage_object_lifecycle_policy.backups.rules).action == "DELETE" &&
-      tostring(one(oci_objectstorage_object_lifecycle_policy.backups.rules).time_amount) == "30" &&
-      one(oci_objectstorage_object_lifecycle_policy.backups.rules).time_unit == "DAYS" &&
-      one(oci_objectstorage_object_lifecycle_policy.backups.rules).target == "objects" &&
-      one(oci_objectstorage_object_lifecycle_policy.backups.rules).is_enabled
+      length(oci_objectstorage_object_lifecycle_policy.backups.rules) == 2 &&
+      length([for r in oci_objectstorage_object_lifecycle_policy.backups.rules : r if r.action == "DELETE" && r.target == "objects" && tostring(r.time_amount) == "30" && r.time_unit == "DAYS" && r.is_enabled]) == 1 &&
+      length([for r in oci_objectstorage_object_lifecycle_policy.backups.rules : r if r.action == "ABORT" && r.target == "multipart-uploads" && tostring(r.time_amount) == "7" && r.time_unit == "DAYS" && r.is_enabled]) == 1
     )
-    error_message = "A backup goes after 30 days."
+    error_message = "A backup goes after 30 days, and an upload that did not finish after 7."
   }
 
   assert {
@@ -272,7 +269,7 @@ run "the_backups_are_kept_thirty_days_and_not_read_by_the_server" {
   }
 
   assert {
-    condition     = oci_identity_user_group_membership.backups.user_id == oci_identity_user.backups.id && oci_identity_user_group_membership.backups.group_id == oci_identity_group.backups.id && oci_identity_user.backups.id != oci_identity_user.files.id
+    condition     = oci_identity_user_group_membership.backups.user_id == oci_identity_user.backups.id && oci_identity_user_group_membership.backups.group_id == oci_identity_group.backups.id && oci_identity_user.backups.name == "quaerentor-production-backups" && oci_identity_user.backups.name != oci_identity_user.files.name
     error_message = "The server's user is in the group of its policy, and is not the API's user."
   }
 

@@ -52,9 +52,16 @@ configure() {
 failing() {
   current="$(cat "$state/current" 2>/dev/null)" || return 0
   release="$root/releases/$current"
-  wanted="$(cat "$release/services")"
+  # What cannot be read is an alarm of its own, not a check that dies before it says so
+  wanted="$(cat "$release/services" 2>/dev/null)" || {
+    printf 'release '
+    return 0
+  }
   seen="$("$runtime" ps --all --filter "label=com.docker.compose.project=quaerentor-server" \
-    --format '{{.Label "com.docker.compose.service"}}|{{.Status}}')"
+    --format '{{.Label "com.docker.compose.service"}}|{{.Status}}')" || {
+    printf 'runtime '
+    return 0
+  }
   for service in $wanted; do
     line="$(printf '%s\n' "$seen" | sed -n "s/^$service|//p" | head -n 1)"
     case "$line" in
@@ -75,6 +82,15 @@ failing() {
   esac
 }
 
+# A number kept in a file of the state; a missing, empty or other content is $2
+number() {
+  value="$(cat "$state/$1" 2>/dev/null || true)"
+  case "$value" in
+    '' | *[!0-9]*) echo "$2" ;;
+    *) echo "$value" ;;
+  esac
+}
+
 check() {
   [ ! -e "$state/stopped" ] || exit 0
   if command -v flock >/dev/null 2>&1 && [ -e "$state/lock" ] && ! flock -n "$state/lock" true; then exit 0; fi
@@ -83,7 +99,8 @@ check() {
   # A backup that is set up is late after 36 hours; the first look starts the count
   if [ -n "$(setting BACKUP_BUCKET)" ]; then
     [ -f "$state/backup-last" ] || echo "$now" >"$state/backup-last"
-    [ $((now - $(cat "$state/backup-last"))) -le 129600 ] || down="${down}backup "
+    # A last backup that cannot be read counts as none: the alarm is the better mistake
+    [ $((now - $(number backup-last 0))) -le 129600 ] || down="${down}backup "
   fi
   previous="$(cat "$state/alarm-state" 2>/dev/null || true)"
   if [ "$down" != "$previous" ]; then
@@ -94,7 +111,7 @@ check() {
     fi
     printf '%s' "$down" >"$state/alarm-state"
     echo "$now" >"$state/alarm-sent"
-  elif [ -n "$down" ] && [ $((now - $(cat "$state/alarm-sent" 2>/dev/null || echo 0))) -ge 21600 ]; then
+  elif [ -n "$down" ] && [ $((now - $(number alarm-sent 0))) -ge 21600 ]; then
     alarm "STILL NOT WORKING $(hostname): $down"
     echo "$now" >"$state/alarm-sent"
   fi

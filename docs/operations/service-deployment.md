@@ -206,6 +206,6 @@ Once, in order. `<address>` is the server's; the commands of Terraform run in `d
    deploy/service/server/backup.sh restore ~/Downloads/<object>.dump.age ~/.ssh/quaerentor-backup.age postgresql://postgres:scratch@localhost:55432/postgres
    ```
 
-   The script refuses the host of the store that runs: a restore into the real store is by hand, after your decision. Check a table (`psql … -c 'select count(*) from "User"'`), then remove the scratch database. Write the date in the log of 16.4.
+   The script refuses a target on the host of the store that runs, but it knows that store only on the server (on your machine it checks nothing): never aim it at the real database. A restore into the real store is by hand, after your decision. Check a table (`psql … -c 'select count(*) from "User"'`), then remove the scratch database. Write the date in the log of 16.4.
 
 **The logs.** Every container of the release keeps up to 50 MB of its own log, newest lines last (`compose.server.yaml`); a service's last lines are `service.sh logs <service>`, the backup's and the watch's are `journalctl --user -u quaerentor-backup` and `-u quaerentor-monitor`. Nothing leaves the server.

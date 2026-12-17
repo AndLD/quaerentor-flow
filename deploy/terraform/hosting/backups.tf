@@ -1,5 +1,6 @@
 locals {
-  backup_days = 30
+  backup_days        = 30
+  backup_upload_days = 7
 }
 
 # The daily backups of the database (16.4), encrypted before they leave the server. The bucket is private; the objects go after 30 days
@@ -24,6 +25,16 @@ resource "oci_objectstorage_object_lifecycle_policy" "backups" {
     is_enabled  = true
     target      = "objects"
     time_amount = local.backup_days
+    time_unit   = "DAYS"
+  }
+
+  # The server's key cannot abort an upload that failed half way, and its parts would stay (and be paid for) for ever
+  rules {
+    name        = "abort-unfinished-uploads-after-${local.backup_upload_days}-days"
+    action      = "ABORT"
+    is_enabled  = true
+    target      = "multipart-uploads"
+    time_amount = local.backup_upload_days
     time_unit   = "DAYS"
   }
 
