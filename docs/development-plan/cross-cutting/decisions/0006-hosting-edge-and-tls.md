@@ -107,6 +107,10 @@ Oracle's Always Free compute exists only in the account's **home region**, `eu-m
 
 ### The domain
 
+- **Since 2026-12-17: `pp.ua` is not used.** Production starts on `quaerentor.duckdns.org`, the owner's free DuckDNS name, which with every name under it (`www` too)
+  leads to production's server; `quaerentor.eu.org` is asked for and waits for an approval by hand (its DNS will be at deSEC). DuckDNS holds one address and one `TXT` record and no
+  `CNAME`, `MX` or DKIM record, so no email is sent from this name and Cognito gets no custom domain: the sign-in uses what needs neither ([the guide](../../../operations/identity.md#10-the-pool-of-production)).
+  The site's address is one setting, `SITE_DOMAIN`, and no code names a domain ([the guide of the service](../../../operations/service-deployment.md)).
 - Production starts on the free **`pp.ua`** domain, and moves to the **`eu.org`** one when it is granted; development is a subdomain (`dev.`)
   of the same domain (Q33, record 0011).
 - The records the service needs: `A` of the domain, `www` and `dev` to the VMs' reserved IPs; the custom domain of the Cognito pool (`auth.`,
