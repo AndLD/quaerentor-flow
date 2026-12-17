@@ -840,3 +840,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-17 04:07 — decision D2: the job `service deployment` as a required check
 - **Choice:** required, once it has been green on a few pull requests: with 16.4 (step 13c), with the owner's confirmation of the repository's rules. Until then a worker who touches `deploy/service` waits for it by hand · **Decided by:** orchestrator
+
+### 2026-12-17 05:15 — step 11 started
+- **Executor:** session, the card proposed on an automated turn and started on a turn of the owner · **Worker:** local_52fdcfbd-ba61-439e-8b9c-591bf86b8e51 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Scope:** #329 reviewed, its checks green, merged; cold start
+- **Usage before:** 5-hour 55% (resets 2026-12-17T04:20:00Z) · weekly 84% (resets 2026-12-22T07:00:00Z), as read at 04:07
+- **Made by the owner meanwhile:** the Neon project of production, Frankfurt, PostgreSQL 17, empty; both connections answer. The retry for Ampere runs on the owner's machine
