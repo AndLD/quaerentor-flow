@@ -155,6 +155,7 @@ function AccessCard({
           <div className="flex flex-wrap gap-2">
             <Button
               variant="destructive"
+              className="h-auto min-h-9 max-w-full min-w-0 whitespace-normal [overflow-wrap:anywhere]"
               disabled={block.pending}
               onClick={() => {
                 void block.run({})
