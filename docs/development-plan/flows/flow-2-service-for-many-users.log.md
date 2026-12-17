@@ -798,3 +798,22 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **What the code needs, if approved:** the E5 shape beside the Ampere one, the first as the only paid thing it lets through; a retry that works beside it and adds only the free machine, without touching the address; the budget's alarm, now at 1 USD, at an amount that the E5 machine does not reach by itself. The retry is stopped while the servers are changed
 - **Goes with step 11:** the images for `arm64` and `amd64`, which record 0006 has and the text of 16.3 does not name
 - **After the approval:** a dated note in record 0006 and the guide of the hosting, in the pull request of the code · **Waits for:** the owner
+
+### 2026-12-17 02:16 — decision D3: the machine while Oracle has no free Ampere
+- **Choice:** the paid E5 machine now, on the trial's credit, with the retry for the free Ampere one beside it · **Decided by:** owner, who approved with it the SSH key on their machine and the apply of production's servers, as long as the plan says 15 to add, 0 to change, 0 to destroy with the E5 machine as the only paid thing; another plan comes back to them
+- **Seen since:** the whole credit of 250 EUR is there, nothing spent; the owner found no card on the account, so nothing can be charged
+
+### 2026-12-17 02:16 — step 10 started
+- **Executor:** session, continued once after its partial end · **Worker:** local_4a202716-6a34-4317-a494-3dacd11a2bc5 · **Account:** account 1 · **Model:** Opus 5.5 at high effort · **Permissions:** auto · **Scope:** the E5 machine, the way from it to Ampere, the retry beside it, the budget's alarm, the guide and record 0006; warm start
+- **Usage before:** 5-hour 19% (resets 2026-12-17T04:20:00Z) · weekly 79% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 02:44 — step 10 ended: done
+- **Report:** the E5 machine, the plans from it to Ampere, the retry beside it, the alarm at 35 (#326); an Opus review, its eight findings fixed. The orchestrator applied it under the owner's approval: 15 added, 0 changed, 0 destroyed; the host has the memory and disk record 0006 counts on ([16.1's log](../phases/phase-16-service-hosting/16.1.log.md))
+- **Usage after:** 5-hour 33% (resets 2026-12-17T04:20:00Z) · weekly 81% (resets 2026-12-22T07:00:00Z) · **Used:** the whole step weekly +6% against 1.8%, with the owner's talks and the added machine in it: over twice the estimate, logged and gone on, as the owner asked on 2026-12-16
+
+### 2026-12-17 02:44 — decision D1: the photo through the real bucket is checked with 16.3
+- **Why:** it needs the bucket's key and the service against it; the first deployment has both · **Decided by:** orchestrator
+
+### 2026-12-17 02:44 — decision D3: the domain is a free one
+- **Choice:** `eu.org` and `pp.ua` both asked for now, `pp.ua` the one that serves until `eu.org` is granted, as record 0006 has it; no bought domain for now · **Decided by:** owner
+- **Known:** `quaerentor.pp.ua` was free on 2026-12-17; its owner's data is public and NIC.UA wants a card linked to identify the owner; `eu.org` sends no contact validation to a Gmail address and is approved by hand, in weeks to months
