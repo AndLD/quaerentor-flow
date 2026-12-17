@@ -7,7 +7,7 @@
 #                                            --standby is for a server that has not the website's address yet: no runner, so nothing is
 #                                            published twice, and the proxy on this machine only, in plain HTTP.
 #   service.sh rollback                      the release before the current one again (the database's migrations are not undone)
-#   service.sh up | stop | status            starts the current release (a boot does), stops it, shows it
+#   service.sh up | stop | status            starts the current release (a boot does), stops it (the watch stays quiet until up), shows it
 #   service.sh logs [service]                the last lines
 #   service.sh account <command …>           the operator's commands in the API's container (start-waiting-list, admit, first-super-admin)
 # A release is a folder of $SERVICE_ROOT (/opt/quaerentor) with its compose file, Caddyfiles and environment files; the current one and the
@@ -231,6 +231,7 @@ deploy() {
   fi
   [ -z "$current" ] || basename "$current" >"$state/previous"
   echo "$id" >"$state/current"
+  rm -f "$state/stopped"
   prune
   echo "deployed $commit"
   compose "$folder" ps
@@ -266,8 +267,15 @@ case "$command" in
       exit 0
     }
     case "$command" in
-      up) start "$folder" ;;
-      stop) compose "$folder" stop ;;
+      up)
+        start "$folder"
+        rm -f "$state/stopped"
+        ;;
+      stop)
+        # The mark keeps the watch (monitoring.sh) quiet while the owner stopped the service on purpose
+        touch "$state/stopped"
+        compose "$folder" stop
+        ;;
       status)
         echo "commit $(cat "$folder/commit"), services: $(cat "$folder/services")"
         compose "$folder" ps
