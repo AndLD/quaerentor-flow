@@ -899,3 +899,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-17 12:41 — decision D0: the owner let in on production
 - **Why:** the owner signed up on the site (its code came by Cognito's sender, as the sign-up asks for it); the orchestrator ran `service.sh account admit` on the server under the owner's confirmation: let in, 24 runs a day and 5 fixed items. The pool's check of 16.2 holds; the photo of 16.3 waits for the owner
 - **Seen:** `pg` warns that `sslmode=require` will mean `verify-full` in its next major version; Neon's certificates pass that, so nothing to do now
+
+### 2026-12-17 12:46 — step 11 ended: done
+- **Report:** the owner saved a photo in the cabinet on production; it is in the private bucket, and a read without a key is refused. 16.2 and 16.3 are ✅; their logs say what is still not tried (the certificate's renewal, a WebSocket, a deployment from `main` and a rollback)
