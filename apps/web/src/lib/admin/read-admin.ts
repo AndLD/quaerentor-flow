@@ -1,4 +1,11 @@
-import type { AdminList, AdminUserDetail, AdminUserList, RoleList } from '@quaerentor/contracts'
+import type {
+  AdminList,
+  AdminUserDetail,
+  AdminUserList,
+  RoleList,
+  SignUpSettings,
+  WaitingList
+} from '@quaerentor/contracts'
 import { answerOf } from '@/lib/api/answer-of'
 import { createServerApi } from '@/lib/api/server-client'
 
@@ -28,4 +35,11 @@ export async function readUser(userId: string): Promise<AdminUserDetail | null> 
   const answer = await api.GET('/admin/users/{userId}', { params: { path: { userId } } })
   if (answer.response.status === NOT_FOUND) return null
   return answerOf(answer, 'the user')
+}
+
+/** The switches of the sign-up with their counts, and the waiting list, asked of the API on the server. */
+export async function readSignUp(): Promise<{ settings: SignUpSettings; waiting: WaitingList }> {
+  const api = await createServerApi()
+  const [settings, waiting] = await Promise.all([api.GET('/admin/signup'), api.GET('/admin/signup/waiting')])
+  return { settings: await answerOf(settings, 'the sign-up'), waiting: await answerOf(waiting, 'the waiting list') }
 }
