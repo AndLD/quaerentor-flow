@@ -908,3 +908,22 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Deviations, taken as they are:** the first super-admin by the server's command and not by a setting (record 0005's one-off command; no address kept anywhere); the second factor of the admin area left to 13.2's sign-in, first in step 13b's brief; the audit log is 13.8's, in `0.2.1`, as the owner accepted
 - **Filed:** [I-64](../issues/I-64.md), from the review
 - **Usage after:** 5-hour 40% (resets 2026-12-17T14:30:00Z) · weekly 93% (resets 2026-12-22T07:00:00Z) · **Used:** weekly +5% against 3%
+
+### 2026-12-17 13:57 — step 13b started
+- **Executor:** session, the card proposed on an automated turn and started by the owner · **Worker:** local_9b45bd20-f5df-4fd7-ba3d-07cc6d87494b · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 7 SP, 1.8%; cold start
+- **Usage before:** 5-hour 40% (resets 2026-12-17T14:30:00Z) · weekly 93% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 13:57 — step 13b ended: partial
+- **Report:** 13.2 merged (#333): the second factor recorded on the session (a migration), every permission-guarded route refused without it (`second_factor_required`), the shell with the navigation by the union of the admin's permissions, the pages of roles and admins with several roles a user, the texts of 13.1's error codes; an Opus review found nothing high or medium (two low ones in `13.2.log.md`). 13.15 and 13.3 not started: the worker's context passed 250,000 tokens and the week 96%
+- **Usage after:** 5-hour 61% (resets 2026-12-17T14:30:00Z) · weekly 96% (resets 2026-12-22T07:00:00Z) · **Used:** weekly +3% for 3 SP
+
+### 2026-12-17 13:57 — stop: usage
+- **Digest:** done since the last stop: steps 11, 12 and 13, and 13.2 of 13b; production runs `0.2.0-dev.4`, the owner is let in and has tried a photo; the limits of SSH on the server (I-63 keeps them in code); I-64 filed. Decided alone since: nothing above D1. Weekly 96%: the orchestrator's own stop at 97%, which the owner's word left, comes before another worker
+- **Next step:** after the reset of 2026-12-22T07:00:00Z, step 13b again with a fresh worker for 13.15 and 13.3 (the brief `p13b-full.txt` of the scratchpad, less 13.2, with the worker's notes: the e2e helper `?grantRole`, `apps/web/e2e/admin-area.spec.ts`, `lib/admin/pages.ts`; a Sonnet review for 13.15), then 13c, the cut of `0.2.0-dev.5` with its deployment, and the owner's super-admin by `service.sh account first-super-admin`
+- **For the owner:** nothing is waiting; the site can be tried meanwhile
+
+### 2026-12-17 13:57 — handoff: a week's reset between two sessions
+- **State:** steps 1 to 13 ✅ but 13b (🟡, 13.2 merged); production on `0.2.0-dev.4` at `quaerentor.duckdns.org`, E5 machine on the trial's credit until 2027-01-01, the retry for Ampere stopped; `develop` ahead of production with 13.1 and 13.2
+- **Decisions:** in this log since 2026-12-17 01:01; the owner's: the split of `0.2.0`, the E5 machine, the free domains (DuckDNS, `eu.org` asked for), the six confirmations of the first deployment, the limits of SSH, going past 90% of the week
+- **Next step:** the one of the stop above; the new orchestrator reads the flow file, this log's tail and nothing older
+- **Waiting for:** the reset of the weekly window
