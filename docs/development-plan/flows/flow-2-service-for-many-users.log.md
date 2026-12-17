@@ -817,3 +817,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-17 02:44 — decision D3: the domain is a free one
 - **Choice:** `eu.org` and `pp.ua` both asked for now, `pp.ua` the one that serves until `eu.org` is granted, as record 0006 has it; no bought domain for now · **Decided by:** owner
 - **Known:** `quaerentor.pp.ua` was free on 2026-12-17; its owner's data is public and NIC.UA wants a card linked to identify the owner; `eu.org` sends no contact validation to a Gmail address and is approved by hand, in weeks to months
+
+### 2026-12-17 03:19 — decision D3: the first domain is `quaerentor.duckdns.org`
+- **Why:** `pp.ua` shows its owner's data to everyone and wants a card linked; the owner asked for another free one. `dedyn.io` is not for a site on a fixed address, by its staff; DigitalPlat's names were the second choice
+- **Choice:** DuckDNS until `eu.org` is granted, in place of `pp.ua` (record 0006 is corrected with 16.2) · **Decided by:** owner, who made it; it and `www` lead to production's server, seen from two resolvers
+- **Limits:** no email from this domain and no custom domain of Cognito; when `eu.org` is not granted by `0.2.2`, whose notices need a sender, another domain is needed
+- **Asked for:** `quaerentor.eu.org`, accepted for validation on 2026-12-17 with its DNS at deSEC; approved by hand
+
+### 2026-12-17 03:19 — step 11 started
+- **Executor:** session · **Worker:** local_d517b75d-b7f9-4e18-9e1b-1437053e6aa2 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 8 SP, 2%; cold start; a fresh worker; it writes the code, the orchestrator runs what touches a cloud or the server
+- **Usage before:** 5-hour 38% (resets 2026-12-17T04:20:00Z) · weekly 81% (resets 2026-12-22T07:00:00Z)
