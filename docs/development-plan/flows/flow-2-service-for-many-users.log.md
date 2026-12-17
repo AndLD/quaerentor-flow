@@ -1055,3 +1055,21 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-17 22:00 — decision D2: 16.4 back before the cut
 - **Choice:** the decision of 21:58 is taken back before the cut started: 16.4 returns to step 13c (14 SP, 🟡), step 14b is gone, step 15 needs 14 again; the cut of `0.2.0-dev.5` waits for 16.4 · **Decided by:** owner ("do not start cut, let's wait for the 5-hour limit and complete 16.4 first")
+
+### 2026-12-17 23:18 — running
+- **Session:** the same orchestrator, account 2, seamless · **Steps:** 13c, then 14 · **Usage:** 5-hour 0% (the window starts again) · weekly 13% (resets 2026-12-20T21:00:00Z); orchestrator context 23%
+- **The owner's word:** "Continue flow 2", after the reset
+
+### 2026-12-17 23:18 — step 13c started
+- **Executor:** session · **Worker:** local_ddf8bedc-56d6-4fa5-b0b1-50f61c34e4d7 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 14 SP, 3.5% for the whole step; cold start; a fresh worker, the fifth of 13c, to finish 16.4 (#347)
+- **Usage before:** 5-hour 0% · weekly 13% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-17 23:54 — step 13c ended: done
+- **Report:** 16.4 merged (#347, every check green): the backups' bucket with its 30-day rule and an abort of unfinished uploads in Terraform, section 7 of `docs/operations/service-deployment.md` with the server's commands, a restore tried into a scratch Postgres and MinIO (25 users and 7 bots back with the same counts; the store's own host, a wrong key and a full database refused), Podman's log options passing on both architectures. An Opus review found eight: seven fixed (the dump copied into journald, a watch that could die silently, the images pinned by digest, the dump removed on a signal, and three smaller), one accepted
+- **Usage after:** 5-hour 13% (resets 2026-12-18T02:10:00Z) · weekly 15% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +13%, weekly +2%; the five workers of 13c weekly +11% against 3.5% for 14 SP, over twice the estimate: logged and gone on, as the owner asked on 2026-12-16
+
+### 2026-12-17 23:54 — decision D1: the store's address in `pg_dump`'s arguments
+- **Choice:** accepted as the review's finding 2: the address is seen in the arguments inside a rootless container, which only the server's one login user can read; parsing it into libpq's variables would break on Neon's other parameters. Reopened if the server gets a second login user · **Decided by:** orchestrator, agreeing with the worker
+
+### 2026-12-17 23:54 — decision D2: the server's part of 16.4 after the cut
+- **Own pick:** section 7 runs on the server after the deployment of `0.2.0-dev.5`, which carries the scripts it installs; its Terraform apply, the backup key and the alarm's token and chat are the owner's to confirm and give, and its restore on Oracle's real store is the first thing tried · **Worker's recommendation:** run the restore first; agreed · **Decided by:** orchestrator (review later)
