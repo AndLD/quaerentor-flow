@@ -66,61 +66,63 @@ function guardOf(held: readonly Permission[], signedIn = true): Permitted {
   return new Permitted(access, session)
 }
 
-const proto = <T extends object>(type: { prototype: T }): T => type.prototype
+/** A handler of a controller, by its name, as Nest finds it on the prototype. */
+const handler = (controller: { prototype: object }, name: string): object =>
+  Object.getOwnPropertyDescriptor(controller.prototype, name)?.value as object
 
 describe('the guard of the permissions', () => {
   it("reads a handler's permissions, else its controller's", () => {
-    expect(requiredOf(AdminThings, proto(AdminThings).list)).toEqual([PERMISSION.UsersView])
-    expect(requiredOf(AdminThings, proto(AdminThings).forgotten)).toEqual([])
-    expect(requiredOf(AdminWhole, proto(AdminWhole).either)).toEqual([PERMISSION.UsersView, PERMISSION.BotsView])
-    expect(requiredOf(AdminWhole, proto(AdminWhole).byClass)).toEqual([PERMISSION.RolesManage])
+    expect(requiredOf(AdminThings, handler(AdminThings, 'list'))).toEqual([PERMISSION.UsersView])
+    expect(requiredOf(AdminThings, handler(AdminThings, 'forgotten'))).toEqual([])
+    expect(requiredOf(AdminWhole, handler(AdminWhole, 'either'))).toEqual([PERMISSION.UsersView, PERMISSION.BotsView])
+    expect(requiredOf(AdminWhole, handler(AdminWhole, 'byClass'))).toEqual([PERMISSION.RolesManage])
   })
 
   it('knows a route of the admin area by the paths of its controller and its handler', () => {
-    expect(isAdminRoute(AdminThings, proto(AdminThings).forgotten)).toBe(true)
-    expect(isAdminRoute(AdminWhole, proto(AdminWhole).byClass)).toBe(true)
-    expect(isAdminRoute(Rooted, proto(Rooted).hidden)).toBe(true)
-    expect(isAdminRoute(Rooted, proto(Rooted).near)).toBe(false)
-    expect(isAdminRoute(Bots, proto(Bots).list)).toBe(false)
+    expect(isAdminRoute(AdminThings, handler(AdminThings, 'forgotten'))).toBe(true)
+    expect(isAdminRoute(AdminWhole, handler(AdminWhole, 'byClass'))).toBe(true)
+    expect(isAdminRoute(Rooted, handler(Rooted, 'hidden'))).toBe(true)
+    expect(isAdminRoute(Rooted, handler(Rooted, 'near'))).toBe(false)
+    expect(isAdminRoute(Bots, handler(Bots, 'list'))).toBe(false)
   })
 
   it('refuses a route of the admin area that names no permission, to anyone', async () => {
-    for (const [controller, handler] of [
-      [AdminThings, proto(AdminThings).forgotten],
-      [Rooted, proto(Rooted).hidden]
+    for (const [controller, route] of [
+      [AdminThings, handler(AdminThings, 'forgotten')],
+      [Rooted, handler(Rooted, 'hidden')]
     ] as const) {
-      await expect(
-        guardOf(Object.values(PERMISSION)).canActivate(contextOf(controller, handler))
-      ).rejects.toBeInstanceOf(ForbiddenException)
+      await expect(guardOf(Object.values(PERMISSION)).canActivate(contextOf(controller, route))).rejects.toBeInstanceOf(
+        ForbiddenException
+      )
     }
   })
 
   it('lets a route outside the admin area that names none through without a session, and leaves other transports alone', async () => {
-    await expect(guardOf([], false).canActivate(contextOf(Bots, proto(Bots).list))).resolves.toBe(true)
+    await expect(guardOf([], false).canActivate(contextOf(Bots, handler(Bots, 'list')))).resolves.toBe(true)
     await expect(
-      guardOf([], false).canActivate(contextOf(AdminThings, proto(AdminThings).forgotten, 'ws'))
+      guardOf([], false).canActivate(contextOf(AdminThings, handler(AdminThings, 'forgotten'), 'ws'))
     ).resolves.toBe(true)
   })
 
   it('lets through a signed-in user who holds the permission, or any one of those named', async () => {
     await expect(
-      guardOf([PERMISSION.UsersView]).canActivate(contextOf(AdminThings, proto(AdminThings).list))
+      guardOf([PERMISSION.UsersView]).canActivate(contextOf(AdminThings, handler(AdminThings, 'list')))
     ).resolves.toBe(true)
     await expect(
-      guardOf([PERMISSION.BotsView]).canActivate(contextOf(AdminWhole, proto(AdminWhole).either))
+      guardOf([PERMISSION.BotsView]).canActivate(contextOf(AdminWhole, handler(AdminWhole, 'either')))
     ).resolves.toBe(true)
-    await expect(guardOf([PERMISSION.BotsView]).canActivate(contextOf(Bots, proto(Bots).all))).resolves.toBe(true)
+    await expect(guardOf([PERMISSION.BotsView]).canActivate(contextOf(Bots, handler(Bots, 'all')))).resolves.toBe(true)
   })
 
   it('refuses a user who holds none of them, and asks a session first', async () => {
     await expect(
-      guardOf([PERMISSION.BotsView]).canActivate(contextOf(AdminThings, proto(AdminThings).list))
+      guardOf([PERMISSION.BotsView]).canActivate(contextOf(AdminThings, handler(AdminThings, 'list')))
     ).rejects.toMatchObject({ response: { code: 'permission_missing' } })
     await expect(
-      guardOf([PERMISSION.UsersView]).canActivate(contextOf(AdminWhole, proto(AdminWhole).byClass))
+      guardOf([PERMISSION.UsersView]).canActivate(contextOf(AdminWhole, handler(AdminWhole, 'byClass')))
     ).rejects.toBeInstanceOf(ForbiddenException)
     await expect(
-      guardOf([PERMISSION.UsersView], false).canActivate(contextOf(AdminThings, proto(AdminThings).list))
+      guardOf([PERMISSION.UsersView], false).canActivate(contextOf(AdminThings, handler(AdminThings, 'list')))
     ).rejects.toBeInstanceOf(UnauthorizedException)
   })
 })

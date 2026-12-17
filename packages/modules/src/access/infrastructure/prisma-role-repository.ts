@@ -158,17 +158,19 @@ export class PrismaRoleRepository implements RoleRepository {
   }
 
   async revoke(userId: string, roleId: string, keepOne: boolean): Promise<boolean> {
-    return this.database.$transaction(async (transaction) => {
-      await transaction.$queryRaw`select id from roles where id = ${roleId}::uuid for update`
-      const { count } = await transaction.userRole.deleteMany({ where: { userId, roleId } })
-      // Taken from its last holder: undone with the transaction
-      if (keepOne && count > 0 && (await transaction.userRole.count({ where: { roleId } })) === 0) {
-        throw new LastHolder()
-      }
-      return true
-    }).catch((error: unknown) => {
-      if (error instanceof LastHolder) return false
-      throw error
-    })
+    return this.database
+      .$transaction(async (transaction) => {
+        await transaction.$queryRaw`select id from roles where id = ${roleId}::uuid for update`
+        const { count } = await transaction.userRole.deleteMany({ where: { userId, roleId } })
+        // Taken from its last holder: undone with the transaction
+        if (keepOne && count > 0 && (await transaction.userRole.count({ where: { roleId } })) === 0) {
+          throw new LastHolder()
+        }
+        return true
+      })
+      .catch((error: unknown) => {
+        if (error instanceof LastHolder) return false
+        throw error
+      })
   }
 }

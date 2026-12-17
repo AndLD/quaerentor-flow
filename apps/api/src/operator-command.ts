@@ -61,13 +61,17 @@ export interface Operator {
 }
 
 const SUPER_ADMIN_REFUSED: Readonly<Record<string, string>> = {
-  [FIRST_SUPER_ADMIN_REFUSAL.Exists]: 'A super-admin exists already: only an admin gives the role now, in the admin area.',
+  [FIRST_SUPER_ADMIN_REFUSAL.Exists]:
+    'A super-admin exists already: only an admin gives the role now, in the admin area.',
   [FIRST_SUPER_ADMIN_REFUSAL.NoUser]: 'No account has this email: the person signs up and signs in once first.',
   [FIRST_SUPER_ADMIN_REFUSAL.Several]: 'More than one account has this email.'
 }
 
 /** Does the command and returns what to tell; throws when there is no one account to let in. */
-export async function runOperatorCommand(command: OperatorCommand, { admission, limits, access }: Operator): Promise<string> {
+export async function runOperatorCommand(
+  command: OperatorCommand,
+  { admission, limits, access }: Operator
+): Promise<string> {
   if (command.name === OPERATOR_COMMAND.FirstSuperAdmin) {
     // The answer names the account by its id only: what the command prints may end in a log
     const made = await access.firstSuperAdmin(command.email)

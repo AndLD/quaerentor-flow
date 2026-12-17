@@ -676,8 +676,7 @@ export const API_ROUTES = {
     method: 'delete',
     path: '/admin/admins/{userId}/roles/{roleId}',
     operationId: 'revokeRole',
-    summary:
-      "Takes a role from a user at once; admins.manage; 403 permission_not_held, 409 last_super_admin",
+    summary: 'Takes a role from a user at once; admins.manage; 403 permission_not_held, 409 last_super_admin',
     response: adminSchema
   }
 } as const satisfies Record<string, ApiRoute>

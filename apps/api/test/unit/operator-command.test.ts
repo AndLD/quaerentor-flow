@@ -122,7 +122,10 @@ describe('the operator command', () => {
       [FIRST_SUPER_ADMIN_REFUSAL.Several, 'More than one account']
     ])('refuses when %s', async (refusal, told) => {
       await expect(
-        runOperatorCommand(command, withAccess(() => Promise.resolve({ ok: false, error: refusal })))
+        runOperatorCommand(
+          command,
+          withAccess(() => Promise.resolve({ ok: false, error: refusal }))
+        )
       ).rejects.toThrow(told)
     })
   })

@@ -14,7 +14,10 @@ export function accessRefusal(refusal: AccessRefusal): Error {
         message: 'The change gives or takes a permission the admin does not hold'
       })
     case ACCESS_REFUSAL.BuiltIn:
-      return new ForbiddenException({ code: API_ERROR_CODE.RoleBuiltIn, message: 'The super-admin role is never changed' })
+      return new ForbiddenException({
+        code: API_ERROR_CODE.RoleBuiltIn,
+        message: 'The super-admin role is never changed'
+      })
     case ACCESS_REFUSAL.NameTaken:
       return new ConflictException({ code: API_ERROR_CODE.RoleNameTaken, message: 'Another role has the name' })
     case ACCESS_REFUSAL.LastSuperAdmin:

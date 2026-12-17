@@ -18,10 +18,8 @@ const REQUIRED = 'requiredPermissions'
 export const ADMIN_PATH = 'admin'
 
 /** The permission a route needs; a route that names several lets in a user who holds any one of them. */
-export const Requires = (
-  permission: Permission,
-  ...more: readonly Permission[]
-): MethodDecorator & ClassDecorator => SetMetadata(REQUIRED, [permission, ...more])
+export const Requires = (permission: Permission, ...more: readonly Permission[]): MethodDecorator & ClassDecorator =>
+  SetMetadata(REQUIRED, [permission, ...more])
 
 /** The permissions a handler of a controller names, by `@Requires` on the handler or else on its controller; none when neither names one. */
 export function requiredOf(controller: object, handler: object): readonly Permission[] {

@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Inject, Param, Post, Put } from '@nestjs/common'
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Put } from '@nestjs/common'
 import {
   PERMISSION,
   type PermissionCatalog,
@@ -32,6 +32,7 @@ export class RolesController {
   }
 
   @Post('roles')
+  @HttpCode(200)
   @Requires(PERMISSION.RolesManage)
   create(@CurrentUser() user: User, @Body(new ZodValidationPipe(roleInputSchema)) body: RoleInput): Answer<Role> {
     return this.access.createRole(user.id, body).then((made) => {

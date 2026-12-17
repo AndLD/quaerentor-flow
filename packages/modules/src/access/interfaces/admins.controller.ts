@@ -1,11 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Inject, NotFoundException, Param, Post, Put } from '@nestjs/common'
-import {
-  type Admin,
-  type AdminList,
-  type FindAdmin,
-  findAdminSchema,
-  PERMISSION
-} from '@quaerentor/contracts'
+import { type Admin, type AdminList, type FindAdmin, findAdminSchema, PERMISSION } from '@quaerentor/contracts'
 import { CurrentUser, type User } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { ACCESS_CONTROL, type AccessControl } from '../application/access-control.js'
@@ -35,11 +29,7 @@ export class AdminsController {
   }
 
   @Put(':userId/roles/:roleId')
-  grant(
-    @CurrentUser() user: User,
-    @Param('userId') userId: string,
-    @Param('roleId') roleId: string
-  ): Answer<Admin> {
+  grant(@CurrentUser() user: User, @Param('userId') userId: string, @Param('roleId') roleId: string): Answer<Admin> {
     return this.access.grant(user.id, idOf(userId), idOf(roleId)).then((granted) => {
       if (!granted.ok) throw accessRefusal(granted.error)
       return adminAnswer(granted.value)
@@ -47,11 +37,7 @@ export class AdminsController {
   }
 
   @Delete(':userId/roles/:roleId')
-  revoke(
-    @CurrentUser() user: User,
-    @Param('userId') userId: string,
-    @Param('roleId') roleId: string
-  ): Answer<Admin> {
+  revoke(@CurrentUser() user: User, @Param('userId') userId: string, @Param('roleId') roleId: string): Answer<Admin> {
     return this.access.revoke(user.id, idOf(userId), idOf(roleId)).then((revoked) => {
       if (!revoked.ok) throw accessRefusal(revoked.error)
       return adminAnswer(revoked.value)
