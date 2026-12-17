@@ -1,6 +1,8 @@
-import { ADMIN_BOTS_PAGE_SIZE } from '@quaerentor/contracts'
+import { ADMIN_BOTS_PAGE_SIZE, PERMISSION } from '@quaerentor/contracts'
+import { requiredOf } from '../../src/access/index.js'
+import { AdminBotsModule } from '../../src/admin-bots/admin-bots.module.js'
 import { failed, succeeded } from '@quaerentor/kernel'
-import { BotAdmin } from '../../src/admin-bots/application/bot-admin.js'
+import { BOT_ADMIN, BotAdmin } from '../../src/admin-bots/application/bot-admin.js'
 import type { AdminBotRecord, BotAdminStore } from '../../src/admin-bots/application/bot-admin-store.js'
 import { AdminBotsController } from '../../src/admin-bots/interfaces/admin-bots.controller.js'
 import type { Bots } from '../../src/bots/index.js'
@@ -58,7 +60,28 @@ function setUp(count = 3): { admin: BotAdmin; seen: string[]; controller: AdminB
     },
     list: () => Promise.resolve(succeeded([]))
   } as unknown as Runs
-  const reports = { of: () => Promise.resolve(null) } as unknown as RunReports
+  const reports = {
+    of: (_owner: unknown, _botId: string, runId: string) =>
+      Promise.resolve(
+        runId === idOf(7)
+          ? {
+              run: {
+                id: runId,
+                botId: idOf(1),
+                trigger: 'manual',
+                state: 'queued',
+                botVersion: 1,
+                stages: {},
+                createdAt: at,
+                updatedAt: at
+              },
+              topics: [],
+              kept: [],
+              posts: []
+            }
+          : null
+      )
+  } as unknown as RunReports
   const admin = new BotAdmin(store, bots, runs, reports)
   return { admin, seen, controller: new AdminBotsController(admin) }
 }
@@ -113,5 +136,35 @@ describe('the bots of the admin area', () => {
     await expect(controller.report(idOf(1), idOf(5))).rejects.toMatchObject({ status: 404 })
     expect(await controller.runs(idOf(1))).toEqual({ runs: [] })
     expect(await controller.run(idOf(3))).toMatchObject({ id: 'run', state: 'queued' })
+  })
+
+  it('answers the routes that succeed, and reports a run with its breakdown when the owner has it', async () => {
+    const { controller } = setUp()
+
+    expect((await controller.search({ search: 'bot' })).bots).toHaveLength(3)
+    expect((await controller.read(idOf(1))).configuration).toEqual({ topics: [] })
+    expect(await controller.resume(idOf(3))).toMatchObject({ id: idOf(3) })
+    expect(await controller.report(idOf(1), idOf(7))).toMatchObject({ run: { id: idOf(7) }, topics: [], posts: [] })
+  })
+
+  it('is made over the store by the provider of the module', () => {
+    const providers = Reflect.getMetadata('providers', AdminBotsModule) as {
+      provide: unknown
+      useFactory?: (...services: unknown[]) => unknown
+    }[]
+    const provider = providers.find((each) => each.provide === BOT_ADMIN)
+
+    expect(provider?.useFactory?.({}, {}, {}, {})).toBeInstanceOf(BotAdmin)
+  })
+
+  it('names the permission of each route: view for the list, the page and the runs, manage for the actions', () => {
+    const permission = (name: keyof AdminBotsController): readonly string[] =>
+      requiredOf(AdminBotsController, Reflect.get(AdminBotsController.prototype, name))
+
+    expect(permission('search')).toEqual([PERMISSION.BotsView])
+    expect(permission('read')).toEqual([PERMISSION.BotsView])
+    for (const name of ['pause', 'resume', 'run'] as const) expect(permission(name)).toEqual([PERMISSION.BotsManage])
+    expect(permission('runs')).toEqual([PERMISSION.RunsView])
+    expect(permission('report')).toEqual([PERMISSION.RunsView])
   })
 })
