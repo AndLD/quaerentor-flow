@@ -57,8 +57,8 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 11 | tasks | `16.2`, `16.3` | 10 | the owner's confirmations in the clouds and the domain | 8 | 2% | Sonnet 5.5 at high effort | ✅ |
 | 12 | cut | `0.2.0-dev.4` | 11 | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 13 | tasks | `13.1` | 12 | — | 5 | 3% | Opus 5.5 at high effort | ✅ |
-| 13b | tasks | `13.2`, `13.15`, `13.3` | 13 | — | 7 | 1.8% | Sonnet 5.5 at high effort | 🟡 |
-| 13c | tasks | `13.4`, `13.9`, `16.4` | 13b | — | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
+| 13b | tasks | `13.2`, `13.15`, `13.3` | 13 | — | 7 | 1.8% | Sonnet 5.5 at high effort | ✅ |
+| 13c | tasks | `I-66`, `I-65`, `13.4`, `13.9`, `16.4` | 13b | — | 14 | 3.5% | Sonnet 5.5 at high effort | ⬜ |
 | 14 | cut | `0.2.0-dev.5` | 13c | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 15 | tasks | `16.6` | 14 | the acceptance | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
 | 16 | cut | `0.2.0` | 15 | D3: the final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
