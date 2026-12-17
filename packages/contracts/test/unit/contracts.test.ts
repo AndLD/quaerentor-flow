@@ -1,5 +1,13 @@
 import { z } from 'zod'
-import { API_PREFIX, API_ROUTES, apiErrorSchema, buildOpenApiDocument, signInMethodsSchema } from '../../src/index.js'
+import {
+  PERMISSIONS,
+  roleInputSchema,
+  API_PREFIX,
+  API_ROUTES,
+  apiErrorSchema,
+  buildOpenApiDocument,
+  signInMethodsSchema
+} from '../../src/index.js'
 
 describe('the contracts', () => {
   it('keeps the API under /api, as the edge routes it', () => {
@@ -51,5 +59,18 @@ describe('the contracts', () => {
   it('tells which ways of signing in an environment has', () => {
     expect(signInMethodsSchema.parse({ google: false })).toEqual({ google: false })
     expect(signInMethodsSchema.safeParse({}).success).toBe(false)
+  })
+})
+
+describe('the roles of the admin area', () => {
+  it('take each permission of the catalog once, and no name it does not have', () => {
+    expect(roleInputSchema.safeParse({ name: ' support ', permissions: ['users.view'] })).toMatchObject({
+      success: true,
+      data: { name: 'support' }
+    })
+    expect(roleInputSchema.safeParse({ name: 'x', permissions: ['users.view', 'users.view'] }).success).toBe(false)
+    expect(roleInputSchema.safeParse({ name: 'x', permissions: ['users.everything'] }).success).toBe(false)
+    expect(roleInputSchema.safeParse({ name: '', permissions: [] }).success).toBe(false)
+    expect(new Set(PERMISSIONS).size).toBe(PERMISSIONS.length)
   })
 })

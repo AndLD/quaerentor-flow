@@ -1,0 +1,30 @@
+// The access module (record 0005, task 13.1): the roles made of the catalog of permissions, and who holds which.
+
+/// A named set of permissions of the catalog, made and changed by the admins; the super-admin role is made by a migration
+model Role {
+  id          String     @id @db.Uuid
+  name        String     @unique
+  /// The names of its permissions (`users.manage`); the super-admin role holds the whole catalog
+  permissions String[]
+  /// Whether it is the super-admin role, which is never changed or deleted
+  builtIn     Boolean    @default(false) @map("built_in")
+  createdAt   DateTime   @map("created_at") @db.Timestamptz(3)
+  holders     UserRole[]
+
+  @@map("roles")
+}
+
+/// A role held by a user; a user holds one or several, and may do what any of them allows
+model UserRole {
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roleId    String   @map("role_id") @db.Uuid
+  role      Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  /// When it was given, and the admin who gave it; none for the first super-admin, given by the server's command
+  grantedAt DateTime @map("granted_at") @db.Timestamptz(3)
+  grantedBy String?  @map("granted_by") @db.Uuid
+
+  @@id([userId, roleId])
+  @@index([roleId])
+  @@map("user_roles")
+}

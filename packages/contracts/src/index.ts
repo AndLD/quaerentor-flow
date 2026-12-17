@@ -233,3 +233,28 @@ export {
   SKIP_REASON,
   STAGE_STATE
 } from '@quaerentor/kernel/terms'
+export {
+  adminListSchema,
+  adminSchema,
+  findAdminSchema,
+  heldRoleSchema,
+  LONGEST_ROLE_NAME,
+  ownAccessSchema,
+  PERMISSION,
+  permissionCatalogSchema,
+  PERMISSIONS,
+  permissionSchema,
+  roleInputSchema,
+  roleListSchema,
+  roleSchema,
+  type Admin,
+  type AdminList,
+  type FindAdmin,
+  type HeldRole,
+  type OwnAccess,
+  type Permission,
+  type PermissionCatalog,
+  type Role,
+  type RoleInput,
+  type RoleList
+} from './access/access.js'

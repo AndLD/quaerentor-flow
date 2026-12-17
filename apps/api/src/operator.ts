@@ -1,4 +1,5 @@
 import { readEnvironment, systemClock } from '@quaerentor/kernel'
+import { createAccessControl } from '@quaerentor/modules/access'
 import { createServerAdmission } from '@quaerentor/modules/accounts'
 import { createDatabase } from '@quaerentor/modules/database'
 import { createUserLimits } from '@quaerentor/modules/plans'
@@ -14,7 +15,9 @@ try {
   const told = await runOperatorCommand(parseOperatorCommand(process.argv.slice(2)), {
     // The notice of an approval goes to the service's log once the service sends it; here the answer says it
     admission: createServerAdmission(database, systemClock, { log: () => undefined }),
-    limits: createUserLimits(database, systemClock)
+    limits: createUserLimits(database, systemClock),
+    // The command's answer tells the change; there is no other log to write it to here
+    access: createAccessControl(database, systemClock, { log: () => undefined })
   })
   process.stdout.write(`${told}\n`)
 } catch (error) {

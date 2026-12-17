@@ -34,6 +34,8 @@ model User {
   limitOverride UserLimitOverride?
   /// The deletion the user asked for, while it waits for its erasure (task 12.18)
   deletion      AccountDeletion?
+  /// The roles of the admin area the user holds (task 13.1)
+  roles         UserRole[]
 
   @@map("users")
 }

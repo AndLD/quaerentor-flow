@@ -47,6 +47,12 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.RunInProgress]: 'runInProgress',
   [API_ERROR_CODE.BotPaused]: 'botPaused',
   [API_ERROR_CODE.RequestRefused]: 'general',
+  // The admin area's refusals, whose own texts come with its pages (task 13.2)
+  [API_ERROR_CODE.PermissionMissing]: 'general',
+  [API_ERROR_CODE.PermissionNotHeld]: 'general',
+  [API_ERROR_CODE.RoleBuiltIn]: 'general',
+  [API_ERROR_CODE.RoleNameTaken]: 'general',
+  [API_ERROR_CODE.LastSuperAdmin]: 'general',
   [API_ERROR_CODE.Internal]: 'general',
   [NETWORK_FAILURE]: 'network'
 }
