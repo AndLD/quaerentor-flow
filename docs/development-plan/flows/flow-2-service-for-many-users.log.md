@@ -927,3 +927,22 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Decisions:** in this log since 2026-12-17 01:01; the owner's: the split of `0.2.0`, the E5 machine, the free domains (DuckDNS, `eu.org` asked for), the six confirmations of the first deployment, the limits of SSH, going past 90% of the week
 - **Next step:** the one of the stop above; the new orchestrator reads the flow file, this log's tail and nothing older
 - **Waiting for:** the reset of the weekly window
+
+### 2026-12-17 14:11 — running
+- **Session:** the same orchestrator, seamless · **Steps:** 13b · **Usage:** 5-hour 63% (resets 2026-12-17T14:30:00Z) · weekly 96% (resets 2026-12-22T07:00:00Z); orchestrator context 42%
+- **The owner's word:** "Continue step 13b", past the orchestrator's own stop at 97%; the worker pushes after every part and stops at 99%
+
+### 2026-12-17 14:11 — step 13b started
+- **Executor:** session · **Worker:** local_5306c11b-77d5-48da-9fbe-9f894afc8410, the second of 13b (13.15, 13.3) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 4 SP; cold start; a fresh worker
+- **Usage before:** 5-hour 63% (resets 2026-12-17T14:30:00Z) · weekly 96% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 14:38 — step 13b ended: partial
+- **Report:** 13.15 merged (#335): the closed notice tells each reason in both languages, the admins' page marks who has no authenticator app (a new flag of the user, written at a password sign-in and when the app is added or turned off); a Sonnet review, three low findings in `13.15.log.md`. 13.3's first part in the draft #336: a blocked user refused on every route and at the sign-in. Stopped at 98% of the week
+- **Usage after:** weekly 98% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 14:38 — decision D2: what blocking a user does to their bots
+- **Choice:** blocking pauses their active bots and ends their sessions; unblocking leaves the bots paused for the user to resume, as the design in `13.3.log.md` says · **Decided by:** orchestrator, agreeing with the worker's design
+- **For the owner, later:** a user who added an authenticator app before 13.15 shows as having none until their next password sign-in; an exact answer needs the API to ask the pool (`AdminGetUser`), a change of the cloud that is the owner's
+
+### 2026-12-17 14:38 — stop: usage
+- **Next step:** after the reset of 2026-12-22T07:00:00Z, a fresh worker finishes 13.3 on `feature/13.3-admin-users` (#336) by `13.3.log.md`, then 13c, the cut of `0.2.0-dev.5` and its deployment, the owner's super-admin, the acceptance, `0.2.0`
