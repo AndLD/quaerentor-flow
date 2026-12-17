@@ -2,7 +2,7 @@
 
 # Phase 13 — Admin area: roles from a catalog of permissions, users and their limits, every bot, run and post, the sources, outlets and feeds with the library's review, the sign-up, data requests, queues and runners, a dashboard and an audit log (48 SP)
 
-**Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
+**Status:** 🟡 In progress · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 What the admin bot does for the owner, and more, in the web app for the admins of the service, each allowed by a role. The pages are the
 product specification's answer to Q19 and the permissions its answer to Q20. Where the admin bot of 0.1.0 goes is Q16. Releases: `0.2.0` (13.1 to 13.4, 13.9, 13.15), `0.2.1` (13.5, 13.7, 13.8), `0.2.4` (the rest) ([releases](../../releases.md)).
@@ -10,7 +10,7 @@ product specification's answer to Q19 and the permissions its answer to Q20. Whe
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
 | - | ---- | ----- | -- | ------ |
-| [13.1](./13.1.md) | Add role-based access to the API by record 0005: the static catalog of permissions, roles made from it at run time, roles given to admins, a guard per endpoint, and the first super-admin | C3 | 5 | ⬜ |
+| [13.1](./13.1.md) | Add role-based access to the API by record 0005: the static catalog of permissions, roles made from it at run time, roles given to admins, a guard per endpoint, and the first super-admin | C3 | 5 | 🟡 |
 | [13.2](./13.2.md) | Build the shell of the admin area: its sign-in by record 0005, the navigation shown by permissions, and the pages of roles and admins | C2 | 3 | ⬜ |
 | [13.3](./13.3.md) | Manage the users: the list with search, a user's page with their bots and usage, block and unblock, and raise their limits | C2 | 3 | ⬜ |
 | [13.4](./13.4.md) | See and control every bot and run: pause, resume and run any bot, the runs with their breakdown and stages, and clear a run | C2 | 5 | ⬜ |
