@@ -31,6 +31,8 @@ fail() {
 
 case "${1:-}" in
   deploy | rollback | up | stop)
+    # A job that is cancelled or runs out of time closes the pipes: the release in the making is finished all the same
+    trap '' HUP PIPE
     if [ "${SERVICE_LOCKED:-}" != 1 ]; then
       mkdir -p "$state"
       export SERVICE_LOCKED=1
@@ -104,7 +106,7 @@ prune() {
     name="$(basename "$old")"
     if [ "$name" = "$current" ] || [ "$name" = "$previous" ]; then
       for image in $(sed -n "s/^[A-Z]*_IMAGE='\(.*\)'$/\1/p" "$old/stack.env"); do
-        kept="$kept $("$runtime" image inspect --format '{{.Id}}' "$image")"
+        kept="$kept $("$runtime" image inspect --format '{{.Id}}' "$image" 2>/dev/null || true)"
       done
     else
       rm -rf "$old"
@@ -138,7 +140,17 @@ deploy() {
   bad="$(grep -nvE "^[A-Z_][A-Z0-9_]*=[^']*$" "$incoming" | cut -d: -f1 | tr '\n' ' ' || true)"
   [ -s "$incoming" ] && [ -z "$bad" ] || fail "the values on standard input are empty or have lines that are not KEY=value: ${bad:-none}"
 
-  git -C "$clone" cat-file -e "$commit^{commit}" 2>/dev/null || git -C "$clone" fetch --quiet origin
+  # Only a commit that main or a release branch holds: the key of the deployment cannot make this server run a branch of somebody's
+  # (SERVICE_ANY_COMMIT is for the rehearsal, which deploys the commit of a pull request; the forced command passes no variable)
+  git -C "$clone" fetch --quiet origin
+  if [ "${SERVICE_ANY_COMMIT:-}" != 1 ]; then
+    held=''
+    for ref in refs/remotes/origin/main $(git -C "$clone" for-each-ref --format='%(refname)' refs/remotes/origin/release/); do
+      if git -C "$clone" merge-base --is-ancestor "$commit" "$ref" 2>/dev/null; then held=1; break; fi
+    done
+    [ -n "$held" ] || fail "the commit is on neither main nor a release branch"
+  fi
+  git -C "$clone" cat-file -e "$commit^{commit}" 2>/dev/null || fail "the commit is not in the repository"
   git -C "$clone" checkout --quiet --detach "$commit"
 
   id="$(date -u +%Y%m%dT%H%M%S)-$(printf %.12s "$commit")"
@@ -191,10 +203,22 @@ deploy() {
   done
 
   current="$(release_of current)" || current=''
+  # A server that serves the website is never put on standby: that would take its proxy off the internet
+  if [ -n "$current" ] && [ "$standby" = --standby ] && grep -q runner "$current/services"; then
+    fail "this server runs the service in full (the runner); --standby is for the next server only"
+  fi
+  # The store is migrated by a one-off container of the new release before anything running is touched: a migration that fails leaves the
+  # release that runs as it is (the API migrates again at its start, which then finds nothing to do)
+  if ! compose "$folder" run --rm --no-deps -T api node --input-type=module -e \
+    "const { migrateDatabase } = await import('@quaerentor/modules/database'); await migrateDatabase(process.env.DIRECT_DATABASE_URL)" \
+    >"$state/failed-deployment.log" 2>&1; then
+    tail -n 30 "$state/failed-deployment.log" >&2 || true
+    fail "the migration of the store failed; nothing was replaced; its log: $state/failed-deployment.log"
+  fi
   # A server that stood by has in its queue only schedules that nothing ran; the API's start makes them again (bots, reconcile)
   if [ -n "$current" ] && [ "$standby" != --standby ] && ! grep -q runner "$current/services"; then
     compose "$current" down
-    "$runtime" volume rm quaerentor-server_redis-data >/dev/null
+    "$runtime" volume rm quaerentor-server_redis-data >/dev/null 2>&1 || true
   fi
   if ! start "$folder"; then
     compose "$folder" logs --no-color --tail 100 >"$state/failed-deployment.log" 2>&1 || true
@@ -215,8 +239,16 @@ deploy() {
 rollback() {
   current="$(release_of current)" || fail "nothing is deployed"
   previous="$(release_of previous)" || fail "there is no release before the current one"
+  if grep -q runner "$current/services" && ! grep -q runner "$previous/services"; then
+    fail "the release before stood by (no runner, no public proxy): going back to it would take the website off the internet"
+  fi
   git -C "$clone" checkout --quiet --detach "$(cat "$previous/commit")"
-  start "$previous" || fail "the release before did not become healthy; see: service.sh logs"
+  if ! start "$previous"; then
+    compose "$previous" logs --no-color --tail 100 >"$state/failed-deployment.log" 2>&1 || true
+    git -C "$clone" checkout --quiet --detach "$(cat "$current/commit")"
+    start "$current" || fail "the release before did not become healthy, AND the current one did not come back; see: service.sh logs"
+    fail "the release before did not become healthy: the current one is back; its log: $state/failed-deployment.log"
+  fi
   basename "$previous" >"$state/current"
   basename "$current" >"$state/previous"
   echo "rolled back to $(cat "$previous/commit")"

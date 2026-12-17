@@ -27,7 +27,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 defaults:
   run:
@@ -39,6 +38,9 @@ jobs:
     if: github.ref_name == github.event.repository.default_branch && inputs.action != 'rollback' && inputs.server != 'next'
     runs-on: ubuntu-latest
     environment: production
+    permissions:
+      contents: read
+      packages: write
     # One deployment at a time, in a group of its own so it never drops a queued stop or start of the workflow Hosted process; on the VM,
     # update.sh and hold.sh wait for each other (the lock). On the job, so a skipped run never waits in it
     concurrency:
@@ -144,6 +146,9 @@ jobs:
     if: >-
       (github.ref_name == github.event.repository.default_branch ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'release/'))) && inputs.action != 'rollback'
+    permissions:
+      contents: read
+      packages: write
     strategy:
       matrix:
         include:
@@ -178,6 +183,9 @@ jobs:
     name: service images of both platforms
     needs: service-images
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
     timeout-minutes: 10
     outputs:
       api: ${{ steps.join.outputs.api }}
@@ -213,7 +221,8 @@ jobs:
     concurrency:
       group: service-deployment
       cancel-in-progress: false
-    timeout-minutes: 30
+    # The longest path on the server: a pull, a migration and a wait for a release to be healthy, then the one before started again
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -263,6 +272,14 @@ jobs:
           for name in SSH_KEY SSH_USER host host_key; do
             [ -n "${!name}" ] || { echo "::error::the environment production lacks a secret of the server ($name; guide of the service, section 3)"; exit 1; }
           done
+          # A later push has its own run: an older commit never goes on top of a newer one (the images of the runs are built side by side)
+          if [ "$ACTION" != rollback ]; then
+            tip="$(git ls-remote "https://github.com/$GITHUB_REPOSITORY" "refs/heads/$GITHUB_REF_NAME" | cut -f1)"
+            if [ "$tip" != "$GITHUB_SHA" ]; then
+              echo "::notice::$GITHUB_REF_NAME has moved on since this run; the newer run deploys, this one does not"
+              exit 0
+            fi
+          fi
           dir="$RUNNER_TEMP/ssh"
           install -m 700 -d "$dir"
           trap 'rm -rf "$dir"' EXIT

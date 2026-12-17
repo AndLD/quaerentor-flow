@@ -3,6 +3,7 @@
 # service. The database is Neon's, outside. Only what both runtimes read.
 name: quaerentor-server
 
+# Podman cuts a word of a check at its spaces: the scripts of the checks have none
 x-health: &health
   interval: 10s
   timeout: 5s
@@ -56,7 +57,7 @@ services:
           'CMD',
           'node',
           '-e',
-          "fetch('http://127.0.0.1:3000/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+          "fetch('http://127.0.0.1:3000/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
         ]
 
   api:
@@ -80,7 +81,7 @@ services:
           'CMD',
           'node',
           '-e',
-          "fetch('http://127.0.0.1:3001/api/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+          "fetch('http://127.0.0.1:3001/api/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
         ]
 
   runner:
@@ -104,7 +105,7 @@ services:
           'CMD',
           'node',
           '-e',
-          "fetch('http://127.0.0.1:3002/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+          "fetch('http://127.0.0.1:3002/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
         ]
 
   redis:
