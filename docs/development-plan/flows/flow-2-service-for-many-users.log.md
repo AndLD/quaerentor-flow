@@ -1029,4 +1029,23 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-17 21:23 — stop: usage
 - **Digest:** done since the stop of 20:35: 13.4 (#343) and 13.9 (#345) merged at the owner's "now"; decided alone: D1 the removal of a waiting person; 5-hour 87%, weekly 12%
 - **Next step:** after 2026-12-17T21:10:00Z, a fresh worker of 13c for 16.4 alone (the backup, the kept logs and the alarm in the repository; the run on the server, a restore there and the alarm's address are the orchestrator's with the owner); then the cut of `0.2.0-dev.5` with its deployment, which brings the Google button
+### 2026-12-17 21:26 — running
+- **Session:** the same orchestrator, account 2, seamless · **Steps:** 13c · **Usage:** 5-hour 88% (resets 2026-12-17T21:10:00Z) · weekly 12% (resets 2026-12-20T21:00:00Z); orchestrator context 20%
+- **The owner's word:** "Continue flow 2 now", again before the reset; 16.4 does not fit what is left of the window, so the worker pushes, logs and reports "partial" at 97% of it
+
+### 2026-12-17 21:26 — step 13c started
+- **Executor:** session · **Worker:** local_294de5e7-9555-406e-a9d0-eaad6ee79fc4 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 14 SP, 3.5% for the whole step; cold start; a fresh worker, the fourth of 13c, for 16.4
+- **Usage before:** 5-hour 88% (resets 2026-12-17T21:10:00Z) · weekly 12% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-17 21:36 — step 13c ended: partial
+- **Report:** 16.4 half built in the draft #347 (`feature/16.4-backup-monitoring`): the watch every minute and its alarm to the alarm chat (once a change, again after 6 hours, and the recovery), the daily `pg_dump` encrypted to an `age` public key and uploaded, a failed backup's alarm, a restore that refuses the running store, `service.sh stop` silencing the watch, the timers in `prepare.sh`, 50 MB of logs a service; 15 tests. Left by `16.4.log.md`: the bucket and its 30-day rule in Terraform, section 7 of the service's guide with the server's commands, the restore tried locally, Podman's log options, the Opus review of the secrets. Stopped at 94% of the 5-hour window
+- **Usage after:** 5-hour 94% (resets 2026-12-17T21:10:00Z) · weekly 13% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +6%, weekly +1%
+
+### 2026-12-17 21:36 — decision D2: the alarm of 16.4 and a server that is off
+- **Own pick:** the alarm goes to the alarm chat that the product names (`docs/product/administration.md`), with the bot's token and the chat's id the owner gives when it runs on the server; the server's backup key only creates and reads objects and the `age` private key stays off the server; a server that is off cannot ring, so an outside check of the site's address is an issue of the queue, not in this flow · **Worker's recommendations:** the same, and Terraform and the guide first; agreed · **Decided by:** orchestrator (review later)
+- **Filed:** [I-68](../issues/I-68.md)
+
+### 2026-12-17 21:36 — stop: usage
+- **Digest:** since the last stop: 16.4 half built in #347; decided alone: D2 the alarm's destination and I-68; 5-hour 94%, weekly 13%
+- **Next step:** after 2026-12-17T21:10:00Z, a fresh worker finishes 16.4 by `16.4.log.md` (Terraform is at `/opt/homebrew/bin/terraform`; `age` is to be installed), with its Opus review and merge; then the orchestrator and the owner run its commands on the server (the bucket, the timers, the alarm's token and chat, a restore tried there); then the cut of `0.2.0-dev.5` with its deployment, which brings the Google button
 - **For the owner:** "Continue flow 2" after 23:10 starts the worker
