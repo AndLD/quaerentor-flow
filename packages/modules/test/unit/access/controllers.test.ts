@@ -1,11 +1,11 @@
-import { ConflictException, ForbiddenException, Logger, NotFoundException } from '@nestjs/common'
+import { ConflictException, type ExecutionContext, ForbiddenException, Logger, NotFoundException } from '@nestjs/common'
 import { PERMISSION, PERMISSIONS } from '@quaerentor/contracts'
 import { AccessModule, createAccessControl } from '../../../src/access/access.module.js'
 import { ACCESS_CONTROL, ACCESS_REFUSAL, AccessControl } from '../../../src/access/application/access-control.js'
 import { SUPER_ADMIN_ROLE_ID } from '../../../src/access/domain/role.js'
 import { accessRefusal, idOf } from '../../../src/access/interfaces/access-error.js'
 import { AdminsController } from '../../../src/access/interfaces/admins.controller.js'
-import { OwnAccessController } from '../../../src/access/interfaces/own-access.controller.js'
+import { OwnAccessController, sessionSecretFrom } from '../../../src/access/interfaces/own-access.controller.js'
 import { RolesController } from '../../../src/access/interfaces/roles.controller.js'
 import { USER_DEFAULTS, USER_ACCESS, type User } from '../../../src/accounts/domain/user.js'
 import type { Sessions } from '../../../src/accounts/application/sessions.js'
@@ -56,11 +56,19 @@ describe('the controllers of the access', () => {
     expect(await roles.update(OWNER, made.id, { name: 'helpers', permissions: [] })).toMatchObject({ name: 'helpers' })
     expect((await roles.list()).roles.map((role) => role.name)).toEqual(['super-admin', 'helpers'])
     expect(await roles.delete(OWNER, made.id)).toEqual({ deleted: true })
-    expect(await own.get(OWNER, { headers: {} })).toEqual({
+    expect(await own.get(OWNER, undefined)).toEqual({
       roles: [{ id: SUPER_ADMIN_ROLE_ID, name: 'super-admin' }],
       permissions: PERMISSIONS,
       secondFactor: true
     })
+  })
+
+  it("read the secret of the request's session from its cookie", () => {
+    const context = (headers: Record<string, string>): ExecutionContext =>
+      ({ switchToHttp: () => ({ getRequest: () => ({ headers }) }) }) as unknown as ExecutionContext
+
+    expect(sessionSecretFrom(undefined, context({ cookie: 'a=1; session=the-secret' }))).toBe('the-secret')
+    expect(sessionSecretFrom(undefined, context({}))).toBeUndefined()
   })
 
   it('answer each refusal of a role with its error', async () => {

@@ -13,4 +13,10 @@ describe("the read of the visitor's access to the admin area", () => {
     expect(await readOwnAccess()).toEqual(access)
     expect(mockGet).toHaveBeenCalledWith('/account/access')
   })
+
+  it('fails with the status when the API gives no answer', async () => {
+    mockGet.mockResolvedValueOnce({ data: undefined, response: { status: 503 } })
+
+    await expect(readOwnAccess()).rejects.toThrow('503')
+  })
 })

@@ -1,4 +1,4 @@
-import { Controller, Get, Inject, Req, UseGuards } from '@nestjs/common'
+import { Controller, createParamDecorator, type ExecutionContext, Get, Inject, UseGuards } from '@nestjs/common'
 import type { OwnAccess } from '@quaerentor/contracts'
 import {
   type CookieRequest,
@@ -11,8 +11,11 @@ import {
 } from '../../accounts/index.js'
 import { ACCESS_CONTROL, type AccessControl } from '../application/access-control.js'
 
-/** What the route reads of a request: the cookies of its session. */
-type OwnRequest = Pick<CookieRequest, 'headers'>
+/** The secret of the session of a request, which the route reads to ask whether the session passed the second factor. */
+export const sessionSecretFrom = (_data: unknown, context: ExecutionContext): string | undefined =>
+  sessionSecretOf(context.switchToHttp().getRequest<CookieRequest>())
+
+export const SessionSecret = createParamDecorator(sessionSecretFrom)
 
 /** The signed-in user's roles and permissions (the route `getOwnAccess`), which the web reads to show the admin area or not. */
 @Controller('account/access')
@@ -24,10 +27,10 @@ export class OwnAccessController {
   ) {}
 
   @Get()
-  async get(@CurrentUser() user: User, @Req() request: OwnRequest): Promise<OwnAccess> {
+  async get(@CurrentUser() user: User, @SessionSecret() secret: string | undefined): Promise<OwnAccess> {
     const [{ roles, permissions }, secondFactor] = await Promise.all([
       this.access.accessOf(user.id),
-      this.sessions.hasSecondFactor(sessionSecretOf(request))
+      this.sessions.hasSecondFactor(secret)
     ])
     return { roles: roles.map(({ id, name }) => ({ id, name })), permissions: [...permissions], secondFactor }
   }
