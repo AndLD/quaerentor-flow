@@ -22,6 +22,9 @@ cleanup() {
   status=$?
   if [ "$status" -ne 0 ]; then
     "$runtime" logs --tail 30 quaerentor-server-caddy-1 2>&1 | cut -c1-300 || true
+    echo "rehearsal: the current release is $(cat "$SERVICE_ROOT/state/current" 2>/dev/null)"
+    grep -H -e CADDYFILE -e HTTPS_BIND "$SERVICE_ROOT"/releases/*/stack.env || true
+    "$runtime" inspect --format '{{.State.StartedAt}} {{range .Mounts}}{{.Source}} {{end}} {{json .NetworkSettings.Ports}}' quaerentor-server-caddy-1 || true
     cat "$SERVICE_ROOT/state/failed-deployment.log" 2>/dev/null | tail -60 || true
     "$runtime" ps -a || true
   fi
