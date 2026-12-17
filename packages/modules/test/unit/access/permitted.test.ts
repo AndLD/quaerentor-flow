@@ -98,6 +98,8 @@ describe('the guard of the permissions', () => {
     expect(isAdminRoute(Bots, handler(Bots, 'list'))).toBe(false)
     expect(isAdminRoute(Aliased, handler(Aliased, 'list'))).toBe(true)
     expect(isAdminRoute(Several, handler(Several, 'list'))).toBe(true)
+    // A function with no path of its own, under the controller's
+    expect(isAdminRoute(AdminThings, () => undefined)).toBe(true)
   })
 
   it('refuses a route of the admin area that names no permission, to anyone', async () => {

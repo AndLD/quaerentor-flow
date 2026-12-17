@@ -151,6 +151,16 @@ describe('the roles in the store', () => {
     expect(await roles.grant(ann, randomUUID(), bob, at, PERMISSIONS)).toBe(ROLE_WRITE_FAILURE.NotFound)
   })
 
+  it('passes on an error of the store that is no refusal', async () => {
+    // PostgreSQL keeps no NUL in a text, and no id that is not a UUID
+    const made = await roles.create(randomUUID(), { name: 'support', permissions: [] }, at)
+    if (typeof made === 'string') throw new Error(made)
+
+    await expect(roles.create(randomUUID(), { name: 'a\u0000b', permissions: [] }, at)).rejects.toThrow()
+    await expect(roles.update(made.id, { name: 'a\u0000b', permissions: [] }, PERMISSIONS)).rejects.toThrow()
+    await expect(roles.delete('not-an-id', PERMISSIONS)).rejects.toThrow()
+  })
+
   it('gives nothing for a stored name the catalog no longer has', async () => {
     const id = randomUUID()
     await database.role.create({ data: { id, name: 'old', permissions: ['users.view', 'gone.away'], createdAt: at } })
