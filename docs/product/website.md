@@ -14,8 +14,8 @@ The public pages of the service, its look, its languages, its maintenance mode a
   the light and dark themes, the status colours, the fonts and the logo are the owner's [brand material](./archived/design/quaerentor_flow.txt)
   with the [initial logo](./archived/design/logo/initial/logo_1024.png) and its favicons. The logo stays a picture with a transparent
   background: there is no vector version, since its gradients break when traced.
-- **The domain.** Production runs on a free `eu.org` domain for the long term; a free `pp.ua` domain serves until that one is granted, and a
-  bought `.com` only if both fail. A move from one domain to the other moves the certificates, the sign-in's return addresses and the links.
+- **The domain.** Production runs on a free `eu.org` domain for the long term; a free DuckDNS name serves until that one is granted (since
+  2026-12-17, in place of the planned `pp.ua`), and a bought `.com` only if both fail. A move from one domain to the other moves the certificates, the sign-in's return addresses and the links.
 
 ## The pages
 

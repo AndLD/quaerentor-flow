@@ -1,0 +1,6 @@
+# The routes of the edge (record 0006), imported by both Caddyfiles: the API under /api (a WebSocket passes through as it is), everything else
+# to the web app. Nothing here is Caddy's alone, so another proxy could take its place.
+(routes) {
+	reverse_proxy /api/* api:3001
+	reverse_proxy web:3000
+}
