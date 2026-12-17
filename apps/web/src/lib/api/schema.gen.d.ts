@@ -1055,6 +1055,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/bots/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A page of every user's bots, the newest first, those whose name or owner's email has the search in it or whose id, or the owner's, it is; bots.view */
+        post: operations["searchAdminBots"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/bots/{botId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A bot with its owner and its newest configuration, read-only; bots.view; 404 */
+        get: operations["getAdminBot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/bots/{botId}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Pauses a bot of any user: its schedule stops, as a pause of its owner's does; bots.manage; 404 */
+        put: operations["pauseAdminBot"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/bots/{botId}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Resumes a bot of any user, whoever paused it; bots.manage; 404 */
+        put: operations["resumeAdminBot"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/bots/{botId}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A bot's newest runs with their stages, the newest first; runs.view; 404 */
+        get: operations["listAdminBotRuns"];
+        put?: never;
+        /** Starts a run of a bot of any user now, which counts against its owner's runs of the 24 hours; bots.manage; 404, 409 bot_paused or run_in_progress, 429 run_limit */
+        post: operations["runAdminBot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/bots/{botId}/runs/{runId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A run with its breakdown, what it kept and its posts; runs.view; 404 */
+        get: operations["getAdminBotRun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -8611,6 +8714,886 @@ export interface operations {
                             fixedItemsPerBot: number | null;
                             retentionDays: number | null;
                         };
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "permission_missing" | "permission_not_held" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    searchAdminBots: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    search?: string;
+                    after?: {
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        bots: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            state: "active" | "paused";
+                            /** @enum {string} */
+                            pauseReason?: "user" | "failures" | "blocked";
+                            version: number;
+                            /** Format: date-time */
+                            updatedAt: string;
+                            runnerGroup: string;
+                            owner: {
+                                /** Format: uuid */
+                                id: string;
+                                email: string | null;
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        next: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: uuid */
+                            id: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "permission_missing" | "permission_not_held" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getAdminBot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                botId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        bot: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            state: "active" | "paused";
+                            /** @enum {string} */
+                            pauseReason?: "user" | "failures" | "blocked";
+                            version: number;
+                            /** Format: date-time */
+                            updatedAt: string;
+                            runnerGroup: string;
+                            owner: {
+                                /** Format: uuid */
+                                id: string;
+                                email: string | null;
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                        configuration: {
+                            description: string;
+                            /** @enum {string} */
+                            language: "uk" | "en";
+                            timeZone: string;
+                            topics: {
+                                id: string;
+                                name: string;
+                                icon?: string;
+                                note?: string;
+                                /** @default [] */
+                                parts: {
+                                    id: string;
+                                    name: string;
+                                }[];
+                                /** @default [] */
+                                fixedItems: ({
+                                    id: string;
+                                    weekdays?: ("mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun")[];
+                                    /** @default 1 */
+                                    position: number;
+                                    emoji?: string;
+                                    text: string;
+                                    subject: string[];
+                                    /** @constant */
+                                    kind: "api";
+                                    link: string;
+                                    label: string;
+                                    /** @default 10000 */
+                                    timeoutMs: number;
+                                    /** @default 2 */
+                                    retries: number;
+                                    requests: {
+                                        /** @default main */
+                                        id: string;
+                                        /**
+                                         * @default GET
+                                         * @enum {string}
+                                         */
+                                        method: "GET" | "POST";
+                                        url: string;
+                                        /** @default {} */
+                                        query: {
+                                            [key: string]: string;
+                                        };
+                                        body?: {
+                                            [key: string]: string;
+                                        };
+                                        /** @default {} */
+                                        headers: {
+                                            [key: string]: string;
+                                        };
+                                        /** @default [] */
+                                        secretHeaders: string[];
+                                    }[];
+                                    fields: ({
+                                        name: string;
+                                        /** @enum {string} */
+                                        highlight?: "number" | "date";
+                                        request?: string;
+                                        path?: string;
+                                        selector?: string;
+                                        /** @constant */
+                                        type: "number";
+                                        min?: number;
+                                        max?: number;
+                                        decimals?: number;
+                                        /** @default false */
+                                        decimalComma: boolean;
+                                    } | {
+                                        name: string;
+                                        /** @enum {string} */
+                                        highlight?: "number" | "date";
+                                        request?: string;
+                                        path?: string;
+                                        selector?: string;
+                                        /** @constant */
+                                        type: "text";
+                                        maxLength?: number;
+                                    } | {
+                                        name: string;
+                                        /** @enum {string} */
+                                        highlight?: "number" | "date";
+                                        request?: string;
+                                        path?: string;
+                                        selector?: string;
+                                        /** @constant */
+                                        type: "date";
+                                        /** @default dd.MM.yyyy */
+                                        format: string;
+                                    })[];
+                                } | {
+                                    id: string;
+                                    weekdays?: ("mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun")[];
+                                    /** @default 1 */
+                                    position: number;
+                                    emoji?: string;
+                                    text: string;
+                                    subject: string[];
+                                    /** @constant */
+                                    kind: "search";
+                                    query: string;
+                                    description: string;
+                                    /** @default [] */
+                                    sources: string[];
+                                    /** @default 24 */
+                                    lookBackHours: number;
+                                    fields: ({
+                                        name: string;
+                                        /** @enum {string} */
+                                        highlight?: "number" | "date";
+                                        description: string;
+                                        /** @constant */
+                                        type: "number";
+                                        min?: number;
+                                        max?: number;
+                                        decimals?: number;
+                                        /** @default false */
+                                        decimalComma: boolean;
+                                    } | {
+                                        name: string;
+                                        /** @enum {string} */
+                                        highlight?: "number" | "date";
+                                        description: string;
+                                        /** @constant */
+                                        type: "text";
+                                        maxLength?: number;
+                                    } | {
+                                        name: string;
+                                        /** @enum {string} */
+                                        highlight?: "number" | "date";
+                                        description: string;
+                                        /** @constant */
+                                        type: "date";
+                                        /** @default dd.MM.yyyy */
+                                        format: string;
+                                    })[];
+                                })[];
+                            }[];
+                            include: {
+                                topicId: string;
+                                partId?: string;
+                                words: string[];
+                                queries: string[];
+                            }[];
+                            /** @default [] */
+                            exclude: {
+                                group: string;
+                                words: string[];
+                            }[];
+                            /** @default [] */
+                            languageNotes: string[];
+                            sources: {
+                                sources: ({
+                                    id: string;
+                                    /** @constant */
+                                    kind: "tavily";
+                                    enabled: boolean;
+                                    maxCandidates: number;
+                                    searchesPerRun: number;
+                                    /** @default [] */
+                                    domains: string[];
+                                    language?: {
+                                        code: string;
+                                        /** @default false */
+                                        strict: boolean;
+                                    };
+                                } | {
+                                    id: string;
+                                    /** @constant */
+                                    kind: "google-news-rss";
+                                    enabled: boolean;
+                                    maxCandidates: number;
+                                    searchesPerRun: number;
+                                    edition: {
+                                        hl: string;
+                                        gl: string;
+                                        ceid: string;
+                                    };
+                                    /**
+                                     * Format: uri
+                                     * @default https://news.google.com/rss/search
+                                     */
+                                    url: string;
+                                    /** @default 2000 */
+                                    requestSpacingMs: number;
+                                } | {
+                                    id: string;
+                                    /** @constant */
+                                    kind: "rss";
+                                    enabled: boolean;
+                                    maxCandidates: number;
+                                    /** @default [] */
+                                    feeds: {
+                                        domain: string;
+                                        /** Format: uri */
+                                        url: string;
+                                    }[];
+                                })[];
+                                /** @default [] */
+                                blocked: string[];
+                                outlets: {
+                                    /** @default 3 */
+                                    minKeptRuns: number;
+                                    /** @default 30 */
+                                    maxAdded: number;
+                                    /** @default true */
+                                    findFeeds: boolean;
+                                    /** @default [] */
+                                    neverAdd: string[];
+                                };
+                            };
+                            schedule: {
+                                times: string[];
+                            };
+                            /** @default 24 */
+                            lookBackHours: number;
+                            /** @default 30 */
+                            itemLimit: number;
+                            retention: {
+                                enabled: boolean;
+                                days: number;
+                            };
+                            /** @default [] */
+                            destinations: {
+                                id: string;
+                                /** @constant */
+                                network: "telegram";
+                                channel: string;
+                                template: {
+                                    header: {
+                                        text: string;
+                                        /** @enum {string} */
+                                        style: "plain" | "bold" | "italic" | "underline" | "spoiler";
+                                        upperCase?: boolean;
+                                    };
+                                    subheader?: {
+                                        text: string;
+                                        /** @enum {string} */
+                                        style: "plain" | "bold" | "italic" | "underline" | "spoiler";
+                                        upperCase?: boolean;
+                                    };
+                                    summary?: {
+                                        text: string;
+                                        /** @enum {string} */
+                                        style: "plain" | "bold" | "italic" | "underline" | "spoiler";
+                                        upperCase?: boolean;
+                                    };
+                                    topic: {
+                                        text: string;
+                                        /** @enum {string} */
+                                        style: "plain" | "bold" | "italic" | "underline" | "spoiler";
+                                        upperCase?: boolean;
+                                    };
+                                    topicNote?: {
+                                        text: string;
+                                        /** @enum {string} */
+                                        style: "plain" | "bold" | "italic" | "underline" | "spoiler";
+                                        upperCase?: boolean;
+                                    };
+                                    topicPart: {
+                                        text: string;
+                                        /** @enum {string} */
+                                        style: "plain" | "bold" | "italic" | "underline" | "spoiler";
+                                        upperCase?: boolean;
+                                    };
+                                    item: {
+                                        text: string;
+                                        /** @enum {string} */
+                                        style: "plain" | "bold" | "italic" | "underline" | "spoiler";
+                                        upperCase?: boolean;
+                                        /** @enum {string} */
+                                        linked?: "title" | "source";
+                                        emoji?: string;
+                                    };
+                                    /** @default [] */
+                                    footer: {
+                                        text: string;
+                                        /** @enum {string} */
+                                        style: "plain" | "bold" | "italic" | "underline" | "spoiler";
+                                        upperCase?: boolean;
+                                        prompt?: string;
+                                        fallback?: string;
+                                        maxLength?: number;
+                                    }[];
+                                    media?: {
+                                        /** @enum {string} */
+                                        kind: "photo" | "video";
+                                        /** Format: uri */
+                                        url: string;
+                                    };
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "permission_missing" | "permission_not_held" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    pauseAdminBot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                botId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** @enum {string} */
+                        state: "active" | "paused";
+                        /** @enum {string} */
+                        pauseReason?: "user" | "failures" | "blocked";
+                        version: number;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        runnerGroup: string;
+                        owner: {
+                            /** Format: uuid */
+                            id: string;
+                            email: string | null;
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "permission_missing" | "permission_not_held" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    resumeAdminBot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                botId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** @enum {string} */
+                        state: "active" | "paused";
+                        /** @enum {string} */
+                        pauseReason?: "user" | "failures" | "blocked";
+                        version: number;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        runnerGroup: string;
+                        owner: {
+                            /** Format: uuid */
+                            id: string;
+                            email: string | null;
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "permission_missing" | "permission_not_held" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    listAdminBotRuns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                botId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        runs: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            botId: string;
+                            /** @enum {string} */
+                            trigger: "scheduled" | "manual" | "preview";
+                            /** @enum {string} */
+                            state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
+                            botVersion: number;
+                            /** @enum {string} */
+                            skipReason?: "limit" | "running" | "paused";
+                            timeWindow?: {
+                                /** Format: date-time */
+                                from: string;
+                                /** Format: date-time */
+                                to: string;
+                            };
+                            stages: {
+                                search: {
+                                    /** @enum {string} */
+                                    state: "waiting" | "running" | "done" | "failed";
+                                    attempts: number;
+                                    error?: string;
+                                    /** Format: date-time */
+                                    startedAt?: string;
+                                    /** Format: date-time */
+                                    finishedAt?: string;
+                                };
+                                writing: {
+                                    /** @enum {string} */
+                                    state: "waiting" | "running" | "done" | "failed";
+                                    attempts: number;
+                                    error?: string;
+                                    /** Format: date-time */
+                                    startedAt?: string;
+                                    /** Format: date-time */
+                                    finishedAt?: string;
+                                };
+                                publishing: {
+                                    /** @enum {string} */
+                                    state: "waiting" | "running" | "done" | "failed";
+                                    attempts: number;
+                                    error?: string;
+                                    /** Format: date-time */
+                                    startedAt?: string;
+                                    /** Format: date-time */
+                                    finishedAt?: string;
+                                };
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "permission_missing" | "permission_not_held" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    runAdminBot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                botId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        botId: string;
+                        /** @enum {string} */
+                        trigger: "scheduled" | "manual" | "preview";
+                        /** @enum {string} */
+                        state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
+                        botVersion: number;
+                        /** @enum {string} */
+                        skipReason?: "limit" | "running" | "paused";
+                        timeWindow?: {
+                            /** Format: date-time */
+                            from: string;
+                            /** Format: date-time */
+                            to: string;
+                        };
+                        stages: {
+                            search: {
+                                /** @enum {string} */
+                                state: "waiting" | "running" | "done" | "failed";
+                                attempts: number;
+                                error?: string;
+                                /** Format: date-time */
+                                startedAt?: string;
+                                /** Format: date-time */
+                                finishedAt?: string;
+                            };
+                            writing: {
+                                /** @enum {string} */
+                                state: "waiting" | "running" | "done" | "failed";
+                                attempts: number;
+                                error?: string;
+                                /** Format: date-time */
+                                startedAt?: string;
+                                /** Format: date-time */
+                                finishedAt?: string;
+                            };
+                            publishing: {
+                                /** @enum {string} */
+                                state: "waiting" | "running" | "done" | "failed";
+                                attempts: number;
+                                error?: string;
+                                /** Format: date-time */
+                                startedAt?: string;
+                                /** Format: date-time */
+                                finishedAt?: string;
+                            };
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "permission_missing" | "permission_not_held" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getAdminBotRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                botId: string;
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        run: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            botId: string;
+                            /** @enum {string} */
+                            trigger: "scheduled" | "manual" | "preview";
+                            /** @enum {string} */
+                            state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
+                            botVersion: number;
+                            /** @enum {string} */
+                            skipReason?: "limit" | "running" | "paused";
+                            timeWindow?: {
+                                /** Format: date-time */
+                                from: string;
+                                /** Format: date-time */
+                                to: string;
+                            };
+                            stages: {
+                                search: {
+                                    /** @enum {string} */
+                                    state: "waiting" | "running" | "done" | "failed";
+                                    attempts: number;
+                                    error?: string;
+                                    /** Format: date-time */
+                                    startedAt?: string;
+                                    /** Format: date-time */
+                                    finishedAt?: string;
+                                };
+                                writing: {
+                                    /** @enum {string} */
+                                    state: "waiting" | "running" | "done" | "failed";
+                                    attempts: number;
+                                    error?: string;
+                                    /** Format: date-time */
+                                    startedAt?: string;
+                                    /** Format: date-time */
+                                    finishedAt?: string;
+                                };
+                                publishing: {
+                                    /** @enum {string} */
+                                    state: "waiting" | "running" | "done" | "failed";
+                                    attempts: number;
+                                    error?: string;
+                                    /** Format: date-time */
+                                    startedAt?: string;
+                                    /** Format: date-time */
+                                    finishedAt?: string;
+                                };
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                        topics: {
+                            topicId: string;
+                            partId?: string;
+                            name: string;
+                            found: number;
+                            sameLinks: number;
+                            outOfScope: number;
+                            excluded: number;
+                            unjudged: number;
+                            kept: number;
+                            sameEvents: number;
+                            taken: number;
+                            byGroup: {
+                                group?: string;
+                                count: number;
+                            }[];
+                            bySource: {
+                                source: string;
+                                count: number;
+                            }[];
+                        }[];
+                        kept: {
+                            title: string;
+                            link: string;
+                            source: string;
+                            /** Format: date-time */
+                            publishedAt: string;
+                            /** @enum {string} */
+                            fate: "found" | "same_link" | "excluded" | "out_of_scope" | "unjudged" | "kept" | "same_event" | "taken";
+                            topic?: string;
+                            importance?: number;
+                        }[];
+                        posts: {
+                            destinationId: string;
+                            channel: string;
+                            /** @enum {string} */
+                            state: "pending" | "delivered" | "partly" | "failed" | "deleted";
+                            error?: string;
+                            messages: {
+                                /** @enum {string} */
+                                kind: "photo" | "video" | "text";
+                                body: string;
+                                sent: boolean;
+                                unknown: boolean;
+                            }[];
+                            /** Format: date-time */
+                            deliveredAt?: string;
+                            /** Format: date-time */
+                            deletedAt?: string;
+                        }[];
                     };
                 };
             };
