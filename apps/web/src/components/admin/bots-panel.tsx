@@ -19,12 +19,12 @@ export function BotsPanel({ first }: { first: AdminBotList }): JSX.Element {
   const [api] = useState(() => createApiClient())
   const [search, setSearch] = useState('')
   // The search that the list below answers: "show more" asks for the next page of it, not of what is being typed
-  const [searched, setSearched] = useState('')
+  const [searched, setSearched] = useState<string | undefined>('')
   const [list, setList] = useState(first)
   const found = useApiForm({
     schema: adminBotSearchSchema,
     send: (body) => api.POST('/admin/bots/search', { body }),
-    onSuccess: ({ search: asked = '' }, answer) => {
+    onSuccess: ({ search: asked }, answer) => {
       setSearched(asked)
       setList(answer)
     }
