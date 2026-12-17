@@ -860,3 +860,22 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-17 06:08 — step 12 started
 - **Executor:** session, the worker of step 11 continued, its context 17% and its cache warm · **Worker:** local_52fdcfbd-ba61-439e-8b9c-591bf86b8e51 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%
 - **Before step 11 is closed:** the first deployment runs from `release/0.2.0`, so the cut comes first (D1)
+
+### 2026-12-17 07:01 — step 12 ended: done
+- **Report:** `release/0.2.0` took `develop` in at f852ba3a with no conflict; the version `0.2.0-dev.4` and its migration note at 9bce2b08; #235 updated and left open, its 20 checks green, `service deployment (arm64)` once rerun after a clash of port 443 on the runner; `deploy` and `.github` the same as on `develop`
+- **Usage after:** 5-hour 10% (resets 2026-12-17T09:20:00Z) · weekly 88% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 07:01 — decision D1: the cut of `0.2.0-dev.4`
+- **Note reviewed:** read in full after the report had named its content; it matches #319 to #329: the servers as code, HTTPS, the deployment with its rollback, the new settings of the service, no migration of the store, `packages/bot` unchanged, the gaps named; no TODO · **Checks seen:** #235 at 9bce2b08, 20 green
+- **Choice:** the tag `0.2.0-dev.4` (annotated, no `v`) at 9bce2b08; #235 stays open · **Decided by:** orchestrator
+- **Not done yet:** the tag is made here but not pushed: the pre-push gate waits on Docker Desktop, which hangs half shut down; it is pushed once Docker answers
+
+### 2026-12-17 07:01 — decision D0: the first deployment, run three times
+- **Run:** `Deploy` by hand on `release/0.2.0` at 9bce2b08, under the owner's confirmation (6). Attempt 1: the registry answered "unknown blob" to a push of the `amd64` images while the `arm64` job pushed the same layers; attempt 2: the server's SSH refused the connection (the bots of the internet, step 11's entry); attempt 3, only the server's step again: done. Nothing ran on the server before the third
+- **Seen from outside:** `/api/ready` answers `{"status":"ok"}` over HTTPS; a certificate of Let's Encrypt until 2027-03-17; HTTP and `www` sent to HTTPS; the five services up on the server (caddy, web, api, redis, runner); the ports of the API, the web app, Redis and the database closed from outside. `packages/bot` untouched (its job skipped)
+- **Not done yet:** the owner's sign-up, with its code by email, then `service.sh account admit`; the photo through the real bucket. 16.2 and 16.3 stay 🟡 until both
+
+### 2026-12-17 07:01 — stop: usage
+- **Digest:** done: steps 10, 11 and 12; production's servers, its pool, its database, the deployment of `0.2.0-dev.4` on `quaerentor.duckdns.org`. Decided alone: the cut (D1); the release branch admitted until `0.2.0` (D2); the deployment's check required with 16.4 (D2). Weekly 88%; step 13 (13.1, Opus, 5 SP) does not fit under 90%
+- **For the owner:** sign up on the site; the three limits of the server's SSH (asked, not answered); quit the hanging Docker Desktop so that the tag can be pushed; back up `deploy/service/.env.production`
+- **Next step:** after the reset of 2026-12-22T07:00:00Z: the tag pushed, 16.2 and 16.3 closed, then step 13 (`p13.txt`); the app starts a session only on a turn of the owner
