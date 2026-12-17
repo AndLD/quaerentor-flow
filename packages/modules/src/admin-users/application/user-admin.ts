@@ -105,8 +105,9 @@ export class UserAdmin {
       if (found.user.admin) return failed(USER_ADMIN_REFUSAL.IsAdmin)
       if (found.user.access !== USER_ACCESS_STATE.Active) return failed(USER_ADMIN_REFUSAL.NotActive)
       if (!(await this.store.block(userId, this.clock.now()))) return failed(USER_ADMIN_REFUSAL.NotActive)
-      await this.sessions.endAll(userId)
     }
+    // Also for a user blocked already: an end that failed after the block is made good by a second block, and it ends nothing twice
+    await this.sessions.endAll(userId)
     return this.detailOf(userId)
   }
 

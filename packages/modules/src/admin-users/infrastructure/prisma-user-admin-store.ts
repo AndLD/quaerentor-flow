@@ -55,16 +55,20 @@ export class PrismaUserAdminStore implements UserAdminStore {
     const text = literal(search)
     const rows = await this.database.user.findMany({
       where: {
-        ...(search !== '' && {
-          OR: [
-            { email: { contains: text, mode: 'insensitive' } },
-            { name: { contains: text, mode: 'insensitive' } },
-            ...(uuid.safeParse(search).success ? [{ id: search }] : [])
-          ]
-        }),
-        ...(after !== null && {
-          OR: [{ createdAt: { lt: after.createdAt } }, { createdAt: after.createdAt, id: { lt: after.id } }]
-        })
+        AND: [
+          search === ''
+            ? {}
+            : {
+                OR: [
+                  { email: { contains: text, mode: 'insensitive' } },
+                  { name: { contains: text, mode: 'insensitive' } },
+                  ...(uuid.safeParse(search).success ? [{ id: search }] : [])
+                ]
+              },
+          after === null
+            ? {}
+            : { OR: [{ createdAt: { lt: after.createdAt } }, { createdAt: after.createdAt, id: { lt: after.id } }] }
+        ]
       },
       select: USER_FIELDS,
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -100,7 +104,8 @@ export class PrismaUserAdminStore implements UserAdminStore {
   async block(userId: string, at: Date): Promise<boolean> {
     return this.database.$transaction(async (transaction) => {
       const { count } = await transaction.user.updateMany({
-        where: { id: userId, access: USER_ACCESS.Active },
+        // A role given since the service looked still keeps the user from being blocked
+        where: { id: userId, access: USER_ACCESS.Active, roles: { none: {} } },
         data: { access: USER_ACCESS.Blocked }
       })
       if (count === 0) return false

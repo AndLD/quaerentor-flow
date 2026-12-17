@@ -74,6 +74,16 @@ describe('the users of the admin area in the store', () => {
     expect(await store.page('', second.at(-1) ?? null, 2)).toEqual([])
   })
 
+  it('pages through a search with its position, and does not block a user who holds a role', async () => {
+    const found = await store.page('example.com', null, 1)
+    expect(found.map(({ id }) => id)).toEqual([bob])
+    expect((await store.page('example.com', found[0] ?? null, 5)).map(({ id }) => id)).toEqual([ann])
+
+    await database.userRole.create({ data: { userId: ann, roleId: SUPER_ADMIN_ROLE_ID, grantedAt: at } })
+    expect(await store.block(ann, at)).toBe(false)
+    expect((await store.find(ann))?.user.access).toBe('active')
+  })
+
   it('breaks a tie of two users made at the same time by the id', async () => {
     const twin = randomUUID()
     await database.user.create({

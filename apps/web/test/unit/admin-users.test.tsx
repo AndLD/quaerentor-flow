@@ -1,4 +1,12 @@
-import type { Account, AdminUser, AdminUserDetail, AdminUserList, OwnAccess, Permission } from '@quaerentor/contracts'
+import type {
+  Account,
+  AdminUser,
+  AdminUserDetail,
+  AdminUserList,
+  LimitOverride,
+  OwnAccess,
+  Permission
+} from '@quaerentor/contracts'
 import { PERMISSION } from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import UsersPage from '../../src/app/[locale]/admin/users/page'
@@ -49,7 +57,13 @@ const user = (id: string, email: string, rest: Partial<AdminUser> = {}): AdminUs
   createdAt: '2026-12-17T10:00:00.000Z',
   ...rest
 })
-const NONE = { bots: null, topicsPerBot: null, runsPer24Hours: null, fixedItemsPerBot: null, retentionDays: null }
+const NONE: LimitOverride = {
+  bots: null,
+  topicsPerBot: null,
+  runsPer24Hours: null,
+  fixedItemsPerBot: null,
+  retentionDays: null
+}
 const usage = {
   plan: 'free',
   botsUsed: 1,

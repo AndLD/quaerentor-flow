@@ -101,7 +101,7 @@ describe('the users of the admin area', () => {
     })
   })
 
-  it('blocks an active user: their sessions end and their active bots are paused, and a second block changes nothing', async () => {
+  it('blocks an active user: their sessions end and their active bots are paused, and a second block ends the sessions again', async () => {
     const { admin, store, ended } = setUp()
     store.bots.set(idOf(1), [
       { id: idOf(100), name: 'Active', state: 'active', updatedAt: NOW },
@@ -116,8 +116,9 @@ describe('the users of the admin area', () => {
       { id: idOf(101), name: 'Paused', state: 'paused', pauseReason: 'user', updatedAt: NOW.toISOString() }
     ])
     expect(ended).toEqual([idOf(1)])
+    // A second block ends the sessions again, in case the first could not
     expect((await admin.block(idOf(1))).ok).toBe(true)
-    expect(ended).toEqual([idOf(1)])
+    expect(ended).toEqual([idOf(1), idOf(1)])
   })
 
   it('does not block a user who holds a role, a user who waits, or one who is not there', async () => {
