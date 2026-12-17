@@ -1,0 +1,280 @@
+#!/bin/sh
+# The service on a server (docs/operations/service-deployment.md). The workflow Deploy asks for deploy and rollback through ssh-gate.sh; the
+# owner runs the rest over SSH.
+#   service.sh deploy <commit> [--standby]   checks out the commit, pulls its images by digest and starts them as a new release. Standard input:
+#                                            the registry user, a registry token, then KEY=value lines (deploy/service/env.mjs and the images).
+#                                            When they do not become healthy, the release before is started again and this fails.
+#                                            --standby is for a server that has not the website's address yet: no runner, so nothing is
+#                                            published twice, and the proxy on this machine only, in plain HTTP.
+#   service.sh rollback                      the release before the current one again (the database's migrations are not undone)
+#   service.sh up | stop | status            starts the current release (a boot does), stops it, shows it
+#   service.sh logs [service]                the last lines
+#   service.sh account <command …>           the operator's commands in the API's container (start-waiting-list, admit)
+# A release is a folder of $SERVICE_ROOT (/opt/quaerentor) with its compose file, Caddyfiles and environment files; the current one and the
+# one before are kept. One change at a time (a lock).
+set -eu
+root="${SERVICE_ROOT:-/opt/quaerentor}"
+clone="$(cd "$(dirname "$0")/../../.." && pwd)"
+releases="$root/releases"
+state="$root/state"
+runtime="${SERVICE_RUNTIME:-$(cat "$state/runtime" 2>/dev/null || echo podman)}"
+wait_seconds="${SERVICE_WAIT_SECONDS:-300}"
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export PODMAN_COMPOSE_PROVIDER="${PODMAN_COMPOSE_PROVIDER:-/usr/libexec/docker/cli-plugins/docker-compose}"
+export PODMAN_COMPOSE_WARNING_LOGS=false
+umask 077
+
+fail() {
+  echo "service: $*" >&2
+  exit 1
+}
+
+case "${1:-}" in
+  deploy | rollback | up | stop)
+    # A job that is cancelled or runs out of time closes the pipes: the release in the making is finished all the same
+    trap '' HUP PIPE
+    if [ "${SERVICE_LOCKED:-}" != 1 ]; then
+      mkdir -p "$state"
+      export SERVICE_LOCKED=1
+      exec flock -o "$state/lock" sh "$0" "$@"
+    fi
+    ;;
+esac
+
+# Docker Compose on the release's folder, under either runtime
+# (sh has no local variables: a function here never assigns a name its caller uses)
+compose() {
+  composed="$1"
+  shift
+  "$runtime" compose -f "$composed/compose.yaml" --env-file "$composed/stack.env" "$@"
+}
+
+# The folder of the release that a pointer (current or previous) names; fails when there is none
+release_of() {
+  id="$(cat "$state/$1" 2>/dev/null)" || return 1
+  [ -d "$releases/$id" ] && echo "$releases/$id"
+}
+
+# Starts a release and waits until it is healthy: the queue and the API first, so that a new store starts with the waiting list before the
+# proxy lets anybody sign up
+start() {
+  started="$1"
+  wanted="$(cat "$started/services")"
+  compose "$started" up -d --wait --wait-timeout "$wait_seconds" redis api || return 1
+  compose "$started" exec -T api node apps/api/dist/operator.js start-waiting-list || return 1
+  case " $wanted " in
+    *" runner "*) ;;
+    *) compose "$started" stop runner || return 1 ;;
+  esac
+  # shellcheck disable=SC2086
+  compose "$started" up -d --wait --wait-timeout "$wait_seconds" $wanted
+}
+
+image_prefix() {
+  if [ -n "${SERVICE_IMAGE_PREFIX:-}" ]; then
+    echo "$SERVICE_IMAGE_PREFIX"
+    return 0
+  fi
+  url="$(git -C "$clone" remote get-url origin)"
+  repository="${url#*github.com[:/]}"
+  echo "ghcr.io/${repository%%/*}" | tr '[:upper:]' '[:lower:]'
+}
+
+# The value of a name among the KEY=value lines received; empty when it is not there
+value_of() {
+  sed -n "s/^$1=//p" "$incoming" | head -n 1
+}
+
+# KEY='value' lines for a release's environment file: the names that the service's example file lists and the input holds, taken literally
+environment_of() {
+  sed -n 's/^\([A-Z_][A-Z0-9_]*\)=.*/\1/p' "$1" | while read -r name; do
+    value="$(value_of "$name")"
+    [ -z "$value" ] || printf "%s='%s'\n" "$name" "$value"
+  done
+}
+
+redis_password() {
+  [ -s "$state/redis-password" ] || od -An -N24 -tx1 /dev/urandom | tr -d ' \n' >"$state/redis-password"
+  cat "$state/redis-password"
+}
+
+prune() {
+  current="$(cat "$state/current")"
+  previous="$(cat "$state/previous" 2>/dev/null || true)"
+  kept=''
+  for old in "$releases"/*; do
+    name="$(basename "$old")"
+    if [ "$name" = "$current" ] || [ "$name" = "$previous" ]; then
+      for image in $(sed -n "s/^[A-Z]*_IMAGE='\(.*\)'$/\1/p" "$old/stack.env"); do
+        kept="$kept $("$runtime" image inspect --format '{{.Id}}' "$image" 2>/dev/null || true)"
+      done
+    else
+      rm -rf "$old"
+    fi
+  done
+  prefix="$(image_prefix)"
+  for service in api runner web; do
+    for id in $("$runtime" images --no-trunc --quiet "$prefix/quaerentor-$service" | sort -u); do
+      case "$kept " in
+        *"${id#sha256:}"*) ;;
+        *) "$runtime" rmi "$id" >/dev/null 2>&1 || true ;;
+      esac
+    done
+  done
+}
+
+deploy() {
+  commit="${1:-}"
+  standby="${2:-}"
+  case "$commit" in *[!0-9a-f]* | '') fail "deploy needs a full commit" ;; esac
+  [ "${#commit}" -eq 40 ] || fail "deploy needs a full commit"
+  [ -z "$standby" ] || [ "$standby" = --standby ] || fail "unknown option $standby"
+  mkdir -p "$releases" "$state"
+  incoming="$state/incoming"
+  auth="$(mktemp -d)"
+  trap 'rm -rf "$incoming" "$auth"' EXIT
+  IFS= read -r registry_user || fail "standard input lacks the registry user"
+  IFS= read -r registry_token || fail "standard input lacks the registry token"
+  cat >"$incoming"
+  # KEY=value lines only, and no quote, which would end a value of the environment files; the line numbers only are told, never a value
+  bad="$(grep -nvE "^[A-Z_][A-Z0-9_]*=[^']*$" "$incoming" | cut -d: -f1 | tr '\n' ' ' || true)"
+  [ -s "$incoming" ] && [ -z "$bad" ] || fail "the values on standard input are empty or have lines that are not KEY=value: ${bad:-none}"
+
+  # Only a commit that main or a release branch holds: the key of the deployment cannot make this server run a branch of somebody's
+  # (SERVICE_ANY_COMMIT is for the rehearsal, which deploys the commit of a pull request; the forced command passes no variable)
+  git -C "$clone" fetch --quiet origin
+  if [ "${SERVICE_ANY_COMMIT:-}" != 1 ]; then
+    held=''
+    for ref in refs/remotes/origin/main $(git -C "$clone" for-each-ref --format='%(refname)' refs/remotes/origin/release/); do
+      if git -C "$clone" merge-base --is-ancestor "$commit" "$ref" 2>/dev/null; then held=1; break; fi
+    done
+    [ -n "$held" ] || fail "the commit is on neither main nor a release branch"
+  fi
+  git -C "$clone" cat-file -e "$commit^{commit}" 2>/dev/null || fail "the commit is not in the repository"
+  git -C "$clone" checkout --quiet --detach "$commit"
+
+  id="$(date -u +%Y%m%dT%H%M%S)-$(printf %.12s "$commit")"
+  folder="$releases/$id"
+  mkdir "$folder"
+  source="$clone/deploy/service"
+  cp "$source/compose.server.yaml" "$folder/compose.yaml"
+  cp "$source/Caddyfile" "$source/Caddyfile.server" "$source/Caddyfile.trial" "$source/routes.caddy" "$source/sites.caddy" "$folder/"
+  # Readable inside the containers, whose users are not this one
+  chmod 644 "$folder"/Caddyfile* "$folder"/*.caddy
+  for service in api runner web; do
+    environment_of "$clone/apps/$service/.env.example" >"$folder/$service.env"
+  done
+
+  site="$(value_of SITE_DOMAIN)"
+  services='caddy web api redis runner'
+  caddyfile=Caddyfile.server
+  bind=0.0.0.0
+  [ "$(value_of CERTIFICATE_TRIAL)" != on ] || caddyfile=Caddyfile.trial
+  if [ "$standby" = --standby ]; then
+    services='caddy web api redis'
+    caddyfile=Caddyfile
+    bind=127.0.0.1
+  elif [ -z "$site" ]; then
+    fail "SITE_DOMAIN is missing"
+  fi
+  echo "$services" >"$folder/services"
+  echo "$commit" >"$folder/commit"
+  prefix="$(image_prefix)"
+  {
+    printf "SITE_DOMAIN='%s'\nCADDYFILE='%s'\nHTTP_BIND='%s'\nHTTPS_BIND='%s'\n" "$site" "$caddyfile" "$bind" "$bind"
+    printf "REDIS_PASSWORD='%s'\n" "$(redis_password)"
+    for service in api runner web; do
+      name="$(echo "$service" | tr '[:lower:]' '[:upper:]')_IMAGE"
+      image="$(value_of "$name")"
+      # Only the images of this repository's owner, each by its digest
+      echo "$image" | grep -qxE "$prefix/quaerentor-$service@sha256:[0-9a-f]{64}" || fail "$name is not $prefix/quaerentor-$service@sha256:…"
+      printf "%s='%s'\n" "$name" "$image"
+    done
+  } >"$folder/stack.env"
+
+  printf '%s\n' "$registry_token" | "$runtime" $([ "$runtime" = docker ] && echo "--config $auth") login $([ "$runtime" = podman ] && echo "--authfile $auth/auth.json") \
+    --username "$registry_user" --password-stdin "${prefix%%/*}" >/dev/null
+  for image in $(sed -n "s/^[A-Z]*_IMAGE='\(.*\)'$/\1/p" "$folder/stack.env"); do
+    if [ "$runtime" = podman ]; then
+      podman pull --quiet --authfile "$auth/auth.json" "$image" >/dev/null || fail "could not pull $image"
+    else
+      docker --config "$auth" pull --quiet "$image" >/dev/null || fail "could not pull $image"
+    fi
+  done
+
+  current="$(release_of current)" || current=''
+  # A server that serves the website is never put on standby: that would take its proxy off the internet
+  if [ -n "$current" ] && [ "$standby" = --standby ] && grep -q runner "$current/services"; then
+    fail "this server runs the service in full (the runner); --standby is for the next server only"
+  fi
+  # The store is migrated by a one-off container of the new release before anything running is touched: a migration that fails leaves the
+  # release that runs as it is (the API migrates again at its start, which then finds nothing to do)
+  if ! compose "$folder" run --rm --no-deps -T api node --input-type=module -e \
+    "const { migrateDatabase } = await import('@quaerentor/modules/database'); await migrateDatabase(process.env.DIRECT_DATABASE_URL)" \
+    >"$state/failed-deployment.log" 2>&1; then
+    tail -n 30 "$state/failed-deployment.log" >&2 || true
+    fail "the migration of the store failed; nothing was replaced; its log: $state/failed-deployment.log"
+  fi
+  # A server that stood by has in its queue only schedules that nothing ran; the API's start makes them again (bots, reconcile)
+  if [ -n "$current" ] && [ "$standby" != --standby ] && ! grep -q runner "$current/services"; then
+    compose "$current" down
+    "$runtime" volume rm quaerentor-server_redis-data >/dev/null 2>&1 || true
+  fi
+  if ! start "$folder"; then
+    compose "$folder" logs --no-color --tail 100 >"$state/failed-deployment.log" 2>&1 || true
+    if [ -z "$current" ]; then
+      fail "the release did not become healthy, and there is none before it; its log: $state/failed-deployment.log"
+    fi
+    git -C "$clone" checkout --quiet --detach "$(cat "$current/commit")"
+    start "$current" || fail "the release did not become healthy, AND the one before did not come back; see $state/failed-deployment.log"
+    fail "the release did not become healthy: the one before ($(cat "$current/commit")) is back; its log: $state/failed-deployment.log"
+  fi
+  [ -z "$current" ] || basename "$current" >"$state/previous"
+  echo "$id" >"$state/current"
+  prune
+  echo "deployed $commit"
+  compose "$folder" ps
+}
+
+rollback() {
+  current="$(release_of current)" || fail "nothing is deployed"
+  previous="$(release_of previous)" || fail "there is no release before the current one"
+  if grep -q runner "$current/services" && ! grep -q runner "$previous/services"; then
+    fail "the release before stood by (no runner, no public proxy): going back to it would take the website off the internet"
+  fi
+  git -C "$clone" checkout --quiet --detach "$(cat "$previous/commit")"
+  if ! start "$previous"; then
+    compose "$previous" logs --no-color --tail 100 >"$state/failed-deployment.log" 2>&1 || true
+    git -C "$clone" checkout --quiet --detach "$(cat "$current/commit")"
+    start "$current" || fail "the release before did not become healthy, AND the current one did not come back; see: service.sh logs"
+    fail "the release before did not become healthy: the current one is back; its log: $state/failed-deployment.log"
+  fi
+  basename "$previous" >"$state/current"
+  basename "$current" >"$state/previous"
+  echo "rolled back to $(cat "$previous/commit")"
+  compose "$previous" ps
+}
+
+command="${1:-}"
+[ $# -eq 0 ] || shift
+case "$command" in
+  deploy) deploy "$@" ;;
+  rollback) rollback ;;
+  up | stop | status | logs | account)
+    folder="$(release_of current)" || {
+      echo "nothing is deployed"
+      exit 0
+    }
+    case "$command" in
+      up) start "$folder" ;;
+      stop) compose "$folder" stop ;;
+      status)
+        echo "commit $(cat "$folder/commit"), services: $(cat "$folder/services")"
+        compose "$folder" ps
+        ;;
+      logs) compose "$folder" logs --tail 100 "$@" ;;
+      account) compose "$folder" exec -T api node apps/api/dist/operator.js "$@" ;;
+    esac
+    ;;
+  *) fail "usage: service.sh deploy <commit> [--standby] | rollback | up | stop | status | logs [service] | account <command>" ;;
+esac

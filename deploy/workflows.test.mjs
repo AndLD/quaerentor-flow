@@ -4,7 +4,14 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { Kind, kindOf, parseEnvFile, WORKFLOW_SECRETS, WORKFLOW_VARIABLES } from './sync-github-env.mjs'
+import {
+  BOT_VM_SECRETS,
+  Kind,
+  kindOf,
+  parseEnvFile,
+  SERVICE_VM_SECRETS,
+  WORKFLOW_VARIABLES
+} from './sync-github-env.mjs'
 
 const WORKFLOWS = fileURLToPath(new URL('../.github/workflows/', import.meta.url))
 const EXAMPLE = fileURLToPath(new URL('../.env.example', import.meta.url))
@@ -45,7 +52,7 @@ describe('hosted-process.yml', () => {
 
   it('reads only the SSH secrets of its environment, which the environment sync keeps', () => {
     const used = new Set([...workflow.matchAll(/secrets\.(\w+)/g)].map(([, name]) => name))
-    assert.deepEqual([...used].sort(), [...WORKFLOW_SECRETS].sort())
+    assert.deepEqual([...used].sort(), [...BOT_VM_SECRETS].sort())
   })
 
   it('checks the host key and asks the forced command of the VM for hold.sh with the action', () => {
@@ -59,8 +66,10 @@ describe('hosted-process.yml', () => {
 describe('deploy.yml', () => {
   const workflow = read('deploy.yml')
   const names = [...parseEnvFile(readFileSync(EXAMPLE, 'utf8')).keys()]
-  const used = (context) =>
-    new Set([...workflow.matchAll(new RegExp(`\\b${context}\\.(\\w+)`, 'g'))].map(([, name]) => name))
+  // The job of packages/bot, and the jobs of the service after it
+  const bot = workflow.slice(0, workflow.indexOf('\n  service-images:'))
+  const used = (context, text = bot) =>
+    new Set([...text.matchAll(new RegExp(`\\b${context}\\.(\\w+)`, 'g'))].map(([, name]) => name))
 
   it('runs on a push to the default branch main and by hand, one deployment of the VM at a time', () => {
     const triggers = workflow.slice(workflow.indexOf('\non:\n'), workflow.indexOf('\npermissions:'))
@@ -69,7 +78,10 @@ describe('deploy.yml', () => {
       ['push', 'workflow_dispatch']
     )
     assert.match(triggers, /^ {4}branches: \[develop, main\]$/m)
-    assert.match(workflow, /^ {4}if: github\.ref_name == github\.event\.repository\.default_branch$/m)
+    assert.match(
+      bot,
+      /^ {4}if: github\.ref_name == github\.event\.repository\.default_branch && inputs\.action != 'rollback' && inputs\.server != 'next'$/m
+    )
     assert.match(workflow, /^ {4}concurrency:\n {6}group: vm-deployment\n {6}cancel-in-progress: false$/m)
   })
 
@@ -81,7 +93,7 @@ describe('deploy.yml', () => {
 
   it('reads only the secrets of its environment: those of .env.example and the SSH secrets', () => {
     const secrets = names.filter((name) => kindOf(name) === Kind.Secret)
-    assert.deepEqual([...used('secrets')].sort(), [...secrets, ...WORKFLOW_SECRETS].sort())
+    assert.deepEqual([...used('secrets')].sort(), [...secrets, ...BOT_VM_SECRETS].sort())
   })
 
   it('reads the variables of .env.example and the platform, which the environment sync keeps', () => {
@@ -118,5 +130,52 @@ describe('deploy.yml', () => {
       readFileSync(fileURLToPath(new URL('./update.sh', import.meta.url)), 'utf8'),
       /echo "news-bot is held \(/
     )
+  })
+})
+
+describe('deploy.yml, the service', () => {
+  const workflow = read('deploy.yml')
+  const service = workflow.slice(workflow.indexOf('\n  service-images:'))
+  const job = service.slice(service.indexOf('\n  service:\n'))
+  const example = fileURLToPath(new URL('./service/.env.example', import.meta.url))
+  const names = [...parseEnvFile(readFileSync(example, 'utf8')).keys()]
+  const used = (context) =>
+    new Set([...service.matchAll(new RegExp(`\\b${context}\\.(\\w+)`, 'g'))].map(([, name]) => name))
+
+  it('passes every name of its example file under its own name to deploy/service/env.mjs', () => {
+    for (const name of names) {
+      const context = kindOf(name) === Kind.Secret ? 'secrets' : 'vars'
+      assert.match(job, new RegExp(`^ {10}${name}: \\$\\{\\{ ${context}\\.${name} \\}\\}$`, 'm'), name)
+    }
+  })
+
+  it('reads no other secret or variable of the environment but those of its servers', () => {
+    const secrets = names.filter((name) => kindOf(name) === Kind.Secret)
+    assert.deepEqual([...used('secrets')].sort(), [...secrets, ...SERVICE_VM_SECRETS].sort())
+    assert.deepEqual([...used('vars')].sort(), names.filter((name) => kindOf(name) === Kind.Variable).sort())
+  })
+
+  it('keeps every credential of its values secret', () => {
+    for (const name of [
+      'DATABASE_URL',
+      'DIRECT_DATABASE_URL',
+      'SECRETS_PRIVATE_KEYS',
+      'FILES_ACCESS_KEY_ID',
+      'SESSIONS_KEY'
+    ]) {
+      assert.equal(kindOf(name), Kind.Secret, name)
+    }
+  })
+
+  it('builds on both platforms, and gives the server a token that only reads', () => {
+    assert.match(service, /runner: ubuntu-24\.04-arm/)
+    assert.match(job, /^ {4}permissions:\n {6}contents: read\n {6}packages: read$/m)
+  })
+
+  it('runs from a release branch by hand only, and never replaces the next server by the current one', () => {
+    assert.match(service, /github\.event_name == 'workflow_dispatch' && startsWith\(github\.ref_name, 'release\/'\)/)
+    assert.match(job, /if \[ "\$SERVER" = next \]; then host="\$NEXT_HOST" host_key="\$NEXT_HOST_KEY"/)
+    assert.match(job, /StrictHostKeyChecking=yes/)
+    assert.match(job, /ssh_server service\.sh deploy "\$GITHUB_SHA" \$standby/)
   })
 })

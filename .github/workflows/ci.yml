@@ -222,6 +222,43 @@ jobs:
           ${{ matrix.runtime }} ps -a
           for id in $(${{ matrix.runtime }} ps -aq); do ${{ matrix.runtime }} logs --tail 40 "$id"; done
 
+  deployment:
+    # The deployment of the service rehearsed under Podman, on both platforms of its servers: the images built, deployed by service.sh from a
+    # registry of this run, redeployed, rolled back, a broken release refused, and a server that stands by (deploy/service/server/rehearsal.sh)
+    name: service deployment (${{ matrix.arch }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - name: Pull the public images without the runner's own Docker Hub login (I-62)
+        run: docker logout
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Prepare Podman as prepare.sh does a server
+        run: |
+          sudo sysctl -q net.ipv4.ip_unprivileged_port_start=80
+          systemctl --user start podman.socket
+          mkdir -p "$HOME/.config/containers/registries.conf.d"
+          printf '[[registry]]\nlocation = "localhost:5055"\ninsecure = true\n' > "$HOME/.config/containers/registries.conf.d/rehearsal.conf"
+          provider="$(find /usr/libexec/docker/cli-plugins /usr/local/lib/docker/cli-plugins -name docker-compose 2>/dev/null | head -n 1)"
+          [ -n "$provider" ] || { echo "::error::no docker compose plugin on the runner"; exit 1; }
+          echo "PODMAN_COMPOSE_PROVIDER=$provider" >> "$GITHUB_ENV"
+      - name: Rehearse the deployment
+        run: deploy/service/server/rehearsal.sh podman
+
   e2e:
     # The end-to-end specs of packages/bot (stack §4): the e2e command builds the process and starts it against the stub servers and a MongoDB
     # container (Docker is on the runner)
