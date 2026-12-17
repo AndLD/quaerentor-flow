@@ -21,6 +21,7 @@ export SERVICE_ROOT="$work/root" SERVICE_RUNTIME="$runtime" SERVICE_IMAGE_PREFIX
 cleanup() {
   status=$?
   if [ "$status" -ne 0 ]; then
+    "$runtime" logs --tail 30 quaerentor-server-caddy-1 2>&1 | cut -c1-300 || true
     cat "$SERVICE_ROOT/state/failed-deployment.log" 2>/dev/null | tail -60 || true
     "$runtime" ps -a || true
   fi
@@ -67,7 +68,8 @@ deploy() {
 }
 # The site over HTTPS as a browser asks it, and HTTP sent on
 answers() {
-  curl -fsSk --resolve "$domain:443:127.0.0.1" "https://$domain/api/ready" >/dev/null
+  # Caddy's health is its own, not that of its certificates, which a new one makes a moment later
+  curl -fsSk --retry 15 --retry-all-errors --retry-delay 2 --resolve "$domain:443:127.0.0.1" "https://$domain/api/ready" >/dev/null
   curl -fsSk --resolve "$domain:443:127.0.0.1" -o /dev/null "https://$domain/uk"
   [ "$(curl -s -o /dev/null -w '%{http_code}' --resolve "$domain:80:127.0.0.1" "http://$domain/uk")" = 308 ]
 }
