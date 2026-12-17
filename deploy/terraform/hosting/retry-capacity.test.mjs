@@ -107,6 +107,11 @@ test('beside the paid machine adds the free VM with a temporary address, and not
     'the paid machine goes': [change('oci_core_instance.host["e5"]', ['delete']), vm, temporary],
     'the paid machine changes': [change('oci_core_instance.host["e5"]', ['update']), vm, temporary],
     'the budget changes': [paid, vm, temporary, change('oci_budget_budget.account', ['update'])],
+    'the temporary address is not new': [
+      paid,
+      vm,
+      change('oci_core_public_ip.temporary[0]', ['update'], { lifetime: 'EPHEMERAL' })
+    ],
     'no free VM': [paid, temporary]
   }
   for (const [name, changes] of Object.entries(refused)) assert.notDeepEqual(found(...changes), [], name)
