@@ -12,7 +12,7 @@ Each creation in a cloud console waits for the owner's confirmation, as in phase
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
 | - | ---- | ----- | -- | ------ |
-| [16.1](./16.1.md) | Provide the capacity of record 0006: the VM or VMs provisioned or resized, and the services placed on them | C3 | 3 | 🟡 |
+| [16.1](./16.1.md) | Provide the capacity of record 0006: the VM or VMs provisioned or resized, and the services placed on them | C3 | 3 | ✅ |
 | [16.2](./16.2.md) | Serve the website over HTTPS: the reverse proxy of record 0006 on the production domain, certificates renewed automatically, HTTP sent to HTTPS, and WebSocket passed through | C2 | 3 | ⬜ |
 | [16.3](./16.3.md) | Deploy every service on a merge into `main`: an image per deployable, the compose files on the VM under Podman (Docker the alternative), migrations, and a rollback to the previous images | C2 | 5 | ⬜ |
 | [16.4](./16.4.md) | Back up the database every day and watch the service: a restore tried once, the logs kept, and an alarm to the owner when a service is down | C2 | 3 | ⬜ |

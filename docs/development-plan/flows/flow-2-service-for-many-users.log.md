@@ -806,3 +806,14 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-17 02:16 — step 10 started
 - **Executor:** session, continued once after its partial end · **Worker:** local_4a202716-6a34-4317-a494-3dacd11a2bc5 · **Account:** account 1 · **Model:** Opus 5.5 at high effort · **Permissions:** auto · **Scope:** the E5 machine, the way from it to Ampere, the retry beside it, the budget's alarm, the guide and record 0006; warm start
 - **Usage before:** 5-hour 19% (resets 2026-12-17T04:20:00Z) · weekly 79% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 02:44 — step 10 ended: done
+- **Report:** the E5 machine, the plans from it to Ampere, the retry beside it, the alarm at 35 (#326); an Opus review, its eight findings fixed. The orchestrator applied it under the owner's approval: 15 added, 0 changed, 0 destroyed; the host has the memory and disk record 0006 counts on ([16.1's log](../phases/phase-16-service-hosting/16.1.log.md))
+- **Usage after:** 5-hour 33% (resets 2026-12-17T04:20:00Z) · weekly 81% (resets 2026-12-22T07:00:00Z) · **Used:** the whole step weekly +6% against 1.8%, with the owner's talks and the added machine in it: over twice the estimate, logged and gone on, as the owner asked on 2026-12-16
+
+### 2026-12-17 02:44 — decision D1: the photo through the real bucket is checked with 16.3
+- **Why:** it needs the bucket's key and the service against it; the first deployment has both · **Decided by:** orchestrator
+
+### 2026-12-17 02:44 — decision D3: the domain is a free one
+- **Choice:** `eu.org` and `pp.ua` both asked for now, `pp.ua` the one that serves until `eu.org` is granted, as record 0006 has it; no bought domain for now · **Decided by:** owner
+- **Known:** `quaerentor.pp.ua` was free on 2026-12-17; its owner's data is public and NIC.UA wants a card linked to identify the owner; `eu.org` sends no contact validation to a Gmail address and is approved by hand, in weeks to months
