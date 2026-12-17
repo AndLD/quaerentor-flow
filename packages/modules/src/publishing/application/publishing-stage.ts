@@ -89,7 +89,7 @@ export class PublishingStage {
 
   private async act(runId: string, action: PublishingAction, lastTry: boolean, job: PublishingJob): Promise<void> {
     if (action === PUBLISHING_ACTION.TakeDown) return this.takeDown(runId)
-    if (action === PUBLISHING_ACTION.Clear) return this.clear(runId, job.clearedBy)
+    if (action === PUBLISHING_ACTION.Clear) return this.clear(runId, job.clearedBy, lastTry)
     if (action === PUBLISHING_ACTION.Resend) return this.resend(runId, job.jobId ?? `${runId}-${action}`, lastTry)
     const run = await this.runs.begin(runId, STAGE.Publishing)
     if (run === null) return
@@ -232,17 +232,24 @@ export class PublishingStage {
    * when none is left the store deletes the run and all it left, in one transaction. A message that cannot be deleted leaves the store as it
    * is, with the reason on its delivery, and the clearing can be asked again.
    */
-  private async clear(runId: string, clearedBy: string | undefined): Promise<void> {
+  private async clear(runId: string, clearedBy: string | undefined, lastTry: boolean): Promise<void> {
     const run = await this.runs.find(runId)
     if (run === null) return
+    // Before any message comes down: a run of the bot that works would make the store refuse after the channel's post is gone
+    if (await this.eraser.busy(runId)) {
+      this.log.warn({ runId, clearedBy }, 'a run was not cleared: a run of its bot works')
+      return
+    }
     const rules = (await this.bots.configurationOf(run.botId, run.botVersion))?.sources.outlets
     const minKeptRuns = rules?.minKeptRuns ?? Number.POSITIVE_INFINITY
     let messages = 0
+    let unknown = 0
     let refused: string | undefined
     for (const delivery of await this.deliveries.ofRun(runId)) {
+      unknown += delivery.messages.filter((message) => message.id === undefined && message.unknown === true).length
       const ids = delivery.messages.flatMap(({ id }) => (id === undefined ? [] : [id]))
       if (delivery.state === DELIVERY_STATE.Deleted || ids.length === 0) continue
-      const failure = await this.deleteAll(delivery, ids)
+      const failure = await this.deleteAll(delivery, ids, lastTry)
       if (failure === undefined) messages += ids.length
       else refused = failure
     }
@@ -252,6 +259,12 @@ export class PublishingStage {
         'a run was not cleared: a message of its post could not be deleted'
       )
       return
+    }
+    if (unknown > 0) {
+      this.log.warn(
+        { runId, clearedBy, unknown },
+        'a message that got no answer when sent is not deleted from its channel'
+      )
     }
     const outcome = await this.eraser.erase(runId, minKeptRuns)
     if (!('erased' in outcome)) {
@@ -264,27 +277,39 @@ export class PublishingStage {
     )
   }
 
-  /** Deletes the messages of a delivery; the reason of the first that cannot be deleted, also kept on the delivery. */
-  private async deleteAll(delivery: Delivery, ids: readonly number[]): Promise<string | undefined> {
+  /**
+   * Deletes the messages of a delivery and marks it deleted, which is true of it from here on whatever the store does next; the reason of the
+   * first message that cannot be deleted, also kept on the delivery. A passing failure of the network is tried again by the queue.
+   */
+  private async deleteAll(delivery: Delivery, ids: readonly number[], lastTry: boolean): Promise<string | undefined> {
     const token = await this.secrets.tokenOf(delivery.botId, delivery.destinationId)
-    const reason = await this.deleteWith(token, delivery, ids)
-    if (reason !== undefined) await this.save({ ...delivery, error: `the post could not be cleared: ${reason}` })
-    return reason
+    const failure = await this.deleteWith(token, delivery, ids)
+    if (failure === undefined) {
+      await this.save({ ...delivery, state: DELIVERY_STATE.Deleted, deletedAt: this.clock.now() })
+      return undefined
+    }
+    await this.save({ ...delivery, error: `the post could not be cleared: ${failure.reason}` })
+    if (failure.passing && !lastTry) throw new PassingFailure(failure.reason, failure.retryAfterMs)
+    return failure.reason
   }
 
   private async deleteWith(
     token: string | null,
     delivery: Delivery,
     ids: readonly number[]
-  ): Promise<string | undefined> {
-    if (token === null) return 'the destination has no token'
+  ): Promise<{ reason: string; passing: boolean; retryAfterMs?: number } | undefined> {
+    if (token === null) return { reason: 'the destination has no token', passing: false }
     const clean = secretCleaner([token])
     for (const id of ids) {
       try {
         await this.network.delete(token, delivery.chat, id)
       } catch (error) {
         if (!(error instanceof MessageNotSent)) throw error
-        return clean(error.message)
+        return {
+          reason: clean(error.message),
+          passing: error.failure === SEND_FAILURE.Passing,
+          ...(error.retryAfterMs !== undefined && { retryAfterMs: error.retryAfterMs })
+        }
       }
     }
     return undefined

@@ -58,6 +58,8 @@ class FakeNetwork {
   readonly failures: (SendFailure | null)[] = []
   /** Whether the messages cannot be deleted. */
   refusesDeleting = false
+  /** A passing failure (a limit of requests) of the next deletion. */
+  passingOnDelete = false
   private nextId = 1
 
   send(token: string, chat: string, message: DeliveryMessage): Promise<number> {
@@ -68,6 +70,8 @@ class FakeNetwork {
   }
 
   delete(_token: string, _chat: string, id: number): Promise<void> {
+    if (this.passingOnDelete)
+      return Promise.reject(new MessageNotSent(SEND_FAILURE.Passing, `limit with ${TOKEN}`, 2000))
     if (this.refusesDeleting) return Promise.reject(new MessageNotSent(SEND_FAILURE.Lasting, `refused with ${TOKEN}`))
     this.deleted.push(id)
     return Promise.resolve()
@@ -82,8 +86,15 @@ class FakeEraser implements RunEraser {
     left: []
   }
 
+  /** Whether a run of the bot works. */
+  working = false
+
   read(): Promise<null> {
     return Promise.resolve(null)
+  }
+
+  busy(): Promise<boolean> {
+    return Promise.resolve(this.working)
   }
 
   erase(runId: string, minKeptRuns: number): Promise<EraseOutcome> {
@@ -564,6 +575,43 @@ describe("an admin's clearing of a run", () => {
 
     await second.stage.handle('00000000-0000-4000-8000-0000000000ff', PUBLISHING_ACTION.Clear, false)
     expect(second.eraser.erased).toHaveLength(1)
+  })
+})
+
+describe("an admin's clearing of a run, when things go wrong at the channel", () => {
+  it('takes no message down while a run of the bot works', async () => {
+    const { stage, runId, network, eraser } = await setUp()
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    eraser.working = true
+
+    await stage.handle(runId, PUBLISHING_ACTION.Clear, false)
+
+    expect(network.deleted).toEqual([])
+    expect(eraser.erased).toEqual([])
+  })
+
+  it('marks a delivery deleted once its messages are down, even when the store then refuses', async () => {
+    const { stage, runId, eraser, deliveries } = await setUp()
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    eraser.outcome = { refused: 'running' }
+
+    await stage.handle(runId, PUBLISHING_ACTION.Clear, false)
+
+    expect([...deliveries.rows.values()].map((delivery) => delivery.state)).toEqual(['deleted'])
+  })
+
+  it('leaves a passing failure of the network to the queue, until the last try', async () => {
+    const { stage, runId, network, eraser, deliveries } = await setUp()
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    network.passingOnDelete = true
+
+    await expect(stage.handle(runId, PUBLISHING_ACTION.Clear, false)).rejects.toBeInstanceOf(PassingFailure)
+    expect(eraser.erased).toEqual([])
+    const [delivery] = [...deliveries.rows.values()]
+    expect(delivery?.error).not.toContain(TOKEN)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Clear, true)
+    expect(eraser.erased).toEqual([])
   })
 })
 

@@ -76,6 +76,7 @@ function setUp(): Scene {
       asked.push(minKeptRuns)
       return Promise.resolve(state.read)
     },
+    busy: () => Promise.resolve(false),
     erase: () => Promise.reject(new Error('the API never erases: the runner does'))
   }
   const clearing = new RunClearing(runs, bots, reports, eraser, queue, { now: () => at.now })

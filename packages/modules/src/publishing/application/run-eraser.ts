@@ -46,5 +46,7 @@ export type EraseOutcome =
  */
 export interface RunEraser {
   read(runId: string, minKeptRuns: number): Promise<RunToErase | null>
+  /** Whether a run of the run's bot works: the clearing then takes no message down, since the store would refuse it after. */
+  busy(runId: string): Promise<boolean>
   erase(runId: string, minKeptRuns: number): Promise<EraseOutcome>
 }

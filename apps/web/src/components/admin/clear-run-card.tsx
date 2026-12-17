@@ -49,14 +49,18 @@ export function ClearRunCard({ botId, runId }: { botId: string; runId: string })
     let left = CHECKS
     const timer = setInterval(() => {
       left -= 1
-      void api.GET('/admin/bots/{botId}/runs/{runId}', params).then(({ response }) => {
-        if (response.status === NOT_FOUND) {
-          clearInterval(timer)
-          setGone(true)
-        } else {
-          router.refresh()
-        }
-      })
+      void api
+        .GET('/admin/bots/{botId}/runs/{runId}', params)
+        .then(({ response }) => {
+          if (response.status === NOT_FOUND) {
+            clearInterval(timer)
+            setGone(true)
+          } else {
+            router.refresh()
+          }
+        })
+        // A check that failed to reach the API is the next check's to make good
+        .catch(() => undefined)
       if (left <= 0) {
         clearInterval(timer)
         setWaited(true)

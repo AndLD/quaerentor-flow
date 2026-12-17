@@ -123,6 +123,12 @@ export class PrismaRunEraser implements RunEraser {
     }
   }
 
+  async busy(runId: string): Promise<boolean> {
+    const run = await this.database.run.findUnique({ where: { id: runId }, select: { botId: true } })
+    if (run === null) return false
+    return (await this.database.run.count({ where: { botId: run.botId, state: { in: UNFINISHED } } })) > 0
+  }
+
   async erase(runId: string, minKeptRuns: number): Promise<EraseOutcome> {
     const outcome = await this.database.$transaction((transaction) => this.eraseIn(transaction, runId, minKeptRuns))
     if (!('erased' in outcome)) return outcome

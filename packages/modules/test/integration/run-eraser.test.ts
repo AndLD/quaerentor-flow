@@ -245,9 +245,12 @@ describe('the store of what a run left', () => {
 
   it('refuses while a run of the bot works, touches nothing, and answers a run that is not there', async () => {
     const run = await finishedRun(['a.example'])
+    expect(await eraser.busy(run)).toBe(false)
     now = new Date(now.getTime() + DAY)
     await runs.runNow(ANN, botId)
 
+    expect(await eraser.busy(run)).toBe(true)
+    expect(await eraser.busy(randomUUID())).toBe(false)
     expect(await eraser.erase(run, MIN_KEPT_RUNS)).toEqual({ refused: 'running' })
     expect(await database.run.count({ where: { id: run } })).toBe(1)
     expect(await database.newsItem.count({ where: { runId: run } })).toBe(1)
