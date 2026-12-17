@@ -9,6 +9,7 @@ import {
   type Sessions,
   type User
 } from '../../accounts/index.js'
+import type { Answer } from '../../nest/index.js'
 import { ACCESS_CONTROL, type AccessControl } from '../application/access-control.js'
 
 /** The secret of the session of a request, which the route reads to ask whether the session passed the second factor. */
@@ -27,11 +28,13 @@ export class OwnAccessController {
   ) {}
 
   @Get()
-  async get(@CurrentUser() user: User, @SessionSecret() secret: string | undefined): Promise<OwnAccess> {
-    const [{ roles, permissions }, secondFactor] = await Promise.all([
-      this.access.accessOf(user.id),
-      this.sessions.hasSecondFactor(secret)
-    ])
-    return { roles: roles.map(({ id, name }) => ({ id, name })), permissions: [...permissions], secondFactor }
+  get(@CurrentUser() user: User, @SessionSecret() secret: string | undefined): Answer<OwnAccess> {
+    return Promise.all([this.access.accessOf(user.id), this.sessions.hasSecondFactor(secret)]).then(
+      ([{ roles, permissions }, secondFactor]) => ({
+        roles: roles.map(({ id, name }) => ({ id, name })),
+        permissions: [...permissions],
+        secondFactor
+      })
+    )
   }
 }
