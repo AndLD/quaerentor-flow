@@ -21,6 +21,8 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.AwaitingApproval]: 'awaitingApproval',
   [API_ERROR_CODE.AccountDeleting]: 'accountDeleting',
   [API_ERROR_CODE.AccountBlocked]: 'accountBlocked',
+  [API_ERROR_CODE.UserIsAdmin]: 'userIsAdmin',
+  [API_ERROR_CODE.UserNotActive]: 'userNotActive',
   [API_ERROR_CODE.PasswordRefused]: 'passwordRefused',
   [API_ERROR_CODE.CodeRefused]: 'codeRefused',
   [API_ERROR_CODE.CurrentPasswordRefused]: 'currentPasswordRefused',

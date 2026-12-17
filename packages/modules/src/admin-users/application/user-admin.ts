@@ -1,0 +1,137 @@
+import {
+  ADMIN_USERS_PAGE_SIZE,
+  type AdminUser,
+  type AdminUserDetail,
+  type AdminUserLimits,
+  type AdminUserList,
+  type LimitOverride,
+  type UserSearch,
+  USER_ACCESS_STATE
+} from '@quaerentor/contracts'
+import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
+import type { Sessions } from '../../accounts/index.js'
+import { LIMIT, type LimitName, type LimitOverride as Raised, type UserLimits } from '../../plans/index.js'
+import type { AdminUserRecord, UserAdminStore } from './user-admin-store.js'
+
+/** The token of `UserAdmin` among the providers. */
+export const USER_ADMIN = Symbol('UserAdmin')
+
+/** Why a change of a user was refused. */
+export const USER_ADMIN_REFUSAL = { NotFound: 'not-found', IsAdmin: 'is-admin', NotActive: 'not-active' } as const
+export type UserAdminRefusal = (typeof USER_ADMIN_REFUSAL)[keyof typeof USER_ADMIN_REFUSAL]
+
+const userOf = ({ id, email, name, access, plan, admin, createdAt }: AdminUserRecord): AdminUser => ({
+  id,
+  email,
+  name,
+  access,
+  plan,
+  admin,
+  createdAt: createdAt.toISOString()
+})
+
+const LIMITS = Object.values(LIMIT)
+
+/** A raised limit as the contract has it: each by its name, the ones that are not raised as none. */
+const overrideOf = (raised: Raised): LimitOverride => ({
+  bots: raised.bots ?? null,
+  topicsPerBot: raised.topicsPerBot ?? null,
+  runsPer24Hours: raised.runsPer24Hours ?? null,
+  fixedItemsPerBot: raised.fixedItemsPerBot ?? null,
+  retentionDays: raised.retentionDays ?? null
+})
+
+/** The raised limits of the contract as the plans module takes them: the ones left out are the plan's again. */
+const raisedOf = (override: LimitOverride): Raised => {
+  const raised: Partial<Record<LimitName, number>> = {}
+  for (const name of LIMITS) {
+    const value = override[name]
+    if (value !== null) raised[name] = value
+  }
+  return raised
+}
+
+/**
+ * What the admin area does with the users (task 13.3): the list with its search, a user's page, the block that ends their sessions and pauses
+ * their bots, and the raising of their limits. Each route that calls it is guarded by its permission.
+ */
+export class UserAdmin {
+  constructor(
+    private readonly store: UserAdminStore,
+    private readonly limits: UserLimits,
+    private readonly sessions: Pick<Sessions, 'endAll'>,
+    private readonly clock: Clock
+  ) {}
+
+  /** A page of the users, the newest first, with the cursor of the next page when there is one. */
+  async search({ search = '', after }: UserSearch): Promise<AdminUserList> {
+    const found = await this.store.page(
+      search,
+      after === undefined ? null : { createdAt: new Date(after.createdAt), id: after.id },
+      ADMIN_USERS_PAGE_SIZE + 1
+    )
+    const users = found.slice(0, ADMIN_USERS_PAGE_SIZE)
+    const last = users.at(-1)
+    return {
+      users: users.map(userOf),
+      next: found.length > users.length && last ? { createdAt: last.createdAt.toISOString(), id: last.id } : null
+    }
+  }
+
+  async detail(userId: string): Promise<AdminUserDetail | null> {
+    const found = await this.store.find(userId)
+    if (found === null) return null
+    return {
+      user: userOf(found.user),
+      bots: found.bots.map(({ id, name, state, pauseReason, updatedAt }) => ({
+        id,
+        name,
+        state,
+        ...(pauseReason && { pauseReason }),
+        updatedAt: updatedAt.toISOString()
+      })),
+      limits: await this.limitsOf(userId)
+    }
+  }
+
+  /**
+   * Blocks an active user who holds no role: their sessions end here and at the identity provider, their requests and their sign-in are
+   * refused from then on, and their active bots are paused. A user blocked already stays so.
+   */
+  async block(userId: string): Promise<Result<AdminUserDetail, UserAdminRefusal>> {
+    const found = await this.store.find(userId)
+    if (found === null) return failed(USER_ADMIN_REFUSAL.NotFound)
+    if (found.user.access !== USER_ACCESS_STATE.Blocked) {
+      if (found.user.admin) return failed(USER_ADMIN_REFUSAL.IsAdmin)
+      if (found.user.access !== USER_ACCESS_STATE.Active) return failed(USER_ADMIN_REFUSAL.NotActive)
+      if (!(await this.store.block(userId, this.clock.now()))) return failed(USER_ADMIN_REFUSAL.NotActive)
+      await this.sessions.endAll(userId)
+    }
+    return this.detailOf(userId)
+  }
+
+  /** Lets a blocked user in again; their bots stay paused (a pause with the reason `blocked`) for them to resume. */
+  async unblock(userId: string): Promise<Result<AdminUserDetail, UserAdminRefusal>> {
+    if ((await this.store.find(userId)) === null) return failed(USER_ADMIN_REFUSAL.NotFound)
+    await this.store.unblock(userId)
+    return this.detailOf(userId)
+  }
+
+  /** Replaces what is raised for a user. */
+  async setLimits(userId: string, override: LimitOverride): Promise<Result<AdminUserLimits, UserAdminRefusal>> {
+    const saved = await this.limits.setOverride(userId, raisedOf(override))
+    // The contract's schema has accepted every value, so only a user who is not there is refused
+    if (!saved.ok) return failed(USER_ADMIN_REFUSAL.NotFound)
+    return succeeded(await this.limitsOf(userId))
+  }
+
+  private async detailOf(userId: string): Promise<Result<AdminUserDetail, UserAdminRefusal>> {
+    const detail = await this.detail(userId)
+    return detail === null ? failed(USER_ADMIN_REFUSAL.NotFound) : succeeded(detail)
+  }
+
+  private async limitsOf(userId: string): Promise<AdminUserLimits> {
+    const [usage, raised] = await Promise.all([this.limits.usageOf(userId), this.limits.overrideOf(userId)])
+    return { usage, override: overrideOf(raised) }
+  }
+}

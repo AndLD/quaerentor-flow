@@ -62,6 +62,13 @@ import {
 } from './bots/fixed-item-editor.js'
 import { healthSchema } from './health.js'
 import { usageSchema } from './plans/limits.js'
+import {
+  adminUserDetailSchema,
+  adminUserLimitsSchema,
+  adminUserListSchema,
+  limitOverrideSchema,
+  userSearchSchema
+} from './admin/users.js'
 import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
 import { queuedSchema, runDetailSchema, runListSchema, runSchema } from './runs/run.js'
 
@@ -678,5 +685,44 @@ export const API_ROUTES = {
     operationId: 'revokeRole',
     summary: 'Takes a role from a user at once; admins.manage; 403 permission_not_held, 409 last_super_admin',
     response: adminSchema
+  },
+  searchUsers: {
+    method: 'post',
+    path: '/admin/users/search',
+    operationId: 'searchUsers',
+    summary:
+      'A page of the users, the newest first, those whose email or name has the search in it or whose id it is; users.view',
+    body: userSearchSchema,
+    response: adminUserListSchema
+  },
+  getAdminUser: {
+    method: 'get',
+    path: '/admin/users/{userId}',
+    operationId: 'getAdminUser',
+    summary: 'A user with their bots, the limits that hold for them and what is raised; users.view; 404',
+    response: adminUserDetailSchema
+  },
+  blockUser: {
+    method: 'put',
+    path: '/admin/users/{userId}/block',
+    operationId: 'blockUser',
+    summary:
+      'Blocks a user: their sessions end, their requests and sign-in are refused, and their active bots are paused; users.manage; 404, 409 user_is_admin or user_not_active',
+    response: adminUserDetailSchema
+  },
+  unblockUser: {
+    method: 'delete',
+    path: '/admin/users/{userId}/block',
+    operationId: 'unblockUser',
+    summary: 'Lets a blocked user in again; their bots stay paused for them to resume; users.manage; 404',
+    response: adminUserDetailSchema
+  },
+  setUserLimits: {
+    method: 'put',
+    path: '/admin/users/{userId}/limits',
+    operationId: 'setUserLimits',
+    summary: "Replaces what is raised for a user, each limit a number or none (the plan's again); users.limits; 404",
+    body: limitOverrideSchema,
+    response: adminUserLimitsSchema
   }
 } as const satisfies Record<string, ApiRoute>
