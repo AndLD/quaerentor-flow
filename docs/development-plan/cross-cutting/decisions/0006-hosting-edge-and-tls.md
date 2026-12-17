@@ -84,6 +84,8 @@ Oracle's Always Free compute exists only in the account's **home region**, `eu-m
   limits above hold about 50 users, as the owner expects; with more, the runner's limit and its concurrency grow first.
 - **Since 2026-12-17:** Oracle gives 2 OCPU and 12 GB of Ampere free in all, half of what this record counted on, so the code of [16.1](../../phases/phase-16-service-hosting/16.1.log.md) refuses more and makes 1 OCPU and 6 GB for each environment;
   the split is the owner's to confirm.
+- **Since 2026-12-17, the owner's choice** while Milan has no Ampere capacity: production runs on one paid `VM.Standard.E5.Flex` (1 OCPU, 6 GB, about 31 USD a month, first from the trial's credit), the only paid shape the code lets through,
+  while a script goes on asking for the free Ampere VM; then the service moves there and the E5 is removed. With the E5 the budget's alarm is at 35, without it at 1 ([the guide](../../../operations/hosting.md#the-paid-e5-machine-until-there-is-room)).
 - Without Ampere capacity each environment runs on two AMD micro VMs, with the limits of [T17's fallback](#t17-production-and-development-without-ampere-capacity).
 - The images are built in CI for **both `arm64` and `amd64`** (the Ampere and the AMD shapes), pushed to GitHub's container registry, and
   pulled by digest; nothing is built on a VM.

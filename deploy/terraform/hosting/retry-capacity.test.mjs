@@ -4,7 +4,8 @@ import { RetryStopped, retryUntilCapacity, surprises } from './retry-capacity.mj
 
 const VM = 'oci_core_instance.host["service"]'
 const change = (address, actions, after = {}) => ({ address, mode: 'managed', change: { actions, after } })
-const vm = change(VM, ['create'], { shape: 'VM.Standard.A1.Flex' })
+const free = { shape: 'VM.Standard.A1.Flex', shape_config: [{ ocpus: 1, memory_in_gbs: 6 }] }
+const vm = change(VM, ['create'], free)
 const address = change('oci_core_public_ip.edge', ['create'])
 const onlyTheVm = { resource_changes: [vm, address, change('oci_core_vcn.service', ['no-op'])] }
 const done = { status: 0, stdout: '', stderr: '' }
@@ -46,8 +47,15 @@ test('asks again, with a new plan each time, until there is capacity', async () 
 test('applies nothing when the plan is not the free VM alone', async () => {
   const plans = {
     change: [vm, address, change('oci_core_security_list.subnet["edge"]', ['update'])],
-    replacement: [change(VM, ['delete', 'create'], { shape: 'VM.Standard.A1.Flex' })],
-    'other shape': [change(VM, ['create'], { shape: 'VM.Standard.E4.Flex' })],
+    replacement: [change(VM, ['delete', 'create'], free)],
+    'other shape': [change(VM, ['create'], { ...free, shape: 'VM.Standard.E4.Flex' })],
+    'more than is free': [change(VM, ['create'], { ...free, shape_config: [{ ocpus: 3, memory_in_gbs: 6 }] })],
+    'more memory than is free': [change(VM, ['create'], { ...free, shape_config: [{ ocpus: 1, memory_in_gbs: 18 }] })],
+    'no size': [change(VM, ['create'], { shape: free.shape })],
+    'a temporary address with no paid machine': [
+      vm,
+      change('oci_core_public_ip.temporary[0]', ['create'], { lifetime: 'EPHEMERAL' })
+    ],
     nothing: [change(VM, ['no-op'])],
     'another change of the address': [
       vm,
@@ -80,6 +88,33 @@ test('moves the address that exists already to the new VM', () => {
   const kept = { lifetime: 'RESERVED', ip_address: '192.0.2.1' }
   const moved = { actions: ['update'], before: { ...kept, private_ip_id: 'old' }, after: kept }
   assert.deepEqual(surprises({ resource_changes: [vm, { ...address, change: moved }] }), [])
+})
+
+test('beside the paid machine adds the free VM with a temporary address, and nothing else', () => {
+  const paid = change('oci_core_instance.host["e5"]', ['no-op'])
+  const temporary = change('oci_core_public_ip.temporary[0]', ['create'], { lifetime: 'EPHEMERAL' })
+  const found = (...resource_changes) => surprises({ resource_changes })
+  assert.deepEqual(found(paid, vm, temporary, change('oci_core_public_ip.edge', ['no-op'])), [])
+  const moved = { actions: ['update'], before: { private_ip_id: 'old' }, after: {} }
+  const refused = {
+    'the website moves': [paid, vm, { ...address, change: moved }],
+    'another reserved address': [
+      paid,
+      vm,
+      change('oci_core_public_ip.temporary[0]', ['create'], { lifetime: 'RESERVED' })
+    ],
+    'the paid machine is new': [change('oci_core_instance.host["e5"]', ['create']), vm, temporary],
+    'the paid machine goes': [change('oci_core_instance.host["e5"]', ['delete']), vm, temporary],
+    'the paid machine changes': [change('oci_core_instance.host["e5"]', ['update']), vm, temporary],
+    'the budget changes': [paid, vm, temporary, change('oci_budget_budget.account', ['update'])],
+    'the temporary address is not new': [
+      paid,
+      vm,
+      change('oci_core_public_ip.temporary[0]', ['update'], { lifetime: 'EPHEMERAL' })
+    ],
+    'no free VM': [paid, temporary]
+  }
+  for (const [name, changes] of Object.entries(refused)) assert.notDeepEqual(found(...changes), [], name)
 })
 
 test('a stop ends it between two calls: no apply is begun, and one that ends well counts', async () => {

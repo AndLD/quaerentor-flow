@@ -257,7 +257,7 @@ run "the_owner_hears_of_the_first_cost" {
   command = apply
 
   assert {
-    condition     = oci_budget_budget.nothing.amount == 1 && oci_budget_budget.nothing.targets == tolist([var.tenancy_ocid]) && oci_budget_alert_rule.spent.threshold == 1 && oci_budget_alert_rule.spent.threshold_type == "ABSOLUTE"
+    condition     = oci_budget_budget.account.amount == 1 && oci_budget_budget.account.targets == tolist([var.tenancy_ocid]) && oci_budget_alert_rule.spent.threshold == 100 && oci_budget_alert_rule.spent.threshold_type == "PERCENTAGE"
     error_message = "The alarm covers the whole account and rings at 1."
   }
 

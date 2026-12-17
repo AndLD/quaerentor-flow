@@ -9,6 +9,10 @@ tenancy_ocid = "<ocid1.tenancy...>"
 # The public half of a key made for these servers: cat ~/.ssh/quaerentor-production.pub
 ssh_public_key = "<ssh-ed25519 ...>"
 
+# Which machines there are (variables.tf lists the choices). Without this line it is the free Ampere VM; "e5" is a PAID machine for the time
+# when Oracle has no free one (docs/operations/hosting.md, section 4)
+# capacity = "e5"
+
 # Where the alarm of the budget goes
 alert_email = "<your email>"
 

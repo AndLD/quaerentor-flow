@@ -23,7 +23,7 @@ locals {
   # The fallback's second VM is reached by the first one only
   subnets = merge(
     { edge = { cidr = local.edge_cidr, open = local.website } },
-    var.capacity != "ampere" ? { backend = { cidr = local.backend_cidr, open = local.api } } : {}
+    contains(local.layout.hosts, "backend") ? { backend = { cidr = local.backend_cidr, open = local.api } } : {}
   )
 }
 
