@@ -1,0 +1,117 @@
+import { ADMIN_BOTS_PAGE_SIZE } from '@quaerentor/contracts'
+import { failed, succeeded } from '@quaerentor/kernel'
+import { BotAdmin } from '../../src/admin-bots/application/bot-admin.js'
+import type { AdminBotRecord, BotAdminStore } from '../../src/admin-bots/application/bot-admin-store.js'
+import { AdminBotsController } from '../../src/admin-bots/interfaces/admin-bots.controller.js'
+import type { Bots } from '../../src/bots/index.js'
+import type { RunReports } from '../../src/publishing/index.js'
+import { RUN_FAILURE, type Runs } from '../../src/runs/index.js'
+
+const at = new Date('2026-12-17T10:00:00Z')
+const idOf = (n: number): string => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
+const recordOf = (n: number): AdminBotRecord => ({
+  id: idOf(n),
+  name: `Bot ${String(n)}`,
+  state: 'active',
+  version: 1,
+  runnerGroup: 'default',
+  ownerId: idOf(900),
+  ownerEmail: 'ann@example.com',
+  createdAt: new Date(at.getTime() - n * 1000),
+  updatedAt: at
+})
+
+function setUp(count = 3): { admin: BotAdmin; seen: string[]; controller: AdminBotsController } {
+  const records = Array.from({ length: count }, (_, n) => recordOf(n + 1))
+  const store: BotAdminStore = {
+    page: (_search, after, size) =>
+      Promise.resolve(records.filter(({ createdAt }) => after === null || createdAt < after.createdAt).slice(0, size)),
+    find: (botId) => Promise.resolve(records.find(({ id }) => id === botId) ?? null)
+  }
+  const seen: string[] = []
+  const done = (name: string) => (owner: { id: string }, botId: string) => {
+    seen.push(`${name} ${owner.id} ${botId}`)
+    return Promise.resolve(botId === idOf(2) ? failed('not-found') : succeeded(true))
+  }
+  const bots = {
+    pause: done('pause'),
+    resume: done('resume'),
+    configurationOf: (botId: string) => Promise.resolve(botId === idOf(1) ? { topics: [] } : null)
+  } as unknown as Bots
+  const runs = {
+    runNow: (owner: { id: string }, botId: string) => {
+      seen.push(`run ${owner.id}`)
+      return Promise.resolve(
+        botId === idOf(1)
+          ? failed(RUN_FAILURE.Running)
+          : succeeded({
+              id: 'run',
+              botId,
+              trigger: 'manual',
+              state: 'queued',
+              botVersion: 1,
+              stages: {},
+              createdAt: at,
+              updatedAt: at
+            })
+      )
+    },
+    list: () => Promise.resolve(succeeded([]))
+  } as unknown as Runs
+  const reports = { of: () => Promise.resolve(null) } as unknown as RunReports
+  const admin = new BotAdmin(store, bots, runs, reports)
+  return { admin, seen, controller: new AdminBotsController(admin) }
+}
+
+describe('the bots of the admin area', () => {
+  it('lists a page of the bots with a cursor to the next, and none on the last page', async () => {
+    const { admin } = setUp(ADMIN_BOTS_PAGE_SIZE + 1)
+
+    const first = await admin.search({})
+    expect(first.bots).toHaveLength(ADMIN_BOTS_PAGE_SIZE)
+    expect(first.next).not.toBeNull()
+    expect(first.bots[0]).toMatchObject({ owner: { id: idOf(900), email: 'ann@example.com' }, runnerGroup: 'default' })
+    const second = await admin.search({ after: first.next ?? undefined })
+    expect(second.bots).toHaveLength(1)
+    expect(second.next).toBeNull()
+  })
+
+  it('opens a bot with its configuration, and none that is not there or has none', async () => {
+    const { admin } = setUp()
+
+    expect(await admin.detail(idOf(1))).toMatchObject({ bot: { id: idOf(1) }, configuration: { topics: [] } })
+    expect(await admin.detail(idOf(2))).toBeNull()
+    expect(await admin.detail(idOf(99))).toBeNull()
+  })
+
+  it("acts in the owner's name, and answers nothing for a bot that is not there or whose owner's action is refused", async () => {
+    const { admin, seen } = setUp()
+
+    expect(await admin.pause(idOf(1))).toMatchObject({ id: idOf(1) })
+    expect(await admin.resume(idOf(3))).toMatchObject({ id: idOf(3) })
+    expect(await admin.pause(idOf(2))).toBeNull()
+    expect(await admin.pause(idOf(99))).toBeNull()
+    expect(await admin.run(idOf(1))).toEqual({ ok: false, error: RUN_FAILURE.Running })
+    expect(await admin.run(idOf(3))).toMatchObject({ ok: true })
+    expect(await admin.run(idOf(99))).toEqual({ ok: false, error: RUN_FAILURE.NotFound })
+    expect(await admin.runsOf(idOf(1))).toEqual([])
+    expect(await admin.runsOf(idOf(99))).toBeNull()
+    expect(await admin.report(idOf(99), idOf(5))).toBeNull()
+    expect(await admin.report(idOf(1), idOf(5))).toBeNull()
+    expect(seen).toContain(`pause ${idOf(900)} ${idOf(1)}`)
+  })
+
+  it('answers its routes with the HTTP error of a refusal', async () => {
+    const { controller } = setUp()
+
+    expect(() => controller.read('not-an-id')).toThrow('No such bot')
+    await expect(controller.read(idOf(2))).rejects.toMatchObject({ status: 404 })
+    await expect(controller.pause(idOf(2))).rejects.toMatchObject({ status: 404 })
+    await expect(controller.run(idOf(1))).rejects.toMatchObject({ status: 409 })
+    await expect(controller.run(idOf(99))).rejects.toMatchObject({ status: 404 })
+    await expect(controller.runs(idOf(99))).rejects.toMatchObject({ status: 404 })
+    await expect(controller.report(idOf(1), idOf(5))).rejects.toMatchObject({ status: 404 })
+    expect(await controller.runs(idOf(1))).toEqual({ runs: [] })
+    expect(await controller.run(idOf(3))).toMatchObject({ id: 'run', state: 'queued' })
+  })
+})

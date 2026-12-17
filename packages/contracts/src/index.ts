@@ -138,6 +138,19 @@ export {
   type UserCursor,
   type UserSearch
 } from './admin/users.js'
+export {
+  ADMIN_BOTS_PAGE_SIZE,
+  adminBotCursorSchema,
+  adminBotDetailSchema,
+  adminBotListSchema,
+  adminBotSchema,
+  adminBotSearchSchema,
+  LONGEST_BOT_SEARCH,
+  type AdminBot,
+  type AdminBotDetail,
+  type AdminBotList,
+  type AdminBotSearch
+} from './admin/bots.js'
 export { fixedItemSchema, type FixedItem } from './bots/fixed-item-schema.js'
 export {
   FIXED_ITEM_TEST_PROBLEM,

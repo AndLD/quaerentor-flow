@@ -35,7 +35,7 @@ import { RunReportsController } from './interfaces/run-reports.controller.js'
       inject: [RUNS, BOTS, WRITINGS, DATABASE]
     }
   ],
-  exports: [PUBLICATIONS]
+  exports: [PUBLICATIONS, RUN_REPORTS]
 })
 export class PublishingModule {}
 

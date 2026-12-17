@@ -69,6 +69,7 @@ import {
   limitOverrideSchema,
   userSearchSchema
 } from './admin/users.js'
+import { adminBotDetailSchema, adminBotListSchema, adminBotSchema, adminBotSearchSchema } from './admin/bots.js'
 import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
 import { queuedSchema, runDetailSchema, runListSchema, runSchema } from './runs/run.js'
 
@@ -724,5 +725,57 @@ export const API_ROUTES = {
     summary: "Replaces what is raised for a user, each limit a number or none (the plan's again); users.limits; 404",
     body: limitOverrideSchema,
     response: adminUserLimitsSchema
+  },
+  searchAdminBots: {
+    method: 'post',
+    path: '/admin/bots/search',
+    operationId: 'searchAdminBots',
+    summary:
+      "A page of every user's bots, the newest first, those whose name or owner's email has the search in it or whose id, or the owner's, it is; bots.view",
+    body: adminBotSearchSchema,
+    response: adminBotListSchema
+  },
+  getAdminBot: {
+    method: 'get',
+    path: '/admin/bots/{botId}',
+    operationId: 'getAdminBot',
+    summary: 'A bot with its owner and its newest configuration, read-only; bots.view; 404',
+    response: adminBotDetailSchema
+  },
+  pauseAdminBot: {
+    method: 'put',
+    path: '/admin/bots/{botId}/pause',
+    operationId: 'pauseAdminBot',
+    summary: "Pauses a bot of any user: its schedule stops, as a pause of its owner's does; bots.manage; 404",
+    response: adminBotSchema
+  },
+  resumeAdminBot: {
+    method: 'put',
+    path: '/admin/bots/{botId}/resume',
+    operationId: 'resumeAdminBot',
+    summary: 'Resumes a bot of any user, whoever paused it; bots.manage; 404',
+    response: adminBotSchema
+  },
+  runAdminBot: {
+    method: 'post',
+    path: '/admin/bots/{botId}/runs',
+    operationId: 'runAdminBot',
+    summary:
+      "Starts a run of a bot of any user now, which counts against its owner's runs of the 24 hours; bots.manage; 404, 409 bot_paused or run_in_progress, 429 run_limit",
+    response: runSchema
+  },
+  listAdminBotRuns: {
+    method: 'get',
+    path: '/admin/bots/{botId}/runs',
+    operationId: 'listAdminBotRuns',
+    summary: "A bot's newest runs with their stages, the newest first; runs.view; 404",
+    response: runListSchema
+  },
+  getAdminBotRun: {
+    method: 'get',
+    path: '/admin/bots/{botId}/runs/{runId}',
+    operationId: 'getAdminBotRun',
+    summary: 'A run with its breakdown, what it kept and its posts; runs.view; 404',
+    response: runDetailSchema
   }
 } as const satisfies Record<string, ApiRoute>
