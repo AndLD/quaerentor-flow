@@ -181,7 +181,7 @@ describe('the controller of the users of the admin area', () => {
     expect((await controller.search({})).users).toHaveLength(3)
     expect((await controller.read(idOf(1))).user.id).toBe(idOf(1))
     await expect(controller.read(NONE)).rejects.toBeInstanceOf(NotFoundException)
-    await expect(controller.read('not-an-id')).rejects.toBeInstanceOf(NotFoundException)
+    expect(() => controller.read('not-an-id')).toThrow(NotFoundException)
     await expect(controller.block(idOf(2))).rejects.toMatchObject({
       response: { code: API_ERROR_CODE.UserIsAdmin }
     })
@@ -194,9 +194,9 @@ describe('the controller of the users of the admin area', () => {
     await expect(controller.limits(NONE, none)).rejects.toBeInstanceOf(NotFoundException)
     await expect(controller.block(NONE)).rejects.toBeInstanceOf(NotFoundException)
     for (const bad of ['1 or 1=1', '']) {
-      await expect(controller.block(bad)).rejects.toBeInstanceOf(NotFoundException)
-      await expect(controller.unblock(bad)).rejects.toBeInstanceOf(NotFoundException)
-      await expect(controller.limits(bad, none)).rejects.toBeInstanceOf(NotFoundException)
+      expect(() => controller.block(bad)).toThrow(NotFoundException)
+      expect(() => controller.unblock(bad)).toThrow(NotFoundException)
+      expect(() => controller.limits(bad, none)).toThrow(NotFoundException)
     }
   })
 

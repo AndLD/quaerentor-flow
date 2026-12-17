@@ -22,6 +22,7 @@ import {
   userSearchSchema,
   type UserSearch
 } from '@quaerentor/contracts'
+import type { Result } from '@quaerentor/kernel'
 import { Requires } from '../../access/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { USER_ADMIN, USER_ADMIN_REFUSAL, type UserAdmin, type UserAdminRefusal } from '../application/user-admin.js'
@@ -53,6 +54,12 @@ function refusal(refused: UserAdminRefusal): Error {
   }
 }
 
+/** What a change answers, or the HTTP error of its refusal. */
+function detailOf<Value>(result: Result<Value, UserAdminRefusal>): Value {
+  if (!result.ok) throw refusal(result.error)
+  return result.value
+}
+
 /** The users of the admin area (task 13.3): each route names the permission it needs. */
 @Controller('admin/users')
 @Requires(PERMISSION.UsersView)
@@ -67,36 +74,31 @@ export class AdminUsersController {
   }
 
   @Get(':userId')
-  async read(@Param('userId') userId: string): Promise<AdminUserDetail> {
-    const detail = await this.users.detail(idOf(userId))
-    if (detail === null) throw refusal(USER_ADMIN_REFUSAL.NotFound)
-    return detail
+  read(@Param('userId') userId: string): Answer<AdminUserDetail> {
+    return this.users.detail(idOf(userId)).then((detail) => {
+      if (detail === null) throw refusal(USER_ADMIN_REFUSAL.NotFound)
+      return detail
+    })
   }
 
   @Put(':userId/block')
   @Requires(PERMISSION.UsersManage)
-  async block(@Param('userId') userId: string): Promise<AdminUserDetail> {
-    const blocked = await this.users.block(idOf(userId))
-    if (!blocked.ok) throw refusal(blocked.error)
-    return blocked.value
+  block(@Param('userId') userId: string): Answer<AdminUserDetail> {
+    return this.users.block(idOf(userId)).then(detailOf)
   }
 
   @Delete(':userId/block')
   @Requires(PERMISSION.UsersManage)
-  async unblock(@Param('userId') userId: string): Promise<AdminUserDetail> {
-    const unblocked = await this.users.unblock(idOf(userId))
-    if (!unblocked.ok) throw refusal(unblocked.error)
-    return unblocked.value
+  unblock(@Param('userId') userId: string): Answer<AdminUserDetail> {
+    return this.users.unblock(idOf(userId)).then(detailOf)
   }
 
   @Put(':userId/limits')
   @Requires(PERMISSION.UsersLimits)
-  async limits(
+  limits(
     @Param('userId') userId: string,
     @Body(new ZodValidationPipe(limitOverrideSchema)) body: LimitOverride
-  ): Promise<AdminUserLimits> {
-    const saved = await this.users.setLimits(idOf(userId), body)
-    if (!saved.ok) throw refusal(saved.error)
-    return saved.value
+  ): Answer<AdminUserLimits> {
+    return this.users.setLimits(idOf(userId), body).then(detailOf)
   }
 }
