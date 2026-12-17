@@ -1009,3 +1009,49 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Digest:** done since the start of this session: step 13b (13.3, #336), I-66 (#341) and I-65 (#342) of 13c, 13.4 built in #343; decided alone: D1 the choices of 13.3 and 13.4 and the clearing of a run, D2 the follow-ups of 13.3 (I-66 into 13c, I-67 to the queue; review later); the owner's D3: `COGNITO_DOMAIN` set on `production`. The gate for the rest of 13c says WAIT: 64% of the 5-hour window and 30% to come pass 85%
 - **Next step:** after 2026-12-17T21:10:00Z, a fresh worker of 13c: 13.4's Opus review, close-out and merge (#343, by `13.4.log.md`), then 13.9; then another fresh worker for 16.4; then the cut of `0.2.0-dev.5` with its deployment (the Google button comes with it)
 - **For the owner:** a session of the app starts only on the owner's message, so "Continue flow 2" after 23:10 starts the next worker
+
+### 2026-12-17 20:44 — running
+- **Session:** the same orchestrator, account 2, seamless · **Steps:** 13c · **Usage:** 5-hour 66% (resets 2026-12-17T21:10:00Z) · weekly 9% (resets 2026-12-20T21:00:00Z); orchestrator context 19%
+- **The owner's word:** "Continue flow 2 now", before the reset the gate waited for; the worker pushes, logs and reports "partial" at 90% of the 5-hour window
+
+### 2026-12-17 20:44 — step 13c started
+- **Executor:** session · **Worker:** local_c8f2ec6a-5f6d-4677-b89d-b944b1c07449 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 14 SP, 3.5% for the whole step; cold start; a fresh worker, the third of 13c: 13.4's Opus review, close-out and merge (#343), then 13.9
+- **Usage before:** 5-hour 66% (resets 2026-12-17T21:10:00Z) · weekly 9% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-17 21:23 — step 13c ended: partial
+- **Report:** 13.4 merged (#343) and 13.9 merged (#345), each after an Opus review: in 13.4 the clearing deleted the channel's messages before it learnt that a run was working, and took a passing failure (429, 5xx) as final, both fixed and tested; in 13.9 a removal ended a waiting person's sessions before the guarded delete, fixed; two low findings left with their reasons in `13.4.log.md` and `13.9.log.md`. 16.4 not started, as the brief said
+- **Usage after:** 5-hour 87% (resets 2026-12-17T21:10:00Z) · weekly 12% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +21%, weekly +3%; the three workers of 13c so far 5-hour +54%, weekly +8% against 25.2% and 3.5% for the whole step, over twice the estimate: logged and gone on, as the owner asked on 2026-12-16; worker context 269,000 tokens
+
+### 2026-12-17 21:23 — decision D1: a waiting person removed at their request
+- **Choice:** the removal deletes the service's record and ends their sessions; the identity pool keeps its user, since the service holds no AWS key to remove one, and a sign-in again makes a new account that waits or opens by the day's switches · **Decided by:** orchestrator, agreeing with the worker
+- **For the owner, later:** removing the pool's user too needs an admin key of AWS for the API, a change of the cloud that is the owner's
+
+### 2026-12-17 21:23 — stop: usage
+- **Digest:** done since the stop of 20:35: 13.4 (#343) and 13.9 (#345) merged at the owner's "now"; decided alone: D1 the removal of a waiting person; 5-hour 87%, weekly 12%
+- **Next step:** after 2026-12-17T21:10:00Z, a fresh worker of 13c for 16.4 alone (the backup, the kept logs and the alarm in the repository; the run on the server, a restore there and the alarm's address are the orchestrator's with the owner); then the cut of `0.2.0-dev.5` with its deployment, which brings the Google button
+### 2026-12-17 21:26 — running
+- **Session:** the same orchestrator, account 2, seamless · **Steps:** 13c · **Usage:** 5-hour 88% (resets 2026-12-17T21:10:00Z) · weekly 12% (resets 2026-12-20T21:00:00Z); orchestrator context 20%
+- **The owner's word:** "Continue flow 2 now", again before the reset; 16.4 does not fit what is left of the window, so the worker pushes, logs and reports "partial" at 97% of it
+
+### 2026-12-17 21:26 — step 13c started
+- **Executor:** session · **Worker:** local_294de5e7-9555-406e-a9d0-eaad6ee79fc4 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 14 SP, 3.5% for the whole step; cold start; a fresh worker, the fourth of 13c, for 16.4
+- **Usage before:** 5-hour 88% (resets 2026-12-17T21:10:00Z) · weekly 12% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-17 21:36 — step 13c ended: partial
+- **Report:** 16.4 half built in the draft #347 (`feature/16.4-backup-monitoring`): the watch every minute and its alarm to the alarm chat (once a change, again after 6 hours, and the recovery), the daily `pg_dump` encrypted to an `age` public key and uploaded, a failed backup's alarm, a restore that refuses the running store, `service.sh stop` silencing the watch, the timers in `prepare.sh`, 50 MB of logs a service; 15 tests. Left by `16.4.log.md`: the bucket and its 30-day rule in Terraform, section 7 of the service's guide with the server's commands, the restore tried locally, Podman's log options, the Opus review of the secrets. Stopped at 94% of the 5-hour window
+- **Usage after:** 5-hour 94% (resets 2026-12-17T21:10:00Z) · weekly 13% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +6%, weekly +1%
+
+### 2026-12-17 21:36 — decision D2: the alarm of 16.4 and a server that is off
+- **Own pick:** the alarm goes to the alarm chat that the product names (`docs/product/administration.md`), with the bot's token and the chat's id the owner gives when it runs on the server; the server's backup key only creates and reads objects and the `age` private key stays off the server; a server that is off cannot ring, so an outside check of the site's address is an issue of the queue, not in this flow · **Worker's recommendations:** the same, and Terraform and the guide first; agreed · **Decided by:** orchestrator (review later)
+- **Filed:** [I-68](../issues/I-68.md)
+
+### 2026-12-17 21:36 — stop: usage
+- **Digest:** since the last stop: 16.4 half built in #347; decided alone: D2 the alarm's destination and I-68; 5-hour 94%, weekly 13%
+- **Next step:** after 2026-12-17T21:10:00Z, a fresh worker finishes 16.4 by `16.4.log.md` (Terraform is at `/opt/homebrew/bin/terraform`; `age` is to be installed), with its Opus review and merge; then the orchestrator and the owner run its commands on the server (the bucket, the timers, the alarm's token and chat, a restore tried there); then the cut of `0.2.0-dev.5` with its deployment, which brings the Google button
+- **For the owner:** "Continue flow 2" after 23:10 starts the worker
+
+### 2026-12-17 21:58 — decision D2: the cut of `0.2.0-dev.5` before 16.4
+- **Choice:** 16.4 leaves step 13c for a new step 14b after the cut (3 SP, it stops for the owner's confirmations on the server), so `0.2.0-dev.5` carries 13.2 to 13.4, 13.9, 13.15, I-65 and I-66, and the Google button with its deployment; 16.4 (#347, half built) comes in `0.2.0`; step 13c is ✅ with 11 SP; step 15 needs 14b · **Decided by:** owner ("Make version cut of step now")
+
+### 2026-12-17 22:00 — decision D2: 16.4 back before the cut
+- **Choice:** the decision of 21:58 is taken back before the cut started: 16.4 returns to step 13c (14 SP, 🟡), step 14b is gone, step 15 needs 14 again; the cut of `0.2.0-dev.5` waits for 16.4 · **Decided by:** owner ("do not start cut, let's wait for the 5-hour limit and complete 16.4 first")
