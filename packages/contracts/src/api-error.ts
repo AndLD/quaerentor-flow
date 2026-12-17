@@ -81,6 +81,16 @@ export const API_ERROR_CODE = {
   /** The bot is paused. */
   BotPaused: 'bot_paused',
   RequestRefused: 'request_refused',
+  /** The signed-in user holds no role that gives the permission the route needs, or the route names none (task 13.1). */
+  PermissionMissing: 'permission_missing',
+  /** A role that gives, or a change that takes, a permission the admin does not hold themself. */
+  PermissionNotHeld: 'permission_not_held',
+  /** The super-admin role, which is never changed or deleted. */
+  RoleBuiltIn: 'role_built_in',
+  /** Another role has the name already. */
+  RoleNameTaken: 'role_name_taken',
+  /** The super-admin role taken from the last user who holds it. */
+  LastSuperAdmin: 'last_super_admin',
   Internal: 'internal'
 } as const
 

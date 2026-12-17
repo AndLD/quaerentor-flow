@@ -1,5 +1,15 @@
 import type { z } from 'zod'
 import { accountSchema, signedOutSchema, signInSchema, signUpStatusSchema } from './accounts/account.js'
+import {
+  adminListSchema,
+  adminSchema,
+  findAdminSchema,
+  ownAccessSchema,
+  permissionCatalogSchema,
+  roleInputSchema,
+  roleListSchema,
+  roleSchema
+} from './access/access.js'
 import { accountDeletionSchema, requestDeletionSchema } from './accounts/deletion.js'
 import { signInMethodsSchema } from './accounts/federation.js'
 import {
@@ -594,5 +604,80 @@ export const API_ROUTES = {
     operationId: 'deleteApiKey',
     summary: "Deletes the signed-in user's key of a provider",
     response: deletedSchema
+  },
+  getOwnAccess: {
+    method: 'get',
+    path: '/account/access',
+    operationId: 'getOwnAccess',
+    summary: "The signed-in user's roles and every permission they give, read from the store at each request",
+    response: ownAccessSchema
+  },
+  listPermissions: {
+    method: 'get',
+    path: '/admin/permissions',
+    operationId: 'listPermissions',
+    summary: 'The catalog of permissions; roles.manage',
+    response: permissionCatalogSchema
+  },
+  listRoles: {
+    method: 'get',
+    path: '/admin/roles',
+    operationId: 'listRoles',
+    summary: 'The roles with their permissions and holders; roles.manage or admins.manage',
+    response: roleListSchema
+  },
+  createRole: {
+    method: 'post',
+    path: '/admin/roles',
+    operationId: 'createRole',
+    summary: 'Makes a role of permissions the admin holds; roles.manage; 403 permission_not_held, 409 role_name_taken',
+    body: roleInputSchema,
+    response: roleSchema
+  },
+  updateRole: {
+    method: 'put',
+    path: '/admin/roles/{roleId}',
+    operationId: 'updateRole',
+    summary:
+      'Renames a role or changes its permissions, each held by the admin; roles.manage; 403 permission_not_held or role_built_in, 409 role_name_taken',
+    body: roleInputSchema,
+    response: roleSchema
+  },
+  deleteRole: {
+    method: 'delete',
+    path: '/admin/roles/{roleId}',
+    operationId: 'deleteRole',
+    summary: 'Deletes a role, taking it from its holders; roles.manage; 403 permission_not_held or role_built_in',
+    response: deletedSchema
+  },
+  listAdmins: {
+    method: 'get',
+    path: '/admin/admins',
+    operationId: 'listAdmins',
+    summary: 'The users who hold a role, with their roles; admins.manage',
+    response: adminListSchema
+  },
+  findAdmin: {
+    method: 'post',
+    path: '/admin/admins/search',
+    operationId: 'findAdmin',
+    summary: 'The user of an email, with the roles they hold; admins.manage; 404 when no one has it',
+    body: findAdminSchema,
+    response: adminSchema
+  },
+  grantRole: {
+    method: 'put',
+    path: '/admin/admins/{userId}/roles/{roleId}',
+    operationId: 'grantRole',
+    summary: 'Gives a user a role whose every permission the admin holds; admins.manage; 403 permission_not_held',
+    response: adminSchema
+  },
+  revokeRole: {
+    method: 'delete',
+    path: '/admin/admins/{userId}/roles/{roleId}',
+    operationId: 'revokeRole',
+    summary:
+      "Takes a role from a user at once; admins.manage; 403 permission_not_held, 409 last_super_admin",
+    response: adminSchema
   }
 } as const satisfies Record<string, ApiRoute>
