@@ -927,3 +927,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Decisions:** in this log since 2026-12-17 01:01; the owner's: the split of `0.2.0`, the E5 machine, the free domains (DuckDNS, `eu.org` asked for), the six confirmations of the first deployment, the limits of SSH, going past 90% of the week
 - **Next step:** the one of the stop above; the new orchestrator reads the flow file, this log's tail and nothing older
 - **Waiting for:** the reset of the weekly window
+
+### 2026-12-17 14:11 — running
+- **Session:** the same orchestrator, seamless · **Steps:** 13b · **Usage:** 5-hour 63% (resets 2026-12-17T14:30:00Z) · weekly 96% (resets 2026-12-22T07:00:00Z); orchestrator context 42%
+- **The owner's word:** "Continue step 13b", past the orchestrator's own stop at 97%; the worker pushes after every part and stops at 99%
+
+### 2026-12-17 14:11 — step 13b started
+- **Executor:** session · **Worker:** local_5306c11b-77d5-48da-9fbe-9f894afc8410, the second of 13b (13.15, 13.3) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 4 SP; cold start; a fresh worker
+- **Usage before:** 5-hour 63% (resets 2026-12-17T14:30:00Z) · weekly 96% (resets 2026-12-22T07:00:00Z)
