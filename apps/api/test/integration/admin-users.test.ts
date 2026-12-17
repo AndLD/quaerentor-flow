@@ -10,8 +10,11 @@ import {
   roleSchema,
   usageSchema
 } from '@quaerentor/contracts'
+import { runsQueue } from '@quaerentor/contracts'
 import { ACCESS_CONTROL, type AccessControl } from '@quaerentor/modules/access'
 import type { Database } from '@quaerentor/modules/database'
+import { InMemoryJobQueue } from '@quaerentor/modules/queue'
+import { RUNS, type Runs } from '@quaerentor/modules/runs'
 import { createApp } from '../../src/create-app.js'
 import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
 import { testServices } from '../support/services.js'
@@ -37,6 +40,7 @@ describe("the API's users of the admin area", () => {
   let app: INestApplication
   let url: string
   let database: Database
+  const queue = new InMemoryJobQueue()
   let drop: () => Promise<void>
   let OWNER: SignedInUser
   let VIEWER: SignedInUser
@@ -69,7 +73,7 @@ describe("the API's users of the admin area", () => {
     database = test.database
     drop = test.drop
     await cognito.start()
-    app = await createApp({ logger: false }, testServices({ database, identity: stubIdentity(cognito) }))
+    app = await createApp({ logger: false }, testServices({ database, identity: stubIdentity(cognito), queue }))
     await app.listen(0)
     url = await app.getUrl()
     OWNER = await signedInWithSecondFactor(url, cognito, 'owner@example.com')
@@ -154,6 +158,12 @@ describe("the API's users of the admin area", () => {
   })
 
   it('blocks a user: their next request and their sign-in are refused and their bots are paused; an unblock lets them in', async () => {
+    // A run queued before the block, and the bot's schedule
+    const botId = (await database.bot.findFirstOrThrow({ where: { userId: ANN.id } })).id
+    await app.get<Runs>(RUNS).startScheduled(botId)
+    const queued = await database.run.findFirstOrThrow({ where: { botId, state: 'queued' } })
+    expect(await queue.scheduleIds(runsQueue())).not.toEqual([])
+
     const blocked = adminUserDetailSchema.parse((await call(OWNER, 'PUT', `/admin/users/${ANN.id}/block`)).body)
     expect(blocked.user.access).toBe('blocked')
     expect(blocked.bots).toMatchObject([{ state: 'paused', pauseReason: 'blocked' }])
@@ -171,6 +181,14 @@ describe("the API's users of the admin area", () => {
     expect(await database.session.count({ where: { userId: ANN.id } })).toBe(0)
     expect(await database.bot.count({ where: { userId: ANN.id, state: 'active' } })).toBe(0)
 
+    // The schedules stopped as a pause stops them (I-66), and the run that was queued ends without going on to publish
+    expect(await queue.scheduleIds(runsQueue())).toEqual([])
+    expect(await app.get<Runs>(RUNS).begin(queued.id, 'search')).toBeNull()
+    expect(await database.run.findUniqueOrThrow({ where: { id: queued.id } })).toMatchObject({
+      state: 'skipped',
+      skipReason: 'paused'
+    })
+
     // A second block changes nothing; the list shows the state
     expect((await call(OWNER, 'PUT', `/admin/users/${ANN.id}/block`)).status).toBe(200)
     expect(adminUserListSchema.parse((await search(OWNER, { search: 'ann@' })).body).users[0]?.access).toBe('blocked')
@@ -178,6 +196,8 @@ describe("the API's users of the admin area", () => {
     const unblocked = adminUserDetailSchema.parse((await call(OWNER, 'DELETE', `/admin/users/${ANN.id}/block`)).body)
     expect(unblocked.user.access).toBe('active')
     expect(unblocked.bots).toMatchObject([{ state: 'paused', pauseReason: 'blocked' }])
+    // An unblock leaves the schedules off until the user resumes the bot
+    expect(await queue.scheduleIds(runsQueue())).toEqual([])
     const back = await fetch(`${url}/api/session`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
