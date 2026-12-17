@@ -827,3 +827,16 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-17 03:19 — step 11 started
 - **Executor:** session · **Worker:** local_d517b75d-b7f9-4e18-9e1b-1437053e6aa2 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 8 SP, 2%; cold start; a fresh worker; it writes the code, the orchestrator runs what touches a cloud or the server
 - **Usage before:** 5-hour 38% (resets 2026-12-17T04:20:00Z) · weekly 81% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 04:07 — step 11 ended: partial
+- **Report:** the code of 16.2 merged (#328), its Opus review's three findings fixed; 16.3 written and rehearsed in full under Docker (deploy, rollback, a broken release refused, the second server), in the draft #329, not reviewed, its checks never run. The worker stopped at 300,000 tokens, as it should. Nothing run on a cloud or a server
+- **Usage after:** 5-hour 55% (resets 2026-12-17T04:20:00Z) · weekly 84% (resets 2026-12-22T07:00:00Z) · **Used:** weekly +3% against 2%
+- **Goes on:** a fresh worker finishes #329 and no more; then the orchestrator makes the pool, the bucket's key, the server's preparation and the first deployment, each with the owner's confirmation
+
+### 2026-12-17 04:07 — decision D2: from which branch a development version is deployed
+- **Question:** the GitHub environment `production` admits `main` only, so a deployment by hand from `release/0.2.0` is refused. The report was read whole before this pick
+- **Options:** admit `release/0.2.0` until `0.2.0` is in `main`; deploy from `main` only
+- **Choice:** admit that one branch, and take it out again with the final cut: `main` gets `0.2.0` only after the acceptance, which needs the deployment. It opens the environment's secrets to one more branch, so the change itself waits for the owner's confirmation · **Decided by:** orchestrator
+
+### 2026-12-17 04:07 — decision D2: the job `service deployment` as a required check
+- **Choice:** required, once it has been green on a few pull requests: with 16.4 (step 13c), with the owner's confirmation of the repository's rules. Until then a worker who touches `deploy/service` waits for it by hand · **Decided by:** orchestrator
