@@ -21,6 +21,8 @@ model User {
   googleOnly    Boolean            @default(false) @map("google_only")
   /// Whether the user turned Google off for the account; the link stays at the identity provider, and the service refuses the sign-in
   googleOff     Boolean            @default(false) @map("google_off")
+  /// Whether the user has an authenticator app, as the service last saw it: a password sign-in tells it, and so does each change of the app (task 13.15)
+  authenticator Boolean            @default(false)
   /// The Google user that `subject` was before the user added a password; none for everyone else
   formerSubject String?            @unique @map("former_subject")
   /// Whether the user finished or skipped the onboarding and the tour of the cabinet (task 12.10)

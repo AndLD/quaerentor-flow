@@ -1,10 +1,12 @@
-import { type Browser, expect, type Page, test } from '@playwright/test'
+import { type Browser, expect, type Locator, type Page, test } from '@playwright/test'
 import {
+  chooseAtGoogle,
   createAccount,
   type Account,
   type Language,
   signInThroughApi,
-  STUB_AUTHENTICATOR_CODE
+  STUB_AUTHENTICATOR_CODE,
+  uniqueEmail
 } from './support/account'
 
 // The admin area's shell, sign-in and pages of roles and admins (task 13.2, record 0005), against the built API and the stub of Cognito. The spec
@@ -24,7 +26,14 @@ const TEXT = {
     give: 'Дати роль',
     giveLabel: 'Дати роль',
     take: 'Забрати',
-    takeNow: 'зараз'
+    takeNow: 'зараз',
+    noAuthenticator: 'В обліковому записі немає застосунку-автентифікатора',
+    withGoogle: 'Ви увійшли через Google',
+    googleAlone: 'Ваш обліковий запис входить лише через Google',
+    settings: 'Відкрити налаштування безпеки',
+    mark: 'Немає застосунку-автентифікатора: цей адмін',
+    needs: 'потрібні пароль і застосунок-автентифікатор',
+    google: 'Продовжити з Google'
   },
   en: {
     nav: ['Overview', 'Roles', 'Admins'],
@@ -38,7 +47,14 @@ const TEXT = {
     give: 'Give the role',
     giveLabel: 'Give a role',
     take: 'Take',
-    takeNow: 'now'
+    takeNow: 'now',
+    noAuthenticator: 'Your account has no authenticator app',
+    withGoogle: 'You signed in with Google',
+    googleAlone: 'Your account signs in with Google alone',
+    settings: 'Open the security settings',
+    mark: 'No authenticator app: this admin',
+    needs: 'needs a password and an authenticator app',
+    google: 'Continue with Google'
   }
 } as const satisfies Record<Language, object>
 
@@ -120,6 +136,74 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         403,
         'second_factor_required'
       ])
+    })
+
+    test('tells a person with a role but no authenticator app to turn one on, with the way to the security settings', async ({
+      page
+    }) => {
+      const person = await createAccount(page.request, language, { label: 'plain-notice' })
+      await signInThroughApi(page, person)
+      await grant(page, person, ['users.view'])
+
+      await page.goto(`/${language}/admin`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.closed)
+      await expect(page.getByText(text.noAuthenticator)).toBeVisible()
+      await page.getByRole('link', { name: text.settings }).click()
+      await expect(page).toHaveURL(`/${language}/app/settings/security`)
+    })
+
+    test('tells a person who signed in with Google that the area needs the password and the code', async ({ page }) => {
+      const person = await adminOf(page, language, ['users.view'])
+      await page.request.delete('/api/session')
+
+      await page.goto(`/${language}/sign-in`)
+      await page.getByRole('link', { name: text.google }).click()
+      await chooseAtGoogle(page, person.email)
+      // The pool ends the first sign-in of an account it has just linked; the API begins it again, and the person chooses again
+      await chooseAtGoogle(page, person.email)
+
+      await page.goto(`/${language}/admin`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.closed)
+      await expect(page.getByText(text.withGoogle)).toBeVisible()
+      await expect(page.getByRole('link', { name: text.settings })).toHaveCount(0)
+    })
+
+    test('tells a person with Google alone to make a first password, with the way to the security settings', async ({
+      page
+    }) => {
+      await page.goto(`/${language}/sign-up`)
+      await page.getByRole('link', { name: text.google }).click()
+      const email = uniqueEmail('google-admin')
+      await chooseAtGoogle(page, email)
+      await grant(page, { email, password: '', language }, ['users.view'])
+
+      await page.goto(`/${language}/admin`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.closed)
+      await expect(page.getByText(text.googleAlone)).toBeVisible()
+      await page.getByRole('link', { name: text.settings }).click()
+      await expect(page).toHaveURL(`/${language}/app/settings/security`)
+    })
+
+    test('marks the admins without an authenticator app, and says what a given role needs', async ({
+      browser,
+      page
+    }) => {
+      await adminOf(page, language, ['admins.manage'])
+      const bare = await createAccount(page.request, language, { label: 'bare-admin' })
+      const other = await pageOf(browser)
+      await signInThroughApi(other, bare)
+      await grant(other, bare, ['users.view'])
+      await other.context().close()
+
+      await page.goto(`/${language}/admin/admins`)
+      const card = (email: string): Locator =>
+        page.getByRole('heading', { name: email }).locator('xpath=ancestor::section[1]')
+      await expect(card(bare.email).getByText(text.mark)).toBeVisible()
+      await expect(card(bare.email).getByText(new RegExp(text.needs))).toBeVisible()
+      // Every admin of the shared store is listed: the others who passed the code carry no mark
+      const marked = await page.getByText(text.mark).count()
+      const listed = await page.getByRole('heading', { level: 2 }).count()
+      expect(marked).toBeLessThan(listed)
     })
 
     test('makes a role, gives it to a user with another one, and takes it away with that user losing its pages alone', async ({

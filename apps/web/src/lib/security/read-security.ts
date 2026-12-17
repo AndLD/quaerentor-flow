@@ -2,7 +2,8 @@ import type { AccountSecurity, ActiveSession } from '@quaerentor/contracts'
 import { answerOf } from '@/lib/api/answer-of'
 import { createServerApi } from '@/lib/api/server-client'
 
-async function readWays(): Promise<AccountSecurity> {
+/** How the signed-in visitor signs in, asked of the API on the server; an API that does not answer throws. */
+export async function readWays(): Promise<AccountSecurity> {
   const api = await createServerApi()
   return answerOf(await api.GET('/account/security'), 'the security')
 }

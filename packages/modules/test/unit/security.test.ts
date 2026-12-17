@@ -202,6 +202,21 @@ describe('the ways an account signs in', () => {
     expect(own.calls).toHaveLength(3)
   })
 
+  it('tell the store whether the account has an authenticator app, for the admins page to mark those that have none', async () => {
+    const { security, own, users, caller } = securityOf()
+
+    own.methods = { ...LINKED, authenticator: true }
+    await security.read(caller)
+    expect(users.authenticators.get('u1')).toBe(true)
+    await security.turnOffAuthenticator(caller, PASSWORD)
+    expect(users.authenticators.get('u1')).toBe(false)
+    await security.confirmAuthenticator(caller, '123456')
+    expect(users.authenticators.get('u1')).toBe(true)
+    own.methods = LINKED
+    await security.read(caller)
+    expect(users.authenticators.get('u1')).toBe(false)
+  })
+
   it('lose Google only where a password is left, and then the sessions that Google may have opened', async () => {
     const { security, own, users, did, caller } = securityOf()
 

@@ -7986,6 +7986,7 @@ export interface operations {
                             id: string;
                             email: string | null;
                             name: string | null;
+                            authenticator: boolean;
                             roles: {
                                 /** Format: uuid */
                                 id: string;
@@ -8040,6 +8041,7 @@ export interface operations {
                         id: string;
                         email: string | null;
                         name: string | null;
+                        authenticator: boolean;
                         roles: {
                             /** Format: uuid */
                             id: string;
@@ -8090,6 +8092,7 @@ export interface operations {
                         id: string;
                         email: string | null;
                         name: string | null;
+                        authenticator: boolean;
                         roles: {
                             /** Format: uuid */
                             id: string;
@@ -8140,6 +8143,7 @@ export interface operations {
                         id: string;
                         email: string | null;
                         name: string | null;
+                        authenticator: boolean;
                         roles: {
                             /** Format: uuid */
                             id: string;

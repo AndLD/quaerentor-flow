@@ -17,6 +17,8 @@ export interface UserRepository {
   ensure(person: IdentifiedPerson, at: Date): Promise<User | null>
   /** Writes the changes to the user's record, and gives the record as it is now. */
   change(id: string, change: UserChange): Promise<User>
+  /** Writes whether the user has an authenticator app, as a sign-in or a change of the app has just shown (task 13.15). */
+  recordAuthenticator(id: string, authenticator: boolean): Promise<void>
   /** The id of the user whose record points to this identity of the provider, or nothing. */
   holderOf(subject: string): Promise<string | null>
   /** Whether a record pointed to this identity before its user added a password: what is left of it at the provider is to be deleted. */

@@ -24,7 +24,7 @@ product specification's answer to Q19 and the permissions its answer to Q20. Whe
 | [13.12](./13.12.md) | Handle the queues and the runner groups in the admin area: retry or delete a failed job, and see which runner takes which bots and their health | C2 | 3 | ⬜ |
 | [13.13](./13.13.md) | Review the source library in the admin area: approve users' sources for suggestions, edit sources, feeds and tags, and see the dead feeds | C2 | 3 | ⬜ |
 | [13.14](./13.14.md) | Edit the default schedule and limits of the service in the admin area | C2 | 2 | ⬜ |
-| [13.15](./13.15.md) | Say why the admin area is closed and what opens it, and mark the admins without an authenticator app | C2 | 1 | ⬜ |
+| [13.15](./13.15.md) | Say why the admin area is closed and what opens it, and mark the admins without an authenticator app | C2 | 1 | ✅ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).

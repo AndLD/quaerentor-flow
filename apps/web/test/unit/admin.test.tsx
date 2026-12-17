@@ -10,8 +10,13 @@ import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
 
 const mockSession = jest.fn<Promise<Account | null>, []>()
+const mockWays = jest.fn(() => ways(true, true))
 const mockAccess = jest.fn<Promise<OwnAccess>, []>()
 const mockGet = jest.fn<Promise<unknown>, [string]>()
+const ways = (password: boolean, authenticator: boolean): { data: object; response: { status: number } } => ({
+  data: { password, passwordAllowed: false, google: { available: true, linked: true }, authenticator },
+  response: { status: 200 }
+})
 const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
 
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
@@ -61,7 +66,9 @@ beforeEach(() => {
     Promise.resolve(
       path === '/admin/roles'
         ? { data: { roles }, response: { status: 200 } }
-        : { data: { admins: [] }, response: { status: 200 } }
+        : path === '/account/security'
+          ? mockWays()
+          : { data: { admins: [] }, response: { status: 200 } }
     )
   )
 })
@@ -97,6 +104,24 @@ describe('the shell of the admin area', () => {
     expect(screen.queryByText('inside')).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Admins' })).not.toBeInTheDocument()
   })
+
+  it.each([
+    ['en', true, true, /signed in with Google.*password and the code/, false],
+    ['en', true, false, /no authenticator app.*Turn one on/, true],
+    ['en', false, false, /Google alone.*first password/, true],
+    ['uk', true, false, /немає застосунку-автентифікатора/, true]
+  ] as const)(
+    'tells in %s why it is closed: password %s, authenticator %s',
+    async (locale, password, authenticator, reason, linked) => {
+      mockAccess.mockResolvedValue(access([PERMISSION.AdminsManage], false))
+      mockWays.mockReturnValue(ways(password, authenticator))
+      renderIn(locale, await AdminLayout({ children: 'inside', params: params(locale) }))
+      expect(screen.getByRole('main')).toHaveTextContent(reason)
+      const link = screen.queryByRole('link', { name: /security settings|налаштування безпеки/i })
+      expect(link !== null).toBe(linked)
+      if (link !== null) expect(link).toHaveAttribute('href', `/${locale}/app/settings/security`)
+    }
+  )
 
   it('opens the page of a permission to its holders only, and never to a session without the second factor', async () => {
     for (const held of [[], [PERMISSION.UsersView]]) {
@@ -201,6 +226,7 @@ const admin = (roleList: Role[]): Admin => ({
   id: '00000000-0000-4000-8000-0000000000aa',
   email: 'bob@example.com',
   name: null,
+  authenticator: true,
   roles: roleList.map(({ id, name }) => ({ id, name }))
 })
 
@@ -256,6 +282,27 @@ describe('the admins page', () => {
     press('Забрати роль super-admin')
     press('Забрати super-admin зараз')
     expect(await screen.findByRole('alert')).toHaveTextContent('Останній суперадмін зберігає роль')
+  })
+
+  it('marks an admin with no authenticator app, and tells that a given role needs a password and one', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.AdminsManage]))
+    const bare: Admin = { ...admin([roles[1] as Role]), authenticator: false }
+    mockGet.mockImplementation((path) =>
+      Promise.resolve({
+        data:
+          path === '/admin/roles'
+            ? { roles }
+            : {
+                admins: [bare, { ...admin(roles), id: '00000000-0000-4000-8000-0000000000bb', email: 'cy@example.com' }]
+              },
+        response: { status: 200 }
+      })
+    )
+    renderIn('en', await AdminsPage({ params: params('en') }))
+    const marks = screen.getAllByRole('note').filter((note) => /No authenticator app/.test(note.textContent))
+    expect(marks).toHaveLength(1)
+    expect(marks[0]?.closest('section')).toHaveTextContent('bob@example.com')
+    expect(screen.getAllByText(/needs a password and an authenticator app/).length).toBeGreaterThan(0)
   })
 
   it('keeps the list in step: a user given a second role stays where they are, and a user found with roles joins it', async () => {

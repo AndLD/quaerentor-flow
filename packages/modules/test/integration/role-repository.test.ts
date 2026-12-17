@@ -3,6 +3,7 @@ import { PERMISSION, PERMISSIONS } from '@quaerentor/contracts'
 import { ROLE_WRITE_FAILURE } from '../../src/access/application/role-repository.js'
 import { SUPER_ADMIN_ROLE_ID } from '../../src/access/domain/role.js'
 import { PrismaRoleRepository } from '../../src/access/infrastructure/prisma-role-repository.js'
+import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import { createTestDatabase } from './support/test-database.js'
 
@@ -97,12 +98,15 @@ describe('the roles in the store', () => {
       id: ann,
       email: 'Ann@Example.com',
       name: null,
+      authenticator: false,
       roles: [
         { id: SUPER_ADMIN_ROLE_ID, name: 'super-admin' },
         { id: made.id, name: 'support' }
       ]
     })
     expect((await roles.admins()).map((admin) => admin.id)).toEqual([ann])
+    await new PrismaUserRepository(database).recordAuthenticator(ann, true)
+    expect((await roles.admin(ann))?.authenticator).toBe(true)
     expect(await roles.admin(randomUUID())).toBeNull()
 
     await roles.delete(made.id, PERMISSIONS)

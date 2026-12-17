@@ -137,6 +137,8 @@ export class Sessions implements AccessTokens, SessionEnding {
       await this.identity.provider.revoke(tokens.refreshToken).catch(() => undefined)
       throw new IdentityRefused(IDENTITY_REFUSAL.GoogleUnlinked)
     }
+    // A password sign-in that asked for the code shows an authenticator app, and one that did not shows none (task 13.15)
+    if (signedInWith === SIGN_IN_WITH.Password) await this.users.recordAuthenticator(user.id, secondFactor)
     const id = randomUUID()
     const secret = randomBytes(SECRET_BYTES).toString('base64url')
     const expiresAt = sessionEnd(now)

@@ -141,6 +141,11 @@ function AdminRoles({
 
   return (
     <div className="grid gap-3">
+      {!admin.authenticator && (
+        <p role="note" className="text-sm font-medium text-destructive">
+          {t('noAuthenticator')}
+        </p>
+      )}
       {admin.roles.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('noRoles')}</p>
       ) : (
@@ -198,6 +203,7 @@ function AdminRoles({
               </option>
             ))}
           </SelectField>
+          <p className="text-sm text-muted-foreground">{t('giveNote')}</p>
           <SubmitButton pending={give.pending} label={t('giveNow')} pendingLabel={t('saving')} />
           <FormFailure failure={give.failure} />
         </form>

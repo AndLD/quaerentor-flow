@@ -20,6 +20,8 @@ export interface Admin {
   readonly id: string
   readonly email: string | null
   readonly name: string | null
+  /** Whether the user has an authenticator app, as the service last saw it: the admin area opens to no one without one (record 0005). */
+  readonly authenticator: boolean
   readonly roles: readonly HeldRole[]
 }
 
