@@ -100,6 +100,25 @@ run "refuses_to_remove_it_before_ampere_is_there" {
   expect_failures = [oci_core_instance.host]
 }
 
+run "plans_ampere_without_touching_the_address" {
+  command = plan
+
+  variables {
+    capacity = "e5-and-ampere"
+  }
+
+  override_data {
+    target = data.oci_core_private_ips.edge
+    values = { private_ips = [{ id = "ocid1.privateip.e5", availability_domain = "", cidr_prefix_length = 32, compartment_id = "", defined_tags = {}, display_name = "", freeform_tags = {}, hostname_label = "", ip_address = "", ip_state = "", ipv4subnet_cidr_at_creation = "", is_primary = false, is_reserved = false, lifetime = "", route_table_id = "", subnet_id = "", time_created = "", vlan_id = "", vnic_id = "" }] }
+  }
+
+  # An address that this plan would move, or might, is not known yet here, and the check fails
+  assert {
+    condition     = oci_core_public_ip.edge.private_ip_id == "ocid1.privateip.e5"
+    error_message = "The plan that adds the Ampere VM leaves the reserved address alone."
+  }
+}
+
 run "adds_ampere_beside_it" {
   command = apply
 

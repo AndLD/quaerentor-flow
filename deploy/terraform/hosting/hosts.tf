@@ -114,9 +114,15 @@ resource "oci_core_instance" "host" {
   }
 }
 
+# By way of this map, and not from the machines directly: Terraform puts off a lookup that names a resource of which any part is about to change,
+# and adding one VM would then show the reserved address of the other as changed
+locals {
+  private_ips = { for name, host in oci_core_instance.host : name => host.private_ip }
+}
+
 data "oci_core_private_ips" "edge" {
   subnet_id  = oci_core_subnet.subnet["edge"].id
-  ip_address = oci_core_instance.host[local.layout.edge].private_ip
+  ip_address = local.private_ips[local.layout.edge]
 }
 
 # The address of the website: it outlives the VM behind it, so the domain's records stay
@@ -134,7 +140,7 @@ data "oci_core_private_ips" "temporary" {
   count = var.capacity == "e5-and-ampere" ? 1 : 0
 
   subnet_id  = oci_core_subnet.subnet["edge"].id
-  ip_address = oci_core_instance.host["service"].private_ip
+  ip_address = local.private_ips["service"]
 }
 
 # The Ampere VM's way out, and SSH's way in, while the website is still on the E5: free, and gone with the next step

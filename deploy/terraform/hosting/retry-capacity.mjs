@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Asks Oracle for the Ampere VM again and again until the region has room for it (record 0006, T17; guide: docs/operations/hosting.md, section 4).
 // The owner starts it after an apply that made everything but the VM. Each time it plans anew and applies only a plan that adds the VM and its
-// address (or moves the address to it) and touches nothing else; any other plan, and any other error than "no capacity", stops it.
+// address (or moves the address to it) and touches nothing else; beside the paid E5 machine the address stays
+// where it is, and the VM comes with a temporary one; any other plan, and any other error than "no capacity", stops it.
 //
 // Usage, from deploy/terraform/hosting after `terraform init`: node retry-capacity.mjs --var-file production.tfvars [--minutes 10] [--tool terraform|tofu]
 import { spawnSync } from 'node:child_process'
@@ -13,7 +14,11 @@ import { isDeepStrictEqual, parseArgs } from 'node:util'
 const PLAN_FILE = 'retry.tfplan'
 const VM = 'oci_core_instance.host["service"]'
 const ADDRESS = 'oci_core_public_ip.edge'
+const TEMPORARY = 'oci_core_public_ip.temporary[0]'
+const PAID = 'oci_core_instance.host["e5"]'
 const FREE_SHAPE = 'VM.Standard.A1.Flex'
+const FREE_OCPUS = 2
+const FREE_MEMORY_GB = 12
 const NO_CAPACITY = /out of (host )?capacity/i
 const LEAST_MINUTES = 5
 
@@ -26,10 +31,20 @@ function onlyMoves({ actions, before, after }) {
   return actions.join() === 'update' && isDeepStrictEqual(rest(before), rest(after))
 }
 
-/** Whether the retry may make a change: the VM is new, and the address is new or only moves to it. */
-function expected({ address, change }) {
+/**
+ * Whether the retry may make a change. The VM is new. Alone, its reserved address is new or only moves to it. Beside the paid machine, which has
+ * the website, the reserved address is not touched: the VM comes with a temporary one.
+ */
+function expected({ address, change }, besidePaid) {
   const isNew = change.actions.join() === 'create'
-  return address === VM ? isNew : address === ADDRESS && (isNew || onlyMoves(change))
+  if (address === VM) return isNew
+  if (besidePaid) return address === TEMPORARY && isNew && change.after?.lifetime === 'EPHEMERAL'
+  return address === ADDRESS && (isNew || onlyMoves(change))
+}
+
+/** Whether the size of the planned VM is within what Oracle gives free. */
+function isFree({ shape, shape_config: [size] = [] } = {}) {
+  return shape === FREE_SHAPE && size?.ocpus <= FREE_OCPUS && size?.memory_in_gbs <= FREE_MEMORY_GB
 }
 
 /** What a plan (`show -json`) would do beyond adding the one free VM with its address; empty when it does only that. */
@@ -37,13 +52,14 @@ export function surprises(plan) {
   const changes = (plan.resource_changes ?? []).filter(({ mode, change }) => {
     return mode !== 'data' && change.actions.join() !== 'no-op'
   })
+  const besidePaid = (plan.resource_changes ?? []).some(({ address }) => address === PAID)
   const vm = changes.find(({ address }) => address === VM)
   return [
     ...changes
-      .filter((change) => !expected(change))
+      .filter((change) => !expected(change, besidePaid))
       .map(({ address, change }) => `${change.actions.join(' and ')} ${address}`),
     ...(vm ? [] : [`no new ${VM}`]),
-    ...(vm && vm.change.after?.shape !== FREE_SHAPE ? [`the shape ${vm.change.after?.shape}`] : [])
+    ...(vm && !isFree(vm.change.after) ? [`a VM that is not free: ${JSON.stringify(vm.change.after?.shape)}`] : [])
   ]
 }
 
