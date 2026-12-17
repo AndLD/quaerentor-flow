@@ -69,7 +69,7 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
   export their data but not delete the account, so this is their way out); one with `waitlist.approve` approves a person, past the cap too.
   Either permission shows the page, with the active accounts and the people who wait (the longest-waiting 100 first). A removal ends the
   person's sessions and deletes the service's record of them; the identity provider keeps its user, as the service has no key to delete it, so
-  signing in again puts them on the waiting list anew. An active, blocked or admin account is never removed here.
+  signing in again makes a new account, which waits or opens by the switches of that day. An active, blocked or admin account is never removed here.
 - **Bots:** every bot, its configuration read-only; pause, resume, run now.
 - **Runs:** each run with its [breakdown](#what-the-admins-do-with-runs-and-posts); clear a run.
 - **Posts:** take a post down, send it again; statistics per destination and period.

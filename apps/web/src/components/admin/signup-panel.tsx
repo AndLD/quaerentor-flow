@@ -55,9 +55,13 @@ export function SignUpPanel({
       <WaitingCard
         waiting={waiting}
         rights={rights}
-        onChanged={(changed) => {
+        onChanged={(changed, approved) => {
           setWaiting(changed)
-          setSettings((current) => ({ ...current, waiting: changed.total }))
+          setSettings((current) => ({
+            ...current,
+            waiting: changed.total,
+            activeAccounts: current.activeAccounts + (approved ? 1 : 0)
+          }))
         }}
       />
     </div>
@@ -148,7 +152,7 @@ function WaitingCard({
 }: {
   waiting: WaitingList
   rights: SignUpRights
-  onChanged: (waiting: WaitingList) => void
+  onChanged: (waiting: WaitingList, approved?: boolean) => void
 }): JSX.Element {
   const t = useTranslations('AdminSignUp')
   return (
@@ -181,7 +185,7 @@ function PersonRow({
 }: {
   person: WaitingPerson
   rights: SignUpRights
-  onChanged: (waiting: WaitingList) => void
+  onChanged: (waiting: WaitingList, approved?: boolean) => void
 }): JSX.Element {
   const t = useTranslations('AdminSignUp')
   const format = useFormatter()
@@ -189,26 +193,34 @@ function PersonRow({
   const [confirming, setConfirming] = useState(false)
   const path = { params: { path: { userId: person.id } } }
   const name = person.email ?? person.id
+  /** A refusal tells that the person was dealt with already, perhaps by another admin: the list is read again, and the refusal still shows. */
+  const refresh = async (): Promise<boolean> => {
+    const { data } = await api.GET('/admin/signup/waiting')
+    if (data !== undefined) onChanged(data)
+    return false
+  }
   const approve = useApiForm({
     schema: z.object({}),
     send: () => api.PUT('/admin/signup/waiting/{userId}/approval', path),
     onSuccess: (_body, changed) => {
-      onChanged(changed)
-    }
+      onChanged(changed, true)
+    },
+    onRefused: refresh
   })
   const remove = useApiForm({
     schema: z.object({}),
     send: () => api.DELETE('/admin/signup/waiting/{userId}', path),
     onSuccess: (_body, changed) => {
       onChanged(changed)
-    }
+    },
+    onRefused: refresh
   })
   return (
     <li className="grid gap-2 border-b pb-4 last:border-b-0 last:pb-0">
       <div className="grid gap-0.5">
         <span className="break-words font-medium [overflow-wrap:anywhere]">{name}</span>
         <span className="text-sm text-muted-foreground">
-          {person.name !== null && `${person.name}, `}
+          <span className="[overflow-wrap:anywhere]">{person.name !== null && `${person.name}, `}</span>
           {t('since', {
             date: format.dateTime(new Date(person.waitingSince), { dateStyle: 'medium', timeZone: 'UTC' })
           })}
@@ -242,7 +254,7 @@ function PersonRow({
       )}
       {confirming && (
         <div className="grid gap-2">
-          <p className="text-sm">{t('confirmRemove', { name })}</p>
+          <p className="text-sm [overflow-wrap:anywhere]">{t('confirmRemove', { name })}</p>
           <div className="flex flex-wrap gap-2">
             <Button
               variant="destructive"

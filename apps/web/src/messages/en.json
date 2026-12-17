@@ -1321,6 +1321,6 @@
     "cancel": "Cancel",
     "confirmRemove": "Remove {name} from the waiting list at their request? Their record in the service is deleted.",
     "removeNow": "Remove {name}",
-    "removeNote": "Remove a person only when they ask: their account at the identity provider stays, so signing in again puts them on the waiting list anew."
+    "removeNote": "Remove a person only when they ask: their account at the identity provider stays, so signing in again makes a new account, which waits or opens by the switches of that day."
   }
 }

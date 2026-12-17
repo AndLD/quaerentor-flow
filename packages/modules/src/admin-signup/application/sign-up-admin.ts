@@ -61,10 +61,10 @@ export class SignUpAdmin {
 
   /**
    * Removes a person at their request: their sessions end, and then the service's record of them is deleted. The identity provider keeps its
-   * user (the service holds no key to delete it), so signing in again would put them on the waiting list anew.
+   * user (the service holds no key to delete it), so signing in again makes a new account, which waits or opens by the switches of that day.
    */
   async remove(userId: string): Promise<WaitingList | SignUpRefusal> {
-    if (!(await this.store.isWaiting(userId))) return SIGN_UP_REFUSAL.NotWaiting
+    if (!(await this.store.isRemovable(userId))) return SIGN_UP_REFUSAL.NotWaiting
     await this.sessions.endAll(userId)
     return (await this.store.removeWaiting(userId)) ? this.waiting() : SIGN_UP_REFUSAL.NotWaiting
   }

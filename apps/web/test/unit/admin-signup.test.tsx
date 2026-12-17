@@ -134,7 +134,7 @@ describe('the sign-up page', () => {
       expect(screen.queryByText('ann@example.com')).not.toBeInTheDocument()
     })
     expect(asked).toEqual([{ method: 'PUT', path: `/api/admin/signup/waiting/${ID}/approval`, body: undefined }])
-    expect(screen.getByText('5 active accounts, 1 person waits.')).toBeInTheDocument()
+    expect(screen.getByText('6 active accounts, 1 person waits.')).toBeInTheDocument()
     // A person with no email is named by their id
     expect(screen.getByText(OTHER)).toBeInTheDocument()
   })
@@ -144,6 +144,7 @@ describe('the sign-up page', () => {
     let removing = false
     const asked = stubApi({
       [`PUT /api/admin/signup/waiting/${ID}/approval`]: () => json({ code: 'not_found', message: 'No' }, 404),
+      'GET /api/admin/signup/waiting': () => json(list([person(ID, 'ann@example.com', 'Ann')], 1)),
       [`DELETE /api/admin/signup/waiting/${ID}`]: () => {
         removing = true
         return json(list([person(OTHER, null)], 1))
@@ -153,6 +154,11 @@ describe('the sign-up page', () => {
 
     press('Approve ann@example.com')
     await screen.findByRole('alert')
+    // The list is read again, since another admin may have dealt with the person
+    await waitFor(() => {
+      expect(asked.at(-1)).toMatchObject({ method: 'GET', path: '/api/admin/signup/waiting' })
+    })
+    await screen.findByText('5 active accounts, 1 person waits.')
 
     press('Remove ann@example.com')
     press('Cancel')

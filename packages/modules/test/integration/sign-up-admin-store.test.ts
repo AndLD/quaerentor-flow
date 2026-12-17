@@ -56,11 +56,11 @@ describe('the sign-up in the admin area, in the store', () => {
     expect(await store.waiting(1)).toMatchObject([{ email: 'bob@example.com', name: null }])
   })
 
-  it('says whether an account waits now', async () => {
-    expect(await store.isWaiting(bob)).toBe(true)
-    expect(await store.isWaiting(ann)).toBe(false)
-    expect(await store.isWaiting(eve)).toBe(false)
-    expect(await store.isWaiting(randomUUID())).toBe(false)
+  it('says whether an account may be removed: it waits, holds no role and has no bot', async () => {
+    expect(await store.isRemovable(bob)).toBe(true)
+    expect(await store.isRemovable(ann)).toBe(false)
+    expect(await store.isRemovable(eve)).toBe(false)
+    expect(await store.isRemovable(randomUUID())).toBe(false)
   })
 
   it('deletes a waiting account with its sessions, and no account that is active, blocked, an admin, or has a bot', async () => {
@@ -86,6 +86,7 @@ describe('the sign-up in the admin area, in the store', () => {
     expect(await store.removeWaiting(eve)).toBe(false)
 
     await database.userRole.create({ data: { userId: cy, roleId: SUPER_ADMIN_ROLE_ID, grantedAt: at } })
+    expect(await store.isRemovable(cy)).toBe(false)
     expect(await store.removeWaiting(cy)).toBe(false)
 
     await database.bot.create({
@@ -99,6 +100,7 @@ describe('the sign-up in the admin area, in the store', () => {
         updatedAt: at
       }
     })
+    expect(await store.isRemovable(dee)).toBe(false)
     expect(await store.removeWaiting(dee)).toBe(false)
     expect(await database.user.count()).toBe(4)
   })

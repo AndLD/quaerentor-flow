@@ -145,8 +145,12 @@ describe("the API's sign-up in the admin area", () => {
     expect((await call(MANAGER, 'DELETE', `/admin/signup/waiting/${NONE}`)).status).toBe(404)
     expect((await call(MANAGER, 'DELETE', '/admin/signup/waiting/not-an-id')).status).toBe(404)
     await makeWait(VIEWER)
+    const sessions = await database.session.count({ where: { userId: VIEWER.id } })
+    expect(sessions).toBeGreaterThan(0)
     expect((await call(MANAGER, 'DELETE', `/admin/signup/waiting/${VIEWER.id}`)).status).toBe(404)
     expect(await accessOf(VIEWER)).toBe('waiting')
+    // A refused removal ends no session
+    expect(await database.session.count({ where: { userId: VIEWER.id } })).toBe(sessions)
     await database.user.update({ where: { id: VIEWER.id }, data: { access: 'active' } })
 
     const removed = waitingListSchema.parse((await call(MANAGER, 'DELETE', `/admin/signup/waiting/${BOB.id}`)).body)

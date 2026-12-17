@@ -3,6 +3,8 @@ import type { Database } from '../../database/index.js'
 import type { SignUpAdminStore, WaitingRecord } from '../application/sign-up-admin-store.js'
 
 const WAITING = { access: USER_ACCESS.Waiting }
+/** Who `removeWaiting` deletes: no role, no bot and no run, which would stop the delete or are not a waiting person's. */
+const REMOVABLE = { ...WAITING, roles: { none: {} }, bots: { none: {} }, runs: { none: {} } }
 
 export class PrismaSignUpAdminStore implements SignUpAdminStore {
   constructor(private readonly database: Database) {}
@@ -25,15 +27,15 @@ export class PrismaSignUpAdminStore implements SignUpAdminStore {
     return rows
   }
 
-  async isWaiting(userId: string): Promise<boolean> {
-    return (await this.database.user.count({ where: { id: userId, ...WAITING } })) > 0
+  async isRemovable(userId: string): Promise<boolean> {
+    return (await this.database.user.count({ where: { id: userId, ...REMOVABLE } })) > 0
   }
 
   async removeWaiting(userId: string): Promise<boolean> {
     // The conditions are in the delete itself, so that a person approved between the check and the delete is not deleted; the sessions and
     // the limits go with the user by their foreign keys
     const { count } = await this.database.user.deleteMany({
-      where: { id: userId, ...WAITING, roles: { none: {} }, bots: { none: {} }, runs: { none: {} } }
+      where: { id: userId, ...REMOVABLE }
     })
     return count > 0
   }

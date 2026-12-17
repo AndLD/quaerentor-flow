@@ -35,7 +35,7 @@ function setUp(
     activeAccounts: () => Promise.resolve(7),
     waitingCount: () => Promise.resolve(1),
     waiting,
-    isWaiting: () => Promise.resolve(true),
+    isRemovable: () => Promise.resolve(true),
     removeWaiting: () => Promise.resolve(true),
     ...store
   }
@@ -72,7 +72,7 @@ describe("the admin area's sign-up", () => {
     expect(await removed.admin.remove('a')).toMatchObject({ total: 1 })
     expect(removed.sessions.endAll).toHaveBeenCalledWith('a')
 
-    const active = setUp({ isWaiting: () => Promise.resolve(false) })
+    const active = setUp({ isRemovable: () => Promise.resolve(false) })
     expect(await active.admin.remove('a')).toBe(SIGN_UP_REFUSAL.NotWaiting)
     expect(active.sessions.endAll).not.toHaveBeenCalled()
 
@@ -110,7 +110,7 @@ describe("the admin area's sign-up", () => {
     expect(await controller.approve(id)).toMatchObject({ total: 1 })
     expect(await controller.remove(id)).toMatchObject({ total: 1 })
 
-    const nobody = new AdminSignUpController(setUp({ isWaiting: () => Promise.resolve(false) }, false).admin)
+    const nobody = new AdminSignUpController(setUp({ isRemovable: () => Promise.resolve(false) }, false).admin)
     await expect(nobody.approve(id)).rejects.toBeInstanceOf(NotFoundException)
     await expect(nobody.remove(id)).rejects.toBeInstanceOf(NotFoundException)
     expect(() => nobody.approve('not-an-id')).toThrow(NotFoundException)
