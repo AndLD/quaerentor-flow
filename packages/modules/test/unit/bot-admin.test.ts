@@ -7,7 +7,7 @@ import type { AdminBotRecord, BotAdminStore } from '../../src/admin-bots/applica
 import { AdminBotsController } from '../../src/admin-bots/interfaces/admin-bots.controller.js'
 import type { Bots } from '../../src/bots/index.js'
 import type { RunReports } from '../../src/publishing/index.js'
-import { RUN_FAILURE, type Runs } from '../../src/runs/index.js'
+import { RUN_FAILURE, type RunFailure, type Runs } from '../../src/runs/index.js'
 
 const at = new Date('2026-12-17T10:00:00Z')
 const idOf = (n: number): string => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
@@ -22,6 +22,13 @@ const recordOf = (n: number): AdminBotRecord => ({
   createdAt: new Date(at.getTime() - n * 1000),
   updatedAt: at
 })
+
+/** The bots whose run is refused, and why. */
+const RUN_REFUSED: Record<string, RunFailure | undefined> = {
+  [idOf(1)]: RUN_FAILURE.Running,
+  [idOf(4)]: RUN_FAILURE.Limit,
+  [idOf(5)]: RUN_FAILURE.Paused
+}
 
 function setUp(count = 3): { admin: BotAdmin; seen: string[]; controller: AdminBotsController } {
   const records = Array.from({ length: count }, (_, n) => recordOf(n + 1))
@@ -44,8 +51,8 @@ function setUp(count = 3): { admin: BotAdmin; seen: string[]; controller: AdminB
     runNow: (owner: { id: string }, botId: string) => {
       seen.push(`run ${owner.id}`)
       return Promise.resolve(
-        botId === idOf(1)
-          ? failed(RUN_FAILURE.Running)
+        RUN_REFUSED[botId]
+          ? failed(RUN_REFUSED[botId])
           : succeeded({
               id: 'run',
               botId,
@@ -125,13 +132,15 @@ describe('the bots of the admin area', () => {
   })
 
   it('answers its routes with the HTTP error of a refusal', async () => {
-    const { controller } = setUp()
+    const { controller } = setUp(5)
 
     expect(() => controller.read('not-an-id')).toThrow('No such bot')
     await expect(controller.read(idOf(2))).rejects.toMatchObject({ status: 404 })
     await expect(controller.pause(idOf(2))).rejects.toMatchObject({ status: 404 })
     await expect(controller.run(idOf(1))).rejects.toMatchObject({ status: 409 })
     await expect(controller.run(idOf(99))).rejects.toMatchObject({ status: 404 })
+    await expect(controller.run(idOf(4))).rejects.toMatchObject({ status: 429 })
+    await expect(controller.run(idOf(5))).rejects.toMatchObject({ status: 409 })
     await expect(controller.runs(idOf(99))).rejects.toMatchObject({ status: 404 })
     await expect(controller.report(idOf(1), idOf(5))).rejects.toMatchObject({ status: 404 })
     expect(await controller.runs(idOf(1))).toEqual({ runs: [] })
