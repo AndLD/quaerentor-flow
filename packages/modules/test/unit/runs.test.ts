@@ -160,6 +160,19 @@ describe("a bot's schedule in the queue", () => {
     expect(queue.schedules.size).toBe(0)
   })
 
+  it("is mirrored from the store after another module paused the bot, and for no bot that is not the user's (I-66)", async () => {
+    const { bots, queue, store } = await oneBot()
+    expect(queue.schedules.size).toBe(2)
+
+    await store.setState(ANN.id, BOT_ID, { state: 'paused', pauseReason: 'blocked', at: clock.now() })
+    await bots.syncSchedule('bob', BOT_ID)
+    expect(queue.schedules.size).toBe(2)
+    await bots.syncSchedule(ANN.id, 'not-a-uuid')
+    await bots.syncSchedule(ANN.id, BOT_ID)
+
+    expect(queue.schedules.size).toBe(0)
+  })
+
   it('is paused and resumed by its routes', async () => {
     const { bots } = await oneBot()
     const controller = new BotsController(
@@ -259,6 +272,28 @@ describe('the runs', () => {
     })
     expect(await runs.begin('missing', STAGE.Search)).toBeNull()
     expect(await runs.complete('missing', STAGE.Search)).toBe(false)
+  })
+
+  it("end a run of a blocked user at its next stage, skipped, so that it goes no further (I-66's publishing)", async () => {
+    const { runs, repository } = await setUp()
+    await runs.startScheduled(BOT_ID)
+    await runs.startScheduled(BOT_ID)
+    const [first = '', second = ''] = [...repository.runs.keys()]
+    await runs.begin(first, STAGE.Search)
+    await runs.complete(first, STAGE.Search)
+    await runs.begin(first, STAGE.Writing)
+    await runs.complete(first, STAGE.Writing)
+    repository.blocked.add(repository.runs.get(first)?.userId ?? '')
+
+    // The one queued and the one that waits for its publishing both end without beginning a stage
+    expect(await runs.begin(second, STAGE.Search)).toBeNull()
+    expect(await runs.begin(first, STAGE.Publishing)).toBeNull()
+
+    expect(repository.runs.get(second)).toMatchObject({ state: 'skipped', skipReason: 'paused' })
+    expect(repository.runs.get(first)).toMatchObject({ state: 'skipped', skipReason: 'paused' })
+    expect(repository.runs.get(first)?.stages.publishing.state).toBe(STAGE_STATE.Waiting)
+    // A run that ended is not moved again
+    expect(await runs.begin(first, STAGE.Publishing)).toBeNull()
   })
 
   it('end a run that the writing rejects, and fail one with the stage and its reason', async () => {

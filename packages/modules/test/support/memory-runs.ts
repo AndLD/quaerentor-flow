@@ -9,6 +9,7 @@ import {
   SKIP_REASON,
   type RunState,
   type Schedule,
+  type SkipReason,
   type SendOptions
 } from '@quaerentor/kernel'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
@@ -122,6 +123,7 @@ export class MemoryRuns implements RunRepository {
       record: StageRecord
       at: Date
       attempts?: number
+      skipReason?: SkipReason
     }
   ): Promise<StoredRun | null> {
     const run = this.runs.get(runId)
@@ -131,10 +133,18 @@ export class MemoryRuns implements RunRepository {
       ...run,
       state: change.to,
       stages: { ...run.stages, [change.stage]: change.record },
-      updatedAt: change.at
+      updatedAt: change.at,
+      ...(change.skipReason && { skipReason: change.skipReason })
     }
     this.runs.set(runId, moved)
     return Promise.resolve(moved)
+  }
+
+  /** The users a test blocked. */
+  readonly blocked = new Set<string>()
+
+  isBlocked(userId: string): Promise<boolean> {
+    return Promise.resolve(this.blocked.has(userId))
   }
 
   readonly candidates = new Map<string, CandidateRecord[]>()

@@ -50,11 +50,13 @@ function setUp(count = 3): {
   admin: UserAdmin
   store: MemoryUserAdmin
   ended: string[]
+  synced: string[]
   controller: AdminUsersController
 } {
   const store = new MemoryUserAdmin()
   for (let n = 1; n <= count; n += 1) store.users.set(idOf(n), recordOf(n))
   const ended: string[] = []
+  const synced: string[] = []
   const limits = new UserLimits(new MemoryLimits(new Set(store.users.keys())), { now: () => NOW })
   const admin = new UserAdmin(
     store,
@@ -65,9 +67,15 @@ function setUp(count = 3): {
         return Promise.resolve({ ended: 1, unrevoked: 0 })
       }
     },
+    {
+      syncSchedule: (_userId: string, botId: string) => {
+        synced.push(botId)
+        return Promise.resolve()
+      }
+    },
     { now: () => NOW }
   )
-  return { admin, store, ended, controller: new AdminUsersController(admin) }
+  return { admin, store, ended, synced, controller: new AdminUsersController(admin) }
 }
 
 describe('the users of the admin area', () => {
@@ -104,7 +112,7 @@ describe('the users of the admin area', () => {
   })
 
   it('blocks an active user: their sessions end and their active bots are paused, and a second block ends the sessions again', async () => {
-    const { admin, store, ended } = setUp()
+    const { admin, store, ended, synced } = setUp()
     store.bots.set(idOf(1), [
       { id: idOf(100), name: 'Active', state: 'active', updatedAt: NOW },
       { id: idOf(101), name: 'Paused', state: 'paused', pauseReason: 'user', updatedAt: NOW }
@@ -118,6 +126,8 @@ describe('the users of the admin area', () => {
       { id: idOf(101), name: 'Paused', state: 'paused', pauseReason: 'user', updatedAt: NOW.toISOString() }
     ])
     expect(ended).toEqual([idOf(1)])
+    // Each bot that is paused now has its schedule mirrored, so that the queue stops its repeated runs (I-66)
+    expect(synced).toEqual([idOf(100), idOf(101)])
     // A second block ends the sessions again, in case the first could not
     expect((await admin.block(idOf(1))).ok).toBe(true)
     expect(ended).toEqual([idOf(1), idOf(1)])
