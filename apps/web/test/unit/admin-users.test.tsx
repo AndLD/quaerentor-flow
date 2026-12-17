@@ -239,3 +239,50 @@ describe("a user's page", () => {
     expect(screen.getByText('The limit now: 5')).toBeInTheDocument()
   })
 })
+
+describe('the edges of the pages of the users', () => {
+  it('lists a user with no email by their id, tells a failed search and a failed next page', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    mockPost.mockResolvedValue({
+      data: {
+        users: [user(ID, null as unknown as string, { email: null })],
+        next: { createdAt: '2026-12-17T10:00:00.000Z', id: ID }
+      },
+      response: { status: 200 }
+    })
+    stubApi({})
+    renderIn('en', await UsersPage({ params: Promise.resolve({ locale: 'en' }) }))
+    expect(screen.getByRole('heading', { name: 'No email yet' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: `Open ${ID}` })).toBeInTheDocument()
+
+    press('Show more')
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    press('Search')
+    await waitFor(() => {
+      expect(screen.getAllByRole('alert')).toHaveLength(2)
+    })
+  })
+
+  it('shows a user with no name, no bot and no email, and tells a failed unblock', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.UsersManage]))
+    const blocked = detail({ access: 'blocked', email: null })
+    mockGet.mockResolvedValue({ data: { ...blocked, bots: [] }, response: { status: 200 } })
+    stubApi({ [`DELETE /api/admin/users/${OTHER}/block`]: () => refusal('not_found', 404) })
+    renderIn('en', await UserPage({ params: params() }))
+
+    expect(screen.getByRole('heading', { name: OTHER })).toBeInTheDocument()
+    expect(screen.getByText('No bots.')).toBeInTheDocument()
+    press('Unblock')
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+  })
+
+  it('tells a failed save of the limits, and a user whose page has the limits of a plan only', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.UsersLimits]))
+    stubApi({ [`PUT /api/admin/users/${OTHER}/limits`]: () => refusal('not_found', 404) })
+    renderIn('uk', await UserPage({ params: params() }))
+
+    press('Зберегти ліміти')
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.queryByText('Ліміти збережено.')).not.toBeInTheDocument()
+  })
+})

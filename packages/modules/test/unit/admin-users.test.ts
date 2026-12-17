@@ -3,6 +3,9 @@ import { ADMIN_USERS_PAGE_SIZE, API_ERROR_CODE, limitOverrideSchema, PERMISSION 
 import { requiredOf } from '../../src/access/index.js'
 import { UserAdmin, USER_ADMIN_REFUSAL } from '../../src/admin-users/application/user-admin.js'
 import type { AdminUserRecord } from '../../src/admin-users/application/user-admin-store.js'
+import { AdminUsersModule } from '../../src/admin-users/admin-users.module.js'
+import { USER_ADMIN } from '../../src/admin-users/application/user-admin.js'
+import type { Database } from '../../src/database/index.js'
 import { AdminUsersController } from '../../src/admin-users/interfaces/admin-users.controller.js'
 import type { LimitStore, PlanRecord } from '../../src/plans/application/limit-store.js'
 import { UserLimits } from '../../src/plans/application/user-limits.js'
@@ -190,6 +193,24 @@ describe('the controller of the users of the admin area', () => {
     await expect(controller.unblock(NONE)).rejects.toBeInstanceOf(NotFoundException)
     expect((await controller.limits(idOf(1), { ...none, bots: 4 })).override.bots).toBe(4)
     await expect(controller.limits(NONE, none)).rejects.toBeInstanceOf(NotFoundException)
+    await expect(controller.block(NONE)).rejects.toBeInstanceOf(NotFoundException)
+    for (const bad of ['1 or 1=1', '']) {
+      await expect(controller.block(bad)).rejects.toBeInstanceOf(NotFoundException)
+      await expect(controller.unblock(bad)).rejects.toBeInstanceOf(NotFoundException)
+      await expect(controller.limits(bad, none)).rejects.toBeInstanceOf(NotFoundException)
+    }
+  })
+
+  it('is made over the store by the provider of the module', () => {
+    const providers = Reflect.getMetadata('providers', AdminUsersModule) as {
+      provide: unknown
+      useFactory?: (...services: unknown[]) => unknown
+    }[]
+    const provider = providers.find((each) => each.provide === USER_ADMIN)
+    const limits = new UserLimits(new MemoryLimits(new Set()), { now: () => NOW })
+    expect(
+      provider?.useFactory?.({}, limits, { endAll: () => undefined }, { now: () => NOW })
+    ).toBeInstanceOf(UserAdmin)
   })
 
   it('names the permission of each route: view for the list and the page, manage for the block, limits for the limits', () => {
