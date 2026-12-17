@@ -1052,3 +1052,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-17 21:58 — decision D2: the cut of `0.2.0-dev.5` before 16.4
 - **Choice:** 16.4 leaves step 13c for a new step 14b after the cut (3 SP, it stops for the owner's confirmations on the server), so `0.2.0-dev.5` carries 13.2 to 13.4, 13.9, 13.15, I-65 and I-66, and the Google button with its deployment; 16.4 (#347, half built) comes in `0.2.0`; step 13c is ✅ with 11 SP; step 15 needs 14b · **Decided by:** owner ("Make version cut of step now")
+
+### 2026-12-17 22:00 — decision D2: 16.4 back before the cut
+- **Choice:** the decision of 21:58 is taken back before the cut started: 16.4 returns to step 13c (14 SP, 🟡), step 14b is gone, step 15 needs 14 again; the cut of `0.2.0-dev.5` waits for 16.4 · **Decided by:** owner ("do not start cut, let's wait for the 5-hour limit and complete 16.4 first")
