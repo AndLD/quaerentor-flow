@@ -1009,3 +1009,24 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Digest:** done since the start of this session: step 13b (13.3, #336), I-66 (#341) and I-65 (#342) of 13c, 13.4 built in #343; decided alone: D1 the choices of 13.3 and 13.4 and the clearing of a run, D2 the follow-ups of 13.3 (I-66 into 13c, I-67 to the queue; review later); the owner's D3: `COGNITO_DOMAIN` set on `production`. The gate for the rest of 13c says WAIT: 64% of the 5-hour window and 30% to come pass 85%
 - **Next step:** after 2026-12-17T21:10:00Z, a fresh worker of 13c: 13.4's Opus review, close-out and merge (#343, by `13.4.log.md`), then 13.9; then another fresh worker for 16.4; then the cut of `0.2.0-dev.5` with its deployment (the Google button comes with it)
 - **For the owner:** a session of the app starts only on the owner's message, so "Continue flow 2" after 23:10 starts the next worker
+
+### 2026-12-17 20:44 — running
+- **Session:** the same orchestrator, account 2, seamless · **Steps:** 13c · **Usage:** 5-hour 66% (resets 2026-12-17T21:10:00Z) · weekly 9% (resets 2026-12-20T21:00:00Z); orchestrator context 19%
+- **The owner's word:** "Continue flow 2 now", before the reset the gate waited for; the worker pushes, logs and reports "partial" at 90% of the 5-hour window
+
+### 2026-12-17 20:44 — step 13c started
+- **Executor:** session · **Worker:** local_c8f2ec6a-5f6d-4677-b89d-b944b1c07449 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 14 SP, 3.5% for the whole step; cold start; a fresh worker, the third of 13c: 13.4's Opus review, close-out and merge (#343), then 13.9
+- **Usage before:** 5-hour 66% (resets 2026-12-17T21:10:00Z) · weekly 9% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-17 21:23 — step 13c ended: partial
+- **Report:** 13.4 merged (#343) and 13.9 merged (#345), each after an Opus review: in 13.4 the clearing deleted the channel's messages before it learnt that a run was working, and took a passing failure (429, 5xx) as final, both fixed and tested; in 13.9 a removal ended a waiting person's sessions before the guarded delete, fixed; two low findings left with their reasons in `13.4.log.md` and `13.9.log.md`. 16.4 not started, as the brief said
+- **Usage after:** 5-hour 87% (resets 2026-12-17T21:10:00Z) · weekly 12% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +21%, weekly +3%; the three workers of 13c so far 5-hour +54%, weekly +8% against 25.2% and 3.5% for the whole step, over twice the estimate: logged and gone on, as the owner asked on 2026-12-16; worker context 269,000 tokens
+
+### 2026-12-17 21:23 — decision D1: a waiting person removed at their request
+- **Choice:** the removal deletes the service's record and ends their sessions; the identity pool keeps its user, since the service holds no AWS key to remove one, and a sign-in again makes a new account that waits or opens by the day's switches · **Decided by:** orchestrator, agreeing with the worker
+- **For the owner, later:** removing the pool's user too needs an admin key of AWS for the API, a change of the cloud that is the owner's
+
+### 2026-12-17 21:23 — stop: usage
+- **Digest:** done since the stop of 20:35: 13.4 (#343) and 13.9 (#345) merged at the owner's "now"; decided alone: D1 the removal of a waiting person; 5-hour 87%, weekly 12%
+- **Next step:** after 2026-12-17T21:10:00Z, a fresh worker of 13c for 16.4 alone (the backup, the kept logs and the alarm in the repository; the run on the server, a restore there and the alarm's address are the orchestrator's with the owner); then the cut of `0.2.0-dev.5` with its deployment, which brings the Google button
+- **For the owner:** "Continue flow 2" after 23:10 starts the worker
