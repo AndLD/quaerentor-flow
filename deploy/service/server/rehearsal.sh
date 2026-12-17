@@ -8,7 +8,11 @@ set -euo pipefail
 runtime="${1:?usage: rehearsal.sh docker|podman}"
 work="$(mktemp -d)"
 host=host.containers.internal
-[ "$runtime" = podman ] || host=host.docker.internal
+if [ "$runtime" = docker ]; then
+  host=host.docker.internal
+  # service.sh pulls with a Docker config of its own, which names no context: the daemon's address goes by the environment
+  export DOCKER_HOST="${DOCKER_HOST:-$(docker context inspect --format '{{.Endpoints.docker.Host}}')}"
+fi
 registry=localhost:5055
 domain=rehearsal.localhost
 postgres="$(grep -o 'docker.io/library/postgres:[^ ]*' deploy/service/compose.yaml)"
