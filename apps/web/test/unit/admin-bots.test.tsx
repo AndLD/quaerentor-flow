@@ -169,6 +169,23 @@ describe('the bots page', () => {
     expect(screen.getByRole('link', { name: 'Open Energy news' })).toHaveAttribute('href', `/en/admin/bots/${BOT}`)
   })
 
+  it('lists a bot of an owner with no email, and one paused by its user, with the reason', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.BotsView]))
+    mockPost.mockResolvedValue({
+      data: {
+        bots: [
+          bot({ state: 'paused', pauseReason: 'blocked' }),
+          bot({ id: OWNER, name: 'Plain', owner: { id: OWNER, email: null } })
+        ],
+        next: null
+      },
+      response: { status: 200 }
+    })
+    renderIn('en', await BotsPage({ params: Promise.resolve({ locale: 'en' }) }))
+    expect(screen.getByText(/paused by the block/)).toBeInTheDocument()
+    expect(screen.getByText('The owner has no email yet')).toBeInTheDocument()
+  })
+
   it('searches, and shows the next page of the search that was made when asked', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.BotsView]))
     const cursor = { createdAt: at, id: BOT }
@@ -223,6 +240,20 @@ describe("a bot's page", () => {
     renderIn('en', await BotPage({ params: params() }))
     expect(screen.queryByRole('button', { name: 'Pause the bot' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Runs' })).not.toBeInTheDocument()
+  })
+
+  it('shows an owner with no email by their id, and the reason of a pause', async () => {
+    mockGet.mockImplementation((path: string) =>
+      Promise.resolve({
+        data: path.endsWith('/runs')
+          ? { runs: [] }
+          : detail({ state: 'paused', pauseReason: 'blocked', owner: { id: OWNER, email: null } }),
+        response: { status: 200 }
+      })
+    )
+    renderIn('en', await BotPage({ params: params() }))
+    expect(screen.getByRole('link', { name: OWNER })).toBeInTheDocument()
+    expect(screen.getByText(/paused by the block/)).toBeInTheDocument()
   })
 
   it('tells a bot that has not run yet', async () => {

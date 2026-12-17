@@ -465,6 +465,23 @@ describe('the publishing stage', () => {
   })
 })
 
+describe("the runner's consumer of a clearing", () => {
+  it('hands a job that names the admin to the stage, which clears the run', async () => {
+    const { stage, runId, queue, eraser } = await setUp()
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    await new PublishingStageConsumer(queue, stage, 'default', ONE_JOB_A_STAGE).onApplicationBootstrap()
+    await queue.send(
+      stageQueue(STAGE.Publishing),
+      { runId, action: PUBLISHING_ACTION.Clear, clearedBy: ANN.id },
+      { id: 'clear-1' }
+    )
+
+    await queue.runPending()
+
+    expect(eraser.erased.map((erased) => erased.runId)).toEqual([runId])
+  })
+})
+
 describe("a user's resend and take-down", () => {
   it("queue a job of the runner for a run of the user's bot only, and the API schedules the retention", async () => {
     const { publications, runId, queue } = await setUp()
