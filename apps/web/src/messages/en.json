@@ -64,6 +64,11 @@
       "title": "Users",
       "lead": "Everyone who signed up, the newest first. Search by email, name or id, and open a user to see their bots and usage, block them or raise their limits."
     },
+    "signup": "Sign-up",
+    "signupPage": {
+      "title": "Sign-up",
+      "lead": "Who may sign up: the three switches, and the people who wait. An approval lets a person in past the cap."
+    },
     "bots": "Bots",
     "botsPage": {
       "title": "Bots",
@@ -1283,5 +1288,39 @@
         }
       }
     }
+  },
+  "AdminSignUp": {
+    "switchesTitle": "The switches",
+    "switchesLead": "Sign-up off closes the form and the waiting list alike. With the waiting list on, every new person waits; with it off, accounts open by themselves up to the cap, and the next people wait.",
+    "counts": "{active, plural, one {# active account} other {# active accounts}}, {waiting, plural, one {# person waits} other {# people wait}}.",
+    "open": "Sign-up is open",
+    "waitingList": "New people go to the waiting list",
+    "capOn": "Limit the active accounts (the cap)",
+    "cap": "The cap",
+    "capHint": "A whole number from 0 to {largest}: the active accounts at which new people begin to wait.",
+    "capError": "Use a whole number from 0 to {largest}.",
+    "save": "Save the switches",
+    "saving": "Saving…",
+    "saved": "The switches are saved.",
+    "openIs": "Sign-up is open.",
+    "closedIs": "Sign-up is closed.",
+    "waitingListIs": "New people go to the waiting list.",
+    "noWaitingListIs": "The waiting list is off.",
+    "noCapIs": "There is no cap.",
+    "capIs": "The cap is {cap}.",
+    "waitingTitle": "The waiting list",
+    "waitingLead": "The longest-waiting first. An approval lets the person in, past the cap too.",
+    "nobody": "No one is waiting.",
+    "firstOf": "The first {shown} of {total} people who wait.",
+    "since": "waiting since {date}",
+    "approve": "Approve",
+    "approveFor": "Approve {name}",
+    "remove": "Remove",
+    "removeFor": "Remove {name}",
+    "working": "Working…",
+    "cancel": "Cancel",
+    "confirmRemove": "Remove {name} from the waiting list at their request? Their record in the service is deleted.",
+    "removeNow": "Remove {name}",
+    "removeNote": "Remove a person only when they ask: their account at the identity provider stays, so signing in again makes a new account, which waits or opens by the switches of that day."
   }
 }

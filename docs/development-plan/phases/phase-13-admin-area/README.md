@@ -18,7 +18,7 @@ product specification's answer to Q19 and the permissions its answer to Q20. Whe
 | [13.6](./13.6.md) | Administer the search: the sources switched on and off, the outlets the runs find, and the feeds listed, searched, added and removed | C2 | 5 | ⬜ |
 | [13.7](./13.7.md) | Build the dashboard: the health of every service, the runs of today and their failures, the queues and their dead letters, and the use of the free tiers | C2 | 3 | ⬜ |
 | [13.8](./13.8.md) | Keep an audit log of the admins' actions, read on its own page by permission | C2 | 3 | ⬜ |
-| [13.9](./13.9.md) | Manage the sign-up in the admin area: the switches of the sign-up, the waiting list and the cap, and the waiting list approved person by person, even past the cap | C2 | 3 | ⬜ |
+| [13.9](./13.9.md) | Manage the sign-up in the admin area: the switches of the sign-up, the waiting list and the cap, and the waiting list approved person by person, even past the cap | C2 | 3 | ✅ |
 | [13.10](./13.10.md) | Watch users' data requests in the admin area: the outside domains called and their failures, and the global block list of domains | C2 | 3 | ⬜ |
 | [13.11](./13.11.md) | Act on a user's security and deletion in the admin area: sign the user out everywhere, reset their multi-factor, and see the pending deletions to erase now or cancel | C2 | 3 | ⬜ |
 | [13.12](./13.12.md) | Handle the queues and the runner groups in the admin area: retry or delete a failed job, and see which runner takes which bots and their health | C2 | 3 | ⬜ |

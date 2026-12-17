@@ -69,6 +69,7 @@ import {
   limitOverrideSchema,
   userSearchSchema
 } from './admin/users.js'
+import { signUpSettingsSchema, signUpSwitchesSchema, waitingListSchema } from './admin/signup.js'
 import {
   adminBotDetailSchema,
   adminBotListSchema,
@@ -732,6 +733,44 @@ export const API_ROUTES = {
     summary: "Replaces what is raised for a user, each limit a number or none (the plan's again); users.limits; 404",
     body: limitOverrideSchema,
     response: adminUserLimitsSchema
+  },
+  getSignUp: {
+    method: 'get',
+    path: '/admin/signup',
+    operationId: 'getSignUp',
+    summary:
+      'The switches of the sign-up with the active accounts and the people who wait; signup.manage or waitlist.approve',
+    response: signUpSettingsSchema
+  },
+  setSignUp: {
+    method: 'put',
+    path: '/admin/signup',
+    operationId: 'setSignUp',
+    summary: 'Sets the three switches of the sign-up at once: open, waiting list, cap; signup.manage',
+    body: signUpSwitchesSchema,
+    response: signUpSettingsSchema
+  },
+  listWaiting: {
+    method: 'get',
+    path: '/admin/signup/waiting',
+    operationId: 'listWaiting',
+    summary: 'The waiting list, the longest-waiting first; signup.manage or waitlist.approve',
+    response: waitingListSchema
+  },
+  approveWaiting: {
+    method: 'put',
+    path: '/admin/signup/waiting/{userId}/approval',
+    operationId: 'approveWaiting',
+    summary: 'Lets a person of the waiting list in, past the cap too; waitlist.approve; 404 when they are not waiting',
+    response: waitingListSchema
+  },
+  removeWaiting: {
+    method: 'delete',
+    path: '/admin/signup/waiting/{userId}',
+    operationId: 'removeWaiting',
+    summary:
+      "Removes a person of the waiting list at their request: their sessions end and the service's record is deleted; signup.manage; 404 when they are not waiting",
+    response: waitingListSchema
   },
   searchAdminBots: {
     method: 'post',
