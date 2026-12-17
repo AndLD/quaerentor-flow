@@ -2,8 +2,10 @@ import { jest } from '@jest/globals'
 import { ADMIN_WAITING_PAGE_SIZE } from '@quaerentor/contracts'
 import { SIGN_UP_REFUSAL, SignUpAdmin } from '../../src/admin-signup/application/sign-up-admin.js'
 import type { SignUpAdminStore, WaitingRecord } from '../../src/admin-signup/application/sign-up-admin-store.js'
-import type { SignUpGate } from '../../src/accounts/index.js'
+import type { Sessions, SignUpGate } from '../../src/accounts/index.js'
 
+type Gate = Record<'switches' | 'setSwitches' | 'approve', jest.Mock>
+type SessionsDouble = { endAll: jest.Mock<Sessions['endAll']> }
 const ann: WaitingRecord = {
   id: 'a',
   email: 'ann@example.com',
@@ -11,24 +13,30 @@ const ann: WaitingRecord = {
   createdAt: new Date('2026-12-01T10:00:00Z')
 }
 
-function setUp(store: Partial<SignUpAdminStore> = {}, approves = true) {
+function setUp(
+  store: Partial<SignUpAdminStore> = {},
+  approves = true
+): { admin: SignUpAdmin; gate: Gate; sessions: SessionsDouble; waitingAsked: jest.Mock<SignUpAdminStore['waiting']> } {
   const switches = { open: true, waitingList: false, cap: null }
-  const gate = {
+  const gate: Gate = {
     switches: jest.fn(() => Promise.resolve(switches)),
     setSwitches: jest.fn(() => Promise.resolve()),
     approve: jest.fn(() => Promise.resolve(approves))
   }
-  const sessions = { endAll: jest.fn(() => Promise.resolve({ ended: 0, unrevoked: 0 })) }
+  const sessions: SessionsDouble = {
+    endAll: jest.fn<Sessions['endAll']>(() => Promise.resolve({ ended: 0, unrevoked: 0 }))
+  }
+  const waiting = jest.fn<SignUpAdminStore['waiting']>(() => Promise.resolve([ann]))
   const full: SignUpAdminStore = {
     activeAccounts: () => Promise.resolve(7),
     waitingCount: () => Promise.resolve(1),
-    waiting: jest.fn(() => Promise.resolve([ann])),
+    waiting,
     isWaiting: () => Promise.resolve(true),
     removeWaiting: () => Promise.resolve(true),
     ...store
   }
   const admin = new SignUpAdmin(gate as unknown as SignUpGate, full, sessions)
-  return { admin, gate, sessions, full }
+  return { admin, gate, sessions, waitingAsked: waiting }
 }
 
 describe("the admin area's sign-up", () => {
@@ -42,12 +50,12 @@ describe("the admin area's sign-up", () => {
   })
 
   it('lists a page of the waiting with their time and the total', async () => {
-    const { admin, full } = setUp()
+    const { admin, waitingAsked } = setUp()
     expect(await admin.waiting()).toEqual({
       people: [{ id: 'a', email: 'ann@example.com', name: null, waitingSince: '2026-12-01T10:00:00.000Z' }],
       total: 1
     })
-    expect(full.waiting).toHaveBeenCalledWith(ADMIN_WAITING_PAGE_SIZE)
+    expect(waitingAsked).toHaveBeenCalledWith(ADMIN_WAITING_PAGE_SIZE)
   })
 
   it('approves a person who waits and refuses one who does not', async () => {
