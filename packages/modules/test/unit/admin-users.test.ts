@@ -5,7 +5,6 @@ import { UserAdmin, USER_ADMIN_REFUSAL } from '../../src/admin-users/application
 import type { AdminUserRecord } from '../../src/admin-users/application/user-admin-store.js'
 import { AdminUsersModule } from '../../src/admin-users/admin-users.module.js'
 import { USER_ADMIN } from '../../src/admin-users/application/user-admin.js'
-import type { Database } from '../../src/database/index.js'
 import { AdminUsersController } from '../../src/admin-users/interfaces/admin-users.controller.js'
 import type { LimitStore, PlanRecord } from '../../src/plans/application/limit-store.js'
 import { UserLimits } from '../../src/plans/application/user-limits.js'
@@ -208,9 +207,9 @@ describe('the controller of the users of the admin area', () => {
     }[]
     const provider = providers.find((each) => each.provide === USER_ADMIN)
     const limits = new UserLimits(new MemoryLimits(new Set()), { now: () => NOW })
-    expect(
-      provider?.useFactory?.({}, limits, { endAll: () => undefined }, { now: () => NOW })
-    ).toBeInstanceOf(UserAdmin)
+    expect(provider?.useFactory?.({}, limits, { endAll: () => undefined }, { now: () => NOW })).toBeInstanceOf(
+      UserAdmin
+    )
   })
 
   it('names the permission of each route: view for the list and the page, manage for the block, limits for the limits', () => {
