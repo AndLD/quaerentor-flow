@@ -8,6 +8,7 @@ import { AdminsController } from '../../../src/access/interfaces/admins.controll
 import { OwnAccessController } from '../../../src/access/interfaces/own-access.controller.js'
 import { RolesController } from '../../../src/access/interfaces/roles.controller.js'
 import { USER_DEFAULTS, USER_ACCESS, type User } from '../../../src/accounts/domain/user.js'
+import type { Sessions } from '../../../src/accounts/application/sessions.js'
 import type { Database } from '../../../src/database/index.js'
 import { MemoryRoles } from '../../support/memory-roles.js'
 
@@ -39,7 +40,7 @@ function setUp(): { roles: RolesController; admins: AdminsController; own: OwnAc
   return {
     roles: new RolesController(access),
     admins: new AdminsController(access),
-    own: new OwnAccessController(access),
+    own: new OwnAccessController(access, { hasSecondFactor: () => Promise.resolve(true) } as unknown as Sessions),
     store
   }
 }
@@ -55,9 +56,10 @@ describe('the controllers of the access', () => {
     expect(await roles.update(OWNER, made.id, { name: 'helpers', permissions: [] })).toMatchObject({ name: 'helpers' })
     expect((await roles.list()).roles.map((role) => role.name)).toEqual(['super-admin', 'helpers'])
     expect(await roles.delete(OWNER, made.id)).toEqual({ deleted: true })
-    expect(await own.get(OWNER)).toEqual({
+    expect(await own.get(OWNER, { headers: {} })).toEqual({
       roles: [{ id: SUPER_ADMIN_ROLE_ID, name: 'super-admin' }],
-      permissions: PERMISSIONS
+      permissions: PERMISSIONS,
+      secondFactor: true
     })
   })
 

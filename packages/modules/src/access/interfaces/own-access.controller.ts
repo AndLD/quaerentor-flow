@@ -1,20 +1,31 @@
-import { Controller, Get, Inject, UseGuards } from '@nestjs/common'
+import { Controller, Get, Inject, Req, UseGuards } from '@nestjs/common'
 import type { OwnAccess } from '@quaerentor/contracts'
-import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
-import type { Answer } from '../../nest/index.js'
+import {
+  type CookieRequest,
+  CurrentUser,
+  SESSIONS,
+  SignedIn,
+  sessionSecretOf,
+  type Sessions,
+  type User
+} from '../../accounts/index.js'
 import { ACCESS_CONTROL, type AccessControl } from '../application/access-control.js'
 
 /** The signed-in user's roles and permissions (the route `getOwnAccess`), which the web reads to show the admin area or not. */
 @Controller('account/access')
 @UseGuards(SignedIn)
 export class OwnAccessController {
-  constructor(@Inject(ACCESS_CONTROL) private readonly access: AccessControl) {}
+  constructor(
+    @Inject(ACCESS_CONTROL) private readonly access: AccessControl,
+    @Inject(SESSIONS) private readonly sessions: Sessions
+  ) {}
 
   @Get()
-  get(@CurrentUser() user: User): Answer<OwnAccess> {
-    return this.access.accessOf(user.id).then(({ roles, permissions }) => ({
-      roles: roles.map(({ id, name }) => ({ id, name })),
-      permissions: [...permissions]
-    }))
+  async get(@CurrentUser() user: User, @Req() request: CookieRequest): Promise<OwnAccess> {
+    const [{ roles, permissions }, secondFactor] = await Promise.all([
+      this.access.accessOf(user.id),
+      this.sessions.hasSecondFactor(sessionSecretOf(request))
+    ])
+    return { roles: roles.map(({ id, name }) => ({ id, name })), permissions: [...permissions], secondFactor }
   }
 }

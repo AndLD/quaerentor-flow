@@ -212,9 +212,21 @@ describe('a session', () => {
     if (!(pending instanceof SignInPending)) throw new Error('The sign-in did not wait')
     expect(pending.sealed).not.toContain('the-wait')
     expect(rows.size).toBe(0)
-    expect(await sessions.completeSignIn(pending.sealed, '123456', 'Firefox')).toMatchObject({ user: ann })
+    const opened = await sessions.completeSignIn(pending.sealed, '123456', 'Firefox')
+    expect(opened).toMatchObject({ user: ann })
     expect(provider.answered).toEqual(['ann-at-the-pool the-wait 123456'])
     expect(onlyRow(rows).device).toBe('Firefox')
+    // Only a sign-in that passed the code opens the admin area; one that never asked for it does not
+    expect(await sessions.hasSecondFactor(opened.secret)).toBe(true)
+    expect(await sessions.hasSecondFactor(undefined)).toBe(false)
+  })
+
+  it('does not count a sign-in that never asked for the code as one that passed it', async () => {
+    const { sessions } = signInOf()
+
+    const { secret } = await sessions.signIn(person.email, 'password', undefined)
+
+    expect(await sessions.hasSecondFactor(secret)).toBe(false)
   })
 
   it.each([undefined, '', 'made elsewhere'])('never goes on with a wait it did not seal (%s)', async (sealed) => {

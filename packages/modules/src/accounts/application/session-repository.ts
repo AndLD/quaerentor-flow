@@ -14,6 +14,8 @@ export interface StoredSession {
   readonly expiresAt: Date
   /** When the user last signed in with Google again in this session, to confirm who they are (I-46); none for most. */
   readonly googleConfirmedAt: Date | null
+  /** Whether the sign-in that opened the session passed the challenge of the authenticator app: the admin area accepts only such a session. */
+  readonly secondFactor: boolean
 }
 
 /** What changes of a session while it lives. */

@@ -6,10 +6,12 @@ import { Label } from '@/components/ui/label'
 export function CheckField({
   label,
   checked,
+  disabled = false,
   onChange
 }: {
   label: string
   checked: boolean
+  disabled?: boolean
   onChange: (checked: boolean) => void
 }): JSX.Element {
   const id = useId()
@@ -18,6 +20,7 @@ export function CheckField({
       <Checkbox
         id={id}
         checked={checked}
+        disabled={disabled}
         onCheckedChange={(state) => {
           onChange(state === true)
         }}

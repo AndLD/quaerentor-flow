@@ -55,6 +55,8 @@ model Session {
   expiresAt         DateTime  @map("expires_at") @db.Timestamptz(3)
   /// When the user last signed in with Google again in this session, to confirm who they are (I-46); none for most
   googleConfirmedAt DateTime? @map("google_confirmed_at") @db.Timestamptz(3)
+  /// Whether the sign-in that opened it passed the challenge of the authenticator app, which the admin area needs (record 0005)
+  secondFactor      Boolean   @default(false) @map("second_factor")
 
   @@index([userId])
   @@map("sessions")
