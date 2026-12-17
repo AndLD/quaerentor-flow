@@ -83,7 +83,12 @@ export const permissionCatalogSchema = z.object({ permissions: z.array(permissio
 export const heldRoleSchema = z.object({ id: z.uuid(), name: z.string() })
 
 /** What the signed-in user may do in the admin area: their roles and every permission any of them gives. */
-export const ownAccessSchema = z.object({ roles: z.array(heldRoleSchema), permissions: z.array(permissionSchema) })
+export const ownAccessSchema = z.object({
+  roles: z.array(heldRoleSchema),
+  permissions: z.array(permissionSchema),
+  /** Whether the session of the request passed the authenticator app's challenge: without it the admin area is closed (record 0005). */
+  secondFactor: z.boolean()
+})
 
 /** A user and the roles they hold, on the admins' page. */
 export const adminSchema = z.object({

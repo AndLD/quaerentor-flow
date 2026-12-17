@@ -1,7 +1,10 @@
 import { randomBytes } from 'node:crypto'
 import { accountSchema } from '@quaerentor/contracts'
 import { createIdentity, type Identity } from '@quaerentor/modules/accounts'
-import type { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
+import {
+  type CognitoStub,
+  STUB_AUTHENTICATOR_CODE
+} from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
 
 /** A user signed in through the API, as their browser is: the cookie it sends back. */
 export interface SignedInUser {
@@ -26,6 +29,28 @@ export async function signedIn(url: string, cognito: CognitoStub, email: string)
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ email, password })
+  })
+  const [cookie = ''] = (response.headers.get('set-cookie') ?? '').split(';')
+  return { id: accountSchema.parse(await response.json()).id, cookie }
+}
+
+/** Signs a new person of the stub in with the code of their authenticator app: the session that the admin area accepts (record 0005). */
+export async function signedInWithSecondFactor(
+  url: string,
+  cognito: CognitoStub,
+  email: string
+): Promise<SignedInUser> {
+  const { password } = cognito.add({ email, authenticator: 'on' })
+  const first = await fetch(`${url}/api/session`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  })
+  const [pending = ''] = (first.headers.get('set-cookie') ?? '').split(';')
+  const response = await fetch(`${url}/api/session/second-factor`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', cookie: pending },
+    body: JSON.stringify({ code: STUB_AUTHENTICATOR_CODE })
   })
   const [cookie = ''] = (response.headers.get('set-cookie') ?? '').split(';')
   return { id: accountSchema.parse(await response.json()).id, cookie }

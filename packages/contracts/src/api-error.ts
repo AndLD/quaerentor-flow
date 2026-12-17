@@ -91,6 +91,8 @@ export const API_ERROR_CODE = {
   RoleNameTaken: 'role_name_taken',
   /** The super-admin role taken from the last user who holds it. */
   LastSuperAdmin: 'last_super_admin',
+  /** The session of the request did not pass the authenticator app's challenge, which the admin area needs (record 0005, task 13.2). */
+  SecondFactorRequired: 'second_factor_required',
   Internal: 'internal'
 } as const
 

@@ -1,0 +1,305 @@
+import type { Account, Admin, OwnAccess, Permission, Role } from '@quaerentor/contracts'
+import { PERMISSION, PERMISSIONS } from '@quaerentor/contracts'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import AdminLayout from '../../src/app/[locale]/admin/layout'
+import AdminsPage from '../../src/app/[locale]/admin/admins/page'
+import AdminPage from '../../src/app/[locale]/admin/page'
+import RolesPage from '../../src/app/[locale]/admin/roles/page'
+import { adminPageAt, isOpenTo } from '../../src/lib/admin/pages'
+import { json, refusal, stubApi } from './api-stub'
+import { renderIn } from './render'
+
+const mockSession = jest.fn<Promise<Account | null>, []>()
+const mockAccess = jest.fn<Promise<OwnAccess>, []>()
+const mockGet = jest.fn<Promise<unknown>, [string]>()
+const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
+
+jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
+jest.mock('../../src/lib/admin/read-access', () => ({ readOwnAccess: () => mockAccess() }))
+jest.mock('../../src/lib/api/server-client', () => ({
+  createServerApi: () => Promise.resolve({ GET: (path: string) => mockGet(path) })
+}))
+jest.mock('next/navigation', () => ({
+  usePathname: () => '/en/admin',
+  useRouter: () => mockRouter,
+  redirect: (to: string) => {
+    throw new Error(`REDIRECT ${to}`)
+  },
+  notFound: () => {
+    throw new Error('NOT_FOUND')
+  }
+}))
+
+const ann = { id: 'a', email: 'ann@example.com', access: 'active', eraseAt: null } as Account
+const params = (locale: string): Promise<{ locale: string }> => Promise.resolve({ locale })
+const access = (permissions: readonly Permission[], secondFactor = true): OwnAccess => ({
+  roles: permissions.length === 0 ? [] : [{ id: '00000000-0000-4000-8000-000000000001', name: 'keepers' }],
+  permissions: [...permissions],
+  secondFactor
+})
+const SUPER = '00000000-0000-4000-8000-000000000001'
+const SUPPORT = '00000000-0000-4000-8000-000000000002'
+const role = (id: string, name: string, permissions: Permission[], builtIn = false, holders = 1): Role => ({
+  id,
+  name,
+  permissions,
+  builtIn,
+  holders
+})
+const roles = [
+  role(SUPER, 'super-admin', [...PERMISSIONS], true),
+  role(SUPPORT, 'support', [PERMISSION.UsersView], false, 0)
+]
+const links = (): string[] =>
+  within(screen.getAllByRole('navigation')[0] as HTMLElement)
+    .getAllByRole('link')
+    .map((link) => link.textContent)
+
+beforeEach(() => {
+  mockSession.mockResolvedValue(ann)
+  mockGet.mockImplementation((path) =>
+    Promise.resolve(
+      path === '/admin/roles'
+        ? { data: { roles }, response: { status: 200 } }
+        : { data: { admins: [] }, response: { status: 200 } }
+    )
+  )
+})
+
+describe('the shell of the admin area', () => {
+  it('shows the pages of the permissions an admin holds, and of every role they hold', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    const { unmount } = renderIn('en', await AdminLayout({ children: 'inside', params: params('en') }))
+    expect(links()).toEqual(['Overview'])
+    expect(screen.getByRole('main')).toHaveTextContent('inside')
+    expect(screen.getByText('ann@example.com')).toBeInTheDocument()
+    unmount()
+
+    // Two roles: the pages of both
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.RolesManage, PERMISSION.AdminsManage]))
+    const second = renderIn('uk', await AdminLayout({ children: 'inside', params: params('uk') }))
+    expect(links()).toEqual(['Огляд', 'Ролі', 'Адміни'])
+    second.unmount()
+
+    // One of them taken: only its pages go
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.RolesManage]))
+    renderIn('en', await AdminLayout({ children: 'inside', params: params('en') }))
+    expect(links()).toEqual(['Overview', 'Roles'])
+  })
+
+  it('does not exist for a user with no role, and is closed, with no pages, for a session without the second factor', async () => {
+    mockAccess.mockResolvedValue(access([]))
+    await expect(AdminLayout({ children: 'inside', params: params('en') })).rejects.toThrow('NOT_FOUND')
+
+    mockAccess.mockResolvedValue(access([PERMISSION.AdminsManage], false))
+    renderIn('en', await AdminLayout({ children: 'inside', params: params('en') }))
+    expect(screen.getByRole('heading', { name: 'The admin area is closed' })).toBeInTheDocument()
+    expect(screen.queryByText('inside')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Admins' })).not.toBeInTheDocument()
+  })
+
+  it('opens the page of a permission to its holders only, and never to a session without the second factor', async () => {
+    for (const held of [[], [PERMISSION.UsersView]]) {
+      mockAccess.mockResolvedValue(access(held))
+      await expect(RolesPage({ params: params('en') })).rejects.toThrow('NOT_FOUND')
+      await expect(AdminsPage({ params: params('en') })).rejects.toThrow('NOT_FOUND')
+    }
+    mockAccess.mockResolvedValue(access([PERMISSION.RolesManage]))
+    await expect(AdminsPage({ params: params('en') })).rejects.toThrow('NOT_FOUND')
+    mockAccess.mockResolvedValue(access([PERMISSION.AdminsManage], false))
+    await expect(AdminsPage({ params: params('en') })).rejects.toThrow('NOT_FOUND')
+  })
+
+  it('names the pages by their paths, and every admin sees the overview', () => {
+    expect(adminPageAt('/roles').label).toBe('roles')
+    expect(() => adminPageAt('/nowhere')).toThrow('No page')
+    expect(isOpenTo(adminPageAt(''), [])).toBe(true)
+    expect(isOpenTo(adminPageAt('/admins'), [PERMISSION.UsersView])).toBe(false)
+  })
+
+  it('has an overview page', () => {
+    renderIn('en', <AdminPage />)
+    expect(screen.getByRole('heading', { name: 'Admin area' })).toBeInTheDocument()
+  })
+})
+
+const press = (name: string | RegExp): void => {
+  fireEvent.click(screen.getByRole('button', { name }))
+}
+const type = (label: string, value: string): void => {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } })
+}
+
+describe('the roles page', () => {
+  it('lists the roles, and lets who holds roles.manage make, change and delete one', async () => {
+    const asked = stubApi({
+      'POST /api/admin/roles': () =>
+        json(role('00000000-0000-4000-8000-000000000003', 'readers', [PERMISSION.UsersView], false, 0)),
+      'PUT /api/admin/roles/00000000-0000-4000-8000-000000000002': () => json(role(SUPPORT, 'helpers', [], false, 0)),
+      'DELETE /api/admin/roles/00000000-0000-4000-8000-000000000002': () => json({ deleted: true })
+    })
+    mockAccess.mockResolvedValue(access([PERMISSION.RolesManage, PERMISSION.UsersView]))
+    renderIn('en', await RolesPage({ params: params('en') }))
+    expect(screen.getByRole('heading', { name: 'super-admin' })).toBeInTheDocument()
+    expect(screen.getByText(/never changed or deleted/)).toBeInTheDocument()
+    // What the admin does not hold is shown and cannot be given
+    expect(screen.getAllByLabelText('users.manage')[0]).toBeDisabled()
+    expect(screen.getAllByLabelText('users.view')[0]).toBeEnabled()
+
+    const maker = screen.getByRole('heading', { name: 'Make a role' }).closest('section') as HTMLElement
+    fireEvent.change(within(maker).getByLabelText('Name'), { target: { value: 'readers' } })
+    fireEvent.click(within(maker).getByLabelText('users.view'))
+    fireEvent.click(within(maker).getByRole('button', { name: 'Make the role' }))
+    await screen.findByRole('heading', { name: 'readers' })
+    expect(asked[0]).toEqual({
+      method: 'POST',
+      path: '/api/admin/roles',
+      body: { name: 'readers', permissions: ['users.view'] }
+    })
+
+    const card = screen.getByRole('heading', { name: 'support' }).closest('section') as HTMLElement
+    fireEvent.click(within(card).getByRole('button', { name: 'Edit' }))
+    fireEvent.change(within(card).getByLabelText('Name'), { target: { value: 'helpers' } })
+    fireEvent.click(within(card).getByLabelText('users.view'))
+    fireEvent.click(within(card).getByRole('button', { name: 'Save the role' }))
+    await screen.findByRole('heading', { name: 'helpers' })
+    expect(asked[1]).toMatchObject({ method: 'PUT', body: { name: 'helpers', permissions: [] } })
+
+    const helpers = screen.getByRole('heading', { name: 'helpers' }).closest('section') as HTMLElement
+    fireEvent.click(within(helpers).getByRole('button', { name: 'Delete' }))
+    expect(within(helpers).getByText(/Delete the role helpers\?/)).toBeInTheDocument()
+    fireEvent.click(within(helpers).getByRole('button', { name: 'Cancel' }))
+    fireEvent.click(within(helpers).getByRole('button', { name: 'Delete' }))
+    fireEvent.click(within(helpers).getByRole('button', { name: 'Delete the role' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('heading', { name: 'helpers' })).not.toBeInTheDocument()
+    })
+  })
+
+  it('tells a refusal in its own words, and gives an admin who only holds admins.manage the roles to read', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.RolesManage, PERMISSION.UsersView]))
+    stubApi({ 'POST /api/admin/roles': () => refusal('role_name_taken', 409) })
+    renderIn('uk', await RolesPage({ params: params('uk') }))
+    type('Назва', 'support')
+    press('Створити роль')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Інша роль має таку назву')
+    type('Назва', '')
+    press('Створити роль')
+    expect(await screen.findByText('Дайте ролі назву до 60 символів.')).toBeInTheDocument()
+  })
+
+  it('shows the roles without the means to change them to an admin who holds admins.manage only', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.AdminsManage]))
+    renderIn('en', await RolesPage({ params: params('en') }))
+    expect(screen.getByRole('heading', { name: 'support' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Make a role' })).not.toBeInTheDocument()
+  })
+})
+
+const admin = (roleList: Role[]): Admin => ({
+  id: '00000000-0000-4000-8000-0000000000aa',
+  email: 'bob@example.com',
+  name: null,
+  roles: roleList.map(({ id, name }) => ({ id, name }))
+})
+
+describe('the admins page', () => {
+  const user = '00000000-0000-4000-8000-0000000000aa'
+
+  it('finds a user, gives them a role and takes it, and drops them from the list when none is left', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.AdminsManage]))
+    const asked = stubApi({
+      'POST /api/admin/admins/search': () => json(admin([])),
+      [`PUT /api/admin/admins/${user}/roles/${SUPER}`]: () => json(admin([roles[0] as Role])),
+      [`DELETE /api/admin/admins/${user}/roles/${SUPER}`]: () => json(admin([]))
+    })
+    renderIn('en', await AdminsPage({ params: params('en') }))
+    type('Email', 'bob@example.com')
+    press('Find')
+    await screen.findByText('Holds no role.')
+    press('Give the role')
+    expect(await screen.findByRole('heading', { name: 'bob@example.com' })).toBeInTheDocument()
+    expect(asked.map(({ method }) => method)).toEqual(['POST', 'PUT'])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Take the role super-admin' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Take the role super-admin' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Take super-admin now' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('heading', { name: 'bob@example.com' })).not.toBeInTheDocument()
+    })
+  })
+
+  it('lists the admins with several roles, tells an unknown email, and tells why a role stays', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.AdminsManage]))
+    mockGet.mockImplementation((path) =>
+      Promise.resolve({
+        data: path === '/admin/roles' ? { roles } : { admins: [admin(roles)] },
+        response: { status: 200 }
+      })
+    )
+    stubApi({
+      'POST /api/admin/admins/search': () => refusal('not_found', 404),
+      [`DELETE /api/admin/admins/${user}/roles/${SUPER}`]: () => refusal('last_super_admin', 409)
+    })
+    renderIn('uk', await AdminsPage({ params: params('uk') }))
+    expect(screen.getByRole('button', { name: 'Забрати роль super-admin' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Забрати роль support' })).toBeInTheDocument()
+    type('Пошта', 'zoe@example.com')
+    press('Знайти')
+    expect(await screen.findByText('З такою поштою ніхто не реєструвався.')).toBeInTheDocument()
+    type('Пошта', 'not an email')
+    press('Знайти')
+    expect(await screen.findByText('Введіть пошту.')).toBeInTheDocument()
+
+    press('Забрати роль super-admin')
+    press('Забрати super-admin зараз')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Останній суперадмін зберігає роль')
+  })
+
+  it('keeps the list in step: a user given a second role stays where they are, and a user found with roles joins it', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.AdminsManage]))
+    const listed: Admin = { ...admin([roles[0] as Role]), email: null, name: 'Ann Nameless' }
+    const joined: Admin = {
+      ...admin([roles[1] as Role]),
+      id: '00000000-0000-4000-8000-0000000000bb',
+      email: 'zed@example.com'
+    }
+    mockGet.mockImplementation((path) =>
+      Promise.resolve({
+        data: path === '/admin/roles' ? { roles } : { admins: [listed] },
+        response: { status: 200 }
+      })
+    )
+    stubApi({
+      [`PUT /api/admin/admins/${user}/roles/${SUPPORT}`]: () => json({ ...listed, roles: admin(roles).roles }),
+      'POST /api/admin/admins/search': () => json(joined)
+    })
+    renderIn('en', await AdminsPage({ params: params('en') }))
+    expect(screen.getByRole('heading', { name: user })).toBeInTheDocument()
+    expect(screen.getByText('Ann Nameless')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Give a role'), { target: { value: SUPPORT } })
+    press('Give the role')
+    expect(await screen.findByRole('button', { name: 'Take the role support' })).toBeInTheDocument()
+
+    type('Email', 'zed@example.com')
+    press('Find')
+    expect(await screen.findByRole('heading', { name: 'zed@example.com' })).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
+      'Find a user',
+      user,
+      'zed@example.com'
+    ])
+  })
+
+  it('tells a failure of the network and of the API in the general words', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.AdminsManage]))
+    stubApi({})
+    renderIn('en', await AdminsPage({ params: params('en') }))
+    type('Email', 'bob@example.com')
+    press('Find')
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+  })
+})

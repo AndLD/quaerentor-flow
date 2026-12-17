@@ -1,6 +1,5 @@
 import type { Account } from '@quaerentor/contracts'
 import { screen, within } from '@testing-library/react'
-import AdminLayout from '../../src/app/[locale]/admin/layout'
 import CabinetLayout from '../../src/app/[locale]/app/layout'
 import SettingsPage from '../../src/app/[locale]/app/settings/page'
 import { renderIn } from './render'
@@ -82,8 +81,8 @@ describe('the settings page', () => {
 })
 
 describe('the sidebar of each area', () => {
-  it('has the bots and then the settings after the overview in the cabinet, and only the overview in the admin area', async () => {
-    const { unmount } = renderIn('en', await CabinetLayout({ children: 'inside', params: params('en') }))
+  it('has the bots and then the settings after the overview in the cabinet', async () => {
+    renderIn('en', await CabinetLayout({ children: 'inside', params: params('en') }))
     expect(
       within(screen.getAllByRole('navigation')[0] as HTMLElement)
         .getAllByRole('link')
@@ -95,9 +94,5 @@ describe('the sidebar of each area', () => {
       ['Security', '/en/app/settings/security']
     ])
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
-    unmount()
-
-    renderIn('uk', await AdminLayout({ children: 'inside', params: params('uk') }))
-    expect(screen.queryByRole('link', { name: 'Налаштування' })).not.toBeInTheDocument()
   })
 })

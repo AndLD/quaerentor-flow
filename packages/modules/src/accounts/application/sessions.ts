@@ -115,7 +115,8 @@ export class Sessions implements AccessTokens, SessionEnding {
     code: string,
     userAgent: string | undefined
   ): Promise<OpenedSession> {
-    return this.open(await this.identity.provider.answerSecondFactor(this.unsealChallenge(sealed), code), userAgent)
+    const identification = await this.identity.provider.answerSecondFactor(this.unsealChallenge(sealed), code)
+    return this.open(identification, userAgent, SIGN_IN_WITH.Password, true)
   }
 
   /**
@@ -125,7 +126,8 @@ export class Sessions implements AccessTokens, SessionEnding {
   async open(
     { tokens, person }: Identification,
     userAgent: string | undefined,
-    signedInWith: SignInWith = SIGN_IN_WITH.Password
+    signedInWith: SignInWith = SIGN_IN_WITH.Password,
+    secondFactor = false
   ): Promise<OpenedSession> {
     const now = this.clock.now()
     const user = await this.users.ensure(person, now)
@@ -148,7 +150,8 @@ export class Sessions implements AccessTokens, SessionEnding {
       createdAt: now,
       lastUsedAt: now,
       expiresAt,
-      googleConfirmedAt: null
+      googleConfirmedAt: null,
+      secondFactor
     })
     return { secret, expiresAt, user }
   }
@@ -182,6 +185,11 @@ export class Sessions implements AccessTokens, SessionEnding {
   async isConfirmed(secret: string | undefined): Promise<boolean> {
     const confirmedAt = (await this.find(secret))?.session.googleConfirmedAt ?? null
     return confirmedAt !== null && isFreshSignIn(confirmedAt, this.clock.now())
+  }
+
+  /** Whether the request's session was opened by a sign-in that passed the challenge of the authenticator app (record 0005). */
+  async hasSecondFactor(secret: string | undefined): Promise<boolean> {
+    return (await this.find(secret))?.session.secondFactor ?? false
   }
 
   /** The access token of a request's session, which the guard has refreshed already; nothing when the session is not there or its token does not open. */

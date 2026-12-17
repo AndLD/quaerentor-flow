@@ -2,7 +2,7 @@ import { Controller, type ExecutionContext, ForbiddenException, Get, Unauthorize
 import { PERMISSION, type Permission } from '@quaerentor/contracts'
 import type { AccessControl } from '../../../src/access/application/access-control.js'
 import { isAdminRoute, Permitted, Requires, requiredOf } from '../../../src/access/interfaces/permitted.guard.js'
-import type { SignedIn } from '../../../src/accounts/index.js'
+import type { Sessions, SignedIn } from '../../../src/accounts/index.js'
 
 @Controller('admin/things')
 class AdminThings {
@@ -57,7 +57,7 @@ class Bots {
 }
 
 const contextOf = (controller: object, handler: object, type = 'http'): ExecutionContext => {
-  const request: { user?: { id: string } } = {}
+  const request: { user?: { id: string }; headers: Record<string, string> } = { headers: {} }
   return {
     getType: () => type,
     getClass: () => controller,
@@ -66,7 +66,7 @@ const contextOf = (controller: object, handler: object, type = 'http'): Executio
   } as unknown as ExecutionContext
 }
 
-function guardOf(held: readonly Permission[], signedIn = true): Permitted {
+function guardOf(held: readonly Permission[], signedIn = true, secondFactor = true): Permitted {
   const access = { permissionsOf: () => Promise.resolve(held) } as unknown as AccessControl
   const session = {
     canActivate: (context: ExecutionContext) => {
@@ -75,7 +75,8 @@ function guardOf(held: readonly Permission[], signedIn = true): Permitted {
       return Promise.resolve(true)
     }
   } as unknown as SignedIn
-  return new Permitted(access, session)
+  const sessions = { hasSecondFactor: () => Promise.resolve(secondFactor) } as unknown as Sessions
+  return new Permitted(access, session, sessions)
 }
 
 /** A handler of a controller, by its name, as Nest finds it on the prototype. */
@@ -128,6 +129,16 @@ describe('the guard of the permissions', () => {
       guardOf([PERMISSION.BotsView]).canActivate(contextOf(AdminWhole, handler(AdminWhole, 'either')))
     ).resolves.toBe(true)
     await expect(guardOf([PERMISSION.BotsView]).canActivate(contextOf(Bots, handler(Bots, 'all')))).resolves.toBe(true)
+  })
+
+  it('closes a route that names a permission to a session that did not pass the authenticator app, however many permissions it holds', async () => {
+    await expect(
+      guardOf(Object.values(PERMISSION), true, false).canActivate(contextOf(AdminThings, handler(AdminThings, 'list')))
+    ).rejects.toMatchObject({ response: { code: 'second_factor_required' } })
+    // The permission is asked first: one without it is told so, not that it should sign in again
+    await expect(
+      guardOf([], true, false).canActivate(contextOf(AdminThings, handler(AdminThings, 'list')))
+    ).rejects.toMatchObject({ response: { code: 'permission_missing' } })
   })
 
   it('refuses a user who holds none of them, and asks a session first', async () => {

@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common'
 import { PATH_METADATA } from '@nestjs/common/constants.js'
 import { API_ERROR_CODE, type Permission } from '@quaerentor/contracts'
-import { SignedIn } from '../../accounts/index.js'
+import { SESSIONS, SignedIn, sessionSecretOf, type CookieRequest, type Sessions } from '../../accounts/index.js'
 import type { User } from '../../accounts/index.js'
 import { ACCESS_CONTROL, type AccessControl } from '../application/access-control.js'
 
@@ -46,6 +46,12 @@ export function isAdminRoute(controller: object, handler: object): boolean {
   )
 }
 
+const secondFactorRequired = (): ForbiddenException =>
+  new ForbiddenException({
+    code: API_ERROR_CODE.SecondFactorRequired,
+    message: 'The admin area accepts only a session that passed the challenge of the authenticator app'
+  })
+
 const missing = (): ForbiddenException =>
   new ForbiddenException({
     code: API_ERROR_CODE.PermissionMissing,
@@ -61,7 +67,8 @@ const missing = (): ForbiddenException =>
 export class Permitted implements CanActivate {
   constructor(
     @Inject(ACCESS_CONTROL) private readonly access: AccessControl,
-    private readonly signedIn: SignedIn
+    private readonly signedIn: SignedIn,
+    @Inject(SESSIONS) private readonly sessions: Sessions
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -77,6 +84,9 @@ export class Permitted implements CanActivate {
     const { user } = context.switchToHttp().getRequest<{ user: User }>()
     const held = await this.access.permissionsOf(user.id)
     if (!required.some((permission) => held.includes(permission))) throw missing()
+    // Cognito asks no second factor of a sign-in with Google, so the session must have passed it itself (record 0005)
+    const request = context.switchToHttp().getRequest<CookieRequest>()
+    if (!(await this.sessions.hasSecondFactor(sessionSecretOf(request)))) throw secondFactorRequired()
     return true
   }
 }
