@@ -975,3 +975,37 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-17 19:02 — decision D2: the worker's two follow-ups
 - **Own pick (the recommendations were already seen in the app's note):** a blocked user's queued run may still publish once, a gap of the block itself: an issue first in step 13c, beside 13.4, which controls the bots; the Google sign-in of a blocked user has no notice yet, and production has no Google button until I-65: an issue of the queue, not in this flow. I-65 joins 13c, as the handoff of 15:10 said. Step 13c: 14 SP, 3.5% · **Decided by:** orchestrator (review later)
 - **Filed:** [I-66](../issues/archived/I-66.md), [I-67](../issues/I-67.md)
+
+### 2026-12-17 19:14 — decision D0: step 13c started from a card
+- **Choice:** the app refused the session's start on a turn that a background event began; the fallback on the command line was blocked by the orchestrator's permission mode as undermining oversight, so it was not run and not tried another way; the session went to the owner as a card, which the owner started · **Decided by:** orchestrator
+
+### 2026-12-17 19:14 — step 13c started
+- **Executor:** session, started by the owner from the orchestrator's card · **Worker:** local_14fcf117-ff70-43c1-b4e0-ba051b9805fa · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 14 SP, 3.5%; cold start; a fresh worker
+- **Usage before:** 5-hour 31% (resets 2026-12-17T21:10:00Z) · weekly 4% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-17 19:54 — step 13c ended: partial
+- **Report:** I-66 merged (#341): a block removes the schedules of the user's bots and a run queued before it ends as skipped at its next stage; I-65 merged (#342): `COGNITO_DOMAIN` an optional value of the service and of the job `service`, `SITE_URL` derived from `SITE_DOMAIN`; 13.4's API in the draft #343 (the module `admin-bots`, acting through the owner's own services), its pages, the clearing of a run and its e2e specs left; 13.9 and 16.4 not started. The worker stopped at 267,000 tokens. I-66's archiving rewrote two links of this log, kept (D0)
+- **Usage after:** 5-hour 47% (resets 2026-12-17T21:10:00Z) · weekly 7% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +16%, weekly +3% for 3 SP and a part of 13.4; worker context 27%
+- **For the owner:** I-65 shows the Google button on production once the variable `COGNITO_DOMAIN` is set on the host's environment `production` and the service is deployed; that is a repository setting and a deployment, the owner's to confirm
+
+### 2026-12-17 19:54 — decision D1: what clearing a run removes
+- **Own pick:** the product's "Clearing a run" (`docs/product/administration.md`) says the run goes with its candidates, items, posts and the outlets it added, all or nothing, after its post's messages are taken down; so the run's row is deleted, not marked; `RUN_STATE.Cleared` stays only if something else needs it · **Worker's recommendation:** give the rest of 13.4 to a fresh worker as one step, the question left open; agreed · **Decided by:** orchestrator
+
+### 2026-12-17 20:11 — decision D3: the variable `COGNITO_DOMAIN` of the environment `production`
+- **Choice:** set from `terraform output -raw COGNITO_DOMAIN` of production's pool (`deploy/terraform/identity`) with `gh variable set --env production`, the value never written to a file; nothing else of the environment changed. The Google button shows with the next deployment, the one of `0.2.0-dev.5` (step 14) · **Decided by:** owner ("Set it now")
+
+### 2026-12-17 20:12 — step 13c started
+- **Executor:** session · **Worker:** local_47c9ae8b-5c9a-4dbb-8263-ba1d498b3a7b, the second of 13c (13.4's pages, the clearing of a run and its e2e specs, then 13.9 and 16.4) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 14 SP, 3.5% for the whole step; cold start; a fresh worker
+- **Usage before:** 5-hour 47% (resets 2026-12-17T21:10:00Z) · weekly 7% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-17 20:35 — step 13c ended: partial
+- **Report:** 13.4 built and pushed on `feature/13.4-admin-bots-runs` (draft #343, head `27b89aca`, the pre-push gate passing): the clearing of a run as the product's text says, the pages of bots and runs in both languages, `admin-bots.spec.ts` 16 passing on a desktop and a phone; its Opus review, its close-out and its merge left, by `13.4.log.md`; 13.9 and 16.4 not started, the worker at the 300,000 tokens' hand-over
+- **Usage after:** 5-hour 64% (resets 2026-12-17T21:10:00Z) · weekly 9% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +17%, weekly +2%; the two workers of 13c so far 5-hour +33%, weekly +5% against 25.2% and 3.5% for the whole step
+
+### 2026-12-17 20:35 — decision D1: the second worker's choices in 13.4
+- **Choice:** the runner clears the run, since only it opens the bot's token, and the API shows the run and takes the confirmation; an outlet that goes loses only the bot's use of it, the library's entry stays for the other bots; the confirmation of 10 minutes lives in the API's memory, so a restart shows the run again, which the product's text already allows ("it shows the run again") and which is safe with several instances too · **Decided by:** orchestrator, agreeing with the worker; its recommendations (the review first, 13.9 and 16.4 to fresh workers) agree with the plan of the step
+
+### 2026-12-17 20:35 — stop: usage
+- **Digest:** done since the start of this session: step 13b (13.3, #336), I-66 (#341) and I-65 (#342) of 13c, 13.4 built in #343; decided alone: D1 the choices of 13.3 and 13.4 and the clearing of a run, D2 the follow-ups of 13.3 (I-66 into 13c, I-67 to the queue; review later); the owner's D3: `COGNITO_DOMAIN` set on `production`. The gate for the rest of 13c says WAIT: 64% of the 5-hour window and 30% to come pass 85%
+- **Next step:** after 2026-12-17T21:10:00Z, a fresh worker of 13c: 13.4's Opus review, close-out and merge (#343, by `13.4.log.md`), then 13.9; then another fresh worker for 16.4; then the cut of `0.2.0-dev.5` with its deployment (the Google button comes with it)
+- **For the owner:** a session of the app starts only on the owner's message, so "Continue flow 2" after 23:10 starts the next worker
