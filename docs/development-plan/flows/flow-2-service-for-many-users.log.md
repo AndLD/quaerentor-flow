@@ -817,3 +817,80 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-17 02:44 — decision D3: the domain is a free one
 - **Choice:** `eu.org` and `pp.ua` both asked for now, `pp.ua` the one that serves until `eu.org` is granted, as record 0006 has it; no bought domain for now · **Decided by:** owner
 - **Known:** `quaerentor.pp.ua` was free on 2026-12-17; its owner's data is public and NIC.UA wants a card linked to identify the owner; `eu.org` sends no contact validation to a Gmail address and is approved by hand, in weeks to months
+
+### 2026-12-17 03:19 — decision D3: the first domain is `quaerentor.duckdns.org`
+- **Why:** `pp.ua` shows its owner's data to everyone and wants a card linked; the owner asked for another free one. `dedyn.io` is not for a site on a fixed address, by its staff; DigitalPlat's names were the second choice
+- **Choice:** DuckDNS until `eu.org` is granted, in place of `pp.ua` (record 0006 is corrected with 16.2) · **Decided by:** owner, who made it; it and `www` lead to production's server, seen from two resolvers
+- **Limits:** no email from this domain and no custom domain of Cognito; when `eu.org` is not granted by `0.2.2`, whose notices need a sender, another domain is needed
+- **Asked for:** `quaerentor.eu.org`, accepted for validation on 2026-12-17 with its DNS at deSEC; approved by hand
+
+### 2026-12-17 03:19 — step 11 started
+- **Executor:** session · **Worker:** local_d517b75d-b7f9-4e18-9e1b-1437053e6aa2 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 8 SP, 2%; cold start; a fresh worker; it writes the code, the orchestrator runs what touches a cloud or the server
+- **Usage before:** 5-hour 38% (resets 2026-12-17T04:20:00Z) · weekly 81% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 04:07 — step 11 ended: partial
+- **Report:** the code of 16.2 merged (#328), its Opus review's three findings fixed; 16.3 written and rehearsed in full under Docker (deploy, rollback, a broken release refused, the second server), in the draft #329, not reviewed, its checks never run. The worker stopped at 300,000 tokens, as it should. Nothing run on a cloud or a server
+- **Usage after:** 5-hour 55% (resets 2026-12-17T04:20:00Z) · weekly 84% (resets 2026-12-22T07:00:00Z) · **Used:** weekly +3% against 2%
+- **Goes on:** a fresh worker finishes #329 and no more; then the orchestrator makes the pool, the bucket's key, the server's preparation and the first deployment, each with the owner's confirmation
+
+### 2026-12-17 04:07 — decision D2: from which branch a development version is deployed
+- **Question:** the GitHub environment `production` admits `main` only, so a deployment by hand from `release/0.2.0` is refused. The report was read whole before this pick
+- **Options:** admit `release/0.2.0` until `0.2.0` is in `main`; deploy from `main` only
+- **Choice:** admit that one branch, and take it out again with the final cut: `main` gets `0.2.0` only after the acceptance, which needs the deployment. It opens the environment's secrets to one more branch, so the change itself waits for the owner's confirmation · **Decided by:** orchestrator
+
+### 2026-12-17 04:07 — decision D2: the job `service deployment` as a required check
+- **Choice:** required, once it has been green on a few pull requests: with 16.4 (step 13c), with the owner's confirmation of the repository's rules. Until then a worker who touches `deploy/service` waits for it by hand · **Decided by:** orchestrator
+
+### 2026-12-17 05:15 — step 11 started
+- **Executor:** session, the card proposed on an automated turn and started on a turn of the owner · **Worker:** local_52fdcfbd-ba61-439e-8b9c-591bf86b8e51 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Scope:** #329 reviewed, its checks green, merged; cold start
+- **Usage before:** 5-hour 55% (resets 2026-12-17T04:20:00Z) · weekly 84% (resets 2026-12-22T07:00:00Z), as read at 04:07
+- **Made by the owner meanwhile:** the Neon project of production, Frankfurt, PostgreSQL 17, empty; both connections answer. The retry for Ampere runs on the owner's machine
+
+### 2026-12-17 05:26 — decision D3: the owner's confirmations of the first deployment, given ahead
+- **Choice:** "Approve all six", for this first deployment only; anything that differs comes back to the owner · **Decided by:** owner
+- **What they cover:** (1) the production user pool, when the plan says 12 to add, 0 to change, 0 to destroy, with Google off; (2) one key of the photos' bucket for its own user; (3) `prepare.sh` on the new server alone, with a deployment key that can only deploy, roll back and read the status; (4) the service's generated keys and its new secrets in the GitHub environment `production`, nothing deleted, the secrets of `packages/bot` as they are; (5) `release/0.2.0` admitted to that environment, taken out again when `0.2.0` is in `main`; (6) the first deployment, after the review's fixes, green checks and the cut of `0.2.0-dev.4`, into the empty database, with the waiting list on, `packages/bot` untouched
+- **Done since, 05:26:** the bucket's key, the first and only one; the pair of the secrets (id `2026-12`, tried by a round trip), the key of the sessions and the site's address, all in the owner's git-ignored file. Not done: the pool, which waits for the owner's sign-in to AWS
+
+### 2026-12-17 06:08 — step 11 ended: partial
+- **Report:** #329 merged, all 20 checks green, both `service deployment` jobs among them; the Opus review's findings fixed, and the health check that Podman cut at its first space. 16.2 and 16.3 stay 🟡 until the first deployment
+- **Done by the orchestrator under the owner's confirmations:** the pool of production (12 added, 0 changed, 0 destroyed; no changes after); `prepare.sh` on the server; the deployment's key, refused everything but its three commands; 14 values of the service and 4 of its server in the environment `production`, the bot's 9 secrets and its variables as they were; `release/0.2.0` admitted
+- **Found:** bots on the internet hold the unauthenticated places of the server's SSH (`MaxStartups` 10:30:100, 120 seconds to sign in, about 240 such connections in an hour), so it turns some connections away, the deployment's too. Nothing but the owner's key was ever accepted. A run that fails so has done nothing and is started again; the lasting fix, stricter limits for who has not signed in, is a change of the server's settings beyond what was confirmed and waits for the owner
+- **Usage after:** 5-hour 72% (resets 2026-12-17T04:20:00Z) · weekly 86% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 06:08 — step 12 started
+- **Executor:** session, the worker of step 11 continued, its context 17% and its cache warm · **Worker:** local_52fdcfbd-ba61-439e-8b9c-591bf86b8e51 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%
+- **Before step 11 is closed:** the first deployment runs from `release/0.2.0`, so the cut comes first (D1)
+
+### 2026-12-17 07:01 — step 12 ended: done
+- **Report:** `release/0.2.0` took `develop` in at f852ba3a with no conflict; the version `0.2.0-dev.4` and its migration note at 9bce2b08; #235 updated and left open, its 20 checks green, `service deployment (arm64)` once rerun after a clash of port 443 on the runner; `deploy` and `.github` the same as on `develop`
+- **Usage after:** 5-hour 10% (resets 2026-12-17T09:20:00Z) · weekly 88% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 07:01 — decision D1: the cut of `0.2.0-dev.4`
+- **Note reviewed:** read in full after the report had named its content; it matches #319 to #329: the servers as code, HTTPS, the deployment with its rollback, the new settings of the service, no migration of the store, `packages/bot` unchanged, the gaps named; no TODO · **Checks seen:** #235 at 9bce2b08, 20 green
+- **Choice:** the tag `0.2.0-dev.4` (annotated, no `v`) at 9bce2b08; #235 stays open · **Decided by:** orchestrator
+- **Not done yet:** the tag is made here but not pushed: the pre-push gate waits on Docker Desktop, which hangs half shut down; it is pushed once Docker answers
+
+### 2026-12-17 07:01 — decision D0: the first deployment, run three times
+- **Run:** `Deploy` by hand on `release/0.2.0` at 9bce2b08, under the owner's confirmation (6). Attempt 1: the registry answered "unknown blob" to a push of the `amd64` images while the `arm64` job pushed the same layers; attempt 2: the server's SSH refused the connection (the bots of the internet, step 11's entry); attempt 3, only the server's step again: done. Nothing ran on the server before the third
+- **Seen from outside:** `/api/ready` answers `{"status":"ok"}` over HTTPS; a certificate of Let's Encrypt until 2027-03-17; HTTP and `www` sent to HTTPS; the five services up on the server (caddy, web, api, redis, runner); the ports of the API, the web app, Redis and the database closed from outside. `packages/bot` untouched (its job skipped)
+- **Not done yet:** the owner's sign-up, with its code by email, then `service.sh account admit`; the photo through the real bucket. 16.2 and 16.3 stay 🟡 until both
+
+### 2026-12-17 07:01 — stop: usage
+- **Digest:** done: steps 10, 11 and 12; production's servers, its pool, its database, the deployment of `0.2.0-dev.4` on `quaerentor.duckdns.org`. Decided alone: the cut (D1); the release branch admitted until `0.2.0` (D2); the deployment's check required with 16.4 (D2). Weekly 88%; step 13 (13.1, Opus, 5 SP) does not fit under 90%
+- **For the owner:** sign up on the site; the three limits of the server's SSH (asked, not answered); quit the hanging Docker Desktop so that the tag can be pushed; back up `deploy/service/.env.production`
+- **Next step:** after the reset of 2026-12-22T07:00:00Z: the tag pushed, 16.2 and 16.3 closed, then step 13 (`p13.txt`); the app starts a session only on a turn of the owner
+
+### 2026-12-17 11:34 — decision D3: the limits of SSH on production's server
+- **Choice:** `LoginGraceTime 20`, `PerSourceMaxStartups 3`, `MaxStartups 100:30:300`, on the server by hand and in `prepare.sh` by [I-63](../issues/I-63.md) · **Decided by:** owner ("Approve the SSH limits")
+- **Done:** the file checked by `sshd -t` and SSH reloaded over a connection held open; 10 of 10 connections of the owner's key and 5 of 5 of the deployment's got in after it, while the bots' connections were still closed (21 in 3 minutes)
+
+### 2026-12-17 12:25 — running
+- **Session:** the same orchestrator, seamless · **Steps:** 13 and on · **Usage:** 5-hour 10% (resets 2026-12-17T09:20:00Z) · weekly 88% (resets 2026-12-22T07:00:00Z); orchestrator context 36%
+- **The owner lifted the stop at 90% of the week:** "continue flow 2 now. Do not wait for week reset". The orchestrator stops before 100%, at about 97%, with the work pushed and logged; the gate's STOP for step 13 is passed over by that word
+
+### 2026-12-17 12:25 — step 13 started
+- **Executor:** session · **Worker:** local_bf1ae366-d8be-4323-b8cd-acfc64dc4391 · **Account:** account 1 · **Model:** Opus 5.5 at high effort · **Permissions:** auto · **Estimate:** 5 SP, 3%; cold start; a fresh worker
+- **Usage before:** 5-hour 10% (resets 2026-12-17T09:20:00Z) · weekly 88% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 12:37 — decision D0: the tag `0.2.0-dev.4` pushed
+- **Why:** Docker Desktop answers again, restarted by the worker that had started it; the pre-push gate passed, and the tag is on the host at 9bce2b08. Step 12 is ✅; step 11 stays 🟡 until the owner's sign-up and the photo
