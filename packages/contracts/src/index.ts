@@ -138,6 +138,18 @@ export {
   type UserCursor,
   type UserSearch
 } from './admin/users.js'
+export {
+  ADMIN_WAITING_PAGE_SIZE,
+  LARGEST_USER_CAP,
+  signUpSettingsSchema,
+  signUpSwitchesSchema,
+  waitingListSchema,
+  waitingPersonSchema,
+  type SignUpSettings,
+  type SignUpSwitches,
+  type WaitingList,
+  type WaitingPerson
+} from './admin/signup.js'
 export { fixedItemSchema, type FixedItem } from './bots/fixed-item-schema.js'
 export {
   FIXED_ITEM_TEST_PROBLEM,
