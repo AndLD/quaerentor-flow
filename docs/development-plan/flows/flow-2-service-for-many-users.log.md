@@ -956,3 +956,22 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Decisions:** in this log; nothing open for the owner
 - **Next step:** a new orchestrator reads the flow file and this log's tail; it builds the briefs from `harness flow prompt 2 <step>` and the notes of "How the steps run since step 8d" (the temporary briefs of the scratchpad are not needed). First a fresh worker finishes 13.3 on `feature/13.3-admin-users` by its log; then I-65 with 13c, the cut of `0.2.0-dev.5` and its deployment (`gh workflow run deploy.yml --ref release/0.2.0`), the owner's super-admin by `service.sh account first-super-admin`, the acceptance, `0.2.0`
 - **Waiting for:** the reset of the weekly window, 2026-12-22T07:00:00Z
+
+### 2026-12-17 18:14 — running
+- **Session:** a new orchestrator on account 2, seamless · **Steps:** 13b, then 13c and on · **Usage:** 5-hour 1% (resets 2026-12-17T21:10:00Z) · weekly 0% (resets 2026-12-20T21:00:00Z); orchestrator context 8%
+- **The owner's word:** "Continue flow 2"; account 2's windows are fresh, so the wait for account 1's weekly reset does not bind this session
+
+### 2026-12-17 18:14 — step 13b started
+- **Executor:** session · **Worker:** local_11a02844-5402-4809-abd1-922e04f5b963 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 7 SP, 1.8%; cold start; a fresh worker, the third of 13b, for 13.3 only (#336 by `13.3.log.md`), with an Opus review before its merge
+- **Usage before:** 5-hour 1% (resets 2026-12-17T21:10:00Z) · weekly 0% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-17 19:02 — step 13b ended: done
+- **Report:** 13.3 built on `feature/13.3-admin-users` (#336, merged with its 20 checks green): the admin-users module (search, a user's page with bots, usage and limits, block and unblock, limits by override), the pages in both languages, unit, integration and e2e tests; an Opus review found six, three fixed (search paging, a role granted during a block, a second block ending sessions), three low ones in `13.3.log.md`. The worker stopped at 309,000 tokens of context, at the hand-over the orchestrator reminded it of; `admin-area.spec.ts` was not run alone after the last phone-width fix, so CI is its proof
+- **Usage after:** 5-hour 28% (resets 2026-12-17T21:10:00Z) · weekly 4% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +27% against 12.6%, weekly +4% against 1.8%, over twice the estimate for 13.3 alone (the orchestrator's use is in it): logged and gone on, as the owner asked on 2026-12-16; worker context 31%
+
+### 2026-12-17 19:02 — decision D1: the worker's choices in 13.3
+- **Choice:** the list of users by `POST /admin/users/search` with a body (no email in an address or a log, as `findAdmin`); `PAUSE_REASON.Blocked`, `user_is_admin` and `user_not_active` added to the contracts, which changes no meaning; a user on the waiting list cannot be blocked, as one who holds a role · **Decided by:** orchestrator, agreeing with the worker
+
+### 2026-12-17 19:02 — decision D2: the worker's two follow-ups
+- **Own pick (the recommendations were already seen in the app's note):** a blocked user's queued run may still publish once, a gap of the block itself: an issue first in step 13c, beside 13.4, which controls the bots; the Google sign-in of a blocked user has no notice yet, and production has no Google button until I-65: an issue of the queue, not in this flow. I-65 joins 13c, as the handoff of 15:10 said. Step 13c: 14 SP, 3.5% · **Decided by:** orchestrator (review later)
+- **Filed:** [I-66](../issues/I-66.md), [I-67](../issues/I-67.md)
