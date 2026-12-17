@@ -191,6 +191,27 @@ describe("the repository of the runs and the start's transaction", () => {
     expect(await runs.find('00000000-0000-4000-8000-0000000000ff')).toBeNull()
   })
 
+  it("ends a queued run skipped with its reason, and knows whether the run's user is blocked (I-66)", async () => {
+    const started = await startRun(BOT, start)
+    if (!('run' in started) || started.run === undefined) throw new Error('not started')
+
+    expect(await runs.isBlocked(ANN)).toBe(false)
+    await database.user.update({ where: { id: ANN }, data: { access: 'blocked' } })
+    expect(await runs.isBlocked(ANN)).toBe(true)
+    await database.user.update({ where: { id: ANN }, data: { access: 'active' } })
+
+    const skipped = await runs.move(started.run.id, {
+      from: [RUN_STATE.Queued],
+      to: RUN_STATE.Skipped,
+      stage: STAGE.Search,
+      record: started.run.stages[STAGE.Search],
+      at: start,
+      skipReason: 'paused'
+    })
+
+    expect(skipped).toMatchObject({ state: 'skipped', skipReason: 'paused' })
+  })
+
   it('reads back what judging a candidate added to it, and nothing for one with no judgement', async () => {
     const started = await startRun(BOT, start)
     const runId = 'run' in started ? (started.run?.id ?? '') : ''
