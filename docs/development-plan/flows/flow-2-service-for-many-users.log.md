@@ -883,3 +883,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-17 11:34 — decision D3: the limits of SSH on production's server
 - **Choice:** `LoginGraceTime 20`, `PerSourceMaxStartups 3`, `MaxStartups 100:30:300`, on the server by hand and in `prepare.sh` by [I-63](../issues/I-63.md) · **Decided by:** owner ("Approve the SSH limits")
 - **Done:** the file checked by `sshd -t` and SSH reloaded over a connection held open; 10 of 10 connections of the owner's key and 5 of 5 of the deployment's got in after it, while the bots' connections were still closed (21 in 3 minutes)
+
+### 2026-12-17 12:25 — running
+- **Session:** the same orchestrator, seamless · **Steps:** 13 and on · **Usage:** 5-hour 10% (resets 2026-12-17T09:20:00Z) · weekly 88% (resets 2026-12-22T07:00:00Z); orchestrator context 36%
+- **The owner lifted the stop at 90% of the week:** "continue flow 2 now. Do not wait for week reset". The orchestrator stops before 100%, at about 97%, with the work pushed and logged; the gate's STOP for step 13 is passed over by that word
+
+### 2026-12-17 12:25 — step 13 started
+- **Executor:** session · **Worker:** local_bf1ae366-d8be-4323-b8cd-acfc64dc4391 · **Account:** account 1 · **Model:** Opus 5.5 at high effort · **Permissions:** auto · **Estimate:** 5 SP, 3%; cold start; a fresh worker
+- **Usage before:** 5-hour 10% (resets 2026-12-17T09:20:00Z) · weekly 88% (resets 2026-12-22T07:00:00Z)
