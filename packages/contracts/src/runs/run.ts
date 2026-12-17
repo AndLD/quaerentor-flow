@@ -117,11 +117,13 @@ export type RunList = z.infer<typeof runListSchema>
 export const runJobSchema = z.object({ botId: z.uuid(), trigger: z.enum(RUN_TRIGGER) })
 export type RunJob = z.infer<typeof runJobSchema>
 
-/** What a job of the publishing queue does with a run's posts: publish them (the stage), send again what did not go out, or take them down. */
+/** What a job of the publishing queue does with a run's posts: publish them (the stage), send again what did not go out, take them down, or clear the run. */
 export const PUBLISHING_ACTION = {
   Publish: 'publish',
   Resend: 'resend',
   TakeDown: 'take-down',
+  /** An admin's clearing of the run: its messages come down, then the run and all it left are deleted. */
+  Clear: 'clear',
   /** The service's own sending of the rest of a post that reached a channel only in part, some minutes after the run sent it. */
   SendRest: 'send-rest'
 } as const
@@ -132,7 +134,9 @@ export const stageJobSchema = z.object({
   runId: z.uuid(),
   action: z.enum(PUBLISHING_ACTION).optional(),
   /** Which of the later sendings of the rest the job is, from 0. */
-  later: z.int().nonnegative().optional()
+  later: z.int().nonnegative().optional(),
+  /** The admin who cleared the run, for the log's line of it. */
+  clearedBy: z.uuid().optional()
 })
 export type StageJob = z.infer<typeof stageJobSchema>
 

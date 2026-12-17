@@ -9,8 +9,10 @@ import { WRITINGS, type Writings, WritingModule, WritingPostsModule } from '../w
 import { POST_PREVIEWS, PostPreviews } from './application/post-previews.js'
 import { PUBLICATIONS, Publications } from './application/publications.js'
 import { PUBLISHING_STAGE, PublishingStage } from './application/publishing-stage.js'
+import { RUN_ERASER, type RunEraser } from './application/run-eraser.js'
 import { RUN_REPORTS, RunReports } from './application/run-reports.js'
 import { PrismaDeliveryRepository } from './infrastructure/prisma-delivery-repository.js'
+import { PrismaRunEraser } from './infrastructure/prisma-run-eraser.js'
 import { TelegramPublisher } from './infrastructure/telegram-publisher.js'
 import { PostPreviewsController } from './interfaces/post-previews.controller.js'
 import { PublicationsController } from './interfaces/publications.controller.js'
@@ -33,9 +35,14 @@ import { RunReportsController } from './interfaces/run-reports.controller.js'
       useFactory: (runs: Runs, bots: Bots, writings: Writings, database: Database) =>
         new RunReports(runs, bots, writings, new PrismaDeliveryRepository(database)),
       inject: [RUNS, BOTS, WRITINGS, DATABASE]
+    },
+    {
+      provide: RUN_ERASER,
+      useFactory: (database: Database): RunEraser => new PrismaRunEraser(database),
+      inject: [DATABASE]
     }
   ],
-  exports: [PUBLICATIONS]
+  exports: [PUBLICATIONS, RUN_REPORTS, RUN_ERASER]
 })
 export class PublishingModule {}
 
@@ -66,7 +73,8 @@ export class PublishingModule {}
           new TelegramPublisher(telegram, telegramTimeoutMs),
           queue,
           clock,
-          log
+          log,
+          new PrismaRunEraser(database)
         ),
       inject: [
         RUNS,

@@ -13,7 +13,7 @@ product specification's answer to Q19 and the permissions its answer to Q20. Whe
 | [13.1](./13.1.md) | Add role-based access to the API by record 0005: the static catalog of permissions, roles made from it at run time, roles given to admins, a guard per endpoint, and the first super-admin | C3 | 5 | ✅ |
 | [13.2](./13.2.md) | Build the shell of the admin area: its sign-in by record 0005, the navigation shown by permissions, and the pages of roles and admins | C2 | 3 | ✅ |
 | [13.3](./13.3.md) | Manage the users: the list with search, a user's page with their bots and usage, block and unblock, and raise their limits | C2 | 3 | ✅ |
-| [13.4](./13.4.md) | See and control every bot and run: pause, resume and run any bot, the runs with their breakdown and stages, and clear a run | C2 | 5 | ⬜ |
+| [13.4](./13.4.md) | See and control every bot and run: pause, resume and run any bot, the runs with their breakdown and stages, and clear a run | C2 | 5 | ✅ |
 | [13.5](./13.5.md) | See and control every post: the recent posts of all bots, the take-down, the resend, and the statistics per channel and period | C2 | 3 | ⬜ |
 | [13.6](./13.6.md) | Administer the search: the sources switched on and off, the outlets the runs find, and the feeds listed, searched, added and removed | C2 | 5 | ⬜ |
 | [13.7](./13.7.md) | Build the dashboard: the health of every service, the runs of today and their failures, the queues and their dead letters, and the use of the free tiers | C2 | 3 | ⬜ |

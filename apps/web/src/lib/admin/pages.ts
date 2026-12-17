@@ -12,7 +12,8 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
   { path: '', label: 'overview', permissions: [] },
   { path: '/roles', label: 'roles', permissions: [PERMISSION.RolesManage, PERMISSION.AdminsManage] },
   { path: '/admins', label: 'admins', permissions: [PERMISSION.AdminsManage] },
-  { path: '/users', label: 'users', permissions: [PERMISSION.UsersView] }
+  { path: '/users', label: 'users', permissions: [PERMISSION.UsersView] },
+  { path: '/bots', label: 'bots', permissions: [PERMISSION.BotsView] }
 ]
 
 /** Whether an admin who holds these permissions may open a page. */
