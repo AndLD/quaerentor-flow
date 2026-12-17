@@ -108,7 +108,10 @@ describe('the operator command', () => {
       const told = await runOperatorCommand(
         command,
         withAccess(() =>
-          Promise.resolve({ ok: true, value: { id: 'u1', email: 'a@example.com', name: null, authenticator: false, roles: [] } })
+          Promise.resolve({
+            ok: true,
+            value: { id: 'u1', email: 'a@example.com', name: null, authenticator: false, roles: [] }
+          })
         )
       )
 
