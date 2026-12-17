@@ -1,0 +1,9 @@
+# The sites of the edge on a server (record 0006): HTTPS on the domain, which is a setting (SITE_DOMAIN), its `www` sent to it, and HTTP sent to
+# HTTPS. Caddy asks for the certificates by HTTP-01, renews them by itself and keeps them in its volume.
+{$SITE_DOMAIN} {
+	import routes
+}
+
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}

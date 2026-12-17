@@ -1,0 +1,9 @@
+# The same edge for a try of the certificates (CERTIFICATE_TRIAL=on): Let's Encrypt's staging authority, which spends no limit of the production
+# one and which no browser trusts, renewing at once and again at every check. The two settings are only here, so production never renews so.
+{
+	acme_ca https://acme-staging-v02.api.letsencrypt.org/directory
+	renewal_window_ratio 0.999999
+}
+
+import routes.caddy
+import sites.caddy

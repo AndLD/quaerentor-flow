@@ -101,6 +101,14 @@ async function ready() {
 }
 
 describe('the edge of a server', () => {
+  it('keeps the forced renewal to the trial, which asks the staging authority only', () => {
+    const [server, trial] = ['./Caddyfile.server', './Caddyfile.trial'].map((name) => readFileSync(here(name), 'utf8'))
+
+    assert.doesNotMatch(server, /staging|renewal_window_ratio/)
+    assert.match(trial, /acme_ca https:\/\/acme-staging-v02/)
+    assert.match(trial, /renewal_window_ratio/)
+  })
+
   before(async () => {
     docker('network', 'create', names.network)
     docker(
@@ -134,6 +142,8 @@ describe('the edge of a server', () => {
       `${here('./Caddyfile.server')}:/etc/caddy/Caddyfile:ro`,
       '-v',
       `${here('./routes.caddy')}:/etc/caddy/routes.caddy:ro`,
+      '-v',
+      `${here('./sites.caddy')}:/etc/caddy/sites.caddy:ro`,
       '-e',
       'SITE_DOMAIN=localhost',
       CADDY
@@ -184,7 +194,7 @@ describe('the edge of a server', () => {
     assert.deepEqual(data, frame)
   })
 
-  it('offers HTTP/3', async () => {
+  it('advertises HTTP/3', async () => {
     assert.match((await secure('/')).headers['alt-svc'], /h3=/)
   })
 })

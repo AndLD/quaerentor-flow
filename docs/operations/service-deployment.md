@@ -11,9 +11,9 @@ The website's address is **one setting**, `SITE_DOMAIN` (the variable of the Git
 lead to the server. Caddy ([`deploy/service/Caddyfile.server`](../../deploy/service/Caddyfile.server)) serves HTTPS on it, sends `www.` and HTTP to it, asks Let's Encrypt for both certificates by HTTP-01, renews
 them by itself and keeps them in a volume that outlives a new deployment. The API is under `/api`, a WebSocket passes through it, and the web app has everything else. HSTS waits for the final domain.
 
-**A first try** spends none of the limits of Let's Encrypt: set the variable `ACME_CA` to `https://acme-staging-v02.api.letsencrypt.org/directory` before the first deployment. A browser then warns of the certificate; that is
-what is expected. **To try a renewal** on it, set `CERT_RENEWAL_RATIO` to `0.999999` and deploy again: Caddy renews both certificates at once, and its log says `certificate renewed successfully`. Then delete both
-variables and deploy once more: Caddy asks the production authority.
+**A first try** spends none of the limits of Let's Encrypt: set the variable `CERTIFICATE_TRIAL` to `on` before the first deployment. Caddy then asks Let's Encrypt's staging authority
+([`Caddyfile.trial`](../../deploy/service/Caddyfile.trial)), a browser warns of the certificate, and **the renewal is tried at once**: its log says `certificate renewed successfully` for both names, and again every few
+minutes, which the staging authority allows. Then delete the variable and deploy once more: Caddy asks the production authority.
 
 **The check from outside**, from your machine, with your domain for `<domain>`:
 
