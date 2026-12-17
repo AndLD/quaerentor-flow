@@ -152,6 +152,35 @@ describe('the first sign-in of a new person', () => {
 
     await expect(sessions.signIn('ann@example.com', 'p', undefined)).rejects.toMatchObject({ reason: 'sign_up_closed' })
   })
+
+  it('opens no session for an account an admin blocked, and ends the tokens of the sign-in (task 13.3)', async () => {
+    const revoked: string[] = []
+    const sessions = new Sessions(
+      {
+        provider: {
+          signIn: () =>
+            Promise.resolve({
+              tokens: { accessToken: 'a', refreshToken: 'r' },
+              person: { subject: 's', email: 'ann@example.com', language: null }
+            }),
+          revoke: (token: string) => Promise.resolve(void revoked.push(token))
+        } as unknown as IdentityProvider,
+        verifier: {} as AccessTokenVerifier,
+        cipher: { encrypt: (value: string) => value, decrypt: (value: string) => value }
+      },
+      {
+        ensure: () => Promise.resolve({ ...ann, access: 'blocked' }),
+        recordAuthenticator: () => Promise.resolve()
+      } as unknown as UserRepository,
+      {} as SessionRepository,
+      clock
+    )
+
+    await expect(sessions.signIn('ann@example.com', 'p', undefined)).rejects.toMatchObject({
+      reason: 'account_blocked'
+    })
+    expect(revoked).toEqual(['r'])
+  })
 })
 
 describe('the guard of a waiting account', () => {
@@ -186,6 +215,17 @@ describe('the guard of a waiting account', () => {
       response: { code: 'awaiting_approval' }
     })
     await expect(guardOf({ ...ann, access: 'active' }).canActivate(contextOf(handler('other')))).resolves.toBe(true)
+  })
+
+  it('refuses a blocked account every route, its own record too, with account_blocked (task 13.3)', async () => {
+    const blocked: User = { ...ann, access: 'blocked' }
+    for (const name of ['own', 'other'] as const) {
+      const handler = Object.getOwnPropertyDescriptor(Routes.prototype, name)?.value as () => void
+      await expect(guardOf(blocked).canActivate(contextOf(handler))).rejects.toMatchObject({
+        status: 403,
+        response: { code: 'account_blocked' }
+      })
+    }
   })
 })
 

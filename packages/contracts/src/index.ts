@@ -117,6 +117,27 @@ export {
   type PostPreviewRequest
 } from './bots/post-preview.js'
 export { limitsSchema, usageSchema, type Limits, type Usage } from './plans/limits.js'
+export {
+  ADMIN_USERS_PAGE_SIZE,
+  adminUserBotSchema,
+  adminUserDetailSchema,
+  adminUserLimitsSchema,
+  adminUserListSchema,
+  adminUserSchema,
+  limitOverrideSchema,
+  LONGEST_USER_SEARCH,
+  USER_ACCESS_STATE,
+  userCursorSchema,
+  userSearchSchema,
+  type AdminUser,
+  type AdminUserBot,
+  type AdminUserDetail,
+  type AdminUserLimits,
+  type AdminUserList,
+  type LimitOverride,
+  type UserCursor,
+  type UserSearch
+} from './admin/users.js'
 export { fixedItemSchema, type FixedItem } from './bots/fixed-item-schema.js'
 export {
   FIXED_ITEM_TEST_PROBLEM,

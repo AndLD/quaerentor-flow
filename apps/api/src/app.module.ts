@@ -2,6 +2,7 @@ import { type DynamicModule, Module } from '@nestjs/common'
 import { AccountDataModule } from '@quaerentor/modules/account-data'
 import { AccountsModule, FILE_STORAGE, IDENTITY } from '@quaerentor/modules/accounts'
 import { AccessModule } from '@quaerentor/modules/access'
+import { AdminUsersModule } from '@quaerentor/modules/admin-users'
 import { BotsModule } from '@quaerentor/modules/bots'
 import { FixedItemEditorModule } from '@quaerentor/modules/writing'
 import { RunsModule } from '@quaerentor/modules/runs'
@@ -32,6 +33,7 @@ import type { ApiServices } from './services.js'
     AccountsModule,
     AccountDataModule,
     AccessModule,
+    AdminUsersModule,
     BotsModule,
     FixedItemEditorModule,
     RunsModule,

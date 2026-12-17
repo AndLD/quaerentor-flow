@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { SecretRefused, type Clock, type SecretCipher, type SecretPlace } from '@quaerentor/kernel'
 import { deviceName, isFreshSignIn, isLastUseStale, sessionEnd } from '../domain/session.js'
-import type { User } from '../domain/user.js'
+import { USER_ACCESS, type User } from '../domain/user.js'
 import type { AccessTokenVerifier } from './access-token-verifier.js'
 import type { AccessTokens, EndedSessions, SessionEnding } from './access-tokens.js'
 import type { AccountIdentities } from './account-identities.js'
@@ -132,6 +132,11 @@ export class Sessions implements AccessTokens, SessionEnding {
     const now = this.clock.now()
     const user = await this.users.ensure(person, now)
     if (user === null) throw new IdentityRefused(IDENTITY_REFUSAL.SignUpClosed)
+    if (user.access === USER_ACCESS.Blocked) {
+      // The tokens go no further than here, and no one else has them
+      await this.identity.provider.revoke(tokens.refreshToken).catch(() => undefined)
+      throw new IdentityRefused(IDENTITY_REFUSAL.AccountBlocked)
+    }
     if (signedInWith === SIGN_IN_WITH.Google && user.googleOff) {
       // The refusal holds even when the provider does not answer: the tokens go no further than here, and no one else has them
       await this.identity.provider.revoke(tokens.refreshToken).catch(() => undefined)

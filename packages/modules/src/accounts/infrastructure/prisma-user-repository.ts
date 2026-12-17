@@ -16,7 +16,7 @@ type UserRow = Omit<User, 'access' | 'eraseAt'> & {
 }
 
 const accessOf = (access: string): UserAccess =>
-  access === USER_ACCESS.Waiting ? USER_ACCESS.Waiting : USER_ACCESS.Active
+  access === USER_ACCESS.Waiting || access === USER_ACCESS.Blocked ? access : USER_ACCESS.Active
 
 /** A row of the users as the domain's user: the provider's id stays in the store. */
 export const userOfRow = ({

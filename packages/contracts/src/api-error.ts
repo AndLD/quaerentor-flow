@@ -28,6 +28,12 @@ export const API_ERROR_CODE = {
   AwaitingApproval: 'awaiting_approval',
   /** The account is being deleted: it has only its page of the deletion, the export and the way to keep it (task 12.18). */
   AccountDeleting: 'account_deleting',
+  /** An admin blocked the account: its sessions ended, and its sign-in is refused until an admin unblocks it (task 13.3). */
+  AccountBlocked: 'account_blocked',
+  /** The user holds a role of the admin area, so no one blocks them: their roles are taken first (task 13.3). */
+  UserIsAdmin: 'user_is_admin',
+  /** The user waits on the waiting list, so there is nothing to block: the waiting list is theirs to approve (task 13.3). */
+  UserNotActive: 'user_not_active',
   /** A password that the identity provider's policy refuses. */
   PasswordRefused: 'password_refused',
   /** A wrong or an expired code of a confirmation or of a reset; which one is never told. */

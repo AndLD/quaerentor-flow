@@ -75,7 +75,7 @@ beforeEach(() => {
 
 describe('the shell of the admin area', () => {
   it('shows the pages of the permissions an admin holds, and of every role they hold', async () => {
-    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    mockAccess.mockResolvedValue(access([PERMISSION.DashboardView]))
     const { unmount } = renderIn('en', await AdminLayout({ children: 'inside', params: params('en') }))
     expect(links()).toEqual(['Overview'])
     expect(screen.getByRole('main')).toHaveTextContent('inside')
@@ -83,13 +83,13 @@ describe('the shell of the admin area', () => {
     unmount()
 
     // Two roles: the pages of both
-    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.RolesManage, PERMISSION.AdminsManage]))
+    mockAccess.mockResolvedValue(access([PERMISSION.DashboardView, PERMISSION.RolesManage, PERMISSION.AdminsManage]))
     const second = renderIn('uk', await AdminLayout({ children: 'inside', params: params('uk') }))
     expect(links()).toEqual(['Огляд', 'Ролі', 'Адміни'])
     second.unmount()
 
     // One of them taken: only its pages go
-    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.RolesManage]))
+    mockAccess.mockResolvedValue(access([PERMISSION.DashboardView, PERMISSION.RolesManage]))
     renderIn('en', await AdminLayout({ children: 'inside', params: params('en') }))
     expect(links()).toEqual(['Overview', 'Roles'])
   })

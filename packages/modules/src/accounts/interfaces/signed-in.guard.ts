@@ -48,6 +48,9 @@ export class SignedIn implements CanActivate {
       context.getHandler(),
       context.getClass()
     ])
+    if (user.access === USER_ACCESS.Blocked) {
+      throw new ForbiddenException({ code: API_ERROR_CODE.AccountBlocked, message: 'An admin blocked the account' })
+    }
     if (user.access === USER_ACCESS.Waiting && allowed !== true) {
       throw new ForbiddenException({
         code: API_ERROR_CODE.AwaitingApproval,

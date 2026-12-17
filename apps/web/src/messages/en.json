@@ -44,6 +44,7 @@
     "empty": "The state of the service will appear here.",
     "roles": "Roles",
     "admins": "Admins",
+    "users": "Users",
     "closed": {
       "title": "The admin area is closed",
       "noAuthenticator": "Your account has no authenticator app. Turn one on in the security settings, then sign in again with your password and its code.",
@@ -58,7 +59,70 @@
     "adminsPage": {
       "title": "Admins",
       "lead": "An admin is a user who signed up and holds a role. Find a user by their email to give or take roles. The first super-admin is made on the server, not here."
+    },
+    "usersPage": {
+      "title": "Users",
+      "lead": "Everyone who signed up, the newest first. Search by email, name or id, and open a user to see their bots and usage, block them or raise their limits."
     }
+  },
+  "AdminUsers": {
+    "search": "Search",
+    "searchLabel": "Email, name or id",
+    "searching": "Searching…",
+    "none": "No user matches the search.",
+    "noEmail": "No email yet",
+    "more": "Show more",
+    "loading": "Loading…",
+    "back": "All users",
+    "open": "Open",
+    "openUser": "Open {name}",
+    "plan": "Plan {plan}",
+    "registered": "Signed up {date}",
+    "admin": "Holds a role of the admin area",
+    "access": {
+      "active": "Active",
+      "waiting": "On the waiting list",
+      "blocked": "Blocked"
+    },
+    "bots": "Bots",
+    "noBots": "No bots.",
+    "botState": {
+      "active": "Active",
+      "paused": "Paused"
+    },
+    "pausedBy": {
+      "user": "paused by the user",
+      "failures": "paused after its runs kept failing",
+      "blocked": "paused by the block"
+    },
+    "usage": "Usage",
+    "botsUsed": "Bots: {used} of {limit}",
+    "runsUsed": "Runs in the last 24 hours: {used} of {limit}",
+    "blockTitle": "Access",
+    "blockLead": "A blocked user is signed out everywhere, is refused at every request and at the sign-in, and their active bots are paused. Unblocking lets them in; their bots stay paused for them to resume.",
+    "blockedNote": "This user is blocked.",
+    "adminNote": "This user holds a role of the admin area, so they are not blocked. Take their roles first, on the admins page.",
+    "waitingNote": "This user waits on the waiting list: there is nothing to block.",
+    "block": "Block",
+    "blockNow": "Block {name} now",
+    "confirmBlock": "Block {name}? They are signed out at once.",
+    "unblock": "Unblock",
+    "cancel": "Cancel",
+    "working": "Working…",
+    "limitsTitle": "Limits",
+    "limitsLead": "Raise a limit above the plan's for this user. Leave a field empty for the plan's own; a number below the plan's changes nothing.",
+    "limit": {
+      "bots": "Number of bots",
+      "topicsPerBot": "Topics in a bot",
+      "runsPer24Hours": "Runs in 24 hours",
+      "fixedItemsPerBot": "Fixed items in a bot",
+      "retentionDays": "Retention, days"
+    },
+    "limitHint": "The limit now: {value}",
+    "limitError": "Enter a whole number from 0 to 1,000,000, or leave it empty.",
+    "saveLimits": "Save the limits",
+    "saving": "Saving…",
+    "limitsSaved": "The limits are saved."
   },
   "AdminRoles": {
     "holders": "{count, plural, =0 {Nobody holds it} one {# holder} other {# holders}}",
@@ -167,6 +231,9 @@
     "googleConfirmationNeeded": "The confirmation with Google is too old. Confirm again.",
     "lastSignInMethod": "This is the only way into your account, so it stays on.",
     "accountDeleting": "This account is being deleted. Keep it to use the service again.",
+    "accountBlocked": "This account is blocked. Write to the service's admins if you think it is a mistake.",
+    "userIsAdmin": "This user holds a role of the admin area. Take their roles first, then block them.",
+    "userNotActive": "Only an active user is blocked.",
     "versionConflict": "This bot was changed meanwhile, in another tab or on another device. Reload the page and make your changes again.",
     "secretRefused": "This token or key was refused. Check that you copied it whole.",
     "channelNotFound": "Telegram does not show this channel to your bot. Check the address, and add the bot to the channel as an administrator.",
@@ -315,7 +382,8 @@
     },
     "pausedBy": {
       "user": "Paused by you",
-      "failures": "Paused after its scheduled runs kept failing"
+      "failures": "Paused after its scheduled runs kept failing",
+      "blocked": "Paused because your account was blocked"
     },
     "stateLabel": "State",
     "nextRun": "Next run",

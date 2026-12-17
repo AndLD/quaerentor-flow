@@ -1,0 +1,159 @@
+import { type Browser, expect, type Page, test } from '@playwright/test'
+import { type Account, type Language, signedInAccount } from './support/account'
+import { adminOf } from './support/admin'
+import { makeBot } from './support/bots'
+
+// The users of the admin area (task 13.3): the search and the page of a user, the block with its effect on the user's requests and bots, and a
+// raised limit that the user finds in their cabinet. The users of the shared store are many: each spec finds its own by the email.
+
+const TEXT = {
+  uk: {
+    searchLabel: 'Пошта, ім’я чи ідентифікатор',
+    search: 'Шукати',
+    none: 'Жоден користувач не підходить під пошук.',
+    block: 'Заблокувати',
+    blockNow: 'Заблокувати зараз',
+    blocked: 'Цього користувача заблоковано.',
+    unblock: 'Розблокувати',
+    pausedByBlock: 'призупинено блокуванням',
+    limitBots: 'Кількість ботів',
+    save: 'Зберегти ліміти',
+    saved: 'Ліміти збережено.',
+    limitError: 'Введіть ціле число від 0 до 1 000 000 або залиште порожнім.',
+    notFound: 'Сторінку не знайдено'
+  },
+  en: {
+    searchLabel: 'Email, name or id',
+    search: 'Search',
+    none: 'No user matches the search.',
+    block: 'Block',
+    blockNow: 'Block',
+    blocked: 'This user is blocked.',
+    unblock: 'Unblock',
+    pausedByBlock: 'paused by the block',
+    limitBots: 'Number of bots',
+    save: 'Save the limits',
+    saved: 'The limits are saved.',
+    limitError: 'Enter a whole number from 0 to 1,000,000, or leave it empty.',
+    notFound: 'Page not found'
+  }
+} as const satisfies Record<Language, object>
+
+const codeOf = async (response: { json: () => Promise<unknown> }): Promise<string> =>
+  ((await response.json()) as { code: string }).code
+
+/** A person with a bot, in a browser of their own. */
+async function personWithBot(browser: Browser, language: Language): Promise<{ page: Page; person: Account }> {
+  const page = await (await browser.newContext()).newPage()
+  const person = await signedInAccount(page, language)
+  await makeBot(page, language, 'Energy news')
+  return { page, person }
+}
+
+/** The admin's page of the user of an email, found by the search. */
+async function openUser(page: Page, language: Language, email: string): Promise<void> {
+  const text = TEXT[language]
+  await page.goto(`/${language}/admin/users`)
+  await page.getByLabel(text.searchLabel).fill(email)
+  await page.getByRole('button', { name: text.search }).click()
+  await expect(page.getByRole('heading', { level: 2, name: email })).toBeVisible()
+  await page.getByRole('link', { name: email }).click()
+  await expect(page.getByRole('heading', { level: 2, name: email })).toBeVisible()
+  await expect(page).toHaveURL(/\/admin\/users\/[0-9a-f-]{36}$/)
+}
+
+for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
+  const text = TEXT[language]
+
+  test.describe(`the users of the admin area in ${language}`, () => {
+    test('finds a user by their email, and tells when no one matches', async ({ browser, page }) => {
+      await adminOf(page, language, ['users.view'])
+      const { person } = await personWithBot(browser, language)
+
+      await openUser(page, language, person.email)
+      await expect(page.getByText('Energy news')).toBeVisible()
+
+      await page.goto(`/${language}/admin/users`)
+      await page.getByLabel(text.searchLabel).fill(`nobody-${person.email}`)
+      await page.getByRole('button', { name: text.search }).click()
+      await expect(page.getByText(text.none)).toBeVisible()
+      // A page of a user that is not there is not found, and a viewer has no button to block or to raise
+      await page.goto(`/${language}/admin/users/00000000-0000-4000-8000-00000000ffff`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.notFound)
+    })
+
+    test('blocks a user: their next request and sign-in are refused and their bot is paused, until it is undone', async ({
+      browser,
+      page
+    }) => {
+      await adminOf(page, language, ['users.view', 'users.manage'])
+      const { page: user, person } = await personWithBot(browser, language)
+      expect((await user.request.get('/api/bots')).status()).toBe(200)
+
+      await openUser(page, language, person.email)
+      await page.getByRole('button', { name: text.block, exact: true }).click()
+      await page.getByRole('button', { name: new RegExp(`${text.blockNow}.*${person.email}`) }).click()
+      await expect(page.getByText(text.blocked)).toBeVisible()
+      await expect(page.getByText(text.pausedByBlock)).toBeVisible()
+
+      // Refused at the next request, and at the sign-in
+      expect((await user.request.get('/api/bots')).status()).toBe(401)
+      const again = await user.request.post('/api/session', {
+        data: { email: person.email, password: person.password }
+      })
+      expect([again.status(), await codeOf(again)]).toEqual([403, 'account_blocked'])
+
+      await page.getByRole('button', { name: text.unblock }).click()
+      await expect(page.getByText(text.blocked)).toHaveCount(0)
+      const back = await user.request.post('/api/session', { data: { email: person.email, password: person.password } })
+      expect(back.status()).toBe(200)
+      // The bot stays paused for its user to resume
+      const bots = (await (await user.request.get('/api/bots')).json()) as {
+        bots: { state: string; pauseReason: string }[]
+      }
+      expect(bots.bots.map(({ state, pauseReason }) => [state, pauseReason])).toEqual([['paused', 'blocked']])
+      await user.context().close()
+    })
+
+    test('raises a limit for a user, which they find in their cabinet, and refuses what is not a number', async ({
+      browser,
+      page
+    }) => {
+      await adminOf(page, language, ['users.view', 'users.limits'])
+      const { page: user, person } = await personWithBot(browser, language)
+      const limits = async (): Promise<number> =>
+        ((await (await user.request.get('/api/account/limits')).json()) as { limits: { bots: number } }).limits.bots
+      expect(await limits()).toBe(1)
+
+      await openUser(page, language, person.email)
+      await page.getByLabel(text.limitBots, { exact: true }).fill('many')
+      await page.getByRole('button', { name: text.save }).click()
+      await expect(page.getByText(text.limitError)).toBeVisible()
+      expect(await limits()).toBe(1)
+
+      await page.getByLabel(text.limitBots, { exact: true }).fill('5')
+      await page.getByRole('button', { name: text.save }).click()
+      await expect(page.getByText(text.saved)).toBeVisible()
+      expect(await limits()).toBe(5)
+
+      await page.getByLabel(text.limitBots, { exact: true }).fill('')
+      await page.getByRole('button', { name: text.save }).click()
+      await expect(page.getByText(text.saved)).toBeVisible()
+      expect(await limits()).toBe(1)
+      await user.context().close()
+    })
+
+    test('shows a viewer no button to block and no limits, and refuses their endpoints', async ({ browser, page }) => {
+      await adminOf(page, language, ['users.view'])
+      const { page: user, person } = await personWithBot(browser, language)
+
+      await openUser(page, language, person.email)
+      await expect(page.getByRole('button', { name: text.block, exact: true })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: text.save })).toHaveCount(0)
+      const id = page.url().split('/').pop() ?? ''
+      expect((await page.request.put(`/api/admin/users/${id}/block`)).status()).toBe(403)
+      expect((await user.request.get('/api/bots')).status()).toBe(200)
+      await user.context().close()
+    })
+  })
+}

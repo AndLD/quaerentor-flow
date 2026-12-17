@@ -13,8 +13,11 @@ export const signInSchema = z.strictObject({
   password: z.string().min(1).max(LONGEST_PASSWORD)
 })
 
-/** Whether a user may use the service, or waits on the waiting list for an admin's approval (task 12.16). */
-export const ACCOUNT_ACCESS = { Active: 'active', Waiting: 'waiting' } as const
+/**
+ * Whether a user may use the service, waits on the waiting list for an admin's approval (task 12.16), or was blocked by an admin (task 13.3);
+ * a blocked user's own requests are refused, so only the admin area tells it.
+ */
+export const ACCOUNT_ACCESS = { Active: 'active', Waiting: 'waiting', Blocked: 'blocked' } as const
 
 export type AccountAccess = (typeof ACCOUNT_ACCESS)[keyof typeof ACCOUNT_ACCESS]
 

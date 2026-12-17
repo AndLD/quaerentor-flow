@@ -1,0 +1,43 @@
+import { PERMISSION } from '@quaerentor/contracts'
+import { notFound } from 'next/navigation'
+import { useTranslations } from 'next-intl'
+import type { JSX } from 'react'
+import { UserPanel } from '@/components/admin/user-panel'
+import { Link } from '@/i18n/navigation'
+import { adminPageAt } from '@/lib/admin/pages'
+import { readUser } from '@/lib/admin/read-admin'
+import { requireAdminPage } from '@/lib/session/guards'
+
+/** The way back to the list: an async page cannot use `useTranslations`. */
+function BackToUsers(): JSX.Element {
+  const t = useTranslations('AdminUsers')
+  return (
+    <Link href="/admin/users" className="text-sm underline-offset-4 hover:underline">
+      {t('back')}
+    </Link>
+  )
+}
+
+/** A user's page (task 13.3): their bots and usage, the block, and the limits an admin raised for them. */
+export default async function UserPage({
+  params
+}: {
+  params: Promise<{ locale: string; userId: string }>
+}): Promise<JSX.Element> {
+  const { locale, userId } = await params
+  const access = await requireAdminPage(locale, adminPageAt('/users'))
+  const detail = await readUser(userId)
+  if (detail === null) notFound()
+  return (
+    <div className="mx-auto grid max-w-3xl gap-6">
+      <BackToUsers />
+      <UserPanel
+        detail={detail}
+        rights={{
+          manage: access.permissions.includes(PERMISSION.UsersManage),
+          limits: access.permissions.includes(PERMISSION.UsersLimits)
+        }}
+      />
+    </div>
+  )
+}

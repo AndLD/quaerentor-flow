@@ -1,0 +1,127 @@
+import { BOT_STATE, PAUSE_REASON, type BotState, type PauseReason } from '@quaerentor/contracts'
+import { z } from 'zod'
+import { USER_ACCESS, type UserAccess } from '../../accounts/index.js'
+import type { Database } from '../../database/index.js'
+import type { AdminBotRecord, AdminUserRecord, UserAdminStore, UserPosition } from '../application/user-admin-store.js'
+
+interface UserRow {
+  readonly id: string
+  readonly email: string | null
+  readonly name: string | null
+  readonly access: string
+  readonly plan: string
+  readonly createdAt: Date
+  readonly _count: { readonly roles: number }
+}
+
+const USER_FIELDS = {
+  id: true,
+  email: true,
+  name: true,
+  access: true,
+  plan: true,
+  createdAt: true,
+  _count: { select: { roles: true } }
+} as const
+
+const accessOf = (access: string): UserAccess =>
+  Object.values(USER_ACCESS).find((known) => known === access) ?? USER_ACCESS.Active
+
+const userOf = ({ id, email, name, access, plan, createdAt, _count }: UserRow): AdminUserRecord => ({
+  id,
+  email,
+  name,
+  access: accessOf(access),
+  plan,
+  admin: _count.roles > 0,
+  createdAt
+})
+
+const stateOf = (state: string): BotState => (state === BOT_STATE.Paused ? BOT_STATE.Paused : BOT_STATE.Active)
+
+const reasonOf = (reason: string | null): PauseReason | undefined =>
+  Object.values(PAUSE_REASON).find((known) => known === reason)
+
+const uuid = z.uuid()
+
+/** A search as the text to find in a column: Prisma passes `contains` to LIKE as it is, so a `%` or a `_` is a character of the text, not a wildcard. */
+const literal = (search: string): string => search.replace(/[\\%_]/g, (character) => `\\${character}`)
+
+/** The users of the service as the admin area reads and changes them, in the store. */
+export class PrismaUserAdminStore implements UserAdminStore {
+  constructor(private readonly database: Database) {}
+
+  async page(search: string, after: UserPosition | null, size: number): Promise<readonly AdminUserRecord[]> {
+    const text = literal(search)
+    const rows = await this.database.user.findMany({
+      where: {
+        AND: [
+          search === ''
+            ? {}
+            : {
+                OR: [
+                  { email: { contains: text, mode: 'insensitive' } },
+                  { name: { contains: text, mode: 'insensitive' } },
+                  ...(uuid.safeParse(search).success ? [{ id: search }] : [])
+                ]
+              },
+          after === null
+            ? {}
+            : { OR: [{ createdAt: { lt: after.createdAt } }, { createdAt: after.createdAt, id: { lt: after.id } }] }
+        ]
+      },
+      select: USER_FIELDS,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: size
+    })
+    return rows.map(userOf)
+  }
+
+  async find(
+    userId: string
+  ): Promise<{ readonly user: AdminUserRecord; readonly bots: readonly AdminBotRecord[] } | null> {
+    const row = await this.database.user.findUnique({
+      where: { id: userId },
+      select: {
+        ...USER_FIELDS,
+        bots: {
+          where: { deletedAt: null },
+          select: { id: true, name: true, state: true, pauseReason: true, updatedAt: true },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }]
+        }
+      }
+    })
+    if (row === null) return null
+    return {
+      user: userOf(row),
+      bots: row.bots.map(({ id, name, state, pauseReason, updatedAt }) => {
+        const reason = reasonOf(pauseReason)
+        return { id, name, state: stateOf(state), ...(reason && { pauseReason: reason }), updatedAt }
+      })
+    }
+  }
+
+  async block(userId: string, at: Date): Promise<boolean> {
+    return this.database.$transaction(async (transaction) => {
+      const { count } = await transaction.user.updateMany({
+        // A role given since the service looked still keeps the user from being blocked
+        where: { id: userId, access: USER_ACCESS.Active, roles: { none: {} } },
+        data: { access: USER_ACCESS.Blocked }
+      })
+      if (count === 0) return false
+      await transaction.bot.updateMany({
+        where: { userId, deletedAt: null, state: BOT_STATE.Active },
+        data: { state: BOT_STATE.Paused, pauseReason: PAUSE_REASON.Blocked, updatedAt: at }
+      })
+      return true
+    })
+  }
+
+  async unblock(userId: string): Promise<boolean> {
+    const { count } = await this.database.user.updateMany({
+      where: { id: userId, access: USER_ACCESS.Blocked },
+      data: { access: USER_ACCESS.Active }
+    })
+    return count > 0
+  }
+}

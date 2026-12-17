@@ -44,6 +44,11 @@ export class UserLimits {
     return { plan, ...usageOf(limits, bots, runs) }
   }
 
+  /** What an admin raised for the user, each limit by its name; nothing for the ones left at the plan's. */
+  async overrideOf(userId: string): Promise<LimitOverride> {
+    return (await this.store.recordOf(userId))?.override ?? {}
+  }
+
   /**
    * Raises limits for one user, replacing their override: a limit left out is the plan's again, so an empty override clears it. For the admin
    * area's pages (phase 13), which guard the call by permission.

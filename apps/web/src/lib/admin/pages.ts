@@ -11,7 +11,8 @@ export interface AdminPage {
 export const ADMIN_PAGES: readonly AdminPage[] = [
   { path: '', label: 'overview', permissions: [] },
   { path: '/roles', label: 'roles', permissions: [PERMISSION.RolesManage, PERMISSION.AdminsManage] },
-  { path: '/admins', label: 'admins', permissions: [PERMISSION.AdminsManage] }
+  { path: '/admins', label: 'admins', permissions: [PERMISSION.AdminsManage] },
+  { path: '/users', label: 'users', permissions: [PERMISSION.UsersView] }
 ]
 
 /** Whether an admin who holds these permissions may open a page. */

@@ -38,7 +38,9 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
 - The security events are told to the user and cannot be switched off ([notifications](./notifications.md#for-a-user)): a sign-in from a new
   device, the password or the email changed, multi-factor sign-in turned on or off, Google linked or unlinked, signed out everywhere.
 - An admin may sign a user out everywhere and reset their multi-factor sign-in, and may **block** an account and unblock it. A blocked user
-  cannot sign in, and their bots do not run while the block lasts.
+  cannot sign in, and their bots do not run while the block lasts: the block signs the user out everywhere and pauses their active bots, and
+  the unblock lets them in again but leaves the bots paused, for them to resume. An admin who holds a role is never blocked (their roles are taken
+  first), and neither is a user on the waiting list.
 
 ## The profile and the settings
 
