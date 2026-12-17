@@ -40,10 +40,11 @@ case "${1:-}" in
 esac
 
 # Docker Compose on the release's folder, under either runtime
+# (sh has no local variables: a function here never assigns a name its caller uses)
 compose() {
-  folder="$1"
+  composed="$1"
   shift
-  "$runtime" compose -f "$folder/compose.yaml" --env-file "$folder/stack.env" "$@"
+  "$runtime" compose -f "$composed/compose.yaml" --env-file "$composed/stack.env" "$@"
 }
 
 # The folder of the release that a pointer (current or previous) names; fails when there is none
@@ -55,16 +56,16 @@ release_of() {
 # Starts a release and waits until it is healthy: the queue and the API first, so that a new store starts with the waiting list before the
 # proxy lets anybody sign up
 start() {
-  folder="$1"
-  services="$(cat "$folder/services")"
-  compose "$folder" up -d --wait --wait-timeout "$wait_seconds" redis api || return 1
-  compose "$folder" exec -T api node apps/api/dist/operator.js start-waiting-list || return 1
-  case " $services " in
+  started="$1"
+  wanted="$(cat "$started/services")"
+  compose "$started" up -d --wait --wait-timeout "$wait_seconds" redis api || return 1
+  compose "$started" exec -T api node apps/api/dist/operator.js start-waiting-list || return 1
+  case " $wanted " in
     *" runner "*) ;;
-    *) compose "$folder" stop runner || return 1 ;;
+    *) compose "$started" stop runner || return 1 ;;
   esac
   # shellcheck disable=SC2086
-  compose "$folder" up -d --wait --wait-timeout "$wait_seconds" $services
+  compose "$started" up -d --wait --wait-timeout "$wait_seconds" $wanted
 }
 
 image_prefix() {
@@ -99,14 +100,14 @@ prune() {
   current="$(cat "$state/current")"
   previous="$(cat "$state/previous" 2>/dev/null || true)"
   kept=''
-  for folder in "$releases"/*; do
-    name="$(basename "$folder")"
+  for old in "$releases"/*; do
+    name="$(basename "$old")"
     if [ "$name" = "$current" ] || [ "$name" = "$previous" ]; then
-      for image in $(sed -n "s/^[A-Z]*_IMAGE='\(.*\)'$/\1/p" "$folder/stack.env"); do
+      for image in $(sed -n "s/^[A-Z]*_IMAGE='\(.*\)'$/\1/p" "$old/stack.env"); do
         kept="$kept $("$runtime" image inspect --format '{{.Id}}' "$image")"
       done
     else
-      rm -rf "$folder"
+      rm -rf "$old"
     fi
   done
   prefix="$(image_prefix)"
