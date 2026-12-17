@@ -80,7 +80,9 @@ export const IDENTITY_REFUSAL = {
   /** The change needs a new sign-in with Google, which this session does not have. */
   GoogleConfirmationNeeded: 'google_confirmation_needed',
   /** A sign-in with Google of an account that has Google turned off. */
-  GoogleUnlinked: 'google_unlinked'
+  GoogleUnlinked: 'google_unlinked',
+  /** A sign-in of an account that an admin blocked (task 13.3). */
+  AccountBlocked: 'account_blocked'
 } as const
 
 export type IdentityRefusal = (typeof IDENTITY_REFUSAL)[keyof typeof IDENTITY_REFUSAL]
