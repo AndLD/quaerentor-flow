@@ -15,7 +15,7 @@ variable "oci_profile" {
 }
 
 variable "region" {
-  description = "The home region of the account: the only one where its servers are free."
+  description = "The home region of the account: the only one where the free shapes are free."
   type        = string
   default     = "eu-milan-1"
 }
@@ -42,13 +42,22 @@ variable "compartment_ocid" {
 }
 
 variable "capacity" {
-  description = "ampere: one Ampere VM. micro: the fallback of record 0006, two AMD micro VMs. both: the step from micro to ampere, which adds the Ampere VM and gives it the address before the next plan removes the two."
+  description = <<-EOT
+    Which machines there are, and which one has the website's address:
+    ampere: one free Ampere VM.
+    e5: one PAID machine, while Oracle has no free one (the owner's choice of 2026-12-17); the only paid thing here.
+    e5-and-ampere: the Ampere VM added beside it, with an address of its own for the deployment; the website stays on the E5.
+    ampere-and-e5: the website's address on the Ampere VM; the E5 waits, for a way back.
+    e5-again: that way back, the website's address on the E5 again; the Ampere VM waits.
+    micro: the fallback of record 0006, two free AMD micro VMs.
+    both: the step from micro to ampere, which adds the Ampere VM and gives it the address before the next plan removes the two.
+  EOT
   type        = string
   default     = "ampere"
 
   validation {
-    condition     = contains(["ampere", "micro", "both"], var.capacity)
-    error_message = "Only the free shapes are made: ampere, micro, or both on the way from micro to ampere."
+    condition     = contains(["ampere", "e5", "e5-and-ampere", "ampere-and-e5", "e5-again", "micro", "both"], var.capacity)
+    error_message = "The capacity is ampere, e5, e5-and-ampere, ampere-and-e5, e5-again, micro or both; no other shape is made."
   }
 }
 

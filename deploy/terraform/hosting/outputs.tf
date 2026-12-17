@@ -7,7 +7,11 @@ output "hosts" {
   description = "Where each server answers SSH (user ubuntu), and its address inside the network."
   value = {
     for name, host in oci_core_instance.host : name => {
-      public  = name == local.edge_host ? oci_core_public_ip.edge.ip_address : host.public_ip
+      public = (
+        name == local.layout.edge ? oci_core_public_ip.edge.ip_address :
+        name == "service" ? one(oci_core_public_ip.temporary[*].ip_address) :
+        host.public_ip
+      )
       private = host.private_ip
     }
   }
