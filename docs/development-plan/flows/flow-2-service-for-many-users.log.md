@@ -1049,3 +1049,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Digest:** since the last stop: 16.4 half built in #347; decided alone: D2 the alarm's destination and I-68; 5-hour 94%, weekly 13%
 - **Next step:** after 2026-12-17T21:10:00Z, a fresh worker finishes 16.4 by `16.4.log.md` (Terraform is at `/opt/homebrew/bin/terraform`; `age` is to be installed), with its Opus review and merge; then the orchestrator and the owner run its commands on the server (the bucket, the timers, the alarm's token and chat, a restore tried there); then the cut of `0.2.0-dev.5` with its deployment, which brings the Google button
 - **For the owner:** "Continue flow 2" after 23:10 starts the worker
+
+### 2026-12-17 21:58 — decision D2: the cut of `0.2.0-dev.5` before 16.4
+- **Choice:** 16.4 leaves step 13c for a new step 14b after the cut (3 SP, it stops for the owner's confirmations on the server), so `0.2.0-dev.5` carries 13.2 to 13.4, 13.9, 13.15, I-65 and I-66, and the Google button with its deployment; 16.4 (#347, half built) comes in `0.2.0`; step 13c is ✅ with 11 SP; step 15 needs 14b · **Decided by:** owner ("Make version cut of step now")
