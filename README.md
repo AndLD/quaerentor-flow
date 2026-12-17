@@ -149,6 +149,8 @@ Every value has a default for this machine. To change one, copy the example file
 Signing in needs a user pool of Amazon Cognito: [the guide of the sign-in](docs/operations/identity.md) makes one, connects the API to it, and leads
 to the first sign-up. Without one everything starts, and no one can sign in.
 
+On a server the service has HTTPS on its own domain: [the guide of the service](docs/operations/service-deployment.md).
+
 ### The keys of the secrets
 
 A bot's Telegram token and a user's keys are kept encrypted ([record 0008](docs/development-plan/cross-cutting/decisions/0008-secrets-and-costs-of-users-bots.md)):

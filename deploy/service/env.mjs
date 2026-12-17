@@ -1,0 +1,51 @@
+#!/usr/bin/env node
+// Writes the values that the workflow Deploy sends to a server of the service, from the variables of its process, which hold those of the
+// GitHub environment `production`. The names are those of deploy/service/.env.example; one that is not optional and is missing fails the run.
+// It prints names and a count only, never a value.
+//
+// Usage: node deploy/service/env.mjs <output file>      (the file is created readable by its owner only)
+import { readFileSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { parseEnvFile } from '../sync-github-env.mjs'
+
+const EXAMPLE = fileURLToPath(new URL('./.env.example', import.meta.url))
+
+/** The names that may be left out: each has a default in the code, or turns something off. */
+export const OPTIONAL = Object.freeze(['CERTIFICATE_TRIAL', 'GEMINI_MODEL', 'GEMINI_FALLBACK_MODEL', 'LOG_LEVEL'])
+
+// A name the site is reached by: no scheme, path or port, which the Caddyfile and the guides add themselves
+const HOST_NAME = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/
+
+/** The `KEY=value` lines, in the order of the example file; throws an Error that names (without values) what is missing or cannot be sent. */
+export function serviceValues(exampleText, env) {
+  const names = [...parseEnvFile(exampleText).keys()]
+  const missing = names.filter((name) => !env[name] && !OPTIONAL.includes(name))
+  if (missing.length > 0) throw new Error(`the environment production lacks ${missing.join(', ')}`)
+  const unfit = names.filter((name) => /[\r\n']/.test(env[name] ?? ''))
+  if (unfit.length > 0) throw new Error(`the value of ${unfit.join(', ')} has a quote or more than one line`)
+  if (!HOST_NAME.test(env.SITE_DOMAIN ?? '')) throw new Error('SITE_DOMAIN is a domain name, such as example.com')
+  if (env.CERTIFICATE_TRIAL && env.CERTIFICATE_TRIAL !== 'on') throw new Error('CERTIFICATE_TRIAL is on or not set')
+  return names
+    .filter((name) => env[name])
+    .map((name) => `${name}=${env[name]}\n`)
+    .join('')
+}
+
+function main() {
+  const output = process.argv[2]
+  if (!output) {
+    process.stderr.write('usage: node deploy/service/env.mjs <output file>\n')
+    process.exitCode = 2
+    return
+  }
+  try {
+    const text = serviceValues(readFileSync(EXAMPLE, 'utf8'), process.env)
+    writeFileSync(output, text, { mode: 0o600 })
+    process.stdout.write(`env: wrote ${text.split('\n').length - 1} values\n`)
+  } catch (error) {
+    process.stderr.write(`env: ${error.message}\n`)
+    process.exitCode = 1
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main()

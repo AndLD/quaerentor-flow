@@ -4,11 +4,26 @@ name: Deploy
 # It builds the image once for the VM's platform and pushes it to the GitHub container registry, then deploy/update.sh --pull on the VM
 # (through the forced command deploy/ssh-gate.sh) writes the environment file, pulls the image and replaces the container. A held process
 # (deploy/hold.sh) is updated but not started; a version that does not log its start is replaced by the previous one, and the job fails.
+# The jobs service-* deploy the service of 0.2.0 to its own server (guide: docs/operations/service-deployment.md): an image per deployable for
+# amd64 and arm64, then deploy/service/server/service.sh on the server through its forced command. They run on main and, by hand, on a release
+# branch (`gh workflow run deploy.yml --ref release/<version>`): GitHub then reads this file as that branch has it. A run by hand can also roll
+# the service back, or stand a second server by before the website's address moves to it.
 # The push trigger lists the protected branches (harness check values); the job runs only on the default branch, main
 on:
   push:
     branches: [develop, main]
   workflow_dispatch:
+    inputs:
+      action:
+        description: Deploy, or bring the service back to the release before the current one
+        type: choice
+        options: [deploy, rollback]
+        default: deploy
+      server:
+        description: "The service's server: the one with the website's address, or the next one, which stands by"
+        type: choice
+        options: [current, next]
+        default: current
 
 permissions:
   contents: read
@@ -20,7 +35,8 @@ defaults:
 
 jobs:
   deploy:
-    if: github.ref_name == github.event.repository.default_branch
+    # packages/bot: never for a rollback or the next server of the service
+    if: github.ref_name == github.event.repository.default_branch && inputs.action != 'rollback' && inputs.server != 'next'
     runs-on: ubuntu-latest
     environment: production
     # One deployment at a time, in a group of its own so it never drops a queued stop or start of the workflow Hosted process; on the VM,
@@ -122,3 +138,161 @@ jobs:
       - name: Delete the environment file
         if: always()
         run: rm -f "$RUNNER_TEMP/news-bot.env"
+
+  service-images:
+    name: service images (${{ matrix.arch }})
+    if: >-
+      (github.ref_name == github.event.repository.default_branch ||
+      (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'release/'))) && inputs.action != 'rollback'
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - name: Pull the public images without the runner's own Docker Hub login (I-62)
+        run: docker logout
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Build an image per deployable and push it to the registry
+        env:
+          ARCH: ${{ matrix.arch }}
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s\n' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          for target in api runner web; do
+            image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/quaerentor-$target:$GITHUB_SHA-$ARCH"
+            docker build --file deploy/service/Dockerfile --target "$target" --provenance=false \
+              --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              --label "org.opencontainers.image.revision=$GITHUB_SHA" --tag "$image" .
+            docker push "$image"
+          done
+
+  service-manifest:
+    name: service images of both platforms
+    needs: service-images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      api: ${{ steps.join.outputs.api }}
+      runner: ${{ steps.join.outputs.runner }}
+      web: ${{ steps.join.outputs.web }}
+    steps:
+      - name: One image of both platforms per deployable, named by its digest
+        id: join
+        env:
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s\n' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          for target in api runner web; do
+            image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/quaerentor-$target"
+            docker buildx imagetools create --tag "$image:$GITHUB_SHA" "$image:$GITHUB_SHA-amd64" "$image:$GITHUB_SHA-arm64"
+            digest="$(docker buildx imagetools inspect "$image:$GITHUB_SHA" --format '{{json .Manifest}}' | jq -er .digest)"
+            echo "$target=$image@$digest" >> "$GITHUB_OUTPUT"
+          done
+
+  service:
+    name: service on its server
+    needs: service-manifest
+    # After the images, or at once for a rollback
+    if: >-
+      !cancelled() && (needs.service-manifest.result == 'success' || (inputs.action == 'rollback' &&
+      (github.ref_name == github.event.repository.default_branch || startsWith(github.ref_name, 'release/'))))
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+    concurrency:
+      group: service-deployment
+      cancel-in-progress: false
+    # The longest path on the server: a pull, a migration and a wait for a release to be healthy, then the one before started again
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      # The names come from deploy/service/.env.example: one that is missing fails the run here
+      - name: Write the values of the service from the environment production
+        if: inputs.action != 'rollback'
+        env:
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
+          CERTIFICATE_TRIAL: ${{ vars.CERTIFICATE_TRIAL }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
+          COGNITO_USER_POOL_ID: ${{ secrets.COGNITO_USER_POOL_ID }}
+          COGNITO_CLIENT_ID: ${{ secrets.COGNITO_CLIENT_ID }}
+          COGNITO_CLIENT_SECRET: ${{ secrets.COGNITO_CLIENT_SECRET }}
+          SESSIONS_KEY: ${{ secrets.SESSIONS_KEY }}
+          FILES_ENDPOINT: ${{ secrets.FILES_ENDPOINT }}
+          FILES_REGION: ${{ vars.FILES_REGION }}
+          FILES_BUCKET: ${{ secrets.FILES_BUCKET }}
+          FILES_ACCESS_KEY_ID: ${{ secrets.FILES_ACCESS_KEY_ID }}
+          FILES_SECRET_ACCESS_KEY: ${{ secrets.FILES_SECRET_ACCESS_KEY }}
+          SECRETS_PUBLIC_KEY: ${{ secrets.SECRETS_PUBLIC_KEY }}
+          SECRETS_PRIVATE_KEYS: ${{ secrets.SECRETS_PRIVATE_KEYS }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL }}
+          LOG_LEVEL: ${{ vars.LOG_LEVEL }}
+        run: node deploy/service/env.mjs "$RUNNER_TEMP/service.values"
+
+      - name: service.sh on the server
+        env:
+          ACTION: ${{ inputs.action }}
+          SERVER: ${{ inputs.server }}
+          SSH_KEY: ${{ secrets.SERVICE_VM_SSH_KEY }}
+          SSH_USER: ${{ secrets.SERVICE_VM_USER }}
+          CURRENT_HOST: ${{ secrets.SERVICE_VM_HOST }}
+          CURRENT_HOST_KEY: ${{ secrets.SERVICE_VM_HOST_KEY }}
+          NEXT_HOST: ${{ secrets.SERVICE_NEXT_VM_HOST }}
+          NEXT_HOST_KEY: ${{ secrets.SERVICE_NEXT_VM_HOST_KEY }}
+          REGISTRY_TOKEN: ${{ github.token }}
+          API_IMAGE: ${{ needs.service-manifest.outputs.api }}
+          RUNNER_IMAGE: ${{ needs.service-manifest.outputs.runner }}
+          WEB_IMAGE: ${{ needs.service-manifest.outputs.web }}
+        run: |
+          # The next server is never replaced by the current one: a missing name of it fails the run
+          if [ "$SERVER" = next ]; then host="$NEXT_HOST" host_key="$NEXT_HOST_KEY"; else host="$CURRENT_HOST" host_key="$CURRENT_HOST_KEY"; fi
+          for name in SSH_KEY SSH_USER host host_key; do
+            [ -n "${!name}" ] || { echo "::error::the environment production lacks a secret of the server ($name; guide of the service, section 3)"; exit 1; }
+          done
+          # A later push has its own run: an older commit never goes on top of a newer one (the images of the runs are built side by side)
+          if [ "$ACTION" != rollback ]; then
+            tip="$(git ls-remote "https://github.com/$GITHUB_REPOSITORY" "refs/heads/$GITHUB_REF_NAME" | cut -f1)"
+            if [ "$tip" != "$GITHUB_SHA" ]; then
+              echo "::notice::$GITHUB_REF_NAME has moved on since this run; the newer run deploys, this one does not"
+              exit 0
+            fi
+          fi
+          dir="$RUNNER_TEMP/ssh"
+          install -m 700 -d "$dir"
+          trap 'rm -rf "$dir"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$dir/key"
+          chmod 600 "$dir/key"
+          printf '%s\n' "$host_key" > "$dir/known_hosts"
+          ssh_server() {
+            ssh -i "$dir/key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/known_hosts" \
+              "$SSH_USER@$host" "$@"
+          }
+          if [ "$ACTION" = rollback ]; then
+            ssh_server service.sh rollback
+          else
+            standby=''
+            [ "$SERVER" != next ] || standby=--standby
+            # Standard input: the registry user, the job's own token (it expires with the job), then the values and the images
+            { printf '%s\n' "$GITHUB_ACTOR" "$REGISTRY_TOKEN"; cat "$RUNNER_TEMP/service.values"
+              printf 'API_IMAGE=%s\nRUNNER_IMAGE=%s\nWEB_IMAGE=%s\n' "$API_IMAGE" "$RUNNER_IMAGE" "$WEB_IMAGE"; } |
+              ssh_server service.sh deploy "$GITHUB_SHA" $standby
+          fi
+
+      - name: Delete the values
+        if: always()
+        run: rm -f "$RUNNER_TEMP/service.values"

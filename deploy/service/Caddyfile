@@ -1,6 +1,6 @@
-# The edge (record 0006): the API under /api, everything else to the web app. On the owner's machine plain HTTP; on a VM (phase 16) the
-# domain in place of `:80` turns on automatic HTTPS. Nothing here is Caddy's alone, so another proxy could take its place.
+# The edge on the owner's machine, and on a server that does not have the website's address yet: plain HTTP (docs/operations/hosting.md)
+import routes.caddy
+
 :80 {
-	reverse_proxy /api/* api:3001
-	reverse_proxy web:3000
+	import routes
 }

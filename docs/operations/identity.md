@@ -11,7 +11,7 @@ Ukrainian or English. **Only the owner applies it**, after reading the plan. No 
 
 **Status:** the code is checked in CI by Terraform and OpenTofu without an account. The pool of `development` was applied on 2026-12-15 with its state in Oracle's
 bucket, and the owner's first sign-up passed; the changes of 12.12 (without Google), 12.17 and 12.18 were applied on 2026-12-16 (5 added, 2 changed, 0 destroyed).
-The pool of `production` does not exist yet: task 16.2 makes it.
+The pool of `production` does not exist yet: its plan and apply are [section 10](#10-the-pool-of-production), which the owner confirms.
 
 The commands are for `development`; for `production` put that word in its place everywhere (its pool refuses to be deleted).
 
@@ -92,8 +92,8 @@ terraform init -reconfigure -backend-config=development.backend.hcl
 terraform plan -var environment=development -out development.tfplan
 ```
 
-Read the plan. The first one says **7 to add, 0 to change, 0 to destroy**: the pool, its client, the function with its role, the policy of its log, the log, and the permission
-for the pool to call it. Anything else, stop and ask. Then apply exactly what you read:
+Read the plan. The first one of a new pool without Google says **12 to add, 0 to change, 0 to destroy**: the pool, its client, and two functions (the emails of the codes, the check of a sign-up), each with its role, its
+log, the policy of its log and the permission for the pool to call it. Anything else, stop and ask. Then apply exactly what you read:
 
 ```bash
 terraform apply development.tfplan
@@ -239,3 +239,45 @@ terraform apply destroy.tfplan
 ```
 
 The state's bucket and its key stay for the next time; to remove them too, delete the bucket's objects and the bucket in Oracle's console and the customer secret key of your user.
+
+## 10. The pool of production
+
+The same code, with its own state, on the same AWS profile as development's. **Google stays off** (section 7): DuckDNS's name has no room for what Google's sign-in and a custom domain of the pool would
+need later, and the service works without it. The pool refuses to be deleted (`deletion_protection`). Sections 1 to 3 hold; in one terminal from `deploy/terraform/identity`:
+
+```bash
+cp backend.example.hcl production.backend.hcl
+```
+
+Fill in the namespace and `key = "identity/production.tfstate"` in `production.backend.hcl`, then:
+
+```bash
+export AWS_PROFILE=<your AWS profile> AWS_REQUEST_CHECKSUM_CALCULATION=when_required AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
+```
+
+```bash
+terraform init -reconfigure -backend-config=production.backend.hcl
+```
+
+```bash
+terraform plan -var environment=production -out production.tfplan
+```
+
+It says **12 to add, 0 to change, 0 to destroy**, and no resource of Google (no `TF_VAR_google_client_secret` is set, and no `-var` of Google or of the site's address is given). Apply exactly what you read:
+
+```bash
+terraform apply production.tfplan
+```
+
+The values go into the file of the service, which the deployment reads ([the guide of the service](./service-deployment.md)), not into the API's file of your machine. Run once; before another time delete the old lines:
+
+```bash
+(umask 077; for name in COGNITO_USER_POOL_ID COGNITO_CLIENT_ID COGNITO_CLIENT_SECRET; do echo "$name=$(terraform output -raw $name)"; done >> ../../service/.env.production)
+```
+
+```bash
+(umask 077; echo "SESSIONS_KEY=$(node -p "require('node:crypto').randomBytes(32).toString('base64url')")" >> ../../service/.env.production)
+```
+
+The check of the pool is a sign-up on the deployed site: a code arrives from `no-reply@verificationemail.com` (Cognito's own sender, 50 emails a day; SES comes with 16.7). Record it in
+[the log of 16.2](../development-plan/phases/phase-16-service-hosting/16.2.log.md) with the date and no email address.

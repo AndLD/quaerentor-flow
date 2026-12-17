@@ -1,0 +1,7 @@
+# The edge on the server that has the website's address, with certificates of Let's Encrypt
+{
+	acme_ca https://acme-v02.api.letsencrypt.org/directory
+}
+
+import routes.caddy
+import sites.caddy

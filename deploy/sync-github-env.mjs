@@ -4,8 +4,9 @@
 // its standard input, so a value never appears in a command line, a shell history or this output. GitHub never shows a secret again: keep your
 // own copy of the file.
 //
-// Usage: node deploy/sync-github-env.mjs <environment> [--file .env.<environment>] [--repo owner/name] [--exclude NAME,NAME] [--create] [--prune] [--dry-run]
+// Usage: node deploy/sync-github-env.mjs <environment> [--file .env.<environment>] [--example .env.example] [--repo owner/name] [--exclude NAME,NAME] [--create] [--prune] [--dry-run]
 //   --file     the environment file to read (default: .env.<environment>, for example .env.production)
+//   --example  the file that names what is sent (default: .env.example; the service's is deploy/service/.env.example)
 //   --repo     the repository (default: the one of the current folder, as the GitHub CLI finds it)
 //   --exclude  names to leave out, for example the local paths of the `*_FILE` variables
 //   --create   create the GitHub environment when it does not exist
@@ -19,13 +20,25 @@ import { fileURLToPath } from 'node:url'
 export const Kind = { Secret: 'secret', Variable: 'variable' }
 
 /** The names whose values are secret: tokens, keys, passwords and connection strings, which carry credentials. */
-const SECRET_NAME = /(TOKEN|KEY|SECRET|PASSWORD|URI)$/
+const SECRET_NAME = /(TOKEN|KEYS?|SECRET|PASSWORD|URI|DATABASE_URL|KEY_ID|ENDPOINT|BUCKET|POOL_ID|CLIENT_ID)$/
 const NAME = /^[A-Z_][A-Z0-9_]*$/
 const ENVIRONMENT = /^[\w.-]+$/
 const EXAMPLE_FILE = '.env.example'
+/** The example files of the deployments that share the environment production: --prune keeps the names of the one not synced. */
+export const EXAMPLE_FILES = Object.freeze([EXAMPLE_FILE, 'deploy/service/.env.example'])
 
 /** The secrets the workflows reach the VM with (.github/workflows/hosted-process.yml and deploy.yml); no environment file names them, so --prune keeps them. */
-export const WORKFLOW_SECRETS = Object.freeze(['VM_SSH_KEY', 'VM_HOST', 'VM_USER', 'VM_HOST_KEY'])
+export const BOT_VM_SECRETS = Object.freeze(['VM_SSH_KEY', 'VM_HOST', 'VM_USER', 'VM_HOST_KEY'])
+/** Those of the service's server, and of the one that takes over from it. */
+export const SERVICE_VM_SECRETS = Object.freeze([
+  'SERVICE_VM_SSH_KEY',
+  'SERVICE_VM_USER',
+  'SERVICE_VM_HOST',
+  'SERVICE_VM_HOST_KEY',
+  'SERVICE_NEXT_VM_HOST',
+  'SERVICE_NEXT_VM_HOST_KEY'
+])
+export const WORKFLOW_SECRETS = Object.freeze([...BOT_VM_SECRETS, ...SERVICE_VM_SECRETS])
 
 /** The variables of the workflows themselves (.github/workflows/deploy.yml: the platform of the VM's image); --prune keeps them too. */
 export const WORKFLOW_VARIABLES = Object.freeze(['VM_PLATFORM'])
@@ -78,14 +91,14 @@ export function kindOf(name) {
  * What to send: the names of the file that the example file also names, less the excluded and the empty ones, each with its kind; and what is
  * left out, by name, with why.
  */
-export function planSync(entries, knownNames, excluded) {
+export function planSync(entries, knownNames, excluded, exampleFile = EXAMPLE_FILE) {
   const send = []
   const skipped = []
   for (const [name, value] of entries) {
     if (excluded.has(name)) {
       skipped.push({ name, reason: 'excluded' })
     } else if (!knownNames.has(name)) {
-      skipped.push({ name, reason: `not in ${EXAMPLE_FILE}` })
+      skipped.push({ name, reason: `not in ${exampleFile}` })
     } else if (value === '') {
       skipped.push({ name, reason: 'empty' })
     } else {
@@ -109,6 +122,7 @@ export function parseArguments(argv) {
       return value
     }
     if (argument === '--file') options.file = valueAfter()
+    else if (argument === '--example') options.example = valueAfter()
     else if (argument === '--repo') options.repo = valueAfter()
     else if (argument === '--exclude')
       valueAfter()
@@ -146,8 +160,18 @@ export function sync(options, deps) {
   const target = ['--env', options.environment, ...repoArgs]
 
   const entries = parseEnvFile(readFile(options.file))
-  const knownNames = new Set(parseEnvFile(readFile(EXAMPLE_FILE)).keys())
-  const { send, skipped } = planSync(entries, knownNames, options.excluded)
+  const namesOf = (file) => [...parseEnvFile(readFile(file) ?? '').keys()]
+  const example = options.example ?? EXAMPLE_FILE
+  const { send, skipped } = planSync(entries, new Set(namesOf(example)), options.excluded, example)
+  // A deployment whose example file is not here names nothing to keep
+  const others = EXAMPLE_FILES.filter((file) => file !== example).flatMap((file) => {
+    try {
+      return namesOf(file)
+    } catch (error) {
+      if (error?.code !== 'ENOENT') throw error
+      return []
+    }
+  })
 
   const repoPath = options.repo ?? '{owner}/{repo}'
   const exists = gh(['api', `repos/${repoPath}/environments/${options.environment}`, '--silent'])
@@ -191,10 +215,12 @@ export function sync(options, deps) {
     write(`skip ${name}: ${reason}\n`)
   }
 
+  // What the workflows and the other deployment hold is never an extra
   const kept = new Set([
     ...send.map(({ name, kind }) => `${kind}:${name}`),
     ...WORKFLOW_SECRETS.map((name) => `${Kind.Secret}:${name}`),
-    ...WORKFLOW_VARIABLES.map((name) => `${Kind.Variable}:${name}`)
+    ...WORKFLOW_VARIABLES.map((name) => `${Kind.Variable}:${name}`),
+    ...others.map((name) => `${kindOf(name)}:${name}`)
   ])
   for (const kind of [Kind.Secret, Kind.Variable]) {
     const listed = exists.status === 0 ? gh([kind, 'list', ...target, '--json', 'name', '--jq', '.[].name']) : undefined

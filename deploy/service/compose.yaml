@@ -24,6 +24,7 @@ services:
       - '127.0.0.1:${HTTP_PORT:-8080}:80'
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./routes.caddy:/etc/caddy/routes.caddy:ro
       - caddy-data:/data
     mem_limit: 64m
     depends_on:

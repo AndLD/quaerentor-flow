@@ -672,3 +672,148 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-16 19:16 — stop: usage
 - **Digest:** done: steps 8d and 8e; usage 5-hour 84%, weekly 61%; nothing waits for the owner
 - **Next step:** step 8f (`I-52`, `12.14`, `12.15`, `12.10`, 11 SP) after the reset of 2026-12-16T18:20:00Z (20:20 Kyiv time), by this session on its own
+
+### 2026-12-16 19:41 — running
+- **Session:** the same orchestrator, seamless, at the owner's "Continue flow 2 now", 38 minutes before the reset · **Steps:** 8f and on · **Usage:** 5-hour 85% (resets 2026-12-16T18:20:00Z) · weekly 61% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 19:41 — decision D0: step 8f starts over the stop at 85%
+- **Why:** the owner's word, where the gate says WAIT. I-52 (2 SP, about 6% of a window) fits before the reset; the worker waits for 20:21 before 12.14 · **Decided by:** owner
+
+### 2026-12-16 19:41 — step 8f started
+- **Executor:** session · **Worker:** local_437c1985-6930-4394-baeb-e61ba793449a · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 11 SP, 2.8% (gate WAIT, overruled by the owner); cold start; a fresh worker (`reuse` is `never`)
+- **Usage before:** 5-hour 85% (resets 2026-12-16T18:20:00Z) · weekly 61% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 19:58 — decision D0: step 8f goes on before the reset
+- **Why:** I-52 is merged (#309, Opus found nothing); the owner wrote "Continue flow 2" at 5-hour 90%, weekly 62%. The worker starts 12.14 now, pushes part by part, and its timer of 20:21 wakes it if the window fills up · **Decided by:** owner
+
+### 2026-12-16 21:04 — decision D1: the test of a fixed item's request (12.14)
+- **Choice:** as built: the API cannot open a saved key (record 0008), so a test asks for it again; each request of a test counts as one of the day's tests · **Decided by:** orchestrator
+
+### 2026-12-16 21:04 — decision D0: step 8f goes on with a second worker
+- **Why:** the first one merged I-52 (#309) and 12.14 (#310), both reviewed by Opus (one low finding, fixed), and handed over at 290,000 tokens; the usage limit cut it once before the reset, and it went on after it with nothing lost. About 3% of the week for 5 SP. The gate at 5-hour 7% (resets 2026-12-16T23:20:00Z), weekly 64%: GO
+- **Executor:** session · **Worker:** local_3f0c46e5-a5e0-4128-a581-148339585a66 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Does:** `12.15`, `12.10` (6 SP); cold start
+
+### 2026-12-16 21:37 — decision D1: where a bot's chosen source lives (12.15)
+- **Choice:** as built: a feed in the bot's configuration, which the runs read already, a site in the bot's set of the library; one feed of a site in a bot, a second one is refused. The new routes are `/library` and `/bots/{id}/sources` · **Decided by:** orchestrator
+
+### 2026-12-16 21:37 — decision D2: I-60 and I-61 join step 8g
+- **Why:** a copied bot searches fewer sites than its original and does not say so, against the specification (I-60); `.укр` domains are refused (I-61). Both were found in 12.15 and are 1 SP each
+- **Choice:** step 8g is 10 SP now; both join `0.2.0-dev.3` · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 21:37 — decision D0: step 8f goes on with a third worker, for 12.10
+- **Why:** the second worker merged 12.15 (#311; Opus found three defects, fixed, and no leak) and handed over at 275,000 tokens; 5-hour 26% (resets 2026-12-16T23:20:00Z), weekly 67%, gate GO
+- **Executor:** session · **Worker:** local_aa739884-acdf-45a5-8088-d52e046ca2af · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto; cold start
+
+### 2026-12-16 22:45 — step 8f ended: partial
+- **Report:** all built, and 12.10 waits for its checks. I-52 (#309), 12.14 (#310), 12.15 (#311) merged; 12.10 (#312) built, on auto-merge. Its checks fail only at the image pulls: Docker Hub answers GitHub's runners "401 Unauthorized: incorrect username or password", with no sign-in in our CI; from here it answers well, and no status page names a fault. The orchestrator reruns the failed jobs every 20 minutes. No Opus review of 12.10 (no new API route, the sign-up unchanged). Not tried with a real key, channel or model
+- **Usage after:** 5-hour 46% (resets 2026-12-16T23:20:00Z) · weekly 70% (resets 2026-12-22T07:00:00Z) · **Used:** weekly +9% against 2.8%, over three times the estimate, 0.8% of the week a point; the 5-hour window reset during the step, so its part counts for nothing. The workers' own cost was 32 units for 11 SP (2.9 a point) against 24 for 13 SP (1.8) in 8e: 12.14, 12.15 and 12.10 are bigger than their 3 SP, and each worker ended near 280,000 tokens
+
+### 2026-12-16 22:45 — decision D1: the guides of 12.10
+- **Choice:** as built: `onboardingDone` and `tourDone` on the user, answered and set by `/account` and told by the export; users from before count as past both and can start them from the settings · **Decided by:** orchestrator
+
+### 2026-12-16 22:45 — decision D1: step 8g starts before 12.10 is merged
+- **Why:** what holds #312 is not its code, and 8g's issues are in the runner and the modules, apart from the web of 12.10. The worker does not wait for the checks either; the orchestrator watches them
+- **Choice:** start now · **Decided by:** orchestrator
+
+### 2026-12-16 22:45 — step 8g started
+- **Executor:** session · **Worker:** local_76437486-0796-491b-aa3c-75a80043d1fd · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 10 SP, 2.5% (gate GO); cold start; a fresh worker (`reuse` is `never`)
+- **Usage before:** 5-hour 46% (resets 2026-12-16T23:20:00Z) · weekly 70% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-16 23:25 — decision D3: the checks pull their images without the runner's Docker Hub login (I-62)
+- **Why:** from about 22:15 Docker Hub refused the login that GitHub's runners carry (401, then 429), in six attempts over an hour, and held #312 to #316. The log of #317 proves the login: "Removing login credentials for https://index.docker.io/v1/"
+- **Choice:** `docker logout` as the first step of the six jobs that pull images (#317, merged with all its checks green); no check is changed. I-62 takes it out again or replaces it by a lasting way · **Decided by:** owner
+
+### 2026-12-16 23:25 — decision D2: a later try of the writing lives over a restart of the service (I-55)
+- **Question:** the specification fails a run when the service stops during the wait; the service keeps the try in its queue and makes it after the restart
+- **Own analysis (the recommendations were already seen):** the sentence describes 0.1.x, which holds the wait in memory; an update of the service must not cost a user a post
+- **Choice:** as built, and the specification is amended for the service. The D1 choices of the report stand (all passing failures of the writing wait 10 and 15 minutes; one job of a run and one post into a chat at a time; `xn--` domains) · **Decided by:** orchestrator (review later)
+
+### 2026-12-16 23:25 — decision D0: the merges of step 8g go to its first worker
+- **Why:** it built seven of the eight issues (#313 to #316, Opus found nothing in I-57) and ended at 283,000 tokens; the app starts no session on an automated turn, and this worker knows the conflicts. I-53 waits for a fresh worker
+
+### 2026-12-17 00:04 — step 8f ended: done
+- **Report:** 12.10 merged (#312) once `develop` with #317 was in it: step 8f is whole
+
+### 2026-12-17 00:04 — decision D0: I-53 goes with step 9 to one worker
+- **Why:** seven of the eight issues of step 8g are merged (#313 to #316, each with its checks green on the first run); I-53 is 1 SP and the cut too, and a worker for each would cost two cold starts. Usage 5-hour 74% (resets 2026-12-16T23:20:00Z), weekly 73%. The app starts no session on an automated turn, so the worker is proposed to the owner as a card
+
+### 2026-12-17 00:29 — step 8g ended: done
+- **Report:** I-59 (#313), I-58 and I-55 (#314), I-56 and I-57 (#315), I-60 and I-61 (#316), I-53 (#319) merged. I-53 closed with no code change: sud.ua answers the service's request with 200 again, and what made the 403 is not known; not tried from a server
+- **Usage after (with step 9):** 5-hour 84% (resets 2026-12-16T23:20:00Z) · weekly 75% (resets 2026-12-22T07:00:00Z) · **Used:** 5-hour +38% against 18% and the cut's, weekly +5% against 3.2%, under twice the estimate; 0.45% of the week a point
+
+### 2026-12-17 00:29 — step 9 started
+- **Executor:** session, the card proposed when the app refused a start from an automated turn, started by the owner · **Worker:** local_6fced1f4-b3d6-4d51-be93-40a8d9611282, with I-53 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%
+
+### 2026-12-17 00:29 — step 9 ended: done
+- **Report:** phase 12 closed (#320, #321); `develop` merged into `release/0.2.0`, the version `0.2.0-dev.3` and its [migration note](https://github.com/AndLD/quaerentor-flow/blob/0.2.0-dev.3/docs/migrations/0.2.0-dev.3.md) at e192030; #235 updated and left open. Changelog fragments of 12.11, 12.14, 12.15 and 12.19 were missing and are added on the release branch
+
+### 2026-12-17 00:29 — decision D1: the cut of `0.2.0-dev.3`
+- **Note reviewed:** read in full, after the report had named its content, so no list of my own came first; compared with the merged pull requests of steps 7 to 8g: accounts, cabinet, limits, sessions in place of the tokens, the changed answers, twelve migrations, the new name of the local stack with its empty database, the gaps (no notices, no admin screens, Google off, nothing tried with a real channel or key); no TODO; the bot of production has one fix, I-47
+- **Checks seen:** #235 at e192030, 18 green; `develop` green at 69a11e5
+- **Choice:** tag `0.2.0-dev.3` (annotated, no `v`) at e192030; #235 stays open, nothing merged into `main` · **Decided by:** orchestrator
+- **For the owner, later:** one more apply of the development pool (0 to add, 1 to change, 0 to destroy), before Google is turned on
+
+### 2026-12-17 00:29 — stop: usage
+- **Digest:** done: steps 8d to 9, phase 12, `0.2.0-dev.3`; 45 SP took 25% of the week (0.56% a point). 5-hour 84%, weekly 75%: about 26 points fit before the stop at 90%
+- **Next step:** step 10 (`13.1`, 5 SP, Opus 5.5 at high effort) after the reset of 2026-12-16T23:20:00Z (01:20 Kyiv time); the app starts a session only on a turn of the owner
+
+### 2026-12-17 01:01 — decision D3: `0.2.0` is the core, the rest goes to `0.2.1` to `0.2.4`
+- **Why:** the owner wants to test the core functions by hand sooner; 119 SP were left before `0.2.0`
+- **Options:** hosting alone (17 SP); the core: hosting and the first admin pages (38 SP); hosting and the whole admin area (65 SP)
+- **Choice:** the core, 40 SP with the added task and the cuts, hosting first: steps 10 to 16 are rewritten, and the new flow 6 delivers the move of the owner's channel (`0.2.1`), the notifications (`0.2.2`), the website (`0.2.3`) and the rest of the admin area (`0.2.4`). Flow 3 waits for flow 6 · **Decided by:** owner
+- **Accepted by the owner with it:** no audit log before `0.2.1`, though the specification asks for one of every admin action; the sign-up closed to the public until the legal pages of `0.2.3`
+- **Added:** 13.14 (the default schedule and limits) and 15.6 (a notice to every user), which the specification has and no task had; 13.15 (why the admin area is closed, 1 SP); several roles of one user said and tested in 13.1 and 13.2
+- **Kept, not dropped:** 14.7, the stub pages of the plans, is in `0.2.3`; the orchestrator suggested dropping it and the owner has not said so
+
+### 2026-12-17 01:01 — running
+- **Session:** the same orchestrator, seamless · **Steps:** 10 and on · **Usage:** 5-hour 90% (resets 2026-12-16T23:20:00Z) · weekly 75% (resets 2026-12-22T07:00:00Z); orchestrator context 36%
+
+### 2026-12-17 01:01 — step 10 started
+- **Executor:** session · **Worker:** local_4a202716-6a34-4317-a494-3dacd11a2bc5 · **Account:** account 1 · **Model:** Opus 5.5 at high effort · **Permissions:** auto · **Estimate:** 3 SP, 1.8%; cold start; a fresh worker. The gate says WAIT, so the worker waits for the reset of 2026-12-16T23:20:00Z before it begins; it makes nothing in a cloud
+- **Usage before:** 5-hour 90% (resets 2026-12-16T23:20:00Z) · weekly 75% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 01:50 — step 10 ended: partial
+- **Report:** the servers as code, their tests and the owner's guide merged (#324); nothing made in a cloud, so 16.1 stays 🟡 until the apply. In the same session an Opus review, its six findings fixed
+- **Usage after:** 5-hour 16% (resets 2026-12-17T04:20:00Z) · weekly 78% (resets 2026-12-22T07:00:00Z), with the orchestrator's talks in it: +3% of the week against 1.8%
+
+### 2026-12-17 01:50 — decision D2: the size of an environment's machine
+- **Options:** 1 OCPU and 6 GB for each environment; 2 and 12 for production until development exists
+- **Choice:** 1 and 6, the code's default: three times the need, and a larger one could look idle to Oracle and be taken back. The worker's recommendation was read before this pick, and is the same · **Decided by:** orchestrator
+
+### 2026-12-17 01:50 — decision D3: the machine while Oracle has no free Ampere (open)
+- **Read from the account by the orchestrator, nothing made:** the plan over the real state says 15 to add, 0 to change, 0 to destroy, the values the guide names; reserved addresses 6; Ampere limit 41 OCPU, none used, but the capacity report of Milan says out of capacity for 1 and for 2 OCPU, and for E4 and the micro shape; E5 and Standard3 are available. The account is a trial with credits of 250 EUR, from 2026-12-03 to 2027-01-01
+- **Options:** the seven of the log of 16.1; an eighth the worker did not know of: a paid E5 machine now, on the trial's credits, and a move to Ampere when there is room
+- **Orchestrator's pick:** the eighth, for tests on a real address now; it needs a small change of the code, which refuses paid shapes. The worker's recommendation (Pay As You Go, then retry) was read before the pick; it did not know of the trial
+- **Waits for:** the owner
+
+### 2026-12-17 01:50 — stop: waits for the owner
+- **Digest:** step 10 is code, merged and planned against the account; the apply and the machine are the owner's
+- **Next step:** the owner's choice of the machine and the confirmation of the apply, then step 10 again in its session
+
+### 2026-12-17 02:03 — decision D3: the machine while Oracle has no free Ampere (open, worked out with the owner)
+- **Proposed to the owner, not approved yet:** a paid E5 machine (`VM.Standard.E5.Flex`, 1 OCPU, 4 to 6 GB) now, and beside it `retry-capacity.mjs` on the owner's machine, which goes on asking for the free Ampere one of 1 OCPU and 6 GB
+- **Cost:** 28 to 31 USD a month by Oracle's public price list of 2026-12-17, about 15 USD until 2027-01-01, from the trial's credit; no card is needed for that. What is left of the credit was not read
+- **By 2027-01-01, the trial's end,** one of: the service moved to Ampere; Pay As You Go with a card; the site offline, the database dumped first. A paid machine is not expected to outlive the trial (Oracle's rules as the orchestrator knows them, not read again)
+- **The move to Ampere:** the service deployed there, the database copied, the address moved, the site checked, then the E5 machine removed; within days of getting it, since an idle free machine may be taken back
+- **What the code needs, if approved:** the E5 shape beside the Ampere one, the first as the only paid thing it lets through; a retry that works beside it and adds only the free machine, without touching the address; the budget's alarm, now at 1 USD, at an amount that the E5 machine does not reach by itself. The retry is stopped while the servers are changed
+- **Goes with step 11:** the images for `arm64` and `amd64`, which record 0006 has and the text of 16.3 does not name
+- **After the approval:** a dated note in record 0006 and the guide of the hosting, in the pull request of the code · **Waits for:** the owner
+
+### 2026-12-17 02:16 — decision D3: the machine while Oracle has no free Ampere
+- **Choice:** the paid E5 machine now, on the trial's credit, with the retry for the free Ampere one beside it · **Decided by:** owner, who approved with it the SSH key on their machine and the apply of production's servers, as long as the plan says 15 to add, 0 to change, 0 to destroy with the E5 machine as the only paid thing; another plan comes back to them
+- **Seen since:** the whole credit of 250 EUR is there, nothing spent; the owner found no card on the account, so nothing can be charged
+
+### 2026-12-17 02:16 — step 10 started
+- **Executor:** session, continued once after its partial end · **Worker:** local_4a202716-6a34-4317-a494-3dacd11a2bc5 · **Account:** account 1 · **Model:** Opus 5.5 at high effort · **Permissions:** auto · **Scope:** the E5 machine, the way from it to Ampere, the retry beside it, the budget's alarm, the guide and record 0006; warm start
+- **Usage before:** 5-hour 19% (resets 2026-12-17T04:20:00Z) · weekly 79% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 02:44 — step 10 ended: done
+- **Report:** the E5 machine, the plans from it to Ampere, the retry beside it, the alarm at 35 (#326); an Opus review, its eight findings fixed. The orchestrator applied it under the owner's approval: 15 added, 0 changed, 0 destroyed; the host has the memory and disk record 0006 counts on ([16.1's log](../phases/phase-16-service-hosting/16.1.log.md))
+- **Usage after:** 5-hour 33% (resets 2026-12-17T04:20:00Z) · weekly 81% (resets 2026-12-22T07:00:00Z) · **Used:** the whole step weekly +6% against 1.8%, with the owner's talks and the added machine in it: over twice the estimate, logged and gone on, as the owner asked on 2026-12-16
+
+### 2026-12-17 02:44 — decision D1: the photo through the real bucket is checked with 16.3
+- **Why:** it needs the bucket's key and the service against it; the first deployment has both · **Decided by:** orchestrator
+
+### 2026-12-17 02:44 — decision D3: the domain is a free one
+- **Choice:** `eu.org` and `pp.ua` both asked for now, `pp.ua` the one that serves until `eu.org` is granted, as record 0006 has it; no bought domain for now · **Decided by:** owner
+- **Known:** `quaerentor.pp.ua` was free on 2026-12-17; its owner's data is public and NIC.UA wants a card linked to identify the owner; `eu.org` sends no contact validation to a Gmail address and is approved by hand, in weeks to months

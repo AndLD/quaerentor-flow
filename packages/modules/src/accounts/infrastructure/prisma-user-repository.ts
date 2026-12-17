@@ -131,6 +131,14 @@ export class PrismaUserRepository implements UserRepository {
       : userOfRow(await this.database.user.findUniqueOrThrow({ where: { id }, include: WITH_ERASURE }))
   }
 
+  async findByEmail(email: string): Promise<User[]> {
+    const rows = await this.database.user.findMany({
+      where: { email: { equals: email, mode: 'insensitive' } },
+      include: WITH_ERASURE
+    })
+    return rows.map(userOfRow)
+  }
+
   async waiting(): Promise<User[]> {
     const rows = await this.database.user.findMany({
       where: { access: USER_ACCESS.Waiting },
