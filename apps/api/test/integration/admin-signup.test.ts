@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common'
-import { apiErrorSchema, PERMISSION, roleSchema, signUpSettingsSchema, waitingListSchema } from '@quaerentor/contracts'
+import { PERMISSION, roleSchema, signUpSettingsSchema, waitingListSchema } from '@quaerentor/contracts'
 import { ACCESS_CONTROL, type AccessControl } from '@quaerentor/modules/access'
 import type { Database } from '@quaerentor/modules/database'
 import { InMemoryJobQueue } from '@quaerentor/modules/queue'
