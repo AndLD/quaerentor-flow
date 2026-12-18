@@ -1122,6 +1122,14 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Choice:** the first, as [I-71](../issues/archived/I-71.md) in a step 14b, which step 15 needs · **Decided by:** owner
 - **Open:** the bucket's key waits for the owner's yes; steps 3 to 7 of the guide follow 14b
 
+### 2026-12-18 14:18 — step 14b started
+- **Executor:** session · **Worker:** local_34fe00ab-5bcc-4e92-b7a8-1b693b4163b8 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.3%; cold start
+- **Usage before:** 5-hour 13% (resets 2026-12-18T14:50:00Z) · weekly 20% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-18 14:26 — decision D0: step 14b is started a second time, with a new worker
+- **Why:** the app refused the first worker its worktree for want of disk space (4.2 GB free, 5.4 needed), so it never had its task. The owner agreed to delete the `node_modules` of 37 old session folders that Git lost when the project's folder was renamed; their other files stay; 34 GB are free
+- **Executor:** session · **Worker:** local_41945259-7aa1-4714-b628-4f23a1201c26 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · cold start · **Decided by:** orchestrator
+
 ### 2026-12-18 14:44 — decision D3: production moves from `quaerentor.duckdns.org` to `quaerentor.pp.ua`
 - **Why:** the owner asked for it; it reverses the choice of 2026-12-17 03:19, made because `pp.ua` shows its owner's data and wants a card linked, which still holds. The name was free today, and `pp.ua` is on the public suffix list, so the limits of Let's Encrypt and the cookies are the domain's own
 - **Choice:** the task [16.8](../phases/phase-16-service-hosting/16.8.md) in `0.2.0`, as a step 14c before the acceptance, so that the owner accepts the final address · **Decided by:** owner (the move), orchestrator (its place, and no redirect from the old name; review later)
@@ -1132,8 +1140,23 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Known:** `dpdns.org` is on the public suffix list and takes nameservers of one's own; the name does not exist in the DNS today; its sister `us.kg` was suspended for abuse, and the terms of renewal and what is shown of the owner are not on the pages read
 - **Choice:** `quaerentor.dpdns.org` by [16.8](../phases/phase-16-service-hosting/16.8.md), which names it now; `eu.org` when it is granted · **Decided by:** owner
 
+### 2026-12-18 17:57 — decision D3: Oracle's firewall forgets the visitors' connections (I-72)
+- **Why:** most new connections to production timed out from about 17:12, and the cabinet and the admin area answered 500: Oracle's table of remembered connections was full, while the server was healthy
+- **Choice:** the rules of 22, 80 and 443 are stateless, in both directions ([I-72](../issues/I-72.md)), applied by Terraform (0 to add, 1 to change, 0 to destroy) and merged in #360 · **Decided by:** owner
+- **Known:** no packet is dropped since 18:00 and new connections answer; the table stays at 99% with old entries, so what filled it is not proven, and I-72 stays open until it is empty
+
+### 2026-12-18 18:18 — decision D3: production moves to `quaerentor.dpdns.org`
+- **Why:** the owner registered the domain with its DNS at Cloudflare, not proxied, and both names answered; it did not need step 14b, so it was not kept waiting for it
+- **Choice:** `SITE_DOMAIN` set and `0.2.0-dev.5` deployed again (run 50335489923); Let's Encrypt gave both certificates. The pool's callback address was changed by the AWS API and not by a Terraform apply, which needs the owner's Google secret: nothing else of the client changed, and a plan sees the address as it should be. The owner signed in with the password and with Google and opened `/admin` · **Decided by:** owner
+- **Left of 16.8:** the documents (step 14c); the owner deletes the name at DuckDNS
+
 ### 2026-12-18 18:44 — decision D2: the owner's six findings are fixed before the acceptance (steps 14d and 14e)
 - **Why:** testing the core for its acceptance (16.6), the owner found one wrong text and five things to change in the admin area and the cabinet, and asked for them in this flow
 - **Options:** fix them before the acceptance, with a development version to test them on production, or accept `0.2.0` first and fix them in `0.2.1`
 - **Choice:** the first: [I-73](../issues/I-73.md) to [I-78](../issues/I-78.md) in step 14d (11 SP), the cut of `0.2.0-dev.6` in step 14e, and step 15 needs 14e. The issues are the owner's; the place in the order and the development version are the orchestrator's, since production is deployed from a version and the owner tests there · **Decided by:** owner (the issues and the flow), orchestrator (the order and the cut)
 - **Answered:** the email and the password belong on the Security page (I-77): both change how a person signs in, and the other ways of signing in are there
+
+### 2026-12-18 19:15 — step 14b ended: done
+- **Report:** I-71 merged (#356): `prepare.sh` installs `age` 1.4.0 by its SHA-256 for amd64 and arm64, reviewed by Opus. The push hung for over three hours because Docker Desktop stopped answering; it went through once Docker was restarted with the owner's yes
+- **Usage after:** 5-hour 21% (resets 2026-12-18T20:30:00Z) · weekly 25% (resets 2026-12-20T21:00:00Z) · **Used:** weekly +5% against 0.3%, most of it the orchestrator's work of the day with the owner (the outage, the domain, the findings): logged and gone on, as the owner asked on 2026-12-16
+- **Next:** steps 4 to 7 of section 7 of the service's guide, with the owner's yes. The store holds 8.6 MB, so a dump a day is about 0.26 GB a month of Neon's 5 GB. `release/0.2.0` takes I-71 in at the cut of step 14e; until then `prepare.sh` is piped from `develop`

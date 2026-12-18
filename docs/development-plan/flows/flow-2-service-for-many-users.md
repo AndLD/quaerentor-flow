@@ -60,7 +60,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 13b | tasks | `13.2`, `13.15`, `13.3` | 13 | — | 7 | 1.8% | Sonnet 5.5 at high effort | ✅ |
 | 13c | tasks | `I-66`, `I-65`, `13.4`, `13.9`, `16.4` | 13b | — | 14 | 3.5% | Sonnet 5.5 at high effort | ✅ |
 | 14 | cut | `0.2.0-dev.5` | 13c | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
-| 14b | tasks | `I-71` | 14 | — | 1 | 0.3% | Sonnet 5.5 at high effort | ⬜ |
+| 14b | tasks | `I-71` | 14 | — | 1 | 0.3% | Sonnet 5.5 at high effort | ✅ |
 | 14c | tasks | `16.8` | 14b | the owner's domain and the confirmations in the clouds | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
 | 14d | tasks | `I-73`, `I-78`, `I-76`, `I-77`, `I-74`, `I-75` | 14c | — | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
 | 14e | cut | `0.2.0-dev.6` | 14d | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
