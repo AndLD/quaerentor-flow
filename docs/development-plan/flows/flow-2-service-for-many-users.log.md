@@ -1121,3 +1121,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Options:** `age` 1.4.0 on the server by its sum; an older kind of key, which works today, but `age` warns about it and will refuse it
 - **Choice:** the first, as [I-71](../issues/archived/I-71.md) in a step 14b, which step 15 needs · **Decided by:** owner
 - **Open:** the bucket's key waits for the owner's yes; steps 3 to 7 of the guide follow 14b
+
+### 2026-12-18 14:44 — decision D3: production moves from `quaerentor.duckdns.org` to `quaerentor.pp.ua`
+- **Why:** the owner asked for it; it reverses the choice of 2026-12-17 03:19, made because `pp.ua` shows its owner's data and wants a card linked, which still holds. The name was free today, and `pp.ua` is on the public suffix list, so the limits of Let's Encrypt and the cookies are the domain's own
+- **Choice:** the task [16.8](../phases/phase-16-service-hosting/16.8.md) in `0.2.0`, as a step 14c before the acceptance, so that the owner accepts the final address · **Decided by:** owner (the move), orchestrator (its place, and no redirect from the old name; review later)
+- **Waits for the owner:** the domain registered and activated, and its two `A` records
+
+### 2026-12-18 14:54 — decision D3: the domain until `eu.org` is `quaerentor.dpdns.org`, not `pp.ua`
+- **Why:** the owner's one trouble with DuckDNS is the word "duck", which costs trust; `pp.ua` shows its owner's data and is known as a free suffix. Looked at: `eu.org` (asked for, approved by hand), DigitalPlat's names, `is-a.dev` (its terms refuse a service like this), Dynu, FreeDNS, and a bought `.com`, the orchestrator's pick
+- **Known:** `dpdns.org` is on the public suffix list and takes nameservers of one's own; the name does not exist in the DNS today; its sister `us.kg` was suspended for abuse, and the terms of renewal and what is shown of the owner are not on the pages read
+- **Choice:** `quaerentor.dpdns.org` by [16.8](../phases/phase-16-service-hosting/16.8.md), which names it now; `eu.org` when it is granted · **Decided by:** owner
