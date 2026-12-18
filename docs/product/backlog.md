@@ -105,8 +105,8 @@ A bot gathers from the search, the feeds and its user's data requests; scrapers 
 
 ## More languages
 
-More languages of the website and of the posts, Russian among them, each a new pack of its language ([a user's bot](./bots.md#language))
-(the owner, 2026-12-10).
+More languages of the website and of the posts beyond Ukrainian, English and Russian, each a new pack of its language ([a user's bot](./bots.md#language))
+(the owner, 2026-12-10; Russian left this list on 2026-12-19).
 
 ## A public status page
 

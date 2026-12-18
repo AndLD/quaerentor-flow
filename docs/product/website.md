@@ -7,7 +7,7 @@ The public pages of the service, its look, its languages, its maintenance mode a
 
 ## Languages, look and devices
 
-- The website is in **Ukrainian and English**, every page of it, the cabinet and the admin area included; more languages (Russian among them)
+- The website is in **Ukrainian and English**, every page of it, the cabinet and the admin area included; Russian comes with I-91 of the plan, and more languages
   are in the [backlog](./backlog.md).
 - Every page works on a phone, a tablet and a computer.
 - **The brand.** The service is called **Quaerentor Flow** (the owner's answer, 2026-12-12); its domain is the name without "flow". The palette, its gradient,
