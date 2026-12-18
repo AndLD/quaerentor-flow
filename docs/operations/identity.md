@@ -242,8 +242,8 @@ The state's bucket and its key stay for the next time; to remove them too, delet
 
 ## 10. The pool of production
 
-The same code, with its own state, on the same AWS profile as development's. **Google stays off** (section 7): DuckDNS's name has no room for what Google's sign-in and a custom domain of the pool would
-need later, and the service works without it. The pool refuses to be deleted (`deletion_protection`). Sections 1 to 3 hold; in one terminal from `deploy/terraform/identity`:
+The same code, with its own state, on the same AWS profile as development's. The first apply leaves Google off, and the sign-in with Google (section 7) is added after it, as below. The pool has no custom domain.
+A move of the website's name changes the client's callback address ([the guide of the service](./service-deployment.md#2-a-move-to-another-name)). The pool refuses to be deleted (`deletion_protection`). Sections 1 to 3 hold; in one terminal from `deploy/terraform/identity`:
 
 ```bash
 cp backend.example.hcl production.backend.hcl

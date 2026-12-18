@@ -7,8 +7,8 @@ The deployment of 0.1.0 (the news bot on its micro VM) has its own [guide](./dep
 
 ## 1. The address and HTTPS
 
-The website's address is **one setting**, `SITE_DOMAIN` (the variable of the GitHub environment `production`); no code names a domain. Production starts on `quaerentor.duckdns.org`: it and every name under it
-lead to the server. Caddy ([`deploy/service/Caddyfile.server`](../../deploy/service/Caddyfile.server)) serves HTTPS on it, sends `www.` and HTTP to it, asks Let's Encrypt for both certificates by HTTP-01, renews
+The website's address is **one setting**, `SITE_DOMAIN` (the variable of the GitHub environment `production`); no code names a domain. Production is on `quaerentor.dpdns.org`, a free name of
+DigitalPlat with its DNS in a free Cloudflare zone: `A` records of the domain and of `www` lead to the server's reserved address. Caddy ([`deploy/service/Caddyfile.server`](../../deploy/service/Caddyfile.server)) serves HTTPS on it, sends `www.` and HTTP to it, asks Let's Encrypt for both certificates by HTTP-01, renews
 them by itself and keeps them in a volume that outlives a new deployment. The API is under `/api`, a WebSocket passes through it, and the web app has everything else. HSTS waits for the final domain.
 
 **A first try** spends none of the limits of Let's Encrypt: set the variable `CERTIFICATE_TRIAL` to `on` before the first deployment. Caddy then asks Let's Encrypt's staging authority
@@ -33,17 +33,31 @@ curl -s https://<domain>/api/ready
 
 The service has no WebSocket endpoint yet: one passing through the edge is checked by [`edge.test.mjs`](../../deploy/service/edge.test.mjs), with the same Caddy and Caddyfile, and against the server once one exists.
 
-## 2. The move to the final domain
+## 2. A move to another name
 
-`quaerentor.eu.org` is asked for and waits for an approval by hand; its DNS will be at deSEC. When it is granted:
+Production's name is `quaerentor.dpdns.org` until `quaerentor.eu.org`, asked for and waiting for an approval by hand (its DNS will be at deSEC), is granted
+(record [0006](../development-plan/cross-cutting/decisions/0006-hosting-edge-and-tls.md#the-domain)). This checklist holds for a move between any two names.
 
-1. At deSEC: `A` of the domain and of `www` to the server's address.
-2. `SITE_DOMAIN` to the new name in the GitHub environment, then a deployment: Caddy asks for the new certificates by itself.
-3. The old name redirects to the new one for a year (record 0006): add a block `<old domain> { redir https://<new domain>{uri} permanent }` to `Caddyfile.server`, by a pull request, with `SITE_DOMAIN_OLD`.
-4. With Google on by then: the pool's callback and sign-out addresses (`-var site_url=…`, [the sign-in guide](./identity.md#7-the-sign-in-with-google)), and the redirect URI at Google.
-5. With SES by then (16.7): the domain's identity, its DKIM, SPF and MAIL FROM records, and the pool's sender.
-6. The links of the website, the emails and the sitemap, and Search Console's record.
-7. HSTS, once the new domain has worked for a week.
+1. At the DNS host of the new name: `A` of the domain and of `www` to the server's reserved address, **with no proxy in front** (at Cloudflare, "DNS only"): the server has certificates of its own, and the API would
+   see the proxy's addresses in place of the visitors'. Change nothing else until `dig +short <domain>` and `dig +short www.<domain>` answer that address.
+2. Decide on the old name. Without a redirect it stops answering at the deployment of step 3. Once others than the owner have used it, it redirects to the new one for a year (record 0006): a pull request
+   adds to `Caddyfile.server` a block `<old domain> { redir https://<new domain>{uri} permanent }`, with the variable `SITE_DOMAIN_OLD` it needs, and the old name's records stay.
+3. `SITE_DOMAIN` to the new name in the GitHub environment `production`, then a deployment ([section 5](#5-deploy-check-roll-back)): Caddy asks for both new certificates by itself.
+4. **Right after it, the pool's callback address,** with the sign-in with Google on: until then a sign-in with Google fails, one with a password works. Only the client's `callback_urls` changes.
+   - The normal way is Terraform ([the sign-in guide](./identity.md#10-the-pool-of-production)): a plan of the production pool with `-var site_url=https://<new domain>` and both Google variables (without them it takes Google out).
+     Read it: the client changes in place, nothing is destroyed or replaced.
+   - Without Google's client secret at hand, through AWS's API: `aws cognito-idp describe-user-pool-client`, then `update-user-pool-client` with **every field the first returned** that the second takes, `--callback-urls` changed:
+     a field left out falls back to its default. Describe the client again and compare: no other field has changed, and a later Terraform plan has nothing to do for the client. The answer holds the client's secret: keep it out of the repository.
+5. Google's own console needs no change: it knows only the pool's `/oauth2/idpresponse` address.
+6. With SES by then (16.7): the domain's identity, its DKIM, SPF and MAIL FROM records, and the pool's sender.
+7. The links of the website, the emails and the sitemap, and Search Console's record.
+8. The checks: those of [section 1](#1-the-address-and-https) from outside, for the domain and `www`; a sign-in with the password and one with Google; `/admin`; and the alarm's watch is quiet and asks the new address
+   ([section 7](#7-backups-and-the-watch)). Sessions do not move with the name: everyone signs in again. Then the old name can be deleted at its DNS host, unless it redirects.
+9. HSTS, once the final name has worked for a week.
+
+**Keeping the name.** A name of DigitalPlat is held until the expiry date its dashboard shows in the **Domain List**. Set a reminder a month before that date and renew the name in the dashboard;
+the provider's terms can change, so read what it shows then. After a renewal, set the reminder for the new date. **The risk:** `us.kg`, a sister suffix of the same provider, was suspended for abuse,
+and `dpdns.org` could be too. So no link, email or setting relies on the name beyond `SITE_DOMAIN` and the pool, and this checklist is the way out.
 
 ## 3. A server, once
 
