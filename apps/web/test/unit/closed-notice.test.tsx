@@ -34,4 +34,16 @@ describe('why the admin area is closed', () => {
     })
     expect(asked).toEqual([{ method: 'DELETE', path: '/api/session', body: undefined }])
   })
+
+  it('stays, and says so, when the session could not be ended', async () => {
+    mockRouter.replace.mockClear()
+    stubApi({})
+    renderIn('en', <ClosedNotice ways={{ password: true, authenticator: true }} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out and sign in again' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The service cannot be reached.')
+    expect(screen.getByRole('button', { name: 'Sign out and sign in again' })).toBeEnabled()
+    expect(mockRouter.replace).not.toHaveBeenCalled()
+  })
 })

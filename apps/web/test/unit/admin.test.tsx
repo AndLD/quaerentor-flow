@@ -106,7 +106,7 @@ describe('the shell of the admin area', () => {
   })
 
   it.each([
-    ['en', true, true, /signed in with Google.*password and the code/, false],
+    ['en', true, true, /opened without the code.*your password and the code/, false],
     ['en', true, false, /no authenticator app.*Turn one on/, true],
     ['en', false, false, /Google alone.*first password/, true],
     ['uk', true, false, /немає застосунку-автентифікатора/, true]
