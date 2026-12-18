@@ -1153,7 +1153,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-18 18:44 — decision D2: the owner's six findings are fixed before the acceptance (steps 14d and 14e)
 - **Why:** testing the core for its acceptance (16.6), the owner found one wrong text and five things to change in the admin area and the cabinet, and asked for them in this flow
 - **Options:** fix them before the acceptance, with a development version to test them on production, or accept `0.2.0` first and fix them in `0.2.1`
-- **Choice:** the first: [I-73](../issues/I-73.md) to [I-78](../issues/archived/I-78.md) in step 14d (11 SP), the cut of `0.2.0-dev.6` in step 14e, and step 15 needs 14e. The issues are the owner's; the place in the order and the development version are the orchestrator's, since production is deployed from a version and the owner tests there · **Decided by:** owner (the issues and the flow), orchestrator (the order and the cut)
+- **Choice:** the first: [I-73](../issues/I-73.md) to [I-78](../issues/I-78.md) in step 14d (11 SP), the cut of `0.2.0-dev.6` in step 14e, and step 15 needs 14e. The issues are the owner's; the place in the order and the development version are the orchestrator's, since production is deployed from a version and the owner tests there · **Decided by:** owner (the issues and the flow), orchestrator (the order and the cut)
 - **Answered:** the email and the password belong on the Security page (I-77): both change how a person signs in, and the other ways of signing in are there
 
 ### 2026-12-18 19:15 — step 14b ended: done
@@ -1166,3 +1166,17 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Options:** fix it first in step 14d and test the alarm after the cut of `0.2.0-dev.6`, correct the script on the server by hand, or a development version for it alone
 - **Choice:** the first: a hand-made change in the server's clone would stand in the way of the next deployment, and a version of its own costs a cut for one script; step 14d has 13 SP · **Decided by:** orchestrator
 - **Open:** whether the watch is paused until then is the owner's
+
+### 2026-12-18 19:44 — decision D3: the watch is paused until I-79 is deployed
+- **Why:** it would repeat its false alarm every 6 hours and find no real one
+- **Choice:** `quaerentor-monitor.timer` disabled on the server; the daily backup goes on. Step 14e enables it again after the deployment of `0.2.0-dev.6` and runs the alarm's test · **Decided by:** owner
+
+### 2026-12-18 19:48 — step 14c started
+- **Executor:** session · **Worker:** local_0958d4ac-67a5-46d5-aa94-97022db93ceb · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 2 SP, 0.5% (gate GO); cold start. Production was moved before it (the entry of 18:18); the worker writes the documents
+- **Usage before:** 5-hour 27% (resets 2026-12-18T20:30:00Z) · weekly 26% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-18 19:49 — step 14c ended: done
+- **Report:** 16.8 merged (#363): the documents name `quaerentor.dpdns.org`, section 2 of the service's guide is the checklist of a move between any two names, with the renewal and the risk of the suffix. Checked by the orchestrator: the old name is left only in the logs, the archive and dated notes
+- **Usage after:** 5-hour 30% (resets 2026-12-18T20:30:00Z) · weekly 26% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +3%, weekly under 1%, as estimated
+- **Not checked:** the watch on the new address, which is paused (I-79): the alarm's test of step 14e checks it too. 16.7 (email through SES, flow 6) waits for the final name or a decision of its own, since nothing should rely on `dpdns.org`
+- **Next:** step 14d
