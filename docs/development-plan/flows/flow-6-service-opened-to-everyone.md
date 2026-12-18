@@ -4,7 +4,7 @@
 
 **Releases:** `0.2.1`, `0.2.2`, `0.2.3-dev.1`, `0.2.3-dev.2`, `0.2.3`, `0.2.4`, `0.2.5` · **Needs:** flow 2 · **Log:** [`flow-6-service-opened-to-everyone.log.md`](./flow-6-service-opened-to-everyone.log.md)
 
-Delivers what the owner moved out of `0.2.0` on 2026-12-17, in five releases of the [releases file](../releases.md): the move of the owner's channel to the service with the audit log, the notifications with the service's own email sender, the public website with the legal pages, after which the sign-up opens to everyone, and the rest of the admin area. The owner added the first result without keys (phase 21) on 2026-12-19 and gave it a release of its own, `0.2.3`, all of it ready before the public pages (`0.2.4`) are written. The fixes of what the owner finds while testing `0.2.0` join the next release that is not cut yet.
+Delivers what the owner moved out of `0.2.0` on 2026-12-17, in five releases of the [releases file](../releases.md): the move of the owner's channel to the service with the audit log, the notifications with the service's own email sender, the public website with the legal pages, after which the owner lets people in from the waiting list by small groups (the list is switched off with `0.3.0`, [flow 3](./flow-3-payments-support-environments.md)), and the rest of the admin area. The owner added the first result without keys (phase 21) on 2026-12-19 and gave it a release of its own, `0.2.3`, all of it ready before the public pages (`0.2.4`) are written. The fixes of what the owner finds while testing `0.2.0` join the next release that is not cut yet.
 
 ## Settings
 
@@ -50,7 +50,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 4h | tasks | `21.17` | 4g | the acceptance | 1 | 0.3% | Sonnet 5.5 at high effort | ⬜ |
 | 4i | cut | `0.2.3` | 4h | D3: a final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 5 | tasks | `14.1`, `21.11`, `14.2`, `14.3`, `14.5`, `14.8` | 4i | the owner's texts of the landing, the social project's and the legal pages (14.1, 14.2, 14.5) | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
-| 5b | tasks | `14.4`, `14.7`, `14.12`, `14.13`, `14.9` | 5 | the domain's verification in Search Console (14.13) | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
+| 5b | tasks | `14.4`, `14.7`, `14.12`, `14.13`, `13.16`, `14.9` | 5 | the domain's verification in Search Console (14.13) | 12 | 3% | Sonnet 5.5 at high effort | ⬜ |
 | 6 | cut | `0.2.4` | 5b | D3: a final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 7 | tasks | `13.6`, `13.13`, `13.14` | 6 | — | 10 | 2.5% | Sonnet 5.5 at high effort | ⬜ |
 | 7b | tasks | `13.10`, `13.11`, `13.12`, `21.15` | 7 | — | 14 | 3.5% | Sonnet 5.5 at high effort | ⬜ |
