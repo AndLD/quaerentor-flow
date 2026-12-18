@@ -68,3 +68,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the owner asked to plan it after the modes of the channels (21.14): the channels of a bot share its topics, sources and schedule, so other settings cannot be tried without the live ones changing
 - **Options:** `0.2.3-dev.1` beside 21.14, or `0.2.4`. Picked `0.2.4`: a new user does not need it for a first result, and the steps before the sign-up opens are full
 - **Choice:** 5 SP; step 7b has 14 SP and phase 21 44 SP · **Decided by:** owner (the feature), orchestrator (the place)
+
+### 2026-12-19 00:58 — decision D2: 21.10 also helps a user who has no channel
+- **Why:** the owner asked whether the service's bot can make channels for a user. It cannot, but a bot's button opens a list in Telegram that offers a new one, with the bot in it
+- **Choice:** the cabinet asks whether there is a channel: the link for yes, the bot's button for no, tried with a real bot before it is built; the size stays 5 SP · **Decided by:** owner
