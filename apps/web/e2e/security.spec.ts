@@ -9,6 +9,7 @@ import {
   uniqueEmail
 } from './support/account'
 import { TEXTS } from './support/texts'
+import { signOutByMenu } from './support/menu'
 
 // The security page (task 12.17), against the built API and the stub of Cognito with its stub of Google and the pool's real pre-sign-up
 // trigger (apps/api/test/e2e/support/backend.mjs)
@@ -44,7 +45,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await app.getByRole('button', { name: security.turnOn }).click()
       await expect(app.getByText(security.isOn)).toBeVisible()
 
-      await page.getByRole('button', { name: text.signOut, exact: true }).first().click()
+      await signOutByMenu(page, language)
       await expect(page).toHaveURL(`/${language}/sign-in`)
       await signInWithPassword(page, email)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(security.enterCode)
@@ -93,7 +94,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await methods.getByRole('button', { name: security.unlink }).click()
       await expect(methods.getByRole('status')).toContainText(security.unlinked)
 
-      await page.getByRole('button', { name: text.signOut, exact: true }).first().click()
+      await signOutByMenu(page, language)
       await expect(page).toHaveURL(`/${language}/sign-in`)
       await page.getByRole('link', { name: GOOGLE[language] }).click()
       await chooseAtGoogle(page, email)

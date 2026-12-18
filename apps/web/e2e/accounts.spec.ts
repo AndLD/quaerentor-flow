@@ -9,6 +9,7 @@ import {
   uniqueEmail
 } from './support/account'
 import { TEXTS } from './support/texts'
+import { openUserMenu, signOutByMenu } from './support/menu'
 
 const LANGUAGES: readonly Language[] = ['uk', 'en']
 const NEW_PASSWORD = 'another long password'
@@ -33,7 +34,7 @@ for (const language of LANGUAGES) {
   const text = TEXTS[language]
 
   test.describe(`the account pages in ${language}`, () => {
-    test('make an account, confirm its email, and sign in to the cabinet', async ({ page, viewport }) => {
+    test('make an account, confirm its email, and sign in to the cabinet', async ({ page }) => {
       const email = uniqueEmail('sign-up')
       await page.goto(`/${language}/sign-up`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.titles.signUp)
@@ -58,8 +59,9 @@ for (const language of LANGUAGES) {
       // A first sign-in is led to the onboarding (task 12.10)
       await expect(page).toHaveURL(`/${language}/app/welcome`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.titles.welcome)
-      // A phone's header leaves the email to the settings
-      await expect(page.getByText(email)).toBeVisible({ visible: (viewport?.width ?? 0) >= 640 })
+      // The email is in the person's menu, on a phone too
+      await openUserMenu(page, language)
+      await expect(page.getByRole('menu')).toContainText(email)
       expectNoSecretsInTheAddress(page, email, PASSWORD, STUB_CODE)
     })
 
@@ -125,7 +127,7 @@ for (const language of LANGUAGES) {
       await page.goto(`/${language}/app`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.titles.cabinet)
 
-      await page.getByRole('button', { name: text.signOut }).click()
+      await signOutByMenu(page, language)
 
       await expect(page).toHaveURL(`/${language}/sign-in`)
       await page.goto(`/${language}/app`)
@@ -242,7 +244,9 @@ for (const language of LANGUAGES) {
 
       await page.goto(`/${language}/app`)
 
-      await expect(page.getByRole('button', { name: text.signOut })).toBeVisible()
+      await openUserMenu(page, language)
+      await expect(page.getByRole('menu')).toContainText(person.email)
+      await expect(page.getByRole('menuitem', { name: text.signOut })).toBeVisible()
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       expect(overflow).toBeLessThanOrEqual(0)
     })

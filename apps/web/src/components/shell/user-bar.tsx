@@ -7,7 +7,7 @@ import { NETWORK_FAILURE } from '@/lib/forms/failure'
 import { FAILURE_TEXT } from '@/lib/forms/failure-text'
 import { useSignOut } from '@/lib/session/use-sign-out'
 
-/** Who is signed in, and the way out: it ends the session in the API, and the sign-in page follows. */
+/** Who is signed in, and the way out, on the pages that have no header's menu: the waiting and the deletion of an account. */
 export function UserBar({ email }: { email: string | null }): JSX.Element {
   const t = useTranslations('Common')
   const errors = useTranslations('Errors')
@@ -15,7 +15,7 @@ export function UserBar({ email }: { email: string | null }): JSX.Element {
 
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2" aria-label={t('account')} role="group">
-      {/* A phone's header has no room for it: there the settings show the email */}
+      {/* A narrow screen has no room for it beside the button */}
       {email !== null && <span className="hidden truncate text-sm text-muted-foreground sm:inline">{email}</span>}
       <Button
         variant="outline"

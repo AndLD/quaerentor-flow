@@ -68,7 +68,7 @@ test('the language follows the browser and then the choice', async ({ browser })
 
   await page.goto('/')
   await expect(page).toHaveURL('/en')
-  await page.getByRole('link', { name: 'Українська' }).click()
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('uk')
   await expect(page).toHaveURL('/uk')
   await page.goto('/')
   await expect(page).toHaveURL('/uk')

@@ -17,7 +17,7 @@ export default async function AdminLayout({
   const { account, access } = await requireAdmin(locale)
   const ways = access.secondFactor ? null : await readWays()
   return (
-    <AreaShell area={AREA_PATH.Admin} email={account.email} permissions={access.secondFactor ? access.permissions : []}>
+    <AreaShell area={AREA_PATH.Admin} account={account} permissions={access.secondFactor ? access.permissions : []}>
       {ways === null ? children : <ClosedNotice ways={ways} />}
     </AreaShell>
   )

@@ -14,7 +14,7 @@ export default async function CabinetLayout({
   const { locale } = await params
   const account = await requireAccount(locale, AREA_PATH.Cabinet)
   return (
-    <AreaShell area={AREA_PATH.Cabinet} email={account.email}>
+    <AreaShell area={AREA_PATH.Cabinet} account={account}>
       {account.onboardingDone && !account.tourDone && <CabinetTour />}
       {children}
     </AreaShell>
