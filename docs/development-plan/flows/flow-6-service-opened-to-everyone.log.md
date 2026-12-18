@@ -58,3 +58,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 00:35 — decision D3: the personal digest is 21.13, in step 4e
 - **Why:** the owner took it: the private chat of the test stays as a destination, so that a user who only reads needs one key and no channel
 - **Choice:** 3 SP, before the second guide (21.6), whose first question becomes where the posts go; step 4e has 11 SP and phase 21 36 SP · **Decided by:** owner (the digest), orchestrator (the place)
+
+### 2026-12-19 00:46 — decision D3: the modes of a channel are 21.14, in step 4e
+- **Why:** the owner asked for several channels with a switch for which are active, such as a test and a production one. Read in the code: several channels work already, a run writes to all of them, and a run that publishes takes its items, so a plain switch would keep from the real channel what was tried in the test one
+- **Options:** on and off alone, or live, test and off. Picked the three modes: the test one uses the test run of 21.4, which takes nothing
+- **Choice:** a task of its own, 3 SP, after 21.13; step 4e has 14 SP and phase 21 39 SP · **Decided by:** owner (the feature), orchestrator (the modes and the place)
