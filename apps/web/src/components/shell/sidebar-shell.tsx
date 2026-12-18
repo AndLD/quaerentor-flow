@@ -20,8 +20,8 @@ export interface NavigationItem {
 interface SidebarShellProps {
   readonly title: string
   readonly items: readonly NavigationItem[]
-  /** Who is signed in and the way out, in the header. */
-  readonly userBar: ReactNode
+  /** The person's menu, at the header's end. */
+  readonly userMenu: ReactNode
   readonly children: ReactNode
 }
 
@@ -42,7 +42,7 @@ function Navigation({ items, onNavigate }: { items: readonly NavigationItem[]; o
 }
 
 /** The layout of the cabinet and the admin area: a sidebar from 1024 pixels up, a menu below. */
-export function SidebarShell({ title, items, userBar, children }: SidebarShellProps): JSX.Element {
+export function SidebarShell({ title, items, userMenu, children }: SidebarShellProps): JSX.Element {
   const t = useTranslations('Common')
   const [open, setOpen] = useState(false)
 
@@ -79,8 +79,8 @@ export function SidebarShell({ title, items, userBar, children }: SidebarShellPr
             <span className="font-medium">{title}</span>
           </div>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            {userBar}
             <LanguageSwitch />
+            {userMenu}
           </div>
         </header>
         <main id={CONTENT_ID} className="flex-1 px-4 py-6">

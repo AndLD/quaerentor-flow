@@ -5,6 +5,7 @@ export const AREA_PATH = { Cabinet: '/app', Admin: '/admin' } as const
 export const KEYS_PATH = '/app/keys'
 
 /** The page of the sessions and of the ways to sign in, without its language (task 12.17); the API brings a person back to it from Google. */
+export const SETTINGS_PATH = '/app/settings'
 export const SECURITY_PATH = '/app/settings/security'
 
 /** The page of a person on the waiting list, without its language (task 12.16). */

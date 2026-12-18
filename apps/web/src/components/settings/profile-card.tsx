@@ -73,7 +73,7 @@ export function ProfileCard({
   return (
     <SettingsCard title={t('profile.title')} lead={t('profile.lead')}>
       <div className="flex flex-wrap items-center gap-4">
-        <Avatar url={avatarUrl} alt={t('profile.photo')} fallback={name ?? email ?? ''} />
+        <Avatar url={avatarUrl} alt={t('profile.photo')} name={name} email={email} />
         <div className="flex flex-wrap gap-2">
           <Button
             asChild

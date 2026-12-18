@@ -7,7 +7,9 @@
     "home": "Go to the home page",
     "skipToContent": "Skip to content",
     "signOut": "Sign out",
-    "account": "Account"
+    "account": "Account",
+    "settings": "Settings",
+    "security": "Security"
   },
   "Site": {
     "cabinet": "Cabinet",
@@ -19,9 +21,7 @@
     "title": "Cabinet",
     "overview": "Overview",
     "empty": "Your bots will appear here.",
-    "settings": "Settings",
     "bots": "Bots",
-    "security": "Security",
     "keys": {
       "title": "Your API keys",
       "lead": "Your bots search and write with your own keys of the providers.",
@@ -1284,7 +1284,7 @@
         },
         "settings": {
           "title": "Settings",
-          "text": "Your profile, language and time zone, and your data. Here you can also start the setup and this tour again."
+          "text": "Your profile, language and time zone, and your data. Here you can also start the setup and this tour again. To open them, press your picture at the top right."
         }
       }
     }

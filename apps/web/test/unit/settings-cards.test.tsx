@@ -5,7 +5,7 @@ import { EmailCard } from '../../src/components/settings/email-card'
 import { PasswordCard } from '../../src/components/settings/password-card'
 import { PreferencesCard } from '../../src/components/settings/preferences-card'
 import { ProfileCard } from '../../src/components/settings/profile-card'
-import { initialOf } from '../../src/components/settings/avatar'
+import { initialsOf } from '../../src/components/settings/avatar'
 import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
 
@@ -69,8 +69,10 @@ describe('the profile card', () => {
     unmount()
     renderIn('en', <ProfileCard name={null} email="bob@example.com" avatarUrl={null} />)
     expect(screen.getByText('B')).toBeInTheDocument()
-    expect(initialOf('')).toBe('?')
-    expect(initialOf('  émile')).toBe('É')
+    expect(initialsOf(null, '')).toBe('?')
+    expect(initialsOf('  émile', null)).toBe('É')
+    expect(initialsOf('Ann van Lee', 'a@example.com')).toBe('AL')
+    expect(initialsOf(null, 'ann@example.com')).toBe('A')
   })
 
   it('shows the photo with an alternative text, and takes a chosen picture as the one the browser made', async () => {
