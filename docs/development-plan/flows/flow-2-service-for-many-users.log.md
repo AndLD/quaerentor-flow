@@ -1121,3 +1121,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Options:** `age` 1.4.0 on the server by its sum; an older kind of key, which works today, but `age` warns about it and will refuse it
 - **Choice:** the first, as [I-71](../issues/I-71.md) in a step 14b, which step 15 needs · **Decided by:** owner
 - **Open:** the bucket's key waits for the owner's yes; steps 3 to 7 of the guide follow 14b
+
+### 2026-12-18 14:44 — decision D3: production moves from `quaerentor.duckdns.org` to `quaerentor.pp.ua`
+- **Why:** the owner asked for it; it reverses the choice of 2026-12-17 03:19, made because `pp.ua` shows its owner's data and wants a card linked, which still holds. The name was free today, and `pp.ua` is on the public suffix list, so the limits of Let's Encrypt and the cookies are the domain's own
+- **Choice:** the task [16.8](../phases/phase-16-service-hosting/16.8.md) in `0.2.0`, as a step 14c before the acceptance, so that the owner accepts the final address · **Decided by:** owner (the move), orchestrator (its place, and no redirect from the old name; review later)
+- **Waits for the owner:** the domain registered and activated, and its two `A` records
