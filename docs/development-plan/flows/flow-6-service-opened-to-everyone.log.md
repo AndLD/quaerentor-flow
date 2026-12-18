@@ -43,3 +43,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 00:02 — decision D2: 15.7, the service's events in the alarm chat, joins step 3
 - **Why:** the owner's new alarms of 2026-12-19; the reasons are in [flow 2's log](./flow-2-service-for-many-users.log.md)
 - **Choice:** after 15.1, whose events it sends; the step has 11 SP · **Decided by:** owner (the alarms), orchestrator (the place)
+
+### 2026-12-19 00:12 — decision D3: phase 21, the first result without keys, is in this flow before the website
+- **Why:** the owner asked for a short first setup with a test run on the service's own keys, in flow 2 or at a better place
+- **Options:** flow 2, before the acceptance of `0.2.0`; or here, after `0.2.2`. Flow 2 holds the core for invited testers, who have their keys, and would grow by 21 SP before its acceptance; the test mode needs the dashboard (13.7, `0.2.1`) and the alarm chat (15.7, `0.2.2`); and the people it is for come when the sign-up opens (`0.2.3`)
+- **Choice:** steps 4b to 4e, cut as `0.2.3-dev.1`, so that the numbers of the later releases stay; 4b stops for the owner's acceptance of record 0013 · **Decided by:** owner (the feature), orchestrator (the place)
