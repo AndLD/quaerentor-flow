@@ -1,6 +1,6 @@
 [← Development plan](../../README.md)
 
-# Phase 21 — The first result: a new user sees a real post of their bot, on the page and in a private chat of Telegram, before they bring any key or channel, and only then prepares the bot for real work (36 SP)
+# Phase 21 — The first result: a new user sees a real post of their bot, on the page and in a private chat of Telegram, before they bring any key or channel, and only then prepares the bot for real work (39 SP)
 
 **Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
@@ -11,7 +11,7 @@ Then the user changes the bot and tries again, or goes on to real work, and a se
 before the sign-up opens to everyone (`0.2.3`), since that is when people with no help from the owner arrive. Release: `0.2.3-dev.1`, the last two tasks later
 ([releases](../../releases.md)).
 
-**Execution order:** 21.1, 21.2, 21.3, 21.4, 21.9, 21.5, 21.7, 21.8, 21.10, 21.13, 21.6: the setup needs the bot made from a sentence, and the second guide needs the managed bots and the personal digest. 21.11 comes with the landing page (`0.2.3`) and 21.12 later (`0.2.4`).
+**Execution order:** 21.1, 21.2, 21.3, 21.4, 21.9, 21.5, 21.7, 21.8, 21.10, 21.13, 21.14, 21.6: the setup needs the bot made from a sentence, and the second guide needs the managed bots and the personal digest. 21.11 comes with the landing page (`0.2.3`) and 21.12 later (`0.2.4`).
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
@@ -29,6 +29,7 @@ before the sign-up opens to everyone (`0.2.3`), since that is when people with n
 | [21.11](./21.11.md) | Show sample posts on the landing page: a real post for each example of a bot, in both languages, with a way to make one like it | C2 | 2 | ⬜ |
 | [21.12](./21.12.md) | Remind a user in Telegram who stopped half way in the first setup or in the second guide, once each, with the way to go on and the way to stop | C1 | 1 | ⬜ |
 | [21.13](./21.13.md) | Let a bot publish to its user's private chat for good, a personal digest on a schedule, with the user's own key and with no channel and no Telegram bot of their own | C2 | 3 | ⬜ |
+| [21.14](./21.14.md) | Let a user set each channel of a bot to live, test or off, so that a test channel stands beside the real one and takes nothing from it | C2 | 3 | ⬜ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).
