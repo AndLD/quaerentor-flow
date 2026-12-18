@@ -1184,3 +1184,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-18 19:53 — step 14d started
 - **Executor:** session · **Worker:** local_61257ec8-9add-4179-a04c-2feaa358b22b · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 13 SP, 3.3% (gate GO: 5-hour 30% + 28.1%, weekly 26% + 4%); cold start
 - **Usage before:** 5-hour 30% (resets 2026-12-18T20:30:00Z) · weekly 26% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-18 21:15 — decision D0: step 14d goes on with a second worker
+- **Why:** the first reported partial at its limit of context: I-79, I-73, I-78 and I-76 are merged (#364, #366, #367, #368, #369); I-77, I-74 and I-75 were left
+- **Executor:** session · **Worker:** local_3e3cb634-0cf3-43ce-baa0-3b8e870c310b · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · cold start; started by the owner from a card, since the app starts a session only on the owner's message · **Decided by:** orchestrator
+
+### 2026-12-18 21:45 — decision D2: the second worker builds I-75 too, past the limit of 250,000 tokens
+- **Why:** the owner asked what cold starts cost. Measured on the two workers: the first 40 actions, mostly setup and reading, cost about 1 million units; an action costs 24,000 to 26,000 units below 200,000 tokens of context and 30,000 to 32,000 above, about 20% more. For one issue of 3 SP a fresh worker and the old one come out about even, and the old one knows the pages and wrote the draft
+- **Choice:** the second worker goes on, up to about 400,000 tokens; the limit stays for the later steps, and one small last task past it is allowed · **Decided by:** owner (this worker), orchestrator's proposal (the later steps)
