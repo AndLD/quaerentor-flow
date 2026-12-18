@@ -31,7 +31,7 @@ describe('the language switch', () => {
 
     fireEvent.change(select, { target: { value: 'en' } })
 
-    expect(mockReplace).toHaveBeenCalledWith('/en/app', expect.anything())
+    expect(mockReplace).toHaveBeenCalledWith('/en/app')
   })
 })
 

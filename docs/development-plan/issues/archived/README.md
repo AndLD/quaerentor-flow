@@ -62,5 +62,6 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-66](./I-66.md) | Blocking a user pauses their bots in the store but leaves their schedules, so a run already queued may still publish once | Unclassified | 2 | — |
 | [I-71](./I-71.md) | The server installs Ubuntu's `age`, which cannot encrypt the backups to the post-quantum key that `age-keygen` makes by default | Unclassified | 1 | — |
 | [I-73](./I-73.md) | The closed admin area tells a person who signed in with a password that they signed in with Google | Unclassified | 1 | — |
+| [I-76](./I-76.md) | The header has no user menu: the email, Settings, Security and Sign out are spread over the header and the sidebar, and the language is a row of buttons | Unclassified | 3 | — |
 | [I-78](./I-78.md) | The items of the sidebar are centred and have no icons | Unclassified | 1 | — |
 <!-- issue-queue:end -->

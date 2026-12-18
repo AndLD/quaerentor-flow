@@ -81,7 +81,7 @@ describe('the settings page', () => {
 })
 
 describe('the sidebar of each area', () => {
-  it('has the bots and then the settings after the overview in the cabinet', async () => {
+  it('has the bots after the overview in the cabinet, and the settings are in the person’s menu', async () => {
     renderIn('en', await CabinetLayout({ children: 'inside', params: params('en') }))
     expect(
       within(screen.getAllByRole('navigation')[0] as HTMLElement)
@@ -89,10 +89,7 @@ describe('the sidebar of each area', () => {
         .map((link) => [link.textContent, link.getAttribute('href')])
     ).toEqual([
       ['Overview', '/en/app'],
-      ['Bots', '/en/app/bots'],
-      ['Settings', '/en/app/settings'],
-      ['Security', '/en/app/settings/security']
+      ['Bots', '/en/app/bots']
     ])
-    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
   })
 })

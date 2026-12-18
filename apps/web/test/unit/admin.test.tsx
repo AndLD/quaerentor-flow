@@ -79,7 +79,7 @@ describe('the shell of the admin area', () => {
     const { unmount } = renderIn('en', await AdminLayout({ children: 'inside', params: params('en') }))
     expect(links()).toEqual(['Overview'])
     expect(screen.getByRole('main')).toHaveTextContent('inside')
-    expect(screen.getByText('ann@example.com')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Account' })).toBeInTheDocument()
     unmount()
 
     // Two roles: the pages of both

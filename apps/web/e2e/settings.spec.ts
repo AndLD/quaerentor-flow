@@ -10,11 +10,11 @@ import {
 } from './support/account'
 import { pngOf } from './support/png'
 import { TEXTS } from './support/texts'
+import { openUserMenu, signOutByMenu } from './support/menu'
 
 const LANGUAGES: readonly Language[] = ['uk', 'en']
 const NEW_PASSWORD = 'another long password'
 /** From this width the sidebar is shown, and below it is a menu (the shell's own breakpoint). */
-const SIDEBAR_WIDTH = 1024
 
 // Next.js has an alert of its own, for the announcement of a new page; the page's is the one in its main part
 const alertOf = (page: Page): Locator => page.getByRole('main').getByRole('alert')
@@ -29,7 +29,7 @@ async function openSettings(page: Page, language: Language): Promise<void> {
 
 async function signOutAndIn(page: Page, language: Language, email: string, password: string): Promise<void> {
   const text = TEXTS[language]
-  await page.getByRole('button', { name: text.signOut }).click()
+  await signOutByMenu(page, language)
   await expect(page).toHaveURL(`/${language}/sign-in`)
   await page.getByLabel(text.email, { exact: true }).fill(email)
   await page.getByLabel(text.password, { exact: true }).fill(password)
@@ -48,12 +48,10 @@ for (const language of LANGUAGES) {
       account = await signedInAccount(page, language)
     })
 
-    test('is an item of the cabinet’s sidebar, and has a card for each thing the person sets', async ({ page }) => {
+    test('is in the person’s menu, and has a card for each thing the person sets', async ({ page }) => {
       await page.goto(`/${language}/app`)
-      if ((page.viewportSize()?.width ?? 0) < SIDEBAR_WIDTH)
-        await page.getByRole('button', { name: language === 'uk' ? 'Меню' : 'Menu' }).click()
-
-      await page.getByRole('link', { name: settings.link }).last().click()
+      await openUserMenu(page, language)
+      await page.getByRole('menuitem', { name: settings.link }).click()
 
       await expect(page).toHaveURL(`/${language}/app/settings`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(settings.title)
@@ -157,9 +155,8 @@ for (const language of LANGUAGES) {
       await expect(card.getByRole('status')).toHaveCount(0)
     })
 
-    test('changes the email with the code the pool sends, shows it in the header, and signs in with the new one', async ({
-      page,
-      viewport
+    test('changes the email with the code the pool sends, shows it in the menu, and signs in with the new one', async ({
+      page
     }) => {
       const email = uniqueEmail('changed')
       await openSettings(page, language)
@@ -183,7 +180,9 @@ for (const language of LANGUAGES) {
       await card.getByRole('button', { name: settings.confirmEmail }).click()
       await expect(card.getByRole('status')).toHaveText(settings.saved)
       await expect(card).toContainText(settings.currentEmail(email))
-      if ((viewport?.width ?? 0) >= 640) await expect(page.locator('header').getByText(email)).toBeVisible()
+      await openUserMenu(page, language)
+      await expect(page.getByRole('menu')).toContainText(email)
+      await page.keyboard.press('Escape')
 
       await signOutAndIn(page, language, email, account.password)
       await expect(page).toHaveURL(`/${language}/app`)
