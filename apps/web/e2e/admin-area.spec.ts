@@ -15,6 +15,7 @@ import { TEXTS } from './support/texts'
 const TEXT = {
   uk: {
     nav: ['Огляд', 'Ролі', 'Адміни'],
+    area: 'Адмін-панель',
     closed: 'Адмін-панель закрита',
     notFound: 'Сторінку не знайдено',
     roles: 'Ролі',
@@ -37,6 +38,7 @@ const TEXT = {
   },
   en: {
     nav: ['Overview', 'Roles', 'Admins'],
+    area: 'Admin area',
     closed: 'The admin area is closed',
     notFound: 'Page not found',
     roles: 'Roles',
@@ -104,6 +106,14 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       expect((await page.goto(`/${language}/admin`))?.status()).toBe(200)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.closed)
       await expect(page.getByRole('link', { name: text.roles })).toHaveCount(0)
+      // The header stays one row, on a phone too: the title and the avatar share their middle
+      const middle = async (part: Locator): Promise<number> => {
+        const box = await part.boundingBox()
+        return (box?.y ?? Number.NaN) + (box?.height ?? 0) / 2
+      }
+      const title = page.locator('header').getByText(text.area, { exact: true })
+      const avatar = page.getByRole('button', { name: TEXTS[language].account, exact: true })
+      expect(Math.abs((await middle(title)) - (await middle(avatar)))).toBeLessThan(2)
       await page.goto(`/${language}/admin/roles`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.closed)
       const refused = await page.request.get('/api/admin/roles')

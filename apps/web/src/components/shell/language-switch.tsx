@@ -16,7 +16,7 @@ export function LanguageSwitch(): JSX.Element {
   return (
     <Select
       aria-label={t('languageSwitch')}
-      className="w-auto"
+      className="w-auto px-1 sm:px-3"
       value={current}
       onChange={(event) => {
         // The options are the known languages only

@@ -56,7 +56,7 @@ export function SidebarShell({ title, items, userMenu, children }: SidebarShellP
         <Navigation items={items} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-3 sm:px-4">
           <div className="flex items-center gap-2">
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
@@ -78,7 +78,7 @@ export function SidebarShell({ title, items, userMenu, children }: SidebarShellP
             </Sheet>
             <span className="font-medium">{title}</span>
           </div>
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
             <LanguageSwitch />
             {userMenu}
           </div>
