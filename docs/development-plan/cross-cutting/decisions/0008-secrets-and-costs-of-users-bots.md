@@ -118,7 +118,7 @@ the same `SecretCipher` is the fallback, with its algorithm id unchanged (the fo
 | TLS of the website and the API | X25519MLKEM768 key exchange; the certificate's key (ECDSA P-256 by Caddy's default) | key exchange only | the certificates, early 2027 |
 | Cognito's tokens (record 0005) | RS256 signatures, AWS's keys | no | early 2027 |
 | SSH to the VMs | mlkem768x25519-sha256 or sntrup761x25519-sha512; Ed25519 keys | key exchange only | – |
-| The nightly backup of the store (record 0003) | encrypted to the owner's backup key; its tool and algorithm are added here when it is built | – | when it is built |
+| The nightly backup of the store (record 0003) | `age` (1.4.0 on the server, pinned by SHA-256) to the owner's public key `age1pq1…`: ML-KEM-768 + X25519, the file in ChaCha20-Poly1305 | hybrid (an older `age1…` key would not be) | when `age` changes its recipient types |
 | Outside services (Telegram, Neon, Tavily, Gemini, SES) | their TLS | theirs | – |
 
 ## Consequences

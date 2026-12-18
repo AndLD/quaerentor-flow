@@ -53,7 +53,7 @@ After [the hosting guide](./hosting.md). The deployment has a key of its own, wh
 ssh-keygen -t ed25519 -N '' -f ~/.ssh/quaerentor-deploy -C quaerentor-deploy
 ```
 
-`prepare.sh` installs Podman and Docker Compose, opens the ports 80 and 443 to a user without root, clones the repository and admits that key. `<ref>` is the branch that has these scripts (`release/0.2.0` until 0.2.0 is in `main`):
+`prepare.sh` installs Podman, Docker Compose and `age` ([section 7](#7-backups-and-the-watch)), opens the ports 80 and 443 to a user without root, clones the repository and admits that key. `<ref>` is the branch that has these scripts (`release/0.2.0` until 0.2.0 is in `main`):
 
 ```bash
 ssh -i ~/.ssh/quaerentor-production ubuntu@<address> "sh -s -- https://github.com/<owner>/quaerentor-flow.git <ref> '$(cat ~/.ssh/quaerentor-deploy.pub)'" < deploy/service/server/prepare.sh
@@ -165,13 +165,13 @@ Once, in order. `<address>` is the server's; the commands of Terraform run in `d
    terraform apply production.tfplan
    ```
 
-2. **The pair of `age`** on your machine. The private key goes to your password manager or a place off the server; the public line (`age1…`) is not secret:
+2. **The pair of `age`** on your machine. The server has `age` 1.4.0, which `prepare.sh` installs from [the project's release](https://github.com/FiloSottile/age/releases/tag/v1.4.0), checked against a SHA-256 written in the script (Ubuntu's own package, 1.1.1, cannot encrypt to a post-quantum key). Your machine needs `age` 1.3.0 or later, to make such a key and to open a backup (`age --version`). The private key goes to your password manager or a place off the server; the public line (`age1pq1…`, about 2000 characters on one line) is not secret. `age-keygen` of 1.4.0 makes a post-quantum pair by default; with 1.3.x add `-pq`:
 
    ```bash
    age-keygen -o ~/.ssh/quaerentor-backup.age
    ```
 
-3. **The bucket's key** for the server's user, written with the bucket's values into a git-ignored file, without showing it (once; before another time delete the old lines and the old key in Oracle's console). Add the public line of step 2 as `BACKUP_AGE_RECIPIENT=age1…`, and the alarm's two values: the token of the bot that BotFather made, and the id of the alarm chat (the admin chat of 0.1.0 may be used; the bot must be a member of it):
+3. **The bucket's key** for the server's user, written with the bucket's values into a git-ignored file, without showing it (once; before another time delete the old lines and the old key in Oracle's console). Add the public line of step 2 as `BACKUP_AGE_RECIPIENT=age1pq1…`, and the alarm's two values: the token of the bot that BotFather made, and the id of the alarm chat (the admin chat of 0.1.0 may be used; the bot must be a member of it):
 
    ```bash
    (umask 077; for name in BACKUP_ENDPOINT BACKUP_REGION BACKUP_BUCKET; do echo "$name=$(terraform output -raw $name)"; done > ../../service/.env.monitoring)
@@ -183,7 +183,7 @@ Once, in order. `<address>` is the server's; the commands of Terraform run in `d
 
    The file holds five `BACKUP_*` lines; edit the three others in by hand, with no quotes: `BACKUP_AGE_RECIPIENT`, `ALARM_TELEGRAM_TOKEN` and `ALARM_TELEGRAM_CHAT`, one `NAME=value` per line.
 
-4. **The scripts and the timers** on a server that already runs: `prepare.sh` again (section 3; it changes nothing twice; it installs `age` and `curl` and sets the two timers), then the values, from your machine, into the server's git-ignored `state/monitoring.env` (mode 600; read by name, never run):
+4. **The scripts and the timers** on a server that already runs: `prepare.sh` again (section 3; it changes nothing twice; it installs `age` 1.4.0 and `curl` and sets the two timers, which take that `age` before Ubuntu’s where an earlier run left it; its last line names the version, and a download with a wrong SHA-256 stops it with nothing of `age` installed), then the values, from your machine, into the server's git-ignored `state/monitoring.env` (mode 600; read by name, never run):
 
    ```bash
    ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/server/monitoring.sh configure < deploy/service/.env.monitoring
