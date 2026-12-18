@@ -1174,3 +1174,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-18 19:48 — step 14c started
 - **Executor:** session · **Worker:** local_0958d4ac-67a5-46d5-aa94-97022db93ceb · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 2 SP, 0.5% (gate GO); cold start. Production was moved before it (the entry of 18:18); the worker writes the documents
 - **Usage before:** 5-hour 27% (resets 2026-12-18T20:30:00Z) · weekly 26% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-18 19:49 — step 14c ended: done
+- **Report:** 16.8 merged (#363): the documents name `quaerentor.dpdns.org`, section 2 of the service's guide is the checklist of a move between any two names, with the renewal and the risk of the suffix. Checked by the orchestrator: the old name is left only in the logs, the archive and dated notes
+- **Usage after:** 5-hour 30% (resets 2026-12-18T20:30:00Z) · weekly 26% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +3%, weekly under 1%, as estimated
+- **Not checked:** the watch on the new address, which is paused (I-79): the alarm's test of step 14e checks it too. 16.7 (email through SES, flow 6) waits for the final name or a decision of its own, since nothing should rely on `dpdns.org`
+- **Next:** step 14d
