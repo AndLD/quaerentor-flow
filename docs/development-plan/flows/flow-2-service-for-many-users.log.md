@@ -1106,3 +1106,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-18 03:34 — decision D0: production runs `0.2.0-dev.5`
 - **Why:** the second try of run 50200530963 ended green; `/api/ready` answers, the endpoints of the admin area answer `unauthenticated` without a session, and the sign-in page shows "Continue with Google". Not checked: a whole sign-in with Google and the admin area from inside, which need the owner's account
 - **Left for the owner:** the email of the account for `first-super-admin`; then section 7 of the guide of the service (the backups and the watch), and the acceptance of step 15
+
+### 2026-12-18 12:02 — decision D0: the first super-admin of production is named
+- **Why:** the owner asked for it and gave the account; the one-time command of the [guide of the service](../../operations/service-deployment.md) ran on the server and answered that the account is the super-admin. Not checked: the admin area from inside, which opens only after the owner turns the authenticator app on and signs in with the password and the code · **Decided by:** owner
+- **Left for the owner:** section 7 of the guide (the backups and the watch), then the acceptance of step 15
