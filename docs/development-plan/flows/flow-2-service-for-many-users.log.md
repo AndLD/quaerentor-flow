@@ -1166,3 +1166,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Options:** fix it first in step 14d and test the alarm after the cut of `0.2.0-dev.6`, correct the script on the server by hand, or a development version for it alone
 - **Choice:** the first: a hand-made change in the server's clone would stand in the way of the next deployment, and a version of its own costs a cut for one script; step 14d has 13 SP · **Decided by:** orchestrator
 - **Open:** whether the watch is paused until then is the owner's
+
+### 2026-12-18 19:44 — decision D3: the watch is paused until I-79 is deployed
+- **Why:** it would repeat its false alarm every 6 hours and find no real one
+- **Choice:** `quaerentor-monitor.timer` disabled on the server; the daily backup goes on. Step 14e enables it again after the deployment of `0.2.0-dev.6` and runs the alarm's test · **Decided by:** owner
+
+### 2026-12-18 19:48 — step 14c started
+- **Executor:** session · **Worker:** local_0958d4ac-67a5-46d5-aa94-97022db93ceb · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 2 SP, 0.5% (gate GO); cold start. Production was moved before it (the entry of 18:18); the worker writes the documents
+- **Usage before:** 5-hour 27% (resets 2026-12-18T20:30:00Z) · weekly 26% (resets 2026-12-20T21:00:00Z)
