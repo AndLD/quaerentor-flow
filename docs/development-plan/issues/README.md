@@ -37,5 +37,4 @@ the `Reported:` line of the issue that holds it.
 | [I-76](./I-76.md) | The header has no user menu: the email, Settings, Security and Sign out are spread over the header and the sidebar, and the language is a row of buttons | Unclassified | C2 | 3 | ⬜ | — |
 | [I-77](./I-77.md) | The forms that change the email and the password are on the Settings page, not on Security | Unclassified | C1 | 1 | ⬜ | — |
 | [I-78](./I-78.md) | The items of the sidebar are centred and have no icons | Unclassified | C1 | 1 | ⬜ | — |
-| [I-79](./I-79.md) | The watch of production cannot list its services with Podman 4.9.3, so it rings falsely and would miss an outage | Unclassified | C2 | 2 | ⬜ | — |
 <!-- issue-queue:end -->

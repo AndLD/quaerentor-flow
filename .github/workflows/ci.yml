@@ -201,14 +201,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Start the stack under Docker
         if: matrix.runtime == 'docker'
-        run: docker compose -f deploy/service/compose.yaml up -d --build --wait --wait-timeout 300
+        run: docker compose -p quaerentor-server -f deploy/service/compose.yaml up -d --build --wait --wait-timeout 300
       - name: Start the stack under Podman
         if: matrix.runtime == 'podman'
         run: |
           pipx install podman-compose==1.6.0
           # One image after another: at once, each would run the install of the shared stage `build` itself (I-51)
-          for service in api runner web; do podman-compose -f deploy/service/compose.yaml build "$service"; done
-          podman-compose -f deploy/service/compose.yaml up -d --build
+          for service in api runner web; do podman-compose -p quaerentor-server -f deploy/service/compose.yaml build "$service"; done
+          podman-compose -p quaerentor-server -f deploy/service/compose.yaml up -d --build
       - name: The website and the API answer through the proxy
         run: |
           for attempt in $(seq 1 60); do
@@ -216,6 +216,8 @@ jobs:
             sleep 5
           done
           exit 1
+      - name: The watch of the server tells a stopped service and its return (I-79)
+        run: deploy/service/server/watch-rehearsal.sh ${{ matrix.runtime }}
       - name: The containers' state and the last lines of their logs
         if: failure()
         run: |

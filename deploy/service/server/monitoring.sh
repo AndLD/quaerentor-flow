@@ -57,13 +57,14 @@ failing() {
     printf 'release '
     return 0
   }
-  seen="$("$runtime" ps --all --filter "label=com.docker.compose.project=quaerentor-server" \
-    --format '{{.Label "com.docker.compose.service"}}|{{.Status}}')" || {
+  # By name: a label in the format of `ps` is not the same in every runtime (Podman 4.9.3 has no `.Label`)
+  seen="$("$runtime" ps --all --filter "label=com.docker.compose.project=quaerentor-server" --format '{{.Names}}|{{.Status}}')" || {
     printf 'runtime '
     return 0
   }
   for service in $wanted; do
-    line="$(printf '%s\n' "$seen" | sed -n "s/^$service|//p" | head -n 1)"
+    # <project>-<service>-<number>, with `_` under podman-compose; a one-off container (`…-run-<hex>`) is not the service
+    line="$(printf '%s\n' "$seen" | sed -n "s/^quaerentor-server[-_]$service[-_][0-9][0-9]*|//p" | head -n 1)"
     case "$line" in
       Up*unhealthy* | Up*starting*) printf '%s ' "$service" ;;
       Up*) ;;
