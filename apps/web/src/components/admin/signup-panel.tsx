@@ -164,17 +164,14 @@ function WaitingCard({
       key: 'since',
       heading: t('columns.since'),
       cell: (person) => format.dateTime(new Date(person.waitingSince), { dateStyle: 'medium', timeZone: 'UTC' })
-    }
-  ]
-  // A viewer of the list alone has nothing to do with a person: no column of actions is shown to them
-  if (rights.manage || rights.approve) {
-    columns.push({
+    },
+    {
       key: 'actions',
       heading: t('columns.actions'),
       actions: true,
       cell: (person) => <PersonActions person={person} rights={rights} onChanged={onChanged} />
-    })
-  }
+    }
+  ]
   return (
     <SettingsCard title={t('waitingTitle')} lead={t('waitingLead')}>
       {waiting.people.length === 0 ? (
