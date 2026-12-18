@@ -2,7 +2,7 @@
 
 import { MenuIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useState, type JSX, type ReactNode } from 'react'
+import { useState, type JSX, type ReactElement, type ReactNode } from 'react'
 import { Brand } from '@/components/brand/brand'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
@@ -13,6 +13,8 @@ import { CONTENT_ID, SkipLink } from './skip-link'
 export interface NavigationItem {
   readonly href: string
   readonly label: string
+  /** An element, not a component: the server's frame passes it to this one. Decoration, hidden from a screen reader. */
+  readonly icon: ReactElement
 }
 
 interface SidebarShellProps {
@@ -27,10 +29,11 @@ function Navigation({ items, onNavigate }: { items: readonly NavigationItem[]; o
   const pathname = usePathname()
   return (
     <nav className="flex flex-col gap-1">
-      {items.map((item) => (
-        <Button key={item.href} asChild variant={item.href === pathname ? 'outline' : 'ghost'}>
-          <Link href={item.href} onClick={onNavigate} aria-current={item.href === pathname ? 'page' : undefined}>
-            {item.label}
+      {items.map(({ href, label, icon }) => (
+        <Button key={href} asChild className="justify-start" variant={href === pathname ? 'outline' : 'ghost'}>
+          <Link href={href} onClick={onNavigate} aria-current={href === pathname ? 'page' : undefined}>
+            {icon}
+            {label}
           </Link>
         </Button>
       ))}
