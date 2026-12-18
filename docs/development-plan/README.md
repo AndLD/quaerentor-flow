@@ -34,16 +34,16 @@ is updated in the change that starts or finishes it.
 | 13 | Admin area: roles from a catalog of permissions, users and their limits, every bot, run and post, the sources, outlets and feeds with the library's review, the sign-up, data requests, queues and runners, a dashboard and an audit log | 48 | C2–C3 | 🟡 In progress |
 | 14 | Website: the landing page, the social project's page, testimonials, documentation, legal pages and their versions, content edited by admins, analytics and the cookie notice, the maintenance mode, payment stubs, "Support us", and every page checked on a phone | 33 | C1–C3 | ⬜ Not started |
 | 15 | Notifications: their kinds by the product specification, stored per person, delivered live over WebSocket to the cabinet and the admin area, by email, and chosen by each person | 17 | C2–C3 | ⬜ Not started |
-| 16 | Hosting the service: the capacity, the reverse proxy and TLS, the deployment of every service, backups and monitoring, the email sender, the move of production from 0.1.0, and the owner's acceptance | 23 | C1–C3 | 🟡 In progress |
+| 16 | Hosting the service: the capacity, the reverse proxy and TLS, the deployment of every service, backups and monitoring, the email sender, the move of production from 0.1.0, and the owner's acceptance | 25 | C1–C3 | 🟡 In progress |
 | 17 | Payments and subscriptions: a gateway for a private person, monthly and yearly plans, the trial, promo codes, free subscriptions, the "Contact sales" plan, and billing in the cabinet | 31 | C2–C3 | ⬜ Not started |
 | 18 | Support and incidents: users' reports and feature requests, incidents collected by the service with their severity, an admin board, the alarm in Telegram, and Sentry | 18 | C1–C3 | ⬜ Not started |
 | 19 | Environments and domains: a hosted development environment identical to production, a deployment per environment, free domains for both, and development closed to the public | 11 | C1–C3 | ⬜ Not started |
 | 20 | Referral program: partners, their links carrying a promo code, the tracking of clicks, sign-ups and payments, and the partners' rewards | 14 | C2–C3 | ⬜ Not started |
-|  | **Total of Phases 1–20** | **552** | | |
+|  | **Total of Phases 1–20** | **554** | | |
 <!-- plan-summary:end -->
 
 <!-- plan-issues:start -->
-**Issue queue** (not a phase; its size is not in the totals above): [15 open](./issues/README.md), 26 SP, 4 in progress; 52 archived.
+**Issue queue** (not a phase; its size is not in the totals above): [18 open](./issues/README.md), 29 SP, 5 in progress; 60 archived.
 <!-- plan-issues:end -->
 
 **Order of development.** The [releases file](./releases.md); within a phase, the `Needs` of each task give the order.
@@ -129,7 +129,7 @@ Before the service takes a payment (`0.3.0`): the gateway's record is accepted (
 - [Phase 13 — Admin area: roles from a catalog of permissions, users and their limits, every bot, run and post, the sources, outlets and feeds with the library's review, the sign-up, data requests, queues and runners, a dashboard and an audit log (48 SP)](./phases/phase-13-admin-area/README.md)
 - [Phase 14 — Website: the landing page, the social project's page, testimonials, documentation, legal pages and their versions, content edited by admins, analytics and the cookie notice, the maintenance mode, payment stubs, "Support us", and every page checked on a phone (33 SP)](./phases/phase-14-website/README.md)
 - [Phase 15 — Notifications: their kinds by the product specification, stored per person, delivered live over WebSocket to the cabinet and the admin area, by email, and chosen by each person (17 SP)](./phases/phase-15-notifications/README.md)
-- [Phase 16 — Hosting the service: the capacity, the reverse proxy and TLS, the deployment of every service, backups and monitoring, the email sender, the move of production from 0.1.0, and the owner's acceptance (23 SP)](./phases/phase-16-service-hosting/README.md)
+- [Phase 16 — Hosting the service: the capacity, the reverse proxy and TLS, the deployment of every service, backups and monitoring, the email sender, the move of production from 0.1.0, and the owner's acceptance (25 SP)](./phases/phase-16-service-hosting/README.md)
 - [Phase 17 — Payments and subscriptions: a gateway for a private person, monthly and yearly plans, the trial, promo codes, free subscriptions, the "Contact sales" plan, and billing in the cabinet (31 SP)](./phases/phase-17-payments/README.md)
 - [Phase 18 — Support and incidents: users' reports and feature requests, incidents collected by the service with their severity, an admin board, the alarm in Telegram, and Sentry (18 SP)](./phases/phase-18-support-and-incidents/README.md)
 - [Phase 19 — Environments and domains: a hosted development environment identical to production, a deployment per environment, free domains for both, and development closed to the public (11 SP)](./phases/phase-19-environments-and-domains/README.md)

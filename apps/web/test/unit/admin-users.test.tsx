@@ -99,7 +99,17 @@ describe('the users page', () => {
 
     mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
     renderIn('en', await UsersPage({ params: Promise.resolve({ locale: 'en' }) }))
-    expect(screen.getByRole('heading', { name: 'ann@example.com' })).toBeInTheDocument()
+    expect(screen.getByRole('rowheader', { name: 'ann@example.com' })).toBeInTheDocument()
+    expect(screen.getByRole('table', { name: 'Users' })).toBeInTheDocument()
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+      'Email',
+      'Name',
+      'Access',
+      'Plan',
+      'Signed up',
+      'Admin',
+      'Actions'
+    ])
     expect(screen.getByText('Ann')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Open ann@example.com' })).toHaveAttribute('href', `/en/admin/users/${ID}`)
     expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
@@ -122,17 +132,17 @@ describe('the users page', () => {
 
     fireEvent.change(screen.getByLabelText('Email, name or id'), { target: { value: 'ann' } })
     press('Search')
-    await screen.findByRole('heading', { name: 'ann@example.com' })
+    await screen.findByRole('rowheader', { name: 'ann@example.com' })
     expect(asked[0]).toMatchObject({ method: 'POST', body: { search: 'ann' } })
-    expect(screen.getByText('Holds a role of the admin area')).toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: 'Yes' })).toBeInTheDocument()
 
     // The next page is of the search that was made, not of what has been typed since
     fireEvent.change(screen.getByLabelText('Email, name or id'), { target: { value: 'other' } })
     press('Show more')
-    await screen.findByRole('heading', { name: 'ann2@example.com' })
+    await screen.findByRole('rowheader', { name: 'ann2@example.com' })
     expect(asked[1]).toMatchObject({ body: { search: 'ann', after: cursor } })
     expect(screen.getByText('Blocked')).toBeInTheDocument()
-    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(2)
+    expect(screen.getAllByRole('rowheader')).toHaveLength(2)
     expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
 
     press('Search')
@@ -252,7 +262,7 @@ describe('the edges of the pages of the users', () => {
     })
     stubApi({})
     renderIn('en', await UsersPage({ params: Promise.resolve({ locale: 'en' }) }))
-    expect(screen.getByRole('heading', { name: 'No email yet' })).toBeInTheDocument()
+    expect(screen.getByRole('rowheader', { name: 'No email yet' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: `Open ${ID}` })).toBeInTheDocument()
 
     press('Show more')

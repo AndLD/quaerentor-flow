@@ -79,6 +79,14 @@ describe('the sign-up page', () => {
     expect(screen.queryByRole('button', { name: 'Save the switches' })).not.toBeInTheDocument()
     expect(screen.getByText('ann@example.com')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Approve ann@example.com' })).toBeInTheDocument()
+    expect(screen.getByRole('table', { name: 'The waiting list' })).toBeInTheDocument()
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+      'Email',
+      'Name',
+      'Waiting since',
+      'Actions'
+    ])
+    expect(screen.getByRole('rowheader', { name: 'ann@example.com' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
   })
 

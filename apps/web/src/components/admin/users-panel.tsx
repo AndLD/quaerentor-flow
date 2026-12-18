@@ -1,12 +1,12 @@
 'use client'
 
-import { type AdminUserList, userSearchSchema } from '@quaerentor/contracts'
+import { type AdminUser, type AdminUserList, userSearchSchema } from '@quaerentor/contracts'
 import { useFormatter, useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { SubmitButton } from '@/components/account/submit-button'
 import { TextField } from '@/components/account/text-field'
-import { SettingsCard } from '@/components/settings/settings-card'
+import { type Column, DataTable } from '@/components/data/data-table'
 import { Button } from '@/components/ui/button'
 import { Link } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
@@ -36,6 +36,30 @@ export function UsersPanel({ first }: { first: AdminUserList }): JSX.Element {
       setList((current) => ({ users: [...current.users, ...answer.users], next: answer.next }))
     }
   })
+  const columns: [Column<AdminUser>, ...Column<AdminUser>[]] = [
+    { key: 'email', heading: t('columns.email'), cell: (user) => user.email ?? t('noEmail') },
+    { key: 'name', heading: t('columns.name'), cell: (user) => user.name ?? '—' },
+    { key: 'access', heading: t('columns.access'), cell: (user) => t(`access.${user.access}`) },
+    { key: 'plan', heading: t('columns.plan'), cell: (user) => user.plan },
+    {
+      key: 'registered',
+      heading: t('columns.registered'),
+      cell: (user) => format.dateTime(new Date(user.createdAt), { dateStyle: 'medium', timeZone: 'UTC' })
+    },
+    { key: 'admin', heading: t('columns.admin'), cell: (user) => t(user.admin ? 'yes' : 'no') },
+    {
+      key: 'actions',
+      heading: t('columns.actions'),
+      actions: true,
+      cell: (user) => (
+        <Button asChild variant="outline" size="sm">
+          <Link href={`/admin/users/${user.id}`} aria-label={t('openUser', { name: user.email ?? user.id })}>
+            {t('open')}
+          </Link>
+        </Button>
+      )
+    }
+  ]
   return (
     <div className="grid gap-6">
       <form
@@ -63,31 +87,7 @@ export function UsersPanel({ first }: { first: AdminUserList }): JSX.Element {
       {list.users.length === 0 ? (
         <p className="text-muted-foreground">{t('none')}</p>
       ) : (
-        <ul className="grid gap-3">
-          {list.users.map((user) => (
-            <li key={user.id}>
-              <SettingsCard title={user.email ?? t('noEmail')} lead={user.name ?? undefined}>
-                <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                  <span>{t(`access.${user.access}`)}</span>
-                  <span>{t('plan', { plan: user.plan })}</span>
-                  <span>
-                    {t('registered', {
-                      date: format.dateTime(new Date(user.createdAt), { dateStyle: 'medium', timeZone: 'UTC' })
-                    })}
-                  </span>
-                  {user.admin && <span>{t('admin')}</span>}
-                </p>
-                <Link
-                  href={`/admin/users/${user.id}`}
-                  className="text-sm underline-offset-4 hover:underline"
-                  aria-label={t('openUser', { name: user.email ?? user.id })}
-                >
-                  {t('open')}
-                </Link>
-              </SettingsCard>
-            </li>
-          ))}
-        </ul>
+        <DataTable label={t('table')} columns={columns} rows={list.users} rowKey={(user) => user.id} />
       )}
       {list.next !== null && (
         <div className="grid gap-2">

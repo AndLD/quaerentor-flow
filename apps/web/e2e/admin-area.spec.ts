@@ -1,15 +1,29 @@
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test'
-import { chooseAtGoogle, createAccount, type Language, signInThroughApi, uniqueEmail } from './support/account'
+import {
+  chooseAtGoogle,
+  createAccount,
+  type Language,
+  signInThroughApi,
+  STUB_AUTHENTICATOR_CODE,
+  uniqueEmail
+} from './support/account'
 import { adminOf, grant } from './support/admin'
+import { TEXTS } from './support/texts'
+import { expectTable } from './support/table'
 
 // The admin area's shell, sign-in and pages of roles and admins (task 13.2, record 0005), against the built API and the stub of Cognito. The spec
 // backend gives a role to an account by its email, as the first super-admin's command does on the server (apps/api/test/e2e/support/backend.mjs)
 const TEXT = {
   uk: {
     nav: ['Огляд', 'Ролі', 'Адміни'],
+    area: 'Адмін-панель',
     closed: 'Адмін-панель закрита',
     notFound: 'Сторінку не знайдено',
     roles: 'Ролі',
+    table: 'Адміністратори',
+    columns: ['Пошта', 'Ім’я', 'Застосунок для кодів', 'Ролі'],
+    section: 'Ролі та адміністратори',
+    overview: 'Спостереження',
     name: 'Назва',
     make: 'Створити роль',
     email: 'Пошта',
@@ -19,7 +33,8 @@ const TEXT = {
     take: 'Забрати',
     takeNow: 'зараз',
     noAuthenticator: 'В обліковому записі немає застосунку-автентифікатора',
-    withGoogle: 'Ви увійшли через Google',
+    withoutCode: 'Цей сеанс відкрито без коду',
+    signInAgain: 'Вийти й увійти знову',
     googleAlone: 'Ваш обліковий запис входить лише через Google',
     settings: 'Відкрити налаштування безпеки',
     mark: 'Немає застосунку-автентифікатора: цей адмін',
@@ -28,9 +43,14 @@ const TEXT = {
   },
   en: {
     nav: ['Overview', 'Roles', 'Admins'],
+    area: 'Admin area',
     closed: 'The admin area is closed',
     notFound: 'Page not found',
     roles: 'Roles',
+    table: 'Admins',
+    columns: ['Email', 'Name', 'Authenticator app', 'Roles'],
+    section: 'Roles and admins',
+    overview: 'Monitoring',
     name: 'Name',
     make: 'Make the role',
     email: 'Email',
@@ -40,7 +60,8 @@ const TEXT = {
     take: 'Take',
     takeNow: 'now',
     noAuthenticator: 'Your account has no authenticator app',
-    withGoogle: 'You signed in with Google',
+    withoutCode: 'This session was opened without the code',
+    signInAgain: 'Sign out and sign in again',
     googleAlone: 'Your account signs in with Google alone',
     settings: 'Open the security settings',
     mark: 'No authenticator app: this admin',
@@ -94,6 +115,14 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       expect((await page.goto(`/${language}/admin`))?.status()).toBe(200)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.closed)
       await expect(page.getByRole('link', { name: text.roles })).toHaveCount(0)
+      // The header stays one row, on a phone too: the title and the avatar share their middle
+      const middle = async (part: Locator): Promise<number> => {
+        const box = await part.boundingBox()
+        return (box?.y ?? Number.NaN) + (box?.height ?? 0) / 2
+      }
+      const title = page.locator('header').getByText(text.area, { exact: true })
+      const avatar = page.getByRole('button', { name: TEXTS[language].account, exact: true })
+      expect(Math.abs((await middle(title)) - (await middle(avatar)))).toBeLessThan(2)
       await page.goto(`/${language}/admin/roles`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.closed)
       const refused = await page.request.get('/api/admin/roles')
@@ -129,8 +158,35 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
 
       await page.goto(`/${language}/admin`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.closed)
-      await expect(page.getByText(text.withGoogle)).toBeVisible()
+      await expect(page.getByText(text.withoutCode)).toBeVisible()
       await expect(page.getByRole('link', { name: text.settings })).toHaveCount(0)
+    })
+
+    test('lets a session opened with the password, before the app was on, sign in again with the code', async ({
+      page
+    }) => {
+      const person = await createAccount(page.request, language, { label: 'without-code' })
+      await signInThroughApi(page, person)
+      const on = await page.request.post('/api/account/authenticator', { data: { password: person.password } })
+      expect(on.ok()).toBe(true)
+      const code = { code: STUB_AUTHENTICATOR_CODE }
+      expect((await page.request.post('/api/account/authenticator/confirm', { data: code })).ok()).toBe(true)
+      await grant(page, person, ['dashboard.view'])
+
+      await page.goto(`/${language}/admin`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.closed)
+      await expect(page.getByText(text.withoutCode)).toBeVisible()
+      await expect(page.getByText('Google')).toHaveCount(0)
+      await page.getByRole('button', { name: text.signInAgain }).click()
+
+      const form = TEXTS[language]
+      await page.getByLabel(form.email, { exact: true }).fill(person.email)
+      await page.getByLabel(form.password, { exact: true }).fill(person.password)
+      await page.getByRole('button', { name: form.signIn }).click()
+      await page.getByLabel(form.security.code).fill(STUB_AUTHENTICATOR_CODE)
+      await page.getByRole('button', { name: form.signIn }).click()
+      await expect(page).toHaveURL(`/${language}/admin`)
+      await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(text.closed)
     })
 
     test('tells a person with Google alone to make a first password, with the way to the security settings', async ({
@@ -162,12 +218,13 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
 
       await page.goto(`/${language}/admin/admins`)
       const card = (email: string): Locator =>
-        page.getByRole('heading', { name: email }).locator('xpath=ancestor::section[1]')
+        page.getByRole('row').filter({ has: page.getByRole('rowheader', { name: email }) })
       await expect(card(bare.email).getByText(text.mark)).toBeVisible()
       await expect(card(bare.email).getByText(new RegExp(text.needs))).toBeVisible()
       // Every admin of the shared store is listed: the others who passed the code carry no mark
       const marked = await page.getByText(text.mark).count()
-      const listed = await page.getByRole('heading', { level: 2 }).count()
+      const listed = await page.getByRole('rowheader').count()
+      await expectTable(page, text.table, text.columns)
       expect(marked).toBeLessThan(listed)
     })
 
@@ -184,22 +241,35 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.goto(`/${language}/admin/roles`)
       const role = `keepers ${language} ${String(Date.now())}`
       await page.getByLabel(text.name, { exact: true }).last().fill(role)
-      await page.getByLabel('roles.manage').last().check()
+      // One section, ticked from the keyboard, and one permission more
+      const section = page.getByRole('checkbox', { name: text.section })
+      await section.focus()
+      await page.keyboard.press('Space')
+      await expect(page.getByRole('checkbox', { name: 'roles.manage' }).last()).toBeChecked()
+      await expect(page.getByRole('checkbox', { name: 'admins.manage' }).last()).toBeChecked()
+      await expect(section).toBeChecked()
+      await page.getByRole('checkbox', { name: 'dashboard.view' }).last().check()
+      await expect(page.getByRole('checkbox', { name: text.overview })).toHaveAttribute('aria-checked', 'mixed')
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
       await page.getByRole('button', { name: text.make }).click()
       await expect(page.getByRole('heading', { name: role })).toBeVisible()
+      // The card of the role lists what it gives by the same sections
+      const made = page.getByRole('region', { name: role })
+      await expect(made.getByRole('term')).toHaveText([text.overview, text.section])
 
       await page.goto(`/${language}/admin/admins`)
       await page.getByLabel(text.email).fill(user.email)
       await page.getByRole('button', { name: text.find }).click()
       // Every admin of the shared store is listed: the found user's own card is the one to act in
-      const card = page.getByRole('heading', { name: user.email }).locator('xpath=ancestor::section[1]')
+      const card = page.getByRole('row').filter({ has: page.getByRole('rowheader', { name: user.email }) })
+      await expectTable(page, text.table, text.columns)
       await card.getByLabel(text.giveLabel).selectOption({ label: role })
       await card.getByRole('button', { name: text.give }).click()
       await expect(card.getByRole('listitem').filter({ hasText: role })).toBeVisible()
 
       // Two roles: the pages of both
       await other.goto(`/${language}/admin`)
-      expect(await links(other)).toEqual([text.nav[0], text.nav[1]])
+      expect(await links(other)).toEqual([...text.nav])
       expect((await other.request.get('/api/admin/roles')).status()).toBe(200)
 
       await page
@@ -207,7 +277,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         .first()
         .click()
       await page.getByRole('button', { name: new RegExp(text.takeNow) }).click()
-      await expect(page.getByRole('heading', { name: user.email })).toBeVisible()
+      await expect(page.getByRole('rowheader', { name: user.email })).toBeVisible()
 
       // Taken: the next request is refused, and what the other role gives stays
       await other.goto(`/${language}/admin`)

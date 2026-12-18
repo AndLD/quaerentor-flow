@@ -2,12 +2,15 @@ import { type Browser, expect, type Page, test } from '@playwright/test'
 import { type Account, type Language, signedInAccount } from './support/account'
 import { adminOf } from './support/admin'
 import { makeBot } from './support/bots'
+import { expectTable } from './support/table'
 
 // The users of the admin area (task 13.3): the search and the page of a user, the block with its effect on the user's requests and bots, and a
 // raised limit that the user finds in their cabinet. The users of the shared store are many: each spec finds its own by the email.
 
 const TEXT = {
   uk: {
+    table: 'Користувачі',
+    columns: ['Пошта', 'Ім’я', 'Доступ', 'Тариф', 'Реєстрація', 'Адмін', 'Дії'],
     searchLabel: 'Пошта, ім’я чи ідентифікатор',
     search: 'Шукати',
     none: 'Жоден користувач не підходить під пошук.',
@@ -23,6 +26,8 @@ const TEXT = {
     notFound: 'Сторінку не знайдено'
   },
   en: {
+    table: 'Users',
+    columns: ['Email', 'Name', 'Access', 'Plan', 'Signed up', 'Admin', 'Actions'],
     searchLabel: 'Email, name or id',
     search: 'Search',
     none: 'No user matches the search.',
@@ -56,7 +61,8 @@ async function openUser(page: Page, language: Language, email: string): Promise<
   await page.goto(`/${language}/admin/users`)
   await page.getByLabel(text.searchLabel).fill(email)
   await page.getByRole('button', { name: text.search }).click()
-  await expect(page.getByRole('heading', { level: 2, name: email })).toBeVisible()
+  await expect(page.getByRole('rowheader', { name: email })).toBeVisible()
+  await expectTable(page, text.table, text.columns)
   await page.getByRole('link', { name: email }).click()
   await expect(page.getByRole('heading', { level: 2, name: email })).toBeVisible()
   await expect(page).toHaveURL(/\/admin\/users\/[0-9a-f-]{36}$/)

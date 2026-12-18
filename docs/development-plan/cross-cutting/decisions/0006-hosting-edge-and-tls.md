@@ -107,7 +107,12 @@ Oracle's Always Free compute exists only in the account's **home region**, `eu-m
 
 ### The domain
 
-- **Since 2026-12-17: `pp.ua` is not used.** Production starts on `quaerentor.duckdns.org`, the owner's free DuckDNS name, which with every name under it (`www` too)
+- **Since 2026-12-18: production is on `quaerentor.dpdns.org`** (the owner's decision, [16.8](../../phases/phase-16-service-hosting/16.8.md)), a free name of DigitalPlat with its DNS in a free Cloudflare
+  zone, `A` records of the domain and of `www` with the proxy off, until `quaerentor.eu.org` is granted. `quaerentor.duckdns.org` is left: the word "duck" costs the service trust (in Ukrainian and Russian
+  it also means a false news story). `pp.ua`, chosen first that day, was dropped: it shows its owner's data to everyone, and its suffix is known as a free one; a bought `.com` was offered and not taken.
+  No redirect from the old name, which only the owner had used. The new DNS host holds the records DuckDNS could not; the pool still has no custom domain, and email stays as it was (16.7). **Risk:** `us.kg`,
+  a sister suffix of DigitalPlat, was suspended for abuse, so nothing relies on the name beyond `SITE_DOMAIN` and the pool ([renewal and the move](../../../operations/service-deployment.md#2-a-move-to-another-name)).
+- **Since 2026-12-17: `pp.ua` is not used** (the name below was replaced on 2026-12-18). Production starts on `quaerentor.duckdns.org`, the owner's free DuckDNS name, which with every name under it (`www` too)
   leads to production's server; `quaerentor.eu.org` is asked for and waits for an approval by hand (its DNS will be at deSEC). DuckDNS holds one address and one `TXT` record and no
   `CNAME`, `MX` or DKIM record, so no email is sent from this name and Cognito gets no custom domain: the sign-in uses what needs neither ([the guide](../../../operations/identity.md#10-the-pool-of-production)).
   The site's address is one setting, `SITE_DOMAIN`, and no code names a domain ([the guide of the service](../../../operations/service-deployment.md)).

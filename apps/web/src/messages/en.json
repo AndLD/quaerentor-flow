@@ -7,7 +7,9 @@
     "home": "Go to the home page",
     "skipToContent": "Skip to content",
     "signOut": "Sign out",
-    "account": "Account"
+    "account": "Account",
+    "settings": "Settings",
+    "security": "Security"
   },
   "Site": {
     "cabinet": "Cabinet",
@@ -19,9 +21,7 @@
     "title": "Cabinet",
     "overview": "Overview",
     "empty": "Your bots will appear here.",
-    "settings": "Settings",
     "bots": "Bots",
-    "security": "Security",
     "keys": {
       "title": "Your API keys",
       "lead": "Your bots search and write with your own keys of the providers.",
@@ -48,7 +48,8 @@
     "closed": {
       "title": "The admin area is closed",
       "noAuthenticator": "Your account has no authenticator app. Turn one on in the security settings, then sign in again with your password and its code.",
-      "withGoogle": "You signed in with Google, which does not open the area. Sign out, then sign in with your email, your password and the code of your authenticator app.",
+      "withoutCode": "This session was opened without the code of your authenticator app, so the admin area is closed to it. Sign out, then sign in with your email, your password and the code of the app.",
+      "signInAgain": "Sign out and sign in again",
       "noPassword": "Your account signs in with Google alone, which does not open the area. Make a first password in the security settings, turn on an authenticator app, then sign in with both.",
       "securityLink": "Open the security settings"
     },
@@ -132,7 +133,19 @@
     "limitError": "Enter a whole number from 0 to 1,000,000, or leave it empty.",
     "saveLimits": "Save the limits",
     "saving": "Saving…",
-    "limitsSaved": "The limits are saved."
+    "limitsSaved": "The limits are saved.",
+    "table": "Users",
+    "yes": "Yes",
+    "no": "No",
+    "columns": {
+      "email": "Email",
+      "name": "Name",
+      "access": "Access",
+      "plan": "Plan",
+      "registered": "Signed up",
+      "admin": "Admin",
+      "actions": "Actions"
+    }
   },
   "AdminBots": {
     "search": "Search",
@@ -145,7 +158,6 @@
     "back": "All bots",
     "open": "Open",
     "openBot": "Open {name}",
-    "created": "Made {date}",
     "state": {
       "active": "Active",
       "paused": "Paused"
@@ -203,6 +215,14 @@
       "askAgain": "Ask again",
       "gone": "The run is cleared.",
       "toBot": "Back to the bot"
+    },
+    "table": "Bots",
+    "columns": {
+      "name": "Bot",
+      "owner": "Owner",
+      "state": "State",
+      "created": "Made",
+      "actions": "Actions"
     }
   },
   "AdminRoles": {
@@ -221,7 +241,18 @@
     "permissions": "Permissions",
     "create": "Make the role",
     "save": "Save the role",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "section": {
+      "monitoring": "Monitoring",
+      "users": "Users and sign-up",
+      "bots": "Bots, runs and posts",
+      "sources": "Sources and data requests",
+      "communication": "Content, messages and support",
+      "growth": "Promo and referrals",
+      "service": "The service itself",
+      "access": "Roles and admins"
+    },
+    "ownTicked": "Ticked of those you hold: {ticked} of {total}"
   },
   "AdminAdmins": {
     "find": "Find a user",
@@ -240,7 +271,15 @@
     "giveNow": "Give the role",
     "giveNote": "To open the admin area, this person needs a password and an authenticator app: a sign-in with Google alone does not open it.",
     "noAuthenticator": "No authenticator app: this admin cannot open the admin area yet.",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "table": "Admins",
+    "authenticatorOn": "On",
+    "columns": {
+      "email": "Email",
+      "name": "Name",
+      "authenticator": "Authenticator app",
+      "roles": "Roles"
+    }
   },
   "NotFound": {
     "title": "Page not found",
@@ -393,36 +432,15 @@
       "photo": "Your photo",
       "choose": "Change photo",
       "remove": "Remove photo",
-      "notAnImage": "This file is not a picture."
-    },
-    "email": {
-      "title": "Email",
-      "current": "Your email: {email}",
-      "newLabel": "New email",
-      "submit": "Send the code",
-      "sent": "A code is on its way to {email}. Enter it to confirm the new address.",
-      "confirm": "Confirm the new email",
-      "confirming": "Confirming…",
-      "another": "Use another email",
-      "passwordLabel": "Your password",
-      "passwordHint": "A new email takes the account’s codes, so it asks for the password."
-    },
-    "password": {
-      "title": "Password",
-      "currentLabel": "Current password",
-      "newLabel": "New password",
-      "submit": "Change the password"
+      "notAnImage": "This file is not a picture.",
+      "email": "Your email: {email}",
+      "security": "Change the email or the password"
     },
     "preferences": {
       "title": "Language and time zone",
       "lead": "The language of the website and of the emails. Both are also the defaults of a new bot.",
       "language": "Language",
       "timeZone": "Time zone"
-    },
-    "passwordless": {
-      "title": "Email and password",
-      "text": "You sign in with Google, and your email comes from it. To change the email here, add a password first.",
-      "link": "Add a password"
     },
     "data": {
       "title": "Your data",
@@ -1021,6 +1039,29 @@
       "end": "Sign out",
       "endOf": "Sign out: {device}",
       "endAll": "Sign out everywhere"
+    },
+    "saved": "Saved.",
+    "email": {
+      "title": "Email",
+      "current": "Your email: {email}",
+      "newLabel": "New email",
+      "submit": "Send the code",
+      "sent": "A code is on its way to {email}. Enter it to confirm the new address.",
+      "confirm": "Confirm the new email",
+      "confirming": "Confirming…",
+      "another": "Use another email",
+      "passwordLabel": "Your password",
+      "passwordHint": "A new email takes the account’s codes, so it asks for the password."
+    },
+    "password": {
+      "title": "Password",
+      "currentLabel": "Current password",
+      "newLabel": "New password",
+      "submit": "Change the password"
+    },
+    "passwordless": {
+      "title": "Email and password",
+      "text": "You sign in with Google, and your email comes from it. To change the email here, add a password first, above."
     }
   },
   "Deletion": {
@@ -1284,7 +1325,7 @@
         },
         "settings": {
           "title": "Settings",
-          "text": "Your profile, language and time zone, and your data. Here you can also start the setup and this tour again."
+          "text": "Your profile, language and time zone, and your data. Here you can also start the setup and this tour again. To open them, press your picture at the top right."
         }
       }
     }
@@ -1312,7 +1353,6 @@
     "waitingLead": "The longest-waiting first. An approval lets the person in, past the cap too.",
     "nobody": "No one is waiting.",
     "firstOf": "The first {shown} of {total} people who wait.",
-    "since": "waiting since {date}",
     "approve": "Approve",
     "approveFor": "Approve {name}",
     "remove": "Remove",
@@ -1321,6 +1361,12 @@
     "cancel": "Cancel",
     "confirmRemove": "Remove {name} from the waiting list at their request? Their record in the service is deleted.",
     "removeNow": "Remove {name}",
-    "removeNote": "Remove a person only when they ask: their account at the identity provider stays, so signing in again makes a new account, which waits or opens by the switches of that day."
+    "removeNote": "Remove a person only when they ask: their account at the identity provider stays, so signing in again makes a new account, which waits or opens by the switches of that day.",
+    "columns": {
+      "email": "Email",
+      "name": "Name",
+      "since": "Waiting since",
+      "actions": "Actions"
+    }
   }
 }

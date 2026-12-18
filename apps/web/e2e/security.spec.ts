@@ -9,6 +9,7 @@ import {
   uniqueEmail
 } from './support/account'
 import { TEXTS } from './support/texts'
+import { signOutByMenu } from './support/menu'
 
 // The security page (task 12.17), against the built API and the stub of Cognito with its stub of Google and the pool's real pre-sign-up
 // trigger (apps/api/test/e2e/support/backend.mjs)
@@ -44,7 +45,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await app.getByRole('button', { name: security.turnOn }).click()
       await expect(app.getByText(security.isOn)).toBeVisible()
 
-      await page.getByRole('button', { name: text.signOut, exact: true }).first().click()
+      await signOutByMenu(page, language)
       await expect(page).toHaveURL(`/${language}/sign-in`)
       await signInWithPassword(page, email)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(security.enterCode)
@@ -93,7 +94,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await methods.getByRole('button', { name: security.unlink }).click()
       await expect(methods.getByRole('status')).toContainText(security.unlinked)
 
-      await page.getByRole('button', { name: text.signOut, exact: true }).first().click()
+      await signOutByMenu(page, language)
       await expect(page).toHaveURL(`/${language}/sign-in`)
       await page.getByRole('link', { name: GOOGLE[language] }).click()
       await chooseAtGoogle(page, email)
@@ -128,6 +129,29 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await elsewhere.close()
     })
 
+    test('keeps the list of the sessions true when the password is changed, which ends the others', async ({
+      page,
+      browser,
+      baseURL
+    }) => {
+      const account = await signedInAccount(page, language)
+      const elsewhere = await browser.newPage({ ...(baseURL !== undefined && { baseURL }) })
+      await signInThroughApi(elsewhere, account)
+      await openSecurity(page)
+      const rows = card(page, security.sessions).getByRole('listitem')
+      await expect(rows).toHaveCount(2)
+
+      const password = page.getByRole('region', { name: text.settings.passwordCard, exact: true })
+      await password.getByLabel(text.settings.currentPassword).fill(account.password)
+      await password.getByLabel(text.settings.newPassword).fill('another long password')
+      await password.getByRole('button', { name: text.settings.changePassword }).click()
+
+      await expect(password.getByRole('status')).toHaveText(text.settings.saved)
+      await expect(rows).toHaveCount(1)
+      expect((await elsewhere.request.get('/api/account')).status()).toBe(401)
+      await elsewhere.close()
+    })
+
     test('fits the screen with every card, the QR code too', async ({ page }) => {
       await signedInAccount(page, language)
       await openSecurity(page)
@@ -136,7 +160,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await app.getByRole('button', { name: security.setUp }).click()
       await expect(app.getByRole('img', { name: security.qr })).toBeVisible()
 
-      await expect(page.getByRole('region')).toHaveCount(3)
+      await expect(page.getByRole('region')).toHaveCount(5)
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       expect(overflow).toBeLessThanOrEqual(0)
     })

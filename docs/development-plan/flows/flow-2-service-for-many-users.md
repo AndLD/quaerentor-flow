@@ -2,9 +2,9 @@
 
 # Flow 2 — The service for many users
 
-**Releases:** `0.2.0-dev.1`, `0.2.0-dev.2`, `0.2.0-dev.3`, `0.2.0-dev.4`, `0.2.0-dev.5`, `0.2.0` · **Needs:** flow 5 · **Log:** [`flow-2-service-for-many-users.log.md`](./flow-2-service-for-many-users.log.md)
+**Releases:** `0.2.0-dev.1`, `0.2.0-dev.2`, `0.2.0-dev.3`, `0.2.0-dev.4`, `0.2.0-dev.5`, `0.2.0-dev.6`, `0.2.0` · **Needs:** flow 5 · **Log:** [`flow-2-service-for-many-users.log.md`](./flow-2-service-for-many-users.log.md)
 
-Delivers release `0.2.0` of the [releases file](../releases.md), the service for many users of the owner's [draft](../../product/archived/draft-release-0.2.0-0.4.0.txt) of 2026-12-09, in five development versions and the release, each closed by its cut. It starts with the design (step 1), which stops for the owner: every design record of phase 9 is the owner's decision, from their answers to the [product questions](../../product/open-questions.md) and the [engineering questions](../cross-cutting/open-questions.md). The order builds from the bottom: the skeleton, then the bots on the service, the accounts and the cabinet, the admin area with the notifications, the website, and the hosting with the move of production last, so that the owner's channel runs on `packages/bot` until the service is accepted. Planned on 2026-12-09; the owner set its mode to seamless on 2026-12-12.
+Delivers release `0.2.0` of the [releases file](../releases.md), the service for many users of the owner's [draft](../../product/archived/draft-release-0.2.0-0.4.0.txt) of 2026-12-09, in six development versions and the release, each closed by its cut. It starts with the design (step 1), which stops for the owner: every design record of phase 9 is the owner's decision, from their answers to the [product questions](../../product/open-questions.md) and the [engineering questions](../cross-cutting/open-questions.md). The order builds from the bottom: the skeleton, then the bots on the service, the accounts and the cabinet, the admin area with the notifications, the website, and the hosting with the move of production last, so that the owner's channel runs on `packages/bot` until the service is accepted. Planned on 2026-12-09; the owner set its mode to seamless on 2026-12-12.
 
 The owner split `0.2.0` on 2026-12-17, to test the core by hand sooner: this flow now ends with the core, hosted first and then given its first admin pages, and [flow 6](./flow-6-service-opened-to-everyone.md) delivers `0.2.1` to `0.2.4`: the move of production, the notifications, the website and the rest of the admin area.
 
@@ -59,8 +59,12 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 13 | tasks | `13.1` | 12 | — | 5 | 3% | Opus 5.5 at high effort | ✅ |
 | 13b | tasks | `13.2`, `13.15`, `13.3` | 13 | — | 7 | 1.8% | Sonnet 5.5 at high effort | ✅ |
 | 13c | tasks | `I-66`, `I-65`, `13.4`, `13.9`, `16.4` | 13b | — | 14 | 3.5% | Sonnet 5.5 at high effort | ✅ |
-| 14 | cut | `0.2.0-dev.5` | 13c | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 15 | tasks | `16.6` | 14 | the acceptance | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
+| 14 | cut | `0.2.0-dev.5` | 13c | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
+| 14b | tasks | `I-71` | 14 | — | 1 | 0.3% | Sonnet 5.5 at high effort | ✅ |
+| 14c | tasks | `16.8` | 14b | the owner's domain and the confirmations in the clouds | 2 | 0.5% | Sonnet 5.5 at high effort | ✅ |
+| 14d | tasks | `I-79`, `I-73`, `I-78`, `I-76`, `I-77`, `I-74`, `I-75` | 14c | — | 13 | 3.3% | Sonnet 5.5 at high effort | ⬜ |
+| 14e | cut | `0.2.0-dev.6` | 14d | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
+| 15 | tasks | `16.6` | 14e | the acceptance | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
 | 16 | cut | `0.2.0` | 15 | D3: the final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.

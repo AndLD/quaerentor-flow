@@ -1,4 +1,5 @@
 import { fireEvent, screen, within } from '@testing-library/react'
+import { BotIcon, LayoutDashboardIcon } from 'lucide-react'
 import { LanguageSwitch } from '../../src/components/shell/language-switch'
 import { SidebarShell } from '../../src/components/shell/sidebar-shell'
 import { SiteShell } from '../../src/components/shell/site-shell'
@@ -6,10 +7,11 @@ import { Button } from '../../src/components/ui/button'
 import { renderIn } from './render'
 
 const mockPathname = jest.fn<string, []>()
+const mockReplace = jest.fn()
 
 jest.mock('next/navigation', () => ({
   usePathname: () => mockPathname(),
-  useRouter: () => ({ push: jest.fn(), replace: jest.fn(), prefetch: jest.fn() })
+  useRouter: () => ({ push: jest.fn(), replace: mockReplace, prefetch: jest.fn() })
 }))
 
 beforeEach(() => {
@@ -17,11 +19,19 @@ beforeEach(() => {
 })
 
 describe('the language switch', () => {
-  it('links to the same page in the other language and marks the current one', () => {
+  it('names the languages, shows the current one and opens the same page in the chosen one', () => {
     renderIn('uk', <LanguageSwitch />)
+    const select = screen.getByRole('combobox', { name: 'Мова' })
+    expect(
+      within(select)
+        .getAllByRole('option')
+        .map((option) => option.textContent)
+    ).toEqual(['Українська', 'English'])
+    expect(select).toHaveValue('uk')
 
-    expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/en/app')
-    expect(screen.getByRole('link', { name: 'Українська' })).toHaveAttribute('aria-current', 'true')
+    fireEvent.change(select, { target: { value: 'en' } })
+
+    expect(mockReplace).toHaveBeenCalledWith('/en/app')
   })
 })
 
@@ -40,14 +50,27 @@ describe('the public site shell', () => {
 
 describe('the sidebar shell', () => {
   const items = [
-    { href: '/app', label: 'Overview' },
-    { href: '/app/other', label: 'Other' }
+    { href: '/app', label: 'Overview', icon: <LayoutDashboardIcon aria-hidden="true" /> },
+    { href: '/app/other', label: 'Other', icon: <BotIcon aria-hidden="true" /> }
   ]
+
+  it('puts an icon before each label, for the eye alone', () => {
+    renderIn(
+      'en',
+      <SidebarShell title="Cabinet" items={items} userMenu={null}>
+        page
+      </SidebarShell>
+    )
+
+    const link = screen.getByRole('link', { name: 'Other' })
+    expect(link.firstElementChild).toHaveAttribute('aria-hidden', 'true')
+    expect(link).toHaveClass('justify-start')
+  })
 
   it('marks the page the visitor is on', () => {
     renderIn(
       'en',
-      <SidebarShell title="Cabinet" items={items} userBar={null}>
+      <SidebarShell title="Cabinet" items={items} userMenu={null}>
         page
       </SidebarShell>
     )
@@ -60,7 +83,7 @@ describe('the sidebar shell', () => {
     mockPathname.mockReturnValue('/en/app')
     renderIn(
       'en',
-      <SidebarShell title="Cabinet" items={items} userBar={null}>
+      <SidebarShell title="Cabinet" items={items} userMenu={null}>
         page
       </SidebarShell>
     )

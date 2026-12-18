@@ -1,0 +1,1 @@
+Fixed: the website and SSH no longer stop taking new connections when the table in which Oracle remembers them is full; the open ports of the network are stateless, and the firewall of the server follows the connections.

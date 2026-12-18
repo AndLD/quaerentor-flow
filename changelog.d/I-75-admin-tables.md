@@ -1,0 +1,1 @@
+Changed: the admins, the users, the waiting list and the bots of the admin area are tables with named columns, with the actions at the end of each row; on a phone each row is a card that names its values. The roles stay cards. The note that an admin needs a password and an authenticator app is shown only for a person with no authenticator app.

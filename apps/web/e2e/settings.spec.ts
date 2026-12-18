@@ -10,11 +10,11 @@ import {
 } from './support/account'
 import { pngOf } from './support/png'
 import { TEXTS } from './support/texts'
+import { openUserMenu, signOutByMenu } from './support/menu'
 
 const LANGUAGES: readonly Language[] = ['uk', 'en']
 const NEW_PASSWORD = 'another long password'
 /** From this width the sidebar is shown, and below it is a menu (the shell's own breakpoint). */
-const SIDEBAR_WIDTH = 1024
 
 // Next.js has an alert of its own, for the announcement of a new page; the page's is the one in its main part
 const alertOf = (page: Page): Locator => page.getByRole('main').getByRole('alert')
@@ -27,9 +27,14 @@ async function openSettings(page: Page, language: Language): Promise<void> {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(TEXTS[language].settings.title)
 }
 
+async function openSecurity(page: Page, language: Language): Promise<void> {
+  await page.goto(`/${language}/app/settings/security`)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(TEXTS[language].security.title)
+}
+
 async function signOutAndIn(page: Page, language: Language, email: string, password: string): Promise<void> {
   const text = TEXTS[language]
-  await page.getByRole('button', { name: text.signOut }).click()
+  await signOutByMenu(page, language)
   await expect(page).toHaveURL(`/${language}/sign-in`)
   await page.getByLabel(text.email, { exact: true }).fill(email)
   await page.getByLabel(text.password, { exact: true }).fill(password)
@@ -48,16 +53,14 @@ for (const language of LANGUAGES) {
       account = await signedInAccount(page, language)
     })
 
-    test('is an item of the cabinet’s sidebar, and has a card for each thing the person sets', async ({ page }) => {
+    test('is in the person’s menu, and has a card for each thing the person sets', async ({ page }) => {
       await page.goto(`/${language}/app`)
-      if ((page.viewportSize()?.width ?? 0) < SIDEBAR_WIDTH)
-        await page.getByRole('button', { name: language === 'uk' ? 'Меню' : 'Menu' }).click()
-
-      await page.getByRole('link', { name: settings.link }).last().click()
+      await openUserMenu(page, language)
+      await page.getByRole('menuitem', { name: settings.link }).click()
 
       await expect(page).toHaveURL(`/${language}/app/settings`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(settings.title)
-      for (const card of [settings.profile, settings.emailCard, settings.passwordCard, settings.preferences]) {
+      for (const card of [settings.profile, settings.preferences]) {
         await expect(page.getByRole('region', { name: card })).toBeVisible()
       }
       await expect(page.getByRole('region', { name: settings.profile }).getByLabel(settings.name)).toHaveAttribute(
@@ -157,12 +160,29 @@ for (const language of LANGUAGES) {
       await expect(card.getByRole('status')).toHaveCount(0)
     })
 
-    test('changes the email with the code the pool sends, shows it in the header, and signs in with the new one', async ({
-      page,
-      viewport
+    test('shows the email in the profile, with a link to the security page, where the email and the password are changed', async ({
+      page
+    }) => {
+      await openSettings(page, language)
+      const profile = page.getByRole('region', { name: settings.profile })
+      await expect(profile).toContainText(settings.currentEmail(account.email))
+      for (const card of [settings.emailCard, settings.passwordCard]) {
+        await expect(page.getByRole('region', { name: card, exact: true })).toHaveCount(0)
+      }
+
+      await profile.getByRole('link', { name: settings.securityLink }).click()
+
+      await expect(page).toHaveURL(`/${language}/app/settings/security`)
+      for (const card of [settings.emailCard, settings.passwordCard]) {
+        await expect(page.getByRole('region', { name: card, exact: true })).toBeVisible()
+      }
+    })
+
+    test('changes the email with the code the pool sends, shows it in the menu, and signs in with the new one', async ({
+      page
     }) => {
       const email = uniqueEmail('changed')
-      await openSettings(page, language)
+      await openSecurity(page, language)
       const card = page.getByRole('region', { name: settings.emailCard })
       await expect(card).toContainText(settings.currentEmail(account.email))
       await expect(card.getByLabel(settings.newEmail)).toHaveAttribute('autocomplete', 'email')
@@ -183,7 +203,9 @@ for (const language of LANGUAGES) {
       await card.getByRole('button', { name: settings.confirmEmail }).click()
       await expect(card.getByRole('status')).toHaveText(settings.saved)
       await expect(card).toContainText(settings.currentEmail(email))
-      if ((viewport?.width ?? 0) >= 640) await expect(page.locator('header').getByText(email)).toBeVisible()
+      await openUserMenu(page, language)
+      await expect(page.getByRole('menu')).toContainText(email)
+      await page.keyboard.press('Escape')
 
       await signOutAndIn(page, language, email, account.password)
       await expect(page).toHaveURL(`/${language}/app`)
@@ -191,7 +213,7 @@ for (const language of LANGUAGES) {
 
     test('tells an email that another account has', async ({ page, request }) => {
       const taken = (await createAccount(request, language, { label: 'taken' })).email
-      await openSettings(page, language)
+      await openSecurity(page, language)
       const card = page.getByRole('region', { name: settings.emailCard })
 
       await card.getByLabel(settings.newEmail).fill(taken)
@@ -202,7 +224,7 @@ for (const language of LANGUAGES) {
     })
 
     test('changes the password when the current one is right, and the old one is refused after', async ({ page }) => {
-      await openSettings(page, language)
+      await openSecurity(page, language)
       const card = page.getByRole('region', { name: settings.passwordCard })
       await expect(card.getByLabel(settings.currentPassword)).toHaveAttribute('autocomplete', 'current-password')
       await expect(card.getByLabel(settings.newPassword)).toHaveAttribute('autocomplete', 'new-password')
@@ -268,7 +290,7 @@ for (const language of LANGUAGES) {
     test('fits the screen with every card', async ({ page }) => {
       await openSettings(page, language)
 
-      await expect(page.getByRole('region')).toHaveCount(6)
+      await expect(page.getByRole('region')).toHaveCount(4)
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       expect(overflow).toBeLessThanOrEqual(0)
     })

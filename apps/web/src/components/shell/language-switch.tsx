@@ -2,26 +2,32 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import type { JSX } from 'react'
-import { Button } from '@/components/ui/button'
+import { Select } from '@/components/ui/select'
 import { LOCALE_NAMES, LOCALES } from '@/i18n/locales'
-import { Link, usePathname } from '@/i18n/navigation'
+import { usePathname, useRouter } from '@/i18n/navigation'
 
-/** Links to the same page in each language; following one saves the choice. */
+/** A select of the languages by their names; choosing one opens the same page in it, which saves the choice. */
 export function LanguageSwitch(): JSX.Element {
   const current = useLocale()
   const pathname = usePathname()
+  const router = useRouter()
   const t = useTranslations('Common')
 
   return (
-    <nav aria-label={t('languageSwitch')} className="flex gap-1">
+    <Select
+      aria-label={t('languageSwitch')}
+      className="w-auto px-1 sm:px-3"
+      value={current}
+      onChange={(event) => {
+        // The options are the known languages only
+        router.replace(pathname, { locale: event.target.value })
+      }}
+    >
       {LOCALES.map((locale) => (
-        <Button key={locale} asChild size="sm" variant={locale === current ? 'outline' : 'ghost'}>
-          <Link href={pathname} locale={locale} lang={locale} aria-current={locale === current ? 'true' : undefined}>
-            <span aria-hidden="true">{locale.toUpperCase()}</span>
-            <span className="sr-only">{LOCALE_NAMES[locale]}</span>
-          </Link>
-        </Button>
+        <option key={locale} value={locale} lang={locale}>
+          {LOCALE_NAMES[locale]}
+        </option>
       ))}
-    </nav>
+    </Select>
   )
 }

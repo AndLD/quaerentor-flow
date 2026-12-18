@@ -55,7 +55,7 @@ describe('the account pages', () => {
 
     expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#content')
     expect(screen.getByRole('link', { name: 'Quaerentor Flow' })).toHaveAttribute('href', '/en')
-    expect(screen.getByRole('navigation', { name: 'Language' })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Language' })).toBeInTheDocument()
     expect(screen.getByRole('main')).toHaveTextContent('inside')
   })
 
@@ -190,15 +190,14 @@ describe('the account pages', () => {
 })
 
 describe('the cabinet and the admin area', () => {
-  it('wraps the cabinet for a signed-in person, with their email and the way out', async () => {
+  it('wraps the cabinet for a signed-in person, with their menu', async () => {
     mockSession.mockResolvedValue(ann)
 
     renderIn('en', await CabinetLayout({ children: 'inside', params: params('en') }))
 
     expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/en/app')
     expect(screen.getByRole('main')).toHaveTextContent('inside')
-    expect(screen.getByText('ann@example.com')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Account' })).toBeInTheDocument()
   })
 
   it.each([

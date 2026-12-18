@@ -1073,3 +1073,110 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-17 23:54 — decision D2: the server's part of 16.4 after the cut
 - **Own pick:** section 7 runs on the server after the deployment of `0.2.0-dev.5`, which carries the scripts it installs; its Terraform apply, the backup key and the alarm's token and chat are the owner's to confirm and give, and its restore on Oracle's real store is the first thing tried · **Worker's recommendation:** run the restore first; agreed · **Decided by:** orchestrator (review later)
+
+### 2026-12-18 02:39 — step 14 started
+- **Executor:** session, started by the owner from the orchestrator's card (a background event had begun the turn) · **Worker:** local_8b81b8c2-56fd-40c2-8f38-bd55f05fe236 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort, the orchestrator's effort inherited · **Permissions:** auto · **Estimate:** 1 SP, 0.7%; cold start; a fresh worker
+- **Usage before:** 5-hour 13% (resets 2026-12-18T02:10:00Z) · weekly 15% (resets 2026-12-20T21:00:00Z), as last read on 2026-12-17 after step 13c; the sample was written at 02:46, after the start
+
+### 2026-12-18 02:53 — decision D3: the deployment of `0.2.0-dev.5`
+- **Choice:** deployed to production from `release/0.2.0` by hand once the version is tagged with green checks and a complete migration note; for this version only. The first super-admin follows it, once the owner names the account · **Decided by:** owner ("Deploy once tagged")
+
+### 2026-12-18 03:20 — step 14 ended: done
+- **Report:** `release/0.2.0` took `develop` in at 811a419e with no conflict; the version `0.2.0-dev.5` and its migration note at 455f3085; #235 updated and left open, its 20 checks green. The worker wrote the eight changelog fragments that 13.1 to 13.4, 13.9, 13.15, 16.4 and I-65 had left out
+- **Usage after:** 5-hour 31% (resets 2026-12-18T02:10:00Z) · weekly 17% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +18%, weekly +2% against 0.7%, over twice the estimate (the orchestrator's own use since step 13c is in it): logged and gone on, as the owner asked on 2026-12-16
+
+### 2026-12-18 03:20 — decision D1: the cut of `0.2.0-dev.5`
+- **Why:** the migration note was read in full against the eight fragments and the three database migrations, which only add; no TODO in it; the 20 checks of #235 green at 455f3085
+- **Choice:** the tag `0.2.0-dev.5` (annotated, no `v`) at 455f3085; #235 stays open until `0.2.0` · **Decided by:** orchestrator
+
+### 2026-12-18 03:20 — decision D0: Docker Desktop started again by hand
+- **Why:** after a quit its engine process stays without an engine, and opening the app does nothing; a second quit and a new start bring it back. It held the worker's tests for some minutes and failed the first push of the tag at the pre-push gate, which was run again and not skipped · **Decided by:** orchestrator
+
+### 2026-12-18 03:23 — decision D2: the changelog fragments that the tasks left out
+- **Own pick (the recommendations were already seen in the app's note):** an issue of the queue, not in this flow: the cut caught it, and a check stops it from coming back · **Worker's recommendation:** the same; agreed · **Decided by:** orchestrator (review later)
+- **Filed:** [I-69](../issues/I-69.md)
+
+### 2026-12-18 03:22 — decision D0: the deployment of `0.2.0-dev.5` started
+- **Why:** the tag is on the host at 455f3085; `gh workflow run deploy.yml --ref release/0.2.0` under the owner's approval of 02:53, run 50200530963 · **Decided by:** orchestrator
+
+### 2026-12-18 03:32 — decision D0: the deployment of `0.2.0-dev.5` failed once and was tried again
+- **Why:** the migrations were applied and the API was healthy, then the command `start-waiting-list` failed on its first query with no reason, and the server went back to `0.2.0-dev.4` by itself, the site up. The query is the same as in `0.2.0-dev.4`, whose command succeeded on the same store 50 seconds later: most likely one failed connection, not proven. The failed job was run once more under the owner's approval of 02:53; a second failure stops for a fix · **Decided by:** orchestrator
+- **Filed:** [I-70](../issues/I-70.md)
+
+### 2026-12-18 03:34 — decision D0: production runs `0.2.0-dev.5`
+- **Why:** the second try of run 50200530963 ended green; `/api/ready` answers, the endpoints of the admin area answer `unauthenticated` without a session, and the sign-in page shows "Continue with Google". Not checked: a whole sign-in with Google and the admin area from inside, which need the owner's account
+- **Left for the owner:** the email of the account for `first-super-admin`; then section 7 of the guide of the service (the backups and the watch), and the acceptance of step 15
+
+### 2026-12-18 12:02 — decision D0: the first super-admin of production is named
+- **Why:** the owner asked for it and gave the account; the one-time command of the [guide of the service](../../operations/service-deployment.md) ran on the server and answered that the account is the super-admin. Not checked: the admin area from inside, which opens only after the owner turns the authenticator app on and signs in with the password and the code · **Decided by:** owner
+- **Left for the owner:** section 7 of the guide (the backups and the watch), then the acceptance of step 15
+
+### 2026-12-18 14:06 — decision D3: the bucket of the backups is made (section 7, step 1)
+- **Why:** the owner asked whether Neon's own restore is enough; it goes back 6 hours on the Free plan and stays inside Neon, so the daily copies at Oracle stay. The plan they approved said 8 to add, 0 to change, 0 to destroy; the apply did that, a second plan finds no change, the bucket is private with its two rules on, and the site answers
+- **Found:** the plan of the guide also asked for an Ampere server, because `production.tfvars` still has `capacity = "e5-and-ampere"`; it was planned with `-var capacity=e5`, and the guide says so now. A dump a day counts against Neon's 5 GB of downloads a month: the size of the database, not measured yet, is looked at before the timer is set · **Decided by:** owner
+- **Left for the owner:** the pair of `age`, the bucket's key, the bot's token and the alarm chat (steps 2 and 3); then steps 4 to 7
+
+### 2026-12-18 14:17 — decision D2: the server's `age` is fixed before the backups start (step 14b)
+- **Why:** the owner made the key pair (section 7, step 2) and `age` 1.4.0 made a post-quantum one, which Ubuntu's 1.1.1 on the server cannot encrypt to; tried on the owner's machine, the pair encrypts and opens
+- **Options:** `age` 1.4.0 on the server by its sum; an older kind of key, which works today, but `age` warns about it and will refuse it
+- **Choice:** the first, as [I-71](../issues/archived/I-71.md) in a step 14b, which step 15 needs · **Decided by:** owner
+- **Open:** the bucket's key waits for the owner's yes; steps 3 to 7 of the guide follow 14b
+
+### 2026-12-18 14:18 — step 14b started
+- **Executor:** session · **Worker:** local_34fe00ab-5bcc-4e92-b7a8-1b693b4163b8 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.3%; cold start
+- **Usage before:** 5-hour 13% (resets 2026-12-18T14:50:00Z) · weekly 20% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-18 14:26 — decision D0: step 14b is started a second time, with a new worker
+- **Why:** the app refused the first worker its worktree for want of disk space (4.2 GB free, 5.4 needed), so it never had its task. The owner agreed to delete the `node_modules` of 37 old session folders that Git lost when the project's folder was renamed; their other files stay; 34 GB are free
+- **Executor:** session · **Worker:** local_41945259-7aa1-4714-b628-4f23a1201c26 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · cold start · **Decided by:** orchestrator
+
+### 2026-12-18 14:44 — decision D3: production moves from `quaerentor.duckdns.org` to `quaerentor.pp.ua`
+- **Why:** the owner asked for it; it reverses the choice of 2026-12-17 03:19, made because `pp.ua` shows its owner's data and wants a card linked, which still holds. The name was free today, and `pp.ua` is on the public suffix list, so the limits of Let's Encrypt and the cookies are the domain's own
+- **Choice:** the task [16.8](../phases/phase-16-service-hosting/16.8.md) in `0.2.0`, as a step 14c before the acceptance, so that the owner accepts the final address · **Decided by:** owner (the move), orchestrator (its place, and no redirect from the old name; review later)
+- **Waits for the owner:** the domain registered and activated, and its two `A` records
+
+### 2026-12-18 14:54 — decision D3: the domain until `eu.org` is `quaerentor.dpdns.org`, not `pp.ua`
+- **Why:** the owner's one trouble with DuckDNS is the word "duck", which costs trust; `pp.ua` shows its owner's data and is known as a free suffix. Looked at: `eu.org` (asked for, approved by hand), DigitalPlat's names, `is-a.dev` (its terms refuse a service like this), Dynu, FreeDNS, and a bought `.com`, the orchestrator's pick
+- **Known:** `dpdns.org` is on the public suffix list and takes nameservers of one's own; the name does not exist in the DNS today; its sister `us.kg` was suspended for abuse, and the terms of renewal and what is shown of the owner are not on the pages read
+- **Choice:** `quaerentor.dpdns.org` by [16.8](../phases/phase-16-service-hosting/16.8.md), which names it now; `eu.org` when it is granted · **Decided by:** owner
+
+### 2026-12-18 17:57 — decision D3: Oracle's firewall forgets the visitors' connections (I-72)
+- **Why:** most new connections to production timed out from about 17:12, and the cabinet and the admin area answered 500: Oracle's table of remembered connections was full, while the server was healthy
+- **Choice:** the rules of 22, 80 and 443 are stateless, in both directions ([I-72](../issues/I-72.md)), applied by Terraform (0 to add, 1 to change, 0 to destroy) and merged in #360 · **Decided by:** owner
+- **Known:** no packet is dropped since 18:00 and new connections answer; the table stays at 99% with old entries, so what filled it is not proven, and I-72 stays open until it is empty
+
+### 2026-12-18 18:18 — decision D3: production moves to `quaerentor.dpdns.org`
+- **Why:** the owner registered the domain with its DNS at Cloudflare, not proxied, and both names answered; it did not need step 14b, so it was not kept waiting for it
+- **Choice:** `SITE_DOMAIN` set and `0.2.0-dev.5` deployed again (run 50335489923); Let's Encrypt gave both certificates. The pool's callback address was changed by the AWS API and not by a Terraform apply, which needs the owner's Google secret: nothing else of the client changed, and a plan sees the address as it should be. The owner signed in with the password and with Google and opened `/admin` · **Decided by:** owner
+- **Left of 16.8:** the documents (step 14c); the owner deletes the name at DuckDNS
+
+### 2026-12-18 18:44 — decision D2: the owner's six findings are fixed before the acceptance (steps 14d and 14e)
+- **Why:** testing the core for its acceptance (16.6), the owner found one wrong text and five things to change in the admin area and the cabinet, and asked for them in this flow
+- **Options:** fix them before the acceptance, with a development version to test them on production, or accept `0.2.0` first and fix them in `0.2.1`
+- **Choice:** the first: [I-73](../issues/archived/I-73.md) to [I-78](../issues/archived/I-78.md) in step 14d (11 SP), the cut of `0.2.0-dev.6` in step 14e, and step 15 needs 14e. The issues are the owner's; the place in the order and the development version are the orchestrator's, since production is deployed from a version and the owner tests there · **Decided by:** owner (the issues and the flow), orchestrator (the order and the cut)
+- **Answered:** the email and the password belong on the Security page (I-77): both change how a person signs in, and the other ways of signing in are there
+
+### 2026-12-18 19:15 — step 14b ended: done
+- **Report:** I-71 merged (#356): `prepare.sh` installs `age` 1.4.0 by its SHA-256 for amd64 and arm64, reviewed by Opus. The push hung for over three hours because Docker Desktop stopped answering; it went through once Docker was restarted with the owner's yes
+- **Usage after:** 5-hour 21% (resets 2026-12-18T20:30:00Z) · weekly 25% (resets 2026-12-20T21:00:00Z) · **Used:** weekly +5% against 0.3%, most of it the orchestrator's work of the day with the owner (the outage, the domain, the findings): logged and gone on, as the owner asked on 2026-12-16
+- **Next:** steps 4 to 7 of section 7 of the service's guide, with the owner's yes. The store holds 8.6 MB, so a dump a day is about 0.26 GB a month of Neon's 5 GB. `release/0.2.0` takes I-71 in at the cut of step 14e; until then `prepare.sh` is piped from `develop`
+
+### 2026-12-18 19:43 — decision D2: the watch's fault on the server joins step 14d (I-79)
+- **Why:** the backups run on production and a restore was tried ([the log of 16.4](../phases/phase-16-service-hosting/16.4.log.md)), but the watch cannot read the services with the server's Podman: it rings falsely and would miss an outage
+- **Options:** fix it first in step 14d and test the alarm after the cut of `0.2.0-dev.6`, correct the script on the server by hand, or a development version for it alone
+- **Choice:** the first: a hand-made change in the server's clone would stand in the way of the next deployment, and a version of its own costs a cut for one script; step 14d has 13 SP · **Decided by:** orchestrator
+- **Open:** whether the watch is paused until then is the owner's
+
+### 2026-12-18 19:44 — decision D3: the watch is paused until I-79 is deployed
+- **Why:** it would repeat its false alarm every 6 hours and find no real one
+- **Choice:** `quaerentor-monitor.timer` disabled on the server; the daily backup goes on. Step 14e enables it again after the deployment of `0.2.0-dev.6` and runs the alarm's test · **Decided by:** owner
+
+### 2026-12-18 19:48 — step 14c started
+- **Executor:** session · **Worker:** local_0958d4ac-67a5-46d5-aa94-97022db93ceb · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 2 SP, 0.5% (gate GO); cold start. Production was moved before it (the entry of 18:18); the worker writes the documents
+- **Usage before:** 5-hour 27% (resets 2026-12-18T20:30:00Z) · weekly 26% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-18 19:49 — step 14c ended: done
+- **Report:** 16.8 merged (#363): the documents name `quaerentor.dpdns.org`, section 2 of the service's guide is the checklist of a move between any two names, with the renewal and the risk of the suffix. Checked by the orchestrator: the old name is left only in the logs, the archive and dated notes
+- **Usage after:** 5-hour 30% (resets 2026-12-18T20:30:00Z) · weekly 26% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +3%, weekly under 1%, as estimated
+- **Not checked:** the watch on the new address, which is paused (I-79): the alarm's test of step 14e checks it too. 16.7 (email through SES, flow 6) waits for the final name or a decision of its own, since nothing should rely on `dpdns.org`
+- **Next:** step 14d

@@ -41,13 +41,9 @@ beforeEach(() => {
 
 describe('the settings page', () => {
   it.each([
-    ['en', 'Settings', ['Profile', 'Email', 'Password', 'Language and time zone', 'Setup and tour', 'Your data']],
-    [
-      'uk',
-      'Налаштування',
-      ['Профіль', 'Електронна пошта', 'Пароль', 'Мова й часовий пояс', 'Налаштування бота і тур', 'Ваші дані']
-    ]
-  ] as const)('shows the account’s six cards in %s', async (locale, title, cards) => {
+    ['en', 'Settings', ['Profile', 'Language and time zone', 'Setup and tour', 'Your data']],
+    ['uk', 'Налаштування', ['Профіль', 'Мова й часовий пояс', 'Налаштування бота і тур', 'Ваші дані']]
+  ] as const)('shows the account’s four cards in %s', async (locale, title, cards) => {
     renderIn(locale, await SettingsPage({ params: params(locale) }))
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title)
@@ -60,18 +56,22 @@ describe('the settings page', () => {
     expect([...zone.options].map((option) => option.value)).not.toContain('Europe/Kiev')
   })
 
-  it('sends a person who signs in with Google only to the security page for what needs a password', async () => {
-    mockHasPassword.mockResolvedValue(false)
-    renderIn('en', await SettingsPage({ params: params('en') }))
+  it.each([true, false])(
+    'has no form of the email or the password, with a password: %s, and leads to the security page',
+    async (password) => {
+      mockHasPassword.mockResolvedValue(password)
+      renderIn('en', await SettingsPage({ params: params('en') }))
 
-    const card = screen.getByRole('region', { name: 'Email and password' })
-    expect(card).toHaveTextContent('Your email: ann@example.com')
-    expect(within(card).getByRole('link', { name: 'Add a password' })).toHaveAttribute(
-      'href',
-      '/en/app/settings/security'
-    )
-    expect(screen.queryByRole('region', { name: 'Password' })).not.toBeInTheDocument()
-  })
+      for (const name of ['Email', 'Password', 'Email and password']) {
+        expect(screen.queryByRole('region', { name })).not.toBeInTheDocument()
+      }
+      const profile = screen.getByRole('region', { name: 'Profile' })
+      expect(within(profile).getByRole('link', { name: 'Change the email or the password' })).toHaveAttribute(
+        'href',
+        '/en/app/settings/security'
+      )
+    }
+  )
 
   it('sends a visitor with no session to the sign-in page, which brings them back', async () => {
     mockSession.mockResolvedValue(null)
@@ -81,7 +81,7 @@ describe('the settings page', () => {
 })
 
 describe('the sidebar of each area', () => {
-  it('has the bots and then the settings after the overview in the cabinet', async () => {
+  it('has the bots after the overview in the cabinet, and the settings are in the person’s menu', async () => {
     renderIn('en', await CabinetLayout({ children: 'inside', params: params('en') }))
     expect(
       within(screen.getAllByRole('navigation')[0] as HTMLElement)
@@ -89,10 +89,7 @@ describe('the sidebar of each area', () => {
         .map((link) => [link.textContent, link.getAttribute('href')])
     ).toEqual([
       ['Overview', '/en/app'],
-      ['Bots', '/en/app/bots'],
-      ['Settings', '/en/app/settings'],
-      ['Security', '/en/app/settings/security']
+      ['Bots', '/en/app/bots']
     ])
-    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
   })
 })

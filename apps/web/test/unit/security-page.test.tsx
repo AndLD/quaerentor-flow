@@ -69,9 +69,9 @@ const SESSIONS = 'Where you are signed in'
 
 describe('the security page', () => {
   it.each([
-    ['en', 'Security', [METHODS, APP, SESSIONS]],
-    ['uk', 'Безпека', ['Способи входу', 'Застосунок для кодів', 'Де ви ввійшли']]
-  ] as const)('has its three cards in %s', async (locale, title, cards) => {
+    ['en', 'Security', [METHODS, 'Email', 'Password', APP, SESSIONS]],
+    ['uk', 'Безпека', ['Способи входу', 'Електронна пошта', 'Пароль', 'Застосунок для кодів', 'Де ви ввійшли']]
+  ] as const)('has its five cards in %s', async (locale, title, cards) => {
     await show({}, undefined, locale)
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title)
@@ -79,6 +79,26 @@ describe('the security page', () => {
       screen.getAllByRole('region').map((region) => within(region).getByRole('heading', { level: 2 }).textContent)
     ).toEqual(cards)
   })
+})
+
+describe('the email and the password', () => {
+  it.each([
+    ['en', 'Email and password', 'To change the email here, add a password first, above.', 'Ways to sign in'],
+    ['uk', 'Пошта й пароль', 'спершу додайте пароль вище.', 'Способи входу']
+  ] as const)(
+    'give way to one card for an account of Google alone, under the card that adds a password, in %s',
+    async (locale, title, text, methods) => {
+      await show({ password: false, google: { available: true, linked: true } }, undefined, locale)
+
+      const headings = screen.getAllByRole('region').map((region) => region.querySelector('h2')?.textContent)
+      expect(headings.slice(0, 2)).toEqual([methods, title])
+      expect(headings).toHaveLength(4)
+      const only = screen.getByRole('region', { name: title })
+      expect(only).toHaveTextContent(text)
+      expect(only).toHaveTextContent('ann@example.com')
+      expect(within(only).queryByRole('textbox')).not.toBeInTheDocument()
+    }
+  )
 })
 
 describe('the ways to sign in', () => {

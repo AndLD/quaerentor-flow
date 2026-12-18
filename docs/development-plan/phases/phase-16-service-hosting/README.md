@@ -1,13 +1,13 @@
 [← Development plan](../../README.md)
 
-# Phase 16 — Hosting the service: the capacity, the reverse proxy and TLS, the deployment of every service, backups and monitoring, the email sender, the move of production from 0.1.0, and the owner's acceptance (23 SP)
+# Phase 16 — Hosting the service: the capacity, the reverse proxy and TLS, the deployment of every service, backups and monitoring, the email sender, the move of production from 0.1.0, and the owner's acceptance (25 SP)
 
 **Status:** 🟡 In progress · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 The service goes to production by record 0006, and the owner's channel moves from `packages/bot` to the service without a gap or a doubled post.
 Each creation in a cloud console waits for the owner's confirmation, as in phase 7. Releases: `0.2.0`, `0.2.1` (16.5), `0.2.2` (16.7) ([releases](../../releases.md)).
 
-**Execution order:** 16.1, 16.2, 16.3, 16.4, 16.6, 16.5, 16.7: the core is hosted and accepted first (`0.2.0`), then production moves (`0.2.1`), then the email sender comes with the emails of the notifications (`0.2.2`).
+**Execution order:** 16.1, 16.2, 16.3, 16.4, 16.8, 16.6, 16.5, 16.7: the core is hosted, on its own address, and accepted first (`0.2.0`), then production moves (`0.2.1`), then the email sender comes with the emails of the notifications (`0.2.2`).
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
@@ -19,6 +19,7 @@ Each creation in a cloud console waits for the owner's confirmation, as in phase
 | [16.5](./16.5.md) | Move production from 0.1.0 to the service: the migration of 11.8 run on production, the process of `packages/bot` stopped, and the owner's channel published by the service | C3 | 3 | ⬜ |
 | [16.6](./16.6.md) | The owner accepts 0.2.0 on production: sign-up, a bot, its runs and posts, and the core of the admin area, on a phone and a desktop | C1 | 3 | ⬜ |
 | [16.7](./16.7.md) | Send the emails of the accounts through Amazon SES: the domain verified in SES by its DNS records, AWS's production access asked for, and the production user pool's sender moved from Cognito's own to SES | C2 | 3 | ⬜ |
+| [16.8](./16.8.md) | Move the website from `quaerentor.duckdns.org` to `quaerentor.dpdns.org` until `eu.org` is granted, and take DuckDNS out | C2 | 2 | ✅ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).

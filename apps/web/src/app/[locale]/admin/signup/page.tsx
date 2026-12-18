@@ -23,7 +23,7 @@ export default async function SignUpPage({ params }: { params: Promise<{ locale:
   const access = await requireAdminPage(locale, adminPageAt('/signup'))
   const { settings, waiting } = await readSignUp()
   return (
-    <div className="mx-auto grid max-w-3xl gap-6">
+    <div className="mx-auto grid max-w-5xl gap-6">
       <SignUpTitle />
       <SignUpPanel
         settings={settings}
