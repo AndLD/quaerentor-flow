@@ -137,7 +137,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await app.getByRole('button', { name: security.setUp }).click()
       await expect(app.getByRole('img', { name: security.qr })).toBeVisible()
 
-      await expect(page.getByRole('region')).toHaveCount(3)
+      await expect(page.getByRole('region')).toHaveCount(5)
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       expect(overflow).toBeLessThanOrEqual(0)
     })

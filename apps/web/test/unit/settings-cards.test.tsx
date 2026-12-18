@@ -1,8 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { DataCard } from '../../src/components/settings/data-card'
 import { DeletionCard } from '../../src/components/account/deletion-card'
-import { EmailCard } from '../../src/components/settings/email-card'
-import { PasswordCard } from '../../src/components/settings/password-card'
+import { EmailCard } from '../../src/components/security/email-card'
+import { PasswordCard } from '../../src/components/security/password-card'
 import { PreferencesCard } from '../../src/components/settings/preferences-card'
 import { ProfileCard } from '../../src/components/settings/profile-card'
 import { initialsOf } from '../../src/components/settings/avatar'
@@ -36,6 +36,17 @@ const fill = (label: string, value: string): void => {
 }
 
 describe('the profile card', () => {
+  it.each([
+    ['en', 'Profile', 'Your email: ann@example.com', 'Change the email or the password'],
+    ['uk', 'Профіль', 'Ваша пошта: ann@example.com', 'Змінити пошту чи пароль']
+  ] as const)('shows the email in %s, and leads to where it is changed', (locale, title, email, link) => {
+    renderIn(locale, <ProfileCard name="Ann" email={ann.email} avatarUrl={null} />)
+    const region = screen.getByRole('region', { name: title })
+
+    expect(region).toHaveTextContent(email)
+    expect(within(region).getByRole('link', { name: link })).toHaveAttribute('href', `/${locale}/app/settings/security`)
+  })
+
   it('saves the name, says so, and has the page read the account again', async () => {
     const asked = stubApi({ 'PATCH /api/account': () => json({ ...ann, name: 'Ann Lee' }) })
     renderIn('en', <ProfileCard name="Ann" email={ann.email} avatarUrl={null} />)

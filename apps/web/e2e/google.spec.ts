@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { chooseAtGoogle, createAccount, type Language, uniqueEmail } from './support/account'
+import { chooseAtGoogle, createAccount, type Language, PASSWORD, uniqueEmail } from './support/account'
 import { TEXTS } from './support/texts'
 
 // The sign-in with Google (task 12.12), through the stub of the user pool's own pages and its stub of Google, with the pool's real
@@ -47,6 +47,39 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       // The account has not been through the onboarding, which the cabinet's home leads to
       await expect(page).toHaveURL(`/${language}/app/welcome`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.titles.welcome)
+    })
+
+    test('gives an account of Google alone one card in place of the email and the password, until it adds one', async ({
+      page
+    }) => {
+      const email = uniqueEmail('google-only')
+      const { settings, security } = text
+      await page.goto(`/${language}/sign-up`)
+      await page.getByRole('link', { name: GOOGLE[language] }).click()
+      await chooseAtGoogle(page, email)
+      await expect(page).toHaveURL(`/${language}/app/welcome`)
+
+      await page.goto(`/${language}/app/settings`)
+      await page
+        .getByRole('region', { name: settings.profile })
+        .getByRole('link', { name: settings.securityLink })
+        .click()
+
+      await expect(page).toHaveURL(`/${language}/app/settings/security`)
+      const only = page.getByRole('region', { name: settings.passwordlessCard })
+      await expect(only).toContainText(settings.currentEmail(email))
+      await expect(only.getByRole('textbox')).toHaveCount(0)
+
+      const methods = page.getByRole('region', { name: security.methods })
+      await methods.getByRole('link', { name: security.confirmGoogle }).click()
+      await chooseAtGoogle(page, email)
+      await methods.getByLabel(security.newPassword).fill(PASSWORD)
+      await methods.getByRole('button', { name: security.addPassword }).click()
+
+      // The page reads the account again: the two forms take the place of the one card
+      await expect(page.getByRole('region', { name: settings.emailCard, exact: true })).toBeVisible()
+      await expect(page.getByRole('region', { name: settings.passwordCard, exact: true })).toBeVisible()
+      await expect(only).toHaveCount(0)
     })
   })
 }

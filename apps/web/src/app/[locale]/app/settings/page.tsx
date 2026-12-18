@@ -1,10 +1,7 @@
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { DataCard } from '@/components/settings/data-card'
-import { EmailCard } from '@/components/settings/email-card'
 import { GuideCard } from '@/components/settings/guide-card'
-import { PasswordCard } from '@/components/settings/password-card'
-import { PasswordlessCard } from '@/components/settings/passwordless-card'
 import { PreferencesCard } from '@/components/settings/preferences-card'
 import { ProfileCard } from '@/components/settings/profile-card'
 import { hasPassword } from '@/lib/security/read-security'
@@ -26,14 +23,6 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
     <div className="mx-auto grid max-w-2xl gap-6">
       <SettingsTitle />
       <ProfileCard name={account.name} email={account.email} avatarUrl={account.avatarUrl} />
-      {password ? (
-        <>
-          <EmailCard email={account.email} />
-          <PasswordCard />
-        </>
-      ) : (
-        <PasswordlessCard email={account.email} />
-      )}
       <PreferencesCard
         language={account.language}
         timeZone={account.timeZone}

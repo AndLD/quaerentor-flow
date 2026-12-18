@@ -10,11 +10,11 @@ import { TextField } from '@/components/account/text-field'
 import { createApiClient } from '@/lib/api/client'
 import { valuesOf } from '@/lib/forms/field-values'
 import { useApiForm } from '@/lib/forms/use-api-form'
-import { SettingsCard } from './settings-card'
+import { SettingsCard } from '@/components/settings/settings-card'
 
 /** The change of the password: the current one, so that a stolen session cannot take the account, and the new one. */
 export function PasswordCard(): JSX.Element {
-  const t = useTranslations('Settings')
+  const t = useTranslations('Security')
   const fields = useTranslations('Fields')
   const [api] = useState(() => createApiClient())
   const form = useRef<HTMLFormElement>(null)
@@ -56,7 +56,7 @@ export function PasswordCard(): JSX.Element {
           hint={fields('newPassword.hint')}
           error={change.invalid.includes('newPassword') ? fields('newPassword.error') : undefined}
         />
-        <SubmitButton pending={change.pending} label={t('password.submit')} pendingLabel={t('saving')} />
+        <SubmitButton pending={change.pending} label={t('password.submit')} pendingLabel={t('working')} />
         <FormStatus text={saved ? t('saved') : null} />
         <FormFailure failure={change.failure} />
       </form>

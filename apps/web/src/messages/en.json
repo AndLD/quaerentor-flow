@@ -394,36 +394,15 @@
       "photo": "Your photo",
       "choose": "Change photo",
       "remove": "Remove photo",
-      "notAnImage": "This file is not a picture."
-    },
-    "email": {
-      "title": "Email",
-      "current": "Your email: {email}",
-      "newLabel": "New email",
-      "submit": "Send the code",
-      "sent": "A code is on its way to {email}. Enter it to confirm the new address.",
-      "confirm": "Confirm the new email",
-      "confirming": "Confirming…",
-      "another": "Use another email",
-      "passwordLabel": "Your password",
-      "passwordHint": "A new email takes the account’s codes, so it asks for the password."
-    },
-    "password": {
-      "title": "Password",
-      "currentLabel": "Current password",
-      "newLabel": "New password",
-      "submit": "Change the password"
+      "notAnImage": "This file is not a picture.",
+      "email": "Your email: {email}",
+      "security": "Change the email or the password"
     },
     "preferences": {
       "title": "Language and time zone",
       "lead": "The language of the website and of the emails. Both are also the defaults of a new bot.",
       "language": "Language",
       "timeZone": "Time zone"
-    },
-    "passwordless": {
-      "title": "Email and password",
-      "text": "You sign in with Google, and your email comes from it. To change the email here, add a password first.",
-      "link": "Add a password"
     },
     "data": {
       "title": "Your data",
@@ -1022,6 +1001,29 @@
       "end": "Sign out",
       "endOf": "Sign out: {device}",
       "endAll": "Sign out everywhere"
+    },
+    "saved": "Saved.",
+    "email": {
+      "title": "Email",
+      "current": "Your email: {email}",
+      "newLabel": "New email",
+      "submit": "Send the code",
+      "sent": "A code is on its way to {email}. Enter it to confirm the new address.",
+      "confirm": "Confirm the new email",
+      "confirming": "Confirming…",
+      "another": "Use another email",
+      "passwordLabel": "Your password",
+      "passwordHint": "A new email takes the account’s codes, so it asks for the password."
+    },
+    "password": {
+      "title": "Password",
+      "currentLabel": "Current password",
+      "newLabel": "New password",
+      "submit": "Change the password"
+    },
+    "passwordless": {
+      "title": "Email and password",
+      "text": "You sign in with Google, and your email comes from it. To change the email here, add a password first, above."
     }
   },
   "Deletion": {
