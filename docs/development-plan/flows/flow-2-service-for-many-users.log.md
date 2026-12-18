@@ -1203,3 +1203,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Options:** 350,000 and 400,000 as at 21:47, the orchestrator's pick, or 400,000 and 500,000. Estimated from the two workers of step 14d: a hand-over at 400,000 costs 0 to 20% more for the same work than at the best point (about 210,000 to 365,000), one at 500,000 6 to 35% more
 - **Choice:** no new task past 400,000 tokens, the hand-over at 500,000, for the rest of this flow and for flow 6 · **Decided by:** owner
 - **Known:** the estimate is a projection, since neither worker passed 275,000; measure the first that does
+
+### 2026-12-18 22:26 — step 14d ended: done
+- **Report:** I-79, I-73, I-78, I-76 (the first worker), I-77, I-74 and I-75 (the second) merged: #364, #366 to #372. Opus reviewed I-73, I-77 and I-74; it found the list of sessions stale after a change of the password (I-77), fixed before the merge. #372 waited for GitHub's runners, which could not reach github.com
+- **Usage after:** 5-hour 85% (resets 2026-12-18T20:30:00Z) · weekly 33% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +55%, weekly +7% against 3.3%, the orchestrator's own turns in it: over twice the estimate, logged and gone on, as the owner asked on 2026-12-16. The workers alone: 3.4 and 4.2 million units, about 2.9% of a week
+- **Measured for the limits of 21:55:** the second worker went to 330,000 tokens; an action past 300,000 cost 34,900 units, against 33,400 between 200,000 and 300,000
+- **Not verified:** the watch on production (step 14e)
+
+### 2026-12-18 22:26 — step 14e started
+- **Executor:** session · **Worker:** local_194ce268-6e22-4675-b3f9-4f6ab0f6bdff · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%; cold start. The 5-hour window was at 85%, 5 minutes before its reset: started on the owner's word ("Release now")
+- **Usage before:** 5-hour 85% (resets 2026-12-18T20:30:00Z) · weekly 33% (resets 2026-12-20T21:00:00Z)
