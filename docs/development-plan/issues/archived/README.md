@@ -63,6 +63,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-71](./I-71.md) | The server installs Ubuntu's `age`, which cannot encrypt the backups to the post-quantum key that `age-keygen` makes by default | Unclassified | 1 | — |
 | [I-73](./I-73.md) | The closed admin area tells a person who signed in with a password that they signed in with Google | Unclassified | 1 | — |
 | [I-76](./I-76.md) | The header has no user menu: the email, Settings, Security and Sign out are spread over the header and the sidebar, and the language is a row of buttons | Unclassified | 3 | — |
+| [I-77](./I-77.md) | The forms that change the email and the password are on the Settings page, not on Security | Unclassified | 1 | — |
 | [I-78](./I-78.md) | The items of the sidebar are centred and have no icons | Unclassified | 1 | — |
 | [I-79](./I-79.md) | The watch of production cannot list its services with Podman 4.9.3, so it rings falsely and would miss an outage | Unclassified | 2 | — |
 <!-- issue-queue:end -->

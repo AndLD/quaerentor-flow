@@ -6,7 +6,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 
 | Term | Code name | Aliases | Definition |
 | ---- | --------- | ------- | ---------- |
-| **active sessions** | `Session` | – | the devices a user is signed in on, listed in the settings, which the user or an admin may sign out everywhere |
+| **active sessions** | `Session` | – | the devices a user is signed in on, listed on the security page, which the user or an admin may sign out everywhere |
 | **admin** | `Admin` | administrator | a user who holds at least one role, and so may use the admin area |
 | **admin area** | – | admin pages | the part of the website for the admins, whose pages and actions each need a permission |
 | **admin bot** | `AdminBot` | – | the first version's Telegram bot through which the owner read statistics and took posts down; the admin area replaces it |
