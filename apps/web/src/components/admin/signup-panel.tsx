@@ -14,6 +14,7 @@ import { CheckField } from '@/components/account/check-field'
 import { FormFailure } from '@/components/account/form-failure'
 import { SubmitButton } from '@/components/account/submit-button'
 import { TextField } from '@/components/account/text-field'
+import { type Column, DataTable } from '@/components/data/data-table'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
@@ -155,17 +156,32 @@ function WaitingCard({
   onChanged: (waiting: WaitingList, approved?: boolean) => void
 }): JSX.Element {
   const t = useTranslations('AdminSignUp')
+  const format = useFormatter()
+  const columns: [Column<WaitingPerson>, ...Column<WaitingPerson>[]] = [
+    { key: 'email', heading: t('columns.email'), cell: (person) => person.email ?? person.id },
+    { key: 'name', heading: t('columns.name'), cell: (person) => person.name ?? '—' },
+    {
+      key: 'since',
+      heading: t('columns.since'),
+      cell: (person) => format.dateTime(new Date(person.waitingSince), { dateStyle: 'medium', timeZone: 'UTC' })
+    }
+  ]
+  // A viewer of the list alone has nothing to do with a person: no column of actions is shown to them
+  if (rights.manage || rights.approve) {
+    columns.push({
+      key: 'actions',
+      heading: t('columns.actions'),
+      actions: true,
+      cell: (person) => <PersonActions person={person} rights={rights} onChanged={onChanged} />
+    })
+  }
   return (
     <SettingsCard title={t('waitingTitle')} lead={t('waitingLead')}>
       {waiting.people.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('nobody')}</p>
       ) : (
         <>
-          <ul className="grid gap-4">
-            {waiting.people.map((person) => (
-              <PersonRow key={person.id} person={person} rights={rights} onChanged={onChanged} />
-            ))}
-          </ul>
+          <DataTable label={t('waitingTitle')} columns={columns} rows={waiting.people} rowKey={(person) => person.id} />
           {waiting.total > waiting.people.length && (
             <p className="text-sm text-muted-foreground">
               {t('firstOf', { shown: waiting.people.length, total: waiting.total })}
@@ -178,7 +194,8 @@ function WaitingCard({
   )
 }
 
-function PersonRow({
+/** The approval and the removal of one person of the waiting list. */
+function PersonActions({
   person,
   rights,
   onChanged
@@ -188,7 +205,6 @@ function PersonRow({
   onChanged: (waiting: WaitingList, approved?: boolean) => void
 }): JSX.Element {
   const t = useTranslations('AdminSignUp')
-  const format = useFormatter()
   const [api] = useState(() => createApiClient())
   const [confirming, setConfirming] = useState(false)
   const path = { params: { path: { userId: person.id } } }
@@ -216,20 +232,12 @@ function PersonRow({
     onRefused: refresh
   })
   return (
-    <li className="grid gap-2 border-b pb-4 last:border-b-0 last:pb-0">
-      <div className="grid gap-0.5">
-        <span className="break-words font-medium [overflow-wrap:anywhere]">{name}</span>
-        <span className="text-sm text-muted-foreground">
-          <span className="[overflow-wrap:anywhere]">{person.name !== null && `${person.name}, `}</span>
-          {t('since', {
-            date: format.dateTime(new Date(person.waitingSince), { dateStyle: 'medium', timeZone: 'UTC' })
-          })}
-        </span>
-      </div>
+    <div className="grid gap-2">
       {!confirming && (
         <div className="flex flex-wrap gap-2">
           {rights.approve && (
             <Button
+              size="sm"
               disabled={approve.pending}
               aria-label={t('approveFor', { name })}
               onClick={() => {
@@ -242,6 +250,7 @@ function PersonRow({
           {rights.manage && (
             <Button
               variant="outline"
+              size="sm"
               aria-label={t('removeFor', { name })}
               onClick={() => {
                 setConfirming(true)
@@ -278,6 +287,6 @@ function PersonRow({
         </div>
       )}
       <FormFailure failure={approve.failure ?? remove.failure} />
-    </li>
+    </div>
   )
 }

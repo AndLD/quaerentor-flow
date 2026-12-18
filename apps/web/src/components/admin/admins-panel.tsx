@@ -7,6 +7,7 @@ import { FormFailure } from '@/components/account/form-failure'
 import { SelectField } from '@/components/account/select-field'
 import { SubmitButton } from '@/components/account/submit-button'
 import { TextField } from '@/components/account/text-field'
+import { type Column, DataTable } from '@/components/data/data-table'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
@@ -33,21 +34,38 @@ export function AdminsPanel({
         : [...current, admin]
     })
   }
+  const columns: [Column<Admin>, ...Column<Admin>[]] = [
+    { key: 'email', heading: t('columns.email'), cell: (admin) => admin.email ?? admin.id },
+    { key: 'name', heading: t('columns.name'), cell: (admin) => admin.name ?? '—' },
+    {
+      key: 'authenticator',
+      heading: t('columns.authenticator'),
+      cell: (admin) => (admin.authenticator ? t('authenticatorOn') : <NoAuthenticator />)
+    },
+    // The roles with the ways to take and to give one, at the end of the row
+    {
+      key: 'roles',
+      heading: t('columns.roles'),
+      cell: (admin) => <AdminRoles admin={admin} roles={roles} onChanged={keep} />
+    }
+  ]
   return (
     <div className="grid gap-6">
       <SettingsCard title={t('find')} lead={t('findLead')}>
         <FindAdmin roles={roles} onFound={keep} />
       </SettingsCard>
-      <ul className="grid gap-4">
-        {admins.map((admin) => (
-          <li key={admin.id}>
-            <SettingsCard title={admin.email ?? admin.id} lead={admin.name ?? undefined}>
-              <AdminRoles admin={admin} roles={roles} onChanged={keep} />
-            </SettingsCard>
-          </li>
-        ))}
-      </ul>
+      <DataTable label={t('table')} columns={columns} rows={admins} rowKey={(admin) => admin.id} />
     </div>
+  )
+}
+
+/** The warning that an admin has no authenticator app yet, so the admin area is closed to them. */
+function NoAuthenticator(): JSX.Element {
+  const t = useTranslations('AdminAdmins')
+  return (
+    <p role="note" className="text-sm font-medium text-destructive">
+      {t('noAuthenticator')}
+    </p>
   )
 }
 
@@ -99,6 +117,7 @@ function FindAdmin({ roles, onFound }: { roles: readonly Role[]; onFound: (admin
       {found !== null && found.roles.length === 0 && (
         <div className="grid gap-2 rounded-md border p-3">
           <p className="font-medium">{found.email}</p>
+          {!found.authenticator && <NoAuthenticator />}
           <AdminRoles
             admin={found}
             roles={roles}
@@ -141,11 +160,6 @@ function AdminRoles({
 
   return (
     <div className="grid gap-3">
-      {!admin.authenticator && (
-        <p role="note" className="text-sm font-medium text-destructive">
-          {t('noAuthenticator')}
-        </p>
-      )}
       {admin.roles.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('noRoles')}</p>
       ) : (
@@ -168,6 +182,7 @@ function AdminRoles({
               ) : (
                 <Button
                   variant="outline"
+                  size="sm"
                   aria-label={t('take', { name: role.name })}
                   onClick={() => {
                     setTaking(role.id)
@@ -183,7 +198,7 @@ function AdminRoles({
       {free.length > 0 && (
         <form
           noValidate
-          className="grid gap-3"
+          className="grid gap-2"
           onSubmit={(event) => {
             event.preventDefault()
             void give.run({})
@@ -203,8 +218,10 @@ function AdminRoles({
               </option>
             ))}
           </SelectField>
-          <p className="text-sm text-muted-foreground">{t('giveNote')}</p>
-          <SubmitButton pending={give.pending} label={t('giveNow')} pendingLabel={t('saving')} />
+          {!admin.authenticator && <p className="text-sm text-muted-foreground">{t('giveNote')}</p>}
+          <Button type="submit" variant="outline" size="sm" className="w-fit" disabled={give.pending}>
+            {give.pending ? t('saving') : t('giveNow')}
+          </Button>
           <FormFailure failure={give.failure} />
         </form>
       )}

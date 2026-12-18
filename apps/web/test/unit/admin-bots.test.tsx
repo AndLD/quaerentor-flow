@@ -163,7 +163,15 @@ describe('the bots page', () => {
       response: { status: 200 }
     })
     renderIn('en', await BotsPage({ params: Promise.resolve({ locale: 'en' }) }))
-    expect(screen.getByRole('heading', { name: 'Energy news' })).toBeInTheDocument()
+    expect(screen.getByRole('rowheader', { name: 'Energy news' })).toBeInTheDocument()
+    expect(screen.getByRole('table', { name: 'Bots' })).toBeInTheDocument()
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+      'Bot',
+      'Owner',
+      'State',
+      'Made',
+      'Actions'
+    ])
     expect(screen.getByText('The owner has no email yet')).toBeInTheDocument()
     expect(screen.getByText(/Paused, paused by the user/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Open Energy news' })).toHaveAttribute('href', `/en/admin/bots/${BOT}`)
@@ -201,12 +209,12 @@ describe('the bots page', () => {
 
     fireEvent.change(screen.getByLabelText("Bot name, owner's email or id"), { target: { value: 'ann' } })
     press('Search')
-    await screen.findByRole('heading', { name: 'Energy news' })
+    await screen.findByRole('rowheader', { name: 'Energy news' })
     expect(asked[0]).toMatchObject({ method: 'POST', body: { search: 'ann' } })
 
     fireEvent.change(screen.getByLabelText("Bot name, owner's email or id"), { target: { value: 'other' } })
     press('Show more')
-    await screen.findByRole('heading', { name: 'Second bot' })
+    await screen.findByRole('rowheader', { name: 'Second bot' })
     expect(asked[1]).toMatchObject({ body: { search: 'ann', after: cursor } })
     expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
 

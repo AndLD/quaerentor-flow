@@ -1,12 +1,12 @@
 'use client'
 
-import { type AdminBotList, adminBotSearchSchema } from '@quaerentor/contracts'
+import { type AdminBot, type AdminBotList, adminBotSearchSchema } from '@quaerentor/contracts'
 import { useFormatter, useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { SubmitButton } from '@/components/account/submit-button'
 import { TextField } from '@/components/account/text-field'
-import { SettingsCard } from '@/components/settings/settings-card'
+import { type Column, DataTable } from '@/components/data/data-table'
 import { Button } from '@/components/ui/button'
 import { Link } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
@@ -36,6 +36,37 @@ export function BotsPanel({ first }: { first: AdminBotList }): JSX.Element {
       setList((current) => ({ bots: [...current.bots, ...answer.bots], next: answer.next }))
     }
   })
+  const columns: [Column<AdminBot>, ...Column<AdminBot>[]] = [
+    { key: 'name', heading: t('columns.name'), cell: (bot) => bot.name },
+    { key: 'owner', heading: t('columns.owner'), address: true, cell: (bot) => bot.owner.email ?? t('noEmail') },
+    {
+      key: 'state',
+      heading: t('columns.state'),
+      cell: (bot) => (
+        <>
+          {t(`state.${bot.state}`)}
+          {bot.pauseReason !== undefined && `, ${t(`pausedBy.${bot.pauseReason}`)}`}
+        </>
+      )
+    },
+    {
+      key: 'created',
+      heading: t('columns.created'),
+      cell: (bot) => format.dateTime(new Date(bot.createdAt), { dateStyle: 'medium', timeZone: 'UTC' })
+    },
+    {
+      key: 'actions',
+      heading: t('columns.actions'),
+      actions: true,
+      cell: (bot) => (
+        <Button asChild variant="outline" size="sm">
+          <Link href={`/admin/bots/${bot.id}`} aria-label={t('openBot', { name: bot.name })}>
+            {t('open')}
+          </Link>
+        </Button>
+      )
+    }
+  ]
   return (
     <div className="grid gap-6">
       <form
@@ -63,32 +94,7 @@ export function BotsPanel({ first }: { first: AdminBotList }): JSX.Element {
       {list.bots.length === 0 ? (
         <p className="text-muted-foreground">{t('none')}</p>
       ) : (
-        <ul className="grid gap-3">
-          {list.bots.map((bot) => (
-            <li key={bot.id}>
-              <SettingsCard title={bot.name} lead={bot.owner.email ?? t('noEmail')}>
-                <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                  <span>
-                    {t(`state.${bot.state}`)}
-                    {bot.pauseReason !== undefined && `, ${t(`pausedBy.${bot.pauseReason}`)}`}
-                  </span>
-                  <span>
-                    {t('created', {
-                      date: format.dateTime(new Date(bot.createdAt), { dateStyle: 'medium', timeZone: 'UTC' })
-                    })}
-                  </span>
-                </p>
-                <Link
-                  href={`/admin/bots/${bot.id}`}
-                  className="text-sm underline-offset-4 hover:underline"
-                  aria-label={t('openBot', { name: bot.name })}
-                >
-                  {t('open')}
-                </Link>
-              </SettingsCard>
-            </li>
-          ))}
-        </ul>
+        <DataTable label={t('table')} columns={columns} rows={list.bots} rowKey={(bot) => bot.id} />
       )}
       {list.next !== null && (
         <div className="grid gap-2">

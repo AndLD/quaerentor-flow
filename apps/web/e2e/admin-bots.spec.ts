@@ -2,12 +2,15 @@ import { type Browser, expect, type Page, test } from '@playwright/test'
 import { type Language, signedInAccount } from './support/account'
 import { adminOf } from './support/admin'
 import { deletedBy, makeBot, makePublishingBot, noOverflow, sentBy } from './support/bots'
+import { expectTable } from './support/table'
 
 // The bots and the runs of every user in the admin area (task 13.4): the list and a bot's page, the pause, the resume and the run now of the
 // owner's bot, a run with its breakdown, and the clearing of a run, which takes its messages down from the channel first.
 
 const TEXT = {
   uk: {
+    table: 'Боти',
+    columns: ['Бот', 'Власник', 'Стан', 'Створено', 'Дії'],
     searchLabel: 'Назва бота, пошта власника чи ідентифікатор',
     search: 'Шукати',
     none: 'Жоден бот не підходить під пошук.',
@@ -28,6 +31,8 @@ const TEXT = {
     outlets: 'Видання, які він додав і які підуть'
   },
   en: {
+    table: 'Bots',
+    columns: ['Bot', 'Owner', 'State', 'Made', 'Actions'],
     searchLabel: "Bot name, owner's email or id",
     search: 'Search',
     none: 'No bot matches the search.',
@@ -56,7 +61,8 @@ async function openBotOf(page: Page, language: Language, email: string): Promise
   await page.getByLabel(text.searchLabel).fill(email)
   await page.getByRole('button', { name: text.search }).click()
   // The list that the search answers: the first page showed every bot, and the owner's alone is left
-  await expect(page.getByRole('heading', { level: 2, name: 'Energy news' })).toHaveCount(1)
+  await expect(page.getByRole('rowheader', { name: 'Energy news' })).toHaveCount(1)
+  await expectTable(page, text.table, text.columns)
   await page.getByRole('link', { name: /Energy news/ }).click()
   await expect(page).toHaveURL(/\/admin\/bots\/[0-9a-f-]{36}$/)
   return page.url().split('/').pop() ?? ''
