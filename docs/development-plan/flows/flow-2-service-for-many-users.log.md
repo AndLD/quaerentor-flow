@@ -1110,3 +1110,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-18 12:02 — decision D0: the first super-admin of production is named
 - **Why:** the owner asked for it and gave the account; the one-time command of the [guide of the service](../../operations/service-deployment.md) ran on the server and answered that the account is the super-admin. Not checked: the admin area from inside, which opens only after the owner turns the authenticator app on and signs in with the password and the code · **Decided by:** owner
 - **Left for the owner:** section 7 of the guide (the backups and the watch), then the acceptance of step 15
+
+### 2026-12-18 14:06 — decision D3: the bucket of the backups is made (section 7, step 1)
+- **Why:** the owner asked whether Neon's own restore is enough; it goes back 6 hours on the Free plan and stays inside Neon, so the daily copies at Oracle stay. The plan they approved said 8 to add, 0 to change, 0 to destroy; the apply did that, a second plan finds no change, the bucket is private with its two rules on, and the site answers
+- **Found:** the plan of the guide also asked for an Ampere server, because `production.tfvars` still has `capacity = "e5-and-ampere"`; it was planned with `-var capacity=e5`, and the guide says so now. A dump a day counts against Neon's 5 GB of downloads a month: the size of the database, not measured yet, is looked at before the timer is set · **Decided by:** owner
+- **Left for the owner:** the pair of `age`, the bucket's key, the bot's token and the alarm chat (steps 2 and 3); then steps 4 to 7
