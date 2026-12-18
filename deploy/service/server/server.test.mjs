@@ -108,9 +108,9 @@ const prepareEnv = (folder, stubs) => {
   }
 }
 
-const unitPath = (env) =>
+const unitPath = (env, unit = 'backup') =>
   /^Environment=PATH=(.*)$/m.exec(
-    readFileSync(join(env.HOME, '.config/systemd/user/quaerentor-backup.service'), 'utf8')
+    readFileSync(join(env.HOME, `.config/systemd/user/quaerentor-${unit}.service`), 'utf8')
   )[1]
 
 describe('the age that prepare.sh installs', () => {
@@ -205,9 +205,11 @@ while [ $# -gt 0 ]; do [ "$1" != -o ] || cp "$FAKE_ARCHIVE" "$2"; shift; done
 
     assert.equal(prepare(env).status, 0)
 
-    const folders = unitPath(env).split(':')
-    assert.equal(folders[0], env.PREPARE_BIN)
-    assert.ok(folders.includes('/usr/bin'))
+    for (const unit of ['backup', 'monitor']) {
+      const folders = unitPath(env, unit).split(':')
+      assert.equal(folders[0], env.PREPARE_BIN, unit)
+      assert.ok(folders.includes('/usr/bin'), unit)
+    }
   })
 })
 
@@ -225,6 +227,10 @@ describe('a backup to a post-quantum key', { skip: process.platform !== 'linux' 
     const env = prepareEnv(folder, {})
     const prepared = prepare(env)
     assert.equal(prepared.status, 0, prepared.stderr)
+    // The installed version is known by what it says of itself: a second run that cannot download still succeeds
+    writeScripts(join(folder, 'bin'), { curl: '#!/bin/sh\nexit 1\n' })
+    const again = prepare(env)
+    assert.equal(again.status, 0, again.stderr)
 
     const identity = join(folder, 'identity')
     execFileSync(join(env.PREPARE_BIN, 'age-keygen'), ['-o', identity], { stdio: 'ignore' })
