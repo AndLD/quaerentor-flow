@@ -1180,3 +1180,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Usage after:** 5-hour 30% (resets 2026-12-18T20:30:00Z) · weekly 26% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +3%, weekly under 1%, as estimated
 - **Not checked:** the watch on the new address, which is paused (I-79): the alarm's test of step 14e checks it too. 16.7 (email through SES, flow 6) waits for the final name or a decision of its own, since nothing should rely on `dpdns.org`
 - **Next:** step 14d
+
+### 2026-12-18 19:53 — step 14d started
+- **Executor:** session · **Worker:** local_61257ec8-9add-4179-a04c-2feaa358b22b · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 13 SP, 3.3% (gate GO: 5-hour 30% + 28.1%, weekly 26% + 4%); cold start
+- **Usage before:** 5-hour 30% (resets 2026-12-18T20:30:00Z) · weekly 26% (resets 2026-12-20T21:00:00Z)
