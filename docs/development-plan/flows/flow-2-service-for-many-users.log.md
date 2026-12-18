@@ -1153,7 +1153,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-18 18:44 — decision D2: the owner's six findings are fixed before the acceptance (steps 14d and 14e)
 - **Why:** testing the core for its acceptance (16.6), the owner found one wrong text and five things to change in the admin area and the cabinet, and asked for them in this flow
 - **Options:** fix them before the acceptance, with a development version to test them on production, or accept `0.2.0` first and fix them in `0.2.1`
-- **Choice:** the first: [I-73](../issues/archived/I-73.md) to [I-78](../issues/I-78.md) in step 14d (11 SP), the cut of `0.2.0-dev.6` in step 14e, and step 15 needs 14e. The issues are the owner's; the place in the order and the development version are the orchestrator's, since production is deployed from a version and the owner tests there · **Decided by:** owner (the issues and the flow), orchestrator (the order and the cut)
+- **Choice:** the first: [I-73](../issues/archived/I-73.md) to [I-78](../issues/archived/I-78.md) in step 14d (11 SP), the cut of `0.2.0-dev.6` in step 14e, and step 15 needs 14e. The issues are the owner's; the place in the order and the development version are the orchestrator's, since production is deployed from a version and the owner tests there · **Decided by:** owner (the issues and the flow), orchestrator (the order and the cut)
 - **Answered:** the email and the password belong on the Security page (I-77): both change how a person signs in, and the other ways of signing in are there
 
 ### 2026-12-18 19:15 — step 14b ended: done
