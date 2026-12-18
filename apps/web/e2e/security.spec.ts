@@ -129,6 +129,29 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await elsewhere.close()
     })
 
+    test('keeps the list of the sessions true when the password is changed, which ends the others', async ({
+      page,
+      browser,
+      baseURL
+    }) => {
+      const account = await signedInAccount(page, language)
+      const elsewhere = await browser.newPage({ ...(baseURL !== undefined && { baseURL }) })
+      await signInThroughApi(elsewhere, account)
+      await openSecurity(page)
+      const rows = card(page, security.sessions).getByRole('listitem')
+      await expect(rows).toHaveCount(2)
+
+      const password = page.getByRole('region', { name: text.settings.passwordCard, exact: true })
+      await password.getByLabel(text.settings.currentPassword).fill(account.password)
+      await password.getByLabel(text.settings.newPassword).fill('another long password')
+      await password.getByRole('button', { name: text.settings.changePassword }).click()
+
+      await expect(password.getByRole('status')).toHaveText(text.settings.saved)
+      await expect(rows).toHaveCount(1)
+      expect((await elsewhere.request.get('/api/account')).status()).toBe(401)
+      await elsewhere.close()
+    })
+
     test('fits the screen with every card, the QR code too', async ({ page }) => {
       await signedInAccount(page, language)
       await openSecurity(page)

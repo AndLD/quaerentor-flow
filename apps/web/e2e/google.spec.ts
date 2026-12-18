@@ -80,6 +80,13 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await expect(page.getByRole('region', { name: settings.emailCard, exact: true })).toBeVisible()
       await expect(page.getByRole('region', { name: settings.passwordCard, exact: true })).toBeVisible()
       await expect(only).toHaveCount(0)
+
+      // The password it now has is changed there as any other
+      const password = page.getByRole('region', { name: settings.passwordCard, exact: true })
+      await password.getByLabel(settings.currentPassword).fill(PASSWORD)
+      await password.getByLabel(settings.newPassword).fill('another long password')
+      await password.getByRole('button', { name: settings.changePassword }).click()
+      await expect(password.getByRole('status')).toHaveText(settings.saved)
     })
   })
 }

@@ -234,6 +234,8 @@ describe('the password card', () => {
     ])
     expect(screen.getByLabelText('Current password')).toHaveValue('')
     expect(screen.getByLabelText('New password')).toHaveValue('')
+    // The page reads the sessions again: the change ended the others
+    expect(mockRouter.refresh).toHaveBeenCalledTimes(1)
   })
 
   it('names the fields that are not right, and says that the current password is wrong', async () => {
