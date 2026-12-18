@@ -54,3 +54,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **The keys of Gemini:** the owner chose several free keys, each of a project and an account of its own, where the orchestrator had picked one paid key with a cap. Google's terms against it are in R21; what they say of users in the EEA, Switzerland and the United Kingdom is not answered by more accounts, and stays open for 21.1
 - **No cleaning between test runs:** read in the code: only a real run stores its items, and the deduplication reads the stored ones alone
 - **Choice:** phase 21 has 33 SP; the steps are 4b to 4f, the cut is 4f (it was 4e, and none of them had started). The personal digest waits for the owner's word · **Decided by:** owner
+
+### 2026-12-19 00:35 — decision D3: the personal digest is 21.13, in step 4e
+- **Why:** the owner took it: the private chat of the test stays as a destination, so that a user who only reads needs one key and no channel
+- **Choice:** 3 SP, before the second guide (21.6), whose first question becomes where the posts go; step 4e has 11 SP and phase 21 36 SP · **Decided by:** owner (the digest), orchestrator (the place)

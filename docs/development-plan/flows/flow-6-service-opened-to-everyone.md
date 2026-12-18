@@ -44,7 +44,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 4b | tasks | `21.1` | 4 | the owner's acceptance of record 0013 | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
 | 4c | tasks | `21.2`, `21.3`, `21.4` | 4b | the owner's keys of Gemini, and the service's Telegram bot | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
 | 4d | tasks | `21.9`, `21.5`, `21.7`, `21.8` | 4c | the owner's Tavily key of the service | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
-| 4e | tasks | `21.10`, `21.6` | 4d | — | 8 | 2% | Sonnet 5.5 at high effort | ⬜ |
+| 4e | tasks | `21.10`, `21.13`, `21.6` | 4d | — | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
 | 4f | cut | `0.2.3-dev.1` | 4e | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 5 | tasks | `14.1`, `21.11`, `14.2`, `14.3`, `14.5`, `14.8` | 4f | the owner's texts of the landing, the social project's and the legal pages (14.1, 14.2, 14.5) | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
 | 5b | tasks | `14.4`, `14.7`, `14.12`, `14.13`, `14.9` | 5 | the domain's verification in Search Console (14.13) | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
