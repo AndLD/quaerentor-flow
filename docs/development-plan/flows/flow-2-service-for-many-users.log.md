@@ -1192,3 +1192,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-18 21:45 — decision D2: the second worker builds I-75 too, past the limit of 250,000 tokens
 - **Why:** the owner asked what cold starts cost. Measured on the two workers: the first 40 actions, mostly setup and reading, cost about 1 million units; an action costs 24,000 to 26,000 units below 200,000 tokens of context and 30,000 to 32,000 above, about 20% more. For one issue of 3 SP a fresh worker and the old one come out about even, and the old one knows the pages and wrote the draft
 - **Choice:** the second worker goes on, up to about 400,000 tokens; the limit stays for the later steps, and one small last task past it is allowed · **Decided by:** owner (this worker), orchestrator's proposal (the later steps)
+
+### 2026-12-18 21:47 — decision D2: a worker's limits of context are 350,000 and 400,000 tokens
+- **Why:** the owner raised them after the measurement of 21:45: an action past 200,000 tokens costs about 20% more, and a cold start about 0.4% of a week, so fewer and longer workers cost no more
+- **Choice:** no new task past 350,000 tokens (it was 250,000), the hand-over at 400,000 (it was 300,000), for the rest of this flow and for flow 6; it takes the place of the small last task proposed at 21:45 · **Decided by:** owner
+- **Known:** nothing is measured between 300,000 and 400,000 with these workers; the one of step 8d, which went to 474,000, spent 13.5 of its 19.5 cost units past 300,000. Look at the cost of the first worker that comes there
