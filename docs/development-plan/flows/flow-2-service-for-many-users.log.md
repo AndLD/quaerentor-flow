@@ -1248,3 +1248,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the owner wants it early, since some of the invited testers may rely on it, and a soft caution that a template is written in the bot's language
 - **Options:** a later release, or the next version. Picked `0.2.0-dev.7`, the next that testers get: after 14f, which makes the model's instructions by language (I-86), and after 14g, which changes the texts of many pages, so that nothing is translated twice
 - **Choice:** I-92 (bots, 3 SP), I-91 (website, emails, sign-in, 3 SP) and I-93 (the caution, 1 SP) in the new step 14h; the cut is 14i (it was 14h, not started), and step 15 needs it. Ukrainian stays the version that opens first · **Decided by:** owner (the feature and that it is early), orchestrator (the place)
+
+### 2026-12-19 01:57 — decision D3: media of Russia are not blocked by default, and a user may leave them out
+- **Why:** the Russian edition of Google News for Ukraine lists outlets of Russia too
+- **Options:** blocked at first for a bot in Russian, with the list open to its user, the orchestrator's pick; or not blocked, with an option in the making of a bot and its reason. The owner chose the option
+- **Choice:** I-94 (2 SP) in step 14h, which has 9 SP; shown to a user from Ukraine, told by the time zone, when the bot is in Russian, and to everyone on the page of sources · **Decided by:** owner
