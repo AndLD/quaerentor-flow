@@ -76,3 +76,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 01:09 — decision D3: the gaps of the first result are in the plan
 - **Why:** the owner asked which cases the tasks do not cover; read through the tasks and the code as a new user goes: a topic that the news cannot answer, free runs used up by one person, harmful topics sent by the service's bot, that bot blocked by Telegram, and the places where a user gets stuck
 - **Choice:** the new task 21.16 guards the test mode (3 SP); 21.5 grows to 5 SP; 21.1, 21.3, 21.4, 21.6 to 21.10 and 21.13 take their cases; the first test may use Tavily on the service's key, which changes "Google News alone"; R23 and R24. Steps 4c and 4d have 12 and 13 SP, phase 21 49 SP · **Decided by:** owner, on the orchestrator's proposal
+
+### 2026-12-19 01:31 — decision D3: the first result is the release `0.2.3`, the website `0.2.4`, the rest of the admin area `0.2.5`
+- **Why:** the owner wants a release of its own for the first result and the easy start, with its core ready before the public pages, which describe it, are written
+- **Options:** as it was (`0.2.3-dev.1` of the website's release), or a release of its own, with or without the drafts of 21.15. The orchestrator leaned to the drafts inside and then agreed that they wait: a new user has nothing live to guard yet
+- **Choice:** `0.2.3-dev.1` the first post, `0.2.3-dev.2` the way to real work with the reminder 21.12, then the acceptance, the new task 21.17 (1 SP); 21.11 stays with the landing page and 21.15 goes last. Steps 4e to 4i are new, none of them had started; the numbers `0.2.3` and `0.2.4` in the entries above mean the old order · **Decided by:** owner
