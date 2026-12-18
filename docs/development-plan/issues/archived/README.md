@@ -61,4 +61,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-65](./I-65.md) | The deployment of the service passes `COGNITO_DOMAIN` and `SITE_URL`, so that production shows the sign-in with Google | Unclassified | 1 | — |
 | [I-66](./I-66.md) | Blocking a user pauses their bots in the store but leaves their schedules, so a run already queued may still publish once | Unclassified | 2 | — |
 | [I-71](./I-71.md) | The server installs Ubuntu's `age`, which cannot encrypt the backups to the post-quantum key that `age-keygen` makes by default | Unclassified | 1 | — |
+| [I-73](./I-73.md) | The closed admin area tells a person who signed in with a password that they signed in with Google | Unclassified | 1 | — |
 <!-- issue-queue:end -->
