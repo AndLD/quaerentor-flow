@@ -21,13 +21,14 @@ Grouped as the settings group them:
 
 ## For the admins
 
-- a new user; the user cap reached;
+- a new user; a person on the waiting list; the user cap reached;
 - scheduled runs failing in a row; a source failing; failed jobs piling up; an [incident](./support.md#an-incident);
 - a free tier near its limit; a resource near its limit (the database's space, the machine's memory or disk);
 - a data request blocked by the guards;
 - many failed sign-ins on one account; roles given or taken;
 - email bounces or complaints rising;
-- a backup or a certificate renewal failed;
+- a backup or a certificate renewal failed; the domain near its end;
+- a new version deployed, or a deployment that failed; a server that wants a restart;
 - a runner down, or a runner group with none;
 - a service down.
 
