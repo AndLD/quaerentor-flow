@@ -17,7 +17,7 @@ export { ADMISSION_REFUSAL, type Admission, type ServerAdmission } from './appli
 export { SESSIONS, type Identity, type Sessions } from './application/sessions.js'
 export { SIGN_UP_GATE, SignUpGate, SwitchesRefused } from './application/sign-up-gate.js'
 export { SIGN_UP_DEFAULTS, type SignUpSwitches } from './domain/sign-up.js'
-export type { User } from './domain/user.js'
+export { USER_ACCESS, type User, type UserAccess } from './domain/user.js'
 export { identityEnvironment } from './infrastructure/cognito-settings.js'
 export { createFileStorage } from './infrastructure/create-file-storage.js'
 export { createServerAdmission } from './infrastructure/create-server-admission.js'

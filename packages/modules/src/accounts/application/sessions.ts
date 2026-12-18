@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { SecretRefused, type Clock, type SecretCipher, type SecretPlace } from '@quaerentor/kernel'
 import { deviceName, isFreshSignIn, isLastUseStale, sessionEnd } from '../domain/session.js'
-import type { User } from '../domain/user.js'
+import { USER_ACCESS, type User } from '../domain/user.js'
 import type { AccessTokenVerifier } from './access-token-verifier.js'
 import type { AccessTokens, EndedSessions, SessionEnding } from './access-tokens.js'
 import type { AccountIdentities } from './account-identities.js'
@@ -115,7 +115,8 @@ export class Sessions implements AccessTokens, SessionEnding {
     code: string,
     userAgent: string | undefined
   ): Promise<OpenedSession> {
-    return this.open(await this.identity.provider.answerSecondFactor(this.unsealChallenge(sealed), code), userAgent)
+    const identification = await this.identity.provider.answerSecondFactor(this.unsealChallenge(sealed), code)
+    return this.open(identification, userAgent, SIGN_IN_WITH.Password, true)
   }
 
   /**
@@ -125,16 +126,24 @@ export class Sessions implements AccessTokens, SessionEnding {
   async open(
     { tokens, person }: Identification,
     userAgent: string | undefined,
-    signedInWith: SignInWith = SIGN_IN_WITH.Password
+    signedInWith: SignInWith = SIGN_IN_WITH.Password,
+    secondFactor = false
   ): Promise<OpenedSession> {
     const now = this.clock.now()
     const user = await this.users.ensure(person, now)
     if (user === null) throw new IdentityRefused(IDENTITY_REFUSAL.SignUpClosed)
+    if (user.access === USER_ACCESS.Blocked) {
+      // The tokens go no further than here, and no one else has them
+      await this.identity.provider.revoke(tokens.refreshToken).catch(() => undefined)
+      throw new IdentityRefused(IDENTITY_REFUSAL.AccountBlocked)
+    }
     if (signedInWith === SIGN_IN_WITH.Google && user.googleOff) {
       // The refusal holds even when the provider does not answer: the tokens go no further than here, and no one else has them
       await this.identity.provider.revoke(tokens.refreshToken).catch(() => undefined)
       throw new IdentityRefused(IDENTITY_REFUSAL.GoogleUnlinked)
     }
+    // A password sign-in that asked for the code shows an authenticator app, and one that did not shows none (task 13.15)
+    if (signedInWith === SIGN_IN_WITH.Password) await this.users.recordAuthenticator(user.id, secondFactor)
     const id = randomUUID()
     const secret = randomBytes(SECRET_BYTES).toString('base64url')
     const expiresAt = sessionEnd(now)
@@ -148,7 +157,8 @@ export class Sessions implements AccessTokens, SessionEnding {
       createdAt: now,
       lastUsedAt: now,
       expiresAt,
-      googleConfirmedAt: null
+      googleConfirmedAt: null,
+      secondFactor
     })
     return { secret, expiresAt, user }
   }
@@ -182,6 +192,11 @@ export class Sessions implements AccessTokens, SessionEnding {
   async isConfirmed(secret: string | undefined): Promise<boolean> {
     const confirmedAt = (await this.find(secret))?.session.googleConfirmedAt ?? null
     return confirmedAt !== null && isFreshSignIn(confirmedAt, this.clock.now())
+  }
+
+  /** Whether the request's session was opened by a sign-in that passed the challenge of the authenticator app (record 0005). */
+  async hasSecondFactor(secret: string | undefined): Promise<boolean> {
+    return (await this.find(secret))?.session.secondFactor ?? false
   }
 
   /** The access token of a request's session, which the guard has refreshed already; nothing when the session is not there or its token does not open. */

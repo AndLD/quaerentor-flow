@@ -57,7 +57,7 @@ the template, the schedule, the retention period, the channels and the sources.
   reason is tried again later; a post is never published twice to the same destination.
 - The user sees each run with its breakdown, and each post with its state; they can take a post down and send again one that reached no
   destination, as the admins can ([administration](./administration.md#what-the-admins-do-with-runs-and-posts)).
-- A bot whose scheduled runs keep failing is paused by the service, and its user is told; the user resumes it.
+- A bot whose scheduled runs keep failing is paused by the service, and its user is told; the user resumes it. A bot paused by the block of its user (the admin area) stays paused after the unblock, for the user to resume.
 - A user pauses and resumes a bot. An admin may pause, resume or run any bot. A bot over the limits of a smaller plan is paused as the
   user chose ([changing plans](./plans-and-limits.md#a-smaller-plan)).
 

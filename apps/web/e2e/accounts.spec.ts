@@ -168,12 +168,12 @@ for (const language of LANGUAGES) {
     }) => {
       const person = await createAccount(request, language, { label: 'next' })
 
-      await page.goto(`/${language}/admin`)
-      await expect(page).toHaveURL(`/${language}/sign-in?next=%2Fadmin`)
+      await page.goto(`/${language}/app/settings`)
+      await expect(page).toHaveURL(`/${language}/sign-in?next=%2Fapp%2Fsettings`)
       await fillSignIn(page, language, person.email, person.password)
 
-      await expect(page).toHaveURL(`/${language}/admin`)
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.titles.admin)
+      await expect(page).toHaveURL(`/${language}/app/settings`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.settings.title)
     })
 
     test('ignore a next that is not a path of the site', async ({ page, request }) => {

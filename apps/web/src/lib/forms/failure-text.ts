@@ -20,6 +20,9 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.SignUpClosed]: 'signUpClosed',
   [API_ERROR_CODE.AwaitingApproval]: 'awaitingApproval',
   [API_ERROR_CODE.AccountDeleting]: 'accountDeleting',
+  [API_ERROR_CODE.AccountBlocked]: 'accountBlocked',
+  [API_ERROR_CODE.UserIsAdmin]: 'userIsAdmin',
+  [API_ERROR_CODE.UserNotActive]: 'userNotActive',
   [API_ERROR_CODE.PasswordRefused]: 'passwordRefused',
   [API_ERROR_CODE.CodeRefused]: 'codeRefused',
   [API_ERROR_CODE.CurrentPasswordRefused]: 'currentPasswordRefused',
@@ -47,6 +50,13 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.RunInProgress]: 'runInProgress',
   [API_ERROR_CODE.BotPaused]: 'botPaused',
   [API_ERROR_CODE.RequestRefused]: 'general',
+  // The admin area's refusals, whose own texts come with its pages (task 13.2)
+  [API_ERROR_CODE.PermissionMissing]: 'permissionMissing',
+  [API_ERROR_CODE.PermissionNotHeld]: 'permissionNotHeld',
+  [API_ERROR_CODE.RoleBuiltIn]: 'roleBuiltIn',
+  [API_ERROR_CODE.RoleNameTaken]: 'roleNameTaken',
+  [API_ERROR_CODE.LastSuperAdmin]: 'lastSuperAdmin',
+  [API_ERROR_CODE.SecondFactorRequired]: 'secondFactorRequired',
   [API_ERROR_CODE.Internal]: 'general',
   [NETWORK_FAILURE]: 'network'
 }

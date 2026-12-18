@@ -36,3 +36,23 @@ output "FILES_REGION" {
 output "FILES_BUCKET" {
   value = oci_objectstorage_bucket.files.name
 }
+
+output "backups_user_id" {
+  description = "Whose customer secret key the server holds for its backups; the guide makes the key."
+  value       = oci_identity_user.backups.id
+}
+
+# The values that the server's backup reads (deploy/service/server/backup.sh); the two of the key and the age recipient are not here: Terraform
+# never sees them
+
+output "BACKUP_ENDPOINT" {
+  value = "https://${data.oci_objectstorage_namespace.account.namespace}.compat.objectstorage.${var.region}.oraclecloud.com"
+}
+
+output "BACKUP_REGION" {
+  value = var.region
+}
+
+output "BACKUP_BUCKET" {
+  value = oci_objectstorage_bucket.backups.name
+}

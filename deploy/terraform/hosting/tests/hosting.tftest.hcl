@@ -17,11 +17,12 @@ mock_provider "oci" {
 }
 
 variables {
-  environment      = "production"
-  tenancy_ocid     = "ocid1.tenancy.oc1..mock"
-  ssh_public_key   = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMOCK owner"
-  alert_email      = "owner@example.com"
-  files_user_email = "owner+files@example.com"
+  environment        = "production"
+  tenancy_ocid       = "ocid1.tenancy.oc1..mock"
+  ssh_public_key     = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMOCK owner"
+  alert_email        = "owner@example.com"
+  files_user_email   = "owner+files@example.com"
+  backups_user_email = "owner+backups@example.com"
 }
 
 run "one_free_ampere_vm" {
@@ -240,6 +241,55 @@ run "the_files_are_private_to_one_user" {
   }
 }
 
+run "the_backups_are_kept_thirty_days_and_not_read_by_the_server" {
+  command = apply
+
+  assert {
+    condition     = oci_objectstorage_bucket.backups.access_type == "NoPublicAccess" && oci_objectstorage_bucket.backups.name == "quaerentor-production-backups" && oci_objectstorage_bucket.backups.versioning == "Disabled"
+    error_message = "The bucket of the backups is private and has no versions."
+  }
+
+  assert {
+    condition = (
+      length(oci_objectstorage_object_lifecycle_policy.backups.rules) == 2 &&
+      length([for r in oci_objectstorage_object_lifecycle_policy.backups.rules : r if r.action == "DELETE" && r.target == "objects" && tostring(r.time_amount) == "30" && r.time_unit == "DAYS" && r.is_enabled]) == 1 &&
+      length([for r in oci_objectstorage_object_lifecycle_policy.backups.rules : r if r.action == "ABORT" && r.target == "multipart-uploads" && tostring(r.time_amount) == "7" && r.time_unit == "DAYS" && r.is_enabled]) == 1
+    )
+    error_message = "A backup goes after 30 days, and an upload that did not finish after 7."
+  }
+
+  assert {
+    condition     = oci_identity_policy.backups.statements == tolist(["Allow group quaerentor-production-backups to {OBJECT_CREATE, OBJECT_INSPECT} in tenancy where target.bucket.name = 'quaerentor-production-backups'"])
+    error_message = "The server's user creates and inspects the objects of one bucket: it reads none and deletes none."
+  }
+
+  assert {
+    condition     = oci_identity_policy.backups_lifecycle.statements == tolist(["Allow service objectstorage-eu-milan-1 to manage object-family in tenancy where target.bucket.name = 'quaerentor-production-backups'"])
+    error_message = "Object Storage deletes the old backups in their bucket, and in no other."
+  }
+
+  assert {
+    condition     = oci_identity_user_group_membership.backups.user_id == oci_identity_user.backups.id && oci_identity_user_group_membership.backups.group_id == oci_identity_group.backups.id && oci_identity_user.backups.name == "quaerentor-production-backups" && oci_identity_user.backups.name != oci_identity_user.files.name
+    error_message = "The server's user is in the group of its policy, and is not the API's user."
+  }
+
+  assert {
+    condition = (
+      oci_identity_user_capabilities_management.backups.can_use_customer_secret_keys &&
+      !oci_identity_user_capabilities_management.backups.can_use_api_keys &&
+      !oci_identity_user_capabilities_management.backups.can_use_auth_tokens &&
+      !oci_identity_user_capabilities_management.backups.can_use_console_password &&
+      !oci_identity_user_capabilities_management.backups.can_use_smtp_credentials
+    )
+    error_message = "The server's user has no way in but the key of the bucket."
+  }
+
+  assert {
+    condition     = output.BACKUP_ENDPOINT == "https://mockspace.compat.objectstorage.eu-milan-1.oraclecloud.com" && output.BACKUP_REGION == "eu-milan-1" && output.BACKUP_BUCKET == "quaerentor-production-backups"
+    error_message = "The outputs are the values that the backup reads."
+  }
+}
+
 run "a_compartment_holds_the_policy_too" {
   command = apply
 
@@ -250,6 +300,11 @@ run "a_compartment_holds_the_policy_too" {
   assert {
     condition     = strcontains(oci_identity_policy.files.statements[0], "in compartment id ocid1.compartment.oc1..mock where") && oci_identity_policy.files.compartment_id == "ocid1.compartment.oc1..mock"
     error_message = "With a compartment the policy reaches no further than it."
+  }
+
+  assert {
+    condition     = strcontains(oci_identity_policy.backups.statements[0], "in compartment id ocid1.compartment.oc1..mock where") && strcontains(oci_identity_policy.backups_lifecycle.statements[0], "in compartment id ocid1.compartment.oc1..mock where")
+    error_message = "With a compartment the backups' policies reach no further than it."
   }
 }
 

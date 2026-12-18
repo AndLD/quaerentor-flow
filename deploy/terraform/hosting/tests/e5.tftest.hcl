@@ -18,12 +18,13 @@ mock_provider "oci" {
 }
 
 variables {
-  capacity         = "e5"
-  environment      = "production"
-  tenancy_ocid     = "ocid1.tenancy.oc1..mock"
-  ssh_public_key   = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMOCK owner"
-  alert_email      = "owner@example.com"
-  files_user_email = "owner+files@example.com"
+  capacity           = "e5"
+  environment        = "production"
+  tenancy_ocid       = "ocid1.tenancy.oc1..mock"
+  ssh_public_key     = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMOCK owner"
+  alert_email        = "owner@example.com"
+  files_user_email   = "owner+files@example.com"
+  backups_user_email = "owner+backups@example.com"
 }
 
 run "one_paid_machine_of_a_fixed_size" {

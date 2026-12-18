@@ -8,7 +8,7 @@
 //
 // Needs the builds of the API and of the runner (`dist/main.js` of each) and Docker. The stubs are the ones of the API's own tests, run as they are by Node's type stripping.
 import { spawn } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
+import { randomBytes, randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import { createDatabase } from '@quaerentor/modules/database'
@@ -135,6 +135,18 @@ try {
           data: { access: waiting === null ? 'active' : 'waiting' }
         })
         if (count === 0) throw new Error('No such account')
+        return
+      }
+      // A role of these permissions for the account of an email, as the admins' page of the admin area gives it (13.2); the account's own roles stay
+      const roleOf = query.get('grantRole')
+      if (roleOf !== null) {
+        const permissions = (query.get('permissions') ?? '').split(',').filter((name) => name !== '')
+        const grantee = await db.user.findFirstOrThrow({ where: { email: roleOf } })
+        const now = new Date()
+        const role = await db.role.create({
+          data: { id: randomUUID(), name: `e2e ${randomUUID()}`, permissions, createdAt: now }
+        })
+        await db.userRole.create({ data: { userId: grantee.id, roleId: role.id, grantedAt: now } })
         return
       }
       const itemsOf = query.get('allowItemOf')

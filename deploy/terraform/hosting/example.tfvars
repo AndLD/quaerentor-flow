@@ -18,3 +18,6 @@ alert_email = "<your email>"
 
 # Oracle wants an email for every user, and one that no other user of the account has: yours with +files before the @ will do
 files_user_email = "<your email with +files>"
+
+# The same for the user of the server's backups: yours with +backups before the @
+backups_user_email = "<your email with +backups>"

@@ -16,7 +16,7 @@ type UserRow = Omit<User, 'access' | 'eraseAt'> & {
 }
 
 const accessOf = (access: string): UserAccess =>
-  access === USER_ACCESS.Waiting ? USER_ACCESS.Waiting : USER_ACCESS.Active
+  access === USER_ACCESS.Waiting || access === USER_ACCESS.Blocked ? access : USER_ACCESS.Active
 
 /** A row of the users as the domain's user: the provider's id stays in the store. */
 export const userOfRow = ({
@@ -119,6 +119,10 @@ export class PrismaUserRepository implements UserRepository {
 
   async change(id: string, change: UserChange): Promise<User> {
     return userOfRow(await this.database.user.update({ where: { id }, data: change, include: WITH_ERASURE }))
+  }
+
+  async recordAuthenticator(id: string, authenticator: boolean): Promise<void> {
+    await this.database.user.update({ where: { id }, data: { authenticator } })
   }
 
   async approve(id: string): Promise<User | null> {

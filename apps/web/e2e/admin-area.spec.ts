@@ -1,0 +1,219 @@
+import { type Browser, expect, type Locator, type Page, test } from '@playwright/test'
+import { chooseAtGoogle, createAccount, type Language, signInThroughApi, uniqueEmail } from './support/account'
+import { adminOf, grant } from './support/admin'
+
+// The admin area's shell, sign-in and pages of roles and admins (task 13.2, record 0005), against the built API and the stub of Cognito. The spec
+// backend gives a role to an account by its email, as the first super-admin's command does on the server (apps/api/test/e2e/support/backend.mjs)
+const TEXT = {
+  uk: {
+    nav: ['Огляд', 'Ролі', 'Адміни'],
+    closed: 'Адмін-панель закрита',
+    notFound: 'Сторінку не знайдено',
+    roles: 'Ролі',
+    name: 'Назва',
+    make: 'Створити роль',
+    email: 'Пошта',
+    find: 'Знайти',
+    give: 'Дати роль',
+    giveLabel: 'Дати роль',
+    take: 'Забрати',
+    takeNow: 'зараз',
+    noAuthenticator: 'В обліковому записі немає застосунку-автентифікатора',
+    withGoogle: 'Ви увійшли через Google',
+    googleAlone: 'Ваш обліковий запис входить лише через Google',
+    settings: 'Відкрити налаштування безпеки',
+    mark: 'Немає застосунку-автентифікатора: цей адмін',
+    needs: 'потрібні пароль і застосунок-автентифікатор',
+    google: 'Продовжити з Google'
+  },
+  en: {
+    nav: ['Overview', 'Roles', 'Admins'],
+    closed: 'The admin area is closed',
+    notFound: 'Page not found',
+    roles: 'Roles',
+    name: 'Name',
+    make: 'Make the role',
+    email: 'Email',
+    find: 'Find',
+    give: 'Give the role',
+    giveLabel: 'Give a role',
+    take: 'Take',
+    takeNow: 'now',
+    noAuthenticator: 'Your account has no authenticator app',
+    withGoogle: 'You signed in with Google',
+    googleAlone: 'Your account signs in with Google alone',
+    settings: 'Open the security settings',
+    mark: 'No authenticator app: this admin',
+    needs: 'needs a password and an authenticator app',
+    google: 'Continue with Google'
+  }
+} as const satisfies Record<Language, object>
+
+async function pageOf(browser: Browser): Promise<Page> {
+  return (await browser.newContext()).newPage()
+}
+
+const links = (page: Page): Promise<(string | null)[]> => page.locator('aside nav a').allTextContents()
+
+for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
+  const text = TEXT[language]
+
+  test.describe(`the admin area in ${language}`, () => {
+    test('does not exist for a person with no role, whose endpoints refuse', async ({ page }) => {
+      const person = await createAccount(page.request, language)
+      await signInThroughApi(page, person)
+
+      expect((await page.goto(`/${language}/admin`))?.status()).toBe(404)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.notFound)
+      expect((await page.request.get('/api/admin/roles')).status()).toBe(403)
+    })
+
+    test('shows the pages of a permission to its holder only, and refuses its endpoint without it', async ({
+      page
+    }) => {
+      await adminOf(page, language, ['dashboard.view'])
+
+      await page.goto(`/${language}/admin`)
+      expect(await links(page)).toEqual([text.nav[0]])
+      for (const path of ['roles', 'admins']) {
+        // The page is checked under the shell, which has been sent already: the page that does not exist is told in its words
+        await page.goto(`/${language}/admin/${path}`)
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.notFound)
+      }
+      expect((await page.request.get('/api/admin/roles')).status()).toBe(403)
+      expect((await page.request.get('/api/admin/admins')).status()).toBe(403)
+    })
+
+    test('is closed to a session that did not pass the authenticator app, whatever its roles hold', async ({
+      page
+    }) => {
+      const person = await createAccount(page.request, language, { label: 'plain' })
+      await signInThroughApi(page, person)
+      await grant(page, person, ['roles.manage', 'admins.manage'])
+
+      expect((await page.goto(`/${language}/admin`))?.status()).toBe(200)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.closed)
+      await expect(page.getByRole('link', { name: text.roles })).toHaveCount(0)
+      await page.goto(`/${language}/admin/roles`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.closed)
+      const refused = await page.request.get('/api/admin/roles')
+      expect([refused.status(), ((await refused.json()) as { code: string }).code]).toEqual([
+        403,
+        'second_factor_required'
+      ])
+    })
+
+    test('tells a person with a role but no authenticator app to turn one on, with the way to the security settings', async ({
+      page
+    }) => {
+      const person = await createAccount(page.request, language, { label: 'plain-notice' })
+      await signInThroughApi(page, person)
+      await grant(page, person, ['dashboard.view'])
+
+      await page.goto(`/${language}/admin`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.closed)
+      await expect(page.getByText(text.noAuthenticator)).toBeVisible()
+      await page.getByRole('link', { name: text.settings }).click()
+      await expect(page).toHaveURL(`/${language}/app/settings/security`)
+    })
+
+    test('tells a person who signed in with Google that the area needs the password and the code', async ({ page }) => {
+      const person = await adminOf(page, language, ['dashboard.view'])
+      await page.request.delete('/api/session')
+
+      await page.goto(`/${language}/sign-in`)
+      await page.getByRole('link', { name: text.google }).click()
+      await chooseAtGoogle(page, person.email)
+      // The pool ends the first sign-in of an account it has just linked; the API begins it again, and the person chooses again
+      await chooseAtGoogle(page, person.email)
+
+      await page.goto(`/${language}/admin`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.closed)
+      await expect(page.getByText(text.withGoogle)).toBeVisible()
+      await expect(page.getByRole('link', { name: text.settings })).toHaveCount(0)
+    })
+
+    test('tells a person with Google alone to make a first password, with the way to the security settings', async ({
+      page
+    }) => {
+      await page.goto(`/${language}/sign-up`)
+      await page.getByRole('link', { name: text.google }).click()
+      const email = uniqueEmail('google-admin')
+      await chooseAtGoogle(page, email)
+      await grant(page, { email, password: '', language }, ['dashboard.view'])
+
+      await page.goto(`/${language}/admin`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.closed)
+      await expect(page.getByText(text.googleAlone)).toBeVisible()
+      await page.getByRole('link', { name: text.settings }).click()
+      await expect(page).toHaveURL(`/${language}/app/settings/security`)
+    })
+
+    test('marks the admins without an authenticator app, and says what a given role needs', async ({
+      browser,
+      page
+    }) => {
+      await adminOf(page, language, ['admins.manage'])
+      const bare = await createAccount(page.request, language, { label: 'bare-admin' })
+      const other = await pageOf(browser)
+      await signInThroughApi(other, bare)
+      await grant(other, bare, ['dashboard.view'])
+      await other.context().close()
+
+      await page.goto(`/${language}/admin/admins`)
+      const card = (email: string): Locator =>
+        page.getByRole('heading', { name: email }).locator('xpath=ancestor::section[1]')
+      await expect(card(bare.email).getByText(text.mark)).toBeVisible()
+      await expect(card(bare.email).getByText(new RegExp(text.needs))).toBeVisible()
+      // Every admin of the shared store is listed: the others who passed the code carry no mark
+      const marked = await page.getByText(text.mark).count()
+      const listed = await page.getByRole('heading', { level: 2 }).count()
+      expect(marked).toBeLessThan(listed)
+    })
+
+    test('makes a role, gives it to a user with another one, and takes it away with that user losing its pages alone', async ({
+      browser,
+      page
+    }) => {
+      await adminOf(page, language, ['roles.manage', 'admins.manage', 'dashboard.view'])
+      const other = await pageOf(browser)
+      const user = await adminOf(other, language, ['dashboard.view'])
+
+      await page.goto(`/${language}/admin`)
+      expect(await links(page)).toEqual([...text.nav])
+      await page.goto(`/${language}/admin/roles`)
+      const role = `keepers ${language} ${String(Date.now())}`
+      await page.getByLabel(text.name, { exact: true }).last().fill(role)
+      await page.getByLabel('roles.manage').last().check()
+      await page.getByRole('button', { name: text.make }).click()
+      await expect(page.getByRole('heading', { name: role })).toBeVisible()
+
+      await page.goto(`/${language}/admin/admins`)
+      await page.getByLabel(text.email).fill(user.email)
+      await page.getByRole('button', { name: text.find }).click()
+      // Every admin of the shared store is listed: the found user's own card is the one to act in
+      const card = page.getByRole('heading', { name: user.email }).locator('xpath=ancestor::section[1]')
+      await card.getByLabel(text.giveLabel).selectOption({ label: role })
+      await card.getByRole('button', { name: text.give }).click()
+      await expect(card.getByRole('listitem').filter({ hasText: role })).toBeVisible()
+
+      // Two roles: the pages of both
+      await other.goto(`/${language}/admin`)
+      expect(await links(other)).toEqual([text.nav[0], text.nav[1]])
+      expect((await other.request.get('/api/admin/roles')).status()).toBe(200)
+
+      await page
+        .getByRole('button', { name: new RegExp(`${text.take}.*${role}|${role}.*${text.take}`) })
+        .first()
+        .click()
+      await page.getByRole('button', { name: new RegExp(text.takeNow) }).click()
+      await expect(page.getByRole('heading', { name: user.email })).toBeVisible()
+
+      // Taken: the next request is refused, and what the other role gives stays
+      await other.goto(`/${language}/admin`)
+      expect(await links(other)).toEqual([text.nav[0]])
+      expect((await other.request.get('/api/admin/roles')).status()).toBe(403)
+      await other.context().close()
+    })
+  })
+}

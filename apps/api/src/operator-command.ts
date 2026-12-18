@@ -1,10 +1,15 @@
+import { type AccessControl, FIRST_SUPER_ADMIN_REFUSAL } from '@quaerentor/modules/access'
 import { ADMISSION_REFUSAL, type ServerAdmission } from '@quaerentor/modules/accounts'
 import { LIMIT, type LimitName, type LimitOverride, type UserLimits } from '@quaerentor/modules/plans'
 
 // What the person who runs the server does from its command line until the admin area does it (docs/operations/service-deployment.md).
 
 /** The commands, by the word typed. */
-export const OPERATOR_COMMAND = { StartWaitingList: 'start-waiting-list', Admit: 'admit' } as const
+export const OPERATOR_COMMAND = {
+  StartWaitingList: 'start-waiting-list',
+  Admit: 'admit',
+  FirstSuperAdmin: 'first-super-admin'
+} as const
 
 /** The options of `admit` that raise a limit, each with the limit it raises. */
 export const LIMIT_OPTIONS: Readonly<Record<string, LimitName>> = {
@@ -16,11 +21,13 @@ export const LIMIT_OPTIONS: Readonly<Record<string, LimitName>> = {
 }
 
 export const USAGE = `usage: operator start-waiting-list
-       operator admit <email> [${Object.keys(LIMIT_OPTIONS).join(' <n>] [')} <n>]`
+       operator admit <email> [${Object.keys(LIMIT_OPTIONS).join(' <n>] [')} <n>]
+       operator first-super-admin <email>`
 
 export type OperatorCommand =
   | { readonly name: typeof OPERATOR_COMMAND.StartWaitingList }
   | { readonly name: typeof OPERATOR_COMMAND.Admit; readonly email: string; readonly limits: LimitOverride }
+  | { readonly name: typeof OPERATOR_COMMAND.FirstSuperAdmin; readonly email: string }
 
 /** A command line that says no command. */
 export class UsageError extends Error {
@@ -33,6 +40,9 @@ export class UsageError extends Error {
 export function parseOperatorCommand(args: readonly string[]): OperatorCommand {
   const [name, email, ...options] = args
   if (name === OPERATOR_COMMAND.StartWaitingList && args.length === 1) return { name }
+  if (name === OPERATOR_COMMAND.FirstSuperAdmin && email?.includes('@') === true && args.length === 2) {
+    return { name, email }
+  }
   if (name !== OPERATOR_COMMAND.Admit || !email?.includes('@') || options.length % 2 !== 0) throw new UsageError()
   const limits: Partial<Record<LimitName, number>> = {}
   for (let index = 0; index < options.length; index += 2) {
@@ -47,10 +57,27 @@ export function parseOperatorCommand(args: readonly string[]): OperatorCommand {
 export interface Operator {
   readonly admission: Pick<ServerAdmission, 'startWithWaitingList' | 'admit'>
   readonly limits: Pick<UserLimits, 'setOverride' | 'limitsOf'>
+  readonly access: Pick<AccessControl, 'firstSuperAdmin'>
+}
+
+const SUPER_ADMIN_REFUSED: Readonly<Record<string, string>> = {
+  [FIRST_SUPER_ADMIN_REFUSAL.Exists]:
+    'A super-admin exists already: only an admin gives the role now, in the admin area.',
+  [FIRST_SUPER_ADMIN_REFUSAL.NoUser]: 'No account has this email: the person signs up and signs in once first.',
+  [FIRST_SUPER_ADMIN_REFUSAL.Several]: 'More than one account has this email.'
 }
 
 /** Does the command and returns what to tell; throws when there is no one account to let in. */
-export async function runOperatorCommand(command: OperatorCommand, { admission, limits }: Operator): Promise<string> {
+export async function runOperatorCommand(
+  command: OperatorCommand,
+  { admission, limits, access }: Operator
+): Promise<string> {
+  if (command.name === OPERATOR_COMMAND.FirstSuperAdmin) {
+    // The answer names the account by its id only: what the command prints may end in a log
+    const made = await access.firstSuperAdmin(command.email)
+    if (!made.ok) throw new Error(SUPER_ADMIN_REFUSED[made.error])
+    return `Account ${made.value.id} is the super-admin.`
+  }
   if (command.name === OPERATOR_COMMAND.StartWaitingList) {
     return (await admission.startWithWaitingList())
       ? 'The waiting list is on: every new person waits to be let in.'

@@ -10,12 +10,19 @@ x-health: &health
   retries: 12
   start_period: 30s
 
+# The logs of a service are kept on the server, up to 50 MB for each (docker's json-file, which podman reads as its own k8s-file)
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 50m
+
 x-redis-url: &redis-url redis://:${REDIS_PASSWORD:?}@redis:6379
 
 services:
   caddy:
     image: docker.io/library/caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     restart: unless-stopped
+    logging: *logging
     ports:
       - '${HTTP_BIND:-0.0.0.0}:80:80'
       - '${HTTPS_BIND:-0.0.0.0}:443:443'
@@ -42,6 +49,7 @@ services:
   web:
     image: ${WEB_IMAGE:?}
     restart: unless-stopped
+    logging: *logging
     env_file:
       - path: ./web.env
     environment:
@@ -63,6 +71,7 @@ services:
   api:
     image: ${API_IMAGE:?}
     restart: unless-stopped
+    logging: *logging
     env_file:
       - path: ./api.env
     environment:
@@ -87,6 +96,7 @@ services:
   runner:
     image: ${RUNNER_IMAGE:?}
     restart: unless-stopped
+    logging: *logging
     env_file:
       - path: ./runner.env
     environment:
@@ -111,6 +121,7 @@ services:
   redis:
     image: docker.io/library/redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     restart: unless-stopped
+    logging: *logging
     command:
       - redis-server
       - --appendonly

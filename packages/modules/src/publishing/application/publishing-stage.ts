@@ -25,6 +25,7 @@ import {
 import { retentionCutoff } from '../domain/retention-cutoff.js'
 import type { Delivery, DeliveryRepository } from './delivery-repository.js'
 import { MessageNotSent, type NetworkPublisher, SEND_FAILURE } from './network-publisher.js'
+import type { RunEraser } from './run-eraser.js'
 
 /** The token of `PublishingStage` among the providers. */
 export const PUBLISHING_STAGE = Symbol('PublishingStage')
@@ -46,6 +47,8 @@ export interface PublishingJob {
   readonly jobId?: string
   /** Which of the later sendings of the rest it is, from 0. */
   readonly later?: number
+  /** The admin who asked to clear the run. */
+  readonly clearedBy?: string
 }
 
 /** How one delivery is sent: whether a passing failure may be tried again, and whether a user asked for it. */
@@ -76,7 +79,8 @@ export class PublishingStage {
     private readonly network: NetworkPublisher,
     private readonly queue: JobQueue,
     private readonly clock: Clock,
-    private readonly log: Logger
+    private readonly log: Logger,
+    private readonly eraser: RunEraser
   ) {}
 
   handle(runId: string, action: PublishingAction, lastTry: boolean, job: PublishingJob = {}): Promise<void> {
@@ -85,6 +89,7 @@ export class PublishingStage {
 
   private async act(runId: string, action: PublishingAction, lastTry: boolean, job: PublishingJob): Promise<void> {
     if (action === PUBLISHING_ACTION.TakeDown) return this.takeDown(runId)
+    if (action === PUBLISHING_ACTION.Clear) return this.clear(runId, job.clearedBy, lastTry)
     if (action === PUBLISHING_ACTION.Resend) return this.resend(runId, job.jobId ?? `${runId}-${action}`, lastTry)
     const run = await this.runs.begin(runId, STAGE.Publishing)
     if (run === null) return
@@ -220,6 +225,94 @@ export class PublishingStage {
     const saved = { ...delivery, ...(out && delivery.deliveredAt === undefined && { deliveredAt: now }) }
     await this.deliveries.save(saved, now)
     return saved
+  }
+
+  /**
+   * An admin's clearing of a run: every message of its post comes down from every destination (one already gone counts as deleted), and only
+   * when none is left the store deletes the run and all it left, in one transaction. A message that cannot be deleted leaves the store as it
+   * is, with the reason on its delivery, and the clearing can be asked again.
+   */
+  private async clear(runId: string, clearedBy: string | undefined, lastTry: boolean): Promise<void> {
+    const run = await this.runs.find(runId)
+    if (run === null) return
+    // Before any message comes down: a run of the bot that works would make the store refuse after the channel's post is gone
+    if (await this.eraser.busy(runId)) {
+      this.log.warn({ runId, clearedBy }, 'a run was not cleared: a run of its bot works')
+      return
+    }
+    const rules = (await this.bots.configurationOf(run.botId, run.botVersion))?.sources.outlets
+    const minKeptRuns = rules?.minKeptRuns ?? Number.POSITIVE_INFINITY
+    let messages = 0
+    let unknown = 0
+    let refused: string | undefined
+    for (const delivery of await this.deliveries.ofRun(runId)) {
+      unknown += delivery.messages.filter((message) => message.id === undefined && message.unknown === true).length
+      const ids = delivery.messages.flatMap(({ id }) => (id === undefined ? [] : [id]))
+      if (delivery.state === DELIVERY_STATE.Deleted || ids.length === 0) continue
+      const failure = await this.deleteAll(delivery, ids, lastTry)
+      if (failure === undefined) messages += ids.length
+      else refused = failure
+    }
+    if (refused !== undefined) {
+      this.log.warn(
+        { runId, clearedBy, reason: refused },
+        'a run was not cleared: a message of its post could not be deleted'
+      )
+      return
+    }
+    if (unknown > 0) {
+      this.log.warn(
+        { runId, clearedBy, unknown },
+        'a message that got no answer when sent is not deleted from its channel'
+      )
+    }
+    const outcome = await this.eraser.erase(runId, minKeptRuns)
+    if (!('erased' in outcome)) {
+      this.log.warn({ runId, clearedBy, refused: outcome.refused }, 'a run was not cleared')
+      return
+    }
+    this.log.info(
+      { runId, botId: run.botId, clearedBy, messages, ...outcome.erased, left: outcome.left },
+      'a run was cleared'
+    )
+  }
+
+  /**
+   * Deletes the messages of a delivery and marks it deleted, which is true of it from here on whatever the store does next; the reason of the
+   * first message that cannot be deleted, also kept on the delivery. A passing failure of the network is tried again by the queue.
+   */
+  private async deleteAll(delivery: Delivery, ids: readonly number[], lastTry: boolean): Promise<string | undefined> {
+    const token = await this.secrets.tokenOf(delivery.botId, delivery.destinationId)
+    const failure = await this.deleteWith(token, delivery, ids)
+    if (failure === undefined) {
+      await this.save({ ...delivery, state: DELIVERY_STATE.Deleted, deletedAt: this.clock.now() })
+      return undefined
+    }
+    await this.save({ ...delivery, error: `the post could not be cleared: ${failure.reason}` })
+    if (failure.passing && !lastTry) throw new PassingFailure(failure.reason, failure.retryAfterMs)
+    return failure.reason
+  }
+
+  private async deleteWith(
+    token: string | null,
+    delivery: Delivery,
+    ids: readonly number[]
+  ): Promise<{ reason: string; passing: boolean; retryAfterMs?: number } | undefined> {
+    if (token === null) return { reason: 'the destination has no token', passing: false }
+    const clean = secretCleaner([token])
+    for (const id of ids) {
+      try {
+        await this.network.delete(token, delivery.chat, id)
+      } catch (error) {
+        if (!(error instanceof MessageNotSent)) throw error
+        return {
+          reason: clean(error.message),
+          passing: error.failure === SEND_FAILURE.Passing,
+          ...(error.retryAfterMs !== undefined && { retryAfterMs: error.retryAfterMs })
+        }
+      }
+    }
+    return undefined
   }
 
   private async takeDown(runId: string): Promise<void> {

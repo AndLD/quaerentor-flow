@@ -1,5 +1,5 @@
-/** Whether a user may use the service, or waits on the waiting list for an admin's approval; the API answers it as it is (`access`). */
-export const USER_ACCESS = { Active: 'active', Waiting: 'waiting' } as const
+/** Whether a user may use the service, waits on the waiting list for an admin's approval, or was blocked by an admin (task 13.3). */
+export const USER_ACCESS = { Active: 'active', Waiting: 'waiting', Blocked: 'blocked' } as const
 
 export type UserAccess = (typeof USER_ACCESS)[keyof typeof USER_ACCESS]
 

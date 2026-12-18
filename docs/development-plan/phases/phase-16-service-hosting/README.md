@@ -13,9 +13,9 @@ Each creation in a cloud console waits for the owner's confirmation, as in phase
 | # | Task | Agent | SP | Status |
 | - | ---- | ----- | -- | ------ |
 | [16.1](./16.1.md) | Provide the capacity of record 0006: the VM or VMs provisioned or resized, and the services placed on them | C3 | 3 | ✅ |
-| [16.2](./16.2.md) | Serve the website over HTTPS: the reverse proxy of record 0006 on the production domain, certificates renewed automatically, HTTP sent to HTTPS, and WebSocket passed through | C2 | 3 | 🟡 |
-| [16.3](./16.3.md) | Deploy every service on a merge into `main`: an image per deployable, the compose files on the VM under Podman (Docker the alternative), migrations, and a rollback to the previous images | C2 | 5 | 🟡 |
-| [16.4](./16.4.md) | Back up the database every day and watch the service: a restore tried once, the logs kept, and an alarm to the owner when a service is down | C2 | 3 | ⬜ |
+| [16.2](./16.2.md) | Serve the website over HTTPS: the reverse proxy of record 0006 on the production domain, certificates renewed automatically, HTTP sent to HTTPS, and WebSocket passed through | C2 | 3 | ✅ |
+| [16.3](./16.3.md) | Deploy every service on a merge into `main`: an image per deployable, the compose files on the VM under Podman (Docker the alternative), migrations, and a rollback to the previous images | C2 | 5 | ✅ |
+| [16.4](./16.4.md) | Back up the database every day and watch the service: a restore tried once, the logs kept, and an alarm to the owner when a service is down | C2 | 3 | ✅ |
 | [16.5](./16.5.md) | Move production from 0.1.0 to the service: the migration of 11.8 run on production, the process of `packages/bot` stopped, and the owner's channel published by the service | C3 | 3 | ⬜ |
 | [16.6](./16.6.md) | The owner accepts 0.2.0 on production: sign-up, a bot, its runs and posts, and the core of the admin area, on a phone and a desktop | C1 | 3 | ⬜ |
 | [16.7](./16.7.md) | Send the emails of the accounts through Amazon SES: the domain verified in SES by its DNS records, AWS's production access asked for, and the production user pool's sender moved from Cognito's own to SES | C2 | 3 | ⬜ |

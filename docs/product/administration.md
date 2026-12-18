@@ -65,6 +65,11 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
   everywhere, reset it); their limits; the account deletions waiting out their 30 days (erase now, cancel).
 - **Sign-up:** the switches of sign-up, of the waiting list and of the user cap ([signing up](./accounts.md#signing-up)), and the waiting list
   to approve.
+  An admin with `signup.manage` sets the three switches at once and **removes** a person of the waiting list at their request (the person can
+  export their data but not delete the account, so this is their way out); one with `waitlist.approve` approves a person, past the cap too.
+  Either permission shows the page, with the active accounts and the people who wait (the longest-waiting 100 first). A removal ends the
+  person's sessions and deletes the service's record of them; the identity provider keeps its user, as the service has no key to delete it, so
+  signing in again makes a new account, which waits or opens by the switches of that day. An active, blocked or admin account is never removed here.
 - **Bots:** every bot, its configuration read-only; pause, resume, run now.
 - **Runs:** each run with its [breakdown](#what-the-admins-do-with-runs-and-posts); clear a run.
 - **Posts:** take a post down, send it again; statistics per destination and period.
@@ -117,6 +122,8 @@ another state since, it shows the run again.
 2. All of it or nothing: the run, its candidates, its items, its posts in any state, and the outlets it added. How often each other outlet was
    kept, and in which topics, is counted again from the records of the runs that are left.
 3. The check: the store is asked what still has the run's id, and the answer says that nothing is left, or what is.
+
+**In the service.** The run's outlets are the bot's own uses of the library's entries (the entry itself is never deleted, other bots may use it). The confirmation is kept by the API process, so a restart shows the run again. A message that cannot be deleted leaves its reason on the delivery's error, which the run's page shows, and a failure that may pass (a limit of requests) is tried again by the queue.
 
 **The outlets.** Each outlet holds the id of the run that added it. One that an admin has changed since (switched it off or on, or added or
 removed its feed) stays, and so does one that the other runs alone would have added. An outlet that stays loses the id.

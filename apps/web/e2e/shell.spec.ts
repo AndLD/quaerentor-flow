@@ -6,19 +6,17 @@ const LANGUAGES = [
     locale: 'uk',
     landing: 'Новини, які знаходять вас',
     cabinet: 'Кабінет',
-    adminTitle: 'Адмін-панель',
     notFound: 'Сторінку не знайдено'
   },
   {
     locale: 'en',
     landing: 'News that finds you',
     cabinet: 'Cabinet',
-    adminTitle: 'Admin area',
     notFound: 'Page not found'
   }
 ] as const
 
-for (const { locale, landing, cabinet, adminTitle, notFound } of LANGUAGES) {
+for (const { locale, landing, cabinet, notFound } of LANGUAGES) {
   test.describe(`the shell in ${locale}`, () => {
     test('shows the public site, and the cabinet and the admin area to a signed-in person', async ({ page }) => {
       await signedInAccount(page, locale)
@@ -30,9 +28,10 @@ for (const { locale, landing, cabinet, adminTitle, notFound } of LANGUAGES) {
       await expect(page).toHaveURL(`/${locale}/app`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(cabinet)
 
+      // The admin area is there for who holds a role only (13.2): a person with none does not find it
       const admin = await page.goto(`/${locale}/admin`)
-      expect(admin?.status()).toBe(200)
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(adminTitle)
+      expect(admin?.status()).toBe(404)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(notFound)
     })
 
     test('closes the cabinet and the admin area to a visitor who is not signed in', async ({ page }) => {

@@ -190,15 +190,12 @@ describe('the account pages', () => {
 })
 
 describe('the cabinet and the admin area', () => {
-  it.each([
-    ['the cabinet', CabinetLayout, '/app', 'Overview'],
-    ['the admin area', AdminLayout, '/admin', 'Overview']
-  ])('wrap %s for a signed-in person, with their email and the way out', async (_name, Layout, path, link) => {
+  it('wraps the cabinet for a signed-in person, with their email and the way out', async () => {
     mockSession.mockResolvedValue(ann)
 
-    renderIn('en', await Layout({ children: 'inside', params: params('en') }))
+    renderIn('en', await CabinetLayout({ children: 'inside', params: params('en') }))
 
-    expect(screen.getByRole('link', { name: link })).toHaveAttribute('href', `/en${path}`)
+    expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/en/app')
     expect(screen.getByRole('main')).toHaveTextContent('inside')
     expect(screen.getByText('ann@example.com')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()

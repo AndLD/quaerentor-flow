@@ -1,9 +1,11 @@
 import type { JSX, ReactNode } from 'react'
+import { ClosedNotice } from '@/components/admin/closed-notice'
 import { AreaShell } from '@/components/shell/area-shell'
 import { AREA_PATH } from '@/lib/session/areas'
-import { requireAccount } from '@/lib/session/guards'
+import { readWays } from '@/lib/security/read-security'
+import { requireAdmin } from '@/lib/session/guards'
 
-// The role that opens the admin area comes with phase 13: until then any signed-in person is let in, and it holds nothing yet
+/** The admin area: a visitor with no role does not find it, and one whose session did not pass the second factor finds it closed. */
 export default async function AdminLayout({
   children,
   params
@@ -12,10 +14,11 @@ export default async function AdminLayout({
   params: Promise<{ locale: string }>
 }): Promise<JSX.Element> {
   const { locale } = await params
-  const account = await requireAccount(locale, AREA_PATH.Admin)
+  const { account, access } = await requireAdmin(locale)
+  const ways = access.secondFactor ? null : await readWays()
   return (
-    <AreaShell area={AREA_PATH.Admin} email={account.email}>
-      {children}
+    <AreaShell area={AREA_PATH.Admin} email={account.email} permissions={access.secondFactor ? access.permissions : []}>
+      {ways === null ? children : <ClosedNotice ways={ways} />}
     </AreaShell>
   )
 }

@@ -1,0 +1,51 @@
+import type { AdminBotRecord, AdminUserRecord, UserAdminStore, UserPosition } from '../../src/admin-users/index.js'
+
+/** The users of the admin area in memory: the search is a plain `includes`, the order and the position those of the store. */
+export class MemoryUserAdmin implements UserAdminStore {
+  readonly users = new Map<string, AdminUserRecord>()
+  readonly bots = new Map<string, AdminBotRecord[]>()
+
+  page(search: string, after: UserPosition | null, size: number): Promise<readonly AdminUserRecord[]> {
+    const wanted = search.toLowerCase()
+    const found = [...this.users.values()]
+      .filter(
+        ({ id, email, name }) =>
+          [email ?? '', name ?? '', id === search ? id : ''].some(
+            (text) => wanted !== '' && text.toLowerCase().includes(wanted)
+          ) || wanted === ''
+      )
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || (a.id < b.id ? 1 : -1))
+      .filter(
+        (user) =>
+          after === null ||
+          user.createdAt < after.createdAt ||
+          (user.createdAt.getTime() === after.createdAt.getTime() && user.id < after.id)
+      )
+    return Promise.resolve(found.slice(0, size))
+  }
+
+  find(userId: string): Promise<{ user: AdminUserRecord; bots: readonly AdminBotRecord[] } | null> {
+    const user = this.users.get(userId)
+    return Promise.resolve(user ? { user, bots: this.bots.get(userId) ?? [] } : null)
+  }
+
+  block(userId: string, at: Date): Promise<boolean> {
+    const user = this.users.get(userId)
+    if (user?.access !== 'active') return Promise.resolve(false)
+    this.users.set(userId, { ...user, access: 'blocked' })
+    this.bots.set(
+      userId,
+      (this.bots.get(userId) ?? []).map((bot) =>
+        bot.state === 'active' ? { ...bot, state: 'paused', pauseReason: 'blocked', updatedAt: at } : bot
+      )
+    )
+    return Promise.resolve(true)
+  }
+
+  unblock(userId: string): Promise<boolean> {
+    const user = this.users.get(userId)
+    if (user?.access !== 'blocked') return Promise.resolve(false)
+    this.users.set(userId, { ...user, access: 'active' })
+    return Promise.resolve(true)
+  }
+}

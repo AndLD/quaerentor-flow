@@ -1,7 +1,9 @@
-import { ACCOUNT_ACCESS, type Account } from '@quaerentor/contracts'
-import { redirect } from 'next/navigation'
+import { ACCOUNT_ACCESS, type Account, type OwnAccess } from '@quaerentor/contracts'
+import { notFound, redirect } from 'next/navigation'
 import { LOCALES } from '@/i18n/locales'
 import { AREA_PATH, type AreaPath, DELETION_PATH, WAITING_PATH } from './areas'
+import { type AdminPage, isOpenTo } from '@/lib/admin/pages'
+import { readOwnAccess } from '@/lib/admin/read-access'
 import { readSession } from './read-session'
 
 /**
@@ -22,4 +24,22 @@ export async function leaveIfSignedIn(locale: string, next: string | null): Prom
   if (account === null) return
   const language = LOCALES.find((known) => known === account.language) ?? locale
   redirect(`/${language}${next ?? AREA_PATH.Cabinet}`)
+}
+
+/**
+ * The admin area's own check (record 0005), after the sign-in of `requireAccount`: a visitor who holds no role gets the page that does not exist,
+ * and the area does not show itself. Whether the session passed the second factor is for the layout to say, which closes the area.
+ */
+export async function requireAdmin(locale: string): Promise<{ account: Account; access: OwnAccess }> {
+  const account = await requireAccount(locale, AREA_PATH.Admin)
+  const access = await readOwnAccess()
+  if (access.permissions.length === 0) notFound()
+  return { account, access }
+}
+
+/** A page of the admin area: its admin holds a permission of it and signed in with the second factor, or the page does not exist. The API refuses the same way. */
+export async function requireAdminPage(locale: string, page: AdminPage): Promise<OwnAccess> {
+  const { access } = await requireAdmin(locale)
+  if (!access.secondFactor || !isOpenTo(page, access.permissions)) notFound()
+  return access
 }

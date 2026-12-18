@@ -1,5 +1,15 @@
 import type { z } from 'zod'
 import { accountSchema, signedOutSchema, signInSchema, signUpStatusSchema } from './accounts/account.js'
+import {
+  adminListSchema,
+  adminSchema,
+  findAdminSchema,
+  ownAccessSchema,
+  permissionCatalogSchema,
+  roleInputSchema,
+  roleListSchema,
+  roleSchema
+} from './access/access.js'
 import { accountDeletionSchema, requestDeletionSchema } from './accounts/deletion.js'
 import { signInMethodsSchema } from './accounts/federation.js'
 import {
@@ -52,6 +62,22 @@ import {
 } from './bots/fixed-item-editor.js'
 import { healthSchema } from './health.js'
 import { usageSchema } from './plans/limits.js'
+import {
+  adminUserDetailSchema,
+  adminUserLimitsSchema,
+  adminUserListSchema,
+  limitOverrideSchema,
+  userSearchSchema
+} from './admin/users.js'
+import { signUpSettingsSchema, signUpSwitchesSchema, waitingListSchema } from './admin/signup.js'
+import {
+  adminBotDetailSchema,
+  adminBotListSchema,
+  adminBotSchema,
+  adminBotSearchSchema,
+  clearRunAnswerSchema,
+  clearRunRequestSchema
+} from './admin/bots.js'
 import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
 import { queuedSchema, runDetailSchema, runListSchema, runSchema } from './runs/run.js'
 
@@ -594,5 +620,217 @@ export const API_ROUTES = {
     operationId: 'deleteApiKey',
     summary: "Deletes the signed-in user's key of a provider",
     response: deletedSchema
+  },
+  getOwnAccess: {
+    method: 'get',
+    path: '/account/access',
+    operationId: 'getOwnAccess',
+    summary: "The signed-in user's roles and every permission they give, read from the store at each request",
+    response: ownAccessSchema
+  },
+  listPermissions: {
+    method: 'get',
+    path: '/admin/permissions',
+    operationId: 'listPermissions',
+    summary: 'The catalog of permissions; roles.manage',
+    response: permissionCatalogSchema
+  },
+  listRoles: {
+    method: 'get',
+    path: '/admin/roles',
+    operationId: 'listRoles',
+    summary: 'The roles with their permissions and holders; roles.manage or admins.manage',
+    response: roleListSchema
+  },
+  createRole: {
+    method: 'post',
+    path: '/admin/roles',
+    operationId: 'createRole',
+    summary: 'Makes a role of permissions the admin holds; roles.manage; 403 permission_not_held, 409 role_name_taken',
+    body: roleInputSchema,
+    response: roleSchema
+  },
+  updateRole: {
+    method: 'put',
+    path: '/admin/roles/{roleId}',
+    operationId: 'updateRole',
+    summary:
+      'Renames a role or changes its permissions, each held by the admin; roles.manage; 403 permission_not_held or role_built_in, 409 role_name_taken',
+    body: roleInputSchema,
+    response: roleSchema
+  },
+  deleteRole: {
+    method: 'delete',
+    path: '/admin/roles/{roleId}',
+    operationId: 'deleteRole',
+    summary: 'Deletes a role, taking it from its holders; roles.manage; 403 permission_not_held or role_built_in',
+    response: deletedSchema
+  },
+  listAdmins: {
+    method: 'get',
+    path: '/admin/admins',
+    operationId: 'listAdmins',
+    summary: 'The users who hold a role, with their roles; admins.manage',
+    response: adminListSchema
+  },
+  findAdmin: {
+    method: 'post',
+    path: '/admin/admins/search',
+    operationId: 'findAdmin',
+    summary: 'The user of an email, with the roles they hold; admins.manage; 404 when no one has it',
+    body: findAdminSchema,
+    response: adminSchema
+  },
+  grantRole: {
+    method: 'put',
+    path: '/admin/admins/{userId}/roles/{roleId}',
+    operationId: 'grantRole',
+    summary: 'Gives a user a role whose every permission the admin holds; admins.manage; 403 permission_not_held',
+    response: adminSchema
+  },
+  revokeRole: {
+    method: 'delete',
+    path: '/admin/admins/{userId}/roles/{roleId}',
+    operationId: 'revokeRole',
+    summary: 'Takes a role from a user at once; admins.manage; 403 permission_not_held, 409 last_super_admin',
+    response: adminSchema
+  },
+  searchUsers: {
+    method: 'post',
+    path: '/admin/users/search',
+    operationId: 'searchUsers',
+    summary:
+      'A page of the users, the newest first, those whose email or name has the search in it or whose id it is; users.view',
+    body: userSearchSchema,
+    response: adminUserListSchema
+  },
+  getAdminUser: {
+    method: 'get',
+    path: '/admin/users/{userId}',
+    operationId: 'getAdminUser',
+    summary: 'A user with their bots, the limits that hold for them and what is raised; users.view; 404',
+    response: adminUserDetailSchema
+  },
+  blockUser: {
+    method: 'put',
+    path: '/admin/users/{userId}/block',
+    operationId: 'blockUser',
+    summary:
+      'Blocks a user: their sessions end, their requests and sign-in are refused, and their active bots are paused; users.manage; 404, 409 user_is_admin or user_not_active',
+    response: adminUserDetailSchema
+  },
+  unblockUser: {
+    method: 'delete',
+    path: '/admin/users/{userId}/block',
+    operationId: 'unblockUser',
+    summary: 'Lets a blocked user in again; their bots stay paused for them to resume; users.manage; 404',
+    response: adminUserDetailSchema
+  },
+  setUserLimits: {
+    method: 'put',
+    path: '/admin/users/{userId}/limits',
+    operationId: 'setUserLimits',
+    summary: "Replaces what is raised for a user, each limit a number or none (the plan's again); users.limits; 404",
+    body: limitOverrideSchema,
+    response: adminUserLimitsSchema
+  },
+  getSignUp: {
+    method: 'get',
+    path: '/admin/signup',
+    operationId: 'getSignUp',
+    summary:
+      'The switches of the sign-up with the active accounts and the people who wait; signup.manage or waitlist.approve',
+    response: signUpSettingsSchema
+  },
+  setSignUp: {
+    method: 'put',
+    path: '/admin/signup',
+    operationId: 'setSignUp',
+    summary: 'Sets the three switches of the sign-up at once: open, waiting list, cap; signup.manage',
+    body: signUpSwitchesSchema,
+    response: signUpSettingsSchema
+  },
+  listWaiting: {
+    method: 'get',
+    path: '/admin/signup/waiting',
+    operationId: 'listWaiting',
+    summary: 'The waiting list, the longest-waiting first; signup.manage or waitlist.approve',
+    response: waitingListSchema
+  },
+  approveWaiting: {
+    method: 'put',
+    path: '/admin/signup/waiting/{userId}/approval',
+    operationId: 'approveWaiting',
+    summary: 'Lets a person of the waiting list in, past the cap too; waitlist.approve; 404 when they are not waiting',
+    response: waitingListSchema
+  },
+  removeWaiting: {
+    method: 'delete',
+    path: '/admin/signup/waiting/{userId}',
+    operationId: 'removeWaiting',
+    summary:
+      "Removes a person of the waiting list at their request: their sessions end and the service's record is deleted; signup.manage; 404 when they are not waiting",
+    response: waitingListSchema
+  },
+  searchAdminBots: {
+    method: 'post',
+    path: '/admin/bots/search',
+    operationId: 'searchAdminBots',
+    summary:
+      "A page of every user's bots, the newest first, those whose name or owner's email has the search in it or whose id, or the owner's, it is; bots.view",
+    body: adminBotSearchSchema,
+    response: adminBotListSchema
+  },
+  getAdminBot: {
+    method: 'get',
+    path: '/admin/bots/{botId}',
+    operationId: 'getAdminBot',
+    summary: 'A bot with its owner and its newest configuration, read-only; bots.view; 404',
+    response: adminBotDetailSchema
+  },
+  pauseAdminBot: {
+    method: 'put',
+    path: '/admin/bots/{botId}/pause',
+    operationId: 'pauseAdminBot',
+    summary: "Pauses a bot of any user: its schedule stops, as a pause of its owner's does; bots.manage; 404",
+    response: adminBotSchema
+  },
+  resumeAdminBot: {
+    method: 'put',
+    path: '/admin/bots/{botId}/resume',
+    operationId: 'resumeAdminBot',
+    summary: 'Resumes a bot of any user, whoever paused it; bots.manage; 404',
+    response: adminBotSchema
+  },
+  runAdminBot: {
+    method: 'post',
+    path: '/admin/bots/{botId}/runs',
+    operationId: 'runAdminBot',
+    summary:
+      "Starts a run of a bot of any user now, which counts against its owner's runs of the 24 hours; bots.manage; 404, 409 bot_paused or run_in_progress, 429 run_limit",
+    response: runSchema
+  },
+  listAdminBotRuns: {
+    method: 'get',
+    path: '/admin/bots/{botId}/runs',
+    operationId: 'listAdminBotRuns',
+    summary: "A bot's newest runs with their stages, the newest first; runs.view; 404",
+    response: runListSchema
+  },
+  getAdminBotRun: {
+    method: 'get',
+    path: '/admin/bots/{botId}/runs/{runId}',
+    operationId: 'getAdminBotRun',
+    summary: 'A run with its breakdown, what it kept and its posts; runs.view; 404',
+    response: runDetailSchema
+  },
+  clearAdminBotRun: {
+    method: 'post',
+    path: '/admin/bots/{botId}/runs/{runId}/clear',
+    operationId: 'clearAdminBotRun',
+    summary:
+      'Shows what clearing a run takes, and with `confirm` by the same admin within 10 minutes begins to clear it: its messages come down, then the run and all it left go; runs.manage; 404, 409 run_in_progress',
+    body: clearRunRequestSchema,
+    response: clearRunAnswerSchema
   }
 } as const satisfies Record<string, ApiRoute>

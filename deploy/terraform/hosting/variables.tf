@@ -115,3 +115,13 @@ variable "files_user_email" {
     error_message = "Give one email address."
   }
 }
+
+variable "backups_user_email" {
+  description = "The email of the user whose key the server holds for its backups: Oracle wants one for every user, and no two alike."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[^@\\s,;<>]+@[^@\\s,;<>]+$", var.backups_user_email)) && var.backups_user_email != var.files_user_email
+    error_message = "Give one email address, other than the one of the files' user."
+  }
+}

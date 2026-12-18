@@ -38,6 +38,28 @@ describe('the values of the service', () => {
     })
   }
 
+  it("adds the site's address when the pool's address is given, so that the API turns the sign-in with Google on (I-65)", () => {
+    const pool = 'https://quaerentor-prod.auth.eu-central-1.amazoncognito.com'
+    const lines = serviceValues(example, { ...full, COGNITO_DOMAIN: pool })
+      .trim()
+      .split('\n')
+
+    assert.ok(lines.includes(`COGNITO_DOMAIN=${pool}`))
+    assert.ok(lines.includes('SITE_URL=https://example.com'))
+    assert.ok(!serviceValues(example, full).includes('SITE_URL'), 'no Google, no address to come back to')
+  })
+
+  for (const address of [
+    'quaerentor.auth.example.com',
+    'http://x.auth.example.com',
+    'https://x.example.com/',
+    'https://x.example.com:443'
+  ]) {
+    it(`refuses the pool's address ${address}`, () => {
+      assert.throws(() => serviceValues(example, { ...full, COGNITO_DOMAIN: address }), /COGNITO_DOMAIN/)
+    })
+  }
+
   it('takes the trial of the certificates only as on', () => {
     assert.match(serviceValues(example, { ...full, CERTIFICATE_TRIAL: 'on' }), /^CERTIFICATE_TRIAL=on$/m)
     assert.throws(() => serviceValues(example, { ...full, CERTIFICATE_TRIAL: 'yes' }), /on or not set/)

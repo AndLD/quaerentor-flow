@@ -3,7 +3,7 @@
 #   ssh ubuntu@<server> sh -s -- <repository URL> <branch or commit> "<the deployment key's public line>" < deploy/service/server/prepare.sh
 # It installs Podman and Docker Compose from Ubuntu, lets a user without root listen on the ports 80 and 443, keeps the user's services running
 # without a login, clones the repository to ~/quaerentor, makes /opt/quaerentor, admits the deployment key through ssh-gate.sh only, and
-# starts the current release again after a reboot.
+# starts the current release again after a reboot, and sets the timers of the backup and of the watch.
 set -eu
 repository="${1:?usage: prepare.sh <repository URL> <branch or commit> <deployment public key>}"
 ref="${2:?usage: prepare.sh <repository URL> <branch or commit> <deployment public key>}"
@@ -16,7 +16,7 @@ user="$(id -un)"
 export XDG_RUNTIME_DIR="/run/user/$(id -u)"
 
 sudo apt-get update -qq
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq podman git
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq podman git curl age
 # The plugin alone: its recommendation would install Docker's daemon too
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends docker-compose-v2
 echo 'net.ipv4.ip_unprivileged_port_start=80' | sudo tee /etc/sysctl.d/90-quaerentor.conf >/dev/null
@@ -49,6 +49,42 @@ ExecStart=/bin/sh %h/quaerentor/deploy/service/server/service.sh up
 [Install]
 WantedBy=default.target
 UNIT
+# The backup of the store every day, and the watch of the service every minute (monitoring.sh sits silent until it is configured:
+# docs/operations/service-deployment.md, section 7)
+for unit in backup monitor; do
+  case "$unit" in
+    backup)
+      script='backup.sh run'
+      timing='OnCalendar=*-*-* 03:15:00 UTC
+Persistent=true
+RandomizedDelaySec=300'
+      ;;
+    monitor)
+      script='monitoring.sh check'
+      timing='OnBootSec=3min
+OnUnitActiveSec=1min'
+      ;;
+  esac
+  cat >"$HOME/.config/systemd/user/quaerentor-$unit.service" <<UNIT
+[Unit]
+Description=The $unit of the service (docs/operations/service-deployment.md, section 7)
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh %h/quaerentor/deploy/service/server/$script
+UNIT
+  cat >"$HOME/.config/systemd/user/quaerentor-$unit.timer" <<UNIT
+[Unit]
+Description=Runs the $unit of the service
+
+[Timer]
+$timing
+
+[Install]
+WantedBy=timers.target
+UNIT
+done
 systemctl --user daemon-reload
 systemctl --user enable quaerentor.service
+systemctl --user enable --now quaerentor-backup.timer quaerentor-monitor.timer
 echo "prepare: ready; $(podman --version), $(/usr/libexec/docker/cli-plugins/docker-compose version --short)"

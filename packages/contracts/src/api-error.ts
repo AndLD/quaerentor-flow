@@ -28,6 +28,12 @@ export const API_ERROR_CODE = {
   AwaitingApproval: 'awaiting_approval',
   /** The account is being deleted: it has only its page of the deletion, the export and the way to keep it (task 12.18). */
   AccountDeleting: 'account_deleting',
+  /** An admin blocked the account: its sessions ended, and its sign-in is refused until an admin unblocks it (task 13.3). */
+  AccountBlocked: 'account_blocked',
+  /** The user holds a role of the admin area, so no one blocks them: their roles are taken first (task 13.3). */
+  UserIsAdmin: 'user_is_admin',
+  /** The user waits on the waiting list, so there is nothing to block: the waiting list is theirs to approve (task 13.3). */
+  UserNotActive: 'user_not_active',
   /** A password that the identity provider's policy refuses. */
   PasswordRefused: 'password_refused',
   /** A wrong or an expired code of a confirmation or of a reset; which one is never told. */
@@ -81,6 +87,18 @@ export const API_ERROR_CODE = {
   /** The bot is paused. */
   BotPaused: 'bot_paused',
   RequestRefused: 'request_refused',
+  /** The signed-in user holds no role that gives the permission the route needs, or the route names none (task 13.1). */
+  PermissionMissing: 'permission_missing',
+  /** A role that gives, or a change that takes, a permission the admin does not hold themself. */
+  PermissionNotHeld: 'permission_not_held',
+  /** The super-admin role, which is never changed or deleted. */
+  RoleBuiltIn: 'role_built_in',
+  /** Another role has the name already. */
+  RoleNameTaken: 'role_name_taken',
+  /** The super-admin role taken from the last user who holds it. */
+  LastSuperAdmin: 'last_super_admin',
+  /** The session of the request did not pass the authenticator app's challenge, which the admin area needs (record 0005, task 13.2). */
+  SecondFactorRequired: 'second_factor_required',
   Internal: 'internal'
 } as const
 

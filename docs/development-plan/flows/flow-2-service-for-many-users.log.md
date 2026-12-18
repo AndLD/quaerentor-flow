@@ -817,3 +817,259 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-17 02:44 — decision D3: the domain is a free one
 - **Choice:** `eu.org` and `pp.ua` both asked for now, `pp.ua` the one that serves until `eu.org` is granted, as record 0006 has it; no bought domain for now · **Decided by:** owner
 - **Known:** `quaerentor.pp.ua` was free on 2026-12-17; its owner's data is public and NIC.UA wants a card linked to identify the owner; `eu.org` sends no contact validation to a Gmail address and is approved by hand, in weeks to months
+
+### 2026-12-17 03:19 — decision D3: the first domain is `quaerentor.duckdns.org`
+- **Why:** `pp.ua` shows its owner's data to everyone and wants a card linked; the owner asked for another free one. `dedyn.io` is not for a site on a fixed address, by its staff; DigitalPlat's names were the second choice
+- **Choice:** DuckDNS until `eu.org` is granted, in place of `pp.ua` (record 0006 is corrected with 16.2) · **Decided by:** owner, who made it; it and `www` lead to production's server, seen from two resolvers
+- **Limits:** no email from this domain and no custom domain of Cognito; when `eu.org` is not granted by `0.2.2`, whose notices need a sender, another domain is needed
+- **Asked for:** `quaerentor.eu.org`, accepted for validation on 2026-12-17 with its DNS at deSEC; approved by hand
+
+### 2026-12-17 03:19 — step 11 started
+- **Executor:** session · **Worker:** local_d517b75d-b7f9-4e18-9e1b-1437053e6aa2 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 8 SP, 2%; cold start; a fresh worker; it writes the code, the orchestrator runs what touches a cloud or the server
+- **Usage before:** 5-hour 38% (resets 2026-12-17T04:20:00Z) · weekly 81% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 04:07 — step 11 ended: partial
+- **Report:** the code of 16.2 merged (#328), its Opus review's three findings fixed; 16.3 written and rehearsed in full under Docker (deploy, rollback, a broken release refused, the second server), in the draft #329, not reviewed, its checks never run. The worker stopped at 300,000 tokens, as it should. Nothing run on a cloud or a server
+- **Usage after:** 5-hour 55% (resets 2026-12-17T04:20:00Z) · weekly 84% (resets 2026-12-22T07:00:00Z) · **Used:** weekly +3% against 2%
+- **Goes on:** a fresh worker finishes #329 and no more; then the orchestrator makes the pool, the bucket's key, the server's preparation and the first deployment, each with the owner's confirmation
+
+### 2026-12-17 04:07 — decision D2: from which branch a development version is deployed
+- **Question:** the GitHub environment `production` admits `main` only, so a deployment by hand from `release/0.2.0` is refused. The report was read whole before this pick
+- **Options:** admit `release/0.2.0` until `0.2.0` is in `main`; deploy from `main` only
+- **Choice:** admit that one branch, and take it out again with the final cut: `main` gets `0.2.0` only after the acceptance, which needs the deployment. It opens the environment's secrets to one more branch, so the change itself waits for the owner's confirmation · **Decided by:** orchestrator
+
+### 2026-12-17 04:07 — decision D2: the job `service deployment` as a required check
+- **Choice:** required, once it has been green on a few pull requests: with 16.4 (step 13c), with the owner's confirmation of the repository's rules. Until then a worker who touches `deploy/service` waits for it by hand · **Decided by:** orchestrator
+
+### 2026-12-17 05:15 — step 11 started
+- **Executor:** session, the card proposed on an automated turn and started on a turn of the owner · **Worker:** local_52fdcfbd-ba61-439e-8b9c-591bf86b8e51 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Scope:** #329 reviewed, its checks green, merged; cold start
+- **Usage before:** 5-hour 55% (resets 2026-12-17T04:20:00Z) · weekly 84% (resets 2026-12-22T07:00:00Z), as read at 04:07
+- **Made by the owner meanwhile:** the Neon project of production, Frankfurt, PostgreSQL 17, empty; both connections answer. The retry for Ampere runs on the owner's machine
+
+### 2026-12-17 05:26 — decision D3: the owner's confirmations of the first deployment, given ahead
+- **Choice:** "Approve all six", for this first deployment only; anything that differs comes back to the owner · **Decided by:** owner
+- **What they cover:** (1) the production user pool, when the plan says 12 to add, 0 to change, 0 to destroy, with Google off; (2) one key of the photos' bucket for its own user; (3) `prepare.sh` on the new server alone, with a deployment key that can only deploy, roll back and read the status; (4) the service's generated keys and its new secrets in the GitHub environment `production`, nothing deleted, the secrets of `packages/bot` as they are; (5) `release/0.2.0` admitted to that environment, taken out again when `0.2.0` is in `main`; (6) the first deployment, after the review's fixes, green checks and the cut of `0.2.0-dev.4`, into the empty database, with the waiting list on, `packages/bot` untouched
+- **Done since, 05:26:** the bucket's key, the first and only one; the pair of the secrets (id `2026-12`, tried by a round trip), the key of the sessions and the site's address, all in the owner's git-ignored file. Not done: the pool, which waits for the owner's sign-in to AWS
+
+### 2026-12-17 06:08 — step 11 ended: partial
+- **Report:** #329 merged, all 20 checks green, both `service deployment` jobs among them; the Opus review's findings fixed, and the health check that Podman cut at its first space. 16.2 and 16.3 stay 🟡 until the first deployment
+- **Done by the orchestrator under the owner's confirmations:** the pool of production (12 added, 0 changed, 0 destroyed; no changes after); `prepare.sh` on the server; the deployment's key, refused everything but its three commands; 14 values of the service and 4 of its server in the environment `production`, the bot's 9 secrets and its variables as they were; `release/0.2.0` admitted
+- **Found:** bots on the internet hold the unauthenticated places of the server's SSH (`MaxStartups` 10:30:100, 120 seconds to sign in, about 240 such connections in an hour), so it turns some connections away, the deployment's too. Nothing but the owner's key was ever accepted. A run that fails so has done nothing and is started again; the lasting fix, stricter limits for who has not signed in, is a change of the server's settings beyond what was confirmed and waits for the owner
+- **Usage after:** 5-hour 72% (resets 2026-12-17T04:20:00Z) · weekly 86% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 06:08 — step 12 started
+- **Executor:** session, the worker of step 11 continued, its context 17% and its cache warm · **Worker:** local_52fdcfbd-ba61-439e-8b9c-591bf86b8e51 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%
+- **Before step 11 is closed:** the first deployment runs from `release/0.2.0`, so the cut comes first (D1)
+
+### 2026-12-17 07:01 — step 12 ended: done
+- **Report:** `release/0.2.0` took `develop` in at f852ba3a with no conflict; the version `0.2.0-dev.4` and its migration note at 9bce2b08; #235 updated and left open, its 20 checks green, `service deployment (arm64)` once rerun after a clash of port 443 on the runner; `deploy` and `.github` the same as on `develop`
+- **Usage after:** 5-hour 10% (resets 2026-12-17T09:20:00Z) · weekly 88% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 07:01 — decision D1: the cut of `0.2.0-dev.4`
+- **Note reviewed:** read in full after the report had named its content; it matches #319 to #329: the servers as code, HTTPS, the deployment with its rollback, the new settings of the service, no migration of the store, `packages/bot` unchanged, the gaps named; no TODO · **Checks seen:** #235 at 9bce2b08, 20 green
+- **Choice:** the tag `0.2.0-dev.4` (annotated, no `v`) at 9bce2b08; #235 stays open · **Decided by:** orchestrator
+- **Not done yet:** the tag is made here but not pushed: the pre-push gate waits on Docker Desktop, which hangs half shut down; it is pushed once Docker answers
+
+### 2026-12-17 07:01 — decision D0: the first deployment, run three times
+- **Run:** `Deploy` by hand on `release/0.2.0` at 9bce2b08, under the owner's confirmation (6). Attempt 1: the registry answered "unknown blob" to a push of the `amd64` images while the `arm64` job pushed the same layers; attempt 2: the server's SSH refused the connection (the bots of the internet, step 11's entry); attempt 3, only the server's step again: done. Nothing ran on the server before the third
+- **Seen from outside:** `/api/ready` answers `{"status":"ok"}` over HTTPS; a certificate of Let's Encrypt until 2027-03-17; HTTP and `www` sent to HTTPS; the five services up on the server (caddy, web, api, redis, runner); the ports of the API, the web app, Redis and the database closed from outside. `packages/bot` untouched (its job skipped)
+- **Not done yet:** the owner's sign-up, with its code by email, then `service.sh account admit`; the photo through the real bucket. 16.2 and 16.3 stay 🟡 until both
+
+### 2026-12-17 07:01 — stop: usage
+- **Digest:** done: steps 10, 11 and 12; production's servers, its pool, its database, the deployment of `0.2.0-dev.4` on `quaerentor.duckdns.org`. Decided alone: the cut (D1); the release branch admitted until `0.2.0` (D2); the deployment's check required with 16.4 (D2). Weekly 88%; step 13 (13.1, Opus, 5 SP) does not fit under 90%
+- **For the owner:** sign up on the site; the three limits of the server's SSH (asked, not answered); quit the hanging Docker Desktop so that the tag can be pushed; back up `deploy/service/.env.production`
+- **Next step:** after the reset of 2026-12-22T07:00:00Z: the tag pushed, 16.2 and 16.3 closed, then step 13 (`p13.txt`); the app starts a session only on a turn of the owner
+
+### 2026-12-17 11:34 — decision D3: the limits of SSH on production's server
+- **Choice:** `LoginGraceTime 20`, `PerSourceMaxStartups 3`, `MaxStartups 100:30:300`, on the server by hand and in `prepare.sh` by [I-63](../issues/I-63.md) · **Decided by:** owner ("Approve the SSH limits")
+- **Done:** the file checked by `sshd -t` and SSH reloaded over a connection held open; 10 of 10 connections of the owner's key and 5 of 5 of the deployment's got in after it, while the bots' connections were still closed (21 in 3 minutes)
+
+### 2026-12-17 12:25 — running
+- **Session:** the same orchestrator, seamless · **Steps:** 13 and on · **Usage:** 5-hour 10% (resets 2026-12-17T09:20:00Z) · weekly 88% (resets 2026-12-22T07:00:00Z); orchestrator context 36%
+- **The owner lifted the stop at 90% of the week:** "continue flow 2 now. Do not wait for week reset". The orchestrator stops before 100%, at about 97%, with the work pushed and logged; the gate's STOP for step 13 is passed over by that word
+
+### 2026-12-17 12:25 — step 13 started
+- **Executor:** session · **Worker:** local_bf1ae366-d8be-4323-b8cd-acfc64dc4391 · **Account:** account 1 · **Model:** Opus 5.5 at high effort · **Permissions:** auto · **Estimate:** 5 SP, 3%; cold start; a fresh worker
+- **Usage before:** 5-hour 10% (resets 2026-12-17T09:20:00Z) · weekly 88% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 12:37 — decision D0: the tag `0.2.0-dev.4` pushed
+- **Why:** Docker Desktop answers again, restarted by the worker that had started it; the pre-push gate passed, and the tag is on the host at 9bce2b08. Step 12 is ✅; step 11 stays 🟡 until the owner's sign-up and the photo
+
+
+### 2026-12-17 12:41 — decision D0: the owner let in on production
+- **Why:** the owner signed up on the site (its code came by Cognito's sender, as the sign-up asks for it); the orchestrator ran `service.sh account admit` on the server under the owner's confirmation: let in, 24 runs a day and 5 fixed items. The pool's check of 16.2 holds; the photo of 16.3 waits for the owner
+- **Seen:** `pg` warns that `sslmode=require` will mean `verify-full` in its next major version; Neon's certificates pass that, so nothing to do now
+
+### 2026-12-17 12:46 — step 11 ended: done
+- **Report:** the owner saved a photo in the cabinet on production; it is in the private bucket, and a read without a key is refused. 16.2 and 16.3 are ✅; their logs say what is still not tried (the certificate's renewal, a WebSocket, a deployment from `main` and a rollback)
+
+### 2026-12-17 13:03 — step 13 ended: done
+- **Report:** 13.1 merged (#330): the catalog of permissions, roles made at run time, several roles of one user, every `/admin` route refused without a permission (a test walks them all), permissions read from the store at each request, nobody gives what they lack, the last super-admin kept, the first one made by `service.sh account first-super-admin`. An Opus review, its three findings fixed. No open decision
+- **Deviations, taken as they are:** the first super-admin by the server's command and not by a setting (record 0005's one-off command; no address kept anywhere); the second factor of the admin area left to 13.2's sign-in, first in step 13b's brief; the audit log is 13.8's, in `0.2.1`, as the owner accepted
+- **Filed:** [I-64](../issues/I-64.md), from the review
+- **Usage after:** 5-hour 40% (resets 2026-12-17T14:30:00Z) · weekly 93% (resets 2026-12-22T07:00:00Z) · **Used:** weekly +5% against 3%
+
+### 2026-12-17 13:57 — step 13b started
+- **Executor:** session, the card proposed on an automated turn and started by the owner · **Worker:** local_9b45bd20-f5df-4fd7-ba3d-07cc6d87494b · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 7 SP, 1.8%; cold start
+- **Usage before:** 5-hour 40% (resets 2026-12-17T14:30:00Z) · weekly 93% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 13:57 — step 13b ended: partial
+- **Report:** 13.2 merged (#333): the second factor recorded on the session (a migration), every permission-guarded route refused without it (`second_factor_required`), the shell with the navigation by the union of the admin's permissions, the pages of roles and admins with several roles a user, the texts of 13.1's error codes; an Opus review found nothing high or medium (two low ones in `13.2.log.md`). 13.15 and 13.3 not started: the worker's context passed 250,000 tokens and the week 96%
+- **Usage after:** 5-hour 61% (resets 2026-12-17T14:30:00Z) · weekly 96% (resets 2026-12-22T07:00:00Z) · **Used:** weekly +3% for 3 SP
+
+### 2026-12-17 13:57 — stop: usage
+- **Digest:** done since the last stop: steps 11, 12 and 13, and 13.2 of 13b; production runs `0.2.0-dev.4`, the owner is let in and has tried a photo; the limits of SSH on the server (I-63 keeps them in code); I-64 filed. Decided alone since: nothing above D1. Weekly 96%: the orchestrator's own stop at 97%, which the owner's word left, comes before another worker
+- **Next step:** after the reset of 2026-12-22T07:00:00Z, step 13b again with a fresh worker for 13.15 and 13.3 (the brief `p13b-full.txt` of the scratchpad, less 13.2, with the worker's notes: the e2e helper `?grantRole`, `apps/web/e2e/admin-area.spec.ts`, `lib/admin/pages.ts`; a Sonnet review for 13.15), then 13c, the cut of `0.2.0-dev.5` with its deployment, and the owner's super-admin by `service.sh account first-super-admin`
+- **For the owner:** nothing is waiting; the site can be tried meanwhile
+
+### 2026-12-17 13:57 — handoff: a week's reset between two sessions
+- **State:** steps 1 to 13 ✅ but 13b (🟡, 13.2 merged); production on `0.2.0-dev.4` at `quaerentor.duckdns.org`, E5 machine on the trial's credit until 2027-01-01, the retry for Ampere stopped; `develop` ahead of production with 13.1 and 13.2
+- **Decisions:** in this log since 2026-12-17 01:01; the owner's: the split of `0.2.0`, the E5 machine, the free domains (DuckDNS, `eu.org` asked for), the six confirmations of the first deployment, the limits of SSH, going past 90% of the week
+- **Next step:** the one of the stop above; the new orchestrator reads the flow file, this log's tail and nothing older
+- **Waiting for:** the reset of the weekly window
+
+### 2026-12-17 14:11 — running
+- **Session:** the same orchestrator, seamless · **Steps:** 13b · **Usage:** 5-hour 63% (resets 2026-12-17T14:30:00Z) · weekly 96% (resets 2026-12-22T07:00:00Z); orchestrator context 42%
+- **The owner's word:** "Continue step 13b", past the orchestrator's own stop at 97%; the worker pushes after every part and stops at 99%
+
+### 2026-12-17 14:11 — step 13b started
+- **Executor:** session · **Worker:** local_5306c11b-77d5-48da-9fbe-9f894afc8410, the second of 13b (13.15, 13.3) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 4 SP; cold start; a fresh worker
+- **Usage before:** 5-hour 63% (resets 2026-12-17T14:30:00Z) · weekly 96% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 14:38 — step 13b ended: partial
+- **Report:** 13.15 merged (#335): the closed notice tells each reason in both languages, the admins' page marks who has no authenticator app (a new flag of the user, written at a password sign-in and when the app is added or turned off); a Sonnet review, three low findings in `13.15.log.md`. 13.3's first part in the draft #336: a blocked user refused on every route and at the sign-in. Stopped at 98% of the week
+- **Usage after:** weekly 98% (resets 2026-12-22T07:00:00Z)
+
+### 2026-12-17 14:38 — decision D2: what blocking a user does to their bots
+- **Choice:** blocking pauses their active bots and ends their sessions; unblocking leaves the bots paused for the user to resume, as the design in `13.3.log.md` says · **Decided by:** orchestrator, agreeing with the worker's design
+- **For the owner, later:** a user who added an authenticator app before 13.15 shows as having none until their next password sign-in; an exact answer needs the API to ask the pool (`AdminGetUser`), a change of the cloud that is the owner's
+
+### 2026-12-17 14:38 — stop: usage
+- **Next step:** after the reset of 2026-12-22T07:00:00Z, a fresh worker finishes 13.3 on `feature/13.3-admin-users` (#336) by `13.3.log.md`, then 13c, the cut of `0.2.0-dev.5` and its deployment, the owner's super-admin, the acceptance, `0.2.0`
+
+### 2026-12-17 14:58 — decision D3: the sign-in with Google on production, in testing mode
+- **Choice:** the owner made the Google client of production (testing mode, test users only, scopes `openid`, `email`, `profile`) and approved the apply: 2 added, 1 changed, 0 destroyed (the provider with no `email` in its mapping, the pool's domain `quaerentor-production`, the client in place); the secret went from the owner's file into the plan and was never shown; the plan file is deleted · **Decided by:** owner ("Apply it")
+- **Not yet:** the button, until [I-65](../issues/archived/I-65.md) passes `COGNITO_DOMAIN` and `SITE_URL` to the service. Every later plan of production's pool needs the Google variables, or it removes Google
+
+### 2026-12-17 15:10 — handoff: the week's reset, with no file outside the repository
+- **State:** steps 1 to 13 ✅, 13b 🟡 (13.2 #333 and 13.15 #335 merged, 13.3 in the draft #336); production on `0.2.0-dev.4` with the owner let in and Google in its pool (its button waits for I-65); flow 6 and the issues I-63 to I-65 filed
+- **Decisions:** in this log; nothing open for the owner
+- **Next step:** a new orchestrator reads the flow file and this log's tail; it builds the briefs from `harness flow prompt 2 <step>` and the notes of "How the steps run since step 8d" (the temporary briefs of the scratchpad are not needed). First a fresh worker finishes 13.3 on `feature/13.3-admin-users` by its log; then I-65 with 13c, the cut of `0.2.0-dev.5` and its deployment (`gh workflow run deploy.yml --ref release/0.2.0`), the owner's super-admin by `service.sh account first-super-admin`, the acceptance, `0.2.0`
+- **Waiting for:** the reset of the weekly window, 2026-12-22T07:00:00Z
+
+### 2026-12-17 18:14 — running
+- **Session:** a new orchestrator on account 2, seamless · **Steps:** 13b, then 13c and on · **Usage:** 5-hour 1% (resets 2026-12-17T21:10:00Z) · weekly 0% (resets 2026-12-20T21:00:00Z); orchestrator context 8%
+- **The owner's word:** "Continue flow 2"; account 2's windows are fresh, so the wait for account 1's weekly reset does not bind this session
+
+### 2026-12-17 18:14 — step 13b started
+- **Executor:** session · **Worker:** local_11a02844-5402-4809-abd1-922e04f5b963 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 7 SP, 1.8%; cold start; a fresh worker, the third of 13b, for 13.3 only (#336 by `13.3.log.md`), with an Opus review before its merge
+- **Usage before:** 5-hour 1% (resets 2026-12-17T21:10:00Z) · weekly 0% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-17 19:02 — step 13b ended: done
+- **Report:** 13.3 built on `feature/13.3-admin-users` (#336, merged with its 20 checks green): the admin-users module (search, a user's page with bots, usage and limits, block and unblock, limits by override), the pages in both languages, unit, integration and e2e tests; an Opus review found six, three fixed (search paging, a role granted during a block, a second block ending sessions), three low ones in `13.3.log.md`. The worker stopped at 309,000 tokens of context, at the hand-over the orchestrator reminded it of; `admin-area.spec.ts` was not run alone after the last phone-width fix, so CI is its proof
+- **Usage after:** 5-hour 28% (resets 2026-12-17T21:10:00Z) · weekly 4% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +27% against 12.6%, weekly +4% against 1.8%, over twice the estimate for 13.3 alone (the orchestrator's use is in it): logged and gone on, as the owner asked on 2026-12-16; worker context 31%
+
+### 2026-12-17 19:02 — decision D1: the worker's choices in 13.3
+- **Choice:** the list of users by `POST /admin/users/search` with a body (no email in an address or a log, as `findAdmin`); `PAUSE_REASON.Blocked`, `user_is_admin` and `user_not_active` added to the contracts, which changes no meaning; a user on the waiting list cannot be blocked, as one who holds a role · **Decided by:** orchestrator, agreeing with the worker
+
+### 2026-12-17 19:02 — decision D2: the worker's two follow-ups
+- **Own pick (the recommendations were already seen in the app's note):** a blocked user's queued run may still publish once, a gap of the block itself: an issue first in step 13c, beside 13.4, which controls the bots; the Google sign-in of a blocked user has no notice yet, and production has no Google button until I-65: an issue of the queue, not in this flow. I-65 joins 13c, as the handoff of 15:10 said. Step 13c: 14 SP, 3.5% · **Decided by:** orchestrator (review later)
+- **Filed:** [I-66](../issues/archived/I-66.md), [I-67](../issues/I-67.md)
+
+### 2026-12-17 19:14 — decision D0: step 13c started from a card
+- **Choice:** the app refused the session's start on a turn that a background event began; the fallback on the command line was blocked by the orchestrator's permission mode as undermining oversight, so it was not run and not tried another way; the session went to the owner as a card, which the owner started · **Decided by:** orchestrator
+
+### 2026-12-17 19:14 — step 13c started
+- **Executor:** session, started by the owner from the orchestrator's card · **Worker:** local_14fcf117-ff70-43c1-b4e0-ba051b9805fa · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 14 SP, 3.5%; cold start; a fresh worker
+- **Usage before:** 5-hour 31% (resets 2026-12-17T21:10:00Z) · weekly 4% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-17 19:54 — step 13c ended: partial
+- **Report:** I-66 merged (#341): a block removes the schedules of the user's bots and a run queued before it ends as skipped at its next stage; I-65 merged (#342): `COGNITO_DOMAIN` an optional value of the service and of the job `service`, `SITE_URL` derived from `SITE_DOMAIN`; 13.4's API in the draft #343 (the module `admin-bots`, acting through the owner's own services), its pages, the clearing of a run and its e2e specs left; 13.9 and 16.4 not started. The worker stopped at 267,000 tokens. I-66's archiving rewrote two links of this log, kept (D0)
+- **Usage after:** 5-hour 47% (resets 2026-12-17T21:10:00Z) · weekly 7% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +16%, weekly +3% for 3 SP and a part of 13.4; worker context 27%
+- **For the owner:** I-65 shows the Google button on production once the variable `COGNITO_DOMAIN` is set on the host's environment `production` and the service is deployed; that is a repository setting and a deployment, the owner's to confirm
+
+### 2026-12-17 19:54 — decision D1: what clearing a run removes
+- **Own pick:** the product's "Clearing a run" (`docs/product/administration.md`) says the run goes with its candidates, items, posts and the outlets it added, all or nothing, after its post's messages are taken down; so the run's row is deleted, not marked; `RUN_STATE.Cleared` stays only if something else needs it · **Worker's recommendation:** give the rest of 13.4 to a fresh worker as one step, the question left open; agreed · **Decided by:** orchestrator
+
+### 2026-12-17 20:11 — decision D3: the variable `COGNITO_DOMAIN` of the environment `production`
+- **Choice:** set from `terraform output -raw COGNITO_DOMAIN` of production's pool (`deploy/terraform/identity`) with `gh variable set --env production`, the value never written to a file; nothing else of the environment changed. The Google button shows with the next deployment, the one of `0.2.0-dev.5` (step 14) · **Decided by:** owner ("Set it now")
+
+### 2026-12-17 20:12 — step 13c started
+- **Executor:** session · **Worker:** local_47c9ae8b-5c9a-4dbb-8263-ba1d498b3a7b, the second of 13c (13.4's pages, the clearing of a run and its e2e specs, then 13.9 and 16.4) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 14 SP, 3.5% for the whole step; cold start; a fresh worker
+- **Usage before:** 5-hour 47% (resets 2026-12-17T21:10:00Z) · weekly 7% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-17 20:35 — step 13c ended: partial
+- **Report:** 13.4 built and pushed on `feature/13.4-admin-bots-runs` (draft #343, head `27b89aca`, the pre-push gate passing): the clearing of a run as the product's text says, the pages of bots and runs in both languages, `admin-bots.spec.ts` 16 passing on a desktop and a phone; its Opus review, its close-out and its merge left, by `13.4.log.md`; 13.9 and 16.4 not started, the worker at the 300,000 tokens' hand-over
+- **Usage after:** 5-hour 64% (resets 2026-12-17T21:10:00Z) · weekly 9% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +17%, weekly +2%; the two workers of 13c so far 5-hour +33%, weekly +5% against 25.2% and 3.5% for the whole step
+
+### 2026-12-17 20:35 — decision D1: the second worker's choices in 13.4
+- **Choice:** the runner clears the run, since only it opens the bot's token, and the API shows the run and takes the confirmation; an outlet that goes loses only the bot's use of it, the library's entry stays for the other bots; the confirmation of 10 minutes lives in the API's memory, so a restart shows the run again, which the product's text already allows ("it shows the run again") and which is safe with several instances too · **Decided by:** orchestrator, agreeing with the worker; its recommendations (the review first, 13.9 and 16.4 to fresh workers) agree with the plan of the step
+
+### 2026-12-17 20:35 — stop: usage
+- **Digest:** done since the start of this session: step 13b (13.3, #336), I-66 (#341) and I-65 (#342) of 13c, 13.4 built in #343; decided alone: D1 the choices of 13.3 and 13.4 and the clearing of a run, D2 the follow-ups of 13.3 (I-66 into 13c, I-67 to the queue; review later); the owner's D3: `COGNITO_DOMAIN` set on `production`. The gate for the rest of 13c says WAIT: 64% of the 5-hour window and 30% to come pass 85%
+- **Next step:** after 2026-12-17T21:10:00Z, a fresh worker of 13c: 13.4's Opus review, close-out and merge (#343, by `13.4.log.md`), then 13.9; then another fresh worker for 16.4; then the cut of `0.2.0-dev.5` with its deployment (the Google button comes with it)
+- **For the owner:** a session of the app starts only on the owner's message, so "Continue flow 2" after 23:10 starts the next worker
+
+### 2026-12-17 20:44 — running
+- **Session:** the same orchestrator, account 2, seamless · **Steps:** 13c · **Usage:** 5-hour 66% (resets 2026-12-17T21:10:00Z) · weekly 9% (resets 2026-12-20T21:00:00Z); orchestrator context 19%
+- **The owner's word:** "Continue flow 2 now", before the reset the gate waited for; the worker pushes, logs and reports "partial" at 90% of the 5-hour window
+
+### 2026-12-17 20:44 — step 13c started
+- **Executor:** session · **Worker:** local_c8f2ec6a-5f6d-4677-b89d-b944b1c07449 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 14 SP, 3.5% for the whole step; cold start; a fresh worker, the third of 13c: 13.4's Opus review, close-out and merge (#343), then 13.9
+- **Usage before:** 5-hour 66% (resets 2026-12-17T21:10:00Z) · weekly 9% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-17 21:23 — step 13c ended: partial
+- **Report:** 13.4 merged (#343) and 13.9 merged (#345), each after an Opus review: in 13.4 the clearing deleted the channel's messages before it learnt that a run was working, and took a passing failure (429, 5xx) as final, both fixed and tested; in 13.9 a removal ended a waiting person's sessions before the guarded delete, fixed; two low findings left with their reasons in `13.4.log.md` and `13.9.log.md`. 16.4 not started, as the brief said
+- **Usage after:** 5-hour 87% (resets 2026-12-17T21:10:00Z) · weekly 12% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +21%, weekly +3%; the three workers of 13c so far 5-hour +54%, weekly +8% against 25.2% and 3.5% for the whole step, over twice the estimate: logged and gone on, as the owner asked on 2026-12-16; worker context 269,000 tokens
+
+### 2026-12-17 21:23 — decision D1: a waiting person removed at their request
+- **Choice:** the removal deletes the service's record and ends their sessions; the identity pool keeps its user, since the service holds no AWS key to remove one, and a sign-in again makes a new account that waits or opens by the day's switches · **Decided by:** orchestrator, agreeing with the worker
+- **For the owner, later:** removing the pool's user too needs an admin key of AWS for the API, a change of the cloud that is the owner's
+
+### 2026-12-17 21:23 — stop: usage
+- **Digest:** done since the stop of 20:35: 13.4 (#343) and 13.9 (#345) merged at the owner's "now"; decided alone: D1 the removal of a waiting person; 5-hour 87%, weekly 12%
+- **Next step:** after 2026-12-17T21:10:00Z, a fresh worker of 13c for 16.4 alone (the backup, the kept logs and the alarm in the repository; the run on the server, a restore there and the alarm's address are the orchestrator's with the owner); then the cut of `0.2.0-dev.5` with its deployment, which brings the Google button
+### 2026-12-17 21:26 — running
+- **Session:** the same orchestrator, account 2, seamless · **Steps:** 13c · **Usage:** 5-hour 88% (resets 2026-12-17T21:10:00Z) · weekly 12% (resets 2026-12-20T21:00:00Z); orchestrator context 20%
+- **The owner's word:** "Continue flow 2 now", again before the reset; 16.4 does not fit what is left of the window, so the worker pushes, logs and reports "partial" at 97% of it
+
+### 2026-12-17 21:26 — step 13c started
+- **Executor:** session · **Worker:** local_294de5e7-9555-406e-a9d0-eaad6ee79fc4 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 14 SP, 3.5% for the whole step; cold start; a fresh worker, the fourth of 13c, for 16.4
+- **Usage before:** 5-hour 88% (resets 2026-12-17T21:10:00Z) · weekly 12% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-17 21:36 — step 13c ended: partial
+- **Report:** 16.4 half built in the draft #347 (`feature/16.4-backup-monitoring`): the watch every minute and its alarm to the alarm chat (once a change, again after 6 hours, and the recovery), the daily `pg_dump` encrypted to an `age` public key and uploaded, a failed backup's alarm, a restore that refuses the running store, `service.sh stop` silencing the watch, the timers in `prepare.sh`, 50 MB of logs a service; 15 tests. Left by `16.4.log.md`: the bucket and its 30-day rule in Terraform, section 7 of the service's guide with the server's commands, the restore tried locally, Podman's log options, the Opus review of the secrets. Stopped at 94% of the 5-hour window
+- **Usage after:** 5-hour 94% (resets 2026-12-17T21:10:00Z) · weekly 13% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +6%, weekly +1%
+
+### 2026-12-17 21:36 — decision D2: the alarm of 16.4 and a server that is off
+- **Own pick:** the alarm goes to the alarm chat that the product names (`docs/product/administration.md`), with the bot's token and the chat's id the owner gives when it runs on the server; the server's backup key only creates and reads objects and the `age` private key stays off the server; a server that is off cannot ring, so an outside check of the site's address is an issue of the queue, not in this flow · **Worker's recommendations:** the same, and Terraform and the guide first; agreed · **Decided by:** orchestrator (review later)
+- **Filed:** [I-68](../issues/I-68.md)
+
+### 2026-12-17 21:36 — stop: usage
+- **Digest:** since the last stop: 16.4 half built in #347; decided alone: D2 the alarm's destination and I-68; 5-hour 94%, weekly 13%
+- **Next step:** after 2026-12-17T21:10:00Z, a fresh worker finishes 16.4 by `16.4.log.md` (Terraform is at `/opt/homebrew/bin/terraform`; `age` is to be installed), with its Opus review and merge; then the orchestrator and the owner run its commands on the server (the bucket, the timers, the alarm's token and chat, a restore tried there); then the cut of `0.2.0-dev.5` with its deployment, which brings the Google button
+- **For the owner:** "Continue flow 2" after 23:10 starts the worker
+
+### 2026-12-17 21:58 — decision D2: the cut of `0.2.0-dev.5` before 16.4
+- **Choice:** 16.4 leaves step 13c for a new step 14b after the cut (3 SP, it stops for the owner's confirmations on the server), so `0.2.0-dev.5` carries 13.2 to 13.4, 13.9, 13.15, I-65 and I-66, and the Google button with its deployment; 16.4 (#347, half built) comes in `0.2.0`; step 13c is ✅ with 11 SP; step 15 needs 14b · **Decided by:** owner ("Make version cut of step now")
+
+### 2026-12-17 22:00 — decision D2: 16.4 back before the cut
+- **Choice:** the decision of 21:58 is taken back before the cut started: 16.4 returns to step 13c (14 SP, 🟡), step 14b is gone, step 15 needs 14 again; the cut of `0.2.0-dev.5` waits for 16.4 · **Decided by:** owner ("do not start cut, let's wait for the 5-hour limit and complete 16.4 first")
+
+### 2026-12-17 23:18 — running
+- **Session:** the same orchestrator, account 2, seamless · **Steps:** 13c, then 14 · **Usage:** 5-hour 0% (the window starts again) · weekly 13% (resets 2026-12-20T21:00:00Z); orchestrator context 23%
+- **The owner's word:** "Continue flow 2", after the reset
+
+### 2026-12-17 23:18 — step 13c started
+- **Executor:** session · **Worker:** local_ddf8bedc-56d6-4fa5-b0b1-50f61c34e4d7 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 14 SP, 3.5% for the whole step; cold start; a fresh worker, the fifth of 13c, to finish 16.4 (#347)
+- **Usage before:** 5-hour 0% · weekly 13% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-17 23:54 — step 13c ended: done
+- **Report:** 16.4 merged (#347, every check green): the backups' bucket with its 30-day rule and an abort of unfinished uploads in Terraform, section 7 of `docs/operations/service-deployment.md` with the server's commands, a restore tried into a scratch Postgres and MinIO (25 users and 7 bots back with the same counts; the store's own host, a wrong key and a full database refused), Podman's log options passing on both architectures. An Opus review found eight: seven fixed (the dump copied into journald, a watch that could die silently, the images pinned by digest, the dump removed on a signal, and three smaller), one accepted
+- **Usage after:** 5-hour 13% (resets 2026-12-18T02:10:00Z) · weekly 15% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +13%, weekly +2%; the five workers of 13c weekly +11% against 3.5% for 14 SP, over twice the estimate: logged and gone on, as the owner asked on 2026-12-16
+
+### 2026-12-17 23:54 — decision D1: the store's address in `pg_dump`'s arguments
+- **Choice:** accepted as the review's finding 2: the address is seen in the arguments inside a rootless container, which only the server's one login user can read; parsing it into libpq's variables would break on Neon's other parameters. Reopened if the server gets a second login user · **Decided by:** orchestrator, agreeing with the worker
+
+### 2026-12-17 23:54 — decision D2: the server's part of 16.4 after the cut
+- **Own pick:** section 7 runs on the server after the deployment of `0.2.0-dev.5`, which carries the scripts it installs; its Terraform apply, the backup key and the alarm's token and chat are the owner's to confirm and give, and its restore on Oracle's real store is the first thing tried · **Worker's recommendation:** run the restore first; agreed · **Decided by:** orchestrator (review later)

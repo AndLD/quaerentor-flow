@@ -54,11 +54,11 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 8g | tasks | `I-59`, `I-58`, `I-55`, `I-56`, `I-57`, `I-60`, `I-61`, `I-53` | 8f | — | 10 | 2.5% | Sonnet 5.5 at high effort | ✅ |
 | 9 | cut | `0.2.0-dev.3` | 8g | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 10 | tasks | `16.1` | 9 | the owner's confirmations in the clouds | 3 | 1.8% | Opus 5.5 at high effort | ✅ |
-| 11 | tasks | `16.2`, `16.3` | 10 | the owner's confirmations in the clouds and the domain | 8 | 2% | Sonnet 5.5 at high effort | ⬜ |
-| 12 | cut | `0.2.0-dev.4` | 11 | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 13 | tasks | `13.1` | 12 | — | 5 | 3% | Opus 5.5 at high effort | ⬜ |
-| 13b | tasks | `13.2`, `13.15`, `13.3` | 13 | — | 7 | 1.8% | Sonnet 5.5 at high effort | ⬜ |
-| 13c | tasks | `13.4`, `13.9`, `16.4` | 13b | — | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
+| 11 | tasks | `16.2`, `16.3` | 10 | the owner's confirmations in the clouds and the domain | 8 | 2% | Sonnet 5.5 at high effort | ✅ |
+| 12 | cut | `0.2.0-dev.4` | 11 | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
+| 13 | tasks | `13.1` | 12 | — | 5 | 3% | Opus 5.5 at high effort | ✅ |
+| 13b | tasks | `13.2`, `13.15`, `13.3` | 13 | — | 7 | 1.8% | Sonnet 5.5 at high effort | ✅ |
+| 13c | tasks | `I-66`, `I-65`, `13.4`, `13.9`, `16.4` | 13b | — | 14 | 3.5% | Sonnet 5.5 at high effort | ✅ |
 | 14 | cut | `0.2.0-dev.5` | 13c | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 15 | tasks | `16.6` | 14 | the acceptance | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
 | 16 | cut | `0.2.0` | 15 | D3: the final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
@@ -77,3 +77,4 @@ The owner's decision of 2026-12-16, from the measured use of steps 1 to 8c: abou
 - **Waiting for checks** is one background wait per pull request, not repeated looks.
 - **One record per step:** the start is committed locally and pushed with the end. The orchestrator's session is compacted by the owner after a step's record and before a long wait.
 - **Effort stays high**, and no test or check is left out to save usage.
+- **The notes every worker's brief adds** to the prompt of `harness flow prompt 2 <step>`, since 2026-12-17: branch from `origin/develop` (fetched), never from `main`; Node 24 in every shell (`nvm use 24`), and `npm ci`, the modules' `generate` and `npm run build` first; Docker Desktop is off unless needed: a worker starts it (`open -ga Docker`, then `timeout 20 docker info`) and quits what it started; it never touches the local service's containers and volumes; the hand-over at 300,000 tokens of context (`get_usage`), and no new task past 250,000; at 99% of the weekly window push, log and report "partial"; push after every part that works, the task's log current with the exact next step; no cloud, server, secret or repository setting, which the orchestrator runs with the owner's confirmation; nothing of the owner (email, address, id, key) in a file of the public repository; one background wait per pull request, and a merge seen through even if the wait does not wake the worker; the flow file and its log are the orchestrator's.
