@@ -8,7 +8,7 @@ The first setup (12.10) asks a new user for a key of Gemini, a bot of Telegram a
 gives up there, or gets tired before they see whether the service does what they need. Asked by the owner on 2026-12-19: the setup makes a bot and
 runs it at once on the service's own keys (the **test mode**); the post is shown on the page and comes to the user's private chat from the service's own Telegram bot.
 Then the user changes the bot and tries again, or goes on to real work, and a second guide leads them to their keys and their channel. It comes
-before the public pages are written and the sign-up opens to everyone (`0.2.4`), since that is when people with no help from the owner arrive. Release: `0.2.3`, two tasks later
+before the public pages are written and the first strangers are let in (`0.2.4`), since that is when people with no help from the owner arrive. Release: `0.2.3`, two tasks later
 ([releases](../../releases.md)).
 
 **Execution order:** 21.1, 21.2, 21.3, 21.4, 21.16, 21.9, 21.8, 21.5, 21.7, 21.10, 21.13, 21.14, 21.6, 21.12, 21.17: the setup needs the guards, the bot made from a sentence and the wider search, and the second guide needs the managed bots and the personal digest. The first post (to 21.7) is `0.2.3-dev.1`, the way to real work (to 21.12) `0.2.3-dev.2`, and 21.17 accepts `0.2.3`. 21.11 comes with the landing page (`0.2.4`) and 21.15 later (`0.2.5`).

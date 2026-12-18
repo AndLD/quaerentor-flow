@@ -81,3 +81,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the owner wants a release of its own for the first result and the easy start, with its core ready before the public pages, which describe it, are written
 - **Options:** as it was (`0.2.3-dev.1` of the website's release), or a release of its own, with or without the drafts of 21.15. The orchestrator leaned to the drafts inside and then agreed that they wait: a new user has nothing live to guard yet
 - **Choice:** `0.2.3-dev.1` the first post, `0.2.3-dev.2` the way to real work with the reminder 21.12, then the acceptance, the new task 21.17 (1 SP); 21.11 stays with the landing page and 21.15 goes last. Steps 4e to 4i are new, none of them had started; the numbers `0.2.3` and `0.2.4` in the entries above mean the old order · **Decided by:** owner
+
+### 2026-12-19 01:41 — decision D3: the service opens by groups from `0.2.4`, and to everyone with `0.3.0`
+- **Why:** the owner asked why the waiting list goes off in `0.2.4`. Only the legal texts made that the earliest moment; the reports of users, the incidents and the development environment come with `0.3.0`
+- **Options:** open to everyone in `0.2.4`; nobody new before `0.3.0`; or by groups in between. Picked the groups: what real users do is learned early, and strangers and the first payments do not come at once
+- **Choice:** the website is public with the waiting list on; the owner lets people in by groups of any size they choose (such as 2, 5, 10 and 10 more); the list goes off after `0.3.0` is deployed. The new task 13.16 lets in the next N people (1 SP, step 5b); the conditions are in the gates of the plan index · **Decided by:** owner
