@@ -212,12 +212,12 @@ Once, in order. `<address>` is the server's; the commands of Terraform run in `d
 6. **The alarm,** once: stop one container of the release (not `service.sh stop`, which is silent) and wait two minutes for the message in the alarm chat; start it again for the second message, "works again":
 
    ```bash
-   ssh -i ~/.ssh/quaerentor-production ubuntu@<address> 'podman stop quaerentor-server_web_1; sleep 150; podman start quaerentor-server_web_1'
+   ssh -i ~/.ssh/quaerentor-production ubuntu@<address> 'podman stop quaerentor-server-web-1; sleep 150; podman start quaerentor-server-web-1'
    ```
 
    If the name differs, `service.sh status` names the containers. Remove `deploy/service/.env.monitoring` after step 4 (or keep it off the repository's folder).
 
-7. **A restore, tried once** into a scratch database. Download the newest object from Oracle's console (your own login reads it; the server's key cannot), make an empty Postgres of your own (a free Neon branch, or `docker run --rm -e POSTGRES_PASSWORD=scratch -p 55432:5432 postgres:17-alpine`), and run, on your machine or on the server:
+7. **A restore, tried once** into a scratch database. Download the newest object from Oracle's console (your own login reads it; the server's key cannot), make an empty Postgres of your own (a free Neon branch, or `docker run --rm -e POSTGRES_PASSWORD=scratch -p 55432:5432 postgres:17-alpine`), and run, on your machine or on the server (on a machine with Docker, with `SERVICE_RUNTIME=docker` before the command, and `host.docker.internal` for `localhost` in the address: `pg_restore` runs in a container, where `localhost` is that container itself):
 
    ```bash
    deploy/service/server/backup.sh restore ~/Downloads/<object>.dump.age ~/.ssh/quaerentor-backup.age postgresql://postgres:scratch@localhost:55432/postgres

@@ -35,5 +35,4 @@ the `Reported:` line of the issue that holds it.
 | [I-75](./I-75.md) | The admins, the users, the waiting list and the bots of the admin area are cards, where a table is easier to read | Unclassified | C2 | 3 | ⬜ | — |
 | [I-76](./I-76.md) | The header has no user menu: the email, Settings, Security and Sign out are spread over the header and the sidebar, and the language is a row of buttons | Unclassified | C2 | 3 | ⬜ | — |
 | [I-77](./I-77.md) | The forms that change the email and the password are on the Settings page, not on Security | Unclassified | C1 | 1 | ⬜ | — |
-| [I-79](./I-79.md) | The watch of production cannot list its services with Podman 4.9.3, so it rings falsely and would miss an outage | Unclassified | C2 | 2 | ⬜ | — |
 <!-- issue-queue:end -->

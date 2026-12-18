@@ -1,5 +1,5 @@
 // The watch and the backup of a server (monitoring.sh, backup.sh), against stand-ins for the container runtime, curl and age that write down what
-// they were asked. The real tools are tried by the restore of 16.4 (its log) and by the owner on the server.
+// they were asked. The watch is tried against real containers by watch-rehearsal.sh, the backup by the restore of 16.4 (its log).
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import {
@@ -32,11 +32,13 @@ const SETTINGS = [
 ].join('\n')
 
 const STUBS = {
-  // `ps` prints the file FAKE_PS; `run` is the dump (postgres image), the upload (aws-cli image: standard input into FAKE_UPLOADS) or the restore
+  // `ps` prints the file FAKE_PS, and refuses `.Label` in its format as Podman 4.9.3 does; `run` is the dump (postgres image), the upload (aws-cli image: standard input into FAKE_UPLOADS) or the restore
   runtime: `#!/bin/sh
 echo "runtime $*" >>"$FAKE_LOG"
 case "$1" in
-  ps) cat "$FAKE_PS" ;;
+  ps)
+    case "$*" in *'.Label '*) echo "can't evaluate field Label" >&2; exit 125 ;; esac
+    cat "$FAKE_PS" ;;
   run)
     case "$*" in
       *pg_dump*) [ -z "\${FAKE_DUMP_FAIL:-}" ] || exit 1; printf 'PGDMP-rows' ;;
@@ -78,7 +80,8 @@ describe('the watch and the backup of a server', () => {
       .filter((line) => line.startsWith('text=') || line.includes('text=')).length
   const state = (name) => join(folder, 'state', name)
   const setProcesses = (lines) => writeFileSync(env.FAKE_PS, lines.join('\n') + '\n')
-  const ALL_UP = ['caddy', 'web', 'api', 'redis', 'runner'].map((name) => `${name}|Up 3 minutes (healthy)`)
+  const container = (service) => `quaerentor-server-${service}-1`
+  const ALL_UP = ['caddy', 'web', 'api', 'redis', 'runner'].map((name) => `${container(name)}|Up 3 minutes (healthy)`)
 
   beforeEach(() => {
     folder = mkdtempSync(join(tmpdir(), 'monitoring-'))
@@ -182,7 +185,11 @@ describe('the watch and the backup of a server', () => {
     })
 
     it('rings once for a stopped service, says again after six hours, and says when it works again', () => {
-      setProcesses(ALL_UP.map((line) => (line.startsWith('api|') ? 'api|Exited (1) 2 minutes ago' : line)))
+      setProcesses(
+        ALL_UP.map((line) =>
+          line.startsWith(`${container('api')}|`) ? `${container('api')}|Exited (1) 2 minutes ago` : line
+        )
+      )
 
       assert.equal(sh('./monitoring.sh', 'check').status, 0)
       assert.match(log(), /text=ALARM .*not working: api /)
@@ -204,8 +211,8 @@ describe('the watch and the backup of a server', () => {
 
     it('rings for a service that is missing, for one that is unhealthy, and for a website that does not answer', () => {
       setProcesses(
-        ALL_UP.filter((line) => !line.startsWith('redis|')).map((line) =>
-          line.replace('web|Up 3 minutes (healthy)', 'web|Up 1 minute (unhealthy)')
+        ALL_UP.filter((line) => !line.startsWith(`${container('redis')}|`)).map((line) =>
+          line.replace(`${container('web')}|Up 3 minutes (healthy)`, `${container('web')}|Up 1 minute (unhealthy)`)
         )
       )
       env.FAKE_SITE_DOWN = '1'
@@ -213,6 +220,19 @@ describe('the watch and the backup of a server', () => {
       sh('./monitoring.sh', 'check')
 
       assert.match(log(), /not working: web redis website /)
+    })
+
+    it('reads the names of podman-compose too, and does not take a one-off container for its service', () => {
+      setProcesses([
+        ...ALL_UP.filter((line) => !line.startsWith(`${container('api')}|`)).map((line) =>
+          line.replace(/^quaerentor-server-(\w+)-1/, 'quaerentor-server_$1_1')
+        ),
+        'quaerentor-server-api-run-3f9a1c|Up 2 seconds'
+      ])
+
+      sh('./monitoring.sh', 'check')
+
+      assert.match(log(), /not working: api $/m)
     })
 
     it('does not ring for a service that the owner stopped on purpose', () => {

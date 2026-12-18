@@ -119,4 +119,6 @@ step 'stop and start'
 service stop
 service up
 answers
+step 'the watch against these containers'
+"$work/clone/deploy/service/server/watch-rehearsal.sh" "$runtime"
 step 'done'
