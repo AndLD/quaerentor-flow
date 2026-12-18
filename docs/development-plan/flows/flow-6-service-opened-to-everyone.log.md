@@ -63,3 +63,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the owner asked for several channels with a switch for which are active, such as a test and a production one. Read in the code: several channels work already, a run writes to all of them, and a run that publishes takes its items, so a plain switch would keep from the real channel what was tried in the test one
 - **Options:** on and off alone, or live, test and off. Picked the three modes: the test one uses the test run of 21.4, which takes nothing
 - **Choice:** a task of its own, 3 SP, after 21.13; step 4e has 14 SP and phase 21 39 SP · **Decided by:** owner (the feature), orchestrator (the modes and the place)
+
+### 2026-12-19 00:50 — decision D3: the draft of a bot's settings is 21.15, in step 7b
+- **Why:** the owner asked to plan it after the modes of the channels (21.14): the channels of a bot share its topics, sources and schedule, so other settings cannot be tried without the live ones changing
+- **Options:** `0.2.3-dev.1` beside 21.14, or `0.2.4`. Picked `0.2.4`: a new user does not need it for a first result, and the steps before the sign-up opens are full
+- **Choice:** 5 SP; step 7b has 14 SP and phase 21 44 SP · **Decided by:** owner (the feature), orchestrator (the place)

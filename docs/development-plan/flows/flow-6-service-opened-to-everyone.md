@@ -50,7 +50,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 5b | tasks | `14.4`, `14.7`, `14.12`, `14.13`, `14.9` | 5 | the domain's verification in Search Console (14.13) | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
 | 6 | cut | `0.2.3` | 5b | D3: a final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 7 | tasks | `13.6`, `13.13`, `13.14` | 6 | — | 10 | 2.5% | Sonnet 5.5 at high effort | ⬜ |
-| 7b | tasks | `13.10`, `13.11`, `13.12` | 7 | — | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
+| 7b | tasks | `13.10`, `13.11`, `13.12`, `21.15` | 7 | — | 14 | 3.5% | Sonnet 5.5 at high effort | ⬜ |
 | 7c | tasks | `14.6`, `14.10`, `14.11`, `21.12` | 7b | — | 14 | 3.5% | Sonnet 5.5 at high effort | ⬜ |
 | 8 | cut | `0.2.4` | 7c | D3: a final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 
