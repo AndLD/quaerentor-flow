@@ -1160,3 +1160,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Report:** I-71 merged (#356): `prepare.sh` installs `age` 1.4.0 by its SHA-256 for amd64 and arm64, reviewed by Opus. The push hung for over three hours because Docker Desktop stopped answering; it went through once Docker was restarted with the owner's yes
 - **Usage after:** 5-hour 21% (resets 2026-12-18T20:30:00Z) · weekly 25% (resets 2026-12-20T21:00:00Z) · **Used:** weekly +5% against 0.3%, most of it the orchestrator's work of the day with the owner (the outage, the domain, the findings): logged and gone on, as the owner asked on 2026-12-16
 - **Next:** steps 4 to 7 of section 7 of the service's guide, with the owner's yes. The store holds 8.6 MB, so a dump a day is about 0.26 GB a month of Neon's 5 GB. `release/0.2.0` takes I-71 in at the cut of step 14e; until then `prepare.sh` is piped from `develop`
+
+### 2026-12-18 19:43 — decision D2: the watch's fault on the server joins step 14d (I-79)
+- **Why:** the backups run on production and a restore was tried ([the log of 16.4](../phases/phase-16-service-hosting/16.4.log.md)), but the watch cannot read the services with the server's Podman: it rings falsely and would miss an outage
+- **Options:** fix it first in step 14d and test the alarm after the cut of `0.2.0-dev.6`, correct the script on the server by hand, or a development version for it alone
+- **Choice:** the first: a hand-made change in the server's clone would stand in the way of the next deployment, and a version of its own costs a cut for one script; step 14d has 13 SP · **Decided by:** orchestrator
+- **Open:** whether the watch is paused until then is the owner's
