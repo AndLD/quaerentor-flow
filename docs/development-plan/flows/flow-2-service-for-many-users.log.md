@@ -1213,3 +1213,20 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-18 22:26 — step 14e started
 - **Executor:** session · **Worker:** local_194ce268-6e22-4675-b3f9-4f6ab0f6bdff · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%; cold start. The 5-hour window was at 85%, 5 minutes before its reset: started on the owner's word ("Release now")
 - **Usage before:** 5-hour 85% (resets 2026-12-18T20:30:00Z) · weekly 33% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-18 22:43 — decision D1: the cut of `0.2.0-dev.6`
+- **Why:** the migration note was read in full against the orchestrator's own list (I-71 to I-79, no migration of the database, the watch to turn on again): complete, with no TODO; the code of the branch is that of `develop`; the 20 checks of #235 green at 24f44f5b with no run again
+- **Choice:** the tag `0.2.0-dev.6` (annotated, no `v`) at 24f44f5b; #235 stays open until `0.2.0` · **Decided by:** orchestrator
+- **Seen, left:** the note's last check of the hosting plan needs `-var capacity=e5` too, as section 7 of the service's guide says, or it shows a second server
+
+### 2026-12-18 22:47 — decision D3: production runs `0.2.0-dev.6`
+- **Why:** the owner's word ("Release now"), to look at their findings on the live site
+- **Choice:** deployed from `release/0.2.0` (run 50384507781, done 20:47 UTC); the five services healthy, the pages answer, no error in the logs. `quaerentor-monitor.timer` enabled again: "working again (was: runtime)" closed the false alarm · **Decided by:** owner
+
+### 2026-12-18 22:51 — decision D3: the alarm is tested on production
+- **Choice:** the web container stopped for 36 seconds: the alarm went out at 20:50:36 UTC, 32 seconds after the stop, and "working again" at 20:51:40; nothing named `website`, so the watch asks the new address (the open point of 16.8). A stopped server is still silent ([I-68](../issues/I-68.md)) · **Decided by:** owner
+
+### 2026-12-18 22:53 — step 14e ended: done
+- **Report:** `0.2.0-dev.6` prepared by the worker (783a2781, 0ba1f885, 24f44f5b), cut, deployed and checked. [I-80](../issues/I-80.md) files the rehearsal that fails by chance; it stays in the queue
+- **Usage after:** 5-hour 6% (resets 2026-12-19T01:30:00Z) · weekly 35% (resets 2026-12-20T21:00:00Z) · **Used:** weekly +2% against 0.7%, the orchestrator's turns in it: logged and gone on, as the owner asked on 2026-12-16
+- **Next:** step 15, the owner's acceptance (16.6); they look at the six findings on the live site first

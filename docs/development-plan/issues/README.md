@@ -31,4 +31,5 @@ the `Reported:` line of the issue that holds it.
 | [I-69](./I-69.md) | A task that changes what a user or an owner sees merges without its changelog fragment, and only the cut finds it | Unclassified | C1 | 1 | ⬜ | — |
 | [I-70](./I-70.md) | One failed connection to the store during a deployment takes the whole release back, and the log does not say why | Unclassified | C2 | 1 | ⬜ | — |
 | [I-72](./I-72.md) | Oracle's table of remembered connections fills up, and the website and SSH stop taking new ones | Unclassified | C2 | 1 | 🟡 | — |
+| [I-80](./I-80.md) | The rehearsal of the deployment fails now and then at the watch, which says too late that the service works again | Unclassified | C2 | 1 | ⬜ | — |
 <!-- issue-queue:end -->
