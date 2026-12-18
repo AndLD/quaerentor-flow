@@ -1,6 +1,14 @@
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test'
-import { chooseAtGoogle, createAccount, type Language, signInThroughApi, uniqueEmail } from './support/account'
+import {
+  chooseAtGoogle,
+  createAccount,
+  type Language,
+  signInThroughApi,
+  STUB_AUTHENTICATOR_CODE,
+  uniqueEmail
+} from './support/account'
 import { adminOf, grant } from './support/admin'
+import { TEXTS } from './support/texts'
 
 // The admin area's shell, sign-in and pages of roles and admins (task 13.2, record 0005), against the built API and the stub of Cognito. The spec
 // backend gives a role to an account by its email, as the first super-admin's command does on the server (apps/api/test/e2e/support/backend.mjs)
@@ -19,7 +27,8 @@ const TEXT = {
     take: 'Забрати',
     takeNow: 'зараз',
     noAuthenticator: 'В обліковому записі немає застосунку-автентифікатора',
-    withGoogle: 'Ви увійшли через Google',
+    withoutCode: 'Цей сеанс відкрито без коду',
+    signInAgain: 'Вийти й увійти знову',
     googleAlone: 'Ваш обліковий запис входить лише через Google',
     settings: 'Відкрити налаштування безпеки',
     mark: 'Немає застосунку-автентифікатора: цей адмін',
@@ -40,7 +49,8 @@ const TEXT = {
     take: 'Take',
     takeNow: 'now',
     noAuthenticator: 'Your account has no authenticator app',
-    withGoogle: 'You signed in with Google',
+    withoutCode: 'This session was opened without the code',
+    signInAgain: 'Sign out and sign in again',
     googleAlone: 'Your account signs in with Google alone',
     settings: 'Open the security settings',
     mark: 'No authenticator app: this admin',
@@ -129,8 +139,35 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
 
       await page.goto(`/${language}/admin`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.closed)
-      await expect(page.getByText(text.withGoogle)).toBeVisible()
+      await expect(page.getByText(text.withoutCode)).toBeVisible()
       await expect(page.getByRole('link', { name: text.settings })).toHaveCount(0)
+    })
+
+    test('lets a session opened with the password, before the app was on, sign in again with the code', async ({
+      page
+    }) => {
+      const person = await createAccount(page.request, language, { label: 'without-code' })
+      await signInThroughApi(page, person)
+      const on = await page.request.post('/api/account/authenticator', { data: { password: person.password } })
+      expect(on.ok()).toBe(true)
+      const code = { code: STUB_AUTHENTICATOR_CODE }
+      expect((await page.request.post('/api/account/authenticator/confirm', { data: code })).ok()).toBe(true)
+      await grant(page, person, ['dashboard.view'])
+
+      await page.goto(`/${language}/admin`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.closed)
+      await expect(page.getByText(text.withoutCode)).toBeVisible()
+      await expect(page.getByText('Google')).toHaveCount(0)
+      await page.getByRole('button', { name: text.signInAgain }).click()
+
+      const form = TEXTS[language]
+      await page.getByLabel(form.email, { exact: true }).fill(person.email)
+      await page.getByLabel(form.password, { exact: true }).fill(person.password)
+      await page.getByRole('button', { name: form.signIn }).click()
+      await page.getByLabel(form.security.code).fill(STUB_AUTHENTICATOR_CODE)
+      await page.getByRole('button', { name: form.signIn }).click()
+      await expect(page).toHaveURL(`/${language}/admin`)
+      await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(text.closed)
     })
 
     test('tells a person with Google alone to make a first password, with the way to the security settings', async ({
