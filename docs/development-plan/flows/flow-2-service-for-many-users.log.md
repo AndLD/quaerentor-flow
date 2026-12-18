@@ -1239,3 +1239,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 00:02 — decision D2: the owner's new alarms are I-90 in step 14g and 15.7 in `0.2.2`
 - **Why:** the owner accepted seven alarms and asked to build none twice. Read against `0.2.1` to `0.2.4`: 15.1 (`0.2.2`) has the failing runs, the free tiers, the disk and a new user as events of the app; the specification names the renewal of the certificate; nothing had the deployments, the restart and the end of the domain; and no task before 18.5 (`0.3.0`) sent an event of the service to the alarm chat
 - **Choice:** what the server knows itself is I-90 (3 SP, step 14g: deployments, disk, certificate, domain, restart), and 15.1 no longer measures the disk and the certificate; what the service knows is the new task 15.7 (2 SP, step 3 of flow 6); 18.5 uses its channel · **Decided by:** owner (the alarms), orchestrator (where each is built)
+
+### 2026-12-19 00:05 — decision D2: I-68, the outside check of the site, joins step 14g
+- **Why:** a server that is off sends none of the alarms of I-88 and I-90, and no release held the check
+- **Choice:** 14g has 15 SP, the top of a step's size, so a second worker may finish it; 14h stops for the two secrets of the repository, which the owner sets · **Decided by:** owner, on the orchestrator's proposal
