@@ -48,7 +48,8 @@
     "closed": {
       "title": "The admin area is closed",
       "noAuthenticator": "Your account has no authenticator app. Turn one on in the security settings, then sign in again with your password and its code.",
-      "withGoogle": "You signed in with Google, which does not open the area. Sign out, then sign in with your email, your password and the code of your authenticator app.",
+      "withoutCode": "This session was opened without the code of your authenticator app, so the admin area is closed to it. Sign out, then sign in with your email, your password and the code of the app.",
+      "signInAgain": "Sign out and sign in again",
       "noPassword": "Your account signs in with Google alone, which does not open the area. Make a first password in the security settings, turn on an authenticator app, then sign in with both.",
       "securityLink": "Open the security settings"
     },
