@@ -31,4 +31,10 @@ the `Reported:` line of the issue that holds it.
 | [I-69](./I-69.md) | A task that changes what a user or an owner sees merges without its changelog fragment, and only the cut finds it | Unclassified | C1 | 1 | ⬜ | — |
 | [I-70](./I-70.md) | One failed connection to the store during a deployment takes the whole release back, and the log does not say why | Unclassified | C2 | 1 | ⬜ | — |
 | [I-71](./I-71.md) | The server installs Ubuntu's `age`, which cannot encrypt the backups to the post-quantum key that `age-keygen` makes by default | Unclassified | C2 | 1 | ⬜ | — |
+| [I-73](./I-73.md) | The closed admin area tells a person who signed in with a password that they signed in with Google | Unclassified | C1 | 1 | ⬜ | — |
+| [I-74](./I-74.md) | The permissions in the form of a role are one plain list, with no sections to read or to tick as a whole | Unclassified | C2 | 2 | ⬜ | — |
+| [I-75](./I-75.md) | The admins, the users, the waiting list and the bots of the admin area are cards, where a table is easier to read | Unclassified | C2 | 3 | ⬜ | — |
+| [I-76](./I-76.md) | The header has no user menu: the email, Settings, Security and Sign out are spread over the header and the sidebar, and the language is a row of buttons | Unclassified | C2 | 3 | ⬜ | — |
+| [I-77](./I-77.md) | The forms that change the email and the password are on the Settings page, not on Security | Unclassified | C1 | 1 | ⬜ | — |
+| [I-78](./I-78.md) | The items of the sidebar are centred and have no icons | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->
