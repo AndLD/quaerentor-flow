@@ -1,4 +1,5 @@
 import { fireEvent, screen, within } from '@testing-library/react'
+import { BotIcon, LayoutDashboardIcon } from 'lucide-react'
 import { LanguageSwitch } from '../../src/components/shell/language-switch'
 import { SidebarShell } from '../../src/components/shell/sidebar-shell'
 import { SiteShell } from '../../src/components/shell/site-shell'
@@ -40,9 +41,22 @@ describe('the public site shell', () => {
 
 describe('the sidebar shell', () => {
   const items = [
-    { href: '/app', label: 'Overview' },
-    { href: '/app/other', label: 'Other' }
+    { href: '/app', label: 'Overview', icon: <LayoutDashboardIcon aria-hidden="true" /> },
+    { href: '/app/other', label: 'Other', icon: <BotIcon aria-hidden="true" /> }
   ]
+
+  it('puts an icon before each label, for the eye alone', () => {
+    renderIn(
+      'en',
+      <SidebarShell title="Cabinet" items={items} userBar={null}>
+        page
+      </SidebarShell>
+    )
+
+    const link = screen.getByRole('link', { name: 'Other' })
+    expect(link.firstElementChild).toHaveAttribute('aria-hidden', 'true')
+    expect(link).toHaveClass('justify-start')
+  })
 
   it('marks the page the visitor is on', () => {
     renderIn(

@@ -1,4 +1,5 @@
 import type { Permission } from '@quaerentor/contracts'
+import { BotIcon, LayoutDashboardIcon, SettingsIcon, ShieldCheckIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { JSX, ReactNode } from 'react'
 import { ADMIN_PAGES, type AdminPage, isOpenTo } from '@/lib/admin/pages'
@@ -11,10 +12,10 @@ const AREA_PAGES: Readonly<Record<AreaPath, { texts: 'Cabinet' | 'Admin'; pages:
   [AREA_PATH.Cabinet]: {
     texts: 'Cabinet',
     pages: [
-      { path: '', label: 'overview', permissions: [] },
-      { path: '/bots', label: 'bots', permissions: [] },
-      { path: '/settings', label: 'settings', permissions: [] },
-      { path: '/settings/security', label: 'security', permissions: [] }
+      { path: '', label: 'overview', permissions: [], icon: LayoutDashboardIcon },
+      { path: '/bots', label: 'bots', permissions: [], icon: BotIcon },
+      { path: '/settings', label: 'settings', permissions: [], icon: SettingsIcon },
+      { path: '/settings/security', label: 'security', permissions: [], icon: ShieldCheckIcon }
     ]
   },
   [AREA_PATH.Admin]: { texts: 'Admin', pages: ADMIN_PAGES }
@@ -39,7 +40,11 @@ export function AreaShell({
   return (
     <SidebarShell
       title={t('title')}
-      items={pages.map(({ path, label }) => ({ href: `${area}${path}`, label: t(label) }))}
+      items={pages.map(({ path, label, icon: Icon }) => ({
+        href: `${area}${path}`,
+        label: t(label),
+        icon: <Icon aria-hidden="true" />
+      }))}
       userBar={<UserBar email={email} />}
     >
       {children}

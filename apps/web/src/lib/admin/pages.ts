@@ -1,20 +1,41 @@
 import { PERMISSION, type Permission } from '@quaerentor/contracts'
+import {
+  BotIcon,
+  KeyRoundIcon,
+  LayoutDashboardIcon,
+  type LucideIcon,
+  UserCogIcon,
+  UserPlusIcon,
+  UsersIcon
+} from 'lucide-react'
 
-/** A page of the admin area: its path after `/admin`, the key of its label, and the permissions of which any one opens it (none: every admin). */
+/** A page of the admin area: its path after `/admin`, the key of its label, the permissions of which any one opens it (none: every admin) and its icon. */
 export interface AdminPage {
   readonly path: string
   readonly label: string
   readonly permissions: readonly Permission[]
+  /** Decoration before the label: a screen reader reads the label alone. */
+  readonly icon: LucideIcon
 }
 
 /** The pages of the admin area, in the order of its sidebar: a page is shown to, and opened by, an admin who holds a permission of it only. */
 export const ADMIN_PAGES: readonly AdminPage[] = [
-  { path: '', label: 'overview', permissions: [] },
-  { path: '/roles', label: 'roles', permissions: [PERMISSION.RolesManage, PERMISSION.AdminsManage] },
-  { path: '/admins', label: 'admins', permissions: [PERMISSION.AdminsManage] },
-  { path: '/users', label: 'users', permissions: [PERMISSION.UsersView] },
-  { path: '/signup', label: 'signup', permissions: [PERMISSION.SignupManage, PERMISSION.WaitlistApprove] },
-  { path: '/bots', label: 'bots', permissions: [PERMISSION.BotsView] }
+  { path: '', label: 'overview', permissions: [], icon: LayoutDashboardIcon },
+  {
+    path: '/roles',
+    label: 'roles',
+    permissions: [PERMISSION.RolesManage, PERMISSION.AdminsManage],
+    icon: KeyRoundIcon
+  },
+  { path: '/admins', label: 'admins', permissions: [PERMISSION.AdminsManage], icon: UserCogIcon },
+  { path: '/users', label: 'users', permissions: [PERMISSION.UsersView], icon: UsersIcon },
+  {
+    path: '/signup',
+    label: 'signup',
+    permissions: [PERMISSION.SignupManage, PERMISSION.WaitlistApprove],
+    icon: UserPlusIcon
+  },
+  { path: '/bots', label: 'bots', permissions: [PERMISSION.BotsView], icon: BotIcon }
 ]
 
 /** Whether an admin who holds these permissions may open a page. */
