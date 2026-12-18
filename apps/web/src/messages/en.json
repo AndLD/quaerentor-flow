@@ -232,7 +232,8 @@
       "growth": "Promo and referrals",
       "service": "The service itself",
       "access": "Roles and admins"
-    }
+    },
+    "ownTicked": "Ticked of those you hold: {ticked} of {total}"
   },
   "AdminAdmins": {
     "find": "Find a user",

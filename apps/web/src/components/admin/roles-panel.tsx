@@ -9,7 +9,7 @@ import {
   roleInputSchema
 } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
-import { type JSX, useState } from 'react'
+import { type JSX, useId, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { SubmitButton } from '@/components/account/submit-button'
 import { TextField } from '@/components/account/text-field'
@@ -134,6 +134,10 @@ function SectionField({
   const t = useTranslations('AdminRoles')
   const name = t(`section.${section}`)
   const own = permissions.filter((permission) => held.includes(permission))
+  // Where the admin holds only a part, the box can say "mixed" before and after a press: what they hold of it is told beside it
+  const partId = useId()
+  const part = own.length > 0 && own.length < permissions.length
+  const ownTicked = own.filter((permission) => chosen.includes(permission)).length
   const ticked = permissions.filter((permission) => chosen.includes(permission)).length
   return (
     <div role="group" aria-label={name} className="grid gap-2 border-t pt-3">
@@ -142,11 +146,17 @@ function SectionField({
           label={name}
           checked={ticked === permissions.length ? true : ticked === 0 ? false : 'indeterminate'}
           disabled={own.length === 0}
+          describedBy={part ? partId : undefined}
           onChange={() => {
             // Ticks what the admin may give, and clears it once all of that is ticked
             onChange(own, !own.every((permission) => chosen.includes(permission)))
           }}
         />
+        {part && (
+          <span id={partId} className="sr-only">
+            {t('ownTicked', { ticked: ownTicked, total: own.length })}
+          </span>
+        )}
       </div>
       <div className="grid gap-2 pl-6 sm:grid-cols-2">
         {permissions.map((permission) => (

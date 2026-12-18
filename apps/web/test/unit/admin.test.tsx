@@ -259,7 +259,10 @@ describe('the sections of the form of a role', () => {
     renderIn('en', await RolesPage({ params: params('en') }))
     expect(within(maker()).getByRole('checkbox', { name: 'Promo and referrals' })).toBeDisabled()
 
+    const section = within(maker()).getByRole('checkbox', { name: 'Users and sign-up' })
+    expect(section).toHaveAccessibleDescription('Ticked of those you hold: 0 of 2')
     press('Users and sign-up')
+    expect(section).toHaveAccessibleDescription('Ticked of those you hold: 2 of 2')
     expect([state('users.view'), state('users.limits'), state('users.manage')]).toEqual(['true', 'true', 'false'])
     expect(state('Users and sign-up')).toBe('mixed')
     // With all they hold ticked, a second press clears it, though the section is not fully ticked
