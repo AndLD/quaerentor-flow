@@ -10,7 +10,8 @@ export function CheckField({
   onChange
 }: {
   label: string
-  checked: boolean
+  /** `indeterminate` for a box that stands for several, some of them ticked: a screen reader says "mixed". */
+  checked: boolean | 'indeterminate'
   disabled?: boolean
   onChange: (checked: boolean) => void
 }): JSX.Element {
