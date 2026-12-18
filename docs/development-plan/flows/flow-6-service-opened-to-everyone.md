@@ -38,7 +38,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 1 | tasks | `13.8`, `13.5`, `13.7` | — | — | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
 | 1b | tasks | `16.5` | 1 | the move of production | 3 | 1.8% | Opus 5.5 at high effort | ⬜ |
 | 2 | cut | `0.2.1` | 1b | D3: a final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 3 | tasks | `15.1`, `15.2`, `15.3` | 2 | — | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
+| 3 | tasks | `15.1`, `15.7`, `15.2`, `15.3` | 2 | — | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
 | 3b | tasks | `15.4`, `15.5`, `15.6`, `16.7` | 3 | the owner's confirmations in the clouds, AWS's production access for SES (16.7) | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
 | 4 | cut | `0.2.2` | 3b | D3: a final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 5 | tasks | `14.1`, `14.2`, `14.3`, `14.5`, `14.8` | 4 | the owner's texts of the landing, the social project's and the legal pages (14.1, 14.2, 14.5) | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |

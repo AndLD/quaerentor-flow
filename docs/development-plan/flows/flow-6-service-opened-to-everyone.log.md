@@ -39,3 +39,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-17 01:01 — decision D2: the mode is seamless
 - **Choice:** the settings of flow 2 as they are there now, at the owner's approval of the split of `0.2.0`, which made this flow · **Decided by:** orchestrator (review later)
+
+### 2026-12-19 00:02 — decision D2: 15.7, the service's events in the alarm chat, joins step 3
+- **Why:** the owner's new alarms of 2026-12-19; the reasons are in [flow 2's log](./flow-2-service-for-many-users.log.md)
+- **Choice:** after 15.1, whose events it sends; the step has 11 SP · **Decided by:** owner (the alarms), orchestrator (the place)
