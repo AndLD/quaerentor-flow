@@ -66,7 +66,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 14e | cut | `0.2.0-dev.6` | 14d | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 14f | tasks | `I-84`, `I-86`, `I-85` | 14e | — | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
 | 14g | tasks | `I-80`, `I-88`, `I-90`, `I-68`, `I-81`, `I-82`, `I-83`, `I-89`, `I-87` | 14f | — | 15 | 3.8% | Sonnet 5.5 at high effort | ⬜ |
-| 14h | tasks | `I-92`, `I-91`, `I-93` | 14g | the owner's pick for the outlets of a bot in Russian (I-92), and the plan of Terraform for the emails (I-91) | 7 | 1.8% | Sonnet 5.5 at high effort | ⬜ |
+| 14h | tasks | `I-92`, `I-94`, `I-91`, `I-93` | 14g | the owner's reading of the list of outlets (I-94), and the plan of Terraform for the emails (I-91) | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
 | 14i | cut | `0.2.0-dev.7` | 14h | the owner's two secrets of the outside check (I-68) | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 15 | tasks | `16.6` | 14i | the acceptance | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
 | 16 | cut | `0.2.0` | 15 | D3: the final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
