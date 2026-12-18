@@ -41,18 +41,19 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 3 | tasks | `15.1`, `15.7`, `15.2`, `15.3` | 2 | — | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
 | 3b | tasks | `15.4`, `15.5`, `15.6`, `16.7` | 3 | the owner's confirmations in the clouds, AWS's production access for SES (16.7) | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
 | 4 | cut | `0.2.2` | 3b | D3: a final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 4b | tasks | `21.1` | 4 | the owner's acceptance of record 0013 and the picks among its shorter ways | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
-| 4c | tasks | `21.2`, `21.3`, `21.4` | 4b | the owner's key of Gemini with its cap, and the service's Telegram bot | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
-| 4d | tasks | `21.5`, `21.6`, `21.7` | 4c | — | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
-| 4e | cut | `0.2.3-dev.1` | 4d | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 5 | tasks | `14.1`, `14.2`, `14.3`, `14.5`, `14.8` | 4e | the owner's texts of the landing, the social project's and the legal pages (14.1, 14.2, 14.5) | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
+| 4b | tasks | `21.1` | 4 | the owner's acceptance of record 0013 | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
+| 4c | tasks | `21.2`, `21.3`, `21.4` | 4b | the owner's keys of Gemini, and the service's Telegram bot | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
+| 4d | tasks | `21.9`, `21.5`, `21.7`, `21.8` | 4c | the owner's Tavily key of the service | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
+| 4e | tasks | `21.10`, `21.6` | 4d | — | 8 | 2% | Sonnet 5.5 at high effort | ⬜ |
+| 4f | cut | `0.2.3-dev.1` | 4e | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
+| 5 | tasks | `14.1`, `21.11`, `14.2`, `14.3`, `14.5`, `14.8` | 4f | the owner's texts of the landing, the social project's and the legal pages (14.1, 14.2, 14.5) | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
 | 5b | tasks | `14.4`, `14.7`, `14.12`, `14.13`, `14.9` | 5 | the domain's verification in Search Console (14.13) | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
 | 6 | cut | `0.2.3` | 5b | D3: a final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 7 | tasks | `13.6`, `13.13`, `13.14` | 6 | — | 10 | 2.5% | Sonnet 5.5 at high effort | ⬜ |
 | 7b | tasks | `13.10`, `13.11`, `13.12` | 7 | — | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
-| 7c | tasks | `14.6`, `14.10`, `14.11` | 7b | — | 13 | 3.3% | Sonnet 5.5 at high effort | ⬜ |
+| 7c | tasks | `14.6`, `14.10`, `14.11`, `21.12` | 7b | — | 14 | 3.5% | Sonnet 5.5 at high effort | ⬜ |
 | 8 | cut | `0.2.4` | 7c | D3: a final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.
 
-The steps run as [flow 2 says](./flow-2-service-for-many-users.md#how-the-steps-run-since-step-8d): sessions of about ten points, a hand-over at about 500,000 tokens, Opus for 16.5 alone, and a review by Opus of the changes that touch secrets, sign-in, sessions or permissions (13.11, 14.10, 15.2, 21.2, 21.3).
+The steps run as [flow 2 says](./flow-2-service-for-many-users.md#how-the-steps-run-since-step-8d): sessions of about ten points, a hand-over at about 500,000 tokens, Opus for 16.5 alone, and a review by Opus of the changes that touch secrets, sign-in, sessions or permissions (13.11, 14.10, 15.2, 21.2, 21.3, 21.10).

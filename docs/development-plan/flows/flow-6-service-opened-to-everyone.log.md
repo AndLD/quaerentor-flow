@@ -48,3 +48,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the owner asked for a short first setup with a test run on the service's own keys, in flow 2 or at a better place
 - **Options:** flow 2, before the acceptance of `0.2.0`; or here, after `0.2.2`. Flow 2 holds the core for invited testers, who have their keys, and would grow by 21 SP before its acceptance; the test mode needs the dashboard (13.7, `0.2.1`) and the alarm chat (15.7, `0.2.2`); and the people it is for come when the sign-up opens (`0.2.3`)
 - **Choice:** steps 4b to 4e, cut as `0.2.3-dev.1`, so that the numbers of the later releases stay; 4b stops for the owner's acceptance of record 0013 · **Decided by:** owner (the feature), orchestrator (the place)
+
+### 2026-12-19 00:30 — decision D3: the owner's answers about the first result
+- **Taken:** the result on the page first (21.4, 21.5), the bot from one sentence (21.9), the managed bots of Telegram for every bot and not only the first (21.10), Tavily on the service's key as a task of its own (21.8), the sample posts on the landing page (21.11, step 5), the reminder later (21.12, step 7c)
+- **The keys of Gemini:** the owner chose several free keys, each of a project and an account of its own, where the orchestrator had picked one paid key with a cap. Google's terms against it are in R21; what they say of users in the EEA, Switzerland and the United Kingdom is not answered by more accounts, and stays open for 21.1
+- **No cleaning between test runs:** read in the code: only a real run stores its items, and the deduplication reads the stored ones alone
+- **Choice:** phase 21 has 33 SP; the steps are 4b to 4f, the cut is 4f (it was 4e, and none of them had started). The personal digest waits for the owner's word · **Decided by:** owner
