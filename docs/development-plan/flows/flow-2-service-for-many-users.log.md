@@ -1119,5 +1119,5 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-18 14:17 — decision D2: the server's `age` is fixed before the backups start (step 14b)
 - **Why:** the owner made the key pair (section 7, step 2) and `age` 1.4.0 made a post-quantum one, which Ubuntu's 1.1.1 on the server cannot encrypt to; tried on the owner's machine, the pair encrypts and opens
 - **Options:** `age` 1.4.0 on the server by its sum; an older kind of key, which works today, but `age` warns about it and will refuse it
-- **Choice:** the first, as [I-71](../issues/I-71.md) in a step 14b, which step 15 needs · **Decided by:** owner
+- **Choice:** the first, as [I-71](../issues/archived/I-71.md) in a step 14b, which step 15 needs · **Decided by:** owner
 - **Open:** the bucket's key waits for the owner's yes; steps 3 to 7 of the guide follow 14b
