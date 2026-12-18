@@ -39,8 +39,8 @@ is updated in the change that starts or finishes it.
 | 18 | Support and incidents: users' reports and feature requests, incidents collected by the service with their severity, an admin board, the alarm in Telegram, and Sentry | 18 | C1–C3 | ⬜ Not started |
 | 19 | Environments and domains: a hosted development environment identical to production, a deployment per environment, free domains for both, and development closed to the public | 11 | C1–C3 | ⬜ Not started |
 | 20 | Referral program: partners, their links carrying a promo code, the tracking of clicks, sign-ups and payments, and the partners' rewards | 14 | C2–C3 | ⬜ Not started |
-| 21 | The first result: a new user sees a real post of their bot, on the page and in a private chat of Telegram, before they bring any key or channel, and only then prepares the bot for real work | 49 | C1–C3 | ⬜ Not started |
-|  | **Total of Phases 1–21** | **605** | | |
+| 21 | The first result: a new user sees a real post of their bot, on the page and in a private chat of Telegram, before they bring any key or channel, and only then prepares the bot for real work | 50 | C1–C3 | ⬜ Not started |
+|  | **Total of Phases 1–21** | **606** | | |
 <!-- plan-summary:end -->
 
 <!-- plan-issues:start -->
@@ -67,7 +67,8 @@ dashboard.
 
 The service for many users ([product versions](../product/README.md#versions-of-the-product), the owner's draft of 2026-12-09): `0.2.0`, the
 core, hosted with TLS: accounts, a user's own bots and the first pages of the admin area, for invited testers; then `0.2.1`, production moved from
-`packages/bot` to the service; `0.2.2`, the notifications; `0.2.3`, the public website with the legal pages, which opens the sign-up; `0.2.4`, the rest of
+`packages/bot` to the service; `0.2.2`, the notifications; `0.2.3`, the first result and the easy start for a new user;
+`0.2.4`, the public website with the legal pages, which opens the sign-up; `0.2.5`, the rest of
 the admin area (the owner's split of 2026-12-17); `0.3.0`, payments, support and incidents, and a development environment;
 `0.4.0`, the referral program. Its open questions are the product register's Q9–Q35 and the
 [engineering questions](./cross-cutting/open-questions.md) T1–T17, answered in the design records of phase 9 (and 17.1, 18.1, 19.1, 20.1)
@@ -94,7 +95,7 @@ Before the service for many users takes its first invited testers (`0.2.0`):
 
 Before the owner's channel is published by the service (`0.2.1`): production moves from `packages/bot` with no run missed or doubled (16.5).
 
-Before the sign-up opens to everyone (`0.2.3`): the privacy policy and the terms are published and accepted at the sign-up (14.5), and the emails go out by the service's own sender or Cognito's limit is known to hold (16.7).
+Before the sign-up opens to everyone (`0.2.4`): the privacy policy and the terms are published and accepted at the sign-up (14.5), and the emails go out by the service's own sender or Cognito's limit is known to hold (16.7).
 
 Before the service takes a payment (`0.3.0`): the gateway's record is accepted (17.1), and a payment is tried on the development environment (19.2, 17.3).
 
@@ -135,5 +136,5 @@ Before the service takes a payment (`0.3.0`): the gateway's record is accepted (
 - [Phase 18 — Support and incidents: users' reports and feature requests, incidents collected by the service with their severity, an admin board, the alarm in Telegram, and Sentry (18 SP)](./phases/phase-18-support-and-incidents/README.md)
 - [Phase 19 — Environments and domains: a hosted development environment identical to production, a deployment per environment, free domains for both, and development closed to the public (11 SP)](./phases/phase-19-environments-and-domains/README.md)
 - [Phase 20 — Referral program: partners, their links carrying a promo code, the tracking of clicks, sign-ups and payments, and the partners' rewards (14 SP)](./phases/phase-20-referral-program/README.md)
-- [Phase 21 — The first result: a new user sees a real post of their bot, on the page and in a private chat of Telegram, before they bring any key or channel, and only then prepares the bot for real work (49 SP)](./phases/phase-21-first-result/README.md)
+- [Phase 21 — The first result: a new user sees a real post of their bot, on the page and in a private chat of Telegram, before they bring any key or channel, and only then prepares the bot for real work (50 SP)](./phases/phase-21-first-result/README.md)
 <!-- plan-contents:end -->

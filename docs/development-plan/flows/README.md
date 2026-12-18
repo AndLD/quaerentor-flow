@@ -16,5 +16,5 @@ The table is written from the flow files by `harness plan summary`; edit a flow 
 | [3 — Payments, support and the development environment](./flow-3-payments-support-environments.md) | `0.3.0-dev.1`, `0.3.0-dev.2`, `0.3.0` | seamless | 63 SP | 17.2% | ⬜ |
 | [4 — Referral program](./flow-4-referral-program.md) | `0.4.0` | seamless | 15 SP | 4.2% | ⬜ |
 | [5 — Fixes of the first version](./flow-5-fixes-of-the-first-version.md) | `0.1.1` | seamless | 14 SP | 4% | ✅ |
-| [6 — The service opened to everyone](./flow-6-service-opened-to-everyone.md) | `0.2.1`, `0.2.2`, `0.2.3-dev.1`, `0.2.3`, `0.2.4` | seamless | 140 SP | 38.6% | ⬜ |
+| [6 — The service opened to everyone](./flow-6-service-opened-to-everyone.md) | `0.2.1`, `0.2.2`, `0.2.3-dev.1`, `0.2.3-dev.2`, `0.2.3`, `0.2.4`, `0.2.5` | seamless | 143 SP | 40.4% | ⬜ |
 <!-- flows-index:end -->

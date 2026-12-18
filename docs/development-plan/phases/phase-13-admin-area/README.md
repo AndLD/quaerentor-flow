@@ -5,7 +5,7 @@
 **Status:** 🟡 In progress · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 What the admin bot does for the owner, and more, in the web app for the admins of the service, each allowed by a role. The pages are the
-product specification's answer to Q19 and the permissions its answer to Q20. Where the admin bot of 0.1.0 goes is Q16. Releases: `0.2.0` (13.1 to 13.4, 13.9, 13.15), `0.2.1` (13.5, 13.7, 13.8), `0.2.4` (the rest) ([releases](../../releases.md)).
+product specification's answer to Q19 and the permissions its answer to Q20. Where the admin bot of 0.1.0 goes is Q16. Releases: `0.2.0` (13.1 to 13.4, 13.9, 13.15), `0.2.1` (13.5, 13.7, 13.8), `0.2.5` (the rest) ([releases](../../releases.md)).
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
