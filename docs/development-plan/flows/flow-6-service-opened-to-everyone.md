@@ -51,4 +51,4 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.
 
-The steps run as [flow 2 says](./flow-2-service-for-many-users.md#how-the-steps-run-since-step-8d): sessions of about ten points, a hand-over at about 400,000 tokens, Opus for 16.5 alone, and a review by Opus of the changes that touch secrets, sign-in, sessions or permissions (13.11, 14.10, 15.2).
+The steps run as [flow 2 says](./flow-2-service-for-many-users.md#how-the-steps-run-since-step-8d): sessions of about ten points, a hand-over at about 500,000 tokens, Opus for 16.5 alone, and a review by Opus of the changes that touch secrets, sign-in, sessions or permissions (13.11, 14.10, 15.2).

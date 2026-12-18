@@ -1197,3 +1197,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the owner raised them after the measurement of 21:45: an action past 200,000 tokens costs about 20% more, and a cold start about 0.4% of a week, so fewer and longer workers cost no more
 - **Choice:** no new task past 350,000 tokens (it was 250,000), the hand-over at 400,000 (it was 300,000), for the rest of this flow and for flow 6; it takes the place of the small last task proposed at 21:45 · **Decided by:** owner
 - **Known:** nothing is measured between 300,000 and 400,000 with these workers; the one of step 8d, which went to 474,000, spent 13.5 of its 19.5 cost units past 300,000. Look at the cost of the first worker that comes there
+
+### 2026-12-18 21:55 — decision D2: the limits of context are 400,000 and 500,000 tokens
+- **Why:** the owner wants fewer hand-overs: each needs their click on a card, and loses what a worker has learned
+- **Options:** 350,000 and 400,000 as at 21:47, the orchestrator's pick, or 400,000 and 500,000. Estimated from the two workers of step 14d: a hand-over at 400,000 costs 0 to 20% more for the same work than at the best point (about 210,000 to 365,000), one at 500,000 6 to 35% more
+- **Choice:** no new task past 400,000 tokens, the hand-over at 500,000, for the rest of this flow and for flow 6 · **Decided by:** owner
+- **Known:** the estimate is a projection, since neither worker passed 275,000; measure the first that does
