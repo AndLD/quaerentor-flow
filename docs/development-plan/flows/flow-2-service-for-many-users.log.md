@@ -1073,3 +1073,36 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-17 23:54 — decision D2: the server's part of 16.4 after the cut
 - **Own pick:** section 7 runs on the server after the deployment of `0.2.0-dev.5`, which carries the scripts it installs; its Terraform apply, the backup key and the alarm's token and chat are the owner's to confirm and give, and its restore on Oracle's real store is the first thing tried · **Worker's recommendation:** run the restore first; agreed · **Decided by:** orchestrator (review later)
+
+### 2026-12-18 02:39 — step 14 started
+- **Executor:** session, started by the owner from the orchestrator's card (a background event had begun the turn) · **Worker:** local_8b81b8c2-56fd-40c2-8f38-bd55f05fe236 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort, the orchestrator's effort inherited · **Permissions:** auto · **Estimate:** 1 SP, 0.7%; cold start; a fresh worker
+- **Usage before:** 5-hour 13% (resets 2026-12-18T02:10:00Z) · weekly 15% (resets 2026-12-20T21:00:00Z), as last read on 2026-12-17 after step 13c; the sample was written at 02:46, after the start
+
+### 2026-12-18 02:53 — decision D3: the deployment of `0.2.0-dev.5`
+- **Choice:** deployed to production from `release/0.2.0` by hand once the version is tagged with green checks and a complete migration note; for this version only. The first super-admin follows it, once the owner names the account · **Decided by:** owner ("Deploy once tagged")
+
+### 2026-12-18 03:20 — step 14 ended: done
+- **Report:** `release/0.2.0` took `develop` in at 811a419e with no conflict; the version `0.2.0-dev.5` and its migration note at 455f3085; #235 updated and left open, its 20 checks green. The worker wrote the eight changelog fragments that 13.1 to 13.4, 13.9, 13.15, 16.4 and I-65 had left out
+- **Usage after:** 5-hour 31% (resets 2026-12-18T02:10:00Z) · weekly 17% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +18%, weekly +2% against 0.7%, over twice the estimate (the orchestrator's own use since step 13c is in it): logged and gone on, as the owner asked on 2026-12-16
+
+### 2026-12-18 03:20 — decision D1: the cut of `0.2.0-dev.5`
+- **Why:** the migration note was read in full against the eight fragments and the three database migrations, which only add; no TODO in it; the 20 checks of #235 green at 455f3085
+- **Choice:** the tag `0.2.0-dev.5` (annotated, no `v`) at 455f3085; #235 stays open until `0.2.0` · **Decided by:** orchestrator
+
+### 2026-12-18 03:20 — decision D0: Docker Desktop started again by hand
+- **Why:** after a quit its engine process stays without an engine, and opening the app does nothing; a second quit and a new start bring it back. It held the worker's tests for some minutes and failed the first push of the tag at the pre-push gate, which was run again and not skipped · **Decided by:** orchestrator
+
+### 2026-12-18 03:23 — decision D2: the changelog fragments that the tasks left out
+- **Own pick (the recommendations were already seen in the app's note):** an issue of the queue, not in this flow: the cut caught it, and a check stops it from coming back · **Worker's recommendation:** the same; agreed · **Decided by:** orchestrator (review later)
+- **Filed:** [I-69](../issues/I-69.md)
+
+### 2026-12-18 03:22 — decision D0: the deployment of `0.2.0-dev.5` started
+- **Why:** the tag is on the host at 455f3085; `gh workflow run deploy.yml --ref release/0.2.0` under the owner's approval of 02:53, run 50200530963 · **Decided by:** orchestrator
+
+### 2026-12-18 03:32 — decision D0: the deployment of `0.2.0-dev.5` failed once and was tried again
+- **Why:** the migrations were applied and the API was healthy, then the command `start-waiting-list` failed on its first query with no reason, and the server went back to `0.2.0-dev.4` by itself, the site up. The query is the same as in `0.2.0-dev.4`, whose command succeeded on the same store 50 seconds later: most likely one failed connection, not proven. The failed job was run once more under the owner's approval of 02:53; a second failure stops for a fix · **Decided by:** orchestrator
+- **Filed:** [I-70](../issues/I-70.md)
+
+### 2026-12-18 03:34 — decision D0: production runs `0.2.0-dev.5`
+- **Why:** the second try of run 50200530963 ended green; `/api/ready` answers, the endpoints of the admin area answer `unauthenticated` without a session, and the sign-in page shows "Continue with Google". Not checked: a whole sign-in with Google and the admin area from inside, which need the owner's account
+- **Left for the owner:** the email of the account for `first-super-admin`; then section 7 of the guide of the service (the backups and the watch), and the acceptance of step 15
