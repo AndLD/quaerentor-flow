@@ -302,7 +302,11 @@ describe('the sections of the form of a role', () => {
     renderIn(locale, await RolesPage({ params: params(locale) }))
     const card = screen.getByRole('heading', { name: 'support' }).closest('section') as HTMLElement
 
-    expect(within(card).getAllByRole('term').map((term) => term.textContent)).toEqual([users])
+    expect(
+      within(card)
+        .getAllByRole('term')
+        .map((term) => term.textContent)
+    ).toEqual([users])
     expect(within(card).getByRole('definition')).toHaveTextContent('users.view')
     expect(card).not.toHaveTextContent(others)
   })
