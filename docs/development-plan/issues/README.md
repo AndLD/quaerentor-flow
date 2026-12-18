@@ -30,4 +30,5 @@ the `Reported:` line of the issue that holds it.
 | [I-68](./I-68.md) | A server that is off cannot raise its own alarm: an outside check of the site's address | Unclassified | C1 | 1 | ⬜ | — |
 | [I-69](./I-69.md) | A task that changes what a user or an owner sees merges without its changelog fragment, and only the cut finds it | Unclassified | C1 | 1 | ⬜ | — |
 | [I-70](./I-70.md) | One failed connection to the store during a deployment takes the whole release back, and the log does not say why | Unclassified | C2 | 1 | ⬜ | — |
+| [I-71](./I-71.md) | The server installs Ubuntu's `age`, which cannot encrypt the backups to the post-quantum key that `age-keygen` makes by default | Unclassified | C2 | 1 | ⬜ | — |
 <!-- issue-queue:end -->

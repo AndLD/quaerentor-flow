@@ -1115,3 +1115,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the owner asked whether Neon's own restore is enough; it goes back 6 hours on the Free plan and stays inside Neon, so the daily copies at Oracle stay. The plan they approved said 8 to add, 0 to change, 0 to destroy; the apply did that, a second plan finds no change, the bucket is private with its two rules on, and the site answers
 - **Found:** the plan of the guide also asked for an Ampere server, because `production.tfvars` still has `capacity = "e5-and-ampere"`; it was planned with `-var capacity=e5`, and the guide says so now. A dump a day counts against Neon's 5 GB of downloads a month: the size of the database, not measured yet, is looked at before the timer is set · **Decided by:** owner
 - **Left for the owner:** the pair of `age`, the bucket's key, the bot's token and the alarm chat (steps 2 and 3); then steps 4 to 7
+
+### 2026-12-18 14:17 — decision D2: the server's `age` is fixed before the backups start (step 14b)
+- **Why:** the owner made the key pair (section 7, step 2) and `age` 1.4.0 made a post-quantum one, which Ubuntu's 1.1.1 on the server cannot encrypt to; tried on the owner's machine, the pair encrypts and opens
+- **Options:** `age` 1.4.0 on the server by its sum; an older kind of key, which works today, but `age` warns about it and will refuse it
+- **Choice:** the first, as [I-71](../issues/I-71.md) in a step 14b, which step 15 needs · **Decided by:** owner
+- **Open:** the bucket's key waits for the owner's yes; steps 3 to 7 of the guide follow 14b
