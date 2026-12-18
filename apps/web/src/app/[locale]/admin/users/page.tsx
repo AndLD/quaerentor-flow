@@ -22,7 +22,7 @@ export default async function UsersPage({ params }: { params: Promise<{ locale: 
   await requireAdminPage(locale, adminPageAt('/users'))
   const first = await readUsers()
   return (
-    <div className="mx-auto grid max-w-3xl gap-6">
+    <div className="mx-auto grid max-w-5xl gap-6">
       <UsersTitle />
       <UsersPanel first={first} />
     </div>

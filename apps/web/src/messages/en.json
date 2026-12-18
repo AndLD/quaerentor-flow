@@ -133,7 +133,19 @@
     "limitError": "Enter a whole number from 0 to 1,000,000, or leave it empty.",
     "saveLimits": "Save the limits",
     "saving": "Saving…",
-    "limitsSaved": "The limits are saved."
+    "limitsSaved": "The limits are saved.",
+    "table": "Users",
+    "yes": "Yes",
+    "no": "No",
+    "columns": {
+      "email": "Email",
+      "name": "Name",
+      "access": "Access",
+      "plan": "Plan",
+      "registered": "Signed up",
+      "admin": "Admin",
+      "actions": "Actions"
+    }
   },
   "AdminBots": {
     "search": "Search",
@@ -146,7 +158,6 @@
     "back": "All bots",
     "open": "Open",
     "openBot": "Open {name}",
-    "created": "Made {date}",
     "state": {
       "active": "Active",
       "paused": "Paused"
@@ -204,6 +215,14 @@
       "askAgain": "Ask again",
       "gone": "The run is cleared.",
       "toBot": "Back to the bot"
+    },
+    "table": "Bots",
+    "columns": {
+      "name": "Bot",
+      "owner": "Owner",
+      "state": "State",
+      "created": "Made",
+      "actions": "Actions"
     }
   },
   "AdminRoles": {
@@ -252,7 +271,15 @@
     "giveNow": "Give the role",
     "giveNote": "To open the admin area, this person needs a password and an authenticator app: a sign-in with Google alone does not open it.",
     "noAuthenticator": "No authenticator app: this admin cannot open the admin area yet.",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "table": "Admins",
+    "authenticatorOn": "On",
+    "columns": {
+      "email": "Email",
+      "name": "Name",
+      "authenticator": "Authenticator app",
+      "roles": "Roles"
+    }
   },
   "NotFound": {
     "title": "Page not found",
@@ -1326,7 +1353,6 @@
     "waitingLead": "The longest-waiting first. An approval lets the person in, past the cap too.",
     "nobody": "No one is waiting.",
     "firstOf": "The first {shown} of {total} people who wait.",
-    "since": "waiting since {date}",
     "approve": "Approve",
     "approveFor": "Approve {name}",
     "remove": "Remove",
@@ -1335,6 +1361,12 @@
     "cancel": "Cancel",
     "confirmRemove": "Remove {name} from the waiting list at their request? Their record in the service is deleted.",
     "removeNow": "Remove {name}",
-    "removeNote": "Remove a person only when they ask: their account at the identity provider stays, so signing in again makes a new account, which waits or opens by the switches of that day."
+    "removeNote": "Remove a person only when they ask: their account at the identity provider stays, so signing in again makes a new account, which waits or opens by the switches of that day.",
+    "columns": {
+      "email": "Email",
+      "name": "Name",
+      "since": "Waiting since",
+      "actions": "Actions"
+    }
   }
 }

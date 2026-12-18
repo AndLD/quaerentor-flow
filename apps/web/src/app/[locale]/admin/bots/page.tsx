@@ -22,7 +22,7 @@ export default async function BotsPage({ params }: { params: Promise<{ locale: s
   await requireAdminPage(locale, adminPageAt('/bots'))
   const first = await readBots()
   return (
-    <div className="mx-auto grid max-w-3xl gap-6">
+    <div className="mx-auto grid max-w-5xl gap-6">
       <BotsTitle />
       <BotsPanel first={first} />
     </div>

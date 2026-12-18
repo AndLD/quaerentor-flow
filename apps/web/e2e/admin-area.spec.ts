@@ -9,6 +9,7 @@ import {
 } from './support/account'
 import { adminOf, grant } from './support/admin'
 import { TEXTS } from './support/texts'
+import { expectTable } from './support/table'
 
 // The admin area's shell, sign-in and pages of roles and admins (task 13.2, record 0005), against the built API and the stub of Cognito. The spec
 // backend gives a role to an account by its email, as the first super-admin's command does on the server (apps/api/test/e2e/support/backend.mjs)
@@ -19,6 +20,8 @@ const TEXT = {
     closed: 'Адмін-панель закрита',
     notFound: 'Сторінку не знайдено',
     roles: 'Ролі',
+    table: 'Адміністратори',
+    columns: ['Пошта', 'Ім’я', 'Застосунок для кодів', 'Ролі'],
     section: 'Ролі та адміністратори',
     overview: 'Спостереження',
     name: 'Назва',
@@ -44,6 +47,8 @@ const TEXT = {
     closed: 'The admin area is closed',
     notFound: 'Page not found',
     roles: 'Roles',
+    table: 'Admins',
+    columns: ['Email', 'Name', 'Authenticator app', 'Roles'],
     section: 'Roles and admins',
     overview: 'Monitoring',
     name: 'Name',
@@ -213,12 +218,13 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
 
       await page.goto(`/${language}/admin/admins`)
       const card = (email: string): Locator =>
-        page.getByRole('heading', { name: email }).locator('xpath=ancestor::section[1]')
+        page.getByRole('row').filter({ has: page.getByRole('rowheader', { name: email }) })
       await expect(card(bare.email).getByText(text.mark)).toBeVisible()
       await expect(card(bare.email).getByText(new RegExp(text.needs))).toBeVisible()
       // Every admin of the shared store is listed: the others who passed the code carry no mark
       const marked = await page.getByText(text.mark).count()
-      const listed = await page.getByRole('heading', { level: 2 }).count()
+      const listed = await page.getByRole('rowheader').count()
+      await expectTable(page, text.table, text.columns)
       expect(marked).toBeLessThan(listed)
     })
 
@@ -255,7 +261,8 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.getByLabel(text.email).fill(user.email)
       await page.getByRole('button', { name: text.find }).click()
       // Every admin of the shared store is listed: the found user's own card is the one to act in
-      const card = page.getByRole('heading', { name: user.email }).locator('xpath=ancestor::section[1]')
+      const card = page.getByRole('row').filter({ has: page.getByRole('rowheader', { name: user.email }) })
+      await expectTable(page, text.table, text.columns)
       await card.getByLabel(text.giveLabel).selectOption({ label: role })
       await card.getByRole('button', { name: text.give }).click()
       await expect(card.getByRole('listitem').filter({ hasText: role })).toBeVisible()
@@ -270,7 +277,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         .first()
         .click()
       await page.getByRole('button', { name: new RegExp(text.takeNow) }).click()
-      await expect(page.getByRole('heading', { name: user.email })).toBeVisible()
+      await expect(page.getByRole('rowheader', { name: user.email })).toBeVisible()
 
       // Taken: the next request is refused, and what the other role gives stays
       await other.goto(`/${language}/admin`)

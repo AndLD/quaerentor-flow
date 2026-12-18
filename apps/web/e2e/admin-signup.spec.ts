@@ -1,6 +1,7 @@
 import { type Browser, expect, type Page, test } from '@playwright/test'
 import { type Account, type Language, signedInAccount } from './support/account'
 import { adminOf } from './support/admin'
+import { expectTable } from './support/table'
 
 // The sign-up in the admin area (task 13.9): the waiting list with an approval and a removal, and the switches. The specs share one API, so a
 // spec leaves the switches as it found them: it only turns the cap on at a number no spec reaches, and off again. Opening or closing the
@@ -9,6 +10,8 @@ import { adminOf } from './support/admin'
 const ADMIN_URL = 'http://127.0.0.1:3105'
 const TEXT = {
   uk: {
+    table: 'Список очікування',
+    columns: ['Пошта', 'Ім’я', 'Чекає з', 'Дії'],
     approve: 'Схвалити',
     remove: 'Видалити',
     cancel: 'Скасувати',
@@ -21,6 +24,8 @@ const TEXT = {
     notFound: 'Сторінку не знайдено'
   },
   en: {
+    table: 'The waiting list',
+    columns: ['Email', 'Name', 'Waiting since', 'Actions'],
     approve: 'Approve',
     remove: 'Remove',
     cancel: 'Cancel',
@@ -60,7 +65,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       // An approver has neither the switches nor the removal
       await expect(page.getByRole('button', { name: text.save })).toHaveCount(0)
       await expect(page.getByRole('button', { name: new RegExp(`^${text.remove}`) })).toHaveCount(0)
-      expect(await fitsTheScreen(page)).toBe(true)
+      await expectTable(page, text.table, text.columns)
 
       await page.getByRole('button', { name: `${text.approve} ${account.email}` }).click()
       await expect(page.getByText(account.email)).toHaveCount(0)

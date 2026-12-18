@@ -22,7 +22,7 @@ export default async function AdminsPage({ params }: { params: Promise<{ locale:
   await requireAdminPage(locale, adminPageAt('/admins'))
   const [admins, roles] = await Promise.all([readAdmins(), readRoles()])
   return (
-    <div className="mx-auto grid max-w-3xl gap-6">
+    <div className="mx-auto grid max-w-5xl gap-6">
       <AdminsTitle />
       <AdminsPanel admins={admins} roles={roles} />
     </div>

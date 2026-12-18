@@ -338,7 +338,7 @@ describe('the admins page', () => {
     press('Find')
     await screen.findByText('Holds no role.')
     press('Give the role')
-    expect(await screen.findByRole('heading', { name: 'bob@example.com' })).toBeInTheDocument()
+    expect(await screen.findByRole('rowheader', { name: 'bob@example.com' })).toBeInTheDocument()
     expect(asked.map(({ method }) => method)).toEqual(['POST', 'PUT'])
 
     fireEvent.click(screen.getByRole('button', { name: 'Take the role super-admin' }))
@@ -346,7 +346,7 @@ describe('the admins page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Take the role super-admin' }))
     fireEvent.click(screen.getByRole('button', { name: 'Take super-admin now' }))
     await waitFor(() => {
-      expect(screen.queryByRole('heading', { name: 'bob@example.com' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('rowheader', { name: 'bob@example.com' })).not.toBeInTheDocument()
     })
   })
 
@@ -394,7 +394,7 @@ describe('the admins page', () => {
     renderIn('en', await AdminsPage({ params: params('en') }))
     const marks = screen.getAllByRole('note').filter((note) => /No authenticator app/.test(note.textContent))
     expect(marks).toHaveLength(1)
-    expect(marks[0]?.closest('section')).toHaveTextContent('bob@example.com')
+    expect(marks[0]?.closest('tr')).toHaveTextContent('bob@example.com')
     expect(screen.getAllByText(/needs a password and an authenticator app/).length).toBeGreaterThan(0)
   })
 
@@ -417,7 +417,7 @@ describe('the admins page', () => {
       'POST /api/admin/admins/search': () => json(joined)
     })
     renderIn('en', await AdminsPage({ params: params('en') }))
-    expect(screen.getByRole('heading', { name: user })).toBeInTheDocument()
+    expect(screen.getByRole('rowheader', { name: user })).toBeInTheDocument()
     expect(screen.getByText('Ann Nameless')).toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText('Give a role'), { target: { value: SUPPORT } })
@@ -426,11 +426,14 @@ describe('the admins page', () => {
 
     type('Email', 'zed@example.com')
     press('Find')
-    expect(await screen.findByRole('heading', { name: 'zed@example.com' })).toBeInTheDocument()
-    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
-      'Find a user',
-      user,
-      'zed@example.com'
+    expect(await screen.findByRole('rowheader', { name: 'zed@example.com' })).toBeInTheDocument()
+    expect(screen.getAllByRole('rowheader').map((header) => header.textContent)).toEqual([user, 'zed@example.com'])
+    expect(screen.getByRole('table', { name: 'Admins' })).toBeInTheDocument()
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+      'Email',
+      'Name',
+      'Authenticator app',
+      'Roles'
     ])
   })
 
