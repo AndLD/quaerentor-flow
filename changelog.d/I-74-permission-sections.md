@@ -1,0 +1,1 @@
+Changed: the form of a role groups the permissions by sections, each with a checkbox of its own that ticks or clears what the admin holds of it, and the card of a role lists its permissions by the same sections.

@@ -49,6 +49,73 @@ export type Permission = (typeof PERMISSION)[keyof typeof PERMISSION]
 /** Every permission of the catalog, in its order. */
 export const PERMISSIONS: readonly Permission[] = Object.values(PERMISSION)
 
+/** The sections the permissions are grouped by in the form of a role, in the order the form shows them. */
+export const PERMISSION_SECTION = {
+  Monitoring: 'monitoring',
+  Users: 'users',
+  Bots: 'bots',
+  Sources: 'sources',
+  Communication: 'communication',
+  Growth: 'growth',
+  Service: 'service',
+  Access: 'access'
+} as const
+
+export type PermissionSection = (typeof PERMISSION_SECTION)[keyof typeof PERMISSION_SECTION]
+
+/**
+ * The section of every permission: one each, and a permission without one does not compile. A section is a way to read and to tick the
+ * permissions only: a role stores its permissions, so one added to a section later is given to no existing role.
+ */
+export const SECTION_OF_PERMISSION: Readonly<Record<Permission, PermissionSection>> = {
+  [PERMISSION.DashboardView]: PERMISSION_SECTION.Monitoring,
+  [PERMISSION.AnalyticsView]: PERMISSION_SECTION.Monitoring,
+  [PERMISSION.AuditView]: PERMISSION_SECTION.Monitoring,
+  [PERMISSION.UsersView]: PERMISSION_SECTION.Users,
+  [PERMISSION.UsersManage]: PERMISSION_SECTION.Users,
+  [PERMISSION.UsersSecurity]: PERMISSION_SECTION.Users,
+  [PERMISSION.UsersLimits]: PERMISSION_SECTION.Users,
+  [PERMISSION.UsersDeletion]: PERMISSION_SECTION.Users,
+  [PERMISSION.SignupManage]: PERMISSION_SECTION.Users,
+  [PERMISSION.WaitlistApprove]: PERMISSION_SECTION.Users,
+  [PERMISSION.BotsView]: PERMISSION_SECTION.Bots,
+  [PERMISSION.BotsManage]: PERMISSION_SECTION.Bots,
+  [PERMISSION.RunsView]: PERMISSION_SECTION.Bots,
+  [PERMISSION.RunsManage]: PERMISSION_SECTION.Bots,
+  [PERMISSION.PostsView]: PERMISSION_SECTION.Bots,
+  [PERMISSION.PostsTakedown]: PERMISSION_SECTION.Bots,
+  [PERMISSION.PostsResend]: PERMISSION_SECTION.Bots,
+  [PERMISSION.LibraryManage]: PERMISSION_SECTION.Sources,
+  [PERMISSION.LibraryReview]: PERMISSION_SECTION.Sources,
+  [PERMISSION.OutletsManage]: PERMISSION_SECTION.Sources,
+  [PERMISSION.RequestsView]: PERMISSION_SECTION.Sources,
+  [PERMISSION.RequestsBlock]: PERMISSION_SECTION.Sources,
+  [PERMISSION.ContentManage]: PERMISSION_SECTION.Communication,
+  [PERMISSION.LegalManage]: PERMISSION_SECTION.Communication,
+  [PERMISSION.NoticesSend]: PERMISSION_SECTION.Communication,
+  [PERMISSION.EmailsView]: PERMISSION_SECTION.Communication,
+  [PERMISSION.SupportView]: PERMISSION_SECTION.Communication,
+  [PERMISSION.SupportManage]: PERMISSION_SECTION.Communication,
+  [PERMISSION.PromoManage]: PERMISSION_SECTION.Growth,
+  [PERMISSION.ReferralsManage]: PERMISSION_SECTION.Growth,
+  [PERMISSION.DefaultsManage]: PERMISSION_SECTION.Service,
+  [PERMISSION.PlansManage]: PERMISSION_SECTION.Service,
+  [PERMISSION.QueuesManage]: PERMISSION_SECTION.Service,
+  [PERMISSION.RunnersManage]: PERMISSION_SECTION.Service,
+  [PERMISSION.MaintenanceManage]: PERMISSION_SECTION.Service,
+  [PERMISSION.RolesManage]: PERMISSION_SECTION.Access,
+  [PERMISSION.AdminsManage]: PERMISSION_SECTION.Access
+}
+
+/** Every section with its permissions, in the order of the catalog. */
+export const PERMISSION_SECTIONS: readonly {
+  readonly section: PermissionSection
+  readonly permissions: readonly Permission[]
+}[] = Object.values(PERMISSION_SECTION).map((section) => ({
+  section,
+  permissions: PERMISSIONS.filter((permission) => SECTION_OF_PERMISSION[permission] === section)
+}))
+
 /** The longest name of a role. */
 export const LONGEST_ROLE_NAME = 60
 

@@ -1,8 +1,15 @@
 'use client'
 
-import { PERMISSIONS, type Permission, type Role, roleInputSchema } from '@quaerentor/contracts'
+import {
+  PERMISSION_SECTIONS,
+  PERMISSIONS,
+  type Permission,
+  type PermissionSection,
+  type Role,
+  roleInputSchema
+} from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
-import { type JSX, useState } from 'react'
+import { type JSX, useId, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { SubmitButton } from '@/components/account/submit-button'
 import { TextField } from '@/components/account/text-field'
@@ -11,6 +18,7 @@ import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { cn } from '@/lib/utils'
 import { z } from 'zod'
 
 interface RolesPanelProps {
@@ -51,9 +59,7 @@ export function RolesPanel({ roles: read, held, canManage }: RolesPanelProps): J
                 />
               ) : (
                 <>
-                  <p className="text-sm break-words text-muted-foreground">
-                    {role.permissions.length === 0 ? t('noPermissions') : role.permissions.join(', ')}
-                  </p>
+                  <RolePermissions permissions={role.permissions} />
                   {role.builtIn && <p className="text-sm">{t('builtIn')}</p>}
                   {canManage && !role.builtIn && (
                     <div className="flex flex-wrap gap-2">
@@ -88,6 +94,91 @@ export function RolesPanel({ roles: read, held, canManage }: RolesPanelProps): J
   )
 }
 
+/** What a role gives, by the sections of the form; a section it gives nothing of is not listed. */
+function RolePermissions({ permissions }: { permissions: readonly Permission[] }): JSX.Element {
+  const t = useTranslations('AdminRoles')
+  if (permissions.length === 0) return <p className="text-sm text-muted-foreground">{t('noPermissions')}</p>
+  const given = PERMISSION_SECTIONS.map((each) => ({
+    section: each.section,
+    permissions: each.permissions.filter((permission) => permissions.includes(permission))
+  })).filter((each) => each.permissions.length > 0)
+  return (
+    <dl className="grid gap-2 text-sm">
+      {given.map((each) => (
+        <div key={each.section}>
+          <dt className="font-medium">{t(`section.${each.section}`)}</dt>
+          <dd className="break-words text-muted-foreground">{each.permissions.join(', ')}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+/**
+ * One section of the form: its own box over the boxes of its permissions. The box of the section is ticked when all of them are and in
+ * between when some are, and it ticks or clears only those the admin holds: the others stay as they are.
+ */
+function SectionField({
+  section,
+  permissions,
+  held,
+  chosen,
+  onChange
+}: {
+  section: PermissionSection
+  permissions: readonly Permission[]
+  held: readonly Permission[]
+  chosen: readonly Permission[]
+  onChange: (permissions: readonly Permission[], on: boolean) => void
+}): JSX.Element {
+  const t = useTranslations('AdminRoles')
+  const name = t(`section.${section}`)
+  const own = permissions.filter((permission) => held.includes(permission))
+  // Where the admin holds only a part, the box can say "mixed" before and after a press: what they hold of it is told beside it
+  const partId = useId()
+  const part = own.length > 0 && own.length < permissions.length
+  const ownTicked = own.filter((permission) => chosen.includes(permission)).length
+  const ticked = permissions.filter((permission) => chosen.includes(permission)).length
+  return (
+    <div role="group" aria-label={name} className="grid gap-2 border-t pt-3">
+      <div className={cn('font-medium', own.length === 0 && NOT_HELD)}>
+        <CheckField
+          label={name}
+          checked={ticked === permissions.length ? true : ticked === 0 ? false : 'indeterminate'}
+          disabled={own.length === 0}
+          describedBy={part ? partId : undefined}
+          onChange={() => {
+            // Ticks what the admin may give, and clears it once all of that is ticked
+            onChange(own, !own.every((permission) => chosen.includes(permission)))
+          }}
+        />
+        {part && (
+          <span id={partId} className="sr-only">
+            {t('ownTicked', { ticked: ownTicked, total: own.length })}
+          </span>
+        )}
+      </div>
+      <div className="grid gap-2 pl-6 sm:grid-cols-2">
+        {permissions.map((permission) => (
+          <div key={permission} className={held.includes(permission) ? undefined : NOT_HELD}>
+            <CheckField
+              label={permission}
+              checked={chosen.includes(permission)}
+              disabled={!held.includes(permission) && !chosen.includes(permission)}
+              onChange={(on) => {
+                onChange([permission], on)
+              }}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** A permission the admin does not hold is dimmed once: its disabled box would else be dimmed twice, and be lost on a dark page. */
+const NOT_HELD = 'opacity-60 [&_button:disabled]:opacity-100'
+
 /** The form of a role: its name and the permissions of the catalog; those the admin does not hold are shown and cannot be ticked. */
 function RoleForm({
   role,
@@ -104,6 +195,13 @@ function RoleForm({
   const [api] = useState(() => createApiClient())
   const [name, setName] = useState(role?.name ?? '')
   const [chosen, setChosen] = useState<readonly Permission[]>(role?.permissions ?? [])
+
+  const tick = (permissions: readonly Permission[], on: boolean): void => {
+    setChosen((current) => {
+      const others = current.filter((permission) => !permissions.includes(permission))
+      return on ? [...others, ...permissions] : others
+    })
+  }
 
   const form = useApiForm({
     schema: roleInputSchema,
@@ -141,22 +239,16 @@ function RoleForm({
       />
       <fieldset className="grid gap-2">
         <legend className="mb-1 text-sm font-medium">{t('permissions')}</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {PERMISSIONS.map((permission) => (
-            <div key={permission} className={held.includes(permission) ? undefined : 'opacity-50'}>
-              <CheckField
-                label={permission}
-                checked={chosen.includes(permission)}
-                disabled={!held.includes(permission) && !chosen.includes(permission)}
-                onChange={(on) => {
-                  setChosen((current) =>
-                    on ? [...current, permission] : current.filter((each) => each !== permission)
-                  )
-                }}
-              />
-            </div>
-          ))}
-        </div>
+        {PERMISSION_SECTIONS.map((each) => (
+          <SectionField
+            key={each.section}
+            section={each.section}
+            permissions={each.permissions}
+            held={held}
+            chosen={chosen}
+            onChange={tick}
+          />
+        ))}
       </fieldset>
       <div className="flex flex-wrap gap-2">
         <SubmitButton pending={form.pending} label={t(role === null ? 'create' : 'save')} pendingLabel={t('saving')} />

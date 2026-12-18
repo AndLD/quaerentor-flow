@@ -19,6 +19,8 @@ const TEXT = {
     closed: 'Адмін-панель закрита',
     notFound: 'Сторінку не знайдено',
     roles: 'Ролі',
+    section: 'Ролі та адміністратори',
+    overview: 'Спостереження',
     name: 'Назва',
     make: 'Створити роль',
     email: 'Пошта',
@@ -42,6 +44,8 @@ const TEXT = {
     closed: 'The admin area is closed',
     notFound: 'Page not found',
     roles: 'Roles',
+    section: 'Roles and admins',
+    overview: 'Monitoring',
     name: 'Name',
     make: 'Make the role',
     email: 'Email',
@@ -231,9 +235,21 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.goto(`/${language}/admin/roles`)
       const role = `keepers ${language} ${String(Date.now())}`
       await page.getByLabel(text.name, { exact: true }).last().fill(role)
-      await page.getByLabel('roles.manage').last().check()
+      // One section, ticked from the keyboard, and one permission more
+      const section = page.getByRole('checkbox', { name: text.section })
+      await section.focus()
+      await page.keyboard.press('Space')
+      await expect(page.getByRole('checkbox', { name: 'roles.manage' }).last()).toBeChecked()
+      await expect(page.getByRole('checkbox', { name: 'admins.manage' }).last()).toBeChecked()
+      await expect(section).toBeChecked()
+      await page.getByRole('checkbox', { name: 'dashboard.view' }).last().check()
+      await expect(page.getByRole('checkbox', { name: text.overview })).toHaveAttribute('aria-checked', 'mixed')
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
       await page.getByRole('button', { name: text.make }).click()
       await expect(page.getByRole('heading', { name: role })).toBeVisible()
+      // The card of the role lists what it gives by the same sections
+      const made = page.getByRole('region', { name: role })
+      await expect(made.getByRole('term')).toHaveText([text.overview, text.section])
 
       await page.goto(`/${language}/admin/admins`)
       await page.getByLabel(text.email).fill(user.email)
@@ -246,7 +262,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
 
       // Two roles: the pages of both
       await other.goto(`/${language}/admin`)
-      expect(await links(other)).toEqual([text.nav[0], text.nav[1]])
+      expect(await links(other)).toEqual([...text.nav])
       expect((await other.request.get('/api/admin/roles')).status()).toBe(200)
 
       await page

@@ -31,6 +31,5 @@ the `Reported:` line of the issue that holds it.
 | [I-69](./I-69.md) | A task that changes what a user or an owner sees merges without its changelog fragment, and only the cut finds it | Unclassified | C1 | 1 | ⬜ | — |
 | [I-70](./I-70.md) | One failed connection to the store during a deployment takes the whole release back, and the log does not say why | Unclassified | C2 | 1 | ⬜ | — |
 | [I-72](./I-72.md) | Oracle's table of remembered connections fills up, and the website and SSH stop taking new ones | Unclassified | C2 | 1 | 🟡 | — |
-| [I-74](./I-74.md) | The permissions in the form of a role are one plain list, with no sections to read or to tick as a whole | Unclassified | C2 | 2 | ⬜ | — |
 | [I-75](./I-75.md) | The admins, the users, the waiting list and the bots of the admin area are cards, where a table is easier to read | Unclassified | C2 | 3 | ⬜ | — |
 <!-- issue-queue:end -->

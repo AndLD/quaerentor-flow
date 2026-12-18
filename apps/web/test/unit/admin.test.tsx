@@ -222,6 +222,99 @@ describe('the roles page', () => {
   })
 })
 
+describe('the sections of the form of a role', () => {
+  const maker = (): HTMLElement =>
+    screen.getByRole('heading', { name: 'Make a role' }).closest('section') as HTMLElement
+  const state = (name: string): string | null =>
+    within(maker()).getByRole('checkbox', { name }).getAttribute('aria-checked')
+  const press = (name: string): void => {
+    fireEvent.click(within(maker()).getByRole('checkbox', { name }))
+  }
+
+  it('tick and clear all of a section, and stand in between when some of it is ticked', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.RolesManage, PERMISSION.AdminsManage]))
+    renderIn('en', await RolesPage({ params: params('en') }))
+    const group = within(maker()).getByRole('group', { name: 'Roles and admins' })
+    expect(within(group).getAllByRole('checkbox')).toHaveLength(3)
+    expect(state('Roles and admins')).toBe('false')
+
+    press('roles.manage')
+    expect(state('Roles and admins')).toBe('mixed')
+    press('Roles and admins')
+    expect([state('Roles and admins'), state('roles.manage'), state('admins.manage')]).toEqual(['true', 'true', 'true'])
+    press('Roles and admins')
+    expect([state('Roles and admins'), state('roles.manage'), state('admins.manage')]).toEqual([
+      'false',
+      'false',
+      'false'
+    ])
+  })
+
+  it('tick only what the admin holds, send it, and cannot be used where they hold nothing', async () => {
+    const asked = stubApi({
+      'POST /api/admin/roles': () =>
+        json(role('00000000-0000-4000-8000-000000000003', 'readers', [PERMISSION.UsersView], false, 0))
+    })
+    mockAccess.mockResolvedValue(access([PERMISSION.RolesManage, PERMISSION.UsersView, PERMISSION.UsersLimits]))
+    renderIn('en', await RolesPage({ params: params('en') }))
+    expect(within(maker()).getByRole('checkbox', { name: 'Promo and referrals' })).toBeDisabled()
+
+    const section = within(maker()).getByRole('checkbox', { name: 'Users and sign-up' })
+    expect(section).toHaveAccessibleDescription('Ticked of those you hold: 0 of 2')
+    press('Users and sign-up')
+    expect(section).toHaveAccessibleDescription('Ticked of those you hold: 2 of 2')
+    expect([state('users.view'), state('users.limits'), state('users.manage')]).toEqual(['true', 'true', 'false'])
+    expect(state('Users and sign-up')).toBe('mixed')
+    // With all they hold ticked, a second press clears it, though the section is not fully ticked
+    press('Users and sign-up')
+    expect([state('users.view'), state('users.limits')]).toEqual(['false', 'false'])
+    press('Users and sign-up')
+
+    fireEvent.change(within(maker()).getByLabelText('Name'), { target: { value: 'readers' } })
+    fireEvent.click(within(maker()).getByRole('button', { name: 'Make the role' }))
+    await screen.findByRole('heading', { name: 'readers' })
+    expect(asked[0]?.body).toEqual({ name: 'readers', permissions: ['users.view', 'users.limits'] })
+  })
+
+  it('leave a permission the admin does not hold as the role has it', async () => {
+    const asked = stubApi({
+      'PUT /api/admin/roles/00000000-0000-4000-8000-000000000002': () => json(role(SUPPORT, 'support', [], false, 0))
+    })
+    // The role gives users.view, which this admin does not hold
+    mockAccess.mockResolvedValue(access([PERMISSION.RolesManage, PERMISSION.UsersManage]))
+    renderIn('en', await RolesPage({ params: params('en') }))
+    const card = screen.getByRole('heading', { name: 'support' }).closest('section') as HTMLElement
+    fireEvent.click(within(card).getByRole('button', { name: 'Edit' }))
+    const section = within(card).getByRole('checkbox', { name: 'Users and sign-up' })
+
+    fireEvent.click(section)
+    fireEvent.click(section)
+    expect(within(card).getByRole('checkbox', { name: 'users.view' })).toBeChecked()
+    expect(within(card).getByRole('checkbox', { name: 'users.manage' })).not.toBeChecked()
+    fireEvent.click(within(card).getByRole('button', { name: 'Save the role' }))
+    await waitFor(() => {
+      expect(asked[0]?.body).toEqual({ name: 'support', permissions: ['users.view'] })
+    })
+  })
+
+  it.each([
+    ['en', 'Users and sign-up', 'Roles and admins'],
+    ['uk', 'Користувачі та реєстрація', 'Ролі та адміністратори']
+  ] as const)('are how the card of a role lists what it gives, in %s', async (locale, users, others) => {
+    mockAccess.mockResolvedValue(access([PERMISSION.AdminsManage]))
+    renderIn(locale, await RolesPage({ params: params(locale) }))
+    const card = screen.getByRole('heading', { name: 'support' }).closest('section') as HTMLElement
+
+    expect(
+      within(card)
+        .getAllByRole('term')
+        .map((term) => term.textContent)
+    ).toEqual([users])
+    expect(within(card).getByRole('definition')).toHaveTextContent('users.view')
+    expect(card).not.toHaveTextContent(others)
+  })
+})
+
 const admin = (roleList: Role[]): Admin => ({
   id: '00000000-0000-4000-8000-0000000000aa',
   email: 'bob@example.com',

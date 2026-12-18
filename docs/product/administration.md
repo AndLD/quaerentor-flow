@@ -12,6 +12,10 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
   ([accounts](./accounts.md#signing-in)). The admin area is shown only to a user who holds a role.
 - The **permissions** are a fixed catalog of the service (below). A **role** is a named set of them, which the admins create, change and delete
   while the service runs; a user may hold several roles.
+- The form of a role groups the permissions into **sections**, each one or more areas of the catalog: monitoring (dashboard, insight), users and
+  sign-up, bots, runs and posts, sources (library, data requests), content, messages and support, promo and referrals (billing, referrals), the
+  service itself (settings, operations), and roles and admins. A section ticks or clears at once what the admin holds of it; a role stores
+  permissions only, so one added to a section later is given to no existing role.
 - The **super-admin** role holds every permission and cannot be deleted or emptied. The first super-admin is the owner.
 - Every action of an admin is written to the **audit log**: who did what to which object, and when.
 - An admin never acts as a user (no impersonation).

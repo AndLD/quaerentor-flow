@@ -222,7 +222,18 @@
     "permissions": "Permissions",
     "create": "Make the role",
     "save": "Save the role",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "section": {
+      "monitoring": "Monitoring",
+      "users": "Users and sign-up",
+      "bots": "Bots, runs and posts",
+      "sources": "Sources and data requests",
+      "communication": "Content, messages and support",
+      "growth": "Promo and referrals",
+      "service": "The service itself",
+      "access": "Roles and admins"
+    },
+    "ownTicked": "Ticked of those you hold: {ticked} of {total}"
   },
   "AdminAdmins": {
     "find": "Find a user",
