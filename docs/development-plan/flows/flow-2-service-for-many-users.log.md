@@ -1243,3 +1243,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 00:05 — decision D2: I-68, the outside check of the site, joins step 14g
 - **Why:** a server that is off sends none of the alarms of I-88 and I-90, and no release held the check
 - **Choice:** 14g has 15 SP, the top of a step's size, so a second worker may finish it; 14h stops for the two secrets of the repository, which the owner sets · **Decided by:** owner, on the orchestrator's proposal
+
+### 2026-12-19 01:49 — decision D2: Russian for the website and the bots is step 14h, in `0.2.0-dev.7`
+- **Why:** the owner wants it early, since some of the invited testers may rely on it, and a soft caution that a template is written in the bot's language
+- **Options:** a later release, or the next version. Picked `0.2.0-dev.7`, the next that testers get: after 14f, which makes the model's instructions by language (I-86), and after 14g, which changes the texts of many pages, so that nothing is translated twice
+- **Choice:** I-92 (bots, 3 SP), I-91 (website, emails, sign-in, 3 SP) and I-93 (the caution, 1 SP) in the new step 14h; the cut is 14i (it was 14h, not started), and step 15 needs it. Ukrainian stays the version that opens first · **Decided by:** owner (the feature and that it is early), orchestrator (the place)
