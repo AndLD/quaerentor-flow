@@ -72,3 +72,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 00:58 — decision D2: 21.10 also helps a user who has no channel
 - **Why:** the owner asked whether the service's bot can make channels for a user. It cannot, but a bot's button opens a list in Telegram that offers a new one, with the bot in it
 - **Choice:** the cabinet asks whether there is a channel: the link for yes, the bot's button for no, tried with a real bot before it is built; the size stays 5 SP · **Decided by:** owner
+
+### 2026-12-19 01:09 — decision D3: the gaps of the first result are in the plan
+- **Why:** the owner asked which cases the tasks do not cover; read through the tasks and the code as a new user goes: a topic that the news cannot answer, free runs used up by one person, harmful topics sent by the service's bot, that bot blocked by Telegram, and the places where a user gets stuck
+- **Choice:** the new task 21.16 guards the test mode (3 SP); 21.5 grows to 5 SP; 21.1, 21.3, 21.4, 21.6 to 21.10 and 21.13 take their cases; the first test may use Tavily on the service's key, which changes "Google News alone"; R23 and R24. Steps 4c and 4d have 12 and 13 SP, phase 21 49 SP · **Decided by:** owner, on the orchestrator's proposal
