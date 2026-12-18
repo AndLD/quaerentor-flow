@@ -1,0 +1,36 @@
+[← Development plan](../../README.md)
+
+# Phase 21 — The first result: a new user sees a real post of their bot in a private chat of Telegram before they bring any key or channel, and only then prepares the bot for real work (20 SP)
+
+**Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
+
+The first setup (12.10) asks a new user for a key of Gemini, a bot of Telegram and a channel before the first post. A person who is not technical
+gives up there, or gets tired before they see whether the service does what they need. Asked by the owner on 2026-12-19: the setup makes a bot and
+runs it at once on the service's own keys (the **test mode**), and the post comes to the user's private chat from the service's own Telegram bot.
+Then the user changes the bot and tries again, or goes on to real work, and a second guide leads them to their keys and their channel. It comes
+before the sign-up opens to everyone (`0.2.3`), since that is when people with no help from the owner arrive. Release: `0.2.3-dev.1`
+([releases](../../releases.md)).
+
+<!-- phase-tasks:start -->
+| # | Task | Agent | SP | Status |
+| - | ---- | ----- | -- | ------ |
+| [21.1](./21.1.md) | Design record 0013 — the test mode: whose keys a test run spends, its limits, the service's Telegram bot, and what makes the way to real work shorter | C3 | 2 | ⬜ |
+| [21.2](./21.2.md) | Give the test runs the service's own keys: kept as the users' keys are, chosen for a run, counted against a cap, and taken out of use when spent or refused | C3 | 3 | ⬜ |
+| [21.3](./21.3.md) | Join a user to the service's Telegram bot by one press, so that it can write to their private chat, and let them leave it | C2 | 3 | ⬜ |
+| [21.4](./21.4.md) | Run a bot in the test mode: a real run whose post goes to the user's private chat, takes no item for good, and has limits of its own | C2 | 3 | ⬜ |
+| [21.5](./21.5.md) | Shorten the first setup to the bot and its test run, and let the user choose then: change the bot and try again, or prepare it for real work | C2 | 3 | ⬜ |
+| [21.6](./21.6.md) | Guide a user from the test mode to real work: their keys, their Telegram bot, their channel and the schedule, as a list of steps that says what is done | C2 | 3 | ⬜ |
+| [21.7](./21.7.md) | Show the admins how the service's own resources do: each key and the Telegram bot checked, their use and what is left in charts, and the alarm before one ends | C2 | 3 | ⬜ |
+<!-- phase-tasks:end -->
+
+Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).
+
+**Exit criteria:** A new user with no key and no channel gets a real post of their bot in a private chat with the service's Telegram bot, from the sign-up on, with
+nothing copied from another service; they change the bot and get another post with the same period searched again; they go on to real work by the
+second guide, and the bot then runs on its schedule with their own key and channel; the limits of the test mode hold for one user and for the whole service; an
+admin sees how much of each of the service's own resources is used and left, and the alarm chat is told before one ends.
+
+## Implementation log
+
+Printed from the merged pull requests: the plan-log command of the profile (every squash commit carries a `Plan: <task id>` line). Each task writes
+its own log, `<id>.log.md`, beside its task file.
