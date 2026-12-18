@@ -101,6 +101,30 @@ run "opens_only_ssh_and_the_website" {
   }
 
   assert {
+    condition     = alltrue([for rule in oci_core_security_list.subnet["edge"].ingress_security_rules : coalesce(rule.stateless, false) == (rule.protocol != "1")])
+    error_message = "Oracle remembers no visitor's connection: its table is small, and a full one closes the website (I-72)."
+  }
+
+  assert {
+    condition = toset([
+      for rule in oci_core_security_list.subnet["edge"].egress_security_rules :
+      join(" ", [rule.protocol, rule.destination, jsonencode([for ports in concat(tolist(rule.tcp_options), tolist(rule.udp_options)) : [for source in ports.source_port_range : [source.min, source.max]]])])
+      if rule.stateless == true
+      ]) == toset([
+      "6 0.0.0.0/0 [[[22,22]]]",
+      "6 0.0.0.0/0 [[[80,80]]]",
+      "6 0.0.0.0/0 [[[443,443]]]",
+      "17 0.0.0.0/0 [[[443,443]]]",
+    ])
+    error_message = "Each open port's answers have a rule of their own, or nobody gets one."
+  }
+
+  assert {
+    condition     = [for rule in oci_core_security_list.subnet["edge"].egress_security_rules : "${rule.protocol} ${rule.destination}" if rule.stateless != true] == ["all 0.0.0.0/0"]
+    error_message = "What the VM starts itself is remembered, or its answers would not come in."
+  }
+
+  assert {
     condition     = one([for rule in oci_core_security_list.subnet["edge"].ingress_security_rules : rule if rule.protocol == "1"]).icmp_options == tolist([{ type = 3, code = 4 }])
     error_message = "Of ICMP only the word that a packet is too large comes in."
   }

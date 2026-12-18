@@ -83,7 +83,7 @@ Read the plan. The first one says **15 to add, 0 to change, 0 to destroy**:
 - two of the budget: the budget and its alarm.
 
 Check three things in it: the instance's `shape` is `VM.Standard.A1.Flex` with `ocpus = 1` and `memory_in_gbs = 6`; the security list's `ingress_security_rules` are the ports 22, 80, 443 (TCP) and 443 (UDP),
-and ICMP; the bucket's `access_type` is `NoPublicAccess`. Anything else, stop and ask. Then apply exactly what you read:
+all `stateless = true`, and ICMP, and its `egress_security_rules` have a stateless rule for the answers of each of those ports (Oracle's table of remembered connections is small, [I-72](../development-plan/issues/I-72.md)); the bucket's `access_type` is `NoPublicAccess`. Anything else, stop and ask. Then apply exactly what you read:
 
 ```bash
 terraform apply production.tfplan

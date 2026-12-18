@@ -58,17 +58,55 @@ resource "oci_core_security_list" "subnet" {
   vcn_id         = oci_core_vcn.service.id
   display_name   = "${local.name}-${each.key}"
 
+  # What the VM starts itself; Oracle remembers these connections, to let their answers in
   egress_security_rules {
     protocol    = "all"
     destination = local.anywhere
+  }
+
+  # The open ports are stateless: Oracle keeps a small table of the connections it remembers, and once the visitors fill it every new one is
+  # dropped (I-72). So the answers need rules of their own, and the firewall of the VM is the one that follows the connections
+  dynamic "egress_security_rules" {
+    for_each = [for rule in concat([local.ssh], each.value.open) : rule if rule.protocol == local.tcp]
+
+    content {
+      protocol    = local.tcp
+      destination = egress_security_rules.value.source
+      stateless   = true
+
+      tcp_options {
+        source_port_range {
+          min = egress_security_rules.value.port
+          max = egress_security_rules.value.port
+        }
+      }
+    }
+  }
+
+  dynamic "egress_security_rules" {
+    for_each = [for rule in each.value.open : rule if rule.protocol == local.udp]
+
+    content {
+      protocol    = local.udp
+      destination = egress_security_rules.value.source
+      stateless   = true
+
+      udp_options {
+        source_port_range {
+          min = egress_security_rules.value.port
+          max = egress_security_rules.value.port
+        }
+      }
+    }
   }
 
   dynamic "ingress_security_rules" {
     for_each = [for rule in concat([local.ssh], each.value.open) : rule if rule.protocol == local.tcp]
 
     content {
-      protocol = local.tcp
-      source   = ingress_security_rules.value.source
+      protocol  = local.tcp
+      source    = ingress_security_rules.value.source
+      stateless = true
 
       tcp_options {
         min = ingress_security_rules.value.port
@@ -81,8 +119,9 @@ resource "oci_core_security_list" "subnet" {
     for_each = [for rule in each.value.open : rule if rule.protocol == local.udp]
 
     content {
-      protocol = local.udp
-      source   = ingress_security_rules.value.source
+      protocol  = local.udp
+      source    = ingress_security_rules.value.source
+      stateless = true
 
       udp_options {
         min = ingress_security_rules.value.port
