@@ -1119,7 +1119,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-18 14:17 — decision D2: the server's `age` is fixed before the backups start (step 14b)
 - **Why:** the owner made the key pair (section 7, step 2) and `age` 1.4.0 made a post-quantum one, which Ubuntu's 1.1.1 on the server cannot encrypt to; tried on the owner's machine, the pair encrypts and opens
 - **Options:** `age` 1.4.0 on the server by its sum; an older kind of key, which works today, but `age` warns about it and will refuse it
-- **Choice:** the first, as [I-71](../issues/I-71.md) in a step 14b, which step 15 needs · **Decided by:** owner
+- **Choice:** the first, as [I-71](../issues/archived/I-71.md) in a step 14b, which step 15 needs · **Decided by:** owner
 - **Open:** the bucket's key waits for the owner's yes; steps 3 to 7 of the guide follow 14b
 
 ### 2026-12-18 14:44 — decision D3: production moves from `quaerentor.duckdns.org` to `quaerentor.pp.ua`
@@ -1131,3 +1131,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the owner's one trouble with DuckDNS is the word "duck", which costs trust; `pp.ua` shows its owner's data and is known as a free suffix. Looked at: `eu.org` (asked for, approved by hand), DigitalPlat's names, `is-a.dev` (its terms refuse a service like this), Dynu, FreeDNS, and a bought `.com`, the orchestrator's pick
 - **Known:** `dpdns.org` is on the public suffix list and takes nameservers of one's own; the name does not exist in the DNS today; its sister `us.kg` was suspended for abuse, and the terms of renewal and what is shown of the owner are not on the pages read
 - **Choice:** `quaerentor.dpdns.org` by [16.8](../phases/phase-16-service-hosting/16.8.md), which names it now; `eu.org` when it is granted · **Decided by:** owner
+
+### 2026-12-18 18:44 — decision D2: the owner's six findings are fixed before the acceptance (steps 14d and 14e)
+- **Why:** testing the core for its acceptance (16.6), the owner found one wrong text and five things to change in the admin area and the cabinet, and asked for them in this flow
+- **Options:** fix them before the acceptance, with a development version to test them on production, or accept `0.2.0` first and fix them in `0.2.1`
+- **Choice:** the first: [I-73](../issues/I-73.md) to [I-78](../issues/I-78.md) in step 14d (11 SP), the cut of `0.2.0-dev.6` in step 14e, and step 15 needs 14e. The issues are the owner's; the place in the order and the development version are the orchestrator's, since production is deployed from a version and the owner tests there · **Decided by:** owner (the issues and the flow), orchestrator (the order and the cut)
+- **Answered:** the email and the password belong on the Security page (I-77): both change how a person signs in, and the other ways of signing in are there
