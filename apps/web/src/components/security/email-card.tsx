@@ -12,11 +12,11 @@ import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { valuesOf } from '@/lib/forms/field-values'
 import { useApiForm } from '@/lib/forms/use-api-form'
-import { SettingsCard } from './settings-card'
+import { SettingsCard } from '@/components/settings/settings-card'
 
 /** The user's email, and its change in two steps: the new address, then the code the identity provider sent to it. */
 export function EmailCard({ email }: { email: string | null }): JSX.Element {
-  const t = useTranslations('Settings')
+  const t = useTranslations('Security')
   const fields = useTranslations('Fields')
   const router = useRouter()
   const [api] = useState(() => createApiClient())
@@ -62,7 +62,7 @@ export function EmailCard({ email }: { email: string | null }): JSX.Element {
             hint={t('email.passwordHint')}
             error={request.invalid.includes('password') ? fields('password.error') : undefined}
           />
-          <SubmitButton pending={request.pending} label={t('email.submit')} pendingLabel={t('saving')} />
+          <SubmitButton pending={request.pending} label={t('email.submit')} pendingLabel={t('working')} />
           <FormStatus text={saved ? t('saved') : null} />
           <FormFailure failure={request.failure} />
         </form>

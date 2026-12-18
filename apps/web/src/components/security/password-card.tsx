@@ -7,15 +7,17 @@ import { FormFailure } from '@/components/account/form-failure'
 import { FormStatus } from '@/components/account/form-status'
 import { SubmitButton } from '@/components/account/submit-button'
 import { TextField } from '@/components/account/text-field'
+import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { valuesOf } from '@/lib/forms/field-values'
 import { useApiForm } from '@/lib/forms/use-api-form'
-import { SettingsCard } from './settings-card'
+import { SettingsCard } from '@/components/settings/settings-card'
 
 /** The change of the password: the current one, so that a stolen session cannot take the account, and the new one. */
 export function PasswordCard(): JSX.Element {
-  const t = useTranslations('Settings')
+  const t = useTranslations('Security')
   const fields = useTranslations('Fields')
+  const router = useRouter()
   const [api] = useState(() => createApiClient())
   const form = useRef<HTMLFormElement>(null)
   const [saved, setSaved] = useState(false)
@@ -27,6 +29,8 @@ export function PasswordCard(): JSX.Element {
       // Neither password stays on the page
       form.current?.reset()
       setSaved(true)
+      // The change ended the other sessions: the list of them on the page is read again
+      router.refresh()
     }
   })
 
@@ -56,7 +60,7 @@ export function PasswordCard(): JSX.Element {
           hint={fields('newPassword.hint')}
           error={change.invalid.includes('newPassword') ? fields('newPassword.error') : undefined}
         />
-        <SubmitButton pending={change.pending} label={t('password.submit')} pendingLabel={t('saving')} />
+        <SubmitButton pending={change.pending} label={t('password.submit')} pendingLabel={t('working')} />
         <FormStatus text={saved ? t('saved') : null} />
         <FormFailure failure={change.failure} />
       </form>

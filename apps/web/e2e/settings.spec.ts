@@ -27,6 +27,11 @@ async function openSettings(page: Page, language: Language): Promise<void> {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(TEXTS[language].settings.title)
 }
 
+async function openSecurity(page: Page, language: Language): Promise<void> {
+  await page.goto(`/${language}/app/settings/security`)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(TEXTS[language].security.title)
+}
+
 async function signOutAndIn(page: Page, language: Language, email: string, password: string): Promise<void> {
   const text = TEXTS[language]
   await signOutByMenu(page, language)
@@ -55,7 +60,7 @@ for (const language of LANGUAGES) {
 
       await expect(page).toHaveURL(`/${language}/app/settings`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(settings.title)
-      for (const card of [settings.profile, settings.emailCard, settings.passwordCard, settings.preferences]) {
+      for (const card of [settings.profile, settings.preferences]) {
         await expect(page.getByRole('region', { name: card })).toBeVisible()
       }
       await expect(page.getByRole('region', { name: settings.profile }).getByLabel(settings.name)).toHaveAttribute(
@@ -155,11 +160,29 @@ for (const language of LANGUAGES) {
       await expect(card.getByRole('status')).toHaveCount(0)
     })
 
+    test('shows the email in the profile, with a link to the security page, where the email and the password are changed', async ({
+      page
+    }) => {
+      await openSettings(page, language)
+      const profile = page.getByRole('region', { name: settings.profile })
+      await expect(profile).toContainText(settings.currentEmail(account.email))
+      for (const card of [settings.emailCard, settings.passwordCard]) {
+        await expect(page.getByRole('region', { name: card, exact: true })).toHaveCount(0)
+      }
+
+      await profile.getByRole('link', { name: settings.securityLink }).click()
+
+      await expect(page).toHaveURL(`/${language}/app/settings/security`)
+      for (const card of [settings.emailCard, settings.passwordCard]) {
+        await expect(page.getByRole('region', { name: card, exact: true })).toBeVisible()
+      }
+    })
+
     test('changes the email with the code the pool sends, shows it in the menu, and signs in with the new one', async ({
       page
     }) => {
       const email = uniqueEmail('changed')
-      await openSettings(page, language)
+      await openSecurity(page, language)
       const card = page.getByRole('region', { name: settings.emailCard })
       await expect(card).toContainText(settings.currentEmail(account.email))
       await expect(card.getByLabel(settings.newEmail)).toHaveAttribute('autocomplete', 'email')
@@ -190,7 +213,7 @@ for (const language of LANGUAGES) {
 
     test('tells an email that another account has', async ({ page, request }) => {
       const taken = (await createAccount(request, language, { label: 'taken' })).email
-      await openSettings(page, language)
+      await openSecurity(page, language)
       const card = page.getByRole('region', { name: settings.emailCard })
 
       await card.getByLabel(settings.newEmail).fill(taken)
@@ -201,7 +224,7 @@ for (const language of LANGUAGES) {
     })
 
     test('changes the password when the current one is right, and the old one is refused after', async ({ page }) => {
-      await openSettings(page, language)
+      await openSecurity(page, language)
       const card = page.getByRole('region', { name: settings.passwordCard })
       await expect(card.getByLabel(settings.currentPassword)).toHaveAttribute('autocomplete', 'current-password')
       await expect(card.getByLabel(settings.newPassword)).toHaveAttribute('autocomplete', 'new-password')
@@ -267,7 +290,7 @@ for (const language of LANGUAGES) {
     test('fits the screen with every card', async ({ page }) => {
       await openSettings(page, language)
 
-      await expect(page.getByRole('region')).toHaveCount(6)
+      await expect(page.getByRole('region')).toHaveCount(4)
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       expect(overflow).toBeLessThanOrEqual(0)
     })

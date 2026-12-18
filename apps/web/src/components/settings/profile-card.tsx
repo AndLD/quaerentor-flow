@@ -9,11 +9,12 @@ import { FormStatus } from '@/components/account/form-status'
 import { SubmitButton } from '@/components/account/submit-button'
 import { TextField } from '@/components/account/text-field'
 import { Button } from '@/components/ui/button'
-import { useRouter } from '@/i18n/navigation'
+import { Link, useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { avatarImageOf } from '@/lib/avatar/avatar-image'
 import { valuesOf } from '@/lib/forms/field-values'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { SECURITY_PATH } from '@/lib/session/areas'
 import { Avatar } from './avatar'
 import { SettingsCard } from './settings-card'
 
@@ -132,6 +133,12 @@ export function ProfileCard({
       </form>
       <FormStatus text={saved ? t('saved') : null} />
       <FormFailure failure={rename.failure ?? upload.failure ?? remove.failure} />
+      <div className="grid gap-1 border-t pt-4 text-sm">
+        {email !== null && <p className="break-words">{t('profile.email', { email })}</p>}
+        <Link href={SECURITY_PATH} className="w-fit font-medium underline underline-offset-4">
+          {t('profile.security')}
+        </Link>
+      </div>
     </SettingsCard>
   )
 }
