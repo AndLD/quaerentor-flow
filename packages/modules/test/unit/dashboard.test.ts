@@ -85,7 +85,8 @@ describe('the dashboard of the service', () => {
       'library',
       'account-erasure',
       'alarms',
-      'admin-watch'
+      'admin-watch',
+      'notify'
     ])
     expect(read.queues.find(({ name }) => name === 'default.search')).toMatchObject({ failed: 1, waiting: 0 })
     expect(read.deadLetters).toEqual([

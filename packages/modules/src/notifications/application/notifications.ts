@@ -14,6 +14,9 @@ export const NOTIFICATION_WAIT_MS = 2000
 /** Sends a message to the alarm chat; `id` names it, so that it is queued once. */
 export type PostAlarm = (id: string, text: string) => Promise<void>
 
+/** Sends a notification that was kept on to the open pages of its user. */
+export type LivePush = (notification: StoredNotification) => Promise<void>
+
 /** Who the admins of a permission are. */
 export type AdminsOf = (permission: Permission) => Promise<readonly string[]>
 
@@ -29,6 +32,7 @@ export class Notifications implements Notifier {
     private readonly repository: NotificationRepository,
     private readonly adminsOf: AdminsOf,
     private readonly post: PostAlarm,
+    private readonly push: LivePush,
     private readonly clock: Clock,
     private readonly newId: () => string,
     private readonly log: Logger,
@@ -131,11 +135,19 @@ export class Notifications implements Notifier {
 
   private async store(recipients: readonly string[], { kind, params, key }: Notice): Promise<void> {
     const at = this.clock.now()
-    await this.repository.add(
+    const added = await this.repository.add(
       recipients.map((userId) => {
         const id = this.newId()
         return { id, userId, kind, params: params ?? {}, key: key ?? id, at, readAt: null }
       })
+    )
+    // A push that fails loses nothing: the notification is in the list, which a page reads when it connects
+    await Promise.all(
+      added.map((notification) =>
+        this.push(notification).catch((error: unknown) => {
+          this.log.warn({ error, kind }, 'a notification was not pushed to the open pages')
+        })
+      )
     )
   }
 }

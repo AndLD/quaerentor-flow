@@ -1,12 +1,28 @@
 import type { INestApplication } from '@nestjs/common'
-import { type NotificationList, notificationListSchema } from '@quaerentor/contracts'
+import {
+  type Notification,
+  NOTIFICATION_EVENT,
+  type NotificationList,
+  notificationListSchema,
+  NOTIFICATIONS_SOCKET_PATH
+} from '@quaerentor/contracts'
 import { ACCESS_CONTROL, type AccessControl } from '@quaerentor/modules/access'
 import { InMemoryJobQueue } from '@quaerentor/modules/queue'
+import { io, type Socket } from 'socket.io-client'
 import { createApp } from '../../src/create-app.js'
 import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
 import { testServices } from '../support/services.js'
 import { signedIn, signedInWithSecondFactor, stubIdentity, type SignedInUser } from '../support/signed-in.js'
 import { createTestDatabase } from './support/test-database.js'
+
+interface Page {
+  readonly socket: Socket
+  readonly received: Notification[]
+  readonly missed: Notification[]
+  /** `connected`, or why it was refused. */
+  readonly opened: Promise<string>
+  readonly closed: Promise<void>
+}
 
 describe('the notifications of the API', () => {
   let app: INestApplication
@@ -16,6 +32,7 @@ describe('the notifications of the API', () => {
   let ANN: SignedInUser
   let BOB: SignedInUser
   const cognito = new CognitoStub()
+  const queue = new InMemoryJobQueue()
 
   async function call(
     user: SignedInUser | null,
@@ -36,13 +53,60 @@ describe('the notifications of the API', () => {
   const listOf = async (user: SignedInUser): Promise<NotificationList> =>
     notificationListSchema.parse(await call(user, 'POST', '/notifications/search', {}))
 
+  const sockets: Socket[] = []
+
+  /** A page's connection, with a session's cookie as a browser sends it: what it received, and its end. */
+  function connect(cookie: string | null, options: { since?: string; origin?: string } = {}): Page {
+    const socket = io(url.replace('[::1]', 'localhost'), {
+      path: NOTIFICATIONS_SOCKET_PATH,
+      transports: ['websocket'],
+      reconnection: false,
+      auth: options.since === undefined ? {} : { since: options.since },
+      extraHeaders: { ...(cookie !== null && { cookie }), ...(options.origin && { origin: options.origin }) }
+    })
+    sockets.push(socket)
+    const received: Notification[] = []
+    const missed: Notification[] = []
+    socket.on(NOTIFICATION_EVENT.New, (notification: Notification) => {
+      received.push(notification)
+    })
+    socket.on(NOTIFICATION_EVENT.Missed, (list: Notification[]) => {
+      missed.push(...list)
+    })
+    const opened = new Promise<string>((resolve) => {
+      socket.on('connect', () => {
+        resolve('connected')
+      })
+      socket.on('connect_error', (error) => {
+        resolve(error.message)
+      })
+    })
+    const closed = new Promise<void>((resolve) => {
+      socket.on('disconnect', () => {
+        resolve()
+      })
+    })
+    return { socket, received, missed, opened, closed }
+  }
+
+  const soon = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 200))
+
+  const limitsOf = (user: SignedInUser): Promise<unknown> =>
+    call(OWNER, 'PUT', `/admin/users/${user.id}/limits`, {
+      bots: null,
+      topicsPerBot: null,
+      runsPer24Hours: null,
+      fixedItemsPerBot: null,
+      retentionDays: null
+    })
+
   beforeAll(async () => {
     const test = await createTestDatabase('api_notifications')
     drop = test.drop
     await cognito.start()
     app = await createApp(
       { logger: false },
-      testServices({ database: test.database, identity: stubIdentity(cognito), queue: new InMemoryJobQueue() })
+      testServices({ database: test.database, identity: stubIdentity(cognito), queue })
     )
     await app.listen(0)
     url = await app.getUrl()
@@ -53,6 +117,7 @@ describe('the notifications of the API', () => {
   })
 
   afterAll(async () => {
+    for (const socket of sockets) socket.disconnect()
     await app.close()
     await cognito.stop()
     await drop()
@@ -84,5 +149,51 @@ describe('the notifications of the API', () => {
     await call(null, 'POST', '/notifications/search', {}, 401)
     expect(await call(BOB, 'POST', `/notifications/${String(told?.id)}/read`)).toEqual({ unread: 0 })
     expect(await call(OWNER, 'POST', '/notifications/read-all')).toEqual({ unread: 0 })
+  })
+
+  it('refuses a connection with no session, and one from another site’s page', async () => {
+    await expect(connect(null).opened).resolves.toBe('unauthorized')
+    await expect(connect('session=wrong').opened).resolves.toBe('unauthorized')
+    await expect(connect(ANN.cookie, { origin: 'https://elsewhere.example' }).opened).resolves.toBe('unauthorized')
+    await expect(connect(ANN.cookie, { origin: url.replace('[::1]', 'localhost') }).opened).resolves.toBe('connected')
+  })
+
+  it('delivers a new notification to each open page of its user and to no one else', async () => {
+    // What the tests above queued is sent before the pages open
+    await queue.runPending()
+    const first = connect(ANN.cookie)
+    const second = connect(ANN.cookie)
+    const other = connect(BOB.cookie)
+    await Promise.all([first.opened, second.opened, other.opened])
+
+    await limitsOf(ANN)
+    await queue.runPending()
+    await soon()
+
+    expect(first.received.map(({ kind }) => kind)).toEqual(['account.limits_changed'])
+    expect(second.received).toEqual(first.received)
+    expect(other.received).toEqual([])
+  })
+
+  it('tells a page what it missed since the time it names', async () => {
+    const since = new Date().toISOString()
+    await limitsOf(BOB)
+    const page = connect(BOB.cookie, { since })
+    await page.opened
+    await soon()
+
+    expect(page.missed.map(({ kind }) => kind)).toEqual(['account.limits_changed'])
+  })
+
+  it('closes a page whose session has ended, and tells it nothing', async () => {
+    const page = connect(ANN.cookie)
+    await page.opened
+
+    await call(ANN, 'DELETE', '/session')
+    await limitsOf(ANN)
+    await queue.runPending()
+    await page.closed
+
+    expect(page.received).toEqual([])
   })
 })

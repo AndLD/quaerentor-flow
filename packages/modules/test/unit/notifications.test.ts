@@ -38,6 +38,7 @@ function setUp(): SetUp {
     repository,
     adminsOf,
     () => Promise.resolve(),
+    () => Promise.resolve(),
     { now: () => new Date(Date.UTC(2026, 11, 19, 10, minute++)) },
     () => `00000000-0000-4000-8000-${String(++made).padStart(12, '0')}`,
     log
@@ -125,6 +126,7 @@ describe('the notifications', () => {
     const slow = new Notifications(
       repository,
       () => Promise.resolve([]),
+      () => Promise.resolve(),
       () => Promise.resolve(),
       { now: () => new Date() },
       () => 'id',

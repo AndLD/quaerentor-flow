@@ -52,6 +52,7 @@ describe('the alarm chat', () => {
       new MemoryNotifications(),
       () => Promise.resolve(['ann']),
       (id, text) => queue.send(alarmQueue, { text }, { id }),
+      () => Promise.resolve(),
       { now: () => new Date('2026-12-20T10:00:00Z') },
       () => `id-${String(++made)}`,
       log
@@ -142,6 +143,7 @@ describe('the alarm chat', () => {
         posted.push(text)
         return Promise.resolve()
       },
+      () => Promise.resolve(),
       { now: () => new Date() },
       () => 'id',
       { ...log, error: jest.fn() }
