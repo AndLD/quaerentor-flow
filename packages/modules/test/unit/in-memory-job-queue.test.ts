@@ -47,8 +47,8 @@ describe('the queue in memory', () => {
 
     expect(attempts).toEqual([1, 2, 3, 1])
     expect(await queue.deadLetters(jobs)).toEqual([
-      { id: '1', payload: 'passing', reason: 'busy' },
-      { id: '2', payload: 'lasting', reason: 'refused' }
+      { id: '2', payload: 'lasting', reason: 'refused', failedAt: expect.any(Date) as Date },
+      { id: '1', payload: 'passing', reason: 'busy', failedAt: expect.any(Date) as Date }
     ])
   })
 

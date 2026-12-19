@@ -15,7 +15,7 @@ import { expectTable } from './support/table'
 // backend gives a role to an account by its email, as the first super-admin's command does on the server (apps/api/test/e2e/support/backend.mjs)
 const TEXT = {
   uk: {
-    nav: ['Огляд', 'Ролі', 'Адміни'],
+    nav: ['Огляд', 'Стан сервісу', 'Ролі', 'Адміни'],
     area: 'Адмін-панель',
     closed: 'Адмін-панель закрита',
     notFound: 'Сторінку не знайдено',
@@ -47,7 +47,7 @@ const TEXT = {
     google: 'Продовжити з Google'
   },
   en: {
-    nav: ['Overview', 'Roles', 'Admins'],
+    nav: ['Overview', 'Dashboard', 'Roles', 'Admins'],
     area: 'Admin area',
     closed: 'The admin area is closed',
     notFound: 'Page not found',
@@ -105,7 +105,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await adminOf(page, language, ['dashboard.view'])
 
       await page.goto(`/${language}/admin`)
-      expect(await links(page)).toEqual([text.nav[0]])
+      expect(await links(page)).toEqual(text.nav.slice(0, 2))
       for (const path of ['roles', 'admins']) {
         // The page is checked under the shell, which has been sent already: the page that does not exist is told in its words
         await page.goto(`/${language}/admin/${path}`)
@@ -315,7 +315,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
 
       // Taken: the next request is refused, and what the other role gives stays
       await other.goto(`/${language}/admin`)
-      expect(await links(other)).toEqual([text.nav[0]])
+      expect(await links(other)).toEqual(text.nav.slice(0, 2))
       expect((await other.request.get('/api/admin/roles')).status()).toBe(403)
       await other.context().close()
     })

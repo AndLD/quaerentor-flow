@@ -65,7 +65,8 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 
 ## The pages of the admin area
 
-- **The dashboard:** the health of the services, today's runs and failures, the queues and their failed jobs, the use of the free tiers.
+- **The dashboard:** the health of the services, today's runs and failures, the queues and their failed jobs, which `queues.manage` retries or
+  deletes there, and the use of the database's free storage, of the queue's memory and of the server's memory and disk.
 - **Users:** search; a user's page with their bots, plan and limits; block and unblock; their sessions and multi-factor sign-in (sign them out
   everywhere, reset it); their limits; the account deletions waiting out their 30 days (erase now, cancel).
 - **Sign-up:** the switches of sign-up, of the waiting list and of the user cap ([signing up](./accounts.md#signing-up)), and the waiting list

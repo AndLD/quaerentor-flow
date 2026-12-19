@@ -1,0 +1,24 @@
+import { Module } from '@nestjs/common'
+import type { Clock, JobQueue } from '@quaerentor/kernel'
+import { AccountsModule } from '../accounts/index.js'
+import type { Database } from '../database/index.js'
+import { CLOCK, DATABASE, JOB_QUEUE } from '../nest/index.js'
+import { DASHBOARD, Dashboard } from './application/dashboard.js'
+import { NodeMachine } from './infrastructure/node-machine.js'
+import { PrismaDashboardStore } from './infrastructure/prisma-dashboard-store.js'
+import { DashboardController } from './interfaces/dashboard.controller.js'
+
+/** The dashboard of the admin area (task 13.7). */
+@Module({
+  imports: [AccountsModule],
+  controllers: [DashboardController],
+  providers: [
+    {
+      provide: DASHBOARD,
+      useFactory: (database: Database, queue: JobQueue, clock: Clock) =>
+        new Dashboard(new PrismaDashboardStore(database), queue, new NodeMachine(), clock),
+      inject: [DATABASE, JOB_QUEUE, CLOCK]
+    }
+  ]
+})
+export class AdminDashboardModule {}

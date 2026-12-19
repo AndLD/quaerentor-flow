@@ -77,7 +77,7 @@ describe('the shell of the admin area', () => {
   it('shows the pages of the permissions an admin holds, and of every role they hold', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.DashboardView]))
     const { unmount } = renderIn('en', await AdminLayout({ children: 'inside', params: params('en') }))
-    expect(links()).toEqual(['Overview'])
+    expect(links()).toEqual(['Overview', 'Dashboard'])
     expect(screen.getByRole('main')).toHaveTextContent('inside')
     expect(screen.getByRole('button', { name: 'Account' })).toBeInTheDocument()
     unmount()
@@ -85,13 +85,13 @@ describe('the shell of the admin area', () => {
     // Two roles: the pages of both
     mockAccess.mockResolvedValue(access([PERMISSION.DashboardView, PERMISSION.RolesManage, PERMISSION.AdminsManage]))
     const second = renderIn('uk', await AdminLayout({ children: 'inside', params: params('uk') }))
-    expect(links()).toEqual(['Огляд', 'Ролі', 'Адміни'])
+    expect(links()).toEqual(['Огляд', 'Стан сервісу', 'Ролі', 'Адміни'])
     second.unmount()
 
     // One of them taken: only its pages go
     mockAccess.mockResolvedValue(access([PERMISSION.DashboardView, PERMISSION.RolesManage]))
     renderIn('en', await AdminLayout({ children: 'inside', params: params('en') }))
-    expect(links()).toEqual(['Overview', 'Roles'])
+    expect(links()).toEqual(['Overview', 'Dashboard', 'Roles'])
   })
 
   it('does not exist for a user with no role, and is closed, with no pages, for a session without the second factor', async () => {

@@ -80,6 +80,7 @@ import {
   clearRunRequestSchema
 } from './admin/bots.js'
 import { adminPostListSchema, adminPostSearchSchema, adminPostStatisticsSchema } from './admin/posts.js'
+import { adminDashboardSchema, deadLetterActionSchema, deadLetterHandledSchema } from './admin/dashboard.js'
 import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
 import { queuedSchema, runDetailSchema, runListSchema, runSchema } from './runs/run.js'
 
@@ -876,5 +877,29 @@ export const API_ROUTES = {
     summary:
       "Sends again what the posts of a run of any user's bot did not deliver; the runner does it; posts.resend; 404",
     response: queuedSchema
+  },
+  readDashboard: {
+    method: 'get',
+    path: '/admin/dashboard',
+    operationId: 'readDashboard',
+    summary:
+      "The health of the services, today's runs and failures, the queues with their dead letters, and the use of the resources; dashboard.view",
+    response: adminDashboardSchema
+  },
+  retryDeadLetter: {
+    method: 'post',
+    path: '/admin/queues/retry-job',
+    operationId: 'retryDeadLetter',
+    summary: 'Puts a failed job back in its queue to be tried once more; queues.manage; 404',
+    body: deadLetterActionSchema,
+    response: deadLetterHandledSchema
+  },
+  dropDeadLetter: {
+    method: 'post',
+    path: '/admin/queues/drop-job',
+    operationId: 'dropDeadLetter',
+    summary: 'Takes a failed job out of its queue for good; queues.manage; 404',
+    body: deadLetterActionSchema,
+    response: deadLetterHandledSchema
   }
 } as const satisfies Record<string, ApiRoute>

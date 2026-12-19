@@ -195,6 +195,27 @@ export {
   type PeriodCounts,
   type StatisticsPeriod
 } from './admin/posts.js'
+export {
+  adminDashboardSchema,
+  DASHBOARD_SERVICE,
+  deadLetterActionSchema,
+  deadLetterHandledSchema,
+  deadLetterSchema,
+  failedRunSchema,
+  queueHealthSchema,
+  serviceHealthSchema,
+  USAGE_RESOURCE,
+  resourceUsageSchema,
+  type AdminDashboard,
+  type DashboardService,
+  type DeadLetterAction,
+  type DeadLetterEntry,
+  type FailedRun,
+  type QueueHealth,
+  type ServiceHealth,
+  type ResourceUsage,
+  type UsageResource
+} from './admin/dashboard.js'
 export { fixedItemSchema, type FixedItem } from './bots/fixed-item-schema.js'
 export {
   FIXED_ITEM_TEST_PROBLEM,

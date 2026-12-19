@@ -6,7 +6,9 @@ import {
   type Delivery,
   type JobQueue,
   type LogContext,
+  type QueueCounts,
   type QueueDefinition,
+  type QueueMemory,
   type SendOptions
 } from '@quaerentor/kernel'
 
@@ -21,6 +23,8 @@ interface State {
   readonly ids: Set<string>
   readonly waiting: Waiting[]
   readonly dead: DeadLetter[]
+  /** The jobs that failed for good, to put back. */
+  readonly failed: Map<string, Waiting>
   readonly schedules: Set<string>
   handle?: (job: Waiting, attempt: number) => Promise<void>
 }
@@ -64,8 +68,37 @@ export class InMemoryJobQueue implements JobQueue {
     return Promise.resolve()
   }
 
-  deadLetters(queue: QueueDefinition<unknown>): Promise<DeadLetter[]> {
-    return Promise.resolve([...this.state(queue.name).dead])
+  deadLetters(queue: QueueDefinition<unknown>, limit?: number): Promise<DeadLetter[]> {
+    return Promise.resolve([...this.state(queue.name).dead].reverse().slice(0, limit))
+  }
+
+  counts(queue: QueueDefinition<unknown>): Promise<QueueCounts> {
+    const { waiting, dead, handle } = this.state(queue.name)
+    return Promise.resolve({
+      waiting: waiting.length,
+      active: 0,
+      delayed: 0,
+      failed: dead.length,
+      consumers: handle ? 1 : 0
+    })
+  }
+
+  retryDeadLetter(queue: QueueDefinition<unknown>, id: string): Promise<boolean> {
+    const job = this.state(queue.name).failed.get(id)
+    if (job) this.state(queue.name).waiting.push(job)
+    return this.dropDeadLetter(queue, id)
+  }
+
+  dropDeadLetter(queue: QueueDefinition<unknown>, id: string): Promise<boolean> {
+    const { dead, failed } = this.state(queue.name)
+    const at = dead.findIndex((letter) => letter.id === id)
+    if (at >= 0) dead.splice(at, 1)
+    failed.delete(id)
+    return Promise.resolve(at >= 0)
+  }
+
+  memory(): Promise<QueueMemory> {
+    return Promise.resolve({ used: 0, limit: null })
   }
 
   /** Runs every sent job of the consumed queues, with its retries, and those that the handlers send meanwhile. */
@@ -99,7 +132,8 @@ export class InMemoryJobQueue implements JobQueue {
       } catch (error) {
         if (!(error instanceof PassingFailure) || attempt >= job.attempts) {
           const reason = error instanceof Error ? error.message : String(error)
-          state.dead.push({ id: job.id, payload: job.payload, reason })
+          state.dead.push({ id: job.id, payload: job.payload, reason, failedAt: new Date() })
+          state.failed.set(job.id, job)
           return
         }
       }
@@ -109,7 +143,7 @@ export class InMemoryJobQueue implements JobQueue {
   private state(name: string): State {
     const existing = this.states.get(name)
     if (existing) return existing
-    const state: State = { ids: new Set(), waiting: [], dead: [], schedules: new Set() }
+    const state: State = { ids: new Set(), waiting: [], dead: [], failed: new Map(), schedules: new Set() }
     this.states.set(name, state)
     return state
   }

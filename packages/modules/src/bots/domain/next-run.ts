@@ -1,3 +1,6 @@
+/** The time zone the service's days begin in, for what the admins count by day. */
+export const SERVICE_TIME_ZONE = 'Europe/Kyiv'
+
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
 

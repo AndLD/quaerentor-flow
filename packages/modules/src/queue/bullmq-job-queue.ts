@@ -7,7 +7,9 @@ import {
   type Delivery,
   type JobQueue,
   type LogContext,
+  type QueueCounts,
   type QueueDefinition,
+  type QueueMemory,
   type RetryPolicy,
   type Schedule,
   type SendOptions
@@ -120,13 +122,50 @@ export class BullMqJobQueue implements JobQueue {
     await worker.waitUntilReady()
   }
 
-  async deadLetters(definition: QueueDefinition<unknown>): Promise<DeadLetter[]> {
-    const failed = await this.queue(definition.name).getFailed()
+  async deadLetters(definition: QueueDefinition<unknown>, limit?: number): Promise<DeadLetter[]> {
+    const failed = await this.queue(definition.name).getFailed(0, limit === undefined ? -1 : limit - 1)
     return failed.map((job) => ({
       id: String(job.id),
       payload: (job.data as Envelope).payload,
-      reason: job.failedReason
+      reason: job.failedReason,
+      ...(job.finishedOn !== undefined && { failedAt: new Date(job.finishedOn) })
     }))
+  }
+
+  async counts(definition: QueueDefinition<unknown>): Promise<QueueCounts> {
+    const queue = this.queue(definition.name)
+    const [jobs, consumers] = await Promise.all([
+      queue.getJobCounts('waiting', 'active', 'delayed', 'failed'),
+      queue.getWorkersCount()
+    ])
+    // BullMQ answers every state it is asked for
+    const count = (state: string): number => Number(jobs[state])
+    return {
+      waiting: count('waiting'),
+      active: count('active'),
+      delayed: count('delayed'),
+      failed: count('failed'),
+      consumers
+    }
+  }
+
+  async retryDeadLetter(definition: QueueDefinition<unknown>, id: string): Promise<boolean> {
+    const job = await this.failedJob(definition, id)
+    await job?.retry()
+    return job !== undefined
+  }
+
+  async dropDeadLetter(definition: QueueDefinition<unknown>, id: string): Promise<boolean> {
+    const job = await this.failedJob(definition, id)
+    await job?.remove()
+    return job !== undefined
+  }
+
+  async memory(): Promise<QueueMemory> {
+    const info = await this.connection.info('memory')
+    const bytes = (name: string): number => Number(new RegExp(`^${name}:(\\d+)`, 'm').exec(info)?.[1])
+    // A limit of 0 is Redis's way to say it has none
+    return { used: bytes('used_memory'), limit: bytes('maxmemory') || null }
   }
 
   async isReachable(): Promise<boolean> {
@@ -150,6 +189,11 @@ export class BullMqJobQueue implements JobQueue {
     await Promise.all(this.workers.map((worker) => worker.close()))
     await Promise.all([...this.queues.values()].map((queue) => queue.close()))
     await this.connection.quit()
+  }
+
+  private async failedJob(definition: QueueDefinition<unknown>, id: string): Promise<Job | undefined> {
+    const job = await this.queue(definition.name).getJob(id)
+    return job !== undefined && (await job.isFailed()) ? (job as Job) : undefined
   }
 
   private queue(name: string): Queue {

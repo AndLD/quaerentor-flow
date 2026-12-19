@@ -86,6 +86,11 @@
     "postsPage": {
       "title": "Posts",
       "lead": "The posts of all bots: how many per period and channel, the recent ones, their take-down and resend."
+    },
+    "dashboard": "Dashboard",
+    "dashboardPage": {
+      "title": "Dashboard",
+      "lead": "Whether the service is well: its services, today’s runs and failures, the queues with their failed jobs, and the use of its resources."
     }
   },
   "AdminUsers": {
@@ -1433,7 +1438,9 @@
       "bot_run": "Bot run",
       "run_clear": "Run cleared",
       "post_take_down": "Post taken down",
-      "post_resend": "Post sent again"
+      "post_resend": "Post sent again",
+      "queue_retry_job": "Queue job tried again",
+      "queue_drop_job": "Queue job dropped"
     }
   },
   "AdminPosts": {
@@ -1487,6 +1494,80 @@
         "rejected": "Runs with no post",
         "deleted": "Posts deleted"
       }
+    }
+  },
+  "AdminDashboard": {
+    "services": {
+      "title": "Services",
+      "table": "The services",
+      "service": "Service",
+      "state": "State",
+      "up": "works",
+      "down": "does not answer",
+      "runnerOf": "Runner of the group {group}",
+      "names": {
+        "api": "API",
+        "database": "Database",
+        "queue": "Queue (Redis)",
+        "runner": "Runner"
+      }
+    },
+    "runs": {
+      "title": "Today’s runs",
+      "table": "Failed runs",
+      "summary": "Runs today: {total}, failed: {failed}.",
+      "none": "No run failed today.",
+      "at": "When (UTC)",
+      "bot": "Bot",
+      "owner": "Owner",
+      "state": "State",
+      "error": "Reason",
+      "states": {
+        "failed": "Failed",
+        "not_delivered": "Not delivered"
+      }
+    },
+    "queues": {
+      "title": "Queues",
+      "table": "The queues and their jobs",
+      "name": "Queue",
+      "waiting": "Waiting",
+      "active": "Active",
+      "delayed": "Delayed",
+      "failed": "Failed",
+      "unreachable": "The queue server does not answer."
+    },
+    "usage": {
+      "title": "Use of resources",
+      "table": "The resources of the service",
+      "resource": "Resource",
+      "used": "Used",
+      "limit": "In all",
+      "share": "Share",
+      "noLimit": "no limit",
+      "megabytes": "{value} MB",
+      "names": {
+        "databaseStorage": "Database storage (free plan)",
+        "queueMemory": "Memory of the queue server",
+        "memory": "Memory of the server",
+        "disk": "Disk of the server"
+      }
+    },
+    "dead": {
+      "title": "Failed jobs",
+      "table": "The failed jobs of the queues",
+      "job": "Job",
+      "at": "When (UTC)",
+      "reason": "Reason",
+      "actions": "Actions",
+      "none": "No failed job.",
+      "retry": "Retry",
+      "retryOf": "Retry the job {id}",
+      "drop": "Drop",
+      "confirmDrop": "Drop for good",
+      "dropOf": "Drop the job {id}",
+      "confirmDropOf": "Confirm the drop of the job {id}",
+      "working": "Working…"
     }
   }
 }
