@@ -29,7 +29,7 @@ The public pages of the service, its look, its languages, its maintenance mode a
 - **The page of the social project:** how the service helps one social project, sent to its members (Q18).
 - **The documentation:** how to set up a bot, configure it and connect its destinations.
 - **The pricing page** ([plans](./plans-and-limits.md#the-plans)).
-- **"Support us":** a link to a service that takes donations (Q23).
+- **"Support us":** a link to a service that takes donations, shown once its address is set (Q23).
 - The admins edit the content of the website: the landing's texts, the questions and answers, the testimonials and the page of the social
   project. The testimonials are gathered by the owner in person, not by the website.
 - **For search engines** the website publishes a sitemap, and its domain is verified with Google's Search Console. The development
@@ -45,8 +45,8 @@ The public pages of the service, its look, its languages, its maintenance mode a
 - **The terms of use:** what a user may publish through the service, and that a user answers for the terms of the sites their bots gather from.
 - **The privacy policy,** and the **cookie notice** above.
 - **The refund policy** ([billing](./billing.md#payments)).
-- They are written under Ukrainian law by an AI agent and checked by a lawyer before payments start; who is named as the operator, and the
-  contact address, are open (Q22).
+- They are written under Ukrainian law by an AI agent and checked by a lawyer before payments start; they name the
+  owner as a private person, with an email.
 - Each legal page has **versions**. A user accepts the current versions at sign-up, and is told when a new one takes effect; the admins see
   who accepted which version.
 
