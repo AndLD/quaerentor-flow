@@ -1,6 +1,6 @@
 [← Development plan](../../README.md)
 
-# Phase 23 — Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account (24 SP)
+# Phase 23 — Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account (26 SP)
 
 **Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
@@ -25,7 +25,7 @@ when it says yes. Release: `0.2.7` ([releases](../../releases.md)).
 | [23.5](./23.5.md) | Let a user connect a separate, new Telegram account of their own by QR code, kept as a secret that only the reader server opens, with what it may do closed and one press to end it, if record 0014 allows it (way 3) | C3 | 5 | ⬜ |
 | [23.6](./23.6.md) | Read and search channels through a user's connected account, for that user's bots alone and within Telegram's limits (way 3) | C3 | 3 | ⬜ |
 | [23.7](./23.7.md) | Give the admins a switch for each way of reading channels, with its use and its refusals, and say in the documentation and the legal pages what is read and how | C2 | 2 | ⬜ |
-| [23.8](./23.8.md) | Read every channel from a small server of its own, the reader, so that what Telegram does to its address touches neither the publishing nor the website | C3 | 3 | ⬜ |
+| [23.8](./23.8.md) | Read every channel from a small server of its own, the reader, so that what Telegram does to its address touches neither the publishing nor the website | C3 | 5 | ⬜ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).
