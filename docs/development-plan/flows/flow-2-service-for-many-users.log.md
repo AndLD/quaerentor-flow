@@ -1257,3 +1257,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 02:01 — decision D3: the option of I-94 judges no outlet
 - **Why:** the orchestrator had planned exceptions for media of Russian exiles; the owner does not want the service to call any outlet dependent or independent
 - **Choice:** the option leaves out all media of Russia, by where they belong, with no exceptions; a user may block any site or a whole ending by hand · **Decided by:** owner
+
+### 2026-12-19 02:09 — decision D3: the tasks of the languages leave `0.2.0-dev.7` for `0.2.6`, at the end of flow 6
+- **Why:** the owner asked to move them to the end of flow 6, maybe to a release of their own. The pages of the first result, the landing page and the legal texts are written before, so they are translated once
+- **Options:** between `0.2.3` and `0.2.4`, with Russian for the first groups of the waiting list; or after `0.2.5`. Picked the second, as the owner asked: earlier, every page of `0.2.4` and `0.2.5` would be written in three languages
+- **Choice:** I-91 (5 SP now, for the pages that come till then), I-92, I-93 and I-94 are step 9 of flow 6, cut as `0.2.6`. Step 14h is the cut of `0.2.0-dev.7` again · **Decided by:** owner (the move), orchestrator (the place)

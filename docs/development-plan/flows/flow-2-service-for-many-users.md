@@ -6,7 +6,7 @@
 
 Delivers release `0.2.0` of the [releases file](../releases.md), the service for many users of the owner's [draft](../../product/archived/draft-release-0.2.0-0.4.0.txt) of 2026-12-09, in seven development versions and the release, each closed by its cut. It starts with the design (step 1), which stops for the owner: every design record of phase 9 is the owner's decision, from their answers to the [product questions](../../product/open-questions.md) and the [engineering questions](../cross-cutting/open-questions.md). The order builds from the bottom: the skeleton, then the bots on the service, the accounts and the cabinet, the admin area with the notifications, the website, and the hosting with the move of production last, so that the owner's channel runs on `packages/bot` until the service is accepted. Planned on 2026-12-09; the owner set its mode to seamless on 2026-12-12.
 
-The owner split `0.2.0` on 2026-12-17, to test the core by hand sooner: this flow now ends with the core, hosted first and then given its first admin pages, and [flow 6](./flow-6-service-opened-to-everyone.md) delivers `0.2.1` to `0.2.5`: the move of production, the notifications, the website and the rest of the admin area.
+The owner split `0.2.0` on 2026-12-17, to test the core by hand sooner: this flow now ends with the core, hosted first and then given its first admin pages, and [flow 6](./flow-6-service-opened-to-everyone.md) delivers `0.2.1` to `0.2.6`: the move of production, the notifications, the website and the rest of the admin area.
 
 ## Settings
 
@@ -66,9 +66,8 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 14e | cut | `0.2.0-dev.6` | 14d | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 14f | tasks | `I-84`, `I-86`, `I-85` | 14e | — | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
 | 14g | tasks | `I-80`, `I-88`, `I-90`, `I-68`, `I-81`, `I-82`, `I-83`, `I-89`, `I-87` | 14f | — | 15 | 3.8% | Sonnet 5.5 at high effort | ⬜ |
-| 14h | tasks | `I-92`, `I-94`, `I-91`, `I-93` | 14g | the owner's reading of the list of outlets (I-94), and the plan of Terraform for the emails (I-91) | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
-| 14i | cut | `0.2.0-dev.7` | 14h | the owner's two secrets of the outside check (I-68) | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 15 | tasks | `16.6` | 14i | the acceptance | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
+| 14h | cut | `0.2.0-dev.7` | 14g | the owner's two secrets of the outside check (I-68) | 1 | 0.7% | Sonnet 5.5 | ⬜ |
+| 15 | tasks | `16.6` | 14h | the acceptance | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
 | 16 | cut | `0.2.0` | 15 | D3: the final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.
