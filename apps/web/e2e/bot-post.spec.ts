@@ -104,7 +104,8 @@ for (const language of ['uk', 'en'] as const) {
       await expect(preview.getByText(text.sample)).toBeVisible()
       const header = page.getByRole('group', { name: text.header, exact: true }).getByLabel(text.text)
 
-      await header.fill('News of {title}')
+      // A word alone, which tells no language, so the field says only what is wrong
+      await header.fill('{title} {date}')
 
       await expect(preview.getByText(text.refused)).toBeVisible()
       await expect(preview.getByText(text.sample)).toBeVisible()
