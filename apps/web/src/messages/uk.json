@@ -252,7 +252,9 @@
       "service": "Сам сервіс",
       "access": "Ролі та адміністратори"
     },
-    "ownTicked": "Позначено з тих, що маєте: {ticked} із {total}"
+    "ownTicked": "Позначено з тих, що маєте: {ticked} із {total}",
+    "change": "Зміна ролі {name}",
+    "close": "Закрити"
   },
   "AdminAdmins": {
     "find": "Знайти користувача",
