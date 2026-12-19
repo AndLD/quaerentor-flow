@@ -279,7 +279,13 @@
       "name": "Name",
       "authenticator": "Authenticator app",
       "roles": "Roles"
-    }
+    },
+    "manage": "Manage roles",
+    "manageFor": "Manage roles of {name}",
+    "window": "Roles of {name}",
+    "close": "Close",
+    "allGiven": "This user holds every role there is.",
+    "seeRoles": "The page of the roles"
   },
   "NotFound": {
     "title": "Page not found",
