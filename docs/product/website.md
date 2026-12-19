@@ -10,6 +10,9 @@ The public pages of the service, its look, its languages, its maintenance mode a
 - The website is in **Ukrainian and English**, every page of it, the cabinet and the admin area included; Russian is the third to come, and more languages
   are in the [backlog](./backlog.md).
 - Every page works on a phone, a tablet and a computer.
+- The words of the website are not selected by a press that slips: menus, buttons, headings, labels and statuses cannot be selected. What a person
+  may copy can: fields, a user's data (names, emails, addresses, what a bot is set up with), the preview and the items of a run, errors and the
+  key of the authenticator app.
 - **The brand.** The service is called **Quaerentor Flow** (the owner's answer, 2026-12-12); its domain is the name without "flow". The palette, its gradient,
   the light and dark themes, the status colours, the fonts and the logo are the owner's [brand material](./archived/design/quaerentor_flow.txt)
   with the [initial logo](./archived/design/logo/initial/logo_1024.png) and its favicons. The logo stays a picture with a transparent

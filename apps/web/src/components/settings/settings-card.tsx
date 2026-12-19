@@ -5,10 +5,13 @@ import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/
 export function SettingsCard({
   title,
   lead,
+  selectable,
   children
 }: {
   title: string
   lead?: string
+  /** A heading that is a user's data, a name or an email, can be copied; the words of the page cannot (I-89). */
+  selectable?: boolean
   children: ReactNode
 }): JSX.Element {
   const headingId = useId()
@@ -16,10 +19,10 @@ export function SettingsCard({
     <section aria-labelledby={headingId}>
       <Card>
         <CardHeader>
-          <h2 id={headingId} className="text-lg leading-none font-semibold">
+          <h2 id={headingId} data-selectable={selectable} className="text-lg leading-none font-semibold">
             {title}
           </h2>
-          {lead !== undefined && <CardDescription>{lead}</CardDescription>}
+          {lead !== undefined && <CardDescription data-selectable={selectable}>{lead}</CardDescription>}
         </CardHeader>
         <CardContent className="grid gap-4">{children}</CardContent>
       </Card>

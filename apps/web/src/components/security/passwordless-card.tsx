@@ -7,7 +7,11 @@ export function PasswordlessCard({ email }: { email: string | null }): JSX.Eleme
   const t = useTranslations('Security')
   return (
     <SettingsCard title={t('passwordless.title')}>
-      {email !== null && <p className="text-sm break-words">{t('email.current', { email })}</p>}
+      {email !== null && (
+        <p data-selectable className="text-sm break-words">
+          {t('email.current', { email })}
+        </p>
+      )}
       <p className="text-sm">{t('passwordless.text')}</p>
     </SettingsCard>
   )

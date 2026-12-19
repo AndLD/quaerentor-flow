@@ -1,8 +1,9 @@
-import { MEDIA_KIND, TEMPLATE_PLACEHOLDER } from '@quaerentor/contracts'
+import { type BotLanguage, MEDIA_KIND, TEMPLATE_PLACEHOLDER } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { SelectField } from '@/components/account/select-field'
 import { TextField } from '@/components/account/text-field'
+import { LanguageHint, useLanguageCaution } from '@/components/bots/language-caution'
 import { SettingsCard } from '@/components/settings/settings-card'
 import {
   type DestinationDraft,
@@ -23,14 +24,17 @@ const LINKED: readonly LinkedDraft[] = ['', TEMPLATE_PLACEHOLDER.Title, TEMPLATE
 /** The template of a destination, line by line in the order of a post. */
 export function TemplateCard({
   destination: { id, channel, template },
+  language,
   errorOf,
   onChange
 }: {
   destination: DestinationDraft
+  language: BotLanguage
   errorOf: PostErrorOf
   onChange: (template: TemplateDraft) => void
 }): JSX.Element {
   const t = useTranslations('Bots.post')
+  const cautionOf = useLanguageCaution(language)
   const fieldOf = (line: string, field: string): string => templateField(id, line, field)
   const change = (part: Partial<TemplateDraft>): void => {
     onChange({ ...template, ...part })
@@ -42,6 +46,7 @@ export function TemplateCard({
       kind={name}
       line={template[name]}
       error={errorOf(fieldOf(name, 'text'))}
+      caution={cautionOf(template[name].text)}
       onChange={(line) => {
         change({ [name]: line })
       }}
@@ -49,7 +54,8 @@ export function TemplateCard({
   )
   const { item } = template
   return (
-    <SettingsCard title={t('template', { channel })} lead={t('templateLead')}>
+    <SettingsCard selectable title={t('template', { channel })} lead={t('templateLead')}>
+      <LanguageHint language={language} />
       <PlaceholderHelp />
       {TEMPLATE_LINES.map(lineOf)}
       <LineFields
@@ -57,6 +63,7 @@ export function TemplateCard({
         kind="item"
         line={item}
         error={errorOf(fieldOf('item', 'text'))}
+        caution={cautionOf(item.text)}
         onChange={(line) => {
           change({ item: line })
         }}
@@ -90,6 +97,7 @@ export function TemplateCard({
         lines={template.footer}
         fieldOf={fieldOf}
         errorOf={errorOf}
+        cautionOf={cautionOf}
         onChange={(footer) => {
           change({ footer })
         }}

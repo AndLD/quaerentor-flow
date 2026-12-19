@@ -13,6 +13,8 @@ export interface FieldText {
   readonly hint?: string | undefined
   /** The text of what is wrong with the value; the field is marked invalid while there is one. */
   readonly error?: string | undefined
+  /** A warning on the value that stops nothing; it stays beside the hint or the error. */
+  readonly caution?: string | undefined
 }
 
 /** A labelled control whose hint, or the error in its place, is tied to it, so that a screen reader reads it with the field. */
@@ -20,12 +22,15 @@ export function DescribedField({
   label,
   hint,
   error,
+  caution,
   control
 }: FieldText & { control: (props: ControlProps) => JSX.Element }): JSX.Element {
   const id = useId()
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
-  const describedBy = error !== undefined ? errorId : hint !== undefined ? hintId : undefined
+  const cautionId = `${id}-caution`
+  const said = error !== undefined ? errorId : hint !== undefined ? hintId : undefined
+  const describedBy = [said, caution !== undefined ? cautionId : undefined].filter(Boolean).join(' ') || undefined
 
   return (
     <div className="grid gap-2">
@@ -37,8 +42,13 @@ export function DescribedField({
         </p>
       )}
       {error !== undefined && (
-        <p id={errorId} className="text-sm text-destructive">
+        <p id={errorId} data-selectable className="text-sm text-destructive">
           {error}
+        </p>
+      )}
+      {caution !== undefined && (
+        <p id={cautionId} className="border-l-2 border-warning pl-2 text-sm">
+          {caution}
         </p>
       )}
     </div>

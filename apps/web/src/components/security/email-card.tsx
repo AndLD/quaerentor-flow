@@ -44,7 +44,11 @@ export function EmailCard({ email }: { email: string | null }): JSX.Element {
 
   return (
     <SettingsCard title={t('email.title')}>
-      {email !== null && <p className="text-sm break-words">{t('email.current', { email })}</p>}
+      {email !== null && (
+        <p data-selectable className="text-sm break-words">
+          {t('email.current', { email })}
+        </p>
+      )}
       {asked === null ? (
         <form noValidate onSubmit={request.submit(valuesOf)} className="grid gap-4">
           <TextField

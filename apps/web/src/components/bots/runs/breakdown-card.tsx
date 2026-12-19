@@ -41,7 +41,9 @@ function Topic({ topic }: { topic: TopicBreakdown }): JSX.Element {
   const sources = topic.bySource.map(({ source, count }) => `${source} ${String(count)}`)
   return (
     <section aria-label={topic.name} className="grid gap-2">
-      <h3 className="font-semibold break-words">{topic.name}</h3>
+      <h3 data-selectable className="font-semibold break-words">
+        {topic.name}
+      </h3>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-4">
         {COUNTS.map((count) => (
           <div key={count} className="flex justify-between gap-2">

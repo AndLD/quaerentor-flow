@@ -11,9 +11,10 @@ import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
-import { newBotOf } from '@/lib/bots/new-bot'
+import { botLanguageOf, newBotOf } from '@/lib/bots/new-bot'
 import { valuesOf } from '@/lib/forms/field-values'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { LanguageHint, useLanguageCaution } from './language-caution'
 import { LimitNotice } from './limit-notice'
 
 const NAME_MAX = 100
@@ -55,6 +56,10 @@ export function NewBotForm({
   const [api] = useState(() => createApiClient())
   const [limited, setLimited] = useState(false)
   const [example, setExample] = useState<TopicExample>()
+  // The topic is the name that the posts show
+  const [topic, setTopic] = useState('')
+  const postLanguage = botLanguageOf(language)
+  const cautionOf = useLanguageCaution(postLanguage)
 
   const form = useApiForm({
     schema: newBotFormSchema,
@@ -94,6 +99,7 @@ export function NewBotForm({
                   className="aria-pressed:border-primary aria-pressed:bg-accent"
                   onClick={() => {
                     setExample(each)
+                    setTopic(each.topic)
                   }}
                 >
                   {each.label}
@@ -118,7 +124,12 @@ export function NewBotForm({
           hint={t('new.topicHint')}
           maxLength={TOPIC_MAX}
           error={form.invalid.includes('topic') ? t('topicError') : undefined}
+          caution={cautionOf(topic)}
+          onChange={(event) => {
+            setTopic(event.target.value)
+          }}
         />
+        <LanguageHint language={postLanguage} />
         <SubmitButton pending={form.pending} label={t('new.create')} pendingLabel={t('new.creating')} />
         {limited && <LimitNotice limit={botLimit} />}
         <FormFailure failure={form.failure} />

@@ -252,7 +252,9 @@
       "service": "The service itself",
       "access": "Roles and admins"
     },
-    "ownTicked": "Ticked of those you hold: {ticked} of {total}"
+    "ownTicked": "Ticked of those you hold: {ticked} of {total}",
+    "change": "Change the role {name}",
+    "close": "Close"
   },
   "AdminAdmins": {
     "find": "Find a user",
@@ -279,7 +281,13 @@
       "name": "Name",
       "authenticator": "Authenticator app",
       "roles": "Roles"
-    }
+    },
+    "manage": "Manage roles",
+    "manageFor": "Manage roles of {name}",
+    "window": "Roles of {name}",
+    "close": "Close",
+    "allGiven": "This user holds every role there is.",
+    "seeRoles": "The page of the roles"
   },
   "NotFound": {
     "title": "Page not found",
@@ -731,7 +739,10 @@
       "itemLimit": "Items in one post, at most",
       "itemLimitHint": "From 1 to {limit}.",
       "languageNotes": "Notes on the language",
-      "languageNotesHint": "One rule a line, for the check of the Ukrainian text."
+      "languageNotesHint": "One rule a line, for the check of the Ukrainian text.",
+      "serviceTexts": "Some texts of the templates are still the ones we gave. Put them into {language, select, uk {Ukrainian} other {English}} too?",
+      "serviceTextsChange": "Change them",
+      "serviceTextsKeep": "Keep them as they are"
     },
     "schedule": {
       "times": "Runs",
@@ -971,6 +982,10 @@
         "added": "{name} is added."
       },
       "off": "switched off"
+    },
+    "language": {
+      "hint": "Write these texts in {language, select, uk {Ukrainian} other {English}}, the language of this bot's posts. We do not translate them.",
+      "caution": "This looks {looks, select, uk {Ukrainian} ru {Russian} en {English} other {Ukrainian or Russian}}, and the bot writes in {language, select, uk {Ukrainian} other {English}}."
     }
   },
   "Waiting": {

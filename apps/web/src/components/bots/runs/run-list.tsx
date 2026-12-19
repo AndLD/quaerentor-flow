@@ -20,6 +20,7 @@ export function RunList({ botId, runs, timeZone }: { botId: string; runs: Run[];
             <li key={run.id} className="grid gap-1">
               <Link
                 href={`/app/bots/${botId}/runs/${run.id}`}
+                data-selectable
                 className="font-medium underline-offset-4 hover:underline"
               >
                 {when(run.createdAt)}
