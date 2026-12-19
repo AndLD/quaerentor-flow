@@ -65,7 +65,7 @@ export class PrismaUserRepository implements UserRepository {
     if (known !== null) {
       return userOfRow(await this.database.user.update({ where: { subject }, data: { email }, include: WITH_ERASURE }))
     }
-    let isNew = false
+    const added: User[] = []
     const user = await this.database.$transaction(async (transaction) => {
       await transaction.$executeRaw`select pg_advisory_xact_lock(${NEW_ACCOUNTS_LOCK})`
       const made = await transaction.user.findUnique({ where: { subject }, include: WITH_ERASURE })
@@ -88,10 +88,12 @@ export class PrismaUserRepository implements UserRepository {
         },
         include: WITH_ERASURE
       })
-      isNew = true
-      return userOfRow(row)
+      const created = userOfRow(row)
+      added.push(created)
+      return created
     })
-    if (isNew && user !== null) await this.joined(user)
+    // Told once the record is committed, so that whoever is told can read it
+    for (const account of added) await this.joined(account)
     return user
   }
 
