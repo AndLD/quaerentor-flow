@@ -72,6 +72,12 @@ describe('the composition root against the stub Telegram', () => {
     }
   })
 
+  it('starts with a connection string that holds the options the driver no longer takes', async () => {
+    const uri = `${environment['MONGODB_URI'] ?? ''}&useNewUrlParser=true&useUnifiedTopology=true`
+    const application = await startApplication({ ...environment, MONGODB_URI: uri }, new LogLines())
+    await application.stop()
+  })
+
   it.each(['SIGTERM', 'SIGINT'])('stops cleanly on %s', async (signal) => {
     const out = new LogLines()
     const host = new FakeHost(environment)

@@ -54,6 +54,7 @@ import {
   FALLBACK_REQUEST_TIMEOUT_MS,
   LanguageModelWithFallback
 } from './infrastructure/gemini/language-model-with-fallback'
+import { withoutIgnoredOptions } from './infrastructure/mongodb/connection-string'
 import { MongoCandidateRepository } from './infrastructure/mongodb/mongo-candidate-repository'
 import { MongoFeedStateRepository } from './infrastructure/mongodb/mongo-feed-state-repository'
 import { MongoOutletRepository } from './infrastructure/mongodb/mongo-outlet-repository'
@@ -118,7 +119,7 @@ export async function startApplication(
   ])
   const logger = createLogger(config.logLevel, destination, clean)
 
-  const client = await MongoClient.connect(config.mongodb.uri)
+  const client = await MongoClient.connect(withoutIgnoredOptions(config.mongodb.uri))
   const db = client.db()
   const items = new MongoNewsItemRepository(db)
   const runs = new MongoSearchRunRepository(db, clean)
