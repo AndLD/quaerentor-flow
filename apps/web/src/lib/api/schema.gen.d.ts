@@ -881,6 +881,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/audit/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The audit log of the admins' actions, the newest first, filtered by an action, an admin and an object, a page at a time; audit.view */
+        post: operations["searchAudit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/permissions": {
         parameters: {
             query?: never;
@@ -7970,6 +7987,85 @@ export interface operations {
                         }[];
                         permissions: ("dashboard.view" | "users.view" | "users.manage" | "users.security" | "users.limits" | "users.deletion" | "signup.manage" | "waitlist.approve" | "bots.view" | "bots.manage" | "runs.view" | "runs.manage" | "posts.view" | "posts.takedown" | "posts.resend" | "library.manage" | "library.review" | "outlets.manage" | "requests.view" | "requests.block" | "defaults.manage" | "plans.manage" | "queues.manage" | "runners.manage" | "maintenance.manage" | "content.manage" | "legal.manage" | "notices.send" | "emails.view" | "analytics.view" | "audit.view" | "roles.manage" | "admins.manage" | "promo.manage" | "support.view" | "support.manage" | "referrals.manage")[];
                         secondFactor: boolean;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "permission_missing" | "permission_not_held" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    searchAudit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action?: "role.create" | "role.update" | "role.delete" | "admin.grant_role" | "admin.revoke_role" | "admin.first_super_admin" | "user.block" | "user.unblock" | "user.limits" | "signup.switches" | "waitlist.approve" | "waitlist.remove" | "bot.pause" | "bot.resume" | "bot.run" | "run.clear";
+                    admin?: string;
+                    target?: string;
+                    after?: {
+                        /** Format: date-time */
+                        at: string;
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        entries: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            at: string;
+                            actor: {
+                                /** Format: uuid */
+                                id: string;
+                                email: string | null;
+                            } | null;
+                            action: string;
+                            target: {
+                                type: string;
+                                id: string | null;
+                                email: string | null;
+                            };
+                            change: {
+                                [key: string]: unknown;
+                            };
+                        }[];
+                        next: {
+                            /** Format: date-time */
+                            at: string;
+                            /** Format: uuid */
+                            id: string;
+                        } | null;
                     };
                 };
             };

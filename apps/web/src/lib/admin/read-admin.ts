@@ -4,6 +4,7 @@ import type {
   AdminList,
   AdminUserDetail,
   AdminUserList,
+  AuditList,
   RoleList,
   SignUpSettings,
   WaitingList,
@@ -76,4 +77,10 @@ export async function readBotRun(botId: string, runId: string): Promise<RunDetai
   const answer = await api.GET('/admin/bots/{botId}/runs/{runId}', { params: { path: { botId, runId } } })
   if (answer.response.status === NOT_FOUND) return null
   return answerOf(answer, 'a run')
+}
+
+/** The newest entries of the audit log, asked of the API on the server. */
+export async function readAudit(): Promise<AuditList> {
+  const api = await createServerApi()
+  return answerOf(await api.POST('/admin/audit/search', { body: {} }), 'the audit log')
 }

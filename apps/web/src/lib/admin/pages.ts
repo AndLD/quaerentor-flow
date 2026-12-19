@@ -1,6 +1,7 @@
 import { PERMISSION, type Permission } from '@quaerentor/contracts'
 import {
   BotIcon,
+  HistoryIcon,
   KeyRoundIcon,
   LayoutDashboardIcon,
   type LucideIcon,
@@ -35,7 +36,8 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     permissions: [PERMISSION.SignupManage, PERMISSION.WaitlistApprove],
     icon: UserPlusIcon
   },
-  { path: '/bots', label: 'bots', permissions: [PERMISSION.BotsView], icon: BotIcon }
+  { path: '/bots', label: 'bots', permissions: [PERMISSION.BotsView], icon: BotIcon },
+  { path: '/audit', label: 'audit', permissions: [PERMISSION.AuditView], icon: HistoryIcon }
 ]
 
 /** Whether an admin who holds these permissions may open a page. */

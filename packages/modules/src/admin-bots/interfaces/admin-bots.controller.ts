@@ -15,6 +15,8 @@ import {
 import {
   adminBotSearchSchema,
   API_ERROR_CODE,
+  AUDIT_ACTION,
+  AUDIT_TARGET,
   type ClearRunAnswer,
   type ClearRunRequest,
   clearRunRequestSchema,
@@ -28,7 +30,7 @@ import {
   type RunList
 } from '@quaerentor/contracts'
 import { z } from 'zod'
-import { Requires } from '../../access/index.js'
+import { Audited, type AuditedCall, type AuditedTarget, Requires } from '../../access/index.js'
 import { CurrentUser, type User } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { runAnswerOf } from '../../runs/index.js'
@@ -61,6 +63,12 @@ function refusal(failure: RunFailure): Error {
   }
 }
 
+const botAudited = ({ params, answer }: AuditedCall): AuditedTarget => ({
+  type: AUDIT_TARGET.Bot,
+  id: params['botId'] ?? null,
+  change: { name: (answer as AdminBot).name }
+})
+
 /** Every bot, its runs and the actions on them in the admin area (task 13.4): each route names the permission it needs. */
 @Controller('admin/bots')
 export class AdminBotsController {
@@ -85,18 +93,25 @@ export class AdminBotsController {
 
   @Put(':botId/pause')
   @Requires(PERMISSION.BotsManage)
+  @Audited(AUDIT_ACTION.BotPause, botAudited)
   pause(@Param('botId') botId: string): Answer<AdminBot> {
     return this.bots.pause(idOf(botId, 'bot')).then(changed)
   }
 
   @Put(':botId/resume')
   @Requires(PERMISSION.BotsManage)
+  @Audited(AUDIT_ACTION.BotResume, botAudited)
   resume(@Param('botId') botId: string): Answer<AdminBot> {
     return this.bots.resume(idOf(botId, 'bot')).then(changed)
   }
 
   @Post(':botId/runs')
   @Requires(PERMISSION.BotsManage)
+  @Audited(AUDIT_ACTION.BotRun, ({ params, answer }) => ({
+    type: AUDIT_TARGET.Bot,
+    id: params['botId'] ?? null,
+    change: { runId: (answer as Run).id }
+  }))
   run(@Param('botId') botId: string): Answer<Run> {
     return this.bots.run(idOf(botId, 'bot')).then((result) => {
       if (!result.ok) throw refusal(result.error)
@@ -116,6 +131,12 @@ export class AdminBotsController {
   @Post(':botId/runs/:runId/clear')
   @HttpCode(200)
   @Requires(PERMISSION.RunsManage)
+  // A first call without the confirmation only says what would go, and changes nothing
+  @Audited(AUDIT_ACTION.RunClear, ({ params, body }) =>
+    (body as ClearRunRequest).confirm === true
+      ? { type: AUDIT_TARGET.Run, id: params['runId'] ?? null, change: { botId: params['botId'] } }
+      : null
+  )
   clear(
     @CurrentUser() admin: User,
     @Param('botId') botId: string,

@@ -1,0 +1,89 @@
+import {
+  type CallHandler,
+  createParamDecorator,
+  type ExecutionContext,
+  Inject,
+  Injectable,
+  type NestInterceptor,
+  SetMetadata
+} from '@nestjs/common'
+import type { AuditAction, AuditTarget } from '@quaerentor/contracts'
+import { mergeMap, type Observable } from 'rxjs'
+import type { User } from '../../accounts/index.js'
+import { AUDIT_LOG, type AuditLog } from '../application/audit-log.js'
+
+const AUDITED = 'auditedAction'
+
+/** What a handler was asked, what it answered, and what it noted for the log. */
+export interface AuditedCall {
+  readonly params: Readonly<Record<string, string>>
+  readonly body: unknown
+  readonly answer: unknown
+  readonly note: Readonly<Record<string, unknown>>
+}
+
+/** What a call did: its target and what was set; nothing when it changed nothing. */
+export type AuditedTarget = {
+  readonly type: AuditTarget
+  readonly id: string | null
+  readonly change?: Readonly<Record<string, unknown>>
+} | null
+
+interface Audit {
+  readonly action: AuditAction
+  readonly of: (call: AuditedCall) => AuditedTarget
+}
+
+/** The action of a handler of the admin area: after it succeeds, the log keeps who did it, to what, and what was set. */
+export const Audited = (action: AuditAction, of: (call: AuditedCall) => AuditedTarget): MethodDecorator =>
+  SetMetadata(AUDITED, { action, of } satisfies Audit)
+
+/** The action a handler records; none when it names none. */
+export const auditedOf = (handler: object): AuditAction | undefined =>
+  (Reflect.getMetadata(AUDITED, handler) as Audit | undefined)?.action
+
+interface AuditedRequest {
+  readonly user: User
+  readonly params: Record<string, string>
+  readonly body: unknown
+  auditNote?: Record<string, unknown>
+}
+
+/** Notes what the log should say of the action that the handler alone knows, such as the name of what it removes. */
+export const AuditNote = createParamDecorator((_data: unknown, context: ExecutionContext) => {
+  const request = context.switchToHttp().getRequest<AuditedRequest>()
+  return (note: Readonly<Record<string, unknown>>): void => {
+    request.auditNote = { ...request.auditNote, ...note }
+  }
+})
+export type AuditNoter = (note: Readonly<Record<string, unknown>>) => void
+
+/**
+ * Writes the entry of every action of the admin area (task 13.8) once it has succeeded, before the answer goes: a request refused or failed
+ * changed nothing, and an entry that cannot be written fails the request, so that the admin knows.
+ */
+@Injectable()
+export class Auditing implements NestInterceptor {
+  constructor(@Inject(AUDIT_LOG) private readonly log: AuditLog) {}
+
+  intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
+    const audit = Reflect.getMetadata(AUDITED, context.getHandler()) as Audit | undefined
+    if (audit === undefined) return next.handle()
+    return next.handle().pipe(
+      mergeMap(async (answer: unknown) => {
+        const { user, params, body, auditNote = {} } = context.switchToHttp().getRequest<AuditedRequest>()
+        const target = audit.of({ params, body, answer, note: auditNote })
+        if (target !== null) {
+          const { type, id, change } = target
+          await this.log.record({
+            actorId: user.id,
+            action: audit.action,
+            target: { type, id },
+            ...(change !== undefined && { change })
+          })
+        }
+        return answer
+      })
+    )
+  }
+}

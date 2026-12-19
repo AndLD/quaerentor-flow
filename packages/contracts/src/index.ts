@@ -322,3 +322,19 @@ export {
   type RoleInput,
   type RoleList
 } from './access/access.js'
+export {
+  AUDIT_ACTION,
+  AUDIT_ACTIONS,
+  AUDIT_TARGET,
+  auditCursorSchema,
+  auditEntrySchema,
+  auditListSchema,
+  auditSearchSchema,
+  LONGEST_AUDIT_SEARCH,
+  type AuditAction,
+  type AuditCursor,
+  type AuditEntry,
+  type AuditList,
+  type AuditSearch,
+  type AuditTarget
+} from './access/audit.js'

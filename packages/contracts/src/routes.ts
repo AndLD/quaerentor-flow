@@ -10,6 +10,7 @@ import {
   roleListSchema,
   roleSchema
 } from './access/access.js'
+import { auditListSchema, auditSearchSchema } from './access/audit.js'
 import { accountDeletionSchema, requestDeletionSchema } from './accounts/deletion.js'
 import { signInMethodsSchema } from './accounts/federation.js'
 import {
@@ -627,6 +628,15 @@ export const API_ROUTES = {
     operationId: 'getOwnAccess',
     summary: "The signed-in user's roles and every permission they give, read from the store at each request",
     response: ownAccessSchema
+  },
+  searchAudit: {
+    method: 'post',
+    path: '/admin/audit/search',
+    operationId: 'searchAudit',
+    summary:
+      "The audit log of the admins' actions, the newest first, filtered by an action, an admin and an object, a page at a time; audit.view",
+    body: auditSearchSchema,
+    response: auditListSchema
   },
   listPermissions: {
     method: 'get',
