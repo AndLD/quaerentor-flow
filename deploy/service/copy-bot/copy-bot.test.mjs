@@ -147,7 +147,10 @@ describe('the export of the bot of 0.1.x', () => {
   it('only reads on the VM, in a container of its own that goes with it', () => {
     run(['export'])
 
-    assert.match(readFileSync(join(box, 'podman.log'), 'utf8'), /^run --rm -i --pull=never .*localhost\/news-bot:local/)
+    assert.match(
+      readFileSync(join(box, 'podman.log'), 'utf8'),
+      /^run --rm -i --pull=never --memory=256m .*localhost\/news-bot:local/
+    )
   })
 
   it('keeps nothing when the store cannot be read, and does not print its address', () => {
@@ -186,6 +189,13 @@ describe('the copy', () => {
     run(['copy', '--server', 'ubuntu@example.test'])
 
     assert.doesNotMatch(readFileSync(join(box, 'node.args'), 'utf8'), /--apply/)
+  })
+
+  it('says that Node 24 is needed when there is neither it nor nvm', () => {
+    prepared()
+    command('node', 'echo 22')
+
+    assert.match(run(['copy', '--server', 'ubuntu@example.test']).output, /Node 24 is needed/)
   })
 
   it('stops with what is missing: the server, the export, the values, the server’s values', () => {

@@ -7,6 +7,7 @@ import type { CopyStore } from './copy-store.js'
 import { channelsOf } from './legacy-configuration.js'
 import { LegacyMigration, type MigrationReport } from './legacy-migration.js'
 import type { MigrationStore } from './migration-rows.js'
+import { copyBotId } from './plan-migration.js'
 
 export interface CopyOptions {
   /** The user whose bot the copy becomes; without it, the one user who holds the built-in role. */
@@ -46,6 +47,7 @@ export class OwnerBotCopy {
     if (shared.length > 0) throw new CopyRefused(shared)
     const { bot, channel, kept } = await this.ask(data, copy)
     const owner = await this.ownerOf(options.owner)
+    await this.checkPresentBot(owner, copy)
     const warnings = await this.checkAccountKeys(owner, copy)
     const migration = await new LegacyMigration(this.store, this.encrypter, this.clock).run(copyOf(data, copy), {
       owner,
@@ -89,6 +91,18 @@ export class OwnerBotCopy {
       throw new CopyRefused(['the service has not exactly one super-admin: name the owner with --owner <user id>'])
     }
     return owner
+  }
+
+  /** A copy that is there keeps its channel and token, as no row is changed: a file that names others is refused. */
+  private async checkPresentBot(owner: string, copy: CopyValues): Promise<void> {
+    const present = await this.store.destinationOf(copyBotId(owner))
+    if (present === null) return
+    const otherToken = present.tokenHint !== null && present.tokenHint !== hintOf(copy.botToken)
+    if (present.channel !== copy.channel || otherToken) {
+      throw new CopyRefused([
+        `the copy is in the service already with another channel or another bot than the file's, and this script changes nothing of it: change them on the website, or put the old values back`
+      ])
+    }
   }
 
   /**

@@ -74,16 +74,31 @@ export async function copyOwnerBot(
     output.out(clean(formatCopyReport(report)))
     return 0
   } catch (error) {
-    output.err(clean(error instanceof Error ? error.message : String(error)))
+    output.err(clean((error as Error).message))
     return 1
   } finally {
     await database?.$disconnect()
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  process.exitCode = await copyOwnerBot(process.argv.slice(2), process.env, {
-    out: (line) => process.stdout.write(`${line}\n`),
-    err: (line) => process.stderr.write(`${line}\n`)
+/** What the command writes to and ends with: the process's own, or a test's. */
+export interface Streams {
+  readonly stdout: { write(text: string): unknown }
+  readonly stderr: { write(text: string): unknown }
+  exitCode?: number | string | null | undefined
+}
+
+/** Runs the command line of a process that was started on this file; a process that only imports it is left alone. */
+export async function asProcess(
+  [, entry = '', ...args]: readonly string[],
+  processEnvironment: NodeJS.ProcessEnv,
+  streams: Streams
+): Promise<void> {
+  if (import.meta.url !== pathToFileURL(entry).href) return
+  streams.exitCode = await copyOwnerBot(args, processEnvironment, {
+    out: (line) => streams.stdout.write(`${line}\n`),
+    err: (line) => streams.stderr.write(`${line}\n`)
   })
 }
+
+await asProcess(process.argv, process.env, process)

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { type Database } from '@quaerentor/modules/database'
 import { generateSecretKeyPair } from '@quaerentor/modules/secrets'
 import { TelegramStub } from '../../../../packages/modules/test/support/publishing/telegram-stub.js'
-import { copyOwnerBot } from '../../src/copy-owner-bot.js'
+import { asProcess, copyOwnerBot } from '../../src/copy-owner-bot.js'
 import { createTestDatabase } from './support/test-database.js'
 
 // The command of task 16.10 as deploy/service/copy-bot.sh runs it: what it prints may be pasted into a chat, so no line of it holds a
@@ -125,6 +125,31 @@ describe('the command that copies the owner’s bot', () => {
 
     expect(code).toBe(1)
     expect(text).not.toContain('theStorePassword')
+  })
+
+  it('runs as a process only when started on its own file, and ends with the code of the command', async () => {
+    const written: string[] = []
+    const streams: Parameters<typeof asProcess>[2] = {
+      stdout: { write: (text) => written.push(text) },
+      stderr: { write: (text) => written.push(text) }
+    }
+    const entry = fileURLToPath(new URL('../../src/copy-owner-bot.ts', import.meta.url))
+
+    await asProcess(['node'], {}, streams)
+    expect(streams.exitCode).toBeUndefined()
+
+    await asProcess(['node', entry, '--unknown'], {}, streams)
+    expect(streams.exitCode).toBe(1)
+    expect(written.join('')).toMatch(/An argument is unknown/)
+
+    answers()
+    await asProcess(
+      ['node', entry, '--from', EXPORT, '--copy', values, '--owner', OWNER],
+      { DATABASE_URL: url, SECRETS_PUBLIC_KEY: publicKey, TELEGRAM_API_URL: telegram.url },
+      streams
+    )
+    expect(streams.exitCode).toBe(0)
+    expect(written.join('')).toContain('nothing is written')
   })
 
   it.each([

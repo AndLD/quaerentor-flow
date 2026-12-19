@@ -9,7 +9,7 @@
 set -eu
 umask 077
 
-repo="$(cd "$(dirname "$0")/../.." && pwd)"
+repo="$(cd "$(dirname "$0")/../.." && pwd -P)"
 folder="${COPY_BOT_FOLDER:-$HOME/quaerentor-copy}"
 vm="${COPY_BOT_VM:-ubuntu@89.168.22.7}"
 vm_key="${COPY_BOT_VM_KEY:-$HOME/.ssh/news-bot-vm}"
@@ -32,6 +32,7 @@ export_bot() {
   chmod 700 "$folder"
   archive="$folder/export.tar"
   trap 'rm -f "$archive"' EXIT
+  trap 'exit 1' HUP INT TERM
   {
     printf "store_script() {\ncat <<'STORE_SCRIPT'\n"
     cat "$repo/deploy/service/copy-bot/export-store.mjs"
@@ -51,8 +52,10 @@ export_bot() {
 node24() {
   [ "$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || true)" != 24 ] || return 0
   set +eu
-  # shellcheck disable=SC1091
-  . "${NVM_DIR:-$HOME/.nvm}/nvm.sh" && nvm use 24 >/dev/null
+  nvm_script="${NVM_DIR:-$HOME/.nvm}/nvm.sh"
+  # sh ends at once on a `.` of a file that is not there
+  # shellcheck disable=SC1090
+  [ ! -s "$nvm_script" ] || { . "$nvm_script" && nvm use 24 >/dev/null; }
   set -eu
   [ "$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || true)" = 24 ] || fail "Node 24 is needed: nvm install 24"
 }

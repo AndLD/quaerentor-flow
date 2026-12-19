@@ -384,7 +384,7 @@ Check the first two lines: the copy posts to the **test** channel, and `0.1.0 go
 cd ~/Documents/PetProjects/quaerentor-flow && sh deploy/service/copy-bot.sh copy --server ubuntu@quaerentor.dpdns.org --apply
 ```
 
-A right output starts `(applied)`, with as many rows `written` as were `missing`. Run again, it writes nothing. Then delete the export:
+The first line of a right output ends with `(applied)`, with as many rows `written` as were `missing`. Run again, it writes nothing. Then delete the export:
 
 ```bash
 rm -rf ~/quaerentor-copy

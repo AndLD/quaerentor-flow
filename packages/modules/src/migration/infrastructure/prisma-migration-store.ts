@@ -1,5 +1,6 @@
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
+import type { BotConfiguration } from '@quaerentor/contracts'
 import { LIBRARY_VISIBILITY, type LibraryKind } from '@quaerentor/kernel'
 import {
   keyOfAddress,
@@ -26,6 +27,22 @@ export class PrismaMigrationStore implements MigrationStore, CopyStore {
 
   async userExists(userId: string): Promise<boolean> {
     return (await this.database.user.count({ where: { id: userId } })) > 0
+  }
+
+  async destinationOf(botId: string): Promise<{ channel: string; tokenHint: string | null } | null> {
+    const version = await this.database.botVersion.findFirst({
+      where: { botId },
+      orderBy: { version: 'desc' },
+      select: { configuration: true }
+    })
+    if (version === null) return null
+    const [destination] = (version.configuration as unknown as BotConfiguration).destinations
+    if (destination === undefined) return null
+    const secret = await this.database.botSecret.findUnique({
+      where: { botId_destinationId: { botId, destinationId: destination.id } },
+      select: { hint: true }
+    })
+    return { channel: destination.channel, tokenHint: secret?.hint ?? null }
   }
 
   async apiKeyHints(userId: string): Promise<ReadonlyMap<string, string>> {

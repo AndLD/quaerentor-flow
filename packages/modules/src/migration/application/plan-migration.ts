@@ -41,6 +41,9 @@ export interface MigrationRequest {
   readonly copy?: boolean
 }
 
+/** The id of the owner's copy of the bot (task 16.10), of which there is one. */
+export const copyBotId = (owner: string): string => stableId(owner, 'bot', 'copy')
+
 /** The records of the secrets: what the move makes of a value of 0.1.0 before it is written. */
 export interface Sealer {
   destinationToken(botId: string, destinationId: string, value: string): BotSecretRow
@@ -201,7 +204,7 @@ export function planMigration(
   const configuration: BotConfiguration = legacyConfiguration(data)
   const space = request.copy === true ? 'copy-' : ''
   const idOf = (kind: string, legacyId: string): string => stableId(owner, `${space}${kind}`, legacyId)
-  const botId = stableId(owner, 'bot', request.copy === true ? 'copy' : 'owner')
+  const botId = request.copy === true ? copyBotId(owner) : stableId(owner, 'bot', 'owner')
   const paused = data.settings.schedulePaused
   const user: UserRow = { id: owner, language: configuration.language, timeZone: LEGACY_TIME_ZONE, createdAt: at }
   const bot: BotRow = {

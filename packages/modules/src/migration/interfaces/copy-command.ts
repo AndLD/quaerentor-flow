@@ -83,7 +83,9 @@ export function formatCopyReport(report: CopyReport): string {
     '  Deliveries of 0.1.0:  none come with the copy (0 rows below)',
     "  Schedule:             none, the copy comes paused; the keys are the copy's own",
     `  Search:               ${tavily ? "the sources as 0.1.0 has them, with the copy's key of Tavily" : 'no Tavily: Google News and the feeds are switched on'}`,
-    ...(present ? ['  The copy is in the service already: its bot and its channel stay as they are.'] : []),
+    ...(present
+      ? ['  The copy is in the service already: its bot and channel stay, only missing rows are added.']
+      : []),
     ...warnings.map((warning) => `  Warning: ${warning}`),
     ...formatMigrationReport(migration).split('\n').slice(1),
     ...(migration.applied ? [] : ['Run the same command with --apply to write.'])

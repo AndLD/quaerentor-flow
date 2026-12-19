@@ -182,6 +182,15 @@ describe('the copy of the owner’s bot of 0.1.x', () => {
     expect(await counts()).toEqual(before)
   })
 
+  it.each([
+    ['another channel', { channel: '-1002000000000' + '1' }],
+    ['another bot', { botToken: '666666666:AAanotherCopyBotTokenOfTheTest00000001' }]
+  ])('refuses %s for the copy that is there, rather than name what it does not use', async (_case, changed) => {
+    chats.known['-10020000000001'] = { id: -10020000000001, title: 'Another', username: null }
+
+    await expect(copy({ apply: true }, changed)).rejects.toThrow(/in the service already with another channel/)
+  })
+
   it('leaves the copy as it is when the move of the real channel runs after it, which makes a bot beside it', async () => {
     const copied = await database.bot.findFirstOrThrow()
 

@@ -366,8 +366,9 @@ describe("a bot's run through the runner", () => {
       ['sendMessage', COPY_CHANNEL],
       ['deleteMessage', COPY_CHANNEL]
     ])
-    expect(writes.filter(({ token, body }) => token === LEGACY_TOKEN || body['chat_id'] === '@owner_channel')).toEqual(
-      []
-    )
+    const real = ['@owner_channel', '-1003000000000']
+    expect(
+      writes.filter(({ token, body }) => token === LEGACY_TOKEN || real.includes(String(body['chat_id'])))
+    ).toEqual([])
   })
 })
