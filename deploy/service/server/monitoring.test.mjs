@@ -293,6 +293,54 @@ describe('the watch and the backup of a server', () => {
     })
   })
 
+  describe('the rehearsal against real containers', () => {
+    // A stack whose containers are healthy at once; the web one is stopped and started, and the website is not found for FAKE_SITE_LOST looks
+    const DOCKER = `#!/bin/sh
+case "$1" in
+  stop) sed 's/^\\(quaerentor-server-web-1\\)|.*/\\1|Exited (0) 1 second ago/' "$FAKE_PS" >"$FAKE_PS.new"; mv "$FAKE_PS.new" "$FAKE_PS" ;;
+  start) cp "$FAKE_PS.up" "$FAKE_PS"; : >"$FAKE_PS.restarted" ;;
+  ps) case "$*" in *Status*) cat "$FAKE_PS" ;; *) sed 's/|.*//' "$FAKE_PS" ;; esac ;;
+esac
+`
+    const CURL = `#!/bin/sh
+case "$*" in
+  *--config*) cat >/dev/null ;;
+  *)
+    [ -e "$FAKE_PS.restarted" ] || exit 0
+    echo look >>"$FAKE_PS.looks"
+    [ "$(wc -l <"$FAKE_PS.looks")" -gt "$FAKE_SITE_LOST" ] || exit 22 ;;
+esac
+`
+    const rehearse = (extra) => {
+      writeFileSync(join(folder, 'bin/docker'), DOCKER)
+      writeFileSync(join(folder, 'bin/curl'), CURL)
+      chmodSync(join(folder, 'bin/docker'), 0o755)
+      const up = ['caddy', 'web', 'api', 'redis', 'runner'].map((name) => `${container(name)}|Up 1 second (healthy)`)
+      setProcesses(up)
+      writeFileSync(`${env.FAKE_PS}.up`, up.join('\n') + '\n')
+      return spawnSync('bash', [path('./watch-rehearsal.sh'), 'docker'], {
+        env: { ...env, WATCH_RETRY_SECONDS: '0', ...extra },
+        encoding: 'utf8'
+      })
+    }
+
+    it('asks the watch again while the website is not found yet after the restart', () => {
+      const result = rehearse({ FAKE_SITE_LOST: '3' })
+
+      assert.equal(result.status, 0, result.stderr)
+      assert.match(result.stdout, /told the stopped web and its return/)
+    })
+
+    it('fails when the recovery never comes, and names what the watch saw', () => {
+      const result = rehearse({ FAKE_SITE_LOST: '1000000', WATCH_RECOVERY_SECONDS: '2' })
+
+      assert.equal(result.status, 1)
+      assert.match(result.stderr, /no message that it works again/)
+      assert.match(result.stderr, /the watch last saw: website /)
+      assert.match(result.stderr, /text=ALARM .*not working: website /)
+    })
+  })
+
   describe('backup', () => {
     beforeEach(() => configure())
 
