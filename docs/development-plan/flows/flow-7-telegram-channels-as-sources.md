@@ -36,7 +36,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | # | Kind | Scope | Needs | Stops for | SP | Est. usage | Model | State |
 | - | ---- | ----- | ----- | --------- | -- | ---------- | ----- | ----- |
 | 1 | tasks | `23.1` | — | the owner's acceptance of record 0014, with the answer of Telegram or of a lawyer about ways 2 and 3 | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
-| 2 | tasks | `23.2`, `23.3` | 1 | — | 6 | 1.5% | Sonnet 5.5 at high effort | ⬜ |
+| 2 | tasks | `23.2`, `23.8`, `23.3` | 1 | the owner's confirmation of the reader server in Oracle's cloud (23.8) | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
 | 3 | tasks | `23.4` | 2 | — | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
 | 4 | tasks | `23.5`, `23.6` | 2 | — | 8 | 4.8% | Opus 5.5 at high effort | ⬜ |
 | 5 | tasks | `23.7` | 3, 4 | — | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
@@ -44,4 +44,4 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.
 
-The steps run as [flow 2 says](./flow-2-service-for-many-users.md#how-the-steps-run-since-step-8d), with a review by Opus of 23.3, 23.5 and 23.6.
+The steps run as [flow 2 says](./flow-2-service-for-many-users.md#how-the-steps-run-since-step-8d), with a review by Opus of 23.8, 23.3, 23.5 and 23.6.

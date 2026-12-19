@@ -1,17 +1,19 @@
 [← Development plan](../../README.md)
 
-# Phase 23 — Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account (21 SP)
+# Phase 23 — Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account (24 SP)
 
 **Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 A bot searches websites, feeds and the news today, while much of what a user follows is written in Telegram first. Asked by the owner on 2026-12-19, with three ways to read a channel, each with its own
 reach and its own risk: a separate Telegram bot of the user's own, which the channel's admin adds (1), the public web page `t.me/s/<channel>` (2), and a separate, new Telegram account of the user's own (3).
 
-**The service's own Telegram bot has no part in it** (the owner, 2026-12-19): it never reads, looks for or joins a channel as a source. Each user brings a bot and an account made for this alone, so that what Telegram does to one of them touches neither the service's bot nor the bots that publish.
+**The service's own Telegram bot has no part in it** (the owner, 2026-12-19): it never reads, looks for or joins a channel as a source. Each user brings a bot and an account made for this alone, so that what Telegram does to one of them touches neither the service's bot nor the bots that publish. For the same reason **all the reading is done by a small server of its own** (23.8), with an address and keys apart from the main one.
 
 **Telegram's terms stand against the second and the third.** They [forbid](https://telegram.org/tos/content-licensing) the harvesting and the aggregation of its data for the development or the deployment of AI, and
 the service gives every item to a language model. The terms bind the service as well as the user, whoever's bot or account reads. So the design record comes first and stops for the owner, way 1 is built whatever it says, and ways 2 and 3 are built only
 when it says yes. Release: `0.2.7` ([releases](../../releases.md)).
+
+**Execution order:** 23.1, 23.2, 23.8, 23.3, 23.4, 23.5, 23.6, 23.7: the reader server comes before the first way that reads.
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
@@ -20,9 +22,10 @@ when it says yes. Release: `0.2.7` ([releases](../../releases.md)).
 | [23.2](./23.2.md) | Add the Telegram channel as a kind of source: in the library, in a bot's sources and in the search run, behind one port for every way of reading it | C2 | 3 | ⬜ |
 | [23.3](./23.3.md) | Let a user connect a separate Telegram bot of their own for reading, and read the new posts of every channel it is added to (way 1) | C3 | 3 | ⬜ |
 | [23.4](./23.4.md) | Read a public channel from its web page `t.me/s/<channel>`, if record 0014 allows it (way 2) | C2 | 3 | ⬜ |
-| [23.5](./23.5.md) | Let a user connect a separate, new Telegram account of their own by QR code, kept as a secret that only the runners open, with what it may do closed and one press to end it, if record 0014 allows it (way 3) | C3 | 5 | ⬜ |
+| [23.5](./23.5.md) | Let a user connect a separate, new Telegram account of their own by QR code, kept as a secret that only the reader server opens, with what it may do closed and one press to end it, if record 0014 allows it (way 3) | C3 | 5 | ⬜ |
 | [23.6](./23.6.md) | Read and search channels through a user's connected account, for that user's bots alone and within Telegram's limits (way 3) | C3 | 3 | ⬜ |
 | [23.7](./23.7.md) | Give the admins a switch for each way of reading channels, with its use and its refusals, and say in the documentation and the legal pages what is read and how | C2 | 2 | ⬜ |
+| [23.8](./23.8.md) | Read every channel from a small server of its own, the reader, so that what Telegram does to its address touches neither the publishing nor the website | C3 | 3 | ⬜ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).

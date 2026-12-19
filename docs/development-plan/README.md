@@ -41,8 +41,8 @@ is updated in the change that starts or finishes it.
 | 20 | Referral program: partners, their links carrying a promo code, the tracking of clicks, sign-ups and payments, and the partners' rewards | 14 | C2–C3 | ⬜ Not started |
 | 21 | The first result: a new user sees a real post of their bot, on the page and in a private chat of Telegram, before they bring any key or channel, and only then prepares the bot for real work | 50 | C1–C3 | ⬜ Not started |
 | 22 | Shared bots: a user gives another user access to a bot of theirs, to see it or to edit it, by an invitation, while the bot, its keys and its costs stay the owner's | 18 | C2–C3 | ⬜ Not started |
-| 23 | Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account | 21 | C2–C3 | ⬜ Not started |
-|  | **Total of Phases 1–23** | **651** | | |
+| 23 | Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account | 24 | C2–C3 | ⬜ Not started |
+|  | **Total of Phases 1–23** | **654** | | |
 <!-- plan-summary:end -->
 
 <!-- plan-issues:start -->
@@ -144,5 +144,5 @@ Before the service takes a payment (`0.3.0`): the gateway's record is accepted (
 - [Phase 20 — Referral program: partners, their links carrying a promo code, the tracking of clicks, sign-ups and payments, and the partners' rewards (14 SP)](./phases/phase-20-referral-program/README.md)
 - [Phase 21 — The first result: a new user sees a real post of their bot, on the page and in a private chat of Telegram, before they bring any key or channel, and only then prepares the bot for real work (50 SP)](./phases/phase-21-first-result/README.md)
 - [Phase 22 — Shared bots: a user gives another user access to a bot of theirs, to see it or to edit it, by an invitation, while the bot, its keys and its costs stay the owner's (18 SP)](./phases/phase-22-shared-bots/README.md)
-- [Phase 23 — Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account (21 SP)](./phases/phase-23-telegram-channels/README.md)
+- [Phase 23 — Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account (24 SP)](./phases/phase-23-telegram-channels/README.md)
 <!-- plan-contents:end -->
