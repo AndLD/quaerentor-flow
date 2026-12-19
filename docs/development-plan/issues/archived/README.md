@@ -84,4 +84,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-93](./I-93.md) | Nothing tells a user that the texts of the post's template must be in the language of the bot | Unclassified | 1 | — |
 | [I-95](./I-95.md) | A title that the language check translates loses the highlights of its dates and amounts | Unclassified | 2 | — |
 | [I-97](./I-97.md) | The user menu has no way from the cabinet to the admin area, nor back | Unclassified | 1 | — |
+| [I-98](./I-98.md) | `npm audit` reports a high advisory under Prisma: a slow pattern in `effect`, which its command line uses | Unclassified | 1 | — |
 <!-- issue-queue:end -->
