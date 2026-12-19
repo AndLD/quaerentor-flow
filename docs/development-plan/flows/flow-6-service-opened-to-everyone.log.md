@@ -246,3 +246,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-20 00:21 — decision D0: the worker of step 3 goes on after the usage reset
 - **Why:** the limit stopped it in 15.1, after I-99 (#441); its three local commits are whole, and its context is at 24%, so it continues and no fresh worker starts
 - **Usage:** 5-hour 0% · weekly 81% (resets 2026-12-20T21:00:00Z); it stops at 90% of the week · **Decided by:** orchestrator
+
+### 2026-12-20 01:34 — decision D3: the orchestrator runs the copy of the bot (16.10) itself
+- **Why:** the owner asked for it ("go do it yourself"); the script reads their file of keys and shows no value, and the agent still does not open that file
+- **Seen:** the export is done (71 runs, 2,690 items, 57 posts), on the owner's computer. The dry run refused the test chat and wrote nothing: it is a topic of a group, not a channel · **Decided by:** owner
+
+### 2026-12-20 01:34 — decision D2: topics of forum groups (I-100) are in `0.2.2`, step 3b
+- **Why:** `0.1.1` publishes to them and the specification promises them, and the service does not; 16.5 would stop at it too if the real channel is such a topic
+- **Choice:** first in step 3b, which has 10 SP. The copy waits for it, or takes a private channel now: the owner's choice · **Decided by:** orchestrator

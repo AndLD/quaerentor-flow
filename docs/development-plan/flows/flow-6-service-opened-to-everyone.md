@@ -39,7 +39,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 2 | cut | `0.2.1` | 1 | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 2b | tasks | `16.10` | 2 | the owner's export of `0.1.1` and the two commands of the copy | 2 | 0.5% | Sonnet 5.5 at high effort | ⏸ |
 | 3 | tasks | `I-99`, `15.1`, `15.7`, `15.2`, `15.3` | 2 | — | 12 | 3% | Sonnet 5.5 at high effort | 🟡 |
-| 3b | tasks | `15.4`, `15.5`, `15.6` | 3 | — | 8 | 2% | Sonnet 5.5 at high effort | ⬜ |
+| 3b | tasks | `I-100`, `15.4`, `15.5`, `15.6` | 3 | — | 10 | 2.5% | Sonnet 5.5 at high effort | ⬜ |
 | 4 | cut | `0.2.2` | 3b | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 4b | tasks | `21.1`, `21.2`, `21.3`, `21.4`, `21.16` | 4 | — | 14 | 3.5% | Sonnet 5.5 at high effort | ⬜ |
 | 4c | tasks | `21.9`, `21.8`, `21.5`, `21.7` | 4b | — | 13 | 3.3% | Sonnet 5.5 at high effort | ⬜ |

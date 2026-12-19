@@ -32,4 +32,5 @@ the `Reported:` line of the issue that holds it.
 | [I-91](./I-91.md) | The website, its emails and its sign-in are in Ukrainian and English only, while some of the invited testers rely on Russian | Unclassified | C2 | 5 | ⬜ | — |
 | [I-92](./I-92.md) | A bot cannot write its posts in Russian | Unclassified | C2 | 3 | ⬜ | — |
 | [I-94](./I-94.md) | A bot in Russian finds media of Russia among the others, and its user has no simple way to leave them out | Unclassified | C2 | 2 | ⬜ | — |
+| [I-100](./I-100.md) | A bot of the service cannot publish to a topic of a forum group, which `0.1.1` can and the specification promises | Unclassified | C2 | 2 | ⬜ | — |
 <!-- issue-queue:end -->
