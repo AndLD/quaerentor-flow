@@ -338,6 +338,70 @@ It writes nothing, and prints for each table how many rows it plans, how many th
 
 **What it leaves.** The candidates of the runs are diagnostics that `0.1.0` deletes itself; the admin bot has no counterpart in the service. A post's text was never stored by `0.1.0`, so a moved delivery keeps its message ids only: its take-down and its retention work, the resend of a channel that missed a post does not.
 
+## 11. Copying the bot of 0.1.1 into the service, with a test channel
+
+[Task 16.10](../development-plan/phases/phase-16-service-hosting/16.10.md): the owner's bot of `0.1.1` comes into the service as a **copy** that publishes to a private test channel with a
+Telegram bot and a key of Gemini of its own, while `0.1.1` goes on alone with the real channel. The copy takes the configuration and the history (runs, news items, outlets and feeds) and **no
+delivery**, so the service never takes down or sends again a post of the real channel. It comes **paused**, and you run it by hand.
+
+**Before it, once:** the values `COPY_TELEGRAM_CHANNEL`, `COPY_TELEGRAM_BOT_TOKEN`, `COPY_GEMINI_API_KEY` and `COPY_TAVILY_API_KEY` in `deploy/service/.env.flow-6` of your clone
+([what you prepare](./owner-preparation.md)); the test bot an admin of the test channel who may post and delete messages; you signed up on the website and made yourself the super-admin
+([the service's guide, section 5](./service-deployment.md#5-deploy-check-roll-back)); your keys `~/.ssh/news-bot-vm` and `~/.ssh/quaerentor-production`; Node 24 (`nvm install 24`).
+All three commands run **on your Mac**.
+
+**1. Export the bot.** It reads the VM of `0.1.1` over SSH and changes nothing there: the store is read by a container of its own that goes with it.
+
+```bash
+cd ~/Documents/PetProjects/quaerentor-flow && git switch develop && git pull --ff-only && sh deploy/service/copy-bot.sh export
+```
+
+A right output is `Exported the bot of 0.1.x into …/quaerentor-copy/export` and a count for each collection, `search_runs` and `posts` above zero. The folder holds `0.1.1`'s tokens: it is
+outside the repository, readable by you alone, and you delete it at the end.
+
+**2. The dry run.** It writes nothing. The first time it builds the script, which takes a minute or two, and reads the address of the database and the public key of the secrets from the server.
+
+```bash
+cd ~/Documents/PetProjects/quaerentor-flow && sh deploy/service/copy-bot.sh copy --server ubuntu@quaerentor.dpdns.org
+```
+
+A right output:
+
+```text
+The copy of the bot of 0.1.0 (dry run: nothing is written)
+  The copy posts to:    "<your test channel>" (private, id -100…) with @<your test bot>
+  0.1.0 goes on alone:  "<your real channel>" (@… , id -100…)
+  Deliveries of 0.1.0:  none come with the copy (0 rows below)
+  …
+  deliveries        0 planned       0 present       0 to write       0 written
+Run the same command with --apply to write.
+```
+
+Check the first two lines: the copy posts to the **test** channel, and `0.1.0 goes on alone` names your real one. A line `Warning:` is worth reading.
+
+**3. Copy it**, the same command with `--apply`:
+
+```bash
+cd ~/Documents/PetProjects/quaerentor-flow && sh deploy/service/copy-bot.sh copy --server ubuntu@quaerentor.dpdns.org --apply
+```
+
+The first line of a right output ends with `(applied)`, with as many rows `written` as were `missing`. Run again, it writes nothing. Then delete the export:
+
+```bash
+rm -rf ~/quaerentor-copy
+```
+
+**It refuses, and writes nothing,** when the test channel is a chat of `0.1.1` (under its `@name` or its id), when the test bot is its publisher or admin bot, when the key of Gemini is its
+key, when the test bot may not post and delete in the test channel, or when your account holds another key of Gemini already (delete it on the settings page: the copy would use that one).
+
+**Running the copy.** A paused bot refuses **Run now**, so on the website open the bot `News digest (copy)`, press **Resume**, then **Run now**, then **Pause** at once; the run goes on to the end.
+While it is resumed it has `0.1.1`'s times of day, so do not leave it resumed. **Keep it to about 15 runs a month** (12 searches a run, 180 credits): the key of Tavily is `0.1.1`'s account,
+whose 1,000 free credits a month `0.1.1` takes up to 744 of. The credits left are on the overview page of [Tavily](https://app.tavily.com). With `COPY_TAVILY_API_KEY` empty the copy has no
+Tavily at all, and Google News and the feeds are switched on in it. Its posts are taken down after the retention days of `0.1.1`, like the real ones.
+
+**What [task 16.5](../development-plan/phases/phase-16-service-hosting/16.5.md) needs later.** The copy's rows have ids of their own, so section 10 run for the real move makes a **second**
+bot, `News digest`, with the real channel, and leaves the copy as it is; delete the copy on the website, or keep it paused as a test bot. Before that move, delete the keys of Gemini and Tavily on
+the settings page: the keys are the account's, the move never replaces one, and the real bot would use the copy's. The move takes a full export of its own (section 10), not this one.
+
 ## Free-tier notes
 
 Oracle's Always Free resources stay free while the instance stays within the shapes above; an instance of an idle account may be reclaimed, so log in now and then. MongoDB Atlas M0 is

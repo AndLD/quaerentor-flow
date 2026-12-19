@@ -1,5 +1,6 @@
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
+import type { BotConfiguration } from '@quaerentor/contracts'
 import { LIBRARY_VISIBILITY, type LibraryKind } from '@quaerentor/kernel'
 import {
   keyOfAddress,
@@ -8,12 +9,49 @@ import {
   type MigrationStore,
   type MigrationTable
 } from '../application/migration-rows.js'
+import type { CopyStore } from '../application/copy-store.js'
 
 const json = (value: unknown): Prisma.InputJsonValue => value as Prisma.InputJsonValue
 
 /** The tables of the move in PostgreSQL: it reads which rows exist by their keys, and adds the others, skipping a row that appeared meanwhile. */
-export class PrismaMigrationStore implements MigrationStore {
+export class PrismaMigrationStore implements MigrationStore, CopyStore {
   constructor(private readonly database: Database) {}
+
+  async superAdmins(): Promise<readonly string[]> {
+    const holders = await this.database.userRole.findMany({
+      where: { role: { builtIn: true } },
+      select: { userId: true }
+    })
+    return holders.map(({ userId }) => userId)
+  }
+
+  async userExists(userId: string): Promise<boolean> {
+    return (await this.database.user.count({ where: { id: userId } })) > 0
+  }
+
+  async destinationOf(botId: string): Promise<{ channel: string; tokenHint: string | null } | null> {
+    const version = await this.database.botVersion.findFirst({
+      where: { botId },
+      orderBy: { version: 'desc' },
+      select: { configuration: true }
+    })
+    if (version === null) return null
+    const [destination] = (version.configuration as unknown as BotConfiguration).destinations
+    if (destination === undefined) return null
+    const secret = await this.database.botSecret.findUnique({
+      where: { botId_destinationId: { botId, destinationId: destination.id } },
+      select: { hint: true }
+    })
+    return { channel: destination.channel, tokenHint: secret?.hint ?? null }
+  }
+
+  async apiKeyHints(userId: string): Promise<ReadonlyMap<string, string>> {
+    const keys = await this.database.userApiKey.findMany({
+      where: { userId },
+      select: { provider: true, hint: true }
+    })
+    return new Map(keys.map(({ provider, hint }) => [provider, hint]))
+  }
 
   async existing(table: MigrationTable, keys: readonly string[]): Promise<ReadonlySet<string>> {
     if (keys.length === 0) return new Set()
