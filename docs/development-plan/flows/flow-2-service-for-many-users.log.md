@@ -1376,7 +1376,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 16:21 — decision D3: the release `0.2.0`
 - **Why:** the owner's word ("Yes, release it"). The migration note was read in full against the orchestrator's own list, and one line of it corrected; main's tree is that of a143f20c, whose 20 checks were green, both rehearsals in them
 - **Before the merge:** MongoDB of `0.1.1` is 8.0.40 (the owner's screen), its clone has the old address, no run worked, the next one at 19:00; its log is kept on the owner's computer
-- **Choice:** #235 merged by merge commit (40e73740) at 14:21 UTC; Deploy (run 50498287735) green for both servers at 14:25 UTC; the tag `v0.2.0` at the merge commit; `main` merged back into `develop` · **Decided by:** owner
+- **Choice:** #235 merged by merge commit (40e73740) at 14:21 UTC; Deploy (run 50498287735) green for both servers at 14:25 UTC; the tag `v0.2.0` at the merge commit; `main` merged back into `develop` by #424 · **Decided by:** owner
 - **Seen:** the VM of `0.1.1` runs the image `0.2.0` with `0.1.1` kept as the previous one, `started` and `admin bot polling` logged, no error of the database, the schedule 07:00 and 19:00 of the admin bot; the service at 40e73740 with five healthy services, the site answers, no error in the logs
 - **Not seen yet:** a scheduled run of `0.1.1` on the new driver (19:00 today, if its schedule is not paused), the "deployed" message in the alarm chat (the owner sees it), the first run of the outside check
 
