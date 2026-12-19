@@ -198,3 +198,20 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 21:47 — step 2 started
 - **Executor:** session · **Worker:** local_6269de4a-8d63-4a27-93c8-5b188c925555 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%; cold start
 - **Usage before:** 5-hour 59% (resets 2026-12-19T22:20:00Z) · weekly 75% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-19 22:04 — decision D3: the release `0.2.1`
+- **Why:** the owner lets the orchestrator make the six releases of this flow. The migration note was read in full against the orchestrator's own list, made before it (one new table, the new script of the watch, no new setting, the restart of `0.1.1`): complete, no TODO
+- **Before the merge:** the 20 checks of #437 green at 9c65fde9; `0.1.1` published at 19:00 on `0.2.0`, no run worked, the next one at 07:00; its log is kept on the owner's computer
+- **Choice:** #437 merged by merge commit (eb7448fb) at 20:03 UTC; Deploy (run 50533424993) green for both servers; the tag `v0.2.1` at the merge commit; `main` goes back into `develop` by #438 · **Decided by:** orchestrator
+- **Seen:** the VM of `0.1.1` runs the image `0.2.1` with `0.2.0` kept as the previous one, `started` and `admin bot polling` logged, its schedule 07:00 and 19:00; the service at eb7448fb with five healthy services, no error in the logs, the watch ends with success, no alarm, the site answers
+- **Found:** the dashboard's memory is wrong, and the note's line on the containers' limits with it: they have one, 384 MB for the API (I-99)
+- **Not seen yet:** the run of `0.1.1` at 07:00, the first entries of the audit log (the owner makes and deletes a role)
+
+### 2026-12-19 22:17 — decision D2: the faults of the dashboard (I-99) are fixed in `0.2.2`, step 3
+- **Why:** the owner asked about 18 failed jobs of `maintenance`. They are of the outage of 2026-12-17 and 18 (I-72), as are 37 more of two queues that the dashboard leaves out; each of these jobs repeats, and all have run well since. Nothing is to be done with them; they go by themselves 30 days after they failed
+- **Options:** a hotfix, or `0.2.2`. Picked the second: one page shows a wrong number, and nothing else depends on it
+- **Choice:** first in step 3, which has 12 SP; the missing reason of a failed job is added to I-70 · **Decided by:** orchestrator
+
+### 2026-12-19 22:17 — step 2 ended: done
+- **Report:** `0.2.1` prepared by the worker (#437), released and checked on both servers. Its recommendation to look at the next run of the VM first is taken
+- **Usage after:** 5-hour 68% (resets 2026-12-19T22:20:00Z) · weekly 76% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +9% and weekly +1% against 0.7%
