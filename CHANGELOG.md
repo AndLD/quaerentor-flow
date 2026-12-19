@@ -6,6 +6,22 @@ a release moves the fragments under its version.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-19
+
+Migration note: [docs/migrations/0.2.1.md](docs/migrations/0.2.1.md)
+
+### Added
+
+- the posts of all bots on their own page of the admin area for those with `posts.view`: the statistics per period and channel, the recent posts with a search, and the take-down and resend of a post for those with `posts.takedown` and `posts.resend`.
+- a dashboard of the admin area for those with `dashboard.view`: the health of the services, today's runs and failures, the queues with their failed jobs, which `queues.manage` may retry or drop, and the use of the database, the queue's memory and the server.
+- an audit log of the admins' actions, on its own page of the admin area for those with `audit.view`: who did what, to which object, and when, filtered by action, admin and object.
+
+### Fixed
+
+- a title that the language check translates or corrects keeps its highlighted numbers and underlined dates, in the new text.
+- on a server with a full disk, the alarm of a service that is down comes once and again every six hours, not every minute.
+- the images carry a patched `effect` under Prisma, so `npm audit` reports no high advisory of the service's packages.
+
 ## [0.2.0] - 2026-12-19
 
 Migration note: [docs/migrations/0.2.0.md](docs/migrations/0.2.0.md)
@@ -158,7 +174,8 @@ Migration note: [docs/migrations/0.1.0.md](docs/migrations/0.1.0.md)
 
 - no bot token, MongoDB password or API key is written to the log, stored with a run or sent to the admin chat: a network error of Telegram used to write the bot's token into the log.
 
-[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/AndLD/quaerentor-flow/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/AndLD/news-bot/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/AndLD/news-bot/releases/tag/v0.1.0
