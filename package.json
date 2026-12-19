@@ -1,6 +1,6 @@
 {
   "name": "quaerentor-flow",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "scripts": {
     "prepare": "git config core.hooksPath harness/tools/git-hooks",
@@ -52,6 +52,7 @@
   "overrides": {
     "openapi-typescript": {
       "typescript": "$typescript"
-    }
+    },
+    "effect": "^3.22.1"
   }
 }

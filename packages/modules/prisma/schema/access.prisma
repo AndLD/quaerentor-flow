@@ -28,3 +28,22 @@ model UserRole {
   @@index([roleId])
   @@map("user_roles")
 }
+
+/// One action of an admin, never changed or deleted (task 13.8): no relation to the users, so that an entry outlives an erased account
+model AuditEntry {
+  id         String   @id @db.Uuid
+  at         DateTime @db.Timestamptz(3)
+  /// The admin who acted; none for the server's command
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String
+  targetType String   @map("target_type")
+  targetId   String?  @map("target_id")
+  /// What was set, or what names the object: never a secret or an email
+  change     Json
+
+  @@index([at, id])
+  @@index([actorId, at])
+  @@index([targetId, at])
+  @@index([action, at])
+  @@map("audit_entries")
+}

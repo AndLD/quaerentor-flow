@@ -68,6 +68,18 @@ export async function makePublishingBot(
   return { id, token }
 }
 
+/** A run of a bot that failed, with what its search said. */
+export async function failedRun(page: Page, botId: string, reason: string): Promise<void> {
+  const made = await page.request.post(`${ADMIN_URL}/?failRun=${botId}&reason=${encodeURIComponent(reason)}`)
+  if (!made.ok()) throw new Error(`The making of a failed run failed: ${String(made.status())}`)
+}
+
+/** A job of the specs' runner group that fails for good. */
+export async function deadJob(page: Page, id: string): Promise<void> {
+  const sent = await page.request.post(`${ADMIN_URL}/?deadJob=${id}`)
+  if (!sent.ok()) throw new Error(`The sending of a broken job failed: ${String(sent.status())}`)
+}
+
 export const sentBy = async (page: Page, token: string): Promise<string[]> =>
   (await (await page.request.get(`${ADMIN_URL}/?sentBy=${encodeURIComponent(token)}`)).json()) as string[]
 

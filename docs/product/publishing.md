@@ -97,6 +97,8 @@ How the items of a bot's search run become one post on the social networks, and 
   numbers and dates of a title or of the summary to highlight. It marks them by naming them, and never writes the formatting itself. What
   it does not give, or gives wrong, is left out: an item without a valid emoji, asked for once more, shows the template's, a post without a summary has none,
   and a highlight its text does not hold is not shown; when the model gives no answer at all, the post is published without them. The
+  highlights are those of the text the post shows: where the language check rewrites a title or the summary, it names the numbers and dates
+  of the new text with it, in the same request. The
   summary goes through the language check like the titles: corrected, or left out. A text the check's answer skips is checked again, and left
   out if it is skipped twice; the answer is refused, and asked of the second model too, only when it skips more than a fifth of the texts. A long post is written in **parts of at most 30
   items**, the summary with the first one from all the titles; how many items got an emoji, and how many did not and why, is logged.

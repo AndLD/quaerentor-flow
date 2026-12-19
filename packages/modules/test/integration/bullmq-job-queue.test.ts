@@ -98,7 +98,9 @@ describe('the queue on Redis', () => {
       (letters) => letters.length === 1
     )
 
-    expect(dead).toEqual([{ id: 'job-1', payload: { text: 'fails' }, reason: 'overloaded on try 3' }])
+    expect(dead).toEqual([
+      { id: 'job-1', payload: { text: 'fails' }, reason: 'overloaded on try 3', failedAt: expect.any(Date) as Date }
+    ])
     const [first = 0, second = 0, third = 0] = times
     expect(second - first).toBeGreaterThanOrEqual(190)
     expect(third - second).toBeGreaterThanOrEqual(390)
@@ -257,5 +259,48 @@ describe('the queue on Redis', () => {
 
     expect((await received.next(1)).map((delivery) => delivery.payload.text)).toEqual(['mine'])
     expect(await queue.deadLetters(theirs)).toEqual([])
+  })
+
+  it('counts the jobs and workers of a queue, and puts a dead letter back or drops it', async () => {
+    const jobs = definition('dead')
+    let failing = true
+    const taken: string[] = []
+    expect(await queue.counts(jobs)).toEqual({ waiting: 0, active: 0, delayed: 0, failed: 0, consumers: 0 })
+    await queue.send(jobs, { text: 'later' }, { id: 'later', delayMs: 60_000 })
+    await queue.consume(jobs, ({ id }) => {
+      taken.push(id)
+      return failing ? Promise.reject(new Error('broken')) : Promise.resolve()
+    })
+    await queue.send(jobs, { text: 'one' }, { id: 'one' })
+    await queue.send(jobs, { text: 'two' }, { id: 'two' })
+    const dead = await eventually(
+      () => queue.deadLetters(jobs),
+      (letters) => letters.length === 2
+    )
+
+    expect(dead[0]?.failedAt).toBeInstanceOf(Date)
+    expect(await queue.deadLetters(jobs, 1)).toHaveLength(1)
+    expect(await queue.counts(jobs)).toMatchObject({ waiting: 0, delayed: 1, failed: 2, consumers: 1 })
+    failing = false
+    expect(await queue.retryDeadLetter(jobs, 'one')).toBe(true)
+    await eventually(
+      () => Promise.resolve(taken.length),
+      (count) => count === 3
+    )
+    expect(await queue.dropDeadLetter(jobs, 'two')).toBe(true)
+    expect(await queue.deadLetters(jobs)).toEqual([])
+    // A job that is not a dead letter, or that there is none of, is left as it is
+    for (const id of ['later', 'none']) {
+      expect(await queue.retryDeadLetter(jobs, id)).toBe(false)
+      expect(await queue.dropDeadLetter(jobs, id)).toBe(false)
+    }
+    expect((await queue.counts(jobs)).delayed).toBe(1)
+  })
+
+  it('tells the bytes its server holds, and no limit where the server has none', async () => {
+    const { used, limit } = await queue.memory()
+
+    expect(used).toBeGreaterThan(0)
+    expect(limit).toBeNull()
   })
 })

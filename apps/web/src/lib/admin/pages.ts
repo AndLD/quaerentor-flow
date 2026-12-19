@@ -1,9 +1,12 @@
 import { PERMISSION, type Permission } from '@quaerentor/contracts'
 import {
+  ActivityIcon,
   BotIcon,
+  HistoryIcon,
   KeyRoundIcon,
   LayoutDashboardIcon,
   type LucideIcon,
+  NewspaperIcon,
   UserCogIcon,
   UserPlusIcon,
   UsersIcon
@@ -21,6 +24,7 @@ export interface AdminPage {
 /** The pages of the admin area, in the order of its sidebar: a page is shown to, and opened by, an admin who holds a permission of it only. */
 export const ADMIN_PAGES: readonly AdminPage[] = [
   { path: '', label: 'overview', permissions: [], icon: LayoutDashboardIcon },
+  { path: '/dashboard', label: 'dashboard', permissions: [PERMISSION.DashboardView], icon: ActivityIcon },
   {
     path: '/roles',
     label: 'roles',
@@ -35,7 +39,9 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     permissions: [PERMISSION.SignupManage, PERMISSION.WaitlistApprove],
     icon: UserPlusIcon
   },
-  { path: '/bots', label: 'bots', permissions: [PERMISSION.BotsView], icon: BotIcon }
+  { path: '/bots', label: 'bots', permissions: [PERMISSION.BotsView], icon: BotIcon },
+  { path: '/posts', label: 'posts', permissions: [PERMISSION.PostsView], icon: NewspaperIcon },
+  { path: '/audit', label: 'audit', permissions: [PERMISSION.AuditView], icon: HistoryIcon }
 ]
 
 /** Whether an admin who holds these permissions may open a page. */

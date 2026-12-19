@@ -4,20 +4,24 @@ import {
   AccessControl,
   FIRST_SUPER_ADMIN_REFUSAL
 } from '../../../src/access/application/access-control.js'
+import type { AuditedAction, AuditLog } from '../../../src/access/application/audit-log.js'
 import { isPermission, permissionsOf } from '../../../src/access/application/permissions.js'
 import { holdsAll, SUPER_ADMIN_ROLE_ID } from '../../../src/access/domain/role.js'
 import { MemoryRoles, type StoredRole } from '../../support/memory-roles.js'
 
 const clock = { now: () => new Date('2026-12-17T10:00:00Z') }
 
-function setUp(): { roles: MemoryRoles; access: AccessControl; told: string[] } {
+function setUp(): { roles: MemoryRoles; access: AccessControl; told: AuditedAction[] } {
   const roles = new MemoryRoles()
   for (const name of ['owner', 'ann', 'bob']) roles.users.set(name, { id: name, email: `${name}@example.com` })
   let next = 0
-  const told: string[] = []
+  const told: AuditedAction[] = []
   const access = new AccessControl(roles, clock, () => `role-${String((next += 1))}`, {
-    log: (message) => told.push(message)
-  })
+    record: (action: AuditedAction) => {
+      told.push(action)
+      return Promise.resolve()
+    }
+  } as unknown as AuditLog)
   return { roles, access, told }
 }
 
@@ -147,7 +151,7 @@ describe('the access control', () => {
     const taken = await control.revoke('ann', 'owner', SUPER_ADMIN_ROLE_ID)
     expect(taken.ok && taken.value.roles).toEqual([])
     expect(await control.permissionsOf('owner')).toEqual([])
-    expect(told.join('\n')).not.toContain('@')
+    expect(JSON.stringify(told)).not.toContain('@')
   })
 
   it('answers a missing role or user, a name taken and a role deleted', async () => {

@@ -20,10 +20,12 @@ import {
   type LimitOverride,
   PERMISSION,
   userSearchSchema,
-  type UserSearch
+  type UserSearch,
+  AUDIT_ACTION,
+  AUDIT_TARGET
 } from '@quaerentor/contracts'
 import type { Result } from '@quaerentor/kernel'
-import { Requires } from '../../access/index.js'
+import { Requires, Audited, type AuditedCall, type AuditedTarget } from '../../access/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { USER_ADMIN, USER_ADMIN_REFUSAL, type UserAdmin, type UserAdminRefusal } from '../application/user-admin.js'
 import { z } from 'zod'
@@ -60,6 +62,11 @@ function detailOf<Value>(result: Result<Value, UserAdminRefusal>): Value {
   return result.value
 }
 
+const userAudited = ({ params }: AuditedCall): AuditedTarget => ({
+  type: AUDIT_TARGET.User,
+  id: params['userId'] ?? null
+})
+
 /** The users of the admin area (task 13.3): each route names the permission it needs. */
 @Controller('admin/users')
 @Requires(PERMISSION.UsersView)
@@ -83,18 +90,25 @@ export class AdminUsersController {
 
   @Put(':userId/block')
   @Requires(PERMISSION.UsersManage)
+  @Audited(AUDIT_ACTION.UserBlock, userAudited)
   block(@Param('userId') userId: string): Answer<AdminUserDetail> {
     return this.users.block(idOf(userId)).then(detailOf)
   }
 
   @Delete(':userId/block')
   @Requires(PERMISSION.UsersManage)
+  @Audited(AUDIT_ACTION.UserUnblock, userAudited)
   unblock(@Param('userId') userId: string): Answer<AdminUserDetail> {
     return this.users.unblock(idOf(userId)).then(detailOf)
   }
 
   @Put(':userId/limits')
   @Requires(PERMISSION.UsersLimits)
+  @Audited(AUDIT_ACTION.UserLimits, ({ params, body }) => ({
+    type: AUDIT_TARGET.User,
+    id: params['userId'] ?? null,
+    change: body as LimitOverride
+  }))
   limits(
     @Param('userId') userId: string,
     @Body(new ZodValidationPipe(limitOverrideSchema)) body: LimitOverride

@@ -19,7 +19,7 @@ import { LanguageVerdict } from '../domain/language-verdict.js'
 import { takeItem } from '../domain/item.js'
 import type { PostTemplate } from '../domain/post-template.js'
 import type { SelectedCandidate } from '../domain/selected-candidate.js'
-import { NO_WRITING, type PostWriting } from '../domain/post-writing.js'
+import { type Highlight, type ItemWriting, NO_WRITING, type PostWriting } from '../domain/post-writing.js'
 import { renderPost } from '../domain/render-post.js'
 import { withFixedItemSubjects } from '../domain/search-criteria.js'
 import { FixedItemKind } from '../domain/fixed-item.js'
@@ -258,9 +258,14 @@ export class WritingStage {
       template,
       { at: now, window, timeZone: configuration.timeZone, language: configuration.language },
       {
-        items: writing.items,
+        items: withTitleHighlights(writing.items, checked.titleHighlights),
         ...(writing.summary !== undefined &&
-          checked.summary !== undefined && { summary: { ...writing.summary, text: checked.summary } }),
+          checked.summary !== undefined && {
+            summary: {
+              text: checked.summary,
+              highlights: checked.summaryHighlights ?? writing.summary.highlights
+            }
+          }),
         ...(checked.generatedText !== undefined && { generatedText: checked.generatedText })
       }
     )
@@ -302,4 +307,15 @@ export class WritingStage {
     const rules = languageRulesOf(configuration.language, configuration.languageNotes)
     return new CheckPostLanguage(model, rules, this.log).check(runId, digest.listed, template, written)
   }
+}
+
+/** The writing of the items with the highlights of the titles that the language check rewrote (I-95). */
+function withTitleHighlights(
+  items: ReadonlyMap<string, ItemWriting>,
+  rewritten: ReadonlyMap<string, readonly Highlight[]>
+): ReadonlyMap<string, ItemWriting> {
+  return new Map([
+    ...items,
+    ...[...rewritten].map(([id, highlights]) => [id, { ...items.get(id), highlights }] as const)
+  ])
 }

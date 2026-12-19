@@ -65,7 +65,8 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 
 ## The pages of the admin area
 
-- **The dashboard:** the health of the services, today's runs and failures, the queues and their failed jobs, the use of the free tiers.
+- **The dashboard:** the health of the services, today's runs and failures, the queues and their failed jobs, which `queues.manage` retries or
+  deletes there, and the use of the database's free storage, of the queue's memory and of the server's memory and disk.
 - **Users:** search; a user's page with their bots, plan and limits; block and unblock; their sessions and multi-factor sign-in (sign them out
   everywhere, reset it); their limits; the account deletions waiting out their 30 days (erase now, cancel).
 - **Sign-up:** the switches of sign-up, of the waiting list and of the user cap ([signing up](./accounts.md#signing-up)), and the waiting list
@@ -94,8 +95,9 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 These are the actions of the first version's admin bot, now on the pages of the admin area; a user does the same for their own bots in the
 cabinet ([a user's bot](./bots.md#the-runs)).
 
-- **Statistics:** the counts of items found, listed and skipped, and of posts published, rejected and deleted, for today, the last 7 days and the
-  last 30 days; per destination, the posts published to it and deleted from it.
+- **Statistics:** the counts of items found and taken, and of posts published, rejected and deleted, for today, the last 7 days and the
+  last 30 days, each from the start of a day in the service's time zone; per destination, the posts published to it and deleted from it. The
+  store keeps what a run took, not which of the taken items its post listed.
 - **The runs:** when each ran, its time window, how many items it found and listed, its post, its errors, and the sources that failed in it.
 - **The breakdown** of a run: for each topic of the search, its counts in the order a run drops the items (found, repeated links, out of scope,
   excluded with how many each excluding group dropped, without a judgement, kept by the selection, repeated events, taken) and how many

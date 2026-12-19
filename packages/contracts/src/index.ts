@@ -177,6 +177,45 @@ export {
   type ClearRunRequest,
   type RunToClear
 } from './admin/bots.js'
+export {
+  adminDeliverySchema,
+  adminPostCursorSchema,
+  adminPostListSchema,
+  adminPostSchema,
+  adminPostSearchSchema,
+  adminPostStatisticsSchema,
+  LONGEST_POST_SEARCH,
+  periodCountsSchema,
+  STATISTICS_PERIOD,
+  type AdminDelivery,
+  type AdminPost,
+  type AdminPostList,
+  type AdminPostSearch,
+  type AdminPostStatistics,
+  type PeriodCounts,
+  type StatisticsPeriod
+} from './admin/posts.js'
+export {
+  adminDashboardSchema,
+  DASHBOARD_SERVICE,
+  deadLetterActionSchema,
+  deadLetterHandledSchema,
+  deadLetterSchema,
+  failedRunSchema,
+  queueHealthSchema,
+  serviceHealthSchema,
+  USAGE_RESOURCE,
+  resourceUsageSchema,
+  type AdminDashboard,
+  type DashboardService,
+  type DeadLetterAction,
+  type DeadLetterEntry,
+  type FailedRun,
+  type QueueHealth,
+  type ServiceHealth,
+  type ResourceUsage,
+  type UsageResource
+} from './admin/dashboard.js'
 export { fixedItemSchema, type FixedItem } from './bots/fixed-item-schema.js'
 export {
   FIXED_ITEM_TEST_PROBLEM,
@@ -322,3 +361,19 @@ export {
   type RoleInput,
   type RoleList
 } from './access/access.js'
+export {
+  AUDIT_ACTION,
+  AUDIT_ACTIONS,
+  AUDIT_TARGET,
+  auditCursorSchema,
+  auditEntrySchema,
+  auditListSchema,
+  auditSearchSchema,
+  LONGEST_AUDIT_SEARCH,
+  type AuditAction,
+  type AuditCursor,
+  type AuditEntry,
+  type AuditList,
+  type AuditSearch,
+  type AuditTarget
+} from './access/audit.js'

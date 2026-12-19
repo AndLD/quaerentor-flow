@@ -1,3 +1,6 @@
+/** The time zone the service's days begin in, for what the admins count by day. */
+export const SERVICE_TIME_ZONE = 'Europe/Kyiv'
+
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
 
@@ -39,4 +42,10 @@ export function nextRunOf(times: readonly string[], timeZone: string, now: Date)
   )
   const next = instants.filter((instant) => instant > now.getTime()).sort((a, b) => a - b)[0]
   return next === undefined ? null : new Date(next)
+}
+
+/** The instant at which the day `daysAgo` days before the day of `now` began in a time zone. */
+export function dayStartOf(now: Date, timeZone: string, daysAgo: number): Date {
+  const today = Math.floor(wallClockMs(now.getTime(), timeZone) / DAY) * DAY
+  return new Date(instantOf(today - daysAgo * DAY, timeZone))
 }

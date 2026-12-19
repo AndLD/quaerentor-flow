@@ -10,6 +10,7 @@ import {
   roleListSchema,
   roleSchema
 } from './access/access.js'
+import { auditListSchema, auditSearchSchema } from './access/audit.js'
 import { accountDeletionSchema, requestDeletionSchema } from './accounts/deletion.js'
 import { signInMethodsSchema } from './accounts/federation.js'
 import {
@@ -78,6 +79,8 @@ import {
   clearRunAnswerSchema,
   clearRunRequestSchema
 } from './admin/bots.js'
+import { adminPostListSchema, adminPostSearchSchema, adminPostStatisticsSchema } from './admin/posts.js'
+import { adminDashboardSchema, deadLetterActionSchema, deadLetterHandledSchema } from './admin/dashboard.js'
 import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
 import { queuedSchema, runDetailSchema, runListSchema, runSchema } from './runs/run.js'
 
@@ -628,6 +631,15 @@ export const API_ROUTES = {
     summary: "The signed-in user's roles and every permission they give, read from the store at each request",
     response: ownAccessSchema
   },
+  searchAudit: {
+    method: 'post',
+    path: '/admin/audit/search',
+    operationId: 'searchAudit',
+    summary:
+      "The audit log of the admins' actions, the newest first, filtered by an action, an admin and an object, a page at a time; audit.view",
+    body: auditSearchSchema,
+    response: auditListSchema
+  },
   listPermissions: {
     method: 'get',
     path: '/admin/permissions',
@@ -832,5 +844,62 @@ export const API_ROUTES = {
       'Shows what clearing a run takes, and with `confirm` by the same admin within 10 minutes begins to clear it: its messages come down, then the run and all it left go; runs.manage; 404, 409 run_in_progress',
     body: clearRunRequestSchema,
     response: clearRunAnswerSchema
+  },
+  searchAdminPosts: {
+    method: 'post',
+    path: '/admin/posts/search',
+    operationId: 'searchAdminPosts',
+    summary:
+      "A page of every user's posts, the newest first, those whose bot's name or owner's email has the search in it or whose bot or run id it is; posts.view",
+    body: adminPostSearchSchema,
+    response: adminPostListSchema
+  },
+  adminPostStatistics: {
+    method: 'get',
+    path: '/admin/posts/statistics',
+    operationId: 'adminPostStatistics',
+    summary:
+      'The news found and taken and the posts published, rejected and deleted, today and over 7 and 30 days, and by channel; posts.view',
+    response: adminPostStatisticsSchema
+  },
+  takeDownAdminPost: {
+    method: 'post',
+    path: '/admin/bots/{botId}/runs/{runId}/take-down',
+    operationId: 'takeDownAdminPost',
+    summary:
+      "Deletes the posts of a run of any user's bot from their channels; the runner does it; posts.takedown; 404",
+    response: queuedSchema
+  },
+  resendAdminPost: {
+    method: 'post',
+    path: '/admin/bots/{botId}/runs/{runId}/resend',
+    operationId: 'resendAdminPost',
+    summary:
+      "Sends again what the posts of a run of any user's bot did not deliver; the runner does it; posts.resend; 404",
+    response: queuedSchema
+  },
+  readDashboard: {
+    method: 'get',
+    path: '/admin/dashboard',
+    operationId: 'readDashboard',
+    summary:
+      "The health of the services, today's runs and failures, the queues with their dead letters, and the use of the resources; dashboard.view",
+    response: adminDashboardSchema
+  },
+  retryDeadLetter: {
+    method: 'post',
+    path: '/admin/queues/retry-job',
+    operationId: 'retryDeadLetter',
+    summary: 'Puts a failed job back in its queue to be tried once more; queues.manage; 404',
+    body: deadLetterActionSchema,
+    response: deadLetterHandledSchema
+  },
+  dropDeadLetter: {
+    method: 'post',
+    path: '/admin/queues/drop-job',
+    operationId: 'dropDeadLetter',
+    summary: 'Takes a failed job out of its queue for good; queues.manage; 404',
+    body: deadLetterActionSchema,
+    response: deadLetterHandledSchema
   }
 } as const satisfies Record<string, ApiRoute>

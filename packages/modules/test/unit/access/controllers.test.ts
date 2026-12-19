@@ -1,5 +1,6 @@
-import { ConflictException, type ExecutionContext, ForbiddenException, Logger, NotFoundException } from '@nestjs/common'
+import { ConflictException, type ExecutionContext, ForbiddenException, NotFoundException } from '@nestjs/common'
 import { PERMISSION, PERMISSIONS } from '@quaerentor/contracts'
+import type { AuditLog } from '../../../src/access/application/audit-log.js'
 import { AccessModule, createAccessControl } from '../../../src/access/access.module.js'
 import { ACCESS_CONTROL, ACCESS_REFUSAL, AccessControl } from '../../../src/access/application/access-control.js'
 import { SUPER_ADMIN_ROLE_ID } from '../../../src/access/domain/role.js'
@@ -26,6 +27,7 @@ const userOf = (id: string): User => ({
 const OWNER = userOf('owner')
 const ANN = userOf('ann')
 const UNKNOWN = '00000000-0000-4000-8000-00000000ffff'
+const noted = (): void => undefined
 
 function setUp(): { roles: RolesController; admins: AdminsController; own: OwnAccessController; store: MemoryRoles } {
   const store = new MemoryRoles()
@@ -35,7 +37,7 @@ function setUp(): { roles: RolesController; admins: AdminsController; own: OwnAc
     store,
     { now: () => new Date('2026-12-17T10:00:00Z') },
     () => `00000000-0000-4000-8000-00000000000${String((next += 2))}`,
-    { log: () => undefined }
+    { record: () => Promise.resolve() } as unknown as AuditLog
   )
   return {
     roles: new RolesController(access),
@@ -55,7 +57,7 @@ describe('the controllers of the access', () => {
     expect(made).toMatchObject({ name: 'support', permissions: [PERMISSION.UsersView], builtIn: false, holders: 0 })
     expect(await roles.update(OWNER, made.id, { name: 'helpers', permissions: [] })).toMatchObject({ name: 'helpers' })
     expect((await roles.list()).roles.map((role) => role.name)).toEqual(['super-admin', 'helpers'])
-    expect(await roles.delete(OWNER, made.id)).toEqual({ deleted: true })
+    expect(await roles.delete(OWNER, made.id, noted)).toEqual({ deleted: true })
     expect(await own.get(OWNER, undefined)).toEqual({
       roles: [{ id: SUPER_ADMIN_ROLE_ID, name: 'super-admin' }],
       permissions: PERMISSIONS,
@@ -83,8 +85,8 @@ describe('the controllers of the access', () => {
     await expect(roles.update(OWNER, SUPER_ADMIN_ROLE_ID, { name: 'x', permissions: [] })).rejects.toBeInstanceOf(
       ForbiddenException
     )
-    await expect(roles.delete(OWNER, UNKNOWN)).rejects.toBeInstanceOf(NotFoundException)
-    expect(() => roles.delete(OWNER, 'not-an-id')).toThrow(NotFoundException)
+    await expect(roles.delete(OWNER, UNKNOWN, noted)).rejects.toBeInstanceOf(NotFoundException)
+    await expect(roles.delete(OWNER, 'not-an-id', noted)).rejects.toBeInstanceOf(NotFoundException)
   })
 
   it('give and take roles, list the admins and find a user by email', async () => {
@@ -96,12 +98,12 @@ describe('the controllers of the access', () => {
     expect((await admins.grant(OWNER, UNKNOWN, made.id)).roles).toEqual([{ id: made.id, name: 'support' }])
     expect((await admins.list()).admins.map((admin) => admin.id)).toEqual(['owner', UNKNOWN])
     expect((await admins.find({ email: 'zoe@example.com' })).id).toBe(UNKNOWN)
-    expect((await admins.revoke(OWNER, UNKNOWN, made.id)).roles).toEqual([])
+    expect((await admins.revoke(OWNER, UNKNOWN, made.id, noted)).roles).toEqual([])
 
     await expect(admins.find({ email: 'nobody@example.com' })).rejects.toBeInstanceOf(NotFoundException)
     await expect(admins.grant(ANN, UNKNOWN, made.id)).rejects.toBeInstanceOf(ForbiddenException)
-    expect(() => admins.revoke(OWNER, 'not-an-id', made.id)).toThrow(NotFoundException)
-    await expect(admins.revoke(ANN, UNKNOWN, made.id)).rejects.toBeInstanceOf(ForbiddenException)
+    await expect(admins.revoke(OWNER, 'not-an-id', made.id, noted)).rejects.toBeInstanceOf(NotFoundException)
+    await expect(admins.revoke(ANN, UNKNOWN, made.id, noted)).rejects.toBeInstanceOf(ForbiddenException)
   })
 
   it('map every refusal to its HTTP error, and a path that is no id to 404', () => {
@@ -116,7 +118,7 @@ describe('the controllers of the access', () => {
 
   it('are made over a store by the factory of the module and by its provider', () => {
     const clock = { now: () => new Date() }
-    expect(createAccessControl({} as Database, clock, new Logger('test'))).toBeInstanceOf(AccessControl)
+    expect(createAccessControl({} as Database, clock)).toBeInstanceOf(AccessControl)
     const providers = Reflect.getMetadata('providers', AccessModule) as {
       provide: unknown
       useFactory?: (database: Database, clock: { now: () => Date }) => unknown

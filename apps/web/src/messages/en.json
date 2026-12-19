@@ -76,6 +76,21 @@
     "botsPage": {
       "title": "Bots",
       "lead": "Every bot of every user, the newest first. Search by the bot's name, its owner's email or an id, and open a bot to see how it is set, pause or resume it, run it now and read its runs."
+    },
+    "audit": "Audit log",
+    "auditPage": {
+      "title": "Audit log",
+      "lead": "Which admin did what, to which object, and when. Entries are never deleted."
+    },
+    "posts": "Posts",
+    "postsPage": {
+      "title": "Posts",
+      "lead": "The posts of all bots: how many per period and channel, the recent ones, their take-down and resend."
+    },
+    "dashboard": "Dashboard",
+    "dashboardPage": {
+      "title": "Dashboard",
+      "lead": "Whether the service is well: its services, today’s runs and failures, the queues with their failed jobs, and the use of its resources."
     }
   },
   "AdminUsers": {
@@ -1384,6 +1399,175 @@
       "name": "Name",
       "since": "Waiting since",
       "actions": "Actions"
+    }
+  },
+  "AdminAudit": {
+    "actionLabel": "Action",
+    "anyAction": "Any action",
+    "adminLabel": "Admin: email or id",
+    "targetLabel": "Id of the object",
+    "filter": "Filter",
+    "filtering": "Filtering…",
+    "none": "No entry matches the filter.",
+    "table": "The actions of the admins",
+    "server": "The server’s command",
+    "more": "Show more",
+    "loading": "Loading…",
+    "columns": {
+      "at": "When (UTC)",
+      "admin": "Admin",
+      "action": "Action",
+      "target": "Object",
+      "change": "What changed"
+    },
+    "actions": {
+      "role_create": "Role made",
+      "role_update": "Role changed",
+      "role_delete": "Role deleted",
+      "admin_grant_role": "Role given",
+      "admin_revoke_role": "Role taken",
+      "admin_first_super_admin": "First super-admin made",
+      "user_block": "User blocked",
+      "user_unblock": "User unblocked",
+      "user_limits": "User limits set",
+      "signup_switches": "Sign-up switches set",
+      "waitlist_approve": "Waiting person approved",
+      "waitlist_remove": "Waiting person removed",
+      "bot_pause": "Bot paused",
+      "bot_resume": "Bot resumed",
+      "bot_run": "Bot run",
+      "run_clear": "Run cleared",
+      "post_take_down": "Post taken down",
+      "post_resend": "Post sent again",
+      "queue_retry_job": "Queue job tried again",
+      "queue_drop_job": "Queue job dropped"
+    }
+  },
+  "AdminPosts": {
+    "recent": "Recent posts",
+    "search": "Search",
+    "searching": "Searching…",
+    "searchLabel": "Bot name, owner’s email or id",
+    "none": "No post found.",
+    "table": "The posts of the bots",
+    "more": "Show more",
+    "loading": "Loading…",
+    "takeDown": "Take down",
+    "confirmTakeDown": "Take it off the channels",
+    "takeDownOf": "Take down the post of {name}",
+    "confirmTakeDownOf": "Confirm the take-down of the post of {name}",
+    "resend": "Send again",
+    "resendOf": "Send again the post of {name}",
+    "asking": "Asking…",
+    "takenDown": "The take-down is asked for.",
+    "resent": "The resend is asked for.",
+    "columns": {
+      "at": "When (UTC)",
+      "bot": "Bot",
+      "owner": "Owner",
+      "channels": "Channels",
+      "actions": "Actions"
+    },
+    "state": {
+      "pending": "being sent",
+      "delivered": "delivered",
+      "partly": "partly delivered",
+      "failed": "not delivered",
+      "deleted": "taken down"
+    },
+    "statistics": {
+      "title": "Statistics",
+      "table": "By period",
+      "channels": "By channel",
+      "channel": "Channel",
+      "count": "What",
+      "sent": "published {published}, deleted {deleted}",
+      "periods": {
+        "today": "Today",
+        "last7Days": "7 days",
+        "last30Days": "30 days"
+      },
+      "counts": {
+        "found": "News found",
+        "taken": "News taken",
+        "published": "Posts published",
+        "rejected": "Runs with no post",
+        "deleted": "Posts deleted"
+      }
+    }
+  },
+  "AdminDashboard": {
+    "services": {
+      "title": "Services",
+      "table": "The services",
+      "service": "Service",
+      "state": "State",
+      "up": "works",
+      "down": "does not answer",
+      "runnerOf": "Runner of the group {group}",
+      "names": {
+        "api": "API",
+        "database": "Database",
+        "queue": "Queue (Redis)",
+        "runner": "Runner"
+      }
+    },
+    "runs": {
+      "title": "Today’s runs",
+      "table": "Failed runs",
+      "summary": "Runs today: {total}, failed: {failed}.",
+      "none": "No run failed today.",
+      "at": "When (UTC)",
+      "bot": "Bot",
+      "owner": "Owner",
+      "state": "State",
+      "error": "Reason",
+      "states": {
+        "failed": "Failed",
+        "not_delivered": "Not delivered"
+      }
+    },
+    "queues": {
+      "title": "Queues",
+      "table": "The queues and their jobs",
+      "name": "Queue",
+      "waiting": "Waiting",
+      "active": "Active",
+      "delayed": "Delayed",
+      "failed": "Failed",
+      "unreachable": "The queue server does not answer."
+    },
+    "usage": {
+      "title": "Use of resources",
+      "table": "The resources of the service",
+      "resource": "Resource",
+      "used": "Used",
+      "limit": "In all",
+      "share": "Share",
+      "noLimit": "no limit",
+      "megabytes": "{value} MB",
+      "names": {
+        "databaseStorage": "Database storage (free plan)",
+        "queueMemory": "Memory of the queue server",
+        "memory": "Memory of the server",
+        "disk": "Disk of the server"
+      }
+    },
+    "dead": {
+      "title": "Failed jobs",
+      "table": "The failed jobs of the queues",
+      "job": "Job",
+      "at": "When (UTC)",
+      "reason": "Reason",
+      "actions": "Actions",
+      "none": "No failed job.",
+      "retry": "Retry",
+      "retryOf": "Retry the job {id}",
+      "drop": "Drop",
+      "confirmDrop": "Drop for good",
+      "dropOf": "Drop the job {id}",
+      "confirmDropOf": "Confirm the drop of the job {id}",
+      "working": "Working…"
     }
   }
 }

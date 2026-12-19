@@ -11,7 +11,9 @@ import { spawn } from 'node:child_process'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
+import { stageQueue } from '@quaerentor/contracts'
 import { createDatabase } from '@quaerentor/modules/database'
+import { BullMqJobQueue } from '@quaerentor/modules/queue'
 import { generateSecretKeyPair } from '@quaerentor/modules/secrets'
 import { PostgreSqlContainer } from '@testcontainers/postgresql'
 import { RedisContainer } from '@testcontainers/redis'
@@ -109,6 +111,8 @@ try {
   // also ask here to move a bot into the group of the specs' runner, and which texts the bot of a token has sent
   const db = createDatabase(database)
   stoppers.push(() => db.$disconnect())
+  const queue = new BullMqJobQueue(redis.getConnectionUrl())
+  stoppers.push(() => queue.close())
   const admin = createServer((request, response) => {
     const query = new URL(request.url ?? '/', 'http://localhost').searchParams
     const token = query.get('sentBy')
@@ -122,6 +126,32 @@ try {
       return
     }
     const raise = async () => {
+      // A run of a bot that failed today, and a job that the specs' runner cannot read, which so fails for good (13.7)
+      const broken = query.get('failRun')
+      if (broken !== null) {
+        const bot = await db.bot.findUniqueOrThrow({ where: { id: broken } })
+        const now = new Date()
+        await db.run.create({
+          data: {
+            id: randomUUID(),
+            botId: bot.id,
+            userId: bot.userId,
+            botVersion: bot.version,
+            trigger: 'manual',
+            state: 'failed',
+            stages: { search: { state: 'failed', error: query.get('reason') } },
+            createdAt: now,
+            updatedAt: now
+          }
+        })
+        return
+      }
+      const job = query.get('deadJob')
+      if (job !== null) {
+        const search = stageQueue('search', RUNNER_GROUP)
+        await queue.send(search, { broken: true }, { id: job })
+        return
+      }
       const moved = query.get('runBot')
       if (moved !== null) {
         await db.bot.update({ where: { id: moved }, data: { runnerGroup: RUNNER_GROUP } })

@@ -1,9 +1,13 @@
 import type {
+  AdminDashboard,
   AdminBotDetail,
   AdminBotList,
   AdminList,
+  AdminPostList,
+  AdminPostStatistics,
   AdminUserDetail,
   AdminUserList,
+  AuditList,
   RoleList,
   SignUpSettings,
   WaitingList,
@@ -76,4 +80,28 @@ export async function readBotRun(botId: string, runId: string): Promise<RunDetai
   const answer = await api.GET('/admin/bots/{botId}/runs/{runId}', { params: { path: { botId, runId } } })
   if (answer.response.status === NOT_FOUND) return null
   return answerOf(answer, 'a run')
+}
+
+/** The newest entries of the audit log, asked of the API on the server. */
+export async function readAudit(): Promise<AuditList> {
+  const api = await createServerApi()
+  return answerOf(await api.POST('/admin/audit/search', { body: {} }), 'the audit log')
+}
+
+/** The first page of the posts of every bot, the newest first, asked of the API on the server. */
+export async function readPosts(): Promise<AdminPostList> {
+  const api = await createServerApi()
+  return answerOf(await api.POST('/admin/posts/search', { body: {} }), 'the posts')
+}
+
+/** What happened to the posts per period and channel, asked of the API on the server. */
+export async function readPostStatistics(): Promise<AdminPostStatistics> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/posts/statistics'), 'the statistics of the posts')
+}
+
+/** The dashboard of the service, asked of the API on the server. */
+export async function readDashboard(): Promise<AdminDashboard> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/dashboard'), 'the dashboard')
 }
