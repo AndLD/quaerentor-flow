@@ -16,6 +16,7 @@ export function LineFields<Line extends LineDraft>({
   kind,
   line,
   error,
+  caution,
   onChange,
   children
 }: {
@@ -23,6 +24,7 @@ export function LineFields<Line extends LineDraft>({
   kind: keyof typeof ALLOWED_PLACEHOLDERS
   line: Line
   error: string | undefined
+  caution: string | undefined
   onChange: (line: Line) => void
   children?: ReactNode
 }): JSX.Element {
@@ -41,6 +43,7 @@ export function LineFields<Line extends LineDraft>({
         hint={hints.join(' ')}
         value={line.text}
         error={error}
+        caution={caution}
         onChange={(event) => {
           onChange({ ...line, text: event.target.value })
         }}

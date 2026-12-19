@@ -69,6 +69,9 @@ A bot belongs to one user, its **owner**, who may give other users access to it.
 - A bot writes its post in **Ukrainian or English**. A new bot takes its user's language, and the user may switch it.
 - The language is a setting of its own, with a pack per language: the prompt, the language check and the formats of dates and numbers. More
   languages are in the [backlog](./backlog.md).
+- The texts that the user writes into posts (the template's lines and the names and notes of the topics) are not translated: the forms say so, and
+  caution under a field whose letters look to be of another language, without stopping a save. When the language changes, the texts of the
+  template that are still the service's own are put into the new one after a question; those the user wrote stay.
 
 ## The runs
 
