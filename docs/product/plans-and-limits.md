@@ -8,14 +8,15 @@ What a user may do is set by their **plan**, and an admin may raise a **limit** 
 
 Four plans. The admins edit each of them: its name, its limits, its prices, whether it is shown, and its order.
 
-| Plan | Price | Bots | Topics of a bot | Runs in 24 hours | Fixed items of a bot | Retention period |
-| ---- | ----- | ---- | --------------- | ---------------- | -------------------- | ---------------- |
-| **Free** | – | 1 | 2 | 2 | 0 | 14 days |
-| **Plus** | $3 a month or $18 a year | 2 | 10 | 5 | 3 | 30 days |
-| **Pro** | $7 a month or $42 a year | 5 | 12 | 5 | 5 | 60 days |
-| **Contact sales** | agreed | – | – | – | – | – |
+| Plan | Price | Bots | Topics of a bot | Runs in 24 hours | Fixed items of a bot | Guests of a bot | Retention period |
+| ---- | ----- | ---- | --------------- | ---------------- | -------------------- | --------------- | ---------------- |
+| **Free** | – | 1 | 2 | 2 | 0 | 1 | 14 days |
+| **Plus** | $3 a month or $18 a year | 2 | 10 | 5 | 3 | 3 | 30 days |
+| **Pro** | $7 a month or $42 a year | 5 | 12 | 5 | 5 | 10 | 60 days |
+| **Contact sales** | agreed | – | – | – | – | – | – |
 
 - The topics and the fixed items are counted per bot; a topic has at most 5 queries.
+- The guests are the people a bot is [shared with](./bots.md#sharing-a-bot), the invitations that wait included.
 - A year costs 50% of twelve months.
 - **Contact sales** is a card hidden by default, shown by a switch of the admins, which opens a contact form. An admin then gives that customer
   a **custom plan**, and may give a user a plan for free.
