@@ -243,7 +243,11 @@ describe('the runs', () => {
       [ANN.id, 'post.not_delivered', `post.not_delivered:${second}`],
       [ANN.id, 'post.rejected', `post.rejected:${second}:destination-1`]
     ])
-    expect(notifier.told[0]?.params).toMatchObject({ botId: BOT_ID, runId: first, botName: expect.any(String) })
+    expect(notifier.told[0]?.params).toMatchObject({
+      botId: BOT_ID,
+      runId: first,
+      botName: expect.any(String) as string
+    })
     expect(notifier.admins).toEqual([])
   })
 
