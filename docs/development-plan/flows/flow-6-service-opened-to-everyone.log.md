@@ -108,3 +108,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** moved from step 15 of flow 2 at the owner's word
 - **Options:** a step 11 after the final `0.2.6`, as the owner first put it; or before that cut, on a development version. Picked the second, which keeps the number: what the owner finds is then fixed in `0.2.6`, as with 21.17 before `0.2.3`
 - **Choice:** step 10 cuts `0.2.6-dev.1`, step 11 is the acceptance, step 12 cuts `0.2.6`; the opening to everyone (`0.3.0`) needs it. The first strangers (`0.2.4`) come before it, after 21.17, where 5 to 10 people make their first bot · **Decided by:** owner (the move), orchestrator (before the final cut)
+
+### 2026-12-19 15:20 — decision D3: the acceptance of step 11 is of every version from `0.2.0` to `0.2.6`
+- **Why:** the owner's word; the title of 16.9 read as if it were of `0.2.6` alone
+- **Choice:** 16.9 has a part for each version, signed off one by one; `0.2.6-dev.1` is only where it is done · **Decided by:** owner
