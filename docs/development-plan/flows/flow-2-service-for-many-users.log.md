@@ -1318,3 +1318,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 07:10 — step 14h started
 - **Executor:** session · **Worker:** local_f2b4312f-46e7-41ea-a7d3-bf8d0e1cdaf0 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%; cold start
 - **Usage before:** 5-hour 72% (resets 2026-12-19T06:30:00Z) · weekly 54% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-19 07:44 — decision D1: the cut of `0.2.0-dev.7`
+- **Why:** the migration note was read in full against the orchestrator's own list, made before from the code and the fragments: complete, with no TODO, and its claims on the scripts of the server hold; the code of the branch is that of `develop`; the 20 checks of #235 green at b209855e, the rehearsals on both processors in them
+- **Choice:** the tag `0.2.0-dev.7` (annotated, no `v`) at b209855e; #235 stays open until `0.2.0`. The worker's two recommendations are taken: Deploy runs a second time only when the owner keeps the version, and the log of I-68 is corrected · **Decided by:** orchestrator
