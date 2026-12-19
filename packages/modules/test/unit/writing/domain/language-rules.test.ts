@@ -1,6 +1,6 @@
 import { BOT_LANGUAGE } from '@quaerentor/contracts'
-import { LANGUAGE_PACKS, languageRulesOf } from '../../../../src/writing/domain/language-pack.js'
-import { forbiddenLettersOf } from '../../../../src/writing/domain/language-rules.js'
+import { LANGUAGE_PACKS } from '../../../../src/writing/domain/language-pack.js'
+import { forbiddenLettersOf, languageRulesOf } from '../../../../src/writing/domain/language-rules.js'
 
 const ukrainian = languageRulesOf(BOT_LANGUAGE.Ukrainian, [])
 const english = languageRulesOf(BOT_LANGUAGE.English, [])

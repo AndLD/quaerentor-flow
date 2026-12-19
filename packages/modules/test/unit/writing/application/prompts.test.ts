@@ -8,7 +8,8 @@ import {
   selectionInput,
   writingInstruction
 } from '../../../../src/writing/application/prompts.js'
-import { LANGUAGE_PACKS, languageRulesOf } from '../../../../src/writing/domain/language-pack.js'
+import { LANGUAGE_PACKS } from '../../../../src/writing/domain/language-pack.js'
+import { languageRulesOf } from '../../../../src/writing/domain/language-rules.js'
 
 /** Every instruction a run of a bot in `language` sends. */
 const instructionsOf = (language: BotLanguage): string[] => {

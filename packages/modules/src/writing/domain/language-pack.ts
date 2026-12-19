@@ -1,5 +1,4 @@
-import { BOT_LANGUAGE, type BotLanguage } from '@quaerentor/contracts'
-import type { LanguageRules } from './language-rules.js'
+import { POST_LANGUAGE, type PostLanguage } from './render-post.js'
 
 /**
  * What the instructions of the language model and the language check know of one language of a bot: a language is added here (the product's
@@ -23,8 +22,8 @@ export interface LanguagePack {
 /** The letters of Russian that Ukrainian does not use. */
 export const RUSSIAN_ONLY_LETTERS = ['ё', 'ы', 'э', 'ъ'] as const
 
-export const LANGUAGE_PACKS: Readonly<Record<BotLanguage, LanguagePack>> = {
-  [BOT_LANGUAGE.Ukrainian]: {
+export const LANGUAGE_PACKS: Readonly<Record<PostLanguage, LanguagePack>> = {
+  [POST_LANGUAGE.Ukrainian]: {
     name: 'Ukrainian',
     foreignLetter: new RegExp(`[${RUSSIAN_ONLY_LETTERS.join('')}]`, 'u'),
     foreignLetterNames: RUSSIAN_ONLY_LETTERS.join(', '),
@@ -32,7 +31,7 @@ export const LANGUAGE_PACKS: Readonly<Record<BotLanguage, LanguagePack>> = {
     checkNotes: ['What a site adds is, for example, "Читайте на UKR.NET".'],
     takesBotNotes: true
   },
-  [BOT_LANGUAGE.English]: {
+  [POST_LANGUAGE.English]: {
     name: 'English',
     foreignLetter: /\p{Script=Cyrillic}/u,
     foreignLetterNames: 'any Cyrillic letter',
@@ -40,10 +39,4 @@ export const LANGUAGE_PACKS: Readonly<Record<BotLanguage, LanguagePack>> = {
     checkNotes: ['Write a name or a brand that is in Cyrillic letters in Latin letters.'],
     takesBotNotes: false
   }
-}
-
-/** The rules of the language check of a bot, with the notes of its user where its language takes them. */
-export function languageRulesOf(language: BotLanguage, notes: readonly string[]): LanguageRules {
-  const pack = LANGUAGE_PACKS[language]
-  return { pack, notes: pack.takesBotNotes ? notes : [] }
 }
