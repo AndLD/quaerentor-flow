@@ -116,9 +116,15 @@ describe('the notifications', () => {
     expect(logged).toHaveBeenCalledTimes(1)
   })
 
-  it('is made over the store', () => {
-    const log = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() }
+  it('is made over the store, which it asks for the admins of a permission', async () => {
+    const logged = jest.fn()
+    const log: Logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: logged }
+    const made = createNotifications({} as never, { now: () => new Date() }, log)
 
-    expect(createNotifications({} as never, { now: () => new Date() }, log)).toBeInstanceOf(Notifications)
+    // A store with nothing in it cannot be asked: that is logged, and fails nothing
+    await made.tellAdmins({ kind: NOTIFICATION_KIND.UserJoined })
+
+    expect(made).toBeInstanceOf(Notifications)
+    expect(logged).toHaveBeenCalledTimes(1)
   })
 })
