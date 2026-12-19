@@ -126,3 +126,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Website:** the legal pages name the owner with an email, given outside the repository; "Support us" is built and off; the page of the social project keeps its stop
 - **Prepared now, at once:** the keys, the Telegram bots, the test channel, Search Console, Umami · **Reading of the texts:** at the acceptance · **Decided by:** owner
 - **Orchestrator's:** 14.2 is a step of its own (5c) so that the rest of `0.2.4` does not wait for it
+
+### 2026-12-19 16:21 — decision D2: the advisory under Prisma (I-98) is fixed in `0.2.1`
+- **Why:** it is in the images, but no text of a user reaches it, so `0.2.0` does not wait · **Choice:** step 1, which has 13 SP · **Decided by:** orchestrator
