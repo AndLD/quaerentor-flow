@@ -1349,3 +1349,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 15:06 — step 15 ended: done
 - **Report:** no worker was started; closed by the owner's word, with the [log of 16.6](../phases/phase-16-service-hosting/16.6.log.md). A fault in what was not tested may reach the invited testers; the sign-up stays closed
 - **Next:** step 16, the cut of `0.2.0`, after step 14i (I-38)
+
+### 2026-12-19 15:07 — decision D2: the links between the cabinet and the admin area (I-97) join step 14i
+- **Why:** the owner asked for them in this flow · **Options:** a step of its own, or the running step 14i. Picked 14i: one point does not pay for a cold start, and the two tasks touch different packages
+- **Choice:** step 14i has 3 SP; its worker builds I-97 after I-38, in a pull request of its own · **Decided by:** owner (the task), orchestrator (the place)
