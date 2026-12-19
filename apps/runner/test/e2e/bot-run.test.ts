@@ -297,13 +297,21 @@ describe("a bot's run through the runner", () => {
     await database.user.create({ data: { id: OWNER.id, language: 'uk', timeZone: 'Europe/Kyiv', createdAt: now } })
     await raiseLimits(database, OWNER.id)
     const exported = readLegacyExport(LEGACY_EXPORT, `${LEGACY_EXPORT}/news-bot.env`)
-    // The fixed items of the made-up export ask the real service of the rates, which a test must not
+    // The fixed items, the feeds and the outlets of the made-up export lead to real sites, which a test must not ask: Tavily's stub alone
     const { topics } = exported.files.topics as { topics: Record<string, unknown>[] }
+    const { sources, ...file } = exported.files.sources as { sources: Record<string, unknown>[] }
     const data = {
       ...exported,
+      outlets: [],
+      feedStates: [],
       files: {
         ...exported.files,
-        topics: { topics: topics.map((topic) => ({ ...topic, fixedItems: undefined })) }
+        topics: { topics: topics.map((topic) => ({ ...topic, fixedItems: undefined })) },
+        sources: {
+          ...file,
+          sources: sources.filter(({ kind }) => kind === 'tavily'),
+          outlets: { findFeeds: false }
+        }
       }
     }
     const values = {
