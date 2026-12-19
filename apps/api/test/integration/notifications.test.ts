@@ -152,9 +152,10 @@ describe('the notifications of the API', () => {
   })
 
   it('refuses a connection with no session, and one from another site’s page', async () => {
-    await expect(connect(null).opened).resolves.toBe('unauthorized')
+    // Without a cookie, or from another site's page, not even the transport opens
+    await expect(connect(null).opened).resolves.toBe('websocket error')
     await expect(connect('session=wrong').opened).resolves.toBe('unauthorized')
-    await expect(connect(ANN.cookie, { origin: 'https://elsewhere.example' }).opened).resolves.toBe('unauthorized')
+    await expect(connect(ANN.cookie, { origin: 'https://elsewhere.example' }).opened).resolves.toBe('websocket error')
     await expect(connect(ANN.cookie, { origin: url.replace('[::1]', 'localhost') }).opened).resolves.toBe('connected')
   })
 

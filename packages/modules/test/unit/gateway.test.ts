@@ -4,7 +4,12 @@ import { type Logger, NOTIFICATION_KIND } from '@quaerentor/kernel'
 import type { Sessions } from '../../src/accounts/index.js'
 import { USER_ACCESS, type User } from '../../src/accounts/domain/user.js'
 import type { Notifications } from '../../src/notifications/application/notifications.js'
-import { isOwnOrigin, NotificationsGateway } from '../../src/notifications/interfaces/notifications.gateway.js'
+import {
+  allowRequest,
+  isOwnOrigin,
+  MAX_CONNECTIONS,
+  NotificationsGateway
+} from '../../src/notifications/interfaces/notifications.gateway.js'
 import { NotifyConsumer } from '../../src/notifications/interfaces/notify.consumer.js'
 import { createNotifications } from '../../src/notifications/notifications.module.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
@@ -40,9 +45,12 @@ interface SetUp {
   gateway: NotificationsGateway
   admit: (socket: FakeSocket) => Promise<string>
   rooms: string[]
+  logged: jest.Mock
+  pages: { fail: boolean }
 }
 
 function setUp(sockets: FakeSocket[] = []): SetUp {
+  const logged = jest.fn()
   const users: Record<string, User> = {
     ann,
     waiting: { ...ann, access: USER_ACCESS.Waiting },
@@ -58,10 +66,19 @@ function setUp(sockets: FakeSocket[] = []): SetUp {
     key: 'k',
     at: new Date(answer(minute).at)
   })
+  const pages = { fail: false }
   const notifications = {
-    page: () => Promise.resolve({ items: [item(5), item(-5)], unread: 2, next: null })
+    page: () =>
+      pages.fail
+        ? Promise.reject(new Error('the store is away'))
+        : Promise.resolve({ items: [item(5), item(-5)], unread: 2, next: null })
   } as unknown as Notifications
-  const gateway = new NotificationsGateway(sessions, notifications)
+  const gateway = new NotificationsGateway(sessions, notifications, {
+    debug: jest.fn(),
+    info: jest.fn(),
+    warn: jest.fn(),
+    error: logged
+  })
   const rooms: string[] = []
   let guard: ((socket: unknown, next: (error?: Error) => void) => void) | undefined
   const server = {
@@ -81,7 +98,7 @@ function setUp(sockets: FakeSocket[] = []): SetUp {
         resolve(error?.message ?? 'admitted')
       })
     })
-  return { gateway, admit, rooms }
+  return { gateway, admit, rooms, logged, pages }
 }
 
 const cookie = (secret: string): Record<string, string> => ({ cookie: `session=${secret}`, host: 'site.example' })
@@ -93,20 +110,51 @@ describe('the gateway of the notifications', () => {
 
     await expect(admit(socket)).resolves.toBe('admitted')
     expect(socket.data).toEqual({ userId: ann.id, secret: 'ann' })
-    for (const headers of [
-      {},
-      cookie('nobody'),
-      cookie('waiting'),
-      cookie('deleting'),
-      cookie('broken'),
-      { ...cookie('ann'), origin: 'https://elsewhere.example' },
-      { ...cookie('ann'), origin: 'null' }
-    ]) {
+    for (const headers of [{}, cookie('nobody'), cookie('waiting'), cookie('deleting'), cookie('broken')]) {
       await expect(admit(socketOf(headers))).resolves.toBe('unauthorized')
     }
     expect(isOwnOrigin({ origin: 'https://site.example', host: 'api:3001', 'x-forwarded-host': 'site.example' })).toBe(
       true
     )
+  })
+
+  it('opens a transport only for the site’s own page with a session’s cookie', () => {
+    const allowed = (headers: Record<string, string>): boolean | undefined => {
+      let answer: boolean | undefined
+      allowRequest({ headers }, (_error, ok) => {
+        answer = ok
+      })
+      return answer
+    }
+
+    expect(allowed(cookie('ann'))).toBe(true)
+    expect(allowed({ ...cookie('ann'), origin: 'https://site.example' })).toBe(true)
+    expect(allowed({ ...cookie('ann'), origin: 'https://elsewhere.example' })).toBe(false)
+    expect(allowed({ ...cookie('ann'), origin: 'null' })).toBe(false)
+    expect(allowed({ host: 'site.example' })).toBe(false)
+  })
+
+  it('refuses a user’s connection past the most, and fails nothing that the store cannot tell', async () => {
+    const full = setUp(Array.from({ length: MAX_CONNECTIONS }, () => socketOf()))
+    await expect(full.admit(socketOf(cookie('ann')))).resolves.toBe('unauthorized')
+
+    const { gateway, admit, logged, pages } = setUp(undefined)
+    pages.fail = true
+    const socket = socketOf({}, { since: at.toISOString() })
+    socket.data = { userId: ann.id }
+    await gateway.handleConnection(socket as never)
+    expect([socket.emit.mock.calls, logged.mock.calls.length]).toEqual([[], 1])
+
+    Object.assign(gateway, { server: { in: () => ({ fetchSockets: () => Promise.reject(new Error('away')) }) } })
+    gateway.afterInit({
+      use: (guard: (of: unknown, next: (error?: Error) => void) => void) => {
+        guard(socketOf(cookie('ann')), () => undefined)
+      },
+      in: () => ({ fetchSockets: () => Promise.reject(new Error('away')) })
+    } as never)
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(logged).toHaveBeenCalledTimes(2)
+    await expect(admit(socketOf(cookie('ann')))).resolves.toBe('admitted')
   })
 
   it('joins the room of its user, and tells what was missed since the time the page names', async () => {
