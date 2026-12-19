@@ -4,10 +4,12 @@ import {
   signUpSwitchesSchema,
   type SignUpSettings,
   type SignUpSwitches,
-  type WaitingList
+  type WaitingList,
+  AUDIT_ACTION,
+  AUDIT_TARGET
 } from '@quaerentor/contracts'
 import { z } from 'zod'
-import { Requires } from '../../access/index.js'
+import { Requires, Audited, type AuditedCall, type AuditedTarget } from '../../access/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { SIGN_UP_ADMIN, type SignUpAdmin, type SignUpRefusal } from '../application/sign-up-admin.js'
 
@@ -25,6 +27,11 @@ function listOf(result: WaitingList | SignUpRefusal): WaitingList {
   return result
 }
 
+const waitingAudited = ({ params }: AuditedCall): AuditedTarget => ({
+  type: AUDIT_TARGET.User,
+  id: params['userId'] ?? null
+})
+
 /** The sign-up in the admin area (task 13.9): each route names the permission it needs. */
 @Controller('admin/signup')
 export class AdminSignUpController {
@@ -38,6 +45,11 @@ export class AdminSignUpController {
 
   @Put()
   @Requires(PERMISSION.SignupManage)
+  @Audited(AUDIT_ACTION.SignupSwitches, ({ body }) => ({
+    type: AUDIT_TARGET.SignUp,
+    id: null,
+    change: body as SignUpSwitches
+  }))
   set(@Body(new ZodValidationPipe(signUpSwitchesSchema)) body: SignUpSwitches): Answer<SignUpSettings> {
     return this.signUp.set(body)
   }
@@ -50,12 +62,14 @@ export class AdminSignUpController {
 
   @Put('waiting/:userId/approval')
   @Requires(PERMISSION.WaitlistApprove)
+  @Audited(AUDIT_ACTION.WaitlistApprove, waitingAudited)
   approve(@Param('userId') userId: string): Answer<WaitingList> {
     return this.signUp.approve(idOf(userId)).then(listOf)
   }
 
   @Delete('waiting/:userId')
   @Requires(PERMISSION.SignupManage)
+  @Audited(AUDIT_ACTION.WaitlistRemove, waitingAudited)
   remove(@Param('userId') userId: string): Answer<WaitingList> {
     return this.signUp.remove(idOf(userId)).then(listOf)
   }

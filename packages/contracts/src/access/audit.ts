@@ -1,0 +1,82 @@
+import { z } from 'zod'
+
+// The audit log of the admins' actions (task 13.8): who did what to which object, and when.
+
+/** Every action the log records, one name each; a page adds its own with the actions it brings. */
+export const AUDIT_ACTION = {
+  RoleCreate: 'role.create',
+  RoleUpdate: 'role.update',
+  RoleDelete: 'role.delete',
+  AdminGrantRole: 'admin.grant_role',
+  AdminRevokeRole: 'admin.revoke_role',
+  AdminFirstSuperAdmin: 'admin.first_super_admin',
+  UserBlock: 'user.block',
+  UserUnblock: 'user.unblock',
+  UserLimits: 'user.limits',
+  SignupSwitches: 'signup.switches',
+  WaitlistApprove: 'waitlist.approve',
+  WaitlistRemove: 'waitlist.remove',
+  BotPause: 'bot.pause',
+  BotResume: 'bot.resume',
+  BotRun: 'bot.run',
+  RunClear: 'run.clear'
+} as const
+
+export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]
+
+/** Every action of the log, in its order. */
+export const AUDIT_ACTIONS: readonly AuditAction[] = Object.values(AUDIT_ACTION)
+
+/** What an action was done to. */
+export const AUDIT_TARGET = {
+  Role: 'role',
+  User: 'user',
+  SignUp: 'signup',
+  Bot: 'bot',
+  Run: 'run'
+} as const
+
+export type AuditTarget = (typeof AUDIT_TARGET)[keyof typeof AUDIT_TARGET]
+
+/** The longest text the filter of the log takes. */
+export const LONGEST_AUDIT_SEARCH = 100
+
+/** The place in the list after which the next page begins: the newest entry is first, and the id breaks a tie of two. */
+export const auditCursorSchema = z.strictObject({ at: z.iso.datetime(), id: z.uuid() })
+
+/** A filter of the log, by a body so that an email is in no address and no log of one; the page after a cursor. */
+export const auditSearchSchema = z.strictObject({
+  action: z.enum(AUDIT_ACTION).optional(),
+  /** Part of the email of the admin who acted, or their whole id. */
+  admin: z.string().trim().max(LONGEST_AUDIT_SEARCH).optional(),
+  /** The whole id of what was acted on. */
+  target: z.string().trim().max(LONGEST_AUDIT_SEARCH).optional(),
+  after: auditCursorSchema.optional()
+})
+
+/** One action of an admin as the log keeps it; no actor is the server's own command. */
+export const auditEntrySchema = z.object({
+  id: z.uuid(),
+  at: z.iso.datetime(),
+  actor: z.object({ id: z.uuid(), email: z.string().nullable() }).nullable(),
+  action: z.string(),
+  target: z.object({
+    type: z.string(),
+    id: z.string().nullable(),
+    /** The email of a user who is the target, while the account exists. */
+    email: z.string().nullable()
+  }),
+  /** What was set, or what names the object: never a secret or an email. */
+  change: z.record(z.string(), z.unknown())
+})
+
+export const auditListSchema = z.object({
+  entries: z.array(auditEntrySchema),
+  /** The cursor of the next page; none on the last one. */
+  next: auditCursorSchema.nullable()
+})
+
+export type AuditSearch = z.infer<typeof auditSearchSchema>
+export type AuditEntry = z.infer<typeof auditEntrySchema>
+export type AuditList = z.infer<typeof auditListSchema>
+export type AuditCursor = z.infer<typeof auditCursorSchema>

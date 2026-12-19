@@ -17,7 +17,7 @@ try {
     admission: createServerAdmission(database, systemClock, { log: () => undefined }),
     limits: createUserLimits(database, systemClock),
     // The command's answer tells the change; there is no other log to write it to here
-    access: createAccessControl(database, systemClock, { log: () => undefined })
+    access: createAccessControl(database, systemClock)
   })
   process.stdout.write(`${told}\n`)
 } catch (error) {

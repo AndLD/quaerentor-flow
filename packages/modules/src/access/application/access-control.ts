@@ -1,6 +1,7 @@
-import { PERMISSIONS, type Permission } from '@quaerentor/contracts'
+import { AUDIT_ACTION, AUDIT_TARGET, PERMISSIONS, type Permission } from '@quaerentor/contracts'
 import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
 import { type Admin, holdsAll, SUPER_ADMIN_ROLE_ID } from '../domain/role.js'
+import type { AuditLog } from './audit-log.js'
 import { type AccessRole as Role, permissionsOf } from './permissions.js'
 import { type RoleDraft, type RoleRepository, ROLE_WRITE_FAILURE, type RoleWriteFailure } from './role-repository.js'
 
@@ -41,11 +42,6 @@ const REFUSAL_OF_WRITE: Readonly<Record<RoleWriteFailure, AccessRefusal>> = {
 
 const refusalOf = (failure: RoleWriteFailure): AccessRefusal => REFUSAL_OF_WRITE[failure]
 
-/** What is told of every change of the roles until the audit log keeps it (task 13.8): ids only, never an email. */
-export interface AccessLog {
-  log(message: string): void
-}
-
 /** A user's roles and every permission they give. */
 export interface OwnAccess {
   readonly roles: readonly Role[]
@@ -61,7 +57,7 @@ export class AccessControl {
     private readonly roles: RoleRepository,
     private readonly clock: Clock,
     private readonly newId: () => string,
-    private readonly log: AccessLog
+    private readonly audit: AuditLog
   ) {}
 
   async accessOf(userId: string): Promise<OwnAccess> {
@@ -85,7 +81,6 @@ export class AccessControl {
     if (!holdsAll(await this.permissionsOf(actorId), draft.permissions)) return failed(ACCESS_REFUSAL.NotHeld)
     const made = await this.roles.create(this.newId(), draft, this.clock.now())
     if (typeof made === 'string') return failed(ACCESS_REFUSAL.NameTaken)
-    this.log.log(`Role ${made.id} made by ${actorId}`)
     return succeeded(made)
   }
 
@@ -94,7 +89,6 @@ export class AccessControl {
     if (!checked.ok) return checked
     const changed = await this.roles.update(roleId, draft, checked.value)
     if (typeof changed === 'string') return failed(refusalOf(changed))
-    this.log.log(`Role ${roleId} changed by ${actorId}`)
     return succeeded(changed)
   }
 
@@ -103,7 +97,6 @@ export class AccessControl {
     if (!checked.ok) return checked
     const deleted = await this.roles.delete(roleId, checked.value)
     if (deleted !== true) return failed(refusalOf(deleted))
-    this.log.log(`Role ${roleId} deleted by ${actorId}`)
     return succeeded(true)
   }
 
@@ -121,7 +114,6 @@ export class AccessControl {
     if ((await this.roles.admin(userId)) === null) return failed(ACCESS_REFUSAL.NotFound)
     const granted = await this.roles.grant(userId, roleId, actorId, this.clock.now(), await this.permissionsOf(actorId))
     if (granted !== true) return failed(refusalOf(granted))
-    this.log.log(`Role ${roleId} given to ${userId} by ${actorId}`)
     return this.adminNow(userId)
   }
 
@@ -129,7 +121,6 @@ export class AccessControl {
     if ((await this.roles.admin(userId)) === null) return failed(ACCESS_REFUSAL.NotFound)
     const revoked = await this.roles.revoke(userId, roleId, await this.permissionsOf(actorId))
     if (revoked !== true) return failed(refusalOf(revoked))
-    this.log.log(`Role ${roleId} taken from ${userId} by ${actorId}`)
     return this.adminNow(userId)
   }
 
@@ -142,7 +133,12 @@ export class AccessControl {
     if (!(await this.roles.grantFirst(user.id, SUPER_ADMIN_ROLE_ID, this.clock.now()))) {
       return failed(FIRST_SUPER_ADMIN_REFUSAL.Exists)
     }
-    this.log.log(`The first super-admin is ${user.id}`)
+    await this.audit.record({
+      actorId: null,
+      action: AUDIT_ACTION.AdminFirstSuperAdmin,
+      target: { type: AUDIT_TARGET.User, id: user.id },
+      change: { roleId: SUPER_ADMIN_ROLE_ID }
+    })
     const made = await this.roles.admin(user.id)
     return succeeded(made ?? user)
   }

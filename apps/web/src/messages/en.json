@@ -76,6 +76,11 @@
     "botsPage": {
       "title": "Bots",
       "lead": "Every bot of every user, the newest first. Search by the bot's name, its owner's email or an id, and open a bot to see how it is set, pause or resume it, run it now and read its runs."
+    },
+    "audit": "Audit log",
+    "auditPage": {
+      "title": "Audit log",
+      "lead": "Which admin did what, to which object, and when. Entries are never deleted."
     }
   },
   "AdminUsers": {
@@ -1384,6 +1389,44 @@
       "name": "Name",
       "since": "Waiting since",
       "actions": "Actions"
+    }
+  },
+  "AdminAudit": {
+    "actionLabel": "Action",
+    "anyAction": "Any action",
+    "adminLabel": "Admin: email or id",
+    "targetLabel": "Id of the object",
+    "filter": "Filter",
+    "filtering": "Filtering…",
+    "none": "No entry matches the filter.",
+    "table": "The actions of the admins",
+    "server": "The server’s command",
+    "more": "Show more",
+    "loading": "Loading…",
+    "columns": {
+      "at": "When (UTC)",
+      "admin": "Admin",
+      "action": "Action",
+      "target": "Object",
+      "change": "What changed"
+    },
+    "actions": {
+      "role_create": "Role made",
+      "role_update": "Role changed",
+      "role_delete": "Role deleted",
+      "admin_grant_role": "Role given",
+      "admin_revoke_role": "Role taken",
+      "admin_first_super_admin": "First super-admin made",
+      "user_block": "User blocked",
+      "user_unblock": "User unblocked",
+      "user_limits": "User limits set",
+      "signup_switches": "Sign-up switches set",
+      "waitlist_approve": "Waiting person approved",
+      "waitlist_remove": "Waiting person removed",
+      "bot_pause": "Bot paused",
+      "bot_resume": "Bot resumed",
+      "bot_run": "Bot run",
+      "run_clear": "Run cleared"
     }
   }
 }
