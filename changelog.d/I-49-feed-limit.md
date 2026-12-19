@@ -1,1 +1,0 @@
-Fixed: a feed of up to 10 MB is read (some outlets' feeds are several megabytes); before, one over 1 MB failed in every run. A save that adds a feed address over `http://`, which no run can read, is now refused with `422 feed_not_https`; a bot that already has one is saved as before.
