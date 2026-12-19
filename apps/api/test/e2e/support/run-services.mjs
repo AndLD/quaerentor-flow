@@ -31,8 +31,28 @@ const searchAnswer = ({ query }) => ({
   ]
 })
 
+/** What the model's check writes in English for each Ukrainian text of these services. */
+const IN_ENGLISH = {
+  'Нова електростанція запрацювала': 'A new power station has started working',
+  'Сонячну станцію відкрили': 'A solar station has opened',
+  'Гарного дня': 'Have a good day'
+}
+
+/** The check of a post's texts: a bot in English has each Ukrainian one translated (I-86); everything else is right as it is. */
+function checkAnswer(instruction, input) {
+  const toEnglish = instruction.includes('strictly in English')
+  return {
+    texts: JSON.parse(input).texts.map(({ ref, text }) => {
+      const corrected = toEnglish ? (IN_ENGLISH[text] ?? null) : null
+      return corrected === null
+        ? { ref, problems: [], corrected, inLanguage: true }
+        : { ref, problems: ['not in English'], corrected, inLanguage: false }
+    })
+  }
+}
+
 /** What the model answers, told by the schema that the request asks the answer in. */
-function modelAnswer({ contents, generationConfig }) {
+function modelAnswer({ systemInstruction, contents, generationConfig }) {
   const { properties } = generationConfig.responseJsonSchema
   // The tags the library asks for a new entry
   if (properties.topics !== undefined && properties.country !== undefined) {
@@ -50,9 +70,7 @@ function modelAnswer({ contents, generationConfig }) {
   if (item?.emoji !== undefined) {
     return { items: refsOf('i').map((ref) => ({ ref, emoji: '💡', numbers: [], dates: [] })), summary: null }
   }
-  if (properties.texts !== undefined) {
-    return { texts: refsOf('t').map((ref) => ({ ref, problems: [], corrected: null, ukrainian: true })) }
-  }
+  if (properties.texts !== undefined) return checkAnswer(systemInstruction.parts[0].text, contents[0].parts[0].text)
   return { text: 'Гарного дня' }
 }
 

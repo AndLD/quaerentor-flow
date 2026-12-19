@@ -49,8 +49,24 @@ const KEPT = [
   { text: 'Гарного вам дня' },
   {
     texts: [
-      { ref: 't1', problems: [], corrected: null, ukrainian: true },
-      { ref: 't2', problems: [], corrected: null, ukrainian: true }
+      { ref: 't1', problems: [], corrected: null, inLanguage: true },
+      { ref: 't2', problems: [], corrected: null, inLanguage: true }
+    ]
+  }
+]
+
+/** The two answers of the check of an English bot's post: the texts translated, then read again as clean. */
+const ENGLISH_CHECK = [
+  {
+    texts: [
+      { ref: 't1', problems: ['Ukrainian'], corrected: 'The bank kept its rate', inLanguage: false },
+      { ref: 't2', problems: ['Ukrainian'], corrected: 'Have a good day', inLanguage: false }
+    ]
+  },
+  {
+    texts: [
+      { ref: 't1', problems: [], corrected: null, inLanguage: true },
+      { ref: 't2', problems: [], corrected: null, inLanguage: true }
     ]
   }
 ]
@@ -136,8 +152,10 @@ describe('the writing stage against the stub of the model', () => {
   it('writes the date of the post in English for a bot whose language is English (I-48)', async () => {
     nextBotId = ENGLISH_BOT_ID
     await bots.create(ANN, { name: 'English news', configuration: { ...ownerConfiguration, language: 'en' } })
-    // The language check of an English bot is skipped, so its reply is not asked
-    for (const answer of KEPT.slice(0, -1)) gemini.queueReply(GeminiRoute.GenerateContent, geminiAnswer(answer))
+    // The candidate's title and the footer's line are in Ukrainian, so the check translates them for an English bot (I-86)
+    for (const answer of [...KEPT.slice(0, -1), ...ENGLISH_CHECK]) {
+      gemini.queueReply(GeminiRoute.GenerateContent, geminiAnswer(answer))
+    }
     const runId = await searchedRun('https://example.com/english', ENGLISH_BOT_ID)
 
     await stage.handle(runId, 1)
@@ -145,6 +163,7 @@ describe('the writing stage against the stub of the model', () => {
     const [post] = await new Writings(posts).postsOf(runId)
     expect(JSON.stringify(post?.blocks)).toMatch(/12 DECEMBER|12 December/)
     expect(JSON.stringify(post?.blocks)).not.toMatch(/грудня|ГРУДНЯ/)
+    expect(JSON.stringify(post?.blocks)).toContain('The bank kept its rate')
   })
 
   it('ends a preview as previewed, keeps none of its news, and leaves its news to the next run', async () => {

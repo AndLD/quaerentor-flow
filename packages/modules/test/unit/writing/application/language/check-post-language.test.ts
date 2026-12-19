@@ -1,5 +1,6 @@
 import { LanguageModelFailed } from '../../../../../src/writing/application/language-model-failed.js'
 import { CheckPostLanguage } from '../../../../../src/writing/application/language/check-post-language.js'
+import { LANGUAGE_PACKS } from '../../../../../src/writing/domain/language-pack.js'
 import type { LanguageRules } from '../../../../../src/writing/domain/language-rules.js'
 import { LanguageVerdict } from '../../../../../src/writing/domain/language-verdict.js'
 import type { PostTemplate } from '../../../../../src/writing/domain/post-template.js'
@@ -18,12 +19,12 @@ const rate = anItem({ id: 'rate', title: 'НБУ зберіг облікову �
 const metro = anItem({ id: 'metro', title: 'Kyiv opens a new metro station', summary: 'Станцію відкрили.' })
 const post = 'post-1'
 
-const rules: LanguageRules = { nonUkrainianLetters: ['ё', 'ы', 'э', 'ъ'], notes: ['Latin names are fine.'] }
-const checked = (ref: string, problems: string[] = [], corrected: string | null = null, ukrainian = true): object => ({
+const rules: LanguageRules = { pack: LANGUAGE_PACKS.uk, notes: ['Latin names are fine.'] }
+const checked = (ref: string, problems: string[] = [], corrected: string | null = null, inLanguage = true): object => ({
   ref,
   problems,
   corrected,
-  ukrainian
+  inLanguage
 })
 const ok = (ref: string): object => checked(ref)
 
