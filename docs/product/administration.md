@@ -9,7 +9,8 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 ## Admins, roles and permissions
 
 - An admin signs in to the same website as every user, with the same account, and must use **multi-factor sign-in**
-  ([accounts](./accounts.md#signing-in)). The admin area is shown only to a user who holds a role.
+  ([accounts](./accounts.md#signing-in)). The admin area is shown only to a user who holds a role. The menu under the avatar leads there from
+  the [cabinet](./accounts.md#the-cabinet) a user whose roles give a permission, and leads everyone in the admin area back to the cabinet.
 - The **permissions** are a fixed catalog of the service (below). A **role** is a named set of them, which the admins create, change and delete
   while the service runs; a user may hold several roles.
 - The form of a role groups the permissions into **sections**, each one or more areas of the catalog: monitoring (dashboard, insight), users and

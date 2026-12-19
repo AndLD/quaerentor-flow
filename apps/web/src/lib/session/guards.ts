@@ -26,6 +26,14 @@ export async function leaveIfSignedIn(locale: string, next: string | null): Prom
   redirect(`/${language}${next ?? AREA_PATH.Cabinet}`)
 }
 
+/** The admin area opens for a visitor who holds a permission, which only a role gives. */
+const holdsAdminRights = (access: OwnAccess): boolean => access.permissions.length > 0
+
+/** Whether the admin area opens for the signed-in visitor. An access that cannot be read reads as none, so that the cabinet still works. */
+export async function opensAdminArea(): Promise<boolean> {
+  return readOwnAccess().then(holdsAdminRights, () => false)
+}
+
 /**
  * The admin area's own check (record 0005), after the sign-in of `requireAccount`: a visitor who holds no role gets the page that does not exist,
  * and the area does not show itself. Whether the session passed the second factor is for the layout to say, which closes the area.
@@ -33,7 +41,7 @@ export async function leaveIfSignedIn(locale: string, next: string | null): Prom
 export async function requireAdmin(locale: string): Promise<{ account: Account; access: OwnAccess }> {
   const account = await requireAccount(locale, AREA_PATH.Admin)
   const access = await readOwnAccess()
-  if (access.permissions.length === 0) notFound()
+  if (!holdsAdminRights(access)) notFound()
   return { account, access }
 }
 

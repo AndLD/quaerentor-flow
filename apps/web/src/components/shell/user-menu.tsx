@@ -1,7 +1,7 @@
 'use client'
 
 import type { Account } from '@quaerentor/contracts'
-import { LogOutIcon, SettingsIcon, ShieldCheckIcon } from 'lucide-react'
+import { HouseIcon, LogOutIcon, type LucideIcon, SettingsIcon, ShieldCheckIcon, UserRoundCogIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { Avatar } from '@/components/settings/avatar'
@@ -16,17 +16,31 @@ import {
 import { Link } from '@/i18n/navigation'
 import { FAILURE_TEXT } from '@/lib/forms/failure-text'
 import { NETWORK_FAILURE } from '@/lib/forms/failure'
-import { SECURITY_PATH, SETTINGS_PATH } from '@/lib/session/areas'
+import { AREA_PATH, type AreaPath, SECURITY_PATH, SETTINGS_PATH } from '@/lib/session/areas'
 import { useSignOut } from '@/lib/session/use-sign-out'
 
 export type MenuAccount = Pick<Account, 'email' | 'name' | 'avatarUrl'>
 
-/** The header's avatar, and under it who is signed in, their pages and the way out. */
-export function UserMenu({ account }: { account: MenuAccount }): JSX.Element {
+/** The menu's item that leads to an area: the key of its text and its icon. */
+const AREA_LINK: Readonly<Record<AreaPath, { text: 'cabinet' | 'adminArea'; icon: LucideIcon }>> = {
+  [AREA_PATH.Cabinet]: { text: 'cabinet', icon: HouseIcon },
+  [AREA_PATH.Admin]: { text: 'adminArea', icon: UserRoundCogIcon }
+}
+
+/** The header's avatar, and under it who is signed in, the way to the other area, their pages and the way out. */
+export function UserMenu({
+  account,
+  otherArea
+}: {
+  account: MenuAccount
+  /** The area the menu leads to from this one; none for a user of the cabinet whom the admin area does not open for. */
+  otherArea?: AreaPath | undefined
+}): JSX.Element {
   const t = useTranslations('Common')
   const errors = useTranslations('Errors')
   const { signOut, leaving, failed } = useSignOut('/sign-in')
   const { email, name, avatarUrl } = account
+  const link = otherArea === undefined ? undefined : { href: otherArea, ...AREA_LINK[otherArea] }
 
   return (
     <div className="flex min-w-0 items-center gap-2">
@@ -51,6 +65,14 @@ export function UserMenu({ account }: { account: MenuAccount }): JSX.Element {
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
             </>
+          )}
+          {link !== undefined && (
+            <DropdownMenuItem asChild>
+              <Link href={link.href}>
+                <link.icon aria-hidden="true" />
+                {t(link.text)}
+              </Link>
+            </DropdownMenuItem>
           )}
           <DropdownMenuItem asChild>
             <Link href={SETTINGS_PATH}>

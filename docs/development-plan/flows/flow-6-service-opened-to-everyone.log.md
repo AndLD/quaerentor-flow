@@ -99,3 +99,30 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 07:06 — decision D2: the alarm that repeats on a full disk (I-96) is fixed in `0.2.1`
 - **Why:** found in the review of I-90; the disk of production is at 17%, and from `0.2.0-dev.7` the chat is warned at 80%, so `0.2.0` does not wait for it
 - **Choice:** step 1, which has 12 SP · **Decided by:** orchestrator
+
+### 2026-12-19 14:38 — decision D3: `0.1.1` stays supported and its VM is not reused, until the owner says so
+- **Why:** `0.1.1` publishes the owner's channel from the first micro VM. Task 16.5 stopped it in `0.2.1`, and the guide of the hosting and record 0006 then gave its VM to a fallback
+- **Choice:** nothing stops, clears or reuses that VM before the owner's word. Written in [the guide of the hosting](../../operations/hosting.md), record 0006, 16.5, 19.1 and the gate of `0.2.1`; step 1b of this flow stops for that word · **Decided by:** owner
+
+### 2026-12-19 15:05 — decision D3: the owner accepts the whole service at the end of this flow (16.9)
+- **Why:** moved from step 15 of flow 2 at the owner's word
+- **Options:** a step 11 after the final `0.2.6`, as the owner first put it; or before that cut, on a development version. Picked the second, which keeps the number: what the owner finds is then fixed in `0.2.6`, as with 21.17 before `0.2.3`
+- **Choice:** step 10 cuts `0.2.6-dev.1`, step 11 is the acceptance, step 12 cuts `0.2.6`; the opening to everyone (`0.3.0`) needs it. The first strangers (`0.2.4`) come before it, after 21.17, where 5 to 10 people make their first bot · **Decided by:** owner (the move), orchestrator (before the final cut)
+
+### 2026-12-19 15:20 — decision D3: the acceptance of step 11 is of every version from `0.2.0` to `0.2.6`
+- **Why:** the owner's word; the title of 16.9 read as if it were of `0.2.6` alone
+- **Choice:** 16.9 has a part for each version, signed off one by one; `0.2.6-dev.1` is only where it is done · **Decided by:** owner
+
+### 2026-12-19 15:21 — decision D3: the acceptance (16.9) comes after the release `0.2.6`, with no `0.2.6-dev.1`
+- **Why:** the owner's word; it replaces the order of 15:05, where the acceptance stood before the final cut
+- **Choice:** step 10 cuts `0.2.6`, step 11 is the acceptance and the last step of the flow. What the owner finds becomes issues, and they say which are fixed before `0.3.0` opens the sign-up to everyone, which still needs 16.9 · **Decided by:** owner
+
+### 2026-12-19 15:50 — decision D3: the owner answers in advance, and the flow has five stops instead of seventeen
+- **Releases:** the orchestrator makes all six, `0.2.4` included, on green checks
+- **`0.1.1`:** the owner sees the "move" as a copy of the bot. In `0.2.1` it is copied to a test channel (the new 16.10, 2 SP), beside `0.1.1`, which goes on; the switch of the real channel (16.5) leaves the flow
+- **People:** no strangers during `0.2.1` to `0.2.6`, one or two colleagues only; the two tests with people on the way are gone, and with them `0.2.3-dev.1` and `0.2.3-dev.2`; 21.17 joins the acceptance
+- **Free test runs:** 5 for a user in all, 3 a day; not offered in the EEA, Switzerland and the United Kingdom, where the user is asked for a key of their own
+- **Emails (16.7):** one sitting in AWS after `0.2.6`; until then the emails of the notifications are only logged
+- **Website:** the legal pages name the owner with an email, given outside the repository; "Support us" is built and off; the page of the social project keeps its stop
+- **Prepared now, at once:** the keys, the Telegram bots, the test channel, Search Console, Umami · **Reading of the texts:** at the acceptance · **Decided by:** owner
+- **Orchestrator's:** 14.2 is a step of its own (5c) so that the rest of `0.2.4` does not wait for it

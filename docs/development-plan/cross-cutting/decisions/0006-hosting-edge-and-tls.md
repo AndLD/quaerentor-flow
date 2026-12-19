@@ -182,6 +182,8 @@ The owner's answer (2026-12-12):
 - **Development's fallback:** the same layout on two micro VMs of a **second Oracle account** (the owner's decision), which keeps Q33's rule
   that development always has its own VM. Terraform takes that account as a second tenancy: a provider alias and a state of its own.
 - The micro VM that runs 0.1.0 joins production's fallback only after production moves to the service ([16.5](../../phases/phase-16-service-hosting/16.5.md)).
+  **Changed by the owner on 2026-12-19:** that VM runs `0.1.1`, which is supported, and is not reused for anything, a development environment
+  included, until the owner says that `0.1.1` is out of support.
 - Splitting the work across other free services (the web app on Cloudflare Workers, development on Google Cloud's e2-micro), the register's
   third option, is not taken.
 - **The risk of the second account** is [R20](../risk-register.md): Oracle's Free Tier terms, as far as known, allow one free account per

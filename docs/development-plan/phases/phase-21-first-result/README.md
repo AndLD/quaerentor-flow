@@ -8,10 +8,10 @@ The first setup (12.10) asks a new user for a key of Gemini, a bot of Telegram a
 gives up there, or gets tired before they see whether the service does what they need. Asked by the owner on 2026-12-19: the setup makes a bot and
 runs it at once on the service's own keys (the **test mode**); the post is shown on the page and comes to the user's private chat from the service's own Telegram bot.
 Then the user changes the bot and tries again, or goes on to real work, and a second guide leads them to their keys and their channel. It comes
-before the public pages are written and the first strangers are let in (`0.2.4`), since that is when people with no help from the owner arrive. Release: `0.2.3`, two tasks later
+before the public pages are written (`0.2.4`), and long before people with no help from the owner arrive. Release: `0.2.3`, two tasks later
 ([releases](../../releases.md)).
 
-**Execution order:** 21.1, 21.2, 21.3, 21.4, 21.16, 21.9, 21.8, 21.5, 21.7, 21.10, 21.13, 21.14, 21.6, 21.12, 21.17: the setup needs the guards, the bot made from a sentence and the wider search, and the second guide needs the managed bots and the personal digest. The first post (to 21.7) is `0.2.3-dev.1`, the way to real work (to 21.12) `0.2.3-dev.2`, and 21.17 accepts `0.2.3`. 21.11 comes with the landing page (`0.2.4`) and 21.15 later (`0.2.5`).
+**Execution order:** 21.1, 21.2, 21.3, 21.4, 21.16, 21.9, 21.8, 21.5, 21.7, 21.10, 21.13, 21.14, 21.6, 21.12, 21.17: the setup needs the guards, the bot made from a sentence and the wider search, and the second guide needs the managed bots and the personal digest. All to 21.12 is `0.2.3`; 21.17 is done with the owner's acceptance after `0.2.6` (16.9). 21.11 comes with the landing page (`0.2.4`) and 21.15 later (`0.2.5`).
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
@@ -32,7 +32,7 @@ before the public pages are written and the first strangers are let in (`0.2.4`)
 | [21.14](./21.14.md) | Let a user set each channel of a bot to live, test or off, so that a test channel stands beside the real one and takes nothing from it | C2 | 3 | ⬜ |
 | [21.15](./21.15.md) | Let a user keep a draft of a bot's settings beside the live ones: change it, test it, see what differs, then publish or discard it | C2 | 5 | ⬜ |
 | [21.16](./21.16.md) | Guard the test mode: free runs that one person cannot use up for all, and topics that the service's keys and Telegram bot do not serve | C2 | 3 | ⬜ |
-| [21.17](./21.17.md) | The owner accepts `0.2.3` on production, with a few people who are not technical and who make their first bot with no help | C1 | 1 | ⬜ |
+| [21.17](./21.17.md) | One or two colleagues of the owner make their first bot with no help, and the owner accepts the first result by what is seen | C1 | 1 | ⬜ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).

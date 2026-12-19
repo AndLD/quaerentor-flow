@@ -1,5 +1,7 @@
 // Jest of packages/bot (stack §4): ts-jest, Istanbul coverage held to the coverage gate of the profile file. Two projects: the unit tests, with no
 // I/O, and the integration tests against MongoDB in a container; both run in `test` and `test:coverage`.
+// Run Jest by the package's scripts: they pass --experimental-vm-modules, without which the MongoDB driver 7 cannot load a Node module by
+// `import()` inside Jest and every connection hangs (I-38). The process itself needs no flag.
 const { coverageGate } = require('../../harness-profile.json')
 
 const shared = {
