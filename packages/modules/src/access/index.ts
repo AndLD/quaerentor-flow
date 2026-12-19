@@ -15,6 +15,7 @@ export {
   Audited,
   auditedOf,
   AuditNote,
+  type Audit,
   type AuditedCall,
   type AuditedTarget,
   type AuditNoter

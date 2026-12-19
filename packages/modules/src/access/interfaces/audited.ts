@@ -4,6 +4,7 @@ import {
   type ExecutionContext,
   Inject,
   Injectable,
+  Logger,
   type NestInterceptor,
   SetMetadata
 } from '@nestjs/common'
@@ -29,7 +30,7 @@ export type AuditedTarget = {
   readonly change?: Readonly<Record<string, unknown>>
 } | null
 
-interface Audit {
+export interface Audit {
   readonly action: AuditAction
   readonly of: (call: AuditedCall) => AuditedTarget
 }
@@ -38,9 +39,9 @@ interface Audit {
 export const Audited = (action: AuditAction, of: (call: AuditedCall) => AuditedTarget): MethodDecorator =>
   SetMetadata(AUDITED, { action, of } satisfies Audit)
 
-/** The action a handler records; none when it names none. */
-export const auditedOf = (handler: object): AuditAction | undefined =>
-  (Reflect.getMetadata(AUDITED, handler) as Audit | undefined)?.action
+/** What a handler records: its action and what it did; none when it names none. */
+export const auditedOf = (handler: object): Audit | undefined =>
+  Reflect.getMetadata(AUDITED, handler) as Audit | undefined
 
 interface AuditedRequest {
   readonly user: User
@@ -64,10 +65,12 @@ export type AuditNoter = (note: Readonly<Record<string, unknown>>) => void
  */
 @Injectable()
 export class Auditing implements NestInterceptor {
+  private readonly errors = new Logger(Auditing.name)
+
   constructor(@Inject(AUDIT_LOG) private readonly log: AuditLog) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
-    const audit = Reflect.getMetadata(AUDITED, context.getHandler()) as Audit | undefined
+    const audit = auditedOf(context.getHandler())
     if (audit === undefined) return next.handle()
     return next.handle().pipe(
       mergeMap(async (answer: unknown) => {
@@ -75,12 +78,19 @@ export class Auditing implements NestInterceptor {
         const target = audit.of({ params, body, answer, note: auditNote })
         if (target !== null) {
           const { type, id, change } = target
-          await this.log.record({
+          const entry = {
             actorId: user.id,
             action: audit.action,
             target: { type, id },
             ...(change !== undefined && { change })
-          })
+          }
+          try {
+            await this.log.record(entry)
+          } catch (error) {
+            // The action is done: the server's log keeps what the audit log could not, ids and settings only
+            this.errors.error(`An audit entry could not be written: ${JSON.stringify(entry)}`)
+            throw error
+          }
         }
         return answer
       })

@@ -131,9 +131,9 @@ export class AdminBotsController {
   @Post(':botId/runs/:runId/clear')
   @HttpCode(200)
   @Requires(PERMISSION.RunsManage)
-  // A first call without the confirmation only says what would go, and changes nothing
-  @Audited(AUDIT_ACTION.RunClear, ({ params, body }) =>
-    (body as ClearRunRequest).confirm === true
+  // Only a confirmation that matches what was shown queues the clearing: the others only say what would go, and change nothing
+  @Audited(AUDIT_ACTION.RunClear, ({ params, answer }) =>
+    (answer as ClearRunAnswer).outcome === 'queued'
       ? { type: AUDIT_TARGET.Run, id: params['runId'] ?? null, change: { botId: params['botId'] } }
       : null
   )

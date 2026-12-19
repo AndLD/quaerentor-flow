@@ -49,12 +49,15 @@ export class PrismaAuditRepository implements AuditRepository {
     }))
   }
 
-  /** The users whose email holds the text, or the one whose whole id it is, who has acted or may act. */
+  /** The admins of the log whose email holds the text, or the one whose whole id it is. */
   private async actorsMatching(text: string): Promise<string[]> {
     const escaped = text.replaceAll(/[\\%_]/g, '\\$&')
+    // Only those who acted are looked among: they are few, however many the users are
+    const acted = await this.database.auditEntry.groupBy({ by: ['actorId'], where: { actorId: { not: null } } })
     const users = await this.database.user.findMany({
       where: {
-        OR: [{ email: { contains: escaped, mode: 'insensitive' } }, ...(UUID.test(text) ? [{ id: text }] : [])]
+        id: { in: acted.flatMap((entry) => entry.actorId ?? []) },
+        email: { contains: escaped, mode: 'insensitive' }
       },
       select: { id: true }
     })

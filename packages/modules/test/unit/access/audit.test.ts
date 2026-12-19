@@ -129,7 +129,7 @@ describe('the auditing of a request', () => {
     ).rejects.toThrow('refused')
 
     expect(added).toEqual([])
-    expect(auditedOf(handlers.clear)).toBe('run.clear')
+    expect(auditedOf(handlers.clear)?.action).toBe('run.clear')
     expect(auditedOf(handlers.read)).toBeUndefined()
   })
 })
