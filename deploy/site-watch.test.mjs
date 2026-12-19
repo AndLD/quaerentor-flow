@@ -110,16 +110,14 @@ describe('the outside check of the site', () => {
       'ALARM_TELEGRAM_CHAT',
       'ALARM_TELEGRAM_TOKEN'
     ])
-    // The step that holds what the chat was told is named as the run before it looks for it
-    for (const name of ['Ask the site', 'The chat holds the site as down']) {
-      assert.ok(WORKFLOW.includes(`- name: ${name}\n`) && WORKFLOW.includes(`${name}`), name)
+    // The steps that hold what the chat was told, which the next run looks for by their names
+    for (const state of ['down', 'up']) {
+      assert.ok(WORKFLOW.includes(`- name: The chat holds the site as ${state}\n`), state)
     }
-    assert.match(WORKFLOW, /\^\(success\|failure\) Ask the site\$/)
-    assert.match(WORKFLOW, /'success The chat holds the site as down'/)
   })
 
   // The workflow's own step, against a stand-in for gh: run ids newest first in RUNS, the steps of run N in the file steps-N
-  it('takes what the chat was told from the newest earlier run that got as far as asking', () => {
+  it('takes what the chat was told from the newest earlier run of the branch that holds something', () => {
     const from = WORKFLOW.indexOf('run: |', WORKFLOW.indexOf('id: last'))
     const script = WORKFLOW.slice(from, WORKFLOW.indexOf('- name: Ask the site'))
       .split('\n')
@@ -137,9 +135,9 @@ esac
     )
     chmodSync(join(folder, 'gh'), 0o755)
     const steps = (run, ...lines) => writeFileSync(join(folder, `steps-${run}`), lines.join('\n') + '\n')
-    steps(3, 'failure What the chat was told last', 'skipped Ask the site')
-    steps(2, 'success Ask the site', 'success The chat holds the site as down')
-    steps(1, 'success Ask the site', 'skipped The chat holds the site as down')
+    steps(3, 'failure Ask the site', 'skipped The chat holds the site as down', 'skipped The chat holds the site as up')
+    steps(2, 'success The chat holds the site as down', 'skipped The chat holds the site as up')
+    steps(1, 'skipped The chat holds the site as down', 'success The chat holds the site as up')
     const was = (runs) => {
       rmSync(env.GITHUB_OUTPUT, { force: true })
       const result = spawnSync('bash', ['-e', '-c', script], {
@@ -153,5 +151,6 @@ esac
     assert.equal(was(''), 'was=up\n')
     assert.equal(was('3 2 1'), 'was=down\n')
     assert.equal(was('1 2'), 'was=up\n')
+    assert.match(script, /branch=\$GITHUB_REF_NAME&/)
   })
 })

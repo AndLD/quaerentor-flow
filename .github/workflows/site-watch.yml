@@ -31,12 +31,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           was=up
-          # The newest run that got as far as asking: it says the site is down by the success of its step below
-          runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/site-watch.yml/runs?status=completed&per_page=10" --jq '.workflow_runs[].id')"
+          # The newest earlier run of this branch that came to hold something: the success of one of the two steps below. A run that failed
+          # before it asked, with a setting missing for one, holds nothing and is passed over.
+          runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/site-watch.yml/runs?status=completed&branch=$GITHUB_REF_NAME&per_page=20" --jq '.workflow_runs[].id')"
           for run in $runs; do
             steps="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" --jq '.jobs[].steps[] | "\(.conclusion) \(.name)"')"
-            grep -qE '^(success|failure) Ask the site$' <<<"$steps" || continue
-            if grep -qx 'success The chat holds the site as down' <<<"$steps"; then was=down; fi
+            held="$(sed -n 's/^success The chat holds the site as //p' <<<"$steps")"
+            [ -n "$held" ] || continue
+            was="$held"
             break
           done
           echo "was=$was" >>"$GITHUB_OUTPUT"
@@ -51,6 +53,9 @@ jobs:
       - name: The chat holds the site as down
         if: always() && steps.ask.outputs.told == 'down'
         run: echo 'The chat was told that the site does not answer.'
+      - name: The chat holds the site as up
+        if: always() && steps.ask.outputs.told == 'up'
+        run: echo 'The chat holds that the site answers.'
       - name: Fail while the site does not answer
         if: always() && steps.ask.outputs.answers == 'no'
         run: |
