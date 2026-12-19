@@ -33,9 +33,9 @@ const SAMPLES: Readonly<Record<BotLanguage, Sample>> = {
         text: 'Приклад: зміни торкнуться 120 тисяч людей з 1 січня',
         highlights: [number('120 тисяч'), date('1 січня')]
       },
-      { text: 'Приклад ще однієї новини цієї теми', highlights: [] }
+      { text: 'Приклад ще однієї знахідки цієї теми', highlights: [] }
     ],
-    itemSummary: 'Короткий зміст новини.',
+    itemSummary: 'Короткий зміст знахідки.',
     summary: 'тут мовна модель одним-двома реченнями розповість про найважливіше.'
   },
   [BOT_LANGUAGE.English]: {

@@ -19,7 +19,7 @@ jest.mock('next/navigation', () => ({
 
 describe('the pages of the shell', () => {
   it.each([
-    ['the landing page', <LandingPage key="landing" />, 'News that finds you'],
+    ['the landing page', <LandingPage key="landing" />, 'What you follow finds you'],
     ['the admin area', <AdminPage key="admin" />, 'Admin area'],
     ['the not-found page', <NotFoundPage key="404" />, 'Page not found']
   ] satisfies [string, JSX.Element, string][])('show %s', (_name, page, heading) => {

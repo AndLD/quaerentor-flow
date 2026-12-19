@@ -16,9 +16,9 @@ const RUNS = {
     deleted: 'Видалено з каналу',
     reached: 'До каналу дійшло повідомлень: 0 з 2.',
     rest: 'Надіслати решту',
-    breakdown: 'Що сталося з новинами',
+    breakdown: 'Що сталося зі знахідками',
     found: 'Знайдено',
-    kept: 'Новини, що пройшли відбір',
+    kept: 'Знахідки, що пройшли відбір',
     importance: 'важливість 4',
     none: 'Запусків ще не було'
   },
@@ -35,9 +35,9 @@ const RUNS = {
     deleted: 'Taken down',
     reached: 'Messages that reached the channel: 0 of 2.',
     rest: 'Send the rest',
-    breakdown: 'What became of the news',
+    breakdown: 'What became of the items',
     found: 'Found',
-    kept: 'News that passed',
+    kept: 'Items that passed',
     importance: 'importance 4',
     none: 'No runs yet'
   }
