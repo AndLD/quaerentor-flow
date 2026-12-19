@@ -68,6 +68,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-77](./I-77.md) | The forms that change the email and the password are on the Settings page, not on Security | Unclassified | 1 | — |
 | [I-78](./I-78.md) | The items of the sidebar are centred and have no icons | Unclassified | 1 | — |
 | [I-79](./I-79.md) | The watch of production cannot list its services with Podman 4.9.3, so it rings falsely and would miss an outage | Unclassified | 2 | — |
+| [I-81](./I-81.md) | The list of the admins holds the forms that give and take roles, and nothing says why a user has none to be given | Unclassified | 2 | — |
 | [I-84](./I-84.md) | The code and the store call what a run gathers "news", while the product gathers any kind of item | Unclassified | 3 | — |
 | [I-85](./I-85.md) | The pages of the service speak of news where a bot may gather anything | Unclassified | 1 | — |
 | [I-86](./I-86.md) | The language model is told that every bot writes a Ukrainian news digest, whatever the bot's subject and language | Unclassified | 5 | — |

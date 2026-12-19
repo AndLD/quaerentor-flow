@@ -10,12 +10,17 @@ import { TextField } from '@/components/account/text-field'
 import { type Column, DataTable } from '@/components/data/data-table'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
+import { Modal } from '@/components/ui/modal'
+import { Link } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import type { Failure } from '@/lib/forms/failure'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { z } from 'zod'
 
-/** The users who hold a role, as the admins' page lists them; a user who holds none is dropped from it. */
+/**
+ * The users who hold a role, as the admins' page lists them; a user who holds none is dropped from it. The roles of one are changed in a
+ * window of their own, which stays open while its user leaves the list.
+ */
 export function AdminsPanel({
   admins: read,
   roles
@@ -25,7 +30,9 @@ export function AdminsPanel({
 }): JSX.Element {
   const t = useTranslations('AdminAdmins')
   const [admins, setAdmins] = useState(read)
+  const [opened, setOpened] = useState<Admin | null>(null)
   const keep = (admin: Admin): void => {
+    setOpened((current) => (current?.id === admin.id ? admin : current))
     setAdmins((current) => {
       const others = current.filter(({ id }) => id !== admin.id)
       if (admin.roles.length === 0) return others
@@ -42,19 +49,30 @@ export function AdminsPanel({
       heading: t('columns.authenticator'),
       cell: (admin) => (admin.authenticator ? t('authenticatorOn') : <NoAuthenticator />)
     },
-    // The roles with the ways to take and to give one, at the end of the row
+    // The names of the roles with the button of the window that takes and gives them, at the end of the row
     {
       key: 'roles',
       heading: t('columns.roles'),
-      cell: (admin) => <AdminRoles admin={admin} roles={roles} onChanged={keep} />
+      cell: (admin) => <RolesCell admin={admin} onManage={setOpened} />
     }
   ]
   return (
     <div className="grid gap-6">
       <SettingsCard title={t('find')} lead={t('findLead')}>
-        <FindAdmin roles={roles} onFound={keep} />
+        <FindAdmin onFound={keep} onManage={setOpened} />
       </SettingsCard>
       <DataTable label={t('table')} columns={columns} rows={admins} rowKey={(admin) => admin.id} />
+      {opened !== null && (
+        <RolesWindow
+          key={opened.id}
+          admin={opened}
+          roles={roles}
+          onChanged={keep}
+          onClose={() => {
+            setOpened(null)
+          }}
+        />
+      )}
     </div>
   )
 }
@@ -69,8 +87,34 @@ function NoAuthenticator(): JSX.Element {
   )
 }
 
-/** The search of a user by email, whose roles then show in the list, to be given more or taken. */
-function FindAdmin({ roles, onFound }: { roles: readonly Role[]; onFound: (admin: Admin) => void }): JSX.Element {
+/** What a row says of a user's roles, with the button that opens their window. */
+function RolesCell({ admin, onManage }: { admin: Admin; onManage: (admin: Admin) => void }): JSX.Element {
+  const t = useTranslations('AdminAdmins')
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span>{admin.roles.length === 0 ? t('noRoles') : admin.roles.map(({ name }) => name).join(', ')}</span>
+      <Button
+        variant="outline"
+        size="sm"
+        aria-label={t('manageFor', { name: admin.email ?? admin.id })}
+        onClick={() => {
+          onManage(admin)
+        }}
+      >
+        {t('manage')}
+      </Button>
+    </div>
+  )
+}
+
+/** The search of a user by email, whose roles then show in the list, or with the button of their window when they hold none. */
+function FindAdmin({
+  onFound,
+  onManage
+}: {
+  onFound: (admin: Admin) => void
+  onManage: (admin: Admin) => void
+}): JSX.Element {
   const t = useTranslations('AdminAdmins')
   const [api] = useState(() => createApiClient())
   const [email, setEmail] = useState('')
@@ -120,33 +164,32 @@ function FindAdmin({ roles, onFound }: { roles: readonly Role[]; onFound: (admin
             {found.email}
           </p>
           {!found.authenticator && <NoAuthenticator />}
-          <AdminRoles
-            admin={found}
-            roles={roles}
-            onChanged={(admin) => {
-              setFound(admin)
-              onFound(admin)
-            }}
-          />
+          <RolesCell admin={found} onManage={onManage} />
         </div>
       )}
     </div>
   )
 }
 
-/** The roles of one user: each with the way to take it, and the roles they do not hold with the way to give one. */
-function AdminRoles({
+/**
+ * The window of the roles of one user: each held with the way to take it, and the roles they do not hold with the way to give one, or the
+ * word that there is none left to give.
+ */
+function RolesWindow({
   admin,
   roles,
-  onChanged
+  onChanged,
+  onClose
 }: {
   admin: Admin
   roles: readonly Role[]
   onChanged: (admin: Admin) => void
+  onClose: () => void
 }): JSX.Element {
   const t = useTranslations('AdminAdmins')
   const [api] = useState(() => createApiClient())
   const [chosen, setChosen] = useState('')
+  const [taking, setTaking] = useState<string | null>(null)
   const free = roles.filter(({ id }) => !admin.roles.some((held) => held.id === id))
   const target = free.some(({ id }) => id === chosen) ? chosen : (free[0]?.id ?? '')
 
@@ -155,20 +198,26 @@ function AdminRoles({
     send: () =>
       api.PUT('/admin/admins/{userId}/roles/{roleId}', { params: { path: { userId: admin.id, roleId: target } } }),
     onSuccess: (_body, changed) => {
+      setChosen('')
       onChanged(changed)
     }
   })
-  const [taking, setTaking] = useState<string | null>(null)
 
   return (
-    <div className="grid gap-3">
+    <Modal
+      title={t('window', { name: admin.email ?? admin.id })}
+      closeLabel={t('close')}
+      dirty={chosen !== '' || taking !== null}
+      onClose={onClose}
+    >
+      {!admin.authenticator && <NoAuthenticator />}
       {admin.roles.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('noRoles')}</p>
       ) : (
         <ul className="grid gap-2">
           {admin.roles.map((role) => (
             <li key={role.id} className="flex flex-wrap items-center justify-between gap-2">
-              <span>{role.name}</span>
+              <span className="min-w-0 break-words">{role.name}</span>
               {taking === role.id ? (
                 <TakeRole
                   admin={admin}
@@ -197,7 +246,14 @@ function AdminRoles({
           ))}
         </ul>
       )}
-      {free.length > 0 && (
+      {free.length === 0 ? (
+        <p className="text-sm">
+          {t('allGiven')}{' '}
+          <Link href="/admin/roles" className="font-medium underline underline-offset-4">
+            {t('seeRoles')}
+          </Link>
+        </p>
+      ) : (
         <form
           noValidate
           className="grid gap-2"
@@ -227,7 +283,7 @@ function AdminRoles({
           <FormFailure failure={give.failure} />
         </form>
       )}
-    </div>
+    </Modal>
   )
 }
 
