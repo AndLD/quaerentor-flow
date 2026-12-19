@@ -15,11 +15,11 @@ const POST = {
     save: 'Зберегти',
     saved: 'Збережено. Діє з наступного запуску.',
     wrongWord: 'У тексті є слово в дужках, якого цей рядок не приймає.',
-    sample: 'Приклад ще однієї новини цієї теми',
+    sample: 'Приклад ще однієї знахідки цієї теми',
     titles: ['Нова електростанція запрацювала', 'Сонячну станцію відкрили'],
     back: 'Назад до «Energy news»',
     run: 'Запустити зараз',
-    itemLimit: 'Новин у дописі щонайбільше',
+    itemLimit: 'Знахідок у дописі щонайбільше',
     noChannel: 'Каналу ще немає'
   },
   en: {
@@ -37,7 +37,7 @@ const POST = {
     titles: ['A new power station has started working', 'A solar station has opened'],
     back: 'Back to Energy news',
     run: 'Run now',
-    itemLimit: 'News items in one post, at most',
+    itemLimit: 'Items in one post, at most',
     noChannel: 'No channel yet'
   }
 } as const

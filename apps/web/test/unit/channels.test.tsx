@@ -29,7 +29,7 @@ const press = (name: string): void => {
 describe('the first template of a new channel', () => {
   it.each([
     ['uk', '📰 Головне за {date}'],
-    ['en', '📰 The news of {date}']
+    ['en', '📰 Highlights of {date}']
   ] as const)('is one the contract takes, in the language of the bot (%s)', (language, header) => {
     const destination = newDestinationOf('@news_of_today', language)
 

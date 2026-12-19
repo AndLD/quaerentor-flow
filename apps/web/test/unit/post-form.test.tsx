@@ -204,7 +204,7 @@ describe('the form of a post', () => {
   it('saves the most items and the notes on the language, which only a bot in Ukrainian has', async () => {
     const asked = stubApi({ [SAVE]: () => json(richBot), [PREVIEW]: textMessage('x') })
     renderIn('en', <PostForm bot={richBot} />)
-    const limit = screen.getByLabelText('News items in one post, at most')
+    const limit = screen.getByLabelText('Items in one post, at most')
 
     type(limit, '101')
     press('Save')

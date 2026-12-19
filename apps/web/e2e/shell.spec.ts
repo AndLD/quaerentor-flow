@@ -4,13 +4,13 @@ import { signedInAccount } from './support/account'
 const LANGUAGES = [
   {
     locale: 'uk',
-    landing: 'Новини, які знаходять вас',
+    landing: 'Те, за чим ви стежите, знайде вас',
     cabinet: 'Кабінет',
     notFound: 'Сторінку не знайдено'
   },
   {
     locale: 'en',
-    landing: 'News that finds you',
+    landing: 'What you follow finds you',
     cabinet: 'Cabinet',
     notFound: 'Page not found'
   }
