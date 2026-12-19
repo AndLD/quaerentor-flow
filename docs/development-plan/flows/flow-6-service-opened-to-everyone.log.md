@@ -215,3 +215,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 22:17 — step 2 ended: done
 - **Report:** `0.2.1` prepared by the worker (#437), released and checked on both servers. Its recommendation to look at the next run of the VM first is taken
 - **Usage after:** 5-hour 68% (resets 2026-12-19T22:20:00Z) · weekly 76% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +9% and weekly +1% against 0.7%
+
+### 2026-12-19 22:17 — stop: usage
+- **Digest:** done: steps 1 and 2, `0.2.1` on production; decided alone: 13.12 narrowed and the counts of the posts (D2), the cut (D3), I-99 in step 3 (D2); usage: the 5-hour window is at 68% and step 3 needs about 26%; next: step 3 by a session after the reset at 00:20 (2026-12-19T22:20:00Z). Step 2b can run beside it
