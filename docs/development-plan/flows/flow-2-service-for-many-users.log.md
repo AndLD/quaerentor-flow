@@ -1367,3 +1367,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Executor:** session · **Worker:** local_35e917e0-6890-4d41-974f-985e22807bcf · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%; cold start
 - **Usage before:** 5-hour 42% (resets 2026-12-19T17:20:00Z) · weekly 61% (resets 2026-12-20T21:00:00Z)
 - **Stops for:** the owner's word before the merge into `main`, which restarts `0.1.1`
+
+### 2026-12-19 16:20 — decision D1: what the worker of step 14i decided, and what it proposed
+- **Note:** the report and its recommendations came in one message, so they were read before these picks
+- **Kept:** two options of the connection string that the new driver refuses are taken out by the code; the menu shows "Admin area" only where the admin area opens, so a user whose only role holds no permission has no item
+- **Taken:** the owner is asked for the version of MongoDB before the merge; the advisory under Prisma is I-98 · **Decided by:** orchestrator
