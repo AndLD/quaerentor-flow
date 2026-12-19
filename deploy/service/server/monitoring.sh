@@ -36,7 +36,7 @@ alarm() {
   [ -n "$token" ] && [ -n "$chat" ] || fail "the alarm is not set: monitoring.sh configure (ALARM_TELEGRAM_TOKEN, ALARM_TELEGRAM_CHAT)"
   # The token goes to curl on its standard input, so that no process list shows it
   printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "$token" |
-    curl --silent --show-error --fail --max-time 20 --retry 3 --config - \
+    curl --silent --show-error --fail --max-time 20 --retry 3 --retry-max-time 40 --config - \
       --data-urlencode "chat_id=$chat" --data-urlencode "text=$1" >/dev/null || fail "the alarm could not be sent"
 }
 
@@ -115,15 +115,24 @@ severity() {
 # The server's own alarms: each is kept in state files of its own, apart from the services' (alarm-state), so that a full disk is never
 # told as "not working". It is told when it begins, a red one again after six hours, and once in green when it ends. What cannot be read is
 # left as it was. An alarm that cannot be sent is tried again at the next look and stops no other.
+# What was told is an empty file whose name holds the level, and whose time is when: one is made also on a disk that is full.
+told() {
+  if [ -e "$state/notice-$1-red" ]; then
+    echo red
+  elif [ -e "$state/notice-$1-yellow" ]; then
+    echo yellow
+  fi
+}
+
 #   notice <name> <level: red, yellow or empty> <emoji of the subject> <what is wrong> <what is well again>
 notice() {
-  told="$(cat "$state/notice-$1" 2>/dev/null || true)"
+  before="$(told "$1")"
   circle='🟡'
   [ "$2" != red ] || circle='🔴'
   message=''
-  if [ "$2" != "$told" ]; then
+  if [ "$2" != "$before" ]; then
     if [ -n "$2" ]; then message="$circle $3 ALARM $(hostname): $4"; else message="🟢 $3 OK $(hostname): $5"; fi
-  elif [ "$2" = red ] && [ $((now - $(number "notice-$1-sent" 0))) -ge 21600 ]; then
+  elif [ "$2" = red ] && [ -n "$(find "$state/notice-$1-red" -mmin +359)" ]; then
     message="🔴 $3 STILL $(hostname): $4"
   fi
   [ -n "$message" ] || return 0
@@ -131,8 +140,8 @@ notice() {
     unsent=1
     return 0
   }
-  printf '%s' "$2" >"$state/notice-$1"
-  echo "$now" >"$state/notice-$1-sent"
+  rm -f "$state/notice-$1-red" "$state/notice-$1-yellow" || true
+  [ -z "$2" ] || touch "$state/notice-$1-$2" || true
 }
 
 disk() {
@@ -141,7 +150,11 @@ disk() {
   level=''
   [ "$used" -le 80 ] || level=yellow
   [ "$used" -le 95 ] || level=red
-  notice disk "$level" '💽' "the disk is ${used}% full" "the disk is ${used}% full, no longer over 80%"
+  # A level that was told ends five below its line, so that a disk at the line does not tell a beginning and an end by turns
+  before="$(told disk)"
+  if [ "$before" = red ] && [ "$used" -gt 90 ]; then level=red; fi
+  if [ -n "$before" ] && [ -z "$level" ] && [ "$used" -gt 75 ]; then level=yellow; fi
+  notice disk "$level" '💽' "the disk is ${used}% full" "the disk is ${used}% full"
 }
 
 # Seconds since 1970 of a date of openssl ("Dec  1 00:00:00 2026 GMT") or of a day (YYYY-MM-DD, at its start in UTC); nothing for other
@@ -245,10 +258,13 @@ services() {
 check() {
   now="$(date -u +%s)"
   unsent=''
-  disk
-  certificate
-  domain
-  restart
+  # On a server whose alarm is not set yet, there is nobody to tell
+  if [ -n "$(setting ALARM_TELEGRAM_TOKEN)" ] && [ -n "$(setting ALARM_TELEGRAM_CHAT)" ]; then
+    disk
+    certificate
+    domain
+    restart
+  fi
   services
   [ -z "$unsent" ]
 }

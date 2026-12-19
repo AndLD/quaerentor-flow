@@ -11,6 +11,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  utimesSync,
   writeFileSync
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -333,8 +334,10 @@ describe('the watch and the backup of a server', () => {
       const result = sh('./monitoring.sh', 'check')
       assert.equal(result.status, 0, result.stderr)
     }
-    const sixHoursAgo = (name) =>
-      writeFileSync(state(`notice-${name}-sent`), `${Math.floor(Date.now() / 1000) - 22000}\n`)
+    const sixHoursAgo = (name) => {
+      const then = new Date(Date.now() - 22000_000)
+      utimesSync(state(`notice-${name}`), then, then)
+    }
     // As openssl writes a date: "Dec  1 00:00:00 2026 GMT"
     const opensslDate = (time) => {
       const [, day, month, year, clock] = new Date(time).toUTCString().match(/, (\d+) (\w+) (\d+) (\S+)/)
@@ -373,25 +376,94 @@ describe('the watch and the backup of a server', () => {
       assert.equal(texts().length, 2)
       assert.match(texts()[1], /^🔴 💽 ALARM .*: the disk is 96% full$/)
 
-      sixHoursAgo('disk')
+      sixHoursAgo('disk-red')
       check()
+      check()
+      assert.equal(texts().length, 3)
       assert.match(texts()[2], /^🔴 💽 STILL .*: the disk is 96% full$/)
 
       env.FAKE_DISK = '40'
       check()
       check()
       assert.equal(texts().length, 4)
-      assert.match(texts()[3], /^🟢 💽 OK .*: the disk is 40% full, no longer over 80%$/)
+      assert.match(texts()[3], /^🟢 💽 OK .*: the disk is 40% full$/)
       assert.doesNotMatch(log(), /not working/)
     })
 
     it('does not repeat a yellow one after six hours', () => {
       env.FAKE_DISK = '85'
       check()
-      sixHoursAgo('disk')
+      sixHoursAgo('disk-yellow')
       check()
 
       assert.equal(texts().length, 1)
+    })
+
+    it('ends a level of the disk five below its line, not by turns at the line', () => {
+      for (const used of ['81', '79', '81', '76']) {
+        env.FAKE_DISK = used
+        check()
+      }
+      assert.equal(texts().length, 1)
+
+      env.FAKE_DISK = '75'
+      check()
+      assert.match(texts()[1], /^🟢 💽 OK /)
+
+      for (const used of ['96', '93', '96', '91']) {
+        env.FAKE_DISK = used
+        check()
+      }
+      assert.equal(texts().length, 3)
+
+      env.FAKE_DISK = '90'
+      check()
+      assert.match(texts()[3], /^🟡 💽 ALARM .*: the disk is 90% full$/)
+    })
+
+    it('goes on to the other alarms and the services when it cannot keep what it told', () => {
+      env.FAKE_DISK = '96'
+      writeFileSync(env.SERVICE_RESTART_MARK, '')
+      chmodSync(join(folder, 'state'), 0o500)
+
+      try {
+        check()
+
+        assert.equal(texts().length, 2)
+        assert.match(log(), /runtime ps /)
+      } finally {
+        chmodSync(join(folder, 'state'), 0o700)
+      }
+    })
+
+    it('says nothing of its own, and does not fail, while the alarm is not set', () => {
+      rmSync(state('monitoring.env'))
+      env.FAKE_DISK = '99'
+      writeFileSync(env.SERVICE_RESTART_MARK, '')
+
+      check()
+
+      assert.deepEqual(texts(), [])
+    })
+
+    it('reads the dates as the installed openssl writes them', () => {
+      const openssl = spawnSync('sh', ['-c', 'command -v openssl'], { encoding: 'utf8' }).stdout.trim()
+      const certificateFile = join(folder, 'certificate.pem')
+      const made = spawnSync(openssl, [
+        ...['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '10', '-subj', '/CN=example.com'],
+        ...['-keyout', join(folder, 'key.pem'), '-out', certificateFile]
+      ])
+      assert.equal(made.status, 0)
+      const stub = (name, script) => writeFileSync(join(folder, 'bin', name), script)
+      stub('openssl', `#!/bin/sh\ncase "$1" in s_client) cat "${certificateFile}" ;; *) exec ${openssl} "$@" ;; esac\n`)
+      // Half a day before its end, nine and a half days from now
+      const date = spawnSync('sh', ['-c', 'command -v date'], { encoding: 'utf8' }).stdout.trim()
+      stub('date', `#!/bin/sh\necho $(($(${date} -u +%s) + 820800))\n`)
+      chmodSync(join(folder, 'bin/date'), 0o755)
+
+      check()
+
+      assert.match(texts()[0], /^🔴 🌐 ALARM .*certificate of example\.com was not renewed, less than a day is left$/)
     })
 
     it('leaves the services’ state alone, and comes also while the service is stopped', () => {
@@ -528,7 +600,7 @@ describe('the watch and the backup of a server', () => {
       assert.equal(failed.status, 1)
       assert.equal(texts().length, 2)
       assert.doesNotMatch(failed.stderr, /secret-token/)
-      assert.equal(existsSync(state('notice-disk')), false)
+      assert.equal(existsSync(state('notice-disk-yellow')), false)
 
       delete env.FAKE_ALARM_FAIL
       check()

@@ -167,7 +167,7 @@ Each message of the watch and of the backup starts with the circle of its severi
 
 | Alarm | 🟡 | 🔴 |
 | ----- | -- | -- |
-| 💽 disk of the server | over 80% full | over 95% full |
+| 💽 disk of the server | over 80% full (ends at 75% or less) | over 95% full (ends at 90% or less) |
 | 🌐 certificate that the website serves | under a quarter of its life left (Caddy renews it with a third left) | 3 days left, or an eighth of its life when that is shorter |
 | 🌐 domain | 30 days before the day it is registered to | 7 days before |
 | 🔄 Ubuntu's updates wait for a restart (`/var/run/reboot-required`) | yes | — |

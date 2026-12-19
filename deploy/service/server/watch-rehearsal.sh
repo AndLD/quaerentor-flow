@@ -63,7 +63,7 @@ check() {
 }
 
 printf 'ALARM_TELEGRAM_TOKEN=rehearsal\nALARM_TELEGRAM_CHAT=1\n' | SERVICE_ROOT="$root" sh "$here/monitoring.sh" configure >/dev/null
-rm -f "$root/state/alarm-state" "$root/state/alarm-sent"
+rm -f "$root/state/alarm-state" "$root/state/alarm-sent" "$root"/state/notice-*
 web="$("$runtime" ps --all --format '{{.Names}}' | grep -E '^quaerentor-server[-_]web[-_]1$')"
 
 healthy

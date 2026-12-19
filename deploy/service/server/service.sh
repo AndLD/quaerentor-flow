@@ -103,7 +103,8 @@ redis_password() {
 
 # The version and the short commit of the release in the folder $1
 release_name() {
-  named="$(cat "$1/commit")"
+  # Never fails: a name is asked for on the way back to the release before
+  named="$(cat "$1/commit" 2>/dev/null || true)"
   version="$(git -C "$clone" show "$named:package.json" 2>/dev/null | sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' | head -n 1)"
   echo "${version:-unknown version} ($(printf %.12s "$named"))"
 }

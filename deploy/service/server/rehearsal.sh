@@ -142,6 +142,18 @@ step 'stop and start'
 service stop
 service up
 answers
+step 'the watch reads the certificate that the proxy serves'
+# A date a month ahead, past the end of the certificate that Caddy made
+mkdir "$work/later"
+cat >"$work/later/date" <<DATE
+#!/bin/sh
+[ "\$*" != '-u +%s' ] || { echo \$((\$($(command -v date) -u +%s) + 2592000)); exit; }
+exec "$(command -v date)" "\$@"
+DATE
+chmod +x "$work/later/date"
+PATH="$work/later:$work/bin:$PATH" sh "$work/clone/deploy/service/server/monitoring.sh" check
+told "text=🔴 🌐 ALARM .*certificate of $domain was not renewed, it has ended"
+rm -f "$SERVICE_ROOT"/state/notice-*
 step 'the watch against these containers'
 "$work/clone/deploy/service/server/watch-rehearsal.sh" "$runtime"
 step 'done'

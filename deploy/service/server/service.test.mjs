@@ -24,7 +24,7 @@ const THIRD_NAME = '9.0.0-c (cccccccccccc)'
 const STUBS = {
   git: `#!/bin/sh
 shift 2
-[ "$1" != show ] || printf '{\\n  "version": "9.0.0-%.1s",\\n}\\n' "$2"
+[ "$1" != show ] || printf '{\\n  "name": "quaerentor-flow",\\n  "version": "9.0.0-%.1s",\\n  "engines": {\\n    "version": "1"\\n  }\\n}\\n' "$2"
 `,
   // FAKE_MIGRATION_FAIL fails the migration's one-off container; FAKE_UNHEALTHY names the commits whose release does not become healthy
   docker: `#!/bin/sh
