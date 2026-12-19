@@ -183,6 +183,11 @@ describe('the service’s look at itself', () => {
     await watch.look()
     expect(notifier.ended).toEqual(['free-tier:databaseStorage', 'jobs-piling-up', 'runner-down:default'])
     await expect(queue.scheduleIds(adminWatchQueue)).resolves.toEqual(['look'])
+
+    // A look that the queue delivers
+    await queue.send(adminWatchQueue, { task: 'look' }, { id: 'now' })
+    await queue.runPending()
+    expect(notifier.ended).toHaveLength(6)
   })
 
   it('leaves what was told of the queues as it is while their server does not answer', async () => {
