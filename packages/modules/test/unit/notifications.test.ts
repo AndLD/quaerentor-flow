@@ -19,6 +19,7 @@ interface SetUp {
   adminsOf: jest.Mock<(permission: Permission) => Promise<string[]>>
   asked: Permission[]
   log: Logger
+  logged: jest.Mock
 }
 
 function setUp(): SetUp {
@@ -26,7 +27,8 @@ function setUp(): SetUp {
   let made = 0
   const repository = new MemoryNotifications()
   const asked: Permission[] = []
-  const log = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() } satisfies Logger
+  const logged = jest.fn()
+  const log: Logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: logged }
   const adminsOf = jest.fn((permission: Permission): Promise<string[]> => {
     asked.push(permission)
     return Promise.resolve([ann.id, bob.id])
@@ -38,7 +40,15 @@ function setUp(): SetUp {
     () => `00000000-0000-4000-8000-${String(++made).padStart(12, '0')}`,
     log
   )
-  return { notifications, controller: new NotificationsController(notifications), repository, adminsOf, asked, log }
+  return {
+    notifications,
+    controller: new NotificationsController(notifications),
+    repository,
+    adminsOf,
+    asked,
+    log,
+    logged
+  }
 }
 
 describe('the notifications', () => {
@@ -98,12 +108,12 @@ describe('the notifications', () => {
   })
 
   it('logs a notification it cannot keep, and fails nothing', async () => {
-    const { notifications, adminsOf, log } = setUp()
+    const { notifications, adminsOf, logged } = setUp()
     adminsOf.mockRejectedValueOnce(new Error('the store is away'))
 
     await expect(notifications.tellAdmins({ kind: NOTIFICATION_KIND.UserJoined })).resolves.toBeUndefined()
 
-    expect(log.error).toHaveBeenCalledTimes(1)
+    expect(logged).toHaveBeenCalledTimes(1)
   })
 
   it('is made over the store', () => {
