@@ -2,15 +2,14 @@ import {
   type AdminDashboard,
   DASHBOARD_SERVICE,
   type DeadLetterEntry,
-  maintenanceQueue,
   type QueueHealth,
+  queuesOfService,
   runsQueue,
   type ServiceHealth,
-  stageQueue,
   type ResourceUsage,
   USAGE_RESOURCE
 } from '@quaerentor/contracts'
-import { type Clock, DEFAULT_RUNNER_GROUP, type JobQueue, type QueueDefinition, STAGE } from '@quaerentor/kernel'
+import { type Clock, DEFAULT_RUNNER_GROUP, type JobQueue, type QueueDefinition } from '@quaerentor/kernel'
 import { dayStartOf, SERVICE_TIME_ZONE } from '../../bots/index.js'
 import type { DashboardStore } from './dashboard-store.js'
 import type { Machine } from './machine.js'
@@ -25,14 +24,6 @@ const REASON_LENGTH = 500
 
 /** The storage of the database's free plan (record 0003): 1 GB. */
 export const DATABASE_STORAGE_LIMIT_BYTES = 1024 * 1024 * 1024
-
-/** The queues of a runner group: the starts of its runs and each stage. */
-const queuesOf = (group: string): QueueDefinition<unknown>[] => [
-  runsQueue(group),
-  stageQueue(STAGE.Search, group),
-  stageQueue(STAGE.Writing, group),
-  stageQueue(STAGE.Publishing, group)
-]
 
 /** The ids a job names what it was about by; the payload of a job that failed may be anything. */
 function namedBy(payload: unknown, key: 'botId' | 'runId'): string | null {
@@ -110,18 +101,14 @@ export class Dashboard {
     return [...new Set([DEFAULT_RUNNER_GROUP, ...(await this.store.runnerGroups())])].sort((a, b) => a.localeCompare(b))
   }
 
-  private queues(groups: readonly string[]): QueueDefinition<unknown>[] {
-    return [...groups.flatMap(queuesOf), maintenanceQueue]
-  }
-
   /** A queue of the service by its name, so that a request names no queue of its own. */
   private async queueNamed(name: string): Promise<QueueDefinition<unknown> | undefined> {
-    return this.queues(await this.groups()).find((queue) => queue.name === name)
+    return queuesOfService(await this.groups()).find((queue) => queue.name === name)
   }
 
   private async queuesOfGroups(groups: readonly string[]): Promise<QueueState> {
     const read = await Promise.all(
-      this.queues(groups).map(async (queue) => ({
+      queuesOfService(groups).map(async (queue) => ({
         name: queue.name,
         counts: await this.queue.counts(queue),
         dead: await this.queue.deadLetters(queue, DASHBOARD_LIST_SIZE)

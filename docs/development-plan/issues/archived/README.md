@@ -86,4 +86,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-96](./I-96.md) | On a full disk the watch cannot write what it told, so the alarm of a service that is down comes every minute | Unclassified | 1 | — |
 | [I-97](./I-97.md) | The user menu has no way from the cabinet to the admin area, nor back | Unclassified | 1 | — |
 | [I-98](./I-98.md) | `npm audit` reports a high advisory under Prisma: a slow pattern in `effect`, which its command line uses | Unclassified | 1 | — |
+| [I-99](./I-99.md) | The dashboard shows the server's memory as nearly full when it is not, and leaves out two queues that hold failed jobs | Unclassified | 1 | — |
 <!-- issue-queue:end -->
