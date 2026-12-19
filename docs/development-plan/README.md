@@ -94,7 +94,7 @@ Before the service for many users takes its first invited testers (`0.2.0`):
 - The website answers only over HTTPS (16.2); the database is backed up and a restore was tried (16.4).
 - The owner accepts the release (16.6).
 
-Before the owner's channel is published by the service (`0.2.1`): production moves from `packages/bot` with no run missed or doubled (16.5).
+Before the owner's channel is published by the service (`0.2.1`): the owner has said that `0.1.1` is out of support, and production moves from `packages/bot` with no run missed or doubled (16.5).
 
 Before the first group of the waiting list is let in (`0.2.4`): the privacy policy and the terms are published and accepted at the sign-up (14.5), and the emails go out by the service's own sender or Cognito's limit is known to hold (16.7).
 

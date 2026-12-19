@@ -7,12 +7,15 @@ How the owner makes the servers of an environment, by record [0006](../developme
 with a user that may touch nothing else, and an alarm of the budget. **Only the owner applies it**, after reading the plan. The micro VM of 0.1.0 is not part of it and is
 never touched by it.
 
+**The micro VM of 0.1.0 is in use: it runs `0.1.1`, which is supported** (the owner, 2026-12-19). Do not stop, clear, resize, remove or reuse it, its disk, its network or its
+address, for a development environment, a fallback or anything else, until the owner says that `0.1.1` is out of support. No task or release says so in the owner's place.
+
 **Cost:** nothing, unless you choose the paid machine of [section 4](#the-paid-e5-machine-until-there-is-room), about 31 USD a month. What is free, read from [Oracle's page](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) on 2026-12-17:
 
 | What is free in the whole account | What this takes for an environment | Who else takes it |
 | --------------------------------- | ---------------------------------- | ----------------- |
 | Ampere: 2 OCPU and 12 GB | 1 OCPU and 6 GB (`ocpus`, `memory_gb`) | the other environment: **the sum is yours to keep**, a plan sees only its own |
-| two AMD micro VMs | none; both, when `capacity` is `micro` | the VM of 0.1.0 has one until [16.5](../development-plan/phases/phase-16-service-hosting/16.5.md) |
+| two AMD micro VMs | none; both, when `capacity` is `micro` | the VM of 0.1.0 has one until the owner says that `0.1.1` is out of support |
 | 200 GB of disks | 50 GB a VM, so 100 GB while the E5 and the Ampere VM stand side by side | the VM of 0.1.0, 47 GB |
 | files: 20 GB (10 GB on a Pay As You Go account), 50,000 requests a month | the photos, small pictures | the state of Terraform |
 | two networks on a free account | one | 0.1.0 has the other one |
@@ -191,7 +194,7 @@ servers in any way**, by a plan or by a deployment, and start it again after.
   caffeinate -i node retry-capacity.mjs --var-file production.tfvars
   ```
 
-- **The two micro VMs**, after [16.5](../development-plan/phases/phase-16-service-hosting/16.5.md) has retired the VM of 0.1.0, **and not before**: a free account has two of them in all, so Oracle would make one and refuse the other.
+- **The two micro VMs**, after the owner has said that `0.1.1` is out of support and its VM is removed, **and not before** (so not while `0.1.1` runs there): a free account has two of them in all, so Oracle would make one and refuse the other.
   Add `capacity = "micro"` to `production.tfvars` and plan as in section 2. It says `18 to add`, or `5 to add` when the rest exists: two instances of `VM.Standard.E2.1.Micro`, a second subnet and its security list, which opens
   SSH to the world and the API's port to the first VM only, and the reserved address.
 
