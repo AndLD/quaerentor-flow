@@ -167,15 +167,17 @@ describe('the roles page', () => {
     renderIn('en', await RolesPage({ params: params('en') }))
     expect(screen.getByRole('heading', { name: 'super-admin' })).toBeInTheDocument()
     expect(screen.getByText(/never changed or deleted/)).toBeInTheDocument()
+    press('Make a role')
+    const maker = screen.getByRole('dialog', { name: 'Make a role' })
     // What the admin does not hold is shown and cannot be given
-    expect(screen.getAllByLabelText('users.manage')[0]).toBeDisabled()
-    expect(screen.getAllByLabelText('users.view')[0]).toBeEnabled()
-
-    const maker = screen.getByRole('heading', { name: 'Make a role' }).closest('section') as HTMLElement
+    expect(within(maker).getByLabelText('users.manage')).toBeDisabled()
+    expect(within(maker).getByLabelText('users.view')).toBeEnabled()
     fireEvent.change(within(maker).getByLabelText('Name'), { target: { value: 'readers' } })
     fireEvent.click(within(maker).getByLabelText('users.view'))
     fireEvent.click(within(maker).getByRole('button', { name: 'Make the role' }))
+    // A saved role closes the window and shows in the list
     await screen.findByRole('heading', { name: 'readers' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(asked[0]).toEqual({
       method: 'POST',
       path: '/api/admin/roles',
@@ -184,9 +186,10 @@ describe('the roles page', () => {
 
     const card = screen.getByRole('heading', { name: 'support' }).closest('section') as HTMLElement
     fireEvent.click(within(card).getByRole('button', { name: 'Edit' }))
-    fireEvent.change(within(card).getByLabelText('Name'), { target: { value: 'helpers' } })
-    fireEvent.click(within(card).getByLabelText('users.view'))
-    fireEvent.click(within(card).getByRole('button', { name: 'Save the role' }))
+    const changer = within(screen.getByRole('dialog', { name: 'Change the role support' }))
+    fireEvent.change(changer.getByLabelText('Name'), { target: { value: 'helpers' } })
+    fireEvent.click(changer.getByLabelText('users.view'))
+    fireEvent.click(changer.getByRole('button', { name: 'Save the role' }))
     await screen.findByRole('heading', { name: 'helpers' })
     expect(asked[1]).toMatchObject({ method: 'PUT', body: { name: 'helpers', permissions: [] } })
 
@@ -205,9 +208,13 @@ describe('the roles page', () => {
     mockAccess.mockResolvedValue(access([PERMISSION.RolesManage, PERMISSION.UsersView]))
     stubApi({ 'POST /api/admin/roles': () => refusal('role_name_taken', 409) })
     renderIn('uk', await RolesPage({ params: params('uk') }))
+    press('Створити роль')
     type('Назва', 'support')
     press('Створити роль')
+    // The refused save keeps the window open with what was typed
     expect(await screen.findByRole('alert')).toHaveTextContent('Інша роль має таку назву')
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByLabelText('Назва')).toHaveValue('support')
     type('Назва', '')
     press('Створити роль')
     expect(await screen.findByText('Дайте ролі назву до 60 символів.')).toBeInTheDocument()
@@ -218,13 +225,15 @@ describe('the roles page', () => {
     renderIn('en', await RolesPage({ params: params('en') }))
     expect(screen.getByRole('heading', { name: 'support' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Make a role' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Make a role' })).not.toBeInTheDocument()
   })
 })
 
 describe('the sections of the form of a role', () => {
-  const maker = (): HTMLElement =>
-    screen.getByRole('heading', { name: 'Make a role' }).closest('section') as HTMLElement
+  const maker = (): HTMLElement => screen.getByRole('dialog', { name: 'Make a role' })
+  const openMaker = (): void => {
+    fireEvent.click(screen.getByRole('button', { name: 'Make a role' }))
+  }
   const state = (name: string): string | null =>
     within(maker()).getByRole('checkbox', { name }).getAttribute('aria-checked')
   const press = (name: string): void => {
@@ -234,6 +243,7 @@ describe('the sections of the form of a role', () => {
   it('tick and clear all of a section, and stand in between when some of it is ticked', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.RolesManage, PERMISSION.AdminsManage]))
     renderIn('en', await RolesPage({ params: params('en') }))
+    openMaker()
     const group = within(maker()).getByRole('group', { name: 'Roles and admins' })
     expect(within(group).getAllByRole('checkbox')).toHaveLength(3)
     expect(state('Roles and admins')).toBe('false')
@@ -257,6 +267,7 @@ describe('the sections of the form of a role', () => {
     })
     mockAccess.mockResolvedValue(access([PERMISSION.RolesManage, PERMISSION.UsersView, PERMISSION.UsersLimits]))
     renderIn('en', await RolesPage({ params: params('en') }))
+    openMaker()
     expect(within(maker()).getByRole('checkbox', { name: 'Promo and referrals' })).toBeDisabled()
 
     const section = within(maker()).getByRole('checkbox', { name: 'Users and sign-up' })
@@ -285,13 +296,14 @@ describe('the sections of the form of a role', () => {
     renderIn('en', await RolesPage({ params: params('en') }))
     const card = screen.getByRole('heading', { name: 'support' }).closest('section') as HTMLElement
     fireEvent.click(within(card).getByRole('button', { name: 'Edit' }))
-    const section = within(card).getByRole('checkbox', { name: 'Users and sign-up' })
+    const window = within(screen.getByRole('dialog'))
+    const section = window.getByRole('checkbox', { name: 'Users and sign-up' })
 
     fireEvent.click(section)
     fireEvent.click(section)
-    expect(within(card).getByRole('checkbox', { name: 'users.view' })).toBeChecked()
-    expect(within(card).getByRole('checkbox', { name: 'users.manage' })).not.toBeChecked()
-    fireEvent.click(within(card).getByRole('button', { name: 'Save the role' }))
+    expect(window.getByRole('checkbox', { name: 'users.view' })).toBeChecked()
+    expect(window.getByRole('checkbox', { name: 'users.manage' })).not.toBeChecked()
+    fireEvent.click(window.getByRole('button', { name: 'Save the role' }))
     await waitFor(() => {
       expect(asked[0]?.body).toEqual({ name: 'support', permissions: ['users.view'] })
     })

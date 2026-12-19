@@ -252,7 +252,9 @@
       "service": "The service itself",
       "access": "Roles and admins"
     },
-    "ownTicked": "Ticked of those you hold: {ticked} of {total}"
+    "ownTicked": "Ticked of those you hold: {ticked} of {total}",
+    "change": "Change the role {name}",
+    "close": "Close"
   },
   "AdminAdmins": {
     "find": "Find a user",

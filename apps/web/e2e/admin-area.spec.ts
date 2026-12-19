@@ -26,6 +26,9 @@ const TEXT = {
     overview: 'Спостереження',
     name: 'Назва',
     make: 'Створити роль',
+    maker: 'Створити роль',
+    edit: 'Змінити',
+    save: 'Зберегти роль',
     email: 'Пошта',
     find: 'Знайти',
     give: 'Дати роль',
@@ -55,6 +58,9 @@ const TEXT = {
     overview: 'Monitoring',
     name: 'Name',
     make: 'Make the role',
+    maker: 'Make a role',
+    edit: 'Edit',
+    save: 'Save the role',
     email: 'Email',
     find: 'Find',
     give: 'Give the role',
@@ -247,7 +253,9 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       expect(await links(page)).toEqual([...text.nav])
       await page.goto(`/${language}/admin/roles`)
       const role = `keepers ${language} ${String(Date.now())}`
-      await page.getByLabel(text.name, { exact: true }).last().fill(role)
+      await page.getByRole('button', { name: text.maker }).click()
+      const maker = page.getByRole('dialog')
+      await maker.getByLabel(text.name, { exact: true }).fill(role)
       // One section, ticked from the keyboard, and one permission more
       const section = page.getByRole('checkbox', { name: text.section })
       await section.focus()
@@ -258,11 +266,21 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.getByRole('checkbox', { name: 'dashboard.view' }).last().check()
       await expect(page.getByRole('checkbox', { name: text.overview })).toHaveAttribute('aria-checked', 'mixed')
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-      await page.getByRole('button', { name: text.make }).click()
+      await maker.getByRole('button', { name: text.make }).click()
+      await expect(maker).toHaveCount(0)
       await expect(page.getByRole('heading', { name: role })).toBeVisible()
       // The card of the role lists what it gives by the same sections
       const made = page.getByRole('region', { name: role })
       await expect(made.getByRole('term')).toHaveText([text.overview, text.section])
+      // Its change opens in the same window, and Escape gives the focus back to the button
+      const edit = made.getByRole('button', { name: text.edit })
+      await edit.click()
+      await expect(maker.getByLabel(text.name, { exact: true })).toHaveValue(role)
+      await page.keyboard.press('Escape')
+      await expect(edit).toBeFocused()
+      await edit.click()
+      await maker.getByRole('button', { name: text.save }).click()
+      await expect(maker).toHaveCount(0)
 
       await page.goto(`/${language}/admin/admins`)
       await page.getByLabel(text.email).fill(user.email)

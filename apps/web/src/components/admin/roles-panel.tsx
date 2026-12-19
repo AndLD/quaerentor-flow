@@ -16,6 +16,7 @@ import { TextField } from '@/components/account/text-field'
 import { CheckField } from '@/components/account/check-field'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
+import { Modal } from '@/components/ui/modal'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { cn } from '@/lib/utils'
@@ -33,7 +34,8 @@ interface RolesPanelProps {
 export function RolesPanel({ roles: read, held, canManage }: RolesPanelProps): JSX.Element {
   const t = useTranslations('AdminRoles')
   const [roles, setRoles] = useState(read)
-  const [editing, setEditing] = useState<string | null>(null)
+  // The role whose form is open in the window: a new one while it names none
+  const [editing, setEditing] = useState<{ readonly role: Role | null } | null>(null)
   const replace = (role: Role): void => {
     setRoles((current) =>
       current.some(({ id }) => id === role.id)
@@ -44,51 +46,53 @@ export function RolesPanel({ roles: read, held, canManage }: RolesPanelProps): J
   }
   return (
     <div className="grid gap-6">
+      {canManage && (
+        <Button
+          className="justify-self-start"
+          onClick={() => {
+            setEditing({ role: null })
+          }}
+        >
+          {t('make')}
+        </Button>
+      )}
       <ul className="grid gap-4">
         {roles.map((role) => (
           <li key={role.id}>
             <SettingsCard title={role.name} lead={t('holders', { count: role.holders })}>
-              {editing === role.id ? (
-                <RoleForm
-                  role={role}
-                  held={held}
-                  onSaved={replace}
-                  onCancel={() => {
-                    setEditing(null)
-                  }}
-                />
-              ) : (
-                <>
-                  <RolePermissions permissions={role.permissions} />
-                  {role.builtIn && <p className="text-sm">{t('builtIn')}</p>}
-                  {canManage && !role.builtIn && (
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          setEditing(role.id)
-                        }}
-                      >
-                        {t('edit')}
-                      </Button>
-                      <DeleteRole
-                        role={role}
-                        onDeleted={() => {
-                          setRoles((current) => current.filter(({ id }) => id !== role.id))
-                        }}
-                      />
-                    </div>
-                  )}
-                </>
+              <RolePermissions permissions={role.permissions} />
+              {role.builtIn && <p className="text-sm">{t('builtIn')}</p>}
+              {canManage && !role.builtIn && (
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setEditing({ role })
+                    }}
+                  >
+                    {t('edit')}
+                  </Button>
+                  <DeleteRole
+                    role={role}
+                    onDeleted={() => {
+                      setRoles((current) => current.filter(({ id }) => id !== role.id))
+                    }}
+                  />
+                </div>
               )}
             </SettingsCard>
           </li>
         ))}
       </ul>
-      {canManage && (
-        <SettingsCard title={t('make')} lead={t('makeLead')}>
-          <RoleForm role={null} held={held} onSaved={replace} />
-        </SettingsCard>
+      {editing !== null && (
+        <RoleWindow
+          role={editing.role}
+          held={held}
+          onSaved={replace}
+          onClose={() => {
+            setEditing(null)
+          }}
+        />
       )}
     </div>
   )
@@ -179,17 +183,20 @@ function SectionField({
 /** A permission the admin does not hold is dimmed once: its disabled box would else be dimmed twice, and be lost on a dark page. */
 const NOT_HELD = 'opacity-60 [&_button:disabled]:opacity-100'
 
-/** The form of a role: its name and the permissions of the catalog; those the admin does not hold are shown and cannot be ticked. */
-function RoleForm({
+/**
+ * The window of the form of a role, new or changed: its name and the permissions of the catalog; those the admin does not hold are shown and
+ * cannot be ticked. A refused save keeps it open with what was typed.
+ */
+function RoleWindow({
   role,
   held,
   onSaved,
-  onCancel
+  onClose
 }: {
   role: Role | null
   held: readonly Permission[]
   onSaved: (role: Role) => void
-  onCancel?: () => void
+  onClose: () => void
 }): JSX.Element {
   const t = useTranslations('AdminRoles')
   const [api] = useState(() => createApiClient())
@@ -210,56 +217,69 @@ function RoleForm({
         ? api.POST('/admin/roles', { body })
         : api.PUT('/admin/roles/{roleId}', { params: { path: { roleId: role.id } }, body }),
     onSuccess: (_body, saved) => {
-      if (role === null) {
-        setName('')
-        setChosen([])
-      }
       onSaved(saved)
     }
   })
 
+  const before = role?.permissions ?? []
+  const dirty =
+    name !== (role?.name ?? '') ||
+    chosen.length !== before.length ||
+    chosen.some((permission) => !before.includes(permission))
+
   return (
-    <form
-      noValidate
-      className="grid gap-3"
-      onSubmit={(event) => {
-        event.preventDefault()
-        void form.run({ name, permissions: PERMISSIONS.filter((permission) => chosen.includes(permission)) })
-      }}
+    <Modal
+      title={role === null ? t('make') : t('change', { name: role.name })}
+      closeLabel={t('close')}
+      dirty={dirty}
+      onClose={onClose}
+      className="max-w-2xl"
     >
-      <TextField
-        name="name"
-        label={t('name')}
-        autoComplete="off"
-        value={name}
-        error={form.invalid.includes('name') ? t('nameError') : undefined}
-        onChange={(event) => {
-          setName(event.target.value)
+      <p className="text-sm text-muted-foreground">{t('makeLead')}</p>
+      <form
+        noValidate
+        className="grid gap-3"
+        onSubmit={(event) => {
+          event.preventDefault()
+          void form.run({ name, permissions: PERMISSIONS.filter((permission) => chosen.includes(permission)) })
         }}
-      />
-      <fieldset className="grid gap-2">
-        <legend className="mb-1 text-sm font-medium">{t('permissions')}</legend>
-        {PERMISSION_SECTIONS.map((each) => (
-          <SectionField
-            key={each.section}
-            section={each.section}
-            permissions={each.permissions}
-            held={held}
-            chosen={chosen}
-            onChange={tick}
+      >
+        <TextField
+          name="name"
+          label={t('name')}
+          autoComplete="off"
+          value={name}
+          error={form.invalid.includes('name') ? t('nameError') : undefined}
+          onChange={(event) => {
+            setName(event.target.value)
+          }}
+        />
+        <fieldset className="grid gap-2">
+          <legend className="mb-1 text-sm font-medium">{t('permissions')}</legend>
+          {PERMISSION_SECTIONS.map((each) => (
+            <SectionField
+              key={each.section}
+              section={each.section}
+              permissions={each.permissions}
+              held={held}
+              chosen={chosen}
+              onChange={tick}
+            />
+          ))}
+        </fieldset>
+        <div className="flex flex-wrap gap-2">
+          <SubmitButton
+            pending={form.pending}
+            label={t(role === null ? 'create' : 'save')}
+            pendingLabel={t('saving')}
           />
-        ))}
-      </fieldset>
-      <div className="flex flex-wrap gap-2">
-        <SubmitButton pending={form.pending} label={t(role === null ? 'create' : 'save')} pendingLabel={t('saving')} />
-        {onCancel !== undefined && (
-          <Button type="button" variant="outline" onClick={onCancel}>
+          <Button type="button" variant="outline" onClick={onClose}>
             {t('cancel')}
           </Button>
-        )}
-      </div>
-      <FormFailure failure={form.failure} />
-    </form>
+        </div>
+        <FormFailure failure={form.failure} />
+      </form>
+    </Modal>
   )
 }
 
