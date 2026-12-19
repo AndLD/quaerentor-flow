@@ -1,0 +1,249 @@
+[← README](../../README.md)
+
+# The service on its server
+
+How the service of 0.2.0 runs on the servers of [the hosting guide](./hosting.md), by record [0006](../development-plan/cross-cutting/decisions/0006-hosting-edge-and-tls.md).
+The deployment of 0.1.0 (the news bot on its micro VM) has its own [guide](./deployment.md) and goes on as it was.
+
+## 1. The address and HTTPS
+
+The website's address is **one setting**, `SITE_DOMAIN` (the variable of the GitHub environment `production`); no code names a domain. Production is on `quaerentor.dpdns.org`, a free name of
+DigitalPlat with its DNS in a free Cloudflare zone: `A` records of the domain and of `www` lead to the server's reserved address. Caddy ([`deploy/service/Caddyfile.server`](../../deploy/service/Caddyfile.server)) serves HTTPS on it, sends `www.` and HTTP to it, asks Let's Encrypt for both certificates by HTTP-01, renews
+them by itself and keeps them in a volume that outlives a new deployment. The API is under `/api`, a WebSocket passes through it, and the web app has everything else. HSTS waits for the final domain.
+
+**A first try** spends none of the limits of Let's Encrypt: set the variable `CERTIFICATE_TRIAL` to `on` before the first deployment. Caddy then asks Let's Encrypt's staging authority
+([`Caddyfile.trial`](../../deploy/service/Caddyfile.trial)), a browser warns of the certificate, and **the renewal is tried at once**: its log says `certificate renewed successfully` for both names, and again every few
+minutes, which the staging authority allows. Then delete the variable and deploy once more: Caddy asks the production authority.
+
+**The check from outside**, from your machine, with your domain for `<domain>`:
+
+```bash
+curl -sI http://<domain>/uk
+```
+
+`308` and a `Location` of `https://`. Then the certificate's issuer and days, and the API:
+
+```bash
+echo | openssl s_client -connect <domain>:443 -servername <domain> 2>/dev/null | openssl x509 -noout -issuer -dates
+```
+
+```bash
+curl -s https://<domain>/api/ready
+```
+
+The service has no WebSocket endpoint yet: one passing through the edge is checked by [`edge.test.mjs`](../../deploy/service/edge.test.mjs), with the same Caddy and Caddyfile, and against the server once one exists.
+
+## 2. A move to another name
+
+Production's name is `quaerentor.dpdns.org` until `quaerentor.eu.org`, asked for and waiting for an approval by hand (its DNS will be at deSEC), is granted
+(record [0006](../development-plan/cross-cutting/decisions/0006-hosting-edge-and-tls.md#the-domain)). This checklist holds for a move between any two names.
+
+1. At the DNS host of the new name: `A` of the domain and of `www` to the server's reserved address, **with no proxy in front** (at Cloudflare, "DNS only"): the server has certificates of its own, and the API would
+   see the proxy's addresses in place of the visitors'. Change nothing else until `dig +short <domain>` and `dig +short www.<domain>` answer that address.
+2. Decide on the old name. Without a redirect it stops answering at the deployment of step 3. Once others than the owner have used it, it redirects to the new one for a year (record 0006): a pull request
+   adds to `Caddyfile.server` a block `<old domain> { redir https://<new domain>{uri} permanent }`, with the variable `SITE_DOMAIN_OLD` it needs, and the old name's records stay.
+3. `SITE_DOMAIN` to the new name in the GitHub environment `production`, then a deployment ([section 5](#5-deploy-check-roll-back)): Caddy asks for both new certificates by itself.
+4. **Right after it, the pool's callback address,** with the sign-in with Google on: until then a sign-in with Google fails, one with a password works. Only the client's `callback_urls` changes.
+   - The normal way is Terraform ([the sign-in guide](./identity.md#10-the-pool-of-production)): a plan of the production pool with `-var site_url=https://<new domain>` and both Google variables (without them it takes Google out).
+     Read it: the client changes in place, nothing is destroyed or replaced.
+   - Without Google's client secret at hand, through AWS's API: `aws cognito-idp describe-user-pool-client`, then `update-user-pool-client` with **every field the first returned** that the second takes, `--callback-urls` changed:
+     a field left out falls back to its default. Describe the client again and compare: no other field has changed, and a later Terraform plan has nothing to do for the client. The answer holds the client's secret: keep it out of the repository.
+5. Google's own console needs no change: it knows only the pool's `/oauth2/idpresponse` address.
+6. With SES by then (16.7): the domain's identity, its DKIM, SPF and MAIL FROM records, and the pool's sender.
+7. The links of the website, the emails and the sitemap, and Search Console's record.
+8. The checks: those of [section 1](#1-the-address-and-https) from outside, for the domain and `www`; a sign-in with the password and one with Google; `/admin`; and the alarm's watch is quiet and asks the new address
+   ([section 7](#7-backups-and-the-watch)). Sessions do not move with the name: everyone signs in again. Then the old name can be deleted at its DNS host, unless it redirects.
+9. HSTS, once the final name has worked for a week.
+
+**Keeping the name.** A name of DigitalPlat is held until the expiry date its dashboard shows in the **Domain List**. Set a reminder a month before that date and renew the name in the dashboard;
+the provider's terms can change, so read what it shows then. After a renewal, set the reminder for the new date. **The risk:** `us.kg`, a sister suffix of the same provider, was suspended for abuse,
+and `dpdns.org` could be too. So no link, email or setting relies on the name beyond `SITE_DOMAIN` and the pool, and this checklist is the way out.
+
+## 3. A server, once
+
+After [the hosting guide](./hosting.md). The deployment has a key of its own, which can only deploy, roll back and read the status ([`ssh-gate.sh`](../../deploy/service/server/ssh-gate.sh)):
+
+```bash
+ssh-keygen -t ed25519 -N '' -f ~/.ssh/quaerentor-deploy -C quaerentor-deploy
+```
+
+`prepare.sh` installs Podman, Docker Compose and `age` ([section 7](#7-backups-and-the-watch)), opens the ports 80 and 443 to a user without root, clones the repository and admits that key. `<ref>` is the branch that has these scripts (`release/0.2.0` until 0.2.0 is in `main`):
+
+```bash
+ssh -i ~/.ssh/quaerentor-production ubuntu@<address> "sh -s -- https://github.com/<owner>/quaerentor-flow.git <ref> '$(cat ~/.ssh/quaerentor-deploy.pub)'" < deploy/service/server/prepare.sh
+```
+
+The server's host key, read over the connection you already trust, then the secrets of the GitHub environment `production`:
+
+```bash
+ssh -i ~/.ssh/quaerentor-production ubuntu@<address> "cat /etc/ssh/ssh_host_ed25519_key.pub" | awk -v h=<address> '{print h, $1, $2}' | gh secret set SERVICE_VM_HOST_KEY --env production
+```
+
+```bash
+printf %s <address> | gh secret set SERVICE_VM_HOST --env production
+```
+
+```bash
+printf %s ubuntu | gh secret set SERVICE_VM_USER --env production
+```
+
+```bash
+gh secret set SERVICE_VM_SSH_KEY --env production < ~/.ssh/quaerentor-deploy
+```
+
+The environment `production` lets only `main` deploy. A development version from a release branch needs that branch admitted, which is the owner's decision; delete the rule once 0.2.0 is in `main`:
+
+```bash
+gh api -X POST repos/{owner}/{repo}/environments/production/deployment-branch-policies -f name='release/0.2.0' -f type=branch
+```
+
+## 4. The values
+
+Fill `deploy/service/.env.production` (git ignores it) with the names of [`deploy/service/.env.example`](../../deploy/service/.env.example):
+
+| Names | Where from |
+| ----- | ---------- |
+| `SITE_DOMAIN` | section 1 |
+| `DATABASE_URL`, `DIRECT_DATABASE_URL` | Neon's console, the project's default branch (Frankfurt): the pooled and the direct connection string |
+| `COGNITO_*`, `SESSIONS_KEY` | [the sign-in guide](./identity.md#10-the-pool-of-production); `COGNITO_DOMAIN` (the pool's address, optional) turns on the sign-in with Google, and the deployment derives `SITE_URL` from `SITE_DOMAIN` |
+| `FILES_*` | [the hosting guide](./hosting.md#3-the-check), section 3, written into this file instead of the API's |
+| `SECRETS_PUBLIC_KEY`, `SECRETS_PRIVATE_KEYS` | a new pair of production ([development guide](../engineering/development.md#the-keys-of-the-secrets)); keep the private key's backup as it says |
+| `CERTIFICATE_TRIAL`, `COGNITO_DOMAIN`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL`, `LOG_LEVEL` | optional |
+
+Then send them; names only are printed. No `--prune`:
+
+```bash
+node deploy/sync-github-env.mjs production --file deploy/service/.env.production --example deploy/service/.env.example
+```
+
+## 5. Deploy, check, roll back
+
+A merge into `main` deploys by itself (the workflow [Deploy](../../.github/workflows/deploy.yml), jobs `service-*`: an image per deployable for `amd64` and `arm64`, then [`service.sh`](../../deploy/service/server/service.sh) on the server). By hand, from a release branch or `main`:
+
+```bash
+gh workflow run deploy.yml --ref release/0.2.0
+```
+
+The server starts Redis and the API (which applies the migrations), turns the **waiting list** on if nobody has set the switches yet, then starts the rest. A release that does not become healthy gives way to the one before, and the run fails.
+A rollback by hand (the database's migrations are not undone; Neon can restore a moment of the database):
+
+```bash
+gh workflow run deploy.yml --ref release/0.2.0 -f action=rollback
+```
+
+On the server, over your own key, `~/quaerentor/deploy/service/server/service.sh` with `status`, `logs api`, `stop` or `up`; a reboot starts the current release by itself.
+
+**Let a person in.** They sign up and sign in once, then, with the limits to raise (the Free plan allows 2 runs a day and no fixed item; limits given replace those raised before):
+
+```bash
+ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/server/service.sh account admit <email> --runs-per-day 24 --fixed-items 5
+```
+
+**Make the first super-admin** (record 0005, task 13.1): once, for the owner's account, after it has signed up and signed in once; the email is typed here and kept nowhere else. After that, only an admin gives roles, in the admin area:
+
+```bash
+ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/server/service.sh account first-super-admin <email>
+```
+
+After the first deployment: the check of section 1, a sign-up whose code arrives, and **a photo** saved in the cabinet's settings, shown after a reload, one object more in the bucket ([hosting guide](./hosting.md#3-the-check)).
+
+## 6. The move to a second server
+
+With the addresses of [the hosting guide](./hosting.md#the-paid-e5-machine-until-there-is-room) (`e5-and-ampere`, then `ampere-and-e5`):
+
+1. `prepare.sh` on the new server (section 3), by its temporary address; set `SERVICE_NEXT_VM_HOST` and `SERVICE_NEXT_VM_HOST_KEY` as above.
+2. `gh workflow run deploy.yml --ref <ref> -f server=next`: the same release **stands by**, with no runner (nothing publishes twice) and plain HTTP on the server itself. Check it through `ssh -L 8080:127.0.0.1:80 ubuntu@<temporary address>` and <http://localhost:8080>.
+3. `service.sh stop` on the old server, then the plan `ampere-and-e5` moves the address.
+4. Set `SERVICE_VM_HOST_KEY` to the new server's (the address stays) and run a normal deployment: it takes over, with a new queue whose schedules the API makes again, and asks Let's Encrypt for new certificates.
+
+
+## 7. Backups and the watch
+
+Task 16.4. Every day at 03:15 UTC a timer of the server dumps the database (Neon's direct connection of the current release), **encrypts it to your public key with `age`**, and puts it into the private bucket `…-backups`, which deletes what is older than 30 days. A timer every minute (`monitoring.sh check`) tells the **alarm chat** ([the administration spec](../product/administration.md)) once when a service of the release is not running and healthy, when the website does not answer, or when the last backup is older than 36 hours, and once more when it works again. A failed backup rings at once. `service.sh stop` silences the watch until `service.sh up`; a deployment that runs is not judged.
+
+Each message of the watch and of the backup starts with the circle of its severity: 🔴 a service or the website is not working (also the reminder after 6 hours, and when the backup is late too), 🟡 the backup failed or the last one is older than 36 hours while the service works, 🟢 all works again. The text of `monitoring.sh alarm <text>` is sent as it is given.
+
+**What the server itself knows** (I-90) comes also while the service is down or stopped, with the circle and an emoji of its subject. Each is told when it begins and once in green when it ends, the red ones again after 6 hours, apart from the state of the services:
+
+| Alarm | 🟡 | 🔴 |
+| ----- | -- | -- |
+| 💽 disk of the server | over 80% full (ends at 75% or less) | over 95% full (ends at 90% or less) |
+| 🌐 certificate that the website serves | under a quarter of its life left (Caddy renews it with a third left) | 3 days left, or an eighth of its life when that is shorter |
+| 🌐 domain | 30 days before the day it is registered to | 7 days before |
+| 🔄 Ubuntu's updates wait for a restart (`/var/run/reboot-required`) | yes | — |
+
+**The domain's day** is a setting: `quaerentor.dpdns.org` is under `dpdns.org`, for which no public record of the day was found. Write it after each renewal; without it nothing is told of the domain:
+
+```bash
+echo 'DOMAIN_EXPIRES=2027-01-31' | ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/server/monitoring.sh configure
+```
+
+**Deployments** are told by `service.sh`: 🟢 🚀 with the version and the commit when a release becomes the current one or a rollback by hand goes back, 🔴 ↩️ when the migration fails or a release does not become healthy, with what runs now. A message that cannot be sent fails nothing. The script that runs a deployment is the one of the release before it, so the deployment that first brings these messages is not told by them.
+The server's key for the bucket only **creates and inspects** objects, and the private key of `age` stays on your machine: a server that is taken over can read and delete no backup. A server that is off cannot ring; that is [I-68](../development-plan/issues/archived/I-68.md).
+Every dump is a download from Neon, whose Free plan gives [5 GB a month](https://neon.com/docs/introduction/plans) and then refuses connections, the site's too: a database of about 160 MB uses that up with a dump a day. Look at its size before step 4, and
+dump less often, or take Neon's paid plan, when it comes near.
+
+**The outside check.** The watch runs on the server, so it says nothing when the whole server is off or cut from the network. The workflow `Site watch` (`.github/workflows/site-watch.yml`, `deploy/site-watch.sh`) asks `https://<domain>/api/ready` from outside every five minutes, up to three times before it rings, and tells the alarm chat once in red when the site stops answering and once in green when it answers again; the watch on the server may tell the same. Its run is red while the site does not answer. It needs two secrets of the repository (Settings, Secrets and variables, Actions), with the values of the watch: `ALARM_TELEGRAM_TOKEN` and `ALARM_TELEGRAM_CHAT`; without them every run fails and names them, never their values. The address is the variable `SITE_WATCH_URL` of the repository, `https://quaerentor.dpdns.org/api/ready` while it is not set. GitHub runs a schedule from the default branch only (`main`), every five minutes at best and often later, and switches it off after 60 days without activity in the repository: enable it again in the Actions tab.
+
+Once, in order. `<address>` is the server's; the commands of Terraform run in `deploy/terraform/hosting`.
+
+1. **The bucket.** Add `backups_user_email = "…"` to the git-ignored `production.tfvars` (an email that no other user has: yours with `+backups`), then:
+
+   ```bash
+   terraform plan -var-file=production.tfvars -out production.tfplan
+   ```
+
+   Read it: `8 to add, 0 to change, 0 to destroy`, a bucket, its rules, a user with its capabilities, a group, a membership and two policies. If it also adds a server, `capacity` in the file asks for a second one
+   (`e5-and-ampere`, left from the retry for Ampere): plan again with `-var capacity=e5` after the file, the capacity that runs now. Then:
+
+   ```bash
+   terraform apply production.tfplan
+   ```
+
+2. **The pair of `age`** on your machine. The server has `age` 1.4.0, which `prepare.sh` installs from [the project's release](https://github.com/FiloSottile/age/releases/tag/v1.4.0), checked against a SHA-256 written in the script (Ubuntu's own package, 1.1.1, cannot encrypt to a post-quantum key). Your machine needs `age` 1.3.0 or later, to make such a key and to open a backup (`age --version`). The private key goes to your password manager or a place off the server; the public line (`age1pq1…`, about 2000 characters on one line) is not secret. `age-keygen` of 1.4.0 makes a post-quantum pair by default; with 1.3.x add `-pq`:
+
+   ```bash
+   age-keygen -o ~/.ssh/quaerentor-backup.age
+   ```
+
+3. **The bucket's key** for the server's user, written with the bucket's values into a git-ignored file, without showing it (once; before another time delete the old lines and the old key in Oracle's console). Add the public line of step 2 as `BACKUP_AGE_RECIPIENT=age1pq1…`, and the alarm's two values: the token of the bot that BotFather made, and the id of the alarm chat (the admin chat of 0.1.0 may be used; the bot must be a member of it):
+
+   ```bash
+   (umask 077; for name in BACKUP_ENDPOINT BACKUP_REGION BACKUP_BUCKET; do echo "$name=$(terraform output -raw $name)"; done > ../../service/.env.monitoring)
+   ```
+
+   ```bash
+   (umask 077; oci iam customer-secret-key create --user-id "$(terraform output -raw backups_user_id)" --display-name server | node -p 'const { data } = JSON.parse(fs.readFileSync(0)); `BACKUP_ACCESS_KEY_ID=${data.id}\nBACKUP_SECRET_ACCESS_KEY=${data.key}`' >> ../../service/.env.monitoring)
+   ```
+
+   The file holds five `BACKUP_*` lines; edit the three others in by hand, with no quotes: `BACKUP_AGE_RECIPIENT`, `ALARM_TELEGRAM_TOKEN` and `ALARM_TELEGRAM_CHAT`, one `NAME=value` per line.
+
+4. **The scripts and the timers** on a server that already runs: `prepare.sh` again (section 3; it changes nothing twice; it installs `age` 1.4.0 and `curl` and sets the two timers, which take that `age` before Ubuntu’s where an earlier run left it; its last line names the version, and a download with a wrong SHA-256 stops it with nothing of `age` installed), then the values, from your machine, into the server's git-ignored `state/monitoring.env` (mode 600; read by name, never run):
+
+   ```bash
+   ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/server/monitoring.sh configure < deploy/service/.env.monitoring
+   ```
+
+5. **A backup, by hand,** and the timers' state. Its last line tells the name and the size of the object; the bucket holds it (Oracle's console, Object Storage):
+
+   ```bash
+   ssh -i ~/.ssh/quaerentor-production ubuntu@<address> 'quaerentor/deploy/service/server/backup.sh run && systemctl --user list-timers "quaerentor-*"'
+   ```
+
+6. **The alarm,** once: stop one container of the release (not `service.sh stop`, which is silent) and wait two minutes for the message in the alarm chat; start it again for the second message, "works again":
+
+   ```bash
+   ssh -i ~/.ssh/quaerentor-production ubuntu@<address> 'podman stop quaerentor-server-web-1; sleep 150; podman start quaerentor-server-web-1'
+   ```
+
+   If the name differs, `service.sh status` names the containers. Remove `deploy/service/.env.monitoring` after step 4 (or keep it off the repository's folder).
+
+7. **A restore, tried once** into a scratch database. Download the newest object from Oracle's console (your own login reads it; the server's key cannot), make an empty Postgres of your own (a free Neon branch, or `docker run --rm -e POSTGRES_PASSWORD=scratch -p 55432:5432 postgres:17-alpine`), and run, on your machine or on the server (on a machine with Docker, with `SERVICE_RUNTIME=docker` before the command, and `host.docker.internal` for `localhost` in the address: `pg_restore` runs in a container, where `localhost` is that container itself):
+
+   ```bash
+   deploy/service/server/backup.sh restore ~/Downloads/<object>.dump.age ~/.ssh/quaerentor-backup.age postgresql://postgres:scratch@localhost:55432/postgres
+   ```
+
+   The script refuses a target on the host of the store that runs, but it knows that store only on the server (on your machine it checks nothing): never aim it at the real database. A restore into the real store is by hand, after your decision. Check a table (`psql … -c 'select count(*) from "User"'`), then remove the scratch database. Write the date in the log of 16.4.
+
+**The logs.** Every container of the release keeps up to 50 MB of its own log, newest lines last (`compose.server.yaml`); a service's last lines are `service.sh logs <service>`, the backup's and the watch's are `journalctl --user -u quaerentor-backup` and `-u quaerentor-monitor`. Nothing leaves the server.

@@ -1,0 +1,463 @@
+import { jest } from '@jest/globals'
+import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
+import { keysAre } from '../../support/key-check.js'
+import { PassingFailure, RUN_STATE, STAGE } from '@quaerentor/kernel'
+import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
+import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
+import { Bots } from '../../../src/bots/index.js'
+import { createLogger } from '../../../src/logging/index.js'
+import { Runs } from '../../../src/runs/index.js'
+import { LanguageModelFailed } from '../../../src/writing/application/language-model-failed.js'
+import { LanguageModelUnavailable } from '../../../src/writing/application/language-model-unavailable.js'
+import type { ItemRepository } from '../../../src/writing/application/item-repository.js'
+import { WritingStage } from '../../../src/writing/application/writing-stage.js'
+import { Writings } from '../../../src/writing/application/writings.js'
+import type { WrittenPost, WrittenPostRepository } from '../../../src/writing/application/written-post.js'
+import type { Item } from '../../../src/writing/domain/item.js'
+import { GeminiModels } from '../../../src/writing/infrastructure/gemini-models.js'
+import { LanguageModelWithFallback } from '../../../src/writing/infrastructure/gemini/language-model-with-fallback.js'
+import { WritingStageConsumer } from '../../../src/writing/interfaces/writing-stage.consumer.js'
+import { FakeCipher } from '../../support/fake-cipher.js'
+import { MemoryBots } from '../../support/memory-bots.js'
+import { MemoryKeys } from '../../support/memory-keys.js'
+import { MemoryRuns, RecordingQueue } from '../../support/memory-runs.js'
+import { ownerConfiguration } from '../../support/owner-configuration.js'
+import { FakeLanguageModel, type FakeReply } from '../../support/writing/fakes/fake-language-model.js'
+import type { FixedItemSources } from '../../../src/writing/application/writing-stage.js'
+import { NO_FIXED_ITEM_SOURCES } from '../../support/writing/fakes/no-fixed-item-sources.js'
+import { MemoryFixedItemRecords } from '../../support/writing/fakes/memory-fixed-item-records.js'
+import { largeLimits } from '../../support/plans/no-limits.js'
+
+const ANN = {
+  id: '00000000-0000-4000-8000-00000000000a',
+  email: 'ann@example.com',
+  language: 'uk',
+  timeZone: 'Europe/Kyiv',
+  createdAt: new Date(0)
+}
+const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
+const KEY = `AIza${'k'.repeat(35)}`
+let at = new Date('2026-12-12T10:00:00Z')
+const clock = { now: () => at }
+const log = createLogger({ service: 'runner', level: 'silent' })
+
+/** The answers of one run with one candidate kept: the selection, the events, the writing, the footer's line and the language check. */
+const KEPT: FakeReply[] = [
+  {
+    answer: {
+      items: [{ ref: 'c1', verdict: 'keep', topicId: 'economy', partId: null, importance: 4, excludedGroup: null }]
+    }
+  },
+  { answer: { events: [{ refs: ['n1'], storedRef: null }] } },
+  { answer: { items: [{ ref: 'i1', emoji: '💵', numbers: [], dates: [] }], summary: null } },
+  { answer: { text: 'Гарного вам дня' } },
+  {
+    answer: {
+      texts: [
+        { ref: 't1', problems: [], corrected: null, inLanguage: true },
+        { ref: 't2', problems: [], corrected: null, inLanguage: true }
+      ]
+    }
+  }
+]
+
+/** The stories in memory. */
+class MemoryItems {
+  readonly items: Item[] = []
+
+  forRun(_botId: string, runId: string): ItemRepository {
+    return {
+      addRun: (taken) => {
+        this.items.push(...taken)
+        return Promise.resolve()
+      },
+      storedLinks: () =>
+        Promise.resolve(new Set(this.items.filter((item) => item.runId !== runId).map((item) => item.link))),
+      publishedSince: () => Promise.resolve(this.items.filter((item) => item.runId !== runId))
+    }
+  }
+}
+
+/** The two answers of the check of an English bot's post: the texts translated, then read again as clean. */
+const ENGLISH_CHECK: FakeReply[] = [
+  {
+    answer: {
+      texts: [
+        { ref: 't1', problems: ['Ukrainian'], corrected: 'The bank kept its rate', inLanguage: false },
+        { ref: 't2', problems: ['Ukrainian'], corrected: 'Have a good day', inLanguage: false }
+      ]
+    }
+  },
+  {
+    answer: {
+      texts: [
+        { ref: 't1', problems: [], corrected: null, inLanguage: true },
+        { ref: 't2', problems: [], corrected: null, inLanguage: true }
+      ]
+    }
+  }
+]
+
+/** The written posts in memory. */
+class MemoryPosts implements WrittenPostRepository {
+  readonly posts: WrittenPost[] = []
+
+  save(post: WrittenPost): Promise<void> {
+    this.posts.push(post)
+    return Promise.resolve()
+  }
+
+  ofRun(runId: string): Promise<WrittenPost[]> {
+    return Promise.resolve(this.posts.filter((post) => post.runId === runId))
+  }
+
+  lastGeneratedTexts(): Promise<string[]> {
+    return Promise.resolve(this.posts.flatMap((post) => (post.generatedText === undefined ? [] : [post.generatedText])))
+  }
+}
+
+let ids = 0
+const newId = (): string => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`
+
+/** A run of Ann's bot whose search found one candidate, at the writing stage over memory. */
+async function setUp(
+  replies: FakeReply[],
+  options: { withKey?: boolean; language?: 'uk' | 'en'; template?: object; fixedSources?: FixedItemSources } = {}
+): Promise<{
+  stage: WritingStage
+  runs: MemoryRuns
+  runId: string
+  posts: MemoryPosts
+  model: FakeLanguageModel
+  queue: RecordingQueue
+}> {
+  const queue = new RecordingQueue()
+  const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
+  const destinations = ownerConfiguration.destinations.map((destination) => ({
+    ...destination,
+    template: { ...destination.template, ...options.template }
+  }))
+  await bots.create(ANN, {
+    name: 'News',
+    configuration: { ...ownerConfiguration, language: options.language ?? 'uk', destinations }
+  })
+  const runs = new MemoryRuns()
+  const facade = new Runs(
+    runs,
+    bots,
+    queue,
+    clock,
+    newId,
+    { pauseAfterFailures: 3 },
+    largeLimits({ runsPer24Hours: 5 })
+  )
+  const started = await facade.runNow(ANN, BOT_ID)
+  const runId = started.ok ? started.value.id : ''
+  await facade.begin(runId, STAGE.Search)
+  await facade.recordCandidates(runId, [
+    {
+      topicId: 'economy',
+      query: 'курс',
+      title: 'НБУ зберіг облікову ставку',
+      link: 'https://example.com/rate',
+      source: 'example.com',
+      summary: 'Ставка — 15,5 %.',
+      publishedAt: new Date('2026-12-12T08:00:00Z'),
+      foundBy: ['tavily'],
+      fate: 'found'
+    }
+  ])
+  await facade.complete(runId, STAGE.Search)
+  const store = new MemoryKeys()
+  if (options.withKey !== false)
+    await new ApiKeys(store, new FakeCipher(), keysAre(), clock).save(ANN.id, 'gemini', KEY)
+  const model = new FakeLanguageModel().reply(...replies)
+  const posts = new MemoryPosts()
+  const stage = new WritingStage(
+    facade,
+    bots,
+    new UserKeys(store, new FakeCipher()),
+    { modelOf: () => model },
+    new MemoryItems(),
+    posts,
+    options.fixedSources ?? NO_FIXED_ITEM_SOURCES,
+    new MemoryFixedItemRecords(),
+    clock,
+    newId,
+    log
+  )
+  return { stage, runs, runId, posts, model, queue }
+}
+
+describe('the writing stage', () => {
+  it('writes, checks and renders the post of each destination by its template, and hands the run to the publishing', async () => {
+    const { stage, runs, runId, posts, queue } = await setUp(KEPT)
+
+    await stage.handle(runId, 1)
+
+    expect(runs.runs.get(runId)).toMatchObject({ state: RUN_STATE.Writing, stages: { writing: { state: 'done' } } })
+    const [post] = await new Writings(posts).postsOf(runId)
+    expect(post).toMatchObject({ runId, destinationId: 'main', botId: BOT_ID, generatedText: 'Гарного вам дня' })
+    expect(JSON.stringify(post?.blocks)).toContain('НБУ зберіг облікову ставку')
+    expect(JSON.stringify(post?.blocks)).toContain('💵')
+    expect(queue.sent.map((job) => job.queue)).toEqual([
+      'default.search',
+      'default.writing',
+      'default.publishing',
+      'library'
+    ])
+    expect(queue.sent.at(-1)?.payload).toEqual({ task: 'find-outlets', runId })
+    expect(runs.judged.get(runId)).toMatchObject([
+      { position: 0, fate: 'taken', importance: 4, keptIn: { topicId: 'economy' } }
+    ])
+  })
+
+  it("fills the bot's fixed items on their days through the guarded requests, and shows them in the post", async () => {
+    at = new Date('2026-12-14T10:00:00Z')
+    const sent: string[] = []
+    const fixedSources: FixedItemSources = {
+      ...NO_FIXED_ITEM_SOURCES,
+      requests: {
+        fetch: (spec) => {
+          sent.push(spec.url)
+          return Promise.resolve({ body: spec.url.includes('USD') ? '[{"rate": 41.2}]' : '[{"rate": 48.05}]' })
+        },
+        textAt: () => undefined
+      }
+    }
+    const { stage, runId, posts } = await setUp(KEPT, { fixedSources })
+
+    await stage.handle(runId, 1)
+
+    at = new Date('2026-12-12T10:00:00Z')
+    expect(sent).toHaveLength(2)
+    expect(sent[0]).toContain('date=20261214')
+    const [post] = await new Writings(posts).postsOf(runId)
+    expect(JSON.stringify(post?.blocks)).toContain('41,20')
+    expect(JSON.stringify(post?.blocks)).toContain('48,05')
+  })
+
+  it('sends the data requests of a run once when the model is unavailable at the first try, and shows the items filled then in the post', async () => {
+    at = new Date('2026-12-14T10:00:00Z')
+    const sent: string[] = []
+    const fixedSources: FixedItemSources = {
+      ...NO_FIXED_ITEM_SOURCES,
+      requests: {
+        fetch: (spec) => {
+          sent.push(spec.url)
+          return Promise.resolve({ body: spec.url.includes('USD') ? '[{"rate": 41.2}]' : '[{"rate": 48.05}]' })
+        },
+        textAt: () => undefined
+      }
+    }
+    const replies = [{ failure: new LanguageModelUnavailable('overloaded') }, ...KEPT]
+    const { stage, runId, posts } = await setUp(replies, { fixedSources })
+
+    await expect(stage.handle(runId, 1)).rejects.toThrow(PassingFailure)
+    at = new Date('2026-12-15T00:30:00Z')
+    await stage.handle(runId, 1)
+
+    at = new Date('2026-12-12T10:00:00Z')
+    expect(sent).toHaveLength(2)
+    const [post] = await new Writings(posts).postsOf(runId)
+    expect(JSON.stringify(post?.blocks)).toContain('41,20')
+    expect(JSON.stringify(post?.blocks)).toContain('48,05')
+  })
+
+  it('ends the run rejected when the selection keeps nothing', async () => {
+    const out = {
+      items: [
+        { ref: 'c1', verdict: 'out_of_scope', topicId: null, partId: null, importance: null, excludedGroup: null }
+      ]
+    }
+    const { stage, runs, runId, posts } = await setUp([{ answer: out }])
+
+    await stage.handle(runId, 1)
+
+    expect(runs.runs.get(runId)?.state).toBe(RUN_STATE.Rejected)
+    expect(posts.posts).toEqual([])
+    expect(runs.judged.get(runId)).toEqual([{ position: 0, fate: 'out_of_scope' }])
+  })
+
+  it('writes no post for a destination whose check leaves no item in Ukrainian', async () => {
+    const wrong = { texts: [{ ref: 't1', problems: ['англійською'], corrected: null, inLanguage: false }] }
+    const replies = [
+      ...KEPT.slice(0, 4),
+      { answer: { ...wrong, texts: [...wrong.texts, { ref: 't2', problems: [], corrected: null, inLanguage: true }] } },
+      { answer: wrong }
+    ]
+    const { stage, runs, runId, posts } = await setUp(replies)
+
+    await stage.handle(runId, 1)
+
+    expect(posts.posts).toEqual([])
+    expect(runs.runs.get(runId)?.stages.writing.state).toBe('done')
+  })
+
+  it('checks a post in English by the rules of English, and writes one without what the model failed to write', async () => {
+    const replies = [
+      ...KEPT.slice(0, 2),
+      { failure: new LanguageModelFailed('no answer') },
+      KEPT[3] as FakeReply,
+      ...ENGLISH_CHECK
+    ]
+    const { stage, posts, runId, model } = await setUp(replies, { language: 'en' })
+
+    await stage.handle(runId, 1)
+
+    expect(posts.posts).toHaveLength(1)
+    expect(model.requests).toHaveLength(6)
+    expect(model.requests[4]?.instruction).toContain('published strictly in English')
+    // The Ukrainian title of the candidate and the footer's line are translated, so the post is wholly in English (I-86)
+    expect(JSON.stringify(posts.posts[0]?.blocks)).toContain('The bank kept its rate')
+    expect(JSON.stringify(posts.posts[0]?.blocks)).not.toMatch(/Гарного/)
+  })
+
+  it('writes the summary and the media of a template with no generated line, in English', async () => {
+    const template = {
+      summary: { text: 'Коротко', style: 'italic' },
+      footer: [{ text: '#news', style: 'plain' }],
+      media: { kind: 'photo', url: 'https://example.com/a.jpg' }
+    }
+    const writing = {
+      answer: {
+        items: [{ ref: 'i1', emoji: '💵', numbers: [], dates: [] }],
+        summary: { text: 'Ставку зберегли', numbers: [], dates: [] }
+      }
+    }
+    const { stage, posts, runId } = await setUp([...KEPT.slice(0, 2), writing, ...ENGLISH_CHECK], {
+      language: 'en',
+      template
+    })
+
+    await stage.handle(runId, 1)
+
+    expect(posts.posts[0]).toMatchObject({ media: { kind: 'photo' } })
+    expect(posts.posts[0]).not.toHaveProperty('generatedText')
+    // The summary the model wrote is checked with the title, and shown as the check corrected it
+    expect(JSON.stringify(posts.posts[0]?.blocks)).toContain('Have a good day')
+    expect(JSON.stringify(posts.posts[0]?.blocks)).not.toContain('Ставку зберегли')
+  })
+
+  it('leaves a model unavailable for the writing of the post to the queue', async () => {
+    const replies = [...KEPT.slice(0, 2), { failure: new LanguageModelUnavailable('overloaded') }]
+    const { stage, runId } = await setUp(replies)
+
+    await expect(stage.handle(runId, 1)).rejects.toThrow(PassingFailure)
+  })
+
+  /** The wait the queue is asked for before the next try. */
+  const waitOf = (tried: Promise<void>): Promise<number | undefined> =>
+    tried.then(
+      () => undefined,
+      (error: unknown) => (error as PassingFailure).retryAfterMs
+    )
+  const unavailable = { failure: new LanguageModelUnavailable('overloaded') }
+  const MINUTE = 60_000
+
+  it('tries again about 10 and 25 minutes after the first failure, and then fails saying how many later tries it made (I-55)', async () => {
+    const { stage, runs, runId } = await setUp([unavailable, unavailable, unavailable])
+
+    expect(await waitOf(stage.handle(runId, 1))).toBe(10 * MINUTE)
+    expect(await waitOf(stage.handle(runId, 2))).toBe(15 * MINUTE)
+    await stage.handle(runId, 3)
+
+    expect(runs.runs.get(runId)?.stages.writing.error).toMatch(/overloaded, later tries made: 2$/)
+  })
+
+  it.each([
+    // The bot runs at 07:00 and 16:00 in Kyiv, so the next run after 13:45 UTC starts at 14:00 UTC
+    ['the second would start at the next run', '2026-12-12T13:45:00Z', 1],
+    ['even the first would', '2026-12-12T13:55:00Z', 0]
+  ])('makes no later try at or after the next scheduled run: %s (I-55)', async (_case, startedAt, made) => {
+    const before = at
+    at = new Date(startedAt)
+    const { stage, runs, runId } = await setUp([unavailable, unavailable])
+
+    for (let attempt = 1; attempt <= made; attempt += 1) {
+      expect(await waitOf(stage.handle(runId, attempt))).toBe(10 * MINUTE)
+      at = new Date(at.getTime() + 10 * MINUTE)
+    }
+    await stage.handle(runId, made + 1)
+
+    const run = runs.runs.get(runId)
+    expect(run?.state).toBe('failed')
+    expect(run?.stages.writing.error).toContain('overloaded')
+    expect(run?.stages.writing.error?.includes('later tries made')).toBe(made > 0)
+    at = before
+  })
+
+  it('still tries again when the next scheduled run cannot be read', async () => {
+    const { stage, runId } = await setUp([unavailable])
+    const schedule = jest.spyOn(Bots.prototype, 'nextScheduledRunAfter').mockRejectedValueOnce(new Error('store down'))
+
+    expect(await waitOf(stage.handle(runId, 1))).toBe(10 * MINUTE)
+    schedule.mockRestore()
+  })
+
+  it('leaves an unavailable model to the queue to try again, and fails the run at the last try', async () => {
+    const unavailable = { failure: new LanguageModelUnavailable(`overloaded ${KEY}`) }
+    const { stage, runs, runId } = await setUp([unavailable, unavailable])
+
+    await expect(stage.handle(runId, 1)).rejects.toThrow(PassingFailure)
+    await stage.handle(runId, 3)
+
+    const run = runs.runs.get(runId)
+    expect(run).toMatchObject({ state: 'failed', stages: { writing: { state: 'failed', attempts: 2 } } })
+    expect(run?.stages.writing.error).not.toContain(KEY)
+  })
+
+  it('records how far the candidates came when the model fails on the way, and goes on when the records fail', async () => {
+    const cut = await setUp([KEPT[0] as FakeReply, { failure: new LanguageModelFailed('no answer') }])
+    await cut.stage.handle(cut.runId, 1)
+    expect(cut.runs.judged.get(cut.runId)).toMatchObject([
+      { position: 0, fate: 'kept', keptIn: { topicId: 'economy' } }
+    ])
+
+    const unrecorded = await setUp(KEPT)
+    unrecorded.runs.judgeCandidates = () => Promise.reject(new Error('the store is down'))
+    await unrecorded.stage.handle(unrecorded.runId, 1)
+    expect(unrecorded.posts.posts).toHaveLength(1)
+  })
+
+  it('fails the run at once for a malformed answer, and for a user with no key of Gemini', async () => {
+    const malformed = await setUp([{ answer: { items: 'nonsense' } }])
+    await malformed.stage.handle(malformed.runId, 1)
+    expect(malformed.runs.runs.get(malformed.runId)?.stages.writing.error).toContain('the language model failed')
+
+    const keyless = await setUp([], { withKey: false })
+    await keyless.stage.handle(keyless.runId, 1)
+    expect(keyless.runs.runs.get(keyless.runId)?.stages.writing.error).toBe("the bot's user has no key of Gemini")
+  })
+
+  it('fails a run whose configuration is gone, and does nothing for a run not at this stage', async () => {
+    const { stage, runs, runId } = await setUp([])
+    const run = runs.runs.get(runId)
+    if (run) runs.runs.set(runId, { ...run, botVersion: 9 })
+
+    await stage.handle(runId, 1)
+    await stage.handle(runId, 1)
+
+    expect(runs.runs.get(runId)?.stages.writing.error).toBe('the run has no configuration or window')
+  })
+
+  it("takes its group's writing jobs from the queue", async () => {
+    const { stage, runs, runId, queue } = await setUp(KEPT)
+    await new WritingStageConsumer(queue, stage, 'default', ONE_JOB_A_STAGE).onApplicationBootstrap()
+
+    await queue.runPending()
+
+    expect(runs.runs.get(runId)?.stages.writing.state).toBe('done')
+  })
+})
+
+describe('the models of a run', () => {
+  it("are Gemini's, with a second model when one is named", () => {
+    const settings = { apiUrl: 'http://localhost:9', model: 'first', fallbackModel: 'second' }
+
+    expect(new GeminiModels(settings, log, clock).modelOf(KEY)).toBeInstanceOf(LanguageModelWithFallback)
+    expect(new GeminiModels({ ...settings, fallbackModel: undefined }, log, clock).modelOf(KEY)).toBeInstanceOf(
+      LanguageModelWithFallback
+    )
+  })
+})

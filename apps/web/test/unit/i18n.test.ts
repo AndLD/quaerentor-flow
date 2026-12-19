@@ -1,0 +1,63 @@
+/**
+ * @jest-environment node
+ */
+import { NextRequest } from 'next/server'
+import { DEFAULT_LOCALE, LOCALES } from '../../src/i18n/locales'
+import { messages } from '../../src/i18n/messages'
+import request from '../../src/i18n/request'
+import proxy, { config } from '../../src/proxy'
+
+// The server entry of next-intl runs inside React's server build only
+jest.mock('next-intl/server', () => ({ getRequestConfig: (configure: unknown) => configure }))
+
+const mockRootLocale = jest.fn<Promise<string | undefined>, []>()
+
+jest.mock('next/root-params', () => ({ locale: () => mockRootLocale() }), { virtual: true })
+
+const configure = request as unknown as () => Promise<{ locale: string; messages: unknown }>
+
+function keys(value: object, prefix = ''): string[] {
+  return Object.entries(value).flatMap(([key, child]) =>
+    typeof child === 'string' ? [`${prefix}${key}`] : keys(child as object, `${prefix}${key}.`)
+  )
+}
+
+function visit(path: string, headers: Record<string, string> = {}): string | null {
+  return proxy(new NextRequest(`http://localhost:3000${path}`, { headers })).headers.get('location')
+}
+
+describe('the languages of the website', () => {
+  it('have the same message keys', () => {
+    for (const locale of LOCALES) expect(keys(messages[locale])).toEqual(keys(messages[DEFAULT_LOCALE]))
+  })
+
+  it.each([
+    ['en', 'en'],
+    ['uk', 'uk'],
+    ['de', 'uk'],
+    [undefined, 'uk']
+  ])('serve the messages of %s as %s', async (requested, served) => {
+    mockRootLocale.mockResolvedValue(requested)
+
+    const result = await configure()
+
+    expect(result.locale).toBe(served)
+    expect(result.messages).toBe(messages[served as keyof typeof messages])
+  })
+
+  it('send `/` to Ukrainian, to the browser language and to the saved language first', () => {
+    expect(visit('/')).toBe('http://localhost:3000/uk')
+    expect(visit('/', { 'accept-language': 'en-US,en;q=0.9' })).toBe('http://localhost:3000/en')
+    expect(visit('/', { 'accept-language': 'en', cookie: 'NEXT_LOCALE=uk' })).toBe('http://localhost:3000/uk')
+  })
+
+  it('leave the API, the health checks and files alone', () => {
+    const matcher = new RegExp(`^${config.matcher[0] ?? ''}$`)
+
+    expect(matcher.test('/uk/app')).toBe(true)
+    expect(matcher.test('/api/health')).toBe(false)
+    expect(matcher.test('/health')).toBe(false)
+    expect(matcher.test('/ready')).toBe(false)
+    expect(matcher.test('/favicon.ico')).toBe(false)
+  })
+})

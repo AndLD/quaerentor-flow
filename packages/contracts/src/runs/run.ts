@@ -1,0 +1,167 @@
+import {
+  CANDIDATE_FATE,
+  DEFAULT_RUNNER_GROUP,
+  DELIVERY_STATE,
+  RUN_STATE,
+  RUN_TRIGGER,
+  SKIP_REASON,
+  STAGE,
+  STAGE_STATE,
+  stageQueueName,
+  type QueueDefinition,
+  type RunStage
+} from '@quaerentor/kernel/terms'
+import { z } from 'zod'
+import { PREVIEW_MESSAGE_KIND } from '../bots/post-preview.js'
+
+const stageSchema = z.object({
+  state: z.enum(STAGE_STATE),
+  /** The tries of the stage so far. */
+  attempts: z.number().int(),
+  error: z.string().optional(),
+  startedAt: z.iso.datetime().optional(),
+  finishedAt: z.iso.datetime().optional()
+})
+
+/** A run as the API answers it, with each stage's state and error (the product's bots, The runs). */
+export const runSchema = z.object({
+  id: z.uuid(),
+  botId: z.uuid(),
+  trigger: z.enum(RUN_TRIGGER),
+  state: z.enum(RUN_STATE),
+  /** The version of the bot's configuration that the run took at its start. */
+  botVersion: z.number().int(),
+  skipReason: z.enum(SKIP_REASON).optional(),
+  /** The publication times the run looks at: from the end of the last finished run's window, at most the look-back limit. */
+  timeWindow: z.object({ from: z.iso.datetime(), to: z.iso.datetime() }).optional(),
+  stages: z.object({ search: stageSchema, writing: stageSchema, publishing: stageSchema }),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime()
+})
+
+export const runListSchema = z.object({ runs: z.array(runSchema) })
+
+const count = z.number().int()
+
+/** What became of the candidates that the searches of one topic (or one of its parts) found in a run. */
+export const topicBreakdownSchema = z.object({
+  topicId: z.string(),
+  partId: z.string().optional(),
+  /** The name the run's configuration gave the topic, with the part's after it. */
+  name: z.string(),
+  found: count,
+  sameLinks: count,
+  outOfScope: count,
+  excluded: count,
+  /** The selection's answer gave no judgement of them. */
+  unjudged: count,
+  /** Kept by the selection: the same events and the taken ones among them. */
+  kept: count,
+  sameEvents: count,
+  taken: count,
+  /** How many of the excluded ones each excluding group dropped; no group for those a fixed item of the post already shows. */
+  byGroup: z.array(z.object({ group: z.string().optional(), count })),
+  /** How many candidates each source found; one that two sources found counts for both. */
+  bySource: z.array(z.object({ source: z.string(), count }))
+})
+
+/** A candidate that the selection kept, with where the model put it and how important it held it. */
+export const keptCandidateSchema = z.object({
+  title: z.string(),
+  link: z.string(),
+  source: z.string(),
+  publishedAt: z.iso.datetime(),
+  fate: z.enum(CANDIDATE_FATE),
+  /** The name of the topic the model put it in. */
+  topic: z.string().optional(),
+  /** None for a run recorded before the importance was kept. */
+  importance: count.optional()
+})
+
+/** A run's post in one destination: where it stands, and the messages of it that the channel gets. */
+export const runPostSchema = z.object({
+  destinationId: z.string(),
+  channel: z.string(),
+  state: z.enum(DELIVERY_STATE),
+  error: z.string().optional(),
+  messages: z.array(
+    z.object({
+      kind: z.enum(PREVIEW_MESSAGE_KIND),
+      body: z.string(),
+      sent: z.boolean(),
+      /** It got no answer in time: it may have gone out, and is never sent again. */
+      unknown: z.boolean()
+    })
+  ),
+  deliveredAt: z.iso.datetime().optional(),
+  deletedAt: z.iso.datetime().optional()
+})
+
+/** A run with its breakdown and its posts. */
+export const runDetailSchema = z.object({
+  run: runSchema,
+  topics: z.array(topicBreakdownSchema),
+  kept: z.array(keptCandidateSchema),
+  posts: z.array(runPostSchema)
+})
+
+export type TopicBreakdown = z.infer<typeof topicBreakdownSchema>
+export type KeptCandidate = z.infer<typeof keptCandidateSchema>
+export type RunPost = z.infer<typeof runPostSchema>
+export type RunDetail = z.infer<typeof runDetailSchema>
+
+export type Run = z.infer<typeof runSchema>
+export type RunList = z.infer<typeof runListSchema>
+
+/** A job of a group's `runs` queue: start a bot's run (a schedule's tick). */
+export const runJobSchema = z.object({ botId: z.uuid(), trigger: z.enum(RUN_TRIGGER) })
+export type RunJob = z.infer<typeof runJobSchema>
+
+/** What a job of the publishing queue does with a run's posts: publish them (the stage), send again what did not go out, take them down, or clear the run. */
+export const PUBLISHING_ACTION = {
+  Publish: 'publish',
+  Resend: 'resend',
+  TakeDown: 'take-down',
+  /** An admin's clearing of the run: its messages come down, then the run and all it left are deleted. */
+  Clear: 'clear',
+  /** The service's own sending of the rest of a post that reached a channel only in part, some minutes after the run sent it. */
+  SendRest: 'send-rest'
+} as const
+export type PublishingAction = (typeof PUBLISHING_ACTION)[keyof typeof PUBLISHING_ACTION]
+
+/** A job of a stage's queue: move one run through that stage; a job of the publishing queue may name another action on its posts. */
+export const stageJobSchema = z.object({
+  runId: z.uuid(),
+  action: z.enum(PUBLISHING_ACTION).optional(),
+  /** Which of the later sendings of the rest the job is, from 0. */
+  later: z.int().nonnegative().optional(),
+  /** The admin who cleared the run, for the log's line of it. */
+  clearedBy: z.uuid().optional()
+})
+export type StageJob = z.infer<typeof stageJobSchema>
+
+/** The queue of the starts of the runs of a runner group (record 0004). */
+export const runsQueue = (group: string = DEFAULT_RUNNER_GROUP): QueueDefinition<RunJob> => ({
+  name: stageQueueName(STAGE.Runs, group),
+  parse: (value) => runJobSchema.parse(value)
+})
+
+/** The queue of a stage of the runs of a runner group (record 0004). */
+export const stageQueue = (stage: RunStage, group: string = DEFAULT_RUNNER_GROUP): QueueDefinition<StageJob> => ({
+  name: stageQueueName(stage, group),
+  parse: (value) => stageJobSchema.parse(value)
+})
+
+/** The service's own repeated work (record 0004): the retention's pass. */
+export const MAINTENANCE_TASK = { Retention: 'retention' } as const
+
+export const maintenanceJobSchema = z.object({ task: z.enum(MAINTENANCE_TASK) })
+export type MaintenanceJob = z.infer<typeof maintenanceJobSchema>
+
+/** The queue of the service's own repeated work, which every runner consumes. */
+export const maintenanceQueue: QueueDefinition<MaintenanceJob> = {
+  name: 'maintenance',
+  parse: (value) => maintenanceJobSchema.parse(value)
+}
+
+export const queuedSchema = z.object({ queued: z.literal(true) })

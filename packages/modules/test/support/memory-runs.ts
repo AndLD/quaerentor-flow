@@ -1,0 +1,185 @@
+import {
+  DEFAULT_RUNNER_GROUP,
+  type DeadLetter,
+  type Delivery,
+  type JobQueue,
+  type QueueDefinition,
+  RUN_STATE,
+  RUN_TRIGGER,
+  SKIP_REASON,
+  type RunState,
+  type Schedule,
+  type SkipReason,
+  type SendOptions
+} from '@quaerentor/kernel'
+import { InMemoryJobQueue } from '../../src/queue/index.js'
+import {
+  RUN_FAILURE,
+  type CandidateRecord,
+  type JudgedCandidate,
+  JudgedCandidateRecord,
+  type KeptHost,
+  type StoredRun
+} from '../../src/runs/index.js'
+import type { RunRepository, StartOutcome, StartRequest } from '../../src/runs/application/run-repository.js'
+import { WAITING_STAGES, type StageRecord } from '../../src/runs/domain/run-flow.js'
+
+/** The user of the runs in memory. */
+const USER_ID = '00000000-0000-4000-8000-00000000000a'
+
+/** A queue that keeps what was scheduled and sent, as the tests read it, and runs the rest in memory. */
+export class RecordingQueue implements JobQueue {
+  readonly schedules = new Map<string, { queue: string; schedule: Schedule; payload: unknown }>()
+  readonly sent: { queue: string; payload: unknown; id: string; delayMs?: number }[] = []
+  private readonly inner = new InMemoryJobQueue()
+
+  schedule<Payload>(queue: QueueDefinition<Payload>, id: string, schedule: Schedule, payload: Payload): Promise<void> {
+    this.schedules.set(id, { queue: queue.name, schedule, payload })
+    return Promise.resolve()
+  }
+
+  unschedule(_queue: QueueDefinition<unknown>, id: string): Promise<void> {
+    this.schedules.delete(id)
+    return Promise.resolve()
+  }
+
+  scheduleIds(): Promise<string[]> {
+    return Promise.resolve([...this.schedules.keys()])
+  }
+
+  send<Payload>(queue: QueueDefinition<Payload>, payload: Payload, options: SendOptions): Promise<void> {
+    this.sent.push({
+      queue: queue.name,
+      payload,
+      id: options.id,
+      ...(options.delayMs !== undefined && { delayMs: options.delayMs })
+    })
+    return this.inner.send(queue, payload, options)
+  }
+
+  consume<Payload>(
+    queue: QueueDefinition<Payload>,
+    handle: (delivery: Delivery<Payload>) => Promise<void>
+  ): Promise<void> {
+    return this.inner.consume(queue, handle)
+  }
+
+  runPending(): Promise<void> {
+    return this.inner.runPending()
+  }
+
+  deadLetters(): Promise<DeadLetter[]> {
+    return Promise.resolve([])
+  }
+
+  isReachable(): Promise<boolean> {
+    return Promise.resolve(true)
+  }
+
+  close(): Promise<void> {
+    return Promise.resolve()
+  }
+}
+
+/** The runs in memory: the rules of the start's transaction without its locks, which the integration tests hold. */
+export class MemoryRuns implements RunRepository {
+  readonly runs = new Map<string, StoredRun>()
+  outcome: 'start' | 'limit' = 'start'
+  /** The group of the bot whose run starts. */
+  runnerGroup = DEFAULT_RUNNER_GROUP
+
+  start(request: StartRequest): Promise<StartOutcome> {
+    const run: StoredRun = {
+      id: request.runId,
+      botId: request.botId,
+      userId: USER_ID,
+      botVersion: 1,
+      runnerGroup: this.runnerGroup,
+      trigger: request.trigger,
+      state: this.outcome === 'start' ? RUN_STATE.Queued : RUN_STATE.Skipped,
+      ...(this.outcome === 'start' ? { timeWindow: request.windowOf(null, 24) } : { skipReason: SKIP_REASON.Limit }),
+      stages: WAITING_STAGES,
+      createdAt: request.at,
+      updatedAt: request.at
+    }
+    this.runs.set(run.id, run)
+    return Promise.resolve(this.outcome === 'start' ? { run } : { refused: RUN_FAILURE.Limit, run })
+  }
+
+  find(runId: string): Promise<StoredRun | null> {
+    return Promise.resolve(this.runs.get(runId) ?? null)
+  }
+
+  list(botId: string): Promise<StoredRun[]> {
+    return Promise.resolve([...this.runs.values()].filter((run) => run.botId === botId))
+  }
+
+  move(
+    runId: string,
+    change: {
+      from: readonly RunState[]
+      to: RunState
+      stage: 'search' | 'writing' | 'publishing'
+      record: StageRecord
+      at: Date
+      attempts?: number
+      skipReason?: SkipReason
+    }
+  ): Promise<StoredRun | null> {
+    const run = this.runs.get(runId)
+    const claimed = change.attempts === undefined || run?.stages[change.stage].attempts === change.attempts
+    if (!run || !change.from.includes(run.state) || !claimed) return Promise.resolve(null)
+    const moved = {
+      ...run,
+      state: change.to,
+      stages: { ...run.stages, [change.stage]: change.record },
+      updatedAt: change.at,
+      ...(change.skipReason && { skipReason: change.skipReason })
+    }
+    this.runs.set(runId, moved)
+    return Promise.resolve(moved)
+  }
+
+  /** The users a test blocked. */
+  readonly blocked = new Set<string>()
+
+  isBlocked(userId: string): Promise<boolean> {
+    return Promise.resolve(this.blocked.has(userId))
+  }
+
+  readonly candidates = new Map<string, CandidateRecord[]>()
+
+  replaceCandidates(runId: string, candidates: readonly CandidateRecord[]): Promise<void> {
+    this.candidates.set(runId, [...candidates])
+    return Promise.resolve()
+  }
+
+  candidatesOf(runId: string): Promise<JudgedCandidateRecord[]> {
+    return Promise.resolve(this.candidates.get(runId) ?? [])
+  }
+
+  /** What became of the candidates of each run, as it was told last. */
+  readonly judged = new Map<string, readonly JudgedCandidate[]>()
+
+  judgeCandidates(runId: string, judged: readonly JudgedCandidate[]): Promise<void> {
+    this.judged.set(runId, judged)
+    return Promise.resolve()
+  }
+
+  /** The hosts that the runs kept news of; a test sets them. */
+  kept: KeptHost[] = []
+
+  keptHosts(): Promise<KeptHost[]> {
+    return Promise.resolve(this.kept)
+  }
+
+  newestScheduledStates(botId: string, count: number): Promise<RunState[]> {
+    return Promise.resolve(
+      [...this.runs.values()]
+        .filter((run) => run.botId === botId && run.trigger === RUN_TRIGGER.Scheduled)
+        .reverse()
+        .slice(0, count)
+        .map((run) => run.state)
+    )
+  }
+}

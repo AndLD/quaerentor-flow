@@ -1,0 +1,56 @@
+import type { Permission } from '@quaerentor/contracts'
+import { BotIcon, LayoutDashboardIcon } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import type { JSX, ReactNode } from 'react'
+import { ADMIN_PAGES, type AdminPage, isOpenTo } from '@/lib/admin/pages'
+import { AREA_PATH, type AreaPath } from '@/lib/session/areas'
+import { SidebarShell } from './sidebar-shell'
+import { type MenuAccount, UserMenu } from './user-menu'
+
+/** The namespace of each area's texts, and the pages of its sidebar: the path after the area's own, and the key of its label. */
+const AREA_PAGES: Readonly<Record<AreaPath, { texts: 'Cabinet' | 'Admin'; pages: readonly AdminPage[] }>> = {
+  [AREA_PATH.Cabinet]: {
+    texts: 'Cabinet',
+    pages: [
+      { path: '', label: 'overview', permissions: [], icon: LayoutDashboardIcon },
+      { path: '/bots', label: 'bots', permissions: [], icon: BotIcon }
+    ]
+  },
+  [AREA_PATH.Admin]: { texts: 'Admin', pages: ADMIN_PAGES }
+}
+
+/** The frame of an area for a signed-in person: its sidebar, and in the header the menu of the person. */
+export function AreaShell({
+  area,
+  account,
+  permissions = [],
+  adminOpens = false,
+  children
+}: {
+  area: AreaPath
+  account: MenuAccount
+  /** What the admin holds: the admin area shows the pages of these only. */
+  permissions?: readonly Permission[]
+  /** Whether the admin area opens for the person: the menu of the cabinet leads there only then. */
+  adminOpens?: boolean
+  children: ReactNode
+}): JSX.Element {
+  const { texts, pages: all } = AREA_PAGES[area]
+  const pages = all.filter((page) => isOpenTo(page, permissions))
+  const t = useTranslations(texts)
+  // The admin area always leads back to the cabinet; the cabinet leads to the admin area only a person it opens for
+  const otherArea = area === AREA_PATH.Admin ? AREA_PATH.Cabinet : adminOpens ? AREA_PATH.Admin : undefined
+  return (
+    <SidebarShell
+      title={t('title')}
+      items={pages.map(({ path, label, icon: Icon }) => ({
+        href: `${area}${path}`,
+        label: t(label),
+        icon: <Icon aria-hidden="true" />
+      }))}
+      userMenu={<UserMenu account={account} otherArea={otherArea} />}
+    >
+      {children}
+    </SidebarShell>
+  )
+}

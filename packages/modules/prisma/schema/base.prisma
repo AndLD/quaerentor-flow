@@ -1,0 +1,13 @@
+// The store of the service (record 0003). One file per module in this folder; a table belongs to the module whose file holds it, and only
+// that module's repositories write it (record 0002). The connection of the migrations is set in prisma.config.ts, the client's by its adapter.
+generator client {
+  provider               = "prisma-client"
+  output                 = "../../src/generated/prisma"
+  moduleFormat           = "esm"
+  importFileExtension    = "js"
+  generatedFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}

@@ -1,0 +1,25 @@
+import { logLevelSchema, portSchema } from '@quaerentor/kernel'
+import { fileStorageEnvironment, identityEnvironment } from '@quaerentor/modules/accounts'
+import { runSettingsEnvironment } from '@quaerentor/modules/runs'
+import { z } from 'zod'
+
+export const environmentSchema = z.object({
+  API_PORT: portSchema.default(3001),
+  /** The pooled connection of the queries, and the direct one of the migrations (record 0003). */
+  DATABASE_URL: z.url(),
+  DIRECT_DATABASE_URL: z.url(),
+  REDIS_URL: z.url(),
+  /** The sign-in (record 0005): the user pool and the key of the sessions; with none of it no one signs in. */
+  ...identityEnvironment,
+  /** The bucket of the users' files, such as their avatars (record 0006): all five values, or none to keep no file. */
+  ...fileStorageEnvironment,
+  /** The public key of the secrets (record 0008), `<key id>.<X25519 key>.<ML-KEM-768 key>`; empty refuses to save a token or a key. */
+  SECRETS_PUBLIC_KEY: z.string().default(''),
+  /** Telegram's Bot API, which checks a destination's token when it is saved. */
+  TELEGRAM_API_URL: z.url().default('https://api.telegram.org'),
+  /** The providers of the search and of the model, which check a user's key when it is saved. */
+  TAVILY_API_URL: z.url().default('https://api.tavily.com'),
+  GEMINI_API_URL: z.url().default('https://generativelanguage.googleapis.com'),
+  ...runSettingsEnvironment,
+  LOG_LEVEL: logLevelSchema
+})

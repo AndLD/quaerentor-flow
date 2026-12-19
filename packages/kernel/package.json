@@ -1,0 +1,34 @@
+{
+  "name": "@quaerentor/kernel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The shared kernel of the service (record 0002): the Clock port, typed results",
+  "type": "module",
+  "engines": {
+    "node": ">=24.7"
+  },
+  "exports": {
+    ".": {
+      "@quaerentor/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./terms": {
+      "@quaerentor/source": "./src/terms.ts",
+      "types": "./dist/terms.d.ts",
+      "default": "./dist/terms.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint . && prettier --check . --log-level warn --ignore-path ../../.prettierignore --ignore-path ../../.gitignore",
+    "format": "prettier --write . --log-level warn --ignore-path ../../.prettierignore --ignore-path ../../.gitignore",
+    "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js",
+    "test:coverage": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --coverage"
+  },
+  "dependencies": {
+    "tldts": "^7.5.5",
+    "zod": "^4.6.7"
+  }
+}

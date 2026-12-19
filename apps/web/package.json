@@ -1,0 +1,48 @@
+{
+  "name": "@quaerentor/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Next.js website of the service: the public site, the cabinet and the admin area (record 0007)",
+  "engines": {
+    "node": ">=24.7"
+  },
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start",
+    "typegen": "next typegen",
+    "typecheck": "next typegen && tsc -p tsconfig.json",
+    "lint": "eslint . && prettier --check . --log-level warn --ignore-path ../../.prettierignore --ignore-path ../../.gitignore",
+    "format": "prettier --write . --log-level warn --ignore-path ../../.prettierignore --ignore-path ../../.gitignore",
+    "test": "jest",
+    "test:coverage": "jest --coverage",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@quaerentor/contracts": "0.1.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.90.0",
+    "next": "^16.5.1",
+    "next-intl": "^4.17.2",
+    "openapi-fetch": "^0.17.0",
+    "radix-ui": "^1.8.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3",
+    "uqr": "^0.1.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "jest-environment-jsdom": "^30.5.2",
+    "tailwindcss": "^4.3.5"
+  }
+}

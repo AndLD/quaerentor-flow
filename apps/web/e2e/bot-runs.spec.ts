@@ -1,0 +1,140 @@
+import { expect, test } from '@playwright/test'
+import { signedInAccount } from './support/account'
+import { deletedBy, makeBot, makePublishingBot, noOverflow, sentBy } from './support/bots'
+
+const RUNS = {
+  uk: {
+    runs: 'Запуски й дописи',
+    run: 'Запустити зараз',
+    preview: 'Переглянути допис',
+    previewed: 'Перегляд готовий',
+    notSent: 'Не надіслано: це перегляд',
+    published: 'Опубліковано',
+    sent: 'Надіслано',
+    takeDown: 'Видалити допис',
+    yes: 'Так, видалити',
+    deleted: 'Видалено з каналу',
+    reached: 'До каналу дійшло повідомлень: 0 з 2.',
+    rest: 'Надіслати решту',
+    breakdown: 'Що сталося зі знахідками',
+    found: 'Знайдено',
+    kept: 'Знахідки, що пройшли відбір',
+    importance: 'важливість 4',
+    title: 'Нова електростанція запрацювала',
+    none: 'Запусків ще не було'
+  },
+  en: {
+    runs: 'Runs and posts',
+    run: 'Run now',
+    preview: 'Preview a post',
+    previewed: 'Preview ready',
+    notSent: 'Not sent: a preview',
+    published: 'Published',
+    sent: 'Sent',
+    takeDown: 'Take the post down',
+    yes: 'Yes, take it down',
+    deleted: 'Taken down',
+    reached: 'Messages that reached the channel: 0 of 2.',
+    rest: 'Send the rest',
+    breakdown: 'What became of the items',
+    found: 'Found',
+    kept: 'Items that passed',
+    importance: 'importance 4',
+    title: 'A new power station has started working',
+    none: 'No runs yet'
+  }
+} as const
+
+for (const language of ['uk', 'en'] as const) {
+  const text = RUNS[language]
+
+  test.describe(`the runs of a bot in ${language}`, () => {
+    test.beforeEach(async ({ page }) => {
+      await signedInAccount(page, language)
+    })
+
+    test('show the breakdown of a run, and take its post down from the channel', async ({ page }) => {
+      const { id, token } = await makePublishingBot(page, language)
+      await page.goto(`/${language}/app/bots/${id}`)
+      await page.getByRole('button', { name: text.run }).click()
+      await expect.poll(() => sentBy(page, token), { timeout: 20_000 }).toHaveLength(1)
+
+      await page.getByRole('link', { name: text.runs }).click()
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.runs)
+      await page.getByRole('listitem').getByRole('link').click()
+
+      const breakdown = page.getByRole('region', { name: text.breakdown })
+      const topic = breakdown.getByRole('region', { name: 'Energy' })
+      await expect(topic.locator('dl > div', { hasText: text.found })).toContainText('1')
+      await expect(page.getByRole('region', { name: text.kept })).toContainText(text.importance)
+      const post = page.getByRole('region', { name: '@energy_channel' })
+      await expect(post.getByText(text.sent, { exact: true })).toBeVisible()
+      await expect(post).toContainText(text.title)
+      await noOverflow(page)
+
+      await page.getByRole('button', { name: text.takeDown }).click()
+      await page.getByRole('button', { name: text.yes }).click()
+
+      await expect.poll(() => deletedBy(page, token), { timeout: 20_000 }).toHaveLength(1)
+      await expect(post.getByText(text.deleted, { exact: true })).toBeVisible({ timeout: 20_000 })
+      await expect(page.getByRole('button', { name: text.takeDown })).toHaveCount(0)
+    })
+
+    test('send the rest of a post that went out in part, but never the message that got no answer', async ({
+      page
+    }) => {
+      const photo = 'https://news.example/unanswered.png'
+      const { id, token } = await makePublishingBot(page, language, 'Energy', photo)
+      await page.goto(`/${language}/app/bots/${id}`)
+      await page.getByRole('button', { name: text.run }).click()
+      await expect.poll(() => sentBy(page, token), { timeout: 20_000 }).toHaveLength(0)
+
+      await page.getByRole('link', { name: text.runs }).click()
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.runs)
+      await page.getByRole('listitem').getByRole('link').click()
+      // The reloads below must not cut the opening of the run's page short
+      await page.waitForURL(/\/runs\//)
+      const post = page.getByRole('region', { name: '@energy_channel' })
+      await expect(async () => {
+        await page.reload()
+        await expect(post).toContainText(text.reached, { timeout: 1000 })
+        await expect(page.getByRole('button', { name: text.rest })).toBeVisible({ timeout: 1000 })
+      }).toPass({ timeout: 20_000 })
+      await noOverflow(page)
+
+      await page.getByRole('button', { name: text.rest }).click()
+
+      await expect.poll(() => sentBy(page, token), { timeout: 20_000 }).toHaveLength(1)
+      await expect(page.getByRole('button', { name: text.rest })).toHaveCount(0, { timeout: 20_000 })
+      expect((await sentBy(page, token))[0]).toContain(text.title)
+    })
+
+    test('preview a post, which reaches no channel and leaves its news to the next run', async ({ page }) => {
+      const { id, token } = await makePublishingBot(page, language)
+      await page.goto(`/${language}/app/bots/${id}`)
+      await page.getByRole('button', { name: text.preview }).click()
+
+      const post = page.getByRole('region', { name: '@energy_channel' })
+      await expect(page.getByText(text.previewed, { exact: true })).toBeVisible({ timeout: 20_000 })
+      await expect(post).toContainText(text.title)
+      await expect(post.getByText(text.notSent, { exact: true })).toBeVisible()
+      await noOverflow(page)
+      expect(await sentBy(page, token)).toHaveLength(0)
+
+      await page.goto(`/${language}/app/bots/${id}`)
+      await page.getByRole('button', { name: text.run }).click()
+      await expect.poll(() => sentBy(page, token), { timeout: 20_000 }).toHaveLength(1)
+    })
+
+    test('say so while a bot has no run, and find no page for a run that is not there', async ({ page }) => {
+      const id = await makeBot(page, language)
+
+      await page.goto(`/${language}/app/bots/${id}/runs`)
+      await expect(page.getByText(text.none)).toBeVisible()
+      await noOverflow(page)
+
+      const missing = await page.goto(`/${language}/app/bots/${id}/runs/0a0a0a0a-0a0a-4a0a-8a0a-0a0a0a0a0a0a`)
+      expect(missing?.status()).toBe(404)
+    })
+  })
+}

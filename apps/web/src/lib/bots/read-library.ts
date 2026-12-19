@@ -1,0 +1,17 @@
+import type { BotSource, LibrarySource } from '@quaerentor/contracts'
+import { answerOf } from '@/lib/api/answer-of'
+import { createServerApi } from '@/lib/api/server-client'
+
+/** What a bot of the visitor takes from the library, or nothing when the visitor has no such bot. */
+export async function readBotSources(botId: string): Promise<BotSource[] | null> {
+  const api = await createServerApi()
+  const answer = await api.GET('/bots/{botId}/sources', { params: { path: { botId } } })
+  if (answer.response.status === 404) return null
+  return (await answerOf(answer, "a bot's sources")).sources
+}
+
+/** The sources of the library that the visitor may see. */
+export async function readLibrary(): Promise<LibrarySource[]> {
+  const api = await createServerApi()
+  return (await answerOf(await api.GET('/library'), 'the library')).sources
+}

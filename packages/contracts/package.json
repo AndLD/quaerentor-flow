@@ -1,0 +1,29 @@
+{
+  "name": "@quaerentor/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The API's request and answer schemas and the payloads of the queues' jobs (record 0002)",
+  "type": "module",
+  "engines": {
+    "node": ">=24.7"
+  },
+  "exports": {
+    ".": {
+      "@quaerentor/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint . && prettier --check . --log-level warn --ignore-path ../../.prettierignore --ignore-path ../../.gitignore",
+    "format": "prettier --write . --log-level warn --ignore-path ../../.prettierignore --ignore-path ../../.gitignore",
+    "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js",
+    "test:coverage": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --coverage"
+  },
+  "dependencies": {
+    "@quaerentor/kernel": "0.1.0",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,152 @@
+import { z } from 'zod'
+
+// The export of a user's data (task 12.18): one JSON file, made when it is asked for and kept nowhere. It holds what the user made and
+// what the service made for them; the ways to sign in are the identity provider's and are left out, and a key or a token is never in it,
+// only whose it is, its hint and its date.
+
+/** The version of the file's shape; a new one when a field changes its meaning. */
+export const DATA_EXPORT_FORMAT = 2
+
+const time = z.iso.datetime()
+
+/** A value the service stored as JSON, which the export gives as it is stored: its shape is that of the module that wrote it. */
+const stored = z.unknown()
+
+/** A secret of the user, as the export tells of it: where it is used, the hint a page shows, and when it was set. Never the record. */
+const secretTraceSchema = z.object({ hint: z.string(), createdAt: time, updatedAt: time })
+
+const runCandidateSchema = z.object({
+  position: z.number().int(),
+  topicId: z.string(),
+  partId: z.string().nullable(),
+  query: z.string(),
+  title: z.string(),
+  link: z.string(),
+  source: z.string(),
+  summary: z.string(),
+  publishedAt: time,
+  foundBy: z.array(z.string()),
+  fate: z.string(),
+  keptTopicId: z.string().nullable(),
+  keptPartId: z.string().nullable(),
+  importance: z.number().int().nullable(),
+  excludedGroup: z.string().nullable()
+})
+
+const exportedRunSchema = z.object({
+  id: z.uuid(),
+  botVersion: z.number().int(),
+  trigger: z.string(),
+  state: z.string(),
+  skipReason: z.string().nullable(),
+  timeWindow: z.object({ from: time, to: time }).nullable(),
+  stages: stored,
+  createdAt: time,
+  updatedAt: time,
+  candidates: z.array(runCandidateSchema)
+})
+
+const itemSchema = z.object({
+  id: z.uuid(),
+  runId: z.uuid(),
+  title: z.string(),
+  link: z.string(),
+  source: z.string(),
+  summary: z.string(),
+  publishedAt: time,
+  foundBy: z.array(z.string()),
+  topicId: z.string(),
+  partId: z.string().nullable(),
+  importance: z.number(),
+  createdAt: time
+})
+
+const writtenPostSchema = z.object({
+  runId: z.uuid(),
+  destinationId: z.string(),
+  blocks: stored,
+  media: stored,
+  generatedText: z.string().nullable(),
+  createdAt: time
+})
+
+const deliverySchema = z.object({
+  runId: z.uuid(),
+  destinationId: z.string(),
+  chat: z.string(),
+  /** The ids of the messages the post became in the chat. */
+  messages: stored,
+  state: z.string(),
+  error: z.string().nullable(),
+  deliveredAt: time.nullable(),
+  deletedAt: time.nullable(),
+  createdAt: time
+})
+
+const exportedBotSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  state: z.string(),
+  pauseReason: z.string().nullable(),
+  version: z.number().int(),
+  createdAt: time,
+  updatedAt: time,
+  /** When the user deleted the bot; the export has deleted bots too. */
+  deletedAt: time.nullable(),
+  /** Every version of the configuration, the first to the last. */
+  versions: z.array(z.object({ version: z.number().int(), createdAt: time, configuration: stored })),
+  /** The destinations whose token is set. */
+  destinationTokens: z.array(secretTraceSchema.extend({ destinationId: z.string() })),
+  /** The secrets of the bot's data requests. */
+  requestSecrets: z.array(secretTraceSchema.extend({ name: z.string() })),
+  runs: z.array(exportedRunSchema),
+  items: z.array(itemSchema),
+  posts: z.array(writtenPostSchema),
+  deliveries: z.array(deliverySchema)
+})
+
+const limitOverridesSchema = z.object({
+  bots: z.number().int().nullable(),
+  topicsPerBot: z.number().int().nullable(),
+  runsPer24Hours: z.number().int().nullable(),
+  fixedItemsPerBot: z.number().int().nullable(),
+  retentionDays: z.number().int().nullable()
+})
+
+export const dataExportSchema = z.object({
+  format: z.literal(DATA_EXPORT_FORMAT),
+  exportedAt: time,
+  profile: z.object({
+    id: z.uuid(),
+    email: z.string().nullable(),
+    name: z.string().nullable(),
+    /** Whether the user has an avatar; its picture is not in the file. */
+    hasAvatar: z.boolean(),
+    language: z.string(),
+    timeZone: z.string(),
+    /** Whether the onboarding and the tour of the cabinet are behind the user. */
+    onboardingDone: z.boolean(),
+    tourDone: z.boolean(),
+    plan: z.string(),
+    access: z.string(),
+    createdAt: time,
+    /** What an admin raised of the user's limits; none when nothing was. */
+    limitOverrides: limitOverridesSchema.nullable()
+  }),
+  /** The keys of the user's accounts at services (Tavily, Gemini): which, the hint and the dates. */
+  apiKeys: z.array(secretTraceSchema.extend({ provider: z.string() })),
+  bots: z.array(exportedBotSchema),
+  /** The library entries the user added. */
+  library: z.array(
+    z.object({
+      kind: z.string(),
+      address: z.string(),
+      name: z.string(),
+      visibility: z.string(),
+      tags: stored,
+      createdAt: time
+    })
+  )
+})
+
+export type DataExport = z.infer<typeof dataExportSchema>

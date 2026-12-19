@@ -2,29 +2,71 @@
 
 # Glossary
 
-One row per concept of news-bot. A name (a term or an alias) belongs to one concept only. Use – where a column has nothing to say.
+One row per concept of the service. A name (a term or an alias) belongs to one concept only. Use – where a column has nothing to say.
 
 | Term | Code name | Aliases | Definition |
 | ---- | --------- | ------- | ---------- |
-| **administrator** | `Admin` | admin | a member of the admin chat, whom the admin bot answers |
-| **admin bot** | `AdminBot` | – | the separate Telegram bot through which an administrator reads statistics and takes posts down |
-| **admin chat** | `adminChatId` | – | the private Telegram chat whose members are the administrators |
-| **candidate** | `NewsCandidate` | – | one piece of news a search run found, before the run judged it: it becomes a news item or is dropped |
-| **excluding group** | `ExcludedGroup` | – | a named group of words of the search criteria; the selection drops a candidate about them even when it matches a topic, and so does the subject of a filled fixed item |
+| **active sessions** | `Session` | – | the devices a user is signed in on, listed on the security page, which the user or an admin may sign out everywhere |
+| **admin** | `Admin` | administrator | a user who holds at least one role, and so may use the admin area |
+| **admin area** | – | admin pages | the part of the website for the admins, whose pages and actions each need a permission |
+| **admin bot** | `AdminBot` | – | the first version's Telegram bot through which the owner read statistics and took posts down; the admin area replaces it |
+| **alarm chat** | `adminChatId` | admin chat | the admins' private chat in Telegram, to which the service posts its alarms |
+| **API key** | `ApiKey` | user's key | a user's own key of the search service or of the language model, with which their bots run; kept encrypted, shown by a masked hint |
+| **audit log** | `AuditEntry` | – | the record of every action of an admin: who did what to which object, and when |
+| **block** | `blocked` | – | an admin's stop of an account: its user cannot sign in, and its bots do not run, until an admin unblocks it |
+| **bot** | `Bot` | user's bot | what a user creates to gather items by its criteria on its schedule and publish them as posts to its destinations |
 | **breakdown** | `TopicBreakdown` | – | the counts of what became of a run's candidates, by the topic whose search found them: repeated links, out of scope, excluded, kept by the selection (of them repeated events and taken) |
-| **channel** | `Channel` | group | a group or a channel on a social network that news-bot publishes to |
-| **news** | – | – | news about Ukraine, international news that concerns Ukraine included |
-| **fixed item** | `FixedItemSettings`, `FilledFixedItem` | – | a line of a topic filled only by its own kind of data (a third-party API), never by a news item; set by hand in the topics file |
+| **cabinet** | – | – | the signed-in part of the website where a user runs their bots, settings and plan |
+| **candidate** | `ItemCandidate` | – | one item a search run found, before the run judged it: it becomes a taken item or is dropped |
+| **channel** | `Channel` | group | a group or a channel on a social network |
+| **cookie notice** | – | – | the notice of the website's cookies, with categories (essential, analytics) a visitor consents to |
+| **custom plan** | – | – | a plan an admin gives one customer, after a request through Contact sales |
+| **data export** | `DataExport` | export | a copy of a user's data, made at once as a file on request and offered before the account is deleted |
+| **data request** | `DataRequest` | – | a user's request to an outside API that fills a fixed item, held by the guards of the service |
+| **deletion** | `AccountDeletion` | – | a user's deletion of their account: the bots stop at once, the data is erased 30 days later |
+| **description** | `description` | – | a bot's own words of what it gathers, from which the prompts of the language model are made |
+| **destination** | `Destination` | – | one channel a bot publishes to, with its own template |
+| **editor of the requests** | – | – | the form of the cabinet that defines a fixed item's data request, with its test |
+| **excluding group** | `ExcludedGroup` | – | a named group of words of the search criteria; the selection drops a candidate about them even when it matches a topic, and so does the subject of a filled fixed item |
+| **fixed item** | `FixedItemSettings`, `FilledFixedItem` | – | a line of a topic filled only by its own kind of data (a data request, or a search of its own), never by a taken item; it belongs to its bot |
+| **guest** | `BotGuest` | – | a user to whom the owner of a bot gave access to it, as a viewer, who sees it, or as an editor, who changes what it posts |
+| **incident** | `Incident` | – | a problem the service detects by itself (a server error, a failed run, stage or job, a bot that finds nothing), with a severity by rules |
+| **invitation** | `BotInvitation` | – | an owner's offer of access to a bot, sent to an email, which the person accepts or declines |
+| **item** | `Item` | – | one thing a search run found and took: a piece of news, a price, a ticket, whatever the bot gathers; the pages call it "item" in English and «знахідка» (what the bot found) in Ukrainian |
+| **language** | `PostLanguage` | – | the language a bot writes its posts in, Ukrainian or English, with its own prompt, check and formats |
+| **legal page** | `LegalDocument` | – | the terms of use, the privacy policy, the cookie notice or the refund policy, each with versions a user accepts |
+| **library of sources** | `SourceLibrary` | library | the shared catalog of sources and outlets of the whole service, each with its tags, from which bots take their sources |
+| **limit** | `Limit` | – | a count a plan allows a user (bots, topics, runs, fixed items, retention), which an admin may raise for one user |
 | **look-back limit** | `lookBackLimit` | – | the longest time window a search run may have; 24 hours by default |
-| **news limit** | `newsLimit` | – | the most news items one post lists; 30 by default |
-| **news item** | `NewsItem` | – | one piece of news that a search run found and took |
-| **post** | `Post` | digest, publication | the one message a search run publishes to every channel: its news items grouped by topic, written by the template |
-| **post id** | `postId` | – | the id of a post in news-bot's own store, which an administrator uses to name it |
-| **retention period** | `retentionPeriod` | – | the age after which a published post is deleted from every network; 3 days by default |
-| **schedule** | `schedule` | – | when the search runs start; 07:00 and 16:00 Kyiv time by default |
-| **search criteria** | `SearchCriteria` | criteria | the topics to include, the words that exclude an item, and the geographic scope, read from a file the owner edits |
-| **search run** | `SearchRun` | run | one search for news inside one time window |
-| **template** | `PostTemplate` | – | the owner-edited description of a post's header, topics, news item lines, formatting and media |
-| **generated line** | `GeneratedLine`, `generatedText` | – | the one line of the template's footer whose text the language model writes anew for every post by the owner's prompt, with a fixed fallback |
-| **topic** | `Topic` | – | one group of the owner-edited topic list; each news item belongs to one, and the post lists the items by topic |
+| **maintenance** | `Maintenance` | maintenance mode | a time when the website shows the maintenance page, scheduled and announced or started at once; admins pass through |
+| **multi-factor sign-in** | `mfa` | – | a second step of signing in; an option of every user and required of every admin |
+| **news** | – | – | the subject of the owner's bot: news about Ukraine, international news that concerns Ukraine included |
+| **item limit** | `itemLimit` | – | the most items one post lists; 30 by default |
+| **notification** | `Notification` | – | a message of the service to a user or an admin, in the website at once and in some cases by email, switched off by group or event |
+| **outlet** | `Outlet` | – | a site whose items the runs keep, known by its registrable domain, in the library of sources |
+| **owner** | `BotOwner` | – | the user a bot belongs to, whose plan and keys its runs use; "the owner" of the service is another person, who runs it |
+| **partner** | `Partner` | – | a user with a referral code and link, who earns free months for the users they bring |
+| **permission** | `Permission` | – | one entry of the fixed catalog of what an admin may do, such as `users.manage` |
+| **plan** | `Plan` | – | Free, Plus, Pro or Contact sales: the limits of a user and their price |
+| **post** | `Post` | digest, publication | the one message a search run publishes to every destination of its bot: its items grouped by topic, written by the template |
+| **post id** | `postId` | – | the id of a post in the service's own store |
+| **preview** | `preview` | – | a post written and shown in the cabinet without being published; counted as a run |
+| **promo code** | `PromoCode` | code | a discount of the service's own (a percent, an amount or free months) for some payments of a subscription |
+| **queries** | `queries` | query | a few words about one subject that the search sends as they are, one or more per topic |
+| **retention period** | `retentionPeriod` | – | the age after which a published post is deleted from every network; set per bot within its plan |
+| **role** | `Role` | – | a named set of permissions, which the admins create and change at run time |
+| **runner group** | `RunnerGroup` | – | the runners that take a set of bots, with their own address or proxy |
+| **schedule** | `schedule` | – | when a bot's search runs start, in its time zone, at least 2 hours apart |
+| **search criteria** | `SearchCriteria` | criteria | a bot's topics to include, the words that exclude an item, and its scope |
+| **search run** | `SearchRun` | run | one search of a bot inside one time window, scheduled, manual or a preview |
+| **seller of record** | – | – | the payment gateway as the seller of a subscription: it takes the payment, the taxes, the refunds and the disputes |
+| **source** | `Source` | – | a service or feed that finds items for a query: the search, a feed, or a user's data request |
+| **super-admin** | `SUPER_ADMIN` | – | the role that holds every permission and cannot be deleted or emptied; the owner holds it first |
+| **template** | `PostTemplate` | – | the description of a post's header, topics, item lines, formatting and media, one per destination |
+| **generated line** | `GeneratedLine`, `generatedText` | – | the one line of the template's footer whose text the language model writes anew for every post by the user's prompt, with a fixed fallback |
+| **topic** | `Topic` | – | one group of a bot's topic list; each item belongs to one, and the post lists the items by topic |
 | **time window** | `timeWindow` | window | the span of publication times that a search run looks at |
+| **trial** | `Trial` | – | seven days of Pro for a new account, without a card, run by the service; one per account |
+| **user** | `User` | account | a person with an account of the service, signed in with an email and a password, Google, or both linked |
+| **user cap** | `userCap` | cap | the number of accounts that open by themselves; the next people join the waiting list |
+| **waiting list** | `Waitlist` | – | the people who signed up and wait for an admin's approval |

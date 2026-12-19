@@ -1,0 +1,20 @@
+// The search module (record 0002): the users' data requests under their guards, and the block list of domains.
+
+/// A domain no data request may reach, nor any name under it: the global block list the admins keep (13.10).
+model BlockedDomain {
+  /// Lower case, without the final dot, such as `example.com`
+  domain    String   @id
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+
+  @@map("blocked_domains")
+}
+
+/// A test of a data request a user sent from the editor of the requests, counted against the daily limit.
+model DataRequestTest {
+  id     String   @id @db.Uuid
+  userId String   @map("user_id") @db.Uuid
+  sentAt DateTime @map("sent_at") @db.Timestamptz(3)
+
+  @@index([userId, sentAt])
+  @@map("data_request_tests")
+}

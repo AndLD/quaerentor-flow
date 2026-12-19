@@ -1,0 +1,76 @@
+import { randomBytes } from 'node:crypto'
+import { ConfigurationError } from '@quaerentor/kernel'
+import { SymmetricSecretCipher } from '../../secrets/index.js'
+import type { Identity } from '../application/sessions.js'
+import { CognitoHostedSignIn } from './cognito-hosted-sign-in.js'
+import { CognitoAccountIdentities } from './cognito-account-identities.js'
+import { CognitoOwnIdentity } from './cognito-own-identity.js'
+import { CognitoIdentityProvider } from './cognito-identity-provider.js'
+import { CognitoTokenVerifier } from './cognito-token-verifier.js'
+import { NoIdentityProvider } from './no-identity.js'
+
+export interface IdentityEnvironment {
+  readonly COGNITO_USER_POOL_ID: string
+  readonly COGNITO_CLIENT_ID: string
+  readonly COGNITO_CLIENT_SECRET: string
+  readonly COGNITO_ENDPOINT?: string | undefined
+  readonly COGNITO_DOMAIN?: string | undefined
+  readonly SITE_URL?: string | undefined
+  readonly SESSIONS_KEY: string
+}
+
+/** The values that make a sign-in together. */
+const NEEDED = ['COGNITO_USER_POOL_ID', 'COGNITO_CLIENT_ID', 'COGNITO_CLIENT_SECRET', 'SESSIONS_KEY'] as const
+
+/** The sign-in with Google is on with both of its values, and off with neither. */
+function federationProblems({ COGNITO_DOMAIN: domain, SITE_URL: site }: IdentityEnvironment): string[] {
+  if (domain !== undefined && site === undefined) return ['SITE_URL: needed with COGNITO_DOMAIN']
+  if (domain === undefined && site !== undefined) return ['COGNITO_DOMAIN: needed with SITE_URL']
+  return []
+}
+
+/** The identity of the environment: the user pool's, or one that signs no one in when nothing is set. Part of it set is a mistake. */
+export function createIdentity(environment: IdentityEnvironment): Identity {
+  const missing = NEEDED.filter((name) => environment[name] === '')
+  const federation = federationProblems(environment)
+  if (federation.length > 0) throw new ConfigurationError(federation)
+  if (missing.length === NEEDED.length) {
+    if (environment.COGNITO_DOMAIN !== undefined) {
+      throw new ConfigurationError(['COGNITO_DOMAIN: needed with the other values of the sign-in'])
+    }
+    const none = new NoIdentityProvider()
+    return {
+      provider: none,
+      accounts: none,
+      own: none,
+      verifier: none,
+      federation: null,
+      cipher: new SymmetricSecretCipher(randomBytes(32).toString('base64url'))
+    }
+  }
+  if (missing.length > 0) {
+    throw new ConfigurationError(missing.map((name) => `${name}: needed with the other values of the sign-in`))
+  }
+  const { COGNITO_ENDPOINT: endpoint, COGNITO_DOMAIN: domain, SITE_URL: siteUrl } = environment
+  const settings = {
+    userPoolId: environment.COGNITO_USER_POOL_ID,
+    clientId: environment.COGNITO_CLIENT_ID,
+    clientSecret: environment.COGNITO_CLIENT_SECRET,
+    ...(endpoint !== undefined && { endpoint })
+  }
+  const verifier = new CognitoTokenVerifier(settings)
+  return {
+    provider: new CognitoIdentityProvider(settings, verifier),
+    accounts: new CognitoAccountIdentities(settings),
+    own: new CognitoOwnIdentity(settings),
+    verifier,
+    federation:
+      domain === undefined || siteUrl === undefined
+        ? null
+        : new CognitoHostedSignIn(
+            { domain, siteUrl, clientId: settings.clientId, clientSecret: settings.clientSecret },
+            verifier
+          ),
+    cipher: new SymmetricSecretCipher(environment.SESSIONS_KEY)
+  }
+}

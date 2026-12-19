@@ -1,0 +1,167 @@
+# The service on the owner's machine, under Docker or Podman (record 0006). The guide: docs/engineering/development.md, "Running the service".
+#   docker compose -f deploy/service/compose.yaml up -d --build --wait
+# Only what both read: images by digest, named volumes, a private network, an environment file per service, memory limits and health checks.
+# The production and development environments on their VMs get their own set in phase 16, with Neon in place of the database here.
+name: quaerentor
+
+x-health: &health
+  interval: 10s
+  timeout: 5s
+  retries: 10
+  start_period: 30s
+
+x-backend: &backend
+  restart: unless-stopped
+  environment: &backend-environment
+    DATABASE_URL: postgresql://news:${POSTGRES_PASSWORD:-local-stack}@postgres:5432/news
+    REDIS_URL: redis://:${REDIS_PASSWORD:-local-stack}@redis:6379
+
+services:
+  caddy:
+    image: docker.io/library/caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${HTTP_PORT:-8080}:80'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./routes.caddy:/etc/caddy/routes.caddy:ro
+      - caddy-data:/data
+    mem_limit: 64m
+    depends_on:
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    healthcheck:
+      <<: *health
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:80/api/ready']
+
+  web:
+    build:
+      context: ../..
+      dockerfile: deploy/service/Dockerfile
+      target: web
+    image: quaerentor-web:local
+    restart: unless-stopped
+    env_file:
+      - path: ../../apps/web/.env
+        required: false
+    environment:
+      API_URL: http://api:3001/api
+    mem_limit: 384m
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      <<: *health
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+        ]
+
+  api:
+    <<: *backend
+    build:
+      context: ../..
+      dockerfile: deploy/service/Dockerfile
+      target: api
+    image: quaerentor-api:local
+    env_file:
+      - path: ../../apps/api/.env
+        required: false
+    environment:
+      <<: *backend-environment
+      DIRECT_DATABASE_URL: postgresql://news:${POSTGRES_PASSWORD:-local-stack}@postgres:5432/news
+      API_PORT: '3001'
+    mem_limit: 384m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      <<: *health
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3001/api/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+        ]
+
+  runner:
+    <<: *backend
+    build:
+      context: ../..
+      dockerfile: deploy/service/Dockerfile
+      target: runner
+    image: quaerentor-runner:local
+    env_file:
+      - path: ../../apps/runner/.env
+        required: false
+    environment:
+      <<: *backend-environment
+      RUNNER_HEALTH_PORT: '3002'
+    mem_limit: 512m
+    depends_on:
+      # The API migrates the store; the runner refuses an older schema
+      api:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      <<: *health
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3002/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+        ]
+
+  postgres:
+    image: docker.io/library/postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: news
+      POSTGRES_DB: news
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-stack}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    mem_limit: 256m
+    healthcheck:
+      <<: *health
+      test: ['CMD', 'pg_isready', '-U', 'news', '-d', 'news']
+
+  redis:
+    image: docker.io/library/redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    restart: unless-stopped
+    # An append-only file every second keeps the delayed jobs and dead letters; BullMQ requires noeviction (record 0004)
+    command:
+      - redis-server
+      - --appendonly
+      - 'yes'
+      - --appendfsync
+      - everysec
+      - --maxmemory
+      - 128mb
+      - --maxmemory-policy
+      - noeviction
+      - --requirepass
+      - ${REDIS_PASSWORD:-local-stack}
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:-local-stack}
+    volumes:
+      - redis-data:/data
+    mem_limit: 192m
+    healthcheck:
+      <<: *health
+      test: ['CMD', 'redis-cli', 'ping']
+
+volumes:
+  caddy-data:
+  postgres-data:
+  redis-data:

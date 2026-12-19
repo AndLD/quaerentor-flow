@@ -35,8 +35,8 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 
 | # | Kind | Scope | Needs | Stops for | SP | Est. usage | Model | State |
 | - | ---- | ----- | ----- | --------- | -- | ---------- | ----- | ----- |
-| 1 | tasks | `0.1.1` | — | the owner's reading of the analyses of I-35 and I-33 before their fixes | 13 | 3.3% | Sonnet 5.5, Opus 5.5 for the C3 tasks | 🟡 |
-| 2 | cut | `0.1.1` | 1 | D3: the final cut, whose merge into `main` deploys the release to the VM | 1 | 0.7% | Sonnet 5.5 | ⬜ |
+| 1 | tasks | `0.1.1` | — | the owner's reading of the analyses of I-35 and I-33 before their fixes | 13 | 3.3% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ✅ |
+| 2 | cut | `0.1.1` | 1 | D3: the final cut, whose merge into `main` deploys the release to the VM | 1 | 0.7% | Sonnet 5.5 | ✅ |
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.
 

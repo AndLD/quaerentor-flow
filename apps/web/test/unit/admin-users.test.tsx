@@ -1,0 +1,298 @@
+import type {
+  Account,
+  AdminUser,
+  AdminUserDetail,
+  AdminUserList,
+  LimitOverride,
+  OwnAccess,
+  Permission
+} from '@quaerentor/contracts'
+import { PERMISSION } from '@quaerentor/contracts'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import UsersPage from '../../src/app/[locale]/admin/users/page'
+import UserPage from '../../src/app/[locale]/admin/users/[userId]/page'
+import { json, refusal, stubApi } from './api-stub'
+import { renderIn } from './render'
+
+const mockSession = jest.fn<Promise<Account | null>, []>()
+const mockAccess = jest.fn<Promise<OwnAccess>, []>()
+const mockPost = jest.fn<Promise<unknown>, [string, unknown]>()
+const mockGet = jest.fn<Promise<unknown>, [string]>()
+
+jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
+jest.mock('../../src/lib/admin/read-access', () => ({ readOwnAccess: () => mockAccess() }))
+jest.mock('../../src/lib/api/server-client', () => ({
+  createServerApi: () =>
+    Promise.resolve({
+      GET: (path: string) => mockGet(path),
+      POST: (path: string, init: unknown) => mockPost(path, init)
+    })
+}))
+jest.mock('next/navigation', () => ({
+  usePathname: () => '/en/admin/users',
+  useRouter: () => ({ push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }),
+  redirect: (to: string) => {
+    throw new Error(`REDIRECT ${to}`)
+  },
+  notFound: () => {
+    throw new Error('NOT_FOUND')
+  }
+}))
+
+const ann = { id: 'a', email: 'admin@example.com', access: 'active', eraseAt: null } as Account
+const ID = '00000000-0000-4000-8000-000000000001'
+const OTHER = '00000000-0000-4000-8000-000000000002'
+const access = (permissions: readonly Permission[]): OwnAccess => ({
+  roles: [{ id: ID, name: 'keepers' }],
+  permissions: [...permissions],
+  secondFactor: true
+})
+const user = (id: string, email: string, rest: Partial<AdminUser> = {}): AdminUser => ({
+  id,
+  email,
+  name: null,
+  access: 'active',
+  plan: 'free',
+  admin: false,
+  createdAt: '2026-12-17T10:00:00.000Z',
+  ...rest
+})
+const NONE: LimitOverride = {
+  bots: null,
+  topicsPerBot: null,
+  runsPer24Hours: null,
+  fixedItemsPerBot: null,
+  retentionDays: null
+}
+const usage = {
+  plan: 'free',
+  botsUsed: 1,
+  runsUsed: 1,
+  runsLeft: 1,
+  limits: { bots: 1, topicsPerBot: 2, runsPer24Hours: 2, fixedItemsPerBot: 0, retentionDays: 14 }
+}
+const detail = (rest: Partial<AdminUser> = {}, override = NONE): AdminUserDetail => ({
+  user: user(OTHER, 'bob@example.com', rest),
+  bots: [{ id: ID, name: 'Energy news', state: 'active', updatedAt: '2026-12-17T10:00:00.000Z' }],
+  limits: { usage, override }
+})
+const params = (userId = OTHER): Promise<{ locale: string; userId: string }> =>
+  Promise.resolve({ locale: 'en', userId })
+
+beforeEach(() => {
+  mockSession.mockResolvedValue(ann)
+  mockPost.mockResolvedValue({
+    data: { users: [user(ID, 'ann@example.com', { name: 'Ann' })], next: null },
+    response: { status: 200 }
+  })
+  mockGet.mockResolvedValue({ data: detail(), response: { status: 200 } })
+})
+
+const press = (name: string | RegExp): void => {
+  fireEvent.click(screen.getByRole('button', { name }))
+}
+
+describe('the users page', () => {
+  it('does not exist without users.view, and lists the users with a link to each', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.RolesManage]))
+    await expect(UsersPage({ params: Promise.resolve({ locale: 'en' }) })).rejects.toThrow('NOT_FOUND')
+
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    renderIn('en', await UsersPage({ params: Promise.resolve({ locale: 'en' }) }))
+    expect(screen.getByRole('rowheader', { name: 'ann@example.com' })).toBeInTheDocument()
+    expect(screen.getByRole('table', { name: 'Users' })).toBeInTheDocument()
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+      'Email',
+      'Name',
+      'Access',
+      'Plan',
+      'Signed up',
+      'Admin',
+      'Actions'
+    ])
+    expect(screen.getByText('Ann')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open ann@example.com' })).toHaveAttribute('href', `/en/admin/users/${ID}`)
+    expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
+  })
+
+  it('searches, and shows the next page after the first when asked', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    const cursor = { createdAt: '2026-12-17T10:00:00.000Z', id: ID }
+    const answers: AdminUserList[] = [
+      { users: [user(ID, 'ann@example.com', { admin: true })], next: cursor },
+      { users: [user(OTHER, 'ann2@example.com', { access: 'blocked' })], next: null },
+      { users: [], next: null }
+    ]
+    const asked = stubApi({
+      'POST /api/admin/users/search': () => json(answers.shift())
+    })
+    mockPost.mockResolvedValue({ data: { users: [], next: null }, response: { status: 200 } })
+    renderIn('en', await UsersPage({ params: Promise.resolve({ locale: 'en' }) }))
+    expect(screen.getByText('No user matches the search.')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Email, name or id'), { target: { value: 'ann' } })
+    press('Search')
+    await screen.findByRole('rowheader', { name: 'ann@example.com' })
+    expect(asked[0]).toMatchObject({ method: 'POST', body: { search: 'ann' } })
+    expect(screen.getByRole('cell', { name: 'Yes' })).toBeInTheDocument()
+
+    // The next page is of the search that was made, not of what has been typed since
+    fireEvent.change(screen.getByLabelText('Email, name or id'), { target: { value: 'other' } })
+    press('Show more')
+    await screen.findByRole('rowheader', { name: 'ann2@example.com' })
+    expect(asked[1]).toMatchObject({ body: { search: 'ann', after: cursor } })
+    expect(screen.getByText('Blocked')).toBeInTheDocument()
+    expect(screen.getAllByRole('rowheader')).toHaveLength(2)
+    expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
+
+    press('Search')
+    await screen.findByText('No user matches the search.')
+  })
+})
+
+describe("a user's page", () => {
+  it('is not found for a user who is not there, or for an admin without users.view', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    mockGet.mockResolvedValue({ response: { status: 404 } })
+    await expect(UserPage({ params: params() })).rejects.toThrow('NOT_FOUND')
+
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersManage]))
+    await expect(UserPage({ params: params() })).rejects.toThrow('NOT_FOUND')
+  })
+
+  it("shows the user's bots and usage, and a viewer has neither the block nor the limits", async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    renderIn('en', await UserPage({ params: params() }))
+
+    expect(screen.getByRole('heading', { name: 'bob@example.com' })).toBeInTheDocument()
+    expect(screen.getByText('Energy news')).toBeInTheDocument()
+    expect(screen.getByText('Bots: 1 of 1')).toBeInTheDocument()
+    expect(screen.getByText('Runs in the last 24 hours: 1 of 2')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Block' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save the limits' })).not.toBeInTheDocument()
+  })
+
+  it('blocks after a confirmation, shows the block with its paused bot, and unblocks', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.UsersManage]))
+    const base = detail({ access: 'blocked' })
+    const blocked = {
+      ...base,
+      bots: base.bots.map((bot) => ({ ...bot, state: 'paused' as const, pauseReason: 'blocked' as const }))
+    }
+    const asked = stubApi({
+      [`PUT /api/admin/users/${OTHER}/block`]: () => json(blocked),
+      [`DELETE /api/admin/users/${OTHER}/block`]: () => json(detail())
+    })
+    renderIn('en', await UserPage({ params: params() }))
+
+    press('Block')
+    press('Cancel')
+    expect(asked).toEqual([])
+    press('Block')
+    press('Block bob@example.com now')
+    await screen.findByText('This user is blocked.')
+    expect(screen.getByText(/paused by the block/)).toBeInTheDocument()
+    expect(asked).toEqual([{ method: 'PUT', path: `/api/admin/users/${OTHER}/block`, body: undefined }])
+
+    press('Unblock')
+    await waitFor(() => {
+      expect(screen.queryByText('This user is blocked.')).not.toBeInTheDocument()
+    })
+    expect(asked[1]).toMatchObject({ method: 'DELETE' })
+  })
+
+  it('has no block for an admin or a user on the waiting list, and tells why', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.UsersManage]))
+    mockGet.mockResolvedValue({ data: detail({ admin: true }), response: { status: 200 } })
+    const first = renderIn('en', await UserPage({ params: params() }))
+    expect(screen.getByText(/holds a role of the admin area, so they are not blocked/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Block' })).not.toBeInTheDocument()
+    first.unmount()
+
+    mockGet.mockResolvedValue({ data: detail({ access: 'waiting' }), response: { status: 200 } })
+    renderIn('en', await UserPage({ params: params() }))
+    expect(screen.getByText(/waits on the waiting list/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Block' })).not.toBeInTheDocument()
+  })
+
+  it("tells a refusal of the block in the page's language", async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.UsersManage]))
+    stubApi({ [`PUT /api/admin/users/${OTHER}/block`]: () => refusal('user_is_admin', 409) })
+    renderIn('en', await UserPage({ params: params() }))
+
+    press('Block')
+    press('Block bob@example.com now')
+    expect(await screen.findByRole('alert')).toHaveTextContent('holds a role of the admin area')
+  })
+
+  it('raises limits: a field left empty is none, a number is sent, and a word is refused before anything is sent', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.UsersLimits]))
+    mockGet.mockResolvedValue({ data: detail({}, { ...NONE, topicsPerBot: 6 }), response: { status: 200 } })
+    const raised = {
+      usage: { ...usage, limits: { ...usage.limits, bots: 5, topicsPerBot: 6 } },
+      override: { ...NONE, bots: 5, topicsPerBot: 6 }
+    }
+    const asked = stubApi({ [`PUT /api/admin/users/${OTHER}/limits`]: () => json(raised) })
+    renderIn('en', await UserPage({ params: params() }))
+    expect(screen.getByLabelText('Topics in a bot')).toHaveValue('6')
+    expect(screen.getAllByText('The limit now: 2')).toHaveLength(2)
+
+    fireEvent.change(screen.getByLabelText('Number of bots'), { target: { value: 'many' } })
+    press('Save the limits')
+    expect(await screen.findByText(/Enter a whole number from 0 to 1,000,000/)).toBeInTheDocument()
+    expect(asked).toEqual([])
+
+    fireEvent.change(screen.getByLabelText('Number of bots'), { target: { value: ' 5 ' } })
+    press('Save the limits')
+    await screen.findByText('The limits are saved.')
+    expect(asked[0]).toMatchObject({ method: 'PUT', body: { ...NONE, bots: 5, topicsPerBot: 6 } })
+    expect(screen.getByText('The limit now: 5')).toBeInTheDocument()
+  })
+})
+
+describe('the edges of the pages of the users', () => {
+  it('lists a user with no email by their id, tells a failed search and a failed next page', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    mockPost.mockResolvedValue({
+      data: {
+        users: [user(ID, null as unknown as string, { email: null })],
+        next: { createdAt: '2026-12-17T10:00:00.000Z', id: ID }
+      },
+      response: { status: 200 }
+    })
+    stubApi({})
+    renderIn('en', await UsersPage({ params: Promise.resolve({ locale: 'en' }) }))
+    expect(screen.getByRole('rowheader', { name: 'No email yet' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: `Open ${ID}` })).toBeInTheDocument()
+
+    press('Show more')
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    press('Search')
+    await waitFor(() => {
+      expect(screen.getAllByRole('alert')).toHaveLength(2)
+    })
+  })
+
+  it('shows a user with no name, no bot and no email, and tells a failed unblock', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.UsersManage]))
+    const blocked = detail({ access: 'blocked', email: null })
+    mockGet.mockResolvedValue({ data: { ...blocked, bots: [] }, response: { status: 200 } })
+    stubApi({ [`DELETE /api/admin/users/${OTHER}/block`]: () => refusal('not_found', 404) })
+    renderIn('en', await UserPage({ params: params() }))
+
+    expect(screen.getByRole('heading', { name: OTHER })).toBeInTheDocument()
+    expect(screen.getByText('No bots.')).toBeInTheDocument()
+    press('Unblock')
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+  })
+
+  it('tells a failed save of the limits, and a user whose page has the limits of a plan only', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.UsersLimits]))
+    stubApi({ [`PUT /api/admin/users/${OTHER}/limits`]: () => refusal('not_found', 404) })
+    renderIn('uk', await UserPage({ params: params() }))
+
+    press('Зберегти ліміти')
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.queryByText('Ліміти збережено.')).not.toBeInTheDocument()
+  })
+})

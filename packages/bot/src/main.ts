@@ -54,6 +54,7 @@ import {
   FALLBACK_REQUEST_TIMEOUT_MS,
   LanguageModelWithFallback
 } from './infrastructure/gemini/language-model-with-fallback'
+import { withoutIgnoredOptions } from './infrastructure/mongodb/connection-string'
 import { MongoCandidateRepository } from './infrastructure/mongodb/mongo-candidate-repository'
 import { MongoFeedStateRepository } from './infrastructure/mongodb/mongo-feed-state-repository'
 import { MongoOutletRepository } from './infrastructure/mongodb/mongo-outlet-repository'
@@ -100,10 +101,12 @@ const PACKAGE_ROOT = resolve(__dirname, '..')
 /**
  * Reads the configuration and the files the owner edits, connects the store and starts the process; throws a `ConfigError` when the
  * environment is invalid, an `OwnerFileError` when a file is, and the error of the MongoDB driver when the store cannot be reached or prepared.
+ * `beforeStarted` gets the application just before `started` is logged, so what a caller waits for with that line is already in place (I-47).
  */
 export async function startApplication(
   environment: Readonly<Record<string, string | undefined>>,
-  destination?: DestinationStream
+  destination?: DestinationStream,
+  beforeStarted?: (application: Application) => void
 ): Promise<Application> {
   const config = loadConfig(environment)
   const ownerFiles = loadOwnerFiles(config.files, readTextFrom(PACKAGE_ROOT))
@@ -116,7 +119,7 @@ export async function startApplication(
   ])
   const logger = createLogger(config.logLevel, destination, clean)
 
-  const client = await MongoClient.connect(config.mongodb.uri)
+  const client = await MongoClient.connect(withoutIgnoredOptions(config.mongodb.uri))
   const db = client.db()
   const items = new MongoNewsItemRepository(db)
   const runs = new MongoSearchRunRepository(db, clean)
@@ -406,6 +409,11 @@ export async function startApplication(
     await client.close()
     logger.info('stopped')
   }
+  const application: Application = {
+    logger,
+    stop: (): Promise<void> => (stopped ??= stop())
+  }
+  beforeStarted?.(application)
   logger.info(
     {
       channels: config.telegram.channels.length,
@@ -416,10 +424,7 @@ export async function startApplication(
     },
     'started'
   )
-  return {
-    logger,
-    stop: (): Promise<void> => (stopped ??= stop())
-  }
+  return application
 }
 
 /** A source of the sources file with the search of its kind. */
@@ -471,14 +476,19 @@ function sourceOf(
 
 /** Starts the process and stops it on SIGTERM or SIGINT; an invalid configuration is logged and ends the process with exit code 1. */
 export async function run(host: HostProcess, destination?: DestinationStream): Promise<Application | undefined> {
-  let application: Application
   try {
-    application = await startApplication(host.env, destination)
+    return await startApplication(host.env, destination, (application) => {
+      stopOnSignals(host, application)
+    })
   } catch (error) {
     createLogger(LogLevel.Info, destination).fatal({ err: error }, 'the process could not start')
     host.exitCode = 1
     return undefined
   }
+}
+
+// Set before `started` is logged: a signal that follows that line gets a clean stop, not the default end of the process (I-47)
+function stopOnSignals(host: HostProcess, application: Application): void {
   for (const signal of STOP_SIGNALS) {
     host.once(signal, () => {
       application.logger.info({ signal }, 'stop signal received')
@@ -487,7 +497,6 @@ export async function run(host: HostProcess, destination?: DestinationStream): P
       })
     })
   }
-  return application
 }
 
 if (require.main === module) {

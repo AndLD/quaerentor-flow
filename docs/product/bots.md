@@ -1,0 +1,93 @@
+[← Product specification](./README.md)
+
+# A user's bot
+
+What a **bot** is, what its user configures, and how its runs go. How a run searches is in [search](./search.md), how its post is
+written and published in [publishing](./publishing.md); both describe the work of one bot.
+
+## What a bot gathers
+
+- A bot gathers whatever its criteria describe: news, the prices of products, tickets of concerts or transport, or anything else, in any
+  region. Nothing in a run assumes news: the words of a run are general (an **item**, not a news item), the prompts of the language model are
+  made from the bot's **description**, and how fresh an item must be and what counts as a repeat are set per bot.
+- A bot's sources are the search, the feeds of the [library of sources](./source-library.md) and the user's own [data requests](./data-requests.md).
+  Scrapers of given platforms are in the [backlog](./backlog.md).
+- The user answers for the terms of the sites a bot gathers from ([terms of use](./website.md#the-legal-pages)).
+
+## The configuration
+
+A bot belongs to one user, and its user may create several, within the [plan](./plans-and-limits.md#the-plans). Two parts make a bot:
+
+- **What it gathers**, which belongs to the bot: its description; its **topics**, each with its **queries** and the words that include an item;
+  the **excluding groups**; its **fixed items**; its **sources** (its own set, and its preferences of outlets: blocked, preferred); its
+  [language](#language); its **schedule** and its time zone; its time window and how it judges a repeat; and its **retention period**.
+- **Where it publishes:** one or more **destinations**. A destination is a channel of a social network (Telegram now; Instagram, Facebook,
+  X and others later), and each destination has its own **template**, which lays out the same items in its own way.
+
+Everything the owner's files held in the first version is part of a bot: the topics and their queries, the words that include and exclude,
+the template, the schedule, the retention period, the channels and the sources.
+
+- The counts of topics and of fixed items are per bot, and come from the plan; a topic has at most **5 queries**.
+- Every save of the configuration makes a new version of it. A run uses the configuration as it was when the run started, whatever is saved
+  during it.
+- A bot can be **duplicated**: the copy has the same configuration and no destination's token, runs or posts.
+- The history of a bot's settings with a restore, and presets of bots, are in the [backlog](./backlog.md).
+
+## A destination and its token
+
+- On Telegram a bot publishes through the user's own Telegram bot: the user creates it, adds it to their channel with the right to post and
+  delete, and enters its **token** in the cabinet. The token is checked when it is saved (it calls Telegram), kept encrypted, and shown
+  afterwards only by a masked hint.
+- When the token stops working, or the Telegram bot loses its rights in a channel, the user is told ([notifications](./notifications.md#for-a-user)).
+- The template of a destination is edited in the cabinet with a preview; its layout and formatting are those of [publishing](./publishing.md#writing-the-post).
+
+## Sharing a bot
+
+A bot belongs to one user, its **owner**, who may give other users access to it. Such a user is a **guest** of the bot.
+
+| What | Viewer | Editor | Owner |
+| ---- | ------ | ------ | ----- |
+| See the settings, the runs, the posts and their statistics | yes | yes | yes |
+| Copy the bot to their own account, without its tokens and keys | yes | yes | yes |
+| Change the description, the criteria, the sources, the templates, the schedule and the language | – | yes | yes |
+| Run it now, ask for a preview, pause and resume it | – | yes | yes |
+| Take a post down, or send it again | – | yes | yes |
+| Add, remove and switch channels; set tokens and keys | – | – | yes |
+| Share the bot, and delete it | – | – | yes |
+
+- The owner invites a person by email. The person accepts the **invitation** in the cabinet, after signing up if they have no account; the owner is
+  never told whether an email has an account. The owner may change or end an access at any time, and a guest may leave.
+- An editor changes what is posted, not where. Every run counts against the owner's plan and uses the owner's keys, whoever starts it.
+- A key in a [data request](./data-requests.md#defining-a-request) is sent only to the address it was given for. When that address changes, the
+  owner gives the key again.
+- Each save keeps who made it. When two people edit at once, the second save is refused and nothing is lost: its author sees who saved, and what.
+- How many people a bot may be shared with comes from the owner's [plan](./plans-and-limits.md#the-plans). A bot shared with a user does not count in
+  that user's own bots.
+
+## Language
+
+- A bot writes its post in **Ukrainian or English**. A new bot takes its user's language, and the user may switch it.
+- The language is a setting of its own, with a pack per language: the prompt, the language check and the formats of dates and numbers. More
+  languages are in the [backlog](./backlog.md).
+- The texts that the user writes into posts (the template's lines and the names and notes of the topics) are not translated: the forms say so, and
+  caution under a field whose letters look to be of another language, without stopping a save. When the language changes, the texts of the
+  template that are still the service's own are put into the new one after a question; those the user wrote stay.
+
+## The runs
+
+- A bot runs on its **schedule**, in its own time zone, with at least **2 hours** between two scheduled runs. Its user may also start a run now,
+  or ask for a **preview**: a post written and shown in the cabinet but not published.
+- The scheduled runs, the manual runs and the previews are counted together against the plan's runs, over a rolling 24 hours
+  ([limits](./plans-and-limits.md#how-the-limits-are-counted)). A run that the limit refuses does not start, and its user is told.
+- A bot runs one run at a time. A run moves through its stages (the search, the writing, the publishing), and a stage that fails for a passing
+  reason is tried again later; a post is never published twice to the same destination.
+- The user sees each run with its breakdown, and each post with its state; they can take a post down and send again one that reached no
+  destination, as the admins can ([administration](./administration.md#what-the-admins-do-with-runs-and-posts)).
+- A bot whose scheduled runs keep failing is paused by the service, and its user is told; the user resumes it. A bot paused by the block of its user (the admin area) stays paused after the unblock, for the user to resume.
+- A user pauses and resumes a bot. An admin may pause, resume or run any bot. A bot over the limits of a smaller plan is paused as the
+  user chose ([changing plans](./plans-and-limits.md#a-smaller-plan)).
+
+## The owner's bot
+
+The bot of the first version, with its topics, queries, excluding groups and template, is the owner's bot in the service: the
+[search criteria](./search.md#search-criteria) and the [first post](./publishing.md#writing-the-post) of those files are its configuration.

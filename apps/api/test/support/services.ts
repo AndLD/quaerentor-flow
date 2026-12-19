@@ -1,0 +1,23 @@
+import { systemClock } from '@quaerentor/kernel'
+import { createFileStorage, createIdentity } from '@quaerentor/modules/accounts'
+import { createDatabase } from '@quaerentor/modules/database'
+import { InMemoryJobQueue } from '@quaerentor/modules/queue'
+import { NO_FILES } from '../../../../packages/modules/test/support/accounts/no-files.js'
+import { NO_IDENTITY } from '../../../../packages/modules/test/support/accounts/no-identity.js'
+import type { ApiServices } from '../../src/services.js'
+
+/** The services of an API under test: a store that is never reached unless a test gives its own, and no user. */
+export const testServices = (overrides: Partial<ApiServices> = {}): ApiServices => ({
+  isReady: () => Promise.resolve(true),
+  database: createDatabase('postgresql://nobody@localhost:9/none'),
+  identity: createIdentity(NO_IDENTITY),
+  files: createFileStorage(NO_FILES),
+  clock: systemClock,
+  log: { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined },
+  encrypter: null,
+  telegramApiUrl: 'http://localhost:9',
+  keyCheck: { verdictOf: () => Promise.resolve('valid') },
+  queue: new InMemoryJobQueue(),
+  runSettings: { pauseAfterFailures: 3 },
+  ...overrides
+})

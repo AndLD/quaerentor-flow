@@ -1,0 +1,56 @@
+import type { RunStage, RunState, RunTrigger, SkipReason } from '@quaerentor/kernel'
+import type { StageRecord } from '../domain/run-flow.js'
+import type { TimeWindow } from '../domain/time-window.js'
+import type { CandidateRecord, JudgedCandidate, JudgedCandidateRecord, KeptHost } from './candidate-record.js'
+import type { RunFailure, StoredRun } from './stored-run.js'
+
+export interface StartRequest {
+  readonly runId: string
+  readonly botId: string
+  readonly trigger: RunTrigger
+  readonly at: Date
+  /** The most runs the bot's user may have in the rolling 24 hours, read once the user's row is locked. */
+  readonly limitOf: (userId: string) => Promise<number>
+  /** The run's window, from the end of the last finished run's window and the bot's look-back limit. */
+  readonly windowOf: (lastEnd: Date | null, lookBackHours: number) => TimeWindow
+}
+
+/** A run started, or why not: a skipped run is recorded with its reason, a paused or missing bot records nothing. */
+export type StartOutcome = { readonly run: StoredRun } | { readonly refused: RunFailure; readonly run?: StoredRun }
+
+export interface RunRepository {
+  /**
+   * Starts a run in one transaction that locks the user's row and then the bot's (record 0002, rule 1): the bot is active, no run of it is
+   * unfinished, its user's runs of the 24 hours are under the limit; the run takes the bot's current version and its time window.
+   */
+  start(request: StartRequest): Promise<StartOutcome>
+  find(runId: string): Promise<StoredRun | null>
+  /** A bot's newest runs, newest first. */
+  list(botId: string, limit: number): Promise<StoredRun[]>
+  /** Moves a run from one of `from` to `to` and sets a stage's record; nothing when another worker moved it first (record 0002, rule 2). */
+  move(
+    runId: string,
+    change: {
+      readonly from: readonly RunState[]
+      readonly to: RunState
+      readonly stage: RunStage
+      readonly record: StageRecord
+      readonly at: Date
+      /** The tries the stage must still have, so that of two workers that begin it at once only one does. */
+      readonly attempts?: number
+      /** Why a run that never began its work ends skipped (a queued run of a blocked user's bot). */
+      readonly skipReason?: SkipReason
+    }
+  ): Promise<StoredRun | null>
+  /** Whether the user is blocked: none of their runs goes on. */
+  isBlocked(userId: string): Promise<boolean>
+  /** The states of a bot's newest scheduled runs that started, newest first. */
+  newestScheduledStates(botId: string, count: number): Promise<RunState[]>
+  /** Replaces a run's candidates, in their order: a stage tried again records them once. */
+  replaceCandidates(runId: string, candidates: readonly CandidateRecord[]): Promise<void>
+  candidatesOf(runId: string): Promise<JudgedCandidateRecord[]>
+  /** Sets what became of a run's candidates, by their places. */
+  judgeCandidates(runId: string, judged: readonly JudgedCandidate[]): Promise<void>
+  /** The hosts whose items the selection kept in the recorded runs of a bot. */
+  keptHosts(botId: string): Promise<KeptHost[]>
+}

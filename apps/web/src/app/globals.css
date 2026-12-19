@@ -1,0 +1,126 @@
+@import 'tailwindcss';
+/* Inter with its optical-size axis: Cyrillic and Latin, the display cut for headings. Sora, the other choice of the brand, has no Cyrillic. */
+@import '@fontsource-variable/inter/opsz.css';
+
+/* The dark theme follows the visitor's system setting */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+/* The brand's colours (docs/product/archived/design/quaerentor_flow.txt) as the tokens of shadcn/ui, light and dark */
+:root {
+  color-scheme: light dark;
+  --radius: 0.625rem;
+
+  --brand-ocean: #0052d4;
+  --brand-cyan: #00d2ff;
+  --brand-violet: #7928ca;
+  --brand-aqua: #38bdf8;
+  --brand-coral: #ff6b4a;
+
+  --success: #10b981;
+  --warning: #f59e0b;
+  --destructive: #ef4444;
+
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --primary: #0284c7;
+  --primary-hover: #0369a1;
+  --primary-foreground: #ffffff;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --accent: #e2e8f0;
+  --accent-foreground: #0f172a;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #0284c7;
+  --highlight: #0052d4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0d1321;
+    --foreground: #f8fafc;
+    --card: #162033;
+    --card-foreground: #f8fafc;
+    --muted: #162033;
+    --muted-foreground: #94a3b8;
+    --accent: #24324d;
+    --accent-foreground: #f8fafc;
+    --border: #24324d;
+    --input: #24324d;
+    --ring: #00d2ff;
+    --highlight: #00d2ff;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-highlight: var(--highlight);
+  --color-accent-coral: var(--brand-coral);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    /* The words of the site are not selected by a press that slips (I-89); what a person may copy turns it on again below */
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* What can be copied: fields, errors, the values of lists, and whatever carries the mark of the shared components */
+  input,
+  textarea,
+  dd,
+  [role='alert'],
+  [data-selectable] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  /* A button keeps its words out of a selection also where its surroundings are selectable */
+  button,
+  label {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* The headings take Inter's display cut through its optical size (the font-optical-sizing of the browser) */
+  h1,
+  h2,
+  h3 {
+    @apply font-semibold tracking-tight;
+  }
+}
+
+/* The gradient of the brand, for the logo's name and the key headings */
+@utility text-brand {
+  background-image: linear-gradient(
+    135deg,
+    var(--brand-violet) 0%,
+    var(--brand-ocean) 40%,
+    var(--brand-cyan) 80%,
+    var(--brand-aqua) 100%
+  );
+  background-clip: text;
+  color: transparent;
+}

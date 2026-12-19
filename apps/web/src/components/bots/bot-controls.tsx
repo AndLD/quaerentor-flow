@@ -1,0 +1,92 @@
+'use client'
+
+import { BOT_STATE, type BotState } from '@quaerentor/contracts'
+import { useTranslations } from 'next-intl'
+import { type JSX, useState } from 'react'
+import { z } from 'zod'
+import { FormFailure } from '@/components/account/form-failure'
+import { FormStatus } from '@/components/account/form-status'
+import { SettingsCard } from '@/components/settings/settings-card'
+import { Button } from '@/components/ui/button'
+import { useRouter } from '@/i18n/navigation'
+import { createApiClient } from '@/lib/api/client'
+import { useApiForm } from '@/lib/forms/use-api-form'
+import { PendingLabel } from '@/components/account/pending-label'
+
+const NOTHING = z.object({})
+
+/** Pausing and resuming a bot, running it now, and previewing its post. */
+export function BotControls({ botId, state }: { botId: string; state: BotState }): JSX.Element {
+  const t = useTranslations('Bots.control')
+  const router = useRouter()
+  const [api] = useState(() => createApiClient())
+  const [started, setStarted] = useState(false)
+  const params = { params: { path: { botId } } }
+  const paused = state === BOT_STATE.Paused
+
+  const toggle = useApiForm({
+    schema: NOTHING,
+    send: () => (paused ? api.POST('/bots/{botId}/resume', params) : api.POST('/bots/{botId}/pause', params)),
+    onSuccess: () => {
+      router.refresh()
+    }
+  })
+  const preview = useApiForm({
+    schema: NOTHING,
+    send: () => api.POST('/bots/{botId}/runs/preview', params),
+    onSuccess: (_body, { id }) => {
+      router.push(`/app/bots/${botId}/runs/${id}`)
+    }
+  })
+  const run = useApiForm({
+    schema: NOTHING,
+    send: () => api.POST('/bots/{botId}/runs', params),
+    onSuccess: () => {
+      setStarted(true)
+      router.refresh()
+    }
+  })
+
+  return (
+    <SettingsCard title={t('title')}>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          disabled={toggle.pending}
+          onClick={() => {
+            setStarted(false)
+            void toggle.run({})
+          }}
+        >
+          <PendingLabel
+            pending={toggle.pending}
+            label={paused ? t('resume') : t('pause')}
+            pendingLabel={t('working')}
+          />
+        </Button>
+        <Button
+          disabled={run.pending || paused}
+          onClick={() => {
+            setStarted(false)
+            void run.run({})
+          }}
+        >
+          <PendingLabel pending={run.pending} label={t('run')} pendingLabel={t('working')} />
+        </Button>
+        <Button
+          variant="outline"
+          disabled={preview.pending || paused}
+          onClick={() => {
+            setStarted(false)
+            void preview.run({})
+          }}
+        >
+          <PendingLabel pending={preview.pending} label={t('preview')} pendingLabel={t('working')} />
+        </Button>
+      </div>
+      <p className="text-sm text-muted-foreground">{t('previewHint')}</p>
+      <FormStatus text={started ? t('started') : null} />
+      <FormFailure failure={toggle.failure ?? run.failure ?? preview.failure} />
+    </SettingsCard>
+  )
+}

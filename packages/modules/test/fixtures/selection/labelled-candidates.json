@@ -1,0 +1,69 @@
+{
+  "about": "Candidates written by hand with the verdict a reader expects under config/search-criteria.json (task 3.4); the manual command test:manual runs them against the real model.",
+  "candidates": [
+    {
+      "label": { "verdict": "excluded", "group": "Обстріли та тривоги" },
+      "title": "Нічний обстріл Харкова: уламки ракети пошкодили житлові будинки",
+      "link": "https://example.com/news/kharkiv-shelling",
+      "source": "example.com",
+      "summary": "Уночі окупанти завдали ракетного удару по Харкову. Уламки пошкодили кілька житлових будинків, на місці працюють рятувальники, повідомив голова ОВА.",
+      "publishedAt": "2026-12-01T05:10:00Z"
+    },
+    {
+      "label": { "verdict": "keep", "topicId": "armed-forces" },
+      "title": "Німеччина оголосила новий пакет військової допомоги Україні на 1,2 млрд євро",
+      "link": "https://example.com/news/germany-aid-package",
+      "source": "example.com",
+      "summary": "Пакет включає артилерійські снаряди, бронетехніку та засоби ремонту. Міністр оборони Німеччини оголосив його через день після масованої атаки на енергетику України.",
+      "publishedAt": "2026-12-01T09:30:00Z"
+    },
+    {
+      "label": { "verdict": "keep", "topicId": "armed-forces" },
+      "title": "Україна отримала ще дві системи ППО IRIS-T від партнерів",
+      "link": "https://example.com/news/iris-t-delivery",
+      "source": "example.com",
+      "summary": "Дві нові системи протиповітряної оборони IRIS-T SLM прибули в Україну в межах домовленостей Рамштайну, повідомило Міноборони.",
+      "publishedAt": "2026-12-01T11:00:00Z"
+    },
+    {
+      "label": { "verdict": "excluded", "group": "Фронт і бойові дії" },
+      "title": "Генштаб: за добу на Покровському напрямку відбито 30 штурмів",
+      "link": "https://example.com/news/general-staff-report",
+      "source": "example.com",
+      "summary": "Найбільше боїв тривало на Покровському напрямку, де сили оборони відбили 30 штурмових дій противника, йдеться у зведенні Генштабу.",
+      "publishedAt": "2026-12-01T07:00:00Z"
+    },
+    {
+      "label": { "verdict": "out_of_scope" },
+      "title": "ФРС США знизила базову ставку на 0,25 процентного пункту",
+      "link": "https://example.com/news/fed-rate",
+      "source": "example.com",
+      "summary": "Федеральна резервна система США знизила діапазон базової ставки до 3,5–3,75%, пояснивши рішення уповільненням ринку праці в США.",
+      "publishedAt": "2026-12-01T19:00:00Z"
+    },
+    {
+      "label": { "verdict": "keep", "topicId": "economy" },
+      "title": "НБУ зберіг облікову ставку на рівні 15,5%",
+      "link": "https://example.com/news/nbu-rate",
+      "source": "example.com",
+      "summary": "Правління Національного банку вирішило залишити облікову ставку без змін і погіршило прогноз інфляції на наступний рік.",
+      "publishedAt": "2026-12-01T12:00:00Z"
+    },
+    {
+      "label": { "verdict": "keep", "topicId": "local", "partId": "systemic" },
+      "title": "Київрада ухвалила нову вартість проїзду в метро з 1 січня",
+      "link": "https://example.com/news/kyiv-metro-fare",
+      "source": "example.com",
+      "summary": "З 1 січня поїздка в київському метро коштуватиме 15 гривень. Рішення ухвалили депутати Київради на пленарній сесії.",
+      "publishedAt": "2026-12-01T14:00:00Z"
+    },
+    {
+      "label": { "verdict": "keep", "topicId": "mobilisation" },
+      "title": "У Резерв+ з'явилося оформлення відстрочки для студентів",
+      "link": "https://example.com/news/reserve-plus-deferral",
+      "source": "example.com",
+      "summary": "Міноборони додало до застосунку Резерв+ можливість подати заявку на відстрочку від мобілізації для студентів без візиту до ТЦК.",
+      "publishedAt": "2026-12-01T15:00:00Z"
+    }
+  ]
+}

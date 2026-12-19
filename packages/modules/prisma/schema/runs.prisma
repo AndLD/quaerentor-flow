@@ -1,0 +1,61 @@
+// The runs module (record 0002): the runs and their state machine. A run is moved only by a conditional update of its state.
+model Run {
+  id            String         @id @db.Uuid
+  botId         String         @map("bot_id") @db.Uuid
+  bot           Bot            @relation(fields: [botId], references: [id], onDelete: Restrict)
+  /// The bot's user, whose runs of the rolling 24 hours the limit counts
+  userId        String         @map("user_id") @db.Uuid
+  user          User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  /// The version of the bot's configuration the run took at its start (record 0002, rule 4)
+  botVersion    Int            @map("bot_version")
+  /// scheduled, manual or preview
+  trigger       String
+  /// queued, searching, writing, publishing, published, previewed, rejected, not_delivered, failed, cleared or skipped
+  state         String
+  /// Why a skipped run did not start: limit, running or paused
+  skipReason    String?        @map("skip_reason")
+  windowFrom    DateTime?      @map("window_from") @db.Timestamptz(3)
+  windowTo      DateTime?      @map("window_to") @db.Timestamptz(3)
+  /// The runner group the run started in: its stages' jobs go to that group's queues, whatever the bot's group becomes later
+  runnerGroup   String         @default("default") @map("runner_group")
+  /// Each stage's state, tries, error and times
+  stages        Json
+  createdAt     DateTime       @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime       @map("updated_at") @db.Timestamptz(3)
+  runCandidates RunCandidate[]
+
+  @@index([userId, createdAt])
+  @@index([botId, createdAt])
+  @@map("runs")
+}
+
+/// What a run's search found, and what became of each (0.1.0's records of the candidates, issue I-11).
+model RunCandidate {
+  runId       String   @map("run_id") @db.Uuid
+  run         Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+  /// The candidate's place in the order of the search: the queries in the order of the criteria, each source's answer in the order of the sources
+  position    Int
+  /// The topic (and its part) whose query found it
+  topicId     String   @map("topic_id")
+  partId      String?  @map("part_id")
+  query       String
+  title       String
+  link        String
+  source      String
+  summary     String
+  publishedAt DateTime @map("published_at") @db.Timestamptz(3)
+  /// The ids of the sources that found its link
+  foundBy     String[] @map("found_by")
+  /// What became of it: found by the search until the writing stage judges it (the runs module's `CANDIDATE_FATE`)
+  fate        String
+  /// The topic (and its part) the model put a kept candidate in; none for one it did not keep
+  keptTopicId String?  @map("kept_topic_id")
+  keptPartId  String?  @map("kept_part_id")
+  /// The model's importance of a kept candidate; null in a run recorded before it was kept.
+  importance  Int?
+  /// The excluding group that dropped an excluded candidate; null in a run recorded before it was kept.
+  excludedGroup String? @map("excluded_group")
+
+  @@id([runId, position])
+  @@map("run_candidates")
+}

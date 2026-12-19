@@ -19,8 +19,8 @@ below links to its row instead of copying it.
 
 | Role | Value |
 | ---- | ----- |
-| Project name | `news-bot` (news-bot) |
-| Repository | `AndLD/news-bot` on GitHub |
+| Project name | `quaerentor-flow` (Quaerentor Flow) |
+| Repository | `AndLD/quaerentor-flow` on GitHub |
 
 ## 2. Quality gates
 
@@ -78,7 +78,7 @@ Branch types:
 
 | Role | Value |
 | ---- | ----- |
-| Runtime | Node.js 22 LTS |
+| Runtime | Node.js 24 LTS (24.7 or later) for the service's workspaces (record 0008); Node.js 22 LTS for `packages/bot` until it leaves CI |
 
 ## 8. Commands
 
@@ -108,7 +108,7 @@ STACK='\bjest\b|\bnpm\b|\btypescript\b|\beslint\b|\bprettier\b|istanbul|node_mod
 Product terms, which must not appear in CORE sections (the CORE scan skips the generic words below):
 
 ```bash
-PRODUCT='\bnews-bot\b'
+PRODUCT='\bnews-bot\b|[Qq]uaerentor'
 ```
 
 Generic words of the product list, judged in context and not scanned in CORE text:
@@ -121,7 +121,7 @@ Project values, which must not appear in CORE text except on the **Role binding*
 `npm run docs:check` reads this list from the profile file; the CORE files are listed in the [harness bindings](./quality-reviews/harness/bindings.md)):
 
 ```bash
-PROJECT_VALUES='`main`|`develop`|AndLD/news-bot'
+PROJECT_VALUES='`main`|`develop`|AndLD/quaerentor-flow'
 ```
 
 A hit of the CORE scan in the vendored framework core that the project reported upstream and waits for the fix of is recorded in `terms.exceptions` of the profile file (the file, the word, the link to the report and the framework version it holds for); `npm run docs:check` accepts it while the lock is at that version and fails on the exception after a sync to another one.

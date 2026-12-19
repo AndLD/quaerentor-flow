@@ -1,0 +1,99 @@
+// The accounts module (record 0002): the users, their sessions and their keys. The passwords are the identity provider's (record 0005).
+model User {
+  id            String             @id @db.Uuid
+  /// The user's lasting id at the identity provider; none for a record no one has signed in to yet
+  subject       String?            @unique
+  /// The address the identity provider confirmed, as of the last sign-in
+  email         String?
+  /// What the user is called, as they wrote it; none until they set one
+  name          String?
+  /// The key of the user's avatar in the file storage, `avatars/<uuid>.jpg`, never an address; none without an avatar
+  avatarKey     String?            @map("avatar_key")
+  /// The language of the user's pages and of a new bot: uk or en
+  language      String
+  /// The time zone of a new bot, such as Europe/Kyiv
+  timeZone      String             @map("time_zone")
+  /// The id of the user's plan, free until they pay for another (the plans module)
+  plan          String             @default("free")
+  /// active, or waiting on the waiting list for an admin's approval (task 12.16)
+  access        String             @default("active")
+  /// Whether only Google signs the user in: `subject` is then a Google user of the identity provider (task 12.17)
+  googleOnly    Boolean            @default(false) @map("google_only")
+  /// Whether the user turned Google off for the account; the link stays at the identity provider, and the service refuses the sign-in
+  googleOff     Boolean            @default(false) @map("google_off")
+  /// Whether the user has an authenticator app, as the service last saw it: a password sign-in tells it, and so does each change of the app (task 13.15)
+  authenticator Boolean            @default(false)
+  /// The Google user that `subject` was before the user added a password; none for everyone else
+  formerSubject String?            @unique @map("former_subject")
+  /// Whether the user finished or skipped the onboarding and the tour of the cabinet (task 12.10)
+  onboardingDone Boolean            @default(false) @map("onboarding_done")
+  tourDone      Boolean            @default(false) @map("tour_done")
+  createdAt     DateTime           @map("created_at") @db.Timestamptz(3)
+  sessions      Session[]
+  bots          Bot[]
+  apiKeys       UserApiKey[]
+  runs          Run[]
+  limitOverride UserLimitOverride?
+  /// The deletion the user asked for, while it waits for its erasure (task 12.18)
+  deletion      AccountDeletion?
+  /// The roles of the admin area the user holds (task 13.1)
+  roles         UserRole[]
+
+  @@map("users")
+}
+
+/// A signed-in browser (record 0005): its cookie by the digest, the identity provider's tokens encrypted (record 0008).
+model Session {
+  id                String    @id @db.Uuid
+  secretDigest      String    @unique @map("secret_digest")
+  userId            String    @map("user_id") @db.Uuid
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// What the browser said of itself when it signed in
+  device            String
+  accessToken       String    @map("access_token")
+  refreshToken      String    @map("refresh_token")
+  createdAt         DateTime  @map("created_at") @db.Timestamptz(3)
+  lastUsedAt        DateTime  @map("last_used_at") @db.Timestamptz(3)
+  expiresAt         DateTime  @map("expires_at") @db.Timestamptz(3)
+  /// When the user last signed in with Google again in this session, to confirm who they are (I-46); none for most
+  googleConfirmedAt DateTime? @map("google_confirmed_at") @db.Timestamptz(3)
+  /// Whether the sign-in that opened it passed the challenge of the authenticator app, which the admin area needs (record 0005)
+  secondFactor      Boolean   @default(false) @map("second_factor")
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+/// A user's own key of a provider of the search or the model (Q10), encrypted by record 0008.
+model UserApiKey {
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// tavily or gemini
+  provider  String
+  record    String
+  hint      String
+  keyId     String   @map("key_id")
+  /// What the last request with the key told: unchecked, valid, invalid or quota_used_up
+  state     String   @default("unchecked")
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@id([userId, provider])
+  @@index([keyId])
+  @@map("user_api_keys")
+}
+
+/// The admins' switches of the sign-up (task 12.16), one row; with none the service keeps its typed default (the accounts module).
+model SignUpSettings {
+  /// Always 1: the switches are one set
+  id          Int      @id @default(1)
+  /// Off closes the form and the waiting list alike
+  open        Boolean
+  /// On sends every new person to the waiting list, whatever the cap
+  waitingList Boolean  @map("waiting_list")
+  /// The most active accounts that open by themselves; none for no cap
+  cap         Int?
+  updatedAt   DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@map("sign_up_settings")
+}

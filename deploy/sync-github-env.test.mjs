@@ -259,3 +259,31 @@ describe('the command', () => {
     assert.match(result.stderr, /no file no-such-file\.env/)
   })
 })
+
+describe('sync with the example file of the service', () => {
+  it('sends the names of that file, and keeps those of packages/bot when it prunes', () => {
+    const calls = []
+    const files = {
+      'x.env': 'DATABASE_URL=a\nPUBLISHER_BOT_TOKEN=b\n',
+      'deploy/service/.env.example': 'DATABASE_URL=\n',
+      '.env.example': 'PUBLISHER_BOT_TOKEN=\n'
+    }
+    const gh = (args) => {
+      calls.push(args.join(' '))
+      const listed = args[1] === 'list' && args[0] === 'secret' ? 'PUBLISHER_BOT_TOKEN\nSERVICE_VM_HOST\nOLD_KEY\n' : ''
+      return { status: 0, stdout: listed, stderr: '' }
+    }
+    const written = []
+
+    sync(parseArguments(['production', '--file', 'x.env', '--example', 'deploy/service/.env.example', '--prune']), {
+      gh,
+      readFile: (path) => files[path],
+      write: (text) => written.push(text)
+    })
+
+    assert.ok(calls.includes('secret set DATABASE_URL --env production'))
+    assert.ok(calls.includes('secret delete OLD_KEY --env production'))
+    assert.ok(!calls.some((call) => /delete (PUBLISHER_BOT_TOKEN|SERVICE_VM_HOST)/.test(call)))
+    assert.match(written.join(''), /skip PUBLISHER_BOT_TOKEN: not in deploy\/service\/\.env\.example/)
+  })
+})

@@ -1,0 +1,208 @@
+import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
+import { keysAre } from '../../support/key-check.js'
+import { RUN_STATE, PassingFailure, STAGE, type RunState } from '@quaerentor/kernel'
+import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
+import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
+import { Bots } from '../../../src/bots/index.js'
+import { Runs } from '../../../src/runs/index.js'
+import { createLogger } from '../../../src/logging/index.js'
+import type { ItemSearcher } from '../../../src/search/application/item-searcher.js'
+import { SearchFailed } from '../../../src/search/application/search-failed.js'
+import { SearchStage } from '../../../src/search/application/search-stage.js'
+import type { SourceSettings } from '../../../src/search/domain/source-settings.js'
+import type { FoundItems } from '@quaerentor/kernel'
+import { GoogleNewsSearcher } from '../../../src/search/infrastructure/google-news/google-news-searcher.js'
+import { HttpSearchers } from '../../../src/search/infrastructure/http-searchers.js'
+import { RssFeedsSearcher } from '../../../src/search/infrastructure/rss/rss-feeds-searcher.js'
+import { TavilySearcher } from '../../../src/search/infrastructure/tavily/tavily-searcher.js'
+import { SearchStageConsumer } from '../../../src/search/interfaces/search-stage.consumer.js'
+import { FakeCipher } from '../../support/fake-cipher.js'
+import { MemoryBots } from '../../support/memory-bots.js'
+import { MemoryRuns, RecordingQueue } from '../../support/memory-runs.js'
+import { MemoryKeys } from '../../support/memory-keys.js'
+import { NO_OUTLETS, noActiveOutlets, stubFeedReader } from '../../support/search/no-outlets.js'
+import { ownerConfiguration } from '../../support/owner-configuration.js'
+import { BotSources } from '../../../src/search/application/bot-sources.js'
+import { largeLimits } from '../../support/plans/no-limits.js'
+
+const ANN = {
+  id: '00000000-0000-4000-8000-00000000000a',
+  email: 'ann@example.com',
+  language: 'uk',
+  timeZone: 'Europe/Kyiv',
+  createdAt: new Date(0)
+}
+const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
+const KEY = `tvly-${'k'.repeat(32)}`
+const at = new Date('2026-12-12T10:00:00Z')
+const clock = { now: () => at }
+const log = createLogger({ service: 'runner', level: 'silent' })
+
+/** The owner's configuration with every source enabled. */
+const everySource = {
+  ...ownerConfiguration,
+  sources: {
+    ...ownerConfiguration.sources,
+    sources: ownerConfiguration.sources.sources.map((source) => ({ ...source, enabled: true }))
+  }
+}
+const QUERY = 'економіка України курс гривні НБУ'
+
+const found = (title: string, link: string, publishedAt = new Date('2026-12-12T08:00:00Z')): FoundItems => ({
+  title,
+  link,
+  source: new URL(link).hostname,
+  summary: `About ${title}`,
+  publishedAt
+})
+
+/** The searches of the tests: each source of a kind answers as its function says. */
+class FakeSearchers {
+  readonly keys: (string | null)[] = []
+  constructor(private readonly answer: (settings: SourceSettings, query: string) => Promise<FoundItems[]>) {}
+
+  searcherOf(settings: SourceSettings, tavilyKey: string | null): ItemSearcher {
+    this.keys.push(tavilyKey)
+    return { search: (query) => this.answer(settings, query) }
+  }
+}
+
+let ids = 0
+const newId = (): string => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`
+
+/** A bot of Ann's with the owner's configuration, a run of it started, and the stage over memory. */
+async function setUp(
+  answer: (settings: SourceSettings, query: string) => Promise<FoundItems[]>,
+  withKey = true
+): Promise<{ stage: SearchStage; runs: MemoryRuns; runId: string; queue: RecordingQueue; searchers: FakeSearchers }> {
+  const queue = new RecordingQueue()
+  const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
+  await bots.create(ANN, { name: 'News', configuration: everySource })
+  const runs = new MemoryRuns()
+  const facade = new Runs(
+    runs,
+    bots,
+    queue,
+    clock,
+    newId,
+    { pauseAfterFailures: 3 },
+    largeLimits({ runsPer24Hours: 5 })
+  )
+  const started = await facade.runNow(ANN, BOT_ID)
+  const store = new MemoryKeys()
+  if (withKey) await new ApiKeys(store, new FakeCipher(), keysAre(), clock).save(ANN.id, 'tavily', KEY)
+  const searchers = new FakeSearchers(answer)
+  const stage = new SearchStage(
+    facade,
+    bots,
+    new BotSources(new UserKeys(store, new FakeCipher()), searchers, NO_OUTLETS, log)
+  )
+  return { stage, runs, runId: started.ok ? started.value.id : '', queue, searchers }
+}
+
+const stateOf = (runs: MemoryRuns, runId: string): RunState | undefined => runs.runs.get(runId)?.state
+
+describe('the search stage', () => {
+  it("asks every enabled source each query of the bot, with its user's key, and records each candidate with its topic and finders", async () => {
+    const { stage, runs, runId, queue, searchers } = await setUp((_settings, query) =>
+      Promise.resolve(
+        query === QUERY
+          ? [found('Курс', 'https://www.example.com/rate?utm_source=x'), found('Курс', 'https://example.com/rate')]
+          : []
+      )
+    )
+
+    await stage.handle(runId, false)
+
+    const recorded = runs.candidates.get(runId) ?? []
+    expect(recorded).toEqual([
+      expect.objectContaining({
+        topicId: 'economy',
+        query: QUERY,
+        link: 'https://www.example.com/rate?utm_source=x',
+        foundBy: ['tavily', 'google-news', 'rss'],
+        fate: 'found'
+      })
+    ])
+    expect(searchers.keys).toEqual([KEY, KEY, KEY])
+    expect(stateOf(runs, runId)).toBe(RUN_STATE.Searching)
+    expect(runs.runs.get(runId)?.stages.search.state).toBe('done')
+    expect(queue.sent.map((job) => job.queue)).toEqual(['default.search', 'default.writing'])
+    await stage.handle(runId, false)
+    expect(queue.sent).toHaveLength(2)
+  })
+
+  it('fails the run at the search when every source fails, naming each, and cleans the key from the reason', async () => {
+    const { stage, runs, runId } = await setUp((settings) =>
+      Promise.reject(new SearchFailed(`${settings.id} refused ${KEY}`))
+    )
+
+    await stage.handle(runId, false)
+
+    const run = runs.runs.get(runId)
+    expect(run?.state).toBe('failed')
+    expect(run?.stages.search.error).toContain(
+      'every enabled source failed: tavily: tavily refused [redacted]; google-news'
+    )
+    expect(run?.stages.search.error).not.toContain(KEY)
+  })
+
+  it("fails the run at once when the bot's user has no key of Tavily", async () => {
+    const { stage, runs, runId } = await setUp(() => Promise.resolve([]), false)
+
+    await stage.handle(runId, false)
+
+    expect(runs.runs.get(runId)?.stages.search.error).toBe("the bot's user has no key of Tavily")
+  })
+
+  it('leaves another failure to the queue to try again, and fails the run at the last try', async () => {
+    const { stage, runs, runId } = await setUp(() => Promise.resolve([]))
+    const recordFails = (): Promise<void> => Promise.reject(new Error(`the store is down ${KEY}`))
+    runs.replaceCandidates = recordFails
+
+    await expect(stage.handle(runId, false)).rejects.toThrow(PassingFailure)
+    await expect(stage.handle(runId, false)).rejects.toThrow('the store is down [redacted]')
+    await stage.handle(runId, true)
+
+    expect(runs.runs.get(runId)).toMatchObject({ state: 'failed', stages: { search: { attempts: 3 } } })
+  })
+
+  it('fails a run whose configuration is gone', async () => {
+    const { stage, runs, runId } = await setUp(() => Promise.resolve([]))
+    const run = runs.runs.get(runId)
+    if (run) runs.runs.set(runId, { ...run, botVersion: 9 })
+
+    await stage.handle(runId, false)
+
+    expect(runs.runs.get(runId)?.stages.search.error).toBe('the run has no configuration or window')
+  })
+
+  it("takes its group's search jobs from the queue", async () => {
+    const { stage, runs, runId, queue } = await setUp(() => Promise.resolve([]))
+    await new SearchStageConsumer(queue, stage, 'default', ONE_JOB_A_STAGE).onApplicationBootstrap()
+
+    await queue.runPending()
+
+    expect(stateOf(runs, runId)).toBe(RUN_STATE.Searching)
+    expect(runs.runs.get(runId)?.stages.search.state).toBe('done')
+  })
+})
+
+describe('the searches of the sources of a bot', () => {
+  it("are 0.1.0's adapters, Tavily's with the user's key", () => {
+    const searchers = new HttpSearchers('https://api.tavily.com', stubFeedReader, log)
+    const [tavily, google, rss] = ownerConfiguration.sources.sources as SourceSettings[]
+
+    expect(searchers.searcherOf(tavily as SourceSettings, KEY, noActiveOutlets)).toBeInstanceOf(TavilySearcher)
+    expect(
+      searchers.searcherOf(
+        { ...(tavily as SourceSettings), language: undefined } as SourceSettings,
+        null,
+        noActiveOutlets
+      )
+    ).toBeInstanceOf(TavilySearcher)
+    expect(searchers.searcherOf(google as SourceSettings, null, noActiveOutlets)).toBeInstanceOf(GoogleNewsSearcher)
+    expect(searchers.searcherOf(rss as SourceSettings, null, noActiveOutlets)).toBeInstanceOf(RssFeedsSearcher)
+    expect(STAGE.Search).toBe('search')
+  })
+})

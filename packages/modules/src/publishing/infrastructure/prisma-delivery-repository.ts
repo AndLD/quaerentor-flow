@@ -1,0 +1,89 @@
+import type { Database } from '../../database/index.js'
+import type { Prisma } from '../../generated/prisma/client.js'
+import type { Delivery, DeliveryRepository } from '../application/delivery-repository.js'
+import { DELIVERY_STATE, type DeliveryMessage, type DeliveryState } from '../domain/delivery.js'
+
+interface DeliveryRow {
+  readonly runId: string
+  readonly destinationId: string
+  readonly botId: string
+  readonly chat: string
+  readonly messages: unknown
+  readonly state: string
+  readonly error: string | null
+  readonly retentionDays: number | null
+  readonly deliveredAt: Date | null
+  readonly deletedAt: Date | null
+}
+
+const deliveryOf = (row: DeliveryRow): Delivery => ({
+  runId: row.runId,
+  destinationId: row.destinationId,
+  botId: row.botId,
+  chat: row.chat,
+  messages: row.messages as DeliveryMessage[],
+  // Only this repository writes the column, from the typed constants
+  state: row.state as DeliveryState,
+  ...(row.error !== null && { error: row.error }),
+  ...(row.retentionDays !== null && { retentionDays: row.retentionDays }),
+  ...(row.deliveredAt !== null && { deliveredAt: row.deliveredAt }),
+  ...(row.deletedAt !== null && { deletedAt: row.deletedAt })
+})
+
+const json = (messages: readonly DeliveryMessage[]): Prisma.InputJsonValue =>
+  messages as unknown as Prisma.InputJsonValue
+
+export class PrismaDeliveryRepository implements DeliveryRepository {
+  constructor(private readonly database: Database) {}
+
+  async open(delivery: Omit<Delivery, 'state'>, at: Date): Promise<Delivery> {
+    const { runId, destinationId, botId, chat, messages, retentionDays } = delivery
+    const row = await this.database.delivery.upsert({
+      where: { runId_destinationId: { runId, destinationId } },
+      create: {
+        runId,
+        destinationId,
+        botId,
+        chat,
+        messages: json(messages),
+        state: DELIVERY_STATE.Pending,
+        retentionDays: retentionDays ?? null,
+        createdAt: at,
+        updatedAt: at
+      },
+      update: {}
+    })
+    return deliveryOf(row)
+  }
+
+  async save(delivery: Delivery, at: Date): Promise<void> {
+    const { runId, destinationId, messages, state, error, deliveredAt, deletedAt } = delivery
+    await this.database.delivery.update({
+      where: { runId_destinationId: { runId, destinationId } },
+      data: {
+        messages: json(messages),
+        state,
+        error: error ?? null,
+        deliveredAt: deliveredAt ?? null,
+        deletedAt: deletedAt ?? null,
+        updatedAt: at
+      }
+    })
+  }
+
+  async ofRun(runId: string): Promise<Delivery[]> {
+    const rows = await this.database.delivery.findMany({ where: { runId }, orderBy: { destinationId: 'asc' } })
+    return rows.map(deliveryOf)
+  }
+
+  async keptSince(before: Date): Promise<Delivery[]> {
+    const rows = await this.database.delivery.findMany({
+      where: {
+        state: { in: [DELIVERY_STATE.Delivered, DELIVERY_STATE.Partly] },
+        retentionDays: { not: null },
+        deliveredAt: { lt: before }
+      }
+    })
+    return rows.map(deliveryOf)
+  }
+}

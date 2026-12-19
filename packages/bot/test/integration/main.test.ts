@@ -72,6 +72,12 @@ describe('the composition root against the stub Telegram', () => {
     }
   })
 
+  it('starts with a connection string that holds the options the driver no longer takes', async () => {
+    const uri = `${environment['MONGODB_URI'] ?? ''}&useNewUrlParser=true&useUnifiedTopology=true`
+    const application = await startApplication({ ...environment, MONGODB_URI: uri }, new LogLines())
+    await application.stop()
+  })
+
   it.each(['SIGTERM', 'SIGINT'])('stops cleanly on %s', async (signal) => {
     const out = new LogLines()
     const host = new FakeHost(environment)
@@ -91,6 +97,18 @@ describe('the composition root against the stub Telegram', () => {
     expect(out.messages()).toEqual(['started', 'admin bot polling', 'stop signal received', 'stopped'])
     expect(host.exitCode).toBe(0)
     expect(host.listenerCount(signal)).toBe(0)
+  })
+
+  it('sets the listeners of both signals before it logs started', async () => {
+    const out = new LogLines()
+    const host = new FakeHost(environment)
+    const setBeforeStarted: string[] = []
+    host.on('newListener', (signal: string) => {
+      if (!out.messages().includes('started')) setBeforeStarted.push(signal)
+    })
+    const application = await run(host, out)
+    await application?.stop()
+    expect(setBeforeStarted.sort()).toEqual(['SIGINT', 'SIGTERM'])
   })
 
   it('logs an error when Telegram refuses the admin bot, and still stops', async () => {

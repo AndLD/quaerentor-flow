@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.service.json",
+  "compilerOptions": {
+    "customConditions": ["@quaerentor/source"],
+    "types": ["node", "jest"],
+    "noEmit": true
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts"]
+}

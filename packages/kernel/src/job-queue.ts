@@ -1,0 +1,98 @@
+/** A queue and the check of its jobs' payloads; the payloads' schemas live in the contracts (record 0004). */
+export interface QueueDefinition<Payload> {
+  readonly name: string
+  readonly parse: (value: unknown) => Payload
+}
+
+/** A job that failed for a passing reason is tried again this often, waiting `backoffMs`, then twice as long each time. */
+export interface RetryPolicy {
+  readonly attempts: number
+  readonly backoffMs: number
+}
+
+export interface SendOptions {
+  /** A second job with the id of one the queue still holds is dropped. Without `:`. */
+  readonly id: string
+  readonly delayMs?: number
+  readonly retry?: RetryPolicy
+}
+
+/** A repeated job: a cron pattern read in a time zone. */
+export interface Schedule {
+  readonly cron: string
+  readonly timeZone: string
+}
+
+export interface Delivery<Payload> {
+  readonly id: string
+  readonly payload: Payload
+  /** The first try is 1. */
+  readonly attempt: number
+}
+
+/** A job that will not be tried again, kept for the admins. */
+export interface DeadLetter {
+  readonly id: string
+  readonly payload: unknown
+  readonly reason: string
+}
+
+/**
+ * The only failure a queue tries again: a timeout, an overload, a limit of requests. Any other error of a handler sends the job to the dead
+ * letters at once (the rule of 0.1.0). `retryAfterMs` is a wait that the other side named.
+ */
+export class PassingFailure extends Error {
+  constructor(
+    message: string,
+    readonly retryAfterMs?: number
+  ) {
+    super(message)
+    this.name = 'PassingFailure'
+  }
+}
+
+/** How many jobs of each stage's queue one runner handles at once. */
+export type StageConcurrency = Readonly<Record<Stage, number>>
+
+export interface ConsumeOptions {
+  /** How many jobs of the queue are handled at once; one without it. */
+  readonly concurrency?: number
+}
+
+/**
+ * The queue of the service (record 0004). A handler must be idempotent: the queue may deliver a job again after a runner stops in the
+ * middle of it. It runs in the log context of the code that sent the job, so its lines keep the correlation id.
+ */
+export interface JobQueue {
+  send<Payload>(queue: QueueDefinition<Payload>, payload: Payload, options: SendOptions): Promise<void>
+  /** Creates the repeated job of this id, or changes it. */
+  schedule<Payload>(
+    queue: QueueDefinition<Payload>,
+    id: string,
+    schedule: Schedule,
+    payload: Payload,
+    retry?: RetryPolicy
+  ): Promise<void>
+  unschedule(queue: QueueDefinition<unknown>, id: string): Promise<void>
+  /** The ids of the repeated jobs of a queue, to reconcile them with the store. */
+  scheduleIds(queue: QueueDefinition<unknown>): Promise<string[]>
+  consume<Payload>(
+    queue: QueueDefinition<Payload>,
+    handle: (delivery: Delivery<Payload>) => Promise<void>,
+    options?: ConsumeOptions
+  ): Promise<void>
+  deadLetters(queue: QueueDefinition<unknown>): Promise<DeadLetter[]>
+  /** Whether the queue's server answers now: what a readiness check asks. */
+  isReachable(): Promise<boolean>
+  close(): Promise<void>
+}
+
+/** The stages of a run and the start of one; each runner group has its own queue of each. */
+export const STAGE = { Runs: 'runs', Search: 'search', Writing: 'writing', Publishing: 'publishing' } as const
+
+export type Stage = (typeof STAGE)[keyof typeof STAGE]
+
+export const DEFAULT_RUNNER_GROUP = 'default'
+
+/** The name of a group's queue of a stage: a runner consumes only the queues of its group (record 0002). */
+export const stageQueueName = (stage: Stage, group: string = DEFAULT_RUNNER_GROUP): string => `${group}.${stage}`

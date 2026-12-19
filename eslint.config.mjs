@@ -3,14 +3,29 @@ import js from '@eslint/js'
 import prettier from 'eslint-config-prettier'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
+import nextPlugin from '@next/eslint-plugin-next'
+import reactHooks from 'eslint-plugin-react-hooks'
+import { outsideSdkRule } from './eslint/outside-sdk-rule.mjs'
 
 export default tseslint.config(
   // The vendored framework is linted where it comes from; the build and coverage output are generated
   // .claude/ holds the agent runtime's settings and its session worktrees (full copies of the repository), never code of the project
-  { ignores: ['harness/**', '.claude/**', '**/dist/**', '**/coverage/**', '**/node_modules/**'] },
+  {
+    ignores: [
+      'harness/**',
+      '.claude/**',
+      '**/dist/**',
+      '**/coverage/**',
+      '**/node_modules/**',
+      '**/.next/**',
+      '**/next-env.d.ts',
+      '**/*.gen.d.ts',
+      '**/src/generated/**'
+    ]
+  },
   js.configs.recommended,
   {
-    files: ['**/*.ts'],
+    files: ['**/*.{ts,tsx}'],
     extends: [tseslint.configs.strictTypeChecked],
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname }
@@ -24,6 +39,23 @@ export default tseslint.config(
   {
     files: ['**/*.{js,mjs,cjs}'],
     languageOptions: { globals: globals.node }
+  },
+  {
+    // Nest's modules are classes whose whole content is their decorator
+    files: ['{apps,packages}/**/*.{ts,tsx}'],
+    rules: { '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }] }
+  },
+  {
+    files: ['apps/web/**/*.{ts,tsx}'],
+    plugins: { '@next/next': nextPlugin, 'react-hooks': reactHooks },
+    settings: { next: { rootDir: 'apps/web' } },
+    rules: { ...nextPlugin.configs['core-web-vitals'].rules, ...reactHooks.configs.recommended.rules }
+  },
+  {
+    // Every outside SDK stays in its port's adapter (record 0002); packages/bot is the frozen first version
+    files: ['apps/*/src/**/*.{ts,tsx}', 'packages/{kernel,contracts,modules}/src/**/*.ts'],
+    plugins: { local: { rules: { 'outside-sdk-only-in-its-adapter': outsideSdkRule } } },
+    rules: { 'local/outside-sdk-only-in-its-adapter': 'error' }
   },
   { rules: { 'no-console': 'error' } },
   prettier

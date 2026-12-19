@@ -1,0 +1,60 @@
+[← Product specification](./README.md)
+
+# The website
+
+The public pages of the service, its look, its languages, its maintenance mode and its legal pages. The signed-in parts are the
+[cabinet](./accounts.md#the-cabinet) and the [admin area](./administration.md).
+
+## Languages, look and devices
+
+- The website is in **Ukrainian and English**, every page of it, the cabinet and the admin area included; Russian is the third to come, and more languages
+  are in the [backlog](./backlog.md).
+- Every page works on a phone, a tablet and a computer.
+- The words of the website are not selected by a press that slips: menus, buttons, headings, labels and statuses cannot be selected. What a person
+  may copy can: fields, a user's data (names, emails, addresses, what a bot is set up with), the preview and the items of a run, errors and the
+  key of the authenticator app.
+- **The brand.** The service is called **Quaerentor Flow** (the owner's answer, 2026-12-12); its domain is the name without "flow". The palette, its gradient,
+  the light and dark themes, the status colours, the fonts and the logo are the owner's [brand material](./archived/design/quaerentor_flow.txt)
+  with the [initial logo](./archived/design/logo/initial/logo_1024.png) and its favicons. The logo stays a picture with a transparent
+  background: there is no vector version, since its gradients break when traced.
+- **The domain.** Production runs on a free `eu.org` domain for the long term; until that one is granted it is on `quaerentor.dpdns.org`, a free
+  name of DigitalPlat (since 2026-12-18), and a bought `.com` only if both fail. A move from one domain to the other moves the certificates, the sign-in's return addresses and the links.
+
+## The pages
+
+- **The landing page,** in this order: the promise in one line with the intro video (a picture until the video exists, Q17); how it works in
+  three steps; examples of real posts of several subjects (news, prices, tickets); the features; the plans; the testimonials (hidden while
+  there are none); questions and answers; links to the documentation and to the page of the social project; "Support us"; and the footer with
+  the legal pages.
+- **The page of the social project:** how the service helps one social project, sent to its members (Q18).
+- **The documentation:** how to set up a bot, configure it and connect its destinations.
+- **The pricing page** ([plans](./plans-and-limits.md#the-plans)).
+- **"Support us":** a link to a service that takes donations, shown once its address is set (Q23).
+- The admins edit the content of the website: the landing's texts, the questions and answers, the testimonials and the page of the social
+  project. The testimonials are gathered by the owner in person, not by the website.
+- **For search engines** the website publishes a sitemap, and its domain is verified with Google's Search Console. The development
+  environment is closed to them ([environments](./README.md#environments)).
+
+## Measuring the website
+
+- The website's use is measured by a cookieless analytics service, with events for the steps of the sign-up. No analytics sets cookies.
+- A **cookie notice** has categories (essential, analytics), so that a tool which sets cookies can be added later, after the visitor's consent.
+
+## The legal pages
+
+- **The terms of use:** what a user may publish through the service, and that a user answers for the terms of the sites their bots gather from.
+- **The privacy policy,** and the **cookie notice** above.
+- **The refund policy** ([billing](./billing.md#payments)).
+- They are written under Ukrainian law by an AI agent and checked by a lawyer before payments start; they name the
+  owner as a private person, with an email.
+- Each legal page has **versions**. A user accepts the current versions at sign-up, and is told when a new one takes effect; the admins see
+  who accepted which version.
+
+## The maintenance mode
+
+- A **maintenance** is either **scheduled**, announced to the users beforehand and cancellable until it starts, or started at once. It may
+  name when it is expected to end, or not.
+- During a maintenance the website shows a maintenance page, with the expected end when one is given. The admins pass through to the admin
+  area.
+- The bots' scheduled runs go on during a maintenance, unless an admin pauses them.
+- The users are told when a maintenance is announced, starts, ends or is cancelled ([notifications](./notifications.md#for-a-user)).

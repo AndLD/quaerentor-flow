@@ -11,3 +11,24 @@ node_modules/
 coverage/
 dist/
 .claude/settings.local.json
+
+# Next.js and Playwright
+.next/
+next-env.d.ts
+playwright-report/
+test-results/
+
+# The Prisma client, generated from the schema of packages/modules
+packages/modules/src/generated/
+
+# Terraform and OpenTofu: their working files, the state (it holds secrets) and the owner's backend and variable
+# files. The providers' versions are pinned exactly in versions.tf; the lock file differs between the two tools
+.terraform/
+.terraform.lock.hcl
+.build/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.backend.hcl
+*.tfvars
+!example.tfvars

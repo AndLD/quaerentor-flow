@@ -1,0 +1,6 @@
+# The edge on the owner's machine, and on a server that does not have the website's address yet: plain HTTP (docs/operations/hosting.md)
+import routes.caddy
+
+:80 {
+	import routes
+}

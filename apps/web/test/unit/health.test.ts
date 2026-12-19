@@ -1,0 +1,43 @@
+/**
+ * @jest-environment node
+ */
+import { GET as health } from '../../src/app/health/route'
+import { dynamic, GET as ready } from '../../src/app/ready/route'
+import { readWebEnvironment } from '../../src/environment'
+import { register } from '../../src/instrumentation'
+
+const fetch = jest.spyOn(globalThis, 'fetch')
+
+const answer = (status: number, body: unknown): void => {
+  fetch.mockResolvedValue(
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+  )
+}
+
+describe("the web server's checks", () => {
+  it('answers that it runs', async () => {
+    expect(await health().json()).toEqual({ status: 'ok' })
+  })
+
+  it('is asked anew every time, never answered from a build', () => {
+    expect(dynamic).toBe('force-dynamic')
+  })
+
+  it.each([
+    [200, { status: 'ok' }, 200],
+    [503, { code: 'request_refused', message: 'x' }, 503]
+  ])('is ready when the API is (%s)', async (apiStatus, body, status) => {
+    answer(apiStatus, body)
+
+    expect((await ready()).status).toBe(status)
+    expect((fetch.mock.calls.at(-1) as unknown as [Request])[0].url).toBe('http://localhost:3001/api/health')
+  })
+
+  it('reads its environment at the start, refusing a wrong value by its name', () => {
+    expect(readWebEnvironment({ API_URL: '' })).toEqual({ API_URL: 'http://localhost:3001/api' })
+    expect(() => readWebEnvironment({ API_URL: 'secret' })).toThrow('The environment is not valid: API_URL')
+    expect(() => {
+      register()
+    }).not.toThrow()
+  })
+})

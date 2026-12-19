@@ -1,0 +1,128 @@
+[← Flow 6 — The service opened to everyone](./flow-6-service-opened-to-everyone.md)
+
+# Flow 6 — The service opened to everyone — log
+
+Append-only log of this flow, written by its orchestrator (the procedure `run-flow`); newest entry at the bottom. It is the record of the flow: a
+session that continues the flow reads the flow file, the tail of this log and the current step report, nothing older.
+
+## Entry templates
+
+```markdown
+### YYYY-MM-DD HH:MM — running
+- **Orchestrator:** <the session that runs the flow (the claim: one orchestrator per flow)> · **Mode:** <brainstorm | seamless> · **Steps:** <from> to <last>
+- **Usage:** <5-hour and weekly window, in %, with their reset times, or "not read"; `harness flow sample <n> flow-start` prints the line>
+
+### YYYY-MM-DD HH:MM — step <#> started
+- **Executor:** <session | cli | subagent | manual> <, reused from step <#>> <, the fallback of <the planned executor>: <why>, when it is not the step's own> · **Worker:** <the worker's id, which continues it> · **Account:** <the account it runs on, or —> · **Model:** <model and effort> · **Permissions:** <the permission mode it starts in, the mode of the flow's `permissions` setting; left out when the flow sets none> · **Estimate:** <SP, % of the weekly window>
+- **Usage before:** <the line `harness flow sample <n> step-start <#>` prints: each window's percent and reset time>
+
+### YYYY-MM-DD HH:MM — step <#> ended: <done | partial | blocked>
+- **Usage after:** <the line `harness flow sample <n> step-end <#>` prints> · **Measured:** <what the step used, against its estimate> · **Pull requests merged:** <links> · **Ids done:** <ids>
+- **Report:** <the worker's step report, in short: deviations, reports filed, the next step>
+
+### YYYY-MM-DD HH:MM — decision <D0–D4>: <the question>
+- **Options:** <a, b, c>
+- **Own analysis** (written before the worker's recommendation was read): <the pick and why, from the plan and the design>
+- **Worker's recommendation:** <the pick and its argument>
+- **Choice:** <the option> · **Decided by:** <orchestrator | owner> <; when the picks differ: why the worker's argument does or does not hold>
+
+### YYYY-MM-DD HH:MM — handoff: <why: the context limit, or a restart between flows>
+- **State:** <the steps done and the one running, as `harness flow status <n>` shows them> · **Decisions:** <those of this session, each with a link to its entry, or none>
+- **Next step:** <the exact next step: its number and the command that starts it> · **Waiting for:** <what the session waited for (a worker, the owner, a usage reset), or nothing>
+- **Context:** <the orchestrator's context in percent of its window, or "not read"> · **Continued by:** <the new orchestrator session, by the executor of the order that started it>
+
+### YYYY-MM-DD HH:MM — stop: <waits for the owner | finished | usage | escalation>
+- **Digest:** done <…>; decided alone <the D2–D4 decisions, each with a link to its entry>; usage <…>; next <the exact next step>
+```
+
+## Entries
+
+### 2026-12-17 01:01 — decision D2: the mode is seamless
+- **Choice:** the settings of flow 2 as they are there now, at the owner's approval of the split of `0.2.0`, which made this flow · **Decided by:** orchestrator (review later)
+
+### 2026-12-19 00:02 — decision D2: 15.7, the service's events in the alarm chat, joins step 3
+- **Why:** the owner's new alarms of 2026-12-19; the reasons are in [flow 2's log](./flow-2-service-for-many-users.log.md)
+- **Choice:** after 15.1, whose events it sends; the step has 11 SP · **Decided by:** owner (the alarms), orchestrator (the place)
+
+### 2026-12-19 00:12 — decision D3: phase 21, the first result without keys, is in this flow before the website
+- **Why:** the owner asked for a short first setup with a test run on the service's own keys, in flow 2 or at a better place
+- **Options:** flow 2, before the acceptance of `0.2.0`; or here, after `0.2.2`. Flow 2 holds the core for invited testers, who have their keys, and would grow by 21 SP before its acceptance; the test mode needs the dashboard (13.7, `0.2.1`) and the alarm chat (15.7, `0.2.2`); and the people it is for come when the sign-up opens (`0.2.3`)
+- **Choice:** steps 4b to 4e, cut as `0.2.3-dev.1`, so that the numbers of the later releases stay; 4b stops for the owner's acceptance of record 0013 · **Decided by:** owner (the feature), orchestrator (the place)
+
+### 2026-12-19 00:30 — decision D3: the owner's answers about the first result
+- **Taken:** the result on the page first (21.4, 21.5), the bot from one sentence (21.9), the managed bots of Telegram for every bot and not only the first (21.10), Tavily on the service's key as a task of its own (21.8), the sample posts on the landing page (21.11, step 5), the reminder later (21.12, step 7c)
+- **The keys of Gemini:** the owner chose several free keys, each of a project and an account of its own, where the orchestrator had picked one paid key with a cap. Google's terms against it are in R21; what they say of users in the EEA, Switzerland and the United Kingdom is not answered by more accounts, and stays open for 21.1
+- **No cleaning between test runs:** read in the code: only a real run stores its items, and the deduplication reads the stored ones alone
+- **Choice:** phase 21 has 33 SP; the steps are 4b to 4f, the cut is 4f (it was 4e, and none of them had started). The personal digest waits for the owner's word · **Decided by:** owner
+
+### 2026-12-19 00:35 — decision D3: the personal digest is 21.13, in step 4e
+- **Why:** the owner took it: the private chat of the test stays as a destination, so that a user who only reads needs one key and no channel
+- **Choice:** 3 SP, before the second guide (21.6), whose first question becomes where the posts go; step 4e has 11 SP and phase 21 36 SP · **Decided by:** owner (the digest), orchestrator (the place)
+
+### 2026-12-19 00:46 — decision D3: the modes of a channel are 21.14, in step 4e
+- **Why:** the owner asked for several channels with a switch for which are active, such as a test and a production one. Read in the code: several channels work already, a run writes to all of them, and a run that publishes takes its items, so a plain switch would keep from the real channel what was tried in the test one
+- **Options:** on and off alone, or live, test and off. Picked the three modes: the test one uses the test run of 21.4, which takes nothing
+- **Choice:** a task of its own, 3 SP, after 21.13; step 4e has 14 SP and phase 21 39 SP · **Decided by:** owner (the feature), orchestrator (the modes and the place)
+
+### 2026-12-19 00:50 — decision D3: the draft of a bot's settings is 21.15, in step 7b
+- **Why:** the owner asked to plan it after the modes of the channels (21.14): the channels of a bot share its topics, sources and schedule, so other settings cannot be tried without the live ones changing
+- **Options:** `0.2.3-dev.1` beside 21.14, or `0.2.4`. Picked `0.2.4`: a new user does not need it for a first result, and the steps before the sign-up opens are full
+- **Choice:** 5 SP; step 7b has 14 SP and phase 21 44 SP · **Decided by:** owner (the feature), orchestrator (the place)
+
+### 2026-12-19 00:58 — decision D2: 21.10 also helps a user who has no channel
+- **Why:** the owner asked whether the service's bot can make channels for a user. It cannot, but a bot's button opens a list in Telegram that offers a new one, with the bot in it
+- **Choice:** the cabinet asks whether there is a channel: the link for yes, the bot's button for no, tried with a real bot before it is built; the size stays 5 SP · **Decided by:** owner
+
+### 2026-12-19 01:09 — decision D3: the gaps of the first result are in the plan
+- **Why:** the owner asked which cases the tasks do not cover; read through the tasks and the code as a new user goes: a topic that the news cannot answer, free runs used up by one person, harmful topics sent by the service's bot, that bot blocked by Telegram, and the places where a user gets stuck
+- **Choice:** the new task 21.16 guards the test mode (3 SP); 21.5 grows to 5 SP; 21.1, 21.3, 21.4, 21.6 to 21.10 and 21.13 take their cases; the first test may use Tavily on the service's key, which changes "Google News alone"; R23 and R24. Steps 4c and 4d have 12 and 13 SP, phase 21 49 SP · **Decided by:** owner, on the orchestrator's proposal
+
+### 2026-12-19 01:31 — decision D3: the first result is the release `0.2.3`, the website `0.2.4`, the rest of the admin area `0.2.5`
+- **Why:** the owner wants a release of its own for the first result and the easy start, with its core ready before the public pages, which describe it, are written
+- **Options:** as it was (`0.2.3-dev.1` of the website's release), or a release of its own, with or without the drafts of 21.15. The orchestrator leaned to the drafts inside and then agreed that they wait: a new user has nothing live to guard yet
+- **Choice:** `0.2.3-dev.1` the first post, `0.2.3-dev.2` the way to real work with the reminder 21.12, then the acceptance, the new task 21.17 (1 SP); 21.11 stays with the landing page and 21.15 goes last. Steps 4e to 4i are new, none of them had started; the numbers `0.2.3` and `0.2.4` in the entries above mean the old order · **Decided by:** owner
+
+### 2026-12-19 01:41 — decision D3: the service opens by groups from `0.2.4`, and to everyone with `0.3.0`
+- **Why:** the owner asked why the waiting list goes off in `0.2.4`. Only the legal texts made that the earliest moment; the reports of users, the incidents and the development environment come with `0.3.0`
+- **Options:** open to everyone in `0.2.4`; nobody new before `0.3.0`; or by groups in between. Picked the groups: what real users do is learned early, and strangers and the first payments do not come at once
+- **Choice:** the website is public with the waiting list on; the owner lets people in by groups of any size they choose (such as 2, 5, 10 and 10 more); the list goes off after `0.3.0` is deployed. The new task 13.16 lets in the next N people (1 SP, step 5b); the conditions are in the gates of the plan index · **Decided by:** owner
+
+### 2026-12-19 02:09 — decision D3: Russian is the release `0.2.6`, steps 9 and 10
+- **Why:** moved here from `0.2.0-dev.7` at the owner's word; the reasons are in [flow 2's log](./flow-2-service-for-many-users.log.md)
+- **Choice:** I-92, I-94, I-93 and I-91, 11 SP, after `0.2.5` and before the sign-up opens to everyone with `0.3.0` · **Decided by:** owner (the move), orchestrator (the place)
+
+### 2026-12-19 04:46 — decision D2: the highlights of a translated title (I-95) are fixed in `0.2.1`
+- **Why:** the owner wants it after `0.2.0`; the check of I-86 with the real model showed it
+- **Options:** `0.2.1`, or `0.2.6` beside the bots in Russian, whose titles are translated too. Picked `0.2.1`: the first strangers, with `0.2.4`, would see it otherwise
+- **Choice:** first in step 1, which has 11 SP · **Decided by:** owner (after `0.2.0`), orchestrator (the place)
+
+### 2026-12-19 07:06 — decision D2: the alarm that repeats on a full disk (I-96) is fixed in `0.2.1`
+- **Why:** found in the review of I-90; the disk of production is at 17%, and from `0.2.0-dev.7` the chat is warned at 80%, so `0.2.0` does not wait for it
+- **Choice:** step 1, which has 12 SP · **Decided by:** orchestrator
+
+### 2026-12-19 14:38 — decision D3: `0.1.1` stays supported and its VM is not reused, until the owner says so
+- **Why:** `0.1.1` publishes the owner's channel from the first micro VM. Task 16.5 stopped it in `0.2.1`, and the guide of the hosting and record 0006 then gave its VM to a fallback
+- **Choice:** nothing stops, clears or reuses that VM before the owner's word. Written in [the guide of the hosting](../../operations/hosting.md), record 0006, 16.5, 19.1 and the gate of `0.2.1`; step 1b of this flow stops for that word · **Decided by:** owner
+
+### 2026-12-19 15:05 — decision D3: the owner accepts the whole service at the end of this flow (16.9)
+- **Why:** moved from step 15 of flow 2 at the owner's word
+- **Options:** a step 11 after the final `0.2.6`, as the owner first put it; or before that cut, on a development version. Picked the second, which keeps the number: what the owner finds is then fixed in `0.2.6`, as with 21.17 before `0.2.3`
+- **Choice:** step 10 cuts `0.2.6-dev.1`, step 11 is the acceptance, step 12 cuts `0.2.6`; the opening to everyone (`0.3.0`) needs it. The first strangers (`0.2.4`) come before it, after 21.17, where 5 to 10 people make their first bot · **Decided by:** owner (the move), orchestrator (before the final cut)
+
+### 2026-12-19 15:20 — decision D3: the acceptance of step 11 is of every version from `0.2.0` to `0.2.6`
+- **Why:** the owner's word; the title of 16.9 read as if it were of `0.2.6` alone
+- **Choice:** 16.9 has a part for each version, signed off one by one; `0.2.6-dev.1` is only where it is done · **Decided by:** owner
+
+### 2026-12-19 15:21 — decision D3: the acceptance (16.9) comes after the release `0.2.6`, with no `0.2.6-dev.1`
+- **Why:** the owner's word; it replaces the order of 15:05, where the acceptance stood before the final cut
+- **Choice:** step 10 cuts `0.2.6`, step 11 is the acceptance and the last step of the flow. What the owner finds becomes issues, and they say which are fixed before `0.3.0` opens the sign-up to everyone, which still needs 16.9 · **Decided by:** owner
+
+### 2026-12-19 15:50 — decision D3: the owner answers in advance, and the flow has five stops instead of seventeen
+- **Releases:** the orchestrator makes all six, `0.2.4` included, on green checks
+- **`0.1.1`:** the owner sees the "move" as a copy of the bot. In `0.2.1` it is copied to a test channel (the new 16.10, 2 SP), beside `0.1.1`, which goes on; the switch of the real channel (16.5) leaves the flow
+- **People:** no strangers during `0.2.1` to `0.2.6`, one or two colleagues only; the two tests with people on the way are gone, and with them `0.2.3-dev.1` and `0.2.3-dev.2`; 21.17 joins the acceptance
+- **Free test runs:** 5 for a user in all, 3 a day; not offered in the EEA, Switzerland and the United Kingdom, where the user is asked for a key of their own
+- **Emails (16.7):** one sitting in AWS after `0.2.6`; until then the emails of the notifications are only logged
+- **Website:** the legal pages name the owner with an email, given outside the repository; "Support us" is built and off; the page of the social project keeps its stop
+- **Prepared now, at once:** the keys, the Telegram bots, the test channel, Search Console, Umami · **Reading of the texts:** at the acceptance · **Decided by:** owner
+- **Orchestrator's:** 14.2 is a step of its own (5c) so that the rest of `0.2.4` does not wait for it

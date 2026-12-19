@@ -1,0 +1,6 @@
+{"domain":"pravda.com.ua","state":"active","topics":["economy"],"keptRuns":5,"addedAt":{"$date":"2026-11-20T00:00:00.000Z"}}
+{"domain":"found.example","state":"active","topics":["economy","war/front"],"keptRuns":4,"feedUrl":"https://www.found.example/rss","feedSearchedAt":{"$date":"2026-12-01T00:00:00.000Z"},"addedByRun":"11111111-1111-4111-8111-111111111111","addedAt":{"$date":"2026-11-21T00:00:00.000Z"}}
+{"domain":"plain.example","state":"active","topics":["war"],"keptRuns":3,"feedUrl":"http://plain.example/rss","feedSearchedAt":{"$date":"2026-12-01T00:00:00.000Z"},"addedAt":{"$date":"2026-11-22T00:00:00.000Z"}}
+{"domain":"refused.example","state":"active","topics":["war"],"keptRuns":3,"feedMissing":"refused","feedSearchedAt":{"$date":"2026-12-01T00:00:00.000Z"},"addedAt":{"$date":"2026-11-23T00:00:00.000Z"}}
+{"domain":"byhand.example","state":"active","topics":[],"keptRuns":0,"feedUrl":"https://byhand.example/feed","feedByHand":true,"addedByHand":true,"addedAt":{"$date":"2026-11-24T00:00:00.000Z"}}
+{"domain":"off.example","state":"off","topics":["war"],"keptRuns":7,"addedAt":{"$date":"2026-11-25T00:00:00.000Z"}}

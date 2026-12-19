@@ -19,6 +19,6 @@ topic, each topic's items in a collapsed quote, an emoji at the start of each it
 and the footer. One thing the owner wants is not in it: an **empty line between two news items**.
 
 The draft does **not** show which news a post holds. Its news items are a real day's, picked by hand, and some of them would not pass the
-[search criteria](../news-search.md#search-criteria): the summary at its top speaks of attacks, the dead and power outages, which the excluded
+[search criteria](../search.md#search-criteria): the summary at its top speaks of attacks, the dead and power outages, which the excluded
 words of `packages/bot/config/search-criteria.json` (shelling and alerts, the front and the fighting) keep out of a post. What a post holds
 follows the search criteria, never the draft.

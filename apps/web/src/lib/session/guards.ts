@@ -1,0 +1,53 @@
+import { ACCOUNT_ACCESS, type Account, type OwnAccess } from '@quaerentor/contracts'
+import { notFound, redirect } from 'next/navigation'
+import { LOCALES } from '@/i18n/locales'
+import { AREA_PATH, type AreaPath, DELETION_PATH, WAITING_PATH } from './areas'
+import { type AdminPage, isOpenTo } from '@/lib/admin/pages'
+import { readOwnAccess } from '@/lib/admin/read-access'
+import { readSession } from './read-session'
+
+/**
+ * The signed-in account of an area's layout; a visitor with no session goes to the sign-in page, which brings them back here, and an account
+ * of the waiting list to its waiting page, and one that is being deleted to the page of its deletion (task 12.18).
+ */
+export async function requireAccount(locale: string, area: AreaPath): Promise<Account> {
+  const account = await readSession()
+  if (account === null) redirect(`/${locale}/sign-in?next=${encodeURIComponent(area)}`)
+  if (account.access === ACCOUNT_ACCESS.Waiting) redirect(`/${locale}${WAITING_PATH}`)
+  if (account.eraseAt !== null) redirect(`/${locale}${DELETION_PATH}`)
+  return account
+}
+
+/** The sign-in and sign-up pages for a visitor: a person who is signed in already goes on to where they were going, in their own language. */
+export async function leaveIfSignedIn(locale: string, next: string | null): Promise<void> {
+  const account = await readSession()
+  if (account === null) return
+  const language = LOCALES.find((known) => known === account.language) ?? locale
+  redirect(`/${language}${next ?? AREA_PATH.Cabinet}`)
+}
+
+/** The admin area opens for a visitor who holds a permission, which only a role gives. */
+const holdsAdminRights = (access: OwnAccess): boolean => access.permissions.length > 0
+
+/** Whether the admin area opens for the signed-in visitor. An access that cannot be read reads as none, so that the cabinet still works. */
+export async function opensAdminArea(): Promise<boolean> {
+  return readOwnAccess().then(holdsAdminRights, () => false)
+}
+
+/**
+ * The admin area's own check (record 0005), after the sign-in of `requireAccount`: a visitor who holds no role gets the page that does not exist,
+ * and the area does not show itself. Whether the session passed the second factor is for the layout to say, which closes the area.
+ */
+export async function requireAdmin(locale: string): Promise<{ account: Account; access: OwnAccess }> {
+  const account = await requireAccount(locale, AREA_PATH.Admin)
+  const access = await readOwnAccess()
+  if (!holdsAdminRights(access)) notFound()
+  return { account, access }
+}
+
+/** A page of the admin area: its admin holds a permission of it and signed in with the second factor, or the page does not exist. The API refuses the same way. */
+export async function requireAdminPage(locale: string, page: AdminPage): Promise<OwnAccess> {
+  const { access } = await requireAdmin(locale)
+  if (!access.secondFactor || !isOpenTo(page, access.permissions)) notFound()
+  return access
+}

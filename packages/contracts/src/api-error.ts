@@ -1,0 +1,114 @@
+import { z } from 'zod'
+
+/** The codes of the API's errors; the pages translate them (record 0007). */
+export const API_ERROR_CODE = {
+  ValidationFailed: 'validation_failed',
+  NotFound: 'not_found',
+  /** Not signed in. */
+  Unauthenticated: 'unauthenticated',
+  /** A wrong email or password; which one is never told. */
+  SignInRefused: 'sign_in_refused',
+  /** The right password of an account whose email is not confirmed yet. */
+  EmailNotConfirmed: 'email_not_confirmed',
+  /** The right password of an account whose sign-in also asks for the code of its authenticator app (task 12.17). */
+  SecondFactorNeeded: 'second_factor_needed',
+  /** The wait for the authenticator app's code is over: the sign-in begins again. */
+  SignInExpired: 'sign_in_expired',
+  /** The account has a password already, so none is added. */
+  PasswordExists: 'password_exists',
+  /** The only way the account is signed in, which is never turned off. */
+  LastSignInMethod: 'last_sign_in_method',
+  /** The change needs a new sign-in with Google of this account, made in this session a few minutes ago at most. */
+  GoogleConfirmationNeeded: 'google_confirmation_needed',
+  /** A sign-up with an email that has an account. */
+  EmailTaken: 'email_taken',
+  /** The admins have closed the sign-up: no new account is made (task 12.16). */
+  SignUpClosed: 'sign_up_closed',
+  /** The account waits on the waiting list for an admin's approval, and has only its waiting page. */
+  AwaitingApproval: 'awaiting_approval',
+  /** The account is being deleted: it has only its page of the deletion, the export and the way to keep it (task 12.18). */
+  AccountDeleting: 'account_deleting',
+  /** An admin blocked the account: its sessions ended, and its sign-in is refused until an admin unblocks it (task 13.3). */
+  AccountBlocked: 'account_blocked',
+  /** The user holds a role of the admin area, so no one blocks them: their roles are taken first (task 13.3). */
+  UserIsAdmin: 'user_is_admin',
+  /** The user waits on the waiting list, so there is nothing to block: the waiting list is theirs to approve (task 13.3). */
+  UserNotActive: 'user_not_active',
+  /** A password that the identity provider's policy refuses. */
+  PasswordRefused: 'password_refused',
+  /** A wrong or an expired code of a confirmation or of a reset; which one is never told. */
+  CodeRefused: 'code_refused',
+  /** The current password given to change the password is not the account's. */
+  CurrentPasswordRefused: 'current_password_refused',
+  /** A picture that is not a JPEG, or is larger than an avatar may be. */
+  ImageRefused: 'image_refused',
+  /** The identity provider refuses for a while after too many tries. */
+  TooManyAttempts: 'too_many_attempts',
+  /** The identity provider gives no answer, or none is configured: no one can sign in now. */
+  IdentityUnavailable: 'identity_unavailable',
+  /** The file storage gives no answer, or none is configured: no avatar can be kept or shown now. */
+  FilesUnavailable: 'files_unavailable',
+  /** A save over a version that is no longer the latest: another tab or device saved meanwhile. */
+  VersionConflict: 'version_conflict',
+  /** A token or a key that its service refused when it was checked. */
+  SecretRefused: 'secret_refused',
+  /** A feed address that is not HTTPS, added to a bot's sources: no run could read it. */
+  FeedNotHttps: 'feed_not_https',
+  /** A source's address that cannot be read: a feed's is an HTTPS URL of a site with a name, a site's is its domain. */
+  SourceAddress: 'source_address',
+  /** A second feed of a site that the bot reads a feed of already. */
+  FeedSiteTaken: 'feed_site_taken',
+  /** The network does not show a channel to the token's bot: a wrong address, or the bot is not in it. */
+  ChannelNotFound: 'channel_not_found',
+  /** The token's bot is in the channel but is not its administrator. */
+  ChannelNotAdmin: 'channel_not_admin',
+  /** The token's bot may not post in the channel. */
+  ChannelNoPostRight: 'channel_no_post_right',
+  /** The token's bot may not delete messages in the channel, which the retention needs. */
+  ChannelNoDeleteRight: 'channel_no_delete_right',
+  /** A provider of the search or of the model gives no answer: a key cannot be checked now. */
+  ProviderUnavailable: 'provider_unavailable',
+  /** The network gives no answer: a token and its channel cannot be checked now. */
+  TelegramUnavailable: 'telegram_unavailable',
+  /** The runs of the rolling 24 hours are used up. */
+  RunLimit: 'run_limit',
+  /** The user's plan allows no more bots. */
+  BotLimit: 'bot_limit',
+  /** A bot with more topics than the user's plan allows a bot. */
+  TopicLimit: 'topic_limit',
+  /** A bot with more fixed items than the user's plan allows a bot. */
+  FixedItemLimit: 'fixed_item_limit',
+  /** The user has sent the day's tests of data requests. */
+  DataRequestTestLimit: 'data_request_test_limit',
+  /** A bot whose retention period is longer than the user's plan allows. */
+  RetentionLimit: 'retention_limit',
+  /** The bot is running a run already. */
+  RunInProgress: 'run_in_progress',
+  /** The bot is paused. */
+  BotPaused: 'bot_paused',
+  RequestRefused: 'request_refused',
+  /** The signed-in user holds no role that gives the permission the route needs, or the route names none (task 13.1). */
+  PermissionMissing: 'permission_missing',
+  /** A role that gives, or a change that takes, a permission the admin does not hold themself. */
+  PermissionNotHeld: 'permission_not_held',
+  /** The super-admin role, which is never changed or deleted. */
+  RoleBuiltIn: 'role_built_in',
+  /** Another role has the name already. */
+  RoleNameTaken: 'role_name_taken',
+  /** The super-admin role taken from the last user who holds it. */
+  LastSuperAdmin: 'last_super_admin',
+  /** The session of the request did not pass the authenticator app's challenge, which the admin area needs (record 0005, task 13.2). */
+  SecondFactorRequired: 'second_factor_required',
+  Internal: 'internal'
+} as const
+
+export type ApiErrorCode = (typeof API_ERROR_CODE)[keyof typeof API_ERROR_CODE]
+
+/** The one shape of every error of the API. */
+export const apiErrorSchema = z.object({
+  code: z.enum(API_ERROR_CODE),
+  message: z.string(),
+  issues: z.array(z.object({ path: z.string(), message: z.string() })).optional()
+})
+
+export type ApiError = z.infer<typeof apiErrorSchema>

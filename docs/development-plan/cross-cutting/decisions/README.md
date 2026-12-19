@@ -19,6 +19,13 @@ disagree; a decision that is small and local is made in the task and noted in it
 | Number | Title | Status | Date |
 | ------ | ----- | ------ | ---- |
 | [0001](./0001-search-selection-and-budget.md) | How the criteria become searches, and how the model selects, deduplicates and ranks within the free tiers | accepted | 2026-12-02 |
+| [0002](./0002-architecture-of-the-service.md) | The architecture of the service: its modules, the runner and its queues, the fate of `packages/bot`, the layout of the repository | accepted | 2026-12-12 |
+| [0003](./0003-the-store.md) | The store: PostgreSQL on Neon with Prisma, its environments and migrations, and the move of the data of 0.1.0 | accepted | 2026-12-12 |
+| [0004](./0004-the-queue.md) | The queue: BullMQ on Redis 8 behind the `JobQueue` port, with retries, dead letters and the bots' schedules | accepted | 2026-12-12 |
+| [0005](./0005-identity-and-access.md) | Identity and access: one Cognito user pool, the service's own pages, Amazon SES, and roles made of a static catalog of permissions | accepted | 2026-12-12 |
+| [0006](./0006-hosting-edge-and-tls.md) | Hosting, edge and TLS: an Ampere VM of Oracle's free tier (AMD micro VMs the fallback), Caddy with Let's Encrypt, compose files for Podman and Docker, and Terraform | accepted | 2026-12-12 |
+| [0007](./0007-the-web-application.md) | The web application: one Next.js app for the public site, the cabinet and the admin area, in two languages, with live notifications | accepted | 2026-12-12 |
+| [0008](./0008-secrets-and-costs-of-users-bots.md) | The secrets and the costs of users' bots: a hybrid post-quantum envelope that only the runners open, and each user's own keys | accepted | 2026-12-12 |
 
 ## Template
 

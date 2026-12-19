@@ -1,11 +1,11 @@
 {
   "project": {
-    "name": "news-bot",
-    "title": "news-bot"
+    "name": "quaerentor-flow",
+    "title": "Quaerentor Flow"
   },
   "repository": {
-    "slug": "AndLD/news-bot",
-    "url": "https://github.com/AndLD/news-bot"
+    "slug": "AndLD/quaerentor-flow",
+    "url": "https://github.com/AndLD/quaerentor-flow"
   },
   "adapters": {
     "stacks": [
@@ -23,7 +23,13 @@
     "lines": 90
   },
   "coveragePackages": [
-    "packages/bot"
+    "packages/bot",
+    "packages/kernel",
+    "packages/contracts",
+    "packages/modules",
+    "apps/api",
+    "apps/runner",
+    "apps/web"
   ],
   "requiredChecks": [
     "verify",
@@ -59,7 +65,7 @@
     }
   },
   "versions": {
-    "runtime": "Node.js 22 LTS"
+    "runtime": "Node.js 24 LTS (24.7 or later) for the service's workspaces (record 0008); Node.js 22 LTS for `packages/bot` until it leaves CI"
   },
   "commands": {
     "lint": "npm run lint",
@@ -69,8 +75,8 @@
     "lintQuiet": "npm run --silent lint",
     "typecheckQuiet": "npm run --silent typecheck",
     "formatQuiet": "npm run --silent format -- --log-level warn",
-    "testQuiet": "npm run --silent test --workspaces --if-present -- --reporters=summary --silent",
-    "testCoverageQuiet": "npm run --silent test:coverage --workspaces --if-present -- --reporters=summary --silent --coverageReporters=json-summary --coverageReporters=text-summary",
+    "testQuiet": "npm run --silent test -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present -- --reporters=summary --silent",
+    "testCoverageQuiet": "npm run --silent test:coverage -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present -- --reporters=summary --silent --coverageReporters=json-summary --coverageReporters=text-summary",
     "audit": "npm audit --audit-level=high",
     "docsCheck": "npm run docs:check",
     "harnessSync": "npm run harness -- sync",
@@ -79,9 +85,9 @@
   },
   "terms": {
     "stack": "\\bjest\\b|\\bnpm\\b|\\btypescript\\b|\\beslint\\b|\\bprettier\\b|istanbul|node_modules|package\\.json",
-    "product": "\\bnews-bot\\b",
+    "product": "\\bnews-bot\\b|[Qq]uaerentor",
     "productGeneric": "(?!)",
-    "projectValues": "`main`|`develop`|AndLD/news-bot"
+    "projectValues": "`main`|`develop`|AndLD/quaerentor-flow"
   },
   "documents": {
     "rules": "AGENTS.md",

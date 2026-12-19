@@ -9,3 +9,5 @@ harness.lock.json
 docs/product/archived/draft-post-template.html
 harness-profile.json
 .claude/
+# Generated from the OpenAPI document of the API
+apps/web/src/lib/api/schema.gen.d.ts

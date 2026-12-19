@@ -1,0 +1,9 @@
+// The website's module (record 0002): the maintenance mode.
+model Maintenance {
+  /// The table holds one row, with this id
+  id        Int      @id
+  enabled   Boolean
+  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@map("site_maintenance")
+}

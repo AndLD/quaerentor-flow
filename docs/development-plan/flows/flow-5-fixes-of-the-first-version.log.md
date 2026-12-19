@@ -90,3 +90,49 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-12 02:06 — step 1 started
 - **Executor:** session · **Worker:** local_42a1cd13 · **Account:** 1 · **Model:** Opus 5.5 (I-35 and I-33 are C3) · **Permissions:** auto · **Estimate:** the rest of 13 SP: I-35 5 SP, I-33 3 SP · the fixes of I-35 and I-33, the rest of the step · cold start, since the previous worker's context is at 60%; it takes over the claims #193 and #194
 - **Usage before:** 5-hour 56% (resets 2026-12-12T01:40:00Z) · weekly 50% (resets 2026-12-15T07:00:00Z)
+
+### 2026-12-12 02:47 — step 1 ended: done
+- **Usage after:** 5-hour 84% (resets 2026-12-12T01:39:59Z) · weekly 54% (resets 2026-12-15T06:59:59Z) · **Measured:** its two parts +27% and +28% of the 5-hour window (+4% and +4% weekly), and 19% to 84% over the whole step with the orchestrator's own use, against 23.4% and 3.3%: over twice the estimate, an escalation (`run-flow`, step 7) told to the owner at this stop; the owner's follow-up on I-35 and #194's CI fixes are in it · **Pull requests merged:** #196 (I-34), #197 (I-36), #198 (I-28), #193 (I-35), #194 (I-33) · **Ids done:** I-28; I-35, I-33, I-34 and I-36 stay 🟡 until their checks on the VM after `0.1.1`
+- **Report:** I-37 filed (the deduplication's input bounded), in the queue and in no release, as the owner chose. #194's first CI failed on two end-to-end specs, which the pre-push hook does not run; fixed by the worker. Deviations: none
+
+### 2026-12-12 02:47 — decision D1: a send that times out is not retried
+- **Options:** retry it (a rare message twice, when Telegram got the call); do not (a rare partial post, sent on later and told to the admin chat)
+- **Own analysis** (written in the entry of 01:00, before this report): not retried, since a message twice in a channel is worse than a partial post the bot finishes and the admin is told of
+- **Worker's recommendation:** not retried, and the admin's notice says to check the channel before `/resend`. **Choice:** not retried · **Decided by:** worker, D1, the same as the orchestrator's pick
+
+### 2026-12-12 02:47 — stop: usage
+- **Digest:** done step 1, `0.1.1`'s five issues merged, at over twice its estimate (escalation); decided alone the D1 order of step 1, and the owner decided the fixes of I-35 and I-33 (D2); usage 5-hour 84%, weekly 54%: the gate of step 2 says WAIT until the reset at 2026-12-12T01:39:59Z (03:40 Kyiv time); next: step 2, the cut of `0.1.1` by a fresh Sonnet 5.5 worker after the reset, then the stop of step 2 for the owner's approval of the merge into `main`
+
+### 2026-12-12 02:50 — decision D2: step 2 starts before the usage reset
+- **Options:** wait for the reset at 03:40 Kyiv time (the gate's WAIT); start now, at 84% of the 5-hour window with about 4% to come. **Choice:** start now · **Decided by:** owner (2026-12-12)
+
+### 2026-12-12 02:50 — step 2 started
+- **Executor:** session · **Worker:** local_c6619633 · **Account:** 1 · **Model:** Sonnet 5.5 · **Permissions:** auto · **Estimate:** 1 SP, 0.7% of the weekly window (3.4% of the 5-hour) · cold start
+- **Usage before:** 5-hour 84% (resets 2026-12-12T01:39:59Z) · weekly 54% (resets 2026-12-15T06:59:59Z)
+
+### 2026-12-12 02:55 — step 2 ended: done
+- **Usage after:** 5-hour 91% (resets 2026-12-12T01:39:59Z) · weekly 55% (resets 2026-12-15T06:59:59Z) · **Measured:** 5-hour +7%, weekly +1%, against 3.4% and 0.7%, with the orchestrator's own use · **Pull requests merged:** none; the release pull request #200 into `main` is open, CI running · **Ids done:** none
+- **Report:** `0.1.1` prepared on `release/0.1.1` (f9ff483) with its changelog and migration note (docs/migrations/0.1.1.md on the release branch); no new environment variable; `update.sh` keeps an edited `post-template.json`; a post partly delivered under `0.1.0` cannot be resent. The note's commands on the VM are unrun
+
+### 2026-12-12 02:55 — decision D1: `0.1.1` is cut without a development version
+- **Options:** tag `0.1.1-dev.1` first; cut the final version directly
+- **Own analysis:** directly: the releases file names no development version of `0.1.1`, and the step's prompt forbids the worker any tag. **Worker's recommendation:** the same · **Choice:** directly · **Decided by:** orchestrator, D1
+
+### 2026-12-12 02:55 — decision D3: cut `0.1.1`
+- **Note reviewed:** read whole, against the orchestrator's list written into step 2's prompt before the note existed (an edited `post-template.json` kept by `update.sh`, the environment, the new fields of a post, the log lines of I-35, the way back, the merge away from a run): every item is in it. The schedule it names (07:00 and 16:00) is the default of `production`; the runs of 2026-12-09 and 2026-12-10 show more times, and the note's check is `/schedule`, which holds
+- **Questions for the owner:** I-34's title states the change the other way round from its body; the body (the owner's request) was built. **Choice:** waits for the owner: the step's stop (D3, the merge into `main` deploys to the VM)
+
+### 2026-12-12 02:55 — stop: waits for the owner
+- **Digest:** done steps 1 and 2: `0.1.1` prepared, #200 open; decided alone D1 the order of step 1, D1 no development version; the owner decided the fixes of I-35 and I-33 and the early start of step 2; usage 5-hour 91% (resets 03:40 Kyiv time), weekly 55%; next: the owner approves the cut and does actions 1–2 of the note on the VM, then #200 is merged by merge commit on green checks away from a run, `v0.1.1` tagged on `main`, `main` merged back into `develop`, and action 4 checked
+
+### 2026-12-12 03:00 — decision D3: cut `0.1.1`, done at the owner's approval
+- **Before the merge:** the note's action 1 on the VM: `/opt/news-bot/config` copied to `~/backup-0.1.0`, and `post-template.json` was unedited, so action 2 was skipped; the log of `0.1.0` kept in `~/backup-0.1.0/news-bot.log`. No run was working: the schedule is paused (the owner's pause, kept over a restart), its last tick the skipped 22:00 one
+- **Checks seen:** 7 of 7 green on #200
+- **Choice:** #200 merged into `main` by merge commit (2bba5bd) at the owner's "Approve the cut", the annotated tag `v0.1.1` on it, `main` brought back into `develop` by #204 (a branch from `main` with `develop` merged in, since #202 was behind `develop` and closed). **Decided by:** owner (2026-12-12), D3, carried out by the orchestrator
+
+### 2026-12-12 03:00 — step 2 ended: done
+- **Report:** Deploy run 48909531478 succeeded: `Deployed`, `config: replaced post-template.json`; on the VM the image's version label is `0.1.1`, the log has `started` and `admin bot polling`, and the template has the new subheader and `{partOfDay}` (action 4 of the note). The checks of I-35, I-33, I-34 and I-36 on the VM need scheduled runs, which wait for the owner's `/resume`
+
+### 2026-12-12 03:00 — stop: the flow is done
+- **Digest:** done steps 1 and 2: `0.1.1` runs on the VM; decided alone D1 the order of step 1, D1 no development version; the owner decided the fixes of I-35 and I-33, the early start of step 2 and the cut. Escalation: step 1 used over twice its estimate. Usage 5-hour about 92% (resets 03:40 Kyiv time), weekly about 55%; `harness flow calibrate` not run, to save the usage
+- **Left for later:** the owner's `/resume`, then the checks on the VM in the logs of I-35, I-33, I-34 and I-36; I-37 in the queue; flow 2, which needed this flow

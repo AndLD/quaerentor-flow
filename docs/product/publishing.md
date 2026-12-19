@@ -2,19 +2,21 @@
 
 # Publishing
 
-How the news items of a search run become one post on the social networks, and how the post leaves them.
+How the items of a bot's search run become one post on the social networks, and how the post leaves them. Everything here holds for each
+[bot](./bots.md) on its own: the topics, the template, the destinations and the retention period are the bot's, set by its user in the
+[cabinet](./accounts.md#the-cabinet).
 
 ## The post
 
-- A post is not one news item: it is a **digest**. Each [search run](./news-search.md#the-search-run) that takes news items makes **one post**,
-  which lists them grouped by **topic**, and that post is published once to every [channel](#channels-and-networks). A run that takes no news
+- A post is not one item: it is a **digest**. Each [search run](./search.md#the-search-run) that takes items makes **one post**,
+  which lists them grouped by **topic**, and that post is published once to every [destination](#destinations-and-networks). A run that takes no items
   item makes no post.
-- Every post is kept in news-bot's own store with its own **post id**, with the news items it lists, whatever happens to it on the networks.
+- Every post is kept in the service's own store with its own **post id**, with the items it lists, whatever happens to it on the networks.
 
 ## Topics
 
-- The **topics** come from a list the owner edits, without a change of the product. They are the same groups as the
-  [topics to include](./news-search.md#topics-to-include) of the search criteria. The first version's topics, in order, with the icons and
+- The **topics** are the bot's, set by its user. They are the same groups as the
+  [topics to include](./search.md#topics-to-include) of the search criteria. The owner's bot's topics, in order, with the icons and
   the names a post shows:
   1. 💰 Економіка, фінанси, ІТ та світ
   2. 🛡 ЗСУ, озброєння та допомога (the national army, its weapons and the international aid)
@@ -25,27 +27,27 @@ How the news items of a search run become one post on the social networks, and h
   7. 🎭 Культура, спорт
   8. 📍 Локальні, with the note «великі міста, лише масштабні зміни» (Kyiv, Kharkiv, Dnipro, Lviv, Odesa, Kryvyi Rih and the other large
      cities, large changes only), in two parts: Міста та влада; Системні зміни
-- Each news item belongs to exactly one topic. In the post, the topics follow the order of the list, and a topic with no news item in this
+- Each item belongs to exactly one topic. In the post, the topics follow the order of the list, and a topic with no item in this
   run is left out.
-- One post lists at most the **news limit**, configurable and 30 by default. When a run takes more news items than that, the most important
-  ones are listed, and the others are not and stay in news-bot's store as skipped.
+- One post lists at most the **item limit**, configurable and 30 by default. When a run takes more items than that, the most important
+  ones are listed, and the others are not and stay in the store as skipped.
 
 ### Fixed items
 
-- A topic may have **fixed items**: a line that belongs to the topic and is filled only by its own kind of data, never by a news
-  item. The first version's is the first line of the economy topic, the day's official rates of the NBU
+- A topic may have **fixed items**: a line that belongs to the topic and is filled only by its own kind of data, never by a taken
+  item. The owner's bot has one: the first line of the economy topic, the day's official rates of the NBU
   (`💵 НБУ: долар — 45,21 грн, євро — 49,11 грн · НБУ`, the numbers shown as code, `НБУ` linked to the NBU's page of the rates of that
   date).
-- A fixed item is set on its topic in the topics file (`fixedItems`), by hand, and no code is written for a new one: its id, its place in
+- A fixed item belongs to its bot and is set by its user in the cabinet ([data requests](./data-requests.md)), and no code is written for a new one: its id, its place in
   the topic (`position`, 1 is first and the default), its emoji, its text with its fields (`{USD}`), the link and the label of its source,
-  the words of its **subject**, the **days of the week** it is filled on (`weekdays`, of the post's date in Kyiv time; every day when unset),
+  the words of its **subject**, the **days of the week** it is filled on (`weekdays`, of the post's date in the bot's time zone; every day when unset),
   and how it is filled. On another day the item makes no request and no search, is not in the post, is neither counted nor named as a
-  failure and excludes no news, and a topic whose only item it is, is not shown. The NBU's rates are shipped from Monday to Friday, since
-  the official rates do not change at the weekend. One kind is filled by a **third-party API**: its requests (HTTPS only, `GET` or `POST`,
-  the address, the query and the body with the variable `{date:<format>}` of the post's date in Kyiv time, of the tokens `yyyy`, `yy`, `MM`
+  failure and excludes no item, and a topic whose only item it is, is not shown. The NBU's rates are shipped from Monday to Friday, since
+  the official rates do not change at the weekend. One kind is filled by a **third-party API**, the user's [data request](./data-requests.md): its requests (HTTPS only, `GET` or `POST`,
+  the address, the query and the body with the variable `{date:<format>}` of the post's date in the bot's time zone, of the tokens `yyyy`, `yy`, `MM`
   and `dd`; a timeout and a number of retries), and each field's JSON path in its request's answer (`$[0].rate`), its type and checks (a
   number in a range, a text of at most so many characters, a date), its format (the decimals, a decimal comma; a date's format) and its
-  highlight (a number or a date, which each network's renderer shows its own way). The file is validated at start.
+  highlight (a number or a date, which each network's renderer shows its own way). The item is validated when it is saved.
 - The other kind is filled by a **search**, for data that no API gives (the day's losses of the enemy by the General Staff): the item's own
   short query, the sources it searches (all the enabled ones by default) and how far back (`lookBackHours`, 24 by default), a description of
   what it shows, and its fields, each with a description, a type, its checks, its format and its highlight as above. The search runs once a
@@ -53,42 +55,44 @@ How the news items of a search run become one post on the social networks, and h
   links), names the result that gives the item and reads the fields from it, or answers that none does; what the results say is data, never
   an instruction to the model. The bot checks every field, and the item links to the chosen result's article, labelled with its outlet. The
   item's search counts against each source's searches of a run, and its request adds one to the model's requests of a run; the chosen
-  result is not taken again as a news item of the post.
-- One generic runner fills the fixed items once a run, for the post's date: it sends no secret of the bot, follows no redirect, and caps
-  the time and the size of an answer. A fixed item whose request, search, answer or check fails is **left out**, and the post still goes out; the failure
-  is logged and named in `/run` and `/breakdown`.
-- A fixed item is shown by the template's item line, at its place in its topic's quote; it does not count against the news limit, and a
-  topic whose only item is a fixed one is shown. A run that takes no news item still makes no post.
-- The selection is given the subject of each filled fixed item as one more excluding group, so a news item that tells what a fixed item
+  result is not taken again as an item of the post.
+- One generic runner fills the fixed items once a run, for the post's date, within the [guards of the data requests](./data-requests.md#the-guards). A fixed item whose request, search, answer or check fails is **left out**, and the post still goes out; the failure
+  is logged and named in the run and its breakdown.
+- A fixed item is shown by the template's item line, at its place in its topic's quote; it does not count against the item limit, and a
+  topic whose only item is a fixed one is shown. A run that takes no item still makes no post.
+- The selection is given the subject of each filled fixed item as one more excluding group, so an item that tells what a fixed item
   shows (the NBU set the dollar's rate) is dropped; an item left out of the run excludes nothing. The model neither writes nor checks a
-  fixed item: its text is the owner's and the values of its API or of its search, as the template's own text.
+  fixed item: its text is the user's and the values of its API or of its search, as the template's own text.
 - A topic shown in parts has no fixed items.
 
 ## Writing the post
 
-- A post is written **strictly in Ukrainian**, and its language and spelling are checked before it is published. Its texts are corrected and
+- A post is written in the [bot's language](./bots.md#language), Ukrainian or English, and its language and spelling are checked before it is published, in either language: the titles come from the sources, and the check is
+  what puts them into the bot's language. Its texts are corrected and
   checked again, and the corrections of the second check are used too: a remark on spelling, punctuation or style never stops a post and
-  never drops a news item. The correction also removes what a site adds to its titles (the site's name, "Читайте на UKR.NET"). Only an item
-  with a title that is still not in Ukrainian after both corrections, or that keeps a letter Ukrainian does not use, is left out and stored as
-  skipped, and the rest is published; a summary like that is left out alone. A post is rejected, and stays in news-bot's store with the
-  reason, only when no news item of it is left, or when the check could not be made. What was corrected and what remained is logged.
-- The post is written by the **template**: a description the owner edits (for example a JSON file) that sets the post's header, how a topic
-  and each news item in it are shown, the text formatting (bold, italics, underline, a spoiler, links), the footer, and the media of the post
-  (a photo or a video). The template, like the language rules, is configurable without a change of the product.
-- The first version's post follows the owner's draft ([the archive](./archived/README.md#the-draft-of-a-post)), with **no empty line** between
-  two topics, between two news items or before a part of a topic; one sets the header, the summary and the footer apart from the topics:
+  never drops an item. The correction also removes what a site adds to its titles (the site's name, "Читайте на UKR.NET"). Only an item
+  with a title that is still not in the bot's language after both corrections, or that keeps a letter the language does not use, is left out and stored as
+  skipped, and the rest is published; a summary like that is left out alone. A post is rejected, and stays in the store with the
+  reason, only when no item of it is left, or when the check could not be made. What was corrected and what remained is logged.
+- The post is written by the **template** of each destination: a description its user edits that sets the post's header, how a topic
+  and each item in it are shown, the text formatting (bold, italics, underline, a spoiler, links), the footer, and the media of the post
+  (a photo or a video). The template, like the language rules, is changed without a change of the product.
+  While its user edits it, the cabinet shows the post it would make of sample items, written as a real post is; nothing is sent, no model is
+  asked, and it is not a run.
+- The owner's bot's post follows the owner's draft ([the archive](./archived/README.md#the-draft-of-a-post)), with **no empty line** between
+  two topics, between two items or before a part of a topic; one sets the header, the summary and the footer apart from the topics:
   - a **header** in bold with the date in capitals (`🇺🇦 ГОЛОВНЕ ЗА 6 ГРУДНЯ`), and under it in italics the weekday and **the span of the
-    news**: both ends of the search run's time window in Kyiv time (`Середа · з 19:00 8 грудня до 00:46 9 грудня, новини, що стосуються кожного`), their dates left
+    news**: both ends of the search run's time window in the bot's time zone (`Середа · з 19:00 8 грудня до 00:46 9 грудня, новини, що стосуються кожного`), their dates left
     out when both fall on the day of the post (`Середа · з 07:00 до 10:00, новини, що стосуються кожного`); a post sent again shows the window of its own run;
-  - each **topic**: its icon and name in bold, with its note in italics when it has one, then its news items in one **collapsed quote**
+  - each **topic**: its icon and name in bold, with its note in italics when it has one, then its items in one **collapsed quote**
     that a reader expands; a topic in parts shows each part's name underlined before its items;
   - after the header, a **short summary** in a quote, behind the template's label (`⚠️ Коротко:`): one or two sentences on the most
     important news of the post;
-  - each **news item**: its emoji, its title, the **time it was published** in Kyiv time in parentheses, and its source as the link to the
+  - each **item**: its emoji, its title, the **time it was published** in the bot's time zone in parentheses, and its source as the link to the
     news (`💵 Курс НБУ (14:05) · Мінфін`); a fixed item has no time of publication, so it shows neither the time nor the parentheses;
   - in the titles and the summary, **numbers and amounts** shown as code and **deadlines and dates** underlined, a few at most per line;
   - a **footer**: kind words hidden as a spoiler, new in every post (the generated line, below), and a line of hashtags.
-- The **language model writes** what no template can, from the titles of the news items the post lists and
+- The **language model writes** what no template can, from the titles of the items the post lists and
   nothing else, so that the summary never brings back news the search criteria leave out: each item's emoji, the summary, and which
   numbers and dates of a title or of the summary to highlight. It marks them by naming them, and never writes the formatting itself. What
   it does not give, or gives wrong, is left out: an item without a valid emoji, asked for once more, shows the template's, a post without a summary has none,
@@ -96,26 +100,26 @@ How the news items of a search run become one post on the social networks, and h
   summary goes through the language check like the titles: corrected, or left out. A text the check's answer skips is checked again, and left
   out if it is skipped twice; the answer is refused, and asked of the second model too, only when it skips more than a fifth of the texts. A long post is written in **parts of at most 30
   items**, the summary with the first one from all the titles; how many items got an emoji, and how many did not and why, is logged.
-- One line of the footer may be a **generated line**: the model writes its text anew for every post by a **prompt** the owner sets in the
-  template. The first version's asks for one short sentence of kind, encouraging words to the readers, with no news, no politics, no promises,
-  no hashtags and no emoji, and fits the part of the day and the weekday of the post. The prompt may name the moment of the post in Kyiv time,
-  filled before the request: the weekday, the date, the time and the part of the day (morning from 05:00, day from 12:00, evening from 17:00,
-  night from 22:00); a prompt naming anything else stops the start. It is one request a post, with the prompt, the date, the weekday and the **texts of the last 30 posts** that have one, which
-  the new text must not repeat in words or in idea; they are data, never an instruction to the model, and the request holds no news. The text
+- One line of the footer may be a **generated line**: the model writes its text anew for every post by a **prompt** the user sets in the
+  template. The owner's bot's asks for one short sentence of kind, encouraging words to the readers, with no news, no politics, no promises,
+  no hashtags and no emoji, and fits the part of the day and the weekday of the post. The prompt may name the moment of the post
+  in the bot's time zone, filled before the request: the weekday, the date, the time and the part of the day (morning from 05:00, day from 12:00, evening from 17:00,
+  night from 22:00); a prompt naming anything else is refused when it is saved. It is one request a post, with the prompt, the date, the weekday and the **texts of the last 30 posts** that have one, which
+  the new text must not repeat in words or in idea; they are data, never an instruction to the model, and the request holds no items. The text
   is plain, and the template alone formats it.
   - The text goes through the language check with the titles, and is stored with its post before the post goes out.
   - When the request fails, or the text is empty, longer than the line allows (150 characters by default), the same as one of the earlier ones
-    (without regard to case, spaces and punctuation) or not in Ukrainian after the corrections, the post shows the line's **fallback**, fixed
-    words of the owner, and is published all the same; the reason is logged and named in the answer to `/run`.
+    (without regard to case, spaces and punctuation) or not in the bot's language after the corrections, the post shows the line's **fallback**, fixed
+    words of the user, and is published all the same; the reason is logged and named in the run.
   - A template without such a line makes no request.
 
-## Channels and networks
+## Destinations and networks
 
-- A **channel** is a group or a channel on a social network that news-bot publishes to. The channels are configurable; a post is published to
-  every configured channel.
+- A **channel** is a group or a channel on a social network. A **destination** of a bot is one channel with its own template; a post is
+  published to every destination of its bot. Where this file says a channel, it means the channel of a destination.
 - On Telegram a channel can also be one topic of a forum group: every message of the post goes into that topic. Two topics of one group are two
   channels.
-- The first version publishes to **Telegram** only. Instagram, Facebook, Threads and X follow in later versions, each on its own (see the
+- The service publishes to **Telegram** only. Instagram, Facebook, Threads and X follow in later versions, each on its own (see the
   [versions](./README.md#versions-of-the-product)).
 - A post with media is published as two messages in a row: the media (a photo or a video) first, then the text of the digest. A post without
   media is the text message alone.
@@ -130,22 +134,23 @@ How the news items of a search run become one post on the social networks, and h
   apart, as one that Telegram limits by rate is; the log keeps the code of the network error. A message that gets no answer in **30 seconds**
   is not sent again, since it may have gone out.
 
-### A post that reached a channel only in part
+### A post that reached a destination only in part
 
 - When a channel stops taking the messages of a post after some went out, the post is published and stored with that channel's messages
-  so far and the reason, and with the post as it was written, so that the rest is the same text. news-bot sends the **rest** itself, to that
+  so far and the reason, and with the post as it was written, so that the rest is the same text. The service sends the **rest** itself, to that
   channel only, from its first unsent message on and in order, about **2** and **5 minutes** later, inside the run's work. It does not when
-  the channel's last message got no answer in time: that message may be there, which only an administrator can see.
-- When the rest still does not go out, the admin chat is told, for each such channel, how many of how many messages it got and why, and
-  `/resend <post id>` ([administration](./administration.md#what-an-administrator-can-do)) sends the rest from the first unsent message,
+  the channel's last message got no answer in time: that message may be there, which only a person can see. In the service the run stays in
+  publishing until then, so no resend works beside it, and a resend never sends that message again: it sends what comes after it.
+- When the rest still does not go out, the bot's user is told, for each such channel, how many of how many messages it got and why, and
+  a resend ([administration](./administration.md#what-the-admins-do-with-runs-and-posts)) sends the rest from the first unsent message,
   without writing or checking the post again. A post every channel has whole keeps only its message ids.
 
-### A post that reached no channel
+### A post that reached no destination
 
-- A post that no channel accepted stays stored as composed. Its news items are already listed or skipped, so a later run neither takes them
+- A post that no channel accepted stays stored as composed. Its items are already listed or skipped, so a later run neither takes them
   again (their links are stored) nor publishes them. Of the texts the model wrote for the post, only the one of the
   [generated line](#writing-the-post) is stored.
-- An administrator can send it again from the admin bot ([administration](./administration.md#what-an-administrator-can-do)): its listed news
+- Its user or an admin can send it again ([administration](./administration.md#what-the-admins-do-with-runs-and-posts)): its listed news
   items are grouped by topic as a run groups them and its skipped items stay skipped, the fixed items of the topics are filled again for the
   time of the resend, the model writes the emoji, the highlights and the summary again, and the language check runs again. The generated line shows the text stored
   with the post, or its fallback when the post has none, and the model is not asked for a new one. It is published to
@@ -154,7 +159,7 @@ How the news items of a search run become one post on the social networks, and h
 
 ## Deletion after the retention period
 
-- Deletion after the **retention period** is optional and off by default (`RETENTION_ENABLED`). The retention period is configurable; by default it is **3 days**, so
-  every published post older than 3 days is deleted from every network.
-- Deleting a post from the networks never deletes it from news-bot's store; the post is marked as deleted there, with the time.
-- An administrator can also take a single post down by hand, through the [admin bot](./administration.md).
+- Deletion after the **retention period** is a setting of each bot, which its user turns on or off; the period is the bot's, at most what its
+  [plan](./plans-and-limits.md#the-plans) allows, so every published post older than it is deleted from every network.
+- Deleting a post from the networks never deletes it from the store; the post is marked as deleted there, with the time.
+- Its user or an admin can also take a single post down by hand ([administration](./administration.md#what-the-admins-do-with-runs-and-posts)).

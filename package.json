@@ -1,34 +1,57 @@
 {
-  "name": "news-bot",
-  "version": "0.1.1",
+  "name": "quaerentor-flow",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "prepare": "git config core.hooksPath harness/tools/git-hooks",
     "harness": "node harness/tools/harness.mjs",
     "docs:check": "node harness/tools/harness.mjs check all",
-    "build": "npm run build --workspaces --if-present",
+    "build": "npm run build -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present",
     "start:development": "node --env-file=.env.development packages/bot/dist/main.js",
-    "typecheck": "npm run --silent typecheck --workspaces --if-present",
-    "check:boundaries": "npm run --silent check:boundaries --workspaces --if-present",
-    "lint": "eslint . && prettier --check . --log-level warn",
+    "typecheck": "npm run --silent typecheck -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present",
+    "check:boundaries": "npm run --silent check:boundaries -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present && depcruise apps/api apps/runner packages/kernel packages/contracts packages/modules --config dependency-cruiser.service.cjs --output-type err && depcruise apps/web/src apps/web/test apps/web/e2e --config dependency-cruiser.service.cjs --ts-config apps/web/tsconfig.json --output-type err",
+    "lint": "npm run --silent typegen -w apps/web >/dev/null && eslint . && prettier --check . --log-level warn",
     "format": "prettier --write . --log-level warn",
-    "test": "npm run test --workspaces --if-present && npm run test:deploy",
-    "test:deploy": "node --test \"deploy/*.test.mjs\"",
-    "test:coverage": "npm run test:coverage --workspaces --if-present",
-    "e2e": "npm run e2e --workspaces --if-present"
+    "test": "npm run test -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present && npm run test:deploy && npm run test:lint-rules",
+    "test:deploy": "node --test \"deploy/*.test.mjs\" \"deploy/service/**/*.test.mjs\" \"deploy/terraform/**/*.test.mjs\"",
+    "test:coverage": "npm run test:coverage -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present",
+    "e2e": "npm run e2e -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present",
+    "generate:api-client": "npm run build -w packages/kernel -w packages/contracts && node apps/web/scripts/generate-api-client.mjs",
+    "migrate:0.1.0": "npm run migrate:0.1.0 -w @quaerentor/api --",
+    "stack:up": "docker compose -f deploy/service/compose.yaml up -d --build --wait",
+    "stack:down": "docker compose -f deploy/service/compose.yaml down",
+    "test:lint-rules": "node --test \"eslint/*.test.mjs\""
   },
   "workspaces": [
-    "packages/*"
+    "packages/kernel",
+    "packages/contracts",
+    "packages/modules",
+    "packages/bot",
+    "apps/*"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=24.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@next/eslint-plugin-next": "^16.5.1",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.20.7",
+    "dependency-cruiser": "^18.9.0",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
+    "jest": "^30.5.2",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.10.1",
+    "ts-jest": "^29.4.15",
+    "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   }
 }

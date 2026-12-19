@@ -1,0 +1,1389 @@
+{
+  "Common": {
+    "appName": "Quaerentor Flow",
+    "languageSwitch": "Language",
+    "menu": "Menu",
+    "close": "Close",
+    "home": "Go to the home page",
+    "skipToContent": "Skip to content",
+    "signOut": "Sign out",
+    "account": "Account",
+    "cabinet": "Cabinet",
+    "adminArea": "Admin area",
+    "settings": "Settings",
+    "security": "Security"
+  },
+  "Site": {
+    "cabinet": "Cabinet",
+    "title": "What you follow finds you",
+    "lead": "Quaerentor Flow searches for what your topics ask for, writes the posts and publishes them in your channels.",
+    "footer": "Quaerentor Flow"
+  },
+  "Cabinet": {
+    "title": "Cabinet",
+    "overview": "Overview",
+    "empty": "Your bots will appear here.",
+    "bots": "Bots",
+    "keys": {
+      "title": "Your API keys",
+      "lead": "Your bots search and write with your own keys of the providers.",
+      "open": "Manage your keys"
+    }
+  },
+  "Limits": {
+    "title": "Your plan: {plan}",
+    "runsHint": "The scheduled runs, the runs you start and the previews of all your bots count over the last 24 hours.",
+    "runsLeft": "Runs left",
+    "bots": "Bots",
+    "of": "{value} of {limit}",
+    "plans": {
+      "free": "Free"
+    }
+  },
+  "Admin": {
+    "title": "Admin area",
+    "overview": "Overview",
+    "empty": "The state of the service will appear here.",
+    "roles": "Roles",
+    "admins": "Admins",
+    "users": "Users",
+    "closed": {
+      "title": "The admin area is closed",
+      "noAuthenticator": "Your account has no authenticator app. Turn one on in the security settings, then sign in again with your password and its code.",
+      "withoutCode": "This session was opened without the code of your authenticator app, so the admin area is closed to it. Sign out, then sign in with your email, your password and the code of the app.",
+      "signInAgain": "Sign out and sign in again",
+      "noPassword": "Your account signs in with Google alone, which does not open the area. Make a first password in the security settings, turn on an authenticator app, then sign in with both.",
+      "securityLink": "Open the security settings"
+    },
+    "rolesPage": {
+      "title": "Roles",
+      "lead": "A role is a set of permissions of the catalog. A person may hold several roles, and gets what any of them gives."
+    },
+    "adminsPage": {
+      "title": "Admins",
+      "lead": "An admin is a user who signed up and holds a role. Find a user by their email to give or take roles. The first super-admin is made on the server, not here."
+    },
+    "usersPage": {
+      "title": "Users",
+      "lead": "Everyone who signed up, the newest first. Search by email, name or id, and open a user to see their bots and usage, block them or raise their limits."
+    },
+    "signup": "Sign-up",
+    "signupPage": {
+      "title": "Sign-up",
+      "lead": "Who may sign up: the three switches, and the people who wait. An approval lets a person in past the cap."
+    },
+    "bots": "Bots",
+    "botsPage": {
+      "title": "Bots",
+      "lead": "Every bot of every user, the newest first. Search by the bot's name, its owner's email or an id, and open a bot to see how it is set, pause or resume it, run it now and read its runs."
+    }
+  },
+  "AdminUsers": {
+    "search": "Search",
+    "searchLabel": "Email, name or id",
+    "searching": "Searching…",
+    "none": "No user matches the search.",
+    "noEmail": "No email yet",
+    "more": "Show more",
+    "loading": "Loading…",
+    "back": "All users",
+    "open": "Open",
+    "openUser": "Open {name}",
+    "plan": "Plan {plan}",
+    "registered": "Signed up {date}",
+    "admin": "Holds a role of the admin area",
+    "access": {
+      "active": "Active",
+      "waiting": "On the waiting list",
+      "blocked": "Blocked"
+    },
+    "bots": "Bots",
+    "noBots": "No bots.",
+    "botState": {
+      "active": "Active",
+      "paused": "Paused"
+    },
+    "pausedBy": {
+      "user": "paused by the user",
+      "failures": "paused after its runs kept failing",
+      "blocked": "paused by the block"
+    },
+    "usage": "Usage",
+    "botsUsed": "Bots: {used} of {limit}",
+    "runsUsed": "Runs in the last 24 hours: {used} of {limit}",
+    "blockTitle": "Access",
+    "blockLead": "A blocked user is signed out everywhere, is refused at every request and at the sign-in, and their active bots are paused. Unblocking lets them in; their bots stay paused for them to resume.",
+    "blockedNote": "This user is blocked.",
+    "adminNote": "This user holds a role of the admin area, so they are not blocked. Take their roles first, on the admins page.",
+    "waitingNote": "This user waits on the waiting list: there is nothing to block.",
+    "block": "Block",
+    "blockNow": "Block {name} now",
+    "confirmBlock": "Block {name}? They are signed out at once.",
+    "unblock": "Unblock",
+    "cancel": "Cancel",
+    "working": "Working…",
+    "limitsTitle": "Limits",
+    "limitsLead": "Raise a limit above the plan's for this user. Leave a field empty for the plan's own; a number below the plan's changes nothing.",
+    "limit": {
+      "bots": "Number of bots",
+      "topicsPerBot": "Topics in a bot",
+      "runsPer24Hours": "Runs in 24 hours",
+      "fixedItemsPerBot": "Fixed items in a bot",
+      "retentionDays": "Retention, days"
+    },
+    "limitHint": "The limit now: {value}",
+    "limitError": "Enter a whole number from 0 to 1,000,000, or leave it empty.",
+    "saveLimits": "Save the limits",
+    "saving": "Saving…",
+    "limitsSaved": "The limits are saved.",
+    "table": "Users",
+    "yes": "Yes",
+    "no": "No",
+    "columns": {
+      "email": "Email",
+      "name": "Name",
+      "access": "Access",
+      "plan": "Plan",
+      "registered": "Signed up",
+      "admin": "Admin",
+      "actions": "Actions"
+    }
+  },
+  "AdminBots": {
+    "search": "Search",
+    "searchLabel": "Bot name, owner's email or id",
+    "searching": "Searching…",
+    "none": "No bot matches the search.",
+    "noEmail": "The owner has no email yet",
+    "more": "Show more",
+    "loading": "Loading…",
+    "back": "All bots",
+    "open": "Open",
+    "openBot": "Open {name}",
+    "state": {
+      "active": "Active",
+      "paused": "Paused"
+    },
+    "pausedBy": {
+      "user": "paused by the user",
+      "failures": "paused after its runs kept failing",
+      "blocked": "paused by the block"
+    },
+    "ownerLine": "The owner",
+    "runnerGroup": "Runner group {group}",
+    "version": "Version {version} of its settings",
+    "configuration": "Settings",
+    "configurationLead": "As the owner set it, read-only. The keys and tokens are never shown.",
+    "topics": "Topics: {names}",
+    "channels": "Channels: {channels}",
+    "schedule": "Scheduled runs at {times} ({zone})",
+    "runs": "Runs",
+    "runsLead": "The newest runs of the bot, the newest first.",
+    "noRuns": "The bot has not run yet.",
+    "controls": "Control",
+    "controlsLead": "A pause, a resume and a run are the owner's own: the schedule follows, and a run counts against the owner's runs of the last 24 hours.",
+    "pause": "Pause the bot",
+    "resume": "Resume the bot",
+    "runNow": "Run now",
+    "working": "Working…",
+    "run": "Run",
+    "backToBot": "Back to the bot",
+    "inProgress": "The run is in progress. This page updates itself.",
+    "postsLead": "The post of each channel, read-only here.",
+    "clear": {
+      "title": "Clear this run",
+      "lead": "Takes the run back, as for a test on real channels: its post is deleted from every channel, then the run and everything it left are deleted. It cannot be undone.",
+      "show": "Show what it takes",
+      "working": "Working…",
+      "shownAgain": "The run was shown again: it changed, or the time to confirm passed, or another admin asked. Look at it, then confirm.",
+      "run": "The run",
+      "runValue": "{when} UTC, {state}",
+      "posts": "Its post",
+      "noPosts": "No post.",
+      "post": "{channel}: {state}, {messages, plural, one {# message} other {# messages}} in the channel",
+      "records": "Records of the run",
+      "recordsValue": "{candidates, plural, one {# candidate} other {# candidates}} and {items, plural, one {# item} other {# items}} that it took",
+      "outletsGo": "Outlets it added that go",
+      "outletsStay": "Outlets it added that stay",
+      "none": "none",
+      "newest": "It is the newest run of the bot: after it is cleared the bot's next run searches the same window again, and may take the same items.",
+      "older": "A later run exists: only this run's own data goes. Items that later runs left out as repeats of this one do not come back.",
+      "stays": "What stays: the requests spent with the owner's keys, the log with one line of who cleared which run, the states of the feeds, the bot's settings and the audit log.",
+      "confirmLead": "Confirm within {minutes} minutes, as the same admin.",
+      "confirm": "Clear the run now",
+      "cancel": "Cancel",
+      "asked": "Asked to clear it: the messages come down first, then the run goes. This page waits for it.",
+      "waited": "The run is still here. A message of its post may not be deleted: see the posts above, then ask again.",
+      "askAgain": "Ask again",
+      "gone": "The run is cleared.",
+      "toBot": "Back to the bot"
+    },
+    "table": "Bots",
+    "columns": {
+      "name": "Bot",
+      "owner": "Owner",
+      "state": "State",
+      "created": "Made",
+      "actions": "Actions"
+    }
+  },
+  "AdminRoles": {
+    "holders": "{count, plural, =0 {Nobody holds it} one {# holder} other {# holders}}",
+    "noPermissions": "No permissions.",
+    "builtIn": "The built-in role: it holds every permission, and it is never changed or deleted.",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirmDelete": "Delete the role {name}? {count, plural, =0 {Nobody holds it.} one {One person loses what it gives.} other {# people lose what it gives.}}",
+    "deleteNow": "Delete the role",
+    "cancel": "Cancel",
+    "make": "Make a role",
+    "makeLead": "You can give a role only the permissions you hold yourself.",
+    "name": "Name",
+    "nameError": "Give the role a name of up to 60 characters.",
+    "permissions": "Permissions",
+    "create": "Make the role",
+    "save": "Save the role",
+    "saving": "Saving…",
+    "section": {
+      "monitoring": "Monitoring",
+      "users": "Users and sign-up",
+      "bots": "Bots, runs and posts",
+      "sources": "Sources and data requests",
+      "communication": "Content, messages and support",
+      "growth": "Promo and referrals",
+      "service": "The service itself",
+      "access": "Roles and admins"
+    },
+    "ownTicked": "Ticked of those you hold: {ticked} of {total}",
+    "change": "Change the role {name}",
+    "close": "Close"
+  },
+  "AdminAdmins": {
+    "find": "Find a user",
+    "findLead": "By the email they signed up with.",
+    "email": "Email",
+    "emailError": "Enter an email.",
+    "notFound": "No one signed up with this email.",
+    "search": "Find",
+    "searching": "Searching…",
+    "noRoles": "Holds no role.",
+    "take": "Take the role {name}",
+    "takeLabel": "Take",
+    "takeNow": "Take {name} now",
+    "cancel": "Cancel",
+    "give": "Give a role",
+    "giveNow": "Give the role",
+    "giveNote": "To open the admin area, this person needs a password and an authenticator app: a sign-in with Google alone does not open it.",
+    "noAuthenticator": "No authenticator app: this admin cannot open the admin area yet.",
+    "saving": "Saving…",
+    "table": "Admins",
+    "authenticatorOn": "On",
+    "columns": {
+      "email": "Email",
+      "name": "Name",
+      "authenticator": "Authenticator app",
+      "roles": "Roles"
+    },
+    "manage": "Manage roles",
+    "manageFor": "Manage roles of {name}",
+    "window": "Roles of {name}",
+    "close": "Close",
+    "allGiven": "This user holds every role there is.",
+    "seeRoles": "The page of the roles"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "text": "There is no such page, or it has moved."
+  },
+  "Error": {
+    "title": "Something went wrong",
+    "text": "The page could not be shown. Try again.",
+    "retry": "Try again"
+  },
+  "Fields": {
+    "email": {
+      "label": "Email",
+      "error": "Enter a valid email address"
+    },
+    "password": {
+      "label": "Password",
+      "error": "Enter your password"
+    },
+    "newPassword": {
+      "label": "Password",
+      "hint": "At least 10 characters, with no space at the start or the end",
+      "error": "Use at least 10 characters, with no space at the start or the end"
+    },
+    "code": {
+      "label": "Code from the email",
+      "hint": "Six digits",
+      "error": "The code is six digits"
+    },
+    "terms": {
+      "label": "I accept the terms of use and the privacy policy",
+      "error": "Accept the terms and the policy to continue"
+    },
+    "name": {
+      "label": "Name",
+      "error": "Use at most 80 characters"
+    },
+    "authenticatorCode": {
+      "label": "Code from the app",
+      "hint": "The six digits your authenticator app shows now"
+    }
+  },
+  "Errors": {
+    "validation": "Check the fields and try again.",
+    "general": "Something went wrong. Try again.",
+    "signInRefused": "The email or the password is wrong.",
+    "emailNotConfirmed": "Confirm your email first.",
+    "emailTaken": "An account with this email exists already. Sign in or reset the password.",
+    "passwordRefused": "This password is not accepted. Choose another one.",
+    "codeRefused": "The code is wrong or has expired. Check it or ask for a new one.",
+    "tooManyAttempts": "Too many attempts. Try again a little later.",
+    "identityUnavailable": "Signing in is not available now. Try again a little later.",
+    "network": "The service cannot be reached. Check your connection and try again.",
+    "currentPasswordRefused": "The current password is wrong.",
+    "imageRefused": "This picture cannot be used. Choose another one.",
+    "filesUnavailable": "Photos cannot be saved or shown now. Try again a little later.",
+    "runLimit": "The runs of the last 24 hours are used up. Try again when some are free.",
+    "runInProgress": "This bot is running already. Wait for the run to end.",
+    "botPaused": "This bot is paused. Resume it first.",
+    "botLimit": "Your plan allows no more bots.",
+    "topicLimit": "Your plan allows fewer topics in a bot.",
+    "fixedItemLimit": "Your plan allows fewer fixed items in a bot.",
+    "retentionLimit": "Your plan allows a shorter retention period.",
+    "signUpClosed": "The sign-up is closed now, and no new account can be made.",
+    "awaitingApproval": "Your account waits for an admin to let it in.",
+    "secondFactorNeeded": "Enter the code from your authenticator app.",
+    "signInExpired": "The sign-in waited too long. Enter your password again.",
+    "passwordExists": "This account has a password already. Use it, or reset it on the sign-in page.",
+    "googleConfirmationNeeded": "The confirmation with Google is too old. Confirm again.",
+    "lastSignInMethod": "This is the only way into your account, so it stays on.",
+    "accountDeleting": "This account is being deleted. Keep it to use the service again.",
+    "accountBlocked": "This account is blocked. Write to the service's admins if you think it is a mistake.",
+    "userIsAdmin": "This user holds a role of the admin area. Take their roles first, then block them.",
+    "userNotActive": "Only an active user is blocked.",
+    "versionConflict": "This bot was changed meanwhile, in another tab or on another device. Reload the page and make your changes again.",
+    "secretRefused": "This token or key was refused. Check that you copied it whole.",
+    "channelNotFound": "Telegram does not show this channel to your bot. Check the address, and add the bot to the channel as an administrator.",
+    "channelNotAdmin": "Your bot is not an administrator of this channel. Make it one, with the rights to post and to delete messages.",
+    "channelNoPostRight": "Your bot may not post in this channel. Turn on “Post messages” in its administrator rights.",
+    "channelNoDeleteRight": "Your bot may not delete messages in this channel. Turn on “Delete messages” in its administrator rights.",
+    "telegramUnavailable": "Telegram does not answer now. Try again a little later.",
+    "providerUnavailable": "The provider does not answer now. Try again a little later.",
+    "feedNotHttps": "A feed’s address must start with https://. A feed over http:// cannot be read.",
+    "testLimit": "You have used all the request tests of the last 24 hours. Try again later.",
+    "sourceAddress": "This address cannot be used. Write a feed’s full address that starts with https://, or a site such as example.com.",
+    "feedSiteTaken": "This bot already reads a feed of this site. Remove it first.",
+    "permissionMissing": "Your roles do not give you this. Ask an admin who manages the roles.",
+    "permissionNotHeld": "You can give or take only what you hold yourself.",
+    "roleBuiltIn": "The super-admin role is never changed or deleted.",
+    "roleNameTaken": "Another role has this name. Choose another one.",
+    "lastSuperAdmin": "The last super-admin keeps the role. Give it to someone else first.",
+    "secondFactorRequired": "The admin area opens only for a sign-in with the password and the code of an authenticator app."
+  },
+  "SignIn": {
+    "title": "Sign in",
+    "submit": "Sign in",
+    "pending": "Signing in…",
+    "confirmed": "Your email is confirmed. Sign in to continue.",
+    "passwordChanged": "Your password is changed. Sign in with the new one.",
+    "forgot": "Forgot your password?",
+    "noAccount": "No account yet?",
+    "signUp": "Create one",
+    "googleFailed": "The sign-in with Google did not go through. Try again, or sign in with your password.",
+    "googleUnlinked": "Google is turned off for this account. Sign in with your password; you can link Google again on the security page.",
+    "codeTitle": "Enter the code",
+    "codeLead": "Open your authenticator app and enter the code it shows for Quaerentor Flow.",
+    "codeBack": "Back to the password",
+    "deletionScheduled": "Your account will be deleted in {days} days. Sign in before then to keep it."
+  },
+  "SignUp": {
+    "title": "Create an account",
+    "submit": "Create an account",
+    "pending": "Creating…",
+    "hasAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "closedTitle": "The sign-up is closed",
+    "closed": "New accounts are not being made now. Come back later."
+  },
+  "ConfirmEmail": {
+    "title": "Confirm your email",
+    "lead": "We sent a six-digit code to your email. Enter it here.",
+    "submit": "Confirm",
+    "pending": "Confirming…",
+    "resend": "Send a new code",
+    "resending": "Sending…",
+    "resent": "A new code is on its way.",
+    "toSignIn": "Back to sign in"
+  },
+  "ResetPassword": {
+    "title": "Reset your password",
+    "askLead": "Enter your email and we will send you a code.",
+    "askSubmit": "Send the code",
+    "askPending": "Sending…",
+    "sent": "If an account with this email exists, a code is on its way.",
+    "resetLead": "Enter the code from the email and a new password.",
+    "submit": "Change the password",
+    "pending": "Changing…",
+    "resend": "Send a new code",
+    "resending": "Sending…",
+    "toSignIn": "Back to sign in"
+  },
+  "Settings": {
+    "title": "Settings",
+    "saved": "Saved.",
+    "saving": "Saving…",
+    "save": "Save",
+    "profile": {
+      "title": "Profile",
+      "lead": "Your name and photo.",
+      "photo": "Your photo",
+      "choose": "Change photo",
+      "remove": "Remove photo",
+      "notAnImage": "This file is not a picture.",
+      "email": "Your email: {email}",
+      "security": "Change the email or the password"
+    },
+    "preferences": {
+      "title": "Language and time zone",
+      "lead": "The language of the website and of the emails. Both are also the defaults of a new bot.",
+      "language": "Language",
+      "timeZone": "Time zone"
+    },
+    "data": {
+      "title": "Your data",
+      "lead": "Download what the service keeps about you, or delete your account.",
+      "export": "Download my data",
+      "exportHint": "A JSON file with your profile, bots, runs and posts. Keys and tokens are never in it.",
+      "delete": "Delete my account",
+      "confirm": {
+        "title": "Delete your account?",
+        "exportFirst": "To keep a copy, download your data first.",
+        "bots": "Your bots stop at once.",
+        "posts": "The posts already published stay in their channels.",
+        "erase": "Your data is erased after {days} days. Until then you can sign in and keep the account.",
+        "passwordLabel": "Your password",
+        "passwordHint": "Enter your password to confirm.",
+        "noPassword": "You sign in with Google, so no password is needed.",
+        "submit": "Delete the account",
+        "pending": "Deleting…",
+        "cancel": "Keep the account"
+      }
+    },
+    "guide": {
+      "title": "Setup and tour",
+      "lead": "Go through the setup of a bot again, or take the tour of the cabinet.",
+      "onboarding": "Start the setup again",
+      "tour": "Show the tour again"
+    }
+  },
+  "Bots": {
+    "title": "Bots",
+    "yourBots": "Your bots",
+    "empty": "You have no bots yet. Make the first one below.",
+    "used": "Bots used: {used} of {limit}",
+    "back": "All bots",
+    "state": {
+      "active": "Active",
+      "paused": "Paused"
+    },
+    "pausedBy": {
+      "user": "Paused by you",
+      "failures": "Paused after its scheduled runs kept failing",
+      "blocked": "Paused because your account was blocked"
+    },
+    "stateLabel": "State",
+    "nextRun": "Next run",
+    "noNextRun": "None while it is paused",
+    "lastRun": "Last result",
+    "noRuns": "No runs yet",
+    "runState": {
+      "queued": "Waiting to start",
+      "searching": "Searching",
+      "writing": "Writing the post",
+      "publishing": "Publishing",
+      "published": "Published",
+      "previewed": "Preview ready",
+      "rejected": "Nothing worth a post was found",
+      "not_delivered": "The post reached no channel",
+      "failed": "Failed",
+      "cleared": "Cleared",
+      "skipped": "Skipped"
+    },
+    "limit": "Your plan allows at most {limit, plural, one {# bot} other {# bots}}. Delete a bot to make a new one.",
+    "new": {
+      "title": "New bot",
+      "lead": "It starts with a simple setup: one topic, one run a day at 09:00 and Google News as its source.",
+      "name": "Name",
+      "topic": "What should it follow?",
+      "topicHint": "A subject, a person or a place, in a few words.",
+      "create": "Create the bot",
+      "creating": "Creating…"
+    },
+    "control": {
+      "title": "Run",
+      "pause": "Pause",
+      "resume": "Resume",
+      "run": "Run now",
+      "working": "Working…",
+      "started": "The run has started.",
+      "preview": "Preview a post",
+      "previewHint": "A preview writes the post and sends it to no channel. It counts as a run."
+    },
+    "rename": {
+      "title": "Rename",
+      "label": "Name",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved."
+    },
+    "copy": {
+      "title": "Copy",
+      "lead": "Makes a new bot with the same setup and none of its channel tokens, runs or posts. It counts against the limit of your plan.",
+      "button": "Make a copy",
+      "working": "Copying…",
+      "name": "{name} (copy)"
+    },
+    "delete": {
+      "title": "Delete",
+      "lead": "Deletes the bot and stops its schedule. Posts already in the channels stay there.",
+      "button": "Delete the bot",
+      "confirm": "Delete “{name}”? This cannot be undone.",
+      "yes": "Yes, delete",
+      "no": "Keep it",
+      "working": "Deleting…"
+    },
+    "nameError": "Enter a name of up to 100 characters.",
+    "topicError": "Enter a topic of up to 100 characters.",
+    "setup": {
+      "title": "Setup",
+      "back": "Back to {name}",
+      "editor": {
+        "search": "What it looks for",
+        "post": "How its posts look",
+        "schedule": "When it runs",
+        "channels": "Its channels",
+        "items": "Its fixed items",
+        "sources": "Its sources"
+      },
+      "about": {
+        "search": "The topics with their queries, what is left out, and the sources.",
+        "post": "The language, the topics’ icons and the template of each channel, with a preview.",
+        "schedule": "The times and the time zone of its runs, and when its posts are deleted.",
+        "channels": "The Telegram channels it posts to, and the token it posts with.",
+        "items": "The lines a post always has, such as a rate or a price, filled by a request or by a search.",
+        "sources": "Sources and sites from the shared library, and your own."
+      },
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved. The next run uses it."
+    },
+    "criteria": {
+      "description": "Description",
+      "descriptionLead": "Tells the language model what this bot gathers and what is out of its scope.",
+      "descriptionLabel": "What the bot gathers",
+      "topics": "Topics",
+      "topicsLead": "The post groups what is found by topic. The queries are sent to the search; the words tell what belongs to the topic.",
+      "topic": "Topic {number}",
+      "topicName": "Topic name",
+      "words": "Words that include",
+      "wordsHint": "One word or phrase per line. They are judged by meaning and are not searched for.",
+      "queries": "Search queries",
+      "queriesHint": "One per line, up to 5. A few words about one subject each.",
+      "part": "Part {number}",
+      "partName": "Part name",
+      "split": "Split into parts",
+      "addPart": "Add a part",
+      "removePart": "Remove part {number}",
+      "addTopic": "Add a topic",
+      "removeTopic": "Remove topic {number}",
+      "topicsUsed": "Topics used: {used} of {limit}",
+      "topicLimit": "Your plan allows at most {limit, plural, one {# topic} other {# topics}} in a bot.",
+      "exclusions": "What to leave out",
+      "exclusionsLead": "An item about any of these is left out, even when it fits a topic.",
+      "group": "Group {number}",
+      "groupName": "Group name",
+      "groupWords": "Words that exclude",
+      "groupWordsHint": "One word or phrase per line.",
+      "addGroup": "Add a group",
+      "removeGroup": "Remove group {number}",
+      "sources": "Sources",
+      "sourcesLead": "A run asks every source that is on. Searches a run makes of each with these queries: {searches}.",
+      "source": {
+        "tavily": "Web search (Tavily)",
+        "google-news-rss": "Google News",
+        "rss": "Feeds of outlets"
+      },
+      "sourceHint": {
+        "tavily": "Searches the whole web with your own Tavily key.",
+        "google-news-rss": "Searches Google News by titles. Needs no key.",
+        "rss": "Reads the bot’s feeds and keeps what fits its queries."
+      },
+      "noTavilyKey": "Needs your own Tavily key, and your account has none.",
+      "blocked": "Blocked sites",
+      "blockedHint": "One domain per line, such as example.com. Nothing from them or their subdomains is used.",
+      "problem": {
+        "description": "Say what the bot gathers, in up to 2000 characters.",
+        "topicName": "Enter a name of the topic.",
+        "partName": "Enter a name of the part.",
+        "words": "Enter at least one word.",
+        "queries": "Enter at least one query.",
+        "tooManyQueries": "Enter at most {queries} queries.",
+        "longQuery": "Query {line} is longer than {length} characters. Make it shorter.",
+        "groupName": "Enter a name of the group.",
+        "domain": "Line {line} is not a domain such as example.com.",
+        "noSource": "Switch on at least one source."
+      },
+      "library": "Choose feeds and sites from the library"
+    },
+    "post": {
+      "look": "Language and topics",
+      "lookLead": "Every channel of the bot shares these.",
+      "language": "Language of the posts",
+      "icon": "Icon",
+      "note": "Note",
+      "channel": "Channel",
+      "noChannel": "No channel yet",
+      "noChannelLead": "A template belongs to a channel. This bot has none, so there is no template to edit.",
+      "template": "Template of {channel}",
+      "templateLead": "The lines of a post, in their order. What is in braces is filled in each post.",
+      "help": "What the words in braces become",
+      "placeholder": {
+        "date": "the day of the post",
+        "weekday": "the day of the week",
+        "fromTime": "the time the items start at",
+        "fromDate": "the day the items start at",
+        "since": "when the items start, with the day if it is another one",
+        "until": "when the items end, with the day if it is another one",
+        "generated": "a text that the language model writes for each post",
+        "time": "the time of the item; in the prompt, of the post",
+        "partOfDay": "morning, day, evening or night",
+        "name": "the name of the topic or of its part",
+        "icon": "the icon of the topic",
+        "note": "the note of the topic",
+        "emoji": "the emoji of the item",
+        "title": "the title of the item",
+        "source": "the source of the item",
+        "summary": "what the item says, in short"
+      },
+      "line": {
+        "header": "Header",
+        "subheader": "Line under the header",
+        "summary": "Label of the summary",
+        "topic": "Heading of a topic",
+        "topicNote": "Note of a topic",
+        "topicPart": "Name of a part of a topic",
+        "item": "Item"
+      },
+      "text": "Text",
+      "placeholders": "You can use {names}.",
+      "optional": "Leave it empty to have no such line.",
+      "style": "Style",
+      "styles": {
+        "plain": "Plain",
+        "bold": "Bold",
+        "italic": "Italic",
+        "underline": "Underlined",
+        "spoiler": "Hidden until tapped"
+      },
+      "upperCase": "In capital letters",
+      "linked": "What links to the item",
+      "links": {
+        "none": "Nothing",
+        "title": "Its title",
+        "source": "Its source"
+      },
+      "emoji": "Emoji of an item",
+      "emojiHint": "Shown when the language model gives none.",
+      "footerLine": "Footer line {number}",
+      "addFooterLine": "Add a footer line",
+      "removeFooterLine": "Remove footer line {number}",
+      "generatedHint": "Put {name} in one line to have the language model write it anew for each post.",
+      "prompt": "What to ask the language model",
+      "promptHint": "You can use {names}.",
+      "fallback": "Text when the model gives none",
+      "fallbackHint": "The preview shows it too.",
+      "maxLength": "Longest text, in characters",
+      "maxLengthHint": "150 when it is empty.",
+      "media": "Photo or video before the text",
+      "mediaKinds": {
+        "none": "None",
+        "photo": "Photo",
+        "video": "Video"
+      },
+      "mediaUrl": "Its address",
+      "preview": "Preview",
+      "previewLead": "The post a channel would get, with sample items. Nothing is sent.",
+      "previewWaiting": "Preparing the preview…",
+      "previewFault": {
+        "invalid": "This template cannot be shown as it is. The preview is of the last one that could.",
+        "unavailable": "The preview is not available now."
+      },
+      "previewMedia": {
+        "photo": "Photo: {url}",
+        "video": "Video: {url}"
+      },
+      "problem": {
+        "empty": "Enter a text.",
+        "placeholder": "The text has a word in braces that this line does not take.",
+        "prompt": "Say what the language model writes.",
+        "promptPlaceholder": "The prompt takes only {names}.",
+        "onePrompt": "Only one line of the footer can be written by the language model.",
+        "fallback": "Enter a text for when the model gives none.",
+        "maxLength": "Enter a whole number from 1 to 1000.",
+        "linked": "The text of the item does not hold what is to be linked.",
+        "mediaUrl": "Enter an address that starts with https://.",
+        "itemLimit": "Enter a whole number from 1 to {limit}."
+      },
+      "addChannel": "Add a channel",
+      "itemLimit": "Items in one post, at most",
+      "itemLimitHint": "From 1 to {limit}.",
+      "languageNotes": "Notes on the language",
+      "languageNotesHint": "One rule a line, for the check of the Ukrainian text.",
+      "serviceTexts": "Some texts of the templates are still the ones we gave. Put them into {language, select, uk {Ukrainian} other {English}} too?",
+      "serviceTextsChange": "Change them",
+      "serviceTextsKeep": "Keep them as they are"
+    },
+    "schedule": {
+      "times": "Runs",
+      "timesLead": "The bot runs every day at these times, at least {hours} hours apart.",
+      "time": "Time {number}",
+      "addTime": "Add a time",
+      "removeTime": "Remove time {number}",
+      "runLimit": "Your plan allows {limit, plural, one {# run} other {# runs}} of all your bots in 24 hours. The runs past it will not start.",
+      "timeZone": "Time zone",
+      "retention": "Deletion of posts",
+      "retentionLead": "Deletes each post from the channels some days after it is published. It stays in your cabinet.",
+      "deletes": "Delete old posts",
+      "days": "Days a post stays",
+      "daysHint": "From 1 to {limit} in your plan.",
+      "problem": {
+        "time": "Enter a time.",
+        "noTime": "Add at least one time.",
+        "repeated": "This time is there already.",
+        "close": "The runs must be at least {hours} hours apart, over midnight too.",
+        "days": "Enter a whole number of days from 1 to 365.",
+        "daysLimit": "Your plan allows at most {limit, plural, one {# day} other {# days}}.",
+        "lookBack": "Enter a whole number of hours from 1 to {window}."
+      },
+      "window": "Time window",
+      "windowLead": "A run takes what appeared since the end of the last one, at most this far back.",
+      "lookBack": "Look back at most, hours",
+      "lookBackHint": "From 1 to {limit} hours."
+    },
+    "channels": {
+      "title": "Channels",
+      "none": "No channel yet. Add one below.",
+      "hasToken": "Token set, ending {hint}",
+      "noToken": "No token yet: the bot cannot post here.",
+      "steps": {
+        "title": "Before you add a channel",
+        "create": "In Telegram, open @BotFather, send /newbot, and copy the token it gives you.",
+        "admin": "Open your channel, then Administrators, and add your bot with the rights “Post messages” and “Delete messages”. In a group, give it “Delete messages”.",
+        "paste": "Write the channel’s address and paste the token below. Telegram checks both before anything is saved.",
+        "secret": "The token is kept encrypted and is never shown again."
+      },
+      "add": {
+        "title": "Add a channel",
+        "channel": "Channel address",
+        "channelHint": "A @name, or for a private channel its id that starts with -100.",
+        "channelError": "Write a @name or an id that starts with -100.",
+        "taken": "The bot has this channel already.",
+        "token": "Bot token",
+        "tokenHint": "From @BotFather, such as 123456789:AA…",
+        "tokenError": "This is not a Telegram bot token. Copy it whole from @BotFather.",
+        "submit": "Check and add",
+        "checking": "Checking with Telegram…",
+        "added": "{channel} is added. Change its look in “How its posts look”."
+      },
+      "token": {
+        "label": "New token for {channel}",
+        "submit": "Save the token of {channel}",
+        "checking": "Checking with Telegram…",
+        "saved": "The token is saved.",
+        "error": "This is not a Telegram bot token. Copy it whole from @BotFather."
+      },
+      "remove": {
+        "button": "Remove {channel}",
+        "confirm": "Remove {channel}? Its token is deleted. Posts already there stay, and the bot can no longer delete them.",
+        "yes": "Yes, remove",
+        "no": "Keep it",
+        "working": "Removing…"
+      }
+    },
+    "runs": "Runs and posts",
+    "items": {
+      "item": "Item {number}",
+      "remove": "Remove item {number}",
+      "add": {
+        "api": "Add an item filled by a request",
+        "search": "Add an item filled by a search"
+      },
+      "limit": "{limit, plural, =0 {Your plan has no fixed items.} one {Your plan allows no more than # fixed item in a bot.} other {Your plan allows no more than # fixed items in a bot.}}",
+      "inParts": "A topic shown in parts has no fixed items.",
+      "text": "Text of the line",
+      "textHint": "Write a value’s name in braces where it goes, such as: Dollar — '{USD}' UAH.",
+      "subject": "What it is about, one per line",
+      "subjectHint": "Whatever else tells the same is left out of the post.",
+      "emoji": "Emoji (optional)",
+      "position": "Place in the topic",
+      "positionHint": "1 is first.",
+      "weekdays": "Days",
+      "weekdaysHint": "With no day chosen, the item is filled every day.",
+      "link": "Link of the source",
+      "linkHint": "An HTTPS address; it may hold '{date:dd.MM.yyyy}'.",
+      "label": "Name of the source",
+      "labelHint": "The words the link shows.",
+      "request": "Request {number}",
+      "addRequest": "Add a request",
+      "removeRequest": "Remove request {number}",
+      "method": "Method",
+      "url": "Address",
+      "urlHint": "HTTPS only. '{date:yyyyMMdd}' is replaced by the date of the post.",
+      "requestQuery": "Query, one name=value per line",
+      "queryHint": "Optional. A value may hold '{date:yyyyMMdd}'.",
+      "body": "Body, one name=value per line",
+      "bodyHint": "Sent as JSON.",
+      "headers": "Headers, one Name: value per line",
+      "headersHint": "Optional. Do not write a key here.",
+      "secretHeaders": "Headers that hold a key, one name per line",
+      "secretHeadersHint": "Such as X-API-Key. The key is kept encrypted.",
+      "secret": "Key for {header}",
+      "secretSaved": "Saved: {hint}. Type it again to replace it or to test the request.",
+      "secretUnset": "No key is saved yet.",
+      "field": "Value {number}",
+      "addField": "Add a value",
+      "removeField": "Remove value {number}",
+      "fieldName": "Name of the value",
+      "fieldNameHint": "The word in braces in the text, such as USD.",
+      "type": "Type",
+      "fieldType": {
+        "number": "Number",
+        "text": "Text",
+        "date": "Date"
+      },
+      "source": "Read it by",
+      "sourcePath": "JSON path",
+      "sourceSelector": "Selector of a page",
+      "pathHint": "Such as $[0].rate",
+      "selectorHint": "Such as .price; the first match is read.",
+      "fieldRequest": "From the answer of",
+      "chooseRequest": "Choose a request",
+      "min": "Lowest allowed",
+      "max": "Highest allowed",
+      "decimals": "Decimals shown",
+      "decimalComma": "Show a comma for the decimal point",
+      "maxLength": "Longest allowed, characters",
+      "format": "Date format",
+      "formatHint": "Such as dd.MM.yyyy.",
+      "highlight": "Highlight the value",
+      "fieldDescription": "What the value is",
+      "searchQuery": "Search query",
+      "searchDescription": "What to take from the results",
+      "lookBackHours": "Look back, hours",
+      "sources": "Sources",
+      "sourcesHint": "With none chosen, all the enabled sources are used.",
+      "test": "Test the request",
+      "testing": "Testing…",
+      "testHint": "Sends the request now. The tests of a day are limited.",
+      "testInvalid": "Fill in the requests and the values before testing.",
+      "answer": "Answer {number}",
+      "answerCut": "Only the start of the answer is shown.",
+      "testProblem": {
+        "key_missing": "Type the key to test this request",
+        "refused": "The request was blocked",
+        "failed": "No usable answer",
+        "not_json": "The answer is not JSON",
+        "not_found": "Nothing was found here",
+        "invalid": "The value fails its checks"
+      },
+      "problem": {
+        "text": "Write the text, with each value’s name in braces.",
+        "subject": "Write at least one word.",
+        "position": "Enter a whole number, 1 or more.",
+        "link": "Enter an HTTPS address.",
+        "label": "Write the name of the source.",
+        "query": "Write the query.",
+        "description": "Write what it is.",
+        "lookBackHours": "Enter hours from 1 to 168.",
+        "url": "Enter an HTTPS address.",
+        "headers": "Check the headers: one Name: value per line, no repeats.",
+        "secretHeaders": "Check the header names.",
+        "body": "Check the body.",
+        "requests": "Check the requests.",
+        "fields": "Add at least one value.",
+        "name": "Use letters, digits and underscores, and write the same name in braces in the text.",
+        "path": "Enter a JSON path such as $.rate.",
+        "selector": "Enter a selector.",
+        "request": "Choose a request.",
+        "min": "Check the lowest and highest.",
+        "max": "Enter a number.",
+        "decimals": "Enter a number from 0 to 6.",
+        "maxLength": "Enter a whole number above 0.",
+        "format": "Use yyyy, yy, MM or dd."
+      }
+    },
+    "sources": {
+      "kind": {
+        "feed": "Feed",
+        "domain": "Site",
+        "outlet": "Site"
+      },
+      "found": "found by the runs",
+      "dead": "does not answer",
+      "own": {
+        "private": "private",
+        "pending": "yours, shared",
+        "approved": "yours, suggested to all",
+        "rejected": "yours, not accepted"
+      },
+      "chosen": {
+        "title": "This bot’s sources",
+        "lead": "Every run reads these feeds. The web search looks in these sites first.",
+        "none": "No feeds or sites yet. Add them from the library or add your own.",
+        "remove": "Remove",
+        "removeName": "Remove {name}"
+      },
+      "library": {
+        "title": "Library",
+        "lead": "Sources shared by everyone, and your own.",
+        "empty": "The library has nothing to suggest yet. Add your own source.",
+        "search": "Search the library",
+        "tags": "Tags",
+        "nothing": "Nothing matches.",
+        "add": "Add",
+        "addName": "Add {name}",
+        "added": "Added"
+      },
+      "add": {
+        "title": "Add your own source",
+        "lead": "It is added to this bot and to the library, without your name.",
+        "kind": "What it is",
+        "feed": "Feed (RSS or Atom)",
+        "site": "Site",
+        "kindHint": {
+          "feed": "Every run reads it.",
+          "outlet": "The web search (Tavily) looks in it first, so it needs that search switched on."
+        },
+        "address": {
+          "feed": "Feed address",
+          "outlet": "Site"
+        },
+        "addressError": {
+          "feed": "Write the feed’s address.",
+          "outlet": "Write the site, such as example.com."
+        },
+        "name": "Name",
+        "nameError": "Write a name, up to 100 characters.",
+        "private": "Keep it private",
+        "privateHint": "Only your bots use it, and nobody else sees it.",
+        "submit": "Add source",
+        "adding": "Adding…",
+        "added": "{name} is added."
+      },
+      "off": "switched off"
+    },
+    "language": {
+      "hint": "Write these texts in {language, select, uk {Ukrainian} other {English}}, the language of this bot's posts. We do not translate them.",
+      "caution": "This looks {looks, select, uk {Ukrainian} ru {Russian} en {English} other {Ukrainian or Russian}}, and the bot writes in {language, select, uk {Ukrainian} other {English}}."
+    }
+  },
+  "Waiting": {
+    "title": "You are on the waiting list",
+    "lead": "Your account is made, and waits for an admin to let it in.",
+    "next": "When an admin approves it, sign in again and your cabinet opens."
+  },
+  "Google": {
+    "continue": "Continue with Google",
+    "or": "or"
+  },
+  "Security": {
+    "title": "Security",
+    "working": "Working…",
+    "cancel": "Cancel",
+    "yourPassword": "Your password",
+    "methods": {
+      "title": "Ways to sign in",
+      "lead": "One of them always stays on.",
+      "password": "Password",
+      "hasPassword": "You can sign in with your email and password.",
+      "noPassword": "Your account has no password yet. Add one to sign in without Google too. Your other devices will be signed out.",
+      "confirmFirst": "First sign in with your Google account again, so that we know it is you.",
+      "confirmGoogle": "Confirm with Google",
+      "googleConfirmed": "Confirmed. Add the password within a few minutes.",
+      "notConfirmed": "That is not the Google account you sign in with here. Choose the same one.",
+      "confirmFailed": "Google did not confirm it is you. Try again.",
+      "newPassword": "New password",
+      "addPassword": "Add the password",
+      "passwordAdded": "The password is added. You can sign in with it now.",
+      "isLinked": "Google is linked: it signs you in.",
+      "notLinked": "Google is not linked.",
+      "linkGoogle": "Link Google",
+      "unlinkGoogle": "Unlink Google",
+      "unlinkHint": "Your other devices will be signed out.",
+      "onlyGoogle": "Google is your only way in now. Add a password to unlink it.",
+      "googleLinked": "Google is linked.",
+      "googleUnlinked": "Google is unlinked. Sign in with your password from now on.",
+      "otherAccount": "That Google account has another email, or belongs to another user. Choose the one with the email of this account.",
+      "linkFailed": "Google was not linked. Try again."
+    },
+    "authenticator": {
+      "title": "Authenticator app",
+      "lead": "A second step when you sign in with your password: a code from an app on your phone. A sign-in with Google does not ask for it.",
+      "needsPassword": "It works with a password. Add one above first.",
+      "isOn": "The second step is on.",
+      "isOff": "The second step is off.",
+      "turnOn": "Set up the app",
+      "turnOff": "Turn the second step off",
+      "scan": "Scan this code with an authenticator app, such as Google Authenticator or 1Password.",
+      "qr": "QR code for the authenticator app",
+      "byHand": "Or enter this key by hand:",
+      "confirm": "Turn the second step on",
+      "done": {
+        "on": "Done. The next sign-in with your password asks for a code. Keep the app: you need it to get in.",
+        "off": "Done. Your password alone signs you in."
+      }
+    },
+    "sessions": {
+      "title": "Where you are signed in",
+      "lead": "If you do not know a device, sign it out and change your password.",
+      "current": "This device",
+      "unknownDevice": "Unknown device",
+      "lastUsed": "Last used {when}",
+      "signedIn": "Signed in {when}",
+      "end": "Sign out",
+      "endOf": "Sign out: {device}",
+      "endAll": "Sign out everywhere"
+    },
+    "saved": "Saved.",
+    "email": {
+      "title": "Email",
+      "current": "Your email: {email}",
+      "newLabel": "New email",
+      "submit": "Send the code",
+      "sent": "A code is on its way to {email}. Enter it to confirm the new address.",
+      "confirm": "Confirm the new email",
+      "confirming": "Confirming…",
+      "another": "Use another email",
+      "passwordLabel": "Your password",
+      "passwordHint": "A new email takes the account’s codes, so it asks for the password."
+    },
+    "password": {
+      "title": "Password",
+      "currentLabel": "Current password",
+      "newLabel": "New password",
+      "submit": "Change the password"
+    },
+    "passwordless": {
+      "title": "Email and password",
+      "text": "You sign in with Google, and your email comes from it. To change the email here, add a password first, above."
+    }
+  },
+  "Deletion": {
+    "title": "Your account is being deleted",
+    "lead": "Its data will be erased on {date}.",
+    "text": "Your bots are paused and nothing runs. The posts already published stay in their channels. Until then you can download your data or keep the account.",
+    "export": "Download my data",
+    "keep": "Keep my account",
+    "keeping": "Keeping…",
+    "paused": "If you keep it, your bots stay paused until you resume them."
+  },
+  "Keys": {
+    "title": "API keys",
+    "back": "Back to the cabinet",
+    "lead": "Your bots search and write with your own keys. A key is checked with its provider, kept encrypted and never shown again.",
+    "about": {
+      "gemini": "The language model that picks what goes into the posts and writes them. Every bot needs it.",
+      "tavily": "A web search. A bot needs it only if it searches with Tavily."
+    },
+    "none": "No key yet.",
+    "kept": "Key set, ending {hint}",
+    "state": {
+      "unchecked": "Not checked yet.",
+      "valid": "It worked the last time it was used.",
+      "invalid": "The provider refuses this key. Replace it.",
+      "quota_used_up": "Its quota is used up. Wait for the provider to renew it, or use another key."
+    },
+    "make": "Make a key at {name}",
+    "key": "{name} key",
+    "newKey": "New {name} key",
+    "keyError": "Copy the whole key: at least 16 characters and no space.",
+    "save": "Check and save the {name} key",
+    "checking": "Checking the key…",
+    "saved": "The key is saved.",
+    "delete": {
+      "button": "Delete the {name} key",
+      "confirm": "Delete the {name} key? Runs that need it will fail until you add another.",
+      "yes": "Yes, delete",
+      "no": "Keep it",
+      "working": "Deleting…"
+    }
+  },
+  "Runs": {
+    "title": "Runs and posts",
+    "run": "Run",
+    "toRuns": "All runs",
+    "back": "Back to {name}",
+    "list": {
+      "title": "Its runs",
+      "lead": "The newest 50 runs, each with what became of what it found, and its posts."
+    },
+    "trigger": {
+      "scheduled": "Started by the schedule",
+      "manual": "Started by you",
+      "preview": "A preview"
+    },
+    "skipped": {
+      "limit": "The runs of 24 hours were used up",
+      "running": "Another run of the bot was not finished",
+      "paused": "The bot was paused"
+    },
+    "facts": {
+      "title": "How it went",
+      "result": "Result",
+      "started": "Started",
+      "skipped": "Why it did not start",
+      "window": "Published between",
+      "between": "{from} to {to}",
+      "failed": "{stage}: {error}",
+      "inProgress": "The run is still going. This page updates itself."
+    },
+    "stage": {
+      "search": "Search",
+      "writing": "Writing",
+      "publishing": "Publishing"
+    },
+    "stageState": {
+      "waiting": "Not started",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed"
+    },
+    "posts": {
+      "title": "Posts",
+      "lead": "The post of each channel, as the channel got it.",
+      "none": "This run wrote no post.",
+      "state": {
+        "pending": "Not sent yet",
+        "delivered": "Sent",
+        "partly": "Sent in part",
+        "failed": "Did not reach the channel",
+        "deleted": "Taken down"
+      },
+      "sentAt": "Sent {when}",
+      "deletedAt": "Taken down {when}",
+      "unsent": "This message was not sent.",
+      "unknown": "Telegram did not answer in time: this message may have gone out, so it is never sent again.",
+      "resend": "Send again",
+      "reached": "Messages that reached the channel: {sent} of {total}.",
+      "restSoon": "The service sends the rest by itself in a few minutes.",
+      "restHeld": "The service does not send the rest by itself, as a message got no answer: look at the channel, then send the rest.",
+      "resendRest": "Send the rest",
+      "takeDown": "Take the post down",
+      "confirm": "Delete the post from every channel? This cannot be undone.",
+      "yes": "Yes, take it down",
+      "no": "Keep it",
+      "working": "Working…",
+      "asked": {
+        "resend": "Asked to send it again. This page updates itself for a while.",
+        "takeDown": "Asked to take it down. This page updates itself for a while."
+      },
+      "previewLead": "The post each channel would get. A preview sends nothing.",
+      "previewed": "Not sent: a preview"
+    },
+    "breakdown": {
+      "title": "What became of the items",
+      "lead": "By the topic whose search found each item.",
+      "none": "Nothing was recorded for this run.",
+      "help": "What the numbers mean",
+      "count": {
+        "found": "Found",
+        "sameLinks": "Same link",
+        "outOfScope": "Not about the topics",
+        "excluded": "Left out",
+        "unjudged": "Not judged",
+        "kept": "Passed",
+        "sameEvents": "Same event",
+        "taken": "Taken"
+      },
+      "about": {
+        "found": "All that the sources gave for the queries.",
+        "sameLinks": "Its link is already in this run or in an earlier item, so it is not judged again.",
+        "outOfScope": "The model found it about none of the topics of the bot.",
+        "excluded": "About a subject that the bot leaves out, or that a fixed item of the post already shows.",
+        "unjudged": "The model gave no usable judgement, so the run did not take it.",
+        "kept": "About the topics and not left out. Repeated events are still removed from these.",
+        "sameEvents": "Another item, of this run or an earlier one, tells of the same event.",
+        "taken": "The items the run kept; the post is made of them."
+      },
+      "byGroup": "Left out by: {groups}",
+      "bySource": "Found by: {sources}",
+      "fixedItems": "shown by fixed items"
+    },
+    "kept": {
+      "title": "Items that passed",
+      "lead": "The most important first; 5 is the highest importance.",
+      "none": "No item passed the selection.",
+      "importance": "importance {importance}",
+      "fate": {
+        "found": "not judged",
+        "same_link": "same link",
+        "excluded": "left out",
+        "out_of_scope": "not about the topics",
+        "unjudged": "not judged",
+        "kept": "passed",
+        "same_event": "same event",
+        "taken": "taken"
+      }
+    },
+    "emptyPreview": {
+      "window": "A preview looks at what a run started now would look at: what appeared from {from} to {to}.",
+      "nothingFound": "No source found anything in that time.",
+      "nothingKept": "The sources found {found, plural, one {# item} other {# items}}, but none made a post: they were known already, or did not pass your criteria.",
+      "retry": "Right after a publication there is little new: try again later. Or widen what the bot looks at:",
+      "change": {
+        "search": "Change the topics and words",
+        "sources": "Change the sources",
+        "schedule": "Look further back"
+      },
+      "noChannel": "The bot has no channel, so there is no post to show.",
+      "addChannel": "Add a channel",
+      "notWritten": "No post could be written: the text of the model was not in the bot’s language. Try again."
+    }
+  },
+  "Guide": {
+    "title": "Set up your first bot",
+    "lead": "A few steps, and your bot can write its first post. You can skip them and come back from the settings.",
+    "stepsLabel": "Steps of the setup",
+    "steps": {
+      "keys": "Keys",
+      "bot": "Your bot",
+      "channel": "Channel",
+      "post": "Post template",
+      "ready": "Ready"
+    },
+    "nav": {
+      "back": "Back",
+      "next": "Continue",
+      "skip": "Skip the setup",
+      "finish": "Finish and open the bot"
+    },
+    "examples": {
+      "title": "Start from an example",
+      "technology": {
+        "label": "Technology",
+        "name": "Tech news",
+        "topic": "Artificial intelligence"
+      },
+      "space": {
+        "label": "Space",
+        "name": "Space news",
+        "topic": "Space exploration"
+      },
+      "energy": {
+        "label": "Energy",
+        "name": "Energy news",
+        "topic": "Renewable energy"
+      },
+      "cars": {
+        "label": "Cars",
+        "name": "Electric cars",
+        "topic": "Electric cars"
+      }
+    },
+    "noBot": {
+      "title": "There is no bot yet",
+      "make": "Make your first bot"
+    },
+    "made": {
+      "title": "Your bot is made",
+      "lead": "The next steps set up “{name}”."
+    },
+    "noChannel": {
+      "title": "Add a channel first",
+      "lead": "The template says how a post looks in a channel.",
+      "add": "Go to the channel step"
+    },
+    "ready": {
+      "title": "Your bot is ready to run",
+      "almost": "Almost ready",
+      "lead": "“{name}” writes and publishes on its schedule: every day at {times}.",
+      "missing": "Before “{name}” can publish:",
+      "need": {
+        "keys": "Save your Google Gemini key: it writes the posts.",
+        "channel": "Add a channel to publish to."
+      },
+      "try": "Preview the post or run it now on the bot’s page."
+    },
+    "tour": {
+      "progress": "Tour: {n} of {total}",
+      "back": "Back",
+      "next": "Next",
+      "end": "End the tour",
+      "finish": "Finish the tour",
+      "stops": {
+        "start": {
+          "title": "A short tour of the cabinet",
+          "text": "See where everything is. It takes a minute."
+        },
+        "home": {
+          "title": "Overview",
+          "text": "Your limits and your keys at a glance."
+        },
+        "bots": {
+          "title": "Bots",
+          "text": "Each bot has its own search, sources, channels, post template and schedule. Open a bot to preview its post or to run it now."
+        },
+        "keys": {
+          "title": "Keys",
+          "text": "Your own keys of Google Gemini and Tavily. They are kept encrypted, and only their last characters are shown."
+        },
+        "settings": {
+          "title": "Settings",
+          "text": "Your profile, language and time zone, and your data. Here you can also start the setup and this tour again. To open them, press your picture at the top right."
+        }
+      }
+    }
+  },
+  "AdminSignUp": {
+    "switchesTitle": "The switches",
+    "switchesLead": "Sign-up off closes the form and the waiting list alike. With the waiting list on, every new person waits; with it off, accounts open by themselves up to the cap, and the next people wait.",
+    "counts": "{active, plural, one {# active account} other {# active accounts}}, {waiting, plural, one {# person waits} other {# people wait}}.",
+    "open": "Sign-up is open",
+    "waitingList": "New people go to the waiting list",
+    "capOn": "Limit the active accounts (the cap)",
+    "cap": "The cap",
+    "capHint": "A whole number from 0 to {largest}: the active accounts at which new people begin to wait.",
+    "capError": "Use a whole number from 0 to {largest}.",
+    "save": "Save the switches",
+    "saving": "Saving…",
+    "saved": "The switches are saved.",
+    "openIs": "Sign-up is open.",
+    "closedIs": "Sign-up is closed.",
+    "waitingListIs": "New people go to the waiting list.",
+    "noWaitingListIs": "The waiting list is off.",
+    "noCapIs": "There is no cap.",
+    "capIs": "The cap is {cap}.",
+    "waitingTitle": "The waiting list",
+    "waitingLead": "The longest-waiting first. An approval lets the person in, past the cap too.",
+    "nobody": "No one is waiting.",
+    "firstOf": "The first {shown} of {total} people who wait.",
+    "approve": "Approve",
+    "approveFor": "Approve {name}",
+    "remove": "Remove",
+    "removeFor": "Remove {name}",
+    "working": "Working…",
+    "cancel": "Cancel",
+    "confirmRemove": "Remove {name} from the waiting list at their request? Their record in the service is deleted.",
+    "removeNow": "Remove {name}",
+    "removeNote": "Remove a person only when they ask: their account at the identity provider stays, so signing in again makes a new account, which waits or opens by the switches of that day.",
+    "columns": {
+      "email": "Email",
+      "name": "Name",
+      "since": "Waiting since",
+      "actions": "Actions"
+    }
+  }
+}

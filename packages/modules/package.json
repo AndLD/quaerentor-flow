@@ -1,0 +1,49 @@
+{
+  "name": "@quaerentor/modules",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The backend modules of the service, one folder per bounded context (record 0002)",
+  "type": "module",
+  "engines": {
+    "node": ">=24.7"
+  },
+  "exports": {
+    "./*": {
+      "@quaerentor/source": "./src/*/index.ts",
+      "types": "./dist/*/index.d.ts",
+      "default": "./dist/*/index.js"
+    }
+  },
+  "scripts": {
+    "build": "prisma generate && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint . && prettier --check . --log-level warn --ignore-path ../../.prettierignore --ignore-path ../../.gitignore",
+    "format": "prettier --write . --log-level warn --ignore-path ../../.prettierignore --ignore-path ../../.gitignore",
+    "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js",
+    "test:coverage": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --coverage",
+    "test:manual": "node --env-file-if-exists=../../.env.manual --experimental-vm-modules ../../node_modules/jest/bin/jest.js -c jest.manual.config.mjs",
+    "generate": "prisma generate",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3.1190.0",
+    "@aws-sdk/client-s3": "^3.1190.0",
+    "@nestjs/common": "^12.6.3",
+    "@quaerentor/contracts": "0.1.0",
+    "@quaerentor/kernel": "0.1.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "aws-jwt-verify": "^5.2.1",
+    "bullmq": "^6.7.13",
+    "ioredis": "^6.1.1",
+    "node-html-parser": "^9.0.20",
+    "pino": "^10.4.0",
+    "prisma": "^7.10.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@nestjs/core": "^12.6.3",
+    "@testcontainers/postgresql": "^12.2.2",
+    "@testcontainers/redis": "^12.2.2"
+  }
+}

@@ -1,0 +1,4 @@
+{"id":"schedule","state":"running"}
+{"id":"schedule-times","times":["08:00","17:00"]}
+{"id":"source:google-news","enabled":true}
+{"id":"source:rss","enabled":false}

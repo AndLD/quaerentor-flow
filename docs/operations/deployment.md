@@ -3,10 +3,14 @@
 # Deploying to the Oracle Cloud Always Free VM
 
 How to run news-bot on one free virtual machine, against the hosted MongoDB, so that it survives a restart of the VM and is updated by one command. The process only
-makes outgoing connections (Telegram, Tavily, Gemini, MongoDB, and the public APIs of the fixed items of the topics file, the NBU's `bank.gov.ua` first); the VM needs no open port but SSH. Do the [setup guide](../../README.md#setting-up-the-bots-the-channels-and-the-admin-chat)
+makes outgoing connections (Telegram, Tavily, Gemini, MongoDB, and the public APIs of the fixed items of the topics file, the NBU's `bank.gov.ua` first); the VM needs no open port but SSH. Do the [setup guide](./first-version.md#setting-up-the-bots-the-channels-and-the-admin-chat)
 first: you need the tokens, the channel names, the admin chat id and the API keys.
 
 **Status:** `0.1.0` runs on the VM from `develop` until its merge into `main`, which is the first deployment of the workflow Deploy (section 7); this guide is [phase 7](../development-plan/phases/phase-7-hosting/README.md) of the plan, part of release `0.1.0`.
+
+**The service for many users** (release `0.2.0`) is hosted by [design record 0006](../development-plan/cross-cutting/decisions/0006-hosting-edge-and-tls.md): Caddy, the web app, the API, the runner and Redis 8 in containers on an Ampere VM of the free tier per environment (two AMD micro VMs the fallback), the database on Neon, the files in Oracle's Object Storage, the cloud resources made by Terraform. Its servers have [a guide of their own](./hosting.md); the rest joins as phase 16 builds it, and this guide is the first version's.
+
+**The runner's jobs at once** (the service). Each stage of a run has its own number, `RUNNER_RUNS_CONCURRENCY`, `RUNNER_SEARCH_CONCURRENCY`, `RUNNER_WRITING_CONCURRENCY` and `RUNNER_PUBLISHING_CONCURRENCY` (4 each, 1 to 16), so that a slow answer holds one job and not every bot's runs. The default fits the runner's 512 MB and its store's pool of 10 connections; raise a number only with the memory and the connections to carry it. A runner group has one runner: the order of one run's publishing jobs and of one chat's posts, and the pause between Google News requests, hold inside that process.
 
 The files this guide uses are in [`deploy/`](../../deploy): `news-bot.container` (the container under Podman, the default runtime: its restart, its start at boot and its log rotation), `compose.yaml` (the same under Docker, the alternative), `update.sh` (a deployment), `hold.sh` (the stop and start with a hold, [section 9](#9-stop-and-start-from-github-the-hold)), and `provision-oci.mjs` with `prepare-vm.sh` (the VM created and prepared by an agent, [section 1a](#1a-the-vm-by-an-agent-through-the-oci-cli)).
 
@@ -16,7 +20,7 @@ The files this guide uses are in [`deploy/`](../../deploy): `news-bot.container`
 
 1. In the Oracle Cloud console create an instance in your **home region** with an **Always Free** shape:
    - `VM.Standard.E2.1.Micro` (AMD, x86-64, 1 GB): the shape news-bot runs on (the owner's choice of 2026-12-03, as `eu-milan-1` had no Arm capacity). It is enough for the process under Podman; building the image there is slow and needs the 2 GB swap file that `prepare-vm.sh` creates (section 2); or
-   - `VM.Standard.A1.Flex` (Ampere, ARM): 1 OCPU and 6 GB are plenty (the free tier allows up to 4 OCPU and 24 GB in all), when the region has the capacity.
+   - `VM.Standard.A1.Flex` (Ampere, ARM): 1 OCPU and 6 GB are plenty (the free tier allows up to 2 OCPU and 12 GB in all), when the region has the capacity.
    Image: Ubuntu 24.04 (Canonical). Both architectures are fine: the image is built on the VM itself.
 2. Give it your SSH public key, and keep the default network: only port 22 needs to be open in the security list.
 3. Note the public IP of the instance. It is the address you let into MongoDB (step 4); make it a **reserved public IP** (Networking → Reserved public IPs →
@@ -66,7 +70,7 @@ docker run --rm hello-world             # checks the installation
 
 ```bash
 sudo mkdir -p /opt/news-bot/config && sudo chown -R "$USER": /opt/news-bot
-git clone https://github.com/AndLD/news-bot.git ~/news-bot      # a private repository: use a read-only deploy key
+git clone https://github.com/AndLD/quaerentor-flow.git ~/news-bot      # a private repository: use a read-only deploy key
 cp ~/news-bot/packages/bot/config/*.json /opt/news-bot/config/  # the owner-edited files live outside the clone; an update replaces only the unedited ones (section 7)
 mkdir -p ~/.config/news-bot && echo podman > ~/.config/news-bot/runtime   # update.sh reads the runtime here (docker for the alternative)
 ```
@@ -91,7 +95,7 @@ In MongoDB Atlas (the free M0 cluster), *Network Access* → *Add IP Address* �
 ## 5. The environment file
 
 The values of the hosted process are those of `.env.production` at the root of your local clone (Git ignores it; `.env.development` is the
-one of your machine). Fill it from `.env.example` as the [setup guide](../../README.md#setting-up-the-bots-the-channels-and-the-admin-chat) says,
+one of your machine). Fill it from `.env.example` as the [setup guide](./first-version.md#setting-up-the-bots-the-channels-and-the-admin-chat) says,
 with the database `news-bot_prod` in `MONGODB_URI`, then copy it to the VM, where it is readable by you alone and never committed:
 
 ```bash
@@ -168,7 +172,7 @@ A merge into `main` deploys itself: a release or a hotfix merged there ([releasi
 (a push to `develop` shows a skipped run). A stop or a start of the workflow Hosted process has a queue of its own, so a deployment never drops it; on the VM, `update.sh` and `hold.sh stop|start` wait for each other (the lock `~/.config/news-bot/lock`), and the waiting one says so in its log. It:
 
 1. writes the environment file of the VM from the secrets and variables of `production`, by the names of `.env.example`: a name the environment lacks fails the run before anything changes, naming it ([`deploy/env-file.mjs`](../../deploy/env-file.mjs)); no value is printed;
-2. builds the image once for the platform of the variable `VM_PLATFORM` and pushes it to the GitHub container registry as `ghcr.io/andld/news-bot:<commit>` and `:<version>`;
+2. builds the image once for the platform of the variable `VM_PLATFORM` and pushes it to the GitHub container registry as `ghcr.io/andld/news-bot:<commit>` and `:<version>` (the bot's image of the repository's owner, whatever the repository is called: `update.sh` on the VM reads only the owner from its clone's remote, I-40);
 3. connects to the VM with the key of section 9, whose forced command runs [`deploy/update.sh`](../../deploy/update.sh) `--pull <commit>`: it checks out the commit's sources, installs their unit, brings the owner-edited files up to that version (below), pulls the image with the job's own token (it expires with the job, and the VM keeps no copy), keeps the running version as the image `news-bot:previous` and the file `news-bot.env.previous`, writes the new environment file and restarts the service;
 4. waits up to 2 minutes for the process to log `started`; otherwise it puts the previous image, environment file, sources and replaced owner-edited files back, keeps the failed version's log in `/opt/news-bot/failed-deployment.log`, and fails.
 
@@ -297,6 +301,42 @@ ssh -i ~/.ssh/news-bot-vm ubuntu@89.168.22.7 sh -s -- status < deploy/hold.sh   
 2. Run news-bot on your machine with `.env.development`: `npm run start:development`.
 3. Stop it (Ctrl+C) when you are done.
 4. Start the hosted one: `gh workflow run hosted-process.yml --ref main -f action=start`; its log shows `hold: off`, the service `active`, and the admin bot answers `/start` again.
+
+## 10. Moving the data of 0.1.0 into the service
+
+The script of [task 11.8](../development-plan/phases/phase-11-bots-on-the-service/11.8.md) writes the owner's account and bot into the service's PostgreSQL from what `0.1.0` holds: its five owner files, its environment file and its MongoDB. It reads **files**, a copy of that data, so it needs no MongoDB driver and can be tried on a copy as often as needed. Production runs it once, in [task 16.5](../development-plan/phases/phase-16-service-hosting/16.5.md), with the process of `0.1.0` stopped (the hold, section 9) so that no run falls between the export and the switch.
+
+**What `0.1.0` holds, and where.** The owner files and the environment file are in `/opt/news-bot` on the VM (`config/topics.json`, `config/search-criteria.json`, `config/post-template.json`, `config/language-rules.json`, `config/sources.json`, and `news-bot.env`); the store is the hosted MongoDB of section 4 (the database of `MONGODB_URI`, `news-bot_prod` in production).
+
+**1. Make the export** on a machine with the [MongoDB Database Tools](https://www.mongodb.com/docs/database-tools/) whose address MongoDB Atlas lets in (section 4):
+
+```bash
+mkdir -p export/config export/store
+scp ubuntu@<public ip>:/opt/news-bot/config/*.json export/config/
+scp ubuntu@<public ip>:/opt/news-bot/news-bot.env export/news-bot.env
+for collection in search_runs news_items posts settings candidates outlets feed_states; do
+  mongoexport --uri "$MONGODB_URI" --collection "$collection" --out "export/store/$collection.jsonl"
+done
+```
+
+An empty collection gives an empty file, and every one of the seven files must exist. The export holds the tokens of `0.1.0`: keep it on your machine, never commit it, and delete it when the move is done.
+
+**2. Run the dry run** from the repository, built (`npm run build`), against the service's database. `--owner` is the id of the owner in the service, so that the owner signs in to the moved bot: sign up and sign in first ([the sign-in](./identity.md)), then read the `id` that `/api/account` answers in the same browser.
+
+```bash
+DATABASE_URL=<pooled address of the service's PostgreSQL> \
+  npm run migrate:0.1.0 -- --from export --owner <user id>
+```
+
+It writes nothing, and prints for each table how many rows it plans, how many the store has already and how many it would write, then what it leaves for later and what it does not carry over exactly. Check that the numbers are those of the export (`wc -l export/store/*.jsonl`), and that the notes are acceptable.
+
+**3. Apply it** with the same command, adding `--apply` and the public key of the secrets (`SECRETS_PUBLIC_KEY`, the one of the API, record 0008): the tokens and keys of `0.1.0` (`PUBLISHER_BOT_TOKEN` for each destination, `TAVILY_API_KEY` and `GEMINI_API_KEY` for the owner) are encrypted with it, never stored as they are, and a run that must store one without the key writes nothing.
+
+**What it writes.** The owner's account when it is absent (`users`, in Ukrainian and `Europe/Kyiv`; one made this way belongs to no sign-in, so sign in first); a bot whose first version of the configuration is the five files with the environment's values (`SEARCH_SCHEDULE`, `LOOK_BACK_HOURS`, `NEWS_LIMIT`, `RETENTION_*`, `TELEGRAM_CHANNELS`, one destination per channel, the first `main`) and the schedule's times and the sources' switches that the owner set from the admin bot of `0.1.0`, paused when its schedule was; the bot keeps the time zone `Europe/Kyiv`, so its posts do not change. Then its runs (with their windows, so the next run starts where the last one covered), its news items (so the repeat checks go on) and one delivery per post and channel with the message ids (so the retention and the take-down go on). Last, the outlets that its runs found and the feeds it read, with how each feed fared, as entries of the shared library that the bot uses: an outlet switched off in `0.1.0` becomes a domain that the bot blocks, and a feed over HTTP is left out and named in the notes, as the service reads HTTPS only (its outlet is searched again).
+
+**Safe to repeat.** Each row has an id made of the owner and the record of `0.1.0`, and the script only adds the rows that are absent and never changes one: a second run writes nothing, a run that stopped halfway is finished by the next, and a bot the owner edited since stays as it is. To start over, delete the bot and its runs in the service by hand.
+
+**What it leaves.** The candidates of the runs are diagnostics that `0.1.0` deletes itself; the admin bot has no counterpart in the service. A post's text was never stored by `0.1.0`, so a moved delivery keeps its message ids only: its take-down and its retention work, the resend of a channel that missed a post does not.
 
 ## Free-tier notes
 

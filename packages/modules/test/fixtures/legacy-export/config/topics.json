@@ -1,0 +1,74 @@
+{
+  "topics": [
+    {
+      "id": "economy",
+      "name": "Економіка, фінанси, ІТ та світ",
+      "icon": "💰",
+      "fixedItems": [
+        {
+          "kind": "api",
+          "id": "nbu-rates",
+          "weekdays": ["mon", "tue", "wed", "thu", "fri"],
+          "position": 1,
+          "emoji": "💵",
+          "text": "НБУ: долар — {USD} грн, євро — {EUR} грн",
+          "subject": ["офіційний курс гривні НБУ", "курс долара", "курс євро"],
+          "link": "https://bank.gov.ua/ua/markets/exchangerates?date={date:dd.MM.yyyy}&period=daily",
+          "label": "НБУ",
+          "timeoutMs": 10000,
+          "retries": 2,
+          "requests": [
+            {
+              "id": "usd",
+              "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=USD&date={date:yyyyMMdd}&json"
+            },
+            {
+              "id": "eur",
+              "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=EUR&date={date:yyyyMMdd}&json"
+            }
+          ],
+          "fields": [
+            {
+              "name": "USD",
+              "request": "usd",
+              "path": "$[0].rate",
+              "type": "number",
+              "min": 10,
+              "max": 1000,
+              "decimals": 2,
+              "decimalComma": true,
+              "highlight": "number"
+            },
+            {
+              "name": "EUR",
+              "request": "eur",
+              "path": "$[0].rate",
+              "type": "number",
+              "min": 10,
+              "max": 1000,
+              "decimals": 2,
+              "decimalComma": true,
+              "highlight": "number"
+            }
+          ]
+        }
+      ]
+    },
+    { "id": "armed-forces", "name": "ЗСУ, озброєння та допомога", "icon": "🛡" },
+    { "id": "mobilisation", "name": "Мобілізація та військовий облік", "icon": "🪖" },
+    { "id": "public-services", "name": "Держпослуги та закони", "icon": "⚖️" },
+    { "id": "infrastructure", "name": "Інфраструктура та транспорт", "icon": "🚆" },
+    { "id": "energy", "name": "Енергетика та побут", "icon": "⚡" },
+    { "id": "culture-sport-it", "name": "Культура, спорт", "icon": "🎭" },
+    {
+      "id": "local",
+      "name": "Локальні",
+      "icon": "📍",
+      "note": "великі міста, лише масштабні зміни",
+      "parts": [
+        { "id": "cities", "name": "Міста та влада" },
+        { "id": "systemic", "name": "Системні зміни" }
+      ]
+    }
+  ]
+}

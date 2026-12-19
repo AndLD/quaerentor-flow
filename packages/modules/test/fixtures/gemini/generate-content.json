@@ -1,0 +1,19 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [{ "text": "{\"items\":[]}" }],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 120,
+    "candidatesTokenCount": 8,
+    "totalTokenCount": 128
+  },
+  "modelVersion": "gemini-2.5-flash",
+  "responseId": "example-response-id"
+}

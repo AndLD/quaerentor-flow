@@ -1,0 +1,107 @@
+import type { BotConfiguration, BotState, PauseReason } from '@quaerentor/contracts'
+import {
+  BOT_FAILURE,
+  type BotFailure,
+  type ListedBot,
+  type ScheduledBot,
+  type StoredBot
+} from '../../src/bots/index.js'
+import type { BotRepository } from '../../src/bots/application/bot-repository.js'
+
+/** The store of the bots in memory, with the rules of the repository's port. */
+export class MemoryBots implements BotRepository {
+  readonly bots = new Map<string, StoredBot & { deleted?: boolean }>()
+
+  create(bot: StoredBot, allowed: number): Promise<boolean> {
+    const used = [...this.bots.values()].filter(({ userId, deleted }) => userId === bot.userId && !deleted).length
+    if (used >= allowed) return Promise.resolve(false)
+    this.bots.set(bot.id, bot)
+    return Promise.resolve(true)
+  }
+
+  list(userId: string): Promise<ListedBot[]> {
+    return Promise.resolve(
+      [...this.bots.values()]
+        .filter((bot) => bot.userId === userId && !bot.deleted)
+        .map(({ id, name, state, version, updatedAt, configuration }) => ({
+          id,
+          name,
+          state,
+          version,
+          updatedAt,
+          times: configuration.schedule.times,
+          timeZone: configuration.timeZone
+        }))
+    )
+  }
+
+  find(userId: string, botId: string): Promise<StoredBot | null> {
+    const bot = this.bots.get(botId)
+    return Promise.resolve(bot && bot.userId === userId && !bot.deleted ? bot : null)
+  }
+
+  async saveVersion(
+    userId: string,
+    botId: string,
+    change: { version: number; name?: string | undefined; configuration: BotConfiguration; at: Date }
+  ): Promise<StoredBot | BotFailure> {
+    const bot = await this.find(userId, botId)
+    if (bot === null) return BOT_FAILURE.NotFound
+    if (bot.version !== change.version) return BOT_FAILURE.StaleVersion
+    const saved = {
+      ...bot,
+      name: change.name ?? bot.name,
+      configuration: change.configuration,
+      version: bot.version + 1,
+      updatedAt: change.at
+    }
+    this.bots.set(botId, saved)
+    return saved
+  }
+
+  async rename(userId: string, botId: string, name: string, at: Date): Promise<StoredBot | null> {
+    const bot = await this.find(userId, botId)
+    if (bot === null) return null
+    const renamed = { ...bot, name, updatedAt: at }
+    this.bots.set(botId, renamed)
+    return renamed
+  }
+
+  async delete(userId: string, botId: string): Promise<boolean> {
+    const bot = await this.find(userId, botId)
+    if (bot !== null) this.bots.set(botId, { ...bot, deleted: true })
+    return bot !== null
+  }
+
+  setState(
+    userId: string | null,
+    botId: string,
+    change: { state: BotState; pauseReason: PauseReason | null; at: Date }
+  ): Promise<StoredBot | null> {
+    const bot = this.bots.get(botId)
+    if (!bot || bot.deleted || (userId !== null && bot.userId !== userId)) return Promise.resolve(null)
+    const changed: StoredBot = { ...bot, state: change.state, updatedAt: change.at }
+    if (change.pauseReason === null) delete (changed as { pauseReason?: PauseReason }).pauseReason
+    else (changed as { pauseReason?: PauseReason }).pauseReason = change.pauseReason
+    this.bots.set(botId, changed)
+    return Promise.resolve(changed)
+  }
+
+  activeSchedules(): Promise<ScheduledBot[]> {
+    return Promise.resolve(
+      [...this.bots.values()]
+        .filter((bot) => bot.state === 'active' && !bot.deleted)
+        .map((bot) => ({
+          id: bot.id,
+          runnerGroup: bot.runnerGroup,
+          times: bot.configuration.schedule.times,
+          timeZone: bot.configuration.timeZone
+        }))
+    )
+  }
+
+  configurationOf(botId: string, version: number): Promise<BotConfiguration | null> {
+    const bot = this.bots.get(botId)
+    return Promise.resolve(bot?.version === version ? bot.configuration : null)
+  }
+}

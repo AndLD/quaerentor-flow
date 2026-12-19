@@ -1,0 +1,132 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import type { JSX } from 'react'
+import { ScheduleForm } from '../../src/components/bots/schedule/schedule-form'
+import { json, refusal, stubApi } from './api-stub'
+import { BOT_ID, richBot } from './bot-fixture'
+import { renderIn } from './render'
+
+const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
+
+jest.mock('next/navigation', () => ({ usePathname: () => '/en/app/bots', useRouter: () => mockRouter }))
+
+const SAVE = `PUT /api/bots/${BOT_ID}`
+const type = (label: string, value: string): void => {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } })
+}
+const press = (name: string): void => {
+  fireEvent.click(screen.getByRole('button', { name }))
+}
+const form = (): JSX.Element => (
+  <ScheduleForm bot={richBot} timeZones={['Europe/Kyiv', 'UTC']} runLimit={2} dayLimit={14} />
+)
+
+describe('the form of the schedule and the retention', () => {
+  it('saves the times, the time zone and the period, and shows them in their order', async () => {
+    const configuration = { ...richBot.configuration, schedule: { times: ['08:00', '20:00'] } }
+    const asked = stubApi({ [SAVE]: () => json({ ...richBot, version: 4, configuration }) })
+    renderIn('en', form())
+
+    press('Remove time 1')
+    type('Time 1', '20:00')
+    press('Add a time')
+    type('Time 2', '08:00')
+    type('Time zone', 'UTC')
+    type('Days a post stays', '7')
+    press('Save')
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Saved. The next run uses it.')
+    expect(asked[0]).toMatchObject({
+      body: {
+        version: 3,
+        configuration: {
+          timeZone: 'UTC',
+          schedule: { times: ['08:00', '20:00'] },
+          retention: { enabled: true, days: 7 }
+        }
+      }
+    })
+    expect(screen.getByLabelText('Time 1')).toHaveValue('08:00')
+  })
+
+  it('saves how far back a run looks, and refuses more than the longest window on its field', async () => {
+    const asked = stubApi({ [SAVE]: () => json(richBot) })
+    renderIn('en', form())
+
+    type('Look back at most, hours', '200')
+    press('Save')
+    expect(screen.getByLabelText('Look back at most, hours')).toHaveAccessibleDescription(
+      'Enter a whole number of hours from 1 to 168.'
+    )
+    expect(asked).toEqual([])
+
+    type('Look back at most, hours', '48')
+    press('Save')
+    await waitFor(() => {
+      expect(asked[0]).toMatchObject({ body: { configuration: { lookBackHours: 48 } } })
+    })
+  })
+
+  it('switches the deletion off, with no period shown', async () => {
+    const asked = stubApi({ [SAVE]: () => json(richBot) })
+    renderIn('en', form())
+
+    fireEvent.click(screen.getByLabelText('Delete old posts'))
+    expect(screen.queryByLabelText('Days a post stays')).not.toBeInTheDocument()
+    press('Save')
+
+    await waitFor(() => {
+      expect(asked[0]).toMatchObject({ body: { configuration: { retention: { enabled: false, days: 14 } } } })
+    })
+  })
+
+  it.each([
+    ['en', 'Time 1', 'Save', 'The runs must be at least 2 hours apart, over midnight too.'],
+    ['uk', 'Час 1', 'Зберегти', 'Між запусками має бути не менше 2 годин, також і через північ.']
+  ] as const)('refuses times too close, and sends nothing, in %s', (locale, label, save, text) => {
+    const asked = stubApi({})
+    renderIn(locale, form())
+
+    type(label, '15:30')
+    press(save)
+
+    expect(screen.getByLabelText(label)).toHaveAccessibleDescription(text)
+    expect(asked).toEqual([])
+  })
+
+  it('refuses no time, an empty one and no period, and warns of more runs than the plan allows', () => {
+    const asked = stubApi({})
+    renderIn('en', form())
+
+    press('Add a time')
+    expect(screen.getByText(/^Your plan allows 2 runs of all your bots in 24 hours/)).toBeInTheDocument()
+    type('Days a post stays', '')
+    press('Save')
+    expect(screen.getByLabelText('Time 3')).toHaveAccessibleDescription('Enter a time.')
+    expect(screen.getByLabelText('Days a post stays')).toHaveAccessibleDescription(
+      'Enter a whole number of days from 1 to 365.'
+    )
+
+    for (const number of [3, 2, 1]) press(`Remove time ${String(number)}`)
+    press('Save')
+    expect(screen.getByText('Add at least one time.')).toBeInTheDocument()
+    expect(asked).toEqual([])
+  })
+
+  it("names the plan's longest period when the API refuses a longer one, and any other refusal by its code", async () => {
+    let answer = refusal('retention_limit', 403)
+    stubApi({ [SAVE]: () => answer })
+    renderIn('en', form())
+    type('Days a post stays', '30')
+    press('Save')
+    await waitFor(() => {
+      expect(screen.getByLabelText('Days a post stays')).toHaveAccessibleDescription(
+        'Your plan allows at most 14 days.'
+      )
+    })
+
+    answer = refusal('version_conflict', 409)
+    type('Days a post stays', '10')
+    press('Save')
+    expect(await screen.findByText(/^This bot was changed meanwhile/)).toBeInTheDocument()
+  })
+})

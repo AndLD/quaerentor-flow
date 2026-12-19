@@ -25,7 +25,8 @@ The owner wants the posts on these networks too, one network per version, after 
   publisher that sends to each through its network's adapter; one channel that fails does not stop the others, as now.
 - **Deletion:** where a network's API cannot delete, the take-down and the deletion after the retention period record "this network cannot
   delete" for that channel and do not retry it.
-- **Not part of it:** the channels and templates of many users, stored per user, which comes with the service for many users.
+- **In the service:** a bot's destinations, each a channel with its own template, are a user's ([a user's bot](./bots.md#the-configuration)); a
+  new network adds its kind of destination.
 
 ## Video for YouTube and TikTok
 
@@ -45,7 +46,7 @@ build them. Not planned in any release (the owner's decision of 2026-12-04).
 
 ## Google News links resolved to the article's own address, and each kept item's description
 
-Formerly task 8.4 of the plan (the id is not reused). Google News items (task 8.2) link to Google's page under the outlet's name; the owner wanted,
+Formerly task 8.4 of the plan (the id is not reused). Google Items (task 8.2) link to Google's page under the outlet's name; the owner wanted,
 on request and off by default, the kept items' links resolved to the article's own address (so the same-link check also matches an article found
 by Tavily or an RSS feed) and each kept item's description (the article page's `og:description`) given to the writing of the summary and the
 highlights.
@@ -87,3 +88,26 @@ The excluding group "Довідкове та рекламне" (issue I-23) keep
 
 **The option named for later:** the words of the group in `config/search-criteria.json` name these three kinds, checked with these titles and with news that
 must stay by `test:manual selection-reference`. The risk is that stricter words also drop a useful article on mobilisation or payments.
+
+## The history of a bot's settings, with a restore
+
+A user wants to see the earlier versions of a bot's configuration and bring one back. Every save already makes a version
+([a user's bot](./bots.md#the-configuration)); the history and the restore are later than the service's first version (the owner, 2026-12-10).
+
+## Presets of bots
+
+A user wants to start a bot from a ready preset (a subject, its topics, queries and template) rather than from nothing (the owner, 2026-12-10).
+
+## Scrapers of given platforms
+
+A bot gathers from the search, the feeds and its user's data requests; scrapers of given platforms (shops, ticket sites) come later
+(the owner, 2026-12-10).
+
+## More languages
+
+More languages of the website and of the posts beyond Ukrainian, English and Russian, each a new pack of its language ([a user's bot](./bots.md#language))
+(the owner, 2026-12-10; Russian left this list on 2026-12-19).
+
+## A public status page
+
+A public page of the service's health and incidents, for the users; the incidents stay on the admin page until then (the owner, 2026-12-11).

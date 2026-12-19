@@ -47,6 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.changes.outputs.code }}
+      service: ${{ steps.service.outputs.packages }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -58,6 +59,15 @@ jobs:
       - name: Detect documentation-only changes
         id: changes
         run: node harness/tools/harness.mjs ci changes "${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}" "${{ github.sha }}"
+
+      # The service's workspaces are the coverage packages of the profile file other than packages/bot, which has its own job: a workspace
+      # added there gets its job here
+      - name: List the service's workspaces
+        id: service
+        run: |
+          node harness/tools/harness.mjs profile get coveragePackages |
+            jq -R -s -c '[splits("\\s+") | select(. != "" and . != "packages/bot") | {package: ., slug: gsub("/"; "-")}]' |
+            sed 's/^/packages=/' >> "$GITHUB_OUTPUT"
 
   static:
     name: static checks
@@ -76,9 +86,47 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run check:boundaries
-      - name: Test the deployment scripts (deploy/*.test.mjs)
+      - name: Test the project's lint rules (eslint/*.test.mjs)
+        run: npm run test:lint-rules
+      - name: Test the deployment scripts and the compose file (deploy/**/*.test.mjs)
         run: npm run test:deploy
       - run: npm run docs:check
+
+  infrastructure:
+    # The cloud resources as code (record 0006), checked without an account: the format, the validity and the tests over mock providers, with
+    # Terraform and with OpenTofu. Nothing is ever applied here: only the owner applies a plan
+    name: infrastructure (${{ matrix.tool }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [terraform, tofu]
+    defaults:
+      run:
+        working-directory: deploy/terraform
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        if: matrix.tool == 'terraform'
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        if: matrix.tool == 'tofu'
+        with:
+          tofu_version: 1.13.11
+          tofu_wrapper: false
+      - run: ${{ matrix.tool }} fmt -check -recursive -diff
+      - name: Check and test each part (identity, hosting)
+        run: |
+          for part in */; do
+            echo "== $part"
+            ${{ matrix.tool }} -chdir="$part" init -backend=false -input=false
+            ${{ matrix.tool }} -chdir="$part" validate
+            ${{ matrix.tool }} -chdir="$part" test
+          done
 
   bot:
     # The tests of packages/bot with the coverage gate (Jest's threshold, from the profile file). The node-ts layout names a job and its shard after the
@@ -89,12 +137,14 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
+      - name: Pull the public images without the runner's own Docker Hub login (I-62)
+        run: docker logout
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version-file: .nvmrc
+          node-version: '22' # the frozen reference of record 0002 keeps Node.js 22, as its image does
           cache: npm
       - run: npm ci
       - name: Run the tests with coverage and hold the coverage gate
@@ -106,6 +156,111 @@ jobs:
           path: packages/bot/coverage/coverage-final.json
           if-no-files-found: error
 
+  service:
+    # The unit and integration tests of one workspace of the service with its coverage gate, on Node.js 24 (record 0008). The integration
+    # tests of packages/modules start PostgreSQL and Redis containers (Docker is on the runner)
+    name: ${{ matrix.package }} tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.changes.outputs.service) }}
+    steps:
+      - name: Pull the public images without the runner's own Docker Hub login (I-62)
+        run: docker logout
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Run the tests with coverage and hold the coverage gate
+        run: npm run test:coverage -w "${{ matrix.package }}"
+      - name: Keep the coverage for the aggregator
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coverage-${{ matrix.slug }}
+          path: ${{ matrix.package }}/coverage/coverage-final.json
+          if-no-files-found: error
+
+  stack:
+    # The service's images built and the whole stack started and healthy under each runtime (record 0006)
+    name: service stack (${{ matrix.runtime }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [docker, podman]
+    steps:
+      - name: Pull the public images without the runner's own Docker Hub login (I-62)
+        run: docker logout
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Start the stack under Docker
+        if: matrix.runtime == 'docker'
+        run: docker compose -p quaerentor-server -f deploy/service/compose.yaml up -d --build --wait --wait-timeout 300
+      - name: Start the stack under Podman
+        if: matrix.runtime == 'podman'
+        run: |
+          pipx install podman-compose==1.6.0
+          # One image after another: at once, each would run the install of the shared stage `build` itself (I-51)
+          for service in api runner web; do podman-compose -p quaerentor-server -f deploy/service/compose.yaml build "$service"; done
+          podman-compose -p quaerentor-server -f deploy/service/compose.yaml up -d --build
+      - name: The website and the API answer through the proxy
+        run: |
+          for attempt in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:8080/api/health && curl -fsS -o /dev/null http://127.0.0.1:8080/uk && exit 0
+            sleep 5
+          done
+          exit 1
+      - name: The watch of the server tells a stopped service and its return (I-79)
+        run: deploy/service/server/watch-rehearsal.sh ${{ matrix.runtime }}
+      - name: The containers' state and the last lines of their logs
+        if: failure()
+        run: |
+          ${{ matrix.runtime }} ps -a
+          for id in $(${{ matrix.runtime }} ps -aq); do ${{ matrix.runtime }} logs --tail 40 "$id"; done
+
+  deployment:
+    # The deployment of the service rehearsed under Podman, on both platforms of its servers: the images built, deployed by service.sh from a
+    # registry of this run, redeployed, rolled back, a broken release refused, and a server that stands by (deploy/service/server/rehearsal.sh)
+    name: service deployment (${{ matrix.arch }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - name: Pull the public images without the runner's own Docker Hub login (I-62)
+        run: docker logout
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Prepare Podman as prepare.sh does a server
+        run: |
+          sudo sysctl -q net.ipv4.ip_unprivileged_port_start=80
+          systemctl --user start podman.socket
+          mkdir -p "$HOME/.config/containers/registries.conf.d"
+          printf '[[registry]]\nlocation = "localhost:5055"\ninsecure = true\n' > "$HOME/.config/containers/registries.conf.d/rehearsal.conf"
+          provider="$(find /usr/libexec/docker/cli-plugins /usr/local/lib/docker/cli-plugins -name docker-compose 2>/dev/null | head -n 1)"
+          [ -n "$provider" ] || { echo "::error::no docker compose plugin on the runner"; exit 1; }
+          echo "PODMAN_COMPOSE_PROVIDER=$provider" >> "$GITHUB_ENV"
+      - name: Rehearse the deployment
+        run: deploy/service/server/rehearsal.sh podman
+
   e2e:
     # The end-to-end specs of packages/bot (stack §4): the e2e command builds the process and starts it against the stub servers and a MongoDB
     # container (Docker is on the runner)
@@ -114,13 +269,34 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
+      - name: Pull the public images without the runner's own Docker Hub login (I-62)
+        run: docker logout
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version-file: .nvmrc
+          node-version: '22' # the frozen reference of record 0002 keeps Node.js 22, as its image does
           cache: npm
       - run: npm ci
-      - run: npm run e2e
+      - run: npm run e2e -w packages/bot
+
+  web-e2e:
+    # The end-to-end specs of the web app (record 0007): Playwright builds the app and drives Chromium at a desktop's and a phone's width
+    name: apps/web end-to-end
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull the public images without the runner's own Docker Hub login (I-62)
+        run: docker logout
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: npm run e2e -w apps/web
 
   image:
     # The container image of the process (task 6.1): it builds from the Dockerfile, and the container starts against the stub servers and the MongoDB
@@ -130,6 +306,8 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
+      - name: Pull the public images without the runner's own Docker Hub login (I-62)
+        run: docker logout
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -143,7 +321,7 @@ jobs:
 
   verify:
     # A required check. It waits for every job above and reports green when they passed, or were skipped because the change is documentation only
-    needs: [changes, static, bot, e2e, image]
+    needs: [changes, static, infrastructure, bot, service, stack, e2e, web-e2e, image]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -175,9 +353,20 @@ jobs:
         with:
           name: coverage-bot
           path: packages/bot/coverage
-      - name: Summarize the coverage (the job bot held the package to the coverage gate)
+      - name: Download the coverage of the service's workspaces
         if: needs.changes.outputs.code == 'true'
-        run: node harness/tools/harness.mjs coverage summarize packages/bot
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: coverage-*
+          path: service-coverage
+      - name: Summarize the coverage (each test job held its package to the coverage gate)
+        if: needs.changes.outputs.code == 'true'
+        run: |
+          echo '${{ needs.changes.outputs.service }}' | jq -r '.[] | "\(.package) \(.slug)"' | while read -r package slug; do
+            mkdir -p "$package/coverage"
+            cp "service-coverage/coverage-$slug/coverage-final.json" "$package/coverage/"
+          done
+          node harness/tools/harness.mjs coverage summarize
       - name: Coverage report
         if: always() && needs.changes.outputs.code == 'true'
         run: |
