@@ -250,6 +250,7 @@ export class WritingStage {
         { runId: at.runId, destinationId: at.destinationId, reason: checked.reason },
         'the post of a destination was rejected'
       )
+      await this.runs.rejected(at.runId, at.destinationId)
       return
     }
     const shown = withItems(withoutItems(digest, new Set(checked.leftOut)), checked.items)

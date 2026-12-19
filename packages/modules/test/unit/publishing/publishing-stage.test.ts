@@ -29,6 +29,7 @@ import { MemoryTokens } from '../../support/memory-tokens.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { MemoryRequestSecrets } from '../../support/memory-request-secrets.js'
 import { largeLimits } from '../../support/plans/no-limits.js'
+import { RecordingNotifier } from '../../support/notifications/memory-notifications.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -189,7 +190,8 @@ async function setUp(options: { token?: boolean; retentionDays?: number; second?
     clock,
     newId,
     { pauseAfterFailures: 3 },
-    largeLimits({ runsPer24Hours: 50 })
+    largeLimits({ runsPer24Hours: 50 }),
+    new RecordingNotifier()
   )
   const started = await runs.runNow(ANN, BOT_ID)
   const runId = started.ok ? started.value.id : ''

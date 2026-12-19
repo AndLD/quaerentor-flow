@@ -3,7 +3,7 @@ import { ONE_JOB_A_STAGE } from '../support/stage-concurrency.js'
 import { RequestSecrets } from '../../src/bots/application/request-secrets.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
 import { runsQueue, stageQueue } from '@quaerentor/contracts'
-import { RUN_STATE, RUN_TRIGGER, STAGE, SecretRefused, STAGE_STATE } from '@quaerentor/kernel'
+import { RUN_STATE, RUN_TRIGGER, STAGE, SecretRefused, STAGE_STATE, type RunState } from '@quaerentor/kernel'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
 import { Bots } from '../../src/bots/index.js'
 import { BotsController } from '../../src/bots/interfaces/bots.controller.js'
@@ -20,6 +20,7 @@ import { MemoryRuns, RecordingQueue } from '../support/memory-runs.js'
 import { MemoryTokens } from '../support/memory-tokens.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { largeLimits } from '../support/plans/no-limits.js'
+import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -188,10 +189,18 @@ describe("a bot's schedule in the queue", () => {
 })
 
 describe('the runs', () => {
-  async function setUp(): Promise<{ runs: Runs; repository: MemoryRuns; queue: RecordingQueue; store: MemoryBots }> {
+  async function setUp(): Promise<{
+    runs: Runs
+    repository: MemoryRuns
+    queue: RecordingQueue
+    store: MemoryBots
+    notifier: RecordingNotifier
+  }> {
     const { bots, queue, store } = await oneBot()
     const repository = new MemoryRuns()
+    const notifier = new RecordingNotifier()
     return {
+      notifier,
       runs: new Runs(
         repository,
         bots,
@@ -199,13 +208,70 @@ describe('the runs', () => {
         clock,
         newId,
         { pauseAfterFailures: 3 },
-        largeLimits({ runsPer24Hours: 5 })
+        largeLimits({ runsPer24Hours: 5 }),
+        notifier
       ),
       repository,
       queue,
       store
     }
   }
+
+  /** A run of the bot, started and taken to the publishing stage. */
+  async function published(runs: Runs, final: RunState): Promise<string> {
+    const started = await runs.runNow(ANN, BOT_ID)
+    const id = started.ok ? started.value.id : ''
+    for (const stage of [STAGE.Search, STAGE.Writing]) {
+      await runs.begin(id, stage)
+      await runs.complete(id, stage)
+    }
+    await runs.begin(id, STAGE.Publishing)
+    await runs.complete(id, STAGE.Publishing, final)
+    return id
+  }
+
+  it('tell their user of a post published, of one that reached no destination, and of one the language check left out', async () => {
+    const { runs, notifier } = await setUp()
+
+    const first = await published(runs, RUN_STATE.Published)
+    const second = await published(runs, RUN_STATE.NotDelivered)
+    await runs.rejected(second, 'destination-1')
+    await runs.rejected('missing', 'destination-1')
+
+    expect(notifier.told.map(({ userId, kind, key }) => [userId, kind, key])).toEqual([
+      [ANN.id, 'post.published', `post.published:${first}`],
+      [ANN.id, 'post.not_delivered', `post.not_delivered:${second}`],
+      [ANN.id, 'post.rejected', `post.rejected:${second}:destination-1`]
+    ])
+    expect(notifier.told[0]?.params).toMatchObject({ botId: BOT_ID, runId: first, botName: expect.any(String) })
+    expect(notifier.admins).toEqual([])
+  })
+
+  it('tell of each scheduled run that failed, and of the bot paused after failures in a row, the admins too', async () => {
+    const { runs, repository, notifier } = await setUp()
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await runs.startScheduled(BOT_ID)
+      const id = [...repository.runs.keys()].at(-1) ?? ''
+      await runs.begin(id, STAGE.Search)
+      await runs.fail(id, STAGE.Search, 'no sources')
+    }
+
+    expect(notifier.told.map(({ kind }) => kind)).toEqual(['run.failed', 'run.failed', 'run.failed', 'bot.paused'])
+    expect(notifier.admins.map(({ kind }) => kind)).toEqual(['admin.runs_failing'])
+  })
+
+  it('tell nothing of a preview', async () => {
+    const { runs, notifier } = await setUp()
+    const started = await runs.preview(ANN, BOT_ID)
+    const id = started.ok ? started.value.id : ''
+
+    await runs.begin(id, STAGE.Search)
+    await runs.fail(id, STAGE.Search, 'no sources')
+    await runs.rejected(id, 'destination-1')
+
+    expect(notifier.told).toEqual([])
+  })
 
   it('start a run now with its window, and send its search to the queue of its stage', async () => {
     const { runs, queue } = await setUp()

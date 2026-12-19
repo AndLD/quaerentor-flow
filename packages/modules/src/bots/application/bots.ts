@@ -69,6 +69,11 @@ export class Bots {
       : null
   }
 
+  /** The name of a user's bot, for what tells of it; none for a bot that is gone. */
+  async nameOf(userId: string, botId: string): Promise<string | undefined> {
+    return (await this.repository.find(userId, botId))?.name
+  }
+
   /** The time of a bot's first scheduled run after a moment; none for a paused or deleted bot. */
   async nextScheduledRunAfter(userId: string, botId: string, after: Date): Promise<Date | null> {
     const bot = await this.repository.find(userId, botId)
