@@ -1,4 +1,37 @@
-import { Module } from '@nestjs/common'
+import { randomUUID } from 'node:crypto'
+import { Global, Module } from '@nestjs/common'
+import type { Clock, Logger } from '@quaerentor/kernel'
+import { createAccessControl } from '../access/index.js'
+import { AccountsModule } from '../accounts/index.js'
+import type { Database } from '../database/index.js'
+import { CLOCK, DATABASE, LOGGER, NOTIFIER } from '../nest/index.js'
+import { NOTIFICATIONS, Notifications } from './application/notifications.js'
+import { PrismaNotificationRepository } from './infrastructure/prisma-notification-repository.js'
+import { NotificationsController } from './interfaces/notifications.controller.js'
 
-@Module({})
+/** The notifications over a store: what both processes make of an event. */
+export const createNotifications = (database: Database, clock: Clock, log: Logger): Notifications => {
+  const access = createAccessControl(database, clock)
+  return new Notifications(
+    new PrismaNotificationRepository(database),
+    (permission) => access.holdersOf(permission),
+    clock,
+    randomUUID,
+    log
+  )
+}
+
+const providers = [
+  { provide: NOTIFICATIONS, useFactory: createNotifications, inject: [DATABASE, CLOCK, LOGGER] },
+  { provide: NOTIFIER, useExisting: NOTIFICATIONS }
+]
+
+/** The API's part (task 15.1): the person's list, and the `Notifier` that every module of the process is given. */
+@Global()
+@Module({ imports: [AccountsModule], controllers: [NotificationsController], providers, exports: [NOTIFIER] })
 export class NotificationsModule {}
+
+/** The runner's part: the `Notifier` of the events of its stages. */
+@Global()
+@Module({ providers, exports: [NOTIFIER] })
+export class NotificationsRunnerModule {}
