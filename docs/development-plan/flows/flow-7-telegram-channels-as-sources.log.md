@@ -52,3 +52,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the owner asked how to keep a block of the service's address away from the main server
 - **Options:** a small reader server; a worker at Cloudflare, for way 2 alone and from shared addresses; a paid proxy; changing addresses, which would get around a block and not only keep it apart. Picked the first: free, for all the ways, with keys of its own
 - **Choice:** 3 SP in step 2, which stops for the confirmation of the server; the phase has 24 SP. Production's fallback of two micro VMs is given up for it · **Decided by:** owner
+
+### 2026-12-19 17:30 — decision D2: the reader (23.8) is built so that several servers can read later
+- **Why:** the owner expects to spread the reading over several servers · **Choice:** one reader is built, each source belongs to a named reader, and a test runs two; the task grows from 3 to 5 SP, step 2 to 11 SP and the phase to 26 SP · **Decided by:** owner (the need), orchestrator (the form)
