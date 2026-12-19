@@ -1,0 +1,58 @@
+name: Site watch
+
+# The outside check of the site (I-68): the server's own watch is silent when the whole server is off. GitHub runs a schedule from the default
+# branch only, every five minutes at best and often later, and switches it off after 60 days without activity in the repository. The bot's
+# token and the chat's id are secrets of the repository, which the owner sets (the guide of the service, section 7).
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: site-watch
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  # Reads the earlier runs of this workflow, which hold what the chat was told last
+  actions: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: What the chat was told last
+        id: last
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          was=up
+          # The newest run that got as far as asking: it says the site is down by the success of its step below
+          runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/site-watch.yml/runs?status=completed&per_page=10" --jq '.workflow_runs[].id')"
+          for run in $runs; do
+            steps="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" --jq '.jobs[].steps[] | "\(.conclusion) \(.name)"')"
+            grep -qE '^(success|failure) Ask the site$' <<<"$steps" || continue
+            if grep -qx 'success The chat holds the site as down' <<<"$steps"; then was=down; fi
+            break
+          done
+          echo "was=$was" >>"$GITHUB_OUTPUT"
+      - name: Ask the site
+        id: ask
+        env:
+          SITE_URL: ${{ vars.SITE_WATCH_URL || 'https://quaerentor.dpdns.org/api/ready' }}
+          ALARM_TELEGRAM_TOKEN: ${{ secrets.ALARM_TELEGRAM_TOKEN }}
+          ALARM_TELEGRAM_CHAT: ${{ secrets.ALARM_TELEGRAM_CHAT }}
+          WAS: ${{ steps.last.outputs.was }}
+        run: sh deploy/site-watch.sh
+      - name: The chat holds the site as down
+        if: always() && steps.ask.outputs.told == 'down'
+        run: echo 'The chat was told that the site does not answer.'
+      - name: Fail while the site does not answer
+        if: always() && steps.ask.outputs.answers == 'no'
+        run: |
+          echo '::error::the site does not answer'
+          exit 1
