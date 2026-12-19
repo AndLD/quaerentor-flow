@@ -35,7 +35,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 
 | # | Kind | Scope | Needs | Stops for | SP | Est. usage | Model | State |
 | - | ---- | ----- | ----- | --------- | -- | ---------- | ----- | ----- |
-| 1 | tasks | `I-95`, `I-96`, `I-98`, `13.8`, `13.5`, `13.7` | — | — | 13 | 3.3% | Sonnet 5.5 at high effort | ⬜ |
+| 1 | tasks | `I-95`, `I-96`, `I-98`, `13.8`, `13.5`, `13.7` | — | — | 13 | 3.3% | Sonnet 5.5 at high effort | ✅ |
 | 2 | cut | `0.2.1` | 1 | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 2b | tasks | `16.10` | 2 | the owner's export of `0.1.1` and the two commands of the copy | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
 | 3 | tasks | `15.1`, `15.7`, `15.2`, `15.3` | 2 | — | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
@@ -69,3 +69,5 @@ State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked
 **Texts are read by the owner at the acceptance** and not on the way: record 0013, the landing page, the guides, the list of outlets (I-94), the Russian translation.
 
 The steps run as [flow 2 says](./flow-2-service-for-many-users.md#how-the-steps-run-since-step-8d): sessions of about ten points, a hand-over at about 500,000 tokens, a review by Opus of the changes that touch secrets, sign-in, sessions or permissions (13.11, 14.10, 15.2, 16.10, 21.2, 21.3, 21.10, 21.16).
+
+**A worker reports once, at its end** (the owner's decision of 2026-12-19): each end of a worker's turn wakes the orchestrator, which reads its whole conversation again. So every worker's brief says: never end the turn to wait. Wait for a push, a test run or the checks of a pull request in the foreground, in one command of up to 10 minutes that ends when the thing does, repeated when needed; end the turn only with the step report, or when blocked or when the owner is needed. It replaces "one background wait per pull request" of flow 2. The orchestrator answers a note that is not a report in one line and reads nothing for it.
