@@ -47,7 +47,7 @@ type PostText =
 interface Reading {
   readonly text: PostText
   readonly problems: readonly string[]
-  readonly ukrainian: boolean
+  readonly inLanguage: boolean
   /** The model's correction, when it gives a usable one. */
   readonly correction?: string | undefined
 }
@@ -60,11 +60,11 @@ const CORRECTION_GROWTH = { factor: 2, extra: 100 } as const
 const REASON_LENGTH = 1000
 
 /**
- * Checks the Ukrainian of a post (task 4.3, I-16, [publishing: writing the post](../../../../../docs/product/publishing.md#writing-the-post)):
+ * Checks the language of a post (task 4.3, I-16, [publishing: writing the post](../../../../../docs/product/publishing.md#writing-the-post)):
  * the texts of its items that the template shows (the title and the summary), and the summary the model wrote at the top of the post (task
  * 6.11), are checked for the letters the language rules forbid, and by the model for their language and spelling, in a request that also
  * corrects them. A post with a problem is corrected and checked again, and the corrections of the second check are used too: a remark on
- * spelling, punctuation or style never stops a post. Only an item with a text still not in Ukrainian, or with a forbidden letter, is left
+ * spelling, punctuation or style never stops a post. Only an item with a text still not in the language, or with a forbidden letter, is left
  * out, and such a summary or generated text (task 6.14) alone; the generated text never rejects a post: an answer without it leaves it out, and
  * when it alone has a problem, the second request reads it alone and costs only it. The post is rejected, with the reason, only when no item is left. What was corrected and what remained is
  * logged. The owner's template and topic names are not checked, and the model never writes a link. Throws `LanguageModelFailed` when the
@@ -100,7 +100,7 @@ export class CheckPostLanguage {
     }
 
     const first = await this.read(texts)
-    const wrong = first.filter((reading) => reading.problems.length > 0 || !reading.ukrainian)
+    const wrong = first.filter((reading) => reading.problems.length > 0 || !reading.inLanguage)
     if (wrong.length === 0) {
       return passed(items, texts, [])
     }
@@ -109,7 +109,7 @@ export class CheckPostLanguage {
       : await this.read(first.map(correctedText))
     const final = second.map(correctedText)
     const foreign = final.filter(
-      (text, index) => second[index]?.ukrainian !== true || forbiddenLettersOf(text.text, this.rules).length > 0
+      (text, index) => second[index]?.inLanguage !== true || forbiddenLettersOf(text.text, this.rules).length > 0
     )
     const leftOutIndexes = new Set(foreign.flatMap((text) => text.itemIndex ?? []))
     const corrected = withTexts(items, final)
@@ -129,7 +129,7 @@ export class CheckPostLanguage {
       'the language check corrected a post'
     )
     if (items.length > 0 && kept.length === 0) {
-      return rejected([...first, ...second].flatMap(problemOf))
+      return rejected(this.rules, [...first, ...second].flatMap(problemOf))
     }
     const shownTexts = final.filter((text) => text.itemIndex !== undefined || !foreign.includes(text))
     return passed(kept, shownTexts, leftOut)
@@ -145,7 +145,7 @@ export class CheckPostLanguage {
       if (!(error instanceof LanguageModelFailed)) {
         throw error
       }
-      return [...others, ...generated.map((text) => ({ text, problems: [error.message], ukrainian: false }))]
+      return [...others, ...generated.map((text) => ({ text, problems: [error.message], inLanguage: false }))]
     }
   }
 
@@ -177,10 +177,10 @@ export class CheckPostLanguage {
       return {
         text,
         problems: [
-          ...(letters.length > 0 ? [`letters Ukrainian does not use: ${letters.join(', ')}`] : []),
+          ...(letters.length > 0 ? [`letters ${this.rules.pack.name} does not use: ${letters.join(', ')}`] : []),
           ...check.problems
         ],
-        ukrainian: check.ukrainian,
+        inLanguage: check.inLanguage,
         correction: usableCorrection(text.text, check.corrected)
       }
     })
@@ -230,9 +230,9 @@ function withTexts(items: readonly Item[], texts: readonly PostText[]): Item[] {
   )
 }
 
-/** A post rejected: no item of it is left in Ukrainian. */
-function rejected(problems: readonly string[]): LanguageCheck {
-  const reason = ['no item of the post is in Ukrainian after the corrections', ...new Set(problems)]
+/** A post rejected: no item of it is left in the language of the bot. */
+function rejected({ pack }: LanguageRules, problems: readonly string[]): LanguageCheck {
+  const reason = [`no item of the post is in ${pack.name} after the corrections`, ...new Set(problems)]
     .join('; ')
     .slice(0, REASON_LENGTH)
   return { verdict: LanguageVerdict.Rejected, reason }

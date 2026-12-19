@@ -143,3 +143,8 @@ An item that is about any of these is never taken, even when it matches a topic.
 The excluding words are judged by the meaning of the item, not by the words it contains: an item is excluded when it is about one of these
 topics, and kept when it only mentions one in passing. A report of a shelling is excluded; news of an aid package that mentions a past attack
 is kept.
+
+The instructions to the language model assume nothing about what a bot gathers or in which language it writes: the language comes from the
+bot's [language](./bots.md#language), and what it gathers and for whom from its description, its topics and its excluding words, which go
+to the model as data. How much an item matters is rated on a general scale, from 1 to 5, by what it means to the readers the description
+names; a description may say how to rate, and the owner's bot's does.

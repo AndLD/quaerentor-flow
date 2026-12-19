@@ -1,3 +1,4 @@
+import type { LanguagePack } from '../../domain/language-pack.js'
 import type { Digest } from '../../domain/digest.js'
 import type { Item } from '../../domain/item.js'
 import type { PostTemplate } from '../../domain/post-template.js'
@@ -42,7 +43,8 @@ interface Written {
 export class WritePost {
   constructor(
     private readonly model: LanguageModel,
-    private readonly log: WritingLog
+    private readonly log: WritingLog,
+    private readonly language: LanguagePack
   ) {}
 
   async write(digest: Digest, template: PostTemplate): Promise<PostWriting> {
@@ -83,7 +85,7 @@ export class WritePost {
     const asked = new Map(part)
     const refs = [...asked.keys()]
     const answer = await this.model.generateStructured({
-      instruction: writingInstruction(HIGHLIGHT_LIMIT, SUMMARY_LENGTH),
+      instruction: writingInstruction(HIGHLIGHT_LIMIT, SUMMARY_LENGTH, this.language),
       input: writingInput(asked, summary),
       answer: writingAnswerSchema()
     })

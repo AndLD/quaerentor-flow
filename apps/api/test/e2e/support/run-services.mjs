@@ -51,7 +51,7 @@ function modelAnswer({ contents, generationConfig }) {
     return { items: refsOf('i').map((ref) => ({ ref, emoji: '💡', numbers: [], dates: [] })), summary: null }
   }
   if (properties.texts !== undefined) {
-    return { texts: refsOf('t').map((ref) => ({ ref, problems: [], corrected: null, ukrainian: true })) }
+    return { texts: refsOf('t').map((ref) => ({ ref, problems: [], corrected: null, inLanguage: true })) }
   }
   return { text: 'Гарного дня' }
 }

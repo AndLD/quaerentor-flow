@@ -1,3 +1,4 @@
+import { LANGUAGE_PACKS } from '../../../../../src/writing/domain/language-pack.js'
 import type { Logger, ItemCandidate } from '@quaerentor/kernel'
 import {
   DATA_REQUEST_REFUSAL,
@@ -50,6 +51,7 @@ const bot = (overrides: Partial<FixedItemsOfBot> = {}): FixedItemsOfBot => ({
   botId: 'bot-1',
   at,
   timeZone: 'Europe/Kyiv',
+  language: LANGUAGE_PACKS.uk,
   search: noSearch,
   ...overrides
 })
