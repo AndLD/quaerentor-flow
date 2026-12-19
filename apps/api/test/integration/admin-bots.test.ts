@@ -4,6 +4,8 @@ import {
   adminBotDetailSchema,
   adminBotListSchema,
   adminBotSchema,
+  adminPostListSchema,
+  adminPostStatisticsSchema,
   apiErrorSchema,
   PERMISSION,
   roleSchema,
@@ -209,5 +211,58 @@ describe("the API's bots and runs of the admin area", () => {
     expect(jobs).toEqual([{ runId: running, action: PUBLISHING_ACTION.Clear, clearedBy: OWNER.id }])
     expect((await call(OWNER, 'POST', `/admin/bots/${botId}/runs/${NONE}/clear`, {})).status).toBe(404)
     expect((await call(OWNER, 'POST', `/admin/bots/${NONE}/runs/${running}/clear`, {})).status).toBe(404)
+  })
+
+  it('lists every post with its channels and counts, and takes one down or sends it again by its own permission', async () => {
+    const run = await database.run.findFirstOrThrow({ where: { botId, state: 'published' } })
+    const now = new Date()
+    await database.delivery.create({
+      data: {
+        runId: run.id,
+        destinationId: 'main',
+        botId,
+        chat: '@news',
+        messages: [],
+        state: 'delivered',
+        deliveredAt: now,
+        createdAt: now,
+        updatedAt: now
+      }
+    })
+    const role = roleSchema.parse(
+      (await call(OWNER, 'POST', '/admin/roles', { name: 'readers', permissions: [PERMISSION.PostsView] })).body
+    )
+    expect((await call(OWNER, 'PUT', `/admin/admins/${VIEWER.id}/roles/${role.id}`)).status).toBe(200)
+
+    const list = adminPostListSchema.parse((await call(VIEWER, 'POST', '/admin/posts/search', { search: 'ann@' })).body)
+    expect(list.posts).toMatchObject([
+      { runId: run.id, botId, botName: 'News', destinations: [{ chat: '@news', state: 'delivered' }] }
+    ])
+    const statistics = adminPostStatisticsSchema.parse((await call(VIEWER, 'GET', '/admin/posts/statistics')).body)
+    expect(statistics.periods.today.published).toBe(1)
+    expect(statistics.channels).toMatchObject([{ chat: '@news', today: { published: 1, deleted: 0 } }])
+    const takeDown = `/admin/bots/${botId}/runs/${run.id}/take-down`
+    expect(code(await call(VIEWER, 'POST', takeDown))).toBe('permission_missing')
+    expect(code(await call(VIEWER, 'POST', `/admin/bots/${botId}/runs/${run.id}/resend`))).toBe('permission_missing')
+    expect((await call(ANN, 'POST', '/admin/posts/search', {})).status).toBe(403)
+    expect((await call(null, 'GET', '/admin/posts/statistics')).status).toBe(401)
+
+    const jobs: unknown[] = []
+    await queue.consume(stageQueue(STAGE.Publishing), (job) => {
+      jobs.push(job.payload)
+      return Promise.resolve()
+    })
+    expect((await call(OWNER, 'POST', takeDown)).body).toEqual({ queued: true })
+    expect((await call(OWNER, 'POST', `/admin/bots/${botId}/runs/${run.id}/resend`)).body).toEqual({ queued: true })
+    await queue.runPending()
+    expect(jobs).toEqual(
+      expect.arrayContaining([
+        { runId: run.id, action: PUBLISHING_ACTION.TakeDown },
+        { runId: run.id, action: PUBLISHING_ACTION.Resend }
+      ])
+    )
+    expect((await call(OWNER, 'POST', `/admin/bots/${botId}/runs/${NONE}/take-down`)).status).toBe(404)
+    const audited = await database.auditEntry.findMany({ where: { targetId: run.id, action: { startsWith: 'post.' } } })
+    expect(audited.map(({ action }) => action).sort()).toEqual(['post.resend', 'post.take_down'])
   })
 })

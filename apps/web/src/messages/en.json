@@ -81,6 +81,11 @@
     "auditPage": {
       "title": "Audit log",
       "lead": "Which admin did what, to which object, and when. Entries are never deleted."
+    },
+    "posts": "Posts",
+    "postsPage": {
+      "title": "Posts",
+      "lead": "The posts of all bots: how many per period and channel, the recent ones, their take-down and resend."
     }
   },
   "AdminUsers": {
@@ -1426,7 +1431,62 @@
       "bot_pause": "Bot paused",
       "bot_resume": "Bot resumed",
       "bot_run": "Bot run",
-      "run_clear": "Run cleared"
+      "run_clear": "Run cleared",
+      "post_take_down": "Post taken down",
+      "post_resend": "Post sent again"
+    }
+  },
+  "AdminPosts": {
+    "recent": "Recent posts",
+    "search": "Search",
+    "searching": "Searching…",
+    "searchLabel": "Bot name, owner’s email or id",
+    "none": "No post found.",
+    "table": "The posts of the bots",
+    "more": "Show more",
+    "loading": "Loading…",
+    "takeDown": "Take down",
+    "confirmTakeDown": "Take it off the channels",
+    "takeDownOf": "Take down the post of {name}",
+    "confirmTakeDownOf": "Confirm the take-down of the post of {name}",
+    "resend": "Send again",
+    "resendOf": "Send again the post of {name}",
+    "asking": "Asking…",
+    "takenDown": "The take-down is asked for.",
+    "resent": "The resend is asked for.",
+    "columns": {
+      "at": "When (UTC)",
+      "bot": "Bot",
+      "owner": "Owner",
+      "channels": "Channels",
+      "actions": "Actions"
+    },
+    "state": {
+      "pending": "being sent",
+      "delivered": "delivered",
+      "partly": "partly delivered",
+      "failed": "not delivered",
+      "deleted": "taken down"
+    },
+    "statistics": {
+      "title": "Statistics",
+      "table": "By period",
+      "channels": "By channel",
+      "channel": "Channel",
+      "count": "What",
+      "sent": "published {published}, deleted {deleted}",
+      "periods": {
+        "today": "Today",
+        "last7Days": "7 days",
+        "last30Days": "30 days"
+      },
+      "counts": {
+        "found": "News found",
+        "taken": "News taken",
+        "published": "Posts published",
+        "rejected": "Runs with no post",
+        "deleted": "Posts deleted"
+      }
     }
   }
 }

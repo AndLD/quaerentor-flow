@@ -79,6 +79,7 @@ import {
   clearRunAnswerSchema,
   clearRunRequestSchema
 } from './admin/bots.js'
+import { adminPostListSchema, adminPostSearchSchema, adminPostStatisticsSchema } from './admin/posts.js'
 import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
 import { queuedSchema, runDetailSchema, runListSchema, runSchema } from './runs/run.js'
 
@@ -842,5 +843,38 @@ export const API_ROUTES = {
       'Shows what clearing a run takes, and with `confirm` by the same admin within 10 minutes begins to clear it: its messages come down, then the run and all it left go; runs.manage; 404, 409 run_in_progress',
     body: clearRunRequestSchema,
     response: clearRunAnswerSchema
+  },
+  searchAdminPosts: {
+    method: 'post',
+    path: '/admin/posts/search',
+    operationId: 'searchAdminPosts',
+    summary:
+      "A page of every user's posts, the newest first, those whose bot's name or owner's email has the search in it or whose bot or run id it is; posts.view",
+    body: adminPostSearchSchema,
+    response: adminPostListSchema
+  },
+  adminPostStatistics: {
+    method: 'get',
+    path: '/admin/posts/statistics',
+    operationId: 'adminPostStatistics',
+    summary:
+      'The news found and taken and the posts published, rejected and deleted, today and over 7 and 30 days, and by channel; posts.view',
+    response: adminPostStatisticsSchema
+  },
+  takeDownAdminPost: {
+    method: 'post',
+    path: '/admin/bots/{botId}/runs/{runId}/take-down',
+    operationId: 'takeDownAdminPost',
+    summary:
+      "Deletes the posts of a run of any user's bot from their channels; the runner does it; posts.takedown; 404",
+    response: queuedSchema
+  },
+  resendAdminPost: {
+    method: 'post',
+    path: '/admin/bots/{botId}/runs/{runId}/resend',
+    operationId: 'resendAdminPost',
+    summary:
+      "Sends again what the posts of a run of any user's bot did not deliver; the runner does it; posts.resend; 404",
+    response: queuedSchema
   }
 } as const satisfies Record<string, ApiRoute>

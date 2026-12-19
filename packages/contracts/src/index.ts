@@ -177,6 +177,24 @@ export {
   type ClearRunRequest,
   type RunToClear
 } from './admin/bots.js'
+export {
+  adminDeliverySchema,
+  adminPostCursorSchema,
+  adminPostListSchema,
+  adminPostSchema,
+  adminPostSearchSchema,
+  adminPostStatisticsSchema,
+  LONGEST_POST_SEARCH,
+  periodCountsSchema,
+  STATISTICS_PERIOD,
+  type AdminDelivery,
+  type AdminPost,
+  type AdminPostList,
+  type AdminPostSearch,
+  type AdminPostStatistics,
+  type PeriodCounts,
+  type StatisticsPeriod
+} from './admin/posts.js'
 export { fixedItemSchema, type FixedItem } from './bots/fixed-item-schema.js'
 export {
   FIXED_ITEM_TEST_PROBLEM,

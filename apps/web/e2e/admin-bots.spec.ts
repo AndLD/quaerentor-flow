@@ -28,7 +28,12 @@ const TEXT = {
     noRuns: 'Бот ще не запускався.',
     shownAgain: 'Запуск показано знову',
     notFound: 'Сторінку не знайдено',
-    outlets: 'Видання, які він додав і які підуть'
+    outlets: 'Видання, які він додав і які підуть',
+    postsSearch: 'Назва бота, пошта власника або id',
+    takeDown: 'Зняти допис бота Energy news',
+    confirmTakeDown: 'Підтвердити зняття допису бота Energy news',
+    takenDown: 'Зняття замовлено.',
+    takenDownState: '@energy_channel: знято'
   },
   en: {
     table: 'Bots',
@@ -50,7 +55,12 @@ const TEXT = {
     noRuns: 'The bot has not run yet.',
     shownAgain: 'The run was shown again',
     notFound: 'Page not found',
-    outlets: 'Outlets it added that go'
+    outlets: 'Outlets it added that go',
+    postsSearch: 'Bot name, owner’s email or id',
+    takeDown: 'Take down the post of Energy news',
+    confirmTakeDown: 'Confirm the take-down of the post of Energy news',
+    takenDown: 'The take-down is asked for.',
+    takenDownState: '@energy_channel: taken down'
   }
 } as const satisfies Record<Language, object>
 
@@ -170,6 +180,35 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       expect((await page.request.get(`/api/admin/bots/${botId}/runs/${runId}`)).status()).toBe(404)
       await openBotOf(page, language, email)
       await expect(page.getByText(text.noRuns)).toBeVisible()
+      await user.context().close()
+    })
+
+    test("finds a user's post among all bots' posts, and takes it down from the channel", async ({ browser, page }) => {
+      await adminOf(page, language, ['bots.view', 'bots.manage', 'posts.view', 'posts.takedown'])
+      const { user, email, token } = await personWithPublishingBot(browser, language)
+      await openBotOf(page, language, email)
+      await page.getByRole('button', { name: text.runNow }).click()
+      await expect.poll(() => sentBy(page, token), { timeout: 30_000 }).toHaveLength(1)
+
+      await page.goto(`/${language}/admin/posts`)
+      const searchOwner = async (): Promise<void> => {
+        await page.getByLabel(text.postsSearch).fill(email)
+        await page.getByRole('button', { name: text.search }).click()
+      }
+      await searchOwner()
+      // The list that the search answers holds the owner's one post
+      await expect(page.getByRole('button', { name: text.takeDown })).toHaveCount(1)
+      await noOverflow(page)
+      await page.getByRole('button', { name: text.takeDown }).click()
+      expect(await deletedBy(page, token)).toEqual([])
+      await page.getByRole('button', { name: text.confirmTakeDown }).click()
+      await expect(page.getByText(text.takenDown)).toBeVisible()
+
+      await expect.poll(() => deletedBy(page, token), { timeout: 30_000 }).toHaveLength(1)
+      await expect(async () => {
+        await searchOwner()
+        await expect(page.getByText(text.takenDownState)).toBeVisible({ timeout: 2_000 })
+      }).toPass({ timeout: 20_000 })
       await user.context().close()
     })
 

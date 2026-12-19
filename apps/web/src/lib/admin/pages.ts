@@ -5,6 +5,7 @@ import {
   KeyRoundIcon,
   LayoutDashboardIcon,
   type LucideIcon,
+  NewspaperIcon,
   UserCogIcon,
   UserPlusIcon,
   UsersIcon
@@ -37,6 +38,7 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     icon: UserPlusIcon
   },
   { path: '/bots', label: 'bots', permissions: [PERMISSION.BotsView], icon: BotIcon },
+  { path: '/posts', label: 'posts', permissions: [PERMISSION.PostsView], icon: NewspaperIcon },
   { path: '/audit', label: 'audit', permissions: [PERMISSION.AuditView], icon: HistoryIcon }
 ]
 

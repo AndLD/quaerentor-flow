@@ -4,17 +4,31 @@ import { BOTS, type Bots, BotsModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import type { Clock, JobQueue } from '@quaerentor/kernel'
 import { CLOCK, DATABASE, JOB_QUEUE } from '../nest/index.js'
-import { PublishingModule, RUN_ERASER, RUN_REPORTS, type RunEraser, type RunReports } from '../publishing/index.js'
+import {
+  PUBLICATIONS,
+  type Publications,
+  PublishingModule,
+  RUN_ERASER,
+  RUN_REPORTS,
+  type RunEraser,
+  type RunReports
+} from '../publishing/index.js'
 import { RUNS, type Runs, RunsModule } from '../runs/index.js'
 import { BOT_ADMIN, BotAdmin } from './application/bot-admin.js'
+import { ADMIN_POSTS, AdminPosts } from './application/admin-posts.js'
 import { RunClearing } from './application/run-clearing.js'
+import { PrismaAdminPostStore } from './infrastructure/prisma-admin-post-store.js'
 import { PrismaBotAdminStore } from './infrastructure/prisma-bot-admin-store.js'
 import { AdminBotsController } from './interfaces/admin-bots.controller.js'
+import { AdminPostsController } from './interfaces/admin-posts.controller.js'
 
-/** The bots and the runs of every user in the admin area (task 13.4): their list, their pages, and pause, resume and run now. */
+/**
+ * The bots, the runs and the posts of every user in the admin area (tasks 13.4 and 13.5): their lists and pages, pause, resume and run now,
+ * and a post's take-down, resend and statistics.
+ */
 @Module({
   imports: [AccountsModule, BotsModule, PublishingModule, RunsModule],
-  controllers: [AdminBotsController],
+  controllers: [AdminBotsController, AdminPostsController],
   providers: [
     {
       provide: BOT_ADMIN,
@@ -35,6 +49,12 @@ import { AdminBotsController } from './interfaces/admin-bots.controller.js'
           new RunClearing(runs, bots, reports, eraser, queue, clock)
         ),
       inject: [DATABASE, BOTS, RUNS, RUN_REPORTS, RUN_ERASER, JOB_QUEUE, CLOCK]
+    },
+    {
+      provide: ADMIN_POSTS,
+      useFactory: (database: Database, publications: Publications, clock: Clock) =>
+        new AdminPosts(new PrismaAdminPostStore(database), publications, clock),
+      inject: [DATABASE, PUBLICATIONS, CLOCK]
     }
   ]
 })

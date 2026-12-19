@@ -16,7 +16,8 @@ import { CLEARING_REFUSAL, type ClearingResult, type RunClearing } from './run-c
 export const BOT_ADMIN = Symbol('BotAdmin')
 
 /** What of a bot's owner the actions need: who they are; the rest is for the bots a user creates. */
-const ownerOf = ({ ownerId }: AdminBotRecord): BotOwner => ({ id: ownerId, language: 'en', timeZone: 'UTC' })
+export const actingAs = (ownerId: string): BotOwner => ({ id: ownerId, language: 'en', timeZone: 'UTC' })
+const ownerOf = ({ ownerId }: AdminBotRecord): BotOwner => actingAs(ownerId)
 
 const botOf = (record: AdminBotRecord): AdminBot => ({
   id: record.id,
