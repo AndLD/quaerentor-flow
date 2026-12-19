@@ -1265,3 +1265,26 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-19 02:12 — decision D2: the caution on a template's language (I-93) comes back to `0.2.0-dev.7`
 - **Why:** it does not need Russian: a template in the wrong one of two languages is as likely today · **Choice:** step 14f, which works on the languages and the texts already, has 10 SP; step 9 of flow 6 has 10 SP without it · **Decided by:** owner
+
+### 2026-12-19 02:44 — step 14f started
+- **Executor:** session · **Worker:** local_9aa5f454-040f-4b05-b688-0fa649e5d0df · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 10 SP, 2.5%; cold start
+- **Usage before:** 5-hour 52% (resets 2026-12-19T01:30:00Z) · weekly 41% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-19 04:24 — decision D2: what the worker of step 14f decided in I-84, I-86 and I-85
+- **Note:** the report came with its recommendations in one message, so they were read before these picks; none of them argues about these four
+- **The export of a user's data says `items` and is format 2:** kept. The meaning of a contract changed, the number of the format says so, and no user outside the owner's circle has an export of format 1
+- **A bot in English gets a check of its language:** kept. The product promises a check for each language, and only this step translates the titles of the sources; its price is one or two requests a post, the same as a bot in Ukrainian
+- **The owner bot's scale and its rule on shellings are in the description that its migration writes:** kept, as I-86 asks
+- **"Знахідка" for an item on the Ukrainian pages, "Highlights of {date}" for the English header:** kept; the owner sees both at the acceptance · **Decided by:** orchestrator
+
+### 2026-12-19 04:25 — step 14f ended: done
+- **Report:** I-84 (#391), I-86 (#393) and I-85 (#394) merged; I-93 not started, as the worker's context reached its limit for a new task (about 416,000 tokens)
+- **Open:** I-86 was not run against the real model. Before the cut of `0.2.0-dev.7`: `npm run test:manual -w packages/modules` with a key, and a preview of a bot in English. `develop` at 350c84f6 is red on "service deployment (arm64)", not a required check: the rehearsal that fails by chance (I-80)
+- **Usage after:** 5-hour 5% (resets 2026-12-19T06:30:00Z) · weekly 45% (resets 2026-12-20T21:00:00Z) · **Used:** weekly +4% against 2.5%, the orchestrator's planning of phase 22 in it; the 5-hour window reset in between
+
+### 2026-12-19 04:26 — decision D2: I-93 moves to step 14g, after I-80
+- **Why:** one point does not pay for the cold start of a worker of its own, and it stays in `0.2.0-dev.7` · **Options:** a second worker for step 14f, or step 14g. Picked 14g: 16 SP, which take two workers in any case; I-80 goes first, since it turns `develop` red by chance · **Decided by:** orchestrator
+
+### 2026-12-19 04:30 — step 14g started
+- **Executor:** session · **Worker:** local_f324511a-4e3a-40ef-a6d0-1e54d3d9b9b1 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 16 SP, 4%; cold start
+- **Usage before:** 5-hour 5% (resets 2026-12-19T06:30:00Z) · weekly 45% (resets 2026-12-20T21:00:00Z)
