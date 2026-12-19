@@ -8,7 +8,7 @@ How the items of a bot's search run become one post on the social networks, and 
 
 ## The post
 
-- A post is not one news item: it is a **digest**. Each [search run](./news-search.md#the-search-run) that takes news items makes **one post**,
+- A post is not one news item: it is a **digest**. Each [search run](./search.md#the-search-run) that takes news items makes **one post**,
   which lists them grouped by **topic**, and that post is published once to every [destination](#destinations-and-networks). A run that takes no news
   item makes no post.
 - Every post is kept in the service's own store with its own **post id**, with the news items it lists, whatever happens to it on the networks.
@@ -16,7 +16,7 @@ How the items of a bot's search run become one post on the social networks, and 
 ## Topics
 
 - The **topics** are the bot's, set by its user. They are the same groups as the
-  [topics to include](./news-search.md#topics-to-include) of the search criteria. The owner's bot's topics, in order, with the icons and
+  [topics to include](./search.md#topics-to-include) of the search criteria. The owner's bot's topics, in order, with the icons and
   the names a post shows:
   1. 💰 Економіка, фінанси, ІТ та світ
   2. 🛡 ЗСУ, озброєння та допомога (the national army, its weapons and the international aid)

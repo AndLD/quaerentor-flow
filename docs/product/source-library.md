@@ -3,7 +3,7 @@
 # The library of sources
 
 The **library of sources** is shared by the whole service: the sources (domains and feeds) and the outlets that every bot uses or finds, each
-with its tags. How a run uses a source is in [news search](./news-search.md#the-search-run).
+with its tags. How a run uses a source is in [search](./search.md#the-search-run).
 
 ## What it holds
 

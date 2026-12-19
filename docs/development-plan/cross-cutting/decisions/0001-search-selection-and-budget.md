@@ -6,7 +6,7 @@
 
 ## Context
 
-A search run ([news search](../../../product/news-search.md)) turns the owner's search criteria into web searches inside its time window,
+A search run ([news search](../../../product/search.md)) turns the owner's search criteria into web searches inside its time window,
 keeps the items in scope that are not about an excluding topic, gives each one topic and an importance, and takes each story once, by link
 and by event, inside a run and across runs. Tasks 3.2–3.6 build it; they need the queries, the Tavily parameters, the Gemini model and the
 shape of its answers, the test of "the same event", and a budget per run. The limits:

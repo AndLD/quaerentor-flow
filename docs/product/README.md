@@ -20,7 +20,7 @@ no longer maintained, in the [archive](./archived/README.md). Where the two diff
 | -------- | ------------- |
 | [Accounts and the cabinet](./accounts.md) | signing up (its switches and the waiting list), signing in, account security, the profile, the API keys, deleting the account and exporting the data, the cabinet's pages |
 | [A user's bot](./bots.md) | what a bot gathers, its configuration and its destinations with their templates, its token, its language, its runs |
-| [News search](./news-search.md) | the search run of a bot, its schedule and time window, the search criteria, and how an item is never taken twice |
+| [Search](./search.md) | the search run of a bot, its schedule and time window, the search criteria, and how an item is never taken twice |
 | [Publishing](./publishing.md) | the post as a digest by topic, the news limit, its template and language rules, the destinations and networks, and the deletion after the retention period |
 | [Users' data requests](./data-requests.md) | the fixed items a user fills with requests to outside APIs, and their guards |
 | [The library of sources](./source-library.md) | the shared sources and outlets, their tags, the suggested sets and the review |

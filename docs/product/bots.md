@@ -2,7 +2,7 @@
 
 # A user's bot
 
-What a **bot** is, what its user configures, and how its runs go. How a run searches is in [news search](./news-search.md), how its post is
+What a **bot** is, what its user configures, and how its runs go. How a run searches is in [search](./search.md), how its post is
 written and published in [publishing](./publishing.md); both describe the work of one bot.
 
 ## What a bot gathers
@@ -64,4 +64,4 @@ the template, the schedule, the retention period, the channels and the sources.
 ## The owner's bot
 
 The bot of the first version, with its topics, queries, excluding groups and template, is the owner's bot in the service: the
-[search criteria](./news-search.md#search-criteria) and the [first post](./publishing.md#writing-the-post) of those files are its configuration.
+[search criteria](./search.md#search-criteria) and the [first post](./publishing.md#writing-the-post) of those files are its configuration.
