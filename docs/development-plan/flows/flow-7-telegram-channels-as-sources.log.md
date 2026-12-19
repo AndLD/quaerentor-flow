@@ -39,7 +39,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-19 17:00 — decision D3: Telegram channels as sources are a release of their own, `0.2.7`
 - **Why:** the owner asked for a special release with three ways to read a channel
-- **Options:** inside `0.2.x` before the acceptance; after it as `0.2.7`; or after `0.3.0`. Picked `0.2.7`: it needs the service's Telegram bot (21.3), the acceptance does not grow, and no one has to wait for the payments
+- **Options:** inside `0.2.x` before the acceptance; after it as `0.2.7`; or after `0.3.0`. Picked `0.2.7`: it comes after the pages and the legal texts that it changes, the acceptance does not grow, and no one has to wait for the payments
 - **Terms:** the orchestrator advised way 1 alone, since Telegram forbids the harvesting of its data for AI. The owner wants all three planned; ways 2 and 3 are built only when record 0014 says yes
 - **Asked by the owner:** way 2 cannot be done by a bot, which reads only a channel that it was added to
 - **Choice:** phase 23, 21 SP; flow 3 comes after this flow · **Decided by:** owner (the release and the three ways), orchestrator (the place and the condition)
+
+### 2026-12-19 17:10 — decision D3: only a user's own bot and account read channels, never the service's
+- **Why:** the owner's correction: the first plan of way 1 had the service's own Telegram bot join the channels. They want each user to make a separate bot for it, and a new account for way 3
+- **Choice:** 23.3 is rewritten, the service's bot takes part in no way, and what a user's bot or account reads serves that user alone. Ways 2 and 3 still wait for record 0014, since the terms bind the service too, and all the readers run from its servers · **Decided by:** owner (whose bot and account), orchestrator (the rest)
