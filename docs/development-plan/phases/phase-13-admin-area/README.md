@@ -16,7 +16,7 @@ product specification's answer to Q19 and the permissions its answer to Q20. Whe
 | [13.4](./13.4.md) | See and control every bot and run: pause, resume and run any bot, the runs with their breakdown and stages, and clear a run | C2 | 5 | ✅ |
 | [13.5](./13.5.md) | See and control every post: the recent posts of all bots, the take-down, the resend, and the statistics per channel and period | C2 | 3 | ✅ |
 | [13.6](./13.6.md) | Administer the search: the sources switched on and off, the outlets the runs find, and the feeds listed, searched, added and removed | C2 | 5 | ⬜ |
-| [13.7](./13.7.md) | Build the dashboard: the health of every service, the runs of today and their failures, the queues and their dead letters, and the use of the free tiers | C2 | 3 | ⬜ |
+| [13.7](./13.7.md) | Build the dashboard: the health of every service, the runs of today and their failures, the queues and their dead letters, and the use of the free tiers | C2 | 3 | ✅ |
 | [13.8](./13.8.md) | Keep an audit log of the admins' actions, read on its own page by permission | C2 | 3 | ✅ |
 | [13.9](./13.9.md) | Manage the sign-up in the admin area: the switches of the sign-up, the waiting list and the cap, and the waiting list approved person by person, even past the cap | C2 | 3 | ✅ |
 | [13.10](./13.10.md) | Watch users' data requests in the admin area: the outside domains called and their failures, and the global block list of domains | C2 | 3 | ⬜ |

@@ -3,6 +3,8 @@ import {
   type DeadLetter,
   type Delivery,
   type JobQueue,
+  type QueueCounts,
+  type QueueMemory,
   type QueueDefinition,
   RUN_STATE,
   RUN_TRIGGER,
@@ -70,6 +72,22 @@ export class RecordingQueue implements JobQueue {
 
   deadLetters(): Promise<DeadLetter[]> {
     return Promise.resolve([])
+  }
+
+  counts(queue: QueueDefinition<unknown>): Promise<QueueCounts> {
+    return this.inner.counts(queue)
+  }
+
+  retryDeadLetter(queue: QueueDefinition<unknown>, id: string): Promise<boolean> {
+    return this.inner.retryDeadLetter(queue, id)
+  }
+
+  dropDeadLetter(queue: QueueDefinition<unknown>, id: string): Promise<boolean> {
+    return this.inner.dropDeadLetter(queue, id)
+  }
+
+  memory(): Promise<QueueMemory> {
+    return this.inner.memory()
   }
 
   isReachable(): Promise<boolean> {

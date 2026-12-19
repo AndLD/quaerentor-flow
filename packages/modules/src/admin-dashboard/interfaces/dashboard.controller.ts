@@ -1,0 +1,50 @@
+import { Body, Controller, Get, HttpCode, Inject, NotFoundException, Post } from '@nestjs/common'
+import {
+  type AdminDashboard,
+  AUDIT_ACTION,
+  AUDIT_TARGET,
+  type DeadLetterAction,
+  deadLetterActionSchema,
+  PERMISSION
+} from '@quaerentor/contracts'
+import { Audited, type AuditedCall, type AuditedTarget, Requires } from '../../access/index.js'
+import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { DASHBOARD, type Dashboard } from '../application/dashboard.js'
+
+const handled = (found: boolean): { done: true } => {
+  if (!found) throw new NotFoundException('No such job')
+  return { done: true }
+}
+
+const jobAudited = ({ body }: AuditedCall): AuditedTarget => {
+  const { id, queue } = body as DeadLetterAction
+  return { type: AUDIT_TARGET.Job, id, change: { queue } }
+}
+
+/** The dashboard of the admin area and the actions on its dead letters (task 13.7): each route names the permission it needs. */
+@Controller('admin')
+export class DashboardController {
+  constructor(@Inject(DASHBOARD) private readonly dashboard: Dashboard) {}
+
+  @Get('dashboard')
+  @Requires(PERMISSION.DashboardView)
+  read(): Answer<AdminDashboard> {
+    return this.dashboard.read()
+  }
+
+  @Post('queues/retry-job')
+  @HttpCode(200)
+  @Requires(PERMISSION.QueuesManage)
+  @Audited(AUDIT_ACTION.QueueRetryJob, jobAudited)
+  retry(@Body(new ZodValidationPipe(deadLetterActionSchema)) body: DeadLetterAction): Answer<{ done: true }> {
+    return this.dashboard.retry(body.queue, body.id).then(handled)
+  }
+
+  @Post('queues/drop-job')
+  @HttpCode(200)
+  @Requires(PERMISSION.QueuesManage)
+  @Audited(AUDIT_ACTION.QueueDropJob, jobAudited)
+  drop(@Body(new ZodValidationPipe(deadLetterActionSchema)) body: DeadLetterAction): Answer<{ done: true }> {
+    return this.dashboard.drop(body.queue, body.id).then(handled)
+  }
+}

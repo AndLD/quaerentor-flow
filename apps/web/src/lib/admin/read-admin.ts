@@ -1,4 +1,5 @@
 import type {
+  AdminDashboard,
   AdminBotDetail,
   AdminBotList,
   AdminList,
@@ -97,4 +98,10 @@ export async function readPosts(): Promise<AdminPostList> {
 export async function readPostStatistics(): Promise<AdminPostStatistics> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/posts/statistics'), 'the statistics of the posts')
+}
+
+/** The dashboard of the service, asked of the API on the server. */
+export async function readDashboard(): Promise<AdminDashboard> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/dashboard'), 'the dashboard')
 }

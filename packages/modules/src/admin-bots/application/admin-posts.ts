@@ -6,7 +6,7 @@ import {
   type StatisticsPeriod
 } from '@quaerentor/contracts'
 import type { Clock } from '@quaerentor/kernel'
-import { dayStartOf } from '../../bots/index.js'
+import { dayStartOf, SERVICE_TIME_ZONE } from '../../bots/index.js'
 import type { Publications } from '../../publishing/index.js'
 import type { AdminPostStore, ChannelCounts } from './admin-post-store.js'
 import { actingAs } from './bot-admin.js'
@@ -15,9 +15,6 @@ export const ADMIN_POSTS = Symbol('AdminPosts')
 
 /** How many posts a page of the list holds. */
 export const ADMIN_POSTS_PAGE_SIZE = 20
-
-/** The time zone the periods of the statistics begin in (the service's default). */
-export const STATISTICS_TIME_ZONE = 'Europe/Kyiv'
 
 const NONE = { published: 0, deleted: 0 }
 
@@ -49,9 +46,9 @@ export class AdminPosts {
   async statistics(): Promise<AdminPostStatistics> {
     const now = this.clock.now()
     const starts: Record<StatisticsPeriod, Date> = {
-      [STATISTICS_PERIOD.Today]: dayStartOf(now, STATISTICS_TIME_ZONE, 0),
-      [STATISTICS_PERIOD.Last7Days]: dayStartOf(now, STATISTICS_TIME_ZONE, 6),
-      [STATISTICS_PERIOD.Last30Days]: dayStartOf(now, STATISTICS_TIME_ZONE, 29)
+      [STATISTICS_PERIOD.Today]: dayStartOf(now, SERVICE_TIME_ZONE, 0),
+      [STATISTICS_PERIOD.Last7Days]: dayStartOf(now, SERVICE_TIME_ZONE, 6),
+      [STATISTICS_PERIOD.Last30Days]: dayStartOf(now, SERVICE_TIME_ZONE, 29)
     }
     const [today, last7Days, last30Days] = await Promise.all(
       Object.values(STATISTICS_PERIOD).map(async (period) => ({

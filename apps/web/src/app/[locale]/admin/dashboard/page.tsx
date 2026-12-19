@@ -1,0 +1,38 @@
+import { PERMISSION } from '@quaerentor/contracts'
+import { useTranslations } from 'next-intl'
+import type { JSX } from 'react'
+import { DashboardOverview } from '@/components/admin/dashboard-overview'
+import { DeadLetters } from '@/components/admin/dead-letters'
+import { adminPageAt } from '@/lib/admin/pages'
+import { readDashboard } from '@/lib/admin/read-admin'
+import { requireAdminPage } from '@/lib/session/guards'
+
+/** The title of the page: an async page cannot use `useTranslations`. */
+function DashboardTitle(): JSX.Element {
+  const t = useTranslations('Admin.dashboardPage')
+  return (
+    <header className="grid gap-2">
+      <h1 className="text-2xl font-semibold">{t('title')}</h1>
+      <p className="text-muted-foreground">{t('lead')}</p>
+    </header>
+  )
+}
+
+/** Whether the service is well (task 13.7). */
+export default async function DashboardPage({ params }: { params: Promise<{ locale: string }> }): Promise<JSX.Element> {
+  const { locale } = await params
+  const access = await requireAdminPage(locale, adminPageAt('/dashboard'))
+  const dashboard = await readDashboard()
+  const holds = access.permissions
+  return (
+    <div className="mx-auto grid max-w-5xl gap-6">
+      <DashboardTitle />
+      <DashboardOverview
+        dashboard={dashboard}
+        // A run's page is the bots' one: it needs both of their permissions
+        opensRuns={holds.includes(PERMISSION.BotsView) && holds.includes(PERMISSION.RunsView)}
+      />
+      <DeadLetters letters={dashboard.deadLetters} manages={holds.includes(PERMISSION.QueuesManage)} />
+    </div>
+  )
+}

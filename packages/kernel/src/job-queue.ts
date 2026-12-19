@@ -35,6 +35,23 @@ export interface DeadLetter {
   readonly id: string
   readonly payload: unknown
   readonly reason: string
+  /** When it failed for good; none where the queue keeps no time. */
+  readonly failedAt?: Date
+}
+
+/** How many jobs of a queue wait, work, wait for their time and have failed for good, and how many workers take them. */
+export interface QueueCounts {
+  readonly waiting: number
+  readonly active: number
+  readonly delayed: number
+  readonly failed: number
+  readonly consumers: number
+}
+
+/** The bytes the queue's server holds, and its limit; none where it has no limit. */
+export interface QueueMemory {
+  readonly used: number
+  readonly limit: number | null
 }
 
 /**
@@ -81,7 +98,14 @@ export interface JobQueue {
     handle: (delivery: Delivery<Payload>) => Promise<void>,
     options?: ConsumeOptions
   ): Promise<void>
-  deadLetters(queue: QueueDefinition<unknown>): Promise<DeadLetter[]>
+  /** The dead letters of a queue, the newest first, `limit` of them at most. */
+  deadLetters(queue: QueueDefinition<unknown>, limit?: number): Promise<DeadLetter[]>
+  counts(queue: QueueDefinition<unknown>): Promise<QueueCounts>
+  /** Puts a dead letter back to be tried once more; false when the queue has no dead letter of this id. */
+  retryDeadLetter(queue: QueueDefinition<unknown>, id: string): Promise<boolean>
+  /** Takes a dead letter out for good; false when the queue has no dead letter of this id. */
+  dropDeadLetter(queue: QueueDefinition<unknown>, id: string): Promise<boolean>
+  memory(): Promise<QueueMemory>
   /** Whether the queue's server answers now: what a readiness check asks. */
   isReachable(): Promise<boolean>
   close(): Promise<void>

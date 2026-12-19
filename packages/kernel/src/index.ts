@@ -9,6 +9,8 @@ export {
   type DeadLetter,
   type Delivery,
   type JobQueue,
+  type QueueCounts,
+  type QueueMemory,
   type QueueDefinition,
   type RetryPolicy,
   type Schedule,

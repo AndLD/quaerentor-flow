@@ -1,0 +1,144 @@
+import type { Account, AdminDashboard, OwnAccess, Permission } from '@quaerentor/contracts'
+import { PERMISSION } from '@quaerentor/contracts'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import DashboardPage from '../../src/app/[locale]/admin/dashboard/page'
+import { json, refusal, stubApi } from './api-stub'
+import { renderIn } from './render'
+
+const mockSession = jest.fn<Promise<Account | null>, []>()
+const mockAccess = jest.fn<Promise<OwnAccess>, []>()
+const mockGet = jest.fn<Promise<unknown>, [string]>()
+const mockRefresh = jest.fn()
+
+jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
+jest.mock('../../src/lib/admin/read-access', () => ({ readOwnAccess: () => mockAccess() }))
+jest.mock('../../src/lib/api/server-client', () => ({
+  createServerApi: () => Promise.resolve({ GET: (path: string) => mockGet(path) })
+}))
+jest.mock('next/navigation', () => ({
+  usePathname: () => '/en/admin/dashboard',
+  useRouter: () => ({ push: jest.fn(), replace: jest.fn(), refresh: mockRefresh, prefetch: jest.fn() }),
+  redirect: (to: string) => {
+    throw new Error(`REDIRECT ${to}`)
+  },
+  notFound: () => {
+    throw new Error('NOT_FOUND')
+  }
+}))
+
+const ID = '00000000-0000-4000-8000-0000000000b1'
+const ann = { id: ID, email: 'admin@example.com', access: 'active', eraseAt: null } as Account
+const access = (permissions: readonly Permission[]): OwnAccess => ({
+  roles: [{ id: ID, name: 'keepers' }],
+  permissions: [...permissions],
+  secondFactor: true
+})
+const dashboard: AdminDashboard = {
+  services: [
+    { service: 'database', group: null, up: true },
+    { service: 'runner', group: 'default', up: false }
+  ],
+  runs: {
+    total: 4,
+    failed: 1,
+    failures: [
+      {
+        runId: ID,
+        botId: ID,
+        botName: 'News',
+        ownerEmail: null,
+        state: 'failed',
+        error: 'the model is down',
+        at: '2026-12-19T10:00:00.000Z'
+      }
+    ]
+  },
+  queues: [{ name: 'default.search', waiting: 1, active: 0, delayed: 2, failed: 1 }],
+  deadLetters: [{ queue: 'default.search', id: 'job-1', botId: null, runId: null, reason: 'broken', failedAt: null }],
+  usage: [
+    { resource: 'databaseStorage', used: 512 * 1024 * 1024, limit: 1024 * 1024 * 1024 },
+    { resource: 'queueMemory', used: 1024 * 1024, limit: null }
+  ]
+}
+const quiet: AdminDashboard = {
+  services: [],
+  runs: { total: 0, failed: 0, failures: [] },
+  queues: [],
+  deadLetters: [],
+  usage: []
+}
+const page = (): Promise<{ locale: string }> => Promise.resolve({ locale: 'en' })
+const reads = (read: AdminDashboard): void => {
+  mockGet.mockResolvedValue({ data: read, response: { status: 200 } })
+}
+const press = (name: string): void => {
+  fireEvent.click(screen.getByRole('button', { name }))
+}
+
+beforeEach(() => {
+  mockSession.mockResolvedValue(ann)
+  mockAccess.mockResolvedValue(
+    access([PERMISSION.DashboardView, PERMISSION.QueuesManage, PERMISSION.BotsView, PERMISSION.RunsView])
+  )
+  mockRefresh.mockClear()
+  reads(dashboard)
+})
+
+describe('the dashboard of the admin area', () => {
+  it('does not exist without dashboard.view', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    await expect(DashboardPage({ params: page() })).rejects.toThrow('NOT_FOUND')
+  })
+
+  it('shows the services, the failed run with a way to it, the queues, the dead letter and the use', async () => {
+    renderIn('en', await DashboardPage({ params: page() }))
+
+    expect(screen.getByText('Runner of the group default')).toBeInTheDocument()
+    expect(screen.getByText('does not answer')).toBeInTheDocument()
+    expect(screen.getByText('Runs today: 4, failed: 1.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Dec 19, 2026/ })).toHaveAttribute(
+      'href',
+      `/en/admin/bots/${ID}/runs/${ID}`
+    )
+    expect(screen.getByText('the model is down')).toBeInTheDocument()
+    expect(screen.getByText('broken')).toBeInTheDocument()
+    expect(screen.getByText('50%')).toBeInTheDocument()
+    expect(screen.getByText('no limit')).toBeInTheDocument()
+  })
+
+  it('gives a viewer no way to a run and no action on a job, and says when there is nothing', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.DashboardView]))
+    renderIn('en', await DashboardPage({ params: page() }))
+    expect(screen.queryByRole('link', { name: /Dec 19, 2026/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+
+    reads(quiet)
+    renderIn('en', await DashboardPage({ params: page() }))
+    expect(screen.getByText('No run failed today.')).toBeInTheDocument()
+    expect(screen.getByText('No failed job.')).toBeInTheDocument()
+    expect(screen.getByText('The queue server does not answer.')).toBeInTheDocument()
+  })
+
+  it('retries a job, drops one after a confirmation, and tells a refusal', async () => {
+    const requests = stubApi({
+      'POST /api/admin/queues/retry-job': () => refusal('not_found', 404),
+      'POST /api/admin/queues/drop-job': () => json({ done: true })
+    })
+    renderIn('en', await DashboardPage({ params: page() }))
+
+    press('Retry the job job-1')
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toBeInTheDocument()
+    })
+    press('Drop the job job-1')
+    expect(requests).toHaveLength(1)
+    press('Confirm the drop of the job job-1')
+    await waitFor(() => {
+      expect(mockRefresh).toHaveBeenCalledTimes(1)
+    })
+    expect(requests.map((request) => request.body)).toEqual([
+      { queue: 'default.search', id: 'job-1' },
+      { queue: 'default.search', id: 'job-1' }
+    ])
+  })
+})

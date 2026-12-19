@@ -1,0 +1,81 @@
+import { expect, test } from '@playwright/test'
+import { type Language, signedInAccount } from './support/account'
+import { adminOf } from './support/admin'
+import { deadJob, failedRun, makePublishingBot, noOverflow } from './support/bots'
+import { expectTable } from './support/table'
+
+// The dashboard of the admin area (task 13.7): a failed run and a dead letter shown, and the dead letter retried and dropped.
+
+const TEXT = {
+  uk: {
+    title: 'Стан сервісу',
+    services: 'Служби сервісу',
+    columns: ['Служба', 'Стан'],
+    failures: 'Невдалі запуски',
+    jobs: 'Невдалі завдання черг',
+    retry: 'Повторити завдання',
+    drop: 'Видалити завдання',
+    confirm: 'Підтвердити видалення завдання',
+    notFound: 'Сторінку не знайдено'
+  },
+  en: {
+    title: 'Dashboard',
+    services: 'The services',
+    columns: ['Service', 'State'],
+    failures: 'Failed runs',
+    jobs: 'The failed jobs of the queues',
+    retry: 'Retry the job',
+    drop: 'Drop the job',
+    confirm: 'Confirm the drop of the job',
+    notFound: 'Page not found'
+  }
+} as const satisfies Record<Language, object>
+
+for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
+  const text = TEXT[language]
+
+  test.describe(`the dashboard of the admin area in ${language}`, () => {
+    test('shows the services, a failed run and a dead letter, which is retried and then dropped', async ({
+      browser,
+      page
+    }) => {
+      await adminOf(page, language, ['dashboard.view', 'queues.manage'])
+      const user = await (await browser.newContext()).newPage()
+      await signedInAccount(user, language)
+      const { id } = await makePublishingBot(user, language)
+      const reason = `the model is down ${id}`
+      await failedRun(user, id, reason)
+      const job = `dead-${id}`
+      await deadJob(user, job)
+
+      await expect(async () => {
+        await page.goto(`/${language}/admin/dashboard`)
+        await expect(page.getByRole('button', { name: `${text.retry} ${job}` })).toBeVisible({ timeout: 2_000 })
+      }).toPass({ timeout: 30_000 })
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.title)
+      await expectTable(page, text.services, text.columns)
+      await expect(page.getByRole('table', { name: text.failures }).getByText(reason)).toBeVisible()
+      await noOverflow(page)
+
+      // Tried again, the job fails again and comes back
+      await page.getByRole('button', { name: `${text.retry} ${job}` }).click()
+      await expect(async () => {
+        await page.reload()
+        await expect(page.getByRole('button', { name: `${text.drop} ${job}` })).toBeVisible({ timeout: 2_000 })
+      }).toPass({ timeout: 30_000 })
+      await page.getByRole('button', { name: `${text.drop} ${job}` }).click()
+      await page.getByRole('button', { name: `${text.confirm} ${job}` }).click()
+      await expect(page.getByRole('button', { name: `${text.drop} ${job}` })).toHaveCount(0)
+      await user.context().close()
+    })
+
+    test('is not there for an admin without the permission', async ({ page }) => {
+      await adminOf(page, language, ['users.view'])
+
+      await page.goto(`/${language}/admin/dashboard`)
+
+      await expect(page.getByRole('heading', { name: text.notFound })).toBeVisible()
+      expect((await page.request.get('/api/admin/dashboard')).status()).toBe(403)
+    })
+  })
+}
