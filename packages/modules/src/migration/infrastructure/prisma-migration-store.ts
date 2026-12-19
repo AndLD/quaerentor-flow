@@ -8,12 +8,33 @@ import {
   type MigrationStore,
   type MigrationTable
 } from '../application/migration-rows.js'
+import type { CopyStore } from '../application/copy-store.js'
 
 const json = (value: unknown): Prisma.InputJsonValue => value as Prisma.InputJsonValue
 
 /** The tables of the move in PostgreSQL: it reads which rows exist by their keys, and adds the others, skipping a row that appeared meanwhile. */
-export class PrismaMigrationStore implements MigrationStore {
+export class PrismaMigrationStore implements MigrationStore, CopyStore {
   constructor(private readonly database: Database) {}
+
+  async superAdmins(): Promise<readonly string[]> {
+    const holders = await this.database.userRole.findMany({
+      where: { role: { builtIn: true } },
+      select: { userId: true }
+    })
+    return holders.map(({ userId }) => userId)
+  }
+
+  async userExists(userId: string): Promise<boolean> {
+    return (await this.database.user.count({ where: { id: userId } })) > 0
+  }
+
+  async apiKeyHints(userId: string): Promise<ReadonlyMap<string, string>> {
+    const keys = await this.database.userApiKey.findMany({
+      where: { userId },
+      select: { provider: true, hint: true }
+    })
+    return new Map(keys.map(({ provider, hint }) => [provider, hint]))
+  }
 
   async existing(table: MigrationTable, keys: readonly string[]): Promise<ReadonlySet<string>> {
     if (keys.length === 0) return new Set()
