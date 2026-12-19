@@ -1,5 +1,6 @@
 import { Body, Controller, HttpCode, Inject, NotFoundException, Param, Post, UseGuards } from '@nestjs/common'
 import {
+  type Notification,
   type NotificationList,
   type NotificationSearch,
   notificationSearchSchema,
@@ -12,7 +13,7 @@ import type { StoredNotification } from '../application/notification-repository.
 import { NOTIFICATIONS, type Notifications } from '../application/notifications.js'
 
 /** A notification as the API answers it: whose it is and the name of its event stay in the service. */
-export const notificationAnswerOf = ({ id, kind, params, at, readAt }: StoredNotification) => ({
+export const notificationAnswerOf = ({ id, kind, params, at, readAt }: StoredNotification): Notification => ({
   id,
   kind,
   params: { ...params },

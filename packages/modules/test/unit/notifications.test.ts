@@ -12,13 +12,22 @@ import { MemoryNotifications } from '../support/notifications/memory-notificatio
 const ann = { id: '00000000-0000-4000-8000-0000000000a1' } as User
 const bob = { id: '00000000-0000-4000-8000-0000000000b1' } as User
 
-function setUp() {
+interface SetUp {
+  notifications: Notifications
+  controller: NotificationsController
+  repository: MemoryNotifications
+  adminsOf: jest.Mock<(permission: Permission) => Promise<string[]>>
+  asked: Permission[]
+  log: Logger
+}
+
+function setUp(): SetUp {
   let minute = 0
   let made = 0
   const repository = new MemoryNotifications()
   const asked: Permission[] = []
   const log = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() } satisfies Logger
-  const adminsOf = jest.fn((permission: Permission) => {
+  const adminsOf = jest.fn((permission: Permission): Promise<string[]> => {
     asked.push(permission)
     return Promise.resolve([ann.id, bob.id])
   })
