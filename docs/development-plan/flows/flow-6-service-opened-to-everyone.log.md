@@ -218,3 +218,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-19 22:17 — stop: usage
 - **Digest:** done: steps 1 and 2, `0.2.1` on production; decided alone: 13.12 narrowed and the counts of the posts (D2), the cut (D3), I-99 in step 3 (D2); usage: the 5-hour window is at 68% and step 3 needs about 26%; next: step 3 by a session after the reset at 00:20 (2026-12-19T22:20:00Z). Step 2b can run beside it
+
+### 2026-12-19 22:29 — running
+- **Orchestrator:** local_89ec2b01-fc0c-4d94-a229-e3e771b5f7f2 (Opus 5.5) · **Mode:** seamless · **Steps:** 2b to 12; the owner's word: do not wait for the reset
+- **Usage:** 5-hour 70% (resets 2026-12-19T22:20:00Z) · weekly 77% (resets 2026-12-20T21:00:00Z), by estimate since the last reading
+
+### 2026-12-19 22:29 — step 2b started
+- **Executor:** session · **Worker:** local_d5093790-3fde-4dd5-b550-4d52d7b7d08f · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 2 SP, 0.5%; cold start
+- **Scope:** all of 16.10 but the owner's commands; the gate said GO. Step 3 comes after it, whatever the gate says, as the owner asked
