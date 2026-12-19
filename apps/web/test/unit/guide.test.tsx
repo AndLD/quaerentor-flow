@@ -29,7 +29,8 @@ jest.mock('next/navigation', () => ({
   }
 }))
 jest.mock('../../src/lib/session/guards', () => ({
-  requireAccount: () => Promise.resolve({ language: 'en', timeZone: 'UTC', onboardingDone: true, tourDone: false })
+  requireAccount: () => Promise.resolve({ language: 'en', timeZone: 'UTC', onboardingDone: true, tourDone: false }),
+  opensAdminArea: () => Promise.resolve(false)
 }))
 jest.mock('../../src/lib/bots/read-bots', () => ({ readBots: () => mockBots(), readBotSetup: () => mockSetup() }))
 jest.mock('../../src/lib/bots/read-runs', () => ({ readRun: () => mockRun() }))

@@ -81,7 +81,8 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
 
 ## The cabinet
 
-The signed-in part of the website, where a user runs their bots. Every page works on a phone as well as on a computer.
+The signed-in part of the website, where a user runs their bots. Every page works on a phone as well as on a computer. For a user the
+[admin area](./administration.md#admins-roles-and-permissions) opens for, the menu under their avatar leads there.
 
 - **Home:** the state of each bot and the runs left in the rolling 24 hours ([limits](./plans-and-limits.md#how-the-limits-are-counted)).
 - **The bots:** the list; a new bot, a bot duplicated from another, and each bot's [configuration](./bots.md#the-configuration): its description and
