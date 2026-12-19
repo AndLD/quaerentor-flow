@@ -1307,7 +1307,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 07:05 — decision D1: what the second worker of step 14g decided, and what it proposed
 - **Note:** the report came with its recommendations in one message, so they were read before these picks
 - **A disk alarm ends five points under its line, and a certificate is red with three days or an eighth of its life left:** kept. The first stops an alarm that comes and goes at the line, the second holds when certificates get shorter
-- **Proposed and taken:** Deploy runs a second time after `0.2.0-dev.7`, since the first run uses the old script; the repeated alarm on a full disk is [I-96](../issues/I-96.md), in `0.2.1`
+- **Proposed and taken:** Deploy runs a second time after `0.2.0-dev.7`, since the first run uses the old script; the repeated alarm on a full disk is [I-96](../issues/archived/I-96.md), in `0.2.1`
 - **Proposed and not taken:** the rehearsal of the deployment as a required check. It would hold every pull request about 12 minutes; `develop`'s CI is read after each step, and no cut is made on a red check · **Decided by:** orchestrator
 
 ### 2026-12-19 07:06 — step 14g ended: done

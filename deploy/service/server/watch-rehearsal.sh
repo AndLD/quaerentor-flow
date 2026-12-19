@@ -37,7 +37,7 @@ chmod +x "$work/bin/curl" "$work/bin/df"
 
 fail() {
   echo "watch-rehearsal: $*" >&2
-  echo "watch-rehearsal: the watch last saw: $(cat "$root/state/alarm-state" 2>/dev/null)" >&2
+  echo "watch-rehearsal: the watch last saw: $(ls "$root/state" 2>/dev/null | sed -n 's/^alarm-told-//p' | tr ',' ' ') " >&2
   [ ! -f "$work/alarms" ] || cat "$work/alarms" >&2
   "$runtime" ps --all --format '{{.Names}}|{{.Status}}' >&2
   exit 1
@@ -63,7 +63,7 @@ check() {
 }
 
 printf 'ALARM_TELEGRAM_TOKEN=rehearsal\nALARM_TELEGRAM_CHAT=1\n' | SERVICE_ROOT="$root" sh "$here/monitoring.sh" configure >/dev/null
-rm -f "$root/state/alarm-state" "$root/state/alarm-sent" "$root"/state/notice-*
+rm -f "$root"/state/alarm-told-* "$root"/state/notice-*
 web="$("$runtime" ps --all --format '{{.Names}}' | grep -E '^quaerentor-server[-_]web[-_]1$')"
 
 healthy

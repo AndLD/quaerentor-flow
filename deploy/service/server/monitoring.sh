@@ -112,7 +112,7 @@ severity() {
   if [ "$1" = 'backup ' ]; then echo '🟡'; else echo '🔴'; fi
 }
 
-# The server's own alarms: each is kept in state files of its own, apart from the services' (alarm-state), so that a full disk is never
+# The server's own alarms: each is kept in state files of its own, apart from the services' (alarm-told-*), so that a full disk is never
 # told as "not working". It is told when it begins, a red one again after six hours, and once in green when it ends. What cannot be read is
 # left as it was. An alarm that cannot be sent is tried again at the next look and stops no other.
 # What was told is an empty file whose name holds the level, and whose time is when: one is made also on a disk that is full.
@@ -229,6 +229,20 @@ restart() {
   notice restart "$level" '🔄' "Ubuntu's updates wait for a restart of the server" 'no update waits for a restart'
 }
 
+# What was told of the services is kept as the notices are (above): an empty file whose name holds what was not working, separated by
+# commas, and whose time is when. A full disk takes no text into a file, and it is what takes the store down.
+told_down() {
+  for marker in "$state"/alarm-told-*; do
+    [ ! -e "$marker" ] || printf '%s ' "$(printf '%s' "${marker##*/alarm-told-}" | tr ',' ' ')"
+  done
+}
+
+# Keeps $1, the names with a space after each, as told now; nothing when all works
+remember_down() {
+  rm -f "$state"/alarm-told-* || true
+  [ -z "$1" ] || touch "$state/alarm-told-$(printf '%s' "${1% }" | tr ' ' ',')" || true
+}
+
 # Tells the chat when what is not working in the current release changes, and again after six hours
 services() {
   [ ! -e "$state/stopped" ] || return 0
@@ -236,22 +250,21 @@ services() {
   down="$(failing)"
   # A backup that is set up is late after 36 hours; the first look starts the count
   if [ -n "$(setting BACKUP_BUCKET)" ]; then
-    [ -f "$state/backup-last" ] || echo "$now" >"$state/backup-last"
+    [ -f "$state/backup-last" ] || echo "$now" >"$state/backup-last" || true
     # A last backup that cannot be read counts as none: the alarm is the better mistake
     [ $((now - $(number backup-last 0))) -le 129600 ] || down="${down}backup "
   fi
-  previous="$(cat "$state/alarm-state" 2>/dev/null || true)"
+  previous="$(told_down)"
   if [ "$down" != "$previous" ]; then
     if [ -n "$down" ]; then
       alarm "$(severity "$down") ALARM $(hostname): not working: $down"
     else
       alarm "🟢 OK $(hostname): working again (was: $previous)"
     fi
-    printf '%s' "$down" >"$state/alarm-state"
-    echo "$now" >"$state/alarm-sent"
-  elif [ -n "$down" ] && [ $((now - $(number alarm-sent 0))) -ge 21600 ]; then
+    remember_down "$down"
+  elif [ -n "$down" ] && [ -n "$(find "$state"/alarm-told-* -mmin +359)" ]; then
     alarm "$(severity "$down") STILL NOT WORKING $(hostname): $down"
-    echo "$now" >"$state/alarm-sent"
+    remember_down "$down"
   fi
 }
 
