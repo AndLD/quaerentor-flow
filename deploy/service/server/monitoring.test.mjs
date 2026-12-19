@@ -91,6 +91,13 @@ describe('the watch and the backup of a server', () => {
       .split('\n')
       .filter((line) => line.startsWith('text=') || line.includes('text=')).length
   const state = (name) => join(folder, 'state', name)
+  const toldFiles = () => readdirSync(join(folder, 'state')).filter((name) => name.startsWith('alarm-told-'))
+  // What the services were told stays, but the watch has to forget it, or that it was told six hours ago
+  const forgetTold = () => toldFiles().forEach((name) => rmSync(state(name)))
+  const toldSixHoursAgo = () => {
+    const then = new Date(Date.now() - 22000_000)
+    toldFiles().forEach((name) => utimesSync(state(name), then, then))
+  }
   const setProcesses = (lines) => writeFileSync(env.FAKE_PS, lines.join('\n') + '\n')
   const container = (service) => `quaerentor-server-${service}-1`
   const ALL_UP = ['caddy', 'web', 'api', 'redis', 'runner'].map((name) => `${container(name)}|Up 3 minutes (healthy)`)
@@ -211,7 +218,7 @@ describe('the watch and the backup of a server', () => {
       sh('./monitoring.sh', 'check')
       assert.equal(alarms(), 1)
 
-      writeFileSync(state('alarm-sent'), `${Math.floor(Date.now() / 1000) - 22000}\n`)
+      toldSixHoursAgo()
       sh('./monitoring.sh', 'check')
       assert.match(log(), /text=🔴 STILL NOT WORKING/)
 
@@ -220,6 +227,27 @@ describe('the watch and the backup of a server', () => {
       assert.match(log(), /text=🟢 OK .*working again/)
       sh('./monitoring.sh', 'check')
       assert.equal(alarms(), 3)
+    })
+
+    it('rings once and tells the recovery once when no file can take text, as on a full disk (I-96)', () => {
+      // With a file size limit of nothing, a file can be made but no text written into it; the stubs write their log to a pipe
+      const look = () =>
+        spawnSync(
+          'sh',
+          ['-c', `{ trap '' XFSZ; ulimit -f 0; sh "$1" check; } 2>&1 | cat`, 'sh', path('./monitoring.sh')],
+          {
+            env: { ...env, FAKE_LOG: '/dev/stderr' },
+            encoding: 'utf8'
+          }
+        ).stdout
+      const sent = (output) => output.split('\n').filter((line) => line.startsWith('curl ') && line.includes('text='))
+      setProcesses(ALL_UP.filter((line) => !line.startsWith(`${container('api')}|`)))
+
+      assert.match(sent(look()).join(), /text=🔴 ALARM .*not working: api /)
+      assert.deepEqual(sent(look()), [])
+      setProcesses(ALL_UP)
+      assert.match(sent(look()).join(), /text=🟢 OK .*working again \(was: api /)
+      assert.deepEqual(sent(look()), [])
     })
 
     it('rings for a service that is missing, for one that is unhealthy, and for a website that does not answer', () => {
@@ -264,7 +292,7 @@ describe('the watch and the backup of a server', () => {
       assert.match(log(), /not working: backup /)
 
       rmSync(state('backup-last'))
-      rmSync(state('alarm-state'))
+      forgetTold()
       rmSync(env.FAKE_LOG)
       sh('./monitoring.sh', 'check')
 
@@ -276,7 +304,7 @@ describe('the watch and the backup of a server', () => {
       writeFileSync(state('backup-last'), `${Math.floor(Date.now() / 1000) - 37 * 3600}\n`)
 
       sh('./monitoring.sh', 'check')
-      writeFileSync(state('alarm-sent'), `${Math.floor(Date.now() / 1000) - 22000}\n`)
+      toldSixHoursAgo()
       sh('./monitoring.sh', 'check')
 
       assert.match(log(), /text=🟡 ALARM .*not working: backup /)
@@ -305,7 +333,7 @@ describe('the watch and the backup of a server', () => {
       assert.equal(sh('./monitoring.sh', 'check').status, 0)
       assert.match(log(), /not working: runtime /)
 
-      rmSync(state('alarm-state'))
+      forgetTold()
       rmSync(join(folder, 'releases/r1/services'))
       assert.equal(sh('./monitoring.sh', 'check').status, 0)
       assert.match(log(), /not working: release /)
@@ -314,7 +342,7 @@ describe('the watch and the backup of a server', () => {
     it('counts a last backup that is empty or not a number as none', () => {
       for (const content of ['', 'garbage\n']) {
         writeFileSync(state('backup-last'), content)
-        rmSync(state('alarm-state'), { force: true })
+        forgetTold()
         rmSync(env.FAKE_LOG, { force: true })
 
         assert.equal(sh('./monitoring.sh', 'check').status, 0)
@@ -475,7 +503,7 @@ describe('the watch and the backup of a server', () => {
 
       assert.equal(texts().length, 1)
       assert.match(texts()[0], /💽/)
-      assert.equal(existsSync(state('alarm-state')), false)
+      assert.deepEqual(toldFiles(), [])
     })
 
     for (const [what, daysLeft, lifetime, expected] of [
