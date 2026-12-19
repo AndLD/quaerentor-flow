@@ -55,6 +55,7 @@ import { ownerConfiguration } from '../support/owner-configuration.js'
 import { MemoryBots } from '../support/memory-bots.js'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
+import { NotificationsRunnerModule } from '../../src/notifications/index.js'
 import { RUNS, Runs, RunsModule, RunsRunnerModule } from '../../src/runs/index.js'
 import { MemoryTokens } from '../support/memory-tokens.js'
 import { largeLimits } from '../support/plans/no-limits.js'
@@ -335,6 +336,7 @@ describe('the Nest modules of the bots and the accounts', () => {
         AccountDataModule,
         BotsModule,
         BotsRunnerModule,
+        NotificationsRunnerModule,
         UserKeysModule,
         RunsModule,
         RunsRunnerModule,

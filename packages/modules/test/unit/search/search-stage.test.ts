@@ -24,6 +24,7 @@ import { NO_OUTLETS, noActiveOutlets, stubFeedReader } from '../../support/searc
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { BotSources } from '../../../src/search/application/bot-sources.js'
 import { largeLimits } from '../../support/plans/no-limits.js'
+import { RecordingNotifier } from '../../support/notifications/memory-notifications.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -86,7 +87,8 @@ async function setUp(
     clock,
     newId,
     { pauseAfterFailures: 3 },
-    largeLimits({ runsPer24Hours: 5 })
+    largeLimits({ runsPer24Hours: 5 }),
+    new RecordingNotifier()
   )
   const started = await facade.runNow(ANN, BOT_ID)
   const store = new MemoryKeys()

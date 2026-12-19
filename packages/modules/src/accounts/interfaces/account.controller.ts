@@ -1,3 +1,4 @@
+import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { Body, Controller, Delete, Get, HttpCode, Inject, Patch, Post, Put, Req, UseGuards } from '@nestjs/common'
 import {
   type Account,
@@ -14,7 +15,7 @@ import {
   type UpdateAccount,
   updateAccountSchema
 } from '@quaerentor/contracts'
-import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { Tells, type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { ACCOUNT_SETTINGS, type AccountSettings } from '../application/account-settings.js'
 import type { User } from '../domain/user.js'
 import { accountAnswerOf } from './account-answer.js'
@@ -61,6 +62,7 @@ export class AccountController {
   }
 
   @Post('email/confirm')
+  @Tells(NOTIFICATION_KIND.EmailChanged)
   @HttpCode(200)
   confirmEmailChange(
     @CurrentUser() user: User,
@@ -71,6 +73,7 @@ export class AccountController {
   }
 
   @Post('password')
+  @Tells(NOTIFICATION_KIND.PasswordChanged)
   @HttpCode(200)
   changePassword(
     @CurrentUser() user: User,

@@ -12,7 +12,10 @@ import {
   SKIP_REASON,
   STAGE,
   STAGE_STATE,
-  succeeded
+  succeeded,
+  NOTIFICATION_KIND,
+  type NotificationKind,
+  type Notifier
 } from '@quaerentor/kernel'
 import type { BotOwner, Bots } from '../../bots/index.js'
 import { failedInARow, FINAL_STATES, NEXT_STAGE, STAGE_FLOW, STAGE_RETRY } from '../domain/run-flow.js'
@@ -39,6 +42,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 /** The newest runs a bot's list shows. */
 const LISTED_RUNS = 50
 
+/** What a run's end tells its user; a preview ends in none of them, and a writing with nothing to publish tells nothing. */
+const KIND_OF_END: Partial<Record<RunState, NotificationKind>> = {
+  [RUN_STATE.Published]: NOTIFICATION_KIND.PostPublished,
+  [RUN_STATE.NotDelivered]: NOTIFICATION_KIND.PostNotDelivered
+}
+
 /** The token of `Runs` among the providers. */
 export const RUNS = Symbol('Runs')
 
@@ -54,7 +63,8 @@ export class Runs {
     private readonly clock: Clock,
     private readonly newId: () => string,
     private readonly settings: RunSettings,
-    private readonly limits: RunLimits
+    private readonly limits: RunLimits,
+    private readonly notifier: Notifier
   ) {}
 
   /** A user's "run now": refused with its reason when the bot is paused, running, or its user's runs are used up. */
@@ -131,15 +141,33 @@ export class Runs {
     if (run !== null && stage === STAGE.Writing && run.trigger !== RUN_TRIGGER.Preview) {
       await this.queue.send(libraryQueue, { task: LIBRARY_TASK.FindOutlets, runId }, { id: `outlets-${runId}` })
     }
+    const kind = ending === null ? undefined : KIND_OF_END[ending]
+    if (run !== null && kind !== undefined) await this.tellOf(run, kind)
     return run !== null
   }
 
   /** Fails a run at a stage with the reason; a bot whose scheduled runs keep failing is paused. */
   async fail(runId: string, stage: RunStage, error: string): Promise<void> {
     const run = await this.finishStage(runId, stage, RUN_STATE.Failed, STAGE_STATE.Failed, error)
-    if (run?.trigger !== RUN_TRIGGER.Scheduled) return
+    if (run === null || run.trigger === RUN_TRIGGER.Preview) return
+    await this.tellOf(run, NOTIFICATION_KIND.RunFailed)
+    if (run.trigger !== RUN_TRIGGER.Scheduled) return
     const newest = await this.repository.newestScheduledStates(run.botId, this.settings.pauseAfterFailures)
-    if (failedInARow(newest, this.settings.pauseAfterFailures)) await this.bots.pauseForFailures(run.botId)
+    if (!failedInARow(newest, this.settings.pauseAfterFailures)) return
+    await this.bots.pauseForFailures(run.botId)
+    await this.tellOf(run, NOTIFICATION_KIND.BotPaused)
+    await this.notifier.tellAdmins({
+      kind: NOTIFICATION_KIND.RunsFailingInARow,
+      params: { botId: run.botId, runId: run.id },
+      key: `${NOTIFICATION_KIND.RunsFailingInARow}:${run.id}`
+    })
+  }
+
+  /** Tells the user that the language check left a destination's post out (the post rejected of Q21). */
+  async rejected(runId: string, destinationId: string): Promise<void> {
+    const run = await this.repository.find(runId)
+    if (run === null || run.trigger === RUN_TRIGGER.Preview) return
+    await this.tellOf(run, NOTIFICATION_KIND.PostRejected, destinationId)
   }
 
   /** A run of a user's bot, or nothing when the run or the bot is not theirs. */
@@ -210,6 +238,17 @@ export class Runs {
       skipReason: SKIP_REASON.Paused
     })
     return null
+  }
+
+  /** Tells the run's user of what became of it, once for each kind and `part` of a run. */
+  private async tellOf(run: StoredRun, kind: NotificationKind, part?: string): Promise<void> {
+    // A name that cannot be read leaves the notification without it: the run's end is recorded and must stand
+    const botName = await this.bots.nameOf(run.userId, run.botId).catch(() => undefined)
+    await this.notifier.tell(run.userId, {
+      kind,
+      params: { botId: run.botId, runId: run.id, ...(botName !== undefined && { botName }) },
+      key: [kind, run.id, part].filter(Boolean).join(':')
+    })
   }
 
   private async start(botId: string, trigger: RunTrigger): Promise<Result<StoredRun, RunFailure>> {

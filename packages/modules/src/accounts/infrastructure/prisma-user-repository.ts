@@ -50,8 +50,14 @@ export const userOfRow = ({
 /** The lock that makes the new accounts one at a time, so that two first sign-ins never both pass the cap (record 0002, rule 1). */
 const NEW_ACCOUNTS_LOCK = 1_216
 
+/** What follows a new account: told after its record is committed. */
+export type Joined = (user: User) => Promise<void>
+
 export class PrismaUserRepository implements UserRepository {
-  constructor(private readonly database: Database) {}
+  constructor(
+    private readonly database: Database,
+    private readonly joined: Joined = () => Promise.resolve()
+  ) {}
 
   async ensure(person: IdentifiedPerson, at: Date): Promise<User | null> {
     const { subject, email, language, googleOnly } = person
@@ -59,7 +65,8 @@ export class PrismaUserRepository implements UserRepository {
     if (known !== null) {
       return userOfRow(await this.database.user.update({ where: { subject }, data: { email }, include: WITH_ERASURE }))
     }
-    return this.database.$transaction(async (transaction) => {
+    const added: User[] = []
+    const user = await this.database.$transaction(async (transaction) => {
       await transaction.$executeRaw`select pg_advisory_xact_lock(${NEW_ACCOUNTS_LOCK})`
       const made = await transaction.user.findUnique({ where: { subject }, include: WITH_ERASURE })
       if (made !== null) return userOfRow(made)
@@ -81,8 +88,13 @@ export class PrismaUserRepository implements UserRepository {
         },
         include: WITH_ERASURE
       })
-      return userOfRow(row)
+      const created = userOfRow(row)
+      added.push(created)
+      return created
     })
+    // Told once the record is committed, so that whoever is told can read it
+    for (const account of added) await this.joined(account)
+    return user
   }
 
   /**

@@ -83,6 +83,11 @@ import { adminPostListSchema, adminPostSearchSchema, adminPostStatisticsSchema }
 import { adminDashboardSchema, deadLetterActionSchema, deadLetterHandledSchema } from './admin/dashboard.js'
 import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
 import { queuedSchema, runDetailSchema, runListSchema, runSchema } from './runs/run.js'
+import {
+  notificationListSchema,
+  notificationSearchSchema,
+  notificationsReadSchema
+} from './notifications/notifications.js'
 
 /** An answer that is the bytes of a file, not JSON: its media type. */
 export interface FileAnswer {
@@ -474,6 +479,28 @@ export const API_ROUTES = {
     operationId: 'resumeBot',
     summary: 'Resumes a paused bot and its schedule',
     response: botSchema
+  },
+  searchNotifications: {
+    method: 'post',
+    path: '/notifications/search',
+    operationId: 'searchNotifications',
+    summary: "The signed-in user's notifications, the newest first, a page at a time, with how many are unread",
+    body: notificationSearchSchema,
+    response: notificationListSchema
+  },
+  readNotification: {
+    method: 'post',
+    path: '/notifications/{notificationId}/read',
+    operationId: 'readNotification',
+    summary: "Marks one of the user's notifications read; 404 for one that is not theirs",
+    response: notificationsReadSchema
+  },
+  readAllNotifications: {
+    method: 'post',
+    path: '/notifications/read-all',
+    operationId: 'readAllNotifications',
+    summary: "Marks all the user's notifications read",
+    response: notificationsReadSchema
   },
   startRun: {
     method: 'post',

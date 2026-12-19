@@ -145,6 +145,21 @@ describe('the users of the admin area', () => {
     expect(store.users.get(idOf(1))?.access).toBe('active')
   })
 
+  it('notes a block and an unblock only when they change the user', async () => {
+    const { admin } = setUp()
+    let changes = 0
+    const changed = (): void => {
+      changes += 1
+    }
+
+    await admin.unblock(idOf(1), changed)
+    await admin.block(idOf(1), changed)
+    await admin.block(idOf(1), changed)
+    await admin.unblock(idOf(1), changed)
+
+    expect(changes).toBe(2)
+  })
+
   it('unblocks a user and leaves their bots paused', async () => {
     const { admin, store } = setUp()
     store.bots.set(idOf(1), [{ id: idOf(100), name: 'Active', state: 'active', updatedAt: NOW }])

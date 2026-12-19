@@ -27,6 +27,7 @@ import type { FixedItemSources } from '../../../src/writing/application/writing-
 import { NO_FIXED_ITEM_SOURCES } from '../../support/writing/fakes/no-fixed-item-sources.js'
 import { MemoryFixedItemRecords } from '../../support/writing/fakes/memory-fixed-item-records.js'
 import { largeLimits } from '../../support/plans/no-limits.js'
+import { RecordingNotifier } from '../../support/notifications/memory-notifications.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -155,7 +156,8 @@ async function setUp(
     clock,
     newId,
     { pauseAfterFailures: 3 },
-    largeLimits({ runsPer24Hours: 5 })
+    largeLimits({ runsPer24Hours: 5 }),
+    new RecordingNotifier()
   )
   const started = await facade.runNow(ANN, BOT_ID)
   const runId = started.ok ? started.value.id : ''

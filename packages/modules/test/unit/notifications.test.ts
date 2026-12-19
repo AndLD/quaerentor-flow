@@ -1,0 +1,146 @@
+import { NotFoundException } from '@nestjs/common'
+import { jest } from '@jest/globals'
+import { PERMISSION, type Permission } from '@quaerentor/contracts'
+import { type Logger, NOTIFICATION_KIND } from '@quaerentor/kernel'
+import type { User } from '../../src/accounts/index.js'
+import { NOTIFICATION_PAGE_SIZE, Notifications } from '../../src/notifications/application/notifications.js'
+import { permissionFor } from '../../src/notifications/application/audience.js'
+import { NotificationsController } from '../../src/notifications/interfaces/notifications.controller.js'
+import { createNotifications } from '../../src/notifications/notifications.module.js'
+import { MemoryNotifications } from '../support/notifications/memory-notifications.js'
+
+const ann = { id: '00000000-0000-4000-8000-0000000000a1' } as User
+const bob = { id: '00000000-0000-4000-8000-0000000000b1' } as User
+
+interface SetUp {
+  notifications: Notifications
+  controller: NotificationsController
+  repository: MemoryNotifications
+  adminsOf: jest.Mock<(permission: Permission) => Promise<string[]>>
+  asked: Permission[]
+  log: Logger
+  logged: jest.Mock
+}
+
+function setUp(): SetUp {
+  let minute = 0
+  let made = 0
+  const repository = new MemoryNotifications()
+  const asked: Permission[] = []
+  const logged = jest.fn()
+  const log: Logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: logged }
+  const adminsOf = jest.fn((permission: Permission): Promise<string[]> => {
+    asked.push(permission)
+    return Promise.resolve([ann.id, bob.id])
+  })
+  const notifications = new Notifications(
+    repository,
+    adminsOf,
+    { now: () => new Date(Date.UTC(2026, 11, 19, 10, minute++)) },
+    () => `00000000-0000-4000-8000-${String(++made).padStart(12, '0')}`,
+    log
+  )
+  return {
+    notifications,
+    controller: new NotificationsController(notifications),
+    repository,
+    adminsOf,
+    asked,
+    log,
+    logged
+  }
+}
+
+describe('the notifications', () => {
+  it('keeps what a user is told, and tells the same event once', async () => {
+    const { notifications, controller } = setUp()
+    const failed = { kind: NOTIFICATION_KIND.RunFailed, params: { botName: 'News' }, key: 'run.failed:r1' }
+
+    await notifications.tell(ann.id, failed)
+    await notifications.tell(ann.id, failed)
+    await notifications.tell(ann.id, { kind: NOTIFICATION_KIND.PasswordChanged })
+
+    const list = await controller.search(ann, {})
+    expect(list).toMatchObject({ unread: 2, next: null })
+    expect(list.items.map(({ kind, params, readAt }) => [kind, params, readAt])).toEqual([
+      ['security.password_changed', {}, null],
+      ['run.failed', { botName: 'News' }, null]
+    ])
+    await expect(controller.search(bob, {})).resolves.toEqual({ items: [], unread: 0, next: null })
+  })
+
+  it('gives a page at a time, the newest first', async () => {
+    const { notifications, controller } = setUp()
+    for (let at = 0; at <= NOTIFICATION_PAGE_SIZE; at += 1) {
+      await notifications.tell(ann.id, { kind: NOTIFICATION_KIND.PostPublished, params: { number: at } })
+    }
+
+    const first = await controller.search(ann, {})
+    const rest = await controller.search(ann, { after: first.next ?? undefined })
+
+    expect(first.items).toHaveLength(NOTIFICATION_PAGE_SIZE)
+    expect(rest.items.map(({ params }) => params)).toEqual([{ number: 0 }])
+    expect(rest.next).toBeNull()
+  })
+
+  it('marks read what is the user’s own, and answers 404 else', async () => {
+    const { notifications, controller, repository } = setUp()
+    await notifications.tell(ann.id, { kind: NOTIFICATION_KIND.RunFailed })
+    await notifications.tell(ann.id, { kind: NOTIFICATION_KIND.RunFailed })
+    const id = repository.kept[0]?.id ?? ''
+
+    await expect(controller.read(bob, id)).rejects.toBeInstanceOf(NotFoundException)
+    await expect(controller.read(ann, 'not-an-id')).rejects.toBeInstanceOf(NotFoundException)
+    await expect(controller.read(ann, id)).resolves.toEqual({ unread: 1 })
+    await expect(controller.search(ann, {})).resolves.toMatchObject({ unread: 1 })
+    await expect(controller.readAll(ann)).resolves.toEqual({ unread: 0 })
+    expect(repository.kept.map(({ readAt }) => readAt !== null)).toEqual([true, true])
+  })
+
+  it('tells an event of the admins to those whose permission it needs', async () => {
+    const { notifications, repository, asked } = setUp()
+
+    await notifications.tellAdmins({ kind: NOTIFICATION_KIND.WaitlistJoined, key: 'waitlist:1' })
+
+    expect(asked).toEqual([PERMISSION.WaitlistApprove])
+    expect(repository.kept.map(({ userId }) => userId)).toEqual([ann.id, bob.id])
+    expect(permissionFor(NOTIFICATION_KIND.ServiceDown)).toBe(PERMISSION.DashboardView)
+  })
+
+  it('logs a notification it cannot keep, and fails nothing', async () => {
+    const { notifications, adminsOf, logged } = setUp()
+    adminsOf.mockRejectedValueOnce(new Error('the store is away'))
+
+    await expect(notifications.tellAdmins({ kind: NOTIFICATION_KIND.UserJoined })).resolves.toBeUndefined()
+
+    expect(logged).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not hold the work that raised an event for a store that does not answer', async () => {
+    const repository = new MemoryNotifications()
+    repository.add = () => new Promise(() => undefined)
+    const log: Logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() }
+    const slow = new Notifications(
+      repository,
+      () => Promise.resolve([]),
+      { now: () => new Date() },
+      () => 'id',
+      log,
+      5
+    )
+
+    await expect(slow.tell(ann.id, { kind: NOTIFICATION_KIND.PasswordChanged })).resolves.toBeUndefined()
+  })
+
+  it('is made over the store, which it asks for the admins of a permission', async () => {
+    const logged = jest.fn()
+    const log: Logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: logged }
+    const made = createNotifications({} as never, { now: () => new Date() }, log)
+
+    // A store with nothing in it cannot be asked: that is logged, and fails nothing
+    await made.tellAdmins({ kind: NOTIFICATION_KIND.UserJoined })
+
+    expect(made).toBeInstanceOf(Notifications)
+    expect(logged).toHaveBeenCalledTimes(1)
+  })
+})

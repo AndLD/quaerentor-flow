@@ -12,6 +12,7 @@ import { RecordingQueue } from '../support/memory-runs.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { largeLimits } from '../support/plans/no-limits.js'
 import { createTestDatabase } from './support/test-database.js'
+import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 
 // What a run left, read and deleted in one transaction (task 13.4), in the store.
 
@@ -158,7 +159,8 @@ describe('the store of what a run left', () => {
       clock,
       randomUUID,
       { pauseAfterFailures: 3 },
-      limits
+      limits,
+      new RecordingNotifier()
     )
     eraser = new PrismaRunEraser(database)
     const created = await bots.create(ANN, { name: 'News', configuration: ownerConfiguration })

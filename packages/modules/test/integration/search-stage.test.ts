@@ -21,6 +21,7 @@ import { createOutletFeedStub, createTavilyStub, TavilyRoute } from '../support/
 import { createTestDatabase } from './support/test-database.js'
 import { BotSources } from '../../src/search/application/bot-sources.js'
 import { largeLimits } from '../support/plans/no-limits.js'
+import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -98,7 +99,8 @@ describe('the search stage against the stub servers of the sources', () => {
       clock,
       () => '00000000-0000-4000-8000-0000000000c1',
       { pauseAfterFailures: 3 },
-      largeLimits()
+      largeLimits(),
+      new RecordingNotifier()
     )
     const keys = new PrismaApiKeyRepository(database)
     await new ApiKeys(keys, new FakeCipher(), keysAre(), clock).save(ANN.id, 'tavily', KEY)

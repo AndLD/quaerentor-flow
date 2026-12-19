@@ -38,6 +38,7 @@ model User {
   deletion      AccountDeletion?
   /// The roles of the admin area the user holds (task 13.1)
   roles         UserRole[]
+  notifications Notification[]
 
   @@map("users")
 }
