@@ -16,6 +16,7 @@ export const testServices = (overrides: Partial<ApiServices> = {}): ApiServices 
   log: { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined },
   encrypter: null,
   telegramApiUrl: 'http://localhost:9',
+  alarms: { send: () => Promise.resolve() },
   keyCheck: { verdictOf: () => Promise.resolve('valid') },
   queue: new InMemoryJobQueue(),
   runSettings: { pauseAfterFailures: 3 },

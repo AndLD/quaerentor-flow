@@ -89,6 +89,15 @@ export {
   type NotificationSearch,
   type NotificationsRead
 } from './notifications/notifications.js'
+export {
+  ADMIN_WATCH_TASK,
+  adminWatchJobSchema,
+  adminWatchQueue,
+  alarmJobSchema,
+  alarmQueue,
+  type AdminWatchJob,
+  type AlarmJob
+} from './notifications/alarms.js'
 export { queuesOfService } from './queues.js'
 export { buildOpenApiDocument, type OpenApiDocument } from './openapi.js'
 export { API_PREFIX, OPENAPI_PATH } from './prefix.js'

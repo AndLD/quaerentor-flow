@@ -1,6 +1,7 @@
 import { STAGE, type QueueDefinition } from '@quaerentor/kernel/terms'
 import { erasureQueue } from './accounts/erasure.js'
 import { libraryQueue } from './library/library.js'
+import { adminWatchQueue, alarmQueue } from './notifications/alarms.js'
 import { maintenanceQueue, runsQueue, stageQueue } from './runs/run.js'
 
 /** The queues of a runner group: the starts of its runs and each stage. */
@@ -19,5 +20,7 @@ export const queuesOfService = (groups: readonly string[]): QueueDefinition<unkn
   ...groups.flatMap(queuesOfGroup),
   maintenanceQueue,
   libraryQueue,
-  erasureQueue
+  erasureQueue,
+  alarmQueue,
+  adminWatchQueue
 ]

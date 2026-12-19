@@ -40,6 +40,18 @@ export class MemoryNotifications implements NotificationRepository {
     return Promise.resolve(true)
   }
 
+  readonly ongoing = new Set<string>()
+
+  beginAlarm(name: string): Promise<boolean> {
+    const isNew = !this.ongoing.has(name)
+    this.ongoing.add(name)
+    return Promise.resolve(isNew)
+  }
+
+  endAlarm(name: string): Promise<boolean> {
+    return Promise.resolve(this.ongoing.delete(name))
+  }
+
   async markAllRead(userId: string, at: Date): Promise<void> {
     for (const each of this.kept.filter((kept) => kept.userId === userId)) await this.markRead(userId, each.id, at)
   }
@@ -57,6 +69,20 @@ export class RecordingNotifier implements Notifier {
 
   tellAdmins(notice: Notice): Promise<void> {
     this.admins.push(notice)
+    return Promise.resolve()
+  }
+
+  /** What goes on, by its name, and the names that ended. */
+  readonly raised = new Map<string, Notice>()
+  readonly ended: string[] = []
+
+  raise(name: string, notice: Notice): Promise<void> {
+    this.raised.set(name, notice)
+    return Promise.resolve()
+  }
+
+  end(name: string): Promise<void> {
+    this.ended.push(name)
     return Promise.resolve()
   }
 }

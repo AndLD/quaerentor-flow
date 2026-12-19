@@ -13,7 +13,9 @@ describe('the queues of the service', () => {
       'web.publishing',
       'maintenance',
       'library',
-      'account-erasure'
+      'account-erasure',
+      'alarms',
+      'admin-watch'
     ])
   })
 })

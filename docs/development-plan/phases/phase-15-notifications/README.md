@@ -16,7 +16,7 @@ own bots, and the admins about the service, in the web app and live. The kinds a
 | [15.4](./15.4.md) | Let users and admins choose their notifications: by group and by event, in the app and by email separately, with the events that cannot be switched off | C2 | 3 | ⬜ |
 | [15.5](./15.5.md) | Send notifications by email through the `EmailSender` port on Amazon SES: the templates in both languages, an unsubscribe link per group, and the email log of sent emails, bounces and complaints for admins | C2 | 3 | ⬜ |
 | [15.6](./15.6.md) | Let an admin send a notice to every user, in the app and by email | C2 | 2 | ⬜ |
-| [15.7](./15.7.md) | Send the admins' events that cannot wait to the alarm chat in Telegram, through the `AlarmChannel` port, each with the colour of its severity | C2 | 2 | ⬜ |
+| [15.7](./15.7.md) | Send the admins' events that cannot wait to the alarm chat in Telegram, through the `AlarmChannel` port, each with the colour of its severity | C2 | 2 | ✅ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).

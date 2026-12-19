@@ -27,4 +27,8 @@ export interface NotificationRepository {
   /** Marks one read, keeping the time it was first read; false when the user has none of the id. */
   markRead(userId: string, id: string, at: Date): Promise<boolean>
   markAllRead(userId: string, at: Date): Promise<void>
+  /** Records that something goes on; false when it was recorded already. */
+  beginAlarm(name: string, at: Date): Promise<boolean>
+  /** Forgets it; false when nothing of the name went on. */
+  endAlarm(name: string): Promise<boolean>
 }

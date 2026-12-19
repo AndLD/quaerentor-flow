@@ -58,6 +58,14 @@ describe('the notifications in the store', () => {
     await expect(notifications.unread(bob)).resolves.toBe(1)
   })
 
+  it('records once what goes on, until it ends', async () => {
+    await expect(notifications.beginAlarm('runner-down:web', at(1))).resolves.toBe(true)
+    await expect(notifications.beginAlarm('runner-down:web', at(2))).resolves.toBe(false)
+    await expect(notifications.endAlarm('runner-down:web')).resolves.toBe(true)
+    await expect(notifications.endAlarm('runner-down:web')).resolves.toBe(false)
+    await expect(notifications.beginAlarm('runner-down:web', at(3))).resolves.toBe(true)
+  })
+
   it('forgets a user’s notifications with the user', async () => {
     await database.user.delete({ where: { id: bob } })
 

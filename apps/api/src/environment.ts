@@ -21,5 +21,8 @@ export const environmentSchema = z.object({
   TAVILY_API_URL: z.url().default('https://api.tavily.com'),
   GEMINI_API_URL: z.url().default('https://generativelanguage.googleapis.com'),
   ...runSettingsEnvironment,
+  // The admins' alarm chat in Telegram (task 15.7): without both, no message is sent
+  ALARM_TELEGRAM_TOKEN: z.string().default(''),
+  ALARM_TELEGRAM_CHAT: z.string().default(''),
   LOG_LEVEL: logLevelSchema
 })

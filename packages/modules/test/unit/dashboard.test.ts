@@ -5,6 +5,7 @@ import * as contracts from '@quaerentor/contracts'
 import { runsQueue, stageQueue } from '@quaerentor/contracts'
 import { PassingFailure, type QueueDefinition, STAGE } from '@quaerentor/kernel'
 import { auditedOf } from '../../src/access/interfaces/audited.js'
+import { ADMIN_WATCH, AdminWatch } from '../../src/admin-dashboard/application/admin-watch.js'
 import { AdminDashboardModule } from '../../src/admin-dashboard/admin-dashboard.module.js'
 import { Dashboard, DASHBOARD, DATABASE_STORAGE_LIMIT_BYTES } from '../../src/admin-dashboard/application/dashboard.js'
 import type { DashboardStore } from '../../src/admin-dashboard/application/dashboard-store.js'
@@ -82,7 +83,9 @@ describe('the dashboard of the service', () => {
       'web.publishing',
       'maintenance',
       'library',
-      'account-erasure'
+      'account-erasure',
+      'alarms',
+      'admin-watch'
     ])
     expect(read.queues.find(({ name }) => name === 'default.search')).toMatchObject({ failed: 1, waiting: 0 })
     expect(read.deadLetters).toEqual([
@@ -168,6 +171,7 @@ describe('the dashboard of the service', () => {
     const provider = providers.find((each) => each.provide === DASHBOARD)
 
     expect(provider?.useFactory?.({}, {}, {})).toBeInstanceOf(Dashboard)
+    expect(providers.find((each) => each.provide === ADMIN_WATCH)?.useFactory?.({}, {}, {})).toBeInstanceOf(AdminWatch)
   })
 })
 

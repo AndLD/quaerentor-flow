@@ -3,6 +3,8 @@ import { ACCOUNT_ERASURE, type AccountErasure } from '@quaerentor/modules/accoun
 import { createFileStorage, createIdentity } from '@quaerentor/modules/accounts'
 import { createDatabase, migrateDatabase } from '@quaerentor/modules/database'
 import { createLogger, NestLogger } from '@quaerentor/modules/logging'
+import { createAlarmChannel } from '@quaerentor/modules/notifications'
+import { ADMIN_WATCH, type AdminWatch } from '@quaerentor/modules/admin-dashboard'
 import { BullMqJobQueue } from '@quaerentor/modules/queue'
 import { BOTS, type Bots } from '@quaerentor/modules/bots'
 import { LIBRARY, type Library } from '@quaerentor/modules/library'
@@ -38,7 +40,16 @@ try {
         geminiApiUrl: environment.GEMINI_API_URL
       }),
       queue,
-      runSettings: runSettingsOf(environment)
+      runSettings: runSettingsOf(environment),
+      alarms: createAlarmChannel(
+        {
+          token: environment.ALARM_TELEGRAM_TOKEN,
+          chatId: environment.ALARM_TELEGRAM_CHAT,
+          apiUrl: environment.TELEGRAM_API_URL,
+          siteUrl: environment.SITE_URL ?? ''
+        },
+        logger
+      )
     }
   )
   // The queue mirrors the schedules of the store: a lost Redis is a restart (record 0004)
@@ -46,6 +57,7 @@ try {
   await app.get<Publications>(PUBLICATIONS).scheduleMaintenance()
   await app.get<Library>(LIBRARY).scheduleChecks()
   await app.get<AccountErasure>(ACCOUNT_ERASURE).scheduleErasure()
+  await app.get<AdminWatch>(ADMIN_WATCH).schedule()
   await app.listen(environment.API_PORT)
 } catch (error) {
   logger.error({ err: error }, 'The API could not start')
