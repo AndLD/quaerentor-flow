@@ -53,7 +53,7 @@ run() {
   stamp="$(date -u +%Y%m%dT%H%M%SZ)"
   key="quaerentor-$stamp.dump.age"
   if ! backup "$url" "$work" "$key"; then
-    sh "$here/monitoring.sh" alarm "BACKUP FAILED $(hostname): the dump of $stamp was not stored; see: journalctl --user -u quaerentor-backup" ||
+    sh "$here/monitoring.sh" alarm "🟡 BACKUP FAILED $(hostname): the dump of $stamp was not stored; see: journalctl --user -u quaerentor-backup" ||
       echo "backup: and the alarm could not be sent" >&2
     exit 1
   fi

@@ -30,8 +30,8 @@ export function UserPanel({ detail: read, rights }: { detail: AdminUserDetail; r
   const { usage } = limits
   return (
     <div className="grid gap-6">
-      <SettingsCard title={user.email ?? user.id} lead={user.name ?? undefined}>
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      <SettingsCard selectable title={user.email ?? user.id} lead={user.name ?? undefined}>
+        <p data-selectable className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <span>{t(`access.${user.access}`)}</span>
           <span>{t('plan', { plan: user.plan })}</span>
           <span>
@@ -49,7 +49,9 @@ export function UserPanel({ detail: read, rights }: { detail: AdminUserDetail; r
           <ul className="grid gap-2">
             {bots.map((bot) => (
               <li key={bot.id} className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="break-words">{bot.name}</span>
+                <span data-selectable className="break-words">
+                  {bot.name}
+                </span>
                 <span className="text-sm text-muted-foreground">
                   {t(`botState.${bot.state}`)}
                   {bot.pauseReason !== undefined && `, ${t(`pausedBy.${bot.pauseReason}`)}`}

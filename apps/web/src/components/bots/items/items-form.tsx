@@ -96,7 +96,7 @@ export function ItemsForm({
     >
       {full && <p className="text-sm text-muted-foreground">{t('limit', { limit: itemLimit })}</p>}
       {save.configuration.topics.map((topic) => (
-        <SettingsCard key={topic.id} title={topic.name}>
+        <SettingsCard selectable key={topic.id} title={topic.name}>
           {topic.parts.length > 0 ? (
             <p className="text-sm text-muted-foreground">{t('inParts')}</p>
           ) : (

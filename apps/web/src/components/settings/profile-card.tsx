@@ -134,7 +134,11 @@ export function ProfileCard({
       <FormStatus text={saved ? t('saved') : null} />
       <FormFailure failure={rename.failure ?? upload.failure ?? remove.failure} />
       <div className="grid gap-1 border-t pt-4 text-sm">
-        {email !== null && <p className="break-words">{t('profile.email', { email })}</p>}
+        {email !== null && (
+          <p data-selectable className="break-words">
+            {t('profile.email', { email })}
+          </p>
+        )}
         <Link href={SECURITY_PATH} className="w-fit font-medium underline underline-offset-4">
           {t('profile.security')}
         </Link>

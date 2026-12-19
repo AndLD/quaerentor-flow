@@ -9,7 +9,7 @@ type Message = PostPreview['messages'][number]
 export function PostMessage({ kind, body, children }: Message & { children?: ReactNode }): JSX.Element {
   const t = useTranslations('Bots.post')
   return (
-    <div className="grid min-w-0 gap-2 rounded-lg border bg-background p-3">
+    <div data-selectable className="grid min-w-0 gap-2 rounded-lg border bg-background p-3">
       {kind === 'text' ? (
         <TelegramText html={body} />
       ) : (

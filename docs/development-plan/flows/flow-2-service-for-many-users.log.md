@@ -1043,7 +1043,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-17 21:36 — decision D2: the alarm of 16.4 and a server that is off
 - **Own pick:** the alarm goes to the alarm chat that the product names (`docs/product/administration.md`), with the bot's token and the chat's id the owner gives when it runs on the server; the server's backup key only creates and reads objects and the `age` private key stays off the server; a server that is off cannot ring, so an outside check of the site's address is an issue of the queue, not in this flow · **Worker's recommendations:** the same, and Terraform and the guide first; agreed · **Decided by:** orchestrator (review later)
-- **Filed:** [I-68](../issues/I-68.md)
+- **Filed:** [I-68](../issues/archived/I-68.md)
 
 ### 2026-12-17 21:36 — stop: usage
 - **Digest:** since the last stop: 16.4 half built in #347; decided alone: D2 the alarm's destination and I-68; 5-hour 94%, weekly 13%
@@ -1224,10 +1224,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Choice:** deployed from `release/0.2.0` (run 50384507781, done 20:47 UTC); the five services healthy, the pages answer, no error in the logs. `quaerentor-monitor.timer` enabled again: "working again (was: runtime)" closed the false alarm · **Decided by:** owner
 
 ### 2026-12-18 22:51 — decision D3: the alarm is tested on production
-- **Choice:** the web container stopped for 36 seconds: the alarm went out at 20:50:36 UTC, 32 seconds after the stop, and "working again" at 20:51:40; nothing named `website`, so the watch asks the new address (the open point of 16.8). A stopped server is still silent ([I-68](../issues/I-68.md)) · **Decided by:** owner
+- **Choice:** the web container stopped for 36 seconds: the alarm went out at 20:50:36 UTC, 32 seconds after the stop, and "working again" at 20:51:40; nothing named `website`, so the watch asks the new address (the open point of 16.8). A stopped server is still silent ([I-68](../issues/archived/I-68.md)) · **Decided by:** owner
 
 ### 2026-12-18 22:53 — step 14e ended: done
-- **Report:** `0.2.0-dev.6` prepared by the worker (783a2781, 0ba1f885, 24f44f5b), cut, deployed and checked. [I-80](../issues/I-80.md) files the rehearsal that fails by chance; it stays in the queue
+- **Report:** `0.2.0-dev.6` prepared by the worker (783a2781, 0ba1f885, 24f44f5b), cut, deployed and checked. [I-80](../issues/archived/I-80.md) files the rehearsal that fails by chance; it stays in the queue
 - **Usage after:** 5-hour 6% (resets 2026-12-19T01:30:00Z) · weekly 35% (resets 2026-12-20T21:00:00Z) · **Used:** weekly +2% against 0.7%, the orchestrator's turns in it: logged and gone on, as the owner asked on 2026-12-16
 - **Next:** step 15, the owner's acceptance (16.6); they look at the six findings on the live site first
 

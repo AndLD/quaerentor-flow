@@ -34,13 +34,13 @@ export function BotPanel({
     format.dateTime(new Date(iso), { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })
   return (
     <div className="grid gap-6">
-      <SettingsCard title={bot.name} lead={t('ownerLine')}>
-        <p className="text-sm break-words">
+      <SettingsCard selectable title={bot.name} lead={t('ownerLine')}>
+        <p data-selectable className="text-sm break-words">
           <Link href={`/admin/users/${bot.owner.id}`} className="underline underline-offset-4">
             {bot.owner.email ?? bot.owner.id}
           </Link>
         </p>
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        <p data-selectable className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <span>
             {t(`state.${bot.state}`)}
             {bot.pauseReason !== undefined && `, ${t(`pausedBy.${bot.pauseReason}`)}`}
@@ -51,7 +51,7 @@ export function BotPanel({
       </SettingsCard>
       {canManage && <ControlsCard bot={bot} />}
       <SettingsCard title={t('configuration')} lead={t('configurationLead')}>
-        <ul className="grid gap-1 text-sm">
+        <ul data-selectable className="grid gap-1 text-sm">
           <li className="break-words">
             {t('topics', { names: configuration.topics.map(({ name }) => name).join(', ') })}
           </li>
@@ -71,6 +71,7 @@ export function BotPanel({
                 <li key={run.id} className="grid gap-1">
                   <Link
                     href={`/admin/bots/${bot.id}/runs/${run.id}`}
+                    data-selectable
                     className="font-medium underline-offset-4 hover:underline"
                   >
                     {when(run.createdAt)}

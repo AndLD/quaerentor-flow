@@ -163,20 +163,30 @@ function Post({ post, runState, preview, timeZone }: PostProps): JSX.Element {
   const note = restNote(post, runState)
   return (
     <section aria-label={channel} className="grid min-w-0 gap-2">
-      <h3 className="font-semibold break-all">{channel}</h3>
+      <h3 data-selectable className="font-semibold break-all">
+        {channel}
+      </h3>
       <p>{preview ? t('previewed') : t(`state.${state}`)}</p>
       {deliveredAt !== undefined && (
-        <p className="text-sm text-muted-foreground">{t('sentAt', { when: when(deliveredAt) })}</p>
+        <p data-selectable className="text-sm text-muted-foreground">
+          {t('sentAt', { when: when(deliveredAt) })}
+        </p>
       )}
       {deletedAt !== undefined && (
-        <p className="text-sm text-muted-foreground">{t('deletedAt', { when: when(deletedAt) })}</p>
+        <p data-selectable className="text-sm text-muted-foreground">
+          {t('deletedAt', { when: when(deletedAt) })}
+        </p>
       )}
       {missesRest(post) && (
         <p className="text-sm">
           {t('reached', { sent: messages.filter((message) => message.sent).length, total: messages.length })}
         </p>
       )}
-      {error !== undefined && <p className="text-sm break-words text-destructive">{error}</p>}
+      {error !== undefined && (
+        <p data-selectable className="text-sm break-words text-destructive">
+          {error}
+        </p>
+      )}
       {note !== null && <p className="text-sm">{t(note)}</p>}
       {messages.map((message, index) => (
         <PostMessage key={index} kind={message.kind} body={message.body}>

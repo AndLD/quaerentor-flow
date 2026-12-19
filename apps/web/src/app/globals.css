@@ -85,6 +85,24 @@
   }
   body {
     @apply bg-background text-foreground font-sans;
+    /* The words of the site are not selected by a press that slips (I-89); what a person may copy turns it on again below */
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* What can be copied: fields, errors, the values of lists, and whatever carries the mark of the shared components */
+  input,
+  textarea,
+  dd,
+  [role='alert'],
+  [data-selectable] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  /* A button keeps its words out of a selection also where its surroundings are selectable */
+  button,
+  label {
+    -webkit-user-select: none;
+    user-select: none;
   }
   /* The headings take Inter's display cut through its optical size (the font-optical-sizing of the browser) */
   h1,

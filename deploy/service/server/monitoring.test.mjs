@@ -192,7 +192,7 @@ describe('the watch and the backup of a server', () => {
       )
 
       assert.equal(sh('./monitoring.sh', 'check').status, 0)
-      assert.match(log(), /text=ALARM .*not working: api /)
+      assert.match(log(), /text=🔴 ALARM .*not working: api /)
       assert.equal(alarms(), 1)
 
       sh('./monitoring.sh', 'check')
@@ -200,11 +200,11 @@ describe('the watch and the backup of a server', () => {
 
       writeFileSync(state('alarm-sent'), `${Math.floor(Date.now() / 1000) - 22000}\n`)
       sh('./monitoring.sh', 'check')
-      assert.match(log(), /text=STILL NOT WORKING/)
+      assert.match(log(), /text=🔴 STILL NOT WORKING/)
 
       setProcesses(ALL_UP)
       sh('./monitoring.sh', 'check')
-      assert.match(log(), /text=OK .*working again/)
+      assert.match(log(), /text=🟢 OK .*working again/)
       sh('./monitoring.sh', 'check')
       assert.equal(alarms(), 3)
     })
@@ -259,6 +259,23 @@ describe('the watch and the backup of a server', () => {
       assert.ok(existsSync(state('backup-last')))
     })
 
+    it('marks a late backup alone yellow, also when it is still late, and red as soon as a service is down too', () => {
+      writeFileSync(state('backup-last'), `${Math.floor(Date.now() / 1000) - 37 * 3600}\n`)
+
+      sh('./monitoring.sh', 'check')
+      writeFileSync(state('alarm-sent'), `${Math.floor(Date.now() / 1000) - 22000}\n`)
+      sh('./monitoring.sh', 'check')
+
+      assert.match(log(), /text=🟡 ALARM .*not working: backup /)
+      assert.match(log(), /text=🟡 STILL NOT WORKING .*: backup /)
+      assert.doesNotMatch(log(), /🔴/)
+
+      setProcesses(ALL_UP.filter((line) => !line.startsWith(`${container('api')}|`)))
+      sh('./monitoring.sh', 'check')
+
+      assert.match(log(), /text=🔴 ALARM .*not working: api backup /)
+    })
+
     it('tries again at the next look when the alarm did not go', () => {
       setProcesses([])
       env.FAKE_ALARM_FAIL = '1'
@@ -267,7 +284,7 @@ describe('the watch and the backup of a server', () => {
 
       sh('./monitoring.sh', 'check')
 
-      assert.match(log(), /text=ALARM/)
+      assert.match(log(), /text=🔴 ALARM/)
     })
 
     it('rings, and does not die, when the runtime cannot be asked or the release has no list of services', () => {
@@ -290,6 +307,54 @@ describe('the watch and the backup of a server', () => {
         assert.equal(sh('./monitoring.sh', 'check').status, 0)
         assert.match(log(), /not working: backup /)
       }
+    })
+  })
+
+  describe('the rehearsal against real containers', () => {
+    // A stack whose containers are healthy at once; the web one is stopped and started, and the website is not found for FAKE_SITE_LOST looks
+    const DOCKER = `#!/bin/sh
+case "$1" in
+  stop) sed 's/^\\(quaerentor-server-web-1\\)|.*/\\1|Exited (0) 1 second ago/' "$FAKE_PS" >"$FAKE_PS.new"; mv "$FAKE_PS.new" "$FAKE_PS" ;;
+  start) cp "$FAKE_PS.up" "$FAKE_PS"; : >"$FAKE_PS.restarted" ;;
+  ps) case "$*" in *Status*) cat "$FAKE_PS" ;; *) sed 's/|.*//' "$FAKE_PS" ;; esac ;;
+esac
+`
+    const CURL = `#!/bin/sh
+case "$*" in
+  *--config*) cat >/dev/null ;;
+  *)
+    [ -e "$FAKE_PS.restarted" ] || exit 0
+    echo look >>"$FAKE_PS.looks"
+    [ "$(wc -l <"$FAKE_PS.looks")" -gt "$FAKE_SITE_LOST" ] || exit 22 ;;
+esac
+`
+    const rehearse = (extra) => {
+      writeFileSync(join(folder, 'bin/docker'), DOCKER)
+      writeFileSync(join(folder, 'bin/curl'), CURL)
+      chmodSync(join(folder, 'bin/docker'), 0o755)
+      const up = ['caddy', 'web', 'api', 'redis', 'runner'].map((name) => `${container(name)}|Up 1 second (healthy)`)
+      setProcesses(up)
+      writeFileSync(`${env.FAKE_PS}.up`, up.join('\n') + '\n')
+      return spawnSync('bash', [path('./watch-rehearsal.sh'), 'docker'], {
+        env: { ...env, WATCH_RETRY_SECONDS: '0', ...extra },
+        encoding: 'utf8'
+      })
+    }
+
+    it('asks the watch again while the website is not found yet after the restart', () => {
+      const result = rehearse({ FAKE_SITE_LOST: '3' })
+
+      assert.equal(result.status, 0, result.stderr)
+      assert.match(result.stdout, /told the stopped web and its return/)
+    })
+
+    it('fails when the recovery never comes, and names what the watch saw', () => {
+      const result = rehearse({ FAKE_SITE_LOST: '1000000', WATCH_RECOVERY_SECONDS: '2' })
+
+      assert.equal(result.status, 1)
+      assert.match(result.stderr, /no message that it works again/)
+      assert.match(result.stderr, /the watch last saw: website /)
+      assert.match(result.stderr, /text=🔴 ALARM .*not working: website /)
     })
   })
 
@@ -338,7 +403,7 @@ describe('the watch and the backup of a server', () => {
         const result = sh('./backup.sh', 'run')
 
         assert.equal(result.status, 1)
-        assert.match(log(), /text=BACKUP FAILED/)
+        assert.match(log(), /text=🟡 BACKUP FAILED/)
         assert.equal(existsSync(state('backup-last')), false)
         assert.deepEqual(
           readdirSync(join(folder, 'state')).filter((entry) => entry.startsWith('backup.')),

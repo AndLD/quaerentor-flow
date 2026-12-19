@@ -56,7 +56,7 @@ export function DescribedField({
         </p>
       )}
       {error !== undefined && (
-        <p id={errorId} className="text-sm text-destructive">
+        <p id={errorId} data-selectable className="text-sm text-destructive">
           {error}
         </p>
       )}
