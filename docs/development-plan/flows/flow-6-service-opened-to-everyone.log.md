@@ -103,3 +103,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 14:38 — decision D3: `0.1.1` stays supported and its VM is not reused, until the owner says so
 - **Why:** `0.1.1` publishes the owner's channel from the first micro VM. Task 16.5 stopped it in `0.2.1`, and the guide of the hosting and record 0006 then gave its VM to a fallback
 - **Choice:** nothing stops, clears or reuses that VM before the owner's word. Written in [the guide of the hosting](../../operations/hosting.md), record 0006, 16.5, 19.1 and the gate of `0.2.1`; step 1b of this flow stops for that word · **Decided by:** owner
+
+### 2026-12-19 15:05 — decision D3: the owner accepts the whole service at the end of this flow (16.9)
+- **Why:** moved from step 15 of flow 2 at the owner's word
+- **Options:** a step 11 after the final `0.2.6`, as the owner first put it; or before that cut, on a development version. Picked the second, which keeps the number: what the owner finds is then fixed in `0.2.6`, as with 21.17 before `0.2.3`
+- **Choice:** step 10 cuts `0.2.6-dev.1`, step 11 is the acceptance, step 12 cuts `0.2.6`; the opening to everyone (`0.3.0`) needs it. The first strangers (`0.2.4`) come before it, after 21.17, where 5 to 10 people make their first bot · **Decided by:** owner (the move), orchestrator (before the final cut)

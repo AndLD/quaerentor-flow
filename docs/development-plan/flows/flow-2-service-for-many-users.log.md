@@ -1341,3 +1341,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 14:48 — step 14i started
 - **Executor:** session · **Worker:** local_7e405872-f9b3-4e8f-9237-cfd4e7bb4fd9 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 2 SP, 0.5%; cold start
 - **Usage before:** 5-hour 11% (resets 2026-12-19T17:20:00Z) · weekly 57% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-19 15:05 — decision D3: `0.2.0` is accepted in part, and the full acceptance moves to the end of flow 6
+- **Why:** the owner expects large changes in `0.2.1` to `0.2.6`, and wants to test the whole once, after them
+- **Choice:** 16.6 is closed with a log that says what was not tested; the new task 16.9 is step 11 of flow 6, before the final `0.2.6`. The cut of `0.2.0` waits for step 14i alone · **Decided by:** owner
+
+### 2026-12-19 15:06 — step 15 ended: done
+- **Report:** no worker was started; closed by the owner's word, with the [log of 16.6](../phases/phase-16-service-hosting/16.6.log.md). A fault in what was not tested may reach the invited testers; the sign-up stays closed
+- **Next:** step 16, the cut of `0.2.0`, after step 14i (I-38)
