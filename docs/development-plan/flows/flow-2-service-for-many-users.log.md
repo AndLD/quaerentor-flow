@@ -1288,3 +1288,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 04:30 — step 14g started
 - **Executor:** session · **Worker:** local_f324511a-4e3a-40ef-a6d0-1e54d3d9b9b1 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 16 SP, 4%; cold start
 - **Usage before:** 5-hour 5% (resets 2026-12-19T06:30:00Z) · weekly 45% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-19 05:42 — decision D1: five passes in a row are enough for I-80
+- **Why:** the issue asked for ten; five were seen at ae4793d2 on both processors, and each takes about 14 minutes · **Choice:** merged with five, as the log of I-80 says; a failure by chance after it is a new issue, and `develop`'s CI is read after each step and before the cut · **Decided by:** owner
+
+### 2026-12-19 05:55 — decision D1: step 14h no longer stops for the two secrets of the outside check (I-68)
+- **Why:** the owner set `ALARM_TELEGRAM_TOKEN` and `ALARM_TELEGRAM_CHAT` in the repository; only their names were seen. GitHub runs the check from `main` alone, so its first run, and the proof of the values, comes with `0.2.0` (step 16) · **Decided by:** orchestrator
+
+### 2026-12-19 06:28 — decision D0: a second worker finishes step 14g
+- **Why:** the first one merged I-80 (#395), I-93 (#397), I-88 (#400), I-81 (#402), I-82 (#403), I-89 (#404), I-68 (#405) and I-83 (#406), 11 SP, and is at 477,000 tokens
+- **Choice:** I-90 and I-87 (5 SP) go to a fresh session, local_2bae54fa-ca5d-4baf-9f60-6f7c3e91fd99, account 2, Sonnet 5.5 at high effort, cold start. Usage then: 5-hour 49%, weekly 51%; the gate said GO · **Decided by:** orchestrator
