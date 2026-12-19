@@ -17,7 +17,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **bot** | `Bot` | user's bot | what a user creates to gather items by its criteria on its schedule and publish them as posts to its destinations |
 | **breakdown** | `TopicBreakdown` | – | the counts of what became of a run's candidates, by the topic whose search found them: repeated links, out of scope, excluded, kept by the selection (of them repeated events and taken) |
 | **cabinet** | – | – | the signed-in part of the website where a user runs their bots, settings and plan |
-| **candidate** | `NewsCandidate` | – | one item a search run found, before the run judged it: it becomes a taken item or is dropped |
+| **candidate** | `ItemCandidate` | – | one item a search run found, before the run judged it: it becomes a taken item or is dropped |
 | **channel** | `Channel` | group | a group or a channel on a social network |
 | **cookie notice** | – | – | the notice of the website's cookies, with categories (essential, analytics) a visitor consents to |
 | **custom plan** | – | – | a plan an admin gives one customer, after a request through Contact sales |
@@ -30,7 +30,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **excluding group** | `ExcludedGroup` | – | a named group of words of the search criteria; the selection drops a candidate about them even when it matches a topic, and so does the subject of a filled fixed item |
 | **fixed item** | `FixedItemSettings`, `FilledFixedItem` | – | a line of a topic filled only by its own kind of data (a data request, or a search of its own), never by a taken item; it belongs to its bot |
 | **incident** | `Incident` | – | a problem the service detects by itself (a server error, a failed run, stage or job, a bot that finds nothing), with a severity by rules |
-| **item** | `NewsItem` | news item | one thing a search run found and took: a piece of news, a price, a ticket, whatever the bot gathers |
+| **item** | `Item` | – | one thing a search run found and took: a piece of news, a price, a ticket, whatever the bot gathers |
 | **language** | `PostLanguage` | – | the language a bot writes its posts in, Ukrainian or English, with its own prompt, check and formats |
 | **legal page** | `LegalDocument` | – | the terms of use, the privacy policy, the cookie notice or the refund policy, each with versions a user accepts |
 | **library of sources** | `SourceLibrary` | library | the shared catalog of sources and outlets of the whole service, each with its tags, from which bots take their sources |
@@ -39,7 +39,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **maintenance** | `Maintenance` | maintenance mode | a time when the website shows the maintenance page, scheduled and announced or started at once; admins pass through |
 | **multi-factor sign-in** | `mfa` | – | a second step of signing in; an option of every user and required of every admin |
 | **news** | – | – | the subject of the owner's bot: news about Ukraine, international news that concerns Ukraine included |
-| **news limit** | `newsLimit` | – | the most items one post lists; 30 by default |
+| **item limit** | `itemLimit` | – | the most items one post lists; 30 by default |
 | **notification** | `Notification` | – | a message of the service to a user or an admin, in the website at once and in some cases by email, switched off by group or event |
 | **outlet** | `Outlet` | – | a site whose items the runs keep, known by its registrable domain, in the library of sources |
 | **partner** | `Partner` | – | a user with a referral code and link, who earns free months for the users they bring |

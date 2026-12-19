@@ -1,25 +1,25 @@
 [← Product specification](./README.md)
 
-# News search
+# Search
 
 How a [bot](./bots.md) finds the items it publishes. Everything here holds for each bot on its own: its criteria, its sources, its schedule and its
 time window are the bot's, set by its user in the [cabinet](./accounts.md#the-cabinet), and its search and its language model use the user's
-own [keys](./accounts.md#the-api-keys). Where this file says news or a news item, read whatever the bot gathers: an **item**. The defaults and
+own [keys](./accounts.md#the-api-keys). The defaults and
 examples below (Ukrainian, Kyiv time, the outlets) are those of the owner's bot.
 
 ## The search run
 
-- A **search run** asks an AI service that can search the web for news that matches the [search criteria](#search-criteria), and keeps the
-  items it returns as **news items**.
-- A run asks every enabled **source** of the search: a service or feed that finds news for a query, the web search through Tavily first.
+- A **search run** asks an AI service that can search the web for items that match the [search criteria](#search-criteria), and keeps the
+  items it returns as **items**.
+- A run asks every enabled **source** of the search: a service or feed that finds items for a query, the web search through Tavily first.
   A bot's sources are its set from the [library of sources](./source-library.md), each with its id, its kind, whether it is enabled, and its own
   settings: for Tavily, its budget of searches a run, the outlets it searches and the language of its results. Every enabled source answers
   every query of a run. The same link found by several
-  sources is one candidate, which keeps the ids of every source that found it (`foundBy`); the news item taken from it keeps them too.
+  sources is one candidate, which keeps the ids of every source that found it (`foundBy`); the item taken from it keeps them too.
 - The bot's user switches a source of the bot off and on, and an admin switches a source of the library off for every bot
   ([administration](./administration.md#what-the-admins-do-with-runs-and-posts)); a switch applies from the next run.
 - A source gives a run at most a configurable number of candidates, shared evenly by the queries, so that the selection stays within the free
-  tier of the AI service. The library and the bot list **blocked domains**: no source ever uses news from one of them or from its subdomains.
+  tier of the AI service. The library and the bot list **blocked domains**: no source ever uses an item from one of them or from its subdomains.
 - **Tavily's outlets and language are optional.** With a list of outlets, Tavily prefers them and still searches the others;
   an empty list, with no active outlet, sends none.
   With a language (`uk`), Tavily prefers results in it, and when the language is strict it returns only results in it; with none, it is
@@ -38,10 +38,10 @@ examples below (Ukrainian, Kyiv time, the outlets) are those of the owner's bot.
   characters, and its time; its `foundBy` is `rss:<domain>`, so `/breakdown` shows each feed. A feed that fails is logged and left out of the
   run; the source fails only when every feed does. Comments that a site adds after the end of its feed do not matter; a feed that is cut off
   is refused.
-- **The outlets the runs find.** After each run, an outlet whose news the selection kept (kept, the same event, or taken) in at least the
+- **The outlets the runs find.** After each run, an outlet whose items the selection kept (kept, the same event, or taken) in at least the
   service's number of runs (`outlets.minKeptRuns`, 3) becomes an **active** outlet, stored with its topics and in how many runs it was
   kept, and with the id of the run that added it, by which it goes when that run is [cleared](./administration.md#clearing-a-run), up to `outlets.maxAdded` (30) outlets added this way, never one of the `blocked` domains nor of `outlets.neverAdd` (an aggregator,
-  shipped with `ukr.net`, whose news still comes with the search). It comes from the records of the
+  shipped with `ukr.net`, whose items still come with the search). It comes from the records of the
   candidates, with no search of its own. An outlet is known by its registrable domain, by the public suffix list
   (`odesa.novyny.live` is `novyny.live`, `expert.in.ua` is itself): its subdomains count for it, and blocking it covers them. The outlet joins the
   [library](./source-library.md) as a source that the bot's user added, and each bot counts its own runs and has its own cap. A feed that several outlets or the bot's set name is read once a run. Feeds are searched in one place (unless
@@ -65,12 +65,12 @@ examples below (Ukrainian, Kyiv time, the outlets) are those of the owner's bot.
 - The bot's user, or an admin, can **pause** the bot and **resume** it, and can **start a run now**, outside the schedule and also while it is
   paused ([a user's bot](./bots.md#the-runs)). A run started this way is the same as a scheduled one, its time
   window included, and is marked as manual. Only one run of a bot works at a time.
-- Each run looks only at news published inside its **time window**: from the end of the previous run's window up to the start of this run. A
-  run therefore never picks up old news again.
+- Each run looks only at items published inside its **time window**: from the end of the previous run's window up to the start of this run. A
+  run therefore never picks up old items again.
 - The time window is never longer than the **look-back limit**, configurable and 24 hours by default. The first run looks back over the whole
-  limit; a run after a gap (the service was down, or runs failed) covers the whole gap up to the limit, and news older than that is not taken.
-- A news item is never taken twice. Two items are the same story when they share a link or when they report the same event, from the same
-  source or from different ones; the story becomes one news item. This holds inside a run and across runs.
+  limit; a run after a gap (the service was down, or runs failed) covers the whole gap up to the limit, and items older than that are not taken.
+- An item is never taken twice. Two items are the same story when they share a link or when they report the same event, from the same
+  source or from different ones; the story becomes one item. This holds inside a run and across runs.
 - A run that fails leaves the window of the last successful run in place, so the next run covers the missed span.
 - **An overload of the language model does not fail a run at once.** When neither model can answer the selection or the grouping by event (both
   spent their tries on an overload, a rate limit or a timeout), the run keeps the candidates it found and asks that stage again **10 minutes**
@@ -89,7 +89,7 @@ examples below (Ukrainian, Kyiv time, the outlets) are those of the owner's bot.
   then the run fails, with the reason. What was corrected is logged.
 - A run records each **candidate** it found and what became of it: the topic whose search found it, its title, link, source and publication
   time, the sources that found it, and its fate: dropped as the same link, excluded (with the group of the excluding words), out of scope, left
-  without a judgement, dropped as the same event, or taken (with its topic and importance). A run that fails records the fate each candidate reached. These records are kept apart from the news
+  without a judgement, dropped as the same event, or taken (with its topic and importance). A run that fails records the fate each candidate reached. These records are kept apart from the items
   items, so a dropped link never stops a later run from taking it, and they only explain a run: the bot's user and the admins read them as the
   [breakdown of a run](./administration.md#what-the-admins-do-with-runs-and-posts). The record is on by default and can be switched off; the clean-up of
   the records older than a configurable age (30 days by default) is off by default.

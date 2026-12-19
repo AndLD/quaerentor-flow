@@ -150,8 +150,8 @@ the admin bot; it is the only file that knows every layer. Interfaces and infras
 
 ## 3. Conventions
 
-- **Naming.** The code names of the [glossary](../product/glossary.md) (`NewsItem`, `Post`, `SearchRun`, `postId`, …); files in kebab case,
-  one exported concept per file; a port is an interface named for its role (`NewsSearcher`), its adapter after the service (`TavilyNewsSearcher`).
+- **Naming.** The code names of the [glossary](../product/glossary.md) (`Item`, `Post`, `SearchRun`, `postId`, …); files in kebab case,
+  one exported concept per file; a port is an interface named for its role (`ItemSearcher`), its adapter after the service (`TavilySearcher`).
 - **Typed constants.** Every state and kind is a `const` object with its union type (`PostState.Published`, `RunOutcome.Failed`); no string
   literal decides a branch. The topics come from the owner's topic file, so they are data, not constants.
 - **Boundaries are validated.** The environment, the owner-edited files and every answer of Tavily, Gemini and Telegram are parsed by a zod

@@ -46,7 +46,7 @@ build them. Not planned in any release (the owner's decision of 2026-12-04).
 
 ## Google News links resolved to the article's own address, and each kept item's description
 
-Formerly task 8.4 of the plan (the id is not reused). Google News items (task 8.2) link to Google's page under the outlet's name; the owner wanted,
+Formerly task 8.4 of the plan (the id is not reused). Google Items (task 8.2) link to Google's page under the outlet's name; the owner wanted,
 on request and off by default, the kept items' links resolved to the article's own address (so the same-link check also matches an article found
 by Tavily or an RSS feed) and each kept item's description (the article page's `og:description`) given to the writing of the summary and the
 highlights.
