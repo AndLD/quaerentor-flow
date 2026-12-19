@@ -9,7 +9,7 @@ import { NotificationsGateway } from './notifications.gateway.js'
 export class NotifyConsumer implements OnApplicationBootstrap {
   constructor(
     @Inject(JOB_QUEUE) private readonly queue: JobQueue,
-    @Inject(NotificationsGateway) private readonly gateway: NotificationsGateway
+    @Inject(NotificationsGateway) private readonly gateway: Pick<NotificationsGateway, 'push'>
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
