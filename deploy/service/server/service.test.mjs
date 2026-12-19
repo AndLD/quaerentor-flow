@@ -1,0 +1,214 @@
+// What service.sh tells the alarm chat of a deployment, against stand-ins for git, the container runtime and curl. The deployment itself is
+// rehearsed with real containers by rehearsal.sh.
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { hostname, tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { afterEach, beforeEach, describe, it } from 'node:test'
+
+const path = (name) => fileURLToPath(new URL(name, import.meta.url))
+const TOKEN = '123456:secret-token'
+const PREFIX = 'registry.test/owner'
+const FIRST = 'a'.repeat(40)
+const SECOND = 'b'.repeat(40)
+// Another commit for a deployment of the same second: two of one commit would share the release's folder
+const THIRD = 'c'.repeat(40)
+const FOURTH = 'd'.repeat(40)
+// The version that the stand-in for git reads from a commit, and the short commit beside it
+const FIRST_NAME = '9.0.0-a (aaaaaaaaaaaa)'
+const SECOND_NAME = '9.0.0-b (bbbbbbbbbbbb)'
+const THIRD_NAME = '9.0.0-c (cccccccccccc)'
+
+const STUBS = {
+  git: `#!/bin/sh
+shift 2
+[ "$1" != show ] || printf '{\\n  "version": "9.0.0-%.1s",\\n}\\n' "$2"
+`,
+  // FAKE_MIGRATION_FAIL fails the migration's one-off container; FAKE_UNHEALTHY names the commits whose release does not become healthy
+  docker: `#!/bin/sh
+case "$*" in
+  *login*) cat >/dev/null ;;
+  *" run --rm "*) [ -z "\${FAKE_MIGRATION_FAIL:-}" ] || exit 1 ;;
+  *" up -d "*)
+    case " \${FAKE_UNHEALTHY:-} " in *" $(cat "$(dirname "$3")/commit") "*) exit 1 ;; esac ;;
+esac
+`,
+  curl: `#!/bin/sh
+echo "curl $*" >>"$FAKE_LOG"
+cat >/dev/null
+[ -z "\${FAKE_ALARM_FAIL:-}" ] || { echo "curl: (22) error for bot123456:secret-token" >&2; exit 22; }
+`
+}
+
+describe('what service.sh tells the alarm chat', () => {
+  let folder
+  let env
+
+  const state = (name) => join(folder, 'state', name)
+  const told = () =>
+    (existsSync(env.FAKE_LOG) ? readFileSync(env.FAKE_LOG, 'utf8') : '')
+      .split('\n')
+      .filter((line) => line.includes('text='))
+      .map((line) => line.slice(line.indexOf('text=') + 5))
+  const forget = () => rmSync(env.FAKE_LOG, { force: true })
+  const service = (args, input = '') =>
+    spawnSync('sh', [path('./service.sh'), ...args], { env, input, encoding: 'utf8' })
+  const deploy = (commit, ...options) =>
+    service(
+      ['deploy', commit, ...options],
+      [
+        'user',
+        'registry-token',
+        'SITE_DOMAIN=example.com',
+        ...['API', 'RUNNER', 'WEB'].map(
+          (name) => `${name}_IMAGE=${PREFIX}/quaerentor-${name.toLowerCase()}@sha256:${'0'.repeat(64)}`
+        )
+      ].join('\n') + '\n'
+    )
+  const deployed = (commit) => {
+    const result = deploy(commit)
+    assert.equal(result.status, 0, result.stderr)
+  }
+  // The message as the server sends it: its name stands for the @
+  const said = (message) => message.replace('@', hostname())
+
+  beforeEach(() => {
+    folder = mkdtempSync(join(tmpdir(), 'service-'))
+    const bin = join(folder, 'bin')
+    mkdirSync(bin)
+    for (const [name, script] of Object.entries(STUBS)) {
+      writeFileSync(join(bin, name), script)
+      chmodSync(join(bin, name), 0o755)
+    }
+    mkdirSync(join(folder, 'state'))
+    writeFileSync(state('monitoring.env'), `ALARM_TELEGRAM_TOKEN=${TOKEN}\nALARM_TELEGRAM_CHAT=-100500\n`)
+    env = {
+      PATH: `${bin}:${process.env.PATH}`,
+      HOME: folder,
+      SERVICE_ROOT: folder,
+      SERVICE_RUNTIME: 'docker',
+      SERVICE_LOCKED: '1',
+      SERVICE_IMAGE_PREFIX: PREFIX,
+      SERVICE_ANY_COMMIT: '1',
+      FAKE_LOG: join(folder, 'log')
+    }
+  })
+
+  afterEach(() => rmSync(folder, { recursive: true, force: true }))
+
+  it('tells a new release with its version and commit, once, and says when it stands by', () => {
+    const result = deploy(FIRST, '--standby')
+
+    assert.equal(result.status, 0, result.stderr)
+    assert.deepEqual(told(), [said(`🟢 🚀 DEPLOYED @: ${FIRST_NAME}, standing by`)])
+    forget()
+    deployed(SECOND)
+    assert.deepEqual(told(), [said(`🟢 🚀 DEPLOYED @: ${SECOND_NAME}`)])
+  })
+
+  it('tells a rollback by hand, and nothing when the service is stopped, started or looked at', () => {
+    deployed(FIRST)
+    deployed(SECOND)
+    forget()
+
+    for (const command of ['status', 'stop', 'up']) assert.equal(service([command]).status, 0, command)
+    assert.deepEqual(told(), [])
+    const result = service(['rollback'])
+
+    assert.equal(result.status, 0, result.stderr)
+    assert.deepEqual(told(), [said(`🟢 🚀 DEPLOYED @: went back to ${FIRST_NAME}`)])
+  })
+
+  it('tells a failed migration, with the release that still runs or that none does', () => {
+    env.FAKE_MIGRATION_FAIL = '1'
+    assert.equal(deploy(FIRST).status, 1)
+    assert.deepEqual(told(), [
+      said(`🔴 ↩️ DEPLOYMENT FAILED @: the migration of the store failed for ${FIRST_NAME}; no release runs`)
+    ])
+
+    delete env.FAKE_MIGRATION_FAIL
+    deployed(SECOND)
+    forget()
+    env.FAKE_MIGRATION_FAIL = '1'
+    assert.equal(deploy(THIRD).status, 1)
+    assert.deepEqual(told(), [
+      said(
+        `🔴 ↩️ DEPLOYMENT FAILED @: the migration of the store failed for ${THIRD_NAME}; running now: ${SECOND_NAME}`
+      )
+    ])
+
+    forget()
+    assert.equal(service(['stop']).status, 0)
+    assert.equal(deploy(FOURTH).status, 1)
+    assert.match(told()[0], /; no release runs$/)
+  })
+
+  it('tells a release that did not become healthy, with what runs after it', () => {
+    env.FAKE_UNHEALTHY = FIRST
+    assert.equal(deploy(FIRST).status, 1)
+    assert.deepEqual(told(), [said(`🔴 ↩️ DEPLOYMENT FAILED @: ${FIRST_NAME} did not become healthy; no release runs`)])
+
+    delete env.FAKE_UNHEALTHY
+    deployed(SECOND)
+    forget()
+    env.FAKE_UNHEALTHY = THIRD
+    assert.equal(deploy(THIRD).status, 1)
+    assert.deepEqual(told(), [
+      said(`🔴 ↩️ DEPLOYMENT FAILED @: ${THIRD_NAME} did not become healthy; running now: ${SECOND_NAME}`)
+    ])
+
+    forget()
+    env.FAKE_UNHEALTHY = `${SECOND} ${FOURTH}`
+    assert.equal(deploy(FOURTH).status, 1)
+    assert.match(told()[0], /; no release runs: the one before did not come back$/)
+    assert.equal(told().length, 1)
+  })
+
+  it('tells a rollback by hand that did not become healthy', () => {
+    deployed(FIRST)
+    deployed(SECOND)
+    forget()
+
+    env.FAKE_UNHEALTHY = FIRST
+    assert.equal(service(['rollback']).status, 1)
+    assert.deepEqual(told(), [
+      said(
+        `🔴 ↩️ DEPLOYMENT FAILED @: going back to ${FIRST_NAME}: it did not become healthy; running now: ${SECOND_NAME}`
+      )
+    ])
+
+    forget()
+    env.FAKE_UNHEALTHY = `${FIRST} ${SECOND}`
+    assert.equal(service(['rollback']).status, 1)
+    assert.match(told()[0], /; no release runs: the current one did not come back$/)
+  })
+
+  it('fails no deployment when the message does not go, and prints nothing of the token', () => {
+    env.FAKE_ALARM_FAIL = '1'
+
+    const result = deploy(FIRST)
+
+    assert.equal(result.status, 0, result.stderr)
+    assert.match(result.stdout, new RegExp(`deployed ${FIRST}`))
+    assert.match(result.stderr, /the alarm chat was not told/)
+    assert.doesNotMatch(result.stdout + result.stderr, /secret-token|-100500/)
+    assert.equal(readFileSync(state('current'), 'utf8').includes('aaaaaaaaaaaa'), true)
+
+    env.FAKE_MIGRATION_FAIL = '1'
+    const failed = deploy(SECOND)
+    assert.equal(failed.status, 1)
+    assert.match(failed.stderr, /the migration of the store failed; nothing was replaced/)
+    assert.doesNotMatch(failed.stdout + failed.stderr, /secret-token/)
+  })
+
+  it('deploys on a server whose alarm is not set', () => {
+    rmSync(state('monitoring.env'))
+
+    const result = deploy(FIRST)
+
+    assert.equal(result.status, 0, result.stderr)
+    assert.deepEqual(told(), [])
+  })
+})

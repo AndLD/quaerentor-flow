@@ -162,6 +162,23 @@ With the addresses of [the hosting guide](./hosting.md#the-paid-e5-machine-until
 Task 16.4. Every day at 03:15 UTC a timer of the server dumps the database (Neon's direct connection of the current release), **encrypts it to your public key with `age`**, and puts it into the private bucket `…-backups`, which deletes what is older than 30 days. A timer every minute (`monitoring.sh check`) tells the **alarm chat** ([the administration spec](../product/administration.md)) once when a service of the release is not running and healthy, when the website does not answer, or when the last backup is older than 36 hours, and once more when it works again. A failed backup rings at once. `service.sh stop` silences the watch until `service.sh up`; a deployment that runs is not judged.
 
 Each message of the watch and of the backup starts with the circle of its severity: 🔴 a service or the website is not working (also the reminder after 6 hours, and when the backup is late too), 🟡 the backup failed or the last one is older than 36 hours while the service works, 🟢 all works again. The text of `monitoring.sh alarm <text>` is sent as it is given.
+
+**What the server itself knows** (I-90) comes also while the service is down or stopped, with the circle and an emoji of its subject. Each is told when it begins and once in green when it ends, the red ones again after 6 hours, apart from the state of the services:
+
+| Alarm | 🟡 | 🔴 |
+| ----- | -- | -- |
+| 💽 disk of the server | over 80% full | over 95% full |
+| 🌐 certificate that the website serves | under a quarter of its life left (Caddy renews it with a third left) | 3 days left, or an eighth of its life when that is shorter |
+| 🌐 domain | 30 days before the day it is registered to | 7 days before |
+| 🔄 Ubuntu's updates wait for a restart (`/var/run/reboot-required`) | yes | — |
+
+**The domain's day** is a setting: `quaerentor.dpdns.org` is under `dpdns.org`, for which no public record of the day was found. Write it after each renewal; without it nothing is told of the domain:
+
+```bash
+echo 'DOMAIN_EXPIRES=2027-01-31' | ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/server/monitoring.sh configure
+```
+
+**Deployments** are told by `service.sh`: 🟢 🚀 with the version and the commit when a release becomes the current one or a rollback by hand goes back, 🔴 ↩️ when the migration fails or a release does not become healthy, with what runs now. A message that cannot be sent fails nothing. The script that runs a deployment is the one of the release before it, so the deployment that first brings these messages is not told by them.
 The server's key for the bucket only **creates and inspects** objects, and the private key of `age` stays on your machine: a server that is taken over can read and delete no backup. A server that is off cannot ring; that is [I-68](../development-plan/issues/archived/I-68.md).
 Every dump is a download from Neon, whose Free plan gives [5 GB a month](https://neon.com/docs/introduction/plans) and then refuses connections, the site's too: a database of about 160 MB uses that up with a dump a day. Look at its size before step 4, and
 dump less often, or take Neon's paid plan, when it comes near.

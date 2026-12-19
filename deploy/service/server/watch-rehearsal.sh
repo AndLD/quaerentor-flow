@@ -28,7 +28,12 @@ case "\$*" in
   *) exec "$(command -v curl)" --insecure --resolve "$domain:443:127.0.0.1" "\$@" ;;
 esac
 CURL
-chmod +x "$work/bin/curl"
+# The disk and the restart of this machine are not what is rehearsed, so they are stood in for
+cat >"$work/bin/df" <<'DF'
+#!/bin/sh
+printf 'Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/root 100 50 50 50%% /\n'
+DF
+chmod +x "$work/bin/curl" "$work/bin/df"
 
 fail() {
   echo "watch-rehearsal: $*" >&2
@@ -53,7 +58,8 @@ healthy() {
 }
 
 check() {
-  PATH="$work/bin:$PATH" SERVICE_ROOT="$root" SERVICE_RUNTIME="$runtime" sh "$here/monitoring.sh" check
+  PATH="$work/bin:$PATH" SERVICE_ROOT="$root" SERVICE_RUNTIME="$runtime" SERVICE_RESTART_MARK="$work/no-restart" \
+    sh "$here/monitoring.sh" check
 }
 
 printf 'ALARM_TELEGRAM_TOKEN=rehearsal\nALARM_TELEGRAM_CHAT=1\n' | SERVICE_ROOT="$root" sh "$here/monitoring.sh" configure >/dev/null

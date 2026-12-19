@@ -54,6 +54,17 @@ case "$*" in
   *) [ -z "\${FAKE_SITE_DOWN:-}" ] || exit 22 ;;
 esac
 `,
+  df: `#!/bin/sh
+printf 'Filesystem 1024-blocks Used Available Capacity Mounted on\\n/dev/root 100 50 50 %s%% /\\n' "\${FAKE_DISK:-50}"
+`,
+  // The certificate that the website serves: FAKE_NOT_BEFORE and FAKE_NOT_AFTER, none while they are not set
+  openssl: `#!/bin/sh
+echo "openssl $*" >>"$FAKE_LOG"
+case "$1" in
+  s_client) [ -z "\${FAKE_NOT_AFTER:-}" ] || echo CERTIFICATE ;;
+  x509) read -r seen || exit 1; printf 'notBefore=%s\\nnotAfter=%s\\n' "$FAKE_NOT_BEFORE" "$FAKE_NOT_AFTER" ;;
+esac
+`,
   age: `#!/bin/sh
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -105,6 +116,7 @@ describe('the watch and the backup of a server', () => {
       PATH: `${bin}:${process.env.PATH}`,
       SERVICE_ROOT: folder,
       SERVICE_RUNTIME: 'runtime',
+      SERVICE_RESTART_MARK: join(folder, 'reboot-required'),
       FAKE_LOG: join(folder, 'log'),
       FAKE_PS: join(folder, 'ps'),
       FAKE_UPLOADS: join(folder, 'uploads')
@@ -307,6 +319,222 @@ describe('the watch and the backup of a server', () => {
         assert.equal(sh('./monitoring.sh', 'check').status, 0)
         assert.match(log(), /not working: backup /)
       }
+    })
+  })
+
+  describe('the server’s own alarms', () => {
+    const DAY = 86400_000
+    const texts = () =>
+      log()
+        .split('\n')
+        .filter((line) => line.startsWith('curl ') && line.includes('text='))
+        .map((line) => line.slice(line.indexOf('text=') + 5))
+    const check = () => {
+      const result = sh('./monitoring.sh', 'check')
+      assert.equal(result.status, 0, result.stderr)
+    }
+    const sixHoursAgo = (name) =>
+      writeFileSync(state(`notice-${name}-sent`), `${Math.floor(Date.now() / 1000) - 22000}\n`)
+    // As openssl writes a date: "Dec  1 00:00:00 2026 GMT"
+    const opensslDate = (time) => {
+      const [, day, month, year, clock] = new Date(time).toUTCString().match(/, (\d+) (\w+) (\d+) (\S+)/)
+      return `${month} ${day.replace(/^0/, ' ')} ${clock} ${year} GMT`
+    }
+    const certificate = (daysLeft, lifetime = 90) => {
+      env.FAKE_NOT_BEFORE = opensslDate(Date.now() + (daysLeft - lifetime) * DAY)
+      env.FAKE_NOT_AFTER = opensslDate(Date.now() + daysLeft * DAY)
+    }
+    const registeredFor = (days) =>
+      spawnSync('sh', [path('./monitoring.sh'), 'configure'], {
+        env,
+        input: `DOMAIN_EXPIRES=${new Date(Date.now() + days * DAY).toISOString().slice(0, 10)}\n`,
+        encoding: 'utf8'
+      })
+
+    beforeEach(() => {
+      configure()
+      writeFileSync(state('backup-last'), `${Math.floor(Date.now() / 1000)}\n`)
+    })
+
+    it('tells a disk over 80% full once in yellow, over 95% in red and again after six hours, and once its end', () => {
+      env.FAKE_DISK = '80'
+      check()
+      assert.deepEqual(texts(), [])
+
+      env.FAKE_DISK = '81'
+      check()
+      check()
+      assert.equal(texts().length, 1)
+      assert.match(texts()[0], /^🟡 💽 ALARM .*: the disk is 81% full$/)
+
+      env.FAKE_DISK = '96'
+      check()
+      check()
+      assert.equal(texts().length, 2)
+      assert.match(texts()[1], /^🔴 💽 ALARM .*: the disk is 96% full$/)
+
+      sixHoursAgo('disk')
+      check()
+      assert.match(texts()[2], /^🔴 💽 STILL .*: the disk is 96% full$/)
+
+      env.FAKE_DISK = '40'
+      check()
+      check()
+      assert.equal(texts().length, 4)
+      assert.match(texts()[3], /^🟢 💽 OK .*: the disk is 40% full, no longer over 80%$/)
+      assert.doesNotMatch(log(), /not working/)
+    })
+
+    it('does not repeat a yellow one after six hours', () => {
+      env.FAKE_DISK = '85'
+      check()
+      sixHoursAgo('disk')
+      check()
+
+      assert.equal(texts().length, 1)
+    })
+
+    it('leaves the services’ state alone, and comes also while the service is stopped', () => {
+      writeFileSync(state('stopped'), '')
+      setProcesses([])
+      env.FAKE_DISK = '90'
+
+      check()
+
+      assert.equal(texts().length, 1)
+      assert.match(texts()[0], /💽/)
+      assert.equal(existsSync(state('alarm-state')), false)
+    })
+
+    for (const [what, daysLeft, lifetime, expected] of [
+      ['a certificate with a month left', 30, 90, undefined],
+      ['one that should have been renewed days ago', 20, 90, '🟡'],
+      ['one with three days left', 2.9, 90, '🔴'],
+      ['one that has ended', -1, 90, '🔴'],
+      ['a short one with half its life left', 3, 6, undefined],
+      ['a short one under a quarter of its life', 1.2, 6, '🟡'],
+      ['a short one at its last hours', 0.5, 6, '🔴']
+    ]) {
+      it(`judges ${what} by the share of its life`, () => {
+        certificate(daysLeft, lifetime)
+
+        check()
+
+        if (!expected) return assert.deepEqual(texts(), [])
+        assert.equal(texts().length, 1)
+        assert.match(
+          texts()[0],
+          new RegExp(`^${expected} 🌐 ALARM .*certificate of example\\.com was not renewed`, 'u')
+        )
+      })
+    }
+
+    it('says how much is left, and tells once when the certificate is renewed', () => {
+      certificate(20.5)
+      check()
+      assert.match(texts()[0], /days left: 20$/)
+
+      certificate(89)
+      check()
+      check()
+
+      assert.equal(texts().length, 2)
+      assert.match(texts()[1], /^🟢 🌐 OK .*certificate of example\.com is renewed$/)
+    })
+
+    it('keeps what it told while the certificate cannot be read, and asks none of a server that stands by', () => {
+      certificate(20)
+      check()
+      delete env.FAKE_NOT_AFTER
+
+      check()
+
+      assert.equal(texts().length, 1)
+
+      writeFileSync(join(folder, 'releases/r1/stack.env'), "SITE_DOMAIN='example.com'\nCADDYFILE='Caddyfile'\n")
+      rmSync(env.FAKE_LOG)
+      certificate(1)
+      check()
+      assert.doesNotMatch(log(), /openssl/)
+    })
+
+    it('tells the domain 30 days before its date and in red 7 days before, and its renewal once', () => {
+      // No setting, nothing told
+      check()
+      assert.equal(registeredFor(40).status, 0)
+      check()
+      assert.deepEqual(texts(), [])
+
+      registeredFor(20)
+      check()
+      check()
+      assert.equal(texts().length, 1)
+      assert.match(texts()[0], /^🟡 🌐 ALARM .*domain is registered until \d{4}-\d{2}-\d{2}: renew it/)
+
+      registeredFor(6)
+      check()
+      assert.match(texts()[1], /^🔴 🌐 ALARM /)
+
+      registeredFor(365)
+      check()
+      check()
+      assert.equal(texts().length, 3)
+      assert.match(texts()[2], /^🟢 🌐 OK .*domain is registered until /)
+    })
+
+    it('counts the days of a date exactly', () => {
+      // The date is taken at its start in UTC, so 32 days ahead is more than 30 days and 30 days ahead is not
+      registeredFor(32)
+      check()
+      assert.deepEqual(texts(), [])
+      registeredFor(30)
+      check()
+      assert.equal(texts().length, 1)
+    })
+
+    it('refuses a day of the domain that is not written YYYY-MM-DD, and names the line', () => {
+      for (const day of ['1.5.2027', '2027-13-01', '2027-05', 'tomorrow']) {
+        const result = spawnSync('sh', [path('./monitoring.sh'), 'configure'], {
+          env,
+          input: `DOMAIN_EXPIRES=${day}\n`,
+          encoding: 'utf8'
+        })
+
+        assert.equal(result.status, 1, day)
+        assert.match(result.stderr, /line numbers: 1/)
+        assert.doesNotMatch(readFileSync(state('monitoring.env'), 'utf8'), /DOMAIN_EXPIRES/)
+      }
+    })
+
+    it('tells once that the updates wait for a restart, and once that they no longer do', () => {
+      writeFileSync(env.SERVICE_RESTART_MARK, '')
+      check()
+      check()
+      rmSync(env.SERVICE_RESTART_MARK)
+      check()
+
+      assert.equal(texts().length, 2)
+      assert.match(texts()[0], /^🟡 🔄 ALARM .*wait for a restart/)
+      assert.match(texts()[1], /^🟢 🔄 OK .*no update waits for a restart$/)
+    })
+
+    it('tries an alarm that did not go at the next look, and the others all the same', () => {
+      env.FAKE_DISK = '90'
+      writeFileSync(env.SERVICE_RESTART_MARK, '')
+      env.FAKE_ALARM_FAIL = '1'
+
+      const failed = sh('./monitoring.sh', 'check')
+
+      assert.equal(failed.status, 1)
+      assert.equal(texts().length, 2)
+      assert.doesNotMatch(failed.stderr, /secret-token/)
+      assert.equal(existsSync(state('notice-disk')), false)
+
+      delete env.FAKE_ALARM_FAIL
+      check()
+      check()
+
+      assert.equal(texts().length, 4)
     })
   })
 

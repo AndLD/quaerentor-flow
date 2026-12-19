@@ -1,13 +1,19 @@
 #!/bin/sh
 # The watch of a server of the service (docs/operations/service-deployment.md, section 7). A timer of the user runs `check` every minute.
 #   monitoring.sh configure       NAME=value lines on standard input go to $SERVICE_ROOT/state/monitoring.env (mode 600): the alarm's bot and
-#                                 chat, and the backup's bucket and keys; read by name and never run
+#                                 chat, the backup's bucket and keys, and DOMAIN_EXPIRES=YYYY-MM-DD, the day the domain is registered to,
+#                                 which the owner writes at each renewal; read by name and never run
 #   monitoring.sh alarm <text>    sends the text to the alarm chat in Telegram (the admins' private chat, record 0002)
 #   monitoring.sh check           tells the alarm chat once when a service of the current release is not running and healthy, when the website
-#                                 does not answer, or when the last backup is older than 36 hours; and once more when it works again
+#                                 does not answer, or when the last backup is older than 36 hours; and once more when it works again. It also
+#                                 tells what the server itself knows: a disk over 80% full (over 95%: red), a certificate of the website
+#                                 that was not renewed (three days left: red), a domain that ends in 30 days (7: red), and updates of
+#                                 Ubuntu that wait for a restart
 # Each message of `check` starts with the circle of its severity, so that it is read from the notification alone: red while a service or the
-# website is down, yellow when only the backup is late, green when all works again. The text of `alarm` is sent as it is given.
-# `service.sh stop` leaves a mark that silences `check` until `service.sh up`, and a deployment that is running is not judged.
+# website is down, yellow when only the backup is late, green when all works again. The server's own alarms add an emoji of their subject and
+# are kept apart from the services. The text of `alarm` is sent as it is given.
+# `service.sh stop` leaves a mark that silences the watch of the services until `service.sh up`, and a deployment that is running is not
+# judged; the server's own alarms still come.
 set -eu
 root="${SERVICE_ROOT:-/opt/quaerentor}"
 state="$root/state"
@@ -38,8 +44,12 @@ configure() {
   incoming="$(mktemp)"
   trap 'rm -f "$incoming"' EXIT
   cat >"$incoming"
-  names='ALARM_TELEGRAM_TOKEN|ALARM_TELEGRAM_CHAT|BACKUP_ENDPOINT|BACKUP_REGION|BACKUP_BUCKET|BACKUP_ACCESS_KEY_ID|BACKUP_SECRET_ACCESS_KEY|BACKUP_AGE_RECIPIENT'
-  bad="$(grep -nvE "^($names)=[^' \"]+$" "$incoming" | cut -d: -f1 | tr '\n' ' ' || true)"
+  names='ALARM_TELEGRAM_TOKEN|ALARM_TELEGRAM_CHAT|BACKUP_ENDPOINT|BACKUP_REGION|BACKUP_BUCKET|BACKUP_ACCESS_KEY_ID|BACKUP_SECRET_ACCESS_KEY|BACKUP_AGE_RECIPIENT|DOMAIN_EXPIRES'
+  # A date that is mistyped would silently tell nothing, so it is refused like an unknown name
+  bad="$({
+    grep -nvE "^($names)=[^' \"]+$" "$incoming" || true
+    grep -nE '^DOMAIN_EXPIRES=' "$incoming" | grep -vE '=[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$' || true
+  } | cut -d: -f1 | sort -un | tr '\n' ' ')"
   [ -s "$incoming" ] && [ -z "$bad" ] || fail "empty, or lines that are not NAME=value of a known name (line numbers: ${bad:-none})"
   mkdir -p "$state"
   given="$(sed 's/=.*//' "$incoming" | paste -sd'|' -)"
@@ -73,16 +83,19 @@ failing() {
       *) printf '%s ' "$service" ;;
     esac
   done
-  # The website is asked for only where the proxy answers for the real domain
-  site="$(sed -n "s/^SITE_DOMAIN='\(.*\)'$/\1/p" "$release/stack.env")"
-  case " $wanted " in
-    *" caddy "*)
-      if [ -n "$site" ] && grep -q "^CADDYFILE='Caddyfile.server'$" "$release/stack.env" &&
-        ! curl --silent --fail --max-time 15 --output /dev/null "https://$site/api/ready"; then
-        printf 'website '
-      fi
-      ;;
-  esac
+  site="$(served_site)"
+  if [ -n "$site" ] && ! curl --silent --fail --max-time 15 --output /dev/null "https://$site/api/ready"; then
+    printf 'website '
+  fi
+}
+
+# The website's domain where the proxy of the current release answers for it with its own certificate (not on standby, not with the
+# trial's certificates); empty otherwise
+served_site() {
+  served="$root/releases/$(cat "$state/current" 2>/dev/null || true)"
+  grep -qw caddy "$served/services" 2>/dev/null || return 0
+  grep -q "^CADDYFILE='Caddyfile.server'$" "$served/stack.env" 2>/dev/null || return 0
+  sed -n "s/^SITE_DOMAIN='\(.*\)'$/\1/p" "$served/stack.env"
 }
 
 # A number kept in a file of the state; a missing, empty or other content is $2
@@ -99,11 +112,115 @@ severity() {
   if [ "$1" = 'backup ' ]; then echo '🟡'; else echo '🔴'; fi
 }
 
-check() {
-  [ ! -e "$state/stopped" ] || exit 0
-  if command -v flock >/dev/null 2>&1 && [ -e "$state/lock" ] && ! flock -n "$state/lock" true; then exit 0; fi
+# The server's own alarms: each is kept in state files of its own, apart from the services' (alarm-state), so that a full disk is never
+# told as "not working". It is told when it begins, a red one again after six hours, and once in green when it ends. What cannot be read is
+# left as it was. An alarm that cannot be sent is tried again at the next look and stops no other.
+#   notice <name> <level: red, yellow or empty> <emoji of the subject> <what is wrong> <what is well again>
+notice() {
+  told="$(cat "$state/notice-$1" 2>/dev/null || true)"
+  circle='🟡'
+  [ "$2" != red ] || circle='🔴'
+  message=''
+  if [ "$2" != "$told" ]; then
+    if [ -n "$2" ]; then message="$circle $3 ALARM $(hostname): $4"; else message="🟢 $3 OK $(hostname): $5"; fi
+  elif [ "$2" = red ] && [ $((now - $(number "notice-$1-sent" 0))) -ge 21600 ]; then
+    message="🔴 $3 STILL $(hostname): $4"
+  fi
+  [ -n "$message" ] || return 0
+  (alarm "$message") || {
+    unsent=1
+    return 0
+  }
+  printf '%s' "$2" >"$state/notice-$1"
+  echo "$now" >"$state/notice-$1-sent"
+}
+
+disk() {
+  used="$(df -P / 2>/dev/null | awk 'NR == 2 { sub("%", "", $5); print $5 }')"
+  case "$used" in '' | *[!0-9]*) return 0 ;; esac
+  level=''
+  [ "$used" -le 80 ] || level=yellow
+  [ "$used" -le 95 ] || level=red
+  notice disk "$level" '💽' "the disk is ${used}% full" "the disk is ${used}% full, no longer over 80%"
+}
+
+# Seconds since 1970 of a date of openssl ("Dec  1 00:00:00 2026 GMT") or of a day (YYYY-MM-DD, at its start in UTC); nothing for other
+# text. In awk, since `date -d` is not on every system
+epoch() {
+  awk -v text="$1" 'BEGIN {
+    if (text ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) {
+      split(text, part, "-"); year = part[1]; month = part[2] + 0; day = part[3]; second = 0
+    } else {
+      if (split(text, part, /[ :]+/) < 6) exit
+      month = (index("JanFebMarAprMayJunJulAugSepOctNovDec", part[1]) + 2) / 3
+      if (month != int(month) || month < 1) exit
+      day = part[2]; second = part[3] * 3600 + part[4] * 60 + part[5]; year = part[6]
+    }
+    if (month <= 2) { year -= 1; month += 12 }
+    days = 365 * year + int(year / 4) - int(year / 100) + int(year / 400) + int((153 * (month - 3) + 2) / 5) + day - 1 - 719468
+    printf "%.0f", days * 86400 + second
+  }'
+}
+
+# Twenty seconds at most, where `timeout` is installed
+limited() {
+  if command -v timeout >/dev/null 2>&1; then timeout 20 "$@"; else "$@"; fi
+}
+
+# The certificate that the website serves, judged by the share of its life that is left, since Let's Encrypt shortens its certificates:
+# Caddy renews it with a third left, so under a quarter it should have been renewed days ago; red with three days left, or an eighth of the
+# life when that is shorter
+certificate() {
+  site="$(served_site)"
+  [ -n "$site" ] || return 0
+  dates="$(limited openssl s_client -connect "$site:443" -servername "$site" </dev/null 2>/dev/null |
+    openssl x509 -noout -startdate -enddate 2>/dev/null || true)"
+  begins="$(epoch "$(printf '%s\n' "$dates" | sed -n 's/^notBefore=//p')")"
+  ends="$(epoch "$(printf '%s\n' "$dates" | sed -n 's/^notAfter=//p')")"
+  [ -n "$begins" ] && [ -n "$ends" ] && [ "$ends" -gt "$begins" ] || return 0
+  life=$((ends - begins))
+  left=$((ends - now))
+  red_from=$((life / 8))
+  [ "$red_from" -le 259200 ] || red_from=259200
+  level=''
+  [ $((left * 4)) -ge "$life" ] || level=yellow
+  [ "$left" -gt "$red_from" ] || level=red
+  if [ "$left" -le 0 ]; then
+    rest='it has ended'
+  elif [ "$left" -lt 86400 ]; then
+    rest='less than a day is left'
+  else
+    rest="days left: $((left / 86400))"
+  fi
+  notice certificate "$level" '🌐' "the certificate of $site was not renewed, $rest" "the certificate of $site is renewed"
+}
+
+# The day the domain is registered to is a setting, since no public record of it was found for the name; without it nothing is told
+domain() {
+  registered="$(setting DOMAIN_EXPIRES)"
+  [ -n "$registered" ] || return 0
+  ends="$(epoch "$registered")"
+  [ -n "$ends" ] || return 0
+  level=''
+  [ $((ends - now)) -gt 2592000 ] || level=yellow
+  [ $((ends - now)) -gt 604800 ] || level=red
+  notice domain "$level" '🌐' \
+    "the domain is registered until $registered: renew it, then set the new day (DOMAIN_EXPIRES, monitoring.sh configure)" \
+    "the domain is registered until $registered"
+}
+
+# Ubuntu's updates leave this file when they need a restart
+restart() {
+  level=''
+  [ ! -e "${SERVICE_RESTART_MARK:-/var/run/reboot-required}" ] || level=yellow
+  notice restart "$level" '🔄' "Ubuntu's updates wait for a restart of the server" 'no update waits for a restart'
+}
+
+# Tells the chat when what is not working in the current release changes, and again after six hours
+services() {
+  [ ! -e "$state/stopped" ] || return 0
+  if command -v flock >/dev/null 2>&1 && [ -e "$state/lock" ] && ! flock -n "$state/lock" true; then return 0; fi
   down="$(failing)"
-  now="$(date -u +%s)"
   # A backup that is set up is late after 36 hours; the first look starts the count
   if [ -n "$(setting BACKUP_BUCKET)" ]; then
     [ -f "$state/backup-last" ] || echo "$now" >"$state/backup-last"
@@ -123,6 +240,17 @@ check() {
     alarm "$(severity "$down") STILL NOT WORKING $(hostname): $down"
     echo "$now" >"$state/alarm-sent"
   fi
+}
+
+check() {
+  now="$(date -u +%s)"
+  unsent=''
+  disk
+  certificate
+  domain
+  restart
+  services
+  [ -z "$unsent" ]
 }
 
 command="${1:-}"
