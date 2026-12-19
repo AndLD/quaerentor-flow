@@ -82,4 +82,20 @@ describe('the migrations', () => {
     await test.drop()
     rmSync(copy, { recursive: true, force: true })
   })
+
+  it('keeps the view news_items over items, through which the release before writes and deletes (I-84)', async () => {
+    const test = await createTestDatabase('items_view')
+    await migrateDatabase(test.url)
+    const database = createDatabase(test.url)
+
+    await database.$executeRaw`insert into news_items (id, bot_id, run_id, title, link, normalized_link, source, summary, published_at,
+      found_by, topic_id, importance, created_at) values (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 't', 'l', 'l', 's', 'x',
+      now(), array['a'], 'x', 1, now())`
+    expect(await database.item.count()).toBe(1)
+    await database.$executeRaw`delete from news_items`
+    expect(await database.item.count()).toBe(0)
+
+    await database.$disconnect()
+    await test.drop()
+  })
 })
