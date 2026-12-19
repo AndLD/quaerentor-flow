@@ -56,7 +56,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 7b | tasks | `13.10`, `13.11`, `13.12`, `21.15` | 7 | — | 14 | 3.5% | Sonnet 5.5 at high effort | ⬜ |
 | 7c | tasks | `14.6`, `14.10`, `14.11` | 7b | — | 13 | 3.3% | Sonnet 5.5 at high effort | ⬜ |
 | 8 | cut | `0.2.5` | 7c | D3: a final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 9 | tasks | `I-92`, `I-94`, `I-93`, `I-91` | 8 | the owner's reading of the list of outlets (I-94) and of the translation, and the plan of Terraform for the emails (I-91) | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
+| 9 | tasks | `I-92`, `I-94`, `I-91` | 8 | the owner's reading of the list of outlets (I-94) and of the translation, and the plan of Terraform for the emails (I-91) | 10 | 2.5% | Sonnet 5.5 at high effort | ⬜ |
 | 10 | cut | `0.2.6` | 9 | D3: a final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.

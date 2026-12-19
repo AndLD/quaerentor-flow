@@ -1262,3 +1262,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the owner asked to move them to the end of flow 6, maybe to a release of their own. The pages of the first result, the landing page and the legal texts are written before, so they are translated once
 - **Options:** between `0.2.3` and `0.2.4`, with Russian for the first groups of the waiting list; or after `0.2.5`. Picked the second, as the owner asked: earlier, every page of `0.2.4` and `0.2.5` would be written in three languages
 - **Choice:** I-91 (5 SP now, for the pages that come till then), I-92, I-93 and I-94 are step 9 of flow 6, cut as `0.2.6`. Step 14h is the cut of `0.2.0-dev.7` again · **Decided by:** owner (the move), orchestrator (the place)
+
+### 2026-12-19 02:12 — decision D2: the caution on a template's language (I-93) comes back to `0.2.0-dev.7`
+- **Why:** it does not need Russian: a template in the wrong one of two languages is as likely today · **Choice:** step 14f, which works on the languages and the texts already, has 10 SP; step 9 of flow 6 has 10 SP without it · **Decided by:** owner
