@@ -78,5 +78,6 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-86](./I-86.md) | The language model is told that every bot writes a Ukrainian news digest, whatever the bot's subject and language | Unclassified | 5 | — |
 | [I-88](./I-88.md) | The messages of the alarm chat look alike, whether the service is down or works again | Unclassified | 1 | — |
 | [I-89](./I-89.md) | Every text of the website can be selected, the names of buttons and menus too | Unclassified | 2 | — |
+| [I-90](./I-90.md) | The alarm chat is not told of a deployment, a disk that fills up, a certificate or domain that runs out, or a server that wants a restart | Unclassified | 3 | — |
 | [I-93](./I-93.md) | Nothing tells a user that the texts of the post's template must be in the language of the bot | Unclassified | 1 | — |
 <!-- issue-queue:end -->
