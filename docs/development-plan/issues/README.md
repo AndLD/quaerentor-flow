@@ -42,7 +42,7 @@ the `Reported:` line of the issue that holds it.
 | [I-88](./I-88.md) | The messages of the alarm chat look alike, whether the service is down or works again | Unclassified | C1 | 1 | ⬜ | — |
 | [I-89](./I-89.md) | Every text of the website can be selected, the names of buttons and menus too | Unclassified | C2 | 2 | ⬜ | — |
 | [I-90](./I-90.md) | The alarm chat is not told of a deployment, a disk that fills up, a certificate or domain that runs out, or a server that wants a restart | Unclassified | C2 | 3 | ⬜ | — |
-| [I-91](./I-91.md) | The website, its emails and its sign-in are in Ukrainian and English only, while some of the invited testers rely on Russian | Unclassified | C2 | 3 | ⬜ | — |
+| [I-91](./I-91.md) | The website, its emails and its sign-in are in Ukrainian and English only, while some of the invited testers rely on Russian | Unclassified | C2 | 5 | ⬜ | — |
 | [I-92](./I-92.md) | A bot cannot write its posts in Russian | Unclassified | C2 | 3 | ⬜ | — |
 | [I-93](./I-93.md) | Nothing tells a user that the texts of the post's template must be in the language of the bot | Unclassified | C1 | 1 | ⬜ | — |
 | [I-94](./I-94.md) | A bot in Russian finds media of Russia among the others, and its user has no simple way to leave them out | Unclassified | C2 | 2 | ⬜ | — |
