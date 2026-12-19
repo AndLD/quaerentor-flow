@@ -5,9 +5,9 @@
 **Status:** 🟡 In progress · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 The service goes to production by record 0006, and the owner's channel moves from `packages/bot` to the service without a gap or a doubled post.
-Each creation in a cloud console waits for the owner's confirmation, as in phase 7. Releases: `0.2.0`, `0.2.1` (16.5), `0.2.2` (16.7), `0.2.6` (16.9) ([releases](../../releases.md)).
+Each creation in a cloud console waits for the owner's confirmation, as in phase 7. Releases: `0.2.0`, `0.2.1` (16.5), `0.2.2` (16.7); 16.9 comes after `0.2.6` ([releases](../../releases.md)).
 
-**Execution order:** 16.1, 16.2, 16.3, 16.4, 16.8, 16.6, 16.5, 16.7, 16.9: the core is hosted, on its own address, and accepted in part (`0.2.0`), then production moves (`0.2.1`), then the email sender comes with the emails of the notifications (`0.2.2`), and the whole service is accepted at the end (`0.2.6`).
+**Execution order:** 16.1, 16.2, 16.3, 16.4, 16.8, 16.6, 16.5, 16.7, 16.9: the core is hosted, on its own address, and accepted in part (`0.2.0`), then production moves (`0.2.1`), then the email sender comes with the emails of the notifications (`0.2.2`), and the whole service is accepted at the end, after `0.2.6`.
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
