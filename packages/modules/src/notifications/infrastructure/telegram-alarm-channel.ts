@@ -35,6 +35,8 @@ export function createAlarmChannel(settings: AlarmChatSettings, log: Logger): Al
       }).catch(() => {
         throw new PassingFailure('Telegram could not be reached')
       })
+      // Nothing of the answer is read, and its connection is freed
+      await answer.body?.cancel()
       if (answer.ok) return
       const reason = `Telegram refused the alarm with ${String(answer.status)}`
       if (answer.status === 429 || answer.status >= 500) throw new PassingFailure(reason)

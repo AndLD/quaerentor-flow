@@ -47,9 +47,10 @@ export class Notifications implements Notifier {
     return this.within(
       this.attempt(notice, async () => {
         const at = this.clock.now()
-        if (await this.repository.beginAlarm(name, at)) {
-          await this.toAdmins({ ...notice, key: `${name}:${at.toISOString()}` })
-        }
+        if (!(await this.repository.beginAlarm(name, at))) return
+        // Admins who could not be told are told at the next look: the alarm is not recorded as going on
+        if (!(await this.toAdmins({ ...notice, key: `${name}:${at.toISOString()}` })))
+          await this.repository.endAlarm(name)
       })
     )
   }
@@ -57,8 +58,16 @@ export class Notifications implements Notifier {
   end(name: string, notice: Notice): Promise<void> {
     return this.within(
       this.attempt(notice, async () => {
+        if (!(await this.repository.endAlarm(name))) return
         const text = endedAlarmOf(notice)
-        if ((await this.repository.endAlarm(name)) && text !== undefined) await this.post(this.newId(), text)
+        if (text === undefined) return
+        try {
+          await this.post(this.newId(), text)
+        } catch (error) {
+          // Not said yet: it stays recorded, so that the next look says it
+          await this.repository.beginAlarm(name, this.clock.now())
+          throw error
+        }
       })
     )
   }
@@ -86,19 +95,20 @@ export class Notifications implements Notifier {
   }
 
   // The list and the chat are tried apart: a failure of one keeps nothing from the other
-  private async toAdmins(notice: Notice): Promise<void> {
+  private async toAdmins(notice: Notice): Promise<boolean> {
     const text = alarmOf(notice)
     const id = notice.key ?? this.newId()
-    await Promise.all([
+    const done = await Promise.all([
       this.attempt(notice, async () => this.store(await this.adminsOf(permissionFor(notice.kind)), notice)),
       this.attempt(notice, async () => {
         if (text !== undefined) await this.post(id, text)
       })
     ])
+    return done.every(Boolean)
   }
 
   // What raised the event waits for it up to `waitMs`, and it goes on after that
-  private within(work: Promise<void>): Promise<void> {
+  private within(work: Promise<unknown>): Promise<void> {
     return new Promise((resolve) => {
       const timer = setTimeout(resolve, this.waitMs)
       void work.then(() => {
@@ -109,11 +119,13 @@ export class Notifications implements Notifier {
   }
 
   // A notification that cannot be kept or posted is logged: the work that raised the event is done already, and must not fail for it
-  private async attempt({ kind }: Notice, work: () => Promise<void>): Promise<void> {
+  private async attempt({ kind }: Notice, work: () => Promise<void>): Promise<boolean> {
     try {
       await work()
+      return true
     } catch (error) {
       this.log.error({ error, kind }, 'a notification was not kept')
+      return false
     }
   }
 

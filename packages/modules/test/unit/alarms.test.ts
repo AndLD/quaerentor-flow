@@ -131,6 +131,37 @@ describe('the alarm chat', () => {
     await expect(unreachable.send('x')).rejects.toBeInstanceOf(PassingFailure)
   })
 
+  it('tells again at the next look what could not be queued, the alarm and its end', async () => {
+    const posted: string[] = []
+    let broken = true
+    const notifications = new Notifications(
+      new MemoryNotifications(),
+      () => Promise.resolve([]),
+      (_id, text) => {
+        if (broken) return Promise.reject(new Error('the queue is away'))
+        posted.push(text)
+        return Promise.resolve()
+      },
+      { now: () => new Date() },
+      () => 'id',
+      { ...log, error: jest.fn() }
+    )
+    const down = { kind: NOTIFICATION_KIND.RunnerDown, params: { group: 'web' } }
+
+    await notifications.raise('runner-down:web', down)
+    broken = false
+    await notifications.raise('runner-down:web', down)
+    broken = true
+    await notifications.end('runner-down:web', down)
+    broken = false
+    await notifications.end('runner-down:web', down)
+
+    expect(posted).toEqual([
+      '🔴 ⚙️ The runner group web has no runner.',
+      '🟢 ⚙️ The runner group web has a runner again.'
+    ])
+  })
+
   it('links to the admin area where the site is known, and sends nothing without a chat', async () => {
     await channelOf({ siteUrl: 'https://example.org/' }).send('x')
     await channelOf({ token: '' }).send('y')
