@@ -18,10 +18,20 @@ import { PublishingRunnerModule } from '@quaerentor/modules/publishing'
 import { RunsRunnerModule } from '@quaerentor/modules/runs'
 import { SearchModule } from '@quaerentor/modules/search'
 import { WritingModule } from '@quaerentor/modules/writing'
+import { NotificationsRunnerModule } from '@quaerentor/modules/notifications'
 import type { RunnerServices } from './services.js'
 
 /** The runner's composition: the modules whose queue consumers are the stages of a run (record 0002). */
-@Module({ imports: [RunsRunnerModule, SearchModule, WritingModule, PublishingRunnerModule, LibraryRunnerModule] })
+@Module({
+  imports: [
+    NotificationsRunnerModule,
+    RunsRunnerModule,
+    SearchModule,
+    WritingModule,
+    PublishingRunnerModule,
+    LibraryRunnerModule
+  ]
+})
 export class AppModule {
   /** The services of the process, given to every module. */
   static register(services: RunnerServices): DynamicModule {

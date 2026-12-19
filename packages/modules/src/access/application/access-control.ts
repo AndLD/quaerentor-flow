@@ -104,6 +104,13 @@ export class AccessControl {
     return this.roles.admins()
   }
 
+  /** The ids of the admins whose roles give a permission: who an event that needs it is told to. */
+  async holdersOf(permission: Permission): Promise<readonly string[]> {
+    const [admins, roles] = await Promise.all([this.roles.admins(), this.roles.list()])
+    const giving = new Set(roles.filter((role) => role.permissions.includes(permission)).map((role) => role.id))
+    return admins.filter((admin) => admin.roles.some((role) => giving.has(role.id))).map((admin) => admin.id)
+  }
+
   /** The one user of an email, or none when no one or several have it. */
   async findAdmin(email: string): Promise<Admin | null> {
     const found = await this.roles.usersOf(email)

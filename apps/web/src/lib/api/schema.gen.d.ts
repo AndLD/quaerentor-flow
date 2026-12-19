@@ -621,6 +621,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/notifications/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The signed-in user's notifications, the newest first, a page at a time, with how many are unread */
+        post: operations["searchNotifications"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/{notificationId}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marks one of the user's notifications read; 404 for one that is not theirs */
+        post: operations["readNotification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marks all the user's notifications read */
+        post: operations["readAllNotifications"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/bots/{botId}/runs": {
         parameters: {
             query?: never;
@@ -6424,6 +6475,154 @@ export interface operations {
                             /** Format: date-time */
                             updatedAt: string;
                         }[];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "permission_missing" | "permission_not_held" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    searchNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    after?: {
+                        /** Format: date-time */
+                        at: string;
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "post.published" | "run.failed" | "post.rejected" | "post.not_delivered" | "bot.paused" | "runs.used_up" | "bot.token_lost" | "api_key.failing" | "source.stopped" | "source.approved" | "source.rejected" | "account.limits_changed" | "account.blocked" | "account.unblocked" | "account.deletion_scheduled" | "account.deletion_reminder" | "account.export_ready" | "account.terms_changed" | "account.problem_replied" | "security.new_device" | "security.password_changed" | "security.email_changed" | "security.mfa_enabled" | "security.mfa_disabled" | "security.google_linked" | "security.google_unlinked" | "security.signed_out_everywhere" | "shared.invitation" | "shared.invitation_answered" | "shared.access_changed" | "service.maintenance_announced" | "service.maintenance_started" | "service.maintenance_ended" | "service.maintenance_cancelled" | "admin.user_joined" | "admin.waitlist_joined" | "admin.user_cap_reached" | "admin.runs_failing" | "admin.source_failing" | "admin.jobs_piling_up" | "admin.incident" | "admin.free_tier_near_limit" | "admin.resource_near_limit" | "admin.data_request_blocked" | "admin.failed_sign_ins" | "admin.roles_changed" | "admin.email_bounces" | "admin.backup_failed" | "admin.domain_ending" | "admin.deployed" | "admin.deployment_failed" | "admin.server_wants_restart" | "admin.runner_down" | "admin.service_down";
+                            params: {
+                                [key: string]: string | number;
+                            };
+                            /** Format: date-time */
+                            at: string;
+                            readAt: string | null;
+                        }[];
+                        unread: number;
+                        next: {
+                            /** Format: date-time */
+                            at: string;
+                            /** Format: uuid */
+                            id: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "permission_missing" | "permission_not_held" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    readNotification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        unread: number;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_paused" | "request_refused" | "permission_missing" | "permission_not_held" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    readAllNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        unread: number;
                     };
                 };
             };

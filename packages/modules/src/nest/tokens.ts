@@ -45,3 +45,6 @@ export const TAVILY_API_URL = Symbol('TavilyApiUrl')
 
 /** The settings of the language model (`GeminiSettings` of the writing module): its address and the names of its models. */
 export const GEMINI_SETTINGS = Symbol('GeminiSettings')
+
+/** The process's `Notifier` (packages/kernel), given by the notifications module. */
+export const NOTIFIER = Symbol('Notifier')

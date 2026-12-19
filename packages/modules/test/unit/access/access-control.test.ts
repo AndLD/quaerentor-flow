@@ -186,6 +186,17 @@ describe('the access control', () => {
     expect(control.catalog()).toEqual(PERMISSIONS)
   })
 
+  it('names the holders of a permission', async () => {
+    const { access: control } = setUp()
+    await control.firstSuperAdmin('owner@example.com')
+
+    const made = await control.createRole('owner', { name: 'viewer', permissions: [PERMISSION.PostsView] })
+    if (made.ok) await control.grant('owner', 'ann', made.value.id)
+
+    expect(await control.holdersOf(PERMISSION.PostsView)).toEqual(['owner', 'ann'])
+    expect(await control.holdersOf(PERMISSION.RolesManage)).toEqual(['owner'])
+  })
+
   it('finds the one user of an email, and no one when no one or several have it', async () => {
     const { roles, access: control } = setUp()
 
