@@ -1265,3 +1265,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-19 02:12 — decision D2: the caution on a template's language (I-93) comes back to `0.2.0-dev.7`
 - **Why:** it does not need Russian: a template in the wrong one of two languages is as likely today · **Choice:** step 14f, which works on the languages and the texts already, has 10 SP; step 9 of flow 6 has 10 SP without it · **Decided by:** owner
+
+### 2026-12-19 02:44 — step 14f started
+- **Executor:** session · **Worker:** local_9aa5f454-040f-4b05-b688-0fa649e5d0df · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 10 SP, 2.5%; cold start
+- **Usage before:** 5-hour 52% (resets 2026-12-19T01:30:00Z) · weekly 41% (resets 2026-12-20T21:00:00Z)
