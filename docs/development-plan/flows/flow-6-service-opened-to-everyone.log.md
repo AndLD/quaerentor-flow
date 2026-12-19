@@ -226,3 +226,19 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 22:29 — step 2b started
 - **Executor:** session · **Worker:** local_d5093790-3fde-4dd5-b550-4d52d7b7d08f · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 2 SP, 0.5%; cold start
 - **Scope:** all of 16.10 but the owner's commands; the gate said GO. Step 3 comes after it, whatever the gate says, as the owner asked
+
+### 2026-12-19 23:02 — decision D2: the copy of the bot (16.10) is resumed, run and paused by hand
+- **Note:** the report and its recommendations came in one message, so they were read before this pick
+- **Options:** the service refuses "Run now" of a paused bot, so resume, run and pause at once; or let a paused bot run by hand. Picked the first: the second changes what "paused" means for every user, for one test bot
+- **Kept too (D1):** the copy has ids of its own, so the real channel's deliveries never come to it, and 16.5 makes a second bot · **Decided by:** orchestrator
+
+### 2026-12-19 23:02 — stop: waits for the owner, step 2b alone
+- **Digest:** done: the script of the copy, its refusals, the rehearsal on made-up data and the guide (#440), reviewed by Opus; not tried: the real VM, server and Telegram. Left: the owner's three commands of [the guide, section 11](../../operations/deployment.md#11-copying-the-bot-of-011-into-the-service-with-a-test-channel), one run of the copy, and three days later a look that no post of the real channel is gone; then 16.10 is done
+- **Usage:** 5-hour 91% (resets 2026-12-19T22:20:00Z) · weekly 79% (resets 2026-12-20T21:00:00Z): 5-hour +21% and weekly +2% against 0.5%, the orchestrator's release work in it. Next: step 3, which does not need 2b
+
+### 2026-12-19 23:02 — running
+- **Orchestrator:** local_89ec2b01-fc0c-4d94-a229-e3e771b5f7f2 (Opus 5.5) · **Mode:** seamless · **Steps:** 3 to 12
+
+### 2026-12-19 23:02 — step 3 started
+- **Executor:** session · **Worker:** local_aadcb040-ad8a-4855-b336-2e1a800e1017 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 12 SP, 3%; cold start
+- **Usage before:** 5-hour 91% (resets 2026-12-19T22:20:00Z) · weekly 79% (resets 2026-12-20T21:00:00Z). Over the stop of 85%: started at the owner's word (22:20, "do not wait for reset"); the orchestrator resumes the worker after the reset if the limit stops it
