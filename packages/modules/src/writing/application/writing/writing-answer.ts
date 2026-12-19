@@ -1,20 +1,13 @@
 import { z } from 'zod'
 
 import {
-  type Highlight,
-  HIGHLIGHT_LIMIT,
-  HighlightKind,
+  type AnswerHighlights,
+  highlightsOf,
   isEmoji,
   type ItemWriting,
   type MarkedText,
   type PostWriting
 } from '../../domain/post-writing.js'
-
-/** The highlights of a text as the model answers them: its numbers and its dates, each as the text writes it. */
-interface AnswerHighlights {
-  readonly numbers: readonly string[]
-  readonly dates: readonly string[]
-}
 
 /** The model's writing for one item, by its reference. */
 export interface WritingAnswerItem extends AnswerHighlights {
@@ -104,21 +97,4 @@ function summaryOf(answer: WritingAnswer['summary']): MarkedText | undefined {
     return undefined
   }
   return { text, highlights: highlightsOf(text, answer) }
-}
-
-/** The highlights the text holds, a number and a date in turn so that both kinds show, at most `HIGHLIGHT_LIMIT`. */
-function highlightsOf(text: string, answer: AnswerHighlights): Highlight[] {
-  const found = (parts: readonly string[], kind: HighlightKind): Highlight[] =>
-    parts
-      .map((part) => ({ kind, text: part.trim() }))
-      .filter((highlight) => highlight.text !== '' && text.includes(highlight.text))
-  const numbers = found(answer.numbers, HighlightKind.Number)
-  const dates = found(answer.dates, HighlightKind.Date)
-  return Array.from({ length: Math.max(numbers.length, dates.length) }, (_none, index) => [
-    numbers[index],
-    dates[index]
-  ])
-    .flat()
-    .filter((highlight) => highlight !== undefined)
-    .slice(0, HIGHLIGHT_LIMIT)
 }

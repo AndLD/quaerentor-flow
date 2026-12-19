@@ -4,13 +4,16 @@ import { type Correction, correctionOf, refusalOf } from '../answer-corrections.
 
 /**
  * The model's check of one text: its problems (none when it is correct), when it has some the whole text corrected, and whether the text it
- * leaves (the corrected one, else the given one) is in the language of the bot.
+ * leaves (the corrected one, else the given one) is in the language of the bot. With a corrected text come the numbers and dates to
+ * highlight in it, as it writes them: the highlights of the text that the post shows (I-95).
  */
 export interface TextCheck {
   readonly ref: string
   readonly problems: readonly string[]
   readonly corrected: string | null
   readonly inLanguage: boolean
+  readonly numbers: readonly string[]
+  readonly dates: readonly string[]
 }
 
 export interface LanguageCheckAnswer {
@@ -42,7 +45,13 @@ export interface ReadLanguageCheck<Text> {
 }
 
 /** The check of a text that the answer does not check: it is not used as it is. */
-const NOT_CHECKED = { problems: ['the answer does not check it once'], corrected: null, inLanguage: false } as const
+const NOT_CHECKED = {
+  problems: ['the answer does not check it once'],
+  corrected: null,
+  inLanguage: false,
+  numbers: [],
+  dates: []
+} as const
 
 /**
  * The check of every text of the request, with the answer's mistakes corrected as `LanguageCorrection` says. A text that `isOptional` counts
@@ -95,7 +104,10 @@ export function languageCheckAnswerSchema<Text>(
           ref: z.string(),
           problems: z.array(z.string()),
           corrected: z.string().nullable(),
-          inLanguage: z.boolean()
+          inLanguage: z.boolean(),
+          // The model is asked for both; a missing one costs the highlights of that text alone
+          numbers: z.array(z.string()).default([]),
+          dates: z.array(z.string()).default([])
         })
       )
     })
