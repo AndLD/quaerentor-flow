@@ -41,3 +41,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Options:** brainstorm (the orchestrator asks the owner from `askAt` up); seamless (it decides every level and keeps a "review later" digest of its D2 to D4 decisions)
 - **Own analysis:** the owner's choice; the stops of the Steps table hold whatever the mode, and so do the hard limits of the procedure `run-flow`
 - **Choice:** seamless · **Decided by:** owner (2026-12-12)
+
+### 2026-12-19 03:04 — decision D2: shared bots are steps 4b to 4d, cut as `0.3.0-dev.3`
+- **Why:** the owner asked for a bot shared with another user, to see it or to edit it, in `0.3.0`
+- **Options:** inside the final `0.3.0` beside support and incidents (36 SP in one release), or a development version of its own. Picked its own, after the payments, whose plans hold how many people a bot is shared with, so that the owner tries it before the sign-up opens to everyone
+- **Choice:** phase 22 (18 SP): 22.1 and 22.2, the access and the keys, before 22.3, the first invitation; 22.4 and 22.5, the pages and the rest of the service · **Decided by:** owner (the feature, its release, and the rules of the proposal), orchestrator (the steps and the cut)

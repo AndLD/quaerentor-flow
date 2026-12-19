@@ -73,6 +73,8 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
 - During the 30 days the user can still sign in, and then has one page: the day the data is erased, the export, and the way to **keep the account**. Keeping
   it makes the account work again; its bots stay paused, and the user resumes them. During the 30 days an admin may erase the data at once or cancel the
   deletion.
+- The guests of a deleted account's bots lose their access at once, and have it again if the account is kept. A guest who deletes their account leaves the
+  bots [shared with them](./bots.md#sharing-a-bot), which stay with their owners.
 - What is erased: the account, its bots with their versions, tokens and keys, their runs, news items, posts and deliveries, the data requests' tests, and the
   library entries the user kept private. A source the user shared with everyone stays in the library, with no name beside it. The sign-in itself is deleted
   too, so the same email can sign up again as a new person.
@@ -85,6 +87,7 @@ The signed-in part of the website, where a user runs their bots. Every page work
 - **The bots:** the list; a new bot, a bot duplicated from another, and each bot's [configuration](./bots.md#the-configuration): its description and
   criteria, its sources from the [library](./source-library.md), its fixed items with the editor of their [data requests](./data-requests.md), its
   destinations and their templates (with a preview), its schedule and time zone, its retention period and its language.
+- **Shared with me:** the bots other users [share](./bots.md#sharing-a-bot) with this one, each with its owner and the access, and the invitations to answer.
 - **A bot's runs and posts:** each run with its breakdown, each post with its take-down and its resend, and a **preview** of a post that is not
   published (counted as a run). A preview writes what a run started now would write and sends nothing; its news is not taken, so the next run
   may still publish it.

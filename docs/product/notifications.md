@@ -17,6 +17,8 @@ Grouped as the settings group them:
   data export ready; the terms of use or the privacy policy changed; a reply or a new status of a problem the user reported.
 - **Security:** a sign-in from a new device; the password or the email changed; multi-factor sign-in turned on or off; Google linked or
   unlinked; signed out everywhere.
+- **Shared bots:** an invitation to a [shared bot](./bots.md#sharing-a-bot), and its answer; an access changed or ended. What goes wrong with a bot is
+  told to its owner; an editor may switch it on for a bot shared with them.
 - **Service:** a maintenance announced, started, ended or cancelled.
 
 ## For the admins
@@ -37,7 +39,7 @@ Users have the cabinet only, and no chat in Telegram.
 
 ## Settings
 
-- Users and admins alike switch notifications off by group (bots and runs, keys and sources, account, security, service) and by event, in the
+- Users and admins alike switch notifications off by group (bots and runs, keys and sources, account, security, shared bots, service) and by event, in the
   app and by email separately.
 - Some cannot be switched off: the security events, the account blocked, the terms changed and a planned maintenance; and for the admins, a
   service down.
