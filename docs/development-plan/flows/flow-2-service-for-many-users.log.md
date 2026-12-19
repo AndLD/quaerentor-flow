@@ -1303,3 +1303,18 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** GitHub runs a schedule from `main` alone. The report came with its recommendations, and the orchestrator had picked already (05:55)
 - **Options:** wait for the release; or a pull request of its own into `main` now. Picked the release: it is a few steps away, the owner watches the site by hand until then, and `main` takes only releases
 - **Choice:** its first run is checked in step 16. The first worker's report: `develop` green after #406, I-89 not tried in Safari or on a phone, which goes to the acceptance (step 15) · **Decided by:** orchestrator
+
+### 2026-12-19 07:05 — decision D1: what the second worker of step 14g decided, and what it proposed
+- **Note:** the report came with its recommendations in one message, so they were read before these picks
+- **A disk alarm ends five points under its line, and a certificate is red with three days or an eighth of its life left:** kept. The first stops an alarm that comes and goes at the line, the second holds when certificates get shorter
+- **Proposed and taken:** Deploy runs a second time after `0.2.0-dev.7`, since the first run uses the old script; the repeated alarm on a full disk is [I-96](../issues/I-96.md), in `0.2.1`
+- **Proposed and not taken:** the rehearsal of the deployment as a required check. It would hold every pull request about 12 minutes; `develop`'s CI is read after each step, and no cut is made on a red check · **Decided by:** orchestrator
+
+### 2026-12-19 07:06 — step 14g ended: done
+- **Report:** I-90 (#407) and I-87 (#408) merged by the second worker, after the eight of the first: 16 SP, two workers (477,000 and 312,000 tokens)
+- **Open:** at the deployment of `0.2.0-dev.7` the owner's date of the domain is set on the server (`DOMAIN_EXPIRES`), and `openssl` is checked there; the new messages were seen in the rehearsal, not in the real chat
+- **Usage after:** 5-hour 72% (resets 2026-12-19T06:30:00Z) · weekly 54% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +67% and weekly +9% against 4%, the orchestrator's turns and the checks with Gemini in it: over twice the estimate, logged and gone on, as the owner asked on 2026-12-16
+
+### 2026-12-19 07:10 — step 14h started
+- **Executor:** session · **Worker:** local_f2b4312f-46e7-41ea-a7d3-bf8d0e1cdaf0 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%; cold start
+- **Usage before:** 5-hour 72% (resets 2026-12-19T06:30:00Z) · weekly 54% (resets 2026-12-20T21:00:00Z)

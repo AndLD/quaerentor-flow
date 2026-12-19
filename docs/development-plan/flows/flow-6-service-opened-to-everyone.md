@@ -35,7 +35,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 
 | # | Kind | Scope | Needs | Stops for | SP | Est. usage | Model | State |
 | - | ---- | ----- | ----- | --------- | -- | ---------- | ----- | ----- |
-| 1 | tasks | `I-95`, `13.8`, `13.5`, `13.7` | — | — | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
+| 1 | tasks | `I-95`, `I-96`, `13.8`, `13.5`, `13.7` | — | — | 12 | 3% | Sonnet 5.5 at high effort | ⬜ |
 | 1b | tasks | `16.5` | 1 | the move of production | 3 | 1.8% | Opus 5.5 at high effort | ⬜ |
 | 2 | cut | `0.2.1` | 1b | D3: a final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 3 | tasks | `15.1`, `15.7`, `15.2`, `15.3` | 2 | — | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
