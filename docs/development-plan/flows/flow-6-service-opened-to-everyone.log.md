@@ -116,3 +116,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 15:21 — decision D3: the acceptance (16.9) comes after the release `0.2.6`, with no `0.2.6-dev.1`
 - **Why:** the owner's word; it replaces the order of 15:05, where the acceptance stood before the final cut
 - **Choice:** step 10 cuts `0.2.6`, step 11 is the acceptance and the last step of the flow. What the owner finds becomes issues, and they say which are fixed before `0.3.0` opens the sign-up to everyone, which still needs 16.9 · **Decided by:** owner
+
+### 2026-12-19 15:50 — decision D3: the owner answers in advance, and the flow has five stops instead of seventeen
+- **Releases:** the orchestrator makes all six, `0.2.4` included, on green checks
+- **`0.1.1`:** the owner sees the "move" as a copy of the bot. In `0.2.1` it is copied to a test channel (the new 16.10, 2 SP), beside `0.1.1`, which goes on; the switch of the real channel (16.5) leaves the flow
+- **People:** no strangers during `0.2.1` to `0.2.6`, one or two colleagues only; the two tests with people on the way are gone, and with them `0.2.3-dev.1` and `0.2.3-dev.2`; 21.17 joins the acceptance
+- **Free test runs:** 5 for a user in all, 3 a day; not offered in the EEA, Switzerland and the United Kingdom, where the user is asked for a key of their own
+- **Emails (16.7):** one sitting in AWS after `0.2.6`; until then the emails of the notifications are only logged
+- **Website:** the legal pages name the owner with an email, given outside the repository; "Support us" is built and off; the page of the social project keeps its stop
+- **Prepared now, at once:** the keys, the Telegram bots, the test channel, Search Console, Umami · **Reading of the texts:** at the acceptance · **Decided by:** owner
+- **Orchestrator's:** 14.2 is a step of its own (5c) so that the rest of `0.2.4` does not wait for it
