@@ -160,6 +160,8 @@ With the addresses of [the hosting guide](./hosting.md#the-paid-e5-machine-until
 ## 7. Backups and the watch
 
 Task 16.4. Every day at 03:15 UTC a timer of the server dumps the database (Neon's direct connection of the current release), **encrypts it to your public key with `age`**, and puts it into the private bucket `…-backups`, which deletes what is older than 30 days. A timer every minute (`monitoring.sh check`) tells the **alarm chat** ([the administration spec](../product/administration.md)) once when a service of the release is not running and healthy, when the website does not answer, or when the last backup is older than 36 hours, and once more when it works again. A failed backup rings at once. `service.sh stop` silences the watch until `service.sh up`; a deployment that runs is not judged.
+
+Each message of the watch and of the backup starts with the circle of its severity: 🔴 a service or the website is not working (also the reminder after 6 hours, and when the backup is late too), 🟡 the backup failed or the last one is older than 36 hours while the service works, 🟢 all works again. The text of `monitoring.sh alarm <text>` is sent as it is given.
 The server's key for the bucket only **creates and inspects** objects, and the private key of `age` stays on your machine: a server that is taken over can read and delete no backup. A server that is off cannot ring; that is [I-68](../development-plan/issues/archived/I-68.md).
 Every dump is a download from Neon, whose Free plan gives [5 GB a month](https://neon.com/docs/introduction/plans) and then refuses connections, the site's too: a database of about 160 MB uses that up with a dump a day. Look at its size before step 4, and
 dump less often, or take Neon's paid plan, when it comes near.

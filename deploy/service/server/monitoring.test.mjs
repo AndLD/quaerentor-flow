@@ -192,7 +192,7 @@ describe('the watch and the backup of a server', () => {
       )
 
       assert.equal(sh('./monitoring.sh', 'check').status, 0)
-      assert.match(log(), /text=ALARM .*not working: api /)
+      assert.match(log(), /text=🔴 ALARM .*not working: api /)
       assert.equal(alarms(), 1)
 
       sh('./monitoring.sh', 'check')
@@ -200,11 +200,11 @@ describe('the watch and the backup of a server', () => {
 
       writeFileSync(state('alarm-sent'), `${Math.floor(Date.now() / 1000) - 22000}\n`)
       sh('./monitoring.sh', 'check')
-      assert.match(log(), /text=STILL NOT WORKING/)
+      assert.match(log(), /text=🔴 STILL NOT WORKING/)
 
       setProcesses(ALL_UP)
       sh('./monitoring.sh', 'check')
-      assert.match(log(), /text=OK .*working again/)
+      assert.match(log(), /text=🟢 OK .*working again/)
       sh('./monitoring.sh', 'check')
       assert.equal(alarms(), 3)
     })
@@ -259,6 +259,23 @@ describe('the watch and the backup of a server', () => {
       assert.ok(existsSync(state('backup-last')))
     })
 
+    it('marks a late backup alone yellow, also when it is still late, and red as soon as a service is down too', () => {
+      writeFileSync(state('backup-last'), `${Math.floor(Date.now() / 1000) - 37 * 3600}\n`)
+
+      sh('./monitoring.sh', 'check')
+      writeFileSync(state('alarm-sent'), `${Math.floor(Date.now() / 1000) - 22000}\n`)
+      sh('./monitoring.sh', 'check')
+
+      assert.match(log(), /text=🟡 ALARM .*not working: backup /)
+      assert.match(log(), /text=🟡 STILL NOT WORKING .*: backup /)
+      assert.doesNotMatch(log(), /🔴/)
+
+      setProcesses(ALL_UP.filter((line) => !line.startsWith(`${container('api')}|`)))
+      sh('./monitoring.sh', 'check')
+
+      assert.match(log(), /text=🔴 ALARM .*not working: api backup /)
+    })
+
     it('tries again at the next look when the alarm did not go', () => {
       setProcesses([])
       env.FAKE_ALARM_FAIL = '1'
@@ -267,7 +284,7 @@ describe('the watch and the backup of a server', () => {
 
       sh('./monitoring.sh', 'check')
 
-      assert.match(log(), /text=ALARM/)
+      assert.match(log(), /text=🔴 ALARM/)
     })
 
     it('rings, and does not die, when the runtime cannot be asked or the release has no list of services', () => {
@@ -337,7 +354,7 @@ esac
       assert.equal(result.status, 1)
       assert.match(result.stderr, /no message that it works again/)
       assert.match(result.stderr, /the watch last saw: website /)
-      assert.match(result.stderr, /text=ALARM .*not working: website /)
+      assert.match(result.stderr, /text=🔴 ALARM .*not working: website /)
     })
   })
 
@@ -386,7 +403,7 @@ esac
         const result = sh('./backup.sh', 'run')
 
         assert.equal(result.status, 1)
-        assert.match(log(), /text=BACKUP FAILED/)
+        assert.match(log(), /text=🟡 BACKUP FAILED/)
         assert.equal(existsSync(state('backup-last')), false)
         assert.deepEqual(
           readdirSync(join(folder, 'state')).filter((entry) => entry.startsWith('backup.')),

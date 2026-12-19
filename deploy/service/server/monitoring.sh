@@ -5,6 +5,8 @@
 #   monitoring.sh alarm <text>    sends the text to the alarm chat in Telegram (the admins' private chat, record 0002)
 #   monitoring.sh check           tells the alarm chat once when a service of the current release is not running and healthy, when the website
 #                                 does not answer, or when the last backup is older than 36 hours; and once more when it works again
+# Each message of `check` starts with the circle of its severity, so that it is read from the notification alone: red while a service or the
+# website is down, yellow when only the backup is late, green when all works again. The text of `alarm` is sent as it is given.
 # `service.sh stop` leaves a mark that silences `check` until `service.sh up`, and a deployment that is running is not judged.
 set -eu
 root="${SERVICE_ROOT:-/opt/quaerentor}"
@@ -92,6 +94,11 @@ number() {
   esac
 }
 
+# Red, but yellow when all that is wrong is the backup: the service works
+severity() {
+  if [ "$1" = 'backup ' ]; then echo '🟡'; else echo '🔴'; fi
+}
+
 check() {
   [ ! -e "$state/stopped" ] || exit 0
   if command -v flock >/dev/null 2>&1 && [ -e "$state/lock" ] && ! flock -n "$state/lock" true; then exit 0; fi
@@ -106,14 +113,14 @@ check() {
   previous="$(cat "$state/alarm-state" 2>/dev/null || true)"
   if [ "$down" != "$previous" ]; then
     if [ -n "$down" ]; then
-      alarm "ALARM $(hostname): not working: $down"
+      alarm "$(severity "$down") ALARM $(hostname): not working: $down"
     else
-      alarm "OK $(hostname): working again (was: $previous)"
+      alarm "🟢 OK $(hostname): working again (was: $previous)"
     fi
     printf '%s' "$down" >"$state/alarm-state"
     echo "$now" >"$state/alarm-sent"
   elif [ -n "$down" ] && [ $((now - $(number alarm-sent 0))) -ge 21600 ]; then
-    alarm "STILL NOT WORKING $(hostname): $down"
+    alarm "$(severity "$down") STILL NOT WORKING $(hostname): $down"
     echo "$now" >"$state/alarm-sent"
   fi
 }
