@@ -137,3 +137,4 @@
 {"v":1,"at":"2026-12-19T13:57:08.704Z","flow":2,"event":"step-start","step":"16","kind":"cut","sp":1,"model":"Sonnet 5.5","start":"cold","subscription":"pro","fiveHour":{"percent":42,"resetsAt":"2026-12-19T17:20Z"},"weekly":{"percent":61,"resetsAt":"2026-12-20T21:00Z"}}
 {"v":1,"at":"2026-12-19T14:26:32.096Z","flow":2,"event":"step-end","step":"16","kind":"cut","sp":1,"model":"Sonnet 5.5","subscription":"pro","fiveHour":{"percent":65,"resetsAt":"2026-12-19T17:20Z"},"weekly":{"percent":64,"resetsAt":"2026-12-20T21:00Z"}}
 {"v":1,"at":"2026-12-19T14:26:32.256Z","flow":2,"event":"flow-end","subscription":"pro","fiveHour":{"percent":65,"resetsAt":"2026-12-19T17:20Z"},"weekly":{"percent":64,"resetsAt":"2026-12-20T21:00Z"}}
+{"v":1,"at":"2026-12-19T15:20:50.776Z","flow":6,"event":"flow-start","subscription":"pro","fiveHour":{"percent":86,"resetsAt":"2026-12-19T17:20:00Z"},"weekly":{"percent":66,"resetsAt":"2026-12-20T21:00:00Z"}}

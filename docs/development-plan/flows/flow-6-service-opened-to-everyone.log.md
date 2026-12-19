@@ -129,3 +129,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-19 16:21 — decision D2: the advisory under Prisma (I-98) is fixed in `0.2.1`
 - **Why:** it is in the images, but no text of a user reaches it, so `0.2.0` does not wait · **Choice:** step 1, which has 13 SP · **Decided by:** orchestrator
+
+### 2026-12-19 17:25 — running
+- **Orchestrator:** local_89ec2b01-fc0c-4d94-a229-e3e771b5f7f2 (Opus 5.5) · **Mode:** seamless · **Steps:** 1 to 12
+- **Usage:** 5-hour 86% (resets 2026-12-19T17:20:00Z) · weekly 66% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-19 17:26 — stop: usage
+- **Digest:** done: the claim; decided alone: none; usage: the 5-hour window is at 86%, over the stop of 85%, and step 1 needs about 23% of it; next: step 1 by a session, after the reset at 19:20 (2026-12-19T17:20:00Z)
