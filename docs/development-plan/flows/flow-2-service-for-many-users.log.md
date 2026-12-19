@@ -1298,3 +1298,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 06:28 — decision D0: a second worker finishes step 14g
 - **Why:** the first one merged I-80 (#395), I-93 (#397), I-88 (#400), I-81 (#402), I-82 (#403), I-89 (#404), I-68 (#405) and I-83 (#406), 11 SP, and is at 477,000 tokens
 - **Choice:** I-90 and I-87 (5 SP) go to a fresh session, local_2bae54fa-ca5d-4baf-9f60-6f7c3e91fd99, account 2, Sonnet 5.5 at high effort, cold start. Usage then: 5-hour 49%, weekly 51%; the gate said GO · **Decided by:** orchestrator
+
+### 2026-12-19 06:39 — decision D3: the outside check (I-68) starts with `0.2.0`, not earlier
+- **Why:** GitHub runs a schedule from `main` alone. The report came with its recommendations, and the orchestrator had picked already (05:55)
+- **Options:** wait for the release; or a pull request of its own into `main` now. Picked the release: it is a few steps away, the owner watches the site by hand until then, and `main` takes only releases
+- **Choice:** its first run is checked in step 16. The first worker's report: `develop` green after #406, I-89 not tried in Safari or on a phone, which goes to the acceptance (step 15) · **Decided by:** orchestrator
