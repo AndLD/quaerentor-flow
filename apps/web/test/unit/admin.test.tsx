@@ -337,17 +337,21 @@ describe('the admins page', () => {
     type('Email', 'bob@example.com')
     press('Find')
     await screen.findByText('Holds no role.')
+    press('Manage roles of bob@example.com')
+    const window = screen.getByRole('dialog', { name: 'Roles of bob@example.com' })
     press('Give the role')
-    expect(await screen.findByRole('rowheader', { name: 'bob@example.com' })).toBeInTheDocument()
+    expect(await within(window).findByRole('button', { name: 'Take the role super-admin' })).toBeInTheDocument()
     expect(asked.map(({ method }) => method)).toEqual(['POST', 'PUT'])
 
     fireEvent.click(screen.getByRole('button', { name: 'Take the role super-admin' }))
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     fireEvent.click(screen.getByRole('button', { name: 'Take the role super-admin' }))
     fireEvent.click(screen.getByRole('button', { name: 'Take super-admin now' }))
-    await waitFor(() => {
-      expect(screen.queryByRole('rowheader', { name: 'bob@example.com' })).not.toBeInTheDocument()
-    })
+    // The window stays while its user leaves the list
+    expect(await within(window).findByText('Holds no role.')).toBeInTheDocument()
+    press('Close')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('rowheader', { name: 'bob@example.com' })).not.toBeInTheDocument()
   })
 
   it('lists the admins with several roles, tells an unknown email, and tells why a role stays', async () => {
@@ -363,8 +367,7 @@ describe('the admins page', () => {
       [`DELETE /api/admin/admins/${user}/roles/${SUPER}`]: () => refusal('last_super_admin', 409)
     })
     renderIn('uk', await AdminsPage({ params: params('uk') }))
-    expect(screen.getByRole('button', { name: 'Забрати роль super-admin' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Забрати роль support' })).toBeInTheDocument()
+    expect(screen.getByText('super-admin, support')).toBeInTheDocument()
     type('Пошта', 'zoe@example.com')
     press('Знайти')
     expect(await screen.findByText('З такою поштою ніхто не реєструвався.')).toBeInTheDocument()
@@ -372,9 +375,41 @@ describe('the admins page', () => {
     press('Знайти')
     expect(await screen.findByText('Введіть пошту.')).toBeInTheDocument()
 
+    press('Керувати ролями: bob@example.com')
+    expect(screen.getByRole('button', { name: 'Забрати роль support' })).toBeInTheDocument()
     press('Забрати роль super-admin')
     press('Забрати super-admin зараз')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Останній суперадмін зберігає роль')
+    // The refusal shows in the window
+    expect(await within(screen.getByRole('dialog')).findByRole('alert')).toHaveTextContent(
+      'Останній суперадмін зберігає роль'
+    )
+  })
+
+  it('says in the window that a user who holds every role has none to be given, with the way to the roles', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.AdminsManage]))
+    mockGet.mockImplementation((path) =>
+      Promise.resolve({
+        data: path === '/admin/roles' ? { roles } : { admins: [admin(roles)] },
+        response: { status: 200 }
+      })
+    )
+    renderIn('en', await AdminsPage({ params: params('en') }))
+    const opener = screen.getByRole('button', { name: 'Manage roles of bob@example.com' })
+    opener.focus()
+    fireEvent.click(opener)
+    const window = screen.getByRole('dialog')
+    expect(within(window).getByText(/holds every role there is/)).toBeInTheDocument()
+    expect(within(window).getByRole('link', { name: 'The page of the roles' })).toHaveAttribute(
+      'href',
+      '/en/admin/roles'
+    )
+    expect(window).toContainElement(document.activeElement as HTMLElement)
+
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(opener).toHaveFocus()
+    })
   })
 
   it('marks an admin with no authenticator app, and tells that a given role needs a password and one', async () => {
@@ -395,7 +430,10 @@ describe('the admins page', () => {
     const marks = screen.getAllByRole('note').filter((note) => /No authenticator app/.test(note.textContent))
     expect(marks).toHaveLength(1)
     expect(marks[0]?.closest('tr')).toHaveTextContent('bob@example.com')
-    expect(screen.getAllByText(/needs a password and an authenticator app/).length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Manage roles of bob@example.com' }))
+    const window = within(screen.getByRole('dialog'))
+    expect(window.getByRole('note')).toHaveTextContent('No authenticator app')
+    expect(window.getByText(/needs a password and an authenticator app/)).toBeInTheDocument()
   })
 
   it('keeps the list in step: a user given a second role stays where they are, and a user found with roles joins it', async () => {
@@ -420,9 +458,11 @@ describe('the admins page', () => {
     expect(screen.getByRole('rowheader', { name: user })).toBeInTheDocument()
     expect(screen.getByText('Ann Nameless')).toBeInTheDocument()
 
+    press(`Manage roles of ${user}`)
     fireEvent.change(screen.getByLabelText('Give a role'), { target: { value: SUPPORT } })
     press('Give the role')
     expect(await screen.findByRole('button', { name: 'Take the role support' })).toBeInTheDocument()
+    press('Close')
 
     type('Email', 'zed@example.com')
     press('Find')

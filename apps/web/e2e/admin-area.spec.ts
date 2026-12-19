@@ -32,6 +32,8 @@ const TEXT = {
     giveLabel: 'Дати роль',
     take: 'Забрати',
     takeNow: 'зараз',
+    manage: (email: string): string => `Керувати ролями: ${email}`,
+    close: 'Закрити',
     noAuthenticator: 'В обліковому записі немає застосунку-автентифікатора',
     withoutCode: 'Цей сеанс відкрито без коду',
     signInAgain: 'Вийти й увійти знову',
@@ -59,6 +61,8 @@ const TEXT = {
     giveLabel: 'Give a role',
     take: 'Take',
     takeNow: 'now',
+    manage: (email: string): string => `Manage roles of ${email}`,
+    close: 'Close',
     noAuthenticator: 'Your account has no authenticator app',
     withoutCode: 'This session was opened without the code',
     signInAgain: 'Sign out and sign in again',
@@ -220,7 +224,10 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const card = (email: string): Locator =>
         page.getByRole('row').filter({ has: page.getByRole('rowheader', { name: email }) })
       await expect(card(bare.email).getByText(text.mark)).toBeVisible()
-      await expect(card(bare.email).getByText(new RegExp(text.needs))).toBeVisible()
+      await page.getByRole('button', { name: text.manage(bare.email) }).click()
+      await expect(page.getByRole('dialog').getByText(new RegExp(text.needs))).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('button', { name: text.manage(bare.email) })).toBeFocused()
       // Every admin of the shared store is listed: the others who passed the code carry no mark
       const marked = await page.getByText(text.mark).count()
       const listed = await page.getByRole('rowheader').count()
@@ -263,20 +270,29 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       // Every admin of the shared store is listed: the found user's own card is the one to act in
       const card = page.getByRole('row').filter({ has: page.getByRole('rowheader', { name: user.email }) })
       await expectTable(page, text.table, text.columns)
-      await card.getByLabel(text.giveLabel).selectOption({ label: role })
-      await card.getByRole('button', { name: text.give }).click()
-      await expect(card.getByRole('listitem').filter({ hasText: role })).toBeVisible()
+      // The window of the roles, opened and worked by the keyboard
+      const manage = card.getByRole('button', { name: text.manage(user.email) })
+      await manage.focus()
+      await page.keyboard.press('Enter')
+      const dialog = page.getByRole('dialog')
+      await dialog.getByLabel(text.giveLabel).selectOption({ label: role })
+      await dialog.getByRole('button', { name: text.give }).focus()
+      await page.keyboard.press('Enter')
+      await expect(dialog.getByRole('listitem').filter({ hasText: role })).toBeVisible()
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
+      ).toBe(true)
 
       // Two roles: the pages of both
       await other.goto(`/${language}/admin`)
       expect(await links(other)).toEqual([...text.nav])
       expect((await other.request.get('/api/admin/roles')).status()).toBe(200)
 
-      await page
-        .getByRole('button', { name: new RegExp(`${text.take}.*${role}|${role}.*${text.take}`) })
-        .first()
-        .click()
-      await page.getByRole('button', { name: new RegExp(text.takeNow) }).click()
+      await dialog.getByRole('button', { name: new RegExp(`${text.take}.*${role}|${role}.*${text.take}`) }).click()
+      await dialog.getByRole('button', { name: new RegExp(text.takeNow) }).click()
+      await expect(dialog.getByRole('listitem').filter({ hasText: role })).toHaveCount(0)
+      await dialog.getByRole('button', { name: text.close }).click()
+      await expect(dialog).toHaveCount(0)
       await expect(page.getByRole('rowheader', { name: user.email })).toBeVisible()
 
       // Taken: the next request is refused, and what the other role gives stays
