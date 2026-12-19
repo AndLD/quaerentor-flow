@@ -92,7 +92,7 @@ Before the service for many users takes its first invited testers (`0.2.0`):
 - The CI runs every check of every workspace (10.7).
 - Users' tokens are stored encrypted and never returned (11.2); every admin endpoint is guarded by a permission (13.1).
 - The website answers only over HTTPS (16.2); the database is backed up and a restore was tried (16.4).
-- The owner accepts the core in part (16.6); the full acceptance is 16.9, with `0.2.6`.
+- The owner accepts the core in part (16.6); the full acceptance is 16.9, after `0.2.6`.
 
 Before the owner's channel is published by the service (`0.2.1`): the owner has said that `0.1.1` is out of support, and production moves from `packages/bot` with no run missed or doubled (16.5).
 

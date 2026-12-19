@@ -112,3 +112,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 15:20 — decision D3: the acceptance of step 11 is of every version from `0.2.0` to `0.2.6`
 - **Why:** the owner's word; the title of 16.9 read as if it were of `0.2.6` alone
 - **Choice:** 16.9 has a part for each version, signed off one by one; `0.2.6-dev.1` is only where it is done · **Decided by:** owner
+
+### 2026-12-19 15:21 — decision D3: the acceptance (16.9) comes after the release `0.2.6`, with no `0.2.6-dev.1`
+- **Why:** the owner's word; it replaces the order of 15:05, where the acceptance stood before the final cut
+- **Choice:** step 10 cuts `0.2.6`, step 11 is the acceptance and the last step of the flow. What the owner finds becomes issues, and they say which are fixed before `0.3.0` opens the sign-up to everyone, which still needs 16.9 · **Decided by:** owner
