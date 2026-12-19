@@ -1,6 +1,6 @@
-# `packages/bot` — the first version (0.1.0), a frozen reference
+# `packages/bot` — the first version (0.1.x), a frozen reference
 
-This package is the process of `0.1.0`: the scheduled search runs, the publisher, the retention job and the admin bot of one owner's channel.
+This package is the process of the first version, `0.1.x`: the scheduled search runs, the publisher, the retention job and the admin bot of one owner's channel.
 It is **frozen** ([record 0002](../../docs/development-plan/cross-cutting/decisions/0002-architecture-of-the-service.md), T3, option 1):
 
 - **Do not change it** and do not import it: nothing new depends on it. A rule that changes is changed in the module that replaced it.
@@ -13,9 +13,11 @@ It is **frozen** ([record 0002](../../docs/development-plan/cross-cutting/decisi
 - **It is out of the root scripts** (`build`, `typecheck`, `test`, `test:coverage`, `e2e`, `check:boundaries`): run it with `-w packages/bot`,
   for example `npm run test -w packages/bot`.
 
+How to run it and set up its bots: [the guide of the first version](../../docs/operations/first-version.md).
+
 ## Where each part went
 
-| Part of `0.1.0` | Replaced by |
+| Part of `0.1.x` | Replaced by |
 | --------------- | ----------- |
 | the search stages: the sources, the feeds, the candidates, deduplication, selection, the importance, the outlets | [`packages/modules/src/search`](../modules/src/search) (the shared sources and outlets: [`library`](../modules/src/library)) |
 | the writing of a post: the prompts, the language rules, the corrections, the post template | [`packages/modules/src/writing`](../modules/src/writing) |

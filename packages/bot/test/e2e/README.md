@@ -2,7 +2,7 @@
 
 Each spec starts the built process (`node dist/main.js` in `packages/bot`) as in production and drives it from outside
 ([stack §4](../../../../docs/engineering/stack.md#4-test-tooling)); the flows and their specs are in the
-[end-to-end coverage matrix](../../../../docs/engineering/e2e-matrix.md). Run them with `npm run e2e` (it builds first; Docker must be running).
+[end-to-end coverage matrix](../../../../docs/engineering/e2e-matrix.md). Run them with `npm run e2e -w packages/bot` (it builds first; Docker must be running).
 
 - **The world.** `useE2eWorld()` (`support/e2e-world.ts`), called at the top of a spec file, starts the stub servers of Telegram, Tavily and
   Gemini (`test/support/stubs/`) and connects the database of the worker in the MongoDB container. `startBot()` starts the process with the
