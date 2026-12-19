@@ -19,6 +19,7 @@ import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { PendingLabel } from '@/components/account/pending-label'
 
 /** What the admin who reads the page may do: set the switches and remove a person, or approve a person. */
 export interface SignUpRights {
@@ -241,7 +242,7 @@ function PersonActions({
                 void approve.run({})
               }}
             >
-              {approve.pending ? t('working') : t('approve')}
+              <PendingLabel pending={approve.pending} label={t('approve')} pendingLabel={t('working')} />
             </Button>
           )}
           {rights.manage && (
@@ -270,7 +271,7 @@ function PersonActions({
                 void remove.run({})
               }}
             >
-              {remove.pending ? t('working') : t('removeNow', { name })}
+              <PendingLabel pending={remove.pending} label={t('removeNow', { name })} pendingLabel={t('working')} />
             </Button>
             <Button
               variant="outline"

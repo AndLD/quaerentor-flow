@@ -4,13 +4,14 @@ import { type AdminUser, type AdminUserList, userSearchSchema } from '@quaerento
 import { useFormatter, useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
-import { SubmitButton } from '@/components/account/submit-button'
+import { SearchButton } from '@/components/account/search-button'
 import { TextField } from '@/components/account/text-field'
 import { type Column, DataTable } from '@/components/data/data-table'
 import { Button } from '@/components/ui/button'
 import { Link } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { PendingLabel } from '@/components/account/pending-label'
 
 /** The users of the service: a search by email, name or id, and the list the newest first, a page at a time. */
 export function UsersPanel({ first }: { first: AdminUserList }): JSX.Element {
@@ -72,6 +73,7 @@ export function UsersPanel({ first }: { first: AdminUserList }): JSX.Element {
         }}
       >
         <TextField
+          action={<SearchButton pending={found.pending} label={t('search')} pendingLabel={t('searching')} />}
           name="search"
           type="search"
           label={t('searchLabel')}
@@ -81,7 +83,6 @@ export function UsersPanel({ first }: { first: AdminUserList }): JSX.Element {
             setSearch(event.target.value)
           }}
         />
-        <SubmitButton pending={found.pending} label={t('search')} pendingLabel={t('searching')} />
         <FormFailure failure={found.failure} />
       </form>
       {list.users.length === 0 ? (
@@ -98,7 +99,7 @@ export function UsersPanel({ first }: { first: AdminUserList }): JSX.Element {
               void more.run({ search: searched, after: list.next })
             }}
           >
-            {more.pending ? t('loading') : t('more')}
+            <PendingLabel pending={more.pending} label={t('more')} pendingLabel={t('loading')} />
           </Button>
           <FormFailure failure={more.failure} />
         </div>

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { PendingLabel } from '@/components/account/pending-label'
 
 /** How often and how many times the page asks whether the run is gone, which the runner does in its next seconds. */
 const CHECK_EVERY_MS = 2000
@@ -100,7 +101,7 @@ export function ClearRunCard({ botId, runId }: { botId: string; runId: string })
             void ask.run({})
           }}
         >
-          {ask.pending ? t('working') : t('show')}
+          <PendingLabel pending={ask.pending} label={t('show')} pendingLabel={t('working')} />
         </Button>
       ) : (
         <Shown
@@ -196,7 +197,7 @@ function Shown({
           disabled={pending}
           onClick={onConfirm}
         >
-          {pending ? t('working') : t('confirm')}
+          <PendingLabel pending={pending} label={t('confirm')} pendingLabel={t('working')} />
         </Button>
         <Button variant="outline" onClick={onCancel}>
           {t('cancel')}

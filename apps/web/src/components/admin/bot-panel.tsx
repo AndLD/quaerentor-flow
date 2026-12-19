@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Link, useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { PendingLabel } from '@/components/account/pending-label'
 
 const NOTHING = z.object({})
 
@@ -128,7 +129,7 @@ function ControlsCard({ bot }: { bot: AdminBotDetail['bot'] }): JSX.Element {
               void pause.run({})
             }}
           >
-            {pause.pending ? t('working') : t('pause')}
+            <PendingLabel pending={pause.pending} label={t('pause')} pendingLabel={t('working')} />
           </Button>
         ) : (
           <Button
@@ -138,7 +139,7 @@ function ControlsCard({ bot }: { bot: AdminBotDetail['bot'] }): JSX.Element {
               void resume.run({})
             }}
           >
-            {resume.pending ? t('working') : t('resume')}
+            <PendingLabel pending={resume.pending} label={t('resume')} pendingLabel={t('working')} />
           </Button>
         )}
         <Button
@@ -147,7 +148,7 @@ function ControlsCard({ bot }: { bot: AdminBotDetail['bot'] }): JSX.Element {
             void run.run({})
           }}
         >
-          {run.pending ? t('working') : t('runNow')}
+          <PendingLabel pending={run.pending} label={t('runNow')} pendingLabel={t('working')} />
         </Button>
       </div>
       {forms.map((form, index) => (

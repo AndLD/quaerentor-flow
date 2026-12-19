@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
 import { type ItemDraft, type SecretValues, testOf } from '@/lib/bots/items-draft'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { PendingLabel } from '@/components/account/pending-label'
 
 /** The test of an item's requests: sent now as the form holds them, with each answer and the values read from it. */
 export function RequestTest({
@@ -42,7 +43,7 @@ export function RequestTest({
           void form.run(testOf(item, typed))
         }}
       >
-        {t(form.pending ? 'testing' : 'test')}
+        <PendingLabel pending={form.pending} label={t('test')} pendingLabel={t('testing')} />
       </Button>
       <p className="text-sm text-muted-foreground">{t('testHint')}</p>
       {form.invalid.length > 0 && (

@@ -1,4 +1,4 @@
-import { type JSX, useId } from 'react'
+import { type JSX, type ReactNode, useId } from 'react'
 import { Label } from '@/components/ui/label'
 
 /** What ties a control to its label and to its hint or error. */
@@ -23,8 +23,9 @@ export function DescribedField({
   hint,
   error,
   caution,
+  action,
   control
-}: FieldText & { control: (props: ControlProps) => JSX.Element }): JSX.Element {
+}: FieldText & { action?: ReactNode; control: (props: ControlProps) => JSX.Element }): JSX.Element {
   const id = useId()
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
@@ -32,10 +33,23 @@ export function DescribedField({
   const said = error !== undefined ? errorId : hint !== undefined ? hintId : undefined
   const describedBy = [said, caution !== undefined ? cautionId : undefined].filter(Boolean).join(' ') || undefined
 
+  const field = control({
+    id,
+    'aria-invalid': error === undefined ? undefined : true,
+    'aria-describedby': describedBy
+  })
+
   return (
     <div className="grid gap-2">
       <Label htmlFor={id}>{label}</Label>
-      {control({ id, 'aria-invalid': error === undefined ? undefined : true, 'aria-describedby': describedBy })}
+      {action === undefined ? (
+        field
+      ) : (
+        <div className="flex gap-2">
+          {field}
+          {action}
+        </div>
+      )}
       {hint !== undefined && error === undefined && (
         <p id={hintId} className="text-sm text-muted-foreground">
           {hint}

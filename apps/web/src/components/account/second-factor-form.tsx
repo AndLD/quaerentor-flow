@@ -44,7 +44,7 @@ export function SecondFactorForm({
         error={form.invalid.includes('code') ? fields('code.error') : undefined}
       />
       <FormFailure failure={form.failure} />
-      <SubmitButton pending={form.pending} label={t('submit')} pendingLabel={t('pending')} />
+      <SubmitButton wide pending={form.pending} label={t('submit')} pendingLabel={t('pending')} />
     </form>
   )
 }
