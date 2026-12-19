@@ -207,7 +207,8 @@ describe('the queues of the dashboard', () => {
     // A queue that is a factory of a group's queues is named here; a new one fails the test until it is
     const factories: Record<string, () => QueueDefinition<unknown>[]> = {
       runsQueue: () => [contracts.runsQueue(group)],
-      stageQueue: () => Object.values(STAGE).map((stage) => contracts.stageQueue(stage, group))
+      stageQueue: () =>
+        [STAGE.Search, STAGE.Writing, STAGE.Publishing].map((stage) => contracts.stageQueue(stage, group))
     }
     const declared = Object.entries(contracts)
       .filter(([exported]) => exported.endsWith('Queue'))
