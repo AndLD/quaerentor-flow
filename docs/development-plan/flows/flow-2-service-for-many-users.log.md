@@ -1353,3 +1353,17 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 15:07 — decision D2: the links between the cabinet and the admin area (I-97) join step 14i
 - **Why:** the owner asked for them in this flow · **Options:** a step of its own, or the running step 14i. Picked 14i: one point does not pay for a cold start, and the two tasks touch different packages
 - **Choice:** step 14i has 3 SP; its worker builds I-97 after I-38, in a pull request of its own · **Decided by:** owner (the task), orchestrator (the place)
+
+### 2026-12-19 15:58 — step 14i ended: done
+- **Report:** I-38 (#414: the driver of `packages/bot` is 7.10.1, tried with the image on made-up data, and the image of `0.1.1` after it on the same data) and I-97 (#419: the links in the user menu) merged
+- **Open:** not seen against the real cluster of `0.1.1`, which must be MongoDB 4.4 or later; what to watch and how to go back is in the [log of I-38](../issues/archived/I-38.log.md)
+- **Usage after:** 5-hour 42% (resets 2026-12-19T17:20:00Z) · weekly 61% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +31% and weekly +4% against 0.8%, the orchestrator's planning of flow 6 with the owner in it: logged and gone on, as the owner asked on 2026-12-16
+
+### 2026-12-19 15:59 — decision D1: the final `0.2.0` is cut without another development version
+- **Why:** since `0.2.0-dev.7` only I-38 and I-97 came. The first runs on the VM of `0.1.1`, which takes nothing but `main`, so a development version could not try it; the second is two links
+- **Options:** `0.2.0-dev.8` on production first, or the final version. Picked the final: both deployments go back by themselves when the new version does not start · **Decided by:** orchestrator
+
+### 2026-12-19 16:02 — step 16 started
+- **Executor:** session · **Worker:** local_35e917e0-6890-4d41-974f-985e22807bcf · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%; cold start
+- **Usage before:** 5-hour 42% (resets 2026-12-19T17:20:00Z) · weekly 61% (resets 2026-12-20T21:00:00Z)
+- **Stops for:** the owner's word before the merge into `main`, which restarts `0.1.1`
