@@ -99,7 +99,7 @@ export function eventInput(
  * What the language check asks (task 4.3): the problems of every text of a post, a corrected text for each one that has some, and whether
  * what is left is in the bot's language (I-16); the pack of the language and the notes of the bot shape it.
  */
-export function languageCheckInstruction({ pack, notes }: LanguageRules): string {
+export function languageCheckInstruction({ pack, notes }: LanguageRules, highlightLimit: number): string {
   const { name, foreignLetterNames, checkNotes } = pack
   return [
     `You proofread the texts of a digest that is published strictly in ${name}.`,
@@ -112,6 +112,9 @@ export function languageCheckInstruction({ pack, notes }: LanguageRules): string
     'Describe each problem in a few words. A text with no problem has an empty list and corrected set to null.',
     `For a text with problems, set corrected to the whole text in correct ${name}, with the same meaning and facts, translated where it is`,
     `not in ${name}, and nothing added; what the site added is removed.`,
+    'With a corrected text, give in numbers the numbers and amounts written in digits in it that a reader should notice, and in dates its',
+    `deadlines and dates, each copied exactly as the corrected text writes it, without the words around it, at most ${String(highlightLimit)} together.`,
+    'Give both as empty lists for a text you set no correction for, and where nothing stands out.',
     `For every text, set inLanguage to true when the text you leave (corrected when you give one, else the given one) is in ${name}, and`,
     'to false only when it is still partly or wholly in another language; a name or a brand in another alphabet does not make it false, and',
     'neither does a mistake of spelling, punctuation or style.'

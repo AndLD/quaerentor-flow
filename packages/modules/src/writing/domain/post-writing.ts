@@ -39,6 +39,29 @@ export const NO_WRITING: PostWriting = { items: new Map() }
 /** The most highlights in one text, so that a line stays readable. */
 export const HIGHLIGHT_LIMIT = 3
 
+/** The highlights of a text as the model answers them: its numbers and its dates, each as the text writes it. */
+export interface AnswerHighlights {
+  readonly numbers: readonly string[]
+  readonly dates: readonly string[]
+}
+
+/** The highlights the text holds, a number and a date in turn so that both kinds show, at most `HIGHLIGHT_LIMIT`. */
+export function highlightsOf(text: string, { numbers, dates }: AnswerHighlights): Highlight[] {
+  const found = (parts: readonly string[], kind: HighlightKind): Highlight[] =>
+    parts
+      .map((part) => ({ kind, text: part.trim() }))
+      .filter((highlight) => highlight.text !== '' && text.includes(highlight.text))
+  const foundNumbers = found(numbers, HighlightKind.Number)
+  const foundDates = found(dates, HighlightKind.Date)
+  return Array.from({ length: Math.max(foundNumbers.length, foundDates.length) }, (_none, index) => [
+    foundNumbers[index],
+    foundDates[index]
+  ])
+    .flat()
+    .filter((highlight) => highlight !== undefined)
+    .slice(0, HIGHLIGHT_LIMIT)
+}
+
 /** One emoji: a flag (two regional indicators), or a pictograph with its variation selector, skin tone and joined pictographs. */
 const EMOJI =
   /^(?:\p{Regional_Indicator}{2}|\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier}|‍\p{Extended_Pictographic}️?)*)$/u

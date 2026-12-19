@@ -45,7 +45,7 @@ describe('CheckPostLanguage', () => {
 
     const result = await check.check(post, [rate], template)
 
-    expect(result).toEqual({ verdict: LanguageVerdict.Passed, items: [rate], leftOut: [] })
+    expect(result).toEqual({ verdict: LanguageVerdict.Passed, items: [rate], leftOut: [], titleHighlights: new Map() })
     expect(model.requests).toHaveLength(1)
     expect(JSON.parse(model.requests[0]?.input ?? '')).toEqual({ texts: [{ ref: 't1', text: rate.title }] })
   })
@@ -66,7 +66,8 @@ describe('CheckPostLanguage', () => {
     expect(result).toEqual({
       verdict: LanguageVerdict.Passed,
       items: [rate, { ...metro, title: 'Київ відкрив нову станцію метро' }],
-      leftOut: []
+      leftOut: [],
+      titleHighlights: new Map()
     })
     expect(JSON.parse(model.requests[1]?.input ?? '')).toMatchObject({
       texts: [{}, {}, { ref: 't3', text: 'Київ відкрив нову станцію метро' }, {}]
@@ -83,7 +84,8 @@ describe('CheckPostLanguage', () => {
     expect(result).toEqual({
       verdict: LanguageVerdict.Passed,
       items: [{ ...russian, title: 'Оголошено евакуацію' }],
-      leftOut: []
+      leftOut: [],
+      titleHighlights: new Map()
     })
   })
 
@@ -139,7 +141,12 @@ describe('CheckPostLanguage', () => {
 
     const result = await check.check(post, [rate, metro], template)
 
-    expect(result).toEqual({ verdict: LanguageVerdict.Passed, items: [rate], leftOut: ['metro'] })
+    expect(result).toEqual({
+      verdict: LanguageVerdict.Passed,
+      items: [rate],
+      leftOut: ['metro'],
+      titleHighlights: new Map()
+    })
   })
 
   it('leaves out an item that keeps a letter Ukrainian does not use, whatever the model says', async () => {
@@ -149,7 +156,12 @@ describe('CheckPostLanguage', () => {
 
     const result = await check.check(post, [rate, russian], template)
 
-    expect(result).toEqual({ verdict: LanguageVerdict.Passed, items: [rate], leftOut: ['ru'] })
+    expect(result).toEqual({
+      verdict: LanguageVerdict.Passed,
+      items: [rate],
+      leftOut: ['ru'],
+      titleHighlights: new Map()
+    })
   })
 
   it('corrects a text the model says is not Ukrainian even with no problem named', async () => {
@@ -195,7 +207,12 @@ describe('CheckPostLanguage', () => {
 
     const result = await check.check(post, [rate, metro, third], template)
 
-    expect(result).toEqual({ verdict: LanguageVerdict.Passed, items: [rate, metro, third], leftOut: [] })
+    expect(result).toEqual({
+      verdict: LanguageVerdict.Passed,
+      items: [rate, metro, third],
+      leftOut: [],
+      titleHighlights: new Map()
+    })
     expect(JSON.parse(model.requests[1]?.input ?? '')).toEqual({
       texts: [
         { ref: 't1', text: rate.title },
@@ -224,6 +241,7 @@ describe('CheckPostLanguage', () => {
       verdict: LanguageVerdict.Passed,
       items: [rate, metro],
       leftOut: [],
+      titleHighlights: new Map(),
       summary: 'Ставку збережено'
     })
   })
@@ -235,6 +253,7 @@ describe('CheckPostLanguage', () => {
       verdict: LanguageVerdict.Passed,
       items: [rate],
       leftOut: [],
+      titleHighlights: new Map(),
       summary: 'Ставку збережено'
     })
 
@@ -244,7 +263,8 @@ describe('CheckPostLanguage', () => {
     expect(await failing.check.check(post, [rate], template, { summary: 'Ставку сохранили' })).toEqual({
       verdict: LanguageVerdict.Passed,
       items: [rate],
-      leftOut: []
+      leftOut: [],
+      titleHighlights: new Map()
     })
   })
 
@@ -262,6 +282,7 @@ describe('CheckPostLanguage', () => {
         verdict: LanguageVerdict.Passed,
         items: [rate],
         leftOut: [],
+        titleHighlights: new Map(),
         summary: 'Ставку збережено',
         generatedText
       })
@@ -295,7 +316,8 @@ describe('CheckPostLanguage', () => {
       expect(result).toEqual({
         verdict: LanguageVerdict.Passed,
         items: [{ ...rate, title: 'НБУ зберіг ставку' }],
-        leftOut: []
+        leftOut: [],
+        titleHighlights: new Map()
       })
     })
 
@@ -309,7 +331,8 @@ describe('CheckPostLanguage', () => {
       expect(await check.check(post, [rate], template, { generatedText })).toEqual({
         verdict: LanguageVerdict.Passed,
         items: [rate],
-        leftOut: []
+        leftOut: [],
+        titleHighlights: new Map()
       })
     })
 
@@ -320,7 +343,8 @@ describe('CheckPostLanguage', () => {
       expect(await failing.check.check(post, [rate], template, { generatedText })).toEqual({
         verdict: LanguageVerdict.Passed,
         items: [rate],
-        leftOut: []
+        leftOut: [],
+        titleHighlights: new Map()
       })
 
       const broken = setUp()
@@ -332,7 +356,7 @@ describe('CheckPostLanguage', () => {
   it('asks the model nothing when the template shows no text of an item', async () => {
     const { model, check } = setUp()
     const result = await check.check(post, [rate], { ...template, item: { text: '• {source}', style: 'plain' } })
-    expect(result).toEqual({ verdict: LanguageVerdict.Passed, items: [rate], leftOut: [] })
+    expect(result).toEqual({ verdict: LanguageVerdict.Passed, items: [rate], leftOut: [], titleHighlights: new Map() })
     expect(model.requests).toEqual([])
   })
 
@@ -359,7 +383,7 @@ describe('CheckPostLanguage', () => {
 
       const result = await check.check(post, items, template)
 
-      expect(result).toEqual({ verdict: LanguageVerdict.Passed, items, leftOut: [] })
+      expect(result).toEqual({ verdict: LanguageVerdict.Passed, items, leftOut: [], titleHighlights: new Map() })
       expect(model.requests).toHaveLength(1)
       expect(model.requests[0]?.secondModelOnRefusal).toBe(true)
       expect(logged).toEqual([
@@ -374,7 +398,8 @@ describe('CheckPostLanguage', () => {
       await expect(check.check(post, items, template)).resolves.toEqual({
         verdict: LanguageVerdict.Passed,
         items,
-        leftOut: []
+        leftOut: [],
+        titleHighlights: new Map()
       })
       expect(model.requests).toHaveLength(2)
     })
@@ -386,8 +411,46 @@ describe('CheckPostLanguage', () => {
       await expect(check.check(post, items, template)).resolves.toEqual({
         verdict: LanguageVerdict.Passed,
         items: items.slice(0, 4),
-        leftOut: ['item-5']
+        leftOut: ['item-5'],
+        titleHighlights: new Map()
       })
     })
+  })
+
+  it('gives the highlights of a rewritten title and summary, those of the last correction that the text holds (I-95)', async () => {
+    const { model, check } = setUp()
+    const sale = anItem({ id: 'sale', title: 'Квитки по 200 грн до 21 грудня' })
+    model.reply(
+      {
+        answer: {
+          texts: [
+            checked('t1', ['англійською'], 'Квитки по 250 грн до 22 грудня'),
+            {
+              ...checked('t2', ['помилка'], 'Ставка 15,5 % до 18 грудня'),
+              numbers: ['15,5 %', 'нема'],
+              dates: ['18 грудня']
+            }
+          ]
+        }
+      },
+      {
+        answer: {
+          texts: [{ ...checked('t1', ['ще'], 'Квитки по 300 грн'), numbers: ['300 грн'], dates: [] }, ok('t2')]
+        }
+      }
+    )
+
+    const result = await check.check(post, [sale], template, { summary: 'Ставка 15.5 % до 18 грудня' })
+
+    expect(result).toMatchObject({
+      summary: 'Ставка 15,5 % до 18 грудня',
+      summaryHighlights: [
+        { kind: 'number', text: '15,5 %' },
+        { kind: 'date', text: '18 грудня' }
+      ]
+    })
+    expect(result.verdict === LanguageVerdict.Passed && result.titleHighlights).toEqual(
+      new Map([['sale', [{ kind: 'number', text: '300 грн' }]]])
+    )
   })
 })
