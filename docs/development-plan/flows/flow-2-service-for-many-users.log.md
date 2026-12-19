@@ -1253,3 +1253,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the Russian edition of Google News for Ukraine lists outlets of Russia too
 - **Options:** blocked at first for a bot in Russian, with the list open to its user, the orchestrator's pick; or not blocked, with an option in the making of a bot and its reason. The owner chose the option
 - **Choice:** I-94 (2 SP) in step 14h, which has 9 SP; shown to a user from Ukraine, told by the time zone, when the bot is in Russian, and to everyone on the page of sources · **Decided by:** owner
+
+### 2026-12-19 02:01 — decision D3: the option of I-94 judges no outlet
+- **Why:** the orchestrator had planned exceptions for media of Russian exiles; the owner does not want the service to call any outlet dependent or independent
+- **Choice:** the option leaves out all media of Russia, by where they belong, with no exceptions; a user may block any site or a whole ending by hand · **Decided by:** owner
