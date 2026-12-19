@@ -129,3 +129,68 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-19 16:21 — decision D2: the advisory under Prisma (I-98) is fixed in `0.2.1`
 - **Why:** it is in the images, but no text of a user reaches it, so `0.2.0` does not wait · **Choice:** step 1, which has 13 SP · **Decided by:** orchestrator
+
+### 2026-12-19 17:25 — running
+- **Orchestrator:** local_89ec2b01-fc0c-4d94-a229-e3e771b5f7f2 (Opus 5.5) · **Mode:** seamless · **Steps:** 1 to 12
+- **Usage:** 5-hour 86% (resets 2026-12-19T17:20:00Z) · weekly 66% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-19 17:26 — stop: usage
+- **Digest:** done: the claim; decided alone: none; usage: the 5-hour window is at 86%, over the stop of 85%, and step 1 needs about 23% of it; next: step 1 by a session, after the reset at 19:20 (2026-12-19T17:20:00Z)
+
+### 2026-12-19 19:25 — decision D0: step 1 waits for the owner's start, not the cli fallback
+- **Why:** the gate says GO (5-hour 0%, weekly 67%), but the app starts a session only on the owner's own message, and a timer began this turn. A worker on the command line would do what the app had just refused, so the fallback was not used
+- **Choice:** the same brief is proposed to the owner as a card · **Decided by:** orchestrator
+
+### 2026-12-19 19:26 — stop: waits for the owner
+- **Digest:** done: the claim and the gate; decided alone: nothing from D2 up; usage: 5-hour 0%, weekly 67% (resets 2026-12-20T21:00:00Z); next: step 1, when the owner starts it
+
+### 2026-12-19 19:54 — running
+- **Orchestrator:** local_89ec2b01-fc0c-4d94-a229-e3e771b5f7f2 (Opus 5.5) · **Mode:** seamless · **Steps:** 1 to 12; the owner started step 1 from its card
+- **Usage:** 5-hour 0% (resets 2026-12-19T22:20:00Z) · weekly 67% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-19 19:54 — step 1 started
+- **Executor:** session · **Worker:** local_b0e577a1-bc77-478c-b727-1f5500af9103 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 13 SP, 3.3%; cold start
+- **Usage before:** 5-hour 0% (resets 2026-12-19T22:20:00Z) · weekly 67% (resets 2026-12-20T21:00:00Z), read at 19:22
+
+### 2026-12-19 20:45 — decision D0: step 1 goes on with a second worker, the first one ended partial
+- **Report:** I-95 (#430), I-96 (#431), I-98 (#433) and 13.8 (#432) merged; 13.5 and 13.7 not started, its context was past 400,000 tokens. Unapplied drafts of 13.5 are in the notes folder of this orchestrator's sessions. Not tried: I-95 on a whole preview of an English bot, I-96 on a really full disk, 13.8 on a server
+- **Deviation:** the report calls the CI of `develop` green at ef0a3ec6; that run was still going. The orchestrator waits for it
+- **Usage:** 5-hour 34% (resets 2026-12-19T22:20:00Z) · weekly 72% (resets 2026-12-20T21:00:00Z): weekly +5% for 8 of 13 SP, against 3.3% for the step
+- **Next:** a second, fresh worker builds 13.5 and 13.7. The gate says GO; the app refused the start on this turn too, so it waits for the owner's click on its card
+
+### 2026-12-19 20:46 — decision D2: the statistics of the posts (13.5) count the items found and taken, not listed and skipped
+- **Note:** the report and its recommendations came in one message; they say nothing of this question
+- **Options:** show found and taken; or a new column that keeps whether a post listed an item. Picked the first: only the taken items are stored, the old runs would stay empty in the new column, and the breakdown of a run already ends at "taken"
+- **Choice:** found and taken; 13.5 changes the line in [the product's administration](../../product/administration.md). To review later: the column can come when the owner misses the count · **Decided by:** orchestrator
+
+### 2026-12-19 20:47 — decision D1: how the audit log (13.8) fails and is protected
+- **An entry that cannot be written fails the request,** though the action is done: kept. An admin sees that something is wrong, and the ids are in the server's log; success would hide a hole in the log
+- **Append-only by the code alone, with no trigger:** kept. No route changes an entry, and who reaches the database can drop a trigger too · **Decided by:** orchestrator
+
+### 2026-12-19 20:57 — decision D2: the orchestrator starts every worker itself, on the command line when the app refuses a session
+- **Why:** the app refuses a start on a turn that a worker's end or a timer began, and the owner does not want to click for each step ("just start them on your own")
+- **Choice:** a session first; when the app refuses it, the cli fallback of the procedure, logged for each step. The login of the command line has expired (tried at 20:56), so the fallback works only after the owner signs in · **Decided by:** owner
+
+### 2026-12-19 20:57 — step 1 started
+- **Executor:** session, the second worker of the step · **Worker:** local_05a91ef8-31ad-491f-bcf9-db4e24da4486 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 6 SP of 13 (13.5, 13.7); cold start
+- **Usage before:** 5-hour 37% (resets 2026-12-19T22:20:00Z) · weekly 72% (resets 2026-12-20T21:00:00Z). `develop` is green at ef0a3ec6
+
+### 2026-12-19 21:34 — decision D2: a worker ends its turn once, with its step report
+- **Why:** the second worker of step 1 ended seven turns to wait for pushes and checks, and each woke the orchestrator; the owner wants only final reports
+- **Choice:** the waits are in the foreground, inside the turn; the rule is in [the flow file](./flow-6-service-opened-to-everyone.md#steps) and goes into every brief · **Decided by:** owner
+
+### 2026-12-19 21:41 — decision D1: what the second worker of step 1 decided
+- **Note:** the report and its recommendations came in one message, so they were read before these picks
+- **The dashboard shows Neon's storage and not its compute hours:** kept. The hours need a key of Neon's API on the server, one more secret for one number
+- **The port of the queues gained counts, retry, drop and memory, and lists dead letters newest first:** kept, an addition inside the service, with no reader outside it · **Decided by:** orchestrator
+
+### 2026-12-19 21:41 — decision D2: 13.12 is narrowed to the runner groups
+- **Why:** 13.7 built the retry and the drop of dead letters, as its own file asks, so 13.12 would build them twice
+- **Options:** a page of the queues of its own as well; or the runner groups alone. Picked the second: one place for the dead letters, the dashboard
+- **Choice:** a line in the file of [13.12](../phases/phase-13-admin-area/13.12.md); its size stays, to be read again at step 7b · **Decided by:** orchestrator
+
+### 2026-12-19 21:41 — step 1 ended: done
+- **Report:** I-95 (#430), I-96 (#431), I-98 (#433), 13.8 (#432), 13.5 (#434), 13.7 (#435) merged by two workers; `develop` green at 1bf6a7a8
+- **Open:** nothing was seen on a server. To check on production after `0.2.1`: the memory and disk figures of the dashboard, which are what the API's container sees; the audit log's first entries
+- **Usage after:** 5-hour 59% (resets 2026-12-19T22:20:00Z) · weekly 75% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +59% and weekly +8% against 3.3%, the orchestrator's turns in it: over twice the estimate, logged and gone on, as the owner asked on 2026-12-16. At this rate the flow takes about a whole weekly window, so stops for usage are expected
+- **The command line of account 2 works since 20:58,** so the cli fallback can be used
