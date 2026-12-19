@@ -1332,3 +1332,12 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Report:** `0.2.0-dev.7` prepared by the worker (f64c52b1, 2fa65291, b209855e), cut, deployed and checked
 - **Usage after:** 5-hour 8% (resets 2026-12-19T17:20:00Z) · weekly 56% (resets 2026-12-20T21:00:00Z) · **Used:** weekly +2% against 0.7%, the orchestrator's turns in it: logged and gone on, as the owner asked on 2026-12-16
 - **Next:** step 15, the owner's acceptance (16.6); the owner looks at `0.2.0-dev.7` on the live site first
+
+### 2026-12-19 14:45 — decision D2: the update of the database driver of `0.1.1` (I-38) is step 14i, in `0.2.0`
+- **Why:** `0.1.1` stays supported, and a critical advisory of its driver reaches it when its connection string is of the form `mongodb+srv`
+- **Options:** a hotfix `0.1.2`; or `0.2.0`, whose merge into `main` deploys the VM of `0.1.1` as well. Picked the second: an attack takes false DNS answers, so it can wait some days, and one deployment is watched instead of two
+- **Choice:** 2 SP, beside the owner's acceptance (step 15), which it does not touch; the cut (step 16) needs both, and after it the runs of `0.1.1` are watched too. The date of the domain (`DOMAIN_EXPIRES`) was set on the server at 14:38 · **Decided by:** owner
+
+### 2026-12-19 14:48 — step 14i started
+- **Executor:** session · **Worker:** local_7e405872-f9b3-4e8f-9237-cfd4e7bb4fd9 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 2 SP, 0.5%; cold start
+- **Usage before:** 5-hour 11% (resets 2026-12-19T17:20:00Z) · weekly 57% (resets 2026-12-20T21:00:00Z)
