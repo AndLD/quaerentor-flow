@@ -194,3 +194,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Open:** nothing was seen on a server. To check on production after `0.2.1`: the memory and disk figures of the dashboard, which are what the API's container sees; the audit log's first entries
 - **Usage after:** 5-hour 59% (resets 2026-12-19T22:20:00Z) · weekly 75% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +59% and weekly +8% against 3.3%, the orchestrator's turns in it: over twice the estimate, logged and gone on, as the owner asked on 2026-12-16. At this rate the flow takes about a whole weekly window, so stops for usage are expected
 - **The command line of account 2 works since 20:58,** so the cli fallback can be used
+
+### 2026-12-19 21:47 — step 2 started
+- **Executor:** session · **Worker:** local_6269de4a-8d63-4a27-93c8-5b188c925555 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%; cold start
+- **Usage before:** 5-hour 59% (resets 2026-12-19T22:20:00Z) · weekly 75% (resets 2026-12-20T21:00:00Z)
