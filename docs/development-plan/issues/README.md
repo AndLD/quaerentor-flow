@@ -27,11 +27,9 @@ the `Reported:` line of the issue that holds it.
 | [I-63](./I-63.md) | `prepare.sh` sets the limits of SSH for who has not signed in, which the production server got by hand | Unclassified | C1 | 1 | ⬜ | — |
 | [I-64](./I-64.md) | The last super-admin who deletes their account takes the role with them | Unclassified | C2 | 2 | ⬜ | — |
 | [I-67](./I-67.md) | A blocked person who signs in with Google lands on the generic failure page instead of being told the account is blocked | Unclassified | C1 | 1 | ⬜ | — |
-| [I-68](./I-68.md) | A server that is off cannot raise its own alarm: an outside check of the site's address | Unclassified | C1 | 1 | ⬜ | — |
 | [I-69](./I-69.md) | A task that changes what a user or an owner sees merges without its changelog fragment, and only the cut finds it | Unclassified | C1 | 1 | ⬜ | — |
 | [I-70](./I-70.md) | One failed connection to the store during a deployment takes the whole release back, and the log does not say why | Unclassified | C2 | 1 | ⬜ | — |
 | [I-72](./I-72.md) | Oracle's table of remembered connections fills up, and the website and SSH stop taking new ones | Unclassified | C2 | 1 | 🟡 | — |
-| [I-81](./I-81.md) | The list of the admins holds the forms that give and take roles, and nothing says why a user has none to be given | Unclassified | C2 | 2 | ⬜ | — |
 | [I-82](./I-82.md) | The form "Make a role" stands under the list of the roles instead of opening from a button above it | Unclassified | C1 | 1 | ⬜ | — |
 | [I-83](./I-83.md) | The buttons of the forms are as wide as their card, and a search has a wide button of words | Unclassified | C1 | 2 | ⬜ | — |
 | [I-87](./I-87.md) | The READMEs describe the retired process, and the root one tells a newcomer neither what the product is for nor what it does | Unclassified | C2 | 2 | ⬜ | — |
@@ -40,6 +38,6 @@ the `Reported:` line of the issue that holds it.
 | [I-90](./I-90.md) | The alarm chat is not told of a deployment, a disk that fills up, a certificate or domain that runs out, or a server that wants a restart | Unclassified | C2 | 3 | ⬜ | — |
 | [I-91](./I-91.md) | The website, its emails and its sign-in are in Ukrainian and English only, while some of the invited testers rely on Russian | Unclassified | C2 | 5 | ⬜ | — |
 | [I-92](./I-92.md) | A bot cannot write its posts in Russian | Unclassified | C2 | 3 | ⬜ | — |
-| [I-93](./I-93.md) | Nothing tells a user that the texts of the post's template must be in the language of the bot | Unclassified | C1 | 1 | ⬜ | — |
 | [I-94](./I-94.md) | A bot in Russian finds media of Russia among the others, and its user has no simple way to leave them out | Unclassified | C2 | 2 | ⬜ | — |
+| [I-95](./I-95.md) | A title that the language check translates loses the highlights of its dates and amounts | Unclassified | C2 | 2 | ⬜ | — |
 <!-- issue-queue:end -->

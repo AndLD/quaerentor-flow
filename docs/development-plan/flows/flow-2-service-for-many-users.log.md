@@ -1043,7 +1043,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-17 21:36 — decision D2: the alarm of 16.4 and a server that is off
 - **Own pick:** the alarm goes to the alarm chat that the product names (`docs/product/administration.md`), with the bot's token and the chat's id the owner gives when it runs on the server; the server's backup key only creates and reads objects and the `age` private key stays off the server; a server that is off cannot ring, so an outside check of the site's address is an issue of the queue, not in this flow · **Worker's recommendations:** the same, and Terraform and the guide first; agreed · **Decided by:** orchestrator (review later)
-- **Filed:** [I-68](../issues/I-68.md)
+- **Filed:** [I-68](../issues/archived/I-68.md)
 
 ### 2026-12-17 21:36 — stop: usage
 - **Digest:** since the last stop: 16.4 half built in #347; decided alone: D2 the alarm's destination and I-68; 5-hour 94%, weekly 13%
@@ -1224,7 +1224,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Choice:** deployed from `release/0.2.0` (run 50384507781, done 20:47 UTC); the five services healthy, the pages answer, no error in the logs. `quaerentor-monitor.timer` enabled again: "working again (was: runtime)" closed the false alarm · **Decided by:** owner
 
 ### 2026-12-18 22:51 — decision D3: the alarm is tested on production
-- **Choice:** the web container stopped for 36 seconds: the alarm went out at 20:50:36 UTC, 32 seconds after the stop, and "working again" at 20:51:40; nothing named `website`, so the watch asks the new address (the open point of 16.8). A stopped server is still silent ([I-68](../issues/I-68.md)) · **Decided by:** owner
+- **Choice:** the web container stopped for 36 seconds: the alarm went out at 20:50:36 UTC, 32 seconds after the stop, and "working again" at 20:51:40; nothing named `website`, so the watch asks the new address (the open point of 16.8). A stopped server is still silent ([I-68](../issues/archived/I-68.md)) · **Decided by:** owner
 
 ### 2026-12-18 22:53 — step 14e ended: done
 - **Report:** `0.2.0-dev.6` prepared by the worker (783a2781, 0ba1f885, 24f44f5b), cut, deployed and checked. [I-80](../issues/archived/I-80.md) files the rehearsal that fails by chance; it stays in the queue
@@ -1265,3 +1265,26 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-19 02:12 — decision D2: the caution on a template's language (I-93) comes back to `0.2.0-dev.7`
 - **Why:** it does not need Russian: a template in the wrong one of two languages is as likely today · **Choice:** step 14f, which works on the languages and the texts already, has 10 SP; step 9 of flow 6 has 10 SP without it · **Decided by:** owner
+
+### 2026-12-19 02:44 — step 14f started
+- **Executor:** session · **Worker:** local_9aa5f454-040f-4b05-b688-0fa649e5d0df · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 10 SP, 2.5%; cold start
+- **Usage before:** 5-hour 52% (resets 2026-12-19T01:30:00Z) · weekly 41% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-19 04:24 — decision D2: what the worker of step 14f decided in I-84, I-86 and I-85
+- **Note:** the report came with its recommendations in one message, so they were read before these picks; none of them argues about these four
+- **The export of a user's data says `items` and is format 2:** kept. The meaning of a contract changed, the number of the format says so, and no user outside the owner's circle has an export of format 1
+- **A bot in English gets a check of its language:** kept. The product promises a check for each language, and only this step translates the titles of the sources; its price is one or two requests a post, the same as a bot in Ukrainian
+- **The owner bot's scale and its rule on shellings are in the description that its migration writes:** kept, as I-86 asks
+- **"Знахідка" for an item on the Ukrainian pages, "Highlights of {date}" for the English header:** kept; the owner sees both at the acceptance · **Decided by:** orchestrator
+
+### 2026-12-19 04:25 — step 14f ended: done
+- **Report:** I-84 (#391), I-86 (#393) and I-85 (#394) merged; I-93 not started, as the worker's context reached its limit for a new task (about 416,000 tokens)
+- **Open:** I-86 was not run against the real model. Before the cut of `0.2.0-dev.7`: `npm run test:manual -w packages/modules` with a key, and a preview of a bot in English. `develop` at 350c84f6 is red on "service deployment (arm64)", not a required check: the rehearsal that fails by chance (I-80)
+- **Usage after:** 5-hour 5% (resets 2026-12-19T06:30:00Z) · weekly 45% (resets 2026-12-20T21:00:00Z) · **Used:** weekly +4% against 2.5%, the orchestrator's planning of phase 22 in it; the 5-hour window reset in between
+
+### 2026-12-19 04:26 — decision D2: I-93 moves to step 14g, after I-80
+- **Why:** one point does not pay for the cold start of a worker of its own, and it stays in `0.2.0-dev.7` · **Options:** a second worker for step 14f, or step 14g. Picked 14g: 16 SP, which take two workers in any case; I-80 goes first, since it turns `develop` red by chance · **Decided by:** orchestrator
+
+### 2026-12-19 04:30 — step 14g started
+- **Executor:** session · **Worker:** local_f324511a-4e3a-40ef-a6d0-1e54d3d9b9b1 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 16 SP, 4%; cold start
+- **Usage before:** 5-hour 5% (resets 2026-12-19T06:30:00Z) · weekly 45% (resets 2026-12-20T21:00:00Z)

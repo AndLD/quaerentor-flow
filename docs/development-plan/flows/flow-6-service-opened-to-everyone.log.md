@@ -90,3 +90,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 02:09 — decision D3: Russian is the release `0.2.6`, steps 9 and 10
 - **Why:** moved here from `0.2.0-dev.7` at the owner's word; the reasons are in [flow 2's log](./flow-2-service-for-many-users.log.md)
 - **Choice:** I-92, I-94, I-93 and I-91, 11 SP, after `0.2.5` and before the sign-up opens to everyone with `0.3.0` · **Decided by:** owner (the move), orchestrator (the place)
+
+### 2026-12-19 04:46 — decision D2: the highlights of a translated title (I-95) are fixed in `0.2.1`
+- **Why:** the owner wants it after `0.2.0`; the check of I-86 with the real model showed it
+- **Options:** `0.2.1`, or `0.2.6` beside the bots in Russian, whose titles are translated too. Picked `0.2.1`: the first strangers, with `0.2.4`, would see it otherwise
+- **Choice:** first in step 1, which has 11 SP · **Decided by:** owner (after `0.2.0`), orchestrator (the place)

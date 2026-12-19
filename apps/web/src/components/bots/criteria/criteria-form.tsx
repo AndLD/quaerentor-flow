@@ -71,6 +71,7 @@ export function CriteriaForm({
       <TopicsCard
         topics={draft.topics}
         limit={topicLimit}
+        language={bot.configuration.language}
         errorOf={errorOf}
         onChange={(topics) => {
           change({ topics })

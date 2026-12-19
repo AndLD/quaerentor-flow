@@ -1,18 +1,20 @@
-import { BOT_LANGUAGE, type BotLanguage } from '@quaerentor/contracts'
+import {
+  BOT_LANGUAGE,
+  type BotLanguage,
+  RUSSIAN_ONLY_LETTERS_PATTERN,
+  UKRAINIAN_ONLY_LETTERS_PATTERN
+} from '@quaerentor/contracts'
 
 // Which of the feeds of a site is in the language of the bot it is for (0.1.0's issue I-20), by the letters of its titles.
 
-/** The letters of Russian that Ukrainian does not use, and those of Ukrainian that Russian does not. */
-const RUSSIAN_ONLY = /[ёыэъ]/i
-const UKRAINIAN_ONLY = /[іїєґ]/i
 const CYRILLIC = /\p{Script=Cyrillic}/u
 const LATIN = /\p{Script=Latin}/u
 
 /** Whether a title is in the language (true), in another (false), or cannot be told (undefined). */
 function isTitleIn(title: string, language: BotLanguage): boolean | undefined {
   if (language === BOT_LANGUAGE.Ukrainian) {
-    if (RUSSIAN_ONLY.test(title)) return false
-    return UKRAINIAN_ONLY.test(title) ? true : undefined
+    if (RUSSIAN_ONLY_LETTERS_PATTERN.test(title)) return false
+    return UKRAINIAN_ONLY_LETTERS_PATTERN.test(title) ? true : undefined
   }
   if (CYRILLIC.test(title)) return false
   return LATIN.test(title) ? true : undefined

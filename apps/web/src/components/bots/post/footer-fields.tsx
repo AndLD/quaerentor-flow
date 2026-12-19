@@ -12,10 +12,12 @@ import { type PostErrorOf, writtenOf } from './use-post-text'
 function PromptFields({
   line,
   errorOf,
+  cautionOf,
   onChange
 }: {
   line: FooterLineDraft
   errorOf: (field: string) => string | undefined
+  cautionOf: (text: string) => string | undefined
   onChange: (line: FooterLineDraft) => void
 }): JSX.Element {
   const t = useTranslations('Bots.post')
@@ -37,6 +39,7 @@ function PromptFields({
         hint={t('fallbackHint')}
         value={line.fallback}
         error={errorOf('fallback')}
+        caution={cautionOf(line.fallback)}
         onChange={(event) => {
           onChange({ ...line, fallback: event.target.value })
         }}
@@ -61,11 +64,13 @@ export function FooterFields({
   lines,
   fieldOf,
   errorOf,
+  cautionOf,
   onChange
 }: {
   lines: readonly FooterLineDraft[]
   fieldOf: (line: string, field: string) => string
   errorOf: PostErrorOf
+  cautionOf: (text: string) => string | undefined
   onChange: (lines: readonly FooterLineDraft[]) => void
 }): JSX.Element {
   const t = useTranslations('Bots.post')
@@ -81,10 +86,16 @@ export function FooterFields({
           kind="footer"
           line={line}
           error={errorOf(fieldOf(line.key, 'text'))}
+          caution={cautionOf(line.text)}
           onChange={change}
         >
           {isGenerated(line) && (
-            <PromptFields line={line} errorOf={(field) => errorOf(fieldOf(line.key, field))} onChange={change} />
+            <PromptFields
+              line={line}
+              errorOf={(field) => errorOf(fieldOf(line.key, field))}
+              cautionOf={cautionOf}
+              onChange={change}
+            />
           )}
           <Button
             variant="ghost"

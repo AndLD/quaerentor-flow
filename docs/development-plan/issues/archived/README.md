@@ -60,6 +60,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-61](./I-61.md) | A domain of an internationalized top-level domain, such as .укр, is refused | Unclassified | 1 | — |
 | [I-65](./I-65.md) | The deployment of the service passes `COGNITO_DOMAIN` and `SITE_URL`, so that production shows the sign-in with Google | Unclassified | 1 | — |
 | [I-66](./I-66.md) | Blocking a user pauses their bots in the store but leaves their schedules, so a run already queued may still publish once | Unclassified | 2 | — |
+| [I-68](./I-68.md) | A server that is off cannot raise its own alarm: an outside check of the site's address | Unclassified | 1 | — |
 | [I-71](./I-71.md) | The server installs Ubuntu's `age`, which cannot encrypt the backups to the post-quantum key that `age-keygen` makes by default | Unclassified | 1 | — |
 | [I-73](./I-73.md) | The closed admin area tells a person who signed in with a password that they signed in with Google | Unclassified | 1 | — |
 | [I-74](./I-74.md) | The permissions in the form of a role are one plain list, with no sections to read or to tick as a whole | Unclassified | 2 | — |
@@ -69,7 +70,9 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-78](./I-78.md) | The items of the sidebar are centred and have no icons | Unclassified | 1 | — |
 | [I-79](./I-79.md) | The watch of production cannot list its services with Podman 4.9.3, so it rings falsely and would miss an outage | Unclassified | 2 | — |
 | [I-80](./I-80.md) | The rehearsal of the deployment fails now and then at the watch, which says too late that the service works again | Unclassified | 1 | — |
+| [I-81](./I-81.md) | The list of the admins holds the forms that give and take roles, and nothing says why a user has none to be given | Unclassified | 2 | — |
 | [I-84](./I-84.md) | The code and the store call what a run gathers "news", while the product gathers any kind of item | Unclassified | 3 | — |
 | [I-85](./I-85.md) | The pages of the service speak of news where a bot may gather anything | Unclassified | 1 | — |
 | [I-86](./I-86.md) | The language model is told that every bot writes a Ukrainian news digest, whatever the bot's subject and language | Unclassified | 5 | — |
+| [I-93](./I-93.md) | Nothing tells a user that the texts of the post's template must be in the language of the bot | Unclassified | 1 | — |
 <!-- issue-queue:end -->
