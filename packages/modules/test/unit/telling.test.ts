@@ -1,4 +1,5 @@
 import type { CallHandler, ExecutionContext } from '@nestjs/common'
+import { ROUTE_ARGS_METADATA } from '@nestjs/common/constants.js'
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { firstValueFrom, of, throwError } from 'rxjs'
 import { RolesController } from '../../src/access/interfaces/roles.controller.js'
@@ -9,7 +10,7 @@ import { AccountController } from '../../src/accounts/interfaces/account.control
 import { SecurityController } from '../../src/accounts/interfaces/security.controller.js'
 import { USER_ACCESS, type User } from '../../src/accounts/domain/user.js'
 import { AdminUsersController } from '../../src/admin-users/interfaces/admin-users.controller.js'
-import { TELL_TO, Tells, tellingOf } from '../../src/nest/index.js'
+import { ChangeNote, type ChangeNoter, TELL_TO, Tells, tellingOf } from '../../src/nest/index.js'
 import { TellingInterceptor } from '../../src/notifications/interfaces/telling.interceptor.js'
 import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 
@@ -79,6 +80,25 @@ describe('the notifications of the routes', () => {
     const noted = { changed: true }
     await firstValueFrom(telling.intercept(context('change', { userId: 'bob' }, ann, noted), answering))
     expect(notifier.told).toEqual([{ userId: 'bob', kind: 'account.unblocked' }])
+  })
+
+  it('gives a handler the note of its change', () => {
+    class Noted {
+      handle(@ChangeNote() changed: ChangeNoter): void {
+        changed()
+      }
+    }
+    const [argument] = Object.values(
+      Reflect.getMetadata(ROUTE_ARGS_METADATA, Noted, 'handle') as Record<
+        string,
+        { factory: (data: unknown, context: ExecutionContext) => ChangeNoter }
+      >
+    )
+    const request: { changed?: boolean } = {}
+
+    new Noted().handle(argument?.factory(undefined, context('change', {}, ann, request)) as ChangeNoter)
+
+    expect(request.changed).toBe(true)
   })
 
   it('tells nothing of a route that failed', async () => {
