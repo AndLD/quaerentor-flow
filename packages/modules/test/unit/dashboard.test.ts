@@ -82,7 +82,9 @@ describe('the dashboard of the service', () => {
       'web.publishing',
       'maintenance',
       'library',
-      'account-erasure'
+      'account-erasure',
+      'alarms',
+      'admin-watch'
     ])
     expect(read.queues.find(({ name }) => name === 'default.search')).toMatchObject({ failed: 1, waiting: 0 })
     expect(read.deadLetters).toEqual([

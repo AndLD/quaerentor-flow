@@ -1,5 +1,6 @@
 import type { Permission } from '@quaerentor/contracts'
 import type { Clock, Logger, Notice, Notifier } from '@quaerentor/kernel'
+import { alarmOf, endedAlarmOf } from './alarms.js'
 import { permissionFor } from './audience.js'
 import type { NotificationCursor, NotificationRepository, StoredNotification } from './notification-repository.js'
 
@@ -9,6 +10,9 @@ export const NOTIFICATION_PAGE_SIZE = 20
 
 /** How long the work that raised an event waits for its notification: a slow store must not hold a sign-in or a password change. */
 export const NOTIFICATION_WAIT_MS = 2000
+
+/** Sends a message to the alarm chat; `id` names it, so that it is queued once. */
+export type PostAlarm = (id: string, text: string) => Promise<void>
 
 /** Who the admins of a permission are. */
 export type AdminsOf = (permission: Permission) => Promise<readonly string[]>
@@ -24,6 +28,7 @@ export class Notifications implements Notifier {
   constructor(
     private readonly repository: NotificationRepository,
     private readonly adminsOf: AdminsOf,
+    private readonly post: PostAlarm,
     private readonly clock: Clock,
     private readonly newId: () => string,
     private readonly log: Logger,
@@ -31,11 +36,31 @@ export class Notifications implements Notifier {
   ) {}
 
   tell(userId: string, notice: Notice): Promise<void> {
-    return this.keep(() => Promise.resolve([userId]), notice)
+    return this.within(this.attempt(notice, () => this.store([userId], notice)))
   }
 
   tellAdmins(notice: Notice): Promise<void> {
-    return this.keep(() => this.adminsOf(permissionFor(notice.kind)), notice)
+    return this.within(this.toAdmins(notice))
+  }
+
+  raise(name: string, notice: Notice): Promise<void> {
+    return this.within(
+      this.attempt(notice, async () => {
+        const at = this.clock.now()
+        if (await this.repository.beginAlarm(name, at)) {
+          await this.toAdmins({ ...notice, key: `${name}:${at.toISOString()}` })
+        }
+      })
+    )
+  }
+
+  end(name: string, notice: Notice): Promise<void> {
+    return this.within(
+      this.attempt(notice, async () => {
+        const text = endedAlarmOf(notice)
+        if ((await this.repository.endAlarm(name)) && text !== undefined) await this.post(this.newId(), text)
+      })
+    )
   }
 
   async page(userId: string, after?: NotificationCursor): Promise<NotificationPage> {
@@ -60,29 +85,45 @@ export class Notifications implements Notifier {
     return this.repository.unread(userId)
   }
 
-  // The notification is waited for up to `waitMs`, and goes on being kept after it
-  private keep(recipients: () => Promise<readonly string[]>, notice: Notice): Promise<void> {
+  // The list and the chat are tried apart: a failure of one keeps nothing from the other
+  private async toAdmins(notice: Notice): Promise<void> {
+    const text = alarmOf(notice)
+    const id = notice.key ?? this.newId()
+    await Promise.all([
+      this.attempt(notice, async () => this.store(await this.adminsOf(permissionFor(notice.kind)), notice)),
+      this.attempt(notice, async () => {
+        if (text !== undefined) await this.post(id, text)
+      })
+    ])
+  }
+
+  // What raised the event waits for it up to `waitMs`, and it goes on after that
+  private within(work: Promise<void>): Promise<void> {
     return new Promise((resolve) => {
       const timer = setTimeout(resolve, this.waitMs)
-      void this.store(recipients, notice).then(() => {
+      void work.then(() => {
         clearTimeout(timer)
         resolve()
       })
     })
   }
 
-  // A notification that cannot be kept is logged: the work that raised the event is done already, and must not fail for it
-  private async store(recipients: () => Promise<readonly string[]>, { kind, params, key }: Notice): Promise<void> {
+  // A notification that cannot be kept or posted is logged: the work that raised the event is done already, and must not fail for it
+  private async attempt({ kind }: Notice, work: () => Promise<void>): Promise<void> {
     try {
-      const at = this.clock.now()
-      await this.repository.add(
-        (await recipients()).map((userId) => {
-          const id = this.newId()
-          return { id, userId, kind, params: params ?? {}, key: key ?? id, at, readAt: null }
-        })
-      )
+      await work()
     } catch (error) {
       this.log.error({ error, kind }, 'a notification was not kept')
     }
+  }
+
+  private async store(recipients: readonly string[], { kind, params, key }: Notice): Promise<void> {
+    const at = this.clock.now()
+    await this.repository.add(
+      recipients.map((userId) => {
+        const id = this.newId()
+        return { id, userId, kind, params: params ?? {}, key: key ?? id, at, readAt: null }
+      })
+    )
   }
 }

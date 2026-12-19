@@ -17,3 +17,11 @@ model Notification {
   @@index([userId, readAt])
   @@map("notifications")
 }
+
+/// Something the admins were told of that still goes on, so that they are told once until it ends (task 15.7)
+model OngoingAlarm {
+  name  String   @id
+  since DateTime @db.Timestamptz(3)
+
+  @@map("ongoing_alarms")
+}

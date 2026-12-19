@@ -15,4 +15,8 @@ export interface Notifier {
   tell(userId: string, notice: Notice): Promise<void>
   /** Tells every admin whose roles let them act on the event. */
   tellAdmins(notice: Notice): Promise<void>
+  /** Tells the admins of something that goes on, once until it ends: `name` names it (task 15.7). */
+  raise(name: string, notice: Notice): Promise<void>
+  /** Says in the alarm chat that what was raised by `name` has ended; nothing when it was not raised. */
+  end(name: string, notice: Notice): Promise<void>
 }

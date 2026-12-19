@@ -2,6 +2,7 @@ import type { Clock, JobQueue, Logger, SecretEncrypter } from '@quaerentor/kerne
 import type { RunSettings } from '@quaerentor/modules/runs'
 import type { ApiKeyCheck, FileStorage, Identity } from '@quaerentor/modules/accounts'
 import type { Database } from '@quaerentor/modules/database'
+import type { AlarmChannel } from '@quaerentor/modules/notifications'
 import type { Readiness } from './readiness.js'
 
 /** What the API's process makes at its start and its modules share. */
@@ -22,4 +23,6 @@ export interface ApiServices {
   readonly keyCheck: ApiKeyCheck
   readonly queue: JobQueue
   readonly runSettings: RunSettings
+  /** The admins' alarm chat (task 15.7). */
+  readonly alarms: AlarmChannel
 }

@@ -1,30 +1,37 @@
 import { randomUUID } from 'node:crypto'
 import { Global, Module } from '@nestjs/common'
 import { APP_INTERCEPTOR } from '@nestjs/core'
-import type { Clock, Logger } from '@quaerentor/kernel'
+import type { Clock, JobQueue, Logger } from '@quaerentor/kernel'
+import { alarmQueue } from '@quaerentor/contracts'
 import { createAccessControl } from '../access/index.js'
 import { AccountsModule } from '../accounts/index.js'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE, LOGGER, NOTIFIER } from '../nest/index.js'
+import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, NOTIFIER } from '../nest/index.js'
 import { NOTIFICATIONS, Notifications } from './application/notifications.js'
+import { AlarmConsumer } from './interfaces/alarm.consumer.js'
 import { PrismaNotificationRepository } from './infrastructure/prisma-notification-repository.js'
 import { NotificationsController } from './interfaces/notifications.controller.js'
 import { TellingInterceptor } from './interfaces/telling.interceptor.js'
 
 /** The notifications over a store: what both processes make of an event. */
-export const createNotifications = (database: Database, clock: Clock, log: Logger): Notifications => {
+export const createNotifications = (database: Database, clock: Clock, log: Logger, queue: JobQueue): Notifications => {
   const access = createAccessControl(database, clock)
   return new Notifications(
     new PrismaNotificationRepository(database),
     (permission) => access.holdersOf(permission),
+    // The queue's ids have no colon
+    (id, text) => queue.send(alarmQueue, { text }, { id: `alarm-${id.replaceAll(':', '-')}`, retry: ALARM_RETRY }),
     clock,
     randomUUID,
     log
   )
 }
 
+/** The tries of a message of the alarm chat on a passing failure, and the first wait, which doubles. */
+const ALARM_RETRY = { attempts: 6, backoffMs: 30_000 }
+
 const providers = [
-  { provide: NOTIFICATIONS, useFactory: createNotifications, inject: [DATABASE, CLOCK, LOGGER] },
+  { provide: NOTIFICATIONS, useFactory: createNotifications, inject: [DATABASE, CLOCK, LOGGER, JOB_QUEUE] },
   { provide: NOTIFIER, useExisting: NOTIFICATIONS }
 ]
 
@@ -33,7 +40,7 @@ const providers = [
 @Module({
   imports: [AccountsModule],
   controllers: [NotificationsController],
-  providers: [...providers, { provide: APP_INTERCEPTOR, useClass: TellingInterceptor }],
+  providers: [...providers, { provide: APP_INTERCEPTOR, useClass: TellingInterceptor }, AlarmConsumer],
   exports: [NOTIFIER]
 })
 export class NotificationsModule {}

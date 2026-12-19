@@ -2,6 +2,7 @@ import { NotFoundException } from '@nestjs/common'
 import { jest } from '@jest/globals'
 import { PERMISSION, type Permission } from '@quaerentor/contracts'
 import { type Logger, NOTIFICATION_KIND } from '@quaerentor/kernel'
+import { InMemoryJobQueue } from '../../src/queue/index.js'
 import type { User } from '../../src/accounts/index.js'
 import { NOTIFICATION_PAGE_SIZE, Notifications } from '../../src/notifications/application/notifications.js'
 import { permissionFor } from '../../src/notifications/application/audience.js'
@@ -36,6 +37,7 @@ function setUp(): SetUp {
   const notifications = new Notifications(
     repository,
     adminsOf,
+    () => Promise.resolve(),
     { now: () => new Date(Date.UTC(2026, 11, 19, 10, minute++)) },
     () => `00000000-0000-4000-8000-${String(++made).padStart(12, '0')}`,
     log
@@ -123,6 +125,7 @@ describe('the notifications', () => {
     const slow = new Notifications(
       repository,
       () => Promise.resolve([]),
+      () => Promise.resolve(),
       { now: () => new Date() },
       () => 'id',
       log,
@@ -135,7 +138,7 @@ describe('the notifications', () => {
   it('is made over the store, which it asks for the admins of a permission', async () => {
     const logged = jest.fn()
     const log: Logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: logged }
-    const made = createNotifications({} as never, { now: () => new Date() }, log)
+    const made = createNotifications({} as never, { now: () => new Date() }, log, new InMemoryJobQueue())
 
     // A store with nothing in it cannot be asked: that is logged, and fails nothing
     await made.tellAdmins({ kind: NOTIFICATION_KIND.UserJoined })
