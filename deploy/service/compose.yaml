@@ -1,4 +1,4 @@
-# The service on the owner's machine, under Docker or Podman (record 0006). The guide: the README, "Running the service".
+# The service on the owner's machine, under Docker or Podman (record 0006). The guide: docs/engineering/development.md, "Running the service".
 #   docker compose -f deploy/service/compose.yaml up -d --build --wait
 # Only what both read: images by digest, named volumes, a private network, an environment file per service, memory limits and health checks.
 # The production and development environments on their VMs get their own set in phase 16, with Neon in place of the database here.

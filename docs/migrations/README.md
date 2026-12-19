@@ -1,6 +1,6 @@
-# Migration notes of news-bot
+# Migration notes of Quaerentor Flow
 
-Every version of news-bot, a development version included, has a note here (`<version>.md`, the procedure `release`): what changed for a place that runs
+Every version of Quaerentor Flow, a development version included, has a note here (`<version>.md`, the procedure `release`): what changed for a place that runs
 the process (the owner's machine, the VM of the [deployment guide](../operations/deployment.md)) when it takes the version from the previous one, the
 required actions with the check of each, the optional ones, and how to verify. `harness release` refuses a version without its note. The development
 versions before `0.1.0-dev.5` have none: the project ran only on the owner's machine then.

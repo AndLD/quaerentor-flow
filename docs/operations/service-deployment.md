@@ -107,7 +107,7 @@ Fill `deploy/service/.env.production` (git ignores it) with the names of [`deplo
 | `DATABASE_URL`, `DIRECT_DATABASE_URL` | Neon's console, the project's default branch (Frankfurt): the pooled and the direct connection string |
 | `COGNITO_*`, `SESSIONS_KEY` | [the sign-in guide](./identity.md#10-the-pool-of-production); `COGNITO_DOMAIN` (the pool's address, optional) turns on the sign-in with Google, and the deployment derives `SITE_URL` from `SITE_DOMAIN` |
 | `FILES_*` | [the hosting guide](./hosting.md#3-the-check), section 3, written into this file instead of the API's |
-| `SECRETS_PUBLIC_KEY`, `SECRETS_PRIVATE_KEYS` | a new pair of production ([README](../../README.md#the-keys-of-the-secrets)); keep the private key's backup as it says |
+| `SECRETS_PUBLIC_KEY`, `SECRETS_PRIVATE_KEYS` | a new pair of production ([development guide](../engineering/development.md#the-keys-of-the-secrets)); keep the private key's backup as it says |
 | `CERTIFICATE_TRIAL`, `COGNITO_DOMAIN`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL`, `LOG_LEVEL` | optional |
 
 Then send them; names only are printed. No `--prune`:

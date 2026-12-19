@@ -211,7 +211,7 @@ waits for every one of them and holds each changed file to the gate, so a new jo
 - `npm run test:coverage` holds the coverage gate, with the integration tests run against the MongoDB container.
 - A change of a user flow updates its end-to-end spec and the end-to-end coverage matrix, and `npm run e2e` passes.
 - A new environment value is in `.env.example` with an example value and in the configuration schema; a new owner-edited setting is
-  described in the [README](../../README.md).
+  described in the [guide of the first version](../operations/first-version.md#the-files-the-owner-edits).
 - A new collection says in `RUN_ID_FIELD` (`src/infrastructure/mongodb/collection-name.ts`) where its documents hold the id of a search run, if they do: `/clear` deletes by it.
 - A change of the store's shape that existing data must follow comes with an idempotent migration script run at start-up.
 
