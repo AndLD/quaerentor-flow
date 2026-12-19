@@ -2,7 +2,7 @@ import { composeDigest, withItems, withoutItems } from '../../../../src/writing/
 import { DomainRuleViolation } from '@quaerentor/kernel'
 import type { Topic } from '../../../../src/writing/domain/topic.js'
 import { aFilledFixedItem } from '../../../support/writing/builders/fixed-item.js'
-import { aNewsItem } from '../../../support/writing/builders/news-item.js'
+import { aNewsItem } from '../../../support/writing/builders/item.js'
 
 const economy: Topic = { id: 'economy', name: 'Економіка, фінанси та світ', parts: [] }
 const armedForces: Topic = { id: 'armed-forces', name: 'ЗСУ, озброєння та міжнародна допомога', parts: [] }

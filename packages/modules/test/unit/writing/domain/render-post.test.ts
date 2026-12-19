@@ -7,7 +7,7 @@ import { PostBlockKind } from '@quaerentor/kernel'
 import { escapeHtml, type PostLanguage, renderPost } from '../../../../src/writing/domain/render-post.js'
 import type { Topic } from '../../../../src/writing/domain/topic.js'
 import { aFilledFixedItem } from '../../../support/writing/builders/fixed-item.js'
-import { aNewsItem } from '../../../support/writing/builders/news-item.js'
+import { aNewsItem } from '../../../support/writing/builders/item.js'
 
 const topics: Topic[] = [
   { id: 'economy', name: 'Економіка, фінанси та світ', icon: '💰', parts: [] },

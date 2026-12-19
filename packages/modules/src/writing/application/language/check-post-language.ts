@@ -1,5 +1,5 @@
 import { LanguageVerdict } from '../../domain/language-verdict.js'
-import type { NewsItem } from '../../domain/news-item.js'
+import type { NewsItem } from '../../domain/item.js'
 import type { LanguageRules } from '../../domain/language-rules.js'
 import { forbiddenLettersOf } from '../../domain/language-rules.js'
 import type { PostTemplate } from '../../domain/post-template.js'

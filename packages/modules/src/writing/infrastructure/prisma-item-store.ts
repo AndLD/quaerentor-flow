@@ -1,9 +1,9 @@
 import { normalizeLink } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
-import type { NewsItemRepository } from '../application/news-item-repository.js'
-import type { NewsItemStore } from '../application/news-item-store.js'
-import type { NewsItem } from '../domain/news-item.js'
-import { NewsItemState } from '../domain/news-item-state.js'
+import type { NewsItemRepository } from '../application/item-repository.js'
+import type { NewsItemStore } from '../application/item-store.js'
+import type { NewsItem } from '../domain/item.js'
+import { NewsItemState } from '../domain/item-state.js'
 
 /** The stories of the bots in the store, each run seeing those of its bot's other runs. */
 export class PrismaNewsItemStore implements NewsItemStore {

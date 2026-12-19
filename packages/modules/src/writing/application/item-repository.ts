@@ -1,4 +1,4 @@
-import type { NewsItem } from '../domain/news-item.js'
+import type { NewsItem } from '../domain/item.js'
 
 /** The stories a bot took, kept by the writing module: the links and the events a new run must not take again. */
 export interface NewsItemRepository {

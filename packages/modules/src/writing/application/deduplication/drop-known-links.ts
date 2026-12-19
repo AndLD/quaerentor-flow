@@ -1,6 +1,6 @@
 import type { NewsCandidate } from '@quaerentor/kernel'
 import { uniqueByLink } from '@quaerentor/kernel'
-import type { NewsItemRepository } from '../news-item-repository.js'
+import type { NewsItemRepository } from '../item-repository.js'
 
 /**
  * Takes each link once (task 3.5, design record 0001): of the candidates that share a normalized link, the first one stays, and a candidate

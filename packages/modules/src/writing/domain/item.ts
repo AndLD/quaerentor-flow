@@ -1,5 +1,5 @@
 import { DomainRuleViolation } from '@quaerentor/kernel'
-import { NewsItemState } from './news-item-state.js'
+import { NewsItemState } from './item-state.js'
 import type { TopicPlacement } from './topic-placement.js'
 
 /** One piece of news that a search run found and took. */

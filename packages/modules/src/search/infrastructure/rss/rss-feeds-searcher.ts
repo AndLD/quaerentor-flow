@@ -1,12 +1,12 @@
 import { type FeedReader, FeedUnread } from '../../application/feed-reader.js'
 import { SearchFailed } from '../../application/search-failed.js'
-import type { NewsSearcher } from '../../application/news-searcher.js'
+import type { NewsSearcher } from '../../application/item-searcher.js'
 import type { FoundNews } from '@quaerentor/kernel'
-import type { RssFeed } from '../../domain/news-source.js'
+import type { RssFeed } from '../../domain/source-settings.js'
 import type { TimeWindow } from '@quaerentor/kernel'
 import { hasTerm } from '../../domain/topic-terms.js'
 import { feedItemsOf } from './rss-feed.js'
-import { feedNewsOf } from './rss-feed-news.js'
+import { feedNewsOf } from './rss-feed-candidates.js'
 
 export interface RssFeedsSearcherOptions {
   /** The owner's feeds. */

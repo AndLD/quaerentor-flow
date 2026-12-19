@@ -1,7 +1,7 @@
 import type { NewsCandidate } from '@quaerentor/kernel'
 import { CANDIDATE_FATE, type JudgedCandidate } from '../../runs/index.js'
 import type { SelectedCandidate } from '../domain/selected-candidate.js'
-import type { Selection } from './selection/select-news.js'
+import type { Selection } from './selection/select-items.js'
 
 /**
  * The fate of every candidate of one run (0.1.0's issue I-11), told step by step: each step judges the candidates it was given, so a run that

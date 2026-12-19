@@ -3,9 +3,9 @@ import { DeduplicateEvents } from '../../../../../src/writing/application/dedupl
 import { LanguageModelFailed } from '../../../../../src/writing/application/language-model-failed.js'
 import type { LanguageModel } from '../../../../../src/writing/application/language-model.js'
 import { EVENT_INSTRUCTION } from '../../../../../src/writing/application/prompts.js'
-import type { NewsItem } from '../../../../../src/writing/domain/news-item.js'
+import type { NewsItem } from '../../../../../src/writing/domain/item.js'
 import { createTimeWindow } from '@quaerentor/kernel'
-import { aNewsItem } from '../../../../support/writing/builders/news-item.js'
+import { aNewsItem } from '../../../../support/writing/builders/item.js'
 import { aSelected } from '../../../../support/writing/builders/selected-candidate.js'
 import { FakeLanguageModel } from '../../../../support/writing/fakes/fake-language-model.js'
 

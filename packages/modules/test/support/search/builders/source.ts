@@ -1,10 +1,10 @@
-import type { NewsSearcher } from '../../../../src/search/application/news-searcher.js'
+import type { NewsSearcher } from '../../../../src/search/application/item-searcher.js'
 import { RunSources, type Source } from '../../../../src/search/application/run-sources.js'
 import {
   type RssSourceSettings,
   SourceKind,
   type TavilySourceSettings
-} from '../../../../src/search/domain/news-source.js'
+} from '../../../../src/search/domain/source-settings.js'
 
 /** The settings of an enabled Tavily source `id`, as the owner's sources of 0.1.0 have them, with `changes` laid over them. */
 export function aTavilySource(id = 'tavily', changes: Partial<TavilySourceSettings> = {}): TavilySourceSettings {

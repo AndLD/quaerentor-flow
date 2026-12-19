@@ -3,7 +3,7 @@ import {
   feedSourceIdOf,
   searchBudgetOf,
   SourceKind
-} from '../../../../src/search/domain/news-source.js'
+} from '../../../../src/search/domain/source-settings.js'
 
 describe('the sources of the news search', () => {
   it('have a budget of searches, except the outlets’ feeds, which do not search', () => {

@@ -1,5 +1,5 @@
 import type { FoundNews } from '@quaerentor/kernel'
-import { feedSourceIdOf } from '../../domain/news-source.js'
+import { feedSourceIdOf } from '../../domain/source-settings.js'
 import type { TimeWindow } from '@quaerentor/kernel'
 import { MAX_SUMMARY_LENGTH } from '../tavily/tavily-results.js'
 import type { RssItem } from './rss-feed.js'

@@ -2,7 +2,7 @@ import { BOT_LANGUAGE, type BotLanguage, FIXED_ITEM_KIND, type PostPreviewReques
 import { composeDigest } from '../domain/digest.js'
 import { filledText } from '../domain/fixed-item-values.js'
 import type { FilledFixedItem } from '../domain/fixed-item.js'
-import { type NewsItem, takeNewsItem } from '../domain/news-item.js'
+import { type NewsItem, takeNewsItem } from '../domain/item.js'
 import { type Highlight, HighlightKind, type MarkedText, type PostWriting } from '../domain/post-writing.js'
 import { type RenderedPost, renderPost } from '../domain/render-post.js'
 

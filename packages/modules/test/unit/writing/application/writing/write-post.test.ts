@@ -4,7 +4,7 @@ import { composeDigest, type Digest } from '../../../../../src/writing/domain/di
 import type { PostTemplate } from '../../../../../src/writing/domain/post-template.js'
 import { NO_WRITING } from '../../../../../src/writing/domain/post-writing.js'
 import type { Topic } from '../../../../../src/writing/domain/topic.js'
-import { aNewsItem } from '../../../../support/writing/builders/news-item.js'
+import { aNewsItem } from '../../../../support/writing/builders/item.js'
 import { FakeLanguageModel } from '../../../../support/writing/fakes/fake-language-model.js'
 
 const silent = { info: () => undefined, warn: () => undefined }

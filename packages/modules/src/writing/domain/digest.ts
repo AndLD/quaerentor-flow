@@ -1,6 +1,6 @@
 import { DomainRuleViolation } from '@quaerentor/kernel'
 import type { FilledFixedItem } from './fixed-item.js'
-import type { NewsItem } from './news-item.js'
+import type { NewsItem } from './item.js'
 import type { Topic, TopicPart } from './topic.js'
 import { resolvePlacement } from './topic-placement.js'
 

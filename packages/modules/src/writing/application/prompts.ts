@@ -1,6 +1,6 @@
 import { Importance } from '../domain/importance.js'
 import type { NewsCandidate } from '@quaerentor/kernel'
-import type { NewsItem } from '../domain/news-item.js'
+import type { NewsItem } from '../domain/item.js'
 import type { LanguageRules } from '../domain/language-rules.js'
 import type { SearchCriteria } from '../domain/search-criteria.js'
 import type { SelectedCandidate } from '../domain/selected-candidate.js'

@@ -1,5 +1,5 @@
 import { SearchFailed } from '../../../../src/search/application/search-failed.js'
-import type { NewsSearcher } from '../../../../src/search/application/news-searcher.js'
+import type { NewsSearcher } from '../../../../src/search/application/item-searcher.js'
 import { RunSources } from '../../../../src/search/application/run-sources.js'
 import type { FoundNews } from '@quaerentor/kernel'
 import type { TimeWindow } from '@quaerentor/kernel'

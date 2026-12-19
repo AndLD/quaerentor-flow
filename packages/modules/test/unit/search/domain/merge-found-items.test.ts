@@ -1,4 +1,4 @@
-import { mergeFoundNews } from '../../../../src/search/domain/merge-found-news.js'
+import { mergeFoundNews } from '../../../../src/search/domain/merge-found-items.js'
 import type { FoundNews } from '@quaerentor/kernel'
 
 const found = (link: string, title = link): FoundNews => ({

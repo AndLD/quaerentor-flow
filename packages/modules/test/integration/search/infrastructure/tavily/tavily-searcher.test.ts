@@ -6,7 +6,7 @@ import { createTimeWindow } from '@quaerentor/kernel'
 import {
   TavilyNewsSearcher,
   type TavilyNewsSearcherOptions
-} from '../../../../../src/search/infrastructure/tavily/tavily-news-searcher.js'
+} from '../../../../../src/search/infrastructure/tavily/tavily-searcher.js'
 import { createTavilyStub, readFixture, TavilyRoute } from '../../../../support/search/stubs/replay-stub.js'
 import { StubServer, type RecordedRequest, type StubReply } from '../../../../support/search/stubs/stub-server.js'
 

@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 import { createTimeWindow } from '@quaerentor/kernel'
 import { feedItemsOf } from '../../../../../src/search/infrastructure/rss/rss-feed.js'
-import { feedNewsOf } from '../../../../../src/search/infrastructure/rss/rss-feed-news.js'
+import { feedNewsOf } from '../../../../../src/search/infrastructure/rss/rss-feed-candidates.js'
 import { MAX_SUMMARY_LENGTH } from '../../../../../src/search/infrastructure/tavily/tavily-results.js'
 import { FIXTURES } from '../../../../support/search/stubs/replay-stub.js'
 

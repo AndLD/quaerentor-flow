@@ -1,5 +1,5 @@
 import type { Digest } from '../../domain/digest.js'
-import type { NewsItem } from '../../domain/news-item.js'
+import type { NewsItem } from '../../domain/item.js'
 import type { PostTemplate } from '../../domain/post-template.js'
 import { HIGHLIGHT_LIMIT, type ItemWriting, NO_WRITING, type PostWriting } from '../../domain/post-writing.js'
 import { placeholdersOf, TemplatePlaceholder } from '../../domain/template-placeholder.js'

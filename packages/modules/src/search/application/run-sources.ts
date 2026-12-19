@@ -1,8 +1,8 @@
-import { mergeFoundNews, type SourceAnswer } from '../domain/merge-found-news.js'
+import { mergeFoundNews, type SourceAnswer } from '../domain/merge-found-items.js'
 import type { NewsCandidate } from '@quaerentor/kernel'
-import { candidatesPerQuery, searchBudgetOf, type SourceFailure, type SourceSettings } from '../domain/news-source.js'
+import { candidatesPerQuery, searchBudgetOf, type SourceFailure, type SourceSettings } from '../domain/source-settings.js'
 import type { TimeWindow } from '@quaerentor/kernel'
-import type { NewsSearcher } from './news-searcher.js'
+import type { NewsSearcher } from './item-searcher.js'
 import { SearchFailed } from './search-failed.js'
 
 // 0.1.0's sources of a run (task 8.1), as a bot's: the bot's configuration says which are enabled, so the admin bot's switches are gone.

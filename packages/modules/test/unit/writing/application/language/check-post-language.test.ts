@@ -4,7 +4,7 @@ import type { LanguageRules } from '../../../../../src/writing/domain/language-r
 import { LanguageVerdict } from '../../../../../src/writing/domain/language-verdict.js'
 import type { PostTemplate } from '../../../../../src/writing/domain/post-template.js'
 import { FakeLanguageModel } from '../../../../support/writing/fakes/fake-language-model.js'
-import { aNewsItem } from '../../../../support/writing/builders/news-item.js'
+import { aNewsItem } from '../../../../support/writing/builders/item.js'
 
 const template: PostTemplate = {
   header: { text: 'Новини за {date}', style: 'bold' },

@@ -1,7 +1,7 @@
 import { PostBlockKind, type PostBlock } from '@quaerentor/kernel'
 import type { Digest, DigestSection } from './digest.js'
 import type { FilledFixedItem } from './fixed-item.js'
-import type { NewsItem } from './news-item.js'
+import type { NewsItem } from './item.js'
 import type { ItemLine, PostMedia, PostTemplate, TemplateLine } from './post-template.js'
 import {
   HighlightKind,
