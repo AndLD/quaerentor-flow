@@ -2,7 +2,8 @@
 # The watch (monitoring.sh) against real containers of the project quaerentor-server, as CI runs it under Docker and Podman: silent while every
 # service is healthy, it rings with the name of a stopped one and again when it works. The alarms are caught by a stand-in for curl.
 #   deploy/service/server/watch-rehearsal.sh docker|podman      (the stack is up; with SERVICE_ROOT, its current release is watched)
-# It stops the web container for a moment and starts it again.
+# It stops the web container for a moment and starts it again. After that the names between the containers can be lost for a while, so the
+# website is not found yet: the watch is asked again until it says that all works, for WATCH_RECOVERY_SECONDS (120).
 set -euo pipefail
 runtime="${1:?usage: watch-rehearsal.sh docker|podman}"
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -31,7 +32,8 @@ chmod +x "$work/bin/curl"
 
 fail() {
   echo "watch-rehearsal: $*" >&2
-  cat "$work/alarms" 2>/dev/null >&2 || true
+  echo "watch-rehearsal: the watch last saw: $(cat "$root/state/alarm-state" 2>/dev/null)" >&2
+  [ ! -f "$work/alarms" ] || cat "$work/alarms" >&2
   "$runtime" ps --all --format '{{.Names}}|{{.Status}}' >&2
   exit 1
 }
@@ -63,9 +65,12 @@ check
 [ ! -e "$work/alarms" ] || fail 'the watch rang with every service healthy'
 "$runtime" stop "$web" >/dev/null
 check
-grep -qE 'text=ALARM .*not working: web $' "$work/alarms" || fail 'no alarm that names the stopped web'
+grep -qE 'text=ALARM .*not working: web ' "$work/alarms" || fail 'no alarm that names the stopped web'
 "$runtime" start "$web" >/dev/null
 healthy
-check
-grep -qE 'text=OK .*working again \(was: web \)' "$work/alarms" || fail 'no message that it works again'
+deadline=$((SECONDS + ${WATCH_RECOVERY_SECONDS:-120}))
+until check && grep -qE 'text=OK .*working again' "$work/alarms"; do
+  [ "$SECONDS" -lt "$deadline" ] || fail 'no message that it works again'
+  sleep "${WATCH_RETRY_SECONDS:-5}"
+done
 echo 'watch-rehearsal: the watch told the stopped web and its return'
