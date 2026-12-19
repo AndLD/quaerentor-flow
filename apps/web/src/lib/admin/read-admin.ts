@@ -2,6 +2,8 @@ import type {
   AdminBotDetail,
   AdminBotList,
   AdminList,
+  AdminPostList,
+  AdminPostStatistics,
   AdminUserDetail,
   AdminUserList,
   AuditList,
@@ -83,4 +85,16 @@ export async function readBotRun(botId: string, runId: string): Promise<RunDetai
 export async function readAudit(): Promise<AuditList> {
   const api = await createServerApi()
   return answerOf(await api.POST('/admin/audit/search', { body: {} }), 'the audit log')
+}
+
+/** The first page of the posts of every bot, the newest first, asked of the API on the server. */
+export async function readPosts(): Promise<AdminPostList> {
+  const api = await createServerApi()
+  return answerOf(await api.POST('/admin/posts/search', { body: {} }), 'the posts')
+}
+
+/** What happened to the posts per period and channel, asked of the API on the server. */
+export async function readPostStatistics(): Promise<AdminPostStatistics> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/posts/statistics'), 'the statistics of the posts')
 }
