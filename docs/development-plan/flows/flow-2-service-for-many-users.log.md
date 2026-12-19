@@ -1372,3 +1372,20 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Note:** the report and its recommendations came in one message, so they were read before these picks
 - **Kept:** two options of the connection string that the new driver refuses are taken out by the code; the menu shows "Admin area" only where the admin area opens, so a user whose only role holds no permission has no item
 - **Taken:** the owner is asked for the version of MongoDB before the merge; the advisory under Prisma is I-98 · **Decided by:** orchestrator
+
+### 2026-12-19 16:21 — decision D3: the release `0.2.0`
+- **Why:** the owner's word ("Yes, release it"). The migration note was read in full against the orchestrator's own list, and one line of it corrected; main's tree is that of a143f20c, whose 20 checks were green, both rehearsals in them
+- **Before the merge:** MongoDB of `0.1.1` is 8.0.40 (the owner's screen), its clone has the old address, no run worked, the next one at 19:00; its log is kept on the owner's computer
+- **Choice:** #235 merged by merge commit (40e73740) at 14:21 UTC; Deploy (run 50498287735) green for both servers at 14:25 UTC; the tag `v0.2.0` at the merge commit; `main` merged back into `develop` · **Decided by:** owner
+- **Seen:** the VM of `0.1.1` runs the image `0.2.0` with `0.1.1` kept as the previous one, `started` and `admin bot polling` logged, no error of the database, the schedule 07:00 and 19:00 of the admin bot; the service at 40e73740 with five healthy services, the site answers, no error in the logs
+- **Not seen yet:** a scheduled run of `0.1.1` on the new driver (19:00 today, if its schedule is not paused), the "deployed" message in the alarm chat (the owner sees it), the first run of the outside check
+
+### 2026-12-19 16:40 — step 16 ended: done
+- **Report:** `0.2.0` prepared by the worker (5fc5f55f, 0a6579d2, dbcd87ad, a143f20c), released and checked on both servers. Its proposal of a time limit for `service deployment` is not taken: the job has one, of 40 minutes
+- **Usage after:** 5-hour 65% (resets 2026-12-19T17:20:00Z) · weekly 64% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +23% and weekly +3% against 0.7%, the orchestrator's work with the owner in it
+
+### 2026-12-19 16:41 — stop: flow 2 is finished
+- **Done:** every step, `0.2.0` on production, accepted in part on purpose (16.6)
+- **Decided alone, to review later:** the version cut without `0.2.0-dev.8` (D1, 15:59), the outside check with `0.2.0` (D3, 06:39), I-93 in step 14g (D2, 04:26); the contract of a user's export in format 2 (D2, 04:24)
+- **Left:** the first scheduled run of `0.1.1`, the first outside check, I-72 (the table of connections of Oracle), the restart that Ubuntu waits for, and the server before Oracle's trial ends on 2027-01-01
+- **Next:** [flow 6](./flow-6-service-opened-to-everyone.md), step 1, when the owner asks, in a new orchestrator session: this one is at 56% of its context, over its limit of 50%

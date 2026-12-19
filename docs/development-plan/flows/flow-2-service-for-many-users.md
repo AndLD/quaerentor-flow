@@ -69,7 +69,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 14h | cut | `0.2.0-dev.7` | 14g | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 14i | tasks | `I-38`, `I-97` | 14h | — | 3 | 0.8% | Sonnet 5.5 at high effort | ✅ |
 | 15 | tasks | `16.6` | 14h | the acceptance, in part on purpose | 3 | 0.8% | Sonnet 5.5 at high effort | ✅ |
-| 16 | cut | `0.2.0` | 14i, 15 | D3: the final cut | 1 | 0.7% | Sonnet 5.5 | 🟡 |
+| 16 | cut | `0.2.0` | 14i, 15 | D3: the final cut | 1 | 0.7% | Sonnet 5.5 | ✅ |
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.
 
