@@ -1,1 +1,0 @@
-Changed: the email and the password are changed on the Security page, beside the ways to sign in, and no more on the Settings page. The profile on Settings still shows the email, with a link to Security.

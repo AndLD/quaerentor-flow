@@ -6,6 +6,51 @@ a release moves the fragments under its version.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-19
+
+Migration note: [docs/migrations/0.2.0.md](docs/migrations/0.2.0.md)
+
+The first final version of the service for many users. It runs on its own server, beside the first version, whose process stays supported.
+
+### Added
+
+- the service for many users: a website in Ukrainian and English under the Quaerentor Flow brand, an API, runners, a PostgreSQL store and a queue. One command starts it on your own machine in containers, under Docker or Podman.
+- accounts: sign-up and sign-in with an email and a password, kept by Amazon Cognito, with confirmation of the email and reset of the password; a sign-in with Google beside it, when the user pool has a Google client.
+- the security of an account: the list of its sessions, ended one by one or all at once; an authenticator app as a second factor; a password added to an account made with Google, and Google unlinked or linked again.
+- a user's data and the end of an account: an export of the data as a JSON file, without any key or token, and a deletion that erases everything 30 days later unless the user takes it back.
+- the cabinet's settings: name, picture, email, password, language and time zone.
+- a user's own keys of Google Gemini and Tavily, checked with their provider, shown masked and with their state.
+- bots: a user makes, renames, copies, pauses, resumes, runs and deletes them. A bot runs on its own schedule in its own time zone, or at once; one run at a time, and a bot whose scheduled runs failed three times in a row is paused.
+- the editors of a bot: its topics, queries and words to leave out; the look of its post in each channel, with a live preview, and a caution when a text looks to be in another language than the bot's; its schedule, how long its posts are kept, and the other limits of a run.
+- a bot's channels: each with the token of its Telegram bot, whose rights in the channel are checked, with a step-by-step guide.
+- a bot's sources: from a library shared by all users, or added by the user, private or shared; a feed that stops answering is marked dead.
+- a bot's fixed items: filled by a request to an outside API, under guards against reaching private addresses, or by a search, and tested before saving.
+- the runs: they search, select and write as the first version does, in the bot's language and by its description, and publish to its channels, never twice.
+- a bot's runs and posts: what each run found and why it chose it; a post can be previewed without publishing, sent again or taken down.
+- a guided first visit of the cabinet and a tour of its parts.
+- the limits of a user's plan: bots, topics, fixed items, runs in 24 hours and retention.
+- an admin area, opened only by a sign-in with the password and the code of an authenticator app: roles made from a catalog of permissions; users with their limits, block and unblock; every bot and run, with clearing a run and what it published; and the sign-up with its switches, its cap and its waiting list.
+- commands on the server that name the first super-admin, let a person in and raise their limits.
+- hosting the service: its server, its storage and its sign-in user pool as code (Terraform or OpenTofu), with a paid machine to stand in while Oracle has no free one; HTTPS with certificates renewed by themselves; more runners on other hosts, by groups.
+- the deployment of the service: a merge into `main` deploys it to its server, keeping the release before for a rollback.
+- backups and alarms of the server: a daily encrypted backup kept for 30 days, and an alarm chat told when a service or the website is down, a backup is late or failed, the disk fills up, a certificate or the domain runs out, a restart waits, or a deployment ends or fails. It is set up once on the server.
+- a check of the website from outside, which tells the alarm chat when the site stops answering, so that a server that is off is not silent.
+- a script that moves the data of the first version into a bot of the service: a dry run unless told to apply.
+
+### Changed
+
+- the repository is now `AndLD/quaerentor-flow`. A deployment of the first version pulls its image under the same name as before, `ghcr.io/<owner>/news-bot`.
+- the repository's commands need Node.js 24.7 or later, and `npm run build`, `test` and `e2e` run the service only: the first version's process is built and tested with `-w packages/bot`. The process itself still runs on Node.js 22.
+- the README says what the product is for; the setup of the first version and of the service moved to guides of their own.
+
+### Fixed
+
+- the first version's process stops cleanly on a signal that comes right after it logs `started`.
+
+### Security
+
+- the first version's process uses the MongoDB driver 7.10.1 instead of 6.22.0, which `npm audit` reports as critical (a false DNS answer could send the database's traffic elsewhere with a `mongodb+srv://` address). It now needs MongoDB 4.4 or later. A `MONGODB_URI` that holds `useNewUrlParser` or `useUnifiedTopology` still starts it.
+
 ## [0.1.1] - 2026-12-12
 
 Migration note: [docs/migrations/0.1.1.md](docs/migrations/0.1.1.md)
@@ -113,6 +158,7 @@ Migration note: [docs/migrations/0.1.0.md](docs/migrations/0.1.0.md)
 
 - no bot token, MongoDB password or API key is written to the log, stored with a run or sent to the admin chat: a network error of Telegram used to write the bot's token into the log.
 
-[Unreleased]: https://github.com/AndLD/news-bot/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/AndLD/quaerentor-flow/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/AndLD/news-bot/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/AndLD/news-bot/releases/tag/v0.1.0
