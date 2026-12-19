@@ -110,6 +110,13 @@ export {
 } from './bots/bot.js'
 export * from './bots/configuration-terms.js'
 export {
+  foreignLanguageOf,
+  RUSSIAN_ONLY_LETTERS_PATTERN,
+  TEXT_LOOKS,
+  type TextLooks,
+  UKRAINIAN_ONLY_LETTERS_PATTERN
+} from './bots/text-language.js'
+export {
   postPreviewRequestSchema,
   postPreviewSchema,
   PREVIEW_MESSAGE_KIND,

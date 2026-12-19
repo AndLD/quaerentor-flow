@@ -9,6 +9,9 @@ const RETENTION_DAYS = 14
 
 const isLanguage = (language: string): language is BotLanguage => Object.values<string>(BOT_LANGUAGE).includes(language)
 
+/** The language that a new bot of a user who reads the website in `language` writes its posts in. */
+export const botLanguageOf = (language: string): BotLanguage => (isLanguage(language) ? language : BOT_LANGUAGE.English)
+
 /**
  * The body that makes a bot from a name and one topic: a simple setup that the owner changes in the bot's own pages and that the Free plan
  * allows (one topic, no fixed item, no retention, a run a day, the keyless source of Google News in the user's language, no destination).
@@ -25,7 +28,7 @@ export function newBotOf({ name, topic }: { name: string; topic: string }, langu
       exclude: [],
       languageNotes: [],
       sources: {
-        sources: [googleNewsSourceOf(isLanguage(language) ? language : BOT_LANGUAGE.English)],
+        sources: [googleNewsSourceOf(botLanguageOf(language))],
         blocked: [],
         outlets: { minKeptRuns: 3, maxAdded: 30, findFeeds: true, neverAdd: [] }
       },

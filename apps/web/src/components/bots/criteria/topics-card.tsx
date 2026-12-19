@@ -1,5 +1,7 @@
+import type { BotLanguage } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
+import { LanguageHint } from '@/components/bots/language-caution'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { newTopicDraft, type TopicDraft } from '@/lib/bots/criteria-draft'
@@ -10,11 +12,13 @@ import type { ErrorOf } from './use-problem-text'
 export function TopicsCard({
   topics,
   limit,
+  language,
   errorOf,
   onChange
 }: {
   topics: readonly TopicDraft[]
   limit: number
+  language: BotLanguage
   errorOf: ErrorOf
   onChange: (topics: readonly TopicDraft[]) => void
 }): JSX.Element {
@@ -22,11 +26,13 @@ export function TopicsCard({
   const full = topics.length >= limit
   return (
     <SettingsCard title={t('topics')} lead={t('topicsLead')}>
+      <LanguageHint language={language} />
       {topics.map((topic, index) => (
         <TopicFields
           key={topic.id}
           topic={topic}
           number={index + 1}
+          language={language}
           removable={topics.length > 1}
           errorOf={errorOf}
           onChange={(changed) => {
