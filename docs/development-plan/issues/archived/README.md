@@ -82,5 +82,6 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-89](./I-89.md) | Every text of the website can be selected, the names of buttons and menus too | Unclassified | 2 | — |
 | [I-90](./I-90.md) | The alarm chat is not told of a deployment, a disk that fills up, a certificate or domain that runs out, or a server that wants a restart | Unclassified | 3 | — |
 | [I-93](./I-93.md) | Nothing tells a user that the texts of the post's template must be in the language of the bot | Unclassified | 1 | — |
+| [I-95](./I-95.md) | A title that the language check translates loses the highlights of its dates and amounts | Unclassified | 2 | — |
 | [I-97](./I-97.md) | The user menu has no way from the cabinet to the admin area, nor back | Unclassified | 1 | — |
 <!-- issue-queue:end -->

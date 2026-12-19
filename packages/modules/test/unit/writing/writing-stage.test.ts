@@ -122,7 +122,13 @@ const newId = (): string => `00000000-0000-4000-8000-${String(++ids).padStart(12
 /** A run of Ann's bot whose search found one candidate, at the writing stage over memory. */
 async function setUp(
   replies: FakeReply[],
-  options: { withKey?: boolean; language?: 'uk' | 'en'; template?: object; fixedSources?: FixedItemSources } = {}
+  options: {
+    withKey?: boolean
+    language?: 'uk' | 'en'
+    template?: object
+    fixedSources?: FixedItemSources
+    title?: string
+  } = {}
 ): Promise<{
   stage: WritingStage
   runs: MemoryRuns
@@ -158,7 +164,7 @@ async function setUp(
     {
       topicId: 'economy',
       query: 'курс',
-      title: 'НБУ зберіг облікову ставку',
+      title: options.title ?? 'НБУ зберіг облікову ставку',
       link: 'https://example.com/rate',
       source: 'example.com',
       summary: 'Ставка — 15,5 %.',
@@ -337,6 +343,56 @@ describe('the writing stage', () => {
     // The summary the model wrote is checked with the title, and shown as the check corrected it
     expect(JSON.stringify(posts.posts[0]?.blocks)).toContain('Have a good day')
     expect(JSON.stringify(posts.posts[0]?.blocks)).not.toContain('Ставку зберегли')
+  })
+
+  it('marks the dates and amounts of a title that the check translated in the new text, with no request more (I-95)', async () => {
+    const replies = [
+      ...KEPT.slice(0, 2),
+      { answer: { items: [{ ref: 'i1', emoji: '💵', numbers: ['15,5 %'], dates: ['21 грудня'] }], summary: null } },
+      KEPT[3] as FakeReply,
+      {
+        answer: {
+          texts: [
+            {
+              ref: 't1',
+              problems: ['Ukrainian'],
+              corrected: 'The bank keeps 15.5% until 21 December',
+              inLanguage: false,
+              numbers: ['15.5%'],
+              dates: ['21 December']
+            },
+            { ref: 't2', problems: ['Ukrainian'], corrected: 'Have a good day', inLanguage: false }
+          ]
+        }
+      },
+      ENGLISH_CHECK[1] as FakeReply
+    ]
+    const { stage, posts, runId, model } = await setUp(replies, {
+      language: 'en',
+      title: 'Банк залишає 15,5 % до 21 грудня'
+    })
+
+    await stage.handle(runId, 1)
+
+    const written = JSON.stringify(posts.posts[0]?.blocks)
+    expect(written).toContain('<code>15.5%</code>')
+    expect(written).toContain('<u>21 December</u>')
+    expect(model.requests).toHaveLength(6)
+  })
+
+  it('keeps the highlights of a title that the check leaves as it is (I-95)', async () => {
+    const replies = [
+      ...KEPT.slice(0, 2),
+      { answer: { items: [{ ref: 'i1', emoji: '💵', numbers: ['15,5 %'], dates: ['21 грудня'] }], summary: null } },
+      ...KEPT.slice(3)
+    ]
+    const { stage, posts, runId } = await setUp(replies, { title: 'Банк залишає 15,5 % до 21 грудня' })
+
+    await stage.handle(runId, 1)
+
+    const written = JSON.stringify(posts.posts[0]?.blocks)
+    expect(written).toContain('<code>15,5 %</code>')
+    expect(written).toContain('<u>21 грудня</u>')
   })
 
   it('leaves a model unavailable for the writing of the post to the queue', async () => {

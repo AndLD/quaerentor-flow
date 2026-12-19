@@ -8,6 +8,7 @@ import {
   selectionInput,
   writingInstruction
 } from '../../../../src/writing/application/prompts.js'
+import { HIGHLIGHT_LIMIT } from '../../../../src/writing/domain/post-writing.js'
 import { LANGUAGE_PACKS } from '../../../../src/writing/domain/language-pack.js'
 import { languageRulesOf } from '../../../../src/writing/domain/language-rules.js'
 
@@ -19,7 +20,7 @@ const instructionsOf = (language: BotLanguage): string[] => {
     EVENT_INSTRUCTION,
     writingInstruction(5, 300, pack),
     generatedTextInstruction('Wish a good day.', 150, pack),
-    languageCheckInstruction(languageRulesOf(language, [])),
+    languageCheckInstruction(languageRulesOf(language, []), HIGHLIGHT_LIMIT),
     fixedItemInstruction(pack)
   ]
 }
@@ -57,9 +58,11 @@ describe('the instructions of the language model', () => {
   })
 
   it("adds a Ukrainian bot's notes to its language check, and none to an English one", () => {
-    expect(languageCheckInstruction(languageRulesOf(BOT_LANGUAGE.Ukrainian, ['Пиши «тисяч».']))).toContain(
-      'Пиши «тисяч».'
-    )
-    expect(languageCheckInstruction(languageRulesOf(BOT_LANGUAGE.English, ['Пиши «тисяч».']))).not.toContain('Пиши')
+    expect(
+      languageCheckInstruction(languageRulesOf(BOT_LANGUAGE.Ukrainian, ['Пиши «тисяч».']), HIGHLIGHT_LIMIT)
+    ).toContain('Пиши «тисяч».')
+    expect(
+      languageCheckInstruction(languageRulesOf(BOT_LANGUAGE.English, ['Пиши «тисяч».']), HIGHLIGHT_LIMIT)
+    ).not.toContain('Пиши')
   })
 })

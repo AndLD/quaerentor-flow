@@ -32,7 +32,6 @@ the `Reported:` line of the issue that holds it.
 | [I-91](./I-91.md) | The website, its emails and its sign-in are in Ukrainian and English only, while some of the invited testers rely on Russian | Unclassified | C2 | 5 | ⬜ | — |
 | [I-92](./I-92.md) | A bot cannot write its posts in Russian | Unclassified | C2 | 3 | ⬜ | — |
 | [I-94](./I-94.md) | A bot in Russian finds media of Russia among the others, and its user has no simple way to leave them out | Unclassified | C2 | 2 | ⬜ | — |
-| [I-95](./I-95.md) | A title that the language check translates loses the highlights of its dates and amounts | Unclassified | C2 | 2 | ⬜ | — |
 | [I-96](./I-96.md) | On a full disk the watch cannot write what it told, so the alarm of a service that is down comes every minute | Unclassified | C1 | 1 | ⬜ | — |
 | [I-98](./I-98.md) | `npm audit` reports a high advisory under Prisma: a slow pattern in `effect`, which its command line uses | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->

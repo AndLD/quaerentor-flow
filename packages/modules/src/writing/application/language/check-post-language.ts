@@ -2,6 +2,7 @@ import { LanguageVerdict } from '../../domain/language-verdict.js'
 import type { Item } from '../../domain/item.js'
 import type { LanguageRules } from '../../domain/language-rules.js'
 import { forbiddenLettersOf } from '../../domain/language-rules.js'
+import { type Highlight, HIGHLIGHT_LIMIT, highlightsOf } from '../../domain/post-writing.js'
 import type { PostTemplate } from '../../domain/post-template.js'
 import { placeholdersOf, TemplatePlaceholder } from '../../domain/template-placeholder.js'
 import { summaryOfCorrections } from '../answer-corrections.js'
@@ -12,14 +13,17 @@ import { languageCheckAnswerSchema, readLanguageCheck } from './language-check-a
 
 /**
  * What the language check made of a post: its listed items, its summary and its generated text as the post may show them, with the ids of the items it must leave
- * out, or why the post is rejected.
+ * out, or why the post is rejected. `titleHighlights` (by item id) and `summaryHighlights` are those of a title and a summary that the check
+ * rewrote and gave highlights for: the writing's highlights of the old text do not fit the new one (I-95).
  */
 export type LanguageCheck =
   | {
       readonly verdict: typeof LanguageVerdict.Passed
       readonly items: readonly Item[]
       readonly leftOut: readonly string[]
+      readonly titleHighlights: ReadonlyMap<string, readonly Highlight[]>
       readonly summary?: string
+      readonly summaryHighlights?: readonly Highlight[]
       readonly generatedText?: string
     }
   | { readonly verdict: typeof LanguageVerdict.Rejected; readonly reason: string }
@@ -38,18 +42,20 @@ type CheckedField = (typeof CHECKED_FIELDS)[number]
 const SUMMARY = 'summary of the post'
 const GENERATED_TEXT = 'generated text of the footer'
 
-/** One text of the post: the item and the field it comes from, or the post's own text, and what it says. */
-type PostText =
-  | { readonly itemIndex: number; readonly field: CheckedField; readonly text: string }
-  | { readonly itemIndex?: undefined; readonly field: typeof SUMMARY | typeof GENERATED_TEXT; readonly text: string }
+/** One text of the post: the item and the field it comes from, or the post's own text, what it says, and the highlights of a corrected one. */
+type PostText = { readonly text: string; readonly highlights?: readonly Highlight[] } & (
+  | { readonly itemIndex: number; readonly field: CheckedField }
+  | { readonly itemIndex?: undefined; readonly field: typeof SUMMARY | typeof GENERATED_TEXT }
+)
 
 /** A text of one request with what the model and the language rules say of it. */
 interface Reading {
   readonly text: PostText
   readonly problems: readonly string[]
   readonly inLanguage: boolean
-  /** The model's correction, when it gives a usable one. */
+  /** The model's correction, when it gives a usable one, and the highlights it gives with it. */
   readonly correction?: string | undefined
+  readonly highlights: readonly Highlight[]
 }
 
 /** What the model writes for an empty value at times (I-14): it is no correction. */
@@ -102,7 +108,7 @@ export class CheckPostLanguage {
     const first = await this.read(texts)
     const wrong = first.filter((reading) => reading.problems.length > 0 || !reading.inLanguage)
     if (wrong.length === 0) {
-      return passed(items, texts, [])
+      return passed(items, texts, [], new Map())
     }
     const second = wrong.every((reading) => reading.text.field === GENERATED_TEXT)
       ? await this.readGeneratedAgain(first)
@@ -132,7 +138,7 @@ export class CheckPostLanguage {
       return rejected(this.rules, [...first, ...second].flatMap(problemOf))
     }
     const shownTexts = final.filter((text) => text.itemIndex !== undefined || !foreign.includes(text))
-    return passed(kept, shownTexts, leftOut)
+    return passed(kept, shownTexts, leftOut, titleHighlightsOf(items, final))
   }
 
   /** The readings with the generated text read again, alone; a request that fails leaves it out. */
@@ -145,7 +151,10 @@ export class CheckPostLanguage {
       if (!(error instanceof LanguageModelFailed)) {
         throw error
       }
-      return [...others, ...generated.map((text) => ({ text, problems: [error.message], inLanguage: false }))]
+      return [
+        ...others,
+        ...generated.map((text) => ({ text, problems: [error.message], inLanguage: false, highlights: [] }))
+      ]
     }
   }
 
@@ -157,7 +166,7 @@ export class CheckPostLanguage {
     const byRef = new Map(texts.map((text, index) => [`t${String(index + 1)}`, text]))
     const isOptional = (text: PostText): boolean => text.field === GENERATED_TEXT
     const answer = await this.model.generateStructured({
-      instruction: languageCheckInstruction(this.rules),
+      instruction: languageCheckInstruction(this.rules, HIGHLIGHT_LIMIT),
       input: languageCheckInput(new Map([...byRef].map(([ref, text]) => [ref, text.text]))),
       answer: languageCheckAnswerSchema(byRef, isOptional),
       secondModelOnRefusal: true
@@ -174,6 +183,7 @@ export class CheckPostLanguage {
     }
     return checked.map(({ text, check }) => {
       const letters = forbiddenLettersOf(text.text, this.rules)
+      const correction = usableCorrection(text.text, check.corrected)
       return {
         text,
         problems: [
@@ -181,21 +191,30 @@ export class CheckPostLanguage {
           ...check.problems
         ],
         inLanguage: check.inLanguage,
-        correction: usableCorrection(text.text, check.corrected)
+        correction,
+        highlights: correction === undefined ? [] : highlightsOf(correction, check)
       }
     })
   }
 }
 
 /** The passed verdict, with the summary and the generated text among `texts` if there are any. */
-function passed(items: readonly Item[], texts: readonly PostText[], leftOut: readonly string[]): LanguageCheck {
-  const summary = texts.find((text) => text.field === SUMMARY)?.text
+function passed(
+  items: readonly Item[],
+  texts: readonly PostText[],
+  leftOut: readonly string[],
+  titleHighlights: ReadonlyMap<string, readonly Highlight[]>
+): LanguageCheck {
+  const summaryText = texts.find((text) => text.field === SUMMARY)
+  const summary = summaryText?.text
   const generatedText = texts.find((text) => text.field === GENERATED_TEXT)?.text
   return {
     verdict: LanguageVerdict.Passed,
     items,
     leftOut,
+    titleHighlights,
     ...(summary === undefined ? {} : { summary }),
+    ...(summaryText?.highlights !== undefined && { summaryHighlights: summaryText.highlights }),
     ...(generatedText === undefined ? {} : { generatedText })
   }
 }
@@ -210,8 +229,22 @@ function problemOf({ text, problems }: Reading): string[] {
   return problems.length === 0 ? [] : [`${nameOf(text)}: ${problems.join(', ')}`]
 }
 
-function correctedText({ text, correction }: Reading): PostText {
-  return correction === undefined ? text : { ...text, text: correction }
+/** A text as a reading leaves it: corrected, with the highlights the correction came with, or as it was. */
+function correctedText({ text, correction, highlights }: Reading): PostText {
+  if (correction === undefined) return text
+  return { ...text, text: correction, ...(highlights.length > 0 && { highlights }) }
+}
+
+/** The highlights of the titles that the check rewrote and gave some for, by the item's id. */
+function titleHighlightsOf(items: readonly Item[], texts: readonly PostText[]): Map<string, readonly Highlight[]> {
+  return new Map(
+    texts.flatMap((text) => {
+      const item = text.itemIndex === undefined ? undefined : items[text.itemIndex]
+      return text.field === TemplatePlaceholder.Title && text.highlights !== undefined && item !== undefined
+        ? [[item.id, text.highlights] as const]
+        : []
+    })
+  )
 }
 
 function usableCorrection(text: string, corrected: string | null): string | undefined {
