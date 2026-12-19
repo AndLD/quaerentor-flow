@@ -242,3 +242,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 23:02 — step 3 started
 - **Executor:** session · **Worker:** local_aadcb040-ad8a-4855-b336-2e1a800e1017 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 12 SP, 3%; cold start
 - **Usage before:** 5-hour 91% (resets 2026-12-19T22:20:00Z) · weekly 79% (resets 2026-12-20T21:00:00Z). Over the stop of 85%: started at the owner's word (22:20, "do not wait for reset"); the orchestrator resumes the worker after the reset if the limit stops it
+
+### 2026-12-20 00:21 — decision D0: the worker of step 3 goes on after the usage reset
+- **Why:** the limit stopped it in 15.1, after I-99 (#441); its three local commits are whole, and its context is at 24%, so it continues and no fresh worker starts
+- **Usage:** 5-hour 0% · weekly 81% (resets 2026-12-20T21:00:00Z); it stops at 90% of the week · **Decided by:** orchestrator
