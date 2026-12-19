@@ -1,4 +1,4 @@
-import { SOURCE_KIND } from '@quaerentor/contracts'
+import { destinationSchema, SOURCE_KIND } from '@quaerentor/contracts'
 import type { LegacyData } from '../domain/legacy-data.js'
 import { channelsOf } from './legacy-configuration.js'
 
@@ -35,6 +35,10 @@ export function copyValuesOf(values: Readonly<Record<string, string>>): CopyValu
   const absent = REQUIRED.filter((name) => of(name) === '')
   if (absent.length > 0) {
     throw new CopyRefused(absent.map((name) => `${COPY_NAMES[name]} has no value in the file of the copy`))
+  }
+  if (!destinationSchema.shape.channel.safeParse(of('channel')).success) {
+    // The value is not repeated: what stands here by mistake may be a secret
+    throw new CopyRefused([`${COPY_NAMES.channel} must be a channel's id, such as -1001234567890, or its @username`])
   }
   return { channel: of('channel'), botToken: of('botToken'), geminiKey: of('geminiKey'), tavilyKey: of('tavilyKey') }
 }
