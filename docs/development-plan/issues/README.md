@@ -35,7 +35,6 @@ the `Reported:` line of the issue that holds it.
 | [I-83](./I-83.md) | The buttons of the forms are as wide as their card, and a search has a wide button of words | Unclassified | C1 | 2 | ⬜ | — |
 | [I-87](./I-87.md) | The READMEs describe the retired process, and the root one tells a newcomer neither what the product is for nor what it does | Unclassified | C2 | 2 | ⬜ | — |
 | [I-88](./I-88.md) | The messages of the alarm chat look alike, whether the service is down or works again | Unclassified | C1 | 1 | ⬜ | — |
-| [I-89](./I-89.md) | Every text of the website can be selected, the names of buttons and menus too | Unclassified | C2 | 2 | ⬜ | — |
 | [I-90](./I-90.md) | The alarm chat is not told of a deployment, a disk that fills up, a certificate or domain that runs out, or a server that wants a restart | Unclassified | C2 | 3 | ⬜ | — |
 | [I-91](./I-91.md) | The website, its emails and its sign-in are in Ukrainian and English only, while some of the invited testers rely on Russian | Unclassified | C2 | 5 | ⬜ | — |
 | [I-92](./I-92.md) | A bot cannot write its posts in Russian | Unclassified | C2 | 3 | ⬜ | — |

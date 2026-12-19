@@ -8,7 +8,9 @@ export function RunsTitle({ back, href, title }: { back: string; href: string; t
       <Link href={href} className="text-sm break-words underline-offset-4 hover:underline">
         {back}
       </Link>
-      <h1 className="text-2xl font-semibold break-words">{title}</h1>
+      <h1 data-selectable className="text-2xl font-semibold break-words">
+        {title}
+      </h1>
     </header>
   )
 }

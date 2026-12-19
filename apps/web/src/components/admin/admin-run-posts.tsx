@@ -14,7 +14,7 @@ export function AdminRunPosts({ posts }: { posts: RunPost[] }): JSX.Element {
       ) : (
         <ul className="grid gap-3">
           {posts.map((post) => (
-            <li key={post.destinationId} className="grid gap-1">
+            <li key={post.destinationId} data-selectable className="grid gap-1">
               <p className="font-medium break-words">{post.channel}</p>
               <p className="text-sm">{t(`state.${post.state}`)}</p>
               <p className="text-sm text-muted-foreground">

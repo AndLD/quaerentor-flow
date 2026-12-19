@@ -24,7 +24,9 @@ function BotTitle({ bot }: { bot: Bot }): JSX.Element {
       <Link href="/app/bots" className="text-sm underline-offset-4 hover:underline">
         {t('back')}
       </Link>
-      <h1 className="text-2xl font-semibold break-words">{bot.name}</h1>
+      <h1 data-selectable className="text-2xl font-semibold break-words">
+        {bot.name}
+      </h1>
     </header>
   )
 }

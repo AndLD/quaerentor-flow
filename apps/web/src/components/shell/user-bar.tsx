@@ -16,7 +16,11 @@ export function UserBar({ email }: { email: string | null }): JSX.Element {
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2" aria-label={t('account')} role="group">
       {/* A narrow screen has no room for it beside the button */}
-      {email !== null && <span className="hidden truncate text-sm text-muted-foreground sm:inline">{email}</span>}
+      {email !== null && (
+        <span data-selectable className="hidden truncate text-sm text-muted-foreground sm:inline">
+          {email}
+        </span>
+      )}
       <Button
         variant="outline"
         size="sm"
