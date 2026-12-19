@@ -1,3 +1,4 @@
+import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { Body, Controller, Delete, Get, HttpCode, Inject, NotFoundException, Param, Post, Put } from '@nestjs/common'
 import {
   type Admin,
@@ -9,7 +10,7 @@ import {
   PERMISSION
 } from '@quaerentor/contracts'
 import { CurrentUser, type User } from '../../accounts/index.js'
-import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { TELL_TO, Tells, type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { ACCESS_CONTROL, type AccessControl } from '../application/access-control.js'
 import { accessRefusal, idOf } from './access-error.js'
 import { adminAnswer } from './answers.js'
@@ -38,6 +39,7 @@ export class AdminsController {
   }
 
   @Put(':userId/roles/:roleId')
+  @Tells(NOTIFICATION_KIND.RolesChanged, TELL_TO.Admins)
   @Audited(AUDIT_ACTION.AdminGrantRole, ({ params, answer }) => ({
     type: AUDIT_TARGET.User,
     id: params['userId'] ?? null,
@@ -54,6 +56,7 @@ export class AdminsController {
   }
 
   @Delete(':userId/roles/:roleId')
+  @Tells(NOTIFICATION_KIND.RolesChanged, TELL_TO.Admins)
   @Audited(AUDIT_ACTION.AdminRevokeRole, ({ params, note }) => ({
     type: AUDIT_TARGET.User,
     id: params['userId'] ?? null,

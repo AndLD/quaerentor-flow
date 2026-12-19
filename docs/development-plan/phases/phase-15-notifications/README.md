@@ -10,7 +10,7 @@ own bots, and the admins about the service, in the web app and live. The kinds a
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
 | - | ---- | ----- | -- | ------ |
-| [15.1](./15.1.md) | Add the notifications module: the kinds of Q21, stored per recipient with read and unread, emitted by the events of runs, posts and accounts, and read through the API | C2 | 3 | 🟡 |
+| [15.1](./15.1.md) | Add the notifications module: the kinds of Q21, stored per recipient with read and unread, emitted by the events of runs, posts and accounts, and read through the API | C2 | 3 | ✅ |
 | [15.2](./15.2.md) | Deliver notifications live: a WebSocket gateway with an authenticated connection, the rooms of a user and of the admins, reconnects, and what was missed | C3 | 3 | ⬜ |
 | [15.3](./15.3.md) | Show the notification centre in the cabinet and the admin area: the bell with the unread count, the list, mark all read, and a toast for a new one | C2 | 3 | ⬜ |
 | [15.4](./15.4.md) | Let users and admins choose their notifications: by group and by event, in the app and by email separately, with the events that cannot be switched off | C2 | 3 | ⬜ |

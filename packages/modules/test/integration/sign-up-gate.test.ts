@@ -46,6 +46,19 @@ describe('the gate of the sign-up in the store', () => {
     expect(await users.ensure(person('ann'), at)).toMatchObject({ access: 'active' })
   })
 
+  it('tells once of an account that is new, after its record is made', async () => {
+    const joined: string[] = []
+    const announcing = new PrismaUserRepository(database, async ({ id }) => {
+      expect(await database.user.count({ where: { id } })).toBe(1)
+      joined.push(id)
+    })
+
+    const made = await announcing.ensure(person('ann'), at)
+    await announcing.ensure(person('ann'), at)
+
+    expect(joined).toEqual([made?.id])
+  })
+
   it('refuses a new person while the sign-up is closed, and still signs in those who have an account', async () => {
     await users.ensure(person('ann'), at)
     await settings.save({ open: false, waitingList: false, cap: null }, at)

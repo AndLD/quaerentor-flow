@@ -1,3 +1,4 @@
+import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import {
   Body,
   Controller,
@@ -26,7 +27,7 @@ import {
   passwordProofSchema,
   type SignedOut
 } from '@quaerentor/contracts'
-import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { Tells, type Answer, ZodValidationPipe } from '../../nest/index.js'
 import type { EndedSessions } from '../application/access-tokens.js'
 import { ACCOUNT_SECURITY, type AccountSecurity } from '../application/account-security.js'
 import { SESSIONS, type Sessions } from '../application/sessions.js'
@@ -73,6 +74,7 @@ export class SecurityController {
   }
 
   @Post('authenticator/confirm')
+  @Tells(NOTIFICATION_KIND.MfaEnabled)
   @HttpCode(200)
   confirmAuthenticator(
     @CurrentUser() user: User,
@@ -83,6 +85,7 @@ export class SecurityController {
   }
 
   @Post('authenticator/off')
+  @Tells(NOTIFICATION_KIND.MfaDisabled)
   @HttpCode(200)
   turnOffAuthenticator(
     @CurrentUser() user: User,
@@ -95,6 +98,7 @@ export class SecurityController {
   }
 
   @Post('sign-in-methods/password')
+  @Tells(NOTIFICATION_KIND.PasswordChanged)
   @HttpCode(200)
   addPassword(
     @CurrentUser() user: User,
@@ -112,6 +116,7 @@ export class SecurityController {
   }
 
   @Delete('sign-in-methods/google')
+  @Tells(NOTIFICATION_KIND.GoogleUnlinked)
   unlinkGoogle(@CurrentUser() user: User, @Req() request: CookieRequest): Answer<Changed> {
     return this.security.unlinkGoogle(callerOf(user, request)).then((ended) => {
       this.warnOf(ended)
@@ -147,6 +152,7 @@ export class SecurityController {
   }
 
   @Delete('sessions')
+  @Tells(NOTIFICATION_KIND.SignedOutEverywhere)
   endAllSessions(@CurrentUser() user: User, @Res({ passthrough: true }) response: CookieResponse): Answer<SignedOut> {
     return this.sessions.end(user.id).then((ended) => {
       this.warnOf(ended)

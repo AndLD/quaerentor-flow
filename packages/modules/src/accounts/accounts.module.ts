@@ -1,7 +1,8 @@
 import { Logger, Module } from '@nestjs/common'
-import type { Clock, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
+import type { Notifier, Clock, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
 import type { Database } from '../database/index.js'
-import { API_KEY_CHECK, CLOCK, DATABASE, SECRET_CIPHER, SECRET_ENCRYPTER } from '../nest/index.js'
+import { NOTIFIER, API_KEY_CHECK, CLOCK, DATABASE, SECRET_CIPHER, SECRET_ENCRYPTER } from '../nest/index.js'
+import { announceJoined } from './application/announce-joined.js'
 import { ACCOUNT_CREDENTIALS, AccountCredentials } from './application/account-credentials.js'
 import { ACCOUNT_SECURITY, AccountSecurity } from './application/account-security.js'
 import { ACCOUNT_SETTINGS, AccountSettings } from './application/account-settings.js'
@@ -42,9 +43,14 @@ export const IDENTITY = Symbol('Identity')
   providers: [
     {
       provide: SESSIONS,
-      useFactory: (identity: Identity, database: Database, clock: Clock) =>
-        new Sessions(identity, new PrismaUserRepository(database), new PrismaSessionRepository(database), clock),
-      inject: [IDENTITY, DATABASE, CLOCK]
+      useFactory: (identity: Identity, database: Database, clock: Clock, notifier: Notifier) =>
+        new Sessions(
+          identity,
+          new PrismaUserRepository(database, announceJoined(notifier)),
+          new PrismaSessionRepository(database),
+          clock
+        ),
+      inject: [IDENTITY, DATABASE, CLOCK, NOTIFIER]
     },
     {
       provide: GOOGLE_SIGN_IN,
