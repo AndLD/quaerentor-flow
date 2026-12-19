@@ -37,6 +37,23 @@ describe('the form of a new bot', () => {
     })
   })
 
+  it('cautions that the topic looks to be in another language than the posts, and makes the bot still', async () => {
+    const asked = stubApi({ 'POST /api/bots': () => json({ id: BOT_ID }) })
+    renderIn('en', <NewBotForm language="en" botLimit={1} />)
+    expect(screen.getByText(/Write these texts in English/)).toBeInTheDocument()
+
+    fill('Name', 'Energy')
+    fill('What should it follow?', 'Енергетика України')
+
+    expect(screen.getByLabelText('What should it follow?')).toHaveAccessibleDescription(
+      /This looks Ukrainian, and the bot writes in English\./
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Create the bot' }))
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
+  })
+
   it('names what is missing and sends nothing', () => {
     const asked = stubApi({})
     renderIn('en', <NewBotForm language="en" botLimit={1} />)

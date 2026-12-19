@@ -48,6 +48,21 @@ describe('the form of the search criteria', () => {
     })
   })
 
+  it('cautions under a name of a topic or of a part that looks to be in another language than the posts', () => {
+    stubApi({})
+    renderIn('en', form())
+
+    type(group('Topic 1').getByLabelText('Topic name'), 'Главные объявления')
+    type(within(group('Topic 2').getByRole('group', { name: 'Part 1' })).getByLabelText('Part name'), 'Daily digest')
+
+    expect(group('Topic 1').getByLabelText('Topic name')).toHaveAccessibleDescription(
+      'This looks Russian, and the bot writes in Ukrainian.'
+    )
+    expect(
+      within(group('Topic 2').getByRole('group', { name: 'Part 1' })).getByLabelText('Part name')
+    ).toHaveAccessibleDescription('This looks English, and the bot writes in Ukrainian.')
+  })
+
   it('adds a topic, splits it, and removes a part and a topic', async () => {
     const asked = stubApi({ [ROUTE]: () => json(richBot) })
     renderIn('en', form())

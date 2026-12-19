@@ -5,8 +5,14 @@ import { DescribedField, type FieldText } from './described-field'
 type TextFieldProps = Omit<ComponentProps<typeof Input>, 'id' | 'name'> & FieldText & { readonly name: string }
 
 /** A labelled input with its hint or its error. */
-export function TextField({ label, hint, error, ...input }: TextFieldProps): JSX.Element {
+export function TextField({ label, hint, error, caution, ...input }: TextFieldProps): JSX.Element {
   return (
-    <DescribedField label={label} hint={hint} error={error} control={(control) => <Input {...control} {...input} />} />
+    <DescribedField
+      label={label}
+      hint={hint}
+      error={error}
+      caution={caution}
+      control={(control) => <Input {...control} {...input} />}
+    />
   )
 }

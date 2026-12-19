@@ -19,6 +19,8 @@ const BOTS = {
     newBot: 'Новий бот',
     name: 'Назва',
     topic: 'Що він має відстежувати?',
+    otherTopic: 'daily energy digest',
+    caution: 'Це схоже на англійську, а бот пише українською.',
     create: 'Створити бота',
     limit: 'Ваш тариф дозволяє не більше ніж 1 бот.',
     state: 'Стан',
@@ -54,6 +56,8 @@ const BOTS = {
     newBot: 'New bot',
     name: 'Name',
     topic: 'What should it follow?',
+    otherTopic: 'Енергетика України',
+    caution: 'This looks Ukrainian, and the bot writes in English.',
     create: 'Create the bot',
     limit: 'Your plan allows at most 1 bot.',
     state: 'State',
@@ -119,7 +123,10 @@ for (const language of ['uk', 'en'] as const) {
       const form = page.getByRole('region', { name: text.newBot })
 
       await form.getByLabel(text.name).fill('Energy news')
-      await form.getByLabel(text.topic).fill('Energy')
+      // A topic in another language than the posts' gets a caution, which stops nothing (I-93)
+      await form.getByLabel(text.topic).fill(text.otherTopic)
+      await expect(form.getByText(text.caution)).toBeVisible()
+      await noOverflow(page)
       await form.getByRole('button', { name: text.create }).click()
 
       await expect(page).toHaveURL(BOT_PAGE)
