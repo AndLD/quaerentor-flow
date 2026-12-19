@@ -1227,7 +1227,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Choice:** the web container stopped for 36 seconds: the alarm went out at 20:50:36 UTC, 32 seconds after the stop, and "working again" at 20:51:40; nothing named `website`, so the watch asks the new address (the open point of 16.8). A stopped server is still silent ([I-68](../issues/archived/I-68.md)) · **Decided by:** owner
 
 ### 2026-12-18 22:53 — step 14e ended: done
-- **Report:** `0.2.0-dev.6` prepared by the worker (783a2781, 0ba1f885, 24f44f5b), cut, deployed and checked. [I-80](../issues/I-80.md) files the rehearsal that fails by chance; it stays in the queue
+- **Report:** `0.2.0-dev.6` prepared by the worker (783a2781, 0ba1f885, 24f44f5b), cut, deployed and checked. [I-80](../issues/archived/I-80.md) files the rehearsal that fails by chance; it stays in the queue
 - **Usage after:** 5-hour 6% (resets 2026-12-19T01:30:00Z) · weekly 35% (resets 2026-12-20T21:00:00Z) · **Used:** weekly +2% against 0.7%, the orchestrator's turns in it: logged and gone on, as the owner asked on 2026-12-16
 - **Next:** step 15, the owner's acceptance (16.6); they look at the six findings on the live site first
 

@@ -104,7 +104,9 @@ export function LookCard({
       {topics.length > 0 && <LanguageHint language={language} />}
       {topics.map((topic) => (
         <fieldset key={topic.id} className="grid min-w-0 gap-4 rounded-md border p-4 sm:grid-cols-[6rem_1fr]">
-          <legend className="px-1 font-medium break-words">{topic.name}</legend>
+          <legend data-selectable className="px-1 font-medium break-words">
+            {topic.name}
+          </legend>
           <TextField
             name="icon"
             label={t('icon')}

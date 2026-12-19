@@ -59,7 +59,7 @@ export function RolesPanel({ roles: read, held, canManage }: RolesPanelProps): J
       <ul className="grid gap-4">
         {roles.map((role) => (
           <li key={role.id}>
-            <SettingsCard title={role.name} lead={t('holders', { count: role.holders })}>
+            <SettingsCard selectable title={role.name} lead={t('holders', { count: role.holders })}>
               <RolePermissions permissions={role.permissions} />
               {role.builtIn && <p className="text-sm">{t('builtIn')}</p>}
               {canManage && !role.builtIn && (

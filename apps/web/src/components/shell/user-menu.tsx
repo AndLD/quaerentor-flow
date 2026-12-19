@@ -46,7 +46,9 @@ export function UserMenu({ account }: { account: MenuAccount }): JSX.Element {
         <DropdownMenuContent align="end">
           {email !== null && (
             <>
-              <DropdownMenuLabel className="max-w-64 truncate">{email}</DropdownMenuLabel>
+              <DropdownMenuLabel data-selectable className="max-w-64 truncate">
+                {email}
+              </DropdownMenuLabel>
               <DropdownMenuSeparator />
             </>
           )}
