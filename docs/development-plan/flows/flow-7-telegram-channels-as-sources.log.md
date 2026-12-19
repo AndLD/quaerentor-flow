@@ -47,3 +47,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 17:10 — decision D3: only a user's own bot and account read channels, never the service's
 - **Why:** the owner's correction: the first plan of way 1 had the service's own Telegram bot join the channels. They want each user to make a separate bot for it, and a new account for way 3
 - **Choice:** 23.3 is rewritten, the service's bot takes part in no way, and what a user's bot or account reads serves that user alone. Ways 2 and 3 still wait for record 0014, since the terms bind the service too, and all the readers run from its servers · **Decided by:** owner (whose bot and account), orchestrator (the rest)
+
+### 2026-12-19 17:20 — decision D3: all three ways read from a server of their own (23.8)
+- **Why:** the owner asked how to keep a block of the service's address away from the main server
+- **Options:** a small reader server; a worker at Cloudflare, for way 2 alone and from shared addresses; a paid proxy; changing addresses, which would get around a block and not only keep it apart. Picked the first: free, for all the ways, with keys of its own
+- **Choice:** 3 SP in step 2, which stops for the confirmation of the server; the phase has 24 SP. Production's fallback of two micro VMs is given up for it · **Decided by:** owner
