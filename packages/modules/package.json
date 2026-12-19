@@ -21,6 +21,7 @@
     "format": "prettier --write . --log-level warn --ignore-path ../../.prettierignore --ignore-path ../../.gitignore",
     "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js",
     "test:coverage": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --coverage",
+    "test:manual": "node --env-file-if-exists=../../.env.manual --experimental-vm-modules ../../node_modules/jest/bin/jest.js -c jest.manual.config.mjs",
     "generate": "prisma generate",
     "postinstall": "prisma generate"
   },

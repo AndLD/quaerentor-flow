@@ -179,8 +179,8 @@ describe("a bot's run through the runner", () => {
       { text: 'Гарного вам дня' },
       {
         texts: [
-          { ref: 't1', problems: [], corrected: null, ukrainian: true },
-          { ref: 't2', problems: [], corrected: null, ukrainian: true }
+          { ref: 't1', problems: [], corrected: null, inLanguage: true },
+          { ref: 't2', problems: [], corrected: null, inLanguage: true }
         ]
       }
     ]) {

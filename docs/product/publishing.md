@@ -67,7 +67,8 @@ How the items of a bot's search run become one post on the social networks, and 
 
 ## Writing the post
 
-- A post is written in the [bot's language](./bots.md#language), Ukrainian or English, and its language and spelling are checked before it is published. Its texts are corrected and
+- A post is written in the [bot's language](./bots.md#language), Ukrainian or English, and its language and spelling are checked before it is published, in either language: the titles come from the sources, and the check is
+  what puts them into the bot's language. Its texts are corrected and
   checked again, and the corrections of the second check are used too: a remark on spelling, punctuation or style never stops a post and
   never drops an item. The correction also removes what a site adds to its titles (the site's name, "Читайте на UKR.NET"). Only an item
   with a title that is still not in the bot's language after both corrections, or that keeps a letter the language does not use, is left out and stored as

@@ -1,3 +1,4 @@
+import { LANGUAGE_PACKS } from '../../domain/language-pack.js'
 import { z } from 'zod'
 
 import { cleanGeneratedText, generatedTextProblem } from '../../domain/generated-text.js'
@@ -44,7 +45,11 @@ export class WriteGeneratedText {
     try {
       const earlierTexts = await this.posts.lastGeneratedTexts(EARLIER_TEXTS)
       const answer = await this.model.generateStructured({
-        instruction: generatedTextInstruction(fillPrompt(line.prompt, at, locale), line.maxLength),
+        instruction: generatedTextInstruction(
+          fillPrompt(line.prompt, at, locale),
+          line.maxLength,
+          LANGUAGE_PACKS[locale.language]
+        ),
         input: generatedTextInput(dateTextOf(at, locale), weekdayNameOf(at, locale), earlierTexts),
         answer: answerSchema
       })

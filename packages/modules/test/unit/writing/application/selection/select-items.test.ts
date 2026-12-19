@@ -63,12 +63,12 @@ describe('SelectItems', () => {
     const [request] = model.requests
     expect(request?.instruction).toBe(SELECTION_INSTRUCTION)
     const input = JSON.parse(request?.input ?? '') as {
-      scope: string
+      description: string
       topics: { topicId: string; partId: string | null; words: string[] }[]
       excludingGroups: { group: string }[]
       candidates: Record<string, unknown>[]
     }
-    expect(input.scope).toBe(criteria.scope)
+    expect(input.description).toBe(criteria.scope)
     expect(input.topics).toContainEqual({ topicId: 'economy', partId: null, words: criteria.include[0]?.words })
     expect(input.topics).toContainEqual(expect.objectContaining({ topicId: 'local', partId: 'systemic' }))
     expect(input.excludingGroups.map(({ group }) => group)).toEqual(criteria.exclude.map(({ group }) => group))

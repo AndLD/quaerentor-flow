@@ -6,6 +6,19 @@ import { switchedOffOutlets } from './plan-library.js'
 /** The bot keeps the time zone of 0.1.0, which wrote every date of a post in Kyiv time, so its posts do not change. */
 export const LEGACY_TIME_ZONE = 'Europe/Kyiv'
 
+/**
+ * How 0.1.0 judged, which its instructions to the model said for every bot: the importance by what it means for people in Ukraine, and what
+ * an excluding group leaves in. The instructions are general now (I-86), so the owner's bot says it in its description.
+ */
+export const LEGACY_JUDGEMENT = [
+  'Важливість оцінюй для людей в Україні:',
+  '5 — змінює повсякденне життя чи гроші більшості людей в Україні вже зараз (чинний закон, новий курс чи тариф, графік відключень);',
+  '4 — загальнонаціональне рішення або великий пакет допомоги; 3 — загальнонаціональна подія без негайного впливу;',
+  '2 — стосується одного міста чи однієї галузі; 1 — дрібниця.',
+  'Виключна група про обстріли стосується повідомлень, головна тема яких — обстріл: вона не виключає новину про пакет допомоги, де',
+  'минулу атаку лише згадано, і новину про засоби ППО від партнерів.'
+].join(' ')
+
 /** The defaults of 0.1.0's environment variables that the configuration takes. */
 const DEFAULT_SCHEDULE = ['07:00', '16:00']
 const DEFAULT_LOOK_BACK_HOURS = 24
@@ -67,7 +80,7 @@ export function legacyConfiguration(data: LegacyData): BotConfiguration {
     throw new LegacyConfigurationInvalid(['TELEGRAM_CHANNELS of the environment names no channel'])
   }
   const candidate = {
-    description: searchCriteria.scope,
+    description: `${searchCriteria.scope}\n\n${LEGACY_JUDGEMENT}`,
     language: BOT_LANGUAGE.Ukrainian,
     timeZone: LEGACY_TIME_ZONE,
     topics: topics.topics,

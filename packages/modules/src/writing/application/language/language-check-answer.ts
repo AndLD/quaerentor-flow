@@ -4,13 +4,13 @@ import { type Correction, correctionOf, refusalOf } from '../answer-corrections.
 
 /**
  * The model's check of one text: its problems (none when it is correct), when it has some the whole text corrected, and whether the text it
- * leaves (the corrected one, else the given one) is in Ukrainian.
+ * leaves (the corrected one, else the given one) is in the language of the bot.
  */
 export interface TextCheck {
   readonly ref: string
   readonly problems: readonly string[]
   readonly corrected: string | null
-  readonly ukrainian: boolean
+  readonly inLanguage: boolean
 }
 
 export interface LanguageCheckAnswer {
@@ -29,7 +29,7 @@ export const LanguageCorrection = {
   UnknownRef: 'unknownRef',
   /** A text checked again: the first check counts. */
   RepeatedRef: 'repeatedRef',
-  /** A text the answer does not check: it counts as not in Ukrainian, so the second check reads it, and else it is left out. */
+  /** A text the answer does not check: it counts as not in the language, so the second check reads it, and else it is left out. */
   Unchecked: 'unchecked'
 } as const
 export type LanguageCorrection = (typeof LanguageCorrection)[keyof typeof LanguageCorrection]
@@ -42,7 +42,7 @@ export interface ReadLanguageCheck<Text> {
 }
 
 /** The check of a text that the answer does not check: it is not used as it is. */
-const NOT_CHECKED = { problems: ['the answer does not check it once'], corrected: null, ukrainian: false } as const
+const NOT_CHECKED = { problems: ['the answer does not check it once'], corrected: null, inLanguage: false } as const
 
 /**
  * The check of every text of the request, with the answer's mistakes corrected as `LanguageCorrection` says. A text that `isOptional` counts
@@ -95,7 +95,7 @@ export function languageCheckAnswerSchema<Text>(
           ref: z.string(),
           problems: z.array(z.string()),
           corrected: z.string().nullable(),
-          ukrainian: z.boolean()
+          inLanguage: z.boolean()
         })
       )
     })
