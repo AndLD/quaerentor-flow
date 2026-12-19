@@ -3,9 +3,9 @@
 The plan of Quaerentor Flow: phases of tasks, each task one pull request. The method is the [plan method](../../harness/core/plan/README.md).
 The phases of the first version (1–8) build from the bottom up: the quality gates first, then the domain and the store, then the news search, the post and its publishing,
 the retention and the admin bot, and the deployment last, so that every phase ships green and each one uses only what the phases before it
-delivered. The phases of the service for many users (9–20, releases `0.2.0` to `0.4.0`) start from its design with the owner (phase 9), then
+delivered. The phases of the service for many users (9–22, releases `0.2.0` to `0.4.0`) start from its design with the owner (phase 9), then
 its skeleton, the bots on the service, the accounts and the cabinet, the admin area, the website and the notifications, and its hosting; then
-the development environment, payments and support (`0.3.0`), and the referral program (`0.4.0`).
+the development environment, payments, shared bots and support (`0.3.0`), and the referral program (`0.4.0`).
 
 **Phase status legend:** ⬜ not started · 🟡 in progress · ✅ done. A phase's status is kept in the summary table and in the phase file, and
 is updated in the change that starts or finishes it.
@@ -40,7 +40,8 @@ is updated in the change that starts or finishes it.
 | 19 | Environments and domains: a hosted development environment identical to production, a deployment per environment, free domains for both, and development closed to the public | 11 | C1–C3 | ⬜ Not started |
 | 20 | Referral program: partners, their links carrying a promo code, the tracking of clicks, sign-ups and payments, and the partners' rewards | 14 | C2–C3 | ⬜ Not started |
 | 21 | The first result: a new user sees a real post of their bot, on the page and in a private chat of Telegram, before they bring any key or channel, and only then prepares the bot for real work | 50 | C1–C3 | ⬜ Not started |
-|  | **Total of Phases 1–21** | **607** | | |
+| 22 | Shared bots: a user gives another user access to a bot of theirs, to see it or to edit it, by an invitation, while the bot, its keys and its costs stay the owner's | 18 | C2–C3 | ⬜ Not started |
+|  | **Total of Phases 1–22** | **625** | | |
 <!-- plan-summary:end -->
 
 <!-- plan-issues:start -->
@@ -69,7 +70,7 @@ The service for many users ([product versions](../product/README.md#versions-of-
 core, hosted with TLS: accounts, a user's own bots and the first pages of the admin area, for invited testers; then `0.2.1`, production moved from
 `packages/bot` to the service; `0.2.2`, the notifications; `0.2.3`, the first result and the easy start for a new user;
 `0.2.4`, the public website with the legal pages, and people let in by small groups; `0.2.5`, the rest of
-the admin area (the owner's split of 2026-12-17); `0.2.6`, Russian as the third language; `0.3.0`, payments, support and incidents, and a development environment;
+the admin area (the owner's split of 2026-12-17); `0.2.6`, Russian as the third language; `0.3.0`, payments, shared bots, support and incidents, and a development environment;
 `0.4.0`, the referral program. Its open questions are the product register's Q9–Q35 and the
 [engineering questions](./cross-cutting/open-questions.md) T1–T17, answered in the design records of phase 9 (and 17.1, 18.1, 19.1, 20.1)
 before the work they shape. Excluded: the other networks and video (the backlog), and an agent that writes the configuration of a fixed item.
@@ -141,4 +142,5 @@ Before the service takes a payment (`0.3.0`): the gateway's record is accepted (
 - [Phase 19 — Environments and domains: a hosted development environment identical to production, a deployment per environment, free domains for both, and development closed to the public (11 SP)](./phases/phase-19-environments-and-domains/README.md)
 - [Phase 20 — Referral program: partners, their links carrying a promo code, the tracking of clicks, sign-ups and payments, and the partners' rewards (14 SP)](./phases/phase-20-referral-program/README.md)
 - [Phase 21 — The first result: a new user sees a real post of their bot, on the page and in a private chat of Telegram, before they bring any key or channel, and only then prepares the bot for real work (50 SP)](./phases/phase-21-first-result/README.md)
+- [Phase 22 — Shared bots: a user gives another user access to a bot of theirs, to see it or to edit it, by an invitation, while the bot, its keys and its costs stay the owner's (18 SP)](./phases/phase-22-shared-bots/README.md)
 <!-- plan-contents:end -->

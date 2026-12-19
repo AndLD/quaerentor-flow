@@ -29,7 +29,9 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **editor of the requests** | – | – | the form of the cabinet that defines a fixed item's data request, with its test |
 | **excluding group** | `ExcludedGroup` | – | a named group of words of the search criteria; the selection drops a candidate about them even when it matches a topic, and so does the subject of a filled fixed item |
 | **fixed item** | `FixedItemSettings`, `FilledFixedItem` | – | a line of a topic filled only by its own kind of data (a data request, or a search of its own), never by a taken item; it belongs to its bot |
+| **guest** | `BotGuest` | – | a user to whom the owner of a bot gave access to it, as a viewer, who sees it, or as an editor, who changes what it posts |
 | **incident** | `Incident` | – | a problem the service detects by itself (a server error, a failed run, stage or job, a bot that finds nothing), with a severity by rules |
+| **invitation** | `BotInvitation` | – | an owner's offer of access to a bot, sent to an email, which the person accepts or declines |
 | **item** | `Item` | – | one thing a search run found and took: a piece of news, a price, a ticket, whatever the bot gathers |
 | **language** | `PostLanguage` | – | the language a bot writes its posts in, Ukrainian or English, with its own prompt, check and formats |
 | **legal page** | `LegalDocument` | – | the terms of use, the privacy policy, the cookie notice or the refund policy, each with versions a user accepts |
@@ -42,6 +44,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **item limit** | `itemLimit` | – | the most items one post lists; 30 by default |
 | **notification** | `Notification` | – | a message of the service to a user or an admin, in the website at once and in some cases by email, switched off by group or event |
 | **outlet** | `Outlet` | – | a site whose items the runs keep, known by its registrable domain, in the library of sources |
+| **owner** | `BotOwner` | – | the user a bot belongs to, whose plan and keys its runs use; "the owner" of the service is another person, who runs it |
 | **partner** | `Partner` | – | a user with a referral code and link, who earns free months for the users they bring |
 | **permission** | `Permission` | – | one entry of the fixed catalog of what an admin may do, such as `users.manage` |
 | **plan** | `Plan` | – | Free, Plus, Pro or Contact sales: the limits of a user and their price |

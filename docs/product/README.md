@@ -47,6 +47,7 @@ no longer maintained, in the [archive](./archived/README.md). Where the two diff
   with roles made of permissions ([administration](./administration.md)); notifications in the website and by email ([notifications](./notifications.md)).
   Each user's bots run with that user's own keys; the service pays for neither the search nor the language model of the users' bots.
 - **Payments, support and environments:** real subscriptions through a seller of record, with the trial and promo codes ([billing](./billing.md));
+  a bot shared with other users to see it or to edit it ([sharing a bot](./bots.md#sharing-a-bot));
   the reports of problems and the incidents ([support](./support.md)); a development environment apart from production ([environments](#environments)).
 - **The referral program** ([referrals](./referrals.md)).
 - **Later versions,** one network at a time: Instagram, Facebook, Threads, X. Video for YouTube and TikTok is in the [backlog](./backlog.md).
