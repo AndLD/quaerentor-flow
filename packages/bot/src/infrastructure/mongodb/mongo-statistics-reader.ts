@@ -23,8 +23,8 @@ export class MongoStatisticsReader implements StatisticsReader {
   /** Creates the indexes the lists need; safe to call at every start. */
   async ensureIndexes(): Promise<void> {
     await storeCall('create the indexes of the statistics', async () => {
-      await this.runs.createIndex({ startedAt: -1 }, { name: 'started_at' })
-      await this.posts.createIndex({ composedAt: -1 }, { name: 'composed_at' })
+      await this.runs.createIndexes([{ key: { startedAt: -1 }, name: 'started_at' }])
+      await this.posts.createIndexes([{ key: { composedAt: -1 }, name: 'composed_at' }])
     })
   }
 

@@ -14,10 +14,10 @@
     "start": "node dist/main.js",
     "lint": "eslint . && prettier --check . --log-level warn --ignore-path ../../.prettierignore --ignore-path ../../.gitignore",
     "format": "prettier --write . --log-level warn --ignore-path ../../.prettierignore --ignore-path ../../.gitignore",
-    "test": "jest",
-    "test:coverage": "jest --coverage",
-    "e2e": "npm run build && jest -c jest.e2e.config.js",
-    "test:manual": "node --env-file-if-exists=../../.env.manual ../../node_modules/jest/bin/jest.js -c jest.manual.config.js"
+    "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js",
+    "test:coverage": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --coverage",
+    "e2e": "npm run build && node --experimental-vm-modules ../../node_modules/jest/bin/jest.js -c jest.e2e.config.js",
+    "test:manual": "node --experimental-vm-modules --env-file-if-exists=../../.env.manual ../../node_modules/jest/bin/jest.js -c jest.manual.config.js"
   },
   "devDependencies": {
     "@testcontainers/mongodb": "^12.2.2",
@@ -32,7 +32,7 @@
   "dependencies": {
     "croner": "^11.0.1",
     "grammy": "^1.48.0",
-    "mongodb": "^6.22.0",
+    "mongodb": "^7.10.1",
     "pino": "^10.4.0",
     "tldts": "^7.5.5",
     "zod": "^4.6.7"

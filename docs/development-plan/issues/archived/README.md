@@ -36,6 +36,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-30](./I-30.md) | A feed with a comment after its end is refused as cut off | Unclassified | 1 | — |
 | [I-31](./I-31.md) | A pull request that the workflow updates can stay open with green checks | Unclassified | 1 | — |
 | [I-32](./I-32.md) | The post's header shows where the news starts and not where it ends, so its two dates look wrong | Unclassified | 2 | — |
+| [I-38](./I-38.md) | `npm audit` reports a critical advisory in the MongoDB driver 6 of `packages/bot` | Unclassified | 2 | — |
 | [I-39](./I-39.md) | `.nvmrc` and the root `engines` still name Node.js 22, while the service's workspaces need 24.7 or later | Unclassified | 1 | — |
 | [I-40](./I-40.md) | After the repository's rename, the workflow Deploy pushes the image to `ghcr.io/andld/quaerentor-flow` while the VM pulls it from `ghcr.io/andld/news-bot` | Unclassified | 1 | — |
 | [I-42](./I-42.md) | A writing stage tried again after the model's outage fills the fixed items again, so a user's data request may be sent twice in one run | Unclassified | 2 | — |
