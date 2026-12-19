@@ -24,7 +24,9 @@ export function ChannelItem({ bot, destination, onChanged }: ChannelItemProps): 
   const hint = bot.tokens.find((token) => token.destinationId === destination.id)?.hint
   return (
     <li className="grid min-w-0 gap-3 wrap-anywhere">
-      <h3 className="font-medium">{channel}</h3>
+      <h3 data-selectable className="font-medium">
+        {channel}
+      </h3>
       <p className="text-sm text-muted-foreground">{hint === undefined ? t('noToken') : t('hasToken', { hint })}</p>
       <TokenForm bot={bot} destination={destination} onChanged={onChanged} />
       <RemoveChannel bot={bot} destination={destination} onChanged={onChanged} />

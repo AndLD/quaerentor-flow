@@ -160,7 +160,9 @@ function FindAdmin({
       </form>
       {found !== null && found.roles.length === 0 && (
         <div className="grid gap-2 rounded-md border p-3">
-          <p className="font-medium">{found.email}</p>
+          <p data-selectable className="font-medium">
+            {found.email}
+          </p>
           {!found.authenticator && <NoAuthenticator />}
           <RolesCell admin={found} onManage={onManage} />
         </div>
@@ -215,7 +217,9 @@ function RolesWindow({
         <ul className="grid gap-2">
           {admin.roles.map((role) => (
             <li key={role.id} className="flex flex-wrap items-center justify-between gap-2">
-              <span className="min-w-0 break-words">{role.name}</span>
+              <span data-selectable className="min-w-0 break-words">
+                {role.name}
+              </span>
               {taking === role.id ? (
                 <TakeRole
                   admin={admin}
