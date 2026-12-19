@@ -254,3 +254,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-20 01:34 — decision D2: topics of forum groups (I-100) are in `0.2.2`, step 3b
 - **Why:** `0.1.1` publishes to them and the specification promises them, and the service does not; 16.5 would stop at it too if the real channel is such a topic
 - **Choice:** first in step 3b, which has 10 SP. The copy waits for it, or takes a private channel now: the owner's choice · **Decided by:** orchestrator
+
+### 2026-12-20 01:55 — decision D2: the copy of the bot (16.10) waits for `0.2.2`
+- **Why:** the owner keeps the topic of the group as the test chat, so the service needs I-100 on production first
+- **Choice:** step 2b stays paused and goes on right after the cut of step 4; the orchestrator exports again then and runs the copy, whose only part left to the owner is the run on the website. The export of tonight, which held tokens, is deleted · **Decided by:** owner
