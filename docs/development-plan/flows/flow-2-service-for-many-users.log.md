@@ -1288,3 +1288,33 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 04:30 — step 14g started
 - **Executor:** session · **Worker:** local_f324511a-4e3a-40ef-a6d0-1e54d3d9b9b1 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 16 SP, 4%; cold start
 - **Usage before:** 5-hour 5% (resets 2026-12-19T06:30:00Z) · weekly 45% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-19 05:42 — decision D1: five passes in a row are enough for I-80
+- **Why:** the issue asked for ten; five were seen at ae4793d2 on both processors, and each takes about 14 minutes · **Choice:** merged with five, as the log of I-80 says; a failure by chance after it is a new issue, and `develop`'s CI is read after each step and before the cut · **Decided by:** owner
+
+### 2026-12-19 05:55 — decision D1: step 14h no longer stops for the two secrets of the outside check (I-68)
+- **Why:** the owner set `ALARM_TELEGRAM_TOKEN` and `ALARM_TELEGRAM_CHAT` in the repository; only their names were seen. GitHub runs the check from `main` alone, so its first run, and the proof of the values, comes with `0.2.0` (step 16) · **Decided by:** orchestrator
+
+### 2026-12-19 06:28 — decision D0: a second worker finishes step 14g
+- **Why:** the first one merged I-80 (#395), I-93 (#397), I-88 (#400), I-81 (#402), I-82 (#403), I-89 (#404), I-68 (#405) and I-83 (#406), 11 SP, and is at 477,000 tokens
+- **Choice:** I-90 and I-87 (5 SP) go to a fresh session, local_2bae54fa-ca5d-4baf-9f60-6f7c3e91fd99, account 2, Sonnet 5.5 at high effort, cold start. Usage then: 5-hour 49%, weekly 51%; the gate said GO · **Decided by:** orchestrator
+
+### 2026-12-19 06:39 — decision D3: the outside check (I-68) starts with `0.2.0`, not earlier
+- **Why:** GitHub runs a schedule from `main` alone. The report came with its recommendations, and the orchestrator had picked already (05:55)
+- **Options:** wait for the release; or a pull request of its own into `main` now. Picked the release: it is a few steps away, the owner watches the site by hand until then, and `main` takes only releases
+- **Choice:** its first run is checked in step 16. The first worker's report: `develop` green after #406, I-89 not tried in Safari or on a phone, which goes to the acceptance (step 15) · **Decided by:** orchestrator
+
+### 2026-12-19 07:05 — decision D1: what the second worker of step 14g decided, and what it proposed
+- **Note:** the report came with its recommendations in one message, so they were read before these picks
+- **A disk alarm ends five points under its line, and a certificate is red with three days or an eighth of its life left:** kept. The first stops an alarm that comes and goes at the line, the second holds when certificates get shorter
+- **Proposed and taken:** Deploy runs a second time after `0.2.0-dev.7`, since the first run uses the old script; the repeated alarm on a full disk is [I-96](../issues/I-96.md), in `0.2.1`
+- **Proposed and not taken:** the rehearsal of the deployment as a required check. It would hold every pull request about 12 minutes; `develop`'s CI is read after each step, and no cut is made on a red check · **Decided by:** orchestrator
+
+### 2026-12-19 07:06 — step 14g ended: done
+- **Report:** I-90 (#407) and I-87 (#408) merged by the second worker, after the eight of the first: 16 SP, two workers (477,000 and 312,000 tokens)
+- **Open:** at the deployment of `0.2.0-dev.7` the owner's date of the domain is set on the server (`DOMAIN_EXPIRES`), and `openssl` is checked there; the new messages were seen in the rehearsal, not in the real chat
+- **Usage after:** 5-hour 72% (resets 2026-12-19T06:30:00Z) · weekly 54% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +67% and weekly +9% against 4%, the orchestrator's turns and the checks with Gemini in it: over twice the estimate, logged and gone on, as the owner asked on 2026-12-16
+
+### 2026-12-19 07:10 — step 14h started
+- **Executor:** session · **Worker:** local_f2b4312f-46e7-41ea-a7d3-bf8d0e1cdaf0 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%; cold start
+- **Usage before:** 5-hour 72% (resets 2026-12-19T06:30:00Z) · weekly 54% (resets 2026-12-20T21:00:00Z)

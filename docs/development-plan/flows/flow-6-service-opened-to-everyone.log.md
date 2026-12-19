@@ -95,3 +95,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the owner wants it after `0.2.0`; the check of I-86 with the real model showed it
 - **Options:** `0.2.1`, or `0.2.6` beside the bots in Russian, whose titles are translated too. Picked `0.2.1`: the first strangers, with `0.2.4`, would see it otherwise
 - **Choice:** first in step 1, which has 11 SP · **Decided by:** owner (after `0.2.0`), orchestrator (the place)
+
+### 2026-12-19 07:06 — decision D2: the alarm that repeats on a full disk (I-96) is fixed in `0.2.1`
+- **Why:** found in the review of I-90; the disk of production is at 17%, and from `0.2.0-dev.7` the chat is warned at 80%, so `0.2.0` does not wait for it
+- **Choice:** step 1, which has 12 SP · **Decided by:** orchestrator
