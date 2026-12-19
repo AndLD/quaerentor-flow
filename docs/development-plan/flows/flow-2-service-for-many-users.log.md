@@ -1322,3 +1322,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 07:44 — decision D1: the cut of `0.2.0-dev.7`
 - **Why:** the migration note was read in full against the orchestrator's own list, made before from the code and the fragments: complete, with no TODO, and its claims on the scripts of the server hold; the code of the branch is that of `develop`; the 20 checks of #235 green at b209855e, the rehearsals on both processors in them
 - **Choice:** the tag `0.2.0-dev.7` (annotated, no `v`) at b209855e; #235 stays open until `0.2.0`. The worker's two recommendations are taken: Deploy runs a second time only when the owner keeps the version, and the log of I-68 is corrected · **Decided by:** orchestrator
+
+### 2026-12-19 14:31 — decision D3: production runs `0.2.0-dev.7`
+- **Why:** the owner's word ("Deploy now")
+- **Choice:** deployed once from `release/0.2.0` (run 50487145952, done 12:30 UTC); the server's clone at b209855e, the five services healthy, the site answers, no error in the logs of the first minutes, `openssl` there; the watch recorded the restart that Ubuntu waits for, the first of the new alarms. A second run of Deploy, which tells "deployed", waits until the owner keeps the version · **Decided by:** owner
+- **Open:** `DOMAIN_EXPIRES` waits for the owner's date; a run of a bot on the renamed table was not yet seen on production
+
+### 2026-12-19 14:40 — step 14h ended: done
+- **Report:** `0.2.0-dev.7` prepared by the worker (f64c52b1, 2fa65291, b209855e), cut, deployed and checked
+- **Usage after:** 5-hour 8% (resets 2026-12-19T17:20:00Z) · weekly 56% (resets 2026-12-20T21:00:00Z) · **Used:** weekly +2% against 0.7%, the orchestrator's turns in it: logged and gone on, as the owner asked on 2026-12-16
+- **Next:** step 15, the owner's acceptance (16.6); the owner looks at `0.2.0-dev.7` on the live site first
