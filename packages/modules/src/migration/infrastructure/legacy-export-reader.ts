@@ -60,7 +60,7 @@ const runSchema = z.object({
   error: z.string().optional()
 })
 
-const newsItemSchema = z.object({
+const legacyItemSchema = z.object({
   id: z.string(),
   runId: z.string(),
   title: z.string(),
@@ -207,7 +207,7 @@ export function readLegacyExport(directory: string, environmentFile: string): Le
     environment: parseEnvironmentFile(environmentText),
     settings: settingsOf(directory),
     runs: documents(directory, COLLECTIONS.runs, runSchema),
-    newsItems: documents(directory, COLLECTIONS.newsItems, newsItemSchema),
+    newsItems: documents(directory, COLLECTIONS.newsItems, legacyItemSchema),
     posts: documents(directory, COLLECTIONS.posts, postSchema),
     outlets: documents(directory, COLLECTIONS.outlets, outletSchema),
     feedStates: documents(directory, COLLECTIONS.feedStates, feedStateSchema),

@@ -2,7 +2,7 @@ import { jest } from '@jest/globals'
 import { LanguageModelFailed } from '../../../../../src/writing/application/language-model-failed.js'
 import type { LanguageModel } from '../../../../../src/writing/application/language-model.js'
 import { SELECTION_INSTRUCTION, STRUCTURED_ANSWER_INSTRUCTION } from '../../../../../src/writing/application/prompts.js'
-import { SelectNews } from '../../../../../src/writing/application/selection/select-news.js'
+import { SelectItems } from '../../../../../src/writing/application/selection/select-items.js'
 import { SelectionVerdict } from '../../../../../src/writing/domain/selection-verdict.js'
 import { FakeLanguageModel } from '../../../../support/writing/fakes/fake-language-model.js'
 import { labelledAnswer, labelledCandidates, ownerCriteria } from '../../../../support/writing/labelled-candidates.js'
@@ -12,11 +12,11 @@ const candidates = labelled.map(({ candidate }) => candidate)
 const criteria = ownerCriteria()
 const log = { warn: jest.fn() }
 
-describe('SelectNews', () => {
+describe('SelectItems', () => {
   it('keeps, excludes and leaves out of scope each candidate as the model judges it, in the order of the candidates', async () => {
     const model = new FakeLanguageModel().reply({ answer: labelledAnswer(labelled, 3) })
 
-    const selection = await new SelectNews(model, log).select(candidates, criteria)
+    const selection = await new SelectItems(model, log).select(candidates, criteria)
 
     const expectedKept = labelled.flatMap(({ label, candidate }) =>
       label.verdict === SelectionVerdict.Keep
@@ -47,7 +47,7 @@ describe('SelectNews', () => {
     const answer = labelledAnswer(labelled) as { items: unknown[] }
     const model = new FakeLanguageModel().reply({ answer: { items: [...answer.items].reverse() } })
 
-    const selection = await new SelectNews(model, log).select(candidates, criteria)
+    const selection = await new SelectItems(model, log).select(candidates, criteria)
 
     expect(selection.kept.map(({ candidate }) => candidate.title)).toEqual(
       labelled.filter(({ label }) => label.verdict === SelectionVerdict.Keep).map(({ candidate }) => candidate.title)
@@ -57,7 +57,7 @@ describe('SelectNews', () => {
   it('sends the criteria and the candidates by reference, never their links, in one request', async () => {
     const model = new FakeLanguageModel().reply({ answer: labelledAnswer(labelled) })
 
-    await new SelectNews(model, log).select(candidates, criteria)
+    await new SelectItems(model, log).select(candidates, criteria)
 
     expect(model.requests).toHaveLength(1)
     const [request] = model.requests
@@ -90,7 +90,7 @@ describe('SelectNews', () => {
   it('asks nothing when there are no candidates', async () => {
     const model = new FakeLanguageModel()
 
-    await expect(new SelectNews(model, log).select([], criteria)).resolves.toEqual({
+    await expect(new SelectItems(model, log).select([], criteria)).resolves.toEqual({
       kept: [],
       excluded: [],
       outOfScope: [],
@@ -103,7 +103,7 @@ describe('SelectNews', () => {
     const failure = new LanguageModelFailed('2 answers in a row were not usable')
     const model = new FakeLanguageModel().reply({ failure })
 
-    await expect(new SelectNews(model, log).select(candidates, criteria)).rejects.toBe(failure)
+    await expect(new SelectItems(model, log).select(candidates, criteria)).rejects.toBe(failure)
   })
 
   it('does not trust an answer that the schema of the request did not parse', async () => {
@@ -111,7 +111,7 @@ describe('SelectNews', () => {
       generateStructured: <Answer>() => Promise.resolve({ items: [] } as Answer)
     }
 
-    await expect(new SelectNews(careless, log).select(candidates, criteria)).rejects.toThrow(
+    await expect(new SelectItems(careless, log).select(candidates, criteria)).rejects.toThrow(
       `the selection answer is refused: ${String(candidates.length)} of ${String(candidates.length)} candidates have no judgement`
     )
   })
@@ -121,7 +121,7 @@ describe('SelectNews', () => {
     const model = new FakeLanguageModel().reply({ answer: { items: items.slice(1) } })
     log.warn.mockClear()
 
-    const selection = await new SelectNews(model, log).select(candidates, criteria)
+    const selection = await new SelectItems(model, log).select(candidates, criteria)
 
     expect(selection.unjudged).toEqual([candidates[0]])
     expect(model.requests[0]?.secondModelOnRefusal).toBe(true)

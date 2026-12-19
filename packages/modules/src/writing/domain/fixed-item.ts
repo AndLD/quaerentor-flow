@@ -80,9 +80,9 @@ export const FixedItemKind = {
 export type FixedItemKind = (typeof FixedItemKind)[keyof typeof FixedItemKind]
 
 /**
- * A fixed item of a topic (task 8.6): a placeholder that only its own kind of data fills, never a news item. It sits at `position` in its
+ * A fixed item of a topic (task 8.6): a placeholder that only its own kind of data fills, never an item. It sits at `position` in its
  * topic's quote (1 is first), shows `text` with its fields (`{name}`) by the item line of the template, with `emoji` when set, and is
- * linked to `link` under `label`. `subject` names what it shows, so that the selection drops a news item that tells the same.
+ * linked to `link` under `label`. `subject` names what it shows, so that the selection drops an item that tells the same.
  */
 export interface ApiFixedItemSettings {
   readonly kind: typeof FixedItemKind.Api

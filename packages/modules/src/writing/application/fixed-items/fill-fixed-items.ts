@@ -1,4 +1,4 @@
-import { createTimeWindow, type Logger, type NewsCandidate, type TimeWindow } from '@quaerentor/kernel'
+import { createTimeWindow, type Logger, type ItemCandidate, type TimeWindow } from '@quaerentor/kernel'
 import { DataRequestFailed, DataRequestRefused, type DataRequestSpec, SearchFailed } from '../../../search/index.js'
 import {
   type ApiFixedItemSettings,
@@ -37,7 +37,7 @@ export interface FixedItemSearch {
     window: TimeWindow,
     terms: readonly string[],
     sourceIds: readonly string[]
-  ): Promise<NewsCandidate[]>
+  ): Promise<ItemCandidate[]>
 }
 
 /** What a run fills its fixed items for: the run and its bot, the moment of its post in the bot's time zone, and its search, made when first needed. */

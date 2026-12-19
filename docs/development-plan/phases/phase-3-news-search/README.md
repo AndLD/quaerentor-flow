@@ -4,7 +4,7 @@
 
 **Status:** ✅ Done · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
-Search runs on the schedule that ask the web for news inside their time window, keep only what matches the search criteria, take each story once, and record every run, its success or its errors ([news search: the search run](../../../product/news-search.md#the-search-run), [news search: search criteria](../../../product/news-search.md#search-criteria)). It ends with news items in the store; the post is the next phase.
+Search runs on the schedule that ask the web for news inside their time window, keep only what matches the search criteria, take each story once, and record every run, its success or its errors ([news search: the search run](../../../product/search.md#the-search-run), [news search: search criteria](../../../product/search.md#search-criteria)). It ends with news items in the store; the post is the next phase.
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |

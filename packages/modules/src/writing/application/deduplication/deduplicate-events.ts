@@ -4,7 +4,7 @@ import type { TimeWindow } from '@quaerentor/kernel'
 import { summaryOfCorrections } from '../answer-corrections.js'
 import { LanguageModelFailed } from '../language-model-failed.js'
 import type { LanguageModel } from '../language-model.js'
-import type { NewsItemRepository } from '../news-item-repository.js'
+import type { ItemRepository } from '../item-repository.js'
 import { EVENT_INSTRUCTION, eventInput } from '../prompts.js'
 import { eventAnswerSchema, readEventAnswer } from './event-answer.js'
 
@@ -24,7 +24,7 @@ export interface DeduplicateEventsLog {
 export class DeduplicateEvents {
   constructor(
     private readonly model: LanguageModel,
-    private readonly items: Pick<NewsItemRepository, 'publishedSince'>,
+    private readonly items: Pick<ItemRepository, 'publishedSince'>,
     private readonly log: DeduplicateEventsLog
   ) {}
 

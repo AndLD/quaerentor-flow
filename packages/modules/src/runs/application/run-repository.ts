@@ -51,6 +51,6 @@ export interface RunRepository {
   candidatesOf(runId: string): Promise<JudgedCandidateRecord[]>
   /** Sets what became of a run's candidates, by their places. */
   judgeCandidates(runId: string, judged: readonly JudgedCandidate[]): Promise<void>
-  /** The hosts whose news the selection kept in the recorded runs of a bot. */
+  /** The hosts whose items the selection kept in the recorded runs of a bot. */
   keptHosts(botId: string): Promise<KeptHost[]>
 }

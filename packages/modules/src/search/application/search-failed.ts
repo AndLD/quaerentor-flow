@@ -5,7 +5,7 @@ export class SearchFailed extends Error {
     readonly reason: string,
     cause?: unknown
   ) {
-    super(`the news search failed: ${reason}`, { cause })
+    super(`the search failed: ${reason}`, { cause })
     this.name = 'SearchFailed'
   }
 }

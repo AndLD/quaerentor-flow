@@ -17,7 +17,7 @@ export interface MarkedText {
   readonly highlights: readonly Highlight[]
 }
 
-/** What the language model wrote for one news item: its emoji (the template's when none), and the highlights of its title. */
+/** What the language model wrote for one item: its emoji (the template's when none), and the highlights of its title. */
 export interface ItemWriting {
   readonly emoji?: string
   readonly highlights: readonly Highlight[]

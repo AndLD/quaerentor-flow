@@ -2,7 +2,7 @@ import { BOT_LANGUAGE, type BotLanguage, FIXED_ITEM_KIND, type PostPreviewReques
 import { composeDigest } from '../domain/digest.js'
 import { filledText } from '../domain/fixed-item-values.js'
 import type { FilledFixedItem } from '../domain/fixed-item.js'
-import { type NewsItem, takeNewsItem } from '../domain/news-item.js'
+import { type Item, takeItem } from '../domain/item.js'
 import { type Highlight, HighlightKind, type MarkedText, type PostWriting } from '../domain/post-writing.js'
 import { type RenderedPost, renderPost } from '../domain/render-post.js'
 
@@ -47,7 +47,7 @@ const SAMPLES: Readonly<Record<BotLanguage, Sample>> = {
       { text: 'A sample of one more item of this topic', highlights: [] }
     ],
     itemSummary: 'What the item says, in short.',
-    summary: 'here the language model tells the most important news in a sentence or two.'
+    summary: 'here the language model tells what matters most in a sentence or two.'
   }
 }
 
@@ -85,7 +85,7 @@ export function renderSamplePost({ template, topics, language, timeZone }: Sampl
   )
   const shown = places.flatMap((placement, place) =>
     sample.items.map(({ text, highlights }, index) => ({
-      item: takeNewsItem({
+      item: takeItem({
         id: `${String(place)}-${String(index)}`,
         runId: 'sample',
         title: text,
@@ -99,7 +99,7 @@ export function renderSamplePost({ template, topics, language, timeZone }: Sampl
       highlights
     }))
   )
-  const items: NewsItem[] = shown.map(({ item }) => item)
+  const items: Item[] = shown.map(({ item }) => item)
   // Every sample is listed: the most items of a post are a rule of its run, not of its template
   const digest = composeDigest(items, topics, items.length, topics.flatMap(fixedItemsOf))
   const writing: PostWriting = {

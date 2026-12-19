@@ -50,7 +50,7 @@ describe("the export of a user's data", () => {
   })
 
   it('refuses to make a file that is not in the contract', async () => {
-    const wrong = { ...empty, format: 2 } as unknown as DataExport
+    const wrong = { ...empty, format: 1 } as unknown as DataExport
 
     await expect(
       new DataExports({ read: () => Promise.resolve(wrong) }, { now: () => at }).make('ann')

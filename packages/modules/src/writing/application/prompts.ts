@@ -1,6 +1,6 @@
 import { Importance } from '../domain/importance.js'
-import type { NewsCandidate } from '@quaerentor/kernel'
-import type { NewsItem } from '../domain/news-item.js'
+import type { ItemCandidate } from '@quaerentor/kernel'
+import type { Item } from '../domain/item.js'
 import type { LanguageRules } from '../domain/language-rules.js'
 import type { SearchCriteria } from '../domain/search-criteria.js'
 import type { SelectedCandidate } from '../domain/selected-candidate.js'
@@ -38,7 +38,7 @@ export const SELECTION_INSTRUCTION = [
 ].join(' ')
 
 /** The input of the selection: the criteria and the candidates by their references, as JSON. */
-export function selectionInput(criteria: SearchCriteria, candidates: ReadonlyMap<string, NewsCandidate>): string {
+export function selectionInput(criteria: SearchCriteria, candidates: ReadonlyMap<string, ItemCandidate>): string {
   return JSON.stringify({
     scope: criteria.scope,
     topics: criteria.include.map(({ topicId, partId, words }) => ({ topicId, partId: partId ?? null, words })),
@@ -70,7 +70,7 @@ const EVENT_SUMMARY_LENGTH = 200
 /** The input of the grouping by event: the new and the stored items by their references, as JSON. */
 export function eventInput(
   selected: ReadonlyMap<string, SelectedCandidate>,
-  stored: ReadonlyMap<string, NewsItem>
+  stored: ReadonlyMap<string, Item>
 ): string {
   return JSON.stringify({
     newItems: [...selected].map(([ref, { candidate }]) => ({
@@ -206,7 +206,7 @@ export interface FixedItemFieldInput {
 export function fixedItemInput(
   description: string,
   fields: readonly FixedItemFieldInput[],
-  results: ReadonlyMap<string, NewsCandidate>,
+  results: ReadonlyMap<string, ItemCandidate>,
   textLength: number
 ): string {
   return JSON.stringify({

@@ -1,8 +1,13 @@
-import { mergeFoundNews, type SourceAnswer } from '../domain/merge-found-news.js'
-import type { NewsCandidate } from '@quaerentor/kernel'
-import { candidatesPerQuery, searchBudgetOf, type SourceFailure, type SourceSettings } from '../domain/news-source.js'
+import { mergeFoundItems, type SourceAnswer } from '../domain/merge-found-items.js'
+import type { ItemCandidate } from '@quaerentor/kernel'
+import {
+  candidatesPerQuery,
+  searchBudgetOf,
+  type SourceFailure,
+  type SourceSettings
+} from '../domain/source-settings.js'
 import type { TimeWindow } from '@quaerentor/kernel'
-import type { NewsSearcher } from './news-searcher.js'
+import type { ItemSearcher } from './item-searcher.js'
 import { SearchFailed } from './search-failed.js'
 
 // 0.1.0's sources of a run (task 8.1), as a bot's: the bot's configuration says which are enabled, so the admin bot's switches are gone.
@@ -10,7 +15,7 @@ import { SearchFailed } from './search-failed.js'
 /** A source of a bot's configuration with the search of its kind. */
 export interface Source {
   readonly settings: SourceSettings
-  readonly searcher: NewsSearcher
+  readonly searcher: ItemSearcher
 }
 
 /** The part of the logger the sources write to. */
@@ -63,7 +68,7 @@ export class RunSources {
     window: TimeWindow,
     terms: readonly string[] = [],
     sourceIds: readonly string[] = []
-  ): Promise<NewsCandidate[]> {
+  ): Promise<ItemCandidate[]> {
     this.expectAnswering()
     const asked = this.answering.filter(({ settings }) => sourceIds.length === 0 || sourceIds.includes(settings.id))
     if (asked.length === 0) {
@@ -86,12 +91,12 @@ export class RunSources {
       }
     })
     this.expectAnswering()
-    return mergeFoundNews(answered, this.blocked)
+    return mergeFoundItems(answered, this.blocked)
   }
 
   private expectAnswering(): void {
     if (this.noneEnabled) {
-      throw new SearchFailed('no source of the news is enabled')
+      throw new SearchFailed('no source of the search is enabled')
     }
     if (this.answering.length === 0) {
       throw new SearchFailed(
@@ -102,7 +107,7 @@ export class RunSources {
 
   private fail(source: Source, reason: string, error?: unknown): void {
     this.failed.push({ sourceId: source.settings.id, reason })
-    this.log.warn({ source: source.settings.id, err: error, reason }, 'a source of the news search failed')
+    this.log.warn({ source: source.settings.id, err: error, reason }, 'a source of the search failed')
   }
 }
 

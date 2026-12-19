@@ -64,7 +64,7 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
 ## Deleting the account and exporting the data
 
 - A user may **export their data** at any time, from the settings: the export is **made at once, as a file** to save, and is kept nowhere. It holds the
-  profile, the bots with every version of their configuration (deleted ones too), their runs and the news items they took, the posts written and their
+  profile, the bots with every version of their configuration (deleted ones too), their runs and the items they took, the posts written and their
   deliveries, and the library entries the user added. Keys and tokens are never in it, only whose they are and when they were set; the ways to sign in
   are not in it either.
 - Before the account is deleted, the export is offered. To delete it the user confirms, and gives the password if the account has one. Deleting it stops
@@ -75,7 +75,7 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
   deletion.
 - The guests of a deleted account's bots lose their access at once, and have it again if the account is kept. A guest who deletes their account leaves the
   bots [shared with them](./bots.md#sharing-a-bot), which stay with their owners.
-- What is erased: the account, its bots with their versions, tokens and keys, their runs, news items, posts and deliveries, the data requests' tests, and the
+- What is erased: the account, its bots with their versions, tokens and keys, their runs, items, posts and deliveries, the data requests' tests, and the
   library entries the user kept private. A source the user shared with everyone stays in the library, with no name beside it. The sign-in itself is deleted
   too, so the same email can sign up again as a new person.
 

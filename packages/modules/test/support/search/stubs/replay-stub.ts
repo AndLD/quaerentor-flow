@@ -71,7 +71,7 @@ export class ReplayStub<Route extends string> extends StubServer {
   }
 }
 
-/** The routes of the Tavily API that the news search calls. */
+/** The routes of the Tavily API that the search calls. */
 export const TavilyRoute = { Search: 'search' } as const
 export type TavilyRoute = (typeof TavilyRoute)[keyof typeof TavilyRoute]
 

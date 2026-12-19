@@ -1,8 +1,8 @@
-import type { NewsCandidate } from '@quaerentor/kernel'
+import type { ItemCandidate } from '@quaerentor/kernel'
 import type { SelectedCandidate } from '../../../../src/writing/domain/selected-candidate.js'
 import { CandidateFates } from '../../../../src/writing/application/candidate-fates.js'
 
-const candidate = (title: string): NewsCandidate => ({
+const candidate = (title: string): ItemCandidate => ({
   title,
   link: `https://a.example/${title}`,
   source: 'a.example',
@@ -15,8 +15,8 @@ describe('the fates of the candidates of a run', () => {
   it('are those of the last step that judged each, by its place', () => {
     const [known, off, outside, skipped, twice, taken] = ['known', 'off', 'outside', 'skipped', 'twice', 'taken'].map(
       candidate
-    ) as [NewsCandidate, NewsCandidate, NewsCandidate, NewsCandidate, NewsCandidate, NewsCandidate]
-    const keep = (of: NewsCandidate, partId?: string): SelectedCandidate => ({
+    ) as [ItemCandidate, ItemCandidate, ItemCandidate, ItemCandidate, ItemCandidate, ItemCandidate]
+    const keep = (of: ItemCandidate, partId?: string): SelectedCandidate => ({
       candidate: of,
       placement: { topicId: 'economy', ...(partId !== undefined && { partId }) },
       importance: 3

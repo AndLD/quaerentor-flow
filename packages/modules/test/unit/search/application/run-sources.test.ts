@@ -1,13 +1,13 @@
 import { SearchFailed } from '../../../../src/search/application/search-failed.js'
-import type { NewsSearcher } from '../../../../src/search/application/news-searcher.js'
+import type { ItemSearcher } from '../../../../src/search/application/item-searcher.js'
 import { RunSources } from '../../../../src/search/application/run-sources.js'
-import type { FoundNews } from '@quaerentor/kernel'
+import type { FoundItems } from '@quaerentor/kernel'
 import type { TimeWindow } from '@quaerentor/kernel'
 import { aFeedsSource, aSource } from '../../../support/search/builders/source.js'
 
 const WINDOW: TimeWindow = { from: new Date('2026-12-01T05:00:00Z'), to: new Date('2026-12-02T05:00:00Z') }
 
-const found = (name: string): FoundNews => ({
+const found = (name: string): FoundItems => ({
   title: `Новина ${name}`,
   link: `https://example.com/news/${name}`,
   source: 'example.com',
@@ -16,7 +16,7 @@ const found = (name: string): FoundNews => ({
 })
 
 /** A searcher that answers each query with the names given, or fails with `failure` from the query `failsFrom` (counted from 1). */
-class FakeSearcher implements NewsSearcher {
+class FakeSearcher implements ItemSearcher {
   readonly queries: string[] = []
   readonly terms: (readonly string[])[] = []
   constructor(
@@ -24,7 +24,7 @@ class FakeSearcher implements NewsSearcher {
     private readonly failure?: Error,
     private readonly failsFrom = 1
   ) {}
-  search(query: string, _window: TimeWindow, terms: readonly string[]): Promise<FoundNews[]> {
+  search(query: string, _window: TimeWindow, terms: readonly string[]): Promise<FoundItems[]> {
     this.queries.push(query)
     this.terms.push(terms)
     if (this.failure !== undefined && this.queries.length >= this.failsFrom) {
@@ -34,7 +34,7 @@ class FakeSearcher implements NewsSearcher {
   }
 }
 
-describe('the sources of the news search', () => {
+describe('the sources of the search', () => {
   const warnings: object[] = []
   const notes: object[] = []
   /** The enabled sources of a bot, as the search stage takes them, for a run of `queries` searches. */
@@ -154,7 +154,7 @@ describe('the sources of the news search', () => {
 
     it('fails when no source is enabled', async () => {
       const run = await sourcesWith([new FakeSearcher(['a']), 'tavily', { enabled: false }]).forRun(1)
-      await expect(run.search('q', WINDOW)).rejects.toThrow(new SearchFailed('no source of the news is enabled'))
+      await expect(run.search('q', WINDOW)).rejects.toThrow(new SearchFailed('no source of the search is enabled'))
     })
   })
 })

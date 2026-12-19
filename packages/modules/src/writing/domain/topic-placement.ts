@@ -1,7 +1,7 @@
 import { DomainRuleViolation } from '@quaerentor/kernel'
 import type { Topic, TopicPart } from './topic.js'
 
-/** Where a news item sits in the topic list: exactly one topic, and one of its parts when the topic has parts. */
+/** Where an item sits in the topic list: exactly one topic, and one of its parts when the topic has parts. */
 export interface TopicPlacement {
   readonly topicId: string
   readonly partId?: string

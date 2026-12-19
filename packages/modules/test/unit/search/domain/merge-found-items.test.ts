@@ -1,7 +1,7 @@
-import { mergeFoundNews } from '../../../../src/search/domain/merge-found-news.js'
-import type { FoundNews } from '@quaerentor/kernel'
+import { mergeFoundItems } from '../../../../src/search/domain/merge-found-items.js'
+import type { FoundItems } from '@quaerentor/kernel'
 
-const found = (link: string, title = link): FoundNews => ({
+const found = (link: string, title = link): FoundItems => ({
   title,
   link,
   source: new URL(link).hostname,
@@ -9,9 +9,9 @@ const found = (link: string, title = link): FoundNews => ({
   publishedAt: new Date('2026-12-01T09:00:00Z')
 })
 
-describe('mergeFoundNews', () => {
+describe('mergeFoundItems', () => {
   it('counts an item that names its finder, an outlet’s feed, under that id rather than its source’s, and keeps the name off the candidate', () => {
-    const merged = mergeFoundNews(
+    const merged = mergeFoundItems(
       [
         { sourceId: 'tavily', found: [found('https://pravda.com.ua/news/1')] },
         {
@@ -30,7 +30,7 @@ describe('mergeFoundNews', () => {
   })
 
   it('keeps one candidate for a link, the first source’s, with every source that found it', () => {
-    const merged = mergeFoundNews(
+    const merged = mergeFoundItems(
       [
         { sourceId: 'tavily', found: [found('https://pravda.com.ua/news/1', 'від Tavily'), found('https://nv.ua/a')] },
         {
@@ -50,7 +50,7 @@ describe('mergeFoundNews', () => {
   })
 
   it('names a source once when it found the same link twice', () => {
-    const merged = mergeFoundNews(
+    const merged = mergeFoundItems(
       [{ sourceId: 'tavily', found: [found('https://nv.ua/a'), found('https://nv.ua/a/')] }],
       []
     )
@@ -58,7 +58,7 @@ describe('mergeFoundNews', () => {
   })
 
   it('drops the candidates of a blocked domain and of its subdomains', () => {
-    const merged = mergeFoundNews(
+    const merged = mergeFoundItems(
       [
         {
           sourceId: 'tavily',
@@ -77,7 +77,7 @@ describe('mergeFoundNews', () => {
 
   it('keeps each candidate whose link is no web page as it is, for the same-link check to drop', () => {
     const odd = { ...found('https://nv.ua/a'), link: 'ftp://nv.ua/a' }
-    const merged = mergeFoundNews(
+    const merged = mergeFoundItems(
       [
         { sourceId: 'tavily', found: [odd] },
         { sourceId: 'rss', found: [odd] }
@@ -88,7 +88,7 @@ describe('mergeFoundNews', () => {
   })
 
   it('is empty when no source found anything', () => {
-    expect(mergeFoundNews([], [])).toEqual([])
-    expect(mergeFoundNews([{ sourceId: 'tavily', found: [] }], [])).toEqual([])
+    expect(mergeFoundItems([], [])).toEqual([])
+    expect(mergeFoundItems([{ sourceId: 'tavily', found: [] }], [])).toEqual([])
   })
 })

@@ -1,4 +1,4 @@
-import type { NewsCandidate } from '@quaerentor/kernel'
+import type { ItemCandidate } from '@quaerentor/kernel'
 import type { SearchCriteria } from '../../domain/search-criteria.js'
 import type { SelectedCandidate } from '../../domain/selected-candidate.js'
 import { SelectionVerdict } from '../../domain/selection-verdict.js'
@@ -10,7 +10,7 @@ import { readSelectionAnswer, selectionAnswerSchema } from './selection-answer.j
 
 /** A candidate left out because it is about an excluding topic, with the group of that topic. */
 export interface ExcludedCandidate {
-  readonly candidate: NewsCandidate
+  readonly candidate: ItemCandidate
   readonly group: string
 }
 
@@ -18,29 +18,29 @@ export interface ExcludedCandidate {
 export interface Selection {
   readonly kept: readonly SelectedCandidate[]
   readonly excluded: readonly ExcludedCandidate[]
-  readonly outOfScope: readonly NewsCandidate[]
+  readonly outOfScope: readonly ItemCandidate[]
   /** The candidates the answer left without a judgement (I-29): nothing is known of them, so they are not taken. */
-  readonly unjudged: readonly NewsCandidate[]
+  readonly unjudged: readonly ItemCandidate[]
 }
 
 /** The part of the logger the selection writes to. */
-export interface SelectNewsLog {
+export interface SelectItemsLog {
   warn(fields: object, message: string): void
 }
 
 /**
- * Selects the news (task 3.4, design record 0001): one request to the model judges every candidate against the criteria, keeps the ones in
+ * Selects the items (task 3.4, design record 0001): one request to the model judges every candidate against the criteria, keeps the ones in
  * scope that are not about an excluding topic, and gives each kept one a topic of the list and an importance. The model sees a short
- * reference of each candidate, never its link, and writes nothing that the run takes into a news item but the topic and the importance.
+ * reference of each candidate, never its link, and writes nothing that the run takes into an item but the topic and the importance.
  */
-export class SelectNews {
+export class SelectItems {
   constructor(
     private readonly model: LanguageModel,
-    private readonly log: SelectNewsLog
+    private readonly log: SelectItemsLog
   ) {}
 
   /** The selection of `candidates`; no request when there are none. Throws `LanguageModelFailed` when the model gives no usable answer. */
-  async select(candidates: readonly NewsCandidate[], criteria: SearchCriteria): Promise<Selection> {
+  async select(candidates: readonly ItemCandidate[], criteria: SearchCriteria): Promise<Selection> {
     if (candidates.length === 0) {
       return { kept: [], excluded: [], outOfScope: [], unjudged: [] }
     }
@@ -61,12 +61,12 @@ export class SelectNews {
         'the selection answer was corrected'
       )
     }
-    const order = (candidate: NewsCandidate): number => candidates.indexOf(candidate)
+    const order = (candidate: ItemCandidate): number => candidates.indexOf(candidate)
     const inOrder = [...judgements].sort((a, b) => order(a.candidate) - order(b.candidate))
     const selection = {
       kept: [] as SelectedCandidate[],
       excluded: [] as ExcludedCandidate[],
-      outOfScope: [] as NewsCandidate[],
+      outOfScope: [] as ItemCandidate[],
       unjudged
     }
     for (const judgement of inOrder) {

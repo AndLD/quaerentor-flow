@@ -1,9 +1,9 @@
 import { API_KEY_STATE, type ApiKeyState } from '@quaerentor/contracts'
 import type { KeyFinding } from '../../../accounts/index.js'
 import { SearchFailed } from '../../application/search-failed.js'
-import type { NewsSearcher } from '../../application/news-searcher.js'
-import type { FoundNews } from '@quaerentor/kernel'
-import type { SearchLanguage } from '../../domain/news-source.js'
+import type { ItemSearcher } from '../../application/item-searcher.js'
+import type { FoundItems } from '@quaerentor/kernel'
+import type { SearchLanguage } from '../../domain/source-settings.js'
 import type { TimeWindow } from '@quaerentor/kernel'
 import { HttpStatus, isTransientStatus } from '../../../http/index.js'
 import { RetryableFailure, retryWithBackoff, wait } from '../../../http/index.js'
@@ -16,7 +16,7 @@ const FIRST_BACKOFF_MS = 2000
 const REQUEST_TIMEOUT_MS = 30_000
 const DAY_MS = 24 * 60 * 60 * 1000
 
-export interface TavilyNewsSearcherOptions {
+export interface TavilySearcherOptions {
   readonly apiKey: string
   /** The address of the Tavily API, with no trailing slash. */
   readonly apiUrl: string
@@ -49,23 +49,23 @@ function keyStateOf({ ok, status }: Response): ApiKeyState | undefined {
 const day = (date: Date): string => date.toISOString().slice(0, 10)
 
 /**
- * The news search through Tavily (design record 0001): `POST /search` in the news topic, basic depth, the window as days, the owner's outlets
+ * The search through Tavily (design record 0001): `POST /search` in the news topic, basic depth, the window as days, the owner's outlets
  * and language when set (issue I-9), then the window applied to the publication times and the section pages dropped. Retries a timeout, a rate limit and a transient error of the server (`isTransientStatus`) with backoff,
  * at most 4 tries; any other failure is a `SearchFailed`.
  */
-export class TavilyNewsSearcher implements NewsSearcher {
+export class TavilySearcher implements ItemSearcher {
   private readonly sleep: (ms: number) => Promise<void>
   private readonly requestTimeoutMs: number
   private readonly firstBackoffMs: number
   private run: { readonly key: string; readonly domains: Promise<readonly string[]> } | undefined
 
-  constructor(private readonly options: TavilyNewsSearcherOptions) {
+  constructor(private readonly options: TavilySearcherOptions) {
     this.sleep = options.sleep ?? wait
     this.requestTimeoutMs = options.requestTimeoutMs ?? REQUEST_TIMEOUT_MS
     this.firstBackoffMs = options.firstBackoffMs ?? FIRST_BACKOFF_MS
   }
 
-  async search(query: string, window: TimeWindow): Promise<FoundNews[]> {
+  async search(query: string, window: TimeWindow): Promise<FoundItems[]> {
     const domains = await this.domainsOf(window)
     const body = JSON.stringify({
       query,
