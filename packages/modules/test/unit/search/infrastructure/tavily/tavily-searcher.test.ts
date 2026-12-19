@@ -1,15 +1,15 @@
 import { jest } from '@jest/globals'
 import { SearchFailed } from '../../../../../src/search/application/search-failed.js'
 import { createTimeWindow } from '@quaerentor/kernel'
-import { TavilyNewsSearcher } from '../../../../../src/search/infrastructure/tavily/tavily-searcher.js'
+import { TavilySearcher } from '../../../../../src/search/infrastructure/tavily/tavily-searcher.js'
 
 const window = createTimeWindow(new Date('2026-12-01T00:00:00Z'), new Date('2026-12-01T12:00:00Z'))
 const answer = (): Response => Response.json({ results: [] })
 const status = (code: number): Response => Response.json({ detail: 'failed' }, { status: code })
 
-describe('TavilyNewsSearcher (statuses)', () => {
+describe('TavilySearcher (statuses)', () => {
   const sleeps: number[] = []
-  const searcher = new TavilyNewsSearcher({
+  const searcher = new TavilySearcher({
     apiKey: 'k',
     apiUrl: 'http://tavily.invalid',
     sleep: (ms) => {
@@ -51,7 +51,7 @@ describe('TavilyNewsSearcher (statuses)', () => {
   })
 })
 
-describe('TavilyNewsSearcher (what a request finds of the key, task 12.13)', () => {
+describe('TavilySearcher (what a request finds of the key, task 12.13)', () => {
   let fetchMock: jest.SpiedFunction<typeof fetch>
 
   beforeEach(() => {
@@ -70,7 +70,7 @@ describe('TavilyNewsSearcher (what a request finds of the key, task 12.13)', () 
     [400, []]
   ])('tells what a %i says of the key', async (code, expected) => {
     const found: string[] = []
-    const searcher = new TavilyNewsSearcher({
+    const searcher = new TavilySearcher({
       apiKey: 'k',
       apiUrl: 'http://tavily.invalid',
       keyFound: (state) => {

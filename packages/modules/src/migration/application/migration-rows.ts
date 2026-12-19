@@ -63,7 +63,7 @@ export interface RunRow {
   readonly updatedAt: Date
 }
 
-export interface NewsItemRow {
+export interface ItemRow {
   readonly id: string
   readonly botId: string
   readonly runId: string
@@ -141,7 +141,7 @@ export interface MigrationRows {
   readonly botSecrets: readonly BotSecretRow[]
   readonly userApiKeys: readonly UserApiKeyRow[]
   readonly runs: readonly RunRow[]
-  readonly newsItems: readonly NewsItemRow[]
+  readonly items: readonly ItemRow[]
   readonly deliveries: readonly DeliveryRow[]
   readonly libraryEntries: readonly LibraryEntryRow[]
   readonly libraryUses: readonly LibraryUseRow[]
@@ -156,7 +156,7 @@ export const MIGRATION_TABLES: readonly MigrationTable[] = [
   'botSecrets',
   'userApiKeys',
   'runs',
-  'newsItems',
+  'items',
   'deliveries',
   'libraryEntries',
   'libraryUses'
@@ -173,7 +173,7 @@ const ROW_KEY: { readonly [Table in MigrationTable]: (row: MigrationRows[Table][
   botSecrets: (row) => `${row.botId}/${row.destinationId}`,
   userApiKeys: (row) => `${row.userId}/${row.provider}`,
   runs: (row) => row.id,
-  newsItems: (row) => row.id,
+  items: (row) => row.id,
   deliveries: (row) => `${row.runId}/${row.destinationId}`,
   libraryEntries: (row) => row.id,
   libraryUses: (row) => `${row.entryId}/${row.botId}`

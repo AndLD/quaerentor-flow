@@ -136,7 +136,7 @@ describe('the plan of the move', () => {
     const report = await move(store, data)
 
     expect(store.rows('runs')).toMatchObject([{ trigger: 'manual', state: 'rejected' }])
-    expect(store.rows('newsItems')).toMatchObject([{ partId: 'front', createdAt: new Date('2026-12-05T01:00:00Z') }])
+    expect(store.rows('items')).toMatchObject([{ partId: 'front', createdAt: new Date('2026-12-05T01:00:00Z') }])
     expect(report.notes.join(' ')).toContain('1 posts name a run that the store of 0.1.0 does not hold')
   })
 

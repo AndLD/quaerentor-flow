@@ -16,7 +16,7 @@ const PATH_PARTS = /[/?&=]/
 const NAME_WORDS = /[._-]/
 /** A part of an address with more words is an article's name, not a feed's. */
 const MAX_NAME_WORDS = 4
-/** A feed of the readers' comments, which holds no news. */
+/** A feed of the readers' comments, which holds no items of its own. */
 const COMMENTS = /comments/i
 /** `rus` or `ru` as a word of a path or a query. */
 const RUSSIAN_NAME = /(?<=[/._=-])(rus|ru)(?=[/._&-]|$)/i

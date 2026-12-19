@@ -55,7 +55,7 @@ export function isFixedItemGroup(group: string): boolean {
 }
 
 /**
- * The criteria with the subject of each filled fixed item as one more excluding group (task 8.6), so that the selection drops a news item
+ * The criteria with the subject of each filled fixed item as one more excluding group (task 8.6), so that the selection drops an item
  * that tells what a fixed item of the post shows; an item left out of the run excludes nothing.
  */
 export function withFixedItemSubjects(criteria: SearchCriteria, filled: readonly FilledFixedItem[]): SearchCriteria {

@@ -1,7 +1,7 @@
 import { PostBlockKind, type PostBlock } from '@quaerentor/kernel'
 import type { Digest, DigestSection } from './digest.js'
 import type { FilledFixedItem } from './fixed-item.js'
-import type { NewsItem } from './item.js'
+import type { Item } from './item.js'
 import type { ItemLine, PostMedia, PostTemplate, TemplateLine } from './post-template.js'
 import {
   HighlightKind,
@@ -56,7 +56,7 @@ const TIME_IN_LINE = new RegExp(
 /**
  * The post of a digest written by the template ([publishing: writing the post](../../../../docs/product/publishing.md#writing-the-post)): the
  * header and the line under it, with the date and the weekday of the post and the two ends of its run's window, in the bot's time zone; the summary the language model wrote, in a quote after the
- * template's label, when the template has one; each topic as its heading (with its note) and its news items in one collapsed quote, a line
+ * template's label, when the template has one; each topic as its heading (with its note) and its items in one collapsed quote, a line
  * each, and for a topic in parts each part's name before its items; then the footer, whose generated line (task 6.14) shows the text the model wrote, else its fallback. An item shows the emoji the model
  * wrote for it, else the template's, and the time it was published. A fixed item (task 8.6) is shown by the item line at its position in its topic (after the last item
  * when the topic has fewer), with its own emoji, its filled text as the title, its label as the source and its link, and no time. The text of the template, of the topics, of the items and of the model is escaped, and only the
@@ -152,7 +152,7 @@ function headingOf(section: DigestSection, template: PostTemplate): string {
 
 /** The lines of a topic's quote: its items with its fixed items at their positions, or each part's name and its items. */
 function quoteOf(section: DigestSection, template: PostTemplate, writing: PostWriting, timeZone: string): string[] {
-  const items = (list: readonly NewsItem[]): string[] =>
+  const items = (list: readonly Item[]): string[] =>
     list.map((item) => itemLine(template.item, item, writing.items.get(item.id), timeZone))
   return section.parts.length === 0
     ? withFixedItems(items(section.items), section.fixed, template.item)
@@ -162,7 +162,7 @@ function quoteOf(section: DigestSection, template: PostTemplate, writing: PostWr
       ])
 }
 
-function itemLine(template: ItemLine, item: NewsItem, writing: ItemWriting | undefined, timeZone: string): string {
+function itemLine(template: ItemLine, item: Item, writing: ItemWriting | undefined, timeZone: string): string {
   const values: Values = {
     [TemplatePlaceholder.Emoji]: writing?.emoji ?? template.emoji ?? '',
     [TemplatePlaceholder.Title]: { text: item.title, highlights: writing?.highlights ?? [] },

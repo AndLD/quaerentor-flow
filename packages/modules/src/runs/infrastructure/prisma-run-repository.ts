@@ -133,7 +133,7 @@ export class PrismaRunRepository implements RunRepository {
       })
       if (counted >= (await limitOf(bot.userId))) return skip(SKIP_REASON.Limit, RUN_FAILURE.Limit)
       const last = await transaction.run.findFirst({
-        // A preview covers no window: the next run looks at the same news again
+        // A preview covers no window: the next run looks at the same items again
         where: { botId, state: { in: COVERED }, trigger: { not: RUN_TRIGGER.Preview } },
         orderBy: { createdAt: 'desc' },
         select: { windowTo: true }

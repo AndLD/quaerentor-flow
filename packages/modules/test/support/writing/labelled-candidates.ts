@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import type { NewsCandidate } from '@quaerentor/kernel'
+import type { ItemCandidate } from '@quaerentor/kernel'
 import type { SearchCriteria } from '../../../src/writing/domain/search-criteria.js'
 import { SelectionVerdict } from '../../../src/writing/domain/selection-verdict.js'
 import { readFixture } from '../search/stubs/replay-stub.js'
@@ -30,7 +30,7 @@ export type SelectionLabel = z.infer<typeof labelSchema>
 
 export interface LabelledCandidate {
   readonly label: SelectionLabel
-  readonly candidate: NewsCandidate
+  readonly candidate: ItemCandidate
 }
 
 /** The candidates of the labelled fixture of the selection (task 3.4), each with its expected verdict. */

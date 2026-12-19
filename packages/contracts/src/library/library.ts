@@ -19,7 +19,7 @@ export const libraryTagsSchema = z.object({
 export type LibraryTags = z.infer<typeof libraryTagsSchema>
 
 /**
- * The library's own work in the runners: the periodic check of the feeds, the tags proposed for a new entry, the outlets of the news a run
+ * The library's own work in the runners: the periodic check of the feeds, the tags proposed for a new entry, the outlets of the items a run
  * kept, and the periodic search of the feeds of the outlets that need one (I-43).
  */
 export const LIBRARY_TASK = {

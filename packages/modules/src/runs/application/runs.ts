@@ -112,7 +112,7 @@ export class Runs {
 
   /**
    * Ends a stage: the run goes on to the next stage's queue, or ends in `final` (a state the stage may end a run in). The end of the writing,
-   * when what the run kept is known, is told to the library, which finds the outlets of the bot's news (I-43).
+   * when what the run kept is known, is told to the library, which finds the outlets of the bot's items (I-43).
    */
   async complete(runId: string, stage: RunStage, final?: RunState): Promise<boolean> {
     const next = NEXT_STAGE[stage]
@@ -127,7 +127,7 @@ export class Runs {
         { id: `${runId}-${next}`, retry: STAGE_RETRY[next] }
       )
     }
-    // A preview's news is not the bot's: it counts in nothing, so no outlet is looked for in it
+    // A preview's items are not the bot's: they count in nothing, so no outlet is looked for in it
     if (run !== null && stage === STAGE.Writing && run.trigger !== RUN_TRIGGER.Preview) {
       await this.queue.send(libraryQueue, { task: LIBRARY_TASK.FindOutlets, runId }, { id: `outlets-${runId}` })
     }
@@ -194,7 +194,7 @@ export class Runs {
     return this.repository.find(runId)
   }
 
-  /** The hosts whose news the selection kept in the recorded runs of a bot. */
+  /** The hosts whose items the selection kept in the recorded runs of a bot. */
   keptHosts(botId: string): Promise<KeptHost[]> {
     return this.repository.keptHosts(botId)
   }

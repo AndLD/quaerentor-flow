@@ -5,7 +5,7 @@ import {
   SourceKind
 } from '../../../../src/search/domain/source-settings.js'
 
-describe('the sources of the news search', () => {
+describe('the sources of the search', () => {
   it('have a budget of searches, except the outlets’ feeds, which do not search', () => {
     const base = { id: 'x', enabled: true, maxCandidates: 240 }
     expect(searchBudgetOf({ ...base, kind: SourceKind.Tavily, searchesPerRun: 12, domains: [] })).toBe(12)

@@ -1,5 +1,5 @@
 import { LanguageVerdict } from '../../domain/language-verdict.js'
-import type { NewsItem } from '../../domain/item.js'
+import type { Item } from '../../domain/item.js'
 import type { LanguageRules } from '../../domain/language-rules.js'
 import { forbiddenLettersOf } from '../../domain/language-rules.js'
 import type { PostTemplate } from '../../domain/post-template.js'
@@ -17,7 +17,7 @@ import { languageCheckAnswerSchema, readLanguageCheck } from './language-check-a
 export type LanguageCheck =
   | {
       readonly verdict: typeof LanguageVerdict.Passed
-      readonly items: readonly NewsItem[]
+      readonly items: readonly Item[]
       readonly leftOut: readonly string[]
       readonly summary?: string
       readonly generatedText?: string
@@ -30,7 +30,7 @@ export interface LanguageCheckLog {
   warn(fields: object, message: string): void
 }
 
-/** The fields of a news item that the language check reads and corrects, when the template's item line shows them. */
+/** The fields of an item that the language check reads and corrects, when the template's item line shows them. */
 const CHECKED_FIELDS = [TemplatePlaceholder.Title, TemplatePlaceholder.Summary] as const
 type CheckedField = (typeof CHECKED_FIELDS)[number]
 
@@ -83,7 +83,7 @@ export class CheckPostLanguage {
    */
   async check(
     postId: string,
-    items: readonly NewsItem[],
+    items: readonly Item[],
     template: PostTemplate,
     written: { readonly summary?: string | undefined; readonly generatedText?: string | undefined } = {}
   ): Promise<LanguageCheck> {
@@ -188,7 +188,7 @@ export class CheckPostLanguage {
 }
 
 /** The passed verdict, with the summary and the generated text among `texts` if there are any. */
-function passed(items: readonly NewsItem[], texts: readonly PostText[], leftOut: readonly string[]): LanguageCheck {
+function passed(items: readonly Item[], texts: readonly PostText[], leftOut: readonly string[]): LanguageCheck {
   const summary = texts.find((text) => text.field === SUMMARY)?.text
   const generatedText = texts.find((text) => text.field === GENERATED_TEXT)?.text
   return {
@@ -222,17 +222,17 @@ function usableCorrection(text: string, corrected: string | null): string | unde
   return written.length <= text.length * CORRECTION_GROWTH.factor + CORRECTION_GROWTH.extra ? written : undefined
 }
 
-function withTexts(items: readonly NewsItem[], texts: readonly PostText[]): NewsItem[] {
+function withTexts(items: readonly Item[], texts: readonly PostText[]): Item[] {
   return items.map((item, itemIndex) =>
     texts
       .filter((text) => text.itemIndex === itemIndex)
-      .reduce<NewsItem>((current, text) => ({ ...current, [text.field]: text.text }), item)
+      .reduce<Item>((current, text) => ({ ...current, [text.field]: text.text }), item)
   )
 }
 
 /** A post rejected: no item of it is left in Ukrainian. */
 function rejected(problems: readonly string[]): LanguageCheck {
-  const reason = ['no news item of the post is in Ukrainian after the corrections', ...new Set(problems)]
+  const reason = ['no item of the post is in Ukrainian after the corrections', ...new Set(problems)]
     .join('; ')
     .slice(0, REASON_LENGTH)
   return { verdict: LanguageVerdict.Rejected, reason }

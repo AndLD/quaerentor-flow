@@ -1,4 +1,4 @@
-import type { FoundNews } from '@quaerentor/kernel'
+import type { FoundItems } from '@quaerentor/kernel'
 import { feedSourceIdOf } from '../../domain/source-settings.js'
 import type { TimeWindow } from '@quaerentor/kernel'
 import { MAX_SUMMARY_LENGTH } from '../tavily/tavily-results.js'
@@ -22,7 +22,7 @@ function summaryOf(description: string | undefined): string {
   return (description ?? '').replace(TAG, ' ').replace(SPACES, ' ').trim().slice(0, MAX_SUMMARY_LENGTH)
 }
 
-function newsOf(item: RssItem, feedId: string, window: TimeWindow): FoundNews | undefined {
+function candidatesOf(item: RssItem, feedId: string, window: TimeWindow): FoundItems | undefined {
   const title = item.title?.replace(TAG, ' ').replace(SPACES, ' ').trim()
   const link = item.link?.trim()
   const outlet = link === undefined ? undefined : hostOf(link)
@@ -43,14 +43,14 @@ function newsOf(item: RssItem, feedId: string, window: TimeWindow): FoundNews | 
 }
 
 /**
- * The news of the items of an outlet's feed that were published inside the window, newest first (task 8.3): the title, the article's own link
+ * The candidates of the items of an outlet's feed that were published inside the window, newest first (task 8.3): the title, the article's own link
  * and its host, the summary without markup and cut as Tavily's content is, the time, and `rss:<domain>` as the finder. An item without a
  * title, a link to an article or a time it was published is dropped.
  */
-export function feedNewsOf(items: readonly RssItem[], domain: string, window: TimeWindow): FoundNews[] {
+export function feedCandidatesOf(items: readonly RssItem[], domain: string, window: TimeWindow): FoundItems[] {
   const feedId = feedSourceIdOf(domain)
   return items
-    .map((item) => newsOf(item, feedId, window))
-    .filter((news) => news !== undefined)
+    .map((item) => candidatesOf(item, feedId, window))
+    .filter((candidate) => candidate !== undefined)
     .sort((first, second) => second.publishedAt.getTime() - first.publishedAt.getTime())
 }

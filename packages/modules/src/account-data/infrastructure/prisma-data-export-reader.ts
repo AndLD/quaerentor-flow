@@ -51,7 +51,7 @@ export class PrismaDataExportReader implements DataExportReader {
           }
         })
         const ofBots = { botId: { in: bots.map(({ id }) => id) } }
-        const newsItems = await transaction.newsItem.findMany({
+        const items = await transaction.item.findMany({
           where: ofBots,
           orderBy: [{ createdAt: 'asc' }, { id: 'asc' }]
         })
@@ -169,7 +169,7 @@ export class PrismaDataExportReader implements DataExportReader {
                 })
               )
             })),
-            newsItems: newsItems
+            items: items
               .filter((item) => item.botId === bot.id)
               .map(
                 ({

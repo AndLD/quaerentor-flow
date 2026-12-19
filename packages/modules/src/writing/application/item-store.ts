@@ -1,6 +1,6 @@
-import type { NewsItemRepository } from './item-repository.js'
+import type { ItemRepository } from './item-repository.js'
 
 /** The stories of one bot, as a run of it sees them: those of its other runs. */
-export interface NewsItemStore {
-  forRun(botId: string, runId: string): NewsItemRepository
+export interface ItemStore {
+  forRun(botId: string, runId: string): ItemRepository
 }

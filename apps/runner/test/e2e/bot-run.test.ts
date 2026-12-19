@@ -154,7 +154,7 @@ describe("a bot's run through the runner", () => {
     await drop()
   })
 
-  /** The answers of the search and of the model for one run that finds one news item, published an hour before the moment `now`. */
+  /** The answers of the search and of the model for one run that finds one item, published an hour before the moment `now`. */
   function queueRunReplies(): void {
     const published = new Date(now.getTime() - 3_600_000).toUTCString()
     tavily.queueReply(TavilyRoute.Search, {

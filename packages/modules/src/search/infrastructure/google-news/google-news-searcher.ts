@@ -1,7 +1,7 @@
 import { type FeedReader, FeedUnread } from '../../application/feed-reader.js'
 import { SearchFailed } from '../../application/search-failed.js'
-import type { NewsSearcher } from '../../application/item-searcher.js'
-import type { FoundNews } from '@quaerentor/kernel'
+import type { ItemSearcher } from '../../application/item-searcher.js'
+import type { FoundItems } from '@quaerentor/kernel'
 import type { GoogleNewsEdition } from '../../domain/source-settings.js'
 import type { TimeWindow } from '@quaerentor/kernel'
 import { NotAFeed, rssItemsOf } from '../rss/rss-feed.js'
@@ -29,15 +29,15 @@ export function ageOf(window: TimeWindow): string {
 }
 
 /**
- * The news search through Google News' RSS feed (task 8.2): `GET <url>?q=<query> when:<days>d&hl&gl&ceid` of the owner's edition, then the
+ * The search through Google News' RSS feed (task 8.2): `GET <url>?q=<query> when:<days>d&hl&gl&ceid` of the owner's edition, then the
  * window applied to the publication times. One request a query and none retried, at least `requestSpacingMs` apart, read as any feed is
  * (the `FeedReader`): a failure, a refused address or an answer that is not a feed is a `SearchFailed`, which makes the source fail for
  * the run (8.1) and never the run.
  */
-export class GoogleNewsSearcher implements NewsSearcher {
+export class GoogleNewsSearcher implements ItemSearcher {
   constructor(private readonly options: GoogleNewsSearcherOptions) {}
 
-  async search(query: string, window: TimeWindow): Promise<FoundNews[]> {
+  async search(query: string, window: TimeWindow): Promise<FoundItems[]> {
     const { hl, gl, ceid } = this.options.edition
     const address = new URL(this.options.url)
     address.search = new URLSearchParams({ q: `${query} ${ageOf(window)}`, hl, gl, ceid }).toString()

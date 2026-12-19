@@ -9,7 +9,7 @@ export const LEGACY_TIME_ZONE = 'Europe/Kyiv'
 /** The defaults of 0.1.0's environment variables that the configuration takes. */
 const DEFAULT_SCHEDULE = ['07:00', '16:00']
 const DEFAULT_LOOK_BACK_HOURS = 24
-const DEFAULT_NEWS_LIMIT = 30
+const DEFAULT_ITEM_LIMIT = 30
 const DEFAULT_RETENTION_DAYS = 3
 
 /** The data of 0.1.0 cannot be a bot of the service: what is wrong, and where. */
@@ -85,7 +85,7 @@ export function legacyConfiguration(data: LegacyData): BotConfiguration {
     },
     schedule: { times: scheduleTimesOf(data) },
     lookBackHours: whole(data.environment['LOOK_BACK_HOURS'], DEFAULT_LOOK_BACK_HOURS),
-    itemLimit: whole(data.environment['NEWS_LIMIT'], DEFAULT_NEWS_LIMIT),
+    itemLimit: whole(data.environment['NEWS_LIMIT'], DEFAULT_ITEM_LIMIT),
     retention: {
       enabled: data.environment['RETENTION_ENABLED'] === 'true',
       days: whole(data.environment['RETENTION_DAYS'], DEFAULT_RETENTION_DAYS)

@@ -3,9 +3,9 @@ import { DeduplicateEvents } from '../../../../../src/writing/application/dedupl
 import { LanguageModelFailed } from '../../../../../src/writing/application/language-model-failed.js'
 import type { LanguageModel } from '../../../../../src/writing/application/language-model.js'
 import { EVENT_INSTRUCTION } from '../../../../../src/writing/application/prompts.js'
-import type { NewsItem } from '../../../../../src/writing/domain/item.js'
+import type { Item } from '../../../../../src/writing/domain/item.js'
 import { createTimeWindow } from '@quaerentor/kernel'
-import { aNewsItem } from '../../../../support/writing/builders/item.js'
+import { anItem } from '../../../../support/writing/builders/item.js'
 import { aSelected } from '../../../../support/writing/builders/selected-candidate.js'
 import { FakeLanguageModel } from '../../../../support/writing/fakes/fake-language-model.js'
 
@@ -13,8 +13,8 @@ const window = createTimeWindow(new Date('2026-12-01T05:00:00Z'), new Date('2026
 const log = { warn: jest.fn() }
 
 /** A store whose recent items are `stored`, recording since when it was read. */
-function storeOf(stored: readonly NewsItem[]): {
-  publishedSince: (since: Date) => Promise<readonly NewsItem[]>
+function storeOf(stored: readonly Item[]): {
+  publishedSince: (since: Date) => Promise<readonly Item[]>
   since: Date[]
 } {
   const since: Date[] = []
@@ -53,13 +53,13 @@ describe('DeduplicateEvents', () => {
   })
 
   it('takes nothing of an event already stored, and compares with the items stored 72 hours before the window up to its end', async () => {
-    const recent = aNewsItem({
+    const recent = anItem({
       id: 'stored-aid',
       title: 'Пакет допомоги',
       publishedAt: new Date('2026-11-30T20:00:00Z')
     })
-    const tooOld = aNewsItem({ id: 'stored-old', publishedAt: new Date('2026-11-28T04:59:59Z') })
-    const after = aNewsItem({ id: 'stored-after', publishedAt: new Date('2026-12-01T14:00:00Z') })
+    const tooOld = anItem({ id: 'stored-old', publishedAt: new Date('2026-11-28T04:59:59Z') })
+    const after = anItem({ id: 'stored-after', publishedAt: new Date('2026-12-01T14:00:00Z') })
     const store = storeOf([tooOld, recent, after])
     const model = new FakeLanguageModel().reply({
       answer: {
@@ -83,7 +83,7 @@ describe('DeduplicateEvents', () => {
 
   it('sends the first 200 characters of a summary, and no link', async () => {
     const long = aSelected('long', 3, { summary: 'а'.repeat(300) })
-    const stored = aNewsItem({
+    const stored = anItem({
       id: 'stored-long',
       summary: 'б'.repeat(300),
       publishedAt: new Date('2026-12-01T01:00:00Z')

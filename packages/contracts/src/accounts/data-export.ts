@@ -5,7 +5,7 @@ import { z } from 'zod'
 // only whose it is, its hint and its date.
 
 /** The version of the file's shape; a new one when a field changes its meaning. */
-export const DATA_EXPORT_FORMAT = 1
+export const DATA_EXPORT_FORMAT = 2
 
 const time = z.iso.datetime()
 
@@ -46,7 +46,7 @@ const exportedRunSchema = z.object({
   candidates: z.array(runCandidateSchema)
 })
 
-const newsItemSchema = z.object({
+const itemSchema = z.object({
   id: z.uuid(),
   runId: z.uuid(),
   title: z.string(),
@@ -100,7 +100,7 @@ const exportedBotSchema = z.object({
   /** The secrets of the bot's data requests. */
   requestSecrets: z.array(secretTraceSchema.extend({ name: z.string() })),
   runs: z.array(exportedRunSchema),
-  newsItems: z.array(newsItemSchema),
+  items: z.array(itemSchema),
   posts: z.array(writtenPostSchema),
   deliveries: z.array(deliverySchema)
 })

@@ -1,12 +1,12 @@
 import { type FeedReader, FeedUnread } from '../../application/feed-reader.js'
 import { SearchFailed } from '../../application/search-failed.js'
-import type { NewsSearcher } from '../../application/item-searcher.js'
-import type { FoundNews } from '@quaerentor/kernel'
+import type { ItemSearcher } from '../../application/item-searcher.js'
+import type { FoundItems } from '@quaerentor/kernel'
 import type { RssFeed } from '../../domain/source-settings.js'
 import type { TimeWindow } from '@quaerentor/kernel'
 import { hasTerm } from '../../domain/topic-terms.js'
 import { feedItemsOf } from './rss-feed.js'
-import { feedNewsOf } from './rss-feed-candidates.js'
+import { feedCandidatesOf } from './rss-feed-candidates.js'
 
 export interface RssFeedsSearcherOptions {
   /** The owner's feeds. */
@@ -32,38 +32,38 @@ function eachOnce(feeds: readonly RssFeed[]): RssFeed[] {
 
 /**
  * The outlets' own feeds as a source (task 8.3). A feed has no search, so the first query of a run reads every feed once, at the same time,
- * and each query of the run keeps the news of the window whose title or summary has one of its terms, newest first. A feed that fails is
+ * and each query of the run keeps the items of the window whose title or summary has one of its terms, newest first. A feed that fails is
  * reported and left out of the run; the source fails (`SearchFailed`) only when every feed does. With no feed it finds nothing.
  */
-export class RssFeedsSearcher implements NewsSearcher {
-  private run: { readonly key: string; readonly news: Promise<FoundNews[]> } | undefined
+export class RssFeedsSearcher implements ItemSearcher {
+  private run: { readonly key: string; readonly items: Promise<FoundItems[]> } | undefined
 
   constructor(private readonly options: RssFeedsSearcherOptions) {}
 
-  async search(_query: string, window: TimeWindow, terms: readonly string[]): Promise<FoundNews[]> {
-    const news = await this.newsOf(window)
-    return news.filter(({ title, summary }) => hasTerm(`${title} ${summary}`, terms))
+  async search(_query: string, window: TimeWindow, terms: readonly string[]): Promise<FoundItems[]> {
+    const items = await this.candidatesOf(window)
+    return items.filter(({ title, summary }) => hasTerm(`${title} ${summary}`, terms))
   }
 
-  /** The news of every feed in the window: read once for a window, so once a run. */
-  private newsOf(window: TimeWindow): Promise<FoundNews[]> {
+  /** The items of every feed in the window: read once for a window, so once a run. */
+  private candidatesOf(window: TimeWindow): Promise<FoundItems[]> {
     const key = `${window.from.toISOString()}/${window.to.toISOString()}`
     if (this.run?.key !== key) {
-      this.run = { key, news: this.readAll(window) }
+      this.run = { key, items: this.readAll(window) }
     }
-    return this.run.news
+    return this.run.items
   }
 
-  private async readAll(window: TimeWindow): Promise<FoundNews[]> {
+  private async readAll(window: TimeWindow): Promise<FoundItems[]> {
     const { onFeedFailed, outlets } = this.options
     const feeds = eachOnce(outlets === undefined ? this.options.feeds : await outlets.feeds(this.options.feeds))
     const read = await Promise.allSettled(feeds.map((feed) => this.read(feed, window)))
     const failures: string[] = []
-    const news: FoundNews[] = []
+    const items: FoundItems[] = []
     read.forEach((result, index) => {
       const feed = feeds[index] as RssFeed
       if (result.status === 'fulfilled') {
-        news.push(...result.value)
+        items.push(...result.value)
       } else {
         const reason = result.reason instanceof FeedUnread ? result.reason.reason : String(result.reason)
         failures.push(`${feed.domain}: ${reason}`)
@@ -73,13 +73,13 @@ export class RssFeedsSearcher implements NewsSearcher {
     if (feeds.length > 0 && failures.length === feeds.length) {
       throw new SearchFailed(`every feed failed: ${failures.join('; ')}`)
     }
-    return news.sort((first, second) => second.publishedAt.getTime() - first.publishedAt.getTime())
+    return items.sort((first, second) => second.publishedAt.getTime() - first.publishedAt.getTime())
   }
 
-  private async read(feed: RssFeed, window: TimeWindow): Promise<FoundNews[]> {
+  private async read(feed: RssFeed, window: TimeWindow): Promise<FoundItems[]> {
     const text = await this.options.reader.read(feed.url)
     try {
-      return feedNewsOf(feedItemsOf(text), feed.domain, window)
+      return feedCandidatesOf(feedItemsOf(text), feed.domain, window)
     } catch (error) {
       throw new FeedUnread(
         `the feed answered with a text that is ${error instanceof Error ? error.message : String(error)}`,

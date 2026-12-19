@@ -2,14 +2,14 @@ import { FEED_MISSING, type FeedMissing, isBlockedDomain, outletDomainOf } from 
 
 // 0.1.0's rules of the outlets that the runs find (its tasks 8.5 and 8.8), for the bots of the shared library (I-43).
 
-/** A host whose news a bot's runs kept: the runs that kept a piece of it, and the topics of those. */
+/** A host whose items a bot's runs kept: the runs that kept a piece of it, and the topics of those. */
 export interface KeptHost {
   readonly host: string
   readonly runIds: readonly string[]
   readonly topics: readonly string[]
 }
 
-/** How an outlet's news fared in a bot's runs: in how many of them the selection kept a piece of it, and in which topics. */
+/** How an outlet's items fared in a bot's runs: in how many of them the selection kept a piece of it, and in which topics. */
 export interface KeptOutlet {
   readonly domain: string
   readonly runs: number

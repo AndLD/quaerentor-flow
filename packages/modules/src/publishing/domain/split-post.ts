@@ -130,7 +130,7 @@ export function blockText(block: PostBlock): string {
 /**
  * Splits the blocks of a rendered post into the texts of messages sent in a row (tasks 4.4, 6.10, I-12, I-13, I-18): the blocks go in order, an
  * empty line between two that are not both topics, and a message ends after a whole block when the next would take it over `limit` characters, `entityLimit` formatting
- * entities or `formattingLimit` of formatting size. A block over a limit on its own starts a message and is split between its lines (between news items), never inside one; a topic's
+ * entities or `formattingLimit` of formatting size. A block over a limit on its own starts a message and is split between its lines (between items), never inside one; a topic's
  * quote is then closed at the end of a message and opened again in the next, so no message cuts a quote or a tag. Throws a `DomainRuleViolation` for one line over a limit.
  */
 export function splitPost(

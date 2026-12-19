@@ -1,4 +1,4 @@
-/** The kinds of the sources of the news search (task 8.1): Tavily, Google News' RSS feed (8.2) and the outlets' own RSS feeds (8.3). */
+/** The kinds of the sources of the search (task 8.1): Tavily, Google News' RSS feed (8.2) and the outlets' own RSS feeds (8.3). */
 export const SourceKind = {
   Tavily: 'tavily',
   GoogleNewsRss: 'google-news-rss',

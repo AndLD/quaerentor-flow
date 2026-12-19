@@ -12,7 +12,7 @@ export const TemplatePlaceholder = {
   Until: 'until',
   /** The text the language model writes for a line of the footer that has a prompt (task 6.14). */
   Generated: 'generated',
-  /** The time of publication of a news item, in the bot's time zone (task 6.13); in a prompt, the time of the post (I-36). */
+  /** The time of publication of an item, in the bot's time zone (task 6.13); in a prompt, the time of the post (I-36). */
   Time: 'time',
   /** The part of the day of the post in the bot's time zone, in a prompt (I-36): `ранок`, `день`, `вечір` or `ніч`. */
   PartOfDay: 'partOfDay',
@@ -22,7 +22,7 @@ export const TemplatePlaceholder = {
   Icon: 'icon',
   /** The note of a topic. */
   Note: 'note',
-  /** The emoji of a news item. */
+  /** The emoji of an item. */
   Emoji: 'emoji',
   Title: 'title',
   Source: 'source',

@@ -83,6 +83,6 @@ describe('the file of the export', () => {
         apiKeys: [{ provider: 'tavily', hint: '…1234', createdAt: at, updatedAt: at, record: 'x' }]
       }).apiKeys
     ).toEqual([{ provider: 'tavily', hint: '…1234', createdAt: at, updatedAt: at }])
-    expect(dataExportSchema.safeParse({ ...file, format: 2 }).success).toBe(false)
+    expect(dataExportSchema.safeParse({ ...file, format: DATA_EXPORT_FORMAT - 1 }).success).toBe(false)
   })
 })

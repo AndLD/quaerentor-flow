@@ -4,8 +4,8 @@ import type { AddressInfo } from 'node:net'
 import { SearchFailed } from '../../../../../src/search/application/search-failed.js'
 import { createTimeWindow } from '@quaerentor/kernel'
 import {
-  TavilyNewsSearcher,
-  type TavilyNewsSearcherOptions
+  TavilySearcher,
+  type TavilySearcherOptions
 } from '../../../../../src/search/infrastructure/tavily/tavily-searcher.js'
 import { createTavilyStub, readFixture, TavilyRoute } from '../../../../support/search/stubs/replay-stub.js'
 import { StubServer, type RecordedRequest, type StubReply } from '../../../../support/search/stubs/stub-server.js'
@@ -13,10 +13,10 @@ import { StubServer, type RecordedRequest, type StubReply } from '../../../../su
 const window = createTimeWindow(new Date('2026-12-01T00:00:00Z'), new Date('2026-12-01T12:00:00Z'))
 const QUERY = 'енергетика відключення світла Україна'
 
-describe('TavilyNewsSearcher', () => {
+describe('TavilySearcher', () => {
   const stub = createTavilyStub()
   const sleeps: number[] = []
-  let searcher: TavilyNewsSearcher
+  let searcher: TavilySearcher
 
   beforeAll(async () => {
     await stub.start()
@@ -29,7 +29,7 @@ describe('TavilyNewsSearcher', () => {
   beforeEach(() => {
     stub.clearRequests()
     sleeps.length = 0
-    searcher = new TavilyNewsSearcher({
+    searcher = new TavilySearcher({
       apiKey: 'tvly-test-key',
       apiUrl: stub.url,
       sleep: (ms) => {
@@ -68,10 +68,10 @@ describe('TavilyNewsSearcher', () => {
   })
 
   describe("with the owner's outlets and language (issue I-9)", () => {
-    const narrowed = (options: Pick<TavilyNewsSearcherOptions, 'domains' | 'language'>): TavilyNewsSearcher =>
-      new TavilyNewsSearcher({ apiKey: 'tvly-test-key', apiUrl: stub.url, ...options })
+    const narrowed = (options: Pick<TavilySearcherOptions, 'domains' | 'language'>): TavilySearcher =>
+      new TavilySearcher({ apiKey: 'tvly-test-key', apiUrl: stub.url, ...options })
 
-    const bodyOf = async (searcher: TavilyNewsSearcher): Promise<Record<string, unknown>> => {
+    const bodyOf = async (searcher: TavilySearcher): Promise<Record<string, unknown>> => {
       stub.queueReply(TavilyRoute.Search, { fixture: 'tavily/search-news.json' })
       await searcher.search(QUERY, window)
       const [request] = stub.requestsOf(TavilyRoute.Search)
@@ -107,7 +107,7 @@ describe('TavilyNewsSearcher', () => {
 
   it('prefers the owner’s outlets with the active outlets the runs found, read once a run (task 8.5)', async () => {
     const asked: (readonly string[])[] = []
-    const searcher = new TavilyNewsSearcher({
+    const searcher = new TavilySearcher({
       apiKey: 'tvly-test-key',
       apiUrl: stub.url,
       domains: ['pravda.com.ua'],
@@ -144,7 +144,7 @@ describe('TavilyNewsSearcher', () => {
   })
 
   it('waits for real between tries when no sleep is injected', async () => {
-    const real = new TavilyNewsSearcher({ apiKey: 'k', apiUrl: stub.url, firstBackoffMs: 5 })
+    const real = new TavilySearcher({ apiKey: 'k', apiUrl: stub.url, firstBackoffMs: 5 })
     stub.queueReply(TavilyRoute.Search, { status: 429, body: {} })
     stub.queueReply(TavilyRoute.Search, { fixture: 'tavily/search-news.json' })
 
@@ -214,7 +214,7 @@ describe('TavilyNewsSearcher', () => {
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
     try {
       const { port } = server.address() as AddressInfo
-      const plain = new TavilyNewsSearcher({ apiKey: 'k', apiUrl: `http://127.0.0.1:${String(port)}` })
+      const plain = new TavilySearcher({ apiKey: 'k', apiUrl: `http://127.0.0.1:${String(port)}` })
       await expect(plain.search(QUERY, window)).rejects.toThrow(/not JSON/)
     } finally {
       server.closeAllConnections()
@@ -223,7 +223,7 @@ describe('TavilyNewsSearcher', () => {
   })
 
   it('fails when the service cannot be reached', async () => {
-    const unreachable = new TavilyNewsSearcher({ apiKey: 'k', apiUrl: 'http://127.0.0.1:1' })
+    const unreachable = new TavilySearcher({ apiKey: 'k', apiUrl: 'http://127.0.0.1:1' })
     await expect(unreachable.search(QUERY, window)).rejects.toThrow(/could not be reached/)
   })
 
@@ -231,7 +231,7 @@ describe('TavilyNewsSearcher', () => {
     const slow = new SlowThenFixtureStub()
     await slow.start()
     try {
-      const impatient = new TavilyNewsSearcher({
+      const impatient = new TavilySearcher({
         apiKey: 'k',
         apiUrl: slow.url,
         requestTimeoutMs: 50,

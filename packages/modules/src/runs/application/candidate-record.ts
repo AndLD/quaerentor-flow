@@ -45,7 +45,7 @@ export interface JudgedCandidate extends CandidateJudgement {
   readonly fate: CandidateFate
 }
 
-/** A host whose news the selection kept in a bot's runs: in which runs, and in which topics (`topic` or `topic/part`). */
+/** A host whose items the selection kept in a bot's runs: in which runs, and in which topics (`topic` or `topic/part`). */
 export interface KeptHost {
   readonly host: string
   readonly runIds: readonly string[]

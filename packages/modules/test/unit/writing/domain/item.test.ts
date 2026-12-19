@@ -1,10 +1,10 @@
 import { DomainRuleViolation } from '@quaerentor/kernel'
-import type { NewsItemFields } from '../../../../src/writing/domain/item.js'
-import { leaveOutNewsItem, listNewsItem, skipNewsItem, takeNewsItem } from '../../../../src/writing/domain/item.js'
-import { NewsItemState } from '../../../../src/writing/domain/item-state.js'
-import { aNewsItem } from '../../../support/writing/builders/item.js'
+import type { ItemFields } from '../../../../src/writing/domain/item.js'
+import { leaveOutItem, listItem, skipItem, takeItem } from '../../../../src/writing/domain/item.js'
+import { ItemState } from '../../../../src/writing/domain/item-state.js'
+import { anItem } from '../../../support/writing/builders/item.js'
 
-const fields: NewsItemFields = {
+const fields: ItemFields = {
   id: 'item-1',
   runId: 'run-1',
   title: 'НБУ зберіг облікову ставку',
@@ -16,10 +16,10 @@ const fields: NewsItemFields = {
   importance: 7
 }
 
-describe('takeNewsItem', () => {
+describe('takeItem', () => {
   it('takes an item in the taken state, with its one topic', () => {
-    const item = takeNewsItem(fields)
-    expect(item.state).toBe(NewsItemState.Taken)
+    const item = takeItem(fields)
+    expect(item.state).toBe(ItemState.Taken)
     expect(item.placement).toEqual({ topicId: 'economy' })
   })
 
@@ -30,41 +30,41 @@ describe('takeNewsItem', () => {
     ['link', { link: '' }],
     ['topic', { placement: { topicId: '' } }]
   ])('refuses an item with no %s', (name, change) => {
-    expect(() => takeNewsItem({ ...fields, ...change })).toThrow(`a news item needs a ${name}`)
+    expect(() => takeItem({ ...fields, ...change })).toThrow(`an item needs a ${name}`)
   })
 
   it.each([Number.NaN, Number.POSITIVE_INFINITY])('refuses an importance of %s', (importance) => {
-    expect(() => takeNewsItem({ ...fields, importance })).toThrow(DomainRuleViolation)
+    expect(() => takeItem({ ...fields, importance })).toThrow(DomainRuleViolation)
   })
 })
 
-describe('listNewsItem and skipNewsItem', () => {
-  const taken = takeNewsItem(fields)
+describe('listItem and skipItem', () => {
+  const taken = takeItem(fields)
 
   it('lists a taken item', () => {
-    expect(listNewsItem(taken).state).toBe(NewsItemState.Listed)
+    expect(listItem(taken).state).toBe(ItemState.Listed)
   })
 
   it('skips a taken item', () => {
-    expect(skipNewsItem(taken).state).toBe(NewsItemState.Skipped)
+    expect(skipItem(taken).state).toBe(ItemState.Skipped)
   })
 
   it('leaves the taken item as it was', () => {
-    listNewsItem(taken)
-    expect(taken.state).toBe(NewsItemState.Taken)
+    listItem(taken)
+    expect(taken.state).toBe(ItemState.Taken)
   })
 
   it('refuses to settle an item twice', () => {
-    expect(() => skipNewsItem(listNewsItem(taken))).toThrow('the news item item-1 is already listed')
-    expect(() => listNewsItem(skipNewsItem(taken))).toThrow('the news item item-1 is already skipped')
+    expect(() => skipItem(listItem(taken))).toThrow('the item item-1 is already listed')
+    expect(() => listItem(skipItem(taken))).toThrow('the item item-1 is already skipped')
   })
 })
 
-describe('leaveOutNewsItem (I-16)', () => {
+describe('leaveOutItem (I-16)', () => {
   it('skips an item its post took or listed, and refuses one already skipped', () => {
-    const item = aNewsItem()
-    expect(leaveOutNewsItem(item).state).toBe(NewsItemState.Skipped)
-    expect(leaveOutNewsItem(listNewsItem(item)).state).toBe(NewsItemState.Skipped)
-    expect(() => leaveOutNewsItem(skipNewsItem(item))).toThrow(DomainRuleViolation)
+    const item = anItem()
+    expect(leaveOutItem(item).state).toBe(ItemState.Skipped)
+    expect(leaveOutItem(listItem(item)).state).toBe(ItemState.Skipped)
+    expect(() => leaveOutItem(skipItem(item))).toThrow(DomainRuleViolation)
   })
 })

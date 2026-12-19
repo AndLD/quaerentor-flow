@@ -5,7 +5,7 @@ const TRACKING_PARAMETER = /^(utm_\w+|fbclid|gclid|yclid|mc_cid|mc_eid)$/i
 
 /**
  * The form of a link that two links to the same page share: no scheme, no `www.`, no fragment, no tracking parameters, the other parameters
- * in order, and no trailing slash. A news item is never taken twice with one normalized link.
+ * in order, and no trailing slash. An item is never taken twice with one normalized link.
  */
 export function normalizeLink(link: string): string {
   let url: URL

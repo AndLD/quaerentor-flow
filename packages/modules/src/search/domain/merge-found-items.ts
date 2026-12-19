@@ -1,10 +1,10 @@
-import type { FoundNews, NewsCandidate } from '@quaerentor/kernel'
+import type { FoundItems, ItemCandidate } from '@quaerentor/kernel'
 import { isBlockedDomain, normalizeLink } from '@quaerentor/kernel'
 
 /** What one source answered to one query. */
 export interface SourceAnswer {
   readonly sourceId: string
-  readonly found: readonly FoundNews[]
+  readonly found: readonly FoundItems[]
 }
 
 /**
@@ -13,9 +13,9 @@ export interface SourceAnswer {
  * task 8.3) counts under that id rather than its source's. A candidate from a blocked domain is dropped; one whose
  * link is not a link to a web page is kept as it is, for the same-link check to drop.
  */
-export function mergeFoundNews(answers: readonly SourceAnswer[], blocked: readonly string[]): NewsCandidate[] {
-  const byLink = new Map<string, { found: Omit<NewsCandidate, 'foundBy'>; foundBy: string[] }>()
-  const merged: { found: Omit<NewsCandidate, 'foundBy'>; foundBy: string[] }[] = []
+export function mergeFoundItems(answers: readonly SourceAnswer[], blocked: readonly string[]): ItemCandidate[] {
+  const byLink = new Map<string, { found: Omit<ItemCandidate, 'foundBy'>; foundBy: string[] }>()
+  const merged: { found: Omit<ItemCandidate, 'foundBy'>; foundBy: string[] }[] = []
   for (const answer of answers) {
     for (const { finder, ...item } of answer.found) {
       if (isBlockedDomain(item.source, blocked)) {

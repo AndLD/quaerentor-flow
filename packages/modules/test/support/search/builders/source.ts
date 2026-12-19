@@ -1,4 +1,4 @@
-import type { NewsSearcher } from '../../../../src/search/application/item-searcher.js'
+import type { ItemSearcher } from '../../../../src/search/application/item-searcher.js'
 import { RunSources, type Source } from '../../../../src/search/application/run-sources.js'
 import {
   type RssSourceSettings,
@@ -12,12 +12,12 @@ export function aTavilySource(id = 'tavily', changes: Partial<TavilySourceSettin
 }
 
 /** A source `id` that searches with `searcher`. */
-export function aSource(searcher: NewsSearcher, id = 'tavily', changes: Partial<TavilySourceSettings> = {}): Source {
+export function aSource(searcher: ItemSearcher, id = 'tavily', changes: Partial<TavilySourceSettings> = {}): Source {
   return { settings: aTavilySource(id, changes), searcher }
 }
 
 /** A source `id` of the outlets' feeds (task 8.3), which has no budget of searches, read with `searcher`. */
-export function aFeedsSource(searcher: NewsSearcher, id = 'rss', changes: Partial<RssSourceSettings> = {}): Source {
+export function aFeedsSource(searcher: ItemSearcher, id = 'rss', changes: Partial<RssSourceSettings> = {}): Source {
   return { settings: { id, kind: SourceKind.Rss, enabled: true, maxCandidates: 240, feeds: [], ...changes }, searcher }
 }
 

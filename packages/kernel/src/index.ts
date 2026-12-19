@@ -47,7 +47,7 @@ export {
   type StageState
 } from './run-terms.js'
 export { DomainRuleViolation } from './items/domain-rule-violation.js'
-export type { FoundNews, NewsCandidate } from './items/item-candidate.js'
+export type { FoundItems, ItemCandidate } from './items/item-candidate.js'
 export { normalizeLink } from './items/normalize-link.js'
 export { createTimeWindow, type TimeWindow } from './items/time-window.js'
 export { uniqueByLink, type LinkedItem } from './items/unique-by-link.js'

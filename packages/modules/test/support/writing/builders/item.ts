@@ -1,11 +1,11 @@
-import type { NewsItem } from '../../../../src/writing/domain/item.js'
-import { takeNewsItem } from '../../../../src/writing/domain/item.js'
+import type { Item } from '../../../../src/writing/domain/item.js'
+import { takeItem } from '../../../../src/writing/domain/item.js'
 
-/** A taken news item of the run `run-1`, with `changes` laid over it. */
-export function aNewsItem(changes: Partial<NewsItem> = {}): NewsItem {
+/** A taken item of the run `run-1`, with `changes` laid over it. */
+export function anItem(changes: Partial<Item> = {}): Item {
   const id = changes.id ?? 'item-1'
   return {
-    ...takeNewsItem({
+    ...takeItem({
       id,
       runId: 'run-1',
       title: `Новина ${id}`,

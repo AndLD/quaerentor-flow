@@ -43,9 +43,9 @@ model LibraryUse {
   entryId      String       @map("entry_id") @db.Uuid
   entry        LibraryEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
   botId        String       @map("bot_id") @db.Uuid
-  /// Whether the bot's runs found it, an outlet whose news they keep (I-43); its user chose it otherwise
+  /// Whether the bot's runs found it, an outlet whose items they keep (I-43); its user chose it otherwise
   found        Boolean      @default(false)
-  /// In how many of the bot's runs the selection kept its news, and in which topics (`topic` or `topic/part`)
+  /// In how many of the bot's runs the selection kept its items, and in which topics (`topic` or `topic/part`)
   keptRuns     Int          @default(0) @map("kept_runs")
   topics       String[]     @default([])
   /// The run that added it, by which it goes when that run is cleared

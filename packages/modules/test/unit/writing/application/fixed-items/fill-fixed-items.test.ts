@@ -1,4 +1,4 @@
-import type { Logger, NewsCandidate } from '@quaerentor/kernel'
+import type { Logger, ItemCandidate } from '@quaerentor/kernel'
 import {
   DATA_REQUEST_REFUSAL,
   DataRequestRefused,
@@ -198,7 +198,7 @@ describe('the filling of the fixed items in the writing stage', () => {
   })
 
   it('fills a search item from the result the model chose, and skips an item not due on the day in the bot time zone', async () => {
-    const found: NewsCandidate = {
+    const found: ItemCandidate = {
       title: 'Генштаб: втрати ворога',
       link: 'https://news.test/losses',
       source: 'Укрінформ',

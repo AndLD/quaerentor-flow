@@ -11,7 +11,7 @@ import { WRITING_STAGE, WritingStage } from './application/writing-stage.js'
 import { WRITINGS, Writings } from './application/writings.js'
 import { GeminiModels, type GeminiSettings } from './infrastructure/gemini-models.js'
 import { PrismaFixedItemRecords } from './infrastructure/prisma-fixed-item-records.js'
-import { PrismaNewsItemStore } from './infrastructure/prisma-item-store.js'
+import { PrismaItemStore } from './infrastructure/prisma-item-store.js'
 import { PrismaWrittenPostRepository } from './infrastructure/prisma-written-post-repository.js'
 import { WritingStageConsumer } from './interfaces/writing-stage.consumer.js'
 
@@ -51,7 +51,7 @@ export class WritingPostsModule {}
           bots,
           keys,
           new GeminiModels(settings, log, clock),
-          new PrismaNewsItemStore(database, clock),
+          new PrismaItemStore(database, clock),
           new PrismaWrittenPostRepository(database),
           { requests, headers, searchOf: sources.searchOf.bind(sources) },
           new PrismaFixedItemRecords(database, clock),

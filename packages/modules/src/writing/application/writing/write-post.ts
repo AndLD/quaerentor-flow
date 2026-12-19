@@ -1,5 +1,5 @@
 import type { Digest } from '../../domain/digest.js'
-import type { NewsItem } from '../../domain/item.js'
+import type { Item } from '../../domain/item.js'
 import type { PostTemplate } from '../../domain/post-template.js'
 import { HIGHLIGHT_LIMIT, type ItemWriting, NO_WRITING, type PostWriting } from '../../domain/post-writing.js'
 import { placeholdersOf, TemplatePlaceholder } from '../../domain/template-placeholder.js'
@@ -19,7 +19,7 @@ export interface WritingLog {
 
 /** A listed item as the post shows it, with the name of its topic. */
 interface Listed extends WritingInputItem {
-  readonly item: NewsItem
+  readonly item: Item
 }
 
 /** A listed item by the reference the requests name it with. */
