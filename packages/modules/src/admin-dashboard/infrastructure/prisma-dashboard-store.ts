@@ -61,7 +61,9 @@ export class PrismaDashboardStore implements DashboardStore {
   }
 
   async databaseBytes(): Promise<number> {
-    const [row] = await this.database.$queryRaw<{ size: bigint }[]>`SELECT pg_database_size(current_database()) AS size`
-    return Number(row?.size ?? 0)
+    const [{ size }] = await this.database.$queryRaw<
+      [{ size: bigint }]
+    >`SELECT pg_database_size(current_database()) AS size`
+    return Number(size)
   }
 }

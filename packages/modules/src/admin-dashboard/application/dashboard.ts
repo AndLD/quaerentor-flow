@@ -127,7 +127,14 @@ export class Dashboard {
         dead: await this.queue.deadLetters(queue, DASHBOARD_LIST_SIZE)
       }))
     )
-    const consumers = new Map(read.map((queue) => [queue.name, queue.counts.consumers]))
+    // A group has a runner when one takes the starts of its runs
+    const runners = await Promise.all(
+      groups.map(async (group) => ({
+        service: DASHBOARD_SERVICE.Runner,
+        group,
+        up: (await this.queue.counts(runsQueue(group))).consumers > 0
+      }))
+    )
     const { used, limit } = await this.queue.memory()
     return {
       health: read.map(({ name, counts: { waiting, active, delayed, failed } }) => ({
@@ -147,12 +154,7 @@ export class Dashboard {
           failedAt: failedAt?.toISOString() ?? null
         }))
       ),
-      // A group has a runner when one takes the starts of its runs
-      runners: groups.map((group) => ({
-        service: DASHBOARD_SERVICE.Runner,
-        group,
-        up: (consumers.get(runsQueue(group).name) ?? 0) > 0
-      })),
+      runners,
       memory: [{ resource: USAGE_RESOURCE.QueueMemory, used, limit }]
     }
   }

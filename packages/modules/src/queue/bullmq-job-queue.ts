@@ -138,11 +138,13 @@ export class BullMqJobQueue implements JobQueue {
       queue.getJobCounts('waiting', 'active', 'delayed', 'failed'),
       queue.getWorkersCount()
     ])
+    // BullMQ answers every state it is asked for
+    const count = (state: string): number => Number(jobs[state])
     return {
-      waiting: jobs['waiting'] ?? 0,
-      active: jobs['active'] ?? 0,
-      delayed: jobs['delayed'] ?? 0,
-      failed: jobs['failed'] ?? 0,
+      waiting: count('waiting'),
+      active: count('active'),
+      delayed: count('delayed'),
+      failed: count('failed'),
       consumers
     }
   }
@@ -161,7 +163,7 @@ export class BullMqJobQueue implements JobQueue {
 
   async memory(): Promise<QueueMemory> {
     const info = await this.connection.info('memory')
-    const bytes = (name: string): number => Number(new RegExp(`^${name}:(\\d+)`, 'm').exec(info)?.[1] ?? 0)
+    const bytes = (name: string): number => Number(new RegExp(`^${name}:(\\d+)`, 'm').exec(info)?.[1])
     // A limit of 0 is Redis's way to say it has none
     return { used: bytes('used_memory'), limit: bytes('maxmemory') || null }
   }

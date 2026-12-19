@@ -98,6 +98,14 @@ describe('the dashboard of the service', () => {
     ])
   })
 
+  it('shows a dead letter whose queue keeps no time of the failure', async () => {
+    const { dashboard, queue } = setUp()
+    queue.deadLetters = (definition) =>
+      Promise.resolve(definition.name === 'maintenance' ? [{ id: 'old', payload: {}, reason: 'gone' }] : [])
+
+    expect((await dashboard.read()).deadLetters).toMatchObject([{ id: 'old', failedAt: null }])
+  })
+
   it('asks a queue server that does not answer for nothing, and shows its runners down', async () => {
     const read = await setUp({ reachable: false }).dashboard.read()
 
@@ -111,6 +119,11 @@ describe('the dashboard of the service', () => {
     const controller = new DashboardController(dashboard)
     await deadJob(queue, 'job-1', 'anything')
     await deadJob(queue, 'job-2', null)
+    // A payload that names nothing is shown with no bot and no run
+    expect((await dashboard.read()).deadLetters).toMatchObject([
+      { id: 'job-2', botId: null, runId: null },
+      { id: 'job-1', botId: null, runId: null }
+    ])
 
     await expect(controller.retry({ queue: 'default.search', id: 'job-1' })).resolves.toEqual({ done: true })
     await expect(controller.drop({ queue: 'default.search', id: 'job-2' })).resolves.toEqual({ done: true })

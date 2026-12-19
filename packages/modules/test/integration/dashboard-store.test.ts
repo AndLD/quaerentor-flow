@@ -51,7 +51,8 @@ describe('the store of the dashboard', () => {
       search: { state: 'done' },
       writing: { state: 'failed', error: 'the model is down' }
     })
-    await run(undelivered, 'not_delivered', 'manual', day(6))
+    // Stages of a shape that is not read say nothing
+    await run(undelivered, 'not_delivered', 'manual', day(6), { search: 'odd' })
     await run(randomUUID(), 'published', 'manual', day(6))
     await run(randomUUID(), 'failed', 'preview', day(6))
   })
@@ -71,6 +72,8 @@ describe('the store of the dashboard', () => {
     ])
     expect(runs.failures[0]).toMatchObject({ botName: 'News', ownerEmail: 'ann@example.com', at: day(6) })
     expect((await store.runsSince(day(3), 1)).failures).toHaveLength(1)
+    // A failed run whose stages keep no reason
+    expect((await store.runsSince(day(1), 10)).failures.at(-1)?.error).toBeNull()
   })
 
   it('knows the runner groups of the bots that are not deleted, and the size of the database', async () => {
