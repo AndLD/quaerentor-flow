@@ -41,6 +41,29 @@ the template, the schedule, the retention period, the channels and the sources.
 - When the token stops working, or the Telegram bot loses its rights in a channel, the user is told ([notifications](./notifications.md#for-a-user)).
 - The template of a destination is edited in the cabinet with a preview; its layout and formatting are those of [publishing](./publishing.md#writing-the-post).
 
+## Sharing a bot
+
+A bot belongs to one user, its **owner**, who may give other users access to it. Such a user is a **guest** of the bot.
+
+| What | Viewer | Editor | Owner |
+| ---- | ------ | ------ | ----- |
+| See the settings, the runs, the posts and their statistics | yes | yes | yes |
+| Copy the bot to their own account, without its tokens and keys | yes | yes | yes |
+| Change the description, the criteria, the sources, the templates, the schedule and the language | – | yes | yes |
+| Run it now, ask for a preview, pause and resume it | – | yes | yes |
+| Take a post down, or send it again | – | yes | yes |
+| Add, remove and switch channels; set tokens and keys | – | – | yes |
+| Share the bot, and delete it | – | – | yes |
+
+- The owner invites a person by email. The person accepts the **invitation** in the cabinet, after signing up if they have no account; the owner is
+  never told whether an email has an account. The owner may change or end an access at any time, and a guest may leave.
+- An editor changes what is posted, not where. Every run counts against the owner's plan and uses the owner's keys, whoever starts it.
+- A key in a [data request](./data-requests.md#defining-a-request) is sent only to the address it was given for. When that address changes, the
+  owner gives the key again.
+- Each save keeps who made it. When two people edit at once, the second save is refused and nothing is lost: its author sees who saved, and what.
+- How many people a bot may be shared with comes from the owner's [plan](./plans-and-limits.md#the-plans). A bot shared with a user does not count in
+  that user's own bots.
+
 ## Language
 
 - A bot writes its post in **Ukrainian or English**. A new bot takes its user's language, and the user may switch it.
