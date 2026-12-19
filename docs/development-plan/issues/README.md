@@ -43,4 +43,5 @@ the `Reported:` line of the issue that holds it.
 | [I-92](./I-92.md) | A bot cannot write its posts in Russian | Unclassified | C2 | 3 | ⬜ | — |
 | [I-93](./I-93.md) | Nothing tells a user that the texts of the post's template must be in the language of the bot | Unclassified | C1 | 1 | ⬜ | — |
 | [I-94](./I-94.md) | A bot in Russian finds media of Russia among the others, and its user has no simple way to leave them out | Unclassified | C2 | 2 | ⬜ | — |
+| [I-95](./I-95.md) | A title that the language check translates loses the highlights of its dates and amounts | Unclassified | C2 | 2 | ⬜ | — |
 <!-- issue-queue:end -->
