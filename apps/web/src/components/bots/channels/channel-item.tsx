@@ -10,6 +10,7 @@ import { TextField } from '@/components/account/text-field'
 import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { PendingLabel } from '@/components/account/pending-label'
 
 interface ChannelItemProps {
   readonly bot: Bot
@@ -24,7 +25,9 @@ export function ChannelItem({ bot, destination, onChanged }: ChannelItemProps): 
   const hint = bot.tokens.find((token) => token.destinationId === destination.id)?.hint
   return (
     <li className="grid min-w-0 gap-3 wrap-anywhere">
-      <h3 className="font-medium">{channel}</h3>
+      <h3 data-selectable className="font-medium">
+        {channel}
+      </h3>
       <p className="text-sm text-muted-foreground">{hint === undefined ? t('noToken') : t('hasToken', { hint })}</p>
       <TokenForm bot={bot} destination={destination} onChanged={onChanged} />
       <RemoveChannel bot={bot} destination={destination} onChanged={onChanged} />
@@ -121,7 +124,7 @@ function RemoveChannel({ bot, destination, onChanged }: ChannelItemProps): JSX.E
           disabled={form.pending}
           onClick={() => void form.run({ version, configuration: { ...configuration, destinations: remaining } })}
         >
-          {form.pending ? t('working') : t('yes')}
+          <PendingLabel pending={form.pending} label={t('yes')} pendingLabel={t('working')} />
         </Button>
         <Button
           variant="ghost"

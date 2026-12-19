@@ -20,8 +20,8 @@ no longer maintained, in the [archive](./archived/README.md). Where the two diff
 | -------- | ------------- |
 | [Accounts and the cabinet](./accounts.md) | signing up (its switches and the waiting list), signing in, account security, the profile, the API keys, deleting the account and exporting the data, the cabinet's pages |
 | [A user's bot](./bots.md) | what a bot gathers, its configuration and its destinations with their templates, its token, its language, its runs |
-| [News search](./news-search.md) | the search run of a bot, its schedule and time window, the search criteria, and how an item is never taken twice |
-| [Publishing](./publishing.md) | the post as a digest by topic, the news limit, its template and language rules, the destinations and networks, and the deletion after the retention period |
+| [Search](./search.md) | the search run of a bot, its schedule and time window, the search criteria, and how an item is never taken twice |
+| [Publishing](./publishing.md) | the post as a digest by topic, the item limit, its template and language rules, the destinations and networks, and the deletion after the retention period |
 | [Users' data requests](./data-requests.md) | the fixed items a user fills with requests to outside APIs, and their guards |
 | [The library of sources](./source-library.md) | the shared sources and outlets, their tags, the suggested sets and the review |
 | [Plans and limits](./plans-and-limits.md) | the four plans, how the limits are counted, and a move to a smaller plan |
@@ -38,7 +38,7 @@ no longer maintained, in the [archive](./archived/README.md). Where the two diff
 
 ## Versions of the product
 
-- **First version:** the owner's one bot: the news search, publishing to Telegram channels only, the deletion after the retention period, and
+- **First version:** the owner's one bot: the search, publishing to Telegram channels only, the deletion after the retention period, and
   the admin bot. Every external service the first version uses must be free of charge.
 - **The service for many users:** the website in Ukrainian and English, with its landing page, the page of the social project, the
   documentation, "Support us" (Q23), the legal pages and the maintenance mode ([the website](./website.md)); accounts and the cabinet
@@ -47,6 +47,7 @@ no longer maintained, in the [archive](./archived/README.md). Where the two diff
   with roles made of permissions ([administration](./administration.md)); notifications in the website and by email ([notifications](./notifications.md)).
   Each user's bots run with that user's own keys; the service pays for neither the search nor the language model of the users' bots.
 - **Payments, support and environments:** real subscriptions through a seller of record, with the trial and promo codes ([billing](./billing.md));
+  a bot shared with other users to see it or to edit it ([sharing a bot](./bots.md#sharing-a-bot));
   the reports of problems and the incidents ([support](./support.md)); a development environment apart from production ([environments](#environments)).
 - **The referral program** ([referrals](./referrals.md)).
 - **Later versions,** one network at a time: Instagram, Facebook, Threads, X. Video for YouTube and TikTok is in the [backlog](./backlog.md).

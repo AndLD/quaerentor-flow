@@ -16,10 +16,11 @@ const RUNS = {
     deleted: 'Видалено з каналу',
     reached: 'До каналу дійшло повідомлень: 0 з 2.',
     rest: 'Надіслати решту',
-    breakdown: 'Що сталося з новинами',
+    breakdown: 'Що сталося зі знахідками',
     found: 'Знайдено',
-    kept: 'Новини, що пройшли відбір',
+    kept: 'Знахідки, що пройшли відбір',
     importance: 'важливість 4',
+    title: 'Нова електростанція запрацювала',
     none: 'Запусків ще не було'
   },
   en: {
@@ -35,10 +36,11 @@ const RUNS = {
     deleted: 'Taken down',
     reached: 'Messages that reached the channel: 0 of 2.',
     rest: 'Send the rest',
-    breakdown: 'What became of the news',
+    breakdown: 'What became of the items',
     found: 'Found',
-    kept: 'News that passed',
+    kept: 'Items that passed',
     importance: 'importance 4',
+    title: 'A new power station has started working',
     none: 'No runs yet'
   }
 } as const
@@ -67,7 +69,7 @@ for (const language of ['uk', 'en'] as const) {
       await expect(page.getByRole('region', { name: text.kept })).toContainText(text.importance)
       const post = page.getByRole('region', { name: '@energy_channel' })
       await expect(post.getByText(text.sent, { exact: true })).toBeVisible()
-      await expect(post).toContainText('Нова електростанція запрацювала')
+      await expect(post).toContainText(text.title)
       await noOverflow(page)
 
       await page.getByRole('button', { name: text.takeDown }).click()
@@ -104,7 +106,7 @@ for (const language of ['uk', 'en'] as const) {
 
       await expect.poll(() => sentBy(page, token), { timeout: 20_000 }).toHaveLength(1)
       await expect(page.getByRole('button', { name: text.rest })).toHaveCount(0, { timeout: 20_000 })
-      expect((await sentBy(page, token))[0]).toContain('Нова електростанція запрацювала')
+      expect((await sentBy(page, token))[0]).toContain(text.title)
     })
 
     test('preview a post, which reaches no channel and leaves its news to the next run', async ({ page }) => {
@@ -114,7 +116,7 @@ for (const language of ['uk', 'en'] as const) {
 
       const post = page.getByRole('region', { name: '@energy_channel' })
       await expect(page.getByText(text.previewed, { exact: true })).toBeVisible({ timeout: 20_000 })
-      await expect(post).toContainText('Нова електростанція запрацювала')
+      await expect(post).toContainText(text.title)
       await expect(post.getByText(text.notSent, { exact: true })).toBeVisible()
       await noOverflow(page)
       expect(await sentBy(page, token)).toHaveLength(0)

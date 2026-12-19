@@ -1,11 +1,11 @@
 [← Development plan](../../README.md)
 
-# Phase 13 — Admin area: roles from a catalog of permissions, users and their limits, every bot, run and post, the sources, outlets and feeds with the library's review, the sign-up, data requests, queues and runners, a dashboard and an audit log (48 SP)
+# Phase 13 — Admin area: roles from a catalog of permissions, users and their limits, every bot, run and post, the sources, outlets and feeds with the library's review, the sign-up, data requests, queues and runners, a dashboard and an audit log (49 SP)
 
 **Status:** 🟡 In progress · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 What the admin bot does for the owner, and more, in the web app for the admins of the service, each allowed by a role. The pages are the
-product specification's answer to Q19 and the permissions its answer to Q20. Where the admin bot of 0.1.0 goes is Q16. Releases: `0.2.0` (13.1 to 13.4, 13.9, 13.15), `0.2.1` (13.5, 13.7, 13.8), `0.2.4` (the rest) ([releases](../../releases.md)).
+product specification's answer to Q19 and the permissions its answer to Q20. Where the admin bot of 0.1.0 goes is Q16. Releases: `0.2.0` (13.1 to 13.4, 13.9, 13.15), `0.2.1` (13.5, 13.7, 13.8), `0.2.4` (13.16), `0.2.5` (the rest) ([releases](../../releases.md)).
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
@@ -25,6 +25,7 @@ product specification's answer to Q19 and the permissions its answer to Q20. Whe
 | [13.13](./13.13.md) | Review the source library in the admin area: approve users' sources for suggestions, edit sources, feeds and tags, and see the dead feeds | C2 | 3 | ⬜ |
 | [13.14](./13.14.md) | Edit the default schedule and limits of the service in the admin area | C2 | 2 | ⬜ |
 | [13.15](./13.15.md) | Say why the admin area is closed and what opens it, and mark the admins without an authenticator app | C2 | 1 | ✅ |
+| [13.16](./13.16.md) | Let in the next people of the waiting list by a number that the admin types, those who have waited longest first | C1 | 1 | ⬜ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).

@@ -22,7 +22,7 @@ interface OutletsOfRun {
 
 const UNFINISHED: RunState[] = Object.values(RUN_STATE).filter((state) => !FINISHED_RUN_STATES.includes(state))
 
-/** In how many runs of the bot, but the one that is cleared (if any), the selection kept news of each outlet's domain, and in which topics. */
+/** In how many runs of the bot, but the one that is cleared (if any), the selection kept items of each outlet's domain, and in which topics. */
 async function keptWithout(
   database: Database | Transaction,
   botId: string,
@@ -79,21 +79,13 @@ async function placesOf(database: Database | Transaction, runId: string): Promis
   const counts = await Promise.all([
     database.run.count({ where: { id: runId } }),
     database.runCandidate.count({ where: { runId } }),
-    database.newsItem.count({ where: { runId } }),
+    database.item.count({ where: { runId } }),
     database.writtenPost.count({ where: { runId } }),
     database.runFixedItem.count({ where: { runId } }),
     database.delivery.count({ where: { runId } }),
     database.libraryUse.count({ where: { foundByRun: runId } })
   ])
-  const names = [
-    'runs',
-    'run_candidates',
-    'news_items',
-    'written_posts',
-    'run_fixed_items',
-    'deliveries',
-    'library_uses'
-  ]
+  const names = ['runs', 'run_candidates', 'items', 'written_posts', 'run_fixed_items', 'deliveries', 'library_uses']
   return names.filter((_name, index) => (counts[index] ?? 0) > 0)
 }
 
@@ -106,7 +98,7 @@ export class PrismaRunEraser implements RunEraser {
     if (run === null) return null
     const [candidates, items, newer, outlets] = await Promise.all([
       this.database.runCandidate.count({ where: { runId } }),
-      this.database.newsItem.count({ where: { runId } }),
+      this.database.item.count({ where: { runId } }),
       this.database.run.count({ where: { botId: run.botId, createdAt: { gt: run.createdAt } } }),
       outletsOf(this.database, run.botId, runId, minKeptRuns)
     ])
@@ -153,7 +145,7 @@ export class PrismaRunEraser implements RunEraser {
     const posts = await transaction.writtenPost.deleteMany({ where: { runId } })
     const deliveries = await transaction.delivery.deleteMany({ where: { runId } })
     const fixedItems = await transaction.runFixedItem.deleteMany({ where: { runId } })
-    const items = await transaction.newsItem.deleteMany({ where: { runId } })
+    const items = await transaction.item.deleteMany({ where: { runId } })
     const candidates = await transaction.runCandidate.deleteMany({ where: { runId } })
     await transaction.run.delete({ where: { id: runId } })
     await this.countAgain(transaction, botId)

@@ -15,10 +15,11 @@ const POST = {
     save: 'Зберегти',
     saved: 'Збережено. Діє з наступного запуску.',
     wrongWord: 'У тексті є слово в дужках, якого цей рядок не приймає.',
-    sample: 'Приклад ще однієї новини цієї теми',
+    sample: 'Приклад ще однієї знахідки цієї теми',
+    titles: ['Нова електростанція запрацювала', 'Сонячну станцію відкрили'],
     back: 'Назад до «Energy news»',
     run: 'Запустити зараз',
-    itemLimit: 'Новин у дописі щонайбільше',
+    itemLimit: 'Знахідок у дописі щонайбільше',
     noChannel: 'Каналу ще немає'
   },
   en: {
@@ -33,9 +34,10 @@ const POST = {
     saved: 'Saved. The next run uses it.',
     wrongWord: 'The text has a word in braces that this line does not take.',
     sample: 'A sample of one more item of this topic',
+    titles: ['A new power station has started working', 'A solar station has opened'],
     back: 'Back to Energy news',
     run: 'Run now',
-    itemLimit: 'News items in one post, at most',
+    itemLimit: 'Items in one post, at most',
     noChannel: 'No channel yet'
   }
 } as const
@@ -74,7 +76,7 @@ for (const language of ['uk', 'en'] as const) {
       await expect.poll(() => sentBy(page, token), { timeout: 20_000 }).toHaveLength(1)
       const [post = ''] = await sentBy(page, token)
       expect(post).toContain('<b>⚡ Energy</b>')
-      expect(post).toContain('Нова електростанція запрацювала')
+      expect(post).toContain(text.titles[0])
       expect(post).toMatch(/\n\n#changed$/)
     })
 
@@ -92,8 +94,7 @@ for (const language of ['uk', 'en'] as const) {
 
       await expect.poll(() => sentBy(page, token), { timeout: 20_000 }).toHaveLength(1)
       const [post = ''] = await sentBy(page, token)
-      const titles = ['Нова електростанція запрацювала', 'Сонячну станцію відкрили']
-      expect(titles.filter((title) => post.includes(title))).toHaveLength(1)
+      expect(text.titles.filter((title) => post.includes(title))).toHaveLength(1)
     })
 
     test('refuses a word that a line does not take, on its field, and keeps the last preview', async ({ page }) => {
@@ -103,7 +104,8 @@ for (const language of ['uk', 'en'] as const) {
       await expect(preview.getByText(text.sample)).toBeVisible()
       const header = page.getByRole('group', { name: text.header, exact: true }).getByLabel(text.text)
 
-      await header.fill('News of {title}')
+      // A word alone, which tells no language, so the field says only what is wrong
+      await header.fill('{title} {date}')
 
       await expect(preview.getByText(text.refused)).toBeVisible()
       await expect(preview.getByText(text.sample)).toBeVisible()

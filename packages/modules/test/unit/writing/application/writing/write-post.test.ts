@@ -1,10 +1,11 @@
+import { LANGUAGE_PACKS } from '../../../../../src/writing/domain/language-pack.js'
 import { LanguageModelFailed } from '../../../../../src/writing/application/language-model-failed.js'
 import { WritePost } from '../../../../../src/writing/application/writing/write-post.js'
 import { composeDigest, type Digest } from '../../../../../src/writing/domain/digest.js'
 import type { PostTemplate } from '../../../../../src/writing/domain/post-template.js'
 import { NO_WRITING } from '../../../../../src/writing/domain/post-writing.js'
 import type { Topic } from '../../../../../src/writing/domain/topic.js'
-import { aNewsItem } from '../../../../support/writing/builders/news-item.js'
+import { anItem } from '../../../../support/writing/builders/item.js'
 import { FakeLanguageModel } from '../../../../support/writing/fakes/fake-language-model.js'
 
 const silent = { info: () => undefined, warn: () => undefined }
@@ -25,8 +26,8 @@ const template: PostTemplate = { ...noSummary, summary: { text: 'Коротко:
 function digest(): Digest {
   const composed = composeDigest(
     [
-      aNewsItem({ id: 'rate', title: 'Долар — 45,21 грн', importance: 5, placement: { topicId: 'economy' } }),
-      aNewsItem({
+      anItem({ id: 'rate', title: 'Долар — 45,21 грн', importance: 5, placement: { topicId: 'economy' } }),
+      anItem({
         id: 'metro',
         title: 'Метро до 23:00',
         importance: 4,
@@ -54,7 +55,7 @@ describe('WritePost', () => {
       }
     })
 
-    const writing = await new WritePost(model, silent).write(digest(), template)
+    const writing = await new WritePost(model, silent, LANGUAGE_PACKS.uk).write(digest(), template)
 
     expect(model.requests).toHaveLength(1)
     expect(JSON.parse(model.requests[0]?.input ?? '')).toEqual({
@@ -74,7 +75,9 @@ describe('WritePost', () => {
       { answer: { items: [], summary: null } }
     )
 
-    expect(await new WritePost(model, silent).write(digest(), noSummary)).toEqual({ items: new Map() })
+    expect(await new WritePost(model, silent, LANGUAGE_PACKS.uk).write(digest(), noSummary)).toEqual({
+      items: new Map()
+    })
     expect(JSON.parse(model.requests[0]?.input ?? '')).toMatchObject({ summaryWanted: false })
   })
 
@@ -82,17 +85,19 @@ describe('WritePost', () => {
     const model = new FakeLanguageModel()
     const plain = { ...noSummary, item: { text: '{source}', style: 'plain' as const } }
 
-    expect(await new WritePost(model, silent).write(digest(), plain)).toBe(NO_WRITING)
-    expect(await new WritePost(model, silent).write({ sections: [], listed: [], skipped: [] }, template)).toBe(
-      NO_WRITING
-    )
+    expect(await new WritePost(model, silent, LANGUAGE_PACKS.uk).write(digest(), plain)).toBe(NO_WRITING)
+    expect(
+      await new WritePost(model, silent, LANGUAGE_PACKS.uk).write({ sections: [], listed: [], skipped: [] }, template)
+    ).toBe(NO_WRITING)
     expect(model.requests).toEqual([])
   })
 
   it('fails with LanguageModelFailed when the model gives no usable answer', async () => {
     const model = new FakeLanguageModel().reply({ answer: { items: [{ ref: 'i9' }], summary: null } })
 
-    await expect(new WritePost(model, silent).write(digest(), template)).rejects.toBeInstanceOf(LanguageModelFailed)
+    await expect(new WritePost(model, silent, LANGUAGE_PACKS.uk).write(digest(), template)).rejects.toBeInstanceOf(
+      LanguageModelFailed
+    )
   })
 })
 
@@ -100,7 +105,7 @@ describe('WritePost', () => {
 function longDigest(count: number): Digest {
   const composed = composeDigest(
     Array.from({ length: count }, (_none, index) =>
-      aNewsItem({
+      anItem({
         id: `n${String(index + 1)}`,
         title: `Новина ${String(index + 1)}`,
         importance: count - index,
@@ -149,7 +154,7 @@ describe('WritePost of a long post (I-17)', () => {
   it('writes 58 items in two requests, the summary with the first one from all the titles', async () => {
     const model = new FakeLanguageModel().reply(answered(refs(1, 30), 'Підсумок'), answered(refs(31, 58)))
 
-    const writing = await new WritePost(model, log).write(longDigest(58), template)
+    const writing = await new WritePost(model, log, LANGUAGE_PACKS.uk).write(longDigest(58), template)
 
     const [first, second] = inputs(model)
     expect(model.requests).toHaveLength(2)
@@ -185,7 +190,7 @@ describe('WritePost of a long post (I-17)', () => {
       answered(['i2', 'i4'], null, '🚆')
     )
 
-    const writing = await new WritePost(model, log).write(longDigest(4), template)
+    const writing = await new WritePost(model, log, LANGUAGE_PACKS.uk).write(longDigest(4), template)
 
     expect(inputs(model)[1]?.items.map((item) => item.ref)).toEqual(['i2', 'i3', 'i4'])
     expect(['n1', 'n2', 'n3', 'n4'].map((id) => writing.items.get(id)?.emoji)).toEqual(['💵', '🚆', undefined, '🚆'])
@@ -202,7 +207,7 @@ describe('WritePost of a long post (I-17)', () => {
     const failure = { failure: new LanguageModelFailed('overloaded') }
     const model = new FakeLanguageModel().reply(answered(refs(1, 30)), failure, failure)
 
-    const writing = await new WritePost(model, log).write(longDigest(31), template)
+    const writing = await new WritePost(model, log, LANGUAGE_PACKS.uk).write(longDigest(31), template)
 
     expect(writing.items.size).toBe(30)
     expect(model.requests).toHaveLength(3)
@@ -213,18 +218,18 @@ describe('WritePost of a long post (I-17)', () => {
   it('passes on an error that is not the model’s from a later request', async () => {
     const model = new FakeLanguageModel().reply(answered(refs(1, 30)), { failure: new Error('boom') })
 
-    await expect(new WritePost(model, log).write(longDigest(31), template)).rejects.toThrow('boom')
+    await expect(new WritePost(model, log, LANGUAGE_PACKS.uk).write(longDigest(31), template)).rejects.toThrow('boom')
   })
 
   it('asks no second time for a template that shows no emoji, and once for one that shows the summary alone', async () => {
     const titles = { ...template, item: { text: '{title}', style: 'plain' as const } }
     const model = new FakeLanguageModel().reply(answered([]), answered([]))
-    await new WritePost(model, log).write(longDigest(31), titles)
+    await new WritePost(model, log, LANGUAGE_PACKS.uk).write(longDigest(31), titles)
     expect(model.requests).toHaveLength(2)
 
     const summaryAlone = { ...template, item: { text: '{source}', style: 'plain' as const } }
     const one = new FakeLanguageModel().reply(answered([], 'Підсумок'))
-    const writing = await new WritePost(one, log).write(longDigest(31), summaryAlone)
+    const writing = await new WritePost(one, log, LANGUAGE_PACKS.uk).write(longDigest(31), summaryAlone)
     expect(one.requests).toHaveLength(1)
     expect(writing.summary?.text).toBe('Підсумок')
     expect(logged).toEqual([])

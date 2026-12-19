@@ -1,10 +1,11 @@
 import { LanguageModelFailed } from '../../../../../src/writing/application/language-model-failed.js'
 import { CheckPostLanguage } from '../../../../../src/writing/application/language/check-post-language.js'
+import { LANGUAGE_PACKS } from '../../../../../src/writing/domain/language-pack.js'
 import type { LanguageRules } from '../../../../../src/writing/domain/language-rules.js'
 import { LanguageVerdict } from '../../../../../src/writing/domain/language-verdict.js'
 import type { PostTemplate } from '../../../../../src/writing/domain/post-template.js'
 import { FakeLanguageModel } from '../../../../support/writing/fakes/fake-language-model.js'
-import { aNewsItem } from '../../../../support/writing/builders/news-item.js'
+import { anItem } from '../../../../support/writing/builders/item.js'
 
 const template: PostTemplate = {
   header: { text: 'Новини за {date}', style: 'bold' },
@@ -14,16 +15,16 @@ const template: PostTemplate = {
 }
 const withSummary: PostTemplate = { ...template, item: { text: '{title}: {summary}', style: 'plain' } }
 
-const rate = aNewsItem({ id: 'rate', title: 'НБУ зберіг облікову ставку', summary: 'Ставка — 15,5 %.' })
-const metro = aNewsItem({ id: 'metro', title: 'Kyiv opens a new metro station', summary: 'Станцію відкрили.' })
+const rate = anItem({ id: 'rate', title: 'НБУ зберіг облікову ставку', summary: 'Ставка — 15,5 %.' })
+const metro = anItem({ id: 'metro', title: 'Kyiv opens a new metro station', summary: 'Станцію відкрили.' })
 const post = 'post-1'
 
-const rules: LanguageRules = { nonUkrainianLetters: ['ё', 'ы', 'э', 'ъ'], notes: ['Latin names are fine.'] }
-const checked = (ref: string, problems: string[] = [], corrected: string | null = null, ukrainian = true): object => ({
+const rules: LanguageRules = { pack: LANGUAGE_PACKS.uk, notes: ['Latin names are fine.'] }
+const checked = (ref: string, problems: string[] = [], corrected: string | null = null, inLanguage = true): object => ({
   ref,
   problems,
   corrected,
-  ukrainian
+  inLanguage
 })
 const ok = (ref: string): object => checked(ref)
 
@@ -74,7 +75,7 @@ describe('CheckPostLanguage', () => {
 
   it('finds the letters Ukrainian does not use even when the model sees no problem, and corrects them', async () => {
     const { model, check } = setUp()
-    const russian = aNewsItem({ id: 'ru', title: 'Объявлена эвакуация' })
+    const russian = anItem({ id: 'ru', title: 'Объявлена эвакуация' })
     model.reply({ answer: { texts: [checked('t1', [], 'Оголошено евакуацію')] } }, { answer: { texts: [ok('t1')] } })
 
     const result = await check.check(post, [russian], template)
@@ -94,7 +95,7 @@ describe('CheckPostLanguage', () => {
       '"Нуль ударів у площину". Полегенько назвав головну проблему Оболоні після поразки від Карпат'
     ]
     const items = Array.from({ length: 30 }, (_none, index) =>
-      aNewsItem({ id: `n${String(index + 1)}`, title: named[index] ?? `Новина ${String(index + 1)}` })
+      anItem({ id: `n${String(index + 1)}`, title: named[index] ?? `Новина ${String(index + 1)}` })
     )
     const closed = `${named[1] ?? ''}»`
     const refs = items.map((_item, index) => `t${String(index + 1)}`)
@@ -143,7 +144,7 @@ describe('CheckPostLanguage', () => {
 
   it('leaves out an item that keeps a letter Ukrainian does not use, whatever the model says', async () => {
     const { model, check } = setUp()
-    const russian = aNewsItem({ id: 'ru', title: 'Объявлена эвакуация' })
+    const russian = anItem({ id: 'ru', title: 'Объявлена эвакуация' })
     model.reply({ answer: { texts: [ok('t1'), ok('t2')] } }, { answer: { texts: [ok('t1'), ok('t2')] } })
 
     const result = await check.check(post, [rate, russian], template)
@@ -172,13 +173,13 @@ describe('CheckPostLanguage', () => {
 
     expect(result).toEqual({
       verdict: LanguageVerdict.Rejected,
-      reason: 'no news item of the post is in Ukrainian after the corrections; the title of item 1: англійською'
+      reason: 'no item of the post is in Ukrainian after the corrections; the title of item 1: англійською'
     })
   })
 
   it('takes no empty, far too long or "null" correction', async () => {
     const { model, check } = setUp()
-    const third = aNewsItem({ id: 'third', title: 'Третя новина' })
+    const third = anItem({ id: 'third', title: 'Третя новина' })
     model.reply(
       {
         answer: {

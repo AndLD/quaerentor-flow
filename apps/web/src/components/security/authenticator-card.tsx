@@ -43,7 +43,10 @@ function NewAuthenticator({
       <p className="text-sm">{t('authenticator.scan')}</p>
       <QrCode text={authenticatorUriOf({ service: common('appName'), email, secret })} label={t('authenticator.qr')} />
       <p className="text-sm">
-        {t('authenticator.byHand')} <code className="font-mono break-words select-all">{groupedSecret(secret)}</code>
+        {t('authenticator.byHand')}{' '}
+        <code data-selectable className="font-mono break-words select-all">
+          {groupedSecret(secret)}
+        </code>
       </p>
       <TextField
         name="code"

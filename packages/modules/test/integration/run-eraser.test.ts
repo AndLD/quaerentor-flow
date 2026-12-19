@@ -69,7 +69,7 @@ describe('the store of what a run left', () => {
     await runs.complete(id, STAGE.Writing)
     await runs.begin(id, STAGE.Publishing)
     await runs.complete(id, STAGE.Publishing, 'published')
-    await database.newsItem.create({
+    await database.item.create({
       data: {
         id: randomUUID(),
         botId,
@@ -142,7 +142,7 @@ describe('the store of what a run left', () => {
 
   beforeEach(async () => {
     await database.libraryEntry.deleteMany()
-    await database.newsItem.deleteMany()
+    await database.item.deleteMany()
     await database.writtenPost.deleteMany()
     await database.runFixedItem.deleteMany()
     await database.delivery.deleteMany()
@@ -226,7 +226,7 @@ describe('the store of what a run left', () => {
     })
     expect(await database.libraryUse.count({ where: { botId } })).toBe(0)
     expect(await database.libraryEntry.count()).toBe(2)
-    expect(await database.newsItem.count()).toBe(0)
+    expect(await database.item.count()).toBe(0)
   })
 
   it('leaves an outlet that stays with the bot with no run to go by', async () => {
@@ -253,7 +253,7 @@ describe('the store of what a run left', () => {
     expect(await eraser.busy(randomUUID())).toBe(false)
     expect(await eraser.erase(run, MIN_KEPT_RUNS)).toEqual({ refused: 'running' })
     expect(await database.run.count({ where: { id: run } })).toBe(1)
-    expect(await database.newsItem.count({ where: { runId: run } })).toBe(1)
+    expect(await database.item.count({ where: { runId: run } })).toBe(1)
     expect(await eraser.erase(randomUUID(), MIN_KEPT_RUNS)).toEqual({ refused: 'not-found' })
   })
 })

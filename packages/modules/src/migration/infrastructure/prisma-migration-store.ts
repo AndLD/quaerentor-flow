@@ -30,9 +30,9 @@ export class PrismaMigrationStore implements MigrationStore {
         return keysOf(await database.bot.findMany({ where: { id: { in: ids } }, select: { id: true } }), ({ id }) => id)
       case 'runs':
         return keysOf(await database.run.findMany({ where: { id: { in: ids } }, select: { id: true } }), ({ id }) => id)
-      case 'newsItems':
+      case 'items':
         return keysOf(
-          await database.newsItem.findMany({ where: { id: { in: ids } }, select: { id: true } }),
+          await database.item.findMany({ where: { id: { in: ids } }, select: { id: true } }),
           ({ id }) => id
         )
       case 'botVersions':
@@ -133,9 +133,9 @@ export class PrismaMigrationStore implements MigrationStore {
           skipDuplicates
         })
         return
-      case 'newsItems':
-        await database.newsItem.createMany({
-          data: (rows as MigrationRows['newsItems']).map((row) => ({ ...row, foundBy: [...row.foundBy] })),
+      case 'items':
+        await database.item.createMany({
+          data: (rows as MigrationRows['items']).map((row) => ({ ...row, foundBy: [...row.foundBy] })),
           skipDuplicates
         })
         return

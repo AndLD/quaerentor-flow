@@ -15,5 +15,5 @@ are not maintained: the [product specification](../../README.md) is their decide
 files hold the decided form, and the files here stay as written.
 
 - Local news (`news-topics.txt`, `news-search-criteria.txt`): the files name Kyiv, Kharkiv and Kryvyi Rih; on 2026-12-03 the owner extended the
-  topic to Kyiv, Kharkiv, Dnipro, Lviv, Odesa, Kryvyi Rih and the other big cities of Ukraine ([news search](../../news-search.md#search-criteria),
+  topic to Kyiv, Kharkiv, Dnipro, Lviv, Odesa, Kryvyi Rih and the other big cities of Ukraine ([search](../../search.md#search-criteria),
   [publishing](../../publishing.md)).

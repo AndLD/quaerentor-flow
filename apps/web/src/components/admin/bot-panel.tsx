@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Link, useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { PendingLabel } from '@/components/account/pending-label'
 
 const NOTHING = z.object({})
 
@@ -33,13 +34,13 @@ export function BotPanel({
     format.dateTime(new Date(iso), { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })
   return (
     <div className="grid gap-6">
-      <SettingsCard title={bot.name} lead={t('ownerLine')}>
-        <p className="text-sm break-words">
+      <SettingsCard selectable title={bot.name} lead={t('ownerLine')}>
+        <p data-selectable className="text-sm break-words">
           <Link href={`/admin/users/${bot.owner.id}`} className="underline underline-offset-4">
             {bot.owner.email ?? bot.owner.id}
           </Link>
         </p>
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        <p data-selectable className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <span>
             {t(`state.${bot.state}`)}
             {bot.pauseReason !== undefined && `, ${t(`pausedBy.${bot.pauseReason}`)}`}
@@ -50,7 +51,7 @@ export function BotPanel({
       </SettingsCard>
       {canManage && <ControlsCard bot={bot} />}
       <SettingsCard title={t('configuration')} lead={t('configurationLead')}>
-        <ul className="grid gap-1 text-sm">
+        <ul data-selectable className="grid gap-1 text-sm">
           <li className="break-words">
             {t('topics', { names: configuration.topics.map(({ name }) => name).join(', ') })}
           </li>
@@ -70,6 +71,7 @@ export function BotPanel({
                 <li key={run.id} className="grid gap-1">
                   <Link
                     href={`/admin/bots/${bot.id}/runs/${run.id}`}
+                    data-selectable
                     className="font-medium underline-offset-4 hover:underline"
                   >
                     {when(run.createdAt)}
@@ -127,7 +129,7 @@ function ControlsCard({ bot }: { bot: AdminBotDetail['bot'] }): JSX.Element {
               void pause.run({})
             }}
           >
-            {pause.pending ? t('working') : t('pause')}
+            <PendingLabel pending={pause.pending} label={t('pause')} pendingLabel={t('working')} />
           </Button>
         ) : (
           <Button
@@ -137,7 +139,7 @@ function ControlsCard({ bot }: { bot: AdminBotDetail['bot'] }): JSX.Element {
               void resume.run({})
             }}
           >
-            {resume.pending ? t('working') : t('resume')}
+            <PendingLabel pending={resume.pending} label={t('resume')} pendingLabel={t('working')} />
           </Button>
         )}
         <Button
@@ -146,7 +148,7 @@ function ControlsCard({ bot }: { bot: AdminBotDetail['bot'] }): JSX.Element {
             void run.run({})
           }}
         >
-          {run.pending ? t('working') : t('runNow')}
+          <PendingLabel pending={run.pending} label={t('runNow')} pendingLabel={t('working')} />
         </Button>
       </div>
       {forms.map((form, index) => (

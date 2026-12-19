@@ -3,7 +3,7 @@
 # Deploying to the Oracle Cloud Always Free VM
 
 How to run news-bot on one free virtual machine, against the hosted MongoDB, so that it survives a restart of the VM and is updated by one command. The process only
-makes outgoing connections (Telegram, Tavily, Gemini, MongoDB, and the public APIs of the fixed items of the topics file, the NBU's `bank.gov.ua` first); the VM needs no open port but SSH. Do the [setup guide](../../README.md#setting-up-the-bots-the-channels-and-the-admin-chat)
+makes outgoing connections (Telegram, Tavily, Gemini, MongoDB, and the public APIs of the fixed items of the topics file, the NBU's `bank.gov.ua` first); the VM needs no open port but SSH. Do the [setup guide](./first-version.md#setting-up-the-bots-the-channels-and-the-admin-chat)
 first: you need the tokens, the channel names, the admin chat id and the API keys.
 
 **Status:** `0.1.0` runs on the VM from `develop` until its merge into `main`, which is the first deployment of the workflow Deploy (section 7); this guide is [phase 7](../development-plan/phases/phase-7-hosting/README.md) of the plan, part of release `0.1.0`.
@@ -95,7 +95,7 @@ In MongoDB Atlas (the free M0 cluster), *Network Access* â†’ *Add IP Address* â†
 ## 5. The environment file
 
 The values of the hosted process are those of `.env.production` at the root of your local clone (Git ignores it; `.env.development` is the
-one of your machine). Fill it from `.env.example` as the [setup guide](../../README.md#setting-up-the-bots-the-channels-and-the-admin-chat) says,
+one of your machine). Fill it from `.env.example` as the [setup guide](./first-version.md#setting-up-the-bots-the-channels-and-the-admin-chat) says,
 with the database `news-bot_prod` in `MONGODB_URI`, then copy it to the VM, where it is readable by you alone and never committed:
 
 ```bash

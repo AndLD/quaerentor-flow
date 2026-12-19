@@ -12,6 +12,7 @@ import { createApiClient } from '@/lib/api/client'
 import { copyNameOf } from '@/lib/bots/copy-name'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { LimitNotice } from './limit-notice'
+import { PendingLabel } from '@/components/account/pending-label'
 
 /** A copy of a bot: a new bot with the same setup, which the plan's limit counts. */
 export function CopyCard({ botId, name, botLimit }: { botId: string; name: string; botLimit: number }): JSX.Element {
@@ -47,7 +48,7 @@ export function CopyCard({ botId, name, botLimit }: { botId: string; name: strin
           void form.run({})
         }}
       >
-        {form.pending ? t('copy.working') : t('copy.button')}
+        <PendingLabel pending={form.pending} label={t('copy.button')} pendingLabel={t('copy.working')} />
       </Button>
       {limited && <LimitNotice limit={botLimit} />}
       <FormFailure failure={form.failure} />

@@ -30,7 +30,7 @@ function Navigation({ items, onNavigate }: { items: readonly NavigationItem[]; o
   return (
     <nav className="flex flex-col gap-1">
       {items.map(({ href, label, icon }) => (
-        <Button key={href} asChild className="justify-start" variant={href === pathname ? 'outline' : 'ghost'}>
+        <Button key={href} asChild className="w-full justify-start" variant={href === pathname ? 'outline' : 'ghost'}>
           <Link href={href} onClick={onNavigate} aria-current={href === pathname ? 'page' : undefined}>
             {icon}
             {label}

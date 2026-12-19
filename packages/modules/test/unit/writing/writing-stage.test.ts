@@ -9,11 +9,11 @@ import { createLogger } from '../../../src/logging/index.js'
 import { Runs } from '../../../src/runs/index.js'
 import { LanguageModelFailed } from '../../../src/writing/application/language-model-failed.js'
 import { LanguageModelUnavailable } from '../../../src/writing/application/language-model-unavailable.js'
-import type { NewsItemRepository } from '../../../src/writing/application/news-item-repository.js'
+import type { ItemRepository } from '../../../src/writing/application/item-repository.js'
 import { WritingStage } from '../../../src/writing/application/writing-stage.js'
 import { Writings } from '../../../src/writing/application/writings.js'
 import type { WrittenPost, WrittenPostRepository } from '../../../src/writing/application/written-post.js'
-import type { NewsItem } from '../../../src/writing/domain/news-item.js'
+import type { Item } from '../../../src/writing/domain/item.js'
 import { GeminiModels } from '../../../src/writing/infrastructure/gemini-models.js'
 import { LanguageModelWithFallback } from '../../../src/writing/infrastructure/gemini/language-model-with-fallback.js'
 import { WritingStageConsumer } from '../../../src/writing/interfaces/writing-stage.consumer.js'
@@ -54,8 +54,8 @@ const KEPT: FakeReply[] = [
   {
     answer: {
       texts: [
-        { ref: 't1', problems: [], corrected: null, ukrainian: true },
-        { ref: 't2', problems: [], corrected: null, ukrainian: true }
+        { ref: 't1', problems: [], corrected: null, inLanguage: true },
+        { ref: 't2', problems: [], corrected: null, inLanguage: true }
       ]
     }
   }
@@ -63,9 +63,9 @@ const KEPT: FakeReply[] = [
 
 /** The stories in memory. */
 class MemoryItems {
-  readonly items: NewsItem[] = []
+  readonly items: Item[] = []
 
-  forRun(_botId: string, runId: string): NewsItemRepository {
+  forRun(_botId: string, runId: string): ItemRepository {
     return {
       addRun: (taken) => {
         this.items.push(...taken)
@@ -77,6 +77,26 @@ class MemoryItems {
     }
   }
 }
+
+/** The two answers of the check of an English bot's post: the texts translated, then read again as clean. */
+const ENGLISH_CHECK: FakeReply[] = [
+  {
+    answer: {
+      texts: [
+        { ref: 't1', problems: ['Ukrainian'], corrected: 'The bank kept its rate', inLanguage: false },
+        { ref: 't2', problems: ['Ukrainian'], corrected: 'Have a good day', inLanguage: false }
+      ]
+    }
+  },
+  {
+    answer: {
+      texts: [
+        { ref: 't1', problems: [], corrected: null, inLanguage: true },
+        { ref: 't2', problems: [], corrected: null, inLanguage: true }
+      ]
+    }
+  }
+]
 
 /** The written posts in memory. */
 class MemoryPosts implements WrittenPostRepository {
@@ -260,10 +280,10 @@ describe('the writing stage', () => {
   })
 
   it('writes no post for a destination whose check leaves no item in Ukrainian', async () => {
-    const wrong = { texts: [{ ref: 't1', problems: ['англійською'], corrected: null, ukrainian: false }] }
+    const wrong = { texts: [{ ref: 't1', problems: ['англійською'], corrected: null, inLanguage: false }] }
     const replies = [
       ...KEPT.slice(0, 4),
-      { answer: { ...wrong, texts: [...wrong.texts, { ref: 't2', problems: [], corrected: null, ukrainian: true }] } },
+      { answer: { ...wrong, texts: [...wrong.texts, { ref: 't2', problems: [], corrected: null, inLanguage: true }] } },
       { answer: wrong }
     ]
     const { stage, runs, runId, posts } = await setUp(replies)
@@ -274,14 +294,23 @@ describe('the writing stage', () => {
     expect(runs.runs.get(runId)?.stages.writing.state).toBe('done')
   })
 
-  it('writes a post in English without the Ukrainian check, and one without what the model failed to write', async () => {
-    const replies = [...KEPT.slice(0, 2), { failure: new LanguageModelFailed('no answer') }, KEPT[3] as FakeReply]
+  it('checks a post in English by the rules of English, and writes one without what the model failed to write', async () => {
+    const replies = [
+      ...KEPT.slice(0, 2),
+      { failure: new LanguageModelFailed('no answer') },
+      KEPT[3] as FakeReply,
+      ...ENGLISH_CHECK
+    ]
     const { stage, posts, runId, model } = await setUp(replies, { language: 'en' })
 
     await stage.handle(runId, 1)
 
     expect(posts.posts).toHaveLength(1)
-    expect(model.requests).toHaveLength(4)
+    expect(model.requests).toHaveLength(6)
+    expect(model.requests[4]?.instruction).toContain('published strictly in English')
+    // The Ukrainian title of the candidate and the footer's line are translated, so the post is wholly in English (I-86)
+    expect(JSON.stringify(posts.posts[0]?.blocks)).toContain('The bank kept its rate')
+    expect(JSON.stringify(posts.posts[0]?.blocks)).not.toMatch(/Гарного/)
   })
 
   it('writes the summary and the media of a template with no generated line, in English', async () => {
@@ -296,13 +325,18 @@ describe('the writing stage', () => {
         summary: { text: 'Ставку зберегли', numbers: [], dates: [] }
       }
     }
-    const { stage, posts, runId } = await setUp([...KEPT.slice(0, 2), writing], { language: 'en', template })
+    const { stage, posts, runId } = await setUp([...KEPT.slice(0, 2), writing, ...ENGLISH_CHECK], {
+      language: 'en',
+      template
+    })
 
     await stage.handle(runId, 1)
 
     expect(posts.posts[0]).toMatchObject({ media: { kind: 'photo' } })
     expect(posts.posts[0]).not.toHaveProperty('generatedText')
-    expect(JSON.stringify(posts.posts[0]?.blocks)).toContain('Ставку зберегли')
+    // The summary the model wrote is checked with the title, and shown as the check corrected it
+    expect(JSON.stringify(posts.posts[0]?.blocks)).toContain('Have a good day')
+    expect(JSON.stringify(posts.posts[0]?.blocks)).not.toContain('Ставку зберегли')
   })
 
   it('leaves a model unavailable for the writing of the post to the queue', async () => {

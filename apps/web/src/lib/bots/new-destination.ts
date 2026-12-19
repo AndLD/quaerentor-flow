@@ -1,15 +1,10 @@
-import { BOT_LANGUAGE, type BotLanguage, type Destination, NETWORK } from '@quaerentor/contracts'
+import { type BotLanguage, type Destination, NETWORK } from '@quaerentor/contracts'
 import { newIdOf } from './new-id'
-
-/** The words of a first template that differ by the language of the bot's posts. */
-const WORDS: Readonly<Record<BotLanguage, { header: string; summary: string }>> = {
-  [BOT_LANGUAGE.Ukrainian]: { header: '📰 Головне за {date}', summary: '⚠️ Коротко:' },
-  [BOT_LANGUAGE.English]: { header: '📰 The news of {date}', summary: '⚠️ In short:' }
-}
+import { SERVICE_TEXTS } from './service-texts'
 
 /** A channel with its first template, which its owner changes in the editor of the posts: no line that the language model writes. */
 export function newDestinationOf(channel: string, language: BotLanguage): Destination {
-  const { header, summary } = WORDS[language]
+  const { header, summary } = SERVICE_TEXTS[language]
   return {
     id: newIdOf('channel'),
     network: NETWORK.Telegram,

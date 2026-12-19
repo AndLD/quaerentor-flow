@@ -145,7 +145,7 @@ export function SignInForm({
           error={form.invalid.includes('password') ? fields('password.error') : undefined}
         />
         <FormFailure failure={form.failure ?? (step === 'expired' ? API_ERROR_CODE.SignInExpired : null)} />
-        <SubmitButton pending={form.pending} label={t('submit')} pendingLabel={t('pending')} />
+        <SubmitButton wide pending={form.pending} label={t('submit')} pendingLabel={t('pending')} />
       </form>
     </AccountCard>
   )

@@ -1,5 +1,6 @@
+import type { LanguagePack } from '../../domain/language-pack.js'
 import type { Digest } from '../../domain/digest.js'
-import type { NewsItem } from '../../domain/news-item.js'
+import type { Item } from '../../domain/item.js'
 import type { PostTemplate } from '../../domain/post-template.js'
 import { HIGHLIGHT_LIMIT, type ItemWriting, NO_WRITING, type PostWriting } from '../../domain/post-writing.js'
 import { placeholdersOf, TemplatePlaceholder } from '../../domain/template-placeholder.js'
@@ -19,7 +20,7 @@ export interface WritingLog {
 
 /** A listed item as the post shows it, with the name of its topic. */
 interface Listed extends WritingInputItem {
-  readonly item: NewsItem
+  readonly item: Item
 }
 
 /** A listed item by the reference the requests name it with. */
@@ -42,7 +43,8 @@ interface Written {
 export class WritePost {
   constructor(
     private readonly model: LanguageModel,
-    private readonly log: WritingLog
+    private readonly log: WritingLog,
+    private readonly language: LanguagePack
   ) {}
 
   async write(digest: Digest, template: PostTemplate): Promise<PostWriting> {
@@ -83,7 +85,7 @@ export class WritePost {
     const asked = new Map(part)
     const refs = [...asked.keys()]
     const answer = await this.model.generateStructured({
-      instruction: writingInstruction(HIGHLIGHT_LIMIT, SUMMARY_LENGTH),
+      instruction: writingInstruction(HIGHLIGHT_LIMIT, SUMMARY_LENGTH, this.language),
       input: writingInput(asked, summary),
       answer: writingAnswerSchema()
     })

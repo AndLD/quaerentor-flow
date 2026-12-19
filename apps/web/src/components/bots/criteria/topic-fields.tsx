@@ -1,7 +1,9 @@
+import type { BotLanguage } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { TextAreaField } from '@/components/account/text-area-field'
 import { TextField } from '@/components/account/text-field'
+import { useLanguageCaution } from '@/components/bots/language-caution'
 import { Button } from '@/components/ui/button'
 import { type SectionDraft, sectionField, type TopicDraft, withNewPart, withoutPart } from '@/lib/bots/criteria-draft'
 import type { ErrorOf } from './use-problem-text'
@@ -46,10 +48,12 @@ function SectionFields({ topicId, section, errorOf, onChange }: SectionProps): J
 
 function PartFields({
   number,
+  language,
   onRemove,
   ...props
-}: SectionProps & { number: number; onRemove: () => void }): JSX.Element {
+}: SectionProps & { number: number; language: BotLanguage; onRemove: () => void }): JSX.Element {
   const t = useTranslations('Bots.criteria')
+  const cautionOf = useLanguageCaution(language)
   const { topicId, section, errorOf, onChange } = props
   return (
     <fieldset className="grid min-w-0 gap-4 border-l-2 pl-4">
@@ -60,6 +64,7 @@ function PartFields({
         maxLength={NAME_MAX}
         value={section.name}
         error={errorOf(sectionField(topicId, section.id, 'name'))}
+        caution={cautionOf(section.name)}
         onChange={(event) => {
           onChange({ ...section, name: event.target.value })
         }}
@@ -76,6 +81,7 @@ function PartFields({
 export function TopicFields({
   topic,
   number,
+  language,
   removable,
   errorOf,
   onChange,
@@ -83,12 +89,14 @@ export function TopicFields({
 }: {
   topic: TopicDraft
   number: number
+  language: BotLanguage
   removable: boolean
   errorOf: ErrorOf
   onChange: (topic: TopicDraft) => void
   onRemove: () => void
 }): JSX.Element {
   const t = useTranslations('Bots.criteria')
+  const cautionOf = useLanguageCaution(language)
   const changeSection = (changed: SectionDraft): void => {
     onChange({ ...topic, sections: topic.sections.map((section) => (section.id === changed.id ? changed : section)) })
   }
@@ -101,6 +109,7 @@ export function TopicFields({
         maxLength={NAME_MAX}
         value={topic.name}
         error={errorOf(`${topic.id}.name`)}
+        caution={cautionOf(topic.name)}
         onChange={(event) => {
           onChange({ ...topic, name: event.target.value })
         }}
@@ -112,6 +121,7 @@ export function TopicFields({
             key={section.id}
             {...props}
             number={index + 1}
+            language={language}
             onRemove={() => {
               onChange(withoutPart(topic, section.id))
             }}

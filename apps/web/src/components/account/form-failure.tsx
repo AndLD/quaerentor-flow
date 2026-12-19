@@ -8,7 +8,7 @@ export function FormFailure({ failure }: { failure: Failure | null }): JSX.Eleme
   const t = useTranslations('Errors')
   if (failure === null) return null
   return (
-    <p role="alert" className="text-sm text-destructive">
+    <p role="alert" data-selectable className="text-sm text-destructive">
       {t(FAILURE_TEXT[failure])}
     </p>
   )

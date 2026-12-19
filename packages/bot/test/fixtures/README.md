@@ -27,8 +27,10 @@ service. They hold no key, no token and no personal data.
 | `gemini/generate-content-fixed-item-none.json`         | Gemini, the same filling when no result gives the item                                                            |
 | `templates/post-template-media.json`                   | no service: a post template with a photo, for the spec of a scheduled digest                                      |
 | `selection/labelled-candidates.json`                   | no service: candidates written by hand with the verdict a reader expects (task 3.4)                               |
+| `google-news/*.xml`, `google-news/page.html`              | Google News, its RSS feed (whole, cut and of a run), and the page it shows instead of a feed                      |
+| `rss/*.xml`, `rss/*.html`, `rss/outlets/*.html`          | the outlets' feeds (RSS and Atom), and their homepages, where a feed is looked for                               |
 
-The two files were written in the shape of the public API references, with example values, when the end-to-end harness was built (task 1.8),
+The first two files of the table were written in the shape of the public API references, with example values, when the end-to-end harness was built (task 1.8),
 before any adapter called the services. The task that builds an adapter replaces its fixture with an answer it recorded from the service, keys
 removed, and adds the fixtures of the other cases it tests next to it.
 

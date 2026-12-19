@@ -7,7 +7,7 @@ import { PostBlockKind } from '@quaerentor/kernel'
 import { escapeHtml, type PostLanguage, renderPost } from '../../../../src/writing/domain/render-post.js'
 import type { Topic } from '../../../../src/writing/domain/topic.js'
 import { aFilledFixedItem } from '../../../support/writing/builders/fixed-item.js'
-import { aNewsItem } from '../../../support/writing/builders/news-item.js'
+import { anItem } from '../../../support/writing/builders/item.js'
 
 const topics: Topic[] = [
   { id: 'economy', name: 'Економіка, фінанси та світ', icon: '💰', parts: [] },
@@ -45,9 +45,9 @@ const times = {
   language: 'uk' as const
 }
 
-function digestOf(...items: Parameters<typeof aNewsItem>[0][]): Digest {
+function digestOf(...items: Parameters<typeof anItem>[0][]): Digest {
   const digest = composeDigest(
-    items.map((item) => aNewsItem(item)),
+    items.map((item) => anItem(item)),
     topics,
     30
   )
@@ -171,7 +171,7 @@ describe('renderPost', () => {
 
   it('shows a topic without an icon, and a topic note only when the template gives its line', () => {
     const bare: Topic[] = [{ id: 'economy', name: 'Економіка', note: 'світ', parts: [] }]
-    const digest = composeDigest([aNewsItem({ title: 'Т' })], bare, 30) as Digest
+    const digest = composeDigest([anItem({ title: 'Т' })], bare, 30) as Digest
     const withoutNote: PostTemplate = { ...template, topicNote: undefined }
     expect(renderPost(digest, template, times).blocks[1]).toMatchObject({ heading: '<b>Економіка</b> <i>· світ</i>' })
     expect(renderPost(digest, withoutNote, times).blocks[1]).toMatchObject({ heading: '<b>Економіка</b>' })
@@ -292,8 +292,8 @@ describe('renderPost with fixed items (task 8.6)', () => {
   const digestWith = (...fixed: ReturnType<typeof aFilledFixedItem>[]): Digest => {
     const digest = composeDigest(
       [
-        aNewsItem({ id: 'a', title: 'Перша', source: 'А', link: 'https://a.ua/1', importance: 3 }),
-        aNewsItem({ id: 'b', title: 'Друга', source: 'Б', link: 'https://b.ua/2', importance: 2 })
+        anItem({ id: 'a', title: 'Перша', source: 'А', link: 'https://a.ua/1', importance: 3 }),
+        anItem({ id: 'b', title: 'Друга', source: 'Б', link: 'https://b.ua/2', importance: 2 })
       ],
       topics,
       30,
@@ -428,7 +428,7 @@ describe('renderPost: the span of the news and the time of each item (task 6.13)
     ['on its own', '{time} {title} · {source}', '45 · НБУ'],
     ['nowhere', '{title} · {source}', '45 · НБУ']
   ])('shows a fixed item with no time and no parentheses, the time %s', (_where, text, expected) => {
-    const digest = composeDigest([aNewsItem(economy)], topics, 30, [
+    const digest = composeDigest([anItem(economy)], topics, 30, [
       aFilledFixedItem({ text: [{ text: '45' }], label: 'НБУ', link: 'https://bank.gov.ua' })
     ])
     if (digest === undefined) {

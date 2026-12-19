@@ -1,4 +1,5 @@
-import type { Logger, NewsCandidate } from '@quaerentor/kernel'
+import { LANGUAGE_PACKS } from '../../../../../src/writing/domain/language-pack.js'
+import type { Logger, ItemCandidate } from '@quaerentor/kernel'
 import {
   DATA_REQUEST_REFUSAL,
   DataRequestRefused,
@@ -50,6 +51,7 @@ const bot = (overrides: Partial<FixedItemsOfBot> = {}): FixedItemsOfBot => ({
   botId: 'bot-1',
   at,
   timeZone: 'Europe/Kyiv',
+  language: LANGUAGE_PACKS.uk,
   search: noSearch,
   ...overrides
 })
@@ -198,7 +200,7 @@ describe('the filling of the fixed items in the writing stage', () => {
   })
 
   it('fills a search item from the result the model chose, and skips an item not due on the day in the bot time zone', async () => {
-    const found: NewsCandidate = {
+    const found: ItemCandidate = {
       title: 'Генштаб: втрати ворога',
       link: 'https://news.test/losses',
       source: 'Укрінформ',

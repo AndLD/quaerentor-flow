@@ -13,6 +13,7 @@ import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { useRunTime } from './use-run-time'
+import { PendingLabel } from '@/components/account/pending-label'
 
 const NOTHING = z.object({})
 
@@ -82,7 +83,11 @@ export function RunPosts({ botId, runId, state, preview, posts, timeZone, empty 
       ))}
       {canResend && (
         <Button className="w-fit" disabled={resend.pending} onClick={() => void resend.run({})}>
-          {resend.pending ? t('working') : t(restMissing ? 'resendRest' : 'resend')}
+          <PendingLabel
+            pending={resend.pending}
+            label={t(restMissing ? 'resendRest' : 'resend')}
+            pendingLabel={t('working')}
+          />
         </Button>
       )}
       {out &&
@@ -96,7 +101,7 @@ export function RunPosts({ botId, runId, state, preview, posts, timeZone, empty 
                 disabled={takeDown.pending}
                 onClick={() => void takeDown.run({})}
               >
-                {takeDown.pending ? t('working') : t('yes')}
+                <PendingLabel pending={takeDown.pending} label={t('yes')} pendingLabel={t('working')} />
               </Button>
               <Button
                 variant="ghost"
@@ -158,20 +163,30 @@ function Post({ post, runState, preview, timeZone }: PostProps): JSX.Element {
   const note = restNote(post, runState)
   return (
     <section aria-label={channel} className="grid min-w-0 gap-2">
-      <h3 className="font-semibold break-all">{channel}</h3>
+      <h3 data-selectable className="font-semibold break-all">
+        {channel}
+      </h3>
       <p>{preview ? t('previewed') : t(`state.${state}`)}</p>
       {deliveredAt !== undefined && (
-        <p className="text-sm text-muted-foreground">{t('sentAt', { when: when(deliveredAt) })}</p>
+        <p data-selectable className="text-sm text-muted-foreground">
+          {t('sentAt', { when: when(deliveredAt) })}
+        </p>
       )}
       {deletedAt !== undefined && (
-        <p className="text-sm text-muted-foreground">{t('deletedAt', { when: when(deletedAt) })}</p>
+        <p data-selectable className="text-sm text-muted-foreground">
+          {t('deletedAt', { when: when(deletedAt) })}
+        </p>
       )}
       {missesRest(post) && (
         <p className="text-sm">
           {t('reached', { sent: messages.filter((message) => message.sent).length, total: messages.length })}
         </p>
       )}
-      {error !== undefined && <p className="text-sm break-words text-destructive">{error}</p>}
+      {error !== undefined && (
+        <p data-selectable className="text-sm break-words text-destructive">
+          {error}
+        </p>
+      )}
       {note !== null && <p className="text-sm">{t(note)}</p>}
       {messages.map((message, index) => (
         <PostMessage key={index} kind={message.kind} body={message.body}>

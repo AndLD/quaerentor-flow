@@ -204,7 +204,7 @@ describe('the form of a post', () => {
   it('saves the most items and the notes on the language, which only a bot in Ukrainian has', async () => {
     const asked = stubApi({ [SAVE]: () => json(richBot), [PREVIEW]: textMessage('x') })
     renderIn('en', <PostForm bot={richBot} />)
-    const limit = screen.getByLabelText('News items in one post, at most')
+    const limit = screen.getByLabelText('Items in one post, at most')
 
     type(limit, '101')
     press('Save')
@@ -229,5 +229,72 @@ describe('the form of a post', () => {
     expect(screen.getByRole('region', { name: 'No channel yet' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Preview' })).not.toBeInTheDocument()
     expect(screen.getByLabelText('Language of the posts')).toHaveValue('uk')
+  })
+})
+
+describe('the caution on the language of a template', () => {
+  const english = {
+    ...richBot,
+    configuration: {
+      ...richBot.configuration,
+      language: 'en' as const,
+      // One channel: the question is about every channel's template, the fields show one
+      destinations: richBot.configuration.destinations.slice(0, 1).map((destination) => ({
+        ...destination,
+        template: {
+          ...destination.template,
+          header: { text: '📰 The news of {date}', style: 'bold' as const },
+          summary: { text: '⚠️ In short:', style: 'bold' as const },
+          footer: [{ text: 'Our own words', style: 'plain' as const }]
+        }
+      }))
+    }
+  }
+
+  it('stands under the field that looks to be in another language, and stops no save', async () => {
+    const asked = stubApi({ [SAVE]: () => json({ ...english, version: 4 }), [PREVIEW]: textMessage('x') })
+    renderIn('en', <PostForm bot={english} />)
+    expect(screen.getAllByText(/Write these texts in English/).length).toBeGreaterThan(0)
+
+    type(group('Header').getByLabelText('Text'), '📰 Події тижня {date}')
+
+    expect(group('Header').getByLabelText('Text')).toHaveAccessibleDescription(
+      /This looks Ukrainian, and the bot writes in English\./
+    )
+    press('Save')
+    await waitFor(() => {
+      expect(asked.some(({ method }) => method === 'PUT')).toBe(true)
+    })
+  })
+
+  it('puts the texts the service gave into the new language after a question, and leaves the user’s', () => {
+    stubApi({ [PREVIEW]: textMessage('x') })
+    renderIn('en', <PostForm bot={english} />)
+
+    fireEvent.change(screen.getByLabelText('Language of the posts'), { target: { value: 'uk' } })
+    expect(screen.getByRole('status')).toHaveTextContent('Put them into Ukrainian too?')
+    press('Change them')
+
+    expect(group('Header').getByLabelText('Text')).toHaveValue('📰 Головне за {date}')
+    expect(group('Label of the summary').getByLabelText('Text')).toHaveValue('⚠️ Коротко:')
+    expect(group('Footer line 1').getByLabelText('Text')).toHaveValue('Our own words')
+    expect(group('Footer line 1').getByLabelText('Text')).toHaveAccessibleDescription(/This looks English/)
+    expect(screen.queryByRole('button', { name: 'Change them' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the texts when the user says so, and asks nothing of a template the user wrote', () => {
+    stubApi({ [PREVIEW]: textMessage('x') })
+    renderIn('en', <PostForm bot={english} />)
+    const language = screen.getByLabelText('Language of the posts')
+
+    fireEvent.change(language, { target: { value: 'uk' } })
+    press('Keep them as they are')
+    expect(group('Header').getByLabelText('Text')).toHaveValue('📰 The news of {date}')
+
+    type(group('Header').getByLabelText('Text'), 'Mine')
+    type(group('Label of the summary').getByLabelText('Text'), 'Mine too')
+    fireEvent.change(language, { target: { value: 'en' } })
+    fireEvent.change(language, { target: { value: 'uk' } })
+    expect(screen.queryByRole('button', { name: 'Change them' })).not.toBeInTheDocument()
   })
 })

@@ -150,8 +150,8 @@ the admin bot; it is the only file that knows every layer. Interfaces and infras
 
 ## 3. Conventions
 
-- **Naming.** The code names of the [glossary](../product/glossary.md) (`NewsItem`, `Post`, `SearchRun`, `postId`, …); files in kebab case,
-  one exported concept per file; a port is an interface named for its role (`NewsSearcher`), its adapter after the service (`TavilyNewsSearcher`).
+- **Naming.** The code names of the [glossary](../product/glossary.md) (`Item`, `Post`, `SearchRun`, `postId`, …); files in kebab case,
+  one exported concept per file; a port is an interface named for its role (`ItemSearcher`), its adapter after the service (`TavilySearcher`).
 - **Typed constants.** Every state and kind is a `const` object with its union type (`PostState.Published`, `RunOutcome.Failed`); no string
   literal decides a branch. The topics come from the owner's topic file, so they are data, not constants.
 - **Boundaries are validated.** The environment, the owner-edited files and every answer of Tavily, Gemini and Telegram are parsed by a zod
@@ -211,7 +211,7 @@ waits for every one of them and holds each changed file to the gate, so a new jo
 - `npm run test:coverage` holds the coverage gate, with the integration tests run against the MongoDB container.
 - A change of a user flow updates its end-to-end spec and the end-to-end coverage matrix, and `npm run e2e` passes.
 - A new environment value is in `.env.example` with an example value and in the configuration schema; a new owner-edited setting is
-  described in the [README](../../README.md).
+  described in the [guide of the first version](../operations/first-version.md#the-files-the-owner-edits).
 - A new collection says in `RUN_ID_FIELD` (`src/infrastructure/mongodb/collection-name.ts`) where its documents hold the id of a search run, if they do: `/clear` deletes by it.
 - A change of the store's shape that existing data must follow comes with an idempotent migration script run at start-up.
 

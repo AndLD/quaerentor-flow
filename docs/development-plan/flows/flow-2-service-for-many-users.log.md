@@ -1043,7 +1043,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-17 21:36 — decision D2: the alarm of 16.4 and a server that is off
 - **Own pick:** the alarm goes to the alarm chat that the product names (`docs/product/administration.md`), with the bot's token and the chat's id the owner gives when it runs on the server; the server's backup key only creates and reads objects and the `age` private key stays off the server; a server that is off cannot ring, so an outside check of the site's address is an issue of the queue, not in this flow · **Worker's recommendations:** the same, and Terraform and the guide first; agreed · **Decided by:** orchestrator (review later)
-- **Filed:** [I-68](../issues/I-68.md)
+- **Filed:** [I-68](../issues/archived/I-68.md)
 
 ### 2026-12-17 21:36 — stop: usage
 - **Digest:** since the last stop: 16.4 half built in #347; decided alone: D2 the alarm's destination and I-68; 5-hour 94%, weekly 13%
@@ -1180,3 +1180,141 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Usage after:** 5-hour 30% (resets 2026-12-18T20:30:00Z) · weekly 26% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +3%, weekly under 1%, as estimated
 - **Not checked:** the watch on the new address, which is paused (I-79): the alarm's test of step 14e checks it too. 16.7 (email through SES, flow 6) waits for the final name or a decision of its own, since nothing should rely on `dpdns.org`
 - **Next:** step 14d
+
+### 2026-12-18 19:53 — step 14d started
+- **Executor:** session · **Worker:** local_61257ec8-9add-4179-a04c-2feaa358b22b · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 13 SP, 3.3% (gate GO: 5-hour 30% + 28.1%, weekly 26% + 4%); cold start
+- **Usage before:** 5-hour 30% (resets 2026-12-18T20:30:00Z) · weekly 26% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-18 21:15 — decision D0: step 14d goes on with a second worker
+- **Why:** the first reported partial at its limit of context: I-79, I-73, I-78 and I-76 are merged (#364, #366, #367, #368, #369); I-77, I-74 and I-75 were left
+- **Executor:** session · **Worker:** local_3e3cb634-0cf3-43ce-baa0-3b8e870c310b · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · cold start; started by the owner from a card, since the app starts a session only on the owner's message · **Decided by:** orchestrator
+
+### 2026-12-18 21:45 — decision D2: the second worker builds I-75 too, past the limit of 250,000 tokens
+- **Why:** the owner asked what cold starts cost. Measured on the two workers: the first 40 actions, mostly setup and reading, cost about 1 million units; an action costs 24,000 to 26,000 units below 200,000 tokens of context and 30,000 to 32,000 above, about 20% more. For one issue of 3 SP a fresh worker and the old one come out about even, and the old one knows the pages and wrote the draft
+- **Choice:** the second worker goes on, up to about 400,000 tokens; the limit stays for the later steps, and one small last task past it is allowed · **Decided by:** owner (this worker), orchestrator's proposal (the later steps)
+
+### 2026-12-18 21:47 — decision D2: a worker's limits of context are 350,000 and 400,000 tokens
+- **Why:** the owner raised them after the measurement of 21:45: an action past 200,000 tokens costs about 20% more, and a cold start about 0.4% of a week, so fewer and longer workers cost no more
+- **Choice:** no new task past 350,000 tokens (it was 250,000), the hand-over at 400,000 (it was 300,000), for the rest of this flow and for flow 6; it takes the place of the small last task proposed at 21:45 · **Decided by:** owner
+- **Known:** nothing is measured between 300,000 and 400,000 with these workers; the one of step 8d, which went to 474,000, spent 13.5 of its 19.5 cost units past 300,000. Look at the cost of the first worker that comes there
+
+### 2026-12-18 21:55 — decision D2: the limits of context are 400,000 and 500,000 tokens
+- **Why:** the owner wants fewer hand-overs: each needs their click on a card, and loses what a worker has learned
+- **Options:** 350,000 and 400,000 as at 21:47, the orchestrator's pick, or 400,000 and 500,000. Estimated from the two workers of step 14d: a hand-over at 400,000 costs 0 to 20% more for the same work than at the best point (about 210,000 to 365,000), one at 500,000 6 to 35% more
+- **Choice:** no new task past 400,000 tokens, the hand-over at 500,000, for the rest of this flow and for flow 6 · **Decided by:** owner
+- **Known:** the estimate is a projection, since neither worker passed 275,000; measure the first that does
+
+### 2026-12-18 22:26 — step 14d ended: done
+- **Report:** I-79, I-73, I-78, I-76 (the first worker), I-77, I-74 and I-75 (the second) merged: #364, #366 to #372. Opus reviewed I-73, I-77 and I-74; it found the list of sessions stale after a change of the password (I-77), fixed before the merge. #372 waited for GitHub's runners, which could not reach github.com
+- **Usage after:** 5-hour 85% (resets 2026-12-18T20:30:00Z) · weekly 33% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +55%, weekly +7% against 3.3%, the orchestrator's own turns in it: over twice the estimate, logged and gone on, as the owner asked on 2026-12-16. The workers alone: 3.4 and 4.2 million units, about 2.9% of a week
+- **Measured for the limits of 21:55:** the second worker went to 330,000 tokens; an action past 300,000 cost 34,900 units, against 33,400 between 200,000 and 300,000
+- **Not verified:** the watch on production (step 14e)
+
+### 2026-12-18 22:26 — step 14e started
+- **Executor:** session · **Worker:** local_194ce268-6e22-4675-b3f9-4f6ab0f6bdff · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%; cold start. The 5-hour window was at 85%, 5 minutes before its reset: started on the owner's word ("Release now")
+- **Usage before:** 5-hour 85% (resets 2026-12-18T20:30:00Z) · weekly 33% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-18 22:43 — decision D1: the cut of `0.2.0-dev.6`
+- **Why:** the migration note was read in full against the orchestrator's own list (I-71 to I-79, no migration of the database, the watch to turn on again): complete, with no TODO; the code of the branch is that of `develop`; the 20 checks of #235 green at 24f44f5b with no run again
+- **Choice:** the tag `0.2.0-dev.6` (annotated, no `v`) at 24f44f5b; #235 stays open until `0.2.0` · **Decided by:** orchestrator
+- **Seen, left:** the note's last check of the hosting plan needs `-var capacity=e5` too, as section 7 of the service's guide says, or it shows a second server
+
+### 2026-12-18 22:47 — decision D3: production runs `0.2.0-dev.6`
+- **Why:** the owner's word ("Release now"), to look at their findings on the live site
+- **Choice:** deployed from `release/0.2.0` (run 50384507781, done 20:47 UTC); the five services healthy, the pages answer, no error in the logs. `quaerentor-monitor.timer` enabled again: "working again (was: runtime)" closed the false alarm · **Decided by:** owner
+
+### 2026-12-18 22:51 — decision D3: the alarm is tested on production
+- **Choice:** the web container stopped for 36 seconds: the alarm went out at 20:50:36 UTC, 32 seconds after the stop, and "working again" at 20:51:40; nothing named `website`, so the watch asks the new address (the open point of 16.8). A stopped server is still silent ([I-68](../issues/archived/I-68.md)) · **Decided by:** owner
+
+### 2026-12-18 22:53 — step 14e ended: done
+- **Report:** `0.2.0-dev.6` prepared by the worker (783a2781, 0ba1f885, 24f44f5b), cut, deployed and checked. [I-80](../issues/archived/I-80.md) files the rehearsal that fails by chance; it stays in the queue
+- **Usage after:** 5-hour 6% (resets 2026-12-19T01:30:00Z) · weekly 35% (resets 2026-12-20T21:00:00Z) · **Used:** weekly +2% against 0.7%, the orchestrator's turns in it: logged and gone on, as the owner asked on 2026-12-16
+- **Next:** step 15, the owner's acceptance (16.6); they look at the six findings on the live site first
+
+### 2026-12-18 23:35 — decision D2: the owner's second findings become steps 14f to 14h, before the acceptance
+- **Why:** the owner found seven more things on `0.2.0-dev.6` and asked for them in this flow. They are I-81 (the roles of an admin in a window), I-82 (the form of a role in a window), I-83 (the buttons), I-84 (the names tied to news), I-87 (the READMEs), I-88 (the colours of the alarm) and I-89 (what can be selected). The finding of the names gave two more: I-85, the texts that a user reads, and I-86, the language model told that every bot writes a Ukrainian news digest, against the product's own words
+- **Options for I-86:** in this flow, or in `0.2.1` beside the move of the owner's channel. Picked this flow: the acceptance tests a bot of a new user, and one in English would get a summary in Ukrainian
+- **Choice:** 14f holds what the service calls and tells (I-84, I-86, I-85: 9 SP), first, because the renaming touches many files; 14g holds the pages, the alarm and the documents (11 SP), with I-80, whose chance failures hold up every cut; 14h cuts `0.2.0-dev.7`; step 15 needs 14h · **Decided by:** owner (the seven findings), orchestrator (I-85, I-86, I-80 and the order)
+
+### 2026-12-19 00:02 — decision D2: the owner's new alarms are I-90 in step 14g and 15.7 in `0.2.2`
+- **Why:** the owner accepted seven alarms and asked to build none twice. Read against `0.2.1` to `0.2.4`: 15.1 (`0.2.2`) has the failing runs, the free tiers, the disk and a new user as events of the app; the specification names the renewal of the certificate; nothing had the deployments, the restart and the end of the domain; and no task before 18.5 (`0.3.0`) sent an event of the service to the alarm chat
+- **Choice:** what the server knows itself is I-90 (3 SP, step 14g: deployments, disk, certificate, domain, restart), and 15.1 no longer measures the disk and the certificate; what the service knows is the new task 15.7 (2 SP, step 3 of flow 6); 18.5 uses its channel · **Decided by:** owner (the alarms), orchestrator (where each is built)
+
+### 2026-12-19 00:05 — decision D2: I-68, the outside check of the site, joins step 14g
+- **Why:** a server that is off sends none of the alarms of I-88 and I-90, and no release held the check
+- **Choice:** 14g has 15 SP, the top of a step's size, so a second worker may finish it; 14h stops for the two secrets of the repository, which the owner sets · **Decided by:** owner, on the orchestrator's proposal
+
+### 2026-12-19 01:49 — decision D2: Russian for the website and the bots is step 14h, in `0.2.0-dev.7`
+- **Why:** the owner wants it early, since some of the invited testers may rely on it, and a soft caution that a template is written in the bot's language
+- **Options:** a later release, or the next version. Picked `0.2.0-dev.7`, the next that testers get: after 14f, which makes the model's instructions by language (I-86), and after 14g, which changes the texts of many pages, so that nothing is translated twice
+- **Choice:** I-92 (bots, 3 SP), I-91 (website, emails, sign-in, 3 SP) and I-93 (the caution, 1 SP) in the new step 14h; the cut is 14i (it was 14h, not started), and step 15 needs it. Ukrainian stays the version that opens first · **Decided by:** owner (the feature and that it is early), orchestrator (the place)
+
+### 2026-12-19 01:57 — decision D3: media of Russia are not blocked by default, and a user may leave them out
+- **Why:** the Russian edition of Google News for Ukraine lists outlets of Russia too
+- **Options:** blocked at first for a bot in Russian, with the list open to its user, the orchestrator's pick; or not blocked, with an option in the making of a bot and its reason. The owner chose the option
+- **Choice:** I-94 (2 SP) in step 14h, which has 9 SP; shown to a user from Ukraine, told by the time zone, when the bot is in Russian, and to everyone on the page of sources · **Decided by:** owner
+
+### 2026-12-19 02:01 — decision D3: the option of I-94 judges no outlet
+- **Why:** the orchestrator had planned exceptions for media of Russian exiles; the owner does not want the service to call any outlet dependent or independent
+- **Choice:** the option leaves out all media of Russia, by where they belong, with no exceptions; a user may block any site or a whole ending by hand · **Decided by:** owner
+
+### 2026-12-19 02:09 — decision D3: the tasks of the languages leave `0.2.0-dev.7` for `0.2.6`, at the end of flow 6
+- **Why:** the owner asked to move them to the end of flow 6, maybe to a release of their own. The pages of the first result, the landing page and the legal texts are written before, so they are translated once
+- **Options:** between `0.2.3` and `0.2.4`, with Russian for the first groups of the waiting list; or after `0.2.5`. Picked the second, as the owner asked: earlier, every page of `0.2.4` and `0.2.5` would be written in three languages
+- **Choice:** I-91 (5 SP now, for the pages that come till then), I-92, I-93 and I-94 are step 9 of flow 6, cut as `0.2.6`. Step 14h is the cut of `0.2.0-dev.7` again · **Decided by:** owner (the move), orchestrator (the place)
+
+### 2026-12-19 02:12 — decision D2: the caution on a template's language (I-93) comes back to `0.2.0-dev.7`
+- **Why:** it does not need Russian: a template in the wrong one of two languages is as likely today · **Choice:** step 14f, which works on the languages and the texts already, has 10 SP; step 9 of flow 6 has 10 SP without it · **Decided by:** owner
+
+### 2026-12-19 02:44 — step 14f started
+- **Executor:** session · **Worker:** local_9aa5f454-040f-4b05-b688-0fa649e5d0df · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 10 SP, 2.5%; cold start
+- **Usage before:** 5-hour 52% (resets 2026-12-19T01:30:00Z) · weekly 41% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-19 04:24 — decision D2: what the worker of step 14f decided in I-84, I-86 and I-85
+- **Note:** the report came with its recommendations in one message, so they were read before these picks; none of them argues about these four
+- **The export of a user's data says `items` and is format 2:** kept. The meaning of a contract changed, the number of the format says so, and no user outside the owner's circle has an export of format 1
+- **A bot in English gets a check of its language:** kept. The product promises a check for each language, and only this step translates the titles of the sources; its price is one or two requests a post, the same as a bot in Ukrainian
+- **The owner bot's scale and its rule on shellings are in the description that its migration writes:** kept, as I-86 asks
+- **"Знахідка" for an item on the Ukrainian pages, "Highlights of {date}" for the English header:** kept; the owner sees both at the acceptance · **Decided by:** orchestrator
+
+### 2026-12-19 04:25 — step 14f ended: done
+- **Report:** I-84 (#391), I-86 (#393) and I-85 (#394) merged; I-93 not started, as the worker's context reached its limit for a new task (about 416,000 tokens)
+- **Open:** I-86 was not run against the real model. Before the cut of `0.2.0-dev.7`: `npm run test:manual -w packages/modules` with a key, and a preview of a bot in English. `develop` at 350c84f6 is red on "service deployment (arm64)", not a required check: the rehearsal that fails by chance (I-80)
+- **Usage after:** 5-hour 5% (resets 2026-12-19T06:30:00Z) · weekly 45% (resets 2026-12-20T21:00:00Z) · **Used:** weekly +4% against 2.5%, the orchestrator's planning of phase 22 in it; the 5-hour window reset in between
+
+### 2026-12-19 04:26 — decision D2: I-93 moves to step 14g, after I-80
+- **Why:** one point does not pay for the cold start of a worker of its own, and it stays in `0.2.0-dev.7` · **Options:** a second worker for step 14f, or step 14g. Picked 14g: 16 SP, which take two workers in any case; I-80 goes first, since it turns `develop` red by chance · **Decided by:** orchestrator
+
+### 2026-12-19 04:30 — step 14g started
+- **Executor:** session · **Worker:** local_f324511a-4e3a-40ef-a6d0-1e54d3d9b9b1 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 16 SP, 4%; cold start
+- **Usage before:** 5-hour 5% (resets 2026-12-19T06:30:00Z) · weekly 45% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-19 05:42 — decision D1: five passes in a row are enough for I-80
+- **Why:** the issue asked for ten; five were seen at ae4793d2 on both processors, and each takes about 14 minutes · **Choice:** merged with five, as the log of I-80 says; a failure by chance after it is a new issue, and `develop`'s CI is read after each step and before the cut · **Decided by:** owner
+
+### 2026-12-19 05:55 — decision D1: step 14h no longer stops for the two secrets of the outside check (I-68)
+- **Why:** the owner set `ALARM_TELEGRAM_TOKEN` and `ALARM_TELEGRAM_CHAT` in the repository; only their names were seen. GitHub runs the check from `main` alone, so its first run, and the proof of the values, comes with `0.2.0` (step 16) · **Decided by:** orchestrator
+
+### 2026-12-19 06:28 — decision D0: a second worker finishes step 14g
+- **Why:** the first one merged I-80 (#395), I-93 (#397), I-88 (#400), I-81 (#402), I-82 (#403), I-89 (#404), I-68 (#405) and I-83 (#406), 11 SP, and is at 477,000 tokens
+- **Choice:** I-90 and I-87 (5 SP) go to a fresh session, local_2bae54fa-ca5d-4baf-9f60-6f7c3e91fd99, account 2, Sonnet 5.5 at high effort, cold start. Usage then: 5-hour 49%, weekly 51%; the gate said GO · **Decided by:** orchestrator
+
+### 2026-12-19 06:39 — decision D3: the outside check (I-68) starts with `0.2.0`, not earlier
+- **Why:** GitHub runs a schedule from `main` alone. The report came with its recommendations, and the orchestrator had picked already (05:55)
+- **Options:** wait for the release; or a pull request of its own into `main` now. Picked the release: it is a few steps away, the owner watches the site by hand until then, and `main` takes only releases
+- **Choice:** its first run is checked in step 16. The first worker's report: `develop` green after #406, I-89 not tried in Safari or on a phone, which goes to the acceptance (step 15) · **Decided by:** orchestrator
+
+### 2026-12-19 07:05 — decision D1: what the second worker of step 14g decided, and what it proposed
+- **Note:** the report came with its recommendations in one message, so they were read before these picks
+- **A disk alarm ends five points under its line, and a certificate is red with three days or an eighth of its life left:** kept. The first stops an alarm that comes and goes at the line, the second holds when certificates get shorter
+- **Proposed and taken:** Deploy runs a second time after `0.2.0-dev.7`, since the first run uses the old script; the repeated alarm on a full disk is [I-96](../issues/I-96.md), in `0.2.1`
+- **Proposed and not taken:** the rehearsal of the deployment as a required check. It would hold every pull request about 12 minutes; `develop`'s CI is read after each step, and no cut is made on a red check · **Decided by:** orchestrator
+
+### 2026-12-19 07:06 — step 14g ended: done
+- **Report:** I-90 (#407) and I-87 (#408) merged by the second worker, after the eight of the first: 16 SP, two workers (477,000 and 312,000 tokens)
+- **Open:** at the deployment of `0.2.0-dev.7` the owner's date of the domain is set on the server (`DOMAIN_EXPIRES`), and `openssl` is checked there; the new messages were seen in the rehearsal, not in the real chat
+- **Usage after:** 5-hour 72% (resets 2026-12-19T06:30:00Z) · weekly 54% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +67% and weekly +9% against 4%, the orchestrator's turns and the checks with Gemini in it: over twice the estimate, logged and gone on, as the owner asked on 2026-12-16
+
+### 2026-12-19 07:10 — step 14h started
+- **Executor:** session · **Worker:** local_f2b4312f-46e7-41ea-a7d3-bf8d0e1cdaf0 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%; cold start
+- **Usage before:** 5-hour 72% (resets 2026-12-19T06:30:00Z) · weekly 54% (resets 2026-12-20T21:00:00Z)

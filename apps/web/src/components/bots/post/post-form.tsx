@@ -84,6 +84,7 @@ export function PostForm({ bot }: { bot: Bot }): JSX.Element {
           <TemplateCard
             key={shown.id}
             destination={shown}
+            language={draft.language}
             errorOf={errorOf}
             onChange={(template) => {
               change({

@@ -13,8 +13,8 @@
   },
   "Site": {
     "cabinet": "Cabinet",
-    "title": "News that finds you",
-    "lead": "Quaerentor Flow searches the news for your topics, writes the posts and publishes them in your channels.",
+    "title": "What you follow finds you",
+    "lead": "Quaerentor Flow searches for what your topics ask for, writes the posts and publishes them in your channels.",
     "footer": "Quaerentor Flow"
   },
   "Cabinet": {
@@ -200,7 +200,7 @@
       "noPosts": "No post.",
       "post": "{channel}: {state}, {messages, plural, one {# message} other {# messages}} in the channel",
       "records": "Records of the run",
-      "recordsValue": "{candidates, plural, one {# candidate} other {# candidates}} and {items, plural, one {# story} other {# stories}} that it took",
+      "recordsValue": "{candidates, plural, one {# candidate} other {# candidates}} and {items, plural, one {# item} other {# items}} that it took",
       "outletsGo": "Outlets it added that go",
       "outletsStay": "Outlets it added that stay",
       "none": "none",
@@ -252,7 +252,9 @@
       "service": "The service itself",
       "access": "Roles and admins"
     },
-    "ownTicked": "Ticked of those you hold: {ticked} of {total}"
+    "ownTicked": "Ticked of those you hold: {ticked} of {total}",
+    "change": "Change the role {name}",
+    "close": "Close"
   },
   "AdminAdmins": {
     "find": "Find a user",
@@ -279,7 +281,13 @@
       "name": "Name",
       "authenticator": "Authenticator app",
       "roles": "Roles"
-    }
+    },
+    "manage": "Manage roles",
+    "manageFor": "Manage roles of {name}",
+    "window": "Roles of {name}",
+    "close": "Close",
+    "allGiven": "This user holds every role there is.",
+    "seeRoles": "The page of the roles"
   },
   "NotFound": {
     "title": "Page not found",
@@ -608,7 +616,7 @@
       },
       "sourceHint": {
         "tavily": "Searches the whole web with your own Tavily key.",
-        "google-news-rss": "Finds news by their titles. Needs no key.",
+        "google-news-rss": "Searches Google News by titles. Needs no key.",
         "rss": "Reads the bot’s feeds and keeps what fits its queries."
       },
       "noTavilyKey": "Needs your own Tavily key, and your account has none.",
@@ -643,10 +651,10 @@
       "placeholder": {
         "date": "the day of the post",
         "weekday": "the day of the week",
-        "fromTime": "the time the news start at",
-        "fromDate": "the day the news start at",
-        "since": "when the news start, with the day if it is another one",
-        "until": "when the news end, with the day if it is another one",
+        "fromTime": "the time the items start at",
+        "fromDate": "the day the items start at",
+        "since": "when the items start, with the day if it is another one",
+        "until": "when the items end, with the day if it is another one",
         "generated": "a text that the language model writes for each post",
         "time": "the time of the item; in the prompt, of the post",
         "partOfDay": "morning, day, evening or night",
@@ -728,10 +736,13 @@
         "itemLimit": "Enter a whole number from 1 to {limit}."
       },
       "addChannel": "Add a channel",
-      "itemLimit": "News items in one post, at most",
+      "itemLimit": "Items in one post, at most",
       "itemLimitHint": "From 1 to {limit}.",
       "languageNotes": "Notes on the language",
-      "languageNotesHint": "One rule a line, for the check of the Ukrainian text."
+      "languageNotesHint": "One rule a line, for the check of the Ukrainian text.",
+      "serviceTexts": "Some texts of the templates are still the ones we gave. Put them into {language, select, uk {Ukrainian} other {English}} too?",
+      "serviceTextsChange": "Change them",
+      "serviceTextsKeep": "Keep them as they are"
     },
     "schedule": {
       "times": "Runs",
@@ -755,8 +766,8 @@
         "daysLimit": "Your plan allows at most {limit, plural, one {# day} other {# days}}.",
         "lookBack": "Enter a whole number of hours from 1 to {window}."
       },
-      "window": "News window",
-      "windowLead": "A run takes the news since the end of the last one, at most this far back.",
+      "window": "Time window",
+      "windowLead": "A run takes what appeared since the end of the last one, at most this far back.",
       "lookBack": "Look back at most, hours",
       "lookBackHint": "From 1 to {limit} hours."
     },
@@ -813,7 +824,7 @@
       "text": "Text of the line",
       "textHint": "Write a value’s name in braces where it goes, such as: Dollar — '{USD}' UAH.",
       "subject": "What it is about, one per line",
-      "subjectHint": "News that tells the same is left out of the post.",
+      "subjectHint": "Whatever else tells the same is left out of the post.",
       "emoji": "Emoji (optional)",
       "position": "Place in the topic",
       "positionHint": "1 is first.",
@@ -971,6 +982,10 @@
         "added": "{name} is added."
       },
       "off": "switched off"
+    },
+    "language": {
+      "hint": "Write these texts in {language, select, uk {Ukrainian} other {English}}, the language of this bot's posts. We do not translate them.",
+      "caution": "This looks {looks, select, uk {Ukrainian} ru {Russian} en {English} other {Ukrainian or Russian}}, and the bot writes in {language, select, uk {Ukrainian} other {English}}."
     }
   },
   "Waiting": {
@@ -1078,8 +1093,8 @@
     "back": "Back to the cabinet",
     "lead": "Your bots search and write with your own keys. A key is checked with its provider, kept encrypted and never shown again.",
     "about": {
-      "gemini": "The language model that picks the news and writes the posts. Every bot needs it.",
-      "tavily": "A news search. A bot needs it only if it searches with Tavily."
+      "gemini": "The language model that picks what goes into the posts and writes them. Every bot needs it.",
+      "tavily": "A web search. A bot needs it only if it searches with Tavily."
     },
     "none": "No key yet.",
     "kept": "Key set, ending {hint}",
@@ -1111,7 +1126,7 @@
     "back": "Back to {name}",
     "list": {
       "title": "Its runs",
-      "lead": "The newest 50 runs, each with what became of its news and its posts."
+      "lead": "The newest 50 runs, each with what became of what it found, and its posts."
     },
     "trigger": {
       "scheduled": "Started by the schedule",
@@ -1128,7 +1143,7 @@
       "result": "Result",
       "started": "Started",
       "skipped": "Why it did not start",
-      "window": "News published",
+      "window": "Published between",
       "between": "{from} to {to}",
       "failed": "{stage}: {error}",
       "inProgress": "The run is still going. This page updates itself."
@@ -1177,8 +1192,8 @@
       "previewed": "Not sent: a preview"
     },
     "breakdown": {
-      "title": "What became of the news",
-      "lead": "By the topic whose search found each news item.",
+      "title": "What became of the items",
+      "lead": "By the topic whose search found each item.",
       "none": "Nothing was recorded for this run.",
       "help": "What the numbers mean",
       "count": {
@@ -1193,22 +1208,22 @@
       },
       "about": {
         "found": "All that the sources gave for the queries.",
-        "sameLinks": "Its link is already in this run or in an earlier story, so it is not judged again.",
+        "sameLinks": "Its link is already in this run or in an earlier item, so it is not judged again.",
         "outOfScope": "The model found it about none of the topics of the bot.",
         "excluded": "About a subject that the bot leaves out, or that a fixed item of the post already shows.",
         "unjudged": "The model gave no usable judgement, so the run did not take it.",
         "kept": "About the topics and not left out. Repeated events are still removed from these.",
-        "sameEvents": "Another news item, of this run or an earlier one, tells of the same event.",
-        "taken": "The news items the run kept; the post is made of them."
+        "sameEvents": "Another item, of this run or an earlier one, tells of the same event.",
+        "taken": "The items the run kept; the post is made of them."
       },
       "byGroup": "Left out by: {groups}",
       "bySource": "Found by: {sources}",
       "fixedItems": "shown by fixed items"
     },
     "kept": {
-      "title": "News that passed",
+      "title": "Items that passed",
       "lead": "The most important first; 5 is the highest importance.",
-      "none": "No news passed the selection.",
+      "none": "No item passed the selection.",
       "importance": "importance {importance}",
       "fate": {
         "found": "not judged",
@@ -1222,7 +1237,7 @@
       }
     },
     "emptyPreview": {
-      "window": "A preview looks at what a run started now would look at: the news from {from} to {to}.",
+      "window": "A preview looks at what a run started now would look at: what appeared from {from} to {to}.",
       "nothingFound": "No source found anything in that time.",
       "nothingKept": "The sources found {found, plural, one {# item} other {# items}}, but none made a post: they were known already, or did not pass your criteria.",
       "retry": "Right after a publication there is little new: try again later. Or widen what the bot looks at:",

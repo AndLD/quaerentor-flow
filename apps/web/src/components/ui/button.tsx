@@ -13,7 +13,8 @@ const buttonVariants = cva(
         ghost: 'hover:bg-accent hover:text-accent-foreground',
         destructive: 'bg-destructive text-white hover:bg-destructive/90'
       },
-      size: { default: 'h-9 px-4 py-2', sm: 'h-8 px-3', icon: 'size-9' }
+      // A button is as wide as its words, also in a grid, which would stretch it; what must be wide says `w-full` (I-83)
+      size: { default: 'h-9 w-fit max-w-full px-4 py-2', sm: 'h-8 w-fit max-w-full px-3', icon: 'size-9' }
     },
     defaultVariants: { variant: 'default', size: 'default' }
   }

@@ -17,17 +17,20 @@ Grouped as the settings group them:
   data export ready; the terms of use or the privacy policy changed; a reply or a new status of a problem the user reported.
 - **Security:** a sign-in from a new device; the password or the email changed; multi-factor sign-in turned on or off; Google linked or
   unlinked; signed out everywhere.
+- **Shared bots:** an invitation to a [shared bot](./bots.md#sharing-a-bot), and its answer; an access changed or ended. What goes wrong with a bot is
+  told to its owner; an editor may switch it on for a bot shared with them.
 - **Service:** a maintenance announced, started, ended or cancelled.
 
 ## For the admins
 
-- a new user; the user cap reached;
+- a new user; a person on the waiting list; the user cap reached;
 - scheduled runs failing in a row; a source failing; failed jobs piling up; an [incident](./support.md#an-incident);
 - a free tier near its limit; a resource near its limit (the database's space, the machine's memory or disk);
 - a data request blocked by the guards;
 - many failed sign-ins on one account; roles given or taken;
 - email bounces or complaints rising;
-- a backup or a certificate renewal failed;
+- a backup or a certificate renewal failed; the domain near its end;
+- a new version deployed, or a deployment that failed; a server that wants a restart;
 - a runner down, or a runner group with none;
 - a service down.
 
@@ -36,7 +39,7 @@ Users have the cabinet only, and no chat in Telegram.
 
 ## Settings
 
-- Users and admins alike switch notifications off by group (bots and runs, keys and sources, account, security, service) and by event, in the
+- Users and admins alike switch notifications off by group (bots and runs, keys and sources, account, security, shared bots, service) and by event, in the
   app and by email separately.
 - Some cannot be switched off: the security events, the account blocked, the terms changed and a planned maintenance; and for the admins, a
   service down.

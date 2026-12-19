@@ -38,7 +38,7 @@ export function RequestResetForm({ onSent }: { onSent: () => void }): JSX.Elemen
         }}
       />
       <FormFailure failure={form.failure} />
-      <SubmitButton pending={form.pending} label={t('askSubmit')} pendingLabel={t('askPending')} />
+      <SubmitButton wide pending={form.pending} label={t('askSubmit')} pendingLabel={t('askPending')} />
     </form>
   )
 }

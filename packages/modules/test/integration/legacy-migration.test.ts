@@ -44,7 +44,7 @@ describe('the move of 0.1.0 into the owner’s bot', () => {
     botSecrets: await database.botSecret.count(),
     userApiKeys: await database.userApiKey.count(),
     runs: await database.run.count(),
-    newsItems: await database.newsItem.count(),
+    items: await database.item.count(),
     deliveries: await database.delivery.count(),
     libraryEntries: await database.libraryEntry.count(),
     libraryUses: await database.libraryUse.count()
@@ -79,7 +79,7 @@ describe('the move of 0.1.0 into the owner’s bot', () => {
       ['botSecrets', 1, 0, 1, 0],
       ['userApiKeys', 2, 0, 2, 0],
       ['runs', 4, 0, 4, 0],
-      ['newsItems', 3, 0, 3, 0],
+      ['items', 3, 0, 3, 0],
       ['deliveries', 2, 0, 2, 0],
       ['libraryEntries', ENTRIES, 0, ENTRIES, 0],
       ['libraryUses', USES, 0, USES, 0]
@@ -105,7 +105,7 @@ describe('the move of 0.1.0 into the owner’s bot', () => {
       botSecrets: 1,
       userApiKeys: 2,
       runs: 4,
-      newsItems: 3,
+      items: 3,
       deliveries: 2,
       libraryEntries: ENTRIES,
       libraryUses: USES
@@ -207,8 +207,8 @@ describe('the move of 0.1.0 into the owner’s bot', () => {
     expect(failed.search.error).not.toContain(PUBLISHER_TOKEN)
   })
 
-  it('moves the news items by their normalized links, and the deliveries with their message ids', async () => {
-    const item = await database.newsItem.findFirstOrThrow({ where: { title: 'НБУ залишив облікову ставку' } })
+  it('moves the items by their normalized links, and the deliveries with their message ids', async () => {
+    const item = await database.item.findFirstOrThrow({ where: { title: 'НБУ залишив облікову ставку' } })
     const deliveries = await database.delivery.findMany({ orderBy: { createdAt: 'asc' } })
 
     expect(item).toMatchObject({
@@ -244,12 +244,12 @@ describe('the move of 0.1.0 into the owner’s bot', () => {
 
   it('finishes a move that stopped halfway, adding only the rows that are missing', async () => {
     await database.delivery.deleteMany()
-    await database.newsItem.deleteMany({ where: { title: 'Третій сюжет' } })
+    await database.item.deleteMany({ where: { title: 'Третій сюжет' } })
 
     const report = await move(true)
 
     expect(reportOf(report, 'deliveries').written).toBe(2)
-    expect(reportOf(report, 'newsItems').written).toBe(1)
+    expect(reportOf(report, 'items').written).toBe(1)
     expect(reportOf(report, 'runs').written).toBe(0)
     expect((await counts())['deliveries']).toBe(2)
   })

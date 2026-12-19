@@ -113,7 +113,7 @@ const configurationShape = {
   schedule: scheduleSchema,
   /** The longest time window of a run, in hours (0.1.0's look-back limit). */
   lookBackHours: positiveWhole.max(MAX_LOOK_BACK_HOURS, `must be at most ${String(MAX_LOOK_BACK_HOURS)}`).default(24),
-  /** The most items one post lists (0.1.0's news limit). */
+  /** The most items one post lists (0.1.0's item limit). */
   itemLimit: positiveWhole.max(MAX_ITEM_LIMIT, `must be at most ${String(MAX_ITEM_LIMIT)}`).default(30),
   retention: z.strictObject({ enabled: z.boolean(), days: positiveWhole.max(365, 'must be at most 365') }),
   destinations: z.array(destinationSchema).default([])

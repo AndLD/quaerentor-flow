@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { SettingsCard } from '@/components/settings/settings-card'
 
-/** The news that the selection kept, the most important first, with what the grouping by event did to each. */
+/** The items that the selection kept, the most important first, with what the grouping by event did to each. */
 export function KeptCard({ kept }: { kept: KeptCandidate[] }): JSX.Element {
   const t = useTranslations('Runs.kept')
   const byImportance = [...kept].sort((a, b) => (b.importance ?? 0) - (a.importance ?? 0))
@@ -14,7 +14,7 @@ export function KeptCard({ kept }: { kept: KeptCandidate[] }): JSX.Element {
       ) : (
         <ul className="grid gap-4">
           {byImportance.map(({ link, title, source, fate, topic, importance }) => (
-            <li key={link} className="grid gap-1">
+            <li key={link} data-selectable className="grid gap-1">
               <a href={link} target="_blank" rel="noreferrer" className="font-medium break-words underline">
                 {title}
               </a>

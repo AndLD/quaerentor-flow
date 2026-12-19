@@ -25,7 +25,7 @@ function feedLanguages({ language, sources }: BotConfiguration): (domain: string
 }
 
 /**
- * Finds the outlets of the news a bot's runs keep (0.1.0's task 8.5), after the writing of each run: from the records of the candidates, with
+ * Finds the outlets of the items a bot's runs keep (0.1.0's task 8.5), after the writing of each run: from the records of the candidates, with
  * no search of its own. The bot's outlets get how often they were kept; an outlet kept in enough of its runs joins the library as any source
  * of its user does (11.11), becomes the bot's, up to the bot's cap, and its feed is searched. One an admin rejected is never added again.
  */

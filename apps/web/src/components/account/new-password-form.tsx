@@ -14,6 +14,7 @@ import { FormFailure } from './form-failure'
 import { FormStatus } from './form-status'
 import { SubmitButton } from './submit-button'
 import { TextField } from './text-field'
+import { PendingLabel } from '@/components/account/pending-label'
 
 /** The second step of a reset: the code of the email with the new password, and a new code for a person who did not get it. */
 export function NewPasswordForm(): JSX.Element {
@@ -67,7 +68,7 @@ export function NewPasswordForm(): JSX.Element {
         error={reset.invalid.includes('password') ? fields('newPassword.error') : undefined}
       />
       <FormFailure failure={reset.failure ?? resend.failure} />
-      <SubmitButton pending={reset.pending} label={t('submit')} pendingLabel={t('pending')} />
+      <SubmitButton wide pending={reset.pending} label={t('submit')} pendingLabel={t('pending')} />
       <Button
         type="button"
         variant="outline"
@@ -76,7 +77,7 @@ export function NewPasswordForm(): JSX.Element {
           void resend.run({ email })
         }}
       >
-        {resend.pending ? t('resending') : t('resend')}
+        <PendingLabel pending={resend.pending} label={t('resend')} pendingLabel={t('resending')} />
       </Button>
     </form>
   )

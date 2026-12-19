@@ -1,3 +1,4 @@
+import { LANGUAGE_PACKS } from '../../domain/language-pack.js'
 import { z } from 'zod'
 
 import { cleanGeneratedText, generatedTextProblem } from '../../domain/generated-text.js'
@@ -26,7 +27,7 @@ export interface EarlierTexts {
 /**
  * Writes the text of the footer's generated line (task 6.14, [publishing: writing the post](../../../../../docs/product/publishing.md#writing-the-post))
  * in one request to the model, by the prompt of the template with its placeholders filled for the moment of the post (I-36), with the date, the weekday and the texts of the last `EARLIER_TEXTS` posts, which
- * it must not repeat, and without the news. A failure of the request, and a text that is empty, too long or a repeat, give the
+ * it must not repeat, and without the items. A failure of the request, and a text that is empty, too long or a repeat, give the
  * problem instead of a text, and the post shows the line's fallback. A template without such a line makes no request.
  */
 export class WriteGeneratedText {
@@ -44,7 +45,11 @@ export class WriteGeneratedText {
     try {
       const earlierTexts = await this.posts.lastGeneratedTexts(EARLIER_TEXTS)
       const answer = await this.model.generateStructured({
-        instruction: generatedTextInstruction(fillPrompt(line.prompt, at, locale), line.maxLength),
+        instruction: generatedTextInstruction(
+          fillPrompt(line.prompt, at, locale),
+          line.maxLength,
+          LANGUAGE_PACKS[locale.language]
+        ),
         input: generatedTextInput(dateTextOf(at, locale), weekdayNameOf(at, locale), earlierTexts),
         answer: answerSchema
       })

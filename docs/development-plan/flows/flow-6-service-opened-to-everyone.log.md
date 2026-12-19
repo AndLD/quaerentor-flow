@@ -39,3 +39,63 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-17 01:01 — decision D2: the mode is seamless
 - **Choice:** the settings of flow 2 as they are there now, at the owner's approval of the split of `0.2.0`, which made this flow · **Decided by:** orchestrator (review later)
+
+### 2026-12-19 00:02 — decision D2: 15.7, the service's events in the alarm chat, joins step 3
+- **Why:** the owner's new alarms of 2026-12-19; the reasons are in [flow 2's log](./flow-2-service-for-many-users.log.md)
+- **Choice:** after 15.1, whose events it sends; the step has 11 SP · **Decided by:** owner (the alarms), orchestrator (the place)
+
+### 2026-12-19 00:12 — decision D3: phase 21, the first result without keys, is in this flow before the website
+- **Why:** the owner asked for a short first setup with a test run on the service's own keys, in flow 2 or at a better place
+- **Options:** flow 2, before the acceptance of `0.2.0`; or here, after `0.2.2`. Flow 2 holds the core for invited testers, who have their keys, and would grow by 21 SP before its acceptance; the test mode needs the dashboard (13.7, `0.2.1`) and the alarm chat (15.7, `0.2.2`); and the people it is for come when the sign-up opens (`0.2.3`)
+- **Choice:** steps 4b to 4e, cut as `0.2.3-dev.1`, so that the numbers of the later releases stay; 4b stops for the owner's acceptance of record 0013 · **Decided by:** owner (the feature), orchestrator (the place)
+
+### 2026-12-19 00:30 — decision D3: the owner's answers about the first result
+- **Taken:** the result on the page first (21.4, 21.5), the bot from one sentence (21.9), the managed bots of Telegram for every bot and not only the first (21.10), Tavily on the service's key as a task of its own (21.8), the sample posts on the landing page (21.11, step 5), the reminder later (21.12, step 7c)
+- **The keys of Gemini:** the owner chose several free keys, each of a project and an account of its own, where the orchestrator had picked one paid key with a cap. Google's terms against it are in R21; what they say of users in the EEA, Switzerland and the United Kingdom is not answered by more accounts, and stays open for 21.1
+- **No cleaning between test runs:** read in the code: only a real run stores its items, and the deduplication reads the stored ones alone
+- **Choice:** phase 21 has 33 SP; the steps are 4b to 4f, the cut is 4f (it was 4e, and none of them had started). The personal digest waits for the owner's word · **Decided by:** owner
+
+### 2026-12-19 00:35 — decision D3: the personal digest is 21.13, in step 4e
+- **Why:** the owner took it: the private chat of the test stays as a destination, so that a user who only reads needs one key and no channel
+- **Choice:** 3 SP, before the second guide (21.6), whose first question becomes where the posts go; step 4e has 11 SP and phase 21 36 SP · **Decided by:** owner (the digest), orchestrator (the place)
+
+### 2026-12-19 00:46 — decision D3: the modes of a channel are 21.14, in step 4e
+- **Why:** the owner asked for several channels with a switch for which are active, such as a test and a production one. Read in the code: several channels work already, a run writes to all of them, and a run that publishes takes its items, so a plain switch would keep from the real channel what was tried in the test one
+- **Options:** on and off alone, or live, test and off. Picked the three modes: the test one uses the test run of 21.4, which takes nothing
+- **Choice:** a task of its own, 3 SP, after 21.13; step 4e has 14 SP and phase 21 39 SP · **Decided by:** owner (the feature), orchestrator (the modes and the place)
+
+### 2026-12-19 00:50 — decision D3: the draft of a bot's settings is 21.15, in step 7b
+- **Why:** the owner asked to plan it after the modes of the channels (21.14): the channels of a bot share its topics, sources and schedule, so other settings cannot be tried without the live ones changing
+- **Options:** `0.2.3-dev.1` beside 21.14, or `0.2.4`. Picked `0.2.4`: a new user does not need it for a first result, and the steps before the sign-up opens are full
+- **Choice:** 5 SP; step 7b has 14 SP and phase 21 44 SP · **Decided by:** owner (the feature), orchestrator (the place)
+
+### 2026-12-19 00:58 — decision D2: 21.10 also helps a user who has no channel
+- **Why:** the owner asked whether the service's bot can make channels for a user. It cannot, but a bot's button opens a list in Telegram that offers a new one, with the bot in it
+- **Choice:** the cabinet asks whether there is a channel: the link for yes, the bot's button for no, tried with a real bot before it is built; the size stays 5 SP · **Decided by:** owner
+
+### 2026-12-19 01:09 — decision D3: the gaps of the first result are in the plan
+- **Why:** the owner asked which cases the tasks do not cover; read through the tasks and the code as a new user goes: a topic that the news cannot answer, free runs used up by one person, harmful topics sent by the service's bot, that bot blocked by Telegram, and the places where a user gets stuck
+- **Choice:** the new task 21.16 guards the test mode (3 SP); 21.5 grows to 5 SP; 21.1, 21.3, 21.4, 21.6 to 21.10 and 21.13 take their cases; the first test may use Tavily on the service's key, which changes "Google News alone"; R23 and R24. Steps 4c and 4d have 12 and 13 SP, phase 21 49 SP · **Decided by:** owner, on the orchestrator's proposal
+
+### 2026-12-19 01:31 — decision D3: the first result is the release `0.2.3`, the website `0.2.4`, the rest of the admin area `0.2.5`
+- **Why:** the owner wants a release of its own for the first result and the easy start, with its core ready before the public pages, which describe it, are written
+- **Options:** as it was (`0.2.3-dev.1` of the website's release), or a release of its own, with or without the drafts of 21.15. The orchestrator leaned to the drafts inside and then agreed that they wait: a new user has nothing live to guard yet
+- **Choice:** `0.2.3-dev.1` the first post, `0.2.3-dev.2` the way to real work with the reminder 21.12, then the acceptance, the new task 21.17 (1 SP); 21.11 stays with the landing page and 21.15 goes last. Steps 4e to 4i are new, none of them had started; the numbers `0.2.3` and `0.2.4` in the entries above mean the old order · **Decided by:** owner
+
+### 2026-12-19 01:41 — decision D3: the service opens by groups from `0.2.4`, and to everyone with `0.3.0`
+- **Why:** the owner asked why the waiting list goes off in `0.2.4`. Only the legal texts made that the earliest moment; the reports of users, the incidents and the development environment come with `0.3.0`
+- **Options:** open to everyone in `0.2.4`; nobody new before `0.3.0`; or by groups in between. Picked the groups: what real users do is learned early, and strangers and the first payments do not come at once
+- **Choice:** the website is public with the waiting list on; the owner lets people in by groups of any size they choose (such as 2, 5, 10 and 10 more); the list goes off after `0.3.0` is deployed. The new task 13.16 lets in the next N people (1 SP, step 5b); the conditions are in the gates of the plan index · **Decided by:** owner
+
+### 2026-12-19 02:09 — decision D3: Russian is the release `0.2.6`, steps 9 and 10
+- **Why:** moved here from `0.2.0-dev.7` at the owner's word; the reasons are in [flow 2's log](./flow-2-service-for-many-users.log.md)
+- **Choice:** I-92, I-94, I-93 and I-91, 11 SP, after `0.2.5` and before the sign-up opens to everyone with `0.3.0` · **Decided by:** owner (the move), orchestrator (the place)
+
+### 2026-12-19 04:46 — decision D2: the highlights of a translated title (I-95) are fixed in `0.2.1`
+- **Why:** the owner wants it after `0.2.0`; the check of I-86 with the real model showed it
+- **Options:** `0.2.1`, or `0.2.6` beside the bots in Russian, whose titles are translated too. Picked `0.2.1`: the first strangers, with `0.2.4`, would see it otherwise
+- **Choice:** first in step 1, which has 11 SP · **Decided by:** owner (after `0.2.0`), orchestrator (the place)
+
+### 2026-12-19 07:06 — decision D2: the alarm that repeats on a full disk (I-96) is fixed in `0.2.1`
+- **Why:** found in the review of I-90; the disk of production is at 17%, and from `0.2.0-dev.7` the chat is warned at 80%, so `0.2.0` does not wait for it
+- **Choice:** step 1, which has 12 SP · **Decided by:** orchestrator

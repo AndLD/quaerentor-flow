@@ -144,7 +144,7 @@ describe('the data of an account', () => {
           fate: 'taken'
         }
       })
-      await database.newsItem.create({
+      await database.item.create({
         data: {
           id: id(owner, 5, n),
           botId,
@@ -215,7 +215,7 @@ describe('the data of an account', () => {
       requestSecrets: await database.requestSecret.count(),
       runs: await database.run.count(),
       runCandidates: await database.runCandidate.count(),
-      newsItems: await database.newsItem.count(),
+      items: await database.item.count(),
       writtenPosts: await database.writtenPost.count(),
       runFixedItems: await database.runFixedItem.count(),
       deliveries: await database.delivery.count(),
@@ -230,7 +230,7 @@ describe('the data of an account', () => {
     await database.libraryEntry.deleteMany()
     await database.dataRequestTest.deleteMany()
     await database.run.deleteMany()
-    await database.newsItem.deleteMany()
+    await database.item.deleteMany()
     await database.writtenPost.deleteMany()
     await database.runFixedItem.deleteMany()
     await database.delivery.deleteMany()
@@ -267,7 +267,7 @@ describe('the data of an account', () => {
         timeWindow: { from: at.toISOString() }
       })
       expect(bot?.runs[0]?.candidates).toHaveLength(1)
-      expect(bot?.newsItems).toHaveLength(1)
+      expect(bot?.items).toHaveLength(1)
       expect(bot?.posts).toHaveLength(1)
       expect(bot?.deliveries[0]).toMatchObject({ chat: '@channel', messages: [{ id: 5 }], state: 'delivered' })
       expect(data.library.map(({ name }) => name)).toEqual(['entry 1 of a', 'entry 2 of a'])
@@ -364,7 +364,7 @@ describe('the data of an account', () => {
         requestSecrets: 2,
         runs: 2,
         runCandidates: 2,
-        newsItems: 2,
+        items: 2,
         writtenPosts: 2,
         runFixedItems: 2,
         deliveries: 2,

@@ -15,7 +15,7 @@ import { WritingStage } from '../../src/writing/application/writing-stage.js'
 import { Writings } from '../../src/writing/application/writings.js'
 import { GeminiModels } from '../../src/writing/infrastructure/gemini-models.js'
 import { PrismaFixedItemRecords } from '../../src/writing/infrastructure/prisma-fixed-item-records.js'
-import { PrismaNewsItemStore } from '../../src/writing/infrastructure/prisma-news-item-store.js'
+import { PrismaItemStore } from '../../src/writing/infrastructure/prisma-item-store.js'
 import { PrismaWrittenPostRepository } from '../../src/writing/infrastructure/prisma-written-post-repository.js'
 import { FakeCipher } from '../support/fake-cipher.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
@@ -49,8 +49,24 @@ const KEPT = [
   { text: 'Гарного вам дня' },
   {
     texts: [
-      { ref: 't1', problems: [], corrected: null, ukrainian: true },
-      { ref: 't2', problems: [], corrected: null, ukrainian: true }
+      { ref: 't1', problems: [], corrected: null, inLanguage: true },
+      { ref: 't2', problems: [], corrected: null, inLanguage: true }
+    ]
+  }
+]
+
+/** The two answers of the check of an English bot's post: the texts translated, then read again as clean. */
+const ENGLISH_CHECK = [
+  {
+    texts: [
+      { ref: 't1', problems: ['Ukrainian'], corrected: 'The bank kept its rate', inLanguage: false },
+      { ref: 't2', problems: ['Ukrainian'], corrected: 'Have a good day', inLanguage: false }
+    ]
+  },
+  {
+    texts: [
+      { ref: 't1', problems: [], corrected: null, inLanguage: true },
+      { ref: 't2', problems: [], corrected: null, inLanguage: true }
     ]
   }
 ]
@@ -117,7 +133,7 @@ describe('the writing stage against the stub of the model', () => {
       bots,
       new UserKeys(keys, new FakeCipher()),
       new GeminiModels({ apiUrl: gemini.url, model: 'gemini-test', fallbackModel: undefined }, log, clock),
-      new PrismaNewsItemStore(database, clock),
+      new PrismaItemStore(database, clock),
       posts,
       NO_FIXED_ITEM_SOURCES,
       records,
@@ -136,8 +152,10 @@ describe('the writing stage against the stub of the model', () => {
   it('writes the date of the post in English for a bot whose language is English (I-48)', async () => {
     nextBotId = ENGLISH_BOT_ID
     await bots.create(ANN, { name: 'English news', configuration: { ...ownerConfiguration, language: 'en' } })
-    // The language check of an English bot is skipped, so its reply is not asked
-    for (const answer of KEPT.slice(0, -1)) gemini.queueReply(GeminiRoute.GenerateContent, geminiAnswer(answer))
+    // The candidate's title and the footer's line are in Ukrainian, so the check translates them for an English bot (I-86)
+    for (const answer of [...KEPT.slice(0, -1), ...ENGLISH_CHECK]) {
+      gemini.queueReply(GeminiRoute.GenerateContent, geminiAnswer(answer))
+    }
     const runId = await searchedRun('https://example.com/english', ENGLISH_BOT_ID)
 
     await stage.handle(runId, 1)
@@ -145,6 +163,7 @@ describe('the writing stage against the stub of the model', () => {
     const [post] = await new Writings(posts).postsOf(runId)
     expect(JSON.stringify(post?.blocks)).toMatch(/12 DECEMBER|12 December/)
     expect(JSON.stringify(post?.blocks)).not.toMatch(/грудня|ГРУДНЯ/)
+    expect(JSON.stringify(post?.blocks)).toContain('The bank kept its rate')
   })
 
   it('ends a preview as previewed, keeps none of its news, and leaves its news to the next run', async () => {
@@ -162,7 +181,7 @@ describe('the writing stage against the stub of the model', () => {
     const [post] = await new Writings(posts).postsOf(preview)
     expect(JSON.stringify(post?.blocks)).toContain('15,5')
     expect(post?.generatedText).toBeUndefined()
-    expect(await database.newsItem.count({ where: { runId: preview } })).toBe(0)
+    expect(await database.item.count({ where: { runId: preview } })).toBe(0)
 
     const previewed = await database.run.findUniqueOrThrow({ where: { id: preview } })
     now = new Date(now.getTime() + 3 * 3_600_000)
@@ -171,7 +190,7 @@ describe('the writing stage against the stub of the model', () => {
     // The preview covered no window, so the next run looks at its news again, and takes it
     expect(run.windowFrom?.getTime()).toBeLessThan(previewed.windowTo?.getTime() ?? 0)
     await stage.handle(next, 1)
-    expect(await database.newsItem.count({ where: { runId: next } })).toBe(1)
+    expect(await database.item.count({ where: { runId: next } })).toBe(1)
   })
 
   it("keeps the run's story and the post of its destination, and a later run does not take the same link again", async () => {
@@ -183,7 +202,7 @@ describe('the writing stage against the stub of the model', () => {
     const [post] = await new Writings(posts).postsOf(first)
     expect(post).toMatchObject({ destinationId: 'main', botId: BOT_ID, generatedText: 'Гарного вам дня' })
     expect(JSON.stringify(post?.blocks)).toContain('15,5')
-    expect(await database.newsItem.count({ where: { runId: first } })).toBe(1)
+    expect(await database.item.count({ where: { runId: first } })).toBe(1)
     expect(gemini.requestsOf(GeminiRoute.GenerateContent)[0]?.headers['x-goog-api-key']).toBe(KEY)
     expect(await posts.lastGeneratedTexts(BOT_ID, 'main', 5)).toEqual(['Гарного вам дня'])
 
@@ -216,7 +235,7 @@ describe('the writing stage against the stub of the model', () => {
   })
 
   it("keeps a story of a topic's part and a post with its media, and reads them back", async () => {
-    const store = new PrismaNewsItemStore(database, clock)
+    const store = new PrismaItemStore(database, clock)
     const runId = await searchedRun('https://example.com/part')
     const item = {
       id: newId(),

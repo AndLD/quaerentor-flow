@@ -20,7 +20,7 @@ import type {
   DeliveryRow,
   MigrationRows,
   MovedMessage,
-  NewsItemRow,
+  ItemRow,
   RunRow,
   UserRow
 } from './migration-rows.js'
@@ -183,7 +183,7 @@ function secretsOf(
 }
 
 /**
- * What the move of 0.1.0 writes for its owner: the account, the bot with the first version of its configuration, and the bot's runs, news
+ * What the move of 0.1.0 writes for its owner: the account, the bot with the first version of its configuration, and the bot's runs, items
  * items, deliveries, outlets and feeds, each with an id made of the owner and the record of 0.1.0, so that a second run finds every row it wrote.
  */
 export function planMigration(
@@ -220,7 +220,7 @@ export function planMigration(
   )
 
   const startedAt = new Map(data.runs.map((run) => [run.id, run.startedAt]))
-  const newsItems = data.newsItems.map((item): NewsItemRow => ({
+  const items = data.newsItems.map((item): ItemRow => ({
     id: stableId(owner, 'news-item', item.id),
     botId,
     runId: runIds.get(item.runId) ?? stableId(owner, 'run', item.runId),
@@ -258,7 +258,7 @@ export function planMigration(
       botVersions: [version],
       ...secretsOf(data, owner, botId, [...destinations.values()], seal),
       runs,
-      newsItems,
+      items,
       deliveries,
       libraryEntries: library.libraryEntries,
       libraryUses: library.libraryUses

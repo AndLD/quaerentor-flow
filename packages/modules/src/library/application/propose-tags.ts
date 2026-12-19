@@ -21,7 +21,7 @@ export interface TagModels {
 
 /** What the model is asked for a new entry of the library. */
 export const TAGS_INSTRUCTION = [
-  'You tag one news source of a shared library: a feed, a website domain or a news outlet.',
+  'You tag one source of a shared library: a feed, a website domain or an outlet.',
   'The input is JSON with its kind, its address and its name.',
   'Give in topics at most five short topics it covers, in English and lower case; in country the country it is about or from, in English,',
   'or null; in language the language it writes in, in English, or null; in content its kind of content (news, analysis, blog, official,',

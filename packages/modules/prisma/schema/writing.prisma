@@ -1,7 +1,7 @@
 // The writing module (record 0002): the stories a bot's runs took, the posts written for each destination of a run, and what a run made of its fixed items.
 
 /// A story a run took, after the selection and the grouping by event: the links and events a later run of the bot does not take again.
-model NewsItem {
+model Item {
   id             String   @id @db.Uuid
   botId          String   @map("bot_id") @db.Uuid
   runId          String   @map("run_id") @db.Uuid
@@ -21,7 +21,7 @@ model NewsItem {
   @@index([botId, normalizedLink])
   @@index([botId, publishedAt])
   @@index([runId])
-  @@map("news_items")
+  @@map("items")
 }
 
 /// The post a run wrote for one destination, rendered by its template and checked for its language, which the publishing stage sends.

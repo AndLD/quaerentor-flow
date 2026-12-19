@@ -9,7 +9,7 @@ export interface TemplateLine {
   readonly upperCase?: boolean
 }
 
-/** The line of a news item: which of its placeholders, if any, links to the item, and the emoji it shows when the model writes none. */
+/** The line of an item: which of its placeholders, if any, links to the item, and the emoji it shows when the model writes none. */
 export interface ItemLine extends TemplateLine {
   readonly linked?: typeof TemplatePlaceholder.Title | typeof TemplatePlaceholder.Source
   readonly emoji?: string
@@ -42,7 +42,7 @@ export interface PostMedia {
 
 /**
  * The template the owner edits: the header and the line under it, the label of the summary the language model writes (no summary without it),
- * how a topic heading shows a topic and its note, the parts of a topic, the news items (in a collapsed quote per topic), the lines of the
+ * how a topic heading shows a topic and its note, the parts of a topic, the items (in a collapsed quote per topic), the lines of the
  * footer, and the media.
  */
 export interface PostTemplate {
@@ -57,7 +57,7 @@ export interface PostTemplate {
   readonly media?: PostMedia
 }
 
-/** What the header, the line under it and the footer may show: the day of the post and the span of its news. */
+/** What the header, the line under it and the footer may show: the day of the post and the span of its items. */
 const POST_MOMENTS = [
   TemplatePlaceholder.Date,
   TemplatePlaceholder.Weekday,

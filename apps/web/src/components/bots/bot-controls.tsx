@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { PendingLabel } from '@/components/account/pending-label'
 
 const NOTHING = z.object({})
 
@@ -57,7 +58,11 @@ export function BotControls({ botId, state }: { botId: string; state: BotState }
             void toggle.run({})
           }}
         >
-          {toggle.pending ? t('working') : paused ? t('resume') : t('pause')}
+          <PendingLabel
+            pending={toggle.pending}
+            label={paused ? t('resume') : t('pause')}
+            pendingLabel={t('working')}
+          />
         </Button>
         <Button
           disabled={run.pending || paused}
@@ -66,7 +71,7 @@ export function BotControls({ botId, state }: { botId: string; state: BotState }
             void run.run({})
           }}
         >
-          {run.pending ? t('working') : t('run')}
+          <PendingLabel pending={run.pending} label={t('run')} pendingLabel={t('working')} />
         </Button>
         <Button
           variant="outline"
@@ -76,7 +81,7 @@ export function BotControls({ botId, state }: { botId: string; state: BotState }
             void preview.run({})
           }}
         >
-          {preview.pending ? t('working') : t('preview')}
+          <PendingLabel pending={preview.pending} label={t('preview')} pendingLabel={t('working')} />
         </Button>
       </div>
       <p className="text-sm text-muted-foreground">{t('previewHint')}</p>

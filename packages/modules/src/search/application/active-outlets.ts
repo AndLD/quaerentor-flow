@@ -1,5 +1,5 @@
 import { isBlockedDomain, type Logger, outletDomainOf } from '@quaerentor/kernel'
-import type { RssFeed } from '../domain/news-source.js'
+import type { RssFeed } from '../domain/source-settings.js'
 
 /** An outlet of a bot's set in the library, with its feed when it has one that answers. */
 export interface ActiveOutlet {

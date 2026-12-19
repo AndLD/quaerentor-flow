@@ -3,7 +3,7 @@ import type { BotConfiguration } from '@quaerentor/contracts'
 import type { Logger } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../../../src/accounts/index.js'
 import { BotSources } from '../../../../src/search/application/bot-sources.js'
-import type { NewsSearcher } from '../../../../src/search/application/news-searcher.js'
+import type { ItemSearcher } from '../../../../src/search/application/item-searcher.js'
 import { SearchFailed } from '../../../../src/search/index.js'
 import { FakeCipher } from '../../../support/fake-cipher.js'
 import { MemoryKeys } from '../../../support/memory-keys.js'
@@ -15,7 +15,7 @@ const BOT = { userId: USER, botId: '00000000-0000-4000-8000-0000000000b1' }
 const log: Logger = { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined }
 const keysOf: string[] = []
 const searchers = {
-  searcherOf: (_settings: unknown, key: string | null): NewsSearcher => {
+  searcherOf: (_settings: unknown, key: string | null): ItemSearcher => {
     keysOf.push(String(key))
     return { search: () => Promise.resolve([]) }
   }

@@ -1,4 +1,4 @@
-import type { FoundNews } from '@quaerentor/kernel'
+import type { FoundItems } from '@quaerentor/kernel'
 import type { TimeWindow } from '@quaerentor/kernel'
 import type { RssItem } from '../rss/rss-feed.js'
 
@@ -18,7 +18,7 @@ function hostOf(address: string): string | undefined {
   }
 }
 
-function newsOf(item: RssItem, window: TimeWindow): FoundNews | undefined {
+function candidatesOf(item: RssItem, window: TimeWindow): FoundItems | undefined {
   const { title, link, pubDate, source } = item
   const outlet = source === undefined ? undefined : hostOf(source.url)
   const publishedAt = pubDate === undefined ? undefined : new Date(pubDate)
@@ -44,9 +44,9 @@ function newsOf(item: RssItem, window: TimeWindow): FoundNews | undefined {
  * outlet's name, Google's link, the outlet's domain from the item's `<source url>`, and no text, so the selection judges the title and the
  * outlet. An item without a title, a link to a web page, an outlet or a time it was published is dropped.
  */
-export function googleNewsOf(items: readonly RssItem[], window: TimeWindow): FoundNews[] {
+export function googleNewsOf(items: readonly RssItem[], window: TimeWindow): FoundItems[] {
   return items
-    .map((item) => newsOf(item, window))
+    .map((item) => candidatesOf(item, window))
     .filter((news) => news !== undefined)
     .sort((first, second) => second.publishedAt.getTime() - first.publishedAt.getTime())
 }

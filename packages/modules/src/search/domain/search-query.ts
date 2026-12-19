@@ -1,7 +1,7 @@
 import type { IncludedTopic } from './search-criteria.js'
 import { termsOf } from './topic-terms.js'
 
-/** The longest query the news search takes, in characters (Tavily's limit). */
+/** The longest query the search takes, in characters (Tavily's limit). */
 export const MAX_SEARCH_QUERY_LENGTH = 400
 
 /** One search of a run: a short query of the owner's and the placement whose search it is (issue I-9). */

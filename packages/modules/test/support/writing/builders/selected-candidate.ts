@@ -1,8 +1,8 @@
-import type { NewsCandidate } from '@quaerentor/kernel'
+import type { ItemCandidate } from '@quaerentor/kernel'
 import type { SelectedCandidate } from '../../../../src/writing/domain/selected-candidate.js'
 
 /** A candidate found by the search, named `name`, with `changes` laid over it. */
-export function aCandidate(name: string, changes: Partial<NewsCandidate> = {}): NewsCandidate {
+export function aCandidate(name: string, changes: Partial<ItemCandidate> = {}): ItemCandidate {
   return {
     title: `Новина ${name}`,
     link: `https://example.com/news/${name}`,
@@ -15,6 +15,6 @@ export function aCandidate(name: string, changes: Partial<NewsCandidate> = {}): 
 }
 
 /** A candidate the selection kept under the economy topic, with the importance `importance`. */
-export function aSelected(name: string, importance = 3, changes: Partial<NewsCandidate> = {}): SelectedCandidate {
+export function aSelected(name: string, importance = 3, changes: Partial<ItemCandidate> = {}): SelectedCandidate {
   return { candidate: aCandidate(name, changes), placement: { topicId: 'economy' }, importance }
 }

@@ -141,7 +141,7 @@ describe('the page of a run', () => {
     const topic = screen.getByRole('region', { name: 'Energy' })
     expect(topic).toHaveTextContent('Left out by: war 1, shown by fixed items 1')
     expect(topic).toHaveTextContent('Found by: tavily 3')
-    const [first, second] = within(screen.getByRole('region', { name: 'News that passed' })).getAllByRole('listitem')
+    const [first, second] = within(screen.getByRole('region', { name: 'Items that passed' })).getAllByRole('listitem')
     expect(first).toHaveTextContent('High')
     expect(first).toHaveTextContent('a.example · Energy · importance 5 · taken')
     expect(second).toHaveTextContent('a.example · same event')
@@ -171,7 +171,7 @@ describe('the page of a run', () => {
     renderIn('en', await RunPage({ params }))
 
     expect(screen.getByText('Nothing was recorded for this run.')).toBeVisible()
-    expect(screen.getByText('No news passed the selection.')).toBeVisible()
+    expect(screen.getByText('No item passed the selection.')).toBeVisible()
     expect(screen.getByText('This run wrote no post.')).toBeVisible()
     expect(screen.getByText('The bot was paused')).toBeVisible()
   })

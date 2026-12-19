@@ -1,7 +1,7 @@
 import type { Database } from './database.js'
 
 /** The newest migration this build needs: a test keeps it in step with the folder of migrations. */
-export const REQUIRED_MIGRATION = '20261217030000_user_authenticator'
+export const REQUIRED_MIGRATION = '20261219000000_items'
 
 export class SchemaOutOfDate extends Error {
   constructor() {

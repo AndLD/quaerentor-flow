@@ -1,4 +1,4 @@
-import { createTimeWindow, type Logger, type NewsCandidate, type TimeWindow } from '@quaerentor/kernel'
+import { createTimeWindow, type Logger, type ItemCandidate, type TimeWindow } from '@quaerentor/kernel'
 import { DataRequestFailed, DataRequestRefused, type DataRequestSpec, SearchFailed } from '../../../search/index.js'
 import {
   type ApiFixedItemSettings,
@@ -14,7 +14,8 @@ import {
 import { checkedValue, type FieldValue, filledText, withVariables } from '../../domain/fixed-item-values.js'
 import { LanguageModelFailed } from '../language-model-failed.js'
 import type { LanguageModel } from '../language-model.js'
-import { FIXED_ITEM_INSTRUCTION, fixedItemInput } from '../prompts.js'
+import type { LanguagePack } from '../../domain/language-pack.js'
+import { fixedItemInput, fixedItemInstruction } from '../prompts.js'
 import { dataRequestOf, placeOf, rawValueOf } from './api-item.js'
 import { fixedItemAnswerSchema } from './fixed-item-answer.js'
 import type { FixedItemOutcome, FixedItemRecords } from './fixed-item-records.js'
@@ -37,7 +38,7 @@ export interface FixedItemSearch {
     window: TimeWindow,
     terms: readonly string[],
     sourceIds: readonly string[]
-  ): Promise<NewsCandidate[]>
+  ): Promise<ItemCandidate[]>
 }
 
 /** What a run fills its fixed items for: the run and its bot, the moment of its post in the bot's time zone, and its search, made when first needed. */
@@ -46,6 +47,8 @@ export interface FixedItemsOfBot {
   readonly botId: string
   readonly at: Date
   readonly timeZone: string
+  /** The language of the bot, in which a filled item's texts are written. */
+  readonly language: LanguagePack
   readonly search: () => Promise<FixedItemSearch>
 }
 
@@ -166,7 +169,7 @@ export class FillFixedItems {
     if (found.length === 0) throw new FieldFailed('the search found nothing')
     const results = new Map(found.map((result, index) => [`r${String(index + 1)}`, result]))
     const answer = await this.model.generateStructured({
-      instruction: FIXED_ITEM_INSTRUCTION,
+      instruction: fixedItemInstruction(bot.language),
       input: fixedItemInput(item.description, item.fields, results, RESULT_TEXT_LENGTH),
       answer: fixedItemAnswerSchema(
         [...results.keys()],

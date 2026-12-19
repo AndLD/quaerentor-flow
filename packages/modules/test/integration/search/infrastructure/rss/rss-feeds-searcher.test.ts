@@ -1,5 +1,5 @@
 import { SearchFailed } from '../../../../../src/search/application/search-failed.js'
-import type { RssFeed } from '../../../../../src/search/domain/news-source.js'
+import type { RssFeed } from '../../../../../src/search/domain/source-settings.js'
 import { createTimeWindow } from '@quaerentor/kernel'
 import { RssFeedsSearcher } from '../../../../../src/search/infrastructure/rss/rss-feeds-searcher.js'
 import { createOutletFeedStub, fixtureReply, OutletFeedRoute } from '../../../../support/search/stubs/replay-stub.js'

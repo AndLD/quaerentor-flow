@@ -1,19 +1,19 @@
-import type { NewsCandidate } from '@quaerentor/kernel'
+import type { ItemCandidate } from '@quaerentor/kernel'
 import { CANDIDATE_FATE, type JudgedCandidate } from '../../runs/index.js'
 import type { SelectedCandidate } from '../domain/selected-candidate.js'
-import type { Selection } from './selection/select-news.js'
+import type { Selection } from './selection/select-items.js'
 
 /**
  * The fate of every candidate of one run (0.1.0's issue I-11), told step by step: each step judges the candidates it was given, so a run that
  * ends early keeps the fate each candidate had reached. The steps pass the candidates on as the same objects, which is how one is known.
  */
 export class CandidateFates {
-  private readonly judged = new Map<NewsCandidate, Omit<JudgedCandidate, 'position'>>()
+  private readonly judged = new Map<ItemCandidate, Omit<JudgedCandidate, 'position'>>()
 
-  constructor(private readonly candidates: readonly NewsCandidate[]) {}
+  constructor(private readonly candidates: readonly ItemCandidate[]) {}
 
   /** Every candidate but those of `unknown` has a link that another candidate, or a story taken before, has. */
-  linksMatched(unknown: readonly NewsCandidate[]): void {
+  linksMatched(unknown: readonly ItemCandidate[]): void {
     const left = new Set(unknown)
     for (const candidate of this.candidates) {
       if (!left.has(candidate)) this.judged.set(candidate, { fate: CANDIDATE_FATE.SameLink })

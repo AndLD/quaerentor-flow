@@ -16,6 +16,7 @@ import { createApiClient } from '@/lib/api/client'
 import { valuesOf } from '@/lib/forms/field-values'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { LINK_NOTICE, type LinkNotice } from '@/lib/session/notice'
+import { PendingLabel } from '@/components/account/pending-label'
 
 /** The way to Google and back to this page, to link it or to confirm that the person is its owner. */
 function GoogleLink({ purpose, label }: { purpose: 'link' | 'confirm'; label: string }): JSX.Element {
@@ -107,7 +108,7 @@ function UnlinkGoogle({ only, onUnlinked }: { only: boolean; onUnlinked: () => v
           void form.run({})
         }}
       >
-        {form.pending ? t('working') : t('methods.unlinkGoogle')}
+        <PendingLabel pending={form.pending} label={t('methods.unlinkGoogle')} pendingLabel={t('working')} />
       </Button>
       <p className="text-sm text-muted-foreground">{t(only ? 'methods.onlyGoogle' : 'methods.unlinkHint')}</p>
       <FormFailure failure={form.failure} />

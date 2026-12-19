@@ -8,8 +8,8 @@ export interface LinkedItem<Item> {
 
 /**
  * The first item of each normalized link, in order, each with its normalized link: two links that differ only in the scheme, `www.`, the
- * fragment, tracking parameters or a trailing slash are one story. An item whose link is not a link to a web page is left out, since no news
- * item can be taken with it.
+ * fragment, tracking parameters or a trailing slash are one story. An item whose link is not a link to a web page is left out, since no item can be
+ * taken with it.
  */
 export function uniqueByLink<Item extends { readonly link: string }>(items: readonly Item[]): LinkedItem<Item>[] {
   const seen = new Set<string>()

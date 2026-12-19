@@ -1,4 +1,4 @@
-import { API_KEY_PROVIDER, BOT_LANGUAGE, type BotConfiguration } from '@quaerentor/contracts'
+import { API_KEY_PROVIDER, type BotConfiguration } from '@quaerentor/contracts'
 import {
   type Clock,
   type Logger,
@@ -13,9 +13,10 @@ import type { UserKeys } from '../../accounts/index.js'
 import type { Bots } from '../../bots/index.js'
 import { type Runs, type StoredRun, writingLaterWait } from '../../runs/index.js'
 import { composeDigest, type Digest, withItems, withoutItems } from '../domain/digest.js'
-import { ukrainianRules } from '../domain/language-pack.js'
+import { LANGUAGE_PACKS, type LanguagePack } from '../domain/language-pack.js'
+import { languageRulesOf } from '../domain/language-rules.js'
 import { LanguageVerdict } from '../domain/language-verdict.js'
-import { takeNewsItem } from '../domain/news-item.js'
+import { takeItem } from '../domain/item.js'
 import type { PostTemplate } from '../domain/post-template.js'
 import type { SelectedCandidate } from '../domain/selected-candidate.js'
 import { NO_WRITING, type PostWriting } from '../domain/post-writing.js'
@@ -38,8 +39,8 @@ import { LanguageModelFailed } from './language-model-failed.js'
 import type { LanguageModel } from './language-model.js'
 import { LanguageModelUnavailable } from './language-model-unavailable.js'
 import type { LanguageModels } from './language-models.js'
-import type { NewsItemStore } from './news-item-store.js'
-import { SelectNews } from './selection/select-news.js'
+import type { ItemStore } from './item-store.js'
+import { SelectItems } from './selection/select-items.js'
 import { WriteGeneratedText } from './writing/write-generated-text.js'
 import { WritePost } from './writing/write-post.js'
 import { WritingFailed } from './writing-failed.js'
@@ -70,7 +71,7 @@ const EARLIER_TEXTS = 30
  * destination the post written by its template, checked for its language and rendered, kept for the publishing stage. No story ends the run
  * `rejected`. A model that is unavailable is a passing failure, which the queue's backoff tries again (0.1.0's later tries); a model that
  * gives no usable answer, or a missing key, fails the run at this stage. A preview ends here as `previewed`: its posts are kept to be shown,
- * and it keeps no story, so that the next run may still publish its news.
+ * and it keeps no story, so that the next run may still publish its items.
  */
 export class WritingStage {
   constructor(
@@ -78,7 +79,7 @@ export class WritingStage {
     private readonly bots: Bots,
     private readonly keys: UserKeys,
     private readonly models: LanguageModels,
-    private readonly items: NewsItemStore,
+    private readonly items: ItemStore,
     private readonly posts: WrittenPostRepository,
     private readonly fixedSources: FixedItemSources,
     private readonly fixedRecords: FixedItemRecords,
@@ -167,6 +168,7 @@ export class WritingStage {
       botId,
       at: this.clock.now(),
       timeZone: configuration.timeZone,
+      language: LANGUAGE_PACKS[configuration.language],
       search: () => this.fixedSources.searchOf({ userId, botId }, configuration.sources, searches)
     })
     const stored = this.items.forRun(botId, runId)
@@ -187,7 +189,7 @@ export class WritingStage {
     try {
       const unknown = await new DropKnownLinks(stored).drop(candidates)
       fates.linksMatched(unknown)
-      const selection = await new SelectNews(model, this.log).select(unknown, criteria)
+      const selection = await new SelectItems(model, this.log).select(unknown, criteria)
       fates.selected(selection)
       stories = await new DeduplicateEvents(model, stored, this.log).deduplicate(selection.kept, window)
       fates.deduplicated(selection.kept, stories)
@@ -195,7 +197,7 @@ export class WritingStage {
       await this.record(runId, fates)
     }
     const taken = stories.map((story) =>
-      takeNewsItem({
+      takeItem({
         id: this.newId(),
         runId,
         ...story.candidate,
@@ -229,7 +231,7 @@ export class WritingStage {
     }: { template: PostTemplate; window: TimeWindow; configuration: BotConfiguration; preview: boolean }
   ): Promise<void> {
     const now = this.clock.now()
-    const writing = await this.writePost(model, digest, template)
+    const writing = await this.writePost(model, digest, template, LANGUAGE_PACKS[configuration.language])
     const earlier = {
       lastGeneratedTexts: (count: number) =>
         this.posts.lastGeneratedTexts(at.botId, at.destinationId, Math.min(count, EARLIER_TEXTS))
@@ -273,9 +275,14 @@ export class WritingStage {
   }
 
   /** What the model writes of a post; a model that gives no usable answer leaves the post without it (0.1.0's rule). */
-  private async writePost(model: LanguageModel, digest: Digest, template: PostTemplate): Promise<PostWriting> {
+  private async writePost(
+    model: LanguageModel,
+    digest: Digest,
+    template: PostTemplate,
+    language: LanguagePack
+  ): Promise<PostWriting> {
     try {
-      return await new WritePost(model, this.log).write(digest, template)
+      return await new WritePost(model, this.log, language).write(digest, template)
     } catch (error) {
       if (!(error instanceof LanguageModelFailed) || error instanceof LanguageModelUnavailable) throw error
       this.log.warn({ reason: error.message }, 'the post is written without what the model writes')
@@ -283,7 +290,7 @@ export class WritingStage {
     }
   }
 
-  /** The language check of a bot that writes in Ukrainian; a bot in English has its post as written (the language packs are in the backlog). */
+  /** The language check of the bot's post, by the rules of its language. */
   private check(
     model: LanguageModel,
     runId: string,
@@ -292,28 +299,7 @@ export class WritingStage {
     configuration: BotConfiguration,
     written: { readonly summary?: string | undefined; readonly generatedText?: string | undefined }
   ): Promise<LanguageCheck> {
-    if (configuration.language !== BOT_LANGUAGE.Ukrainian) {
-      return Promise.resolve({
-        verdict: LanguageVerdict.Passed,
-        items: digest.listed,
-        leftOut: [],
-        ...defined(written)
-      })
-    }
-    return new CheckPostLanguage(model, ukrainianRules(configuration.languageNotes), this.log).check(
-      runId,
-      digest.listed,
-      template,
-      written
-    )
+    const rules = languageRulesOf(configuration.language, configuration.languageNotes)
+    return new CheckPostLanguage(model, rules, this.log).check(runId, digest.listed, template, written)
   }
 }
-
-/** The texts that are set. */
-const defined = (written: {
-  readonly summary?: string | undefined
-  readonly generatedText?: string | undefined
-}): { summary?: string; generatedText?: string } => ({
-  ...(written.summary !== undefined && { summary: written.summary }),
-  ...(written.generatedText !== undefined && { generatedText: written.generatedText })
-})

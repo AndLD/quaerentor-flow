@@ -6,15 +6,15 @@ import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
 import { Bots } from '../../../src/bots/index.js'
 import { Runs } from '../../../src/runs/index.js'
 import { createLogger } from '../../../src/logging/index.js'
-import type { NewsSearcher } from '../../../src/search/application/news-searcher.js'
+import type { ItemSearcher } from '../../../src/search/application/item-searcher.js'
 import { SearchFailed } from '../../../src/search/application/search-failed.js'
 import { SearchStage } from '../../../src/search/application/search-stage.js'
-import type { SourceSettings } from '../../../src/search/domain/news-source.js'
-import type { FoundNews } from '@quaerentor/kernel'
+import type { SourceSettings } from '../../../src/search/domain/source-settings.js'
+import type { FoundItems } from '@quaerentor/kernel'
 import { GoogleNewsSearcher } from '../../../src/search/infrastructure/google-news/google-news-searcher.js'
 import { HttpSearchers } from '../../../src/search/infrastructure/http-searchers.js'
 import { RssFeedsSearcher } from '../../../src/search/infrastructure/rss/rss-feeds-searcher.js'
-import { TavilyNewsSearcher } from '../../../src/search/infrastructure/tavily/tavily-news-searcher.js'
+import { TavilySearcher } from '../../../src/search/infrastructure/tavily/tavily-searcher.js'
 import { SearchStageConsumer } from '../../../src/search/interfaces/search-stage.consumer.js'
 import { FakeCipher } from '../../support/fake-cipher.js'
 import { MemoryBots } from '../../support/memory-bots.js'
@@ -48,7 +48,7 @@ const everySource = {
 }
 const QUERY = 'економіка України курс гривні НБУ'
 
-const found = (title: string, link: string, publishedAt = new Date('2026-12-12T08:00:00Z')): FoundNews => ({
+const found = (title: string, link: string, publishedAt = new Date('2026-12-12T08:00:00Z')): FoundItems => ({
   title,
   link,
   source: new URL(link).hostname,
@@ -59,9 +59,9 @@ const found = (title: string, link: string, publishedAt = new Date('2026-12-12T0
 /** The searches of the tests: each source of a kind answers as its function says. */
 class FakeSearchers {
   readonly keys: (string | null)[] = []
-  constructor(private readonly answer: (settings: SourceSettings, query: string) => Promise<FoundNews[]>) {}
+  constructor(private readonly answer: (settings: SourceSettings, query: string) => Promise<FoundItems[]>) {}
 
-  searcherOf(settings: SourceSettings, tavilyKey: string | null): NewsSearcher {
+  searcherOf(settings: SourceSettings, tavilyKey: string | null): ItemSearcher {
     this.keys.push(tavilyKey)
     return { search: (query) => this.answer(settings, query) }
   }
@@ -72,7 +72,7 @@ const newId = (): string => `00000000-0000-4000-8000-${String(++ids).padStart(12
 
 /** A bot of Ann's with the owner's configuration, a run of it started, and the stage over memory. */
 async function setUp(
-  answer: (settings: SourceSettings, query: string) => Promise<FoundNews[]>,
+  answer: (settings: SourceSettings, query: string) => Promise<FoundItems[]>,
   withKey = true
 ): Promise<{ stage: SearchStage; runs: MemoryRuns; runId: string; queue: RecordingQueue; searchers: FakeSearchers }> {
   const queue = new RecordingQueue()
@@ -193,14 +193,14 @@ describe('the searches of the sources of a bot', () => {
     const searchers = new HttpSearchers('https://api.tavily.com', stubFeedReader, log)
     const [tavily, google, rss] = ownerConfiguration.sources.sources as SourceSettings[]
 
-    expect(searchers.searcherOf(tavily as SourceSettings, KEY, noActiveOutlets)).toBeInstanceOf(TavilyNewsSearcher)
+    expect(searchers.searcherOf(tavily as SourceSettings, KEY, noActiveOutlets)).toBeInstanceOf(TavilySearcher)
     expect(
       searchers.searcherOf(
         { ...(tavily as SourceSettings), language: undefined } as SourceSettings,
         null,
         noActiveOutlets
       )
-    ).toBeInstanceOf(TavilyNewsSearcher)
+    ).toBeInstanceOf(TavilySearcher)
     expect(searchers.searcherOf(google as SourceSettings, null, noActiveOutlets)).toBeInstanceOf(GoogleNewsSearcher)
     expect(searchers.searcherOf(rss as SourceSettings, null, noActiveOutlets)).toBeInstanceOf(RssFeedsSearcher)
     expect(STAGE.Search).toBe('search')

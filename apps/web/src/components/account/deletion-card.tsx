@@ -12,6 +12,7 @@ import { useApiForm } from '@/lib/forms/use-api-form'
 import { AREA_PATH } from '@/lib/session/areas'
 import { AccountCard } from './account-card'
 import { FormFailure } from './form-failure'
+import { PendingLabel } from '@/components/account/pending-label'
 
 const DATE = { dateStyle: 'long' } as const
 
@@ -56,7 +57,7 @@ export function DeletionCard({
               void form.run({})
             }}
           >
-            {form.pending ? t('keeping') : t('keep')}
+            <PendingLabel pending={form.pending} label={t('keep')} pendingLabel={t('keeping')} />
           </Button>
         </div>
         <p className="text-sm text-muted-foreground">{t('paused')}</p>

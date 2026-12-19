@@ -29,7 +29,7 @@ const press = (name: string): void => {
 describe('the first template of a new channel', () => {
   it.each([
     ['uk', '📰 Головне за {date}'],
-    ['en', '📰 The news of {date}']
+    ['en', '📰 Highlights of {date}']
   ] as const)('is one the contract takes, in the language of the bot (%s)', (language, header) => {
     const destination = newDestinationOf('@news_of_today', language)
 
@@ -97,6 +97,10 @@ describe("a bot's channels", () => {
     renderIn('en', channels())
 
     expect(screen.getByText('No token yet: the bot cannot post here.')).toBeInTheDocument()
+    type('New token for @news_channel', 'not a token')
+    press('Save the token of @news_channel')
+    expect(screen.getByLabelText('New token for @news_channel')).toHaveAttribute('aria-invalid', 'true')
+    expect(asked).toEqual([])
     type('New token for @news_channel', TOKEN)
     press('Save the token of @news_channel')
 

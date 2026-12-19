@@ -98,7 +98,7 @@ cabinet ([a user's bot](./bots.md#the-runs)).
 - **The runs:** when each ran, its time window, how many items it found and listed, its post, its errors, and the sources that failed in it.
 - **The breakdown** of a run: for each topic of the search, its counts in the order a run drops the items (found, repeated links, out of scope,
   excluded with how many each excluding group dropped, without a judgement, kept by the selection, repeated events, taken) and how many
-  each source found, from the [records of the run](./news-search.md#the-search-run), with an explanation of each count.
+  each source found, from the [records of the run](./search.md#the-search-run), with an explanation of each count.
 - **The posts:** each with its time, number of items and state, so that a post not delivered can be sent again.
 - **Take a post down:** the post is deleted from every destination it was published to, and stays in the store marked as deleted, as after
   the [retention period](./publishing.md#deletion-after-the-retention-period).
@@ -110,7 +110,7 @@ cabinet ([a user's bot](./bots.md#the-runs)).
 - **Clear a run** ([below](#clearing-a-run)).
 - **Pause and resume** a bot, change its schedule, and **run it now**, as its user can.
 - **The sources and the outlets** of the library: switch one off or on, add or remove a feed, search the feeds of the outlets that need one
-  ([news search](./news-search.md#the-search-run)).
+  ([search](./search.md#the-search-run)).
 
 ## Clearing a run
 
@@ -133,7 +133,7 @@ another state since, it shows the run again.
 removed its feed) stays, and so does one that the other runs alone would have added. An outlet that stays loses the id.
 
 **The newest run and an older one.** After the newest run of a bot is cleared, the bot is as if it had never happened: its next run searches
-the same window again, within the [look-back limit](./news-search.md#the-search-run), and may take the same items. Of an older run only its own
+the same window again, within the [look-back limit](./search.md#the-search-run), and may take the same items. Of an older run only its own
 data goes, and what later runs did because of it stays: they may have left out items as a repeat of this run's, which do not come back; a later
 run may take the same event again; and the next window starts from the newest successful run.
 
@@ -148,3 +148,7 @@ them starts while it does. A scheduled run or a pass of the retention whose time
 The **alarm chat** is the admins' private chat in Telegram, in which the service posts its alarms: the admin events that cannot wait
 ([notifications](./notifications.md#for-the-admins)). Messages that fail on the network, on an error of Telegram's server or on a limit of
 requests are tried again with a growing wait; one that still cannot be sent is logged and fails nothing. Users have no such chat.
+
+Each message starts with a circle in the colour of its severity, then an emoji of its subject. **Red:** something does not work or is about to
+stop; **yellow:** something needs the admins' care while the service works; **green:** all is well again, or a thing succeeded; **blue:** news that
+asks for nothing at once.
