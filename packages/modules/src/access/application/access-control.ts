@@ -117,17 +117,31 @@ export class AccessControl {
     return found.length === 1 ? (found[0] ?? null) : null
   }
 
-  async grant(actorId: string, userId: string, roleId: string): Promise<Result<Admin, AccessRefusal>> {
-    if ((await this.roles.admin(userId)) === null) return failed(ACCESS_REFUSAL.NotFound)
+  async grant(
+    actorId: string,
+    userId: string,
+    roleId: string,
+    changed: () => void = () => undefined
+  ): Promise<Result<Admin, AccessRefusal>> {
+    const before = await this.roles.admin(userId)
+    if (before === null) return failed(ACCESS_REFUSAL.NotFound)
     const granted = await this.roles.grant(userId, roleId, actorId, this.clock.now(), await this.permissionsOf(actorId))
     if (granted !== true) return failed(refusalOf(granted))
+    if (!before.roles.some((role) => role.id === roleId)) changed()
     return this.adminNow(userId)
   }
 
-  async revoke(actorId: string, userId: string, roleId: string): Promise<Result<Admin, AccessRefusal>> {
-    if ((await this.roles.admin(userId)) === null) return failed(ACCESS_REFUSAL.NotFound)
+  async revoke(
+    actorId: string,
+    userId: string,
+    roleId: string,
+    changed: () => void = () => undefined
+  ): Promise<Result<Admin, AccessRefusal>> {
+    const before = await this.roles.admin(userId)
+    if (before === null) return failed(ACCESS_REFUSAL.NotFound)
     const revoked = await this.roles.revoke(userId, roleId, await this.permissionsOf(actorId))
     if (revoked !== true) return failed(refusalOf(revoked))
+    if (before.roles.some((role) => role.id === roleId)) changed()
     return this.adminNow(userId)
   }
 

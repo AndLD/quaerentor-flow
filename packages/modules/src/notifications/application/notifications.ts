@@ -1,11 +1,14 @@
 import type { Permission } from '@quaerentor/contracts'
 import type { Clock, Logger, Notice, Notifier } from '@quaerentor/kernel'
-import { permissionFor } from '../domain/audience.js'
+import { permissionFor } from './audience.js'
 import type { NotificationCursor, NotificationRepository, StoredNotification } from './notification-repository.js'
 
 export const NOTIFICATIONS = Symbol('Notifications')
 
 export const NOTIFICATION_PAGE_SIZE = 20
+
+/** How long the work that raised an event waits for its notification: a slow store must not hold a sign-in or a password change. */
+export const NOTIFICATION_WAIT_MS = 2000
 
 /** Who the admins of a permission are. */
 export type AdminsOf = (permission: Permission) => Promise<readonly string[]>
@@ -23,7 +26,8 @@ export class Notifications implements Notifier {
     private readonly adminsOf: AdminsOf,
     private readonly clock: Clock,
     private readonly newId: () => string,
-    private readonly log: Logger
+    private readonly log: Logger,
+    private readonly waitMs = NOTIFICATION_WAIT_MS
   ) {}
 
   tell(userId: string, notice: Notice): Promise<void> {
@@ -56,8 +60,19 @@ export class Notifications implements Notifier {
     return this.repository.unread(userId)
   }
 
+  // The notification is waited for up to `waitMs`, and goes on being kept after it
+  private keep(recipients: () => Promise<readonly string[]>, notice: Notice): Promise<void> {
+    return new Promise((resolve) => {
+      const timer = setTimeout(resolve, this.waitMs)
+      void this.store(recipients, notice).then(() => {
+        clearTimeout(timer)
+        resolve()
+      })
+    })
+  }
+
   // A notification that cannot be kept is logged: the work that raised the event is done already, and must not fail for it
-  private async keep(recipients: () => Promise<readonly string[]>, { kind, params, key }: Notice): Promise<void> {
+  private async store(recipients: () => Promise<readonly string[]>, { kind, params, key }: Notice): Promise<void> {
     try {
       const at = this.clock.now()
       await this.repository.add(

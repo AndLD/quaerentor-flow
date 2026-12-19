@@ -23,13 +23,21 @@ class Routes {
   @Tells(NOTIFICATION_KIND.RolesChanged, TELL_TO.Admins)
   admins(): void {}
 
+  @Tells(NOTIFICATION_KIND.AccountUnblocked, TELL_TO.Subject, true)
+  change(): void {}
+
   none(): void {}
 }
 
-const context = (handler: keyof Routes, params: Record<string, string> = {}, user?: User): ExecutionContext =>
+const context = (
+  handler: keyof Routes,
+  params: Record<string, string> = {},
+  user?: User,
+  request: { changed?: boolean } = {}
+): ExecutionContext =>
   ({
     getHandler: () => Object.getOwnPropertyDescriptor(Routes.prototype, handler)?.value as object,
-    switchToHttp: () => ({ getRequest: () => ({ user, params }) })
+    switchToHttp: () => ({ getRequest: () => Object.assign(request, { user, params }) })
   }) as unknown as ExecutionContext
 
 const answering: CallHandler = { handle: () => of('answer') }
@@ -58,6 +66,19 @@ describe('the notifications of the routes', () => {
       { kind: 'admin.roles_changed', params: { userId: 'bob' } },
       { kind: 'admin.roles_changed' }
     ])
+  })
+
+  it('tells nothing of a route that may change nothing until its handler noted a change', async () => {
+    const notifier = new RecordingNotifier()
+    const telling = new TellingInterceptor(notifier)
+    const request = {}
+
+    await firstValueFrom(telling.intercept(context('change', { userId: 'bob' }, ann, request), answering))
+    expect(notifier.told).toEqual([])
+
+    const noted = { changed: true }
+    await firstValueFrom(telling.intercept(context('change', { userId: 'bob' }, ann, noted), answering))
+    expect(notifier.told).toEqual([{ userId: 'bob', kind: 'account.unblocked' }])
   })
 
   it('tells nothing of a route that failed', async () => {

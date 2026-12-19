@@ -2,9 +2,9 @@ import { type CallHandler, type ExecutionContext, Inject, Injectable, type NestI
 import type { Notifier } from '@quaerentor/kernel'
 import { mergeMap, type Observable } from 'rxjs'
 import type { User } from '../../accounts/index.js'
-import { NOTIFIER, TELL_TO, tellingOf } from '../../nest/index.js'
+import { type NotedRequest, NOTIFIER, TELL_TO, tellingOf } from '../../nest/index.js'
 
-interface ToldRequest {
+interface ToldRequest extends NotedRequest {
   readonly user?: User
   readonly params: Record<string, string>
 }
@@ -22,8 +22,9 @@ export class TellingInterceptor implements NestInterceptor {
     if (telling === undefined) return next.handle()
     return next.handle().pipe(
       mergeMap(async (answer: unknown) => {
-        const { user, params } = context.switchToHttp().getRequest<ToldRequest>()
-        const { kind, to } = telling
+        const { user, params, changed } = context.switchToHttp().getRequest<ToldRequest>()
+        const { kind, to, onChange } = telling
+        if (onChange && changed !== true) return answer
         const subject = to === TELL_TO.Self ? user?.id : params['userId']
         if (to === TELL_TO.Admins) {
           await this.notifier.tellAdmins({ kind, ...(subject !== undefined && { params: { userId: subject } }) })

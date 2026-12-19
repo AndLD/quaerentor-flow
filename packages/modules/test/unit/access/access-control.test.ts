@@ -186,6 +186,24 @@ describe('the access control', () => {
     expect(control.catalog()).toEqual(PERMISSIONS)
   })
 
+  it('notes a grant and a revoke only when they change what a user holds', async () => {
+    const { access: control } = setUp()
+    await control.firstSuperAdmin('owner@example.com')
+    const made = await control.createRole('owner', { name: 'viewer', permissions: [PERMISSION.PostsView] })
+    const role = made.ok ? made.value.id : ''
+    let changes = 0
+    const changed = (): void => {
+      changes += 1
+    }
+
+    await control.revoke('owner', 'ann', role, changed)
+    await control.grant('owner', 'ann', role, changed)
+    await control.grant('owner', 'ann', role, changed)
+    await control.revoke('owner', 'ann', role, changed)
+
+    expect(changes).toBe(2)
+  })
+
   it('names the holders of a permission', async () => {
     const { access: control } = setUp()
     await control.firstSuperAdmin('owner@example.com')

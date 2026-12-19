@@ -17,4 +17,13 @@ export {
   type Answer
 } from './tokens.js'
 export { ZodValidationPipe } from './zod-validation.pipe.js'
-export { TELL_TO, Tells, tellingOf, type Telling, type TellTo } from './tells.js'
+export {
+  ChangeNote,
+  TELL_TO,
+  Tells,
+  tellingOf,
+  type ChangeNoter,
+  type NotedRequest,
+  type Telling,
+  type TellTo
+} from './tells.js'

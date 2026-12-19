@@ -4,7 +4,7 @@ import { PERMISSION, type Permission } from '@quaerentor/contracts'
 import { type Logger, NOTIFICATION_KIND } from '@quaerentor/kernel'
 import type { User } from '../../src/accounts/index.js'
 import { NOTIFICATION_PAGE_SIZE, Notifications } from '../../src/notifications/application/notifications.js'
-import { permissionFor } from '../../src/notifications/domain/audience.js'
+import { permissionFor } from '../../src/notifications/application/audience.js'
 import { NotificationsController } from '../../src/notifications/interfaces/notifications.controller.js'
 import { createNotifications } from '../../src/notifications/notifications.module.js'
 import { MemoryNotifications } from '../support/notifications/memory-notifications.js'
@@ -114,6 +114,22 @@ describe('the notifications', () => {
     await expect(notifications.tellAdmins({ kind: NOTIFICATION_KIND.UserJoined })).resolves.toBeUndefined()
 
     expect(logged).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not hold the work that raised an event for a store that does not answer', async () => {
+    const repository = new MemoryNotifications()
+    repository.add = () => new Promise(() => undefined)
+    const log: Logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() }
+    const slow = new Notifications(
+      repository,
+      () => Promise.resolve([]),
+      { now: () => new Date() },
+      () => 'id',
+      log,
+      5
+    )
+
+    await expect(slow.tell(ann.id, { kind: NOTIFICATION_KIND.PasswordChanged })).resolves.toBeUndefined()
   })
 
   it('is made over the store, which it asks for the admins of a permission', async () => {

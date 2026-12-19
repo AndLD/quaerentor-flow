@@ -101,13 +101,17 @@ export class UserAdmin {
    * Blocks an active user who holds no role: their sessions end here and at the identity provider, their requests and their sign-in are
    * refused from then on, and their active bots are paused. A user blocked already stays so.
    */
-  async block(userId: string): Promise<Result<AdminUserDetail, UserAdminRefusal>> {
+  async block(
+    userId: string,
+    changed: () => void = () => undefined
+  ): Promise<Result<AdminUserDetail, UserAdminRefusal>> {
     const found = await this.store.find(userId)
     if (found === null) return failed(USER_ADMIN_REFUSAL.NotFound)
     if (found.user.access !== USER_ACCESS_STATE.Blocked) {
       if (found.user.admin) return failed(USER_ADMIN_REFUSAL.IsAdmin)
       if (found.user.access !== USER_ACCESS_STATE.Active) return failed(USER_ADMIN_REFUSAL.NotActive)
       if (!(await this.store.block(userId, this.clock.now()))) return failed(USER_ADMIN_REFUSAL.NotActive)
+      changed()
     }
     // Also for a user blocked already: an end that failed after the block is made good by a second block, and it ends nothing twice
     await this.sessions.endAll(userId)
@@ -119,9 +123,12 @@ export class UserAdmin {
   }
 
   /** Lets a blocked user in again; their bots stay paused (a pause with the reason `blocked`) for them to resume. */
-  async unblock(userId: string): Promise<Result<AdminUserDetail, UserAdminRefusal>> {
+  async unblock(
+    userId: string,
+    changed: () => void = () => undefined
+  ): Promise<Result<AdminUserDetail, UserAdminRefusal>> {
     if ((await this.store.find(userId)) === null) return failed(USER_ADMIN_REFUSAL.NotFound)
-    await this.store.unblock(userId)
+    if (await this.store.unblock(userId)) changed()
     return this.detailOf(userId)
   }
 

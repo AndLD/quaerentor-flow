@@ -27,7 +27,7 @@ import {
 } from '@quaerentor/contracts'
 import type { Result } from '@quaerentor/kernel'
 import { Requires, Audited, type AuditedCall, type AuditedTarget } from '../../access/index.js'
-import { TELL_TO, Tells, type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { ChangeNote, type ChangeNoter, TELL_TO, Tells, type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { USER_ADMIN, USER_ADMIN_REFUSAL, type UserAdmin, type UserAdminRefusal } from '../application/user-admin.js'
 import { z } from 'zod'
 
@@ -90,19 +90,19 @@ export class AdminUsersController {
   }
 
   @Put(':userId/block')
-  @Tells(NOTIFICATION_KIND.AccountBlocked, TELL_TO.Subject)
+  @Tells(NOTIFICATION_KIND.AccountBlocked, TELL_TO.Subject, true)
   @Requires(PERMISSION.UsersManage)
   @Audited(AUDIT_ACTION.UserBlock, userAudited)
-  block(@Param('userId') userId: string): Answer<AdminUserDetail> {
-    return this.users.block(idOf(userId)).then(detailOf)
+  block(@Param('userId') userId: string, @ChangeNote() changed?: ChangeNoter): Answer<AdminUserDetail> {
+    return this.users.block(idOf(userId), changed).then(detailOf)
   }
 
   @Delete(':userId/block')
-  @Tells(NOTIFICATION_KIND.AccountUnblocked, TELL_TO.Subject)
+  @Tells(NOTIFICATION_KIND.AccountUnblocked, TELL_TO.Subject, true)
   @Requires(PERMISSION.UsersManage)
   @Audited(AUDIT_ACTION.UserUnblock, userAudited)
-  unblock(@Param('userId') userId: string): Answer<AdminUserDetail> {
-    return this.users.unblock(idOf(userId)).then(detailOf)
+  unblock(@Param('userId') userId: string, @ChangeNote() changed?: ChangeNoter): Answer<AdminUserDetail> {
+    return this.users.unblock(idOf(userId), changed).then(detailOf)
   }
 
   @Put(':userId/limits')
