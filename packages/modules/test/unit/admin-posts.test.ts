@@ -1,7 +1,8 @@
 import { dayStartOf } from '../../src/bots/index.js'
-import { ADMIN_POSTS_PAGE_SIZE, AdminPosts } from '../../src/admin-bots/application/admin-posts.js'
+import { ADMIN_POSTS, ADMIN_POSTS_PAGE_SIZE, AdminPosts } from '../../src/admin-bots/application/admin-posts.js'
 import type { AdminPostRecord, AdminPostStore } from '../../src/admin-bots/application/admin-post-store.js'
 import { AdminPostsController } from '../../src/admin-bots/interfaces/admin-posts.controller.js'
+import { AdminBotsModule } from '../../src/admin-bots/admin-bots.module.js'
 import { auditedOf } from '../../src/access/interfaces/audited.js'
 import { NotFoundException } from '@nestjs/common'
 
@@ -111,6 +112,16 @@ describe('the posts of every bot', () => {
       await expect(refused.resend(BOT, RUN)).rejects.toBeInstanceOf(NotFoundException)
     }
     expect(() => controller.takeDown(BOT, 'x')).toThrow(NotFoundException)
+  })
+
+  it('is made over the store by the provider of the module', () => {
+    const providers = Reflect.getMetadata('providers', AdminBotsModule) as {
+      provide: unknown
+      useFactory?: (...services: unknown[]) => unknown
+    }[]
+    const provider = providers.find((each) => each.provide === ADMIN_POSTS)
+
+    expect(provider?.useFactory?.({}, {}, {})).toBeInstanceOf(AdminPosts)
   })
 
   it('lists and counts through its controller', async () => {
