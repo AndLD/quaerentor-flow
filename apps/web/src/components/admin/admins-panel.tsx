@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { SelectField } from '@/components/account/select-field'
-import { SubmitButton } from '@/components/account/submit-button'
+import { SearchButton } from '@/components/account/search-button'
 import { TextField } from '@/components/account/text-field'
 import { type Column, DataTable } from '@/components/data/data-table'
 import { SettingsCard } from '@/components/settings/settings-card'
@@ -16,6 +16,7 @@ import { createApiClient } from '@/lib/api/client'
 import type { Failure } from '@/lib/forms/failure'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { z } from 'zod'
+import { PendingLabel } from '@/components/account/pending-label'
 
 /**
  * The users who hold a role, as the admins' page lists them; a user who holds none is dropped from it. The roles of one are changed in a
@@ -145,6 +146,7 @@ function FindAdmin({
         }}
       >
         <TextField
+          action={<SearchButton pending={form.pending} label={t('search')} pendingLabel={t('searching')} />}
           name="email"
           type="email"
           label={t('email')}
@@ -155,7 +157,6 @@ function FindAdmin({
             setEmail(event.target.value)
           }}
         />
-        <SubmitButton pending={form.pending} label={t('search')} pendingLabel={t('searching')} />
         <FormFailure failure={form.failure} />
       </form>
       {found !== null && found.roles.length === 0 && (
@@ -276,7 +277,7 @@ function RolesWindow({
           </SelectField>
           {!admin.authenticator && <p className="text-sm text-muted-foreground">{t('giveNote')}</p>}
           <Button type="submit" variant="outline" size="sm" className="w-fit" disabled={give.pending}>
-            {give.pending ? t('saving') : t('giveNow')}
+            <PendingLabel pending={give.pending} label={t('giveNow')} pendingLabel={t('saving')} />
           </Button>
           <FormFailure failure={give.failure} />
         </form>

@@ -13,6 +13,7 @@ import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { useRunTime } from './use-run-time'
+import { PendingLabel } from '@/components/account/pending-label'
 
 const NOTHING = z.object({})
 
@@ -82,7 +83,11 @@ export function RunPosts({ botId, runId, state, preview, posts, timeZone, empty 
       ))}
       {canResend && (
         <Button className="w-fit" disabled={resend.pending} onClick={() => void resend.run({})}>
-          {resend.pending ? t('working') : t(restMissing ? 'resendRest' : 'resend')}
+          <PendingLabel
+            pending={resend.pending}
+            label={t(restMissing ? 'resendRest' : 'resend')}
+            pendingLabel={t('working')}
+          />
         </Button>
       )}
       {out &&
@@ -96,7 +101,7 @@ export function RunPosts({ botId, runId, state, preview, posts, timeZone, empty 
                 disabled={takeDown.pending}
                 onClick={() => void takeDown.run({})}
               >
-                {takeDown.pending ? t('working') : t('yes')}
+                <PendingLabel pending={takeDown.pending} label={t('yes')} pendingLabel={t('working')} />
               </Button>
               <Button
                 variant="ghost"

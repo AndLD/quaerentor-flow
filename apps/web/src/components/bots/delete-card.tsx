@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { PendingLabel } from '@/components/account/pending-label'
 
 /** The deletion of a bot, which asks to be confirmed before it sends anything. */
 export function DeleteCard({ botId, name }: { botId: string; name: string }): JSX.Element {
@@ -37,7 +38,7 @@ export function DeleteCard({ botId, name }: { botId: string; name: string }): JS
               disabled={form.pending}
               onClick={() => void form.run({})}
             >
-              {form.pending ? t('working') : t('yes')}
+              <PendingLabel pending={form.pending} label={t('yes')} pendingLabel={t('working')} />
             </Button>
             <Button
               variant="ghost"

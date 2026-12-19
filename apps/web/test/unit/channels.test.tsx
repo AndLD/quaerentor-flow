@@ -97,6 +97,10 @@ describe("a bot's channels", () => {
     renderIn('en', channels())
 
     expect(screen.getByText('No token yet: the bot cannot post here.')).toBeInTheDocument()
+    type('New token for @news_channel', 'not a token')
+    press('Save the token of @news_channel')
+    expect(screen.getByLabelText('New token for @news_channel')).toHaveAttribute('aria-invalid', 'true')
+    expect(asked).toEqual([])
     type('New token for @news_channel', TOKEN)
     press('Save the token of @news_channel')
 

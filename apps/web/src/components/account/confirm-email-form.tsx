@@ -15,6 +15,7 @@ import { FormFailure } from './form-failure'
 import { FormStatus } from './form-status'
 import { SubmitButton } from './submit-button'
 import { TextField } from './text-field'
+import { PendingLabel } from '@/components/account/pending-label'
 
 /** The code that confirms an email, and a new one for a person who did not get it. */
 export function ConfirmEmailForm(): JSX.Element {
@@ -74,7 +75,7 @@ export function ConfirmEmailForm(): JSX.Element {
         />
         <FormStatus text={resent ? t('resent') : null} />
         <FormFailure failure={confirm.failure ?? resend.failure} />
-        <SubmitButton pending={confirm.pending} label={t('submit')} pendingLabel={t('pending')} />
+        <SubmitButton wide pending={confirm.pending} label={t('submit')} pendingLabel={t('pending')} />
         <Button
           type="button"
           variant="outline"
@@ -84,7 +85,7 @@ export function ConfirmEmailForm(): JSX.Element {
             void resend.run({ email })
           }}
         >
-          {resend.pending ? t('resending') : t('resend')}
+          <PendingLabel pending={resend.pending} label={t('resend')} pendingLabel={t('resending')} />
         </Button>
       </form>
     </AccountCard>

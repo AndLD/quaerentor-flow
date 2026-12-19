@@ -32,7 +32,6 @@ the `Reported:` line of the issue that holds it.
 | [I-70](./I-70.md) | One failed connection to the store during a deployment takes the whole release back, and the log does not say why | Unclassified | C2 | 1 | ⬜ | — |
 | [I-72](./I-72.md) | Oracle's table of remembered connections fills up, and the website and SSH stop taking new ones | Unclassified | C2 | 1 | 🟡 | — |
 | [I-80](./I-80.md) | The rehearsal of the deployment fails now and then at the watch, which says too late that the service works again | Unclassified | C2 | 1 | ⬜ | — |
-| [I-83](./I-83.md) | The buttons of the forms are as wide as their card, and a search has a wide button of words | Unclassified | C1 | 2 | ⬜ | — |
 | [I-87](./I-87.md) | The READMEs describe the retired process, and the root one tells a newcomer neither what the product is for nor what it does | Unclassified | C2 | 2 | ⬜ | — |
 | [I-88](./I-88.md) | The messages of the alarm chat look alike, whether the service is down or works again | Unclassified | C1 | 1 | ⬜ | — |
 | [I-89](./I-89.md) | Every text of the website can be selected, the names of buttons and menus too | Unclassified | C2 | 2 | ⬜ | — |

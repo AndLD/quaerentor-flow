@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { PendingLabel } from '@/components/account/pending-label'
 
 interface KeyCardProps {
   readonly provider: ApiKeyProvider
@@ -160,7 +161,7 @@ function DeleteKey({
           disabled={form.pending}
           onClick={() => void form.run({})}
         >
-          {form.pending ? t('working') : t('yes')}
+          <PendingLabel pending={form.pending} label={t('yes')} pendingLabel={t('working')} />
         </Button>
         <Button
           variant="ghost"

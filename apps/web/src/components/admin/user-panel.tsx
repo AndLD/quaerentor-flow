@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { z } from 'zod'
+import { PendingLabel } from '@/components/account/pending-label'
 
 /** What the admin who reads the page may change of the user: their permissions. */
 export interface UserRights {
@@ -134,7 +135,7 @@ function AccessCard({
               void unblock.run({})
             }}
           >
-            {unblock.pending ? t('working') : t('unblock')}
+            <PendingLabel pending={unblock.pending} label={t('unblock')} pendingLabel={t('working')} />
           </Button>
           <FormFailure failure={unblock.failure} />
         </>
@@ -161,7 +162,7 @@ function AccessCard({
                 void block.run({})
               }}
             >
-              {block.pending ? t('working') : t('blockNow', { name })}
+              <PendingLabel pending={block.pending} label={t('blockNow', { name })} pendingLabel={t('working')} />
             </Button>
             <Button
               variant="outline"

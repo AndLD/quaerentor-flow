@@ -13,6 +13,7 @@ import { valuesOf } from '@/lib/forms/field-values'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { NOTICE } from '@/lib/session/notice'
 import { SettingsCard } from './settings-card'
+import { PendingLabel } from '@/components/account/pending-label'
 
 /** What deleting the account does, the export again, the password when the account has one, and the button that asks for it. */
 function DeletionForm({ password, onCancel }: { password: boolean; onCancel: () => void }): JSX.Element {
@@ -65,7 +66,7 @@ function DeletionForm({ password, onCancel }: { password: boolean; onCancel: () 
       )}
       <div className="flex flex-wrap gap-3">
         <Button type="submit" variant="destructive" disabled={form.pending}>
-          {form.pending ? t('confirm.pending') : t('confirm.submit')}
+          <PendingLabel pending={form.pending} label={t('confirm.submit')} pendingLabel={t('confirm.pending')} />
         </Button>
         <Button type="button" variant="outline" disabled={form.pending} onClick={onCancel}>
           {t('confirm.cancel')}

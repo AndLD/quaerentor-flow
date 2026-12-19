@@ -11,6 +11,7 @@ import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { deviceNameOf } from '@/lib/security/device-name'
+import { PendingLabel } from '@/components/account/pending-label'
 
 const DATE_TIME = { dateStyle: 'medium', timeStyle: 'short' } as const
 
@@ -55,7 +56,7 @@ function SessionRow({
           void form.run({})
         }}
       >
-        {form.pending ? working : t('end')}
+        <PendingLabel pending={form.pending} label={t('end')} pendingLabel={working} />
       </Button>
     </li>
   )
@@ -107,7 +108,7 @@ export function SessionsCard({
           void everywhere.run({})
         }}
       >
-        {everywhere.pending ? t('working') : t('sessions.endAll')}
+        <PendingLabel pending={everywhere.pending} label={t('sessions.endAll')} pendingLabel={t('working')} />
       </Button>
       <FormFailure failure={everywhere.failure} />
     </SettingsCard>

@@ -92,7 +92,7 @@ export function SignUpForm({ google = false }: { google?: boolean }): JSX.Elemen
           )}
         </div>
         <FormFailure failure={form.failure} />
-        <SubmitButton pending={form.pending} label={t('submit')} pendingLabel={t('pending')} />
+        <SubmitButton wide pending={form.pending} label={t('submit')} pendingLabel={t('pending')} />
       </form>
     </AccountCard>
   )
