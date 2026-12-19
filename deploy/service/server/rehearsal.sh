@@ -67,7 +67,27 @@ good="postgresql://news:rehearsal@$host:5433/news"
 
 git clone --quiet . "$work/clone"
 commit="$(git rev-parse HEAD)"
-service() { sh "$work/clone/deploy/service/server/service.sh" "$@"; }
+# The alarm chat, caught by a stand-in for curl that the service's scripts find first
+mkdir "$work/bin"
+cat >"$work/bin/curl" <<CURL
+#!/bin/sh
+case "\$*" in
+  *--config*) cat >/dev/null; printf '%s\n' "\$*" >>"$work/alarms" ;;
+  *) exec "$(command -v curl)" "\$@" ;;
+esac
+CURL
+chmod +x "$work/bin/curl"
+printf 'ALARM_TELEGRAM_TOKEN=rehearsal\nALARM_TELEGRAM_CHAT=1\n' | sh "$work/clone/deploy/service/server/monitoring.sh" configure >/dev/null
+# The chat was told a message that matches $1 since the last look
+told() {
+  if ! grep -q "$1" "$work/alarms"; then
+    echo "rehearsal: the alarm chat was not told '$1'" >&2
+    cat "$work/alarms" >&2 || true
+    exit 1
+  fi
+  : >"$work/alarms"
+}
+service() { PATH="$work/bin:$PATH" sh "$work/clone/deploy/service/server/service.sh" "$@"; }
 deploy() {
   { printf '%s\n' rehearsal rehearsal; values "$1"; printf %s "$images"; } | service deploy "$commit" ${2:-}
 }
@@ -82,6 +102,7 @@ answers() {
 step 'the first deployment'
 deploy "$good"
 answers
+told "text=🟢 🚀 DEPLOYED .*: [0-9].* ($(printf %.12s "$commit"))"
 step 'the waiting list is on, and a person of it is let in with raised limits'
 psql() { "$runtime" exec rehearsal-database psql -U news -d news -tAc "$1"; }
 [ "$(psql 'select waiting_list from sign_up_settings')" = t ]
@@ -90,12 +111,14 @@ service account admit tester@example.com --runs-per-day 24 --fixed-items 3 | gre
 step 'a second release, and back'
 deploy "$good"
 service rollback
+told 'text=🟢 🚀 DEPLOYED .*: went back to '
 answers
 step 'a release that does not become healthy gives way to the one before'
 if SERVICE_WAIT_SECONDS=90 deploy "postgresql://news:wrong@$host:5433/news"; then
   echo 'rehearsal: a broken release was taken' >&2
   exit 1
 fi
+told 'text=🔴 ↩️ DEPLOYMENT FAILED .*; running now: '
 answers
 step 'standing by: no runner, plain HTTP on this machine only; then the address arrives'
 # A server that serves the website refuses to stand by: this one is made a new server first
@@ -119,6 +142,18 @@ step 'stop and start'
 service stop
 service up
 answers
+step 'the watch reads the certificate that the proxy serves'
+# A date a month ahead, past the end of the certificate that Caddy made
+mkdir "$work/later"
+cat >"$work/later/date" <<DATE
+#!/bin/sh
+[ "\$*" != '-u +%s' ] || { echo \$((\$($(command -v date) -u +%s) + 2592000)); exit; }
+exec "$(command -v date)" "\$@"
+DATE
+chmod +x "$work/later/date"
+PATH="$work/later:$work/bin:$PATH" sh "$work/clone/deploy/service/server/monitoring.sh" check
+told "text=🔴 🌐 ALARM .*certificate of $domain was not renewed, it has ended"
+rm -f "$SERVICE_ROOT"/state/notice-*
 step 'the watch against these containers'
 "$work/clone/deploy/service/server/watch-rehearsal.sh" "$runtime"
 step 'done'

@@ -24,7 +24,7 @@ user="$(id -un)"
 export XDG_RUNTIME_DIR="/run/user/$(id -u)"
 
 sudo apt-get update -qq
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq podman git curl
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq podman git curl openssl
 # The plugin alone: its recommendation would install Docker's daemon too
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends docker-compose-v2
 if [ "$("$age_dir/age" --version 2>/dev/null)" != "v$age_version" ] || [ "$("$age_dir/age-keygen" --version 2>/dev/null)" != "v$age_version" ]; then

@@ -12,6 +12,9 @@
 #   service.sh account <command …>           the operator's commands in the API's container (start-waiting-list, admit, first-super-admin)
 # A release is a folder of $SERVICE_ROOT (/opt/quaerentor) with its compose file, Caddyfiles and environment files; the current one and the
 # one before are kept. One change at a time (a lock).
+# The alarm chat (monitoring.sh configure) is told of a new release, of a rollback by hand, and of a release that was not taken; a message
+# that cannot be sent fails nothing. The script that runs a deployment is the one of the release before it, so a change of these messages
+# is first told by the deployment after the one that brings it.
 set -eu
 root="${SERVICE_ROOT:-/opt/quaerentor}"
 clone="$(cd "$(dirname "$0")/../../.." && pwd)"
@@ -96,6 +99,24 @@ environment_of() {
 redis_password() {
   [ -s "$state/redis-password" ] || od -An -N24 -tx1 /dev/urandom | tr -d ' \n' >"$state/redis-password"
   cat "$state/redis-password"
+}
+
+# The version and the short commit of the release in the folder $1
+release_name() {
+  # Never fails: a name is asked for on the way back to the release before
+  named="$(cat "$1/commit" 2>/dev/null || true)"
+  version="$(git -C "$clone" show "$named:package.json" 2>/dev/null | sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' | head -n 1)"
+  echo "${version:-unknown version} ($(printf %.12s "$named"))"
+}
+
+# Never fails, and keeps what the sending prints to itself: the log of a deployment is public
+notify() {
+  sh "$clone/deploy/service/server/monitoring.sh" alarm "$1" >/dev/null 2>&1 || echo 'service: the alarm chat was not told' >&2 || true
+}
+
+# A release that was not taken: $1 says what happened, $2 what runs now
+not_taken() {
+  notify "🔴 ↩️ DEPLOYMENT FAILED $(hostname): $1; $2"
 }
 
 prune() {
@@ -213,6 +234,9 @@ deploy() {
     "const { migrateDatabase } = await import('@quaerentor/modules/database'); await migrateDatabase(process.env.DIRECT_DATABASE_URL)" \
     >"$state/failed-deployment.log" 2>&1; then
     tail -n 30 "$state/failed-deployment.log" >&2 || true
+    running='no release runs'
+    [ -z "$current" ] || [ -e "$state/stopped" ] || running="running now: $(release_name "$current")"
+    not_taken "the migration of the store failed for $(release_name "$folder")" "$running"
     fail "the migration of the store failed; nothing was replaced; its log: $state/failed-deployment.log"
   fi
   # A server that stood by has in its queue only schedules that nothing ran; the API's start makes them again (bots, reconcile)
@@ -222,16 +246,25 @@ deploy() {
   fi
   if ! start "$folder"; then
     compose "$folder" logs --no-color --tail 100 >"$state/failed-deployment.log" 2>&1 || true
+    unhealthy="$(release_name "$folder") did not become healthy"
     if [ -z "$current" ]; then
+      not_taken "$unhealthy" 'no release runs'
       fail "the release did not become healthy, and there is none before it; its log: $state/failed-deployment.log"
     fi
     git -C "$clone" checkout --quiet --detach "$(cat "$current/commit")"
-    start "$current" || fail "the release did not become healthy, AND the one before did not come back; see $state/failed-deployment.log"
+    start "$current" || {
+      not_taken "$unhealthy" 'no release runs: the one before did not come back'
+      fail "the release did not become healthy, AND the one before did not come back; see $state/failed-deployment.log"
+    }
+    not_taken "$unhealthy" "running now: $(release_name "$current")"
     fail "the release did not become healthy: the one before ($(cat "$current/commit")) is back; its log: $state/failed-deployment.log"
   fi
   [ -z "$current" ] || basename "$current" >"$state/previous"
   echo "$id" >"$state/current"
   rm -f "$state/stopped"
+  aside=''
+  [ "$standby" != --standby ] || aside=', standing by'
+  notify "🟢 🚀 DEPLOYED $(hostname): $(release_name "$folder")$aside"
   prune
   echo "deployed $commit"
   compose "$folder" ps
@@ -247,11 +280,17 @@ rollback() {
   if ! start "$previous"; then
     compose "$previous" logs --no-color --tail 100 >"$state/failed-deployment.log" 2>&1 || true
     git -C "$clone" checkout --quiet --detach "$(cat "$current/commit")"
-    start "$current" || fail "the release before did not become healthy, AND the current one did not come back; see: service.sh logs"
+    unhealthy="going back to $(release_name "$previous"): it did not become healthy"
+    start "$current" || {
+      not_taken "$unhealthy" 'no release runs: the current one did not come back'
+      fail "the release before did not become healthy, AND the current one did not come back; see: service.sh logs"
+    }
+    not_taken "$unhealthy" "running now: $(release_name "$current")"
     fail "the release before did not become healthy: the current one is back; its log: $state/failed-deployment.log"
   fi
   basename "$previous" >"$state/current"
   basename "$current" >"$state/previous"
+  notify "🟢 🚀 DEPLOYED $(hostname): went back to $(release_name "$previous")"
   echo "rolled back to $(cat "$previous/commit")"
   compose "$previous" ps
 }
