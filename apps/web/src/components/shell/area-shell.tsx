@@ -24,17 +24,22 @@ export function AreaShell({
   area,
   account,
   permissions = [],
+  adminOpens = false,
   children
 }: {
   area: AreaPath
   account: MenuAccount
   /** What the admin holds: the admin area shows the pages of these only. */
   permissions?: readonly Permission[]
+  /** Whether the admin area opens for the person: the menu of the cabinet leads there only then. */
+  adminOpens?: boolean
   children: ReactNode
 }): JSX.Element {
   const { texts, pages: all } = AREA_PAGES[area]
   const pages = all.filter((page) => isOpenTo(page, permissions))
   const t = useTranslations(texts)
+  // The admin area always leads back to the cabinet; the cabinet leads to the admin area only a person it opens for
+  const otherArea = area === AREA_PATH.Admin ? AREA_PATH.Cabinet : adminOpens ? AREA_PATH.Admin : undefined
   return (
     <SidebarShell
       title={t('title')}
@@ -43,7 +48,7 @@ export function AreaShell({
         label: t(label),
         icon: <Icon aria-hidden="true" />
       }))}
-      userMenu={<UserMenu account={account} />}
+      userMenu={<UserMenu account={account} otherArea={otherArea} />}
     >
       {children}
     </SidebarShell>

@@ -34,5 +34,4 @@ the `Reported:` line of the issue that holds it.
 | [I-94](./I-94.md) | A bot in Russian finds media of Russia among the others, and its user has no simple way to leave them out | Unclassified | C2 | 2 | ⬜ | — |
 | [I-95](./I-95.md) | A title that the language check translates loses the highlights of its dates and amounts | Unclassified | C2 | 2 | ⬜ | — |
 | [I-96](./I-96.md) | On a full disk the watch cannot write what it told, so the alarm of a service that is down comes every minute | Unclassified | C1 | 1 | ⬜ | — |
-| [I-97](./I-97.md) | The user menu has no way from the cabinet to the admin area, nor back | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->
