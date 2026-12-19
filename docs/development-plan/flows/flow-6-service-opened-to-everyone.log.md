@@ -99,3 +99,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 07:06 — decision D2: the alarm that repeats on a full disk (I-96) is fixed in `0.2.1`
 - **Why:** found in the review of I-90; the disk of production is at 17%, and from `0.2.0-dev.7` the chat is warned at 80%, so `0.2.0` does not wait for it
 - **Choice:** step 1, which has 12 SP · **Decided by:** orchestrator
+
+### 2026-12-19 14:38 — decision D3: `0.1.1` stays supported and its VM is not reused, until the owner says so
+- **Why:** `0.1.1` publishes the owner's channel from the first micro VM. Task 16.5 stopped it in `0.2.1`, and the guide of the hosting and record 0006 then gave its VM to a fallback
+- **Choice:** nothing stops, clears or reuses that VM before the owner's word. Written in [the guide of the hosting](../../operations/hosting.md), record 0006, 16.5, 19.1 and the gate of `0.2.1`; step 1b of this flow stops for that word · **Decided by:** owner
