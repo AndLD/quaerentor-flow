@@ -116,7 +116,9 @@ function FindAdmin({ roles, onFound }: { roles: readonly Role[]; onFound: (admin
       </form>
       {found !== null && found.roles.length === 0 && (
         <div className="grid gap-2 rounded-md border p-3">
-          <p className="font-medium">{found.email}</p>
+          <p data-selectable className="font-medium">
+            {found.email}
+          </p>
           {!found.authenticator && <NoAuthenticator />}
           <AdminRoles
             admin={found}

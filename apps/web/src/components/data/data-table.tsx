@@ -57,6 +57,7 @@ export function DataTable<Row>({
                 <th
                   role="rowheader"
                   scope="row"
+                  data-selectable
                   className={`text-left text-base font-semibold @4xl:text-sm ${ADDRESS} ${CELL}`}
                 >
                   {first.cell(row)}
@@ -72,7 +73,9 @@ export function DataTable<Row>({
                         {column.heading}
                       </span>
                     )}
-                    <div className="min-w-0">{column.cell(row)}</div>
+                    <div className="min-w-0" data-selectable>
+                      {column.cell(row)}
+                    </div>
                   </td>
                 ))}
               </tr>

@@ -15,7 +15,7 @@ export function SourceFacts({
 }): JSX.Element {
   const t = useTranslations('Bots.sources')
   return (
-    <div className="grid min-w-0 gap-1">
+    <div data-selectable className="grid min-w-0 gap-1">
       <p className="font-medium break-words">{name}</p>
       <p className="text-sm break-all text-muted-foreground">{address}</p>
       <p className="text-sm break-words text-muted-foreground">{[t(`kind.${kind}`), ...marks].join(' · ')}</p>

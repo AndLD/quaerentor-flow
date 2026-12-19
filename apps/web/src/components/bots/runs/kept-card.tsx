@@ -14,7 +14,7 @@ export function KeptCard({ kept }: { kept: KeptCandidate[] }): JSX.Element {
       ) : (
         <ul className="grid gap-4">
           {byImportance.map(({ link, title, source, fate, topic, importance }) => (
-            <li key={link} className="grid gap-1">
+            <li key={link} data-selectable className="grid gap-1">
               <a href={link} target="_blank" rel="noreferrer" className="font-medium break-words underline">
                 {title}
               </a>

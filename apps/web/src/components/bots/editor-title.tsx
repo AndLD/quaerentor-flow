@@ -9,7 +9,11 @@ export function EditorTitle({ bot, editor }: { bot: Bot; editor: BotEditor }): J
   const t = useTranslations('Bots')
   return (
     <header className="grid gap-2">
-      <Link href={`/app/bots/${bot.id}`} className="text-sm break-words underline-offset-4 hover:underline">
+      <Link
+        href={`/app/bots/${bot.id}`}
+        data-selectable
+        className="text-sm break-words underline-offset-4 hover:underline"
+      >
         {t('setup.back', { name: bot.name })}
       </Link>
       <h1 className="text-2xl font-semibold">{t(`setup.editor.${editor}`)}</h1>

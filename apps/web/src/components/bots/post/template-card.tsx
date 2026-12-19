@@ -54,7 +54,7 @@ export function TemplateCard({
   )
   const { item } = template
   return (
-    <SettingsCard title={t('template', { channel })} lead={t('templateLead')}>
+    <SettingsCard selectable title={t('template', { channel })} lead={t('templateLead')}>
       <LanguageHint language={language} />
       <PlaceholderHelp />
       {TEMPLATE_LINES.map(lineOf)}
