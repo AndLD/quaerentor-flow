@@ -1,0 +1,387 @@
+import { randomBytes } from 'node:crypto'
+import { SendEmailCommand } from '@aws-sdk/client-sesv2'
+import { jest } from '@jest/globals'
+import { EMAIL_STATUS, EMAIL_TEMPLATE } from '@quaerentor/contracts'
+import { type Logger, NOTIFICATION_KIND } from '@quaerentor/kernel'
+import { QueuedApprovalNotice } from '../../src/accounts/infrastructure/queued-approval-notice.js'
+import { EmailEvents } from '../../src/notifications/application/email-events.js'
+import { EmailLog } from '../../src/notifications/application/email-log.js'
+import { renderEmail } from '../../src/notifications/application/email-render.js'
+import { TITLES } from '../../src/notifications/application/email-titles.js'
+import { NotificationChoices } from '../../src/notifications/application/notification-choices.js'
+import { NotificationEmails } from '../../src/notifications/application/notification-emails.js'
+import { UnsubscribeLinks } from '../../src/notifications/application/unsubscribe-links.js'
+import { createEmailSender } from '../../src/notifications/infrastructure/create-email-sender.js'
+import { LoggedEmailSender } from '../../src/notifications/infrastructure/logged-email-sender.js'
+import { SesEmailSender } from '../../src/notifications/infrastructure/ses-email-sender.js'
+import { SymmetricSecretCipher } from '../../src/secrets/symmetric-secret-cipher.js'
+import { InMemoryJobQueue } from '../../src/queue/index.js'
+import { MemoryChoices } from '../support/notifications/memory-notifications.js'
+import { MemoryEmailLog, MemoryRecipients, RecordingSender } from '../support/notifications/memory-emails.js'
+
+const ann = '00000000-0000-4000-8000-0000000000a1'
+const bob = '00000000-0000-4000-8000-0000000000b1'
+const SITE = 'https://news.example'
+
+interface Spy {
+  readonly logger: Logger
+  readonly info: jest.Mock
+  readonly warn: jest.Mock
+}
+
+function spyLogger(): Spy {
+  const info = jest.fn()
+  const warn = jest.fn()
+  return { logger: { debug: jest.fn(), info, warn, error: jest.fn() }, info, warn }
+}
+
+interface SetUp {
+  sender: RecordingSender
+  store: MemoryEmailLog
+  log: EmailLog
+  links: UnsubscribeLinks
+  choices: NotificationChoices
+  emails: NotificationEmails
+  out: Spy
+}
+
+function setUp(delivers = true): SetUp {
+  const sender = new RecordingSender(delivers)
+  const store = new MemoryEmailLog()
+  const log = new EmailLog(
+    store,
+    { now: () => new Date('2026-12-21T10:00:00Z') },
+    () => `00000000-0000-4000-8000-${String(store.kept.length + 1).padStart(12, '0')}`
+  )
+  const links = new UnsubscribeLinks(new SymmetricSecretCipher(randomBytes(32).toString('base64url')), SITE)
+  const choiceRepository = new MemoryChoices()
+  const choices = new NotificationChoices(choiceRepository, () => Promise.resolve(false), true)
+  const recipients = new MemoryRecipients({
+    [ann]: { email: 'ann@example.com', language: 'uk' },
+    [bob]: { email: 'bob@example.com', language: 'en' }
+  })
+  const out = spyLogger()
+  const emails = new NotificationEmails(recipients, sender, log, links, choices.whoWants, SITE, out.logger)
+  return { sender, store, log, links, choices, emails, out }
+}
+
+describe('the email of a notification', () => {
+  it('has the words of the kind in the language of its user, and the ways on from it', () => {
+    const uk = renderEmail({
+      template: NOTIFICATION_KIND.RunFailed,
+      params: { botName: 'Енергія', reason: 'no key' },
+      language: 'uk',
+      siteUrl: SITE,
+      unsubscribeUrl: `${SITE}/uk/unsubscribe?token=t`
+    })
+
+    expect(uk.subject).toBe('Quaerentor Flow: Запуск не вдався')
+    expect(uk.text).toContain('Енергія · no key')
+    expect(uk.text).toContain(`${SITE}/uk/app`)
+    expect(uk.text).toContain(`${SITE}/uk/app/settings/notifications`)
+    expect(uk.text).toContain(`${SITE}/uk/unsubscribe?token=t`)
+    const en = renderEmail({ template: NOTIFICATION_KIND.RunFailed, params: {}, language: 'fr', siteUrl: SITE })
+    expect(en.subject).toBe('Quaerentor Flow: A run failed')
+    expect(en.text).not.toContain('unsubscribe')
+  })
+
+  it('says every kind in both languages, sends an admin to the admin area, and escapes what an event names', () => {
+    for (const kind of Object.values(NOTIFICATION_KIND)) expect(TITLES[kind].uk).not.toBe(TITLES[kind].en)
+    const admin = renderEmail({
+      template: NOTIFICATION_KIND.FreeTierNearLimit,
+      params: { resource: '<b>database</b>', percent: 85 },
+      language: 'en',
+      siteUrl: SITE
+    })
+    expect(admin.text).toContain(`${SITE}/en/admin`)
+    expect(admin.text).toContain('85%')
+    expect(admin.html).toContain('&#60;b&#62;database&#60;/b&#62;')
+    expect(admin.html).not.toContain('<b>')
+  })
+
+  it('welcomes a person of the waiting list who was let in', () => {
+    const email = renderEmail({ template: EMAIL_TEMPLATE.Approval, params: {}, language: 'en', siteUrl: SITE })
+    expect(email.subject).toBe('Quaerentor Flow: You are let in')
+    expect(email.text).toContain(`${SITE}/en/sign-in`)
+    expect(email.text).not.toContain('notifications')
+  })
+})
+
+describe('the sending of the emails', () => {
+  it('sends to the address of the user, in their language, with a link that stops the group, and logs it', async () => {
+    const { sender, store, emails } = setUp()
+
+    await emails.send({ userId: ann, template: NOTIFICATION_KIND.RunFailed, params: { botName: 'News' } })
+
+    expect(sender.sent).toHaveLength(1)
+    const [email] = sender.sent
+    expect(email).toMatchObject({ to: 'ann@example.com', subject: 'Quaerentor Flow: Запуск не вдався' })
+    expect(email?.unsubscribeUrl).toMatch(new RegExp(`^${SITE}/api/notifications/unsubscribe\\?token=`))
+    expect(email?.text).toContain(`${SITE}/uk/unsubscribe?token=`)
+    expect(store.kept).toMatchObject([{ userId: ann, template: 'run.failed', status: 'sent', messageId: 'm1' }])
+    expect(JSON.stringify(store.kept)).not.toContain('example.com')
+  })
+
+  it('sends nothing to a person who switched the group off, and still sends what cannot be switched off', async () => {
+    const { sender, choices, emails } = setUp()
+    await choices.choose(ann, { scope: 'group', group: 'bots_and_runs', channel: 'email', enabled: false })
+    await choices.choose(ann, { scope: 'event', kind: 'run.failed', channel: 'app', enabled: false })
+
+    await emails.send({ userId: ann, template: NOTIFICATION_KIND.RunFailed, params: {} })
+    await emails.send({ userId: ann, template: NOTIFICATION_KIND.BotPaused, params: {} })
+    await emails.send({ userId: ann, template: NOTIFICATION_KIND.PasswordChanged, params: {} })
+    await emails.send({ userId: bob, template: NOTIFICATION_KIND.RunFailed, params: {} })
+
+    expect(sender.sent.map(({ to, subject }) => [to, subject])).toEqual([
+      ['ann@example.com', 'Quaerentor Flow: Ваш пароль змінено'],
+      ['bob@example.com', 'Quaerentor Flow: A run failed']
+    ])
+  })
+
+  it('gives no unsubscribe link in the email of what cannot be switched off', async () => {
+    const { sender, emails } = setUp()
+
+    await emails.send({ userId: bob, template: NOTIFICATION_KIND.AccountBlocked, params: {} })
+
+    expect(sender.sent[0]?.unsubscribeUrl).toBeUndefined()
+    expect(sender.sent[0]?.text).not.toContain('unsubscribe')
+  })
+
+  it('sends nothing to an account that is gone, and sends the approval with no link to stop it', async () => {
+    const { sender, emails } = setUp()
+
+    await emails.send({
+      userId: '00000000-0000-4000-8000-0000000000ff',
+      template: NOTIFICATION_KIND.RunFailed,
+      params: {}
+    })
+    await emails.send({ userId: bob, template: EMAIL_TEMPLATE.Approval, params: {} })
+
+    expect(sender.sent.map(({ subject, unsubscribeUrl }) => [subject, unsubscribeUrl])).toEqual([
+      ['Quaerentor Flow: You are let in', undefined]
+    ])
+  })
+
+  it('logs nothing of an email that a logging sender did not send, and no address or text anywhere', async () => {
+    const { store, emails, out } = setUp(false)
+
+    await emails.send({ userId: ann, template: NOTIFICATION_KIND.RunFailed, params: { botName: 'News' } })
+
+    expect(store.kept).toEqual([])
+    expect(out.info).toHaveBeenCalledWith({ template: 'run.failed' }, expect.any(String))
+    expect(JSON.stringify(out.info.mock.calls)).not.toMatch(/example\.com|News/)
+  })
+
+  it('lets a failure of the sender go to the queue, which tries again, and logs nothing', async () => {
+    const { store, emails, sender } = setUp()
+    sender.send = () => Promise.reject(new Error('SES is away'))
+
+    await expect(emails.send({ userId: bob, template: NOTIFICATION_KIND.RunFailed, params: {} })).rejects.toThrow(
+      'SES is away'
+    )
+    expect(store.kept).toEqual([])
+  })
+
+  it('hands the approval of a person on to the queue by their id alone', async () => {
+    const queue = new InMemoryJobQueue()
+    const sent = jest.spyOn(queue, 'send')
+
+    await new QueuedApprovalNotice(queue).approved({ id: bob } as never)
+
+    expect(sent).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'emails' }),
+      { userId: bob, template: 'approval', params: {} },
+      { id: `email-approval-${bob}` }
+    )
+  })
+})
+
+describe('the links that stop a group of emails', () => {
+  const cipher = new SymmetricSecretCipher(randomBytes(32).toString('base64url'))
+  const links = new UnsubscribeLinks(cipher, SITE)
+
+  it('name the user and the group, and only the service can make one', () => {
+    const token = links.tokenOf(ann, 'account')
+
+    expect(links.read(token)).toEqual({ userId: ann, group: 'account' })
+    expect(links.oneClickUrl(token)).toBe(`${SITE}/api/notifications/unsubscribe?token=${encodeURIComponent(token)}`)
+    expect(links.pageUrl(token, 'uk')).toBe(`${SITE}/uk/unsubscribe?token=${encodeURIComponent(token)}`)
+    const other = new UnsubscribeLinks(new SymmetricSecretCipher(randomBytes(32).toString('base64url')), SITE)
+    expect(other.read(token)).toBeNull()
+  })
+
+  it('open for their own user alone: the id of another in front of the sealed group is refused', () => {
+    const [, sealed] = [links.tokenOf(ann, 'account').split('.')[0], links.tokenOf(ann, 'account').slice(37)]
+
+    expect(links.read(`${bob}.${sealed}`)).toBeNull()
+    expect(links.read(links.tokenOf(ann, 'account').slice(0, -2) + 'xx')).toBeNull()
+  })
+
+  it('refuse what is not a token', () => {
+    for (const token of ['', 'abc', 'not-a-uuid.v1.aes256gcm.AAAA', ann, `${ann}.`, `${ann}.garbage`])
+      expect(links.read(token)).toBeNull()
+    // A value of this key made for another place, a group that is not one
+    expect(
+      links.read(
+        `${ann}.${cipher.encrypt('nothing', { table: 'notification_unsubscribe', rowId: ann, field: 'email_group' })}`
+      )
+    ).toBeNull()
+    expect(
+      links.read(`${ann}.${cipher.encrypt('account', { table: 'sessions', rowId: ann, field: 'email_group' })}`)
+    ).toBeNull()
+  })
+})
+
+describe('the senders', () => {
+  it('only logs where Amazon SES is not set, and takes SES where it is', () => {
+    expect(createEmailSender({ from: '', region: '', configurationSet: '' })).toBeInstanceOf(LoggedEmailSender)
+    expect(createEmailSender({ from: 'news@example.com', region: '', configurationSet: '' })).toBeInstanceOf(
+      LoggedEmailSender
+    )
+    expect(createEmailSender({ from: 'news@example.com', region: 'eu-west-1', configurationSet: '' })).toBeInstanceOf(
+      SesEmailSender
+    )
+    expect(new LoggedEmailSender().delivers).toBe(false)
+    return expect(new LoggedEmailSender().send()).resolves.toEqual({
+      messageId: null
+    })
+  })
+
+  it('gives SES the email with the headers of a one-click unsubscribe, and answers with its id', async () => {
+    const sent: SendEmailCommand[] = []
+    const sender = new SesEmailSender(
+      { send: (command) => (sent.push(command), Promise.resolve({ MessageId: 'ses-1', $metadata: {} })) },
+      { from: 'news@example.com', configurationSet: 'events' }
+    )
+
+    const answer = await sender.send({
+      to: 'ann@example.com',
+      subject: 'S',
+      text: 'T',
+      html: '<p>T</p>',
+      unsubscribeUrl: `${SITE}/u?token=1`
+    })
+
+    expect(answer).toEqual({ messageId: 'ses-1' })
+    expect(sender.delivers).toBe(true)
+    expect(sent[0]?.input).toMatchObject({
+      FromEmailAddress: 'news@example.com',
+      Destination: { ToAddresses: ['ann@example.com'] },
+      ConfigurationSetName: 'events',
+      Content: {
+        Simple: {
+          Subject: { Data: 'S' },
+          Headers: [
+            { Name: 'List-Unsubscribe', Value: `<${SITE}/u?token=1>` },
+            { Name: 'List-Unsubscribe-Post', Value: 'List-Unsubscribe=One-Click' }
+          ]
+        }
+      }
+    })
+  })
+
+  it('sends with no headers and no configuration set when there are none', async () => {
+    const sent: SendEmailCommand[] = []
+    const sender = new SesEmailSender(
+      { send: (command) => (sent.push(command), Promise.resolve({ $metadata: {} })) },
+      { from: 'n@e.c', configurationSet: '' }
+    )
+
+    await expect(sender.send({ to: 'a@b.c', subject: 's', text: 't', html: 'h' })).resolves.toEqual({ messageId: null })
+
+    expect(sent[0]?.input.ConfigurationSetName).toBeUndefined()
+    expect(sent[0]?.input.Content?.Simple?.Headers).toBeUndefined()
+  })
+})
+
+describe('what SES tells of the emails', () => {
+  const sns = (message: unknown, type = 'Notification'): string =>
+    JSON.stringify({ Type: type, Message: JSON.stringify(message) })
+
+  async function sentEmail(): Promise<
+    ReturnType<typeof setUp> & { events: EmailEvents; confirmed: string[]; out: Spy }
+  > {
+    const setUpped = setUp()
+    await setUpped.emails.send({ userId: bob, template: NOTIFICATION_KIND.RunFailed, params: {} })
+    const confirmed: string[] = []
+    const out = spyLogger()
+    const events = new EmailEvents(setUpped.log, (url) => (confirmed.push(url), Promise.resolve()), out.logger)
+    return { ...setUpped, events, confirmed, out }
+  }
+
+  it('records a bounce and a complaint of an email, and a delivery that comes before them', async () => {
+    const { events, store } = await sentEmail()
+
+    await events.take(sns({ eventType: 'Delivery', mail: { messageId: 'm1' } }))
+    expect(store.kept[0]?.status).toBe(EMAIL_STATUS.Delivered)
+    await events.take(
+      sns({
+        eventType: 'Bounce',
+        mail: { messageId: 'm1' },
+        bounce: { bounceType: 'Permanent', bounceSubType: 'General' }
+      })
+    )
+    expect(store.kept[0]).toMatchObject({ status: 'bounced', detail: 'Permanent General' })
+    await events.take(
+      sns({ notificationType: 'Complaint', mail: { messageId: 'm1' }, complaint: { complaintFeedbackType: 'abuse' } })
+    )
+    expect(store.kept[0]).toMatchObject({ status: 'complained', detail: 'abuse' })
+    await events.take(sns({ eventType: 'Delivery', mail: { messageId: 'm1' } }))
+    expect(store.kept[0]?.status).toBe('complained')
+  })
+
+  it('ignores what is not an event of a known email, and warns of one it does not know', async () => {
+    const { events, store, out } = await sentEmail()
+
+    for (const body of [
+      'not json',
+      JSON.stringify({ nothing: 1 }),
+      sns('plain text'),
+      sns({ eventType: 'Open', mail: { messageId: 'm1' } }),
+      sns({ eventType: 'Bounce' }),
+      JSON.stringify({ Type: 'Notification' }),
+      JSON.stringify({ Type: 'Other' })
+    ])
+      await events.take(body)
+    await events.take(sns({ eventType: 'Bounce', mail: { messageId: 'unknown' } }))
+
+    expect(store.kept[0]?.status).toBe('sent')
+    expect(out.warn).toHaveBeenCalledTimes(1)
+  })
+
+  it('confirms a subscription at the address of SNS alone', async () => {
+    const { events, confirmed } = await sentEmail()
+    const subscription = (url: string): string =>
+      JSON.stringify({ Type: 'SubscriptionConfirmation', SubscribeURL: url })
+
+    await events.take(subscription('https://sns.eu-west-1.amazonaws.com/?Action=ConfirmSubscription&Token=1'))
+    await events.take(subscription('https://evil.example/?Action=ConfirmSubscription'))
+    await events.take(subscription('http://sns.eu-west-1.amazonaws.com/'))
+    await events.take(subscription('https://sns.eu-west-1.amazonaws.com.evil.example/'))
+
+    expect(confirmed).toEqual(['https://sns.eu-west-1.amazonaws.com/?Action=ConfirmSubscription&Token=1'])
+  })
+})
+
+describe('the log of the emails', () => {
+  it('lists the newest first, a page at a time, by a status, with no address and no text', async () => {
+    const store = new MemoryEmailLog()
+    let minute = 0
+    const log = new EmailLog(
+      store,
+      { now: () => new Date(Date.UTC(2026, 11, 21, 10, minute++)) },
+      () => `00000000-0000-4000-8000-${String(minute).padStart(12, '0')}`
+    )
+    for (let i = 0; i < 51; i += 1) await log.record(ann, 'run.failed', `m${String(i)}`)
+    await log.settle('m0', 'bounced', 'Permanent General')
+
+    const first = await log.search(undefined)
+    expect(first.entries).toHaveLength(50)
+    expect(first.entries[0]).toMatchObject({ template: 'run.failed', status: 'sent', userId: ann })
+    const rest = await log.search(undefined, first.next ?? undefined)
+    expect(rest.entries).toHaveLength(1)
+    expect(rest.next).toBeNull()
+    expect((await log.search('bounced')).entries.map(({ detail }) => detail)).toEqual(['Permanent General'])
+    expect(JSON.stringify(first)).not.toContain('@')
+  })
+})

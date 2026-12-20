@@ -41,3 +41,24 @@ model NotificationChoice {
   @@id([userId, channel, scope, target])
   @@map("notification_choices")
 }
+
+/// An email the service gave to its sender, and what became of it (task 15.5): no address and no text, only whose it was and its kind
+model EmailLog {
+  id        String   @id @db.Uuid
+  /// None once the account is erased
+  userId    String?  @map("user_id") @db.Uuid
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// The kind of notification, or `approval`
+  template  String
+  /// `sent`, `delivered`, `bounced` or `complained`
+  status    String
+  /// The sender's id of the email, which its bounces and complaints name
+  messageId String?  @unique @map("message_id")
+  /// Why it bounced or failed, in the provider's words
+  detail    String?
+  at        DateTime @db.Timestamptz(3)
+
+  @@index([at, id])
+  @@index([status, at])
+  @@map("email_log")
+}

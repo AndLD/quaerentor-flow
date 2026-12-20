@@ -2,6 +2,7 @@ import { STAGE, type QueueDefinition } from '@quaerentor/kernel/terms'
 import { erasureQueue } from './accounts/erasure.js'
 import { libraryQueue } from './library/library.js'
 import { adminWatchQueue, alarmQueue } from './notifications/alarms.js'
+import { emailQueue } from './notifications/emails.js'
 import { notifyQueue } from './notifications/live.js'
 import { maintenanceQueue, runsQueue, stageQueue } from './runs/run.js'
 
@@ -24,5 +25,6 @@ export const queuesOfService = (groups: readonly string[]): QueueDefinition<unkn
   erasureQueue,
   alarmQueue,
   adminWatchQueue,
-  notifyQueue
+  notifyQueue,
+  emailQueue
 ]

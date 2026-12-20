@@ -91,6 +91,11 @@
     "dashboardPage": {
       "title": "Dashboard",
       "lead": "Whether the service is well: its services, today’s runs and failures, the queues with their failed jobs, and the use of its resources."
+    },
+    "emails": "Emails",
+    "emailsPage": {
+      "title": "Emails",
+      "lead": "The emails the service sent, the newest first, and what became of them: delivered, bounced or complained of. The log has no address and no text."
     }
   },
   "AdminUsers": {
@@ -1701,6 +1706,42 @@
       "service": "Service",
       "admin": "For the admins"
     },
-    "eventsOf": "{count, plural, one {# event} other {# events}}"
+    "eventsOf": "{count, plural, one {# event} other {# events}}",
+    "emailsNotSent": "Emails are not sent yet: the service only logs them until its email sender is set up. What you choose here holds from then on."
+  },
+  "AdminEmails": {
+    "columns": {
+      "at": "When (UTC)",
+      "user": "User",
+      "template": "Kind",
+      "status": "Status",
+      "detail": "Why"
+    },
+    "statuses": {
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "bounced": "Bounced",
+      "complained": "Complained of"
+    },
+    "statusLabel": "Status",
+    "anyStatus": "Any status",
+    "filter": "Filter",
+    "filtering": "Filtering…",
+    "none": "No emails sent yet.",
+    "table": "Emails sent",
+    "more": "Show older",
+    "loading": "Loading…",
+    "erased": "Erased account",
+    "open": "Open the user"
+  },
+  "Unsubscribe": {
+    "title": "Stop these emails?",
+    "lead": "You will no longer get the emails of this group. The website still tells you, and what cannot be switched off still comes by email. You can change this in the settings.",
+    "stop": "Stop the emails",
+    "stopping": "Stopping…",
+    "doneTitle": "The emails are stopped",
+    "done": "You will get no more emails of the group “{group}”.",
+    "refused": "This link does not work. Open the notification settings and choose there.",
+    "settings": "Notification settings"
   }
 }

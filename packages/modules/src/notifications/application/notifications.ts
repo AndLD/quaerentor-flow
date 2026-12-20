@@ -30,6 +30,9 @@ export type PostAlarm = (id: string, text: string) => Promise<void>
 /** Sends a notification that was kept on to the open pages of its user. */
 export type LivePush = (notification: StoredNotification) => Promise<void>
 
+/** Hands the email of a notification that was kept on to the one that sends it. */
+export type MailOut = (userId: string, notice: Notice & { readonly key: string }) => Promise<void>
+
 /** Who the admins of a permission are. */
 export type AdminsOf = (permission: Permission) => Promise<readonly string[]>
 
@@ -47,6 +50,7 @@ export class Notifications implements Notifier {
     private readonly whoWants: WhoWants,
     private readonly post: PostAlarm,
     private readonly push: LivePush,
+    private readonly mail: MailOut,
     private readonly clock: Clock,
     private readonly newId: () => string,
     private readonly log: Logger,
@@ -195,6 +199,15 @@ export class Notifications implements Notifier {
       added.map((notification) =>
         this.push(notification).catch((error: unknown) => {
           this.log.warn({ error, kind }, 'a notification was not pushed to the open pages')
+        })
+      )
+    )
+    // The email is chosen apart: it goes where the website's choice kept the notification out, and is checked again when it is sent; the queue
+    // takes the same event of a person once
+    await Promise.all(
+      everyone.map((userId) =>
+        this.mail(userId, { kind, ...(params && { params }), key: key ?? this.newId() }).catch((error: unknown) => {
+          this.log.warn({ error, kind }, 'an email was not handed on')
         })
       )
     )

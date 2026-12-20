@@ -20,7 +20,12 @@ const TEXT = {
     key: 'Ваш API-ключ не працює',
     run: 'Запустити зараз',
     link: 'Обрати, про що повідомляти',
-    settingsLink: 'Налаштування сповіщень'
+    settingsLink: 'Налаштування сповіщень',
+    notSent: 'Листи ще не надсилаються',
+    stop: 'Припинити листи',
+    brokenLink: 'Це посилання не діє',
+    emails: 'Листи',
+    noEmails: 'Листів ще не надсилали.'
   },
   en: {
     title: 'Notification settings',
@@ -38,7 +43,12 @@ const TEXT = {
     key: 'Your API key is failing',
     run: 'Run now',
     link: 'Choose what to be told',
-    settingsLink: 'Notification settings'
+    settingsLink: 'Notification settings',
+    notSent: 'Emails are not sent yet',
+    stop: 'Stop the emails',
+    brokenLink: 'This link does not work',
+    emails: 'Emails',
+    noEmails: 'No emails sent yet.'
   }
 } as const
 
@@ -97,6 +107,36 @@ for (const language of ['uk', 'en'] as const) {
       await page.goto(`/${language}/app/settings/notifications`)
 
       await expect(page.getByRole('heading', { level: 2, name: text.admin })).toBeVisible()
+    })
+
+    test('say that the emails are not sent yet, while the service has no sender', async ({ page }) => {
+      await signedInAccount(page, language)
+      await page.goto(`/${language}/app/settings/notifications`)
+
+      await expect(page.getByRole('note')).toContainText(text.notSent)
+      await noOverflow(page)
+    })
+
+    test('open the page of a link that stops a group, which refuses a token that is not the service’s', async ({
+      page
+    }) => {
+      await page.goto(`/${language}/unsubscribe`)
+      await expect(page.getByRole('alert').filter({ hasText: text.brokenLink })).toBeVisible()
+
+      await page.goto(`/${language}/unsubscribe?token=nonsense`)
+      await page.getByRole('button', { name: text.stop }).click()
+
+      await expect(page.getByRole('alert').filter({ hasText: text.brokenLink })).toBeVisible()
+      await noOverflow(page)
+    })
+
+    test('list the emails the service sent in the admin area, for an admin who may see them', async ({ page }) => {
+      await adminOf(page, language, ['emails.view'])
+      await page.goto(`/${language}/admin/emails`)
+
+      await expect(page.getByRole('heading', { level: 1, name: text.emails })).toBeVisible()
+      await expect(page.getByText(text.noEmails)).toBeVisible()
+      await noOverflow(page)
     })
   })
 }

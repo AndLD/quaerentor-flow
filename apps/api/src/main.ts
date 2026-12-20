@@ -3,7 +3,7 @@ import { ACCOUNT_ERASURE, type AccountErasure } from '@quaerentor/modules/accoun
 import { createFileStorage, createIdentity } from '@quaerentor/modules/accounts'
 import { createDatabase, migrateDatabase } from '@quaerentor/modules/database'
 import { createLogger, NestLogger } from '@quaerentor/modules/logging'
-import { createAlarmChannel } from '@quaerentor/modules/notifications'
+import { createAlarmChannel, createEmailSender } from '@quaerentor/modules/notifications'
 import { ADMIN_WATCH, type AdminWatch } from '@quaerentor/modules/admin-dashboard'
 import { BullMqJobQueue } from '@quaerentor/modules/queue'
 import { BOTS, type Bots } from '@quaerentor/modules/bots'
@@ -49,7 +49,14 @@ try {
           siteUrl: environment.SITE_URL ?? ''
         },
         logger
-      )
+      ),
+      emails: createEmailSender({
+        from: environment.EMAIL_FROM,
+        region: environment.SES_REGION,
+        configurationSet: environment.SES_CONFIGURATION_SET
+      }),
+      siteUrl: environment.SITE_URL ?? '',
+      emailEventsSecret: environment.EMAIL_EVENTS_SECRET
     }
   )
   // The queue mirrors the schedules of the store: a lost Redis is a restart (record 0004)

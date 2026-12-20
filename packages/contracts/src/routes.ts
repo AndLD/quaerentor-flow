@@ -88,6 +88,12 @@ import {
   notificationSearchSchema,
   notificationsReadSchema
 } from './notifications/notifications.js'
+import {
+  emailLogListSchema,
+  emailLogSearchSchema,
+  unsubscribedSchema,
+  unsubscribeSchema
+} from './notifications/emails.js'
 import { chooseNotificationSchema, notificationSettingsSchema } from './notifications/settings.js'
 
 /** An answer that is the bytes of a file, not JSON: its media type. */
@@ -519,6 +525,24 @@ export const API_ROUTES = {
       'Switches a group, or one event of it, on or off for the website or for the email, and answers with the settings; a group clears the choices of its events; 422 notification_locked for an event that cannot be switched off, or a group of them alone',
     body: chooseNotificationSchema,
     response: notificationSettingsSchema
+  },
+  unsubscribeFromNotifications: {
+    method: 'post',
+    path: '/notifications/unsubscribe',
+    operationId: 'unsubscribeFromNotifications',
+    summary:
+      "Switches off the emails of the group that the token of an email's link names, for the user it names, with no session: the token is the proof, and only the service can make one; 404 for a token that does not open. A mail program's one-click unsubscribe posts the token in the address, the page in the body",
+    body: unsubscribeSchema,
+    response: unsubscribedSchema
+  },
+  searchEmailLog: {
+    method: 'post',
+    path: '/admin/emails/search',
+    operationId: 'searchEmailLog',
+    summary:
+      'The emails the service sent, the newest first, a page at a time, with their bounces and complaints, by a status; no address and no text (permission emails.view)',
+    body: emailLogSearchSchema,
+    response: emailLogListSchema
   },
   startRun: {
     method: 'post',

@@ -1,9 +1,18 @@
 import { ADMIN_WATCH_TASK, adminWatchQueue, USAGE_RESOURCE } from '@quaerentor/contracts'
-import { type JobQueue, type Notice, type Notifier, NOTIFICATION_KIND } from '@quaerentor/kernel'
+import { type Clock, type JobQueue, type Notice, type Notifier, NOTIFICATION_KIND } from '@quaerentor/kernel'
 import type { DashboardStore } from './dashboard-store.js'
 import type { Dashboard } from './dashboard.js'
 
 export const ADMIN_WATCH = Symbol('AdminWatch')
+
+/** Emails bounce or draw complaints at a rate that threatens the sender's standing: SES warns at 5% bounces and 0.1% complaints. */
+export const BOUNCE_RATE = 0.05
+export const COMPLAINT_RATE = 0.001
+
+/** Too few emails to say anything of a rate. */
+export const FEW_EMAILS = 20
+
+const DAY_MS = 86_400_000
 
 /** A free tier is near its limit from this share of it on. */
 export const NEAR_LIMIT = 0.8
@@ -28,7 +37,8 @@ export class AdminWatch {
     private readonly dashboard: Pick<Dashboard, 'read'>,
     private readonly notifier: Notifier,
     private readonly queue: JobQueue,
-    private readonly signUp: Pick<DashboardStore, 'userCapReached'>
+    private readonly signUp: Pick<DashboardStore, 'userCapReached' | 'emailRates'>,
+    private readonly clock: Clock
   ) {}
 
   /** Keeps the look in the queue, which the API does at its start (record 0004). */
@@ -38,6 +48,12 @@ export class AdminWatch {
 
   async look(): Promise<void> {
     await this.tell('user-cap', await this.signUp.userCapReached(), { kind: NOTIFICATION_KIND.UserCapReached })
+    const { sent, bounced, complained } = await this.signUp.emailRates(new Date(this.clock.now().getTime() - DAY_MS))
+    const bouncing = sent >= FEW_EMAILS && (bounced / sent >= BOUNCE_RATE || complained / sent >= COMPLAINT_RATE)
+    await this.tell('email-bounces', bouncing, {
+      kind: NOTIFICATION_KIND.EmailBouncesRising,
+      params: { percent: Math.round(((bounced + complained) / Math.max(sent, 1)) * 100) }
+    })
     const { usage, queues, services } = await this.dashboard.read()
     for (const { resource, used, limit } of usage) {
       const name = FREE_TIERS[resource]

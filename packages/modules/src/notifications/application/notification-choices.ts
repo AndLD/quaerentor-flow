@@ -36,7 +36,9 @@ export type ChoiceRefusal = (typeof CHOICE_REFUSAL)[keyof typeof CHOICE_REFUSAL]
 export class NotificationChoices {
   constructor(
     private readonly repository: ChoiceRepository,
-    private readonly isAdmin: (userId: string) => Promise<boolean>
+    private readonly isAdmin: (userId: string) => Promise<boolean>,
+    /** Whether the service sends its emails now: the settings page says when it does not. */
+    private readonly emailsSent: boolean
   ) {}
 
   /** The users among `userIds` who want a notification of the kind by the channel: what cannot be switched off reaches all of them. */
@@ -51,6 +53,7 @@ export class NotificationChoices {
     const of = (channel: NotificationChannel): ChannelChoices => choicesOf(choices, userId, channel)
     const groups = Object.values(NOTIFICATION_GROUP).filter((group) => admin || group !== NOTIFICATION_GROUP.Admin)
     return {
+      emailsSent: this.emailsSent,
       groups: groups.map((group) => {
         const events = NOTIFICATION_KINDS_OF[group].map((kind) => ({
           kind,

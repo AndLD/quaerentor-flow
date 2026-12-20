@@ -9,7 +9,13 @@ import { permissionFor } from '../../src/notifications/application/audience.js'
 import { NotificationsController } from '../../src/notifications/interfaces/notifications.controller.js'
 import { createNotifications } from '../../src/notifications/notifications.module.js'
 import { NotificationChoices } from '../../src/notifications/application/notification-choices.js'
-import { everyoneWants, MemoryChoices, MemoryNotifications } from '../support/notifications/memory-notifications.js'
+import {
+  everyoneWants,
+  MemoryChoices,
+  MemoryMail,
+  MemoryNotifications,
+  noMail
+} from '../support/notifications/memory-notifications.js'
 
 const ann = { id: '00000000-0000-4000-8000-0000000000a1' } as User
 const bob = { id: '00000000-0000-4000-8000-0000000000b1' } as User
@@ -19,6 +25,7 @@ interface SetUp {
   controller: NotificationsController
   repository: MemoryNotifications
   choiceRepository: MemoryChoices
+  mail: MemoryMail
   choices: NotificationChoices
   adminsOf: jest.Mock<(permission: Permission) => Promise<string[]>>
   asked: Permission[]
@@ -31,7 +38,8 @@ function setUp(admin = false): SetUp {
   let made = 0
   const repository = new MemoryNotifications()
   const choiceRepository = new MemoryChoices()
-  const choices = new NotificationChoices(choiceRepository, () => Promise.resolve(admin))
+  const mail = new MemoryMail()
+  const choices = new NotificationChoices(choiceRepository, () => Promise.resolve(admin), false)
   const asked: Permission[] = []
   const logged = jest.fn()
   const log: Logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: logged }
@@ -45,6 +53,7 @@ function setUp(admin = false): SetUp {
     choices.whoWants,
     () => Promise.resolve(),
     () => Promise.resolve(),
+    mail.out,
     { now: () => new Date(Date.UTC(2026, 11, 19, 10, minute++)) },
     () => `00000000-0000-4000-8000-${String(++made).padStart(12, '0')}`,
     log
@@ -54,6 +63,7 @@ function setUp(admin = false): SetUp {
     controller: new NotificationsController(notifications, choices),
     repository,
     choiceRepository,
+    mail,
     choices,
     adminsOf,
     asked,
@@ -137,6 +147,7 @@ describe('the notifications', () => {
       everyoneWants,
       () => Promise.resolve(),
       () => Promise.resolve(),
+      noMail,
       { now: () => new Date() },
       () => 'id',
       log,
@@ -363,5 +374,43 @@ describe('what a person chose to be told', () => {
     await notifications.tellAdmins({ kind: NOTIFICATION_KIND.UserJoined })
 
     expect(repository.kept.map(({ userId }) => userId)).toEqual([ann.id])
+  })
+
+  it('hands the email of an event on for everyone it was told to, also to the one who switched the website off, and once for an event', async () => {
+    const { notifications, controller, mail } = setUp()
+    await controller.choose(ann, choose('app', 'run.failed', false))
+
+    await notifications.tell(ann.id, run)
+    await notifications.tell(ann.id, run)
+    await notifications.tell(bob.id, { ...run, key: 'run.failed:r2' })
+    await notifications.tell(bob.id, { kind: NOTIFICATION_KIND.PasswordChanged })
+
+    expect((await controller.search(ann, {})).items).toEqual([])
+    expect(mail.sent.map(({ userId, kind }) => `${userId === ann.id ? 'ann' : 'bob'} ${kind}`)).toEqual([
+      'ann run.failed',
+      'ann run.failed',
+      'bob run.failed',
+      'bob security.password_changed'
+    ])
+    expect(mail.sent[3]?.key).toMatch(/^0000/)
+  })
+
+  it('does not fail the work that raised an event when the email cannot be handed on', async () => {
+    const { notifications, repository, log } = setUp()
+    const failing = new Notifications(
+      repository,
+      () => Promise.resolve([]),
+      everyoneWants,
+      () => Promise.resolve(),
+      () => Promise.resolve(),
+      () => Promise.reject(new Error('the queue is away')),
+      { now: () => new Date() },
+      () => 'id',
+      log
+    )
+
+    await expect(failing.tell(ann.id, run)).resolves.toBeUndefined()
+    expect(repository.kept).toHaveLength(1)
+    expect(notifications).toBeDefined()
   })
 })

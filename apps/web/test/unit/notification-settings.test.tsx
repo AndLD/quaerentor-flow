@@ -12,7 +12,8 @@ const PUT = 'PUT /api/notifications/settings'
 const event = (kind: string, on = true, locked = false): NotificationSettings['groups'][number]['events'][number] =>
   ({ kind, locked, app: on, email: true }) as never
 
-const settings = (account: boolean): NotificationSettings => ({
+const settings = (account: boolean, emailsSent = true): NotificationSettings => ({
+  emailsSent,
   groups: [
     {
       group: 'bots_and_runs',

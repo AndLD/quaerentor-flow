@@ -1,7 +1,7 @@
 import { Logger, Module } from '@nestjs/common'
-import type { Notifier, Clock, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
+import type { Notifier, Clock, JobQueue, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
 import type { Database } from '../database/index.js'
-import { NOTIFIER, API_KEY_CHECK, CLOCK, DATABASE, SECRET_CIPHER, SECRET_ENCRYPTER } from '../nest/index.js'
+import { NOTIFIER, API_KEY_CHECK, CLOCK, DATABASE, JOB_QUEUE, SECRET_CIPHER, SECRET_ENCRYPTER } from '../nest/index.js'
 import { announceJoined } from './application/announce-joined.js'
 import { ACCOUNT_CREDENTIALS, AccountCredentials } from './application/account-credentials.js'
 import { ACCOUNT_SECURITY, AccountSecurity } from './application/account-security.js'
@@ -13,7 +13,7 @@ import { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
 import { type Identity, SESSIONS, Sessions } from './application/sessions.js'
 import { SIGN_IN_DEVICES, SignInDevices } from './application/sign-in-devices.js'
 import { SIGN_UP_GATE, SignUpGate } from './application/sign-up-gate.js'
-import { LoggedApprovalNotice } from './infrastructure/logged-approval-notice.js'
+import { QueuedApprovalNotice } from './infrastructure/queued-approval-notice.js'
 import { PrismaSignUpSettings } from './infrastructure/prisma-sign-up-settings.js'
 import { PrismaApiKeyRepository } from './infrastructure/prisma-api-key-repository.js'
 import { PrismaSessionRepository } from './infrastructure/prisma-session-repository.js'
@@ -72,14 +72,14 @@ export const IDENTITY = Symbol('Identity')
     },
     {
       provide: SIGN_UP_GATE,
-      useFactory: (database: Database, clock: Clock) =>
+      useFactory: (database: Database, clock: Clock, queue: JobQueue) =>
         new SignUpGate(
           new PrismaSignUpSettings(database),
           new PrismaUserRepository(database),
-          new LoggedApprovalNotice(new Logger(SignUpGate.name)),
+          new QueuedApprovalNotice(queue),
           clock
         ),
-      inject: [DATABASE, CLOCK]
+      inject: [DATABASE, CLOCK, JOB_QUEUE]
     },
     {
       provide: ACCOUNT_CREDENTIALS,
