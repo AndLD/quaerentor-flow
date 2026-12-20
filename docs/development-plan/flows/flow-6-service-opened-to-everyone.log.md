@@ -319,3 +319,35 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Options:** all before `0.2.2` (about 21 SP more), or by what they harm. Picked the second: the real channel stays on `0.1.1` until 16.5, and the copy needs what stops a run or loses a post
 - **`0.2.2`, step 3b:** the retention that one refused deletion stops (I-106), a run that never ends (I-107), an overload that fails a post (I-108), a post that reached a channel in part (I-109). **`0.2.3`, the new step 4a:** I-110 to I-113. **`0.2.5`, the new step 7d:** I-114 to I-116, and I-105
 - **Steps:** 15.4, 15.5 and 15.6 are the new step 3c; 16.5 now needs every gap closed or left by the owner's word · **Decided by:** orchestrator
+
+### 2026-12-20 06:25 — decision D1: what the first worker of step 3b decided
+- **Report:** 16.11 (#450), I-100 (#451) and I-101 (#452) merged. The report and its recommendations came in one message, so they were read before these picks
+- **Kept:** `bot_paused` is gone, and `bot_owner_blocked` and `bot_owner_deleting` answer in its place; a run queued before a deletion was asked for still ends; the topic 1 (General) is written as the group alone
+- **I-110:** the post is built anew, as the specification says
+- **For the copy (16.10):** the owner's account may hold the two runs a day of the free plan, which the schedule's runs of a live bot would use up, so its limit is looked at before "Run now"; and `GEMINI_FALLBACK_MODEL` is checked on production at the cut. What the real Telegram answers for a closed topic was not seen · **Decided by:** orchestrator
+
+### 2026-12-20 06:25 — step 3b started
+- **Executor:** cli, the fallback of session: the app starts none on a turn that a background task began · **Worker:** f2c7398e-bb87-4936-a329-9a38a49815a8, the second of the step · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 6 SP of 11 (I-106, I-108, I-107, I-109); cold start
+- **Usage before:** 5-hour 32% (resets 2026-12-20T08:20:00Z) · weekly 98% (resets 2026-12-20T21:00:00Z), by the owner's word. The limit will stop it; the orchestrator resumes it after the reset
+
+### 2026-12-20 07:06 — stop: waits for the owner
+- **Digest:** the owner stopped the workers. Done since the last entry: I-106, I-108 (#455) and I-107 (#456) merged. I-109 is claimed (#457) and built, its changes committed and not pushed (b56e14c8) in the worktree `flow-6-step-3b-2` on `bugfix/I-109-partial-delivery-and-reason`; its worker is f2c7398e-bb87-4936-a329-9a38a49815a8, on the command line. No timer is left
+- **Usage:** weekly 98% at 06:24 (resets 2026-12-20T21:00:00Z). Next, when the owner says so: finish I-109, then step 3c, then the cut of `0.2.2`
+
+### 2026-12-20 07:30 — decision D2: the port 443 of the checks (I-104) comes back into `0.2.2`, first in step 3c
+- **Why:** the recorder named the holder at the next failure, on #457: a program of GitHub's runner on 127.0.0.2:443. The fix is small, and the failure could hold up the checks of the release
+- **Choice:** 1 SP, in the rehearsal alone; step 3c has 9 SP · **Decided by:** orchestrator
+- **I-109 (#457):** pushed at the owner's word. Two checks failed for reasons outside the code (this port, and a download from Docker Hub), and run again
+
+### 2026-12-20 23:24 — step 3b ended: done
+- **Report:** 16.11 (#450), I-100 (#451), I-101 (#452), I-106 (#454), I-108 (#455), I-107 (#456), I-109 (#457) merged; `develop` green at 47f3a958. The owner stopped the second worker in I-109 at 07:06; the orchestrator committed its work, fixed one test that left messages in the shared stub of Telegram, and merged it at the owner's word. Nothing was seen on a server
+- **Usage after:** weekly 98% at 06:24, before the reset of 2026-12-20T21:00:00Z; the week ran out with this step
+
+### 2026-12-20 23:24 — running
+- **Orchestrator:** local_89ec2b01-fc0c-4d94-a229-e3e771b5f7f2 (Opus 5.5) · **Mode:** seamless · **Steps:** 3c to 12; the owner's word: "Continue flow 6"
+- **Usage:** 5-hour 0% · weekly 0% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-20 23:24 — step 3c started
+- **Executor:** session · **Worker:** local_2a1bb7d4-b10b-4509-88b7-59966dd813ab · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 9 SP, 2.3%; cold start
+- **Usage before:** 5-hour 0% · weekly 0% (resets 2026-12-27T21:00:00Z)
+- **The orchestrator's context is at 47% of its limit of 50%:** it hands over after the report of this step, as the notes of a worker go to the session that started it
