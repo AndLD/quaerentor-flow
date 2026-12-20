@@ -35,6 +35,18 @@ export const STAGE_FLOW: Readonly<Record<RunStage, { readonly before: RunState; 
   [STAGE.Publishing]: { before: RUN_STATE.Writing, during: RUN_STATE.Publishing }
 }
 
+/** The stage that runs while a run is in `state`; none for a queued or a finished run. */
+export const stageOfState = (state: RunState): RunStage | undefined =>
+  Object.values(STAGE)
+    .filter((stage): stage is RunStage => stage !== STAGE.Runs)
+    .find((stage) => STAGE_FLOW[stage].during === state)
+
+/** A run not moved for this long, and held by no job, broke off: long enough for a job just sent to be held (I-107). */
+export const BROKEN_AFTER_MS = 10 * 60_000
+
+/** A run that stopped between two stages goes on only this soon after: later its news is old, and it fails. */
+export const GO_ON_WITHIN_MS = 6 * 60 * 60_000
+
 /** The stage that follows each one; the publishing ends the run. */
 export const NEXT_STAGE: Readonly<Record<RunStage, RunStage | null>> = {
   [STAGE.Search]: STAGE.Writing,

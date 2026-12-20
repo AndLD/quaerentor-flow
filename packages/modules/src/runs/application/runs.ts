@@ -133,13 +133,7 @@ export class Runs {
     if (ending === null && next === null)
       throw new Error(`The ${stage} stage ends a run in ${FINAL_STATES[stage].join(' or ')}`)
     const run = await this.finishStage(runId, stage, ending ?? STAGE_FLOW[stage].during, STAGE_STATE.Done)
-    if (run !== null && ending === null && next !== null) {
-      await this.queue.send(
-        stageQueue(next, run.runnerGroup),
-        { runId },
-        { id: `${runId}-${next}`, retry: STAGE_RETRY[next] }
-      )
-    }
+    if (run !== null && ending === null && next !== null) await this.sendStage(run, next)
     // A preview's items are not the bot's: they count in nothing, so no outlet is looked for in it
     if (run !== null && stage === STAGE.Writing && run.trigger !== RUN_TRIGGER.Preview) {
       await this.queue.send(libraryQueue, { task: LIBRARY_TASK.FindOutlets, runId }, { id: `outlets-${runId}` })
@@ -149,9 +143,12 @@ export class Runs {
     return run !== null
   }
 
-  /** Fails a run at a stage with the reason; a bot whose scheduled runs keep failing is paused. */
-  async fail(runId: string, stage: RunStage, error: string): Promise<void> {
-    const run = await this.finishStage(runId, stage, RUN_STATE.Failed, STAGE_STATE.Failed, error)
+  /**
+   * Fails a run at a stage with the reason; a bot whose scheduled runs keep failing is paused. With `attempts`, only a stage that was tried no
+   * more since.
+   */
+  async fail(runId: string, stage: RunStage, error: string, attempts?: number): Promise<void> {
+    const run = await this.finishStage(runId, stage, RUN_STATE.Failed, STAGE_STATE.Failed, error, attempts)
     if (run === null || run.trigger === RUN_TRIGGER.Preview) return
     await this.tellOf(run, NOTIFICATION_KIND.RunFailed)
     if (run.trigger !== RUN_TRIGGER.Scheduled) return
@@ -164,6 +161,19 @@ export class Runs {
       params: { botId: run.botId, runId: run.id },
       key: `${NOTIFICATION_KIND.RunsFailingInARow}:${run.id}`
     })
+  }
+
+  /** Sends the job of a run's stage to its group's queue; a dead letter of that job is taken out, or the queue would drop the new one. */
+  async sendStage({ id, runnerGroup }: Pick<StoredRun, 'id' | 'runnerGroup'>, stage: RunStage): Promise<void> {
+    const queue = stageQueue(stage, runnerGroup)
+    const jobId = `${id}-${stage}`
+    await this.queue.dropDeadLetter(queue, jobId)
+    await this.queue.send(queue, { runId: id }, { id: jobId, retry: STAGE_RETRY[stage] })
+  }
+
+  /** The runs that are not finished and have not moved since `before`. */
+  unfinishedBefore(before: Date): Promise<StoredRun[]> {
+    return this.repository.unfinishedBefore(before)
   }
 
   /** Tells the user that the language check left a destination's post out (the post rejected of Q21). */
@@ -270,13 +280,8 @@ export class Runs {
       }
       return failed(outcome.refused)
     }
-    const { id, userId } = outcome.run
-    await this.notifier.settle(userId, RUNS_USED_UP)
-    await this.queue.send(
-      stageQueue(STAGE.Search, outcome.run.runnerGroup),
-      { runId: id },
-      { id: `${id}-${STAGE.Search}`, retry: STAGE_RETRY[STAGE.Search] }
-    )
+    await this.notifier.settle(outcome.run.userId, RUNS_USED_UP)
+    await this.sendStage(outcome.run, STAGE.Search)
     return succeeded(outcome.run)
   }
 
@@ -285,7 +290,8 @@ export class Runs {
     stage: RunStage,
     to: RunState,
     state: typeof STAGE_STATE.Done | typeof STAGE_STATE.Failed,
-    error?: string
+    error?: string,
+    attempts?: number
   ): Promise<StoredRun | null> {
     const run = await this.repository.find(runId)
     if (run === null) return null
@@ -295,7 +301,8 @@ export class Runs {
       to,
       stage,
       record: { ...run.stages[stage], state, ...(error !== undefined && { error }), finishedAt: at.toISOString() },
-      at
+      at,
+      ...(attempts !== undefined && { attempts })
     })
   }
 }

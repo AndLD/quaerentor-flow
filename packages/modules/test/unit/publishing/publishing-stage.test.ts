@@ -2,7 +2,7 @@ import type { Notifications } from '../../../src/notifications/index.js'
 import { jest } from '@jest/globals'
 import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
 import { maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@quaerentor/contracts'
-import { PassingFailure, PostBlockKind, RUN_STATE, STAGE, NOTIFICATION_KIND } from '@quaerentor/kernel'
+import { PassingFailure, PostBlockKind, RUN_STATE, STAGE, STAGE_STATE, NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
 import { BotSecrets, Bots, tokenPlace } from '../../../src/bots/index.js'
 import { createLogger } from '../../../src/logging/index.js'
@@ -492,6 +492,25 @@ describe('the publishing stage', () => {
 
     network.refusesIn.clear()
     expect(await stage.deleteExpired()).toBe(1)
+  })
+
+  it('ends a run that broke off in the publishing as published when its post is out (I-107)', async () => {
+    const { stage, runId, memory, queue, deliveries } = await setUp()
+    const before = now
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    const run = memory.runs.get(runId)
+    if (run === undefined) throw new Error('no run')
+    const publishing = { state: STAGE_STATE.Running, attempts: 1 }
+    memory.runs.set(runId, { ...run, state: RUN_STATE.Publishing, stages: { ...run.stages, publishing } })
+    await queue.consume(stageQueue(STAGE.Publishing), () => Promise.resolve())
+    await queue.runPending()
+    now = new Date(now.getTime() + 11 * 60_000)
+
+    await stage.recoverBrokenRuns()
+
+    expect(deliveries.rows.size).toBeGreaterThan(0)
+    expect(stateOf(memory, runId)).toBe(RUN_STATE.Published)
+    now = before
   })
 
   it("tells the user once that the bot's way into a channel is lost, and ends it when a post goes out there", async () => {

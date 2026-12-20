@@ -165,6 +165,14 @@ export class PrismaRunRepository implements RunRepository {
     return row && storedRunOf(row)
   }
 
+  async unfinishedBefore(before: Date): Promise<StoredRun[]> {
+    const rows = await this.database.run.findMany({
+      where: { state: { in: UNFINISHED }, updatedAt: { lt: before } },
+      orderBy: { createdAt: 'asc' }
+    })
+    return rows.map(storedRunOf)
+  }
+
   async list(botId: string, limit: number): Promise<StoredRun[]> {
     const rows = await this.database.run.findMany({ where: { botId }, orderBy: { createdAt: 'desc' }, take: limit })
     return rows.map(storedRunOf)

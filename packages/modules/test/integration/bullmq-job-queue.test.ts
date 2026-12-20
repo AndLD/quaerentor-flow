@@ -297,6 +297,32 @@ describe('the queue on Redis', () => {
     expect((await queue.counts(jobs)).delayed).toBe(1)
   })
 
+  it('holds a job that waits, works or is delayed, and not one that is done or a dead letter', async () => {
+    const jobs = definition('held')
+    let release = (): void => undefined
+    const working = new Promise<void>((resolve) => (release = resolve))
+    await queue.send(jobs, { text: 'later' }, { id: 'later', delayMs: 60_000 })
+    await queue.send(jobs, { text: 'slow' }, { id: 'slow' })
+    await queue.send(jobs, { text: 'waits' }, { id: 'waits' })
+    expect([await queue.holds(jobs, 'later'), await queue.holds(jobs, 'waits')]).toEqual([true, true])
+    await queue.consume(jobs, async ({ id }) => {
+      if (id === 'slow') await working
+      else throw new Error('broken')
+    })
+    await eventually(
+      () => queue.counts(jobs),
+      (counts) => counts.active === 1
+    )
+    expect(await queue.holds(jobs, 'slow')).toBe(true)
+    release()
+    await eventually(
+      () => queue.deadLetters(jobs),
+      (letters) => letters.length === 1
+    )
+
+    for (const id of ['slow', 'waits', 'none']) expect(await queue.holds(jobs, id)).toBe(false)
+  })
+
   it('tells the bytes its server holds, and no limit where the server has none', async () => {
     const { used, limit } = await queue.memory()
 

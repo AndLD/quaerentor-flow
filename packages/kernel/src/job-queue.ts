@@ -98,6 +98,8 @@ export interface JobQueue {
     handle: (delivery: Delivery<Payload>) => Promise<void>,
     options?: ConsumeOptions
   ): Promise<void>
+  /** Whether the queue holds a job of this id that a worker has now or will still take: not a finished one, and not a dead letter. */
+  holds(queue: QueueDefinition<unknown>, id: string): Promise<boolean>
   /** The dead letters of a queue, the newest first, `limit` of them at most. */
   deadLetters(queue: QueueDefinition<unknown>, limit?: number): Promise<DeadLetter[]>
   counts(queue: QueueDefinition<unknown>): Promise<QueueCounts>

@@ -1,5 +1,6 @@
 import {
   DEFAULT_RUNNER_GROUP,
+  FINISHED_RUN_STATES,
   type DeadLetter,
   type Delivery,
   type JobQueue,
@@ -70,6 +71,10 @@ export class RecordingQueue implements JobQueue {
     return this.inner.runPending()
   }
 
+  holds(queue: QueueDefinition<unknown>, id: string): Promise<boolean> {
+    return this.inner.holds(queue, id)
+  }
+
   deadLetters(): Promise<DeadLetter[]> {
     return Promise.resolve([])
   }
@@ -122,6 +127,12 @@ export class MemoryRuns implements RunRepository {
     }
     this.runs.set(run.id, run)
     return Promise.resolve(this.outcome === 'start' ? { run } : { refused: RUN_FAILURE.Limit, run })
+  }
+
+  unfinishedBefore(before: Date): Promise<StoredRun[]> {
+    return Promise.resolve(
+      [...this.runs.values()].filter((run) => !FINISHED_RUN_STATES.includes(run.state) && run.updatedAt < before)
+    )
   }
 
   find(runId: string): Promise<StoredRun | null> {
