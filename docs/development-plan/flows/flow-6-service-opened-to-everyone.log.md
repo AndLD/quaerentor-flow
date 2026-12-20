@@ -226,3 +226,59 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-19 22:29 — step 2b started
 - **Executor:** session · **Worker:** local_d5093790-3fde-4dd5-b550-4d52d7b7d08f · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 2 SP, 0.5%; cold start
 - **Scope:** all of 16.10 but the owner's commands; the gate said GO. Step 3 comes after it, whatever the gate says, as the owner asked
+
+### 2026-12-19 23:02 — decision D2: the copy of the bot (16.10) is resumed, run and paused by hand
+- **Note:** the report and its recommendations came in one message, so they were read before this pick
+- **Options:** the service refuses "Run now" of a paused bot, so resume, run and pause at once; or let a paused bot run by hand. Picked the first: the second changes what "paused" means for every user, for one test bot
+- **Kept too (D1):** the copy has ids of its own, so the real channel's deliveries never come to it, and 16.5 makes a second bot · **Decided by:** orchestrator
+
+### 2026-12-19 23:02 — stop: waits for the owner, step 2b alone
+- **Digest:** done: the script of the copy, its refusals, the rehearsal on made-up data and the guide (#440), reviewed by Opus; not tried: the real VM, server and Telegram. Left: the owner's three commands of [the guide, section 11](../../operations/deployment.md#11-copying-the-bot-of-011-into-the-service-with-a-test-channel), one run of the copy, and three days later a look that no post of the real channel is gone; then 16.10 is done
+- **Usage:** 5-hour 91% (resets 2026-12-19T22:20:00Z) · weekly 79% (resets 2026-12-20T21:00:00Z): 5-hour +21% and weekly +2% against 0.5%, the orchestrator's release work in it. Next: step 3, which does not need 2b
+
+### 2026-12-19 23:02 — running
+- **Orchestrator:** local_89ec2b01-fc0c-4d94-a229-e3e771b5f7f2 (Opus 5.5) · **Mode:** seamless · **Steps:** 3 to 12
+
+### 2026-12-19 23:02 — step 3 started
+- **Executor:** session · **Worker:** local_aadcb040-ad8a-4855-b336-2e1a800e1017 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 12 SP, 3%; cold start
+- **Usage before:** 5-hour 91% (resets 2026-12-19T22:20:00Z) · weekly 79% (resets 2026-12-20T21:00:00Z). Over the stop of 85%: started at the owner's word (22:20, "do not wait for reset"); the orchestrator resumes the worker after the reset if the limit stops it
+
+### 2026-12-20 00:21 — decision D0: the worker of step 3 goes on after the usage reset
+- **Why:** the limit stopped it in 15.1, after I-99 (#441); its three local commits are whole, and its context is at 24%, so it continues and no fresh worker starts
+- **Usage:** 5-hour 0% · weekly 81% (resets 2026-12-20T21:00:00Z); it stops at 90% of the week · **Decided by:** orchestrator
+
+### 2026-12-20 01:34 — decision D3: the orchestrator runs the copy of the bot (16.10) itself
+- **Why:** the owner asked for it ("go do it yourself"); the script reads their file of keys and shows no value, and the agent still does not open that file
+- **Seen:** the export is done (71 runs, 2,690 items, 57 posts), on the owner's computer. The dry run refused the test chat and wrote nothing: it is a topic of a group, not a channel · **Decided by:** owner
+
+### 2026-12-20 01:34 — decision D2: topics of forum groups (I-100) are in `0.2.2`, step 3b
+- **Why:** `0.1.1` publishes to them and the specification promises them, and the service does not; 16.5 would stop at it too if the real channel is such a topic
+- **Choice:** first in step 3b, which has 10 SP. The copy waits for it, or takes a private channel now: the owner's choice · **Decided by:** orchestrator
+
+### 2026-12-20 01:55 — decision D2: the copy of the bot (16.10) waits for `0.2.2`
+- **Why:** the owner keeps the topic of the group as the test chat, so the service needs I-100 on production first
+- **Choice:** step 2b stays paused and goes on right after the cut of step 4; the orchestrator exports again then and runs the copy, whose only part left to the owner is the run on the website. The export of tonight, which held tokens, is deleted · **Decided by:** owner
+
+### 2026-12-20 02:00 — decision D2: "Run now" works on a paused bot (I-101), in `0.2.2`, step 3b
+- **Why:** the owner's question. It replaces the decision of 2026-12-19 on resume, run and pause: the orchestrator took it without the specification, which allows a run by hand of a paused bot ([search](../../product/search.md)); the service breaks it, and the meaning of "paused" does not change
+- **Choice:** after I-100 in step 3b, which has 11 SP; the owner's part of the copy becomes one press of "Run now" · **Decided by:** owner
+
+### 2026-12-20 02:06 — decision D3: the service is compared with `0.1.1` (16.11) in `0.2.2`, first in step 3b
+- **Why:** the owner's word, after I-100 and I-101 were found by chance
+- **Choice:** 2 SP, before the other tasks of step 3b, which has 13 SP, so that a gap that loses a post, stops a run or holds up the copy still comes into `0.2.2`; the orchestrator places each gap when the list is there · **Decided by:** owner (the task and the release), orchestrator (the place in the step)
+
+### 2026-12-20 02:23 — decision D0: step 3 goes on with a second worker, the first one ended partial
+- **Report:** I-99 (#441), 15.1 (#442), 15.7 (#443) and 15.2 (#444) merged, `develop` green at d8664615; 15.3 not started, the worker's context was at 406,000 tokens. Not seen on a server or in a browser. For the note of `0.2.2`: two migrations; the hourly look tells once of the old failed jobs if ten or more are left
+- **Usage:** 5-hour 36% (resets 2026-12-20T03:20:00Z) · weekly 85% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-20 02:23 — decision D2: what step 3 left open comes into `0.2.2` (I-102, I-103, I-104)
+- **Note:** the report and its recommendations came in one message, so they were read before these picks
+- **The alarms of the service are silent on production (I-102):** `deploy.yml` passes the two values that the repository holds already, so the owner adds nothing. Not doing it would ship 15.7 without effect. The change of the CI definition is named in the issue
+- **Promised notices that nobody sends, with no age and not in the export (I-103):** those of features that exist come now, the others stay with the tasks that make them
+- **The check that fails on port 443 (I-104):** its cause is looked for; it could hold up the release
+- **Kept (D1):** the severities and the thresholds (80% of a free tier, ten failed jobs) in the specification; a notification to each admin in place of a room of the admins
+- **Choice:** after 15.3 in step 3, which has 17 SP over two workers · **Decided by:** orchestrator
+
+### 2026-12-20 02:25 — step 3 started
+- **Executor:** cli, the fallback of session: the app starts none on this turn, with the owner on Remote Control (the owner lets the orchestrator use the command line then) · **Worker:** e1de7eba-bedc-4499-9a9f-23bbe9ff0794 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 5 SP of 17 (15.3, I-102, I-104); cold start
+- **Usage before:** 5-hour 36% (resets 2026-12-20T03:20:00Z) · weekly 85% (resets 2026-12-20T21:00:00Z). The gate says STOP for the 17 SP of the whole step (90.2% of the week); what is left of it fits. A worker on the command line cannot read the usage, so I-103 is left out of its scope and waits for a reading after it
