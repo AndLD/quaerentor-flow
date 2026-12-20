@@ -8,6 +8,9 @@ export const KEYS_PATH = '/app/keys'
 export const SETTINGS_PATH = '/app/settings'
 export const SECURITY_PATH = '/app/settings/security'
 
+/** What a person chooses to be told (task 15.4). */
+export const NOTIFICATION_SETTINGS_PATH = '/app/settings/notifications'
+
 /** The page of a person on the waiting list, without its language (task 12.16). */
 export const WAITING_PATH = '/waiting'
 

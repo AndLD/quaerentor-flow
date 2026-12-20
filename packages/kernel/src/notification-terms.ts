@@ -61,3 +61,128 @@ export const NOTIFICATION_KIND = {
 } as const
 
 export type NotificationKind = (typeof NOTIFICATION_KIND)[keyof typeof NOTIFICATION_KIND]
+
+/** The groups of the settings page (Q21): a person switches a group, or one event of it. The admins' events are a group of their own. */
+export const NOTIFICATION_GROUP = {
+  BotsAndRuns: 'bots_and_runs',
+  KeysAndSources: 'keys_and_sources',
+  Account: 'account',
+  Security: 'security',
+  SharedBots: 'shared_bots',
+  Service: 'service',
+  Admin: 'admin'
+} as const
+
+export type NotificationGroup = (typeof NOTIFICATION_GROUP)[keyof typeof NOTIFICATION_GROUP]
+
+/** Where a notification reaches a person: the website, or their email. Each is chosen apart. */
+export const NOTIFICATION_CHANNEL = { App: 'app', Email: 'email' } as const
+
+export type NotificationChannel = (typeof NOTIFICATION_CHANNEL)[keyof typeof NOTIFICATION_CHANNEL]
+
+const G = NOTIFICATION_GROUP
+const K = NOTIFICATION_KIND
+
+/** The group of each kind; a kind with none would not compile. */
+export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
+  [K.PostPublished]: G.BotsAndRuns,
+  [K.RunFailed]: G.BotsAndRuns,
+  [K.PostRejected]: G.BotsAndRuns,
+  [K.PostNotDelivered]: G.BotsAndRuns,
+  [K.PostPartlyDelivered]: G.BotsAndRuns,
+  [K.BotPaused]: G.BotsAndRuns,
+  [K.RunsUsedUp]: G.BotsAndRuns,
+  [K.BotTokenLost]: G.KeysAndSources,
+  [K.ApiKeyFailing]: G.KeysAndSources,
+  [K.SourceStopped]: G.KeysAndSources,
+  [K.SourceApproved]: G.KeysAndSources,
+  [K.SourceRejected]: G.KeysAndSources,
+  [K.LimitsChanged]: G.Account,
+  [K.AccountBlocked]: G.Account,
+  [K.AccountUnblocked]: G.Account,
+  [K.DeletionScheduled]: G.Account,
+  [K.DeletionReminder]: G.Account,
+  [K.DataExportReady]: G.Account,
+  [K.TermsChanged]: G.Account,
+  [K.ProblemReplied]: G.Account,
+  [K.NewDeviceSignIn]: G.Security,
+  [K.PasswordChanged]: G.Security,
+  [K.EmailChanged]: G.Security,
+  [K.MfaEnabled]: G.Security,
+  [K.MfaDisabled]: G.Security,
+  [K.GoogleLinked]: G.Security,
+  [K.GoogleUnlinked]: G.Security,
+  [K.SignedOutEverywhere]: G.Security,
+  [K.BotInvitation]: G.SharedBots,
+  [K.BotInvitationAnswered]: G.SharedBots,
+  [K.BotAccessChanged]: G.SharedBots,
+  [K.MaintenanceAnnounced]: G.Service,
+  [K.MaintenanceStarted]: G.Service,
+  [K.MaintenanceEnded]: G.Service,
+  [K.MaintenanceCancelled]: G.Service,
+  [K.UserJoined]: G.Admin,
+  [K.WaitlistJoined]: G.Admin,
+  [K.UserCapReached]: G.Admin,
+  [K.RunsFailingInARow]: G.Admin,
+  [K.SourceFailing]: G.Admin,
+  [K.JobsPilingUp]: G.Admin,
+  [K.Incident]: G.Admin,
+  [K.FreeTierNearLimit]: G.Admin,
+  [K.ResourceNearLimit]: G.Admin,
+  [K.DataRequestBlocked]: G.Admin,
+  [K.FailedSignIns]: G.Admin,
+  [K.RolesChanged]: G.Admin,
+  [K.EmailBouncesRising]: G.Admin,
+  [K.BackupFailed]: G.Admin,
+  [K.DomainEnding]: G.Admin,
+  [K.Deployed]: G.Admin,
+  [K.DeploymentFailed]: G.Admin,
+  [K.ServerWantsRestart]: G.Admin,
+  [K.RunnerDown]: G.Admin,
+  [K.ServiceDown]: G.Admin
+}
+
+const kindsOf = (group: NotificationGroup): readonly NotificationKind[] =>
+  Object.values(K).filter((kind) => GROUP_OF[kind] === group)
+
+/** The kinds of each group, in the order of the kinds. */
+export const NOTIFICATION_KINDS_OF: Readonly<Record<NotificationGroup, readonly NotificationKind[]>> = {
+  [G.BotsAndRuns]: kindsOf(G.BotsAndRuns),
+  [G.KeysAndSources]: kindsOf(G.KeysAndSources),
+  [G.Account]: kindsOf(G.Account),
+  [G.Security]: kindsOf(G.Security),
+  [G.SharedBots]: kindsOf(G.SharedBots),
+  [G.Service]: kindsOf(G.Service),
+  [G.Admin]: kindsOf(G.Admin)
+}
+
+/** What cannot be switched off (Q21): the security events, an account blocked, the terms changed, a planned maintenance, and for the admins a service down. */
+const LOCKED_KINDS: ReadonlySet<NotificationKind> = new Set<NotificationKind>([
+  ...NOTIFICATION_KINDS_OF[G.Security],
+  K.AccountBlocked,
+  K.TermsChanged,
+  ...NOTIFICATION_KINDS_OF[G.Service],
+  K.ServiceDown
+])
+
+export const isLockedNotification = (kind: NotificationKind): boolean => LOCKED_KINDS.has(kind)
+
+/** What a person chose for one channel: a whole group, or one event (which beats its group). Only what was chosen is kept. */
+export interface ChannelChoices {
+  readonly groups: Readonly<Partial<Record<NotificationGroup, boolean>>>
+  readonly events: Readonly<Partial<Record<NotificationKind, boolean>>>
+}
+
+/** Without a choice: every notice reaches the website, and the email too, but for a post published and the admins' events, which are many. */
+export const isNotificationOnByDefault = (kind: NotificationKind, channel: NotificationChannel): boolean =>
+  channel === NOTIFICATION_CHANNEL.App || (kind !== K.PostPublished && GROUP_OF[kind] !== G.Admin)
+
+/** Whether a notification of the kind reaches a person by the channel: what cannot be switched off always, else the event's choice, the group's, the default. */
+export function isNotificationOn(
+  kind: NotificationKind,
+  channel: NotificationChannel,
+  choices: ChannelChoices
+): boolean {
+  if (isLockedNotification(kind)) return true
+  return choices.events[kind] ?? choices.groups[GROUP_OF[kind]] ?? isNotificationOnByDefault(kind, channel)
+}

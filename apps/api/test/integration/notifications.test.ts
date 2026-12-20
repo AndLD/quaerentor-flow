@@ -3,7 +3,10 @@ import {
   type Notification,
   NOTIFICATION_EVENT,
   type NotificationList,
+  type NotificationEventSetting,
   notificationListSchema,
+  type NotificationSettings,
+  notificationSettingsSchema,
   NOTIFICATIONS_SOCKET_PATH
 } from '@quaerentor/contracts'
 import { ACCESS_CONTROL, type AccessControl } from '@quaerentor/modules/access'
@@ -149,6 +152,87 @@ describe('the notifications of the API', () => {
     await call(null, 'POST', '/notifications/search', {}, 401)
     expect(await call(BOB, 'POST', `/notifications/${String(told?.id)}/read`)).toEqual({ unread: 0 })
     expect(await call(OWNER, 'POST', '/notifications/read-all')).toEqual({ unread: 0 })
+  })
+
+  it('lets a user choose what to be told, and keeps what they switched off out of their list', async () => {
+    const eventsOf = (settings: NotificationSettings): NotificationEventSetting[] =>
+      settings.groups.flatMap((g) => g.events)
+    const own = notificationSettingsSchema.parse(await call(ANN, 'GET', '/notifications/settings'))
+    expect(own.groups.some(({ group }) => group === 'admin')).toBe(false)
+    expect(
+      notificationSettingsSchema
+        .parse(await call(OWNER, 'GET', '/notifications/settings'))
+        .groups.some(({ group }) => group === 'admin')
+    ).toBe(true)
+    await call(null, 'GET', '/notifications/settings', undefined, 401)
+
+    const chosen = notificationSettingsSchema.parse(
+      await call(ANN, 'PUT', '/notifications/settings', {
+        scope: 'event',
+        kind: 'account.limits_changed',
+        channel: 'app',
+        enabled: false
+      })
+    )
+    expect(eventsOf(chosen).find(({ kind }) => kind === 'account.limits_changed')).toMatchObject({
+      app: false,
+      email: true
+    })
+    await call(OWNER, 'PUT', `/admin/users/${ANN.id}/limits`, {
+      bots: null,
+      topicsPerBot: null,
+      runsPer24Hours: null,
+      fixedItemsPerBot: null,
+      retentionDays: null
+    })
+    expect((await listOf(ANN)).items).toEqual([])
+    expect(
+      eventsOf(notificationSettingsSchema.parse(await call(BOB, 'GET', '/notifications/settings'))).find(
+        ({ kind }) => kind === 'account.limits_changed'
+      )
+    ).toMatchObject({ app: true })
+    // The tests below tell ANN of their limits
+    await call(ANN, 'PUT', '/notifications/settings', {
+      scope: 'event',
+      kind: 'account.limits_changed',
+      channel: 'app',
+      enabled: true
+    })
+  })
+
+  it('refuses to switch off what cannot be switched off, and the admins’ events to one who is not an admin', async () => {
+    const locked = { scope: 'event', kind: 'security.new_device', channel: 'app', enabled: false }
+    expect(await call(ANN, 'PUT', '/notifications/settings', locked, 422)).toMatchObject({
+      code: 'notification_locked'
+    })
+    await call(
+      ANN,
+      'PUT',
+      '/notifications/settings',
+      { scope: 'group', group: 'security', channel: 'email', enabled: false },
+      422
+    )
+    await call(
+      ANN,
+      'PUT',
+      '/notifications/settings',
+      { scope: 'group', group: 'admin', channel: 'app', enabled: false },
+      404
+    )
+    await call(
+      ANN,
+      'PUT',
+      '/notifications/settings',
+      { scope: 'event', kind: 'nothing', channel: 'app', enabled: false },
+      400
+    )
+    await call(null, 'PUT', '/notifications/settings', locked, 401)
+    await call(OWNER, 'PUT', '/notifications/settings', {
+      scope: 'group',
+      group: 'admin',
+      channel: 'email',
+      enabled: true
+    })
   })
 
   it('refuses a connection with no session, and one from another site’s page', async () => {

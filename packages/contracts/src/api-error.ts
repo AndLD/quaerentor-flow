@@ -93,6 +93,8 @@ export const API_ERROR_CODE = {
   /** No run starts for a bot of an account that waits for its erasure. */
   BotOwnerDeleting: 'bot_owner_deleting',
   RequestRefused: 'request_refused',
+  /** A notification that cannot be switched off (task 15.4). */
+  NotificationLocked: 'notification_locked',
   /** The signed-in user holds no role that gives the permission the route needs, or the route names none (task 13.1). */
   PermissionMissing: 'permission_missing',
   /** A role that gives, or a change that takes, a permission the admin does not hold themself. */
