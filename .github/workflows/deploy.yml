@@ -240,6 +240,8 @@ jobs:
           FILES_SECRET_ACCESS_KEY: ${{ secrets.FILES_SECRET_ACCESS_KEY }}
           SECRETS_PUBLIC_KEY: ${{ secrets.SECRETS_PUBLIC_KEY }}
           SECRETS_PRIVATE_KEYS: ${{ secrets.SECRETS_PRIVATE_KEYS }}
+          ALARM_TELEGRAM_TOKEN: ${{ secrets.ALARM_TELEGRAM_TOKEN }}
+          ALARM_TELEGRAM_CHAT: ${{ secrets.ALARM_TELEGRAM_CHAT }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL }}
           LOG_LEVEL: ${{ vars.LOG_LEVEL }}

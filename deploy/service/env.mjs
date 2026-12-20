@@ -15,6 +15,8 @@ const POOL_ADDRESS = /^https:\/\/(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])
 
 /** The names that may be left out: each has a default in the code, or turns something off. */
 export const OPTIONAL = Object.freeze([
+  'ALARM_TELEGRAM_TOKEN',
+  'ALARM_TELEGRAM_CHAT',
   'CERTIFICATE_TRIAL',
   'COGNITO_DOMAIN',
   'GEMINI_MODEL',
@@ -54,6 +56,11 @@ function main() {
     const text = serviceValues(readFileSync(EXAMPLE, 'utf8'), process.env)
     writeFileSync(output, text, { mode: 0o600 })
     process.stdout.write(`env: wrote ${text.split('\n').length - 1} values\n`)
+    // The service runs without the chat's two values, and says nothing to anyone: the run says so
+    if (!process.env.ALARM_TELEGRAM_TOKEN || !process.env.ALARM_TELEGRAM_CHAT)
+      process.stdout.write(
+        '::warning::env: the alarms of the service are off: ALARM_TELEGRAM_TOKEN or ALARM_TELEGRAM_CHAT is not set\n'
+      )
   } catch (error) {
     process.stderr.write(`env: ${error.message}\n`)
     process.exitCode = 1

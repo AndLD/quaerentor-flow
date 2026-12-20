@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, it } from 'node:test'
 import { parseEnvFile } from '../sync-github-env.mjs'
@@ -63,5 +66,53 @@ describe('the values of the service', () => {
   it('takes the trial of the certificates only as on', () => {
     assert.match(serviceValues(example, { ...full, CERTIFICATE_TRIAL: 'on' }), /^CERTIFICATE_TRIAL=on$/m)
     assert.throws(() => serviceValues(example, { ...full, CERTIFICATE_TRIAL: 'yes' }), /on or not set/)
+  })
+})
+
+describe("the alarm chat's two values (I-102)", () => {
+  const chat = { ALARM_TELEGRAM_TOKEN: '123456:alarm-token', ALARM_TELEGRAM_CHAT: '-100500' }
+
+  const written = (values) => {
+    const folder = mkdtempSync(join(tmpdir(), 'env-'))
+    const output = join(folder, 'values')
+    const script = fileURLToPath(new URL('./env.mjs', import.meta.url))
+    const run = spawnSync(process.execPath, [script, output], { env: values, encoding: 'utf8' })
+    assert.equal(run.status, 0, run.stderr)
+    const text = readFileSync(output, 'utf8')
+    rmSync(folder, { recursive: true, force: true })
+    return { text, log: run.stdout + run.stderr }
+  }
+
+  it('writes both, and prints neither', () => {
+    const { text, log } = written({ ...full, ...chat })
+
+    assert.match(text, /^ALARM_TELEGRAM_TOKEN=123456:alarm-token$/m)
+    assert.match(text, /^ALARM_TELEGRAM_CHAT=-100500$/m)
+    assert.doesNotMatch(log, /alarm-token|-100500|alarms of the service are off/)
+  })
+
+  for (const [missing, values] of [
+    ['both', {}],
+    ['the chat', { ALARM_TELEGRAM_TOKEN: chat.ALARM_TELEGRAM_TOKEN }],
+    ['the token', { ALARM_TELEGRAM_CHAT: chat.ALARM_TELEGRAM_CHAT }]
+  ]) {
+    it(`still deploys without ${missing}, and says that the alarms are off`, () => {
+      const { log } = written({ ...full, ...values })
+
+      assert.match(log, /the alarms of the service are off/)
+      assert.doesNotMatch(log, /alarm-token|-100500/)
+    })
+  }
+
+  it("are names of the API's environment file alone", () => {
+    for (const [service, listed] of [
+      ['api', true],
+      ['runner', false],
+      ['web', false]
+    ]) {
+      const file = new URL(`../../apps/${service}/.env.example`, import.meta.url)
+      const names = parseEnvFile(readFileSync(fileURLToPath(file), 'utf8'))
+      for (const name of Object.keys(chat)) assert.equal(names.has(name), listed, `${name} in ${service}`)
+    }
   })
 })
