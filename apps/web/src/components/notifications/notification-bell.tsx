@@ -27,7 +27,7 @@ export function NotificationBell(): JSX.Element {
             {unread > 0 && (
               <span
                 aria-hidden="true"
-                className="absolute -top-1.5 -right-1.5 min-w-5 rounded-full bg-primary px-1 text-xs leading-5 font-medium text-primary-foreground"
+                className="absolute -top-1.5 -right-1 min-w-5 rounded-full bg-primary px-1 text-xs leading-5 font-medium text-primary-foreground"
               >
                 {unread > MAX_BADGE ? `${String(MAX_BADGE)}+` : unread}
               </span>

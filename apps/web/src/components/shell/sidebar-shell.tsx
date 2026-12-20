@@ -56,8 +56,9 @@ export function SidebarShell({ title, items, userMenu, children }: SidebarShellP
         <Navigation items={items} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-3 sm:px-4">
-          <div className="flex items-center gap-2">
+        {/* Tight below 640 pixels, so that the header of a 360-pixel phone stays one row */}
+        <header className="flex flex-wrap items-center justify-between gap-1 border-b px-2 py-3 sm:gap-2 sm:px-4">
+          <div className="flex items-center gap-1 sm:gap-2">
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
                 <Button variant="outline" size="icon" className="lg:hidden" aria-label={t('menu')}>
@@ -76,9 +77,9 @@ export function SidebarShell({ title, items, userMenu, children }: SidebarShellP
                 />
               </SheetContent>
             </Sheet>
-            <span className="font-medium">{title}</span>
+            <span className="text-sm font-medium sm:text-base">{title}</span>
           </div>
-          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
+          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1 sm:gap-2">
             <LanguageSwitch />
             {userMenu}
           </div>

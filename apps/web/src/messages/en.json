@@ -1578,6 +1578,7 @@
     "loading": "Loading…",
     "failed": "The notifications could not be read.",
     "again": "Try again",
+    "arrived": "New notifications",
     "older": "Show older",
     "unread": "Unread",
     "dismiss": "Dismiss the notification",

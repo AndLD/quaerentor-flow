@@ -34,7 +34,7 @@ const listOf =
 
 const bell = (name: string | RegExp = /^Notifications/): HTMLElement => screen.getByRole('button', { name })
 const panel = (): HTMLElement => screen.getByRole('dialog')
-const toasts = (): HTMLElement => screen.getByRole('status')
+const toasts = (): HTMLElement => screen.getByRole('log', { hidden: true })
 const receive = (event: string, payload?: unknown): void => {
   act(() => {
     connections.at(-1)?.receive(event, payload)

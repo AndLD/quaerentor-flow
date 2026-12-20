@@ -37,7 +37,7 @@ for (const language of ['uk', 'en'] as const) {
 
       await page.getByRole('button', { name: text.run }).click()
 
-      const toast = page.getByRole('status').filter({ hasText: text.failed })
+      const toast = page.getByRole('log').filter({ hasText: text.failed })
       await expect(toast).toContainText('Energy news', { timeout: 20_000 })
       const bell = page.getByRole('button', { name: text.unread })
       await expect(bell).toBeVisible()

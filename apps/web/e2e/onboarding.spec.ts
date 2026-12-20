@@ -174,6 +174,8 @@ for (const language of ['uk', 'en'] as const) {
       await expect(page).toHaveURL(`/${language}/app`)
       await expect(page.getByRole('region', { name: text.tour })).toBeVisible()
       await page.getByRole('button', { name: text.end }).click()
+      // The card goes once the service has kept the end of the tour: a reload before that would cut the request short
+      await expect(page.getByRole('region', { name: text.tour })).toHaveCount(0)
       await page.reload()
       await expect(page).toHaveURL(`/${language}/app`)
       await expect(page.getByRole('region', { name: text.tour })).toHaveCount(0)
