@@ -351,3 +351,21 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Executor:** session · **Worker:** local_2a1bb7d4-b10b-4509-88b7-59966dd813ab · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 9 SP, 2.3%; cold start
 - **Usage before:** 5-hour 0% · weekly 0% (resets 2026-12-27T21:00:00Z)
 - **The orchestrator's context is at 47% of its limit of 50%:** it hands over after the report of this step, as the notes of a worker go to the session that started it
+
+### 2026-12-21 01:25 — step 3c ended: partial
+- **Report:** I-104 (#458), 15.4 (#460) and 15.5 (#462) merged; 15.6 not started, the worker's context passed 400,000 tokens. I-104 stays 🟡 until five green runs of `service deployment` on both processors. Emails untested against real SES and SNS. The Opus review of 15.5 found two faults, both fixed
+- **Deviations:** 15.5 added the reminder a day before an erasure (12.18) and an alarm on bounces in the hourly look
+- **Usage after:** 5-hour 55% (resets 2026-12-21T02:20:00Z) · weekly 8% (resets 2026-12-27T21:00:00Z); 3 of 4 tasks against an estimate of 2.3% of the week
+
+### 2026-12-21 01:30 — decision D2: what 15.5 left goes to the tasks that own it
+- **Question:** the command `admit` only logs an approval, with no email; the names of SES are not in `deploy/service`; `sign-in-devices.test.ts` fails by chance
+- **Orchestrator's pick (before the recommendations):** the email of `admit` to 13.16 (0.2.4), which owns the approval; the names of SES and the SNS subscription to 16.7, which switches SES on; the flaky test as I-117, in step 4a (0.2.3). The worker's recommendations agree; the D1 decisions of the report are kept as made
+- **Choice:** as picked · **Decided by:** orchestrator
+
+### 2026-12-21 01:30 — decision D0: 15.6 goes to a fresh worker
+- **Why:** the first worker's context passed 400,000 tokens, so it is not continued; the app refused the start (Remote Control, a turn that began by itself)
+- **Choice:** cli · **Decided by:** orchestrator
+
+### 2026-12-21 01:31 — step 3c started
+- **Executor:** cli, the fallback of session: the app starts none on a turn that it did not see the owner begin · **Worker:** 815d4439-0b26-4953-9dfe-b73e6b2fbb44, the second of the step · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 2 SP of 9; cold start
+- **Usage before:** 5-hour 55% (resets 2026-12-21T02:20:00Z) · weekly 8% (resets 2026-12-27T21:00:00Z)
