@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { Button } from '@/components/ui/button'
+import { Link } from '@/i18n/navigation'
 import type { NotificationCentre } from '@/lib/notifications/use-notifications'
 import { useNotificationWords } from '@/lib/notifications/use-words'
 import { cn } from '@/lib/utils'
@@ -40,7 +41,7 @@ export function NotificationList({ centre }: { centre: NotificationCentre }): JS
         <div className="max-h-[60dvh] overflow-y-auto">
           <ul className="divide-y">
             {items.map((notification) => {
-              const { title, detail } = words(notification)
+              const { title, detail, link } = words(notification)
               const isUnread = notification.readAt === null
               return (
                 <li key={notification.id} className="flex gap-2 py-2">
@@ -54,6 +55,11 @@ export function NotificationList({ centre }: { centre: NotificationCentre }): JS
                       {title}
                     </p>
                     {detail !== '' && <p className="text-sm text-muted-foreground">{detail}</p>}
+                    {link !== undefined && (
+                      <Link href={link.href} className="block text-sm underline underline-offset-4">
+                        {link.label}
+                      </Link>
+                    )}
                     <time dateTime={notification.at} className="text-xs text-muted-foreground">
                       {format.dateTime(new Date(notification.at), {
                         dateStyle: 'medium',

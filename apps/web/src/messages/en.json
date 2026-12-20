@@ -1586,6 +1586,8 @@
     "older": "Show older",
     "unread": "Unread",
     "dismiss": "Dismiss the notification",
+    "sentParts": "{sent} of {total} messages sent",
+    "openToResend": "Open the run to send the rest",
     "failedJobs": "{count, plural, one {# failed job} other {# failed jobs}}",
     "resources": {
       "databaseStorage": "database storage",
@@ -1595,7 +1597,8 @@
       "post": {
         "published": "A post is published",
         "rejected": "A post was left out by the language check",
-        "not_delivered": "A post reached no destination"
+        "not_delivered": "A post reached no destination",
+        "partly_delivered": "A post reached a channel only in part"
       },
       "run": {
         "failed": "A run failed"

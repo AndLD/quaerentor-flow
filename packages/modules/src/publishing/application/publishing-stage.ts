@@ -110,12 +110,15 @@ export class PublishingStage {
       const deliveries = await this.deliver(run, { lastTry, byUser: false })
       const delivered = deliveries.some((delivery) => wentOut(delivery.state))
       if (delivered && (await this.queueRest(run, deliveries, rest ? (job.later ?? 0) + 1 : 0))) return
+      // Told before the run ends, so that a try again after a stop still tells it: the same channel of a run is told once
+      await this.tellPartly(run)
       await this.runs.complete(runId, STAGE.Publishing, delivered ? RUN_STATE.Published : RUN_STATE.NotDelivered)
     } catch (error) {
       if (error instanceof PassingFailure) throw error
       if (!rest) return this.runs.fail(runId, STAGE.Publishing, String(error))
       // The post is out: the run stays published, and its user may still send the rest
       this.log.error({ runId, error: String(error) }, 'the rest of a post was not sent')
+      await this.tellPartly(run)
       await this.runs.complete(runId, STAGE.Publishing, RUN_STATE.Published)
     }
   }
@@ -123,6 +126,7 @@ export class PublishingStage {
   /** Ends or takes on the runs that broke off (I-107), a job of the maintenance queue. */
   recoverBrokenRuns(): Promise<void> {
     return new BrokenRuns(this.runs, this.queue, this.clock, this.log, {
+      tellPartly: (run) => this.tellPartly(run),
       posted: async (runId) => (await this.deliveries.ofRun(runId)).some((delivery) => wentOut(delivery.state)),
       laterJobsOf: (runId) => REST_LATER_WAITS_MS.map((_wait, later) => restJobId(runId, later))
     }).recover()
@@ -261,6 +265,29 @@ export class PublishingStage {
     }
     await this.notifier.settle(run.userId, lostAccess(delivery.botId, delivery.destinationId))
     return saveAs()
+  }
+
+  /** Tells the run's user, for each channel that got only a part of the post, how much of it and why (I-109). */
+  private async tellPartly({ userId, botId, id }: RunToSend): Promise<void> {
+    const partly = (await this.deliveries.ofRun(id)).filter((delivery) => delivery.state === DELIVERY_STATE.Partly)
+    if (partly.length === 0) return
+    // A name that cannot be read leaves the notification without it
+    const botName = await this.bots.nameOf(userId, botId).catch(() => undefined)
+    for (const { destinationId, chat, messages, error } of partly) {
+      await this.notifier.tell(userId, {
+        kind: NOTIFICATION_KIND.PostPartlyDelivered,
+        params: {
+          botId,
+          runId: id,
+          channel: chat,
+          sent: messages.filter((message) => message.id !== undefined).length,
+          total: messages.length,
+          ...(botName !== undefined && { botName }),
+          ...(error !== undefined && { reason: error })
+        },
+        key: `${NOTIFICATION_KIND.PostPartlyDelivered}:${id}:${destinationId}`
+      })
+    }
   }
 
   private async tellAccessLost({ userId, botId, id }: RunToSend, destinationId: string): Promise<void> {

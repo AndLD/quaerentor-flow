@@ -34,7 +34,6 @@ the `Reported:` line of the issue that holds it.
 | [I-94](./I-94.md) | A bot in Russian finds media of Russia among the others, and its user has no simple way to leave them out | Unclassified | C2 | 2 | ⬜ | — |
 | [I-104](./I-104.md) | The check "service deployment" fails now and then because port 443 of the runner is in use | Unclassified | C1 | 1 | 🟡 | — |
 | [I-105](./I-105.md) | Many failed sign-ins on one account are told to no one | Unclassified | C2 | 2 | ⬜ | — |
-| [I-109](./I-109.md) | A user is not told that a post reached a channel only in part, and the notice of a failed run does not say why | Unclassified | C2 | 2 | ⬜ | — |
 | [I-110](./I-110.md) | A post that reached no destination is sent again as it was composed, not built anew | Unclassified | C2 | 3 | ⬜ | — |
 | [I-111](./I-111.md) | The article that a search fixed item was filled from can be listed again as news in the same post | Unclassified | C2 | 1 | ⬜ | — |
 | [I-112](./I-112.md) | A run does not name the sources that failed, the fixed items left out, or why the footer's line fell back | Unclassified | C2 | 3 | ⬜ | — |

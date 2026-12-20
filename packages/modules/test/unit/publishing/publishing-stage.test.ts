@@ -336,6 +336,31 @@ describe('the publishing stage', () => {
     expect(network.sent.map(({ chat }) => chat)).toEqual(['@owner_channel', '@second_channel', '@second_channel'])
   })
 
+  it('tells the user once how much of a post a channel got and why, when the rest does not go out (I-109)', async () => {
+    const { stage, runId, network, notifier } = await setUp()
+    network.failures.push(null, SEND_FAILURE.Lasting, SEND_FAILURE.Lasting, SEND_FAILURE.Lasting)
+    const partly = (): unknown[] => notifier.told.filter(({ kind }) => kind === NOTIFICATION_KIND.PostPartlyDelivered)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    await stage.handle(runId, PUBLISHING_ACTION.SendRest, false, { later: 0 })
+    expect(partly()).toEqual([])
+    await stage.handle(runId, PUBLISHING_ACTION.SendRest, false, { later: 1 })
+
+    expect(partly()).toEqual([
+      expect.objectContaining({
+        key: `post.partly_delivered:${runId}:main`,
+        params: expect.objectContaining({
+          runId,
+          botId: BOT_ID,
+          channel: ownerConfiguration.destinations[0]?.channel,
+          sent: 1,
+          total: 2,
+          reason: expect.any(String) as string
+        }) as object
+      })
+    ])
+  })
+
   it('publishes the run once the rest went out, with the same text, and sends nothing of a post taken down meanwhile', async () => {
     const sent = await setUp()
     sent.network.failures.push(null, SEND_FAILURE.Lasting)

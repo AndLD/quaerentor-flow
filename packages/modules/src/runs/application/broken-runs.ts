@@ -23,6 +23,8 @@ import type { StoredRun } from './stored-run.js'
 export interface BrokenPublishing {
   /** Whether the run's post reached a channel. */
   posted(runId: string): Promise<boolean>
+  /** Tells the run's user of the channels that got only a part of its post. */
+  tellPartly(run: StoredRun): Promise<void>
   /** The ids of the jobs, besides the stage's own, that work a run's publishing. */
   laterJobsOf(runId: string): readonly string[]
 }
@@ -90,6 +92,7 @@ export class BrokenRuns {
     this.log.error({ runId: run.id, stage }, 'a run that broke off is ended')
     if (stage === STAGE.Publishing) {
       const posted = await this.publishing.posted(run.id)
+      if (posted) await this.publishing.tellPartly(run)
       if (posted || resendJob !== undefined) {
         await this.runs.complete(run.id, stage, posted ? RUN_STATE.Published : RUN_STATE.NotDelivered, attempts)
         return

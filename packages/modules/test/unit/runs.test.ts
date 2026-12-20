@@ -270,6 +270,7 @@ describe('the runs', () => {
     }
 
     expect(notifier.told.map(({ kind }) => kind)).toEqual(['run.failed', 'run.failed', 'run.failed', 'bot.paused'])
+    expect(notifier.told[0]?.params).toMatchObject({ reason: 'no sources' })
     expect(notifier.admins.map(({ kind }) => kind)).toEqual(['admin.runs_failing'])
   })
 
