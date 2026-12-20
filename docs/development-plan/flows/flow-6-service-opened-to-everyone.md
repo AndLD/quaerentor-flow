@@ -38,12 +38,14 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 1 | tasks | `I-95`, `I-96`, `I-98`, `13.8`, `13.5`, `13.7` | — | — | 13 | 3.3% | Sonnet 5.5 at high effort | ✅ |
 | 2 | cut | `0.2.1` | 1 | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 2b | tasks | `16.10` | 2 | `0.2.2` on production, for a topic of a group (I-100) | 2 | 0.5% | Sonnet 5.5 at high effort | ⏸ |
-| 3 | tasks | `I-99`, `15.1`, `15.7`, `15.2`, `15.3`, `I-102`, `I-104`, `I-103` | 2 | — | 17 | 4.3% | Sonnet 5.5 at high effort | 🟡 |
-| 3b | tasks | `16.11`, `I-100`, `I-101`, `15.4`, `15.5`, `15.6` | 3 | — | 13 | 3.3% | Sonnet 5.5 at high effort | ⬜ |
-| 4 | cut | `0.2.2` | 3b | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 4b | tasks | `21.1`, `21.2`, `21.3`, `21.4`, `21.16` | 4 | — | 14 | 3.5% | Sonnet 5.5 at high effort | ⬜ |
+| 3 | tasks | `I-99`, `15.1`, `15.7`, `15.2`, `15.3`, `I-102`, `I-103` | 2 | — | 16 | 4% | Sonnet 5.5 at high effort | ✅ |
+| 3b | tasks | `16.11`, `I-100`, `I-101`, `I-106`, `I-107`, `I-108`, `I-109` | 3 | — | 11 | 2.8% | Sonnet 5.5 at high effort | 🟡 |
+| 3c | tasks | `15.4`, `15.5`, `15.6` | 3b | — | 8 | 2% | Sonnet 5.5 at high effort | ⬜ |
+| 4 | cut | `0.2.2` | 3c | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
+| 4a | tasks | `I-110`, `I-111`, `I-112`, `I-113` | 4 | — | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
+| 4b | tasks | `21.1`, `21.2`, `21.3`, `21.4`, `21.16` | 4a | — | 14 | 3.5% | Sonnet 5.5 at high effort | ⬜ |
 | 4c | tasks | `21.9`, `21.8`, `21.5`, `21.7` | 4b | — | 13 | 3.3% | Sonnet 5.5 at high effort | ⬜ |
-| 4d | tasks | `21.10`, `21.13`, `21.14`, `21.6`, `21.12` | 4c | — | 15 | 3.8% | Sonnet 5.5 at high effort | ⬜ |
+| 4d | tasks | `21.10`, `21.13`, `21.14`, `21.6`, `21.12`, `I-104` | 4c | — | 16 | 4% | Sonnet 5.5 at high effort | ⬜ |
 | 4e | cut | `0.2.3` | 4d | the owner's one command that puts the prepared keys in | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 5 | tasks | `14.1`, `21.11`, `14.3`, `14.5`, `14.8` | 4e | — | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
 | 5b | tasks | `14.4`, `14.7`, `14.12`, `14.13`, `13.16`, `14.9` | 5 | — | 12 | 3% | Sonnet 5.5 at high effort | ⬜ |
@@ -52,7 +54,8 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 7 | tasks | `13.6`, `13.13`, `13.14` | 6 | — | 10 | 2.5% | Sonnet 5.5 at high effort | ⬜ |
 | 7b | tasks | `13.10`, `13.11`, `13.12`, `21.15` | 7 | — | 14 | 3.5% | Sonnet 5.5 at high effort | ⬜ |
 | 7c | tasks | `14.6`, `14.10`, `14.11` | 7b | — | 13 | 3.3% | Sonnet 5.5 at high effort | ⬜ |
-| 8 | cut | `0.2.5` | 7c | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
+| 7d | tasks | `I-114`, `I-115`, `I-116`, `I-105` | 7c | — | 8 | 2% | Sonnet 5.5 at high effort | ⬜ |
+| 8 | cut | `0.2.5` | 7d | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 9 | tasks | `I-92`, `I-94`, `I-91` | 8 | — | 10 | 2.5% | Sonnet 5.5 at high effort | ⬜ |
 | 10 | cut | `0.2.6` | 9 | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 11 | tasks | `16.7` | 10 | one sitting of the owner in AWS | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
