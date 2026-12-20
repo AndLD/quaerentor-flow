@@ -1,7 +1,9 @@
+import { NOTIFICATION_KIND, type Notifier } from '@quaerentor/kernel'
 import type { EndedSessions, SessionEnding } from './access-tokens.js'
 import type { AccountIdentities, NewAccount } from './account-identities.js'
 import { IDENTITY_REFUSAL, IdentityRefused } from './identity-provider.js'
 import type { SignUpGate } from './sign-up-gate.js'
+import type { AccountsByEmail } from './server-admission.js'
 
 /** The token of `AccountCredentials` among the providers. */
 export const ACCOUNT_CREDENTIALS = Symbol('AccountCredentials')
@@ -14,7 +16,9 @@ export class AccountCredentials {
   constructor(
     private readonly identities: AccountIdentities,
     private readonly gate: Pick<SignUpGate, 'isOpen'>,
-    private readonly sessions: Pick<SessionEnding, 'endOfEmail'>
+    private readonly sessions: Pick<SessionEnding, 'endOfEmail'>,
+    private readonly users: Pick<AccountsByEmail, 'findByEmail'>,
+    private readonly notifier: Pick<Notifier, 'tell'>
   ) {}
 
   /** Whether a new person may sign up now. */
@@ -40,9 +44,18 @@ export class AccountCredentials {
     return this.identities.forgotPassword(email)
   }
 
-  /** Sets a new password by the code of the reset, and then ends every session of the account: whoever held one is out (task 12.17). */
+  /**
+   * Sets a new password by the code of the reset, and then ends every session of the account: whoever held one is out (task 12.17). The
+   * account is told.
+   */
   async resetPassword(email: string, code: string, password: string): Promise<EndedSessions> {
+    // Read before the reset: a store that fails then leaves the code unused, and the person tries again
+    const accounts = await this.users.findByEmail(email)
     await this.identities.resetPassword(email, code, password)
-    return this.sessions.endOfEmail(email)
+    const ended = await this.sessions.endOfEmail(email)
+    for (const { id } of accounts) {
+      await this.notifier.tell(id, { kind: NOTIFICATION_KIND.PasswordChanged })
+    }
+    return ended
   }
 }

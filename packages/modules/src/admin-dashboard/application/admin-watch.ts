@@ -1,5 +1,6 @@
 import { ADMIN_WATCH_TASK, adminWatchQueue, USAGE_RESOURCE } from '@quaerentor/contracts'
 import { type JobQueue, type Notice, type Notifier, NOTIFICATION_KIND } from '@quaerentor/kernel'
+import type { DashboardStore } from './dashboard-store.js'
 import type { Dashboard } from './dashboard.js'
 
 export const ADMIN_WATCH = Symbol('AdminWatch')
@@ -19,14 +20,15 @@ const FREE_TIERS: Readonly<Partial<Record<string, string>>> = {
 }
 
 /**
- * The service's own look at itself, hourly (task 15.7): a free tier near its limit, failed jobs piling up and a runner group with no
- * runner are told to the admins once until they end. What the server's watch tells already is not looked at here.
+ * The service's own look at itself, hourly (task 15.7): the cap of users reached, a free tier near its limit, failed jobs piling up and
+ * a runner group with no runner are told to the admins once until they end. What the server's watch tells already is not looked at here.
  */
 export class AdminWatch {
   constructor(
     private readonly dashboard: Pick<Dashboard, 'read'>,
     private readonly notifier: Notifier,
-    private readonly queue: JobQueue
+    private readonly queue: JobQueue,
+    private readonly signUp: Pick<DashboardStore, 'userCapReached'>
   ) {}
 
   /** Keeps the look in the queue, which the API does at its start (record 0004). */
@@ -35,6 +37,7 @@ export class AdminWatch {
   }
 
   async look(): Promise<void> {
+    await this.tell('user-cap', await this.signUp.userCapReached(), { kind: NOTIFICATION_KIND.UserCapReached })
     const { usage, queues, services } = await this.dashboard.read()
     for (const { resource, used, limit } of usage) {
       const name = FREE_TIERS[resource]

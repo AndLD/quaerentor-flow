@@ -11,7 +11,7 @@ const RESOURCE_TEXT: Readonly<Record<string, 'databaseStorage' | 'queueMemory'>>
 
 export interface NotificationWords {
   readonly title: string
-  /** What the event names: the bot, the group of runners, the free tier or the number of jobs; empty when it names nothing. */
+  /** What the event names: the bot, the source or the service of a key, the group of runners, the free tier or the number of jobs; empty when it names nothing. */
   readonly detail: string
 }
 
@@ -19,10 +19,12 @@ export interface NotificationWords {
 export function useNotificationWords(): (notification: Notification) => NotificationWords {
   const t = useTranslations('Notifications')
   return ({ kind, params }) => {
-    const { botName, group, resource, percent, failed } = params
+    const { botName, group, resource, percent, failed, source, service } = params
     const resourceText = typeof resource === 'string' ? RESOURCE_TEXT[resource] : undefined
     const detail = [
       botName,
+      source,
+      service,
       group,
       resourceText === undefined ? resource : t(`resources.${resourceText}`),
       percent !== undefined && `${String(percent)}%`,

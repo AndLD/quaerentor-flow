@@ -9,6 +9,7 @@ import { FakeCipher } from '../../../support/fake-cipher.js'
 import { MemoryKeys } from '../../../support/memory-keys.js'
 import { NO_OUTLETS } from '../../../support/search/no-outlets.js'
 import { ownerConfiguration } from '../../../support/owner-configuration.js'
+import { RecordingNotifier } from '../../../support/notifications/memory-notifications.js'
 
 const USER = '00000000-0000-4000-8000-00000000000a'
 const BOT = { userId: USER, botId: '00000000-0000-4000-8000-0000000000b1' }
@@ -32,12 +33,21 @@ describe("a bot's sources for a run", () => {
 
   it("takes the user's key of Tavily only when an enabled source needs it, and refuses a run without it", async () => {
     const store = new MemoryKeys()
-    const sources = new BotSources(new UserKeys(store, new FakeCipher()), searchers, NO_OUTLETS, log)
+    const sources = new BotSources(
+      new UserKeys(store, new FakeCipher(), new RecordingNotifier()),
+      searchers,
+      NO_OUTLETS,
+      log
+    )
     await expect(sources.forRun(BOT, ownerConfiguration.sources, 1)).rejects.toThrow(
       new SearchFailed("the bot's user has no key of Tavily")
     )
     expect((await sources.forRun(BOT, withoutTavily, 1)).key).toBeNull()
-    await new ApiKeys(store, new FakeCipher(), keysAre(), { now: () => new Date(0) }).save(USER, 'tavily', 'tvly-key')
+    await new ApiKeys(store, new FakeCipher(), keysAre(), { now: () => new Date(0) }, new RecordingNotifier()).save(
+      USER,
+      'tavily',
+      'tvly-key'
+    )
     expect((await sources.forRun(BOT, ownerConfiguration.sources, 1)).key).toBe('tvly-key')
     expect(
       await (

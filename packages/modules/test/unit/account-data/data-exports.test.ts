@@ -22,7 +22,8 @@ const empty: DataExport = {
   },
   apiKeys: [{ provider: 'tavily', hint: '…abcd', createdAt: at.toISOString(), updatedAt: at.toISOString() }],
   bots: [],
-  library: []
+  library: [],
+  notifications: []
 }
 
 describe("the export of a user's data", () => {

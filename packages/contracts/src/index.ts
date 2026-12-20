@@ -18,7 +18,12 @@ export {
   type AccountDeletion,
   type RequestDeletion
 } from './accounts/deletion.js'
-export { DATA_EXPORT_FORMAT, dataExportSchema, type DataExport } from './accounts/data-export.js'
+export {
+  DATA_EXPORT_FORMAT,
+  dataExportSchema,
+  readableDataExportSchema,
+  type DataExport
+} from './accounts/data-export.js'
 export { ERASURE_TASK, erasureJobSchema, erasureQueue, type ErasureJob } from './accounts/erasure.js'
 export { GOOGLE_NOTICE, signInMethodsSchema, type GoogleNotice, type SignInMethods } from './accounts/federation.js'
 export {

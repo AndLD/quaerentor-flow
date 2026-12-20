@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common'
-import type { Clock, JobQueue, Logger } from '@quaerentor/kernel'
+import type { Clock, JobQueue, Logger, Notifier } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import { BOT_SECRETS, BOTS, type BotSecrets, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, TELEGRAM_API_URL, TELEGRAM_TIMEOUT_MS } from '../nest/index.js'
+import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, TELEGRAM_API_URL, TELEGRAM_TIMEOUT_MS, NOTIFIER } from '../nest/index.js'
 import { RUNS, type Runs, RunsModule, RunsRunnerModule } from '../runs/index.js'
 import { WRITINGS, type Writings, WritingModule, WritingPostsModule } from '../writing/index.js'
 import { POST_PREVIEWS, PostPreviews } from './application/post-previews.js'
@@ -62,6 +62,7 @@ export class PublishingModule {}
         queue: JobQueue,
         clock: Clock,
         log: Logger,
+        notifier: Notifier,
         telegramTimeoutMs?: number
       ) =>
         new PublishingStage(
@@ -74,7 +75,8 @@ export class PublishingModule {}
           queue,
           clock,
           log,
-          new PrismaRunEraser(database)
+          new PrismaRunEraser(database),
+          notifier
         ),
       inject: [
         RUNS,
@@ -86,6 +88,7 @@ export class PublishingModule {}
         JOB_QUEUE,
         CLOCK,
         LOGGER,
+        NOTIFIER,
         { token: TELEGRAM_TIMEOUT_MS, optional: true }
       ]
     },

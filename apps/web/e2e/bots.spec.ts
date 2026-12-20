@@ -206,7 +206,7 @@ for (const language of ['uk', 'en'] as const) {
       await expect(page).toHaveURL(`/${language}/app/bots/${id}`)
     })
 
-    test('are paused and resumed, and a paused bot has no next run and cannot be run now', async ({ page }) => {
+    test('are paused and resumed, and a paused bot has no next run but can still be run now', async ({ page }) => {
       const id = await makeBot(page, language)
       await page.goto(`/${language}/app/bots/${id}`)
       const state = page.getByRole('region', { name: text.state })
@@ -216,7 +216,7 @@ for (const language of ['uk', 'en'] as const) {
 
       await expect(state.getByText(text.paused, { exact: true })).toBeVisible()
       await expect(state.getByText(text.noNextRun)).toBeVisible()
-      await expect(control.getByRole('button', { name: text.run })).toBeDisabled()
+      await expect(control.getByRole('button', { name: text.run })).toBeEnabled()
       await page.getByRole('link', { name: text.back }).click()
       await expect(
         page.getByRole('region', { name: text.yourBots }).getByText(text.paused, { exact: true })

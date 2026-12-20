@@ -178,13 +178,13 @@ async function setUp(
   await facade.complete(runId, STAGE.Search)
   const store = new MemoryKeys()
   if (options.withKey !== false)
-    await new ApiKeys(store, new FakeCipher(), keysAre(), clock).save(ANN.id, 'gemini', KEY)
+    await new ApiKeys(store, new FakeCipher(), keysAre(), clock, new RecordingNotifier()).save(ANN.id, 'gemini', KEY)
   const model = new FakeLanguageModel().reply(...replies)
   const posts = new MemoryPosts()
   const stage = new WritingStage(
     facade,
     bots,
-    new UserKeys(store, new FakeCipher()),
+    new UserKeys(store, new FakeCipher(), new RecordingNotifier()),
     { modelOf: () => model },
     new MemoryItems(),
     posts,

@@ -1,3 +1,4 @@
+import type { User } from '../../src/accounts/index.js'
 import { AccountCredentials } from '../../src/accounts/application/account-credentials.js'
 import type { AccountIdentities, NewAccount } from '../../src/accounts/application/account-identities.js'
 import {
@@ -8,6 +9,7 @@ import {
 import { createIdentity } from '../../src/accounts/index.js'
 import { CredentialsController } from '../../src/accounts/interfaces/credentials.controller.js'
 import { NO_IDENTITY } from '../support/accounts/no-identity.js'
+import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 
 /** The calls the fake took, as lines; the next call fails with what the test sets. */
 class FakeAccounts implements AccountIdentities {
@@ -52,7 +54,9 @@ describe('the routes of the account and of its password', () => {
     new AccountCredentials(
       identities,
       { isOpen: () => Promise.resolve(true) },
-      { endOfEmail: () => Promise.resolve({ ended: 0, unrevoked: 0 }) }
+      { endOfEmail: () => Promise.resolve({ ended: 0, unrevoked: 0 }) },
+      { findByEmail: () => Promise.resolve([]) },
+      new RecordingNotifier()
     )
   )
   const email = 'ann@example.com'
@@ -117,5 +121,22 @@ describe('the account flows of an API with no user pool', () => {
     ]) {
       await expect(call).rejects.toThrow(IdentityUnavailable)
     }
+  })
+})
+
+describe('a new password by the code of the reset', () => {
+  it('is told to the account, after its sessions are ended', async () => {
+    const notifier = new RecordingNotifier()
+    const credentials = new AccountCredentials(
+      new FakeAccounts(),
+      { isOpen: () => Promise.resolve(true) },
+      { endOfEmail: () => Promise.resolve({ ended: 1, unrevoked: 0 }) },
+      { findByEmail: () => Promise.resolve([{ id: 'u1' } as User]) },
+      notifier
+    )
+
+    await credentials.resetPassword('ann@example.com', '123456', 'new-secret')
+
+    expect(notifier.told).toEqual([{ userId: 'u1', kind: 'security.password_changed' }])
   })
 })

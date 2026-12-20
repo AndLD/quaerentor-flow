@@ -40,6 +40,13 @@ export class MemoryNotifications implements NotificationRepository {
     return Promise.resolve(true)
   }
 
+  deleteBefore(before: Date): Promise<number> {
+    const left = this.kept.filter(({ at }) => at >= before)
+    const deleted = this.kept.length - left.length
+    this.kept.splice(0, this.kept.length, ...left)
+    return Promise.resolve(deleted)
+  }
+
   readonly ongoing = new Set<string>()
 
   beginAlarm(name: string): Promise<boolean> {
@@ -75,6 +82,23 @@ export class RecordingNotifier implements Notifier {
   /** What goes on, by its name, and the names that ended. */
   readonly raised = new Map<string, Notice>()
   readonly ended: string[] = []
+
+  /** What a user was told goes on, by `userId name`, and what of it was settled. */
+  readonly ongoing = new Map<string, Notice>()
+  readonly settled: string[] = []
+
+  tellOngoing(userId: string, name: string, notice: Notice): Promise<void> {
+    // As the service: told once until it is settled
+    if (!this.ongoing.has(`${userId} ${name}`)) void this.tell(userId, notice)
+    this.ongoing.set(`${userId} ${name}`, notice)
+    return Promise.resolve()
+  }
+
+  settle(userId: string, name: string): Promise<void> {
+    this.settled.push(`${userId} ${name}`)
+    this.ongoing.delete(`${userId} ${name}`)
+    return Promise.resolve()
+  }
 
   raise(name: string, notice: Notice): Promise<void> {
     this.raised.set(name, notice)

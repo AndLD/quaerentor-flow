@@ -3,7 +3,15 @@ import { ONE_JOB_A_STAGE } from '../support/stage-concurrency.js'
 import { RequestSecrets } from '../../src/bots/application/request-secrets.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
 import { runsQueue, stageQueue } from '@quaerentor/contracts'
-import { RUN_STATE, RUN_TRIGGER, STAGE, SecretRefused, STAGE_STATE, type RunState } from '@quaerentor/kernel'
+import {
+  RUN_STATE,
+  RUN_TRIGGER,
+  STAGE,
+  SecretRefused,
+  STAGE_STATE,
+  type RunState,
+  NOTIFICATION_KIND
+} from '@quaerentor/kernel'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
 import { Bots } from '../../src/bots/index.js'
 import { BotsController } from '../../src/bots/interfaces/bots.controller.js'
@@ -302,6 +310,22 @@ describe('the runs', () => {
     await runs.complete(id, STAGE.Search)
 
     expect(queue.sent.map((job) => job.queue)).toEqual(['proxy.search', 'proxy.writing'])
+  })
+
+  it('tell the user once that the runs of 24 hours are used up, and again after a run has started', async () => {
+    const { runs, repository, notifier } = await setUp()
+    const told = (): number => notifier.told.filter(({ kind }) => kind === NOTIFICATION_KIND.RunsUsedUp).length
+    repository.outcome = 'limit'
+
+    await runs.startScheduled(BOT_ID)
+    await runs.runNow(ANN, BOT_ID)
+    expect(told()).toBe(1)
+
+    repository.outcome = 'start'
+    await runs.runNow(ANN, BOT_ID)
+    repository.outcome = 'limit'
+    await runs.runNow(ANN, BOT_ID)
+    expect(told()).toBe(2)
   })
 
   it('send nothing for a run refused at its start', async () => {

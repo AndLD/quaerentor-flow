@@ -158,11 +158,12 @@ describe("the outlets that a bot's runs find", () => {
       runs,
       bots,
       new BotSources(
-        new UserKeys(new PrismaApiKeyRepository(database), new FakeCipher()),
+        new UserKeys(new PrismaApiKeyRepository(database), new FakeCipher(), new RecordingNotifier()),
         new HttpSearchers('http://127.0.0.1:1', new GuardedFeedReader(web.requests), log),
         new LibraryOutlets(store),
         log
-      )
+      ),
+      new RecordingNotifier()
     )
   })
 

@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { Global, Module } from '@nestjs/common'
-import type { Clock, JobQueue, Logger } from '@quaerentor/kernel'
+import type { Clock, JobQueue, Logger, Notifier } from '@quaerentor/kernel'
 import { AccountsModule, USER_KEYS, type UserKeys, UserKeysModule } from '../accounts/index.js'
 import { BOT_COPIES, BOTS, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE, GEMINI_SETTINGS, JOB_QUEUE, LOGGER } from '../nest/index.js'
+import { CLOCK, DATABASE, GEMINI_SETTINGS, JOB_QUEUE, LOGGER, NOTIFIER } from '../nest/index.js'
 import { RUNS, type Runs, RunsRunnerModule } from '../runs/index.js'
 import { DATA_REQUESTS, type DataRequests, OUTLETS_OF_BOTS, SearchSourcesModule } from '../search/index.js'
 import { GeminiModels, type GeminiSettings } from '../writing/index.js'
@@ -92,9 +92,9 @@ export class LibraryOutletsModule {}
     libraryProvider,
     {
       provide: CHECK_FEEDS,
-      useFactory: (database: Database, requests: DataRequests, clock: Clock, log: Logger) =>
-        new CheckFeeds(new PrismaLibraryRepository(database), new GuardedFeedProbe(requests), clock, log),
-      inject: [DATABASE, DATA_REQUESTS, CLOCK, LOGGER]
+      useFactory: (database: Database, requests: DataRequests, clock: Clock, log: Logger, notifier: Notifier) =>
+        new CheckFeeds(new PrismaLibraryRepository(database), new GuardedFeedProbe(requests), clock, log, notifier),
+      inject: [DATABASE, DATA_REQUESTS, CLOCK, LOGGER, NOTIFIER]
     },
     {
       provide: PROPOSE_TAGS,

@@ -97,6 +97,18 @@ export class MemoryLibrary implements LibraryRepository {
     return Promise.resolve(this.all())
   }
 
+  /** The user of each bot, for the readers of a feed; a bot not here is a deleted one. */
+  readonly owners = new Map<string, string>()
+
+  readersOf(entryId: string): Promise<{ userId: string; botId: string }[]> {
+    return Promise.resolve(
+      this.uses.flatMap((use) => {
+        const userId = this.owners.get(use.botId)
+        return use.entryId === entryId && userId !== undefined ? [{ userId, botId: use.botId }] : []
+      })
+    )
+  }
+
   feeds(): Promise<LibraryEntry[]> {
     return Promise.resolve(this.all())
   }

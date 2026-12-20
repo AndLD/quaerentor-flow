@@ -19,4 +19,11 @@ export interface Notifier {
   raise(name: string, notice: Notice): Promise<void>
   /** Says in the alarm chat that what was raised by `name` has ended; nothing when it was not raised. */
   end(name: string, notice: Notice): Promise<void>
+  /** Tells a user of something that goes on, once until `settle` says that it ended: `name` names it. */
+  tellOngoing(userId: string, name: string, notice: Notice): Promise<void>
+  /** Ends what `tellOngoing` told of, so that the next time is told anew; nothing when it was not told. */
+  settle(userId: string, name: string): Promise<void>
 }
+
+/** What the names of a user's ongoing things start with, so that the erasure of the account forgets them. */
+export const ongoingOfUser = (userId: string): string => `user:${userId}:`

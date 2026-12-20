@@ -80,4 +80,22 @@ describe('the store of the dashboard', () => {
     expect(await store.runnerGroups()).toEqual(['web'])
     expect(await store.databaseBytes()).toBeGreaterThan(1_000_000)
   })
+
+  it('says that the cap of users is reached only when one is set and the active accounts fill it', async () => {
+    const active = await database.user.count({ where: { access: 'active' } })
+    const capOf = (cap: number | null): Promise<unknown> =>
+      database.signUpSettings.upsert({
+        where: { id: 1 },
+        create: { id: 1, open: true, waitingList: false, cap, updatedAt: day(1) },
+        update: { cap }
+      })
+
+    await expect(store.userCapReached()).resolves.toBe(false)
+    await capOf(null)
+    await expect(store.userCapReached()).resolves.toBe(false)
+    await capOf(active + 1)
+    await expect(store.userCapReached()).resolves.toBe(false)
+    await capOf(active)
+    await expect(store.userCapReached()).resolves.toBe(true)
+  })
 })

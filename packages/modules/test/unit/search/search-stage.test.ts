@@ -1,6 +1,7 @@
+import { jest } from '@jest/globals'
 import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
 import { keysAre } from '../../support/key-check.js'
-import { RUN_STATE, PassingFailure, STAGE, type RunState } from '@quaerentor/kernel'
+import { RUN_STATE, PassingFailure, STAGE, type RunState, NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
 import { Bots } from '../../../src/bots/index.js'
@@ -75,7 +76,15 @@ const newId = (): string => `00000000-0000-4000-8000-${String(++ids).padStart(12
 async function setUp(
   answer: (settings: SourceSettings, query: string) => Promise<FoundItems[]>,
   withKey = true
-): Promise<{ stage: SearchStage; runs: MemoryRuns; runId: string; queue: RecordingQueue; searchers: FakeSearchers }> {
+): Promise<{
+  stage: SearchStage
+  runs: MemoryRuns
+  runId: string
+  queue: RecordingQueue
+  searchers: FakeSearchers
+  notifier: RecordingNotifier
+  bots: Bots
+}> {
   const queue = new RecordingQueue()
   const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
   await bots.create(ANN, { name: 'News', configuration: everySource })
@@ -92,14 +101,17 @@ async function setUp(
   )
   const started = await facade.runNow(ANN, BOT_ID)
   const store = new MemoryKeys()
-  if (withKey) await new ApiKeys(store, new FakeCipher(), keysAre(), clock).save(ANN.id, 'tavily', KEY)
+  if (withKey)
+    await new ApiKeys(store, new FakeCipher(), keysAre(), clock, new RecordingNotifier()).save(ANN.id, 'tavily', KEY)
   const searchers = new FakeSearchers(answer)
+  const notifier = new RecordingNotifier()
   const stage = new SearchStage(
     facade,
     bots,
-    new BotSources(new UserKeys(store, new FakeCipher()), searchers, NO_OUTLETS, log)
+    new BotSources(new UserKeys(store, new FakeCipher(), new RecordingNotifier()), searchers, NO_OUTLETS, log),
+    notifier
   )
-  return { stage, runs, runId: started.ok ? started.value.id : '', queue, searchers }
+  return { stage, runs, runId: started.ok ? started.value.id : '', queue, searchers, notifier, bots }
 }
 
 const stateOf = (runs: MemoryRuns, runId: string): RunState | undefined => runs.runs.get(runId)?.state
@@ -132,6 +144,34 @@ describe('the search stage', () => {
     expect(queue.sent.map((job) => job.queue)).toEqual(['default.search', 'default.writing'])
     await stage.handle(runId, false)
     expect(queue.sent).toHaveLength(2)
+  })
+
+  it('tells the user which source stopped working, and ends it for one that answers', async () => {
+    const { stage, runId, notifier } = await setUp((settings) =>
+      settings.id === 'rss' ? Promise.reject(new SearchFailed('the feed is gone')) : Promise.resolve([])
+    )
+
+    await stage.handle(runId, false)
+
+    expect(notifier.told).toEqual([
+      {
+        userId: ANN.id,
+        kind: NOTIFICATION_KIND.SourceStopped,
+        params: { botId: expect.any(String) as string, botName: expect.any(String) as string, source: 'rss' }
+      }
+    ])
+    expect(notifier.settled.map((settled) => settled.split(':').at(-1))).toEqual(['tavily', 'google-news'])
+  })
+
+  it('names a stopped source without the bot’s name when that cannot be read', async () => {
+    const { stage, runId, notifier, bots } = await setUp((settings) =>
+      settings.id === 'rss' ? Promise.reject(new SearchFailed('the feed is gone')) : Promise.resolve([])
+    )
+    jest.spyOn(bots, 'nameOf').mockRejectedValue(new Error('the store is down'))
+
+    await stage.handle(runId, false)
+
+    expect(notifier.told.map(({ params }) => Object.keys(params ?? {}))).toEqual([['botId', 'source']])
   })
 
   it('fails the run at the search when every source fails, naming each, and cleans the key from the reason', async () => {

@@ -21,7 +21,8 @@ const ALARMS: Partial<Record<NotificationKind, Alarm>> = {
   [NOTIFICATION_KIND.UserCapReached]: {
     circle: CIRCLE.blue,
     subject: '👤',
-    words: () => 'The cap of users is reached.'
+    words: () => 'The cap of users is reached.',
+    well: () => 'The cap of users has room again.'
   },
   [NOTIFICATION_KIND.RunsFailingInARow]: {
     circle: CIRCLE.yellow,

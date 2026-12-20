@@ -57,6 +57,7 @@ export class AccountDataController {
   ) {}
 
   @Get('export')
+  @Tells(NOTIFICATION_KIND.DataExportReady)
   @WaitingAllowed()
   @DeletingAllowed()
   export(@CurrentUser() user: User, @Res({ passthrough: true }) response: ExportResponse): Answer<StreamableFile> {

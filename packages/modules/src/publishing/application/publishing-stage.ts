@@ -4,6 +4,8 @@ import {
   type Clock,
   type JobQueue,
   type Logger,
+  NOTIFICATION_KIND,
+  type Notifier,
   PassingFailure,
   RUN_STATE,
   secretCleaner,
@@ -57,6 +59,12 @@ interface Sending {
   readonly byUser: boolean
 }
 
+/** The run whose user is told when a delivery finds the bot's way into its channel lost. */
+type RunToSend = Pick<StoredRun, 'userId' | 'botId' | 'id'>
+
+/** The name of a destination that the bot cannot post in, which goes on until a post goes out there. */
+const lostAccess = (botId: string, destinationId: string): string => `bot-token:${botId}:${destinationId}`
+
 /**
  * The third stage of a run (0.1.0's publisher, per bot): each destination's post sent to its channel with the bot's own token, split by
  * Telegram's limits, its media first, every message id saved as soon as Telegram gives it, so that a job delivered again sends only the
@@ -80,7 +88,8 @@ export class PublishingStage {
     private readonly queue: JobQueue,
     private readonly clock: Clock,
     private readonly log: Logger,
-    private readonly eraser: RunEraser
+    private readonly eraser: RunEraser,
+    private readonly notifier: Notifier
   ) {}
 
   handle(runId: string, action: PublishingAction, lastTry: boolean, job: PublishingJob = {}): Promise<void> {
@@ -172,7 +181,7 @@ export class PublishingStage {
         },
         this.clock.now()
       )
-      deliveries.push(await this.chatsAtWork.run(delivery.chat, () => this.send(delivery, sending)))
+      deliveries.push(await this.chatsAtWork.run(delivery.chat, () => this.send(delivery, run, sending)))
     }
     return deliveries
   }
@@ -182,7 +191,7 @@ export class PublishingStage {
    * the rest to the queue's next try. A delivery that was taken down is left alone, and so is one whose last message stayed unanswered,
    * unless its user asks: the resend then sends what comes after that message.
    */
-  private async send(delivery: Delivery, { lastTry, byUser }: Sending): Promise<Delivery> {
+  private async send(delivery: Delivery, run: RunToSend, { lastTry, byUser }: Sending): Promise<Delivery> {
     if (delivery.state === DELIVERY_STATE.Deleted || !delivery.messages.some(isUnsent)) return delivery
     if (!byUser && stoppedUnanswered(delivery.messages)) return delivery
     const messages: DeliveryMessage[] = [...delivery.messages]
@@ -200,6 +209,7 @@ export class PublishingStage {
       } catch (error) {
         if (!(error instanceof MessageNotSent)) throw error
         const reason = clean(error.message)
+        if (error.accessLost) await this.tellAccessLost(run, delivery.destinationId)
         if (error.failure === SEND_FAILURE.Unanswered) messages[index] = { ...message, unknown: true }
         const stopped = await saveAs(reason)
         if (error.failure === SEND_FAILURE.Passing && !lastTry) {
@@ -216,7 +226,17 @@ export class PublishingStage {
         return stopped
       }
     }
+    await this.notifier.settle(run.userId, lostAccess(delivery.botId, delivery.destinationId))
     return saveAs()
+  }
+
+  private async tellAccessLost({ userId, botId, id }: RunToSend, destinationId: string): Promise<void> {
+    // A name that cannot be read leaves the notification without it
+    const botName = await this.bots.nameOf(userId, botId).catch(() => undefined)
+    await this.notifier.tellOngoing(userId, lostAccess(botId, destinationId), {
+      kind: NOTIFICATION_KIND.BotTokenLost,
+      params: { botId, runId: id, ...(botName !== undefined && { botName }) }
+    })
   }
 
   private async save(delivery: Delivery): Promise<Delivery> {

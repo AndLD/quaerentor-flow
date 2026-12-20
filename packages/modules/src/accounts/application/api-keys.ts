@@ -1,8 +1,10 @@
-import { type ApiKeyProvider, type ApiKeyState } from '@quaerentor/contracts'
+import { API_KEY_PROVIDER, API_KEY_STATE, type ApiKeyProvider, type ApiKeyState } from '@quaerentor/contracts'
 import {
   type Clock,
   failed,
   hintOf,
+  NOTIFICATION_KIND,
+  type Notifier,
   type Result,
   type SecretCipher,
   type SecretEncrypter,
@@ -18,6 +20,15 @@ export const apiKeyPlace = (userId: string, provider: string): SecretPlace => ({
   rowId: `${userId}/${provider}`,
   field: 'key'
 })
+
+/** The name of a user's key that fails, which goes on until a request with the key succeeds, or the key is replaced or deleted. */
+const failingKey = (provider: string): string => `api-key:${provider}`
+
+/** How a notification names a provider. */
+const PROVIDER_NAMES: Readonly<Record<ApiKeyProvider, string>> = {
+  [API_KEY_PROVIDER.Tavily]: 'Tavily',
+  [API_KEY_PROVIDER.Gemini]: 'Gemini'
+}
 
 /** A key that is set: its hint and what is known of it, never the key. */
 export interface ApiKeyStatus {
@@ -45,7 +56,8 @@ export class ApiKeys {
     private readonly repository: ApiKeyRepository,
     private readonly encrypter: SecretEncrypter | null,
     private readonly check: ApiKeyCheck,
-    private readonly clock: Clock
+    private readonly clock: Clock,
+    private readonly notifier: Pick<Notifier, 'settle'>
   ) {}
 
   /** The status of the saved key: a key whose quota is used up is the user's too, and is saved with that state. */
@@ -64,11 +76,15 @@ export class ApiKeys {
       state: status.state,
       at: status.updatedAt
     })
+    // The old key's failing ends with it; what a run finds of this one is told anew
+    await this.notifier.settle(userId, failingKey(provider))
     return succeeded(status)
   }
 
-  delete(userId: string, provider: ApiKeyProvider): Promise<boolean> {
-    return this.repository.delete(userId, provider)
+  async delete(userId: string, provider: ApiKeyProvider): Promise<boolean> {
+    const deleted = await this.repository.delete(userId, provider)
+    if (deleted) await this.notifier.settle(userId, failingKey(provider))
+    return deleted
   }
 
   async list(userId: string): Promise<ApiKeyStatus[]> {
@@ -98,7 +114,8 @@ export const USER_KEYS = Symbol('UserKeys')
 export class UserKeys {
   constructor(
     private readonly repository: ApiKeyRepository,
-    private readonly cipher: SecretCipher
+    private readonly cipher: SecretCipher,
+    private readonly notifier: Pick<Notifier, 'tellOngoing' | 'settle'>
   ) {}
 
   /** A user's key of a provider, or nothing when they saved none. */
@@ -118,8 +135,17 @@ export class UserKeys {
         if (state === known) return
         known = state
         await this.repository.setState(userId, provider, record, state)
+        await this.tellOfState(userId, provider, state)
       }
     }
+  }
+
+  private tellOfState(userId: string, provider: ApiKeyProvider, state: ApiKeyState): Promise<void> {
+    if (state === API_KEY_STATE.Valid) return this.notifier.settle(userId, failingKey(provider))
+    return this.notifier.tellOngoing(userId, failingKey(provider), {
+      kind: NOTIFICATION_KIND.ApiKeyFailing,
+      params: { service: PROVIDER_NAMES[provider], state }
+    })
   }
 
   /** Re-encrypts up to `batch` keys of older key pairs with the current one; the number moved, 0 when none is left (record 0008). */

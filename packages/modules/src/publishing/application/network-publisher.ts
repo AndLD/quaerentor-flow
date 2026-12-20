@@ -16,7 +16,9 @@ export class MessageNotSent extends Error {
   constructor(
     readonly failure: SendFailure,
     reason: string,
-    readonly retryAfterMs?: number
+    readonly retryAfterMs?: number,
+    /** Whether the network refused the bot's token, or the bot's rights in the channel: every later post fails too. */
+    readonly accessLost = false
   ) {
     super(reason)
     this.name = 'MessageNotSent'
