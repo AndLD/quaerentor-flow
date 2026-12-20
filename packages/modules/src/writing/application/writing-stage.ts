@@ -69,8 +69,8 @@ const EARLIER_TEXTS = 30
  * bot took before, the selection by the
  * bot's description, topics and excluding groups, the grouping by event against the bot's recent stories, the stories kept, and for each
  * destination the post written by its template, checked for its language and rendered, kept for the publishing stage. No story ends the run
- * `rejected`. A model that is unavailable is a passing failure, which the queue's backoff tries again (0.1.0's later tries); a model that
- * gives no usable answer, or a missing key, fails the run at this stage. A preview ends here as `previewed`: its posts are kept to be shown,
+ * `rejected`. A model that is unavailable is a passing failure, which the queue's backoff tries again (0.1.0's later tries), except for what
+ * it writes of a post, which then goes out without it; a model that gives no usable answer, or a missing key, fails the run at this stage. A preview ends here as `previewed`: its posts are kept to be shown,
  * and it keeps no story, so that the next run may still publish its items.
  */
 export class WritingStage {
@@ -280,7 +280,7 @@ export class WritingStage {
     })
   }
 
-  /** What the model writes of a post; a model that gives no usable answer leaves the post without it (0.1.0's rule). */
+  /** What the model writes of a post; a model that gives no answer, or no usable one, leaves the post without it (0.1.0's rule). */
   private async writePost(
     model: LanguageModel,
     digest: Digest,
@@ -290,7 +290,7 @@ export class WritingStage {
     try {
       return await new WritePost(model, this.log, language).write(digest, template)
     } catch (error) {
-      if (!(error instanceof LanguageModelFailed) || error instanceof LanguageModelUnavailable) throw error
+      if (!(error instanceof LanguageModelFailed)) throw error
       this.log.warn({ reason: error.message }, 'the post is written without what the model writes')
       return NO_WRITING
     }
