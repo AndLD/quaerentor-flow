@@ -120,7 +120,7 @@ answers() {
 }
 
 # TEMPORARY (I-104): the first deployment over and over from an empty server, to meet the failure; taken out before the merge
-for attempt in 1 2 3 4 5 6; do
+for attempt in 1 2 3 4 5 6 7 8 9 10; do
   step "reproduction, attempt $attempt"
   deploy "$good" >/dev/null 2>&1 || { deploy "$good"; exit 1; }
   for folder in "$SERVICE_ROOT"/releases/*; do
@@ -130,6 +130,8 @@ for attempt in 1 2 3 4 5 6; do
   "$runtime" rmi "$(grep -o 'docker.io/library/caddy:[^ ]*' deploy/service/compose.server.yaml)" >/dev/null 2>&1 || true
   : >"$work/alarms"
 done
+echo 'rehearsal: the holders of the ports 80 and 443 so far:'
+cat "$work/holders"
 step 'the first deployment'
 deploy "$good"
 answers
