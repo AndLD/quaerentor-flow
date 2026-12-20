@@ -228,6 +228,36 @@ describe('what service.sh tells the alarm chat', () => {
     for (const name of ['runner.env', 'web.env', 'stack.env']) assert.doesNotMatch(fileOf(name), /ALARM_/)
   })
 
+  describe('the address the proxy takes the ports 80 and 443 on (I-104)', () => {
+    const bindOf = () => {
+      const [release] = readdirSync(join(folder, 'releases'))
+      const stack = readFileSync(join(folder, 'releases', release, 'stack.env'), 'utf8')
+      return [/^HTTP_BIND='(.*)'$/m, /^HTTPS_BIND='(.*)'$/m].map((pattern) => stack.match(pattern)?.[1])
+    }
+
+    it('is every address on a server, which the rehearsal variable does not reach', () => {
+      assert.equal(deploy(FIRST).status, 0)
+      assert.deepEqual(bindOf(), ['0.0.0.0', '0.0.0.0'])
+    })
+
+    it('stays every address for any value of the rehearsal variable but 1', () => {
+      env.SERVICE_REHEARSAL_LOOPBACK = 'yes'
+      assert.equal(deploy(FIRST).status, 0)
+      assert.deepEqual(bindOf(), ['0.0.0.0', '0.0.0.0'])
+    })
+
+    it("is this machine's own address in the rehearsal, which a runner's listener on 127.0.0.2:443 cannot block", () => {
+      env.SERVICE_REHEARSAL_LOOPBACK = '1'
+      assert.equal(deploy(FIRST).status, 0)
+      assert.deepEqual(bindOf(), ['127.0.0.1', '127.0.0.1'])
+    })
+
+    it('is this machine alone for a server that stands by', () => {
+      assert.equal(deploy(FIRST, '--standby').status, 0)
+      assert.deepEqual(bindOf(), ['127.0.0.1', '127.0.0.1'])
+    })
+  })
+
   it('deploys on a server whose alarm is not set', () => {
     rmSync(state('monitoring.env'))
 

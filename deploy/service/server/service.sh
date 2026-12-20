@@ -190,6 +190,9 @@ deploy() {
   services='caddy web api redis runner'
   caddyfile=Caddyfile.server
   bind=0.0.0.0
+  # The rehearsal alone keeps the ports 80 and 443 to this machine's own address: a program of a CI runner may listen on 127.0.0.2:443, and
+  # then the proxy cannot take 0.0.0.0:443 (I-104). Like SERVICE_ANY_COMMIT, no variable reaches the forced command of a server
+  [ "${SERVICE_REHEARSAL_LOOPBACK:-}" != 1 ] || bind=127.0.0.1
   [ "$(value_of CERTIFICATE_TRIAL)" != on ] || caddyfile=Caddyfile.trial
   if [ "$standby" = --standby ]; then
     services='caddy web api redis'
