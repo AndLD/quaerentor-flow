@@ -282,3 +282,40 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-20 02:25 — step 3 started
 - **Executor:** cli, the fallback of session: the app starts none on this turn, with the owner on Remote Control (the owner lets the orchestrator use the command line then) · **Worker:** e1de7eba-bedc-4499-9a9f-23bbe9ff0794 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 5 SP of 17 (15.3, I-102, I-104); cold start
 - **Usage before:** 5-hour 36% (resets 2026-12-20T03:20:00Z) · weekly 85% (resets 2026-12-20T21:00:00Z). The gate says STOP for the 17 SP of the whole step (90.2% of the week); what is left of it fits. A worker on the command line cannot read the usage, so I-103 is left out of its scope and waits for a reading after it
+
+### 2026-12-20 03:11 — decision D2: the flow goes on past the weekly stop of 90%
+- **Why:** the owner's word ("continue without waiting for the reset"), with the weekly window at 88% and its reset at 2026-12-20T21:00:00Z
+- **Choice:** for this week's window alone; the settings stay. A worker pushes after each part that works, and one that the limit stops goes on in its own session after the reset. Next: I-103, then step 3b with 16.11 first · **Decided by:** owner
+
+### 2026-12-20 04:04 — step 3 started
+- **Executor:** session, beside the second worker, which waits for the long runs of I-104 · **Worker:** local_625eade9-dc89-4e1c-8604-86e74fdc32e2 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 3 SP of 17 (I-103); cold start
+- **Usage before:** weekly 88% at 03:08 (resets 2026-12-20T21:00:00Z); past the stop by the owner's word. Merged since: I-102 (#447), 15.3 (#445); `develop` green at 2c2dd034
+
+### 2026-12-20 04:34 — decision D2: the failure on port 443 (I-104) moves to `0.2.3`, with its recorder in place
+- **Report of the second worker of step 3:** 15.3 (#445) and I-102 (#447) merged, I-104 left open with diagnostics alone (#448); `develop` green at 977bacb3. 15.3 was seen in screenshots and in the end-to-end specs, nothing on a server. The report and its recommendations came in one message, so they were read before these picks
+- **Options:** more runs to provoke the failure; or wait for the next one, which now names who holds the port. Picked the second: 36 repeats did not show it
+- **`verify` does not wait for this check,** so a red one does not hold back a merge into `develop`: changed only after the cause is fixed, else it would stop good merges. The orchestrator looks at it by hand before a cut
+- **Choice:** I-104 goes to step 4d; step 3 has 16 SP and waits for I-103 alone · **Decided by:** orchestrator
+
+### 2026-12-20 04:34 — step 3b started
+- **Executor:** cli, the fallback of session: the app starts none on a turn that a background task began · **Worker:** 142e6b51-698c-4fcd-8a62-4fa51e0aadf8 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 5 SP of 13 (16.11, I-100, I-101); cold start
+- **Usage before:** 5-hour 82% (resets 2026-12-20T03:20:00Z) · weekly 91% (resets 2026-12-20T21:00:00Z), past the stops by the owner's word; beside I-103, which touches other parts
+
+### 2026-12-20 05:21 — decision D0: the two workers go on after the 5-hour reset
+- **Why:** the limit stopped both: I-103 (#449, one end-to-end check red) and 16.11 (#450, claimed). Each goes on in its own conversation, with its work pushed
+- **Usage:** 5-hour 0% · weekly 94% (resets 2026-12-20T21:00:00Z) · **Decided by:** orchestrator
+
+### 2026-12-20 06:03 — decision D1: what the third worker of step 3 decided (I-103)
+- **Note:** the report and its recommendations came in one message, so they were read before these picks
+- **Kept:** a device is known by a sealed cookie and nothing is stored, so each browser is told once as new after the release (for the note of `0.2.2`); a failing source and a refused key are told at once; the runs used up and an export made are told too; the export has the format 3, and 2 is still read
+- **Not taken:** a mirror for the base images of the CI, until the limit of Docker Hub fails a check again · **Decided by:** orchestrator
+
+### 2026-12-20 06:03 — step 3 ended: done
+- **Report:** I-99 (#441), 15.1 (#442), 15.7 (#443), 15.2 (#444), 15.3 (#445), I-102 (#447), I-103 (#449) merged by three workers; nothing was seen on a server. Many failed sign-ins told to no one is I-105
+- **Usage after:** 5-hour 29% (resets 2026-12-20T08:20:00Z) · weekly 97% (resets 2026-12-20T21:00:00Z) · **Used:** weekly +18% from 79% against 4%, with 16.11, I-100, I-101 and the orchestrator's work of the night in it: over twice the estimate, logged and gone on, as the owner asked
+
+### 2026-12-20 06:03 — decision D2: where the gaps against `0.1.1` go (16.11, #450)
+- **Found:** 90 rows the same, 12 different on purpose, 11 planned, 18 with a gap, which are 11 new issues beside I-100 and I-101
+- **Options:** all before `0.2.2` (about 21 SP more), or by what they harm. Picked the second: the real channel stays on `0.1.1` until 16.5, and the copy needs what stops a run or loses a post
+- **`0.2.2`, step 3b:** the retention that one refused deletion stops (I-106), a run that never ends (I-107), an overload that fails a post (I-108), a post that reached a channel in part (I-109). **`0.2.3`, the new step 4a:** I-110 to I-113. **`0.2.5`, the new step 7d:** I-114 to I-116, and I-105
+- **Steps:** 15.4, 15.5 and 15.6 are the new step 3c; 16.5 now needs every gap closed or left by the owner's word · **Decided by:** orchestrator
