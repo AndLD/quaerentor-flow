@@ -37,9 +37,9 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | - | ---- | ----- | ----- | --------- | -- | ---------- | ----- | ----- |
 | 1 | tasks | `I-95`, `I-96`, `I-98`, `13.8`, `13.5`, `13.7` | — | — | 13 | 3.3% | Sonnet 5.5 at high effort | ✅ |
 | 2 | cut | `0.2.1` | 1 | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
-| 2b | tasks | `16.10` | 2 | the owner's export of `0.1.1` and the two commands of the copy | 2 | 0.5% | Sonnet 5.5 at high effort | 🟡 |
-| 3 | tasks | `I-99`, `15.1`, `15.7`, `15.2`, `15.3` | 2 | — | 12 | 3% | Sonnet 5.5 at high effort | ⬜ |
-| 3b | tasks | `15.4`, `15.5`, `15.6` | 3 | — | 8 | 2% | Sonnet 5.5 at high effort | ⬜ |
+| 2b | tasks | `16.10` | 2 | `0.2.2` on production, for a topic of a group (I-100) | 2 | 0.5% | Sonnet 5.5 at high effort | ⏸ |
+| 3 | tasks | `I-99`, `15.1`, `15.7`, `15.2`, `15.3`, `I-102`, `I-104`, `I-103` | 2 | — | 17 | 4.3% | Sonnet 5.5 at high effort | 🟡 |
+| 3b | tasks | `16.11`, `I-100`, `I-101`, `15.4`, `15.5`, `15.6` | 3 | — | 13 | 3.3% | Sonnet 5.5 at high effort | ⬜ |
 | 4 | cut | `0.2.2` | 3b | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 4b | tasks | `21.1`, `21.2`, `21.3`, `21.4`, `21.16` | 4 | — | 14 | 3.5% | Sonnet 5.5 at high effort | ⬜ |
 | 4c | tasks | `21.9`, `21.8`, `21.5`, `21.7` | 4b | — | 13 | 3.3% | Sonnet 5.5 at high effort | ⬜ |
@@ -62,7 +62,7 @@ State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked
 
 **The texts are in Ukrainian and English** until step 9, which adds Russian to all of them at once (I-91).
 
-**Five stops are left of seventeen** (the owner's answers of 2026-12-19, in the log). What the owner can prepare is prepared once, before the flow starts, by [this list](../../operations/owner-preparation.md), and waits on their computer. The orchestrator makes the six final releases itself, each between two scheduled runs of `0.1.1`, whose first run after it is watched, and tells the owner afterwards. A step that waits for the owner (2b, 5c) holds up only the steps that need it.
+**Five stops are left of seventeen** (the owner's answers of 2026-12-19, in the log). What the owner can prepare is prepared once, before the flow starts, by [this list](../../operations/owner-preparation.md), and waits on their computer. The orchestrator makes the six final releases itself, each between two scheduled runs of `0.1.1`, whose first run after it is watched, and tells the owner afterwards. A step that waits for the owner (5c) holds up only the steps that need it. Step 2b goes on right after the cut of step 4: its test chat is a topic of a group (I-100), and the orchestrator runs the copy itself.
 
 **Nobody new is let in during this flow:** only the owner and one or two colleagues use the service. The waiting list opens by groups (13.16) after the acceptance, and is switched off with `0.3.0` ([flow 3](./flow-3-payments-support-environments.md)). The move of the owner's real channel (16.5) is in no flow: it comes at the owner's word that `0.1.1` is out of support.
 
