@@ -266,3 +266,15 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-20 02:06 — decision D3: the service is compared with `0.1.1` (16.11) in `0.2.2`, first in step 3b
 - **Why:** the owner's word, after I-100 and I-101 were found by chance
 - **Choice:** 2 SP, before the other tasks of step 3b, which has 13 SP, so that a gap that loses a post, stops a run or holds up the copy still comes into `0.2.2`; the orchestrator places each gap when the list is there · **Decided by:** owner (the task and the release), orchestrator (the place in the step)
+
+### 2026-12-20 02:23 — decision D0: step 3 goes on with a second worker, the first one ended partial
+- **Report:** I-99 (#441), 15.1 (#442), 15.7 (#443) and 15.2 (#444) merged, `develop` green at d8664615; 15.3 not started, the worker's context was at 406,000 tokens. Not seen on a server or in a browser. For the note of `0.2.2`: two migrations; the hourly look tells once of the old failed jobs if ten or more are left
+- **Usage:** 5-hour 36% (resets 2026-12-20T03:20:00Z) · weekly 85% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-20 02:23 — decision D2: what step 3 left open comes into `0.2.2` (I-102, I-103, I-104)
+- **Note:** the report and its recommendations came in one message, so they were read before these picks
+- **The alarms of the service are silent on production (I-102):** `deploy.yml` passes the two values that the repository holds already, so the owner adds nothing. Not doing it would ship 15.7 without effect. The change of the CI definition is named in the issue
+- **Promised notices that nobody sends, with no age and not in the export (I-103):** those of features that exist come now, the others stay with the tasks that make them
+- **The check that fails on port 443 (I-104):** its cause is looked for; it could hold up the release
+- **Kept (D1):** the severities and the thresholds (80% of a free tier, ten failed jobs) in the specification; a notification to each admin in place of a room of the admins
+- **Choice:** after 15.3 in step 3, which has 17 SP over two workers · **Decided by:** orchestrator
