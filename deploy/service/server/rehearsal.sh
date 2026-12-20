@@ -18,9 +18,22 @@ domain=rehearsal.localhost
 postgres="$(grep -o 'docker.io/library/postgres:[^ ]*' deploy/service/compose.yaml)"
 export SERVICE_ROOT="$work/root" SERVICE_RUNTIME="$runtime" SERVICE_IMAGE_PREFIX="$registry/rehearsal" SERVICE_WAIT_SECONDS=180 SERVICE_ANY_COMMIT=1
 
+# Who holds the proxy's ports (I-104), where `ss` is: the names of another user's processes need root, which CI's runner gives with no password
+sockets() {
+  command -v ss >/dev/null || return 0
+  filter='( sport = :80 or sport = :443 )'
+  sudo -n ss -Htuanp "$filter" 2>/dev/null || ss -Htuanp "$filter" || true
+}
+
 cleanup() {
   status=$?
   if [ "$status" -ne 0 ]; then
+    echo 'rehearsal: the holders of the ports 80 and 443, each as first seen:'
+    cat "$work/holders" 2>/dev/null || true
+    echo 'rehearsal: and now:'
+    sockets
+    cat /proc/sys/net/ipv4/ip_local_port_range 2>/dev/null || true
+    ps -eo pid,etimes,args 2>/dev/null | grep -E 'rootlessport|slirp4netns|pasta' | cut -c1-200 || true
     "$runtime" logs --tail 30 quaerentor-server-caddy-1 2>&1 | cut -c1-300 || true
     echo "rehearsal: the current release is $(cat "$SERVICE_ROOT/state/current" 2>/dev/null)"
     grep -H -e CADDYFILE -e HTTPS_BIND "$SERVICE_ROOT"/releases/*/stack.env || true
@@ -39,6 +52,13 @@ cleanup() {
   exit "$status"
 }
 trap cleanup EXIT
+
+# Sampled while the rehearsal runs, until the folder goes: what held a port may be gone by the time a deployment has failed
+: >"$work/sampling"
+while [ -e "$work/sampling" ]; do
+  sockets | awk -v at="$(date -u +%T)" '{ print at, $1, $2, $5, $7 }'
+  sleep 0.2
+done 2>/dev/null | awk '!seen[$2 $3 $4 $5]++ { print; fflush() }' >"$work/holders" &
 
 step() { echo "== rehearsal: $*"; }
 
