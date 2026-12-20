@@ -155,6 +155,14 @@ describe('the copy of the owner’s bot of 0.1.x', () => {
     expect(await counts()).toEqual([0, 0, 0, 0, 0, 0])
   })
 
+  it('refuses the admin chat of 0.1.x asked by another name', async () => {
+    const id = Number(data.environment['ADMIN_CHAT_ID'])
+    chats.known['@ops_room'] = { id, title: 'Ops', username: 'ops_room', group: true, forum: false }
+
+    await expect(copy({ apply: true }, { channel: '@ops_room' })).rejects.toThrow(/admin chat/)
+    expect(await counts()).toEqual([0, 0, 0, 0, 0, 0])
+  })
+
   it('refuses when the account holds another key of Gemini, which the copy would use', async () => {
     await database.userApiKey.create({
       data: {

@@ -84,6 +84,14 @@ export class OwnerBotCopy {
     if (topicOf(copy.channel) !== undefined && !channel.forum) {
       throw new CopyRefused([`${COPY_NAMES.channel} names a topic, and the chat is not a group with topics`])
     }
+    // The admin chat is written by one of its two names; Telegram's answer for the test channel gives both
+    const names = [String(channel.id), ...(channel.username === null ? [] : [`@${channel.username.toLowerCase()}`])]
+    const adminChat = (data.environment['ADMIN_CHAT_ID'] ?? '').trim().toLowerCase()
+    if (topicOf(copy.channel) === undefined && names.includes(adminChat)) {
+      throw new CopyRefused([
+        `${COPY_NAMES.channel} is the admin chat of 0.1.0 under another name: the copy needs its own`
+      ])
+    }
     const rights = await this.chats.rights(copy.botToken, channel.id, bot.id)
     // In a group an administrator has no separate right to post: Telegram names none
     if ((!channel.group && !rights.post) || !rights.remove) {
