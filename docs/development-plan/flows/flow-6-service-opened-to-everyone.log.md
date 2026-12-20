@@ -329,3 +329,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-20 06:25 — step 3b started
 - **Executor:** cli, the fallback of session: the app starts none on a turn that a background task began · **Worker:** f2c7398e-bb87-4936-a329-9a38a49815a8, the second of the step · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 6 SP of 11 (I-106, I-108, I-107, I-109); cold start
 - **Usage before:** 5-hour 32% (resets 2026-12-20T08:20:00Z) · weekly 98% (resets 2026-12-20T21:00:00Z), by the owner's word. The limit will stop it; the orchestrator resumes it after the reset
+
+### 2026-12-20 07:06 — stop: waits for the owner
+- **Digest:** the owner stopped the workers. Done since the last entry: I-106, I-108 (#455) and I-107 (#456) merged. I-109 is claimed (#457) and built, its changes staged and not committed in the worktree `flow-6-step-3b-2` on `bugfix/I-109-partial-delivery-and-reason`; its worker is f2c7398e-bb87-4936-a329-9a38a49815a8, on the command line. No timer is left
+- **Usage:** weekly 98% at 06:24 (resets 2026-12-20T21:00:00Z). Next, when the owner says so: finish I-109, then step 3c, then the cut of `0.2.2`
