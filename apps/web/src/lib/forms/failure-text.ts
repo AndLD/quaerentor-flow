@@ -50,7 +50,8 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.FixedItemLimit]: 'fixedItemLimit',
   [API_ERROR_CODE.RetentionLimit]: 'retentionLimit',
   [API_ERROR_CODE.RunInProgress]: 'runInProgress',
-  [API_ERROR_CODE.BotPaused]: 'botPaused',
+  [API_ERROR_CODE.BotOwnerBlocked]: 'botOwnerBlocked',
+  [API_ERROR_CODE.BotOwnerDeleting]: 'botOwnerDeleting',
   [API_ERROR_CODE.RequestRefused]: 'general',
   // The admin area's refusals, whose own texts come with its pages (task 13.2)
   [API_ERROR_CODE.PermissionMissing]: 'permissionMissing',

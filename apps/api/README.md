@@ -13,7 +13,7 @@ version ([task 11.8](../../docs/development-plan/phases/phase-11-bots-on-the-ser
 ## Run
 
 It needs PostgreSQL and Redis; the whole service at once is in [the development guide](../../docs/engineering/development.md). Alone, after
-`npm ci && npm run build` at the root, from a copy of [`.env.example`](.env.example) with your values, which Git ignores:
+`npm ci && npm run build` at the root, from a copy of [`.env.example`](./.env.example) with your values, which Git ignores:
 
 ```bash
 cp -n apps/api/.env.example apps/api/.env

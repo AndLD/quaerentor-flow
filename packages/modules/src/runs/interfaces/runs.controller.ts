@@ -44,8 +44,16 @@ function refusal(failure: RunFailure): HttpException {
       )
     case RUN_FAILURE.Running:
       return new ConflictException({ code: API_ERROR_CODE.RunInProgress, message: 'The bot is running a run already' })
-    case RUN_FAILURE.Paused:
-      return new ConflictException({ code: API_ERROR_CODE.BotPaused, message: 'The bot is paused' })
+    case RUN_FAILURE.Blocked:
+      return new ConflictException({
+        code: API_ERROR_CODE.BotOwnerBlocked,
+        message: "The bot's user is blocked: none of their bots runs"
+      })
+    case RUN_FAILURE.Deleting:
+      return new ConflictException({
+        code: API_ERROR_CODE.BotOwnerDeleting,
+        message: "The bot's account is being deleted: none of its bots runs"
+      })
     default:
       return new NotFoundException('No such bot')
   }

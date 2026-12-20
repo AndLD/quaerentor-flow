@@ -105,7 +105,14 @@ export class PrismaRunRepository implements RunRepository {
       await transaction.$queryRaw`select id from bots where id = ${botId}::uuid for update`
       const bot = await transaction.bot.findUniqueOrThrow({ where: { id: botId } })
       if (bot.deletedAt !== null) return { refused: RUN_FAILURE.NotFound }
-      if (bot.state !== BOT_STATE.Active) return { refused: RUN_FAILURE.Paused }
+      const user = await transaction.user.findUniqueOrThrow({
+        where: { id: bot.userId },
+        select: { access: true, deletion: { select: { userId: true } } }
+      })
+      if (user.access === USER_ACCESS.Blocked) return { refused: RUN_FAILURE.Blocked }
+      if (user.deletion !== null) return { refused: RUN_FAILURE.Deleting }
+      // A pause stops the schedule alone: a run by hand and a preview start on a paused bot, which stays paused
+      if (trigger === RUN_TRIGGER.Scheduled && bot.state !== BOT_STATE.Active) return { refused: RUN_FAILURE.Paused }
       const base = {
         id: runId,
         botId,

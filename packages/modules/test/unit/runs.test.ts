@@ -446,10 +446,13 @@ describe('the runs', () => {
       status: 409,
       response: { code: 'run_in_progress' }
     })
-    const paused = new RunsController({
-      runNow: () => Promise.resolve({ ok: false, error: 'paused' })
-    } as unknown as Runs)
-    await expect(paused.start(ANN, BOT_ID)).rejects.toMatchObject({ status: 409, response: { code: 'bot_paused' } })
+    for (const [error, code] of [
+      ['blocked', 'bot_owner_blocked'],
+      ['deleting', 'bot_owner_deleting']
+    ] as const) {
+      const gone = new RunsController({ runNow: () => Promise.resolve({ ok: false, error }) } as unknown as Runs)
+      await expect(gone.start(ANN, BOT_ID)).rejects.toMatchObject({ status: 409, response: { code } })
+    }
   })
 
   it('preview a bot by its route, refused as a run is', async () => {

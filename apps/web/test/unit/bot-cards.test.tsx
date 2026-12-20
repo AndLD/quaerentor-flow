@@ -135,11 +135,12 @@ describe('the controls of a bot', () => {
     expect(asked.map(({ path }) => path)).toEqual([`/api/bots/${BOT_ID}/runs/preview`])
   })
 
-  it('resumes a paused bot, and does not run it now while it is paused', async () => {
+  it('resumes a paused bot, and says that it runs only by hand while it is paused', async () => {
     const asked = stubApi({ [`POST /api/bots/${BOT_ID}/resume`]: () => json({ id: BOT_ID }) })
     renderIn('uk', <BotControls botId={BOT_ID} state="paused" />)
 
-    expect(screen.getByRole('button', { name: 'Запустити зараз' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Запустити зараз' })).toBeEnabled()
+    expect(screen.getByText(/запускається лише вручну/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Відновити' }))
 
     await waitFor(() => {
