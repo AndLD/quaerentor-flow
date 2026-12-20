@@ -5,19 +5,21 @@ import type { Clock, EmailSender, JobQueue, Logger } from '@quaerentor/kernel'
 import { alarmQueue, emailQueue, notifyQueue } from '@quaerentor/contracts'
 import { createAccessControl } from '../access/index.js'
 import { AccountsModule, IDENTITY } from '../accounts/index.js'
-import type { Identity } from '../accounts/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, NOTIFIER } from '../nest/index.js'
 import { notificationAnswerOf } from './application/notification-answer.js'
-import { EMAIL_EVENTS, EmailEvents } from './application/email-events.js'
-import { EMAIL_LOG, EmailLog } from './application/email-log.js'
 import { EMAIL_SENDER, EMAIL_SITE_URL } from './application/email-settings.js'
+import { EMAIL_EVENTS } from './application/email-events.js'
+import { EMAIL_LOG } from './application/email-log.js'
 import { NOTIFICATION_CHOICES, NotificationChoices } from './application/notification-choices.js'
-import { NOTIFICATION_EMAILS, NotificationEmails } from './application/notification-emails.js'
-import { UNSUBSCRIBE_LINKS, UnsubscribeLinks } from './application/unsubscribe-links.js'
-import { confirmSubscription } from './infrastructure/confirm-subscription.js'
-import { PrismaEmailLogRepository } from './infrastructure/prisma-email-log-repository.js'
-import { PrismaEmailRecipients } from './infrastructure/prisma-email-recipients.js'
+import { NOTIFICATION_EMAILS } from './application/notification-emails.js'
+import { UNSUBSCRIBE_LINKS } from './application/unsubscribe-links.js'
+import {
+  createEmailEvents,
+  createEmailLog,
+  createNotificationEmails,
+  createUnsubscribeLinks
+} from './email-services.js'
 import { EmailConsumer } from './interfaces/email.consumer.js'
 import { EmailEventsController } from './interfaces/email-events.controller.js'
 import { EmailLogController } from './interfaces/email-log.controller.js'
@@ -35,13 +37,13 @@ import { TellingInterceptor } from './interfaces/telling.interceptor.js'
 export const createNotificationChoices = (
   database: Database,
   clock: Clock,
-  emailsSent = false
+  sender?: EmailSender
 ): NotificationChoices => {
   const access = createAccessControl(database, clock)
   return new NotificationChoices(
     new PrismaChoiceRepository(database),
     async (userId) => (await access.permissionsOf(userId)).length > 0,
-    emailsSent
+    sender?.delivers ?? false
   )
 }
 
@@ -76,52 +78,21 @@ export const createNotifications = (database: Database, clock: Clock, log: Logge
 const ALARM_RETRY = { attempts: 6, backoffMs: 30_000 }
 
 const emailProviders = [
-  {
-    provide: EMAIL_LOG,
-    useFactory: (database: Database, clock: Clock) =>
-      new EmailLog(new PrismaEmailLogRepository(database), clock, randomUUID),
-    inject: [DATABASE, CLOCK]
-  },
-  {
-    provide: UNSUBSCRIBE_LINKS,
-    useFactory: (identity: Identity, siteUrl: string) => new UnsubscribeLinks(identity.cipher, siteUrl),
-    inject: [IDENTITY, EMAIL_SITE_URL]
-  },
+  { provide: EMAIL_LOG, useFactory: createEmailLog, inject: [DATABASE, CLOCK] },
+  { provide: UNSUBSCRIBE_LINKS, useFactory: createUnsubscribeLinks, inject: [IDENTITY, EMAIL_SITE_URL] },
   {
     provide: NOTIFICATION_EMAILS,
-    useFactory: (
-      database: Database,
-      sender: EmailSender,
-      log: EmailLog,
-      links: UnsubscribeLinks,
-      choices: NotificationChoices,
-      siteUrl: string,
-      logger: Logger
-    ) =>
-      new NotificationEmails(
-        new PrismaEmailRecipients(database),
-        sender,
-        log,
-        links,
-        choices.whoWants,
-        siteUrl,
-        logger
-      ),
+    useFactory: createNotificationEmails,
     inject: [DATABASE, EMAIL_SENDER, EMAIL_LOG, UNSUBSCRIBE_LINKS, NOTIFICATION_CHOICES, EMAIL_SITE_URL, LOGGER]
   },
-  {
-    provide: EMAIL_EVENTS,
-    useFactory: (log: EmailLog, logger: Logger) => new EmailEvents(log, confirmSubscription, logger),
-    inject: [EMAIL_LOG, LOGGER]
-  }
+  { provide: EMAIL_EVENTS, useFactory: createEmailEvents, inject: [EMAIL_LOG, LOGGER] }
 ]
 
 const providers = [
   {
     provide: NOTIFICATION_CHOICES,
     // Only the API has a sender: the runner's choices are asked who wants a notice, never whether emails go out
-    useFactory: (database: Database, clock: Clock, sender: EmailSender | undefined) =>
-      createNotificationChoices(database, clock, sender?.delivers ?? false),
+    useFactory: createNotificationChoices,
     inject: [DATABASE, CLOCK, { token: EMAIL_SENDER, optional: true }]
   },
   { provide: NOTIFICATIONS, useFactory: createNotifications, inject: [DATABASE, CLOCK, LOGGER, JOB_QUEUE] },

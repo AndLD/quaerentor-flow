@@ -14,6 +14,13 @@ import { UnsubscribeLinks } from '../../src/notifications/application/unsubscrib
 import { createEmailSender } from '../../src/notifications/infrastructure/create-email-sender.js'
 import { LoggedEmailSender } from '../../src/notifications/infrastructure/logged-email-sender.js'
 import { SesEmailSender } from '../../src/notifications/infrastructure/ses-email-sender.js'
+import {
+  createEmailEvents,
+  createEmailLog,
+  createNotificationEmails,
+  createUnsubscribeLinks
+} from '../../src/notifications/email-services.js'
+import { createNotificationChoices, createNotifications } from '../../src/notifications/notifications.module.js'
 import { SymmetricSecretCipher } from '../../src/secrets/symmetric-secret-cipher.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
 import { MemoryChoices } from '../support/notifications/memory-notifications.js'
@@ -399,5 +406,71 @@ describe('the log of the emails', () => {
     expect(rest.next).toBeNull()
     expect((await log.search('bounced')).entries.map(({ detail }) => detail)).toEqual(['Permanent General'])
     expect(JSON.stringify(first)).not.toContain('@')
+  })
+})
+
+describe('the parts of the emails over a store', () => {
+  it('are made of what the process has: the log, the links, the sender and the events', () => {
+    const database = {} as never
+    const clock = { now: () => new Date() }
+    const log = createEmailLog(database, clock)
+    const links = createUnsubscribeLinks(
+      { cipher: new SymmetricSecretCipher(randomBytes(32).toString('base64url')) },
+      SITE
+    )
+    const out = spyLogger().logger
+
+    expect(log).toBeInstanceOf(EmailLog)
+    expect(links.read(links.tokenOf(ann, 'account'))).toEqual({ userId: ann, group: 'account' })
+    expect(
+      createNotificationEmails(
+        database,
+        new RecordingSender(),
+        log,
+        links,
+        { whoWants: (ids) => Promise.resolve(ids) },
+        SITE,
+        out
+      )
+    ).toBeInstanceOf(NotificationEmails)
+    expect(createEmailEvents(log, out)).toBeInstanceOf(EmailEvents)
+  })
+
+  it('make the choices know whether the service sends emails', async () => {
+    const database = {
+      notificationChoice: { findMany: () => Promise.resolve([]) },
+      role: { findMany: () => Promise.resolve([]) }
+    } as never
+    const clock = { now: () => new Date() }
+
+    expect(
+      (await createNotificationChoices(database, clock, new RecordingSender(true)).settingsOf(ann)).emailsSent
+    ).toBe(true)
+    expect(
+      (await createNotificationChoices(database, clock, new RecordingSender(false)).settingsOf(ann)).emailsSent
+    ).toBe(false)
+    expect((await createNotificationChoices(database, clock).settingsOf(ann)).emailsSent).toBe(false)
+  })
+
+  it('hand the email of a notification to the queue of the emails, once for the same event of a person', async () => {
+    const queue = new InMemoryJobQueue()
+    const sent = jest.spyOn(queue, 'send')
+    const database = {
+      notification: { createManyAndReturn: () => Promise.resolve([]) },
+      notificationChoice: { findMany: () => Promise.resolve([]) }
+    } as never
+    const notifications = createNotifications(database, { now: () => new Date() }, spyLogger().logger, queue)
+
+    await notifications.tell(ann, {
+      kind: NOTIFICATION_KIND.RunFailed,
+      params: { botName: 'News' },
+      key: 'run.failed:r1'
+    })
+
+    expect(sent).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'emails' }),
+      { userId: ann, template: 'run.failed', params: { botName: 'News' } },
+      { id: `email-${ann}-run.failed-r1` }
+    )
   })
 })

@@ -67,6 +67,7 @@ export function EmailLogPanel({ first }: { first: EmailLogList }): JSX.Element {
     { key: 'status', heading: t('columns.status'), cell: ({ status: of }) => t(`statuses.${of}`) },
     { key: 'detail', heading: t('columns.detail'), cell: ({ detail }) => detail ?? '—' }
   ]
+  const { next } = list
   return (
     <div className="grid gap-6">
       <form
@@ -102,13 +103,13 @@ export function EmailLogPanel({ first }: { first: EmailLogList }): JSX.Element {
       ) : (
         <DataTable label={t('table')} columns={columns} rows={list.entries} rowKey={(entry) => entry.id} />
       )}
-      {list.next !== null && (
+      {next !== null && (
         <div className="grid gap-2">
           <Button
             variant="outline"
             disabled={more.pending}
             onClick={() => {
-              void more.run({ ...filtered, after: list.next ?? undefined })
+              void more.run({ ...filtered, after: next })
             }}
           >
             <PendingLabel pending={more.pending} label={t('more')} pendingLabel={t('loading')} />
