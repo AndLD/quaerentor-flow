@@ -66,6 +66,10 @@ export const API_ERROR_CODE = {
   ChannelNoPostRight: 'channel_no_post_right',
   /** The token's bot may not delete messages in the channel, which the retention needs. */
   ChannelNoDeleteRight: 'channel_no_delete_right',
+  /** The address names a topic, and the chat is not a group with topics. */
+  ChannelNotForum: 'channel_not_forum',
+  /** The group has no topic of this number that takes a message. */
+  ChannelTopicUnavailable: 'channel_topic_unavailable',
   /** A provider of the search or of the model gives no answer: a key cannot be checked now. */
   ProviderUnavailable: 'provider_unavailable',
   /** The network gives no answer: a token and its channel cannot be checked now. */

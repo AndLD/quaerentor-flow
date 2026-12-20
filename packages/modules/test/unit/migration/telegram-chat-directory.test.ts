@@ -21,13 +21,26 @@ describe('the questions of the copy to Telegram', () => {
     telegram.queue(ok({ id: 5, username: 'copy_bot' }), ok({ id: -1002, title: 'Test' }), ok({ id: 6 }))
 
     expect(await chats.bot(TOKEN)).toEqual({ id: 5, username: 'copy_bot' })
-    expect(await chats.chat(TOKEN, '-1002')).toEqual({ id: -1002, title: 'Test', username: null })
+    expect(await chats.chat(TOKEN, '-1002')).toEqual({
+      id: -1002,
+      title: 'Test',
+      username: null,
+      group: false,
+      forum: false
+    })
     expect(await chats.bot(TOKEN)).toEqual({ id: 6, username: null })
     expect(telegram.calls.map(({ method, token }) => [method, token])).toEqual([
       ['getMe', TOKEN],
       ['getChat', TOKEN],
       ['getMe', TOKEN]
     ])
+  })
+
+  it('tells a group with topics from a channel', async () => {
+    telegram.queue(ok({ id: -1002, type: 'supergroup', is_forum: true }), ok({ id: -1003, type: 'channel' }))
+
+    expect(await chats.chat(TOKEN, '-1002')).toMatchObject({ group: true, forum: true })
+    expect(await chats.chat(TOKEN, '-1003')).toMatchObject({ group: false, forum: false })
   })
 
   it.each([

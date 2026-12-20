@@ -1,8 +1,9 @@
+import { telegramTargetOf } from '@quaerentor/contracts'
 import { API_KEY_PROVIDER } from '@quaerentor/contracts'
 import { hintOf, type Clock, type SecretEncrypter } from '@quaerentor/kernel'
 import type { LegacyData } from '../domain/legacy-data.js'
 import type { ChatDirectory, TelegramBot, TelegramChat } from './chat-directory.js'
-import { COPY_NAMES, CopyRefused, copyOf, sharedWith, type CopyValues } from './copy-data.js'
+import { COPY_NAMES, CopyRefused, copyOf, sharedWith, topicOf, type CopyValues } from './copy-data.js'
 import type { CopyStore } from './copy-store.js'
 import { channelsOf } from './legacy-configuration.js'
 import { LegacyMigration, type MigrationReport } from './legacy-migration.js'
@@ -15,6 +16,9 @@ export interface CopyOptions {
   readonly botName: string
   readonly apply: boolean
 }
+
+/** A chat of Telegram and the topic of it that an address names: two topics of one group are two places. */
+const placeOf = ({ id }: TelegramChat, address: string): string => `${String(id)}/${String(topicOf(address) ?? '')}`
 
 /** What the copy did, or with `apply` off would do. */
 export interface CopyReport {
@@ -65,15 +69,24 @@ export class OwnerBotCopy {
     copy: CopyValues
   ): Promise<{ bot: TelegramBot; channel: TelegramChat; kept: TelegramChat[] }> {
     const bot = await this.chats.bot(copy.botToken)
-    const channel = await this.chats.chat(copy.botToken, copy.channel)
+    const channel = await this.chats.chat(copy.botToken, telegramTargetOf(copy.channel).chat)
     const publisher = String(data.environment['PUBLISHER_BOT_TOKEN'])
     const kept: TelegramChat[] = []
-    for (const name of channelsOf(data)) kept.push(await this.chats.chat(publisher, name))
-    if (kept.some(({ id }) => id === channel.id)) {
+    const places: string[] = []
+    for (const name of channelsOf(data)) {
+      const chat = await this.chats.chat(publisher, telegramTargetOf(name).chat)
+      kept.push(chat)
+      places.push(placeOf(chat, name))
+    }
+    if (places.includes(placeOf(channel, copy.channel))) {
       throw new CopyRefused([`${COPY_NAMES.channel} is a channel of 0.1.0 under another name: the copy needs its own`])
     }
+    if (topicOf(copy.channel) !== undefined && !channel.forum) {
+      throw new CopyRefused([`${COPY_NAMES.channel} names a topic, and the chat is not a group with topics`])
+    }
     const rights = await this.chats.rights(copy.botToken, channel.id, bot.id)
-    if (!rights.post || !rights.remove) {
+    // In a group an administrator has no separate right to post: Telegram names none
+    if ((!channel.group && !rights.post) || !rights.remove) {
       throw new CopyRefused([
         "the copy's Telegram bot must be an admin of the test channel who may post and delete messages"
       ])

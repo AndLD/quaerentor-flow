@@ -114,6 +114,14 @@ const CHANNEL_REFUSALS: Readonly<
   [CHANNEL_REFUSAL.NoDeleteRight]: {
     code: API_ERROR_CODE.ChannelNoDeleteRight,
     message: 'The bot may not delete messages in the channel'
+  },
+  [CHANNEL_REFUSAL.NotForum]: {
+    code: API_ERROR_CODE.ChannelNotForum,
+    message: 'The address names a topic, and the chat is not a group with topics'
+  },
+  [CHANNEL_REFUSAL.TopicUnavailable]: {
+    code: API_ERROR_CODE.ChannelTopicUnavailable,
+    message: 'The topic of the group is closed or gone'
   }
 }
 

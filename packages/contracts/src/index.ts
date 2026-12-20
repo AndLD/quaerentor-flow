@@ -119,6 +119,7 @@ export {
   type Destination,
   type NewBotConfiguration
 } from './bots/bot-configuration.js'
+export { TELEGRAM_ADDRESS, telegramTargetOf, type TelegramTarget } from './bots/telegram-address.js'
 export {
   BOT_STATE,
   PAUSE_REASON,

@@ -41,6 +41,8 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.ChannelNotAdmin]: 'channelNotAdmin',
   [API_ERROR_CODE.ChannelNoPostRight]: 'channelNoPostRight',
   [API_ERROR_CODE.ChannelNoDeleteRight]: 'channelNoDeleteRight',
+  [API_ERROR_CODE.ChannelNotForum]: 'channelNotForum',
+  [API_ERROR_CODE.ChannelTopicUnavailable]: 'channelTopicUnavailable',
   [API_ERROR_CODE.TelegramUnavailable]: 'telegramUnavailable',
   [API_ERROR_CODE.RunLimit]: 'runLimit',
   [API_ERROR_CODE.BotLimit]: 'botLimit',

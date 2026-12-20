@@ -9,6 +9,7 @@ import {
   MIN_MINUTES_BETWEEN_RUNS,
   NETWORK
 } from './configuration-terms.js'
+import { TELEGRAM_ADDRESS } from './telegram-address.js'
 import { fixedItemSchema } from './fixed-item-schema.js'
 import { id, positiveWhole, refuseRepeats, text } from './schema-parts.js'
 import { botSourcesSchema } from './sources-schema.js'
@@ -90,12 +91,15 @@ export function isTimeZone(name: string): boolean {
 export const timeZoneSchema = z.string().refine(isTimeZone, 'must be a time zone such as Europe/Kyiv')
 
 /** A Telegram channel: its @username or its id, -100 and digits. */
-const CHANNEL = /^(@[A-Za-z][A-Za-z0-9_]{4,31}|-100\d{5,})$/
-
 export const destinationSchema = z.strictObject({
   id,
   network: z.literal(NETWORK.Telegram),
-  channel: z.string().regex(CHANNEL, 'must be a channel @username or its id, such as -1001234567890'),
+  channel: z
+    .string()
+    .regex(
+      TELEGRAM_ADDRESS,
+      'must be a channel @username or its id, such as -1001234567890; a topic of a group after a slash, such as -1001234567890/42'
+    ),
   template: postTemplateSchema
 })
 

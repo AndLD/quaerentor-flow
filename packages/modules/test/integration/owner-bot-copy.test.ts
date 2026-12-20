@@ -39,8 +39,8 @@ class Chats implements ChatDirectory {
   readonly asked: string[] = []
   rightsOfBot = { post: true, remove: true }
   known: Record<string, TelegramChat> = {
-    '-1002000000000': { id: -1002000000000, title: 'Test', username: null },
-    '@owner_channel': { id: -1003000000000, title: 'Real', username: 'owner_channel' }
+    '-1002000000000': { id: -1002000000000, title: 'Test', username: null, group: false, forum: false },
+    '@owner_channel': { id: -1003000000000, title: 'Real', username: 'owner_channel', group: false, forum: false }
   }
 
   bot = (): Promise<{ id: number; username: string }> => Promise.resolve({ id: 555555555, username: 'copy_bot' })
@@ -137,6 +137,24 @@ describe('the copy of the owner’s bot of 0.1.x', () => {
     expect(await counts()).toEqual([0, 0, 0, 0, 0, 0])
   })
 
+  it('takes a topic of a group for the test channel: another topic of a group of 0.1.x is another channel', async () => {
+    const group = { id: -1003000000000, title: 'Group', username: null, group: true, forum: true }
+    chats.known['-1003000000000'] = group
+    chats.known['@owner_channel'] = group
+    chats.rightsOfBot = { post: false, remove: true }
+
+    const report = await copy({}, { channel: '-1003000000000/42' })
+
+    expect(report.channel).toEqual(group)
+    expect(chats.asked).toEqual(['-1003000000000', '@owner_channel'])
+    chats.known['-1003000000000'] = { ...group, forum: false }
+    await expect(copy({ apply: true }, { channel: '-1003000000000/42' })).rejects.toThrow(/not a group with topics/)
+    // The group itself, written without a topic, is where 0.1.x posts
+    chats.known['-1003000000000'] = group
+    await expect(copy({ apply: true }, { channel: '-1003000000000' })).rejects.toThrow(/under another name/)
+    expect(await counts()).toEqual([0, 0, 0, 0, 0, 0])
+  })
+
   it('refuses when the account holds another key of Gemini, which the copy would use', async () => {
     await database.userApiKey.create({
       data: {
@@ -186,7 +204,13 @@ describe('the copy of the owner’s bot of 0.1.x', () => {
     ['another channel', { channel: '-1002000000000' + '1' }],
     ['another bot', { botToken: '666666666:AAanotherCopyBotTokenOfTheTest00000001' }]
   ])('refuses %s for the copy that is there, rather than name what it does not use', async (_case, changed) => {
-    chats.known['-10020000000001'] = { id: -10020000000001, title: 'Another', username: null }
+    chats.known['-10020000000001'] = {
+      id: -10020000000001,
+      title: 'Another',
+      username: null,
+      group: false,
+      forum: false
+    }
 
     await expect(copy({ apply: true }, changed)).rejects.toThrow(/in the service already with another channel/)
   })

@@ -114,6 +114,8 @@ export class RunServices {
         const rights = { can_post_messages: true, can_delete_messages: body.chat_id !== '@no_delete' }
         return { ok: true, result: { status: 'administrator', ...rights } }
       }
+      // A group of the stub has topics, and the topic 404 of each is gone
+      if (method === 'getChat') return { ok: true, result: { type: 'supergroup', is_forum: true } }
       this.#sent.push({ token, method, body })
       // A photo of this address is taken and never answered, so that a post goes out only in part
       if (String(body.photo).includes('unanswered')) return NO_ANSWER
