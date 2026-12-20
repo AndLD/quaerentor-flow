@@ -333,3 +333,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-20 07:06 — stop: waits for the owner
 - **Digest:** the owner stopped the workers. Done since the last entry: I-106, I-108 (#455) and I-107 (#456) merged. I-109 is claimed (#457) and built, its changes committed and not pushed (b56e14c8) in the worktree `flow-6-step-3b-2` on `bugfix/I-109-partial-delivery-and-reason`; its worker is f2c7398e-bb87-4936-a329-9a38a49815a8, on the command line. No timer is left
 - **Usage:** weekly 98% at 06:24 (resets 2026-12-20T21:00:00Z). Next, when the owner says so: finish I-109, then step 3c, then the cut of `0.2.2`
+
+### 2026-12-20 07:30 — decision D2: the port 443 of the checks (I-104) comes back into `0.2.2`, first in step 3c
+- **Why:** the recorder named the holder at the next failure, on #457: a program of GitHub's runner on 127.0.0.2:443. The fix is small, and the failure could hold up the checks of the release
+- **Choice:** 1 SP, in the rehearsal alone; step 3c has 9 SP · **Decided by:** orchestrator
+- **I-109 (#457):** pushed at the owner's word. Two checks failed for reasons outside the code (this port, and a download from Docker Hub), and run again
