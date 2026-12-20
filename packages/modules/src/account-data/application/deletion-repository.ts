@@ -22,6 +22,8 @@ export interface DeletionRepository {
   bringForward(userId: string, at: Date): Promise<void>
   /** The ids of the users whose erasure is due at `now`, the earliest first. */
   due(now: Date): Promise<string[]>
+  /** The deletions whose erasure comes after `from` and not after `to`, with their time. */
+  within(from: Date, to: Date): Promise<{ readonly userId: string; readonly eraseAt: Date }[]>
 }
 
 /** The rows of a user, which the erasure removes. */

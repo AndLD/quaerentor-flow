@@ -12,6 +12,7 @@ import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-u
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
 import { FakeCipher } from '../support/fake-cipher.js'
+import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 import { createTestDatabase } from './support/test-database.js'
 
 // The export of a user's data and the erasure of an account, against PostgreSQL (task 12.18): what the file holds and never holds, what the
@@ -501,7 +502,8 @@ describe('the data of an account', () => {
           { delete: (key) => Promise.resolve(void done.push(key)) },
           new InMemoryJobQueue(),
           { now: () => now },
-          { warn: (message) => void warnings.push(message) }
+          { warn: (message) => void warnings.push(message) },
+          new RecordingNotifier()
         )
       await deletions().request({
         userId: ANN,
@@ -543,7 +545,8 @@ describe('the data of an account', () => {
         { delete: () => Promise.resolve() },
         new InMemoryJobQueue(),
         { now: () => at },
-        { warn: () => undefined }
+        { warn: () => undefined },
+        new RecordingNotifier()
       )
       await deletions().request({ userId: BOB, requestedAt: at, eraseAt: due, refreshToken: null })
 

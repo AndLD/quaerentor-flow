@@ -1,10 +1,10 @@
 import { Logger, Module } from '@nestjs/common'
-import type { Clock, JobQueue } from '@quaerentor/kernel'
+import type { Clock, JobQueue, Notifier } from '@quaerentor/kernel'
 import { FILE_STORAGE, IDENTITY, SESSIONS, type FileStorage, type Identity, type Sessions } from '../accounts/index.js'
 import { AccountsModule } from '../accounts/index.js'
 import { BOTS, type Bots, BotsModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE, JOB_QUEUE } from '../nest/index.js'
+import { CLOCK, DATABASE, JOB_QUEUE, NOTIFIER } from '../nest/index.js'
 import { ACCOUNT_DELETIONS, AccountDeletions } from './application/account-deletions.js'
 import { ACCOUNT_ERASURE, AccountErasure } from './application/account-erasure.js'
 import { DATA_EXPORTS, DataExports } from './application/data-exports.js'
@@ -42,7 +42,14 @@ import { AccountErasureConsumer } from './interfaces/account-erasure.consumer.js
     },
     {
       provide: ACCOUNT_ERASURE,
-      useFactory: (database: Database, identity: Identity, files: FileStorage, queue: JobQueue, clock: Clock) =>
+      useFactory: (
+        database: Database,
+        identity: Identity,
+        files: FileStorage,
+        queue: JobQueue,
+        clock: Clock,
+        notifier: Notifier
+      ) =>
         new AccountErasure(
           new PrismaDeletionRepository(database),
           new PrismaErasureStore(database),
@@ -50,9 +57,10 @@ import { AccountErasureConsumer } from './interfaces/account-erasure.consumer.js
           files,
           queue,
           clock,
-          new Logger(AccountErasure.name)
+          new Logger(AccountErasure.name),
+          notifier
         ),
-      inject: [DATABASE, IDENTITY, FILE_STORAGE, JOB_QUEUE, CLOCK]
+      inject: [DATABASE, IDENTITY, FILE_STORAGE, JOB_QUEUE, CLOCK, NOTIFIER]
     },
     AccountErasureConsumer
   ],
