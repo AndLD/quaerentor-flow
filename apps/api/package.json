@@ -30,6 +30,7 @@
   },
   "devDependencies": {
     "@testcontainers/postgresql": "^12.2.2",
-    "@testcontainers/redis": "^12.2.2"
+    "@testcontainers/redis": "^12.2.2",
+    "socket.io-client": "^4.8.4"
   }
 }

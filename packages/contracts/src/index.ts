@@ -98,6 +98,14 @@ export {
   type AdminWatchJob,
   type AlarmJob
 } from './notifications/alarms.js'
+export {
+  NOTIFICATION_EVENT,
+  notificationHandshakeSchema,
+  NOTIFICATIONS_SOCKET_PATH,
+  notifyJobSchema,
+  notifyQueue,
+  type NotifyJob
+} from './notifications/live.js'
 export { queuesOfService } from './queues.js'
 export { buildOpenApiDocument, type OpenApiDocument } from './openapi.js'
 export { API_PREFIX, OPENAPI_PATH } from './prefix.js'

@@ -1,6 +1,5 @@
 import { Body, Controller, HttpCode, Inject, NotFoundException, Param, Post, UseGuards } from '@nestjs/common'
 import {
-  type Notification,
   type NotificationList,
   type NotificationSearch,
   notificationSearchSchema,
@@ -9,17 +8,8 @@ import {
 import { z } from 'zod'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
-import type { StoredNotification } from '../application/notification-repository.js'
+import { notificationAnswerOf } from '../application/notification-answer.js'
 import { NOTIFICATIONS, type Notifications } from '../application/notifications.js'
-
-/** A notification as the API answers it: whose it is and the name of its event stay in the service. */
-export const notificationAnswerOf = ({ id, kind, params, at, readAt }: StoredNotification): Notification => ({
-  id,
-  kind,
-  params: { ...params },
-  at: at.toISOString(),
-  readAt: readAt?.toISOString() ?? null
-})
 
 const idSchema = z.uuid()
 
