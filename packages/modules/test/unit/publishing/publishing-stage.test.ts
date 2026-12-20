@@ -58,6 +58,8 @@ class FakeNetwork {
   readonly sent: { token: string; chat: string; message: DeliveryMessage }[] = []
   readonly deleted: number[] = []
   readonly failures: (SendFailure | null)[] = []
+  /** The channels whose messages cannot be deleted. */
+  readonly refusesIn = new Set<string>()
   /** Whether the messages cannot be deleted. */
   refusesDeleting = false
   /** Whether a refusal is of the bot's token or of its rights in the channel. */
@@ -74,7 +76,8 @@ class FakeNetwork {
     return Promise.resolve(this.nextId++)
   }
 
-  delete(_token: string, _chat: string, id: number): Promise<void> {
+  delete(_token: string, chat: string, id: number): Promise<void> {
+    if (this.refusesIn.has(chat)) return Promise.reject(new MessageNotSent(SEND_FAILURE.Lasting, `refused ${TOKEN}`))
     if (this.passingOnDelete)
       return Promise.reject(new MessageNotSent(SEND_FAILURE.Passing, `limit with ${TOKEN}`, 2000))
     if (this.refusesDeleting) return Promise.reject(new MessageNotSent(SEND_FAILURE.Lasting, `refused with ${TOKEN}`))
@@ -472,6 +475,23 @@ describe('the publishing stage', () => {
     })
     await tokenless.stage.handle(tokenless.runId, PUBLISHING_ACTION.TakeDown, false)
     expect(tokenless.network.deleted).toEqual([])
+  })
+
+  it('deletes the other posts past their retention when one cannot be deleted, which the next pass tries again', async () => {
+    const { stage, runId, network, deliveries } = await setUp({ retentionDays: 3, second: true })
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    const [first] = [...deliveries.rows.values()]
+    if (first === undefined) throw new Error('no delivery')
+    for (const destinationId of ['before', 'after'])
+      await deliveries.save({ ...first, destinationId: 'main', runId: destinationId, chat: `@${destinationId}` })
+    network.refusesIn.add(first.chat)
+    now = new Date(now.getTime() + 4 * DAY)
+
+    expect(await stage.deleteExpired()).toBe(3)
+    expect(deliveries.rows.get(`${runId}/${first.destinationId}`)).toMatchObject({ state: 'delivered' })
+
+    network.refusesIn.clear()
+    expect(await stage.deleteExpired()).toBe(1)
   })
 
   it("tells the user once that the bot's way into a channel is lost, and ends it when a post goes out there", async () => {

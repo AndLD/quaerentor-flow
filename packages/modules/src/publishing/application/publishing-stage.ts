@@ -117,15 +117,37 @@ export class PublishingStage {
     }
   }
 
-  /** Deletes the posts whose bot's retention period has passed (0.1.0's retention, a job of the maintenance queue). */
+  /**
+   * Deletes the posts whose bot's retention period has passed (0.1.0's retention, a job of the maintenance queue); how many it deleted. A
+   * post that cannot be deleted does not stop the others: it stays, and the next pass tries it again.
+   */
   async deleteExpired(): Promise<number> {
     const now = this.clock.now()
     const due = (await this.deliveries.keptSince(retentionCutoff(now, SHORTEST_RETENTION_DAYS))).filter(
       (delivery) =>
         delivery.deliveredAt !== undefined && delivery.deliveredAt < retentionCutoff(now, delivery.retentionDays ?? 0)
     )
-    for (const delivery of due) await this.delete(delivery)
-    return due.length
+    let deleted = 0
+    for (const delivery of due) if (await this.expire(delivery)) deleted += 1
+    return deleted
+  }
+
+  private async expire(delivery: Delivery): Promise<boolean> {
+    const of = { runId: delivery.runId, destinationId: delivery.destinationId }
+    try {
+      const token = await this.secrets.tokenOf(delivery.botId, delivery.destinationId)
+      const ids = delivery.messages.flatMap(({ id }) => (id === undefined ? [] : [id]))
+      const failure = await this.deleteWith(token, delivery, ids)
+      if (failure !== undefined) {
+        this.log.warn({ ...of, reason: failure.reason }, 'a post past its retention was not deleted')
+        return false
+      }
+      await this.save({ ...delivery, state: DELIVERY_STATE.Deleted, deletedAt: this.clock.now() })
+      return true
+    } catch (error) {
+      this.log.error({ ...of, error: String(error) }, 'a post past its retention was not deleted')
+      return false
+    }
   }
 
   /** A user's resend: every unsent message of the run's post, but never one that got no answer in time. */
