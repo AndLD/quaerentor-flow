@@ -278,3 +278,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **The check that fails on port 443 (I-104):** its cause is looked for; it could hold up the release
 - **Kept (D1):** the severities and the thresholds (80% of a free tier, ten failed jobs) in the specification; a notification to each admin in place of a room of the admins
 - **Choice:** after 15.3 in step 3, which has 17 SP over two workers · **Decided by:** orchestrator
+
+### 2026-12-20 02:25 — step 3 started
+- **Executor:** cli, the fallback of session: the app starts none on this turn, with the owner on Remote Control (the owner lets the orchestrator use the command line then) · **Worker:** e1de7eba-bedc-4499-9a9f-23bbe9ff0794 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 5 SP of 17 (15.3, I-102, I-104); cold start
+- **Usage before:** 5-hour 36% (resets 2026-12-20T03:20:00Z) · weekly 85% (resets 2026-12-20T21:00:00Z). The gate says STOP for the 17 SP of the whole step (90.2% of the week); what is left of it fits. A worker on the command line cannot read the usage, so I-103 is left out of its scope and waits for a reading after it
