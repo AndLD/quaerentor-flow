@@ -22,7 +22,7 @@ Grouped as the settings group them:
   unlinked; signed out everywhere.
 - **Shared bots:** an invitation to a [shared bot](./bots.md#sharing-a-bot), and its answer; an access changed or ended. What goes wrong with a bot is
   told to its owner; an editor may switch it on for a bot shared with them.
-- **Service:** a maintenance announced, started, ended or cancelled.
+- **Service:** a maintenance announced, started, ended or cancelled; and a [notice](./administration.md#the-pages-of-the-admin-area) that an admin sent to every user, in the language of the person (this one a person may switch off).
 
 ## For the admins
 
@@ -55,7 +55,7 @@ the disk) is not sent twice. A message names no person.
   A group's box switches every event of it that can be switched; an event's own box beats its group's, either way.
 - Without a choice every notification reaches the website; the email too, but for a post published and the admins' events, which are many.
 - Some cannot be switched off: the security events, the account blocked, the terms changed and a planned maintenance; and for the admins, a
-  service down. They are shown as always on, and reach a person by both channels.
+  service down. They are shown as always on, and reach a person by both channels. An admin's notice to every user is not one of them.
 - A choice holds for what comes after it; what was kept in the list before stays. The choices go with the account when it is erased, and the alarm chat
   is the admins' own, which no one's choice changes.
 

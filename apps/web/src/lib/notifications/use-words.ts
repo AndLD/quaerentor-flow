@@ -1,7 +1,7 @@
 'use client'
 
 import type { Notification } from '@quaerentor/contracts'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 
 /** The names of the free tiers as the service's look at itself writes them, and the key of each name's text. */
 const RESOURCE_TEXT: Readonly<Record<string, 'databaseStorage' | 'queueMemory'>> = {
@@ -23,11 +23,15 @@ export interface NotificationWords {
 /** The words of a notification: its kind's text, and under it what its parameters name. */
 export function useNotificationWords(): (notification: Notification) => NotificationWords {
   const t = useTranslations('Notifications')
+  const locale = useLocale()
   return ({ kind, params }) => {
     const { botName, group, resource, percent, failed, source, service, channel, sent, total, reason, botId, runId } =
       params
     const resourceText = typeof resource === 'string' ? RESOURCE_TEXT[resource] : undefined
+    // The notice of an admin is its text in the person's language; every other event names what it is about
+    const notice = kind === 'service.notice' ? params[locale === 'uk' ? 'uk' : 'en'] : undefined
     const detail = [
+      notice,
       botName,
       channel,
       sent !== undefined && total !== undefined && t('sentParts', { sent: Number(sent), total: Number(total) }),

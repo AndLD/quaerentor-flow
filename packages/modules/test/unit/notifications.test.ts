@@ -337,14 +337,27 @@ describe('what a person chose to be told', () => {
       choose('app', 'security.new_device', false),
       choose('email', 'account.blocked', false),
       choose('app', 'service.maintenance_started', false),
-      chooseGroup('app', 'security', false),
-      chooseGroup('email', 'service', false)
+      chooseGroup('app', 'security', false)
     ])
       await expect(controller.choose(ann, refused)).rejects.toMatchObject({
         response: { code: 'notification_locked' },
         status: 422
       })
     expect(choiceRepository.kept).toEqual([])
+  })
+
+  it("lets a person switch off the admins' notice, by its event or by its group, and keeps the planned maintenance on", async () => {
+    const { controller, choices } = setUp()
+
+    await controller.choose(ann, choose('email', 'service.notice', false))
+    await controller.choose(bob, chooseGroup('app', 'service', false))
+
+    await expect(choices.whoWants([ann.id, bob.id], 'service.notice', 'email')).resolves.toEqual([bob.id])
+    await expect(choices.whoWants([ann.id, bob.id], 'service.notice', 'app')).resolves.toEqual([ann.id])
+    await expect(choices.whoWants([ann.id, bob.id], 'service.maintenance_started', 'app')).resolves.toEqual([
+      ann.id,
+      bob.id
+    ])
   })
 
   it("refuses the admins' events to a person who is not an admin", async () => {

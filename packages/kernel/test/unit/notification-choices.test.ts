@@ -31,9 +31,20 @@ describe('what cannot be switched off', () => {
       NOTIFICATION_KIND.AccountBlocked,
       NOTIFICATION_KIND.TermsChanged,
       ...NOTIFICATION_KINDS_OF[NOTIFICATION_GROUP.Security],
-      ...NOTIFICATION_KINDS_OF[NOTIFICATION_GROUP.Service],
+      ...NOTIFICATION_KINDS_OF[NOTIFICATION_GROUP.Service].filter((kind) => kind !== NOTIFICATION_KIND.AdminNotice),
       NOTIFICATION_KIND.ServiceDown
     ])
+  })
+
+  it("is not the admins' notice to everyone, which a person may switch off by its event or by its group", () => {
+    const off = { groups: { service: false }, events: {} }
+
+    expect(isLockedNotification(NOTIFICATION_KIND.AdminNotice)).toBe(false)
+    expect(GROUP_OF[NOTIFICATION_KIND.AdminNotice]).toBe(NOTIFICATION_GROUP.Service)
+    expect(isNotificationOn(NOTIFICATION_KIND.AdminNotice, App, off)).toBe(false)
+    expect(isNotificationOn(NOTIFICATION_KIND.AdminNotice, Email, off)).toBe(false)
+    expect(isNotificationOn(NOTIFICATION_KIND.MaintenanceAnnounced, App, off)).toBe(true)
+    expect(isNotificationOn(NOTIFICATION_KIND.AdminNotice, Email, { groups: {}, events: {} })).toBe(true)
   })
 
   it('is on whatever a person chose, for the website and for the email', () => {

@@ -1,5 +1,11 @@
 import { EMAIL_TEMPLATE } from '@quaerentor/contracts'
-import { GROUP_OF, NOTIFICATION_GROUP, type NoticeParams, type NotificationKind } from '@quaerentor/kernel'
+import {
+  GROUP_OF,
+  NOTIFICATION_GROUP,
+  NOTIFICATION_KIND,
+  type NoticeParams,
+  type NotificationKind
+} from '@quaerentor/kernel'
 import { type EmailLanguage, TITLES } from './email-titles.js'
 
 export const SERVICE_NAME = 'Quaerentor Flow'
@@ -48,8 +54,9 @@ export function renderEmail({ template, params, language, siteUrl, unsubscribeUr
   const words = WORDS[lang]
   const approval = template === EMAIL_TEMPLATE.Approval
   const title = approval ? words.approval : TITLES[template][lang]
+  // The notice of an admin is its text in the person's language; every other event names what it is about
   const detail = [
-    ...DETAIL_PARAMS.map((name) => params[name]),
+    ...(template === NOTIFICATION_KIND.AdminNotice ? [params[lang]] : DETAIL_PARAMS.map((name) => params[name])),
     typeof params['percent'] === 'number' ? `${String(params['percent'])}%` : undefined
   ]
     .filter((value) => value !== undefined && value !== '')

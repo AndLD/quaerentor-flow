@@ -49,6 +49,7 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
   [K.MaintenanceStarted]: { en: 'Maintenance started', uk: 'Технічні роботи почалися' },
   [K.MaintenanceEnded]: { en: 'Maintenance ended', uk: 'Технічні роботи завершено' },
   [K.MaintenanceCancelled]: { en: 'Maintenance is cancelled', uk: 'Технічні роботи скасовано' },
+  [K.AdminNotice]: { en: 'A notice from the service', uk: 'Повідомлення від сервісу' },
   [K.UserJoined]: { en: 'A new user joined', uk: 'Приєднався новий користувач' },
   [K.WaitlistJoined]: { en: 'A person joined the waiting list', uk: 'Нова людина в списку очікування' },
   [K.UserCapReached]: { en: 'The cap of users is reached', uk: 'Досягнуто межі кількості користувачів' },

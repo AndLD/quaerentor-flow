@@ -92,6 +92,11 @@
       "title": "Dashboard",
       "lead": "Whether the service is well: its services, today’s runs and failures, the queues with their failed jobs, and the use of its resources."
     },
+    "notices": "Notice",
+    "noticesPage": {
+      "title": "Notice",
+      "lead": "Send a notice to every user: a text in each language, shown in the bell’s list and sent by email as each person chose in their settings. You see it as it will read before it is sent."
+    },
     "emails": "Emails",
     "emailsPage": {
       "title": "Emails",
@@ -1455,7 +1460,8 @@
       "post_take_down": "Post taken down",
       "post_resend": "Post sent again",
       "queue_retry_job": "Queue job tried again",
-      "queue_drop_job": "Queue job dropped"
+      "queue_drop_job": "Queue job dropped",
+      "notice_send": "Notice sent"
     }
   },
   "AdminPosts": {
@@ -1658,7 +1664,8 @@
         "maintenance_announced": "Maintenance is announced",
         "maintenance_started": "Maintenance started",
         "maintenance_ended": "Maintenance ended",
-        "maintenance_cancelled": "Maintenance is cancelled"
+        "maintenance_cancelled": "Maintenance is cancelled",
+        "notice": "A notice from the service"
       },
       "admin": {
         "user_joined": "A new user joined",
@@ -1708,6 +1715,23 @@
     },
     "eventsOf": "{count, plural, one {# event} other {# events}}",
     "emailsNotSent": "Emails are not sent yet: the service only logs them until its email sender is set up. What you choose here holds from then on."
+  },
+  "AdminNotices": {
+    "writeTitle": "Write the notice",
+    "writeLead": "Each person reads the text of their own language.",
+    "uk": "In Ukrainian",
+    "en": "In English",
+    "hint": "Up to {largest} characters.",
+    "error": "Write the text, up to {largest} characters.",
+    "preview": "Preview",
+    "previewTitle": "Check the notice",
+    "previewLead": "This is what people will read. It reaches {count, plural, one {# person} other {# people}}, as each chose in their settings; it is sent once.",
+    "send": "Send to {count, plural, one {# person} other {# people}}",
+    "sending": "Sending…",
+    "edit": "Edit",
+    "sentTitle": "Notice sent",
+    "sent": "The notice was handed to {count, plural, one {# person} other {# people}}.",
+    "another": "Write another"
   },
   "AdminEmails": {
     "columns": {

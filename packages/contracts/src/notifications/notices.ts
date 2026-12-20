@@ -1,0 +1,25 @@
+import { z } from 'zod'
+
+/** The longest text of a notice, in each language: a notice is a few lines in the list of the bell and in an email, not a letter. */
+export const NOTICE_TEXT_MAX = 500
+
+const noticeTextSchema = z.string().trim().min(1).max(NOTICE_TEXT_MAX)
+
+/**
+ * A notice to every user (task 15.6), in both languages: each person reads the one of their own language. `id` is made by the page for the one
+ * notice it confirmed, so that the same notice sent again (a double press, a retry) reaches nobody twice.
+ */
+export const sendNoticeSchema = z.strictObject({
+  id: z.uuid(),
+  uk: noticeTextSchema,
+  en: noticeTextSchema
+})
+export type SendNotice = z.infer<typeof sendNoticeSchema>
+
+/** How many people a notice reaches now: the active accounts, which the preview says before it is sent. */
+export const noticeAudienceSchema = z.object({ users: z.number().int().nonnegative() })
+export type NoticeAudience = z.infer<typeof noticeAudienceSchema>
+
+/** How many people the notice was handed to. */
+export const noticeSentSchema = z.object({ users: z.number().int().nonnegative() })
+export type NoticeSent = z.infer<typeof noticeSentSchema>

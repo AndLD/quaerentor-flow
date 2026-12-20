@@ -11,6 +11,10 @@ const API_PORT = 3101
 const WEB_LOG = 'test-results/web-server.log'
 const CI = Boolean(process.env['CI'])
 const channel = CI ? {} : { channel: 'chrome' }
+// A notice to every user reaches the users of the other specs, which count their notifications: its spec runs alone, after all of them
+const NOTICES = /notices\.spec\.ts/
+const DESKTOP = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }
+const PHONE = { ...devices['Pixel 7'], viewport: { width: 360, height: 800 } }
 
 const server = (port: number, path: string): { url: string; reuseExistingServer: boolean; timeout: number } => ({
   url: `http://127.0.0.1:${String(port)}${path}`,
@@ -27,8 +31,10 @@ export default defineConfig({
   reporter: CI ? 'github' : 'list',
   use: { baseURL: `http://localhost:${String(EDGE_PORT)}`, trace: 'retain-on-failure', ...channel },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
-    { name: 'phone', use: { ...devices['Pixel 7'], viewport: { width: 360, height: 800 } } }
+    { name: 'desktop', testIgnore: NOTICES, use: DESKTOP },
+    { name: 'phone', testIgnore: NOTICES, use: PHONE },
+    { name: 'notices-desktop', testMatch: NOTICES, dependencies: ['desktop', 'phone'], use: DESKTOP },
+    { name: 'notices-phone', testMatch: NOTICES, dependencies: ['notices-desktop'], use: PHONE }
   ],
   webServer: [
     {
