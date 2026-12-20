@@ -35,7 +35,6 @@ the `Reported:` line of the issue that holds it.
 | [I-104](./I-104.md) | The check "service deployment" fails now and then because port 443 of the runner is in use | Unclassified | C1 | 1 | 🟡 | — |
 | [I-105](./I-105.md) | Many failed sign-ins on one account are told to no one | Unclassified | C2 | 2 | ⬜ | — |
 | [I-107](./I-107.md) | A run that never ends keeps its bot from running again | Unclassified | C3 | 2 | ⬜ | — |
-| [I-108](./I-108.md) | An overload of the model during the writing of a post fails the run instead of publishing the post without emoji and summary | Unclassified | C2 | 1 | ⬜ | — |
 | [I-109](./I-109.md) | A user is not told that a post reached a channel only in part, and the notice of a failed run does not say why | Unclassified | C2 | 2 | ⬜ | — |
 | [I-110](./I-110.md) | A post that reached no destination is sent again as it was composed, not built anew | Unclassified | C2 | 3 | ⬜ | — |
 | [I-111](./I-111.md) | The article that a search fixed item was filled from can be listed again as news in the same post | Unclassified | C2 | 1 | ⬜ | — |

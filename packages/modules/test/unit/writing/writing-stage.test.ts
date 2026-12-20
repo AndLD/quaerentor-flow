@@ -397,11 +397,15 @@ describe('the writing stage', () => {
     expect(written).toContain('<u>21 грудня</u>')
   })
 
-  it('leaves a model unavailable for the writing of the post to the queue', async () => {
-    const replies = [...KEPT.slice(0, 2), { failure: new LanguageModelUnavailable('overloaded') }]
-    const { stage, runId } = await setUp(replies)
+  it('publishes the post without what the model writes when the model is unavailable for it (I-108)', async () => {
+    const replies = [...KEPT.slice(0, 2), { failure: new LanguageModelUnavailable('overloaded') }, ...KEPT.slice(3)]
+    const { stage, runs, runId, posts } = await setUp(replies)
 
-    await expect(stage.handle(runId, 1)).rejects.toThrow(PassingFailure)
+    await stage.handle(runId, 1)
+
+    expect(runs.runs.get(runId)?.stages.writing.state).toBe('done')
+    expect(await new Writings(posts).postsOf(runId)).toHaveLength(1)
+    expect(JSON.stringify(posts.posts[0]?.blocks)).not.toContain('💵')
   })
 
   /** The wait the queue is asked for before the next try. */
