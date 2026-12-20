@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
+import { createNotificationChoices } from '../../src/notifications/notifications.module.js'
 import { PrismaChoiceRepository } from '../../src/notifications/infrastructure/prisma-choice-repository.js'
 import { createTestDatabase } from './support/test-database.js'
 
@@ -65,6 +66,26 @@ describe('what people chose to be told, in the store', () => {
       target: 'bot.paused',
       enabled: false
     })
+  })
+
+  it("shows the admins' group to a user who holds a role, and to no one else", async () => {
+    const admin = randomUUID()
+    const role = randomUUID()
+    const now = new Date()
+    await database.user.create({ data: { id: admin, language: 'en', timeZone: 'Europe/Kyiv', createdAt: now } })
+    await database.role.create({ data: { id: role, name: 'Watcher', permissions: ['dashboard.view'], createdAt: now } })
+    await database.userRole.create({ data: { userId: admin, roleId: role, grantedAt: now } })
+    const service = createNotificationChoices(database, { now: () => now })
+
+    const groupsOf = async (userId: string): Promise<string[]> =>
+      (await service.settingsOf(userId)).groups.map(({ group }) => group)
+
+    expect(await groupsOf(admin)).toContain('admin')
+    expect(await groupsOf(bob)).not.toContain('admin')
+    await expect(
+      service.choose(admin, { scope: 'group', group: 'admin', channel: 'email', enabled: true })
+    ).resolves.toBeNull()
+    await expect(service.whoWants([admin, bob], 'admin.user_joined', 'email')).resolves.toEqual([admin])
   })
 
   it('goes with the user at the erasure', async () => {
