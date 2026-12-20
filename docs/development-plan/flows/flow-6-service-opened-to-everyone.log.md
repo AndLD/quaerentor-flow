@@ -338,3 +338,16 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the recorder named the holder at the next failure, on #457: a program of GitHub's runner on 127.0.0.2:443. The fix is small, and the failure could hold up the checks of the release
 - **Choice:** 1 SP, in the rehearsal alone; step 3c has 9 SP · **Decided by:** orchestrator
 - **I-109 (#457):** pushed at the owner's word. Two checks failed for reasons outside the code (this port, and a download from Docker Hub), and run again
+
+### 2026-12-20 23:24 — step 3b ended: done
+- **Report:** 16.11 (#450), I-100 (#451), I-101 (#452), I-106 (#454), I-108 (#455), I-107 (#456), I-109 (#457) merged; `develop` green at 47f3a958. The owner stopped the second worker in I-109 at 07:06; the orchestrator committed its work, fixed one test that left messages in the shared stub of Telegram, and merged it at the owner's word. Nothing was seen on a server
+- **Usage after:** weekly 98% at 06:24, before the reset of 2026-12-20T21:00:00Z; the week ran out with this step
+
+### 2026-12-20 23:24 — running
+- **Orchestrator:** local_89ec2b01-fc0c-4d94-a229-e3e771b5f7f2 (Opus 5.5) · **Mode:** seamless · **Steps:** 3c to 12; the owner's word: "Continue flow 6"
+- **Usage:** 5-hour 0% · weekly 0% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-20 23:24 — step 3c started
+- **Executor:** session · **Worker:** local_2a1bb7d4-b10b-4509-88b7-59966dd813ab · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 9 SP, 2.3%; cold start
+- **Usage before:** 5-hour 0% · weekly 0% (resets 2026-12-27T21:00:00Z)
+- **The orchestrator's context is at 47% of its limit of 50%:** it hands over after the report of this step, as the notes of a worker go to the session that started it
