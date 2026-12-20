@@ -108,6 +108,7 @@ Fill `deploy/service/.env.production` (git ignores it) with the names of [`deplo
 | `COGNITO_*`, `SESSIONS_KEY` | [the sign-in guide](./identity.md#10-the-pool-of-production); `COGNITO_DOMAIN` (the pool's address, optional) turns on the sign-in with Google, and the deployment derives `SITE_URL` from `SITE_DOMAIN` |
 | `FILES_*` | [the hosting guide](./hosting.md#3-the-check), section 3, written into this file instead of the API's |
 | `SECRETS_PUBLIC_KEY`, `SECRETS_PRIVATE_KEYS` | a new pair of production ([development guide](../engineering/development.md#the-keys-of-the-secrets)); keep the private key's backup as it says |
+| `ALARM_TELEGRAM_TOKEN`, `ALARM_TELEGRAM_CHAT` | leave empty: both are secrets of the repository already (section 7, the outside check), which the deployment passes to the API alone, for [the service's own alarms](../product/administration.md#the-alarm-chat). Without both, the alarms are off and the run warns |
 | `CERTIFICATE_TRIAL`, `COGNITO_DOMAIN`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL`, `LOG_LEVEL` | optional |
 
 Then send them; names only are printed. No `--prune`:
