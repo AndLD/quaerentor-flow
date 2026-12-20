@@ -71,6 +71,7 @@ describe('kindOf', () => {
     assert.equal(kindOf('ADMIN_BOT_TOKEN'), Kind.Secret)
     assert.equal(kindOf('GEMINI_API_KEY'), Kind.Secret)
     assert.equal(kindOf('MONGODB_URI'), Kind.Secret)
+    assert.equal(kindOf('ALARM_TELEGRAM_CHAT'), Kind.Secret)
     assert.equal(kindOf('TELEGRAM_CHANNELS'), Kind.Variable)
     assert.equal(kindOf('TELEGRAM_API_URL'), Kind.Variable)
   })
