@@ -36,7 +36,8 @@ function setUp({ reachable = true } = {}): {
       return Promise.resolve({ total: 3, failed: 1, failures: [failure] })
     },
     runnerGroups: () => Promise.resolve(['web']),
-    databaseBytes: () => Promise.resolve(5_000_000)
+    databaseBytes: () => Promise.resolve(5_000_000),
+    userCapReached: () => Promise.resolve(false)
   }
   const queue = new InMemoryJobQueue()
   queue.isReachable = () => Promise.resolve(reachable)

@@ -107,7 +107,8 @@ describe('the publishing stage against the stub of Telegram', () => {
       queue,
       clock,
       createLogger({ service: 'runner', level: 'silent' }),
-      new PrismaRunEraser(database)
+      new PrismaRunEraser(database),
+      new RecordingNotifier()
     )
   })
 

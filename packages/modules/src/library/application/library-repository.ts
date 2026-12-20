@@ -40,6 +40,8 @@ export interface LibraryRepository {
   addedBy(userId: string): Promise<LibraryEntry[]>
   /** The entries that may be suggested: approved, or pending and used by at least `bots` bots; the domain's rule decides. */
   suggestible(bots: number): Promise<LibraryEntry[]>
+  /** The bots that read a feed of an entry, with their users: the deleted bots are not among them. */
+  readersOf(entryId: string): Promise<{ readonly userId: string; readonly botId: string }[]>
   /** The feeds the check reads: every one but the rejected. */
   feeds(): Promise<LibraryEntry[]>
   saveCheck(

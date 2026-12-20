@@ -9,6 +9,7 @@ import { Library, LIBRARY_FAILURE } from '../../src/library/index.js'
 import { createLogger } from '../../src/logging/index.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
 import { createTestDatabase } from './support/test-database.js'
+import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 
 const ANN = 'a0000000-0000-4000-8000-00000000000a'
 const BEN = 'b0000000-0000-4000-8000-00000000000b'
@@ -113,6 +114,30 @@ describe('the shared library of sources in the store', () => {
       [shared.value.id, theirs.ok ? theirs.value.id : ''].sort()
     )
 
+    // The readers of a feed's entry are its bots with their users, deleted bots aside
+    for (const [n, userId] of [
+      [1, ANN],
+      [2, BEN],
+      [3, BEN]
+    ] as const) {
+      await database.user.upsert({
+        where: { id: userId },
+        create: { id: userId, language: 'en', timeZone: 'Europe/Kyiv', createdAt: at },
+        update: {}
+      })
+      await database.bot.create({
+        data: { id: bot(n), userId, name: 'News', state: 'active', version: 1, createdAt: at, updatedAt: at }
+      })
+    }
+    const readers = async (): Promise<string[]> =>
+      (await new PrismaLibraryRepository(database).readersOf(shared.value.id)).map(
+        ({ userId, botId }) => `${userId} ${botId}`
+      )
+    expect((await readers()).sort()).toEqual([`${ANN} ${bot(1)}`, `${BEN} ${bot(2)}`, `${BEN} ${bot(3)}`].sort())
+    await database.bot.update({ where: { id: bot(3) }, data: { deletedAt: at } })
+    expect((await readers()).sort()).toEqual([`${ANN} ${bot(1)}`, `${BEN} ${bot(2)}`].sort())
+    await database.bot.update({ where: { id: bot(3) }, data: { deletedAt: null } })
+
     await library.useBy(ANN, bot(1), [])
     expect(await library.suggested()).toEqual([])
   })
@@ -163,7 +188,13 @@ describe('the shared library of sources in the store', () => {
     if (!feed.ok) throw new Error('the feed was not added')
     await library.review(feed.value.id, true)
     const repository = new PrismaLibraryRepository(database)
-    const checks = new CheckFeeds(repository, { answers: () => Promise.resolve(false) }, { now: () => at }, log)
+    const checks = new CheckFeeds(
+      repository,
+      { answers: () => Promise.resolve(false) },
+      { now: () => at },
+      log,
+      new RecordingNotifier()
+    )
     for (let check = 0; check < 3; check += 1) await checks.check()
     expect(await repository.get(feed.value.id)).toMatchObject({ feedState: 'dead', failedChecks: 3 })
     expect(await library.suggested()).toEqual([])

@@ -65,7 +65,7 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
 
 - A user may **export their data** at any time, from the settings: the export is **made at once, as a file** to save, and is kept nowhere. It holds the
   profile, the bots with every version of their configuration (deleted ones too), their runs and the items they took, the posts written and their
-  deliveries, and the library entries the user added. Keys and tokens are never in it, only whose they are and when they were set; the ways to sign in
+  deliveries, the library entries the user added, and their notifications. Keys and tokens are never in it, only whose they are and when they were set; the ways to sign in
   are not in it either.
 - Before the account is deleted, the export is offered. To delete it the user confirms, and gives the password if the account has one. Deleting it stops
   the user's bots at once and signs the user out everywhere; the posts already published stay in the channels. The data is erased **30 days** later, and

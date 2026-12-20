@@ -36,6 +36,9 @@ export interface RunLimits {
   runsPer24Hours(userId: string): Promise<number>
 }
 
+/** The name of the runs of 24 hours being used up, which goes on until a run starts again. */
+const RUNS_USED_UP = 'runs-used-up'
+
 /** A run's id: anything else names no run, and the store is not asked. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -261,8 +264,14 @@ export class Runs {
       limitOf: (userId) => this.limits.runsPer24Hours(userId),
       windowOf: (lastEnd, lookBackHours) => nextTimeWindow(lastEnd, at, lookBackHours)
     })
-    if ('refused' in outcome) return failed(outcome.refused)
-    const { id } = outcome.run
+    if ('refused' in outcome) {
+      if (outcome.refused === RUN_FAILURE.Limit && outcome.run !== undefined) {
+        await this.notifier.tellOngoing(outcome.run.userId, RUNS_USED_UP, { kind: NOTIFICATION_KIND.RunsUsedUp })
+      }
+      return failed(outcome.refused)
+    }
+    const { id, userId } = outcome.run
+    await this.notifier.settle(userId, RUNS_USED_UP)
     await this.queue.send(
       stageQueue(STAGE.Search, outcome.run.runnerGroup),
       { runId: id },

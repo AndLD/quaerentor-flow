@@ -131,6 +131,7 @@ describe('the notifications of the routes', () => {
       'addPassword: security.password_changed to self',
       'unlinkGoogle: security.google_unlinked to self',
       'endAllSessions: security.signed_out_everywhere to self',
+      'export: account.export_ready to self',
       'request: account.deletion_scheduled to self',
       'block: account.blocked to subject',
       'unblock: account.unblocked to subject',

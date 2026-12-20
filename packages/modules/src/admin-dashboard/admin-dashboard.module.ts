@@ -23,9 +23,9 @@ import { DashboardController } from './interfaces/dashboard.controller.js'
     },
     {
       provide: ADMIN_WATCH,
-      useFactory: (dashboard: Dashboard, notifier: Notifier, queue: JobQueue) =>
-        new AdminWatch(dashboard, notifier, queue),
-      inject: [DASHBOARD, NOTIFIER, JOB_QUEUE]
+      useFactory: (dashboard: Dashboard, notifier: Notifier, queue: JobQueue, database: Database) =>
+        new AdminWatch(dashboard, notifier, queue, new PrismaDashboardStore(database)),
+      inject: [DASHBOARD, NOTIFIER, JOB_QUEUE, DATABASE]
     },
     AdminWatchConsumer
   ]

@@ -2,6 +2,7 @@ import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common'
 import { maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@quaerentor/contracts'
 import { type JobQueue, STAGE, type StageConcurrency } from '@quaerentor/kernel'
 import { JOB_QUEUE, RUNNER_GROUP, STAGE_CONCURRENCY } from '../../nest/index.js'
+import { NOTIFICATIONS, type Notifications } from '../../notifications/index.js'
 import { STAGE_RETRY } from '../../runs/index.js'
 import { PUBLISHING_STAGE, type PublishingStage } from '../application/publishing-stage.js'
 
@@ -12,7 +13,8 @@ export class PublishingStageConsumer implements OnApplicationBootstrap {
     @Inject(JOB_QUEUE) private readonly queue: JobQueue,
     @Inject(PUBLISHING_STAGE) private readonly stage: PublishingStage,
     @Inject(RUNNER_GROUP) private readonly group: string,
-    @Inject(STAGE_CONCURRENCY) private readonly concurrency: StageConcurrency
+    @Inject(STAGE_CONCURRENCY) private readonly concurrency: StageConcurrency,
+    @Inject(NOTIFICATIONS) private readonly notifications: Notifications
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -31,7 +33,9 @@ export class PublishingStageConsumer implements OnApplicationBootstrap {
         ),
       { concurrency: this.concurrency[STAGE.Publishing] }
     )
+    // The hourly maintenance: the old notifications first, so that a channel that does not answer does not keep them
     await this.queue.consume(maintenanceQueue, async () => {
+      await this.notifications.deleteOld()
       await this.stage.deleteExpired()
     })
   }

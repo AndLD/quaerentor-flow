@@ -1,4 +1,4 @@
-import { LIBRARY_VISIBILITY } from '@quaerentor/kernel'
+import { LIBRARY_VISIBILITY, ongoingOfUser } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
 import type { ErasureStore } from '../application/deletion-repository.js'
 import { LONG_TRANSACTION } from './long-transaction.js'
@@ -34,6 +34,7 @@ export class PrismaErasureStore implements ErasureStore {
       await transaction.dataRequestTest.deleteMany({ where: { userId } })
       // The versions and the secrets of a bot go with it, the sessions, the keys, the limits and the deletion with the user
       await transaction.bot.deleteMany({ where: { userId } })
+      await transaction.ongoingAlarm.deleteMany({ where: { name: { startsWith: ongoingOfUser(userId) } } })
       await transaction.user.delete({ where: { id: userId } })
       return true
     }, LONG_TRANSACTION)

@@ -3,7 +3,8 @@
 # Notifications
 
 What the service tells its users and its admins, and where. A **notification** appears in the website at once, while the page is open, and
-stays in the list of notifications; many are also sent by email.
+stays in the list of notifications; many are also sent by email. One older than 90 days is deleted, read or not. What goes on (a bot that
+cannot post in its channel, a failing key, a source that stopped, the runs used up) is told once until it ends.
 
 ## For a user
 

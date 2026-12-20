@@ -15,6 +15,11 @@ const answerSchema = z.object({
 const TIMEOUT_MS = 30_000
 /** Telegram's statuses of a failure that passes: a limit of requests and the errors of its servers. */
 const PASSING = new Set([429, 500, 502, 503, 504])
+/** Telegram's statuses of a token it does not take (401, or 404 for one of no bot) and of a bot put out of the chat. */
+const NO_ACCESS = new Set([401, 403, 404])
+/** Telegram's words, with a 400, of a chat the bot cannot reach or may not post in. */
+const NO_RIGHTS =
+  /chat not found|not enough rights|have no rights|need administrator rights|CHAT_WRITE_FORBIDDEN|CHAT_ADMIN_REQUIRED/i
 /** Telegram's answer to a message that is already gone. */
 const GONE = /message to delete not found/i
 
@@ -111,7 +116,8 @@ export class TelegramPublisher implements NetworkPublisher {
     throw new MessageNotSent(
       PASSING.has(response.status) ? SEND_FAILURE.Passing : SEND_FAILURE.Lasting,
       `Telegram refused ${method}: ${String(response.status)} ${plainly(answer.description ?? '')}`.trim(),
-      retryAfterMs
+      retryAfterMs,
+      NO_ACCESS.has(response.status) || NO_RIGHTS.test(answer.description ?? '')
     )
   }
 }

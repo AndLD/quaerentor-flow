@@ -126,14 +126,14 @@ describe('the writing stage against the stub of the model', () => {
       new RecordingNotifier()
     )
     const keys = new PrismaApiKeyRepository(database)
-    await new ApiKeys(keys, new FakeCipher(), keysAre(), clock).save(ANN.id, 'gemini', KEY)
+    await new ApiKeys(keys, new FakeCipher(), keysAre(), clock, new RecordingNotifier()).save(ANN.id, 'gemini', KEY)
     const log = createLogger({ service: 'runner', level: 'silent' })
     posts = new PrismaWrittenPostRepository(database)
     records = new PrismaFixedItemRecords(database, clock)
     stage = new WritingStage(
       runs,
       bots,
-      new UserKeys(keys, new FakeCipher()),
+      new UserKeys(keys, new FakeCipher(), new RecordingNotifier()),
       new GeminiModels({ apiUrl: gemini.url, model: 'gemini-test', fallbackModel: undefined }, log, clock),
       new PrismaItemStore(database, clock),
       posts,

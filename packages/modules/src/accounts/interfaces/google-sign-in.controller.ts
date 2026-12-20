@@ -10,6 +10,8 @@ import {
 } from '../application/federated-sign-in.js'
 import { IDENTITY_REFUSAL, IdentityRefused } from '../application/identity-provider.js'
 import { SESSIONS, type Sessions } from '../application/sessions.js'
+import { SIGN_IN_DEVICES, type SignInDevices } from '../application/sign-in-devices.js'
+import { deviceCookieOf } from './device-cookie.js'
 import { cookieOf, type CookieRequest, sessionCookieOf, sessionSecretOf } from './session-cookie.js'
 
 /** The cookie that keeps a sign-in with Google between the browser's going and its coming back: only the paths of that sign-in get it. */
@@ -117,7 +119,8 @@ export class GoogleSignInController {
 
   constructor(
     @Inject(GOOGLE_SIGN_IN) private readonly google: GoogleSignIn,
-    @Inject(SESSIONS) private readonly sessions: Pick<Sessions, 'confirm' | 'userOf'>
+    @Inject(SESSIONS) private readonly sessions: Pick<Sessions, 'confirm' | 'userOf'>,
+    @Inject(SIGN_IN_DEVICES) private readonly devices: Pick<SignInDevices, 'seen'>
   ) {}
 
   @Get('methods')
@@ -173,14 +176,17 @@ export class GoogleSignInController {
         code,
         flow.codeVerifier,
         flow.locale,
-        request.headers['user-agent']?.toString()
+        request.headers['user-agent']?.toString(),
+        // Cognito had just linked this Google account to the person's account, and the sign-in was begun again
+        flow.retried
       )
       if (opened === null) {
         const again = flow.cleared ? null : this.again({ ...flow, cleared: true }, response)
         return again ?? failed('the Google user that a password replaced came back after it was deleted')
       }
       const { secret, expiresAt, user } = opened
-      response.setHeader('set-cookie', [sessionCookieOf(secret, expiresAt), endedFlowCookie])
+      const device = await deviceCookieOf(this.devices, request, user)
+      response.setHeader('set-cookie', [sessionCookieOf(secret, expiresAt), endedFlowCookie, device])
       // The person goes where they were going, in the language of their own account, as after a password
       return { url: `/${language.catch(flow.locale).parse(user.language)}${flow.next ?? CABINET}` }
     } catch (error) {

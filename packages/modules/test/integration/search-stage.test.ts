@@ -103,13 +103,13 @@ describe('the search stage against the stub servers of the sources', () => {
       new RecordingNotifier()
     )
     const keys = new PrismaApiKeyRepository(database)
-    await new ApiKeys(keys, new FakeCipher(), keysAre(), clock).save(ANN.id, 'tavily', KEY)
+    await new ApiKeys(keys, new FakeCipher(), keysAre(), clock, new RecordingNotifier()).save(ANN.id, 'tavily', KEY)
     const log = createLogger({ service: 'runner', level: 'silent' })
     const stage = new SearchStage(
       runs,
       bots,
       new BotSources(
-        new UserKeys(keys, new FakeCipher()),
+        new UserKeys(keys, new FakeCipher(), new RecordingNotifier()),
         new HttpSearchers(
           tavily.url,
           { read: (address) => stubFeedReader.read(address.replace('https:', 'http:')) },
@@ -117,7 +117,8 @@ describe('the search stage against the stub servers of the sources', () => {
         ),
         NO_OUTLETS,
         log
-      )
+      ),
+      new RecordingNotifier()
     )
     tavily.queueReply(TavilyRoute.Search, { fixture: 'tavily/search-news.json' })
     const started = await runs.runNow(ANN, BOT_ID)
