@@ -39,4 +39,12 @@ export class PrismaDeletionRepository implements DeletionRepository {
     })
     return rows.map(({ userId }) => userId)
   }
+
+  within(from: Date, to: Date): Promise<{ userId: string; eraseAt: Date }[]> {
+    return this.database.accountDeletion.findMany({
+      where: { eraseAt: { gt: from, lte: to } },
+      orderBy: { eraseAt: 'asc' },
+      select: { userId: true, eraseAt: true }
+    })
+  }
 }

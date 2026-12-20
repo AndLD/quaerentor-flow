@@ -58,3 +58,16 @@ the disk) is not sent twice. A message names no person.
   service down. They are shown as always on, and reach a person by both channels.
 - A choice holds for what comes after it; what was kept in the list before stays. The choices go with the account when it is erased, and the alarm chat
   is the admins' own, which no one's choice changes.
+
+## Emails
+
+- An email says the same as the website's list does, in the language of the person (Ukrainian or English), with the ways on from it: the
+  service, the settings of the notifications and, for an event that can be switched off, a link that stops the emails of its group. The link opens a page
+  that asks before it stops them; a mail program's one-click unsubscribe does the same. A link is made for one person and one group, and can do
+  nothing else. An email of what cannot be switched off has no such link.
+- A person let in from the waiting list gets an email that says so; it is not a notification, and is always sent.
+- Emails go through Amazon SES. Until the service has its email sender it only logs that an email would be sent, with no address and no text,
+  and the settings page says that emails are not sent yet.
+- The **email log** of the admin area (`emails.view`) lists the emails sent, the newest first, and what SES says of each: delivered, bounced or complained of.
+  It has no address and no text. When more than 5% of a day's emails bounce, or complaints reach 0.1%, the admins are told once until it ends.
+

@@ -12,7 +12,13 @@ import { RunsModule } from '@quaerentor/modules/runs'
 import { PublishingModule } from '@quaerentor/modules/publishing'
 import { LibraryModule } from '@quaerentor/modules/library'
 import { PlansModule } from '@quaerentor/modules/plans'
-import { ALARM_CHANNEL, NotificationsModule } from '@quaerentor/modules/notifications'
+import {
+  ALARM_CHANNEL,
+  EMAIL_EVENTS_SECRET,
+  EMAIL_SENDER,
+  EMAIL_SITE_URL,
+  NotificationsModule
+} from '@quaerentor/modules/notifications'
 import { SiteModule } from '@quaerentor/modules/site'
 import { OperationsModule } from '@quaerentor/modules/operations'
 import {
@@ -67,7 +73,10 @@ export class AppModule {
       keyCheck,
       queue,
       runSettings,
-      alarms
+      alarms,
+      emails,
+      siteUrl,
+      emailEventsSecret
     } = services
     const providers = [
       { provide: READINESS, useValue: isReady },
@@ -81,7 +90,10 @@ export class AppModule {
       { provide: API_KEY_CHECK, useValue: keyCheck },
       { provide: JOB_QUEUE, useValue: queue },
       { provide: RUN_SETTINGS, useValue: runSettings },
-      { provide: ALARM_CHANNEL, useValue: alarms }
+      { provide: ALARM_CHANNEL, useValue: alarms },
+      { provide: EMAIL_SENDER, useValue: emails },
+      { provide: EMAIL_SITE_URL, useValue: siteUrl },
+      { provide: EMAIL_EVENTS_SECRET, useValue: emailEventsSecret }
     ]
     return { module: AppModule, global: true, providers, exports: providers.map((provider) => provider.provide) }
   }

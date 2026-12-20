@@ -3,6 +3,7 @@ import {
   ActivityIcon,
   BotIcon,
   HistoryIcon,
+  MailIcon,
   KeyRoundIcon,
   LayoutDashboardIcon,
   type LucideIcon,
@@ -41,6 +42,7 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
   },
   { path: '/bots', label: 'bots', permissions: [PERMISSION.BotsView], icon: BotIcon },
   { path: '/posts', label: 'posts', permissions: [PERMISSION.PostsView], icon: NewspaperIcon },
+  { path: '/emails', label: 'emails', permissions: [PERMISSION.EmailsView], icon: MailIcon },
   { path: '/audit', label: 'audit', permissions: [PERMISSION.AuditView], icon: HistoryIcon }
 ]
 

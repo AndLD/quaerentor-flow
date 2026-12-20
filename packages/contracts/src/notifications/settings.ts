@@ -26,7 +26,11 @@ export const notificationGroupSettingSchema = z.object({
 export type NotificationGroupSetting = z.infer<typeof notificationGroupSettingSchema>
 
 /** The person's choices: the groups of the admins' events only for a person who is an admin. */
-export const notificationSettingsSchema = z.object({ groups: z.array(notificationGroupSettingSchema) })
+export const notificationSettingsSchema = z.object({
+  groups: z.array(notificationGroupSettingSchema),
+  /** Whether the service sends emails now; false while it only logs them (until Amazon SES is set), and the page says so. */
+  emailsSent: z.boolean()
+})
 export type NotificationSettings = z.infer<typeof notificationSettingsSchema>
 
 /** A choice for a whole group, or for one event, by one channel. */

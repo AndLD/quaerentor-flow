@@ -36,6 +36,14 @@ export class MemoryDeletions implements DeletionRepository, ErasureStore {
     return Promise.resolve()
   }
 
+  within(from: Date, to: Date): Promise<{ userId: string; eraseAt: Date }[]> {
+    return Promise.resolve(
+      [...this.rows.values()]
+        .filter(({ eraseAt }) => eraseAt > from && eraseAt <= to)
+        .map(({ userId, eraseAt }) => ({ userId, eraseAt }))
+    )
+  }
+
   due(now: Date): Promise<string[]> {
     return Promise.resolve(
       [...this.rows.values()]

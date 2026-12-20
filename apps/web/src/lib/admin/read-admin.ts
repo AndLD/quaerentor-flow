@@ -8,6 +8,7 @@ import type {
   AdminUserDetail,
   AdminUserList,
   AuditList,
+  EmailLogList,
   RoleList,
   SignUpSettings,
   WaitingList,
@@ -86,6 +87,12 @@ export async function readBotRun(botId: string, runId: string): Promise<RunDetai
 export async function readAudit(): Promise<AuditList> {
   const api = await createServerApi()
   return answerOf(await api.POST('/admin/audit/search', { body: {} }), 'the audit log')
+}
+
+/** The newest emails the service sent, asked of the API on the server. */
+export async function readEmails(): Promise<EmailLogList> {
+  const api = await createServerApi()
+  return answerOf(await api.POST('/admin/emails/search', { body: {} }), 'the emails')
 }
 
 /** The first page of the posts of every bot, the newest first, asked of the API on the server. */

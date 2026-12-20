@@ -95,6 +95,25 @@ export {
   type NotificationsRead
 } from './notifications/notifications.js'
 export {
+  EMAIL_STATUS,
+  EMAIL_TEMPLATE,
+  emailJobSchema,
+  emailLogEntrySchema,
+  emailLogListSchema,
+  emailLogSearchSchema,
+  emailQueue,
+  emailStatusSchema,
+  unsubscribedSchema,
+  unsubscribeSchema,
+  type EmailJob,
+  type EmailLogEntry,
+  type EmailLogList,
+  type EmailLogSearch,
+  type EmailStatus,
+  type Unsubscribe,
+  type Unsubscribed
+} from './notifications/emails.js'
+export {
   chooseNotificationSchema,
   notificationChannelSchema,
   notificationEventSettingSchema,

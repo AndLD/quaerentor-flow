@@ -10,7 +10,12 @@ import { Notifications } from '../../src/notifications/application/notifications
 import { createAlarmChannel } from '../../src/notifications/infrastructure/telegram-alarm-channel.js'
 import { AlarmConsumer } from '../../src/notifications/interfaces/alarm.consumer.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
-import { everyoneWants, MemoryNotifications, RecordingNotifier } from '../support/notifications/memory-notifications.js'
+import {
+  everyoneWants,
+  MemoryNotifications,
+  noMail,
+  RecordingNotifier
+} from '../support/notifications/memory-notifications.js'
 
 const logged = jest.fn()
 const log: Logger = { debug: jest.fn(), info: jest.fn(), warn: logged, error: jest.fn() }
@@ -55,6 +60,7 @@ describe('the alarm chat', () => {
       everyoneWants,
       (id, text) => queue.send(alarmQueue, { text }, { id }),
       () => Promise.resolve(),
+      noMail,
       { now: () => new Date('2026-12-20T10:00:00Z') },
       () => `id-${String(++made)}`,
       log
@@ -147,6 +153,7 @@ describe('the alarm chat', () => {
         return Promise.resolve()
       },
       () => Promise.resolve(),
+      noMail,
       { now: () => new Date() },
       () => 'id',
       { ...log, error: jest.fn() }
@@ -204,9 +211,16 @@ describe('the service’s look at itself', () => {
       queues: [{ name: 'library', waiting: 0, active: 0, delayed: 0, failed: 10 }],
       services: [{ service: 'runner', group: 'default', up: false }]
     })
-    const watch = new AdminWatch({ read: () => Promise.resolve(read) }, notifier, queue, {
-      userCapReached: () => Promise.resolve(false)
-    })
+    const watch = new AdminWatch(
+      { read: () => Promise.resolve(read) },
+      notifier,
+      queue,
+      {
+        userCapReached: () => Promise.resolve(false),
+        emailRates: () => Promise.resolve({ sent: 0, bounced: 0, complained: 0 })
+      },
+      { now: () => new Date() }
+    )
     await new AdminWatchConsumer(queue, watch).onApplicationBootstrap()
     await watch.schedule()
 
@@ -222,7 +236,9 @@ describe('the service’s look at itself', () => {
     // The cap of users is looked at first, and was not reached either time
     expect(notifier.ended).toEqual([
       'user-cap',
+      'email-bounces',
       'user-cap',
+      'email-bounces',
       'free-tier:databaseStorage',
       'jobs-piling-up',
       'runner-down:default'
@@ -232,30 +248,73 @@ describe('the service’s look at itself', () => {
     // A look that the queue delivers
     await queue.send(adminWatchQueue, { task: 'look' }, { id: 'now' })
     await queue.runPending()
-    expect(notifier.ended).toHaveLength(9)
+    expect(notifier.ended).toHaveLength(12)
   })
 
   it('leaves what was told of the queues as it is while their server does not answer', async () => {
     const notifier = new RecordingNotifier()
     const read = reading({ queues: [], usage: [] })
 
-    await new AdminWatch({ read: () => Promise.resolve(read) }, notifier, new InMemoryJobQueue(), {
-      userCapReached: () => Promise.resolve(false)
-    }).look()
+    await new AdminWatch(
+      { read: () => Promise.resolve(read) },
+      notifier,
+      new InMemoryJobQueue(),
+      {
+        userCapReached: () => Promise.resolve(false),
+        emailRates: () => Promise.resolve({ sent: 0, bounced: 0, complained: 0 })
+      },
+      { now: () => new Date() }
+    ).look()
 
-    expect([notifier.raised.size, notifier.ended]).toEqual([0, ['user-cap']])
+    expect([notifier.raised.size, notifier.ended]).toEqual([0, ['user-cap', 'email-bounces']])
   })
 
   it('tells the admins that the cap of users is reached, in blue', async () => {
     const notifier = new RecordingNotifier()
     const read = reading({ queues: [], usage: [] })
 
-    await new AdminWatch({ read: () => Promise.resolve(read) }, notifier, new InMemoryJobQueue(), {
-      userCapReached: () => Promise.resolve(true)
-    }).look()
+    await new AdminWatch(
+      { read: () => Promise.resolve(read) },
+      notifier,
+      new InMemoryJobQueue(),
+      {
+        userCapReached: () => Promise.resolve(true),
+        emailRates: () => Promise.resolve({ sent: 0, bounced: 0, complained: 0 })
+      },
+      { now: () => new Date() }
+    ).look()
 
     const notice = notifier.raised.get('user-cap')
     expect(notice).toEqual({ kind: NOTIFICATION_KIND.UserCapReached })
     expect(alarmOf(notice ?? { kind: NOTIFICATION_KIND.UserCapReached })).toBe('🔵 👤 The cap of users is reached.')
+  })
+
+  it('tells the admins that emails bounce or draw complaints, once, and says when it ends', async () => {
+    const notifier = new RecordingNotifier()
+    const read = reading({ queues: [], usage: [] })
+    let rates = { sent: 100, bounced: 6, complained: 0 }
+    const watch = new AdminWatch(
+      { read: () => Promise.resolve(read) },
+      notifier,
+      new InMemoryJobQueue(),
+      { userCapReached: () => Promise.resolve(false), emailRates: () => Promise.resolve(rates) },
+      { now: () => new Date() }
+    )
+
+    await watch.look()
+    expect(notifier.raised.get('email-bounces')).toEqual({
+      kind: NOTIFICATION_KIND.EmailBouncesRising,
+      params: { percent: 6 }
+    })
+    rates = { sent: 1000, bounced: 3, complained: 2 }
+    await watch.look()
+    expect(notifier.raised.get('email-bounces')?.params).toEqual({ percent: 1 })
+    rates = { sent: 1000, bounced: 3, complained: 0 }
+    await watch.look()
+    expect(notifier.ended).toContain('email-bounces')
+    rates = { sent: 10, bounced: 10, complained: 0 }
+    notifier.ended.length = 0
+    await watch.look()
+    expect(notifier.ended).toContain('email-bounces')
   })
 })

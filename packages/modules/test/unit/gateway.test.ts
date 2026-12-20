@@ -215,6 +215,7 @@ describe('the push of a notification that was kept', () => {
     await expect(notifications.tell(ann.id, { kind: NOTIFICATION_KIND.PasswordChanged })).resolves.toBeUndefined()
 
     expect(pushed).toMatchObject([{ userId: ann.id, notification: { kind: 'security.password_changed' } }])
-    expect(warned).toHaveBeenCalledTimes(1)
+    // The push and the email are handed to the queue apart: neither is lost to the other's failure
+    expect(warned).toHaveBeenCalledTimes(2)
   })
 })

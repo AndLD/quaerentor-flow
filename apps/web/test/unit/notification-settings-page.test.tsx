@@ -33,6 +33,7 @@ const ann = {
 } as Account
 
 const settings: NotificationSettings = {
+  emailsSent: true,
   groups: [
     {
       group: 'bots_and_runs',

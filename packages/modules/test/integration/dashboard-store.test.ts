@@ -81,6 +81,19 @@ describe('the store of the dashboard', () => {
     expect(await store.databaseBytes()).toBeGreaterThan(1_000_000)
   })
 
+  it('counts the emails sent since a time, and how many bounced or drew a complaint', async () => {
+    const log = (status: string, at: Date): Promise<unknown> =>
+      database.emailLog.create({ data: { id: randomUUID(), template: 'run.failed', status, at } })
+    await log('sent', day(1))
+    await log('sent', day(5))
+    await log('delivered', day(5))
+    await log('bounced', day(5))
+    await log('complained', day(6))
+
+    await expect(store.emailRates(day(3))).resolves.toEqual({ sent: 4, bounced: 1, complained: 1 })
+    await expect(store.emailRates(day(1))).resolves.toEqual({ sent: 5, bounced: 1, complained: 1 })
+  })
+
   it('says that the cap of users is reached only when one is set and the active accounts fill it', async () => {
     const active = await database.user.count({ where: { access: 'active' } })
     const capOf = (cap: number | null): Promise<unknown> =>

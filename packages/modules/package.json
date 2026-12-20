@@ -28,6 +28,7 @@
   "dependencies": {
     "@aws-sdk/client-cognito-identity-provider": "^3.1190.0",
     "@aws-sdk/client-s3": "^3.1190.0",
+    "@aws-sdk/client-sesv2": "^3.1194.0",
     "@nestjs/common": "^12.6.3",
     "@nestjs/platform-socket.io": "^12.7.3",
     "@nestjs/websockets": "^12.7.3",

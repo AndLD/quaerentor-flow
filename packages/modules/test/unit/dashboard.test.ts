@@ -37,7 +37,8 @@ function setUp({ reachable = true } = {}): {
     },
     runnerGroups: () => Promise.resolve(['web']),
     databaseBytes: () => Promise.resolve(5_000_000),
-    userCapReached: () => Promise.resolve(false)
+    userCapReached: () => Promise.resolve(false),
+    emailRates: () => Promise.resolve({ sent: 0, bounced: 0, complained: 0 })
   }
   const queue = new InMemoryJobQueue()
   queue.isReachable = () => Promise.resolve(reachable)
@@ -87,7 +88,8 @@ describe('the dashboard of the service', () => {
       'account-erasure',
       'alarms',
       'admin-watch',
-      'notify'
+      'notify',
+      'emails'
     ])
     expect(read.queues.find(({ name }) => name === 'default.search')).toMatchObject({ failed: 1, waiting: 0 })
     expect(read.deadLetters).toEqual([

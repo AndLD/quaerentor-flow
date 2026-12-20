@@ -46,6 +46,11 @@ export function NotificationSettingsForm({ initial }: { initial: NotificationSet
 
   return (
     <div className="grid gap-4">
+      {!settings.emailsSent && (
+        <p role="note" className="rounded-lg border p-3 text-sm text-muted-foreground">
+          {t('emailsNotSent')}
+        </p>
+      )}
       <div
         role="presentation"
         className="grid grid-cols-[1fr_4.5rem_4.5rem] gap-x-2 text-sm font-medium text-muted-foreground"

@@ -30,8 +30,6 @@ const SENT_BY: Partial<Record<NotificationKind, string>> = {
   [NOTIFICATION_KIND.MaintenanceStarted]: '14.6',
   [NOTIFICATION_KIND.MaintenanceEnded]: '14.6',
   [NOTIFICATION_KIND.MaintenanceCancelled]: '14.6',
-  [NOTIFICATION_KIND.DeletionReminder]: '15.5',
-  [NOTIFICATION_KIND.EmailBouncesRising]: '15.5',
   [NOTIFICATION_KIND.Incident]: '18.3',
   [NOTIFICATION_KIND.ProblemReplied]: '18.6',
   [NOTIFICATION_KIND.BotInvitation]: '22.5',

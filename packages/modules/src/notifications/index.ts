@@ -7,3 +7,5 @@ export {
 } from './application/notifications.js'
 export { ALARM_CHANNEL, type AlarmChannel } from './application/alarm-channel.js'
 export { createAlarmChannel, type AlarmChatSettings } from './infrastructure/telegram-alarm-channel.js'
+export { EMAIL_EVENTS_SECRET, EMAIL_SENDER, EMAIL_SITE_URL } from './application/email-settings.js'
+export { createEmailSender, type EmailSenderSettings } from './infrastructure/create-email-sender.js'

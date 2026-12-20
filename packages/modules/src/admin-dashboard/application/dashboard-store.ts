@@ -19,4 +19,6 @@ export interface DashboardStore {
   databaseBytes(): Promise<number>
   /** Whether the admins set a cap of users and the active accounts have reached it. */
   userCapReached(): Promise<boolean>
+  /** The emails sent since a time, and how many of them bounced and how many were complained of. */
+  emailRates(since: Date): Promise<{ sent: number; bounced: number; complained: number }>
 }

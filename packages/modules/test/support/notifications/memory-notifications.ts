@@ -1,5 +1,6 @@
 // The notifications in memory, and a notifier that records what it was told, for the tests of the modules that raise events.
 import type { NotificationChannel, NotificationGroup, NotificationKind, Notice, Notifier } from '@quaerentor/kernel'
+import type { MailOut } from '../../../src/notifications/application/notifications.js'
 import type { WhoWants } from '../../../src/notifications/application/notification-choices.js'
 import type { ChoiceRepository, StoredChoice } from '../../../src/notifications/application/choice-repository.js'
 import type {
@@ -65,6 +66,19 @@ export class MemoryNotifications implements NotificationRepository {
     for (const each of this.kept.filter((kept) => kept.userId === userId)) await this.markRead(userId, each.id, at)
   }
 }
+
+/** What was handed on to be emailed: whose, and which event. */
+export class MemoryMail {
+  readonly sent: { userId: string; kind: string; key: string }[] = []
+
+  readonly out: MailOut = (userId, { kind, key }) => {
+    this.sent.push({ userId, kind, key })
+    return Promise.resolve()
+  }
+}
+
+/** No email is handed on. */
+export const noMail: MailOut = () => Promise.resolve()
 
 /** Everyone wants every notification: what people chose is not in play. */
 export const everyoneWants: WhoWants = (userIds) => Promise.resolve(userIds)

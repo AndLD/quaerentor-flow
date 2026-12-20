@@ -1,14 +1,29 @@
 import { randomUUID } from 'node:crypto'
 import { Global, Module } from '@nestjs/common'
 import { APP_INTERCEPTOR } from '@nestjs/core'
-import type { Clock, JobQueue, Logger } from '@quaerentor/kernel'
-import { alarmQueue, notifyQueue } from '@quaerentor/contracts'
+import type { Clock, EmailSender, JobQueue, Logger } from '@quaerentor/kernel'
+import { alarmQueue, emailQueue, notifyQueue } from '@quaerentor/contracts'
 import { createAccessControl } from '../access/index.js'
-import { AccountsModule } from '../accounts/index.js'
+import { AccountsModule, IDENTITY } from '../accounts/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, NOTIFIER } from '../nest/index.js'
 import { notificationAnswerOf } from './application/notification-answer.js'
+import { EMAIL_SENDER, EMAIL_SITE_URL } from './application/email-settings.js'
+import { EMAIL_EVENTS } from './application/email-events.js'
+import { EMAIL_LOG } from './application/email-log.js'
 import { NOTIFICATION_CHOICES, NotificationChoices } from './application/notification-choices.js'
+import { NOTIFICATION_EMAILS } from './application/notification-emails.js'
+import { UNSUBSCRIBE_LINKS } from './application/unsubscribe-links.js'
+import {
+  createEmailEvents,
+  createEmailLog,
+  createNotificationEmails,
+  createUnsubscribeLinks
+} from './email-services.js'
+import { EmailConsumer } from './interfaces/email.consumer.js'
+import { EmailEventsController } from './interfaces/email-events.controller.js'
+import { EmailLogController } from './interfaces/email-log.controller.js'
+import { UnsubscribeController } from './interfaces/unsubscribe.controller.js'
 import { NOTIFICATIONS, Notifications } from './application/notifications.js'
 import { AlarmConsumer } from './interfaces/alarm.consumer.js'
 import { PrismaChoiceRepository } from './infrastructure/prisma-choice-repository.js'
@@ -19,11 +34,16 @@ import { NotifyConsumer } from './interfaces/notify.consumer.js'
 import { TellingInterceptor } from './interfaces/telling.interceptor.js'
 
 /** What people chose to be told, over a store (task 15.4). */
-export const createNotificationChoices = (database: Database, clock: Clock): NotificationChoices => {
+export const createNotificationChoices = (
+  database: Database,
+  clock: Clock,
+  sender?: EmailSender
+): NotificationChoices => {
   const access = createAccessControl(database, clock)
   return new NotificationChoices(
     new PrismaChoiceRepository(database),
-    async (userId) => (await access.permissionsOf(userId)).length > 0
+    async (userId) => (await access.permissionsOf(userId)).length > 0,
+    sender?.delivers ?? false
   )
 }
 
@@ -42,6 +62,12 @@ export const createNotifications = (database: Database, clock: Clock, log: Logge
         { userId: notification.userId, notification: notificationAnswerOf(notification) },
         { id: `notify-${notification.id}` }
       ),
+    (userId, { kind, params, key }) =>
+      queue.send(
+        emailQueue,
+        { userId, template: kind, params: { ...params } },
+        { id: `email-${userId}-${key}`.replaceAll(':', '-') }
+      ),
     clock,
     randomUUID,
     log
@@ -51,8 +77,24 @@ export const createNotifications = (database: Database, clock: Clock, log: Logge
 /** The tries of a message of the alarm chat on a passing failure, and the first wait, which doubles. */
 const ALARM_RETRY = { attempts: 6, backoffMs: 30_000 }
 
+const emailProviders = [
+  { provide: EMAIL_LOG, useFactory: createEmailLog, inject: [DATABASE, CLOCK] },
+  { provide: UNSUBSCRIBE_LINKS, useFactory: createUnsubscribeLinks, inject: [IDENTITY, EMAIL_SITE_URL] },
+  {
+    provide: NOTIFICATION_EMAILS,
+    useFactory: createNotificationEmails,
+    inject: [DATABASE, EMAIL_SENDER, EMAIL_LOG, UNSUBSCRIBE_LINKS, NOTIFICATION_CHOICES, EMAIL_SITE_URL, LOGGER]
+  },
+  { provide: EMAIL_EVENTS, useFactory: createEmailEvents, inject: [EMAIL_LOG, LOGGER] }
+]
+
 const providers = [
-  { provide: NOTIFICATION_CHOICES, useFactory: createNotificationChoices, inject: [DATABASE, CLOCK] },
+  {
+    provide: NOTIFICATION_CHOICES,
+    // Only the API has a sender: the runner's choices are asked who wants a notice, never whether emails go out
+    useFactory: createNotificationChoices,
+    inject: [DATABASE, CLOCK, { token: EMAIL_SENDER, optional: true }]
+  },
   { provide: NOTIFICATIONS, useFactory: createNotifications, inject: [DATABASE, CLOCK, LOGGER, JOB_QUEUE] },
   { provide: NOTIFIER, useExisting: NOTIFICATIONS }
 ]
@@ -61,9 +103,11 @@ const providers = [
 @Global()
 @Module({
   imports: [AccountsModule],
-  controllers: [NotificationsController],
+  controllers: [NotificationsController, UnsubscribeController, EmailEventsController, EmailLogController],
   providers: [
     ...providers,
+    ...emailProviders,
+    EmailConsumer,
     { provide: APP_INTERCEPTOR, useClass: TellingInterceptor },
     AlarmConsumer,
     NotificationsGateway,

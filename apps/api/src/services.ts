@@ -1,4 +1,4 @@
-import type { Clock, JobQueue, Logger, SecretEncrypter } from '@quaerentor/kernel'
+import type { Clock, EmailSender, JobQueue, Logger, SecretEncrypter } from '@quaerentor/kernel'
 import type { RunSettings } from '@quaerentor/modules/runs'
 import type { ApiKeyCheck, FileStorage, Identity } from '@quaerentor/modules/accounts'
 import type { Database } from '@quaerentor/modules/database'
@@ -25,4 +25,9 @@ export interface ApiServices {
   readonly runSettings: RunSettings
   /** The admins' alarm chat (task 15.7). */
   readonly alarms: AlarmChannel
+  /** Amazon SES where it is set, else a sender that only logs (task 15.5). */
+  readonly emails: EmailSender
+  /** The site's address and the secret of the subscription that SES's events arrive by; empty where they are not set. */
+  readonly siteUrl: string
+  readonly emailEventsSecret: string
 }
