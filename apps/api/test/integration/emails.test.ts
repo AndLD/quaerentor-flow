@@ -105,7 +105,7 @@ describe('the emails of the notifications', () => {
   })
 
   it('stops the emails of a group at the one click of a mail program, for that user alone, and tells the website all the same', async () => {
-    const [{ unsubscribeUrl }] = sender.sent
+    const unsubscribeUrl = sender.sent[0]?.unsubscribeUrl
     const address = new URL(String(unsubscribeUrl))
     const token = address.searchParams.get('token') ?? ''
     // A person who is not their own: the id of another before the same sealed group

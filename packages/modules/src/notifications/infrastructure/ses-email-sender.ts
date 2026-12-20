@@ -42,7 +42,15 @@ export class SesEmailSender implements EmailSender {
       },
       ...(this.settings.configurationSet !== '' && { ConfigurationSetName: this.settings.configurationSet })
     }
-    const { MessageId } = await this.client.send(new SendEmailCommand(input))
-    return { messageId: MessageId ?? null }
+    try {
+      const { MessageId } = await this.client.send(new SendEmailCommand(input))
+      return { messageId: MessageId ?? null }
+    } catch (error) {
+      // SES's own words may name the address (a rejected recipient): the queue keeps the reason of a failed job, so only the kind of failure goes on
+      const { name, $metadata } = error as { name?: string; $metadata?: { httpStatusCode?: number } }
+      // No `cause`: it would carry the words that were left out
+      // eslint-disable-next-line preserve-caught-error
+      throw new Error(`SES refused an email: ${name ?? 'an error'} ${String($metadata?.httpStatusCode ?? '')}`.trim())
+    }
   }
 }

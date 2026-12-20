@@ -18,7 +18,7 @@ const eventSchema = z.object({
 })
 
 /** Only SNS's own address confirms a subscription: a message cannot make the service call another. */
-const CONFIRMATION_URL = /^https:\/\/sns\.[a-z0-9-]+\.amazonaws\.com(?:\.cn)?\//
+const CONFIRMATION_URL = /^https:\/\/sns\.[a-z]{2}(?:-[a-z]+)+-\d\.amazonaws\.com(?:\.cn)?\//
 
 /** The provider's words for what became of an email: no address, never. */
 function statusOf(event: z.infer<typeof eventSchema>): { status: EmailStatus; detail: string | null } | null {

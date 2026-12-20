@@ -280,6 +280,21 @@ describe('the senders', () => {
     })
   })
 
+  it('rethrows a refusal of SES with no word of its own, which may name the address', async () => {
+    const refused = Object.assign(new Error('Identity ann@example.com is not verified'), {
+      name: 'MessageRejected',
+      $metadata: { httpStatusCode: 400 }
+    })
+    const sender = new SesEmailSender({ send: () => Promise.reject(refused) }, { from: 'n@e.c', configurationSet: '' })
+
+    const failure = await sender
+      .send({ to: 'ann@example.com', subject: 's', text: 't', html: 'h' })
+      .catch((error: unknown) => error)
+
+    expect((failure as Error).message).toBe('SES refused an email: MessageRejected 400')
+    expect((failure as Error).message).not.toContain('example.com')
+  })
+
   it('sends with no headers and no configuration set when there are none', async () => {
     const sent: SendEmailCommand[] = []
     const sender = new SesEmailSender(
@@ -358,6 +373,7 @@ describe('what SES tells of the emails', () => {
     await events.take(subscription('https://evil.example/?Action=ConfirmSubscription'))
     await events.take(subscription('http://sns.eu-west-1.amazonaws.com/'))
     await events.take(subscription('https://sns.eu-west-1.amazonaws.com.evil.example/'))
+    await events.take(subscription('https://sns.s3.amazonaws.com/'))
 
     expect(confirmed).toEqual(['https://sns.eu-west-1.amazonaws.com/?Action=ConfirmSubscription&Token=1'])
   })
