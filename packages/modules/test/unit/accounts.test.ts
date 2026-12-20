@@ -511,8 +511,8 @@ describe('the session of the browser', () => {
   it('is opened with a cookie that only the server reads, and answers the user', async () => {
     const { sessions, provider } = signInOf()
     const cookies: string[] = []
-    const setHeader = (_name: string, value: string): void => void cookies.push(value)
-    const controller = new SessionController(sessions)
+    const setHeader = (_name: string, value: string | string[]): void => void cookies.push(...[value].flat())
+    const controller = new SessionController(sessions, { seen: () => Promise.resolve('mark') })
     const body = { email: person.email, password: 'password' }
 
     const answer = await controller.signIn(body, { headers: { 'user-agent': 'Firefox' } }, { setHeader })
@@ -528,18 +528,21 @@ describe('the session of the browser', () => {
     expect(cookies).toEqual([
       expect.stringMatching(
         /^session=[\w-]{43}; Expires=Mon, 11 Jan 2027 10:00:00 GMT; Path=\/; HttpOnly; Secure; SameSite=Lax$/
+      ),
+      expect.stringMatching(
+        /^device_[0-9a-f]{16}=mark; Max-Age=34560000; Path=\/api\/session; HttpOnly; Secure; SameSite=Lax$/
       )
     ])
     provider.failure = new IdentityRefused(IDENTITY_REFUSAL.Credentials)
     await expect(controller.signIn(body, { headers: {} }, { setHeader })).rejects.toMatchObject({ status: 401 })
-    expect(cookies).toHaveLength(1)
+    expect(cookies).toHaveLength(2)
 
     expect(await controller.signOut({ headers: {} }, { setHeader })).toEqual({ signedOut: true })
   })
 
   it('goes on with the code of an authenticator app, by a cookie of its own that ends with the wait', async () => {
     const { sessions, provider } = signInOf()
-    const controller = new SessionController(sessions)
+    const controller = new SessionController(sessions, { seen: () => Promise.resolve('mark') })
     const cookies: string[][] = []
     const response = { setHeader: (_name: 'set-cookie', value: string | string[]) => void cookies.push([value].flat()) }
     provider.failure = new SecondFactorNeeded({ username: 'u', session: 's' })
@@ -561,7 +564,8 @@ describe('the session of the browser', () => {
     expect(await controller.completeSignIn({ code: '123456' }, waiting, response)).toMatchObject({ id: ann.id })
     expect(cookies[1]).toEqual([
       expect.stringMatching(/^session=/),
-      expect.stringMatching(/^pending_sign_in=; Max-Age=0/)
+      expect.stringMatching(/^pending_sign_in=; Max-Age=0/),
+      expect.stringMatching(/^device_/)
     ])
     await expect(controller.completeSignIn({ code: '123456' }, { headers: {} }, response)).rejects.toMatchObject({
       status: 401,
@@ -576,7 +580,7 @@ describe('the session of the browser', () => {
     const cookies: string[] = []
     const setHeader = (_name: string, value: string): void => void cookies.push(value)
 
-    const answer = await new SessionController(sessions).signOut(
+    const answer = await new SessionController(sessions, { seen: () => Promise.resolve('mark') }).signOut(
       { headers: { cookie: `session=${secret}` } },
       { setHeader }
     )

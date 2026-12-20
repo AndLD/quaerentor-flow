@@ -53,6 +53,13 @@ export class RunSources {
     this.noneEnabled = enabled.length === 0
   }
 
+  private readonly heard = new Set<string>()
+
+  /** The sources that answered a query of the run and have not failed one since. */
+  answered(): string[] {
+    return this.answering.map(({ settings }) => settings.id).filter((id) => this.heard.has(id))
+  }
+
   /** The sources that failed so far, in the order they failed. */
   failures(): readonly SourceFailure[] {
     return [...this.failed]
@@ -84,6 +91,7 @@ export class RunSources {
         if (cut > 0) {
           this.log.info({ source: source.settings.id, query, cut, share }, 'a source found more than its share')
         }
+        this.heard.add(source.settings.id)
         answered.push({ sourceId: source.settings.id, found: answer.value.slice(0, share) })
       } else {
         this.answering.splice(this.answering.indexOf(source), 1)

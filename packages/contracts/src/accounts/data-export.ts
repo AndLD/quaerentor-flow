@@ -4,8 +4,8 @@ import { z } from 'zod'
 // what the service made for them; the ways to sign in are the identity provider's and are left out, and a key or a token is never in it,
 // only whose it is, its hint and its date.
 
-/** The version of the file's shape; a new one when a field changes its meaning. */
-export const DATA_EXPORT_FORMAT = 2
+/** The version of the file's shape; a new one when a field changes its meaning or is added. */
+export const DATA_EXPORT_FORMAT = 3
 
 const time = z.iso.datetime()
 
@@ -113,8 +113,16 @@ const limitOverridesSchema = z.object({
   retentionDays: z.number().int().nullable()
 })
 
-export const dataExportSchema = z.object({
-  format: z.literal(DATA_EXPORT_FORMAT),
+/** A notification the user has, as it is kept: its kind, what its event named, and when. */
+const exportedNotificationSchema = z.object({
+  kind: z.string(),
+  params: z.record(z.string(), z.union([z.string(), z.number()])),
+  createdAt: time,
+  readAt: time.nullable()
+})
+
+const earlierExportSchema = z.object({
+  format: z.literal(2),
   exportedAt: time,
   profile: z.object({
     id: z.uuid(),
@@ -148,5 +156,17 @@ export const dataExportSchema = z.object({
     })
   )
 })
+
+export const dataExportSchema = earlierExportSchema.extend({
+  format: z.literal(DATA_EXPORT_FORMAT),
+  /** The newest last; those older than the age of a notification are deleted already. */
+  notifications: z.array(exportedNotificationSchema)
+})
+
+/** Reads a file of this version or of the earlier one, which had no notifications. */
+export const readableDataExportSchema = z.union([
+  dataExportSchema,
+  earlierExportSchema.extend({ format: z.literal(2) })
+])
 
 export type DataExport = z.infer<typeof dataExportSchema>

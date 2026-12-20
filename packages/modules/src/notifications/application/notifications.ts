@@ -1,5 +1,5 @@
 import type { Permission } from '@quaerentor/contracts'
-import type { Clock, Logger, Notice, Notifier } from '@quaerentor/kernel'
+import { type Clock, type Logger, type Notice, type Notifier, ongoingOfUser } from '@quaerentor/kernel'
 import { alarmOf, endedAlarmOf } from './alarms.js'
 import { permissionFor } from './audience.js'
 import type { NotificationCursor, NotificationRepository, StoredNotification } from './notification-repository.js'
@@ -7,6 +7,11 @@ import type { NotificationCursor, NotificationRepository, StoredNotification } f
 export const NOTIFICATIONS = Symbol('Notifications')
 
 export const NOTIFICATION_PAGE_SIZE = 20
+
+/** A notification older than this is deleted, read or not. */
+export const NOTIFICATION_AGE_DAYS = 90
+
+const DAY_MS = 86_400_000
 
 /** How long the work that raised an event waits for its notification: a slow store must not hold a sign-in or a password change. */
 export const NOTIFICATION_WAIT_MS = 2000
@@ -74,6 +79,39 @@ export class Notifications implements Notifier {
         }
       })
     )
+  }
+
+  tellOngoing(userId: string, name: string, notice: Notice): Promise<void> {
+    const ongoing = `${ongoingOfUser(userId)}${name}`
+    return this.within(
+      this.attempt(notice, async () => {
+        const at = this.clock.now()
+        if (!(await this.repository.beginAlarm(ongoing, at))) return
+        try {
+          await this.store([userId], { ...notice, key: `${name}:${at.toISOString()}` })
+        } catch (error) {
+          // Not told: the next time tells it
+          await this.repository.endAlarm(ongoing)
+          throw error
+        }
+      })
+    )
+  }
+
+  settle(userId: string, name: string): Promise<void> {
+    return this.within(
+      this.repository.endAlarm(`${ongoingOfUser(userId)}${name}`).then(
+        () => undefined,
+        (error: unknown) => {
+          this.log.error({ error, name }, 'what a notification told of was not ended')
+        }
+      )
+    )
+  }
+
+  /** Deletes the notifications older than their age, read or not (the hourly maintenance); how many. */
+  deleteOld(): Promise<number> {
+    return this.repository.deleteBefore(new Date(this.clock.now().getTime() - NOTIFICATION_AGE_DAYS * DAY_MS))
   }
 
   async page(userId: string, after?: NotificationCursor): Promise<NotificationPage> {

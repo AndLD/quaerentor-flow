@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
+import { NOTIFICATION_KIND, type Notifier } from '@quaerentor/kernel'
 import type { User } from '../domain/user.js'
 import type { FederatedIdentification, FederatedSignIn } from './federated-identity.js'
 import type { IdentityProvider } from './identity-provider.js'
@@ -46,7 +47,8 @@ export class GoogleSignIn {
     private readonly federation: FederatedSignIn | null,
     private readonly sessions: Pick<Sessions, 'open'>,
     private readonly identity: GoogleIdentity,
-    private readonly users: Pick<UserRepository, 'change' | 'holderOf' | 'isFormer'>
+    private readonly users: Pick<UserRepository, 'change' | 'holderOf' | 'isFormer'>,
+    private readonly notifier: Pick<Notifier, 'tell'>
   ) {}
 
   /** Whether this environment has a sign-in with Google; without the owner's Google client it has none. */
@@ -69,14 +71,16 @@ export class GoogleSignIn {
   /**
    * Opens the session of the code the browser came back with; a new user's pages are in the language of the page they began on, as Google
    * gives none. Nothing when the sign-in has to begin again: the person added a password to their account and their Google user was left
-   * behind, which is deleted now, so that the same sign-in again is linked to the account. Throws an `IdentityRefused`, or an
+   * behind, which is deleted now, so that the same sign-in again is linked to the account. `linked` says that the provider has just
+   * linked this Google account to the person's account, which the person is told. Throws an `IdentityRefused`, or an
    * `IdentityUnavailable`.
    */
   async finish(
     code: string,
     codeVerifier: string,
     begunIn: string,
-    userAgent: string | undefined
+    userAgent: string | undefined,
+    linked = false
   ): Promise<OpenedSession | null> {
     const { tokens, person } = await this.exchange(code, codeVerifier)
     if (person.googleOnly && (await this.users.isFormer(person.subject))) {
@@ -84,7 +88,9 @@ export class GoogleSignIn {
       return null
     }
     const named = { ...person, language: person.language ?? begunIn }
-    return this.sessions.open({ tokens, person: named }, userAgent, SIGN_IN_WITH.Google)
+    const opened = await this.sessions.open({ tokens, person: named }, userAgent, SIGN_IN_WITH.Google)
+    if (linked) await this.tellLinked(opened.user.id)
+    return opened
   }
 
   /**
@@ -104,6 +110,7 @@ export class GoogleSignIn {
     await this.identity.provider.revoke(tokens.refreshToken)
     if (holder !== user.id) return LINKING.OtherAccount
     await this.users.change(user.id, { googleOff: false })
+    await this.tellLinked(user.id)
     return LINKING.Linked
   }
 
@@ -124,6 +131,10 @@ export class GoogleSignIn {
     if (holder !== user.id) return null
     if (signedInAt === null) throw new Error('The provider did not say when the person signed in')
     return signedInAt
+  }
+
+  private tellLinked(userId: string): Promise<void> {
+    return this.notifier.tell(userId, { kind: NOTIFICATION_KIND.GoogleLinked })
   }
 
   private exchange(code: string, codeVerifier: string): Promise<FederatedIdentification> {

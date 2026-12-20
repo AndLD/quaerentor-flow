@@ -1,3 +1,4 @@
+import type { ApiKeyState } from '@quaerentor/contracts'
 import { NO_COPIES } from '../support/no-copies.js'
 import { jest } from '@jest/globals'
 import type { ApiKeyVerdict } from '../../src/accounts/index.js'
@@ -5,7 +6,7 @@ import { keysAre } from '../support/key-check.js'
 import type { Destination } from '@quaerentor/contracts'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { SecretRefused } from '@quaerentor/kernel'
+import { SecretRefused, NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../src/accounts/index.js'
 import { ApiKeysController } from '../../src/accounts/interfaces/api-keys.controller.js'
 import {
@@ -28,6 +29,7 @@ import { MemoryKeys } from '../support/memory-keys.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
 import { largeLimits } from '../support/plans/no-limits.js'
+import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 
 const TOKEN = '123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw'
 const ANN = {
@@ -311,20 +313,22 @@ describe("a user's keys", () => {
 
   it('are kept encrypted, listed by their hints, opened by the runner, and rotated', async () => {
     const store = new MemoryKeys()
-    const keys = new ApiKeys(store, new FakeCipher('old'), keysAre(), clock)
+    const keys = new ApiKeys(store, new FakeCipher('old'), keysAre(), clock, new RecordingNotifier())
 
     const status = { provider: 'tavily', hint: '…kkkk', state: 'valid', updatedAt: at }
     expect(await keys.save(ANN.id, 'tavily', KEY)).toEqual({ ok: true, value: status })
     expect(await keys.list(ANN.id)).toEqual([status])
     expect(store.keys.get(`${ANN.id}/tavily`)?.record).not.toContain(KEY)
-    const runner = new UserKeys(store, new FakeCipher('new'))
+    const runner = new UserKeys(store, new FakeCipher('new'), new RecordingNotifier())
     expect(await runner.keyOf(ANN.id, 'tavily')).toBe(KEY)
     expect(await runner.keyOf(ANN.id, 'gemini')).toBeNull()
     expect(await runner.rotate('new', 5)).toBe(1)
     expect(store.keys.get(`${ANN.id}/tavily`)?.keyId).toBe('new')
     expect(await runner.keyOf(ANN.id, 'tavily')).toBe(KEY)
     expect(await keys.delete(ANN.id, 'tavily')).toBe(true)
-    expect(await new ApiKeys(store, null, keysAre(), clock).save(ANN.id, 'gemini', KEY)).toEqual({
+    expect(
+      await new ApiKeys(store, null, keysAre(), clock, new RecordingNotifier()).save(ANN.id, 'gemini', KEY)
+    ).toEqual({
       ok: false,
       error: 'not-configured'
     })
@@ -332,7 +336,8 @@ describe("a user's keys", () => {
 
   it('are kept by what their provider says of them: a used-up one is kept, a refused or unchecked one is not', async () => {
     const store = new MemoryKeys()
-    const keysOf = (verdict: ApiKeyVerdict): ApiKeys => new ApiKeys(store, new FakeCipher(), keysAre(verdict), clock)
+    const keysOf = (verdict: ApiKeyVerdict): ApiKeys =>
+      new ApiKeys(store, new FakeCipher(), keysAre(verdict), clock, new RecordingNotifier())
 
     expect(await keysOf('refused').save(ANN.id, 'gemini', KEY)).toEqual({ ok: false, error: 'refused' })
     expect(await keysOf('unavailable').save(ANN.id, 'gemini', KEY)).toEqual({ ok: false, error: 'unavailable' })
@@ -342,10 +347,37 @@ describe("a user's keys", () => {
     })
   })
 
+  it('tell once that a key fails, until a run finds it well again or the key is replaced or deleted', async () => {
+    const store = new MemoryKeys()
+    const notifier = new RecordingNotifier()
+    const keys = new ApiKeys(store, new FakeCipher(), keysAre(), clock, notifier)
+    await keys.save(ANN.id, 'gemini', KEY)
+    const failing = (): number => notifier.told.filter(({ kind }) => kind === NOTIFICATION_KIND.ApiKeyFailing).length
+    const run = async (state: ApiKeyState): Promise<void> =>
+      (await new UserKeys(store, new FakeCipher(), notifier).open(ANN.id, 'gemini'))?.found(state)
+
+    await run('quota_used_up')
+    await run('quota_used_up')
+    await run('invalid')
+    expect(failing()).toBe(1)
+    expect(notifier.told.at(-1)?.params).toEqual({ service: 'Gemini', state: 'quota_used_up' })
+
+    await run('valid')
+    await run('invalid')
+    expect(failing()).toBe(2)
+
+    await keys.save(ANN.id, 'gemini', KEY)
+    await run('invalid')
+    expect(failing()).toBe(3)
+
+    await keys.delete(ANN.id, 'gemini')
+    expect(notifier.ongoing.size).toBe(0)
+  })
+
   it('keep what a run finds of them, once a change, and not over a key saved meanwhile', async () => {
     const store = new MemoryKeys()
-    await new ApiKeys(store, new FakeCipher(), keysAre(), clock).save(ANN.id, 'gemini', KEY)
-    const runner = new UserKeys(store, new FakeCipher())
+    await new ApiKeys(store, new FakeCipher(), keysAre(), clock, new RecordingNotifier()).save(ANN.id, 'gemini', KEY)
+    const runner = new UserKeys(store, new FakeCipher(), new RecordingNotifier())
     const opened = await runner.open(ANN.id, 'gemini')
     const written = jest.spyOn(store, 'setState')
 
@@ -354,14 +386,20 @@ describe("a user's keys", () => {
 
     expect(written).toHaveBeenCalledTimes(1)
     expect(store.keys.get(`${ANN.id}/gemini`)?.state).toBe('invalid')
-    await new ApiKeys(store, new FakeCipher(), keysAre(), clock).save(ANN.id, 'gemini', `${KEY}-new`)
+    await new ApiKeys(store, new FakeCipher(), keysAre(), clock, new RecordingNotifier()).save(
+      ANN.id,
+      'gemini',
+      `${KEY}-new`
+    )
     await opened?.found('quota_used_up')
     expect(store.keys.get(`${ANN.id}/gemini`)?.state).toBe('valid')
     expect(await runner.open(ANN.id, 'tavily')).toBeNull()
   })
 
   it('answer their routes, and refuse a provider the service does not know', async () => {
-    const controller = new ApiKeysController(new ApiKeys(new MemoryKeys(), new FakeCipher(), keysAre(), clock))
+    const controller = new ApiKeysController(
+      new ApiKeys(new MemoryKeys(), new FakeCipher(), keysAre(), clock, new RecordingNotifier())
+    )
 
     const status = { provider: 'gemini', hint: '…kkkk', state: 'valid', updatedAt: at.toISOString() }
     expect(await controller.save(ANN, 'gemini', { key: KEY })).toEqual(status)
@@ -370,14 +408,20 @@ describe("a user's keys", () => {
       ['refused', { status: 422 }],
       ['unavailable', { status: 503, response: { code: 'provider_unavailable' } }]
     ] as const) {
-      const refusing = new ApiKeysController(new ApiKeys(new MemoryKeys(), new FakeCipher(), keysAre(verdict), clock))
+      const refusing = new ApiKeysController(
+        new ApiKeys(new MemoryKeys(), new FakeCipher(), keysAre(verdict), clock, new RecordingNotifier())
+      )
       await expect(refusing.save(ANN, 'gemini', { key: KEY })).rejects.toMatchObject(expected)
     }
     expect(() => controller.save(ANN, 'openai', { key: KEY })).toThrow('No such provider')
     expect(await controller.delete(ANN, 'gemini')).toEqual({ deleted: true })
     await expect(controller.delete(ANN, 'gemini')).rejects.toMatchObject({ status: 404 })
     await expect(
-      new ApiKeysController(new ApiKeys(new MemoryKeys(), null, keysAre(), clock)).save(ANN, 'gemini', { key: KEY })
+      new ApiKeysController(new ApiKeys(new MemoryKeys(), null, keysAre(), clock, new RecordingNotifier())).save(
+        ANN,
+        'gemini',
+        { key: KEY }
+      )
     ).rejects.toMatchObject({ status: 503 })
   })
 })

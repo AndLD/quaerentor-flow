@@ -150,6 +150,15 @@ export class PrismaLibraryRepository implements LibraryRepository {
     return rows.map(entryOf)
   }
 
+  async readersOf(entryId: string): Promise<{ userId: string; botId: string }[]> {
+    const uses = await this.database.libraryUse.findMany({ where: { entryId }, select: { botId: true } })
+    const bots = await this.database.bot.findMany({
+      where: { id: { in: uses.map(({ botId }) => botId) }, deletedAt: null },
+      select: { id: true, userId: true }
+    })
+    return bots.map(({ id, userId }) => ({ botId: id, userId }))
+  }
+
   async saveCheck(
     id: string,
     check: { readonly feedState: FeedState; readonly failedChecks: number },

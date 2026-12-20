@@ -55,6 +55,10 @@ export class PrismaNotificationRepository implements NotificationRepository {
     return (await this.database.notification.count({ where: { id, userId } })) > 0
   }
 
+  async deleteBefore(before: Date): Promise<number> {
+    return (await this.database.notification.deleteMany({ where: { at: { lt: before } } })).count
+  }
+
   async beginAlarm(name: string, at: Date): Promise<boolean> {
     const { count } = await this.database.ongoingAlarm.createMany({ data: [{ name, since: at }], skipDuplicates: true })
     return count > 0

@@ -13,6 +13,7 @@ import {
   GoogleSignInController
 } from '../../src/accounts/interfaces/google-sign-in.controller.js'
 import { NO_IDENTITY } from '../support/accounts/no-identity.js'
+import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 
 const identification: FederatedIdentification = {
   tokens: { accessToken: 'access', refreshToken: 'refresh' },
@@ -64,9 +65,15 @@ function googleOf({
   former = false,
   signedIn = null,
   fresh = true
-}: Scripted = {}): { google: GoogleSignIn; controller: GoogleSignInController; did: string[] } {
+}: Scripted = {}): {
+  google: GoogleSignIn
+  controller: GoogleSignInController
+  did: string[]
+  notifier: RecordingNotifier
+} {
   const did: string[] = []
   const did1 = (what: string): Promise<void> => Promise.resolve(void did.push(what))
+  const notifier = new RecordingNotifier()
   const google = new GoogleSignIn(
     pool,
     { open },
@@ -78,15 +85,21 @@ function googleOf({
       holderOf: () => Promise.resolve(holder),
       isFormer: () => Promise.resolve(former),
       change: (id, change) => did1(`change ${id} ${JSON.stringify(change)}`).then(() => opened.user)
-    }
+    },
+    notifier
   )
   return {
     google,
-    controller: new GoogleSignInController(google, {
-      userOf: () => Promise.resolve(signedIn),
-      confirm: (secret, at) => did1(`confirm ${String(secret)} ${at.toISOString()}`).then(() => fresh)
-    }),
-    did
+    controller: new GoogleSignInController(
+      google,
+      {
+        userOf: () => Promise.resolve(signedIn),
+        confirm: (secret, at) => did1(`confirm ${String(secret)} ${at.toISOString()}`).then(() => fresh)
+      },
+      { seen: () => Promise.resolve('mark') }
+    ),
+    did,
+    notifier
   }
 }
 
@@ -276,7 +289,7 @@ describe('linking Google to a signed-in account', () => {
   })
 
   it('turns Google on for the account it signs in, ends the tokens and opens no session', async () => {
-    const { controller, did } = googleOf({
+    const { controller, did, notifier } = googleOf({
       holder: opened.user.id,
       signedIn: opened.user,
       federation: of({ googleOnly: false })
@@ -284,6 +297,7 @@ describe('linking Google to a signed-in account', () => {
     const answer = response()
 
     expect(await controller.finish(ANSWERED, cookie(), answer)).toEqual(security('google-linked'))
+    expect(notifier.told).toEqual([{ userId: opened.user.id, kind: 'security.google_linked' }])
     expect(did).toEqual(['revoke refresh', 'change u1 {"googleOff":false}'])
     expect(answer.cookies).toHaveLength(1)
   })
@@ -477,5 +491,17 @@ describe('the settings of the sign-in with Google', () => {
     expect(() =>
       createIdentity({ ...NO_IDENTITY, COGNITO_DOMAIN: 'https://pool.test', SITE_URL: 'https://site.test' })
     ).toThrow('COGNITO_DOMAIN: needed with the other values of the sign-in')
+  })
+})
+
+describe('a sign-in with Google that the provider had just linked to an account', () => {
+  it('tells the account that Google is linked, and no other sign-in does', async () => {
+    const linked = googleOf()
+    await linked.google.finish('code', 'verifier', 'en', 'A browser', true)
+    expect(linked.notifier.told).toEqual([{ userId: opened.user.id, kind: 'security.google_linked' }])
+
+    const usual = googleOf()
+    await usual.google.finish('code', 'verifier', 'en', 'A browser')
+    expect(usual.notifier.told).toEqual([])
   })
 })

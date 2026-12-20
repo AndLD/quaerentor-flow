@@ -9,6 +9,15 @@ const isoOrNull = (at: Date | null): string | null => (at === null ? null : iso(
 /** What a secret's row tells of it: the hint and the dates, never its record or the key that sealed it. */
 const SECRET_TRACE = { hint: true, createdAt: true, updatedAt: true } as const
 
+/** What an admin's event names of other people: their ids and those of their bots and runs. */
+const OTHERS_IDS = ['userId', 'botId', 'runId']
+
+/** The parameters of a notification as the export gives them: an admin's event names no one else's id. */
+const ownParams = (kind: string, params: Record<string, string | number>): Record<string, string | number> =>
+  kind.startsWith('admin.')
+    ? Object.fromEntries(Object.entries(params).filter(([name]) => !OTHERS_IDS.includes(name)))
+    : params
+
 /**
  * Reads what a user's export holds, from the tables of every module, in one repeatable-read transaction so that the file is one moment of
  * the store. Every query names the columns it takes: a record of a key or a token is never selected.
@@ -66,6 +75,11 @@ export class PrismaDataExportReader implements DataExportReader {
         const library = await transaction.libraryEntry.findMany({
           where: { addedBy: userId },
           orderBy: [{ createdAt: 'asc' }, { id: 'asc' }]
+        })
+        const notifications = await transaction.notification.findMany({
+          where: { userId },
+          orderBy: [{ at: 'asc' }, { id: 'asc' }],
+          select: { kind: true, params: true, at: true, readAt: true }
         })
         const { limitOverride } = user
 
@@ -223,6 +237,12 @@ export class PrismaDataExportReader implements DataExportReader {
                 deletedAt: isoOrNull(deletedAt),
                 createdAt: iso(createdAt)
               }))
+          })),
+          notifications: notifications.map(({ kind, params, at: createdAt, readAt }) => ({
+            kind,
+            params: ownParams(kind, params as Record<string, string | number>),
+            createdAt: iso(createdAt),
+            readAt: isoOrNull(readAt)
           })),
           library: library.map(({ kind, address, name, visibility, tags, createdAt }) => ({
             kind,

@@ -10,7 +10,9 @@ import {
 } from '@quaerentor/contracts'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { SESSIONS, type Sessions, SignInPending } from '../application/sessions.js'
+import { SIGN_IN_DEVICES, type SignInDevices } from '../application/sign-in-devices.js'
 import { accountAnswerOf } from './account-answer.js'
+import { deviceCookieOf } from './device-cookie.js'
 import { rethrowAsHttp } from './identity-error.js'
 import {
   clearSessionCookie,
@@ -21,8 +23,7 @@ import {
   PENDING_SIGN_IN_COOKIE,
   pendingSignInCookieOf,
   sessionCookieOf,
-  sessionSecretOf,
-  setSessionCookie
+  sessionSecretOf
 } from './session-cookie.js'
 
 /**
@@ -33,7 +34,10 @@ import {
 export class SessionController {
   private readonly logger = new Logger(SessionController.name)
 
-  constructor(@Inject(SESSIONS) private readonly sessions: Sessions) {}
+  constructor(
+    @Inject(SESSIONS) private readonly sessions: Sessions,
+    @Inject(SIGN_IN_DEVICES) private readonly devices: Pick<SignInDevices, 'seen'>
+  ) {}
 
   @Post()
   @HttpCode(200)
@@ -44,8 +48,9 @@ export class SessionController {
   ): Answer<Account> {
     return this.sessions
       .signIn(body.email, body.password, request.headers['user-agent']?.toString())
-      .then(({ secret, expiresAt, user }) => {
-        setSessionCookie(response, secret, expiresAt)
+      .then(async ({ secret, expiresAt, user }) => {
+        const device = await deviceCookieOf(this.devices, request, user)
+        response.setHeader('set-cookie', [sessionCookieOf(secret, expiresAt), device])
         return accountAnswerOf(user)
       })
       .catch((error: unknown) => {
@@ -68,8 +73,9 @@ export class SessionController {
   ): Answer<Account> {
     return this.sessions
       .completeSignIn(cookieOf(request, PENDING_SIGN_IN_COOKIE), code, request.headers['user-agent']?.toString())
-      .then(({ secret, expiresAt, user }) => {
-        response.setHeader('set-cookie', [sessionCookieOf(secret, expiresAt), ENDED_PENDING_SIGN_IN_COOKIE])
+      .then(async ({ secret, expiresAt, user }) => {
+        const device = await deviceCookieOf(this.devices, request, user)
+        response.setHeader('set-cookie', [sessionCookieOf(secret, expiresAt), ENDED_PENDING_SIGN_IN_COOKIE, device])
         return accountAnswerOf(user)
       }, rethrowAsHttp)
   }

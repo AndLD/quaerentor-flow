@@ -1,3 +1,4 @@
+import { alarmOf } from '../../src/notifications/application/alarms.js'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { jest } from '@jest/globals'
@@ -201,7 +202,9 @@ describe('the service’s look at itself', () => {
       queues: [{ name: 'library', waiting: 0, active: 0, delayed: 0, failed: 10 }],
       services: [{ service: 'runner', group: 'default', up: false }]
     })
-    const watch = new AdminWatch({ read: () => Promise.resolve(read) }, notifier, queue)
+    const watch = new AdminWatch({ read: () => Promise.resolve(read) }, notifier, queue, {
+      userCapReached: () => Promise.resolve(false)
+    })
     await new AdminWatchConsumer(queue, watch).onApplicationBootstrap()
     await watch.schedule()
 
@@ -214,21 +217,43 @@ describe('the service’s look at itself', () => {
 
     read = reading({})
     await watch.look()
-    expect(notifier.ended).toEqual(['free-tier:databaseStorage', 'jobs-piling-up', 'runner-down:default'])
+    // The cap of users is looked at first, and was not reached either time
+    expect(notifier.ended).toEqual([
+      'user-cap',
+      'user-cap',
+      'free-tier:databaseStorage',
+      'jobs-piling-up',
+      'runner-down:default'
+    ])
     await expect(queue.scheduleIds(adminWatchQueue)).resolves.toEqual(['look'])
 
     // A look that the queue delivers
     await queue.send(adminWatchQueue, { task: 'look' }, { id: 'now' })
     await queue.runPending()
-    expect(notifier.ended).toHaveLength(6)
+    expect(notifier.ended).toHaveLength(9)
   })
 
   it('leaves what was told of the queues as it is while their server does not answer', async () => {
     const notifier = new RecordingNotifier()
     const read = reading({ queues: [], usage: [] })
 
-    await new AdminWatch({ read: () => Promise.resolve(read) }, notifier, new InMemoryJobQueue()).look()
+    await new AdminWatch({ read: () => Promise.resolve(read) }, notifier, new InMemoryJobQueue(), {
+      userCapReached: () => Promise.resolve(false)
+    }).look()
 
-    expect([notifier.raised.size, notifier.ended]).toEqual([0, []])
+    expect([notifier.raised.size, notifier.ended]).toEqual([0, ['user-cap']])
+  })
+
+  it('tells the admins that the cap of users is reached, in blue', async () => {
+    const notifier = new RecordingNotifier()
+    const read = reading({ queues: [], usage: [] })
+
+    await new AdminWatch({ read: () => Promise.resolve(read) }, notifier, new InMemoryJobQueue(), {
+      userCapReached: () => Promise.resolve(true)
+    }).look()
+
+    const notice = notifier.raised.get('user-cap')
+    expect(notice).toEqual({ kind: NOTIFICATION_KIND.UserCapReached })
+    expect(alarmOf(notice ?? { kind: NOTIFICATION_KIND.UserCapReached })).toBe('🔵 👤 The cap of users is reached.')
   })
 })

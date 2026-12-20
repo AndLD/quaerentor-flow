@@ -60,7 +60,7 @@ const providers = [
 })
 export class NotificationsModule {}
 
-/** The runner's part: the `Notifier` of the events of its stages. */
+/** The runner's part: the `Notifier` of the events of its stages, and the service that its hourly maintenance cleans up with. */
 @Global()
-@Module({ providers, exports: [NOTIFIER] })
+@Module({ providers, exports: [NOTIFIER, NOTIFICATIONS] })
 export class NotificationsRunnerModule {}

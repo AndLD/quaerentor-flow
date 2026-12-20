@@ -11,6 +11,7 @@ import { API_KEYS, ApiKeys, USER_KEYS, UserKeys } from './application/api-keys.j
 import { GOOGLE_SIGN_IN, GoogleSignIn } from './application/federated-sign-in.js'
 import { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
 import { type Identity, SESSIONS, Sessions } from './application/sessions.js'
+import { SIGN_IN_DEVICES, SignInDevices } from './application/sign-in-devices.js'
 import { SIGN_UP_GATE, SignUpGate } from './application/sign-up-gate.js'
 import { LoggedApprovalNotice } from './infrastructure/logged-approval-notice.js'
 import { PrismaSignUpSettings } from './infrastructure/prisma-sign-up-settings.js'
@@ -54,9 +55,9 @@ export const IDENTITY = Symbol('Identity')
     },
     {
       provide: GOOGLE_SIGN_IN,
-      useFactory: (identity: Identity, sessions: Sessions, database: Database) =>
-        new GoogleSignIn(identity.federation, sessions, identity, new PrismaUserRepository(database)),
-      inject: [IDENTITY, SESSIONS, DATABASE]
+      useFactory: (identity: Identity, sessions: Sessions, database: Database, notifier: Notifier) =>
+        new GoogleSignIn(identity.federation, sessions, identity, new PrismaUserRepository(database), notifier),
+      inject: [IDENTITY, SESSIONS, DATABASE, NOTIFIER]
     },
     {
       provide: ACCOUNT_SECURITY,
@@ -82,9 +83,9 @@ export const IDENTITY = Symbol('Identity')
     },
     {
       provide: ACCOUNT_CREDENTIALS,
-      useFactory: (identity: Identity, gate: SignUpGate, sessions: Sessions) =>
-        new AccountCredentials(identity.accounts, gate, sessions),
-      inject: [IDENTITY, SIGN_UP_GATE, SESSIONS]
+      useFactory: (identity: Identity, gate: SignUpGate, sessions: Sessions, database: Database, notifier: Notifier) =>
+        new AccountCredentials(identity.accounts, gate, sessions, new PrismaUserRepository(database), notifier),
+      inject: [IDENTITY, SIGN_UP_GATE, SESSIONS, DATABASE, NOTIFIER]
     },
     {
       provide: ACCOUNT_SETTINGS,
@@ -101,9 +102,20 @@ export const IDENTITY = Symbol('Identity')
     },
     {
       provide: API_KEYS,
-      useFactory: (database: Database, encrypter: SecretEncrypter | null, check: ApiKeyCheck, clock: Clock) =>
-        new ApiKeys(new PrismaApiKeyRepository(database), encrypter, check, clock),
-      inject: [DATABASE, SECRET_ENCRYPTER, API_KEY_CHECK, CLOCK]
+      useFactory: (
+        database: Database,
+        encrypter: SecretEncrypter | null,
+        check: ApiKeyCheck,
+        clock: Clock,
+        notifier: Notifier
+      ) => new ApiKeys(new PrismaApiKeyRepository(database), encrypter, check, clock, notifier),
+      inject: [DATABASE, SECRET_ENCRYPTER, API_KEY_CHECK, CLOCK, NOTIFIER]
+    },
+    {
+      provide: SIGN_IN_DEVICES,
+      useFactory: (identity: Identity, notifier: Notifier, clock: Clock) =>
+        new SignInDevices(identity.cipher, notifier, clock),
+      inject: [IDENTITY, NOTIFIER, CLOCK]
     },
     SignedIn
   ],
@@ -116,9 +128,9 @@ export class AccountsModule {}
   providers: [
     {
       provide: USER_KEYS,
-      useFactory: (database: Database, cipher: SecretCipher) =>
-        new UserKeys(new PrismaApiKeyRepository(database), cipher),
-      inject: [DATABASE, SECRET_CIPHER]
+      useFactory: (database: Database, cipher: SecretCipher, notifier: Notifier) =>
+        new UserKeys(new PrismaApiKeyRepository(database), cipher, notifier),
+      inject: [DATABASE, SECRET_CIPHER, NOTIFIER]
     }
   ],
   exports: [USER_KEYS]
