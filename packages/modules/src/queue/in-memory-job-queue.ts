@@ -21,6 +21,8 @@ interface Waiting {
 
 interface State {
   readonly ids: Set<string>
+  /** The ids of the jobs that a handler works now. */
+  readonly active: Set<string>
   readonly waiting: Waiting[]
   readonly dead: DeadLetter[]
   /** The jobs that failed for good, to put back. */
@@ -68,6 +70,11 @@ export class InMemoryJobQueue implements JobQueue {
     return Promise.resolve()
   }
 
+  holds(queue: QueueDefinition<unknown>, id: string): Promise<boolean> {
+    const { waiting, active } = this.state(queue.name)
+    return Promise.resolve(active.has(id) || waiting.some((job) => job.id === id))
+  }
+
   deadLetters(queue: QueueDefinition<unknown>, limit?: number): Promise<DeadLetter[]> {
     return Promise.resolve([...this.state(queue.name).dead].reverse().slice(0, limit))
   }
@@ -83,16 +90,23 @@ export class InMemoryJobQueue implements JobQueue {
     })
   }
 
-  retryDeadLetter(queue: QueueDefinition<unknown>, id: string): Promise<boolean> {
+  async retryDeadLetter(queue: QueueDefinition<unknown>, id: string): Promise<boolean> {
     const job = this.state(queue.name).failed.get(id)
-    if (job) this.state(queue.name).waiting.push(job)
-    return this.dropDeadLetter(queue, id)
+    const found = await this.dropDeadLetter(queue, id)
+    if (job) {
+      this.state(queue.name).ids.add(id)
+      this.state(queue.name).waiting.push(job)
+    }
+    return found
   }
 
   dropDeadLetter(queue: QueueDefinition<unknown>, id: string): Promise<boolean> {
-    const { dead, failed } = this.state(queue.name)
+    const { dead, failed, ids } = this.state(queue.name)
     const at = dead.findIndex((letter) => letter.id === id)
-    if (at >= 0) dead.splice(at, 1)
+    if (at >= 0) {
+      dead.splice(at, 1)
+      ids.delete(id)
+    }
     failed.delete(id)
     return Promise.resolve(at >= 0)
   }
@@ -107,7 +121,9 @@ export class InMemoryJobQueue implements JobQueue {
       const state = [...this.states.values()].find((candidate) => candidate.handle && candidate.waiting.length > 0)
       const job = state?.waiting.shift()
       if (!state?.handle || !job) return
+      state.active.add(job.id)
       await this.run(state, job, state.handle)
+      state.active.delete(job.id)
     }
   }
 
@@ -143,7 +159,14 @@ export class InMemoryJobQueue implements JobQueue {
   private state(name: string): State {
     const existing = this.states.get(name)
     if (existing) return existing
-    const state: State = { ids: new Set(), waiting: [], dead: [], failed: new Map(), schedules: new Set() }
+    const state: State = {
+      ids: new Set(),
+      active: new Set(),
+      waiting: [],
+      dead: [],
+      failed: new Map(),
+      schedules: new Set()
+    }
     this.states.set(name, state)
     return state
   }

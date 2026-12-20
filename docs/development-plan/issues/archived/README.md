@@ -92,5 +92,6 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-102](./I-102.md) | The service's own alarms never reach the alarm chat in production, because a deployment does not give the API the chat's two values | Unclassified | 1 | — |
 | [I-103](./I-103.md) | Some notifications that the specification promises are never sent, old ones are never deleted, and a user's export leaves them out | Unclassified | 3 | — |
 | [I-106](./I-106.md) | One post that Telegram refuses to delete stops the retention for every later post of every bot | Unclassified | 1 | — |
+| [I-107](./I-107.md) | A run that never ends keeps its bot from running again | Unclassified | 2 | — |
 | [I-108](./I-108.md) | An overload of the model during the writing of a post fails the run instead of publishing the post without emoji and summary | Unclassified | 1 | — |
 <!-- issue-queue:end -->

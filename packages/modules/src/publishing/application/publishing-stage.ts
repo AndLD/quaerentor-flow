@@ -12,7 +12,7 @@ import {
   STAGE
 } from '@quaerentor/kernel'
 import type { BotSecrets, Bots } from '../../bots/index.js'
-import { type Runs, STAGE_RETRY, type StoredRun } from '../../runs/index.js'
+import { BrokenRuns, type Runs, STAGE_RETRY, type StoredRun } from '../../runs/index.js'
 import type { Writings } from '../../writing/index.js'
 import {
   DELIVERY_STATE,
@@ -36,6 +36,9 @@ export const PUBLISHING_STAGE = Symbol('PublishingStage')
 const SHORTEST_RETENTION_DAYS = 1
 
 const MINUTE_MS = 60_000
+
+/** The id of the job that sends the rest of a run's post for the `later` time, from 0. */
+const restJobId = (runId: string, later: number): string => `${runId}-${PUBLISHING_ACTION.SendRest}-${String(later)}`
 
 /**
  * The waits before the service sends the rest of a post that a channel got only part of: 2 minutes after the run sent it, then 3 more, so
@@ -117,6 +120,14 @@ export class PublishingStage {
     }
   }
 
+  /** Ends or takes on the runs that broke off (I-107), a job of the maintenance queue. */
+  recoverBrokenRuns(): Promise<void> {
+    return new BrokenRuns(this.runs, this.queue, this.clock, this.log, {
+      posted: async (runId) => (await this.deliveries.ofRun(runId)).some((delivery) => wentOut(delivery.state)),
+      laterJobsOf: (runId) => REST_LATER_WAITS_MS.map((_wait, later) => restJobId(runId, later))
+    }).recover()
+  }
+
   /**
    * Deletes the posts whose bot's retention period has passed (0.1.0's retention, a job of the maintenance queue); how many it deleted. A
    * post that cannot be deleted does not stop the others: it stays, and the next pass tries it again.
@@ -177,7 +188,7 @@ export class PublishingStage {
       stageQueue(STAGE.Publishing, run.runnerGroup),
       { runId: run.id, action: PUBLISHING_ACTION.SendRest, later },
       {
-        id: `${run.id}-${PUBLISHING_ACTION.SendRest}-${String(later)}`,
+        id: restJobId(run.id, later),
         delayMs,
         retry: STAGE_RETRY[STAGE.Publishing]
       }

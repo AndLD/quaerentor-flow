@@ -273,6 +273,18 @@ describe("the repository of the runs and the start's transaction", () => {
     ])
   })
 
+  it('gives the unfinished runs that have not moved since a time, of every bot', async () => {
+    const started = await startRun(BOT, new Date(start.getTime() + 100 * HOUR), RUN_TRIGGER.Manual, 500)
+    const id = 'run' in started && started.run ? started.run.id : ''
+    const ids = async (hours: number): Promise<string[]> =>
+      (await runs.unfinishedBefore(new Date(start.getTime() + hours * HOUR))).map((run) => run.id)
+
+    expect(await ids(101)).toContain(id)
+    expect(await ids(100)).not.toContain(id)
+    await finish(id, RUN_STATE.Published)
+    expect(await ids(101)).not.toContain(id)
+  })
+
   it("gives a bot's newest scheduled runs that started, newest first", async () => {
     for (const [hour, state] of [
       [0, RUN_STATE.Published],

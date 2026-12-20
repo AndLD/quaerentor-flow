@@ -36,6 +36,7 @@ export class PublishingStageConsumer implements OnApplicationBootstrap {
     // The hourly maintenance: the old notifications first, so that a channel that does not answer does not keep them
     await this.queue.consume(maintenanceQueue, async () => {
       await this.notifications.deleteOld()
+      await this.stage.recoverBrokenRuns()
       await this.stage.deleteExpired()
     })
   }
