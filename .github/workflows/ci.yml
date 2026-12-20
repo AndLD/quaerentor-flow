@@ -321,7 +321,7 @@ jobs:
 
   verify:
     # A required check. It waits for every job above and reports green when they passed, or were skipped because the change is documentation only
-    needs: [changes, static, infrastructure, bot, service, stack, e2e, web-e2e, image]
+    needs: [changes, static, infrastructure, bot, service, stack, deployment, e2e, web-e2e, image]
     if: always()
     runs-on: ubuntu-latest
     steps:

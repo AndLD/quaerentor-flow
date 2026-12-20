@@ -16,7 +16,7 @@ fi
 registry=localhost:5055
 domain=rehearsal.localhost
 postgres="$(grep -o 'docker.io/library/postgres:[^ ]*' deploy/service/compose.yaml)"
-export SERVICE_ROOT="$work/root" SERVICE_RUNTIME="$runtime" SERVICE_IMAGE_PREFIX="$registry/rehearsal" SERVICE_WAIT_SECONDS=180 SERVICE_ANY_COMMIT=1
+export SERVICE_ROOT="$work/root" SERVICE_RUNTIME="$runtime" SERVICE_IMAGE_PREFIX="$registry/rehearsal" SERVICE_WAIT_SECONDS=180 SERVICE_ANY_COMMIT=1 SERVICE_REHEARSAL_LOOPBACK=1
 
 # Who holds the proxy's ports (I-104), where `ss` is: the names of another user's processes need root, which CI's runner gives with no password
 sockets() {
