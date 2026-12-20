@@ -258,3 +258,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-20 01:55 — decision D2: the copy of the bot (16.10) waits for `0.2.2`
 - **Why:** the owner keeps the topic of the group as the test chat, so the service needs I-100 on production first
 - **Choice:** step 2b stays paused and goes on right after the cut of step 4; the orchestrator exports again then and runs the copy, whose only part left to the owner is the run on the website. The export of tonight, which held tokens, is deleted · **Decided by:** owner
+
+### 2026-12-20 02:00 — decision D2: "Run now" works on a paused bot (I-101), in `0.2.2`, step 3b
+- **Why:** the owner's question. It replaces the decision of 2026-12-19 on resume, run and pause: the orchestrator took it without the specification, which allows a run by hand of a paused bot ([search](../../product/search.md)); the service breaks it, and the meaning of "paused" does not change
+- **Choice:** after I-100 in step 3b, which has 11 SP; the owner's part of the copy becomes one press of "Run now" · **Decided by:** owner
