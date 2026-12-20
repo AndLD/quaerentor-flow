@@ -344,14 +344,10 @@ describe("a bot's run through the runner", () => {
     expect((await copy(true)).every((written) => written === 0)).toBe(true)
     const bot = await database.bot.findFirstOrThrow({ where: { userId: OWNER.id } })
 
-    // Paused, the bot refuses a run: the owner resumes it, runs it and pauses it again
+    // Paused, the bot runs by hand and stays paused, so it has no schedule beside 0.1.x's
     const runs = runner.get<Runs>(RUNS)
-    const bots = runner.get<Bots>(BOTS)
-    expect((await runs.runNow(OWNER, bot.id)).ok).toBe(false)
     queueRunReplies()
-    await bots.resume(OWNER, bot.id)
     const started = await runs.runNow(OWNER, bot.id)
-    await bots.pause(OWNER, bot.id)
     const runId = started.ok ? started.value.id : ''
     await eventually(async () => (await database.run.findUnique({ where: { id: runId } }))?.state === 'published')
 
@@ -366,6 +362,7 @@ describe("a bot's run through the runner", () => {
       ['sendMessage', COPY_CHANNEL],
       ['deleteMessage', COPY_CHANNEL]
     ])
+    expect(await database.bot.findUniqueOrThrow({ where: { id: bot.id } })).toMatchObject({ state: 'paused' })
     const real = ['@owner_channel', '-1003000000000']
     expect(
       writes.filter(({ token, body }) => token === LEGACY_TOKEN || real.includes(String(body['chat_id'])))
