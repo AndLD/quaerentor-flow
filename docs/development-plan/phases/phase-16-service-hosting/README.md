@@ -22,7 +22,7 @@ Each creation in a cloud console waits for the owner's confirmation, as in phase
 | [16.8](./16.8.md) | Move the website from `quaerentor.duckdns.org` to `quaerentor.dpdns.org` until `eu.org` is granted, and take DuckDNS out | C2 | 2 | ✅ |
 | [16.9](./16.9.md) | The owner accepts every version from `0.2.0` to `0.2.6` on production, all at once: sign-up, a bot, its runs and posts, the admin area and the website, on a phone and a desktop | C1 | 3 | ⬜ |
 | [16.10](./16.10.md) | Copy the owner's bot of `0.1.1` into the service with a test channel, so that both run side by side and the real channel is touched by `0.1.1` alone | C3 | 2 | 🟡 |
-| [16.11](./16.11.md) | Compare the service with everything that `0.1.1` promises and does, and file each gap | C2 | 2 | ⬜ |
+| [16.11](./16.11.md) | Compare the service with everything that `0.1.1` promises and does, and file each gap | C2 | 2 | 🟡 |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).
