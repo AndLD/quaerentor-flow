@@ -29,7 +29,7 @@ const recordOf = (n: number): AdminBotRecord => ({
 const RUN_REFUSED: Record<string, RunFailure | undefined> = {
   [idOf(1)]: RUN_FAILURE.Running,
   [idOf(4)]: RUN_FAILURE.Limit,
-  [idOf(5)]: RUN_FAILURE.Paused
+  [idOf(5)]: RUN_FAILURE.Blocked
 }
 
 function setUp(count = 3): { admin: BotAdmin; seen: string[]; controller: AdminBotsController } {

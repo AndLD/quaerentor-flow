@@ -244,10 +244,10 @@ describe("the API's runs", () => {
       state: 'paused',
       pauseReason: 'user'
     })
-    const refused = await call('POST', `/bots/${bot.id}/runs`)
-    expect([refused.status, apiErrorSchema.parse(refused.body).code]).toEqual([409, 'bot_paused'])
     await app.get<Runs>(RUNS).startScheduled(bot.id)
     expect(await database.run.count({ where: { botId: bot.id } })).toBe(0)
+    expect(runSchema.parse((await call('POST', `/bots/${bot.id}/runs`)).body)).toMatchObject({ trigger: 'manual' })
+    expect(botSchema.parse((await call('GET', `/bots/${bot.id}`)).body)).toMatchObject({ state: 'paused' })
     expect((await scheduled()).filter((id) => id.startsWith(bot.id))).toEqual([])
     expect(botSchema.parse((await call('POST', `/bots/${bot.id}/resume`)).body).state).toBe('active')
     expect((await scheduled()).filter((id) => id.startsWith(bot.id))).toHaveLength(2)

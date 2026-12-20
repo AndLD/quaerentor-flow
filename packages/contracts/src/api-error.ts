@@ -84,8 +84,10 @@ export const API_ERROR_CODE = {
   RetentionLimit: 'retention_limit',
   /** The bot is running a run already. */
   RunInProgress: 'run_in_progress',
-  /** The bot is paused. */
-  BotPaused: 'bot_paused',
+  /** No run starts for the bot of a blocked user. */
+  BotOwnerBlocked: 'bot_owner_blocked',
+  /** No run starts for a bot of an account that waits for its erasure. */
+  BotOwnerDeleting: 'bot_owner_deleting',
   RequestRefused: 'request_refused',
   /** The signed-in user holds no role that gives the permission the route needs, or the route names none (task 13.1). */
   PermissionMissing: 'permission_missing',

@@ -135,7 +135,9 @@ describe("the API's bots and runs of the admin area", () => {
     const paused = adminBotSchema.parse((await call(OWNER, 'PUT', `/admin/bots/${botId}/pause`)).body)
     expect(paused).toMatchObject({ state: 'paused', pauseReason: 'user' })
     expect(await queue.scheduleIds(runsQueue())).toEqual([])
-    expect(code(await call(OWNER, 'POST', `/admin/bots/${botId}/runs`))).toBe('bot_paused')
+    expect(runSchema.parse((await call(OWNER, 'POST', `/admin/bots/${botId}/runs`)).body).trigger).toBe('manual')
+    expect(adminBotSchema.parse((await call(OWNER, 'PUT', `/admin/bots/${botId}/pause`)).body).state).toBe('paused')
+    await database.run.deleteMany()
 
     const resumed = adminBotSchema.parse((await call(OWNER, 'PUT', `/admin/bots/${botId}/resume`)).body)
     expect(resumed.state).toBe('active')

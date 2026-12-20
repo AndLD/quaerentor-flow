@@ -33,7 +33,6 @@ the `Reported:` line of the issue that holds it.
 | [I-92](./I-92.md) | A bot cannot write its posts in Russian | Unclassified | C2 | 3 | ⬜ | — |
 | [I-94](./I-94.md) | A bot in Russian finds media of Russia among the others, and its user has no simple way to leave them out | Unclassified | C2 | 2 | ⬜ | — |
 | [I-100](./I-100.md) | A bot of the service cannot publish to a topic of a forum group, which `0.1.1` can and the specification promises | Unclassified | C2 | 2 | ⬜ | — |
-| [I-101](./I-101.md) | A paused bot refuses "Run now", which the specification allows and `0.1.1` does | Unclassified | C2 | 1 | ⬜ | — |
 | [I-103](./I-103.md) | Some notifications that the specification promises are never sent, old ones are never deleted, and a user's export leaves them out | Unclassified | C2 | 3 | ⬜ | — |
 | [I-104](./I-104.md) | The check "service deployment" fails now and then because port 443 of the runner is in use | Unclassified | C1 | 1 | 🟡 | — |
 | [I-106](./I-106.md) | One post that Telegram refuses to delete stops the retention for every later post of every bot | Unclassified | C2 | 1 | ⬜ | — |

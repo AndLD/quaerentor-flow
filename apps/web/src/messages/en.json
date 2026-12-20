@@ -363,7 +363,8 @@
     "filesUnavailable": "Photos cannot be saved or shown now. Try again a little later.",
     "runLimit": "The runs of the last 24 hours are used up. Try again when some are free.",
     "runInProgress": "This bot is running already. Wait for the run to end.",
-    "botPaused": "This bot is paused. Resume it first.",
+    "botOwnerBlocked": "The bot’s user is blocked, so none of their bots runs.",
+    "botOwnerDeleting": "The bot’s account is being deleted, so none of its bots runs.",
     "botLimit": "Your plan allows no more bots.",
     "topicLimit": "Your plan allows fewer topics in a bot.",
     "fixedItemLimit": "Your plan allows fewer fixed items in a bot.",
@@ -545,6 +546,7 @@
       "working": "Working…",
       "started": "The run has started.",
       "preview": "Preview a post",
+      "pausedHint": "This bot is paused: it has no scheduled runs and runs only when you start it. It stays paused after a run.",
       "previewHint": "A preview writes the post and sends it to no channel. It counts as a run."
     },
     "rename": {

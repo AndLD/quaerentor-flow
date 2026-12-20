@@ -87,5 +87,6 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-97](./I-97.md) | The user menu has no way from the cabinet to the admin area, nor back | Unclassified | 1 | — |
 | [I-98](./I-98.md) | `npm audit` reports a high advisory under Prisma: a slow pattern in `effect`, which its command line uses | Unclassified | 1 | — |
 | [I-99](./I-99.md) | The dashboard shows the server's memory as nearly full when it is not, and leaves out two queues that hold failed jobs | Unclassified | 1 | — |
+| [I-101](./I-101.md) | A paused bot refuses "Run now", which the specification allows and `0.1.1` does | Unclassified | 1 | — |
 | [I-102](./I-102.md) | The service's own alarms never reach the alarm chat in production, because a deployment does not give the API the chat's two values | Unclassified | 1 | — |
 <!-- issue-queue:end -->
