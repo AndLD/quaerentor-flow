@@ -1,7 +1,15 @@
 import type { Permission } from '@quaerentor/contracts'
-import { type Clock, type Logger, type Notice, type Notifier, ongoingOfUser } from '@quaerentor/kernel'
+import {
+  type Clock,
+  type Logger,
+  NOTIFICATION_CHANNEL,
+  type Notice,
+  type Notifier,
+  ongoingOfUser
+} from '@quaerentor/kernel'
 import { alarmOf, endedAlarmOf } from './alarms.js'
 import { permissionFor } from './audience.js'
+import type { WhoWants } from './notification-choices.js'
 import type { NotificationCursor, NotificationRepository, StoredNotification } from './notification-repository.js'
 
 export const NOTIFICATIONS = Symbol('Notifications')
@@ -36,6 +44,7 @@ export class Notifications implements Notifier {
   constructor(
     private readonly repository: NotificationRepository,
     private readonly adminsOf: AdminsOf,
+    private readonly whoWants: WhoWants,
     private readonly post: PostAlarm,
     private readonly push: LivePush,
     private readonly clock: Clock,
@@ -171,7 +180,9 @@ export class Notifications implements Notifier {
     }
   }
 
-  private async store(recipients: readonly string[], { kind, params, key }: Notice): Promise<void> {
+  private async store(everyone: readonly string[], { kind, params, key }: Notice): Promise<void> {
+    // Those who switched this kind off for the website are not told in it
+    const recipients = await this.whoWants(everyone, kind, NOTIFICATION_CHANNEL.App)
     const at = this.clock.now()
     const added = await this.repository.add(
       recipients.map((userId) => {

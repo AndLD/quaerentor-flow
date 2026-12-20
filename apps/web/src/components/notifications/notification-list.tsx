@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Link } from '@/i18n/navigation'
 import type { NotificationCentre } from '@/lib/notifications/use-notifications'
 import { useNotificationWords } from '@/lib/notifications/use-words'
+import { NOTIFICATION_SETTINGS_PATH } from '@/lib/session/areas'
 import { cn } from '@/lib/utils'
 
 /** The list of the notifications, the newest first, with the marking of all of them read and the way to the older ones. */
@@ -79,6 +80,9 @@ export function NotificationList({ centre }: { centre: NotificationCentre }): JS
           )}
         </div>
       )}
+      <Link href={NOTIFICATION_SETTINGS_PATH} className="w-fit text-sm underline underline-offset-4">
+        {t('settingsLink')}
+      </Link>
     </div>
   )
 }

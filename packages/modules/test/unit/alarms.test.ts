@@ -10,7 +10,7 @@ import { Notifications } from '../../src/notifications/application/notifications
 import { createAlarmChannel } from '../../src/notifications/infrastructure/telegram-alarm-channel.js'
 import { AlarmConsumer } from '../../src/notifications/interfaces/alarm.consumer.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
-import { MemoryNotifications, RecordingNotifier } from '../support/notifications/memory-notifications.js'
+import { everyoneWants, MemoryNotifications, RecordingNotifier } from '../support/notifications/memory-notifications.js'
 
 const logged = jest.fn()
 const log: Logger = { debug: jest.fn(), info: jest.fn(), warn: logged, error: jest.fn() }
@@ -52,6 +52,7 @@ describe('the alarm chat', () => {
     const notifications = new Notifications(
       new MemoryNotifications(),
       () => Promise.resolve(['ann']),
+      everyoneWants,
       (id, text) => queue.send(alarmQueue, { text }, { id }),
       () => Promise.resolve(),
       { now: () => new Date('2026-12-20T10:00:00Z') },
@@ -139,6 +140,7 @@ describe('the alarm chat', () => {
     const notifications = new Notifications(
       new MemoryNotifications(),
       () => Promise.resolve([]),
+      everyoneWants,
       (_id, text) => {
         if (broken) return Promise.reject(new Error('the queue is away'))
         posted.push(text)

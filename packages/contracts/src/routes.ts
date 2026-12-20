@@ -88,6 +88,7 @@ import {
   notificationSearchSchema,
   notificationsReadSchema
 } from './notifications/notifications.js'
+import { chooseNotificationSchema, notificationSettingsSchema } from './notifications/settings.js'
 
 /** An answer that is the bytes of a file, not JSON: its media type. */
 export interface FileAnswer {
@@ -501,6 +502,23 @@ export const API_ROUTES = {
     operationId: 'readAllNotifications',
     summary: "Marks all the user's notifications read",
     response: notificationsReadSchema
+  },
+  getNotificationSettings: {
+    method: 'get',
+    path: '/notifications/settings',
+    operationId: 'getNotificationSettings',
+    summary:
+      "What the signed-in user chose to be told, by group and by event, for the website and for the email apart; the admins' events only for an admin",
+    response: notificationSettingsSchema
+  },
+  chooseNotification: {
+    method: 'put',
+    path: '/notifications/settings',
+    operationId: 'chooseNotification',
+    summary:
+      'Switches a group, or one event of it, on or off for the website or for the email, and answers with the settings; a group clears the choices of its events; 422 notification_locked for an event that cannot be switched off, or a group of them alone',
+    body: chooseNotificationSchema,
+    response: notificationSettingsSchema
   },
   startRun: {
     method: 'post',

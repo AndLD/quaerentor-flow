@@ -25,3 +25,19 @@ model OngoingAlarm {
 
   @@map("ongoing_alarms")
 }
+
+/// What a person chose to be told (task 15.4): a group or one event, by the website or by the email. Only a choice is kept; the rest is the default
+model NotificationChoice {
+  userId  String  @map("user_id") @db.Uuid
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// `app` or `email`
+  channel String
+  /// `group` or `event`
+  scope   String
+  /// The group, or the kind of the event
+  target  String
+  enabled Boolean
+
+  @@id([userId, channel, scope, target])
+  @@map("notification_choices")
+}

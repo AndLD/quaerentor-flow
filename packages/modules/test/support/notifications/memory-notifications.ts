@@ -1,5 +1,7 @@
 // The notifications in memory, and a notifier that records what it was told, for the tests of the modules that raise events.
-import type { Notice, Notifier } from '@quaerentor/kernel'
+import type { NotificationChannel, NotificationGroup, NotificationKind, Notice, Notifier } from '@quaerentor/kernel'
+import type { WhoWants } from '../../../src/notifications/application/notification-choices.js'
+import type { ChoiceRepository, StoredChoice } from '../../../src/notifications/application/choice-repository.js'
 import type {
   NotificationCursor,
   NotificationRepository,
@@ -61,6 +63,42 @@ export class MemoryNotifications implements NotificationRepository {
 
   async markAllRead(userId: string, at: Date): Promise<void> {
     for (const each of this.kept.filter((kept) => kept.userId === userId)) await this.markRead(userId, each.id, at)
+  }
+}
+
+/** Everyone wants every notification: what people chose is not in play. */
+export const everyoneWants: WhoWants = (userIds) => Promise.resolve(userIds)
+
+/** What people chose, in memory. */
+export class MemoryChoices implements ChoiceRepository {
+  kept: StoredChoice[] = []
+
+  choicesOf(userIds: readonly string[]): Promise<readonly StoredChoice[]> {
+    return Promise.resolve(this.kept.filter(({ userId }) => userIds.includes(userId)))
+  }
+
+  chooseGroup(
+    userId: string,
+    channel: NotificationChannel,
+    group: NotificationGroup,
+    kinds: readonly NotificationKind[],
+    enabled: boolean
+  ): Promise<void> {
+    this.kept = this.kept.filter(
+      (each) =>
+        !(each.userId === userId && each.channel === channel && each.scope === 'group' && each.target === group) &&
+        !(each.userId === userId && each.channel === channel && each.scope === 'event' && kinds.includes(each.target))
+    )
+    this.kept.push({ userId, channel, scope: 'group', target: group, enabled })
+    return Promise.resolve()
+  }
+
+  chooseEvent(userId: string, channel: NotificationChannel, kind: NotificationKind, enabled: boolean): Promise<void> {
+    this.kept = this.kept.filter(
+      (each) => !(each.userId === userId && each.channel === channel && each.scope === 'event' && each.target === kind)
+    )
+    this.kept.push({ userId, channel, scope: 'event', target: kind, enabled })
+    return Promise.resolve()
   }
 }
 

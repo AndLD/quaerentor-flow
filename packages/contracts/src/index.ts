@@ -95,6 +95,18 @@ export {
   type NotificationsRead
 } from './notifications/notifications.js'
 export {
+  chooseNotificationSchema,
+  notificationChannelSchema,
+  notificationEventSettingSchema,
+  notificationGroupSchema,
+  notificationGroupSettingSchema,
+  notificationSettingsSchema,
+  type ChooseNotification,
+  type NotificationEventSetting,
+  type NotificationGroupSetting,
+  type NotificationSettings
+} from './notifications/settings.js'
+export {
   ADMIN_WATCH_TASK,
   adminWatchJobSchema,
   adminWatchQueue,

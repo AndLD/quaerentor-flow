@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common'
 import { jest } from '@jest/globals'
-import { alarmQueue, PERMISSION, type Permission } from '@quaerentor/contracts'
+import { alarmQueue, type ChooseNotification, PERMISSION, type Permission } from '@quaerentor/contracts'
 import { type Logger, NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
 import type { User } from '../../src/accounts/index.js'
@@ -8,7 +8,8 @@ import { NOTIFICATION_PAGE_SIZE, Notifications } from '../../src/notifications/a
 import { permissionFor } from '../../src/notifications/application/audience.js'
 import { NotificationsController } from '../../src/notifications/interfaces/notifications.controller.js'
 import { createNotifications } from '../../src/notifications/notifications.module.js'
-import { MemoryNotifications } from '../support/notifications/memory-notifications.js'
+import { NotificationChoices } from '../../src/notifications/application/notification-choices.js'
+import { everyoneWants, MemoryChoices, MemoryNotifications } from '../support/notifications/memory-notifications.js'
 
 const ann = { id: '00000000-0000-4000-8000-0000000000a1' } as User
 const bob = { id: '00000000-0000-4000-8000-0000000000b1' } as User
@@ -17,16 +18,20 @@ interface SetUp {
   notifications: Notifications
   controller: NotificationsController
   repository: MemoryNotifications
+  choiceRepository: MemoryChoices
+  choices: NotificationChoices
   adminsOf: jest.Mock<(permission: Permission) => Promise<string[]>>
   asked: Permission[]
   log: Logger
   logged: jest.Mock
 }
 
-function setUp(): SetUp {
+function setUp(admin = false): SetUp {
   let minute = 0
   let made = 0
   const repository = new MemoryNotifications()
+  const choiceRepository = new MemoryChoices()
+  const choices = new NotificationChoices(choiceRepository, () => Promise.resolve(admin))
   const asked: Permission[] = []
   const logged = jest.fn()
   const log: Logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: logged }
@@ -37,6 +42,7 @@ function setUp(): SetUp {
   const notifications = new Notifications(
     repository,
     adminsOf,
+    choices.whoWants,
     () => Promise.resolve(),
     () => Promise.resolve(),
     { now: () => new Date(Date.UTC(2026, 11, 19, 10, minute++)) },
@@ -45,8 +51,10 @@ function setUp(): SetUp {
   )
   return {
     notifications,
-    controller: new NotificationsController(notifications),
+    controller: new NotificationsController(notifications, choices),
     repository,
+    choiceRepository,
+    choices,
     adminsOf,
     asked,
     log,
@@ -126,6 +134,7 @@ describe('the notifications', () => {
     const slow = new Notifications(
       repository,
       () => Promise.resolve([]),
+      everyoneWants,
       () => Promise.resolve(),
       () => Promise.resolve(),
       { now: () => new Date() },
@@ -204,5 +213,155 @@ describe('what goes on for a user', () => {
     await expect(notifications.deleteOld()).resolves.toBe(2)
 
     expect(repository.kept.map(({ id }) => id)).toEqual(['new'])
+  })
+})
+
+describe('what a person chose to be told', () => {
+  const run = { kind: NOTIFICATION_KIND.RunFailed, key: 'run.failed:r1' }
+  const choose = (channel: 'app' | 'email', kind: string, enabled: boolean): ChooseNotification =>
+    ({ scope: 'event', kind, channel, enabled }) as never
+  const chooseGroup = (channel: 'app' | 'email', group: string, enabled: boolean): ChooseNotification =>
+    ({ scope: 'group', group, channel, enabled }) as never
+
+  it('is the default until a choice is made: everything on the website, and the email but for a post published', async () => {
+    const { controller } = setUp()
+
+    const { groups } = await controller.settings(ann)
+
+    expect(groups.map(({ group }) => group)).toEqual([
+      'bots_and_runs',
+      'keys_and_sources',
+      'account',
+      'security',
+      'shared_bots',
+      'service'
+    ])
+    const events = groups.flatMap((each) => each.events)
+    expect(events.every(({ app }) => app)).toBe(true)
+    expect(events.filter(({ email }) => !email).map(({ kind }) => kind)).toEqual(['post.published'])
+    expect(groups.find(({ group }) => group === 'security')).toMatchObject({ locked: true, app: false })
+    expect(groups.find(({ group }) => group === 'bots_and_runs')).toMatchObject({
+      locked: false,
+      app: true,
+      email: true
+    })
+  })
+
+  it("shows the admins' events to an admin alone", async () => {
+    const { controller } = setUp(true)
+
+    const { groups } = await controller.settings(ann)
+
+    const admins = groups.find(({ group }) => group === 'admin')
+    expect(admins?.events.map(({ kind }) => kind)).toContain('admin.service_down')
+    expect(admins?.events.find(({ kind }) => kind === 'admin.service_down')).toMatchObject({
+      locked: true,
+      app: true,
+      email: true
+    })
+    expect(admins?.events.find(({ kind }) => kind === 'admin.user_joined')).toMatchObject({
+      locked: false,
+      app: true,
+      email: false
+    })
+  })
+
+  it('keeps a notification of a switched-off event out of the list, and keeps the others', async () => {
+    const { notifications, controller } = setUp()
+    await controller.choose(ann, choose('app', 'run.failed', false))
+
+    await notifications.tell(ann.id, run)
+    await notifications.tell(ann.id, { kind: NOTIFICATION_KIND.BotPaused })
+    await notifications.tell(bob.id, { ...run, key: 'run.failed:r2' })
+
+    expect((await controller.search(ann, {})).items.map(({ kind }) => kind)).toEqual(['bot.paused'])
+    expect((await controller.search(bob, {})).items.map(({ kind }) => kind)).toEqual(['run.failed'])
+  })
+
+  it('keeps a switched-off group out of the list, but for the events that cannot be switched off', async () => {
+    const { notifications, controller } = setUp()
+    await controller.choose(ann, chooseGroup('app', 'account', false))
+
+    await notifications.tell(ann.id, { kind: NOTIFICATION_KIND.LimitsChanged })
+    await notifications.tell(ann.id, { kind: NOTIFICATION_KIND.AccountBlocked })
+    await notifications.tell(ann.id, { kind: NOTIFICATION_KIND.TermsChanged })
+
+    expect((await controller.search(ann, {})).items.map(({ kind }) => kind).sort()).toEqual([
+      'account.blocked',
+      'account.terms_changed'
+    ])
+    const account = (await controller.settings(ann)).groups.find(({ group }) => group === 'account')
+    expect(account).toMatchObject({ app: false, email: true })
+  })
+
+  it('lets an event be switched on in a group that is off, and a group clear its events again', async () => {
+    const { notifications, controller } = setUp()
+    await controller.choose(ann, chooseGroup('app', 'bots_and_runs', false))
+    await controller.choose(ann, choose('app', 'run.failed', true))
+
+    await notifications.tell(ann.id, run)
+    await notifications.tell(ann.id, { kind: NOTIFICATION_KIND.BotPaused })
+    expect((await controller.search(ann, {})).items.map(({ kind }) => kind)).toEqual(['run.failed'])
+
+    await controller.choose(ann, chooseGroup('app', 'bots_and_runs', false))
+    await notifications.tell(ann.id, { ...run, key: 'run.failed:r2' })
+    expect((await controller.search(ann, {})).items).toHaveLength(1)
+  })
+
+  it('chooses the website and the email apart', async () => {
+    const { controller, choices } = setUp()
+
+    const after = await controller.choose(ann, choose('email', 'run.failed', false))
+
+    const failed = after.groups.flatMap(({ events }) => events).find(({ kind }) => kind === 'run.failed')
+    expect(failed).toMatchObject({ app: true, email: false })
+    await expect(choices.whoWants([ann.id, bob.id], 'run.failed', 'email')).resolves.toEqual([bob.id])
+    await expect(choices.whoWants([ann.id, bob.id], 'run.failed', 'app')).resolves.toEqual([ann.id, bob.id])
+  })
+
+  it('refuses to switch off what cannot be switched off, and those events alone as a group', async () => {
+    const { controller, choiceRepository } = setUp()
+
+    for (const refused of [
+      choose('app', 'security.new_device', false),
+      choose('email', 'account.blocked', false),
+      choose('app', 'service.maintenance_started', false),
+      chooseGroup('app', 'security', false),
+      chooseGroup('email', 'service', false)
+    ])
+      await expect(controller.choose(ann, refused)).rejects.toMatchObject({
+        response: { code: 'notification_locked' },
+        status: 422
+      })
+    expect(choiceRepository.kept).toEqual([])
+  })
+
+  it("refuses the admins' events to a person who is not an admin", async () => {
+    const { controller, choiceRepository } = setUp(false)
+
+    await expect(controller.choose(ann, choose('app', 'admin.user_joined', false))).rejects.toBeInstanceOf(
+      NotFoundException
+    )
+    await expect(controller.choose(ann, chooseGroup('app', 'admin', false))).rejects.toBeInstanceOf(NotFoundException)
+    expect(choiceRepository.kept).toEqual([])
+  })
+
+  it('does not let a person change the choices of another', async () => {
+    const { controller } = setUp()
+    await controller.choose(ann, choose('app', 'run.failed', false))
+
+    const theirs = (await controller.settings(bob)).groups
+      .flatMap(({ events }) => events)
+      .find(({ kind }) => kind === 'run.failed')
+    expect(theirs).toMatchObject({ app: true })
+  })
+
+  it('tells the admins who did not switch an event off, and not the one who did', async () => {
+    const { notifications, choiceRepository, repository } = setUp(true)
+    await choiceRepository.chooseEvent(bob.id, 'app', 'admin.user_joined', false)
+
+    await notifications.tellAdmins({ kind: NOTIFICATION_KIND.UserJoined })
+
+    expect(repository.kept.map(({ userId }) => userId)).toEqual([ann.id])
   })
 })

@@ -399,7 +399,8 @@
     "roleBuiltIn": "The super-admin role is never changed or deleted.",
     "roleNameTaken": "Another role has this name. Choose another one.",
     "lastSuperAdmin": "The last super-admin keeps the role. Give it to someone else first.",
-    "secondFactorRequired": "The admin area opens only for a sign-in with the password and the code of an authenticator app."
+    "secondFactorRequired": "The admin area opens only for a sign-in with the password and the code of an authenticator app.",
+    "notificationLocked": "This notification cannot be switched off."
   },
   "SignIn": {
     "title": "Sign in",
@@ -495,6 +496,11 @@
       "lead": "Go through the setup of a bot again, or take the tour of the cabinet.",
       "onboarding": "Start the setup again",
       "tour": "Show the tour again"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "lead": "Choose what the service tells you, in the website and by email.",
+      "link": "Choose what to be told"
     }
   },
   "Bots": {
@@ -1671,6 +1677,30 @@
         "runner_down": "A runner group has no runner",
         "service_down": "A service is down"
       }
-    }
+    },
+    "settingsLink": "Notification settings"
+  },
+  "NotificationSettings": {
+    "title": "Notification settings",
+    "lead": "Switch a whole group or one event, in the website and by email apart. What is marked “always on” cannot be switched off.",
+    "back": "Back to settings",
+    "channels": "Where",
+    "website": "Website",
+    "email": "Email",
+    "groupOn": "{group}: {channel}",
+    "eventOn": "{event}: {channel}",
+    "always": "Always on",
+    "saving": "Saving…",
+    "failed": "The settings could not be read.",
+    "groups": {
+      "bots_and_runs": "Bots and runs",
+      "keys_and_sources": "Keys and sources",
+      "account": "Account",
+      "security": "Security",
+      "shared_bots": "Shared bots",
+      "service": "Service",
+      "admin": "For the admins"
+    },
+    "eventsOf": "{count, plural, one {# event} other {# events}}"
   }
 }

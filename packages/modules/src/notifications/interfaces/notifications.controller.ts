@@ -1,23 +1,43 @@
-import { Body, Controller, HttpCode, Inject, NotFoundException, Param, Post, UseGuards } from '@nestjs/common'
 import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Inject,
+  NotFoundException,
+  Param,
+  Post,
+  Put,
+  UnprocessableEntityException,
+  UseGuards
+} from '@nestjs/common'
+import {
+  API_ERROR_CODE,
+  type ChooseNotification,
+  chooseNotificationSchema,
   type NotificationList,
   type NotificationSearch,
   notificationSearchSchema,
+  type NotificationSettings,
   type NotificationsRead
 } from '@quaerentor/contracts'
 import { z } from 'zod'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { CHOICE_REFUSAL, NOTIFICATION_CHOICES, type NotificationChoices } from '../application/notification-choices.js'
 import { notificationAnswerOf } from '../application/notification-answer.js'
 import { NOTIFICATIONS, type Notifications } from '../application/notifications.js'
 
 const idSchema = z.uuid()
 
-/** The signed-in user's notifications (the routes `searchNotifications` and the two that mark read). */
+/** The signed-in user's notifications (the routes `searchNotifications` and the two that mark read) and what they chose to be told. */
 @Controller('notifications')
 @UseGuards(SignedIn)
 export class NotificationsController {
-  constructor(@Inject(NOTIFICATIONS) private readonly notifications: Notifications) {}
+  constructor(
+    @Inject(NOTIFICATIONS) private readonly notifications: Notifications,
+    @Inject(NOTIFICATION_CHOICES) private readonly choices: NotificationChoices
+  ) {}
 
   @Post('search')
   @HttpCode(200)
@@ -48,5 +68,25 @@ export class NotificationsController {
       if (unread === null) throw new NotFoundException('No such notification')
       return { unread }
     })
+  }
+
+  @Get('settings')
+  settings(@CurrentUser() user: User): Answer<NotificationSettings> {
+    return this.choices.settingsOf(user.id)
+  }
+
+  @Put('settings')
+  async choose(
+    @CurrentUser() user: User,
+    @Body(new ZodValidationPipe(chooseNotificationSchema)) choice: ChooseNotification
+  ): Promise<NotificationSettings> {
+    const refused = await this.choices.choose(user.id, choice)
+    if (refused === CHOICE_REFUSAL.NotYours) throw new NotFoundException('No such notification')
+    if (refused === CHOICE_REFUSAL.Locked)
+      throw new UnprocessableEntityException({
+        code: API_ERROR_CODE.NotificationLocked,
+        message: 'This notification cannot be switched off'
+      })
+    return this.choices.settingsOf(user.id)
   }
 }
