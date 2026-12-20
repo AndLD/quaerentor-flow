@@ -94,7 +94,8 @@ describe("the alarm chat's two values (I-102)", () => {
   for (const [missing, values] of [
     ['both', {}],
     ['the chat', { ALARM_TELEGRAM_TOKEN: chat.ALARM_TELEGRAM_TOKEN }],
-    ['the token', { ALARM_TELEGRAM_CHAT: chat.ALARM_TELEGRAM_CHAT }]
+    ['the token', { ALARM_TELEGRAM_CHAT: chat.ALARM_TELEGRAM_CHAT }],
+    ['a chat of spaces alone', { ...chat, ALARM_TELEGRAM_CHAT: ' \n' }]
   ]) {
     it(`still deploys without ${missing}, and says that the alarms are off`, () => {
       const { log } = written({ ...full, ...values })
@@ -103,6 +104,16 @@ describe("the alarm chat's two values (I-102)", () => {
       assert.doesNotMatch(log, /alarm-token|-100500/)
     })
   }
+
+  it('leaves out the spaces and the line end that a pasted secret may carry', () => {
+    const { text } = written({
+      ...full,
+      ALARM_TELEGRAM_TOKEN: ` ${chat.ALARM_TELEGRAM_TOKEN}\n`,
+      ALARM_TELEGRAM_CHAT: '-100500\r\n'
+    })
+
+    assert.match(text, /^ALARM_TELEGRAM_TOKEN=123456:alarm-token\nALARM_TELEGRAM_CHAT=-100500$/m)
+  })
 
   it("are names of the API's environment file alone", () => {
     for (const [service, listed] of [

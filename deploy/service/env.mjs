@@ -27,6 +27,11 @@ export const OPTIONAL = Object.freeze([
 // A name the site is reached by: no scheme, path or port, which the Caddyfile and the guides add themselves
 const HOST_NAME = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/
 
+/** The alarm chat's values, pasted by hand into the repository's secrets: the spaces and the line's end around one are not part of it. */
+const ALARM = Object.freeze(['ALARM_TELEGRAM_TOKEN', 'ALARM_TELEGRAM_CHAT'])
+
+const tidied = (env) => ({ ...env, ...Object.fromEntries(ALARM.map((name) => [name, env[name]?.trim()])) })
+
 /** The `KEY=value` lines, in the order of the example file; throws an Error that names (without values) what is missing or cannot be sent. */
 export function serviceValues(exampleText, env) {
   const names = [...parseEnvFile(exampleText).keys()]
@@ -53,11 +58,12 @@ function main() {
     return
   }
   try {
-    const text = serviceValues(readFileSync(EXAMPLE, 'utf8'), process.env)
+    const env = tidied(process.env)
+    const text = serviceValues(readFileSync(EXAMPLE, 'utf8'), env)
     writeFileSync(output, text, { mode: 0o600 })
     process.stdout.write(`env: wrote ${text.split('\n').length - 1} values\n`)
     // The service runs without the chat's two values, and says nothing to anyone: the run says so
-    if (!process.env.ALARM_TELEGRAM_TOKEN || !process.env.ALARM_TELEGRAM_CHAT)
+    if (ALARM.some((name) => !env[name]))
       process.stdout.write(
         '::warning::env: the alarms of the service are off: ALARM_TELEGRAM_TOKEN or ALARM_TELEGRAM_CHAT is not set\n'
       )
