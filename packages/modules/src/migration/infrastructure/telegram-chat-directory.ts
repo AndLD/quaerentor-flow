@@ -5,7 +5,13 @@ const TIMEOUT_MS = 30_000
 
 const answerSchema = z.object({ ok: z.boolean(), result: z.unknown().optional(), description: z.string().optional() })
 const botSchema = z.object({ id: z.number(), username: z.string().optional() })
-const chatSchema = z.object({ id: z.number(), title: z.string().optional(), username: z.string().optional() })
+const chatSchema = z.object({
+  id: z.number(),
+  title: z.string().optional(),
+  username: z.string().optional(),
+  is_forum: z.boolean().optional(),
+  type: z.string().optional()
+})
 const memberSchema = z.object({
   status: z.string(),
   can_post_messages: z.boolean().optional(),
@@ -31,8 +37,14 @@ export class TelegramChatDirectory implements ChatDirectory {
 
   async chat(token: string, chat: string): Promise<TelegramChat> {
     const question = 'about a channel (is its bot an admin of it?)'
-    const { id, title, username } = await this.ask(token, 'getChat', { chat_id: chat }, chatSchema, question)
-    return { id, title: title ?? null, username: username ?? null }
+    const found = await this.ask(token, 'getChat', { chat_id: chat }, chatSchema, question)
+    return {
+      id: found.id,
+      title: found.title ?? null,
+      username: found.username ?? null,
+      group: found.type === 'group' || found.type === 'supergroup',
+      forum: found.is_forum === true
+    }
   }
 
   async rights(token: string, chatId: number, botId: number): Promise<ChatRights> {

@@ -65,7 +65,7 @@ describe("a bot's channels", () => {
     press('Check and add')
 
     expect(screen.getByLabelText('Channel address')).toHaveAccessibleDescription(
-      'Write a @name or an id that starts with -100.'
+      'Write a @name or an id that starts with -100; a topic of a group after a slash.'
     )
     expect(screen.getByLabelText('Bot token')).toHaveAccessibleDescription(
       'This is not a Telegram bot token. Copy it whole from @BotFather.'
@@ -78,7 +78,9 @@ describe("a bot's channels", () => {
 
   it.each([
     ['en', 'channel_no_delete_right', 'Channel address', 'Bot token', 'Check and add', /may not delete messages/],
-    ['uk', 'channel_not_admin', 'Адреса каналу', 'Токен бота', 'Перевірити й додати', /не адміністратор/]
+    ['uk', 'channel_not_admin', 'Адреса каналу', 'Токен бота', 'Перевірити й додати', /не адміністратор/],
+    ['en', 'channel_not_forum', 'Channel address', 'Bot token', 'Check and add', /not a group with topics/],
+    ['uk', 'channel_topic_unavailable', 'Адреса каналу', 'Токен бота', 'Перевірити й додати', /закрито чи видалено/]
   ] as const)('tell in %s what Telegram refuses (%s)', async (locale, code, channel, token, submit, text) => {
     stubApi({ [ADD]: () => refusal(code) })
     renderIn(locale, channels())

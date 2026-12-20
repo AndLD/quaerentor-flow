@@ -10,6 +10,10 @@ export interface TelegramChat {
   readonly title: string | null
   /** The public name; none for a private chat. */
   readonly username: string | null
+  /** A group, where an administrator has no separate right to post; a channel otherwise. */
+  readonly group: boolean
+  /** Whether the chat is a group with topics. */
+  readonly forum: boolean
 }
 
 /** What a bot may do in a chat. */

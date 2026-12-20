@@ -1,4 +1,4 @@
-import { destinationSchema, SOURCE_KIND } from '@quaerentor/contracts'
+import { destinationSchema, SOURCE_KIND, telegramTargetOf } from '@quaerentor/contracts'
 import type { LegacyData } from '../domain/legacy-data.js'
 import { channelsOf } from './legacy-configuration.js'
 
@@ -38,7 +38,9 @@ export function copyValuesOf(values: Readonly<Record<string, string>>): CopyValu
   }
   if (!destinationSchema.shape.channel.safeParse(of('channel')).success) {
     // The value is not repeated: what stands here by mistake may be a secret
-    throw new CopyRefused([`${COPY_NAMES.channel} must be a channel's id, such as -1001234567890, or its @username`])
+    throw new CopyRefused([
+      `${COPY_NAMES.channel} must be a channel's id, such as -1001234567890, or its @username; a topic of a group after a slash`
+    ])
   }
   return { channel: of('channel'), botToken: of('botToken'), geminiKey: of('geminiKey'), tavilyKey: of('tavilyKey') }
 }
@@ -46,7 +48,15 @@ export function copyValuesOf(values: Readonly<Record<string, string>>): CopyValu
 /** A bot's own id, the part of its token before the colon: a new token of the same bot keeps it. */
 const botIdOf = (token: string): string => token.split(':')[0] ?? ''
 
-const nameOfChat = (chat: string): string => chat.trim().toLowerCase()
+/** The topic of a place in a chat; the General topic (1), which 0.1.0's form of an address took, is the chat itself. */
+export const topicOf = (address: string): number | undefined => {
+  const { topic } = telegramTargetOf(address.trim())
+  return topic === 1 ? undefined : topic
+}
+
+/** A place as the environments write it: the chat and its topic, so that another topic of the same group is another channel. */
+const nameOfChat = (address: string): string =>
+  `${telegramTargetOf(address.trim()).chat.toLowerCase()}/${String(topicOf(address) ?? '')}`
 
 /** What the text of the two environments alone shows to be 0.1.0's; Telegram is asked after, as one chat has two names. */
 export function sharedWith(data: LegacyData, copy: CopyValues): string[] {

@@ -65,8 +65,8 @@ describe('the report of the copy', () => {
       notes: []
     },
     bot: { id: 5, username: 'copy_bot' },
-    channel: { id: -1002, title: 'Test', username: null },
-    kept: [{ id: -1003, title: 'Real', username: 'owner_channel' }],
+    channel: { id: -1002, title: 'Test', username: null, group: false, forum: false },
+    kept: [{ id: -1003, title: 'Real', username: 'owner_channel', group: false, forum: false }],
     tavily: true,
     present: false,
     warnings: []
@@ -87,7 +87,7 @@ describe('the report of the copy', () => {
       ...report,
       migration: { ...report.migration, applied: true },
       bot: { id: 5, username: null },
-      channel: { id: -1002, title: null, username: null },
+      channel: { id: -1002, title: null, username: null, group: false, forum: false },
       tavily: false,
       present: true,
       warnings: ['a warning']

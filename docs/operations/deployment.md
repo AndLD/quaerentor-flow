@@ -393,6 +393,8 @@ rm -rf ~/quaerentor-copy
 **It refuses, and writes nothing,** when the test channel is a chat of `0.1.1` (under its `@name` or its id), when the test bot is its publisher or admin bot, when the key of Gemini is its
 key, when the test bot may not post and delete in the test channel, or when your account holds another key of Gemini already (delete it on the settings page: the copy would use that one).
 
+**A topic of a forum group** can stand for the test channel, written `-100<group id>/<topic id>` (the two numbers of the link of a message in the topic, `t.me/c/<group>/<topic>/<message>`, the group's with `-100` before it). The test bot is then an admin of the group who may delete messages: a group has no right to post of its own. Another topic of a group that `0.1.1` posts into counts as another channel; the same topic, or the group written without a topic where `0.1.1` posts to the group, is refused.
+
 **Running the copy.** A paused bot refuses **Run now**, so on the website open the bot `News digest (copy)`, press **Resume**, then **Run now**, then **Pause** at once; the run goes on to the end.
 While it is resumed it has `0.1.1`'s times of day, so do not leave it resumed. **Keep it to about 15 runs a month** (12 searches a run, 180 credits): the key of Tavily is `0.1.1`'s account,
 whose 1,000 free credits a month `0.1.1` takes up to 744 of. The credits left are on the overview page of [Tavily](https://app.tavily.com). With `COPY_TAVILY_API_KEY` empty the copy has no
