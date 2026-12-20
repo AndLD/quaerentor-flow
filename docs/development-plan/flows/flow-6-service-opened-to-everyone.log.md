@@ -262,3 +262,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-20 02:00 — decision D2: "Run now" works on a paused bot (I-101), in `0.2.2`, step 3b
 - **Why:** the owner's question. It replaces the decision of 2026-12-19 on resume, run and pause: the orchestrator took it without the specification, which allows a run by hand of a paused bot ([search](../../product/search.md)); the service breaks it, and the meaning of "paused" does not change
 - **Choice:** after I-100 in step 3b, which has 11 SP; the owner's part of the copy becomes one press of "Run now" · **Decided by:** owner
+
+### 2026-12-20 02:06 — decision D3: the service is compared with `0.1.1` (16.11) in `0.2.2`, first in step 3b
+- **Why:** the owner's word, after I-100 and I-101 were found by chance
+- **Choice:** 2 SP, before the other tasks of step 3b, which has 13 SP, so that a gap that loses a post, stops a run or holds up the copy still comes into `0.2.2`; the orchestrator places each gap when the list is there · **Decided by:** owner (the task and the release), orchestrator (the place in the step)
