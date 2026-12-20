@@ -14,7 +14,7 @@ export class PublishingStageConsumer implements OnApplicationBootstrap {
     @Inject(PUBLISHING_STAGE) private readonly stage: PublishingStage,
     @Inject(RUNNER_GROUP) private readonly group: string,
     @Inject(STAGE_CONCURRENCY) private readonly concurrency: StageConcurrency,
-    @Inject(NOTIFICATIONS) private readonly notifications: Pick<Notifications, 'deleteOld'>
+    @Inject(NOTIFICATIONS) private readonly notifications: Notifications
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {

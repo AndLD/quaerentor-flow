@@ -1,3 +1,4 @@
+import type { Notifications } from '../../../src/notifications/index.js'
 import { jest } from '@jest/globals'
 import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
 import { maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@quaerentor/contracts'
@@ -247,6 +248,8 @@ const MINUTE = 60_000
 /** The jobs that send the rest of a post later. */
 const restsOf = (queue: RecordingQueue): RecordingQueue['sent'] =>
   queue.sent.filter(({ id }) => id.includes(PUBLISHING_ACTION.SendRest))
+
+const noOldNotifications = { deleteOld: () => Promise.resolve(0) } as unknown as Notifications
 
 describe('the publishing stage', () => {
   it("publishes the media, then the text, to the destination's channel with the bot's own token, and posts once for a job delivered twice", async () => {
@@ -501,9 +504,13 @@ describe('the publishing stage', () => {
   it('takes its jobs and the pass of the retention from the queues', async () => {
     const { stage, memory, runId, queue, network } = await setUp()
     network.failures.push(null, SEND_FAILURE.Lasting)
-    await new PublishingStageConsumer(queue, stage, 'default', ONE_JOB_A_STAGE, {
-      deleteOld: () => Promise.resolve(0)
-    }).onApplicationBootstrap()
+    await new PublishingStageConsumer(
+      queue,
+      stage,
+      'default',
+      ONE_JOB_A_STAGE,
+      noOldNotifications
+    ).onApplicationBootstrap()
     await queue.send(maintenanceQueue, { task: 'retention' }, { id: 'retention-1' })
 
     await queue.runPending()
@@ -517,9 +524,13 @@ describe("the runner's consumer of a clearing", () => {
   it('hands a job that names the admin to the stage, which clears the run', async () => {
     const { stage, runId, queue, eraser } = await setUp()
     await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
-    await new PublishingStageConsumer(queue, stage, 'default', ONE_JOB_A_STAGE, {
-      deleteOld: () => Promise.resolve(0)
-    }).onApplicationBootstrap()
+    await new PublishingStageConsumer(
+      queue,
+      stage,
+      'default',
+      ONE_JOB_A_STAGE,
+      noOldNotifications
+    ).onApplicationBootstrap()
     await queue.send(
       stageQueue(STAGE.Publishing),
       { runId, action: PUBLISHING_ACTION.Clear, clearedBy: ANN.id },
