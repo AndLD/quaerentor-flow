@@ -35,6 +35,21 @@ describe('the devices a user signs in on', () => {
     expect(notifier.told.map(({ userId }) => userId)).toEqual([ann.id, bob.id, ann.id])
   })
 
+  it('let an error that is not of the mark itself through', async () => {
+    const broken = new SignInDevices(
+      {
+        encrypt: () => 'mark',
+        decrypt: () => {
+          throw new Error('no key')
+        }
+      },
+      new RecordingNotifier(),
+      { now: () => later }
+    )
+
+    await expect(broken.seen(ann, 'mark')).rejects.toThrow('no key')
+  })
+
   it('tell nothing of the device that has just made the account', async () => {
     const { devices, notifier } = devicesAt(new Date(made.getTime() + NEW_ACCOUNT_MS))
 

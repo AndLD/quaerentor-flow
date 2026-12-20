@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals'
 import { keysAre } from '../../support/key-check.js'
 import { FEED_STATE, type Logger } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
@@ -129,34 +130,42 @@ describe("the runner's work for the library", () => {
     expect(warnings).toHaveLength(1)
     // The reader of the feed is told that the source stopped, once, and the admins that a source is failing
     expect(notifier.told).toEqual([
-      { userId: 'u1', kind: 'source.stopped', params: { botId: 'b1', source: store.entries.get('e1')?.name } }
+      {
+        userId: 'u1',
+        kind: 'source.stopped',
+        params: { botId: 'b1', source: store.entries.get('e1')?.name },
+        key: expect.stringMatching(/^source\.stopped:b1:e1:\d{4}-\d\d-\d\d$/) as string
+      }
     ])
     expect(notifier.raised.get('source-failing:e1')).toMatchObject({ kind: 'admin.source_failing' })
   })
 
-  it('ends what it told of a feed once it answers again, and tells the admins nothing of a private one', async () => {
-    const store = new MemoryLibrary(entry({ visibility: 'private', feedState: 'dead', failedChecks: 3 }))
+  it('ends the admins’ alarm once a feed answers again, and tells them nothing of a private one', async () => {
+    const store = new MemoryLibrary(entry({ feedState: 'dead', failedChecks: 3 }))
     const notifier = new RecordingNotifier()
+    const answering = { answers: () => Promise.resolve(true) }
 
-    await new CheckFeeds(
-      store as unknown as LibraryRepository,
-      { answers: () => Promise.resolve(true) },
-      clock,
-      log,
-      notifier
-    ).check()
-    expect(notifier.settled).toEqual(['u1 source:b1:feed:e1'])
+    await new CheckFeeds(store as unknown as LibraryRepository, answering, clock, log, notifier).check()
+    expect(notifier.ended).toEqual(['source-failing:e1'])
 
     const dying = new MemoryLibrary(entry({ visibility: 'private', failedChecks: 2 }))
-    await new CheckFeeds(
-      dying as unknown as LibraryRepository,
-      { answers: () => Promise.resolve(false) },
-      clock,
-      log,
-      notifier
-    ).check()
+    const silent = { answers: () => Promise.resolve(false) }
+    await new CheckFeeds(dying as unknown as LibraryRepository, silent, clock, log, notifier).check()
     expect(notifier.told).toHaveLength(1)
     expect(notifier.raised.size).toBe(0)
+  })
+
+  it('leaves the change of a feed to the next check when its readers cannot be read', async () => {
+    const store = new MemoryLibrary(entry({ failedChecks: 2 }))
+    jest.spyOn(store, 'readersOf').mockRejectedValueOnce(new Error('the store is down'))
+    const notifier = new RecordingNotifier()
+    const silent = { answers: () => Promise.resolve(false) }
+    const checks = new CheckFeeds(store as unknown as LibraryRepository, silent, clock, log, notifier)
+
+    await expect(checks.check()).rejects.toThrow('the store is down')
+    await checks.check()
+
+    expect(notifier.told).toHaveLength(1)
   })
 
   it('reads a feed through the guarded requests, and takes only an answer that is a feed', async () => {

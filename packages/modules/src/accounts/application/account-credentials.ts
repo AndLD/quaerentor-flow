@@ -49,9 +49,11 @@ export class AccountCredentials {
    * account is told.
    */
   async resetPassword(email: string, code: string, password: string): Promise<EndedSessions> {
+    // Read before the reset: a store that fails then leaves the code unused, and the person tries again
+    const accounts = await this.users.findByEmail(email)
     await this.identities.resetPassword(email, code, password)
     const ended = await this.sessions.endOfEmail(email)
-    for (const { id } of await this.users.findByEmail(email)) {
+    for (const { id } of accounts) {
       await this.notifier.tell(id, { kind: NOTIFICATION_KIND.PasswordChanged })
     }
     return ended

@@ -159,3 +159,50 @@ describe('the notifications', () => {
     expect(logged).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('what goes on for a user', () => {
+  const lost = { kind: NOTIFICATION_KIND.BotTokenLost, params: { botName: 'News' } }
+
+  it('is told once until it is settled, each user apart', async () => {
+    const { notifications, repository } = setUp()
+
+    await notifications.tellOngoing(ann.id, 'bot-token:b:d', lost)
+    await notifications.tellOngoing(ann.id, 'bot-token:b:d', lost)
+    await notifications.tellOngoing(bob.id, 'bot-token:b:d', lost)
+    expect(repository.kept.map(({ userId }) => userId)).toEqual([ann.id, bob.id])
+
+    await notifications.settle(ann.id, 'bot-token:b:d')
+    await notifications.tellOngoing(ann.id, 'bot-token:b:d', lost)
+    expect(repository.kept).toHaveLength(3)
+    expect([...repository.ongoing].sort()).toEqual([`user:${ann.id}:bot-token:b:d`, `user:${bob.id}:bot-token:b:d`])
+  })
+
+  it('is told the next time when it could not be kept, and a settling that fails breaks nothing', async () => {
+    const { notifications, repository, logged } = setUp()
+    jest.spyOn(repository, 'add').mockRejectedValueOnce(new Error('the store is down'))
+
+    await notifications.tellOngoing(ann.id, 'runs-used-up', lost)
+    expect(repository.ongoing.size).toBe(0)
+    await notifications.tellOngoing(ann.id, 'runs-used-up', lost)
+    expect(repository.kept).toHaveLength(1)
+
+    jest.spyOn(repository, 'endAlarm').mockRejectedValueOnce(new Error('the store is down'))
+    await expect(notifications.settle(ann.id, 'runs-used-up')).resolves.toBeUndefined()
+    expect(logged).toHaveBeenCalledTimes(2)
+  })
+
+  it('leaves the list after 90 days, read or not', async () => {
+    const { notifications, repository } = setUp()
+    const at = (day: number): Date => new Date(Date.UTC(2026, 11, 19, 10) - day * 86_400_000)
+    const kept = { userId: ann.id, kind: NOTIFICATION_KIND.RunFailed, params: {}, readAt: null }
+    await repository.add([
+      { ...kept, id: 'old', key: 'old', at: at(91) },
+      { ...kept, id: 'read', key: 'read', at: at(91), readAt: at(90) },
+      { ...kept, id: 'new', key: 'new', at: at(89) }
+    ])
+
+    await expect(notifications.deleteOld()).resolves.toBe(2)
+
+    expect(repository.kept.map(({ id }) => id)).toEqual(['new'])
+  })
+})

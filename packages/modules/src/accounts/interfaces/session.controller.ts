@@ -36,7 +36,7 @@ export class SessionController {
 
   constructor(
     @Inject(SESSIONS) private readonly sessions: Sessions,
-    @Inject(SIGN_IN_DEVICES) private readonly devices: Pick<SignInDevices, 'seen'>
+    @Inject(SIGN_IN_DEVICES) private readonly devices: SignInDevices
   ) {}
 
   @Post()

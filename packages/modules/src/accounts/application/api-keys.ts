@@ -76,7 +76,8 @@ export class ApiKeys {
       state: status.state,
       at: status.updatedAt
     })
-    if (verdict === API_KEY_VERDICT.Valid) await this.notifier.settle(userId, failingKey(provider))
+    // The old key's failing ends with it; what a run finds of this one is told anew
+    await this.notifier.settle(userId, failingKey(provider))
     return succeeded(status)
   }
 

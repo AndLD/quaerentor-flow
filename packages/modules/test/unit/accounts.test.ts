@@ -1,3 +1,4 @@
+import type { SignInDevices } from '../../src/accounts/application/sign-in-devices.js'
 import { Reflector } from '@nestjs/core'
 import 'reflect-metadata'
 import type { ExecutionContext } from '@nestjs/common'
@@ -508,11 +509,13 @@ describe('the guard of the signed-in routes', () => {
 })
 
 describe('the session of the browser', () => {
+  const devices = { seen: () => Promise.resolve('mark') } as unknown as SignInDevices
+
   it('is opened with a cookie that only the server reads, and answers the user', async () => {
     const { sessions, provider } = signInOf()
     const cookies: string[] = []
     const setHeader = (_name: string, value: string | string[]): void => void cookies.push(...[value].flat())
-    const controller = new SessionController(sessions, { seen: () => Promise.resolve('mark') })
+    const controller = new SessionController(sessions, devices)
     const body = { email: person.email, password: 'password' }
 
     const answer = await controller.signIn(body, { headers: { 'user-agent': 'Firefox' } }, { setHeader })
@@ -542,7 +545,7 @@ describe('the session of the browser', () => {
 
   it('goes on with the code of an authenticator app, by a cookie of its own that ends with the wait', async () => {
     const { sessions, provider } = signInOf()
-    const controller = new SessionController(sessions, { seen: () => Promise.resolve('mark') })
+    const controller = new SessionController(sessions, devices)
     const cookies: string[][] = []
     const response = { setHeader: (_name: 'set-cookie', value: string | string[]) => void cookies.push([value].flat()) }
     provider.failure = new SecondFactorNeeded({ username: 'u', session: 's' })
@@ -580,7 +583,7 @@ describe('the session of the browser', () => {
     const cookies: string[] = []
     const setHeader = (_name: string, value: string): void => void cookies.push(value)
 
-    const answer = await new SessionController(sessions, { seen: () => Promise.resolve('mark') }).signOut(
+    const answer = await new SessionController(sessions, devices).signOut(
       { headers: { cookie: `session=${secret}` } },
       { setHeader }
     )
