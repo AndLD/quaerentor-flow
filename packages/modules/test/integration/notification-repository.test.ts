@@ -66,6 +66,18 @@ describe('the notifications in the store', () => {
     await expect(notifications.beginAlarm('runner-down:web', at(3))).resolves.toBe(true)
   })
 
+  it('deletes the notifications older than an age, read or not', async () => {
+    const [old, read, kept] = [of(ann, 1, 'old'), of(ann, 2, 'old-read'), of(ann, 4, 'kept')]
+    await database.notification.deleteMany()
+    await notifications.add([old, read, kept])
+    await notifications.markRead(ann, read.id, at(5))
+
+    await expect(notifications.deleteBefore(kept.at)).resolves.toBe(2)
+
+    await expect(notifications.page(ann, 5)).resolves.toEqual([kept])
+    await notifications.add([of(bob, 6, 'bobs')])
+  })
+
   it('forgets a user’s notifications with the user', async () => {
     await database.user.delete({ where: { id: bob } })
 

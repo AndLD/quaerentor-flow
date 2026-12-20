@@ -75,7 +75,14 @@ const newId = (): string => `00000000-0000-4000-8000-${String(++ids).padStart(12
 async function setUp(
   answer: (settings: SourceSettings, query: string) => Promise<FoundItems[]>,
   withKey = true
-): Promise<{ stage: SearchStage; runs: MemoryRuns; runId: string; queue: RecordingQueue; searchers: FakeSearchers }> {
+): Promise<{
+  stage: SearchStage
+  runs: MemoryRuns
+  runId: string
+  queue: RecordingQueue
+  searchers: FakeSearchers
+  notifier: RecordingNotifier
+}> {
   const queue = new RecordingQueue()
   const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
   await bots.create(ANN, { name: 'News', configuration: everySource })

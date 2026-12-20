@@ -3,6 +3,7 @@ import {
   accountSchema,
   DATA_EXPORT_FORMAT,
   dataExportSchema,
+  readableDataExportSchema,
   ERASURE_DELAY_DAYS,
   erasureQueue,
   requestDeletionSchema
@@ -72,7 +73,8 @@ describe('the file of the export', () => {
     },
     apiKeys: [],
     bots: [],
-    library: []
+    library: [],
+    notifications: []
   }
 
   it('is of one format, and keeps only the fields it names', () => {
@@ -84,5 +86,32 @@ describe('the file of the export', () => {
       }).apiKeys
     ).toEqual([{ provider: 'tavily', hint: '…1234', createdAt: at, updatedAt: at }])
     expect(dataExportSchema.safeParse({ ...file, format: DATA_EXPORT_FORMAT - 1 }).success).toBe(false)
+  })
+})
+
+describe('a file of an export', () => {
+  const profile = {
+    id: '00000000-0000-4000-8000-0000000000a1',
+    email: null,
+    name: null,
+    hasAvatar: false,
+    language: 'en',
+    timeZone: 'Europe/Kyiv',
+    onboardingDone: false,
+    tourDone: false,
+    plan: 'free',
+    access: 'active',
+    createdAt: '2026-12-01T10:00:00.000Z',
+    limitOverrides: null
+  }
+  const file = { exportedAt: '2026-12-20T10:00:00.000Z', profile, apiKeys: [], bots: [], library: [] }
+
+  it('of the earlier version is still read, without notifications', () => {
+    expect(readableDataExportSchema.parse({ ...file, format: 2 })).toMatchObject({ format: 2 })
+  })
+
+  it('of this version holds the notifications, and is refused without them', () => {
+    expect(readableDataExportSchema.parse({ ...file, format: 3, notifications: [] })).toMatchObject({ format: 3 })
+    expect(readableDataExportSchema.safeParse({ ...file, format: 3 }).success).toBe(false)
   })
 })

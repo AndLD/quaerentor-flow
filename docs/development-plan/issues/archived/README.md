@@ -88,4 +88,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-98](./I-98.md) | `npm audit` reports a high advisory under Prisma: a slow pattern in `effect`, which its command line uses | Unclassified | 1 | — |
 | [I-99](./I-99.md) | The dashboard shows the server's memory as nearly full when it is not, and leaves out two queues that hold failed jobs | Unclassified | 1 | — |
 | [I-102](./I-102.md) | The service's own alarms never reach the alarm chat in production, because a deployment does not give the API the chat's two values | Unclassified | 1 | — |
+| [I-103](./I-103.md) | Some notifications that the specification promises are never sent, old ones are never deleted, and a user's export leaves them out | Unclassified | 3 | — |
 <!-- issue-queue:end -->
