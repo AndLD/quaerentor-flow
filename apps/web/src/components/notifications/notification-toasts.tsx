@@ -5,6 +5,7 @@ import { XIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type JSX, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
+import { Link } from '@/i18n/navigation'
 import { useNotificationWords } from '@/lib/notifications/use-words'
 
 /** How long a toast stays. */
@@ -18,7 +19,7 @@ function Toast({
   onDismiss: (id: string) => void
 }): JSX.Element {
   const t = useTranslations('Notifications')
-  const { title, detail } = useNotificationWords()(notification)
+  const { title, detail, link } = useNotificationWords()(notification)
   const { id } = notification
 
   useEffect(() => {
@@ -35,6 +36,11 @@ function Toast({
       <div className="min-w-0 flex-1 break-words">
         <p className="text-sm font-medium">{title}</p>
         {detail !== '' && <p className="text-sm text-muted-foreground">{detail}</p>}
+        {link !== undefined && (
+          <Link href={link.href} className="block text-sm underline underline-offset-4">
+            {link.label}
+          </Link>
+        )}
       </div>
       <Button
         variant="ghost"

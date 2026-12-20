@@ -64,6 +64,7 @@ async function setUp(publishing: Partial<BrokenPublishing> = {}): Promise<SetUp>
   )
   const broken = new BrokenRuns(runs, queue, clock, createLogger({ service: 'runner', level: 'silent' }), {
     posted: () => Promise.resolve(false),
+    tellPartly: () => Promise.resolve(),
     laterJobsOf: () => [],
     ...publishing
   })

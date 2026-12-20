@@ -42,6 +42,9 @@ const RUNS_USED_UP = 'runs-used-up'
 /** A run's id: anything else names no run, and the store is not asked. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
+/** The most characters of a failure's reason that a notification carries; the run's page shows it whole. */
+const REASON_SHOWN = 300
+
 /** The newest runs a bot's list shows. */
 const LISTED_RUNS = 50
 
@@ -152,7 +155,7 @@ export class Runs {
   async fail(runId: string, stage: RunStage, error: string, attempts?: number): Promise<void> {
     const run = await this.finishStage(runId, stage, RUN_STATE.Failed, STAGE_STATE.Failed, error, attempts)
     if (run === null || run.trigger === RUN_TRIGGER.Preview) return
-    await this.tellOf(run, NOTIFICATION_KIND.RunFailed)
+    await this.tellOf(run, NOTIFICATION_KIND.RunFailed, undefined, { reason: error.slice(0, REASON_SHOWN) })
     if (run.trigger !== RUN_TRIGGER.Scheduled) return
     const newest = await this.repository.newestScheduledStates(run.botId, this.settings.pauseAfterFailures)
     if (!failedInARow(newest, this.settings.pauseAfterFailures)) return
@@ -256,12 +259,17 @@ export class Runs {
   }
 
   /** Tells the run's user of what became of it, once for each kind and `part` of a run. */
-  private async tellOf(run: StoredRun, kind: NotificationKind, part?: string): Promise<void> {
+  private async tellOf(
+    run: StoredRun,
+    kind: NotificationKind,
+    part?: string,
+    more: Readonly<Record<string, string>> = {}
+  ): Promise<void> {
     // A name that cannot be read leaves the notification without it: the run's end is recorded and must stand
     const botName = await this.bots.nameOf(run.userId, run.botId).catch(() => undefined)
     await this.notifier.tell(run.userId, {
       kind,
-      params: { botId: run.botId, runId: run.id, ...(botName !== undefined && { botName }) },
+      params: { botId: run.botId, runId: run.id, ...(botName !== undefined && { botName }), ...more },
       key: [kind, run.id, part].filter(Boolean).join(':')
     })
   }

@@ -81,6 +81,37 @@ describe('the bell', () => {
     }
   )
 
+  it.each([
+    ['en', 'A post reached a channel only in part', '1 of 3 messages sent', 'Open the run to send the rest'],
+    [
+      'uk',
+      'Пост дійшов до каналу лише частково',
+      'Надіслано повідомлень: 1 з 3',
+      'Відкрити запуск, щоб надіслати решту'
+    ]
+  ] as const)(
+    'says how much of a post a channel got and why, with a link to the run, in %s',
+    async (locale: Locale, title, counts, open) => {
+      const params = {
+        botName: 'Energy news',
+        botId: 'b1',
+        runId: 'r1',
+        channel: '@energy',
+        sent: 1,
+        total: 3,
+        reason: 'Forbidden: bot is not a member'
+      }
+      stubApi({ [SEARCH]: listOf([notification({ kind: 'post.partly_delivered', params })]) })
+      renderIn(locale, <NotificationBell />)
+      await screen.findByRole('button', { name: /1/ })
+      fireEvent.click(screen.getAllByRole('button')[0] as HTMLElement)
+
+      const item = within(panel()).getByRole('listitem')
+      expect(item).toHaveTextContent(`${title}Energy news · @energy · ${counts} · Forbidden: bot is not a member`)
+      expect(within(item).getByRole('link', { name: open })).toHaveAttribute('href', `/${locale}/app/bots/b1/runs/r1`)
+    }
+  )
+
   it('shows at most 99 and says so', async () => {
     stubApi({ [SEARCH]: listOf([notification()], 150) })
     renderIn('en', <NotificationBell />)

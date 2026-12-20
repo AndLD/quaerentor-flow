@@ -45,6 +45,7 @@ const newId = (): string => `00000000-0000-4000-8000-${String(++ids).padStart(12
 describe('the publishing stage against the stub of Telegram', () => {
   const telegram = new TelegramStub()
   let database: Database
+  const publishingNotifier = new RecordingNotifier()
   let drop: () => Promise<void>
   let runs: Runs
   let stage: PublishingStage
@@ -108,7 +109,7 @@ describe('the publishing stage against the stub of Telegram', () => {
       clock,
       createLogger({ service: 'runner', level: 'silent' }),
       new PrismaRunEraser(database),
-      new RecordingNotifier()
+      publishingNotifier
     )
   })
 
@@ -213,6 +214,35 @@ describe('the publishing stage against the stub of Telegram', () => {
       expect.objectContaining({ state: 'delivered', error: null })
     ])
     expect(await database.run.findUnique({ where: { id: left } })).toMatchObject({ state: 'published' })
+  })
+
+  it('tells the user how much of a post a channel got and why, when the rest does not go out (I-109)', async () => {
+    const runId = await writtenRun()
+    const refused = { status: 403, body: { ok: false, error_code: 403, description: 'Forbidden: bot was kicked' } }
+    telegram.queue({ status: 200, body: { ok: true, result: { message_id: 41 } } })
+    telegram.queue(refused)
+    telegram.queue(refused)
+    telegram.queue(refused)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    await stage.handle(runId, PUBLISHING_ACTION.SendRest, false, { later: 0 })
+    await stage.handle(runId, PUBLISHING_ACTION.SendRest, false, { later: 1 })
+
+    const told = publishingNotifier.told.filter(
+      ({ kind, params }) => kind === 'post.partly_delivered' && params?.['runId'] === runId
+    )
+    expect(told).toEqual([
+      expect.objectContaining({
+        params: expect.objectContaining({
+          runId,
+          channel: '@owner_channel',
+          sent: 1,
+          total: 2,
+          reason: expect.stringContaining('kicked') as string
+        }) as object
+      })
+    ])
+    expect(await database.run.findUnique({ where: { id: runId } })).toMatchObject({ state: 'published' })
   })
 
   it('keeps a delivery with no retention, and its error', async () => {

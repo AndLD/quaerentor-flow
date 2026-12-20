@@ -50,7 +50,8 @@ for (const language of ['uk', 'en'] as const) {
       // The search refuses the key, so the run fails and tells of the key and of its source too
       const failed = list.getByRole('listitem').filter({ hasText: text.failed })
       await expect(list.getByRole('listitem')).toHaveCount(3)
-      await expect(failed).toContainText('Energy news')
+      // The bot's name, and why the run failed
+      await expect(failed).toContainText('Energy news · ')
       for (const title of text.also) await expect(list.getByRole('listitem').filter({ hasText: title })).toHaveCount(1)
       await noOverflow(page)
 

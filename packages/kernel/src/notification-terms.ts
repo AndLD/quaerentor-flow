@@ -7,6 +7,7 @@ export const NOTIFICATION_KIND = {
   RunFailed: 'run.failed',
   PostRejected: 'post.rejected',
   PostNotDelivered: 'post.not_delivered',
+  PostPartlyDelivered: 'post.partly_delivered',
   BotPaused: 'bot.paused',
   RunsUsedUp: 'runs.used_up',
   BotTokenLost: 'bot.token_lost',
