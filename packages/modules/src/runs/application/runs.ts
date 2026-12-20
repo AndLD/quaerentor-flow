@@ -125,14 +125,16 @@ export class Runs {
 
   /**
    * Ends a stage: the run goes on to the next stage's queue, or ends in `final` (a state the stage may end a run in). The end of the writing,
-   * when what the run kept is known, is told to the library, which finds the outlets of the bot's items (I-43).
+   * when what the run kept is known, is told to the library, which finds the outlets of the bot's items (I-43). With `attempts`, only a stage
+   * that was tried no more since is ended.
    */
-  async complete(runId: string, stage: RunStage, final?: RunState): Promise<boolean> {
+  async complete(runId: string, stage: RunStage, final?: RunState, attempts?: number): Promise<boolean> {
     const next = NEXT_STAGE[stage]
     const ending = final !== undefined && FINAL_STATES[stage].includes(final) ? final : null
     if (ending === null && next === null)
       throw new Error(`The ${stage} stage ends a run in ${FINAL_STATES[stage].join(' or ')}`)
-    const run = await this.finishStage(runId, stage, ending ?? STAGE_FLOW[stage].during, STAGE_STATE.Done)
+    const to = ending ?? STAGE_FLOW[stage].during
+    const run = await this.finishStage(runId, stage, to, STAGE_STATE.Done, undefined, attempts)
     if (run !== null && ending === null && next !== null) await this.sendStage(run, next)
     // A preview's items are not the bot's: they count in nothing, so no outlet is looked for in it
     if (run !== null && stage === STAGE.Writing && run.trigger !== RUN_TRIGGER.Preview) {

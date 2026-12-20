@@ -82,7 +82,7 @@ A bot belongs to one user, its **owner**, who may give other users access to it.
 - A bot runs one run at a time. A run moves through its stages (the search, the writing, the publishing), and a stage that fails for a passing
   reason is tried again later; a post is never published twice to the same destination.
 - **A run that broke off does not keep its bot from running.** A run that no job of the service works any more (the end of a stage could not be
-  recorded, or the job of the next one was lost) is found within about an hour. One that stopped between two stages goes on, unless more than
+  recorded, or the job of the next one was lost) is found within about two hours. One that stopped between two stages goes on, unless more than
   6 hours have passed. Any other is ended: as published when its post reached a channel, else as failed, which its user is told as of any failed
   run.
 - The user sees each run with its breakdown, and each post with its state; they can take a post down and send again one that reached no

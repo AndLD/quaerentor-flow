@@ -97,7 +97,7 @@ describe('a run that broke off (I-107)', () => {
     await runs.begin(runId, STAGE.Search)
     await lose(STAGE.Search)
 
-    await recoverAfter(11 * MINUTE)
+    await recoverAfter(31 * MINUTE)
 
     expect(state()).toBe(RUN_STATE.Failed)
     expect(memory.runs.get(runId)?.stages.search.error).toContain('broke off')
@@ -153,7 +153,7 @@ describe('a run that broke off (I-107)', () => {
     const fresh = await setUp()
     await fresh.runs.begin(fresh.runId, STAGE.Search)
     await fresh.lose(STAGE.Search)
-    await fresh.recoverAfter(9 * MINUTE)
+    await fresh.recoverAfter(29 * MINUTE)
     expect(fresh.state()).toBe(RUN_STATE.Searching)
   })
 
@@ -170,12 +170,12 @@ describe('a run that broke off (I-107)', () => {
       return set
     }
     const out = await atPublishing({ posted: () => Promise.resolve(true) })
-    await out.recoverAfter(11 * MINUTE)
+    await out.recoverAfter(31 * MINUTE)
     expect(out.state()).toBe(RUN_STATE.Published)
 
     const waiting = await atPublishing({ laterJobsOf: (runId) => [`${runId}-rest`] })
     await waiting.queue.send(stageQueue(STAGE.Publishing), { runId: waiting.runId }, { id: `${waiting.runId}-rest` })
-    await waiting.recoverAfter(11 * MINUTE)
+    await waiting.recoverAfter(31 * MINUTE)
     expect(waiting.state()).toBe(RUN_STATE.Publishing)
   })
 
@@ -193,9 +193,16 @@ describe('a run that broke off (I-107)', () => {
     // The publishing job of the run is done with, and the resend's is gone
     await lose()
 
-    await recoverAfter(11 * MINUTE)
+    await recoverAfter(31 * MINUTE)
 
     expect(state()).toBe(RUN_STATE.NotDelivered)
     expect(memory.runs.get(runId)?.stages.publishing.state).toBe('done')
+  })
+
+  it('goes on with the maintenance when the runs cannot be listed', async () => {
+    const { memory, recoverAfter } = await setUp()
+    jest.spyOn(memory, 'unfinishedBefore').mockRejectedValueOnce(new Error('the database is down'))
+
+    await expect(recoverAfter(11 * MINUTE)).resolves.toBeUndefined()
   })
 })

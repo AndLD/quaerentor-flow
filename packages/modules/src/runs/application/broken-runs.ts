@@ -8,7 +8,14 @@ import {
   STAGE_STATE
 } from '@quaerentor/kernel'
 import { stageQueue } from '@quaerentor/contracts'
-import { BROKEN_AFTER_MS, GO_ON_WITHIN_MS, NEXT_STAGE, type StageRecord, stageOfState } from '../domain/run-flow.js'
+import {
+  BROKEN_AFTER_MS,
+  GO_ON_WITHIN_MS,
+  NEXT_STAGE,
+  STAGE_BROKEN_AFTER_MS,
+  type StageRecord,
+  stageOfState
+} from '../domain/run-flow.js'
 import type { Runs } from './runs.js'
 import type { StoredRun } from './stored-run.js'
 
@@ -37,7 +44,7 @@ export class BrokenRuns {
 
   async recover(): Promise<void> {
     const now = this.clock.now().getTime()
-    for (const run of await this.runs.unfinishedBefore(new Date(now - BROKEN_AFTER_MS))) {
+    for (const run of await this.unfinished(now)) {
       try {
         await this.recoverOne(run, now)
       } catch (error) {
@@ -46,11 +53,24 @@ export class BrokenRuns {
     }
   }
 
+  /** The runs to look at; a store that cannot list them leaves the rest of the maintenance to go on. */
+  private async unfinished(now: number): Promise<StoredRun[]> {
+    try {
+      return await this.runs.unfinishedBefore(new Date(now - BROKEN_AFTER_MS))
+    } catch (error) {
+      this.log.error({ error: String(error) }, 'the runs that broke off were not looked for')
+      return []
+    }
+  }
+
   private async recoverOne(run: StoredRun, now: number): Promise<void> {
     // A queued run is in no stage yet: its search is the next one
     const stage = stageOfState(run.state)
     const record = stage === undefined ? undefined : run.stages[stage]
-    if (stage !== undefined && record?.state === STAGE_STATE.Running) return this.end(run, stage, record)
+    if (stage !== undefined && record?.state === STAGE_STATE.Running) {
+      if (now - run.updatedAt.getTime() > STAGE_BROKEN_AFTER_MS) await this.end(run, stage, record)
+      return
+    }
     const next = stage === undefined ? STAGE.Search : NEXT_STAGE[stage]
     if (next === null || (await this.held(run, [`${run.id}-${next}`], next))) return
     if (now - run.updatedAt.getTime() <= GO_ON_WITHIN_MS) {
@@ -71,7 +91,7 @@ export class BrokenRuns {
     if (stage === STAGE.Publishing) {
       const posted = await this.publishing.posted(run.id)
       if (posted || resendJob !== undefined) {
-        await this.runs.complete(run.id, stage, posted ? RUN_STATE.Published : RUN_STATE.NotDelivered)
+        await this.runs.complete(run.id, stage, posted ? RUN_STATE.Published : RUN_STATE.NotDelivered, attempts)
         return
       }
     }

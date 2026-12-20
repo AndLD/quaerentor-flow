@@ -504,13 +504,16 @@ describe('the publishing stage', () => {
     memory.runs.set(runId, { ...run, state: RUN_STATE.Publishing, stages: { ...run.stages, publishing } })
     await queue.consume(stageQueue(STAGE.Publishing), () => Promise.resolve())
     await queue.runPending()
-    now = new Date(now.getTime() + 11 * 60_000)
+    now = new Date(now.getTime() + 31 * 60_000)
 
-    await stage.recoverBrokenRuns()
+    try {
+      await stage.recoverBrokenRuns()
+    } finally {
+      now = before
+    }
 
     expect(deliveries.rows.size).toBeGreaterThan(0)
     expect(stateOf(memory, runId)).toBe(RUN_STATE.Published)
-    now = before
   })
 
   it("tells the user once that the bot's way into a channel is lost, and ends it when a post goes out there", async () => {
