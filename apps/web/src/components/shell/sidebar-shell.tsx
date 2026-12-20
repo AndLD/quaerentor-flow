@@ -20,7 +20,7 @@ export interface NavigationItem {
 interface SidebarShellProps {
   readonly title: string
   readonly items: readonly NavigationItem[]
-  /** The person's menu, at the header's end. */
+  /** What is the person's own, at the header's end: the bell and the menu. */
   readonly userMenu: ReactNode
   readonly children: ReactNode
 }

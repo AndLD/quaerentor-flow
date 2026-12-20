@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import type { JSX, ReactNode } from 'react'
 import { ADMIN_PAGES, type AdminPage, isOpenTo } from '@/lib/admin/pages'
 import { AREA_PATH, type AreaPath } from '@/lib/session/areas'
+import { NotificationBell } from '@/components/notifications/notification-bell'
 import { SidebarShell } from './sidebar-shell'
 import { type MenuAccount, UserMenu } from './user-menu'
 
@@ -48,7 +49,12 @@ export function AreaShell({
         label: t(label),
         icon: <Icon aria-hidden="true" />
       }))}
-      userMenu={<UserMenu account={account} otherArea={otherArea} />}
+      userMenu={
+        <>
+          <NotificationBell />
+          <UserMenu account={account} otherArea={otherArea} />
+        </>
+      }
     >
       {children}
     </SidebarShell>

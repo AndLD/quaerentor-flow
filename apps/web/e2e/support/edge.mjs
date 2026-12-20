@@ -23,11 +23,41 @@ const server = createServer((incoming, outgoing) => {
   incoming.pipe(forwarded)
 })
 
+// The live connection of the notifications is a WebSocket, which Caddy passes on as any other request
+const upgraded = new Set()
+
+server.on('upgrade', (incoming, socket, head) => {
+  const forwarded = request({ ...API, method: incoming.method, path: incoming.url, headers: incoming.headers })
+  const refuse = () => socket.destroy()
+  forwarded.on('error', refuse)
+  forwarded.on('response', refuse)
+  forwarded.on('upgrade', (answer, upstream, upstreamHead) => {
+    const headers = Object.entries(answer.headers).map(([name, value]) => `${name}: ${value}\r\n`)
+    socket.write(`HTTP/1.1 101 Switching Protocols\r\n${headers.join('')}\r\n`)
+    socket.write(upstreamHead)
+    upstream.write(head)
+    for (const [from, to] of [
+      [socket, upstream],
+      [upstream, socket]
+    ]) {
+      upgraded.add(from)
+      from.on('error', () => to.destroy())
+      from.on('close', () => {
+        upgraded.delete(from)
+        to.destroy()
+      })
+      from.pipe(to)
+    }
+  })
+  forwarded.end()
+})
+
 server.listen(PORT)
 
 for (const signal of ['SIGTERM', 'SIGINT']) {
   process.on(signal, () => {
     server.closeAllConnections()
+    for (const socket of upgraded) socket.destroy()
     server.close(() => process.exit(0))
   })
 }
