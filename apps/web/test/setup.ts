@@ -8,3 +8,6 @@ class ResizeObserverStub implements ResizeObserver {
 }
 
 globalThis.ResizeObserver = ResizeObserverStub
+
+// The live connection of the notifications has no server here
+jest.mock('socket.io-client', () => jest.requireActual<object>('./support/live-stub'))
