@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { SendEmailCommand } from '@aws-sdk/client-sesv2'
 import { jest } from '@jest/globals'
 import { EMAIL_STATUS, EMAIL_TEMPLATE } from '@quaerentor/contracts'
-import { type Logger, NOTIFICATION_KIND } from '@quaerentor/kernel'
+import { type Logger, NOTIFICATION_KIND, SecretRefused } from '@quaerentor/kernel'
 import { QueuedApprovalNotice } from '../../src/accounts/infrastructure/queued-approval-notice.js'
 import { EmailEvents } from '../../src/notifications/application/email-events.js'
 import { EmailLog } from '../../src/notifications/application/email-log.js'
@@ -11,6 +11,7 @@ import { TITLES } from '../../src/notifications/application/email-titles.js'
 import { NotificationChoices } from '../../src/notifications/application/notification-choices.js'
 import { NotificationEmails } from '../../src/notifications/application/notification-emails.js'
 import { UnsubscribeLinks } from '../../src/notifications/application/unsubscribe-links.js'
+import { confirmSubscription } from '../../src/notifications/infrastructure/confirm-subscription.js'
 import { createEmailSender } from '../../src/notifications/infrastructure/create-email-sender.js'
 import { LoggedEmailSender } from '../../src/notifications/infrastructure/logged-email-sender.js'
 import { SesEmailSender } from '../../src/notifications/infrastructure/ses-email-sender.js'
@@ -471,6 +472,62 @@ describe('the parts of the emails over a store', () => {
       expect.objectContaining({ name: 'emails' }),
       { userId: ann, template: 'run.failed', params: { botName: 'News' } },
       { id: `email-${ann}-run.failed-r1` }
+    )
+  })
+})
+
+describe('the confirmation of a subscription of SNS', () => {
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  it('asks the address, without following where it sends the request on, and fails when it is refused', async () => {
+    const fetched = jest
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response('ok'))
+      .mockResolvedValueOnce(new Response('no', { status: 403 }))
+
+    await expect(confirmSubscription('https://sns.eu-west-1.amazonaws.com/?Token=1')).resolves.toBeUndefined()
+    await expect(confirmSubscription('https://sns.eu-west-1.amazonaws.com/?Token=2')).rejects.toThrow('403')
+
+    expect(fetched).toHaveBeenCalledWith(
+      'https://sns.eu-west-1.amazonaws.com/?Token=1',
+      expect.objectContaining({ redirect: 'error' })
+    )
+  })
+
+  it('lets a failure of the cipher that is not a refusal go, and refuses a refusal', () => {
+    const broken = new UnsubscribeLinks(
+      {
+        encrypt: () => 'x',
+        decrypt: () => {
+          throw new TypeError('the key is gone')
+        }
+      },
+      SITE
+    )
+    const refusing = new UnsubscribeLinks(
+      {
+        encrypt: () => 'x',
+        decrypt: () => {
+          throw new SecretRefused('no')
+        }
+      },
+      SITE
+    )
+
+    expect(() => broken.read(`${ann}.sealed`)).toThrow('the key is gone')
+    expect(refusing.read(`${ann}.sealed`)).toBeNull()
+  })
+
+  it('sends no words of a refusal that has none', async () => {
+    const sender = new SesEmailSender(
+      { send: () => Promise.reject(new Error('nothing named')) },
+      { from: 'n@e.c', configurationSet: '' }
+    )
+
+    await expect(sender.send({ to: 'a@b.c', subject: 's', text: 't', html: 'h' })).rejects.toThrow(
+      /^SES refused an email: Error$/
     )
   })
 })
