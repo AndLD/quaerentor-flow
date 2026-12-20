@@ -301,6 +301,8 @@ describe("a destination's token", () => {
       [CHANNEL_REFUSAL.NotAdmin, 422, 'channel_not_admin'],
       [CHANNEL_REFUSAL.NoPostRight, 422, 'channel_no_post_right'],
       [CHANNEL_REFUSAL.NoDeleteRight, 422, 'channel_no_delete_right'],
+      [CHANNEL_REFUSAL.NotForum, 422, 'channel_not_forum'],
+      [CHANNEL_REFUSAL.TopicUnavailable, 422, 'channel_topic_unavailable'],
       [CHANNEL_REFUSAL.Unavailable, 503, 'telegram_unavailable']
     ] as const) {
       await expect(answer(refusal)).rejects.toMatchObject({ status, response: { code } })

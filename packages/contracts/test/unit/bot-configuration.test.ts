@@ -175,7 +175,9 @@ describe("a bot's configuration", () => {
       configurationWith((configuration) => {
         ;(destinations(configuration)[0] as Json)['channel'] = 'https://t.me/x'
       })
-    ).toEqual(['destinations.0.channel: must be a channel @username or its id, such as -1001234567890'])
+    ).toEqual([
+      'destinations.0.channel: must be a channel @username or its id, such as -1001234567890; a topic of a group after a slash, such as -1001234567890/42'
+    ])
   })
 
   it("leaves a new bot's language and time zone to its user", () => {

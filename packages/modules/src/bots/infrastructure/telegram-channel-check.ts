@@ -1,3 +1,4 @@
+import { telegramTargetOf } from '@quaerentor/contracts'
 import { z } from 'zod'
 import { CHANNEL_REFUSAL, type ChannelCheck, type ChannelRefusal } from '../application/channel-check.js'
 
@@ -13,6 +14,9 @@ const memberAnswer = z.object({
     can_delete_messages: z.boolean().optional()
   })
 })
+
+/** Telegram's answer to `getChat`: a forum is a group with topics. */
+const chatAnswer = z.object({ ok: z.literal(true), result: z.object({ is_forum: z.boolean().optional() }) })
 
 const TIMEOUT_MS = 10_000
 /** Telegram answers a wrong token 401 and a malformed one 404. */
@@ -34,8 +38,9 @@ function missingRight({ status, can_post_messages, can_delete_messages }: Member
 }
 
 /**
- * Asks Telegram's Bot API (`apiUrl`, a stub's in the tests) whether a token serves a channel. Telegram takes the token in the path, so no
- * error of a request leaves this class.
+ * Asks Telegram's Bot API (`apiUrl`, a stub's in the tests) whether a token serves a channel, or one topic of a forum group. In a group an
+ * administrator has no separate right to post, and Telegram names none. No method of the Bot API reads a topic, so a topic is tried with the
+ * "typing" sign, which posts nothing. Telegram takes the token in the path, so no error of a request leaves this class.
  */
 export class TelegramChannelCheck implements ChannelCheck {
   constructor(private readonly apiUrl: string) {}
@@ -53,9 +58,25 @@ export class TelegramChannelCheck implements ChannelCheck {
     if (TOKEN_REFUSALS.includes(me.status)) return CHANNEL_REFUSAL.Token
     const { result: bot } = botAnswer.parse(await me.json())
     if (!bot.is_bot) return CHANNEL_REFUSAL.Token
-    const member = await this.call(token, 'getChatMember', { chat_id: channel, user_id: bot.id })
+    const { chat, topic } = telegramTargetOf(channel)
+    const member = await this.call(token, 'getChatMember', { chat_id: chat, user_id: bot.id })
     if (CHAT_REFUSALS.includes(member.status)) return CHANNEL_REFUSAL.NotFound
-    return missingRight(memberAnswer.parse(await member.json()).result)
+    const missing = missingRight(memberAnswer.parse(await member.json()).result)
+    if (missing !== null || topic === undefined) return missing
+    return this.topicRefusal(token, chat, topic)
+  }
+
+  private async topicRefusal(token: string, chat: string, topic: number): Promise<ChannelRefusal | null> {
+    const read = await this.call(token, 'getChat', { chat_id: chat })
+    if (CHAT_REFUSALS.includes(read.status)) return CHANNEL_REFUSAL.NotFound
+    if (chatAnswer.parse(await read.json()).result.is_forum !== true) return CHANNEL_REFUSAL.NotForum
+    const tried = await this.call(token, 'sendChatAction', {
+      chat_id: chat,
+      message_thread_id: topic,
+      action: 'typing'
+    })
+    if (CHAT_REFUSALS.includes(tried.status)) return CHANNEL_REFUSAL.TopicUnavailable
+    return tried.ok ? null : CHANNEL_REFUSAL.Unavailable
   }
 
   private call(token: string, method: string, body: Record<string, unknown>): Promise<Response> {

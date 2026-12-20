@@ -49,6 +49,7 @@ describe('the publishing stage against the stub of Telegram', () => {
   let runs: Runs
   let stage: PublishingStage
   let posts: PrismaWrittenPostRepository
+  let bots: Bots
 
   /** A run of the bot whose writing ended with a post for its destination. */
   async function writtenRun(): Promise<string> {
@@ -77,13 +78,7 @@ describe('the publishing stage against the stub of Telegram', () => {
     database = createDatabase(test.url)
     await createUser(database, ANN.id, now)
     const queue = new InMemoryJobQueue()
-    const bots = new Bots(
-      new PrismaBotRepository(database),
-      new BotSchedules(queue),
-      clock,
-      () => BOT_ID,
-      largeLimits()
-    )
+    bots = new Bots(new PrismaBotRepository(database), new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
     await bots.create(ANN, {
       name: 'News',
       configuration: { ...ownerConfiguration, retention: { enabled: true, days: 3 } }
@@ -293,5 +288,52 @@ describe('the publishing stage against the stub of Telegram', () => {
     ).rejects.toMatchObject({
       failure: 'passing'
     })
+  })
+
+  it('sends every message of a post into the topic of a group, sends the rest again and takes it down there', async () => {
+    const [main] = ownerConfiguration.destinations
+    await bots.update(ANN, BOT_ID, {
+      version: 1,
+      configuration: {
+        ...ownerConfiguration,
+        retention: { enabled: true, days: 3 },
+        destinations: main === undefined ? [] : [{ ...main, channel: '-1001234567890/42' }]
+      }
+    })
+    await database.run.deleteMany()
+    telegram.calls.length = 0
+    const runId = await writtenRun()
+    const closed = {
+      status: 400,
+      body: { ok: false, error_code: 400, description: 'Bad Request: TOPIC_CLOSED' }
+    }
+    // The photo goes out; the text is refused by the run's sending and by the two later sendings of the rest
+    telegram.queue({ status: 200, body: { ok: true, result: { message_id: 300 } } }, closed, closed, closed)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, true)
+    expect(await database.delivery.findMany({ where: { runId } })).toEqual([
+      expect.objectContaining({
+        chat: '-1001234567890/42',
+        state: 'partly',
+        error: 'Telegram refused sendMessage: 400 Bad Request: TOPIC_CLOSED (the topic of the group is closed)'
+      })
+    ])
+    await stage.handle(runId, PUBLISHING_ACTION.SendRest, true)
+    await stage.handle(runId, PUBLISHING_ACTION.SendRest, true, { later: 1 })
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, true)
+    await stage.handle(runId, PUBLISHING_ACTION.TakeDown, true)
+
+    expect(telegram.calls.map(({ method, body }) => [method, body['chat_id'], body['message_thread_id']])).toEqual([
+      ['sendPhoto', '-1001234567890', 42],
+      ['sendMessage', '-1001234567890', 42],
+      ['sendMessage', '-1001234567890', 42],
+      ['sendMessage', '-1001234567890', 42],
+      ['sendMessage', '-1001234567890', 42],
+      ['deleteMessage', '-1001234567890', undefined],
+      ['deleteMessage', '-1001234567890', undefined]
+    ])
+    expect(await database.delivery.findMany({ where: { runId } })).toEqual([
+      expect.objectContaining({ state: 'deleted' })
+    ])
   })
 })

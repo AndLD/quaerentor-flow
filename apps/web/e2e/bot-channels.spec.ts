@@ -69,6 +69,14 @@ for (const language of ['uk', 'en'] as const) {
       await page.getByRole('button', { name: text.remove }).click()
       await page.getByRole('button', { name: text.yes }).click()
       await expect(page.getByText(text.none)).toBeVisible()
+
+      // One topic of a forum group, written after a slash (I-100)
+      await page.getByLabel(text.channel).fill('-1001234567890/42')
+      await page.getByLabel(text.token).fill(TOKEN)
+      await page.getByRole('button', { name: text.add }).click()
+      await expect(page.getByText(text.hasToken)).toBeVisible()
+      await page.reload()
+      await expect(page.getByText('-1001234567890/42').first()).toBeVisible()
     })
   })
 }
