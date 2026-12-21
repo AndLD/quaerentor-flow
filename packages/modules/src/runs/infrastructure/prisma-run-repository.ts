@@ -93,6 +93,46 @@ function storedRunOf(row: RunRow): StoredRun {
   }
 }
 
+/**
+ * Why a test run does not start, or nothing: the limits of record 0013, counted under the user's lock and a lock of the service's test runs, so
+ * that starts at once never pass one. A run that the service failed, or that never started, counts against none of the user's.
+ */
+async function testRefusal(
+  transaction: Prisma.TransactionClient,
+  userId: string,
+  { at, testLimits }: StartRequest
+): Promise<StartOutcome | null> {
+  await transaction.$executeRaw`select pg_advisory_xact_lock(hashtext('quaerentor:test-runs'))`
+  const counted = {
+    userId,
+    trigger: RUN_TRIGGER.Test,
+    state: { notIn: [RUN_STATE.Skipped, RUN_STATE.Failed] }
+  }
+  if ((await transaction.run.count({ where: counted })) >= testLimits.perUser) {
+    return { refused: RUN_FAILURE.TestRunsUsed }
+  }
+  const since = rollingWindowStart(at)
+  // The oldest run that counts in the 24 hours opens a place when it leaves them
+  const opensAt = async (where: Prisma.RunWhereInput, limit: number): Promise<Date | undefined> => {
+    const rows = await transaction.run.findMany({
+      where: { ...where, createdAt: { gt: since } },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+      select: { createdAt: true }
+    })
+    const oldest = rows[limit - 1]
+    return oldest && new Date(oldest.createdAt.getTime() + at.getTime() - since.getTime())
+  }
+  const today = await opensAt(counted, testLimits.perUserADay)
+  if (today !== undefined) return { refused: RUN_FAILURE.TestRunsToday, opensAt: today }
+  // The service's limit keeps its keys, so a failed run, which may have spent requests, counts in it
+  const service = await opensAt(
+    { trigger: RUN_TRIGGER.Test, state: { not: RUN_STATE.Skipped } },
+    testLimits.serviceADay
+  )
+  return service === undefined ? null : { refused: RUN_FAILURE.TestServiceFull, opensAt: service }
+}
+
 export class PrismaRunRepository implements RunRepository {
   constructor(private readonly database: Database) {}
 
@@ -132,14 +172,24 @@ export class PrismaRunRepository implements RunRepository {
       if ((await transaction.run.count({ where: { botId, state: { in: UNFINISHED } } })) > 0) {
         return skip(SKIP_REASON.Running, RUN_FAILURE.Running)
       }
-      const counted = await transaction.run.count({
-        where: {
-          userId: bot.userId,
-          state: { not: RUN_STATE.Skipped },
-          createdAt: { gt: rollingWindowStart(at) }
-        }
-      })
-      if (counted >= (await limitOf(bot.userId))) return skip(SKIP_REASON.Limit, RUN_FAILURE.Limit)
+      if (trigger === RUN_TRIGGER.Test) {
+        const refused = await testRefusal(transaction, bot.userId, request)
+        if (refused !== null) return refused
+      }
+      const counted =
+        trigger === RUN_TRIGGER.Test
+          ? 0
+          : await transaction.run.count({
+              where: {
+                userId: bot.userId,
+                // A test run is not one of the plan's runs: it has limits of its own (record 0013)
+                trigger: { not: RUN_TRIGGER.Test },
+                state: { not: RUN_STATE.Skipped },
+                createdAt: { gt: rollingWindowStart(at) }
+              }
+            })
+      if (trigger !== RUN_TRIGGER.Test && counted >= (await limitOf(bot.userId)))
+        return skip(SKIP_REASON.Limit, RUN_FAILURE.Limit)
       const last = await transaction.run.findFirst({
         // A preview covers no window: the next run looks at the same items again
         where: { botId, state: { in: COVERED }, trigger: { notIn: [...UNPUBLISHED_TRIGGERS] } },

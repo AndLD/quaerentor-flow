@@ -27,15 +27,18 @@ import {
   STAGE_RETRY,
   type StageRecord
 } from '../domain/run-flow.js'
+import { DEFAULT_TEST_RUN_LIMITS, type TestRunLimits, testWindow } from '../domain/test-runs.js'
 import { nextTimeWindow } from '../domain/time-window.js'
 import type { CandidateRecord, JudgedCandidate, JudgedCandidateRecord, KeptHost } from './candidate-record.js'
-import type { RunRepository } from './run-repository.js'
+import type { RunRepository, StartOutcome } from './run-repository.js'
 import { RUN_FAILURE, type RunFailure, type StoredRun } from './stored-run.js'
 
 /** The numbers of the runs, which are configuration; the limit of the runs of 24 hours is the user's plan's. */
 export interface RunSettings {
   /** A bot whose scheduled runs failed this many times in a row is paused. */
   readonly pauseAfterFailures: number
+  /** The limits of the test mode's runs; the service's defaults when none is set. */
+  readonly testRuns?: TestRunLimits
 }
 
 /** The limit of a user's runs, as the runs read it (the plans module's `UserLimits`). */
@@ -60,6 +63,12 @@ const LISTED_RUNS = 50
 const KIND_OF_END: Partial<Record<RunState, NotificationKind>> = {
   [RUN_STATE.Published]: NOTIFICATION_KIND.PostPublished,
   [RUN_STATE.NotDelivered]: NOTIFICATION_KIND.PostNotDelivered
+}
+
+/** Why a test run did not start, and when the limit that refused it opens again. */
+export interface TestRefusal {
+  readonly failure: RunFailure
+  readonly opensAt?: Date
 }
 
 /** The token of `Runs` among the providers. */
@@ -93,6 +102,21 @@ export class Runs {
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return failed(RUN_FAILURE.NotFound)
     return this.start(botId, RUN_TRIGGER.Preview)
+  }
+
+  /**
+   * A test run (record 0013): a run that stops before the publishing stage, made on the service's keys, with limits of its own. Who may have
+   * one is the test mode's to judge, before this.
+   */
+  async test(owner: BotOwner, botId: string): Promise<Result<StoredRun, TestRefusal>> {
+    const bot = await this.bots.read(owner, botId)
+    if (!bot.ok) return failed({ failure: RUN_FAILURE.NotFound })
+    const outcome = await this.startOf(botId, RUN_TRIGGER.Test)
+    if ('refused' in outcome) {
+      return failed({ failure: outcome.refused, ...(outcome.opensAt && { opensAt: outcome.opensAt }) })
+    }
+    await this.sendStage(outcome.run, STAGE.Search)
+    return succeeded(outcome.run)
   }
 
   /** A schedule's tick: a refusal is recorded on a skipped run, and nothing more. */
@@ -299,16 +323,22 @@ export class Runs {
     })
   }
 
-  private async start(botId: string, trigger: RunTrigger): Promise<Result<StoredRun, RunFailure>> {
+  private startOf(botId: string, trigger: RunTrigger): Promise<StartOutcome> {
     const at = this.clock.now()
-    const outcome = await this.repository.start({
+    return this.repository.start({
       runId: this.newId(),
       botId,
       trigger,
       at,
       limitOf: (userId) => this.limits.runsPer24Hours(userId),
-      windowOf: (lastEnd, lookBackHours) => nextTimeWindow(lastEnd, at, lookBackHours)
+      testLimits: this.settings.testRuns ?? DEFAULT_TEST_RUN_LIMITS,
+      windowOf: (lastEnd, lookBackHours) =>
+        trigger === RUN_TRIGGER.Test ? testWindow(at) : nextTimeWindow(lastEnd, at, lookBackHours)
     })
+  }
+
+  private async start(botId: string, trigger: RunTrigger): Promise<Result<StoredRun, RunFailure>> {
+    const outcome = await this.startOf(botId, trigger)
     if ('refused' in outcome) {
       if (outcome.refused === RUN_FAILURE.Limit && outcome.run !== undefined) {
         await this.notifier.tellOngoing(outcome.run.userId, RUNS_USED_UP, { kind: NOTIFICATION_KIND.RunsUsedUp })

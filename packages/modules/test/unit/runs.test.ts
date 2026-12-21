@@ -92,7 +92,14 @@ describe('the time window of a run', () => {
   })
 
   it('reads its numbers from the environment', () => {
-    expect(runSettingsOf({ PAUSE_AFTER_FAILED_RUNS: 3 })).toEqual({ pauseAfterFailures: 3 })
+    expect(
+      runSettingsOf({
+        PAUSE_AFTER_FAILED_RUNS: 3,
+        TEST_RUNS_PER_USER: 5,
+        TEST_RUNS_PER_USER_A_DAY: 3,
+        TEST_RUNS_A_DAY: 40
+      })
+    ).toEqual({ pauseAfterFailures: 3, testRuns: { perUser: 5, perUserADay: 3, serviceADay: 40 } })
   })
 })
 

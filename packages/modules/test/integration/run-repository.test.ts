@@ -4,6 +4,7 @@ import { createUser } from '../support/accounts/create-user.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
 import { PrismaRunRepository } from '../../src/runs/infrastructure/prisma-run-repository.js'
 import { nextTimeWindow } from '../../src/runs/domain/time-window.js'
+import { DEFAULT_TEST_RUN_LIMITS } from '../../src/runs/domain/test-runs.js'
 import type { StartOutcome } from '../../src/runs/application/run-repository.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { createTestDatabase } from './support/test-database.js'
@@ -23,6 +24,8 @@ describe("the repository of the runs and the start's transaction", () => {
   let runs: PrismaRunRepository
   let bots: PrismaBotRepository
 
+  let testLimits = DEFAULT_TEST_RUN_LIMITS
+
   const startRun = (
     botId: string,
     at: Date,
@@ -35,6 +38,7 @@ describe("the repository of the runs and the start's transaction", () => {
       trigger,
       at,
       limitOf: () => Promise.resolve(limit),
+      testLimits,
       windowOf: (lastEnd, lookBackHours) => nextTimeWindow(lastEnd, at, lookBackHours)
     })
 
@@ -175,6 +179,58 @@ describe("the repository of the runs and the start's transaction", () => {
       run: { state: 'skipped', skipReason: 'limit' }
     })
     expect(await startRun(BOT, new Date(start.getTime() + 24 * HOUR + 1))).toMatchObject({ run: { state: 'queued' } })
+  })
+
+  /** Starts a test run of the bot and ends it in `state`; the outcome of the start. */
+  const testRun = async (
+    at: Date,
+    state: (typeof RUN_STATE)[keyof typeof RUN_STATE] = RUN_STATE.Previewed
+  ): Promise<StartOutcome> => {
+    const outcome = await startRun(BOT, at, RUN_TRIGGER.Test)
+    if (!('refused' in outcome) && outcome.run) await finish(outcome.run.id, state)
+    return outcome
+  }
+
+  it('counts no test run among the plan’s runs, and no run of the plan among the test runs', async () => {
+    for (let count = 0; count < 3; count += 1) await testRun(start)
+
+    expect(await startRun(BOT, start, RUN_TRIGGER.Manual, 1)).toMatchObject({ run: { state: 'queued' } })
+    await database.run.deleteMany({ where: { trigger: RUN_TRIGGER.Test } })
+    await database.run.updateMany({ data: { state: RUN_STATE.Published } })
+    expect(await testRun(start)).toMatchObject({ run: { trigger: 'test' } })
+  })
+
+  it('limits the test runs of a user in 24 hours and in all, without a run the service failed', async () => {
+    for (let count = 0; count < 2; count += 1) await testRun(start)
+    await testRun(start, RUN_STATE.Failed)
+    await testRun(new Date(start.getTime() + HOUR))
+
+    expect(await testRun(new Date(start.getTime() + 2 * HOUR))).toEqual({
+      refused: 'test-runs-today',
+      opensAt: new Date(start.getTime() + 24 * HOUR)
+    })
+    const later = new Date(start.getTime() + 26 * HOUR)
+    expect(await testRun(later)).toMatchObject({ run: { state: 'queued' } })
+    expect(await testRun(later)).toMatchObject({ run: { state: 'queued' } })
+    expect(await testRun(new Date(start.getTime() + 60 * HOUR))).toEqual({ refused: 'test-runs-used' })
+    // A refusal records no run
+    expect(await database.run.count({ where: { state: RUN_STATE.Skipped } })).toBe(0)
+  })
+
+  it('limits the test runs of the whole service in 24 hours, with the failed ones', async () => {
+    testLimits = { perUser: 10, perUserADay: 10, serviceADay: 2 }
+    try {
+      await testRun(start, RUN_STATE.Failed)
+      await testRun(new Date(start.getTime() + HOUR))
+
+      expect(await testRun(new Date(start.getTime() + 2 * HOUR))).toEqual({
+        refused: 'test-service-full',
+        opensAt: new Date(start.getTime() + 24 * HOUR)
+      })
+      expect(await testRun(new Date(start.getTime() + 25 * HOUR))).toMatchObject({ run: { state: 'queued' } })
+    } finally {
+      testLimits = DEFAULT_TEST_RUN_LIMITS
+    }
   })
 
   it('starts one run when a scheduled and a manual start of a bot come at once', async () => {

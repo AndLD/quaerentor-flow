@@ -1,5 +1,13 @@
 export { RunsModule, RunsRunnerModule } from './runs.module.js'
-export { RUNS, Runs, type RunSettings } from './application/runs.js'
+export { RUNS, Runs, type RunSettings, type TestRefusal } from './application/runs.js'
+export {
+  DEFAULT_TEST_RUN_LIMITS,
+  TEST_ENOUGH_CANDIDATES,
+  TEST_LOOK_BACK_HOURS,
+  testWindow,
+  testWritingLaterWait,
+  type TestRunLimits
+} from './domain/test-runs.js'
 export { BrokenRuns, type BrokenPublishing } from './application/broken-runs.js'
 export { runAnswerOf } from './interfaces/runs.controller.js'
 export { RUN_FAILURE, type RunFailure, type StoredRun } from './application/stored-run.js'

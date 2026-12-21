@@ -1,5 +1,6 @@
 import type { RunStage, RunState, RunTrigger, SkipReason } from '@quaerentor/kernel'
 import type { StageRecord } from '../domain/run-flow.js'
+import type { TestRunLimits } from '../domain/test-runs.js'
 import type { TimeWindow } from '../domain/time-window.js'
 import type { CandidateRecord, JudgedCandidate, JudgedCandidateRecord, KeptHost } from './candidate-record.js'
 import type { RunFailure, StoredRun } from './stored-run.js'
@@ -13,10 +14,15 @@ export interface StartRequest {
   readonly limitOf: (userId: string) => Promise<number>
   /** The run's window, from the end of the last finished run's window and the bot's look-back limit. */
   readonly windowOf: (lastEnd: Date | null, lookBackHours: number) => TimeWindow
+  /** The limits of a test run, which counts against these and not against `limitOf`. */
+  readonly testLimits: TestRunLimits
 }
 
 /** A run started, or why not: a skipped run is recorded with its reason, a paused or missing bot records nothing. */
-export type StartOutcome = { readonly run: StoredRun } | { readonly refused: RunFailure; readonly run?: StoredRun }
+export type StartOutcome =
+  | { readonly run: StoredRun }
+  /** `opensAt` is when a test run's limit opens again, where one does */
+  | { readonly refused: RunFailure; readonly run?: StoredRun; readonly opensAt?: Date }
 
 export interface RunRepository {
   /**
