@@ -431,7 +431,8 @@
     "testClosed": "The free test is closed for your account. Add your own Gemini key to see a post.",
     "testTopicRefused": "The free test does not serve a topic of this bot.",
     "testJudgementsUsed": "You changed your topics too many times today. Try again tomorrow, or add your own Gemini key.",
-    "ideasUsed": "Too many bots were set up from a sentence today. Fill in the form with a name and a topic, or try again tomorrow."
+    "ideasUsed": "Too many bots were set up from a sentence today. Fill in the form with a name and a topic, or try again tomorrow.",
+    "telegramBotLimit": "The service keeps no more Telegram bots for you. Use one of those you have here."
   },
   "SignIn": {
     "title": "Sign in",
@@ -530,6 +531,7 @@
         "exportFirst": "To keep a copy, download your data first.",
         "bots": "Your bots stop at once.",
         "posts": "The posts already published stay in their channels.",
+        "telegram": "Your Telegram bots and channels stay yours. A bot you no longer need can be deleted in @BotFather.",
         "erase": "Your data is erased after {days} days. Until then you can sign in and keep the account.",
         "passwordLabel": "Your password",
         "passwordHint": "Enter your password to confirm.",
@@ -884,6 +886,61 @@
         "yes": "Yes, remove",
         "no": "Keep it",
         "working": "Removing…"
+      },
+      "connect": {
+        "title": "Connect a channel in Telegram",
+        "lead": "Telegram makes your bot and adds it to your channel: nothing to copy and no address to type.",
+        "join": "First join your Telegram account to the bot of Quaerentor Flow, so that the service knows it is you.",
+        "joinButton": "Join my Telegram",
+        "move": "Move the chat here",
+        "joinFailed": "The chat was not joined. Try again.",
+        "working": "One moment…",
+        "bot": {
+          "title": "1. Your Telegram bot",
+          "one": "@{username} — {name}",
+          "make": "Make a new bot in Telegram",
+          "have": "Use a bot I have",
+          "waiting": "Confirm the new bot in Telegram. This page goes on by itself.",
+          "nothing": "Did it not work? An old Telegram app does nothing with the link: update Telegram, or make a bot with @BotFather and use its token.",
+          "made": "Your bot is ready.",
+          "limit": "Telegram lets one person own about 20 bots (40 with Premium). If you have no more, use one you have.",
+          "token": "Bot token",
+          "tokenHint": "From @BotFather, such as 123456789:AA…",
+          "tokenError": "This is not a Telegram bot token. Copy it whole from @BotFather.",
+          "keep": "Check and use this bot",
+          "checking": "Checking with Telegram…"
+        },
+        "channel": {
+          "title": "2. Your channel",
+          "question": "Do you already have a channel?",
+          "yes": "Yes, I have one",
+          "no": "No, make one",
+          "haveSteps": "Press the button, choose your channel and confirm: @{username} is added to it with the rights to post and delete.",
+          "newSteps": "Open the chat with @{username}, press Start, then press “Choose or create a channel” there. If Telegram offers no new channel, make one in Telegram yourself and add the bot to it.",
+          "add": "Add the bot to my channel",
+          "openChat": "Open the chat with my bot",
+          "openChatInstead": "I want to make a new channel",
+          "qr": "QR code of the link to Telegram",
+          "waiting": "Waiting for the channel… This page goes on by itself.",
+          "cancel": "Stop waiting",
+          "ended": "The wait for the channel ended. Start it again.",
+          "again": "Try again",
+          "shared": "“{channel}” already gets posts from your bot(s): {bots}.",
+          "anyway": "Connect it anyway",
+          "another": "Choose another",
+          "working": "One moment…",
+          "connected": "“{channel}” is connected. Change the look of its posts in “How its posts look”.",
+          "problem": {
+            "no-post-right": "The bot may not post messages there. Give it the right “Post messages” as an administrator of the channel.",
+            "no-delete-right": "The bot may not delete messages there. Give it the right “Delete messages” as an administrator of the channel.",
+            "not-admin": "The bot is not an administrator of the channel. Add it as one.",
+            "other-user": "Another account of the service posts to this channel. Choose another channel.",
+            "limit": "Your plan allows no more channels on this bot.",
+            "bot-busy": "This Telegram bot is used by another program, which takes its messages. Use another bot.",
+            "token-refused": "Telegram refuses the token of this bot: it was made anew or the bot was deleted. Add the bot again.",
+            "unavailable": "Telegram did not answer. Try again."
+          }
+        }
       }
     },
     "runs": "Runs and posts",

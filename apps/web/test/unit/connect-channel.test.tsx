@@ -1,0 +1,212 @@
+import type { Bot, ChannelConnection, UserTelegramBots } from '@quaerentor/contracts'
+import { act, fireEvent, screen, within } from '@testing-library/react'
+import { ConnectChannelCard } from '../../src/components/bots/channels/connect-channel-card'
+import { addToChannelUrl, newBotUrl, suggestedUsername } from '../../src/lib/telegram/links'
+import { json, stubApi } from './api-stub'
+import { richBot } from './bot-fixture'
+import { renderIn } from './render'
+
+jest.mock('next/navigation', () => ({ usePathname: () => '/en/app/bots' }))
+
+const MINE = '0b9f6f6e-0000-4000-8000-0000000000a1'
+const later = '2026-12-21T10:15:00.000Z'
+const tick = (ms = 3000): Promise<void> =>
+  act(async () => {
+    await jest.advanceTimersByTimeAsync(ms)
+  })
+const card = (): HTMLElement => screen.getByRole('region', { name: 'Connect a channel in Telegram' })
+const click = async (role: 'button' | 'link', name: string): Promise<void> => {
+  fireEvent.click(within(card()).getByRole(role, { name }))
+  await tick(0)
+}
+
+const mine = { id: MINE, username: 'ann_news_bot', name: 'Ann news', kind: 'own' as const, hint: '…abcd' }
+const connection = (more: Partial<ChannelConnection>): { connection: ChannelConnection } => ({
+  connection: {
+    state: 'waiting',
+    bot: { id: MINE, username: 'ann_news_bot', name: 'Ann news' },
+    expiresAt: later,
+    ...more
+  }
+})
+
+describe('the card that connects a channel by Telegram', () => {
+  let bot: Bot
+  let changed: Bot[]
+  let bots: UserTelegramBots
+  let current: { connection?: ChannelConnection }
+
+  beforeEach(() => {
+    jest.useFakeTimers()
+    bot = richBot
+    changed = []
+    bots = { manager: 'flow_test_bot', joined: true, bots: [mine] }
+    current = {}
+  })
+  afterEach(() => jest.useRealTimers())
+
+  const render = async (routes: Parameters<typeof stubApi>[0] = {}): Promise<ReturnType<typeof stubApi>> => {
+    const asked = stubApi({
+      'GET /api/account/telegram': () => json({ available: true }),
+      'GET /api/account/telegram-bots': () => json(bots),
+      [`GET /api/bots/${bot.id}/channel-connection`]: () => json(current),
+      ...routes
+    })
+    renderIn('en', <ConnectChannelCard bot={bot} onChanged={(next) => changed.push(next)} />)
+    await tick(0)
+    return asked
+  }
+
+  it('shows nothing where the service has no Telegram bot', async () => {
+    bots = { joined: false, bots: [] }
+    await render()
+
+    expect(screen.queryByRole('region')).not.toBeInTheDocument()
+  })
+
+  it('joins the Telegram account first', async () => {
+    bots = { manager: 'flow_test_bot', joined: false, bots: [] }
+    await render({
+      'POST /api/account/telegram/link': () =>
+        json({ url: 'https://t.me/flow_test_bot?start=x', expiresAt: later }, 201)
+    })
+
+    await click('button', 'Join my Telegram')
+
+    expect(within(card()).getByRole('link', { name: 'Open Telegram' })).toBeInTheDocument()
+  })
+
+  it('makes a bot in Telegram, waits for it, and asks after two minutes whether it worked', async () => {
+    bots = { manager: 'flow_test_bot', joined: true, bots: [] }
+    await render()
+    const make = within(card()).getByRole('link', { name: 'Make a new bot in Telegram' })
+    expect(make).toHaveAttribute('href', expect.stringContaining('https://t.me/newbot/flow_test_bot/qf_'))
+
+    fireEvent.click(make)
+    await tick(121_000)
+    expect(within(card()).getByRole('alert')).toHaveTextContent('Did it not work?')
+
+    bots = { manager: 'flow_test_bot', joined: true, bots: [mine] }
+    await tick()
+    expect(card()).toHaveTextContent('Your bot is ready.')
+    expect(within(card()).getByRole('radio', { name: '@ann_news_bot — Ann news' })).toBeChecked()
+  })
+
+  it('takes the token of a bot the user has, and says when it is refused', async () => {
+    bots = { manager: 'flow_test_bot', joined: true, bots: [] }
+    let answer = (): Response => json({ code: 'secret_refused', message: 'no' }, 422)
+    await render({ 'POST /api/account/telegram-bots': () => answer() })
+    await click('button', 'Use a bot I have')
+    const token = within(card()).getByLabelText('Bot token')
+
+    fireEvent.change(token, { target: { value: 'not-a-token' } })
+    await click('button', 'Check and use this bot')
+    expect(card()).toHaveTextContent('This is not a Telegram bot token.')
+
+    fireEvent.change(token, { target: { value: `12345:${'a'.repeat(35)}` } })
+    await click('button', 'Check and use this bot')
+    expect(within(card()).getByRole('alert')).toBeInTheDocument()
+
+    answer = () => json(mine, 201)
+    bots = { manager: 'flow_test_bot', joined: true, bots: [mine] }
+    await click('button', 'Check and use this bot')
+    await tick(0)
+    expect(within(card()).getByRole('radio', { name: '@ann_news_bot — Ann news' })).toBeChecked()
+  })
+
+  it('waits for a channel by either way, shows what is missing, and stops waiting', async () => {
+    const asked = await render({
+      [`POST /api/bots/${bot.id}/channel-connection`]: () => json(connection({})),
+      [`DELETE /api/bots/${bot.id}/channel-connection`]: () => json({ deleted: true })
+    })
+
+    await click('button', 'No, make one')
+    expect(within(card()).getByRole('link', { name: 'Open the chat with my bot' })).toHaveAttribute(
+      'href',
+      'https://t.me/ann_news_bot?start=channel'
+    )
+    expect(within(card()).getByRole('link', { name: 'Add the bot to my channel' })).toHaveAttribute(
+      'href',
+      addToChannelUrl('ann_news_bot')
+    )
+    current = connection({ problem: 'no-delete-right' })
+    await tick()
+    expect(within(card()).getByRole('alert')).toHaveTextContent('may not delete messages')
+
+    await click('button', 'Stop waiting')
+    expect(card()).toHaveTextContent('Do you already have a channel?')
+    expect(asked.some(({ method }) => method === 'DELETE')).toBe(true)
+  })
+
+  it('asks before connecting a channel that another bot posts to', async () => {
+    current = connection({
+      state: 'shared',
+      channel: { address: '@news', title: 'News channel' },
+      sharedWith: ['Sport']
+    })
+    await render({
+      [`POST /api/bots/${bot.id}/channel-connection/confirm`]: () => json(connection({ state: 'confirmed' }))
+    })
+
+    expect(card()).toHaveTextContent('already gets posts from your bot(s): Sport')
+    await click('button', 'Connect it anyway')
+
+    expect(within(card()).getByRole('link', { name: 'Add the bot to my channel' })).toBeInTheDocument()
+  })
+
+  it('shows the connected channel, reads the bot again, and lets another be chosen', async () => {
+    const destination = { ...bot.configuration.destinations[0]!, channel: '@news' }
+    bot = { ...bot, configuration: { ...bot.configuration, destinations: [destination] } }
+    let save = (): Response => json({ code: 'version_conflict', message: 'no' }, 409)
+    await render({
+      [`POST /api/bots/${bot.id}/channel-connection`]: () => json(connection({})),
+      [`GET /api/bots/${bot.id}`]: () => json(bot),
+      [`PUT /api/bots/${bot.id}`]: () => save(),
+      [`DELETE /api/bots/${bot.id}/channel-connection`]: () => json({ deleted: true })
+    })
+    await click('button', 'Yes, I have one')
+
+    current = connection({
+      state: 'connected',
+      channel: { address: '@news', title: 'News channel', photo: 'data:image/jpeg;base64,AA==' }
+    })
+    await tick()
+    expect(card()).toHaveTextContent('“News channel” is connected.')
+    expect(changed).toHaveLength(1)
+
+    await click('button', 'Choose another')
+    expect(within(card()).getByRole('alert')).toBeInTheDocument()
+    save = () => json({ ...bot, configuration: { ...bot.configuration, destinations: [] } })
+    await click('button', 'Choose another')
+    await tick(0)
+    expect(changed).toHaveLength(2)
+    expect(card()).toHaveTextContent('Do you already have a channel?')
+  })
+
+  it('tells why a wait ended and starts again', async () => {
+    await render({
+      [`POST /api/bots/${bot.id}/channel-connection`]: () => json(connection({ state: 'ended', problem: 'bot-busy' })),
+      [`DELETE /api/bots/${bot.id}/channel-connection`]: () => json({ deleted: true })
+    })
+    await click('button', 'Yes, I have one')
+
+    expect(within(card()).getByRole('alert')).toHaveTextContent('used by another program')
+    await click('button', 'Try again')
+    expect(card()).toHaveTextContent('Do you already have a channel?')
+  })
+
+  it('tells a refused start', async () => {
+    await render({
+      [`POST /api/bots/${bot.id}/channel-connection`]: () => json({ code: 'telegram_not_joined', message: 'x' }, 409)
+    })
+
+    await click('button', 'Yes, I have one')
+
+    expect(within(card()).getByRole('alert')).toBeInTheDocument()
+  })
+
+  it('suggests a username that ends as a bot', () => {
+    expect(suggestedUsername(() => 0)).toBe('qf_aaaaaaaa_bot')
+    expect(newBotUrl('m', 'u_bot', 'My news')).toBe('https://t.me/newbot/m/u_bot?name=My%20news')
+  })
+})

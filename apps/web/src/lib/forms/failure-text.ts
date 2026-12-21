@@ -56,6 +56,7 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.TestJudgementsUsed]: 'testJudgementsUsed',
   [API_ERROR_CODE.IdeasUsed]: 'ideasUsed',
   [API_ERROR_CODE.TelegramNotJoined]: 'telegramNotJoined',
+  [API_ERROR_CODE.TelegramBotLimit]: 'telegramBotLimit',
   [API_ERROR_CODE.BotLimit]: 'botLimit',
   [API_ERROR_CODE.TopicLimit]: 'topicLimit',
   [API_ERROR_CODE.FixedItemLimit]: 'fixedItemLimit',

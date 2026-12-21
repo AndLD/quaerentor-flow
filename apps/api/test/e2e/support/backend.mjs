@@ -125,7 +125,20 @@ try {
     }
     const chat = query.get('startChat')
     if (chat !== null) {
-      services.pressStart(Number(chat), query.get('username'), query.get('code'))
+      services.pressStart(SERVICE_BOT.token, Number(chat), query.get('username'), query.get('code'))
+      response.writeHead(200).end()
+      return
+    }
+    // A person makes a bot by the service's link, or adds a bot to their channel (21.10)
+    const owner = query.get('makeBot')
+    if (owner !== null) {
+      services.makeBot(SERVICE_BOT.token, Number(owner), Number(query.get('id')), query.get('token'))
+      response.writeHead(200).end()
+      return
+    }
+    const channel = query.get('addToChannel')
+    if (channel !== null) {
+      services.addToChannel(query.get('token'), Number(query.get('from')), Number(channel))
       response.writeHead(200).end()
       return
     }
