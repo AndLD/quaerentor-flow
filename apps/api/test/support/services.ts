@@ -16,6 +16,7 @@ export const testServices = (overrides: Partial<ApiServices> = {}): ApiServices 
   log: { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined },
   encrypter: null,
   telegramApiUrl: 'http://localhost:9',
+  serviceBotName: '',
   alarms: { send: () => Promise.resolve() },
   emails: { delivers: false, send: () => Promise.resolve({ messageId: null }) },
   siteUrl: 'http://localhost',

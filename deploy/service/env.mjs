@@ -21,7 +21,9 @@ export const OPTIONAL = Object.freeze([
   'COGNITO_DOMAIN',
   'GEMINI_MODEL',
   'GEMINI_FALLBACK_MODEL',
-  'LOG_LEVEL'
+  'LOG_LEVEL',
+  'SERVICE_TELEGRAM_BOT_NAME',
+  'SERVICE_TELEGRAM_BOT_TOKEN'
 ])
 
 // A name the site is reached by: no scheme, path or port, which the Caddyfile and the guides add themselves
@@ -30,7 +32,10 @@ const HOST_NAME = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,
 /** The alarm chat's values, pasted by hand into the repository's secrets: the spaces and the line's end around one are not part of it. */
 const ALARM = Object.freeze(['ALARM_TELEGRAM_TOKEN', 'ALARM_TELEGRAM_CHAT'])
 
-const tidied = (env) => ({ ...env, ...Object.fromEntries(ALARM.map((name) => [name, env[name]?.trim()])) })
+/** The values of Telegram, pasted by hand the same way. */
+const PASTED = Object.freeze([...ALARM, 'SERVICE_TELEGRAM_BOT_NAME', 'SERVICE_TELEGRAM_BOT_TOKEN'])
+
+const tidied = (env) => ({ ...env, ...Object.fromEntries(PASTED.map((name) => [name, env[name]?.trim()])) })
 
 /** The `KEY=value` lines, in the order of the example file; throws an Error that names (without values) what is missing or cannot be sent. */
 export function serviceValues(exampleText, env) {

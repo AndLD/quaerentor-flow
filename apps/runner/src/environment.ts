@@ -1,4 +1,12 @@
-import { logLevelSchema, portSchema, runnerGroupSchema, STAGE, type StageConcurrency } from '@quaerentor/kernel'
+import {
+  DEFAULT_RUNNER_GROUP,
+  logLevelSchema,
+  portSchema,
+  runnerGroupSchema,
+  STAGE,
+  type StageConcurrency
+} from '@quaerentor/kernel'
+import type { ServiceBotSettings } from '@quaerentor/modules/nest'
 import { runSettingsEnvironment } from '@quaerentor/modules/runs'
 import { z } from 'zod'
 
@@ -31,7 +39,25 @@ export const environmentSchema = z.object({
   TELEGRAM_API_URL: z.url().default('https://api.telegram.org'),
   /** How long a message waits for Telegram's answer before it counts as unanswered, and so is never sent again. */
   TELEGRAM_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
+  /**
+   * The service's own Telegram bot (record 0013), apart from the alarm's: its token is in the runners alone; empty, no runner polls it. One
+   * runner polls its updates, by default those of the default group.
+   */
+  SERVICE_TELEGRAM_BOT_TOKEN: z.string().default(''),
+  SERVICE_TELEGRAM_POLL: z.enum(['', 'on', 'off']).default(''),
+  /** The site's address, which the bot's replies lead to. */
+  SITE_URL: z.union([z.url(), z.literal('')]).default(''),
   LOG_LEVEL: logLevelSchema
+})
+
+/** The service's Telegram bot of this runner. */
+export const serviceBotOf = (environment: z.infer<typeof environmentSchema>): ServiceBotSettings => ({
+  apiUrl: environment.TELEGRAM_API_URL,
+  token: environment.SERVICE_TELEGRAM_BOT_TOKEN,
+  polls:
+    environment.SERVICE_TELEGRAM_POLL === 'on' ||
+    (environment.SERVICE_TELEGRAM_POLL === '' && environment.RUNNER_GROUP === DEFAULT_RUNNER_GROUP),
+  siteUrl: environment.SITE_URL
 })
 
 /** The setting of each stage, as the modules take it. */

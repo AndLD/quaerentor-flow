@@ -11,6 +11,7 @@ import { PlansModule } from '../../src/plans/index.js'
 import { NotificationsModule } from '../../src/notifications/index.js'
 import { SiteModule } from '../../src/site/index.js'
 import { OperationsModule } from '../../src/operations/index.js'
+import { ServiceBotModule } from '../../src/service-bot/index.js'
 import { RunKeysModule } from '../../src/service-keys/index.js'
 
 describe('the modules', () => {
@@ -29,7 +30,8 @@ describe('the modules', () => {
       NotificationsModule,
       SiteModule,
       OperationsModule,
-      RunKeysModule
+      RunKeysModule,
+      ServiceBotModule
     ]
 
     expect(exported.map((module) => module.name)).toEqual([
@@ -46,7 +48,8 @@ describe('the modules', () => {
       'NotificationsModule',
       'SiteModule',
       'OperationsModule',
-      'RunKeysModule'
+      'RunKeysModule',
+      'ServiceBotModule'
     ])
   })
 })

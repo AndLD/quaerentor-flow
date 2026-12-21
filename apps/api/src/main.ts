@@ -35,6 +35,7 @@ try {
       encrypter:
         environment.SECRETS_PUBLIC_KEY === '' ? null : new HybridSecretEncrypter(environment.SECRETS_PUBLIC_KEY),
       telegramApiUrl: environment.TELEGRAM_API_URL,
+      serviceBotName: environment.SERVICE_TELEGRAM_BOT_NAME,
       keyCheck: keyCheckOf({
         tavilyApiUrl: environment.TAVILY_API_URL,
         geminiApiUrl: environment.GEMINI_API_URL

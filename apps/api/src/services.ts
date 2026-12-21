@@ -23,6 +23,8 @@ export interface ApiServices {
   readonly keyCheck: ApiKeyCheck
   readonly queue: JobQueue
   readonly runSettings: RunSettings
+  /** The public name of the service's Telegram bot (record 0013), empty where there is none. */
+  readonly serviceBotName: string
   /** The admins' alarm chat (task 15.7). */
   readonly alarms: AlarmChannel
   /** Amazon SES where it is set, else a sender that only logs (task 15.5). */

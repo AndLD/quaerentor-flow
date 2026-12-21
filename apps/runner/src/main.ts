@@ -5,7 +5,7 @@ import { BullMqJobQueue } from '@quaerentor/modules/queue'
 import { runSettingsOf } from '@quaerentor/modules/runs'
 import { HybridSecretCipher, MissingSecretKeys } from '@quaerentor/modules/secrets'
 import { createRunner } from './create-runner.js'
-import { environmentSchema, stageConcurrencyOf } from './environment.js'
+import { environmentSchema, serviceBotOf, stageConcurrencyOf } from './environment.js'
 import { startHealthServer } from './health-server.js'
 
 const environment = readEnvironment(environmentSchema, process.env)
@@ -36,7 +36,8 @@ try {
         fallbackModel: environment.GEMINI_FALLBACK_MODEL
       },
       telegramApiUrl: environment.TELEGRAM_API_URL,
-      telegramTimeoutMs: environment.TELEGRAM_TIMEOUT_MS
+      telegramTimeoutMs: environment.TELEGRAM_TIMEOUT_MS,
+      serviceBot: serviceBotOf(environment)
     }
   )
   await startHealthServer(environment.RUNNER_HEALTH_PORT, () => queue.isReachable())

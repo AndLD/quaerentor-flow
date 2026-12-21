@@ -5,6 +5,7 @@ import { GuideCard } from '@/components/settings/guide-card'
 import { NotificationsCard } from '@/components/settings/notifications-card'
 import { PreferencesCard } from '@/components/settings/preferences-card'
 import { ProfileCard } from '@/components/settings/profile-card'
+import { TelegramCard } from '@/components/settings/telegram-card'
 import { hasPassword } from '@/lib/security/read-security'
 import { AREA_PATH } from '@/lib/session/areas'
 import { requireAccount } from '@/lib/session/guards'
@@ -30,6 +31,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
         timeZones={timeZoneChoices(Intl.supportedValuesOf('timeZone'), account.timeZone)}
       />
       <NotificationsCard />
+      <TelegramCard />
       <GuideCard />
       <DataCard password={password} />
     </div>
