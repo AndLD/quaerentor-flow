@@ -1336,6 +1336,7 @@
       "notWritten": "No post could be written: the text of the model was not in the bot’s language. Try again."
     },
     "problems": {
+      "web": "This test run left out the web search (Tavily): no test run that searches the web was left for it.",
       "title": "What the run went without",
       "source": "The source “{source}” failed: {reason}",
       "item": "The fixed item “{item}” was left out: {reason}",

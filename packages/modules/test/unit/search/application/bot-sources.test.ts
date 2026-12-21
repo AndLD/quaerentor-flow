@@ -70,8 +70,10 @@ describe("a bot's sources for a run", () => {
       NO_OUTLETS,
       log
     )
-    const test = { ...BOT, trigger: RUN_TRIGGER.Test }
+    const test = { ...BOT, trigger: RUN_TRIGGER.Test, web: true }
 
+    // A run that was not counted as a wider one asks Tavily nothing, a source of the bot's own included (I-141)
+    expect((await sources.forRun({ ...test, web: false }, ownerConfiguration.sources, 1)).key).toBeNull()
     expect((await sources.forRun(test, ownerConfiguration.sources, 1)).key).toBe(SERVICE_KEY_HELD)
     room = false
     const without = await sources.forRun(test, ownerConfiguration.sources, 1)
@@ -93,7 +95,7 @@ describe("a bot's sources for a run", () => {
       NO_OUTLETS,
       log
     )
-    const test = { ...BOT, trigger: RUN_TRIGGER.Test, wider: 'uk' as const }
+    const test = { ...BOT, trigger: RUN_TRIGGER.Test, web: true, wider: 'uk' as const }
 
     // The bot has no source of Tavily: the run adds one, with the service's key
     expect((await sources.forRun(test, withoutTavily, 1)).key).toBe(SERVICE_KEY_HELD)

@@ -65,7 +65,9 @@ const LIMITS = {
   widerPerUser: 2,
   widerADay: 5
 }
-const bot = { configuration: { topics: [], include: [], destinations: [] } } as unknown as StoredBot
+const bot = {
+  configuration: { topics: [], include: [], destinations: [], sources: { sources: [] } }
+} as unknown as StoredBot
 
 interface SetUp {
   mode: TestMode

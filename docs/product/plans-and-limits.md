@@ -71,7 +71,8 @@ own keys, and its post is shown on the page and sent to the user's private chat 
 
 Where the news rarely answer a sentence (where to buy something cheaper, tickets to events), its test run searches the web too, on the
 service's Tavily key; after a post from the news a user may try the same bot with that wider search. A user has 2 such runs in all and the
-service 5 in a day, within the credits of the month.
+service 5 in a day, within the credits of the month. A test run of a bot that has Tavily among its own sources is one of these runs; once
+none is left, it searches without Tavily, and its page says so.
 
 A user may also write one sentence of what they want to follow and get a **bot proposed** from it (name, topics, searches, what to leave out,
 language and period), to look at and change before it is made. A user with a key of Gemini of their own spends it; every other request spends
