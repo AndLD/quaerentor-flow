@@ -381,3 +381,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Executor:** cli, the fallback of session: the app starts none on a turn that a background task began · **Worker:** b19342c8-21f0-4abe-b974-ee4f8dc2d9f1 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%; cold start
 - **Usage before:** 5-hour 70% (resets 2026-12-21T02:20:00Z) · weekly 10% (resets 2026-12-27T21:00:00Z)
 - **The merge into `main`:** after the run of `0.1.1` at 07:00, which is watched first
+
+### 2026-12-21 03:05 — step 4 ended: done
+- **Report:** phase 15 closed (#465); the release pull request #466 into `main` is green (20 of 20) and not merged. The migration note of `0.2.2` (on the release branch) was read in full against the orchestrator's list: it holds the four migrations, the alarm values, the device notice, the hourly look, export format 3, emails only logged, `GEMINI_FALLBACK_MODEL`, topics and Run now. A race of the notices' end-to-end spec was fixed on the release branch (tests only)
+- **Usage after:** 5-hour about 75% (resets 2026-12-21T02:20:00Z) · weekly about 11%
+
+### 2026-12-21 03:05 — decision D1: `0.2.2` is cut with no development version
+- **Orchestrator's pick:** as `0.2.1`; the worker's agrees · **Decided by:** orchestrator
+- **From the recommendations:** `SITE_URL` for the links of the emails goes to 16.7; the stale "Current release" line of the plan index becomes I-118 in step 4a. The merge into `main` comes after the run of `0.1.1` at 07:00, and the merge back right after the tag

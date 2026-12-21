@@ -42,7 +42,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 3b | tasks | `16.11`, `I-100`, `I-101`, `I-106`, `I-107`, `I-108`, `I-109` | 3 | — | 11 | 2.8% | Sonnet 5.5 at high effort | ✅ |
 | 3c | tasks | `I-104`, `15.4`, `15.5`, `15.6` | 3b | — | 9 | 2.3% | Sonnet 5.5 at high effort | ✅ |
 | 4 | cut | `0.2.2` | 3c | — | 1 | 0.7% | Sonnet 5.5 | 🟡 |
-| 4a | tasks | `I-110`, `I-111`, `I-112`, `I-113`, `I-117` | 4 | — | 10 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
+| 4a | tasks | `I-110`, `I-111`, `I-112`, `I-113`, `I-117`, `I-118` | 4 | — | 11 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
 | 4b | tasks | `21.1`, `21.2`, `21.3`, `21.4`, `21.16` | 4a | — | 14 | 3.5% | Sonnet 5.5 at high effort | ⬜ |
 | 4c | tasks | `21.9`, `21.8`, `21.5`, `21.7` | 4b | — | 13 | 3.3% | Sonnet 5.5 at high effort | ⬜ |
 | 4d | tasks | `21.10`, `21.13`, `21.14`, `21.6`, `21.12` | 4c | — | 15 | 3.8% | Sonnet 5.5 at high effort | ⬜ |
