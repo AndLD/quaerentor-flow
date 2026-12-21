@@ -57,6 +57,11 @@ export class TestMode {
     }
   }
 
+  /** Asks to be told by email when a test is possible. */
+  waitFor(userId: string): Promise<void> {
+    return this.repository.wait(userId, this.clock.now())
+  }
+
   answer(userId: string, outside: boolean): Promise<void> {
     return this.repository.saveResidence(userId, outside, this.clock.now())
   }

@@ -15,7 +15,10 @@ import type { TestPostRecord, TestPostRepository } from '../../src/test-mode/app
 import type { ChatRepository, JoinedChat } from '../../src/service-bot/index.js'
 import type { WrittenPost } from '../../src/writing/index.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
-import { testPostQueue } from '@quaerentor/contracts'
+import { testPostQueue, testWaitQueue } from '@quaerentor/contracts'
+import type { Notifier } from '@quaerentor/kernel'
+import { TELL_WAITING, TellWaiting } from '../../src/test-mode/application/tell-waiting.js'
+import { TestWaitsConsumer } from '../../src/test-mode/interfaces/test-waits.consumer.js'
 import { MemoryRuns } from '../support/memory-runs.js'
 
 const at = new Date('2026-12-12T10:00:00Z')
@@ -41,7 +44,8 @@ interface Fakes {
   started: Awaited<ReturnType<Runs['test']>>
 }
 
-const setUp = (fakes: Partial<Fakes> = {}): { mode: TestMode; saved: boolean[] } => {
+const setUp = (fakes: Partial<Fakes> = {}): { mode: TestMode; saved: boolean[]; asked: () => boolean } => {
+  let waited = false
   const { outside = true, room = true, usage = { used: 1, today: 1 }, started = succeeded(run) } = fakes
   const saved: boolean[] = []
   let residence = outside
@@ -52,7 +56,10 @@ const setUp = (fakes: Partial<Fakes> = {}): { mode: TestMode; saved: boolean[] }
       residence = value
       return Promise.resolve()
     },
-    isWaiting: () => Promise.resolve(false)
+    isWaiting: () => Promise.resolve(false),
+    wait: () => Promise.resolve(void (waited = true)),
+    waitingSince: () => Promise.resolve([]),
+    stopWaiting: () => Promise.resolve()
   }
   const mode = new TestMode(
     repository,
@@ -64,7 +71,7 @@ const setUp = (fakes: Partial<Fakes> = {}): { mode: TestMode; saved: boolean[] }
     { hasRoom: () => Promise.resolve(room) },
     clock
   )
-  return { mode, saved }
+  return { mode, saved, asked: () => waited }
 }
 
 describe('the countries where no test run is made', () => {
@@ -160,6 +167,14 @@ describe('the routes of the test mode', () => {
     expect((await controller.status(user)).residence).toBe('unanswered')
     expect((await controller.answer(user, { outside: true })).residence).toBe('outside')
     expect(saved).toEqual([true])
+  })
+
+  it('keeps that a user waits to be told', async () => {
+    const { mode, asked } = setUp()
+
+    await new TestModeController(mode, {} as unknown as TestPosts).wait(user)
+
+    expect(asked()).toBe(true)
   })
 
   it('answers a started run as the runs do', async () => {
@@ -433,5 +448,76 @@ describe("the post of a test run in the user's private chat", () => {
 describe('the wait between two messages', () => {
   it('is a wait', async () => {
     await expect(sleepFor(0)).resolves.toBeUndefined()
+  })
+})
+
+describe('the telling of who waits for a test', () => {
+  const setUpTelling = (
+    options: { room?: boolean; usages?: Record<string, TestUsage> } = {}
+  ): { tell: TellWaiting; told: string[]; stopped: string[]; queue: InMemoryJobQueue } => {
+    const told: string[] = []
+    const stopped: string[] = []
+    const queue = new InMemoryJobQueue()
+    const usages = options.usages ?? { ann: { used: 1, today: 1 } }
+    const tell = new TellWaiting(
+      {
+        waitingSince: (before) =>
+          Promise.resolve(
+            Object.keys(usages).map((userId) => ({ userId, askedAt: new Date(before.getTime() - 1000) }))
+          ),
+        stopWaiting: (userId: string) => Promise.resolve(void stopped.push(userId))
+      },
+      {
+        testUsage: (userId: string) => Promise.resolve(usages[userId] ?? { used: 0, today: 0 }),
+        testLimits: { perUser: 5, perUserADay: 3, serviceADay: 40 }
+      },
+      { hasRoom: () => Promise.resolve(options.room ?? true) },
+      { tell: (userId: string) => Promise.resolve(void told.push(userId)) } as unknown as Notifier,
+      queue,
+      clock
+    )
+    return { tell, told, stopped, queue }
+  }
+
+  it('tells who has a test left, once, and drops who has none left without a word', async () => {
+    const { tell, told, stopped } = setUpTelling({
+      usages: {
+        ann: { used: 1, today: 1 },
+        bob: { used: 5, today: 0 },
+        eve: { used: 2, today: 3, userOpensAt: new Date() }
+      }
+    })
+
+    await tell.look()
+
+    expect(told).toEqual(['ann'])
+    expect(stopped).toEqual(['ann', 'bob'])
+  })
+
+  it('tells no one while no key has room or the service’s runs of the day are used up', async () => {
+    const noRoom = setUpTelling({ room: false })
+    await noRoom.tell.look()
+    const full = setUpTelling({ usages: { ann: { used: 0, today: 0, serviceOpensAt: new Date() } } })
+    await full.tell.look()
+
+    expect([noRoom.told, full.told, noRoom.stopped, full.stopped]).toEqual([[], [], [], []])
+  })
+
+  it('is scheduled and consumed by the runner, and made from the services', async () => {
+    const { tell, queue, told } = setUpTelling()
+    await new TestWaitsConsumer(queue, tell).onApplicationBootstrap()
+    await queue.send(testWaitQueue, { task: 'look' }, { id: 'w' })
+    await queue.runPending()
+
+    expect(await queue.scheduleIds(testWaitQueue)).toEqual(['look'])
+    expect(told).toEqual(['ann'])
+    const factory = (
+      Reflect.getMetadata('providers', TestModeRunnerModule) as {
+        provide: symbol
+        useFactory: (...args: unknown[]) => unknown
+      }[]
+    ).find(({ provide }) => provide === TELL_WAITING)?.useFactory as (...args: unknown[]) => unknown
+    const database = createDatabase('postgresql://nobody@localhost:9/none')
+    expect(factory(database, {}, {}, queue, clock)).toBeInstanceOf(TellWaiting)
   })
 })

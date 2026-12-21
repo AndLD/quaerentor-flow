@@ -123,6 +123,12 @@ export class TestModeController {
     return this.mode.answer(user.id, body.outside).then(() => this.mode.status(user))
   }
 
+  @Post('test-mode/wait')
+  @HttpCode(200)
+  wait(@CurrentUser() user: User): Answer<TestModeAnswer> {
+    return this.mode.waitFor(user.id).then(() => this.mode.status(user))
+  }
+
   @Post('bots/:botId/runs/test')
   @HttpCode(200)
   start(

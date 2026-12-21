@@ -35,8 +35,13 @@ describe('the store of the test mode', () => {
 
   it('knows who waits to be told', async () => {
     expect(await repository.isWaiting(ANN)).toBe(false)
-    await database.testWait.create({ data: { userId: ANN, askedAt: at } })
+    await repository.wait(ANN, at)
+    await repository.wait(ANN, new Date(at.getTime() + 1000))
     expect(await repository.isWaiting(ANN)).toBe(true)
+    expect(await repository.waitingSince(new Date(at.getTime() - 1), 10)).toEqual([])
+    expect(await repository.waitingSince(at, 10)).toEqual([{ userId: ANN, askedAt: at }])
+    await repository.stopWaiting(ANN)
+    expect(await repository.isWaiting(ANN)).toBe(false)
   })
 
   it('takes the sending of a test post once, and again after a failure, a broken one or a new chat', async () => {

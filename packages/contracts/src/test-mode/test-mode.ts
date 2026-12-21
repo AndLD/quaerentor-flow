@@ -66,3 +66,15 @@ export const testPostStatusSchema = z.object({
   sent: testPostSchema.optional()
 })
 export type TestPostStatus = z.infer<typeof testPostStatusSchema>
+
+/** The look at who waits to be told that a test is possible. */
+export const TEST_WAIT_TASK = { Look: 'look' } as const
+
+export const testWaitJobSchema = z.object({ task: z.enum(TEST_WAIT_TASK) })
+export type TestWaitJob = z.infer<typeof testWaitJobSchema>
+
+/** The queue of that look, which every runner consumes. */
+export const testWaitQueue: QueueDefinition<TestWaitJob> = {
+  name: 'test-waits',
+  parse: (value) => testWaitJobSchema.parse(value)
+}

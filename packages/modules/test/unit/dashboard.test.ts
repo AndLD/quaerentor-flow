@@ -90,6 +90,7 @@ describe('the dashboard of the service', () => {
       'account-erasure',
       'alarms',
       'admin-watch',
+      'test-waits',
       'notify',
       'emails'
     ])

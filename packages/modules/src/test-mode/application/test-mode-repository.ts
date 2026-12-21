@@ -22,4 +22,9 @@ export interface TestModeRepository {
   saveResidence(userId: string, outside: boolean, at: Date): Promise<void>
   /** Whether the user waits to be told that a test is possible. */
   isWaiting(userId: string): Promise<boolean>
+  /** Keeps that the user waits; the time of the first ask stays. */
+  wait(userId: string, at: Date): Promise<void>
+  /** The users who asked before `before`, the longest waiting first. */
+  waitingSince(before: Date, limit: number): Promise<{ readonly userId: string; readonly askedAt: Date }[]>
+  stopWaiting(userId: string): Promise<void>
 }

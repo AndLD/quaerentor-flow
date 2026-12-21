@@ -594,6 +594,13 @@ export const API_ROUTES = {
     body: testResidenceSchema,
     response: testModeSchema
   },
+  waitForTest: {
+    method: 'post',
+    path: '/test-mode/wait',
+    operationId: 'waitForTest',
+    summary: 'Asks to be told by email, once, when a test is possible',
+    response: testModeSchema
+  },
   startTestRun: {
     method: 'post',
     path: '/bots/{botId}/runs/test',

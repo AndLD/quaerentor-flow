@@ -43,6 +43,22 @@ export class PrismaTestModeRepository implements TestModeRepository, TestPostRep
     await this.database.testPostSend.updateMany({ where: { runId }, data: { state, at } })
   }
 
+  async wait(userId: string, at: Date): Promise<void> {
+    await this.database.testWait.upsert({ where: { userId }, create: { userId, askedAt: at }, update: {} })
+  }
+
+  waitingSince(before: Date, limit: number): Promise<{ userId: string; askedAt: Date }[]> {
+    return this.database.testWait.findMany({
+      where: { askedAt: { lte: before } },
+      orderBy: { askedAt: 'asc' },
+      take: limit
+    })
+  }
+
+  async stopWaiting(userId: string): Promise<void> {
+    await this.database.testWait.deleteMany({ where: { userId } })
+  }
+
   async isWaiting(userId: string): Promise<boolean> {
     return (await this.database.testWait.count({ where: { userId } })) > 0
   }

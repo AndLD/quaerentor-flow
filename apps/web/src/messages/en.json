@@ -1655,7 +1655,8 @@
         "token_lost": "A bot’s token or its rights in a channel are lost"
       },
       "runs": {
-        "used_up": "The runs of the last 24 hours are used up"
+        "used_up": "The runs of the last 24 hours are used up",
+        "test_possible": "You can test your bot now"
       },
       "api_key": {
         "failing": "Your API key is failing"
