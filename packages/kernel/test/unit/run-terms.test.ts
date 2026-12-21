@@ -1,4 +1,11 @@
-import { FINISHED_RUN_STATES, RUN_STAGES, RUN_STATE } from '../../src/index.js'
+import {
+  FINISHED_RUN_STATES,
+  publishes,
+  RUN_STAGES,
+  RUN_STATE,
+  RUN_TRIGGER,
+  ServiceKeysExhausted
+} from '../../src/index.js'
 
 describe('the words of a run', () => {
   it('name the stages in order, and every state a run ends in', () => {
@@ -9,5 +16,15 @@ describe('the words of a run', () => {
       'writing',
       'publishing'
     ])
+  })
+
+  it('publishes no preview and no test run', () => {
+    expect(Object.values(RUN_TRIGGER).filter(publishes)).toEqual(['scheduled', 'manual'])
+  })
+
+  it('says of which provider the service has no key left', () => {
+    const error = new ServiceKeysExhausted('gemini')
+    expect(error).toMatchObject({ name: 'ServiceKeysExhausted', provider: 'gemini' })
+    expect(error.message).toBe('the service has no key of gemini with room left')
   })
 })

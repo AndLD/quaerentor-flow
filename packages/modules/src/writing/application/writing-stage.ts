@@ -4,15 +4,18 @@ import {
   type Logger,
   describeError,
   PassingFailure,
+  publishes,
   RUN_STATE,
   RUN_TRIGGER,
+  type RunTrigger,
   secretCleaner,
+  ServiceKeysExhausted,
   STAGE,
   type TimeWindow
 } from '@quaerentor/kernel'
-import type { UserKeys } from '../../accounts/index.js'
 import type { Bots } from '../../bots/index.js'
 import { type Runs, type StoredRun, writingLaterWait } from '../../runs/index.js'
+import type { RunKeys } from '../../service-keys/index.js'
 import { composeDigest, type Digest } from '../domain/digest.js'
 import { LANGUAGE_PACKS } from '../domain/language-pack.js'
 import { takeItem } from '../domain/item.js'
@@ -57,7 +60,7 @@ export class WritingStage {
   constructor(
     private readonly runs: Runs,
     private readonly bots: Bots,
-    private readonly keys: UserKeys,
+    private readonly keys: Pick<RunKeys, 'open'>,
     private readonly models: LanguageModels,
     private readonly items: ItemStore,
     private readonly posts: WrittenPostRepository,
@@ -77,14 +80,18 @@ export class WritingStage {
       const configuration = await this.bots.configurationOf(run.botId, run.botVersion)
       if (configuration === null || run.timeWindow === undefined)
         throw new WritingFailed('the run has no configuration or window')
-      const opened = await this.keys.open(run.userId, API_KEY_PROVIDER.Gemini)
-      if (opened === null) throw new WritingFailed("the bot's user has no key of Gemini")
+      const opened = await this.keys.open(run, API_KEY_PROVIDER.Gemini)
+      if (opened === null) {
+        if (run.trigger === RUN_TRIGGER.Test) throw new ServiceKeysExhausted(API_KEY_PROVIDER.Gemini)
+        throw new WritingFailed("the bot's user has no key of Gemini")
+      }
       key = opened.key
-      const model = this.models.modelOf(opened.key, opened.found)
-      const preview = run.trigger === RUN_TRIGGER.Preview
+      const model = this.models.modelOf(opened.key, opened.found, opened.fetch)
+      // A preview and a test run keep their posts to be shown, and take no item
+      const preview = !publishes(run.trigger)
       const digest = await this.takeStories(
         model,
-        { botId: run.botId, userId: run.userId, runId, preview },
+        { botId: run.botId, userId: run.userId, runId, trigger: run.trigger },
         configuration,
         run.timeWindow
       )
@@ -109,7 +116,11 @@ export class WritingStage {
       const clean = secretCleaner(key === null ? [] : [key])
       const passing =
         error instanceof LanguageModelUnavailable ||
-        !(error instanceof WritingFailed || error instanceof LanguageModelFailed)
+        !(
+          error instanceof WritingFailed ||
+          error instanceof LanguageModelFailed ||
+          error instanceof ServiceKeysExhausted
+        )
       const made = attempt - 1
       if (passing) {
         const waitMs = await this.waitBeforeLaterTry(run, made)
@@ -134,8 +145,8 @@ export class WritingStage {
       botId,
       userId,
       runId,
-      preview
-    }: { readonly botId: string; readonly userId: string; readonly runId: string; readonly preview: boolean },
+      trigger
+    }: { readonly botId: string; readonly userId: string; readonly runId: string; readonly trigger: RunTrigger },
     configuration: BotConfiguration,
     window: TimeWindow
   ): Promise<Digest | undefined> {
@@ -153,7 +164,7 @@ export class WritingStage {
       at: this.clock.now(),
       timeZone: configuration.timeZone,
       language: LANGUAGE_PACKS[configuration.language],
-      search: () => this.fixedSources.searchOf({ userId, botId }, configuration.sources, searches)
+      search: () => this.fixedSources.searchOf({ userId, botId, trigger }, configuration.sources, searches)
     })
     const stored = this.items.forRun(botId, runId)
     const candidates = (await this.runs.candidatesOf(runId)).map(
@@ -190,7 +201,7 @@ export class WritingStage {
         importance: story.importance
       })
     )
-    if (!preview) await stored.addRun(taken)
+    if (publishes(trigger)) await stored.addRun(taken)
     return composeDigest(taken, configuration.topics, configuration.itemLimit, fixed.filled)
   }
 

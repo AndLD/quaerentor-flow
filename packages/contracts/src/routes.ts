@@ -54,6 +54,7 @@ import {
   destinationTokenSchema,
   destinationTokenStatusSchema
 } from './bots/secrets.js'
+import { newTelegramLinkSchema, telegramChatSchema, telegramLinkSchema } from './telegram/chat.js'
 import {
   fixedItemTestResultSchema,
   fixedItemTestSchema,
@@ -686,6 +687,29 @@ export const API_ROUTES = {
     path: '/bots/{botId}/destinations/{destinationId}/token',
     operationId: 'deleteDestinationToken',
     summary: "Deletes a destination's token",
+    response: deletedSchema
+  },
+  getTelegramChat: {
+    method: 'get',
+    path: '/account/telegram',
+    operationId: 'getTelegramChat',
+    summary: "The signed-in user's private chat with the service's Telegram bot, and the newest link to join it",
+    response: telegramChatSchema
+  },
+  createTelegramLink: {
+    method: 'post',
+    path: '/account/telegram/link',
+    operationId: 'createTelegramLink',
+    summary:
+      'A new link that joins a chat by its Start, in place of the earlier one; it is used once and ends in a few minutes; 503 where the service has no Telegram bot',
+    body: newTelegramLinkSchema,
+    response: telegramLinkSchema
+  },
+  leaveTelegramChat: {
+    method: 'delete',
+    path: '/account/telegram',
+    operationId: 'leaveTelegramChat',
+    summary: "Leaves the signed-in user's chat with the service's Telegram bot",
     response: deletedSchema
   },
   listApiKeys: {

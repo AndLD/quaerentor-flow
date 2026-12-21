@@ -1,4 +1,5 @@
 import { API_KEY_STATE } from '@quaerentor/contracts'
+import { ServiceKeysExhausted } from '@quaerentor/kernel'
 import { z } from 'zod'
 
 import type { KeyFinding } from '../../../accounts/index.js'
@@ -38,6 +39,8 @@ export interface GeminiLanguageModelOptions {
   readonly onRequestEnded?: (report: GeminiRequestReport) => void
   /** Told what a request finds of the key: that it works, that Gemini refuses it, or that its quota is used up. */
   readonly keyFound?: KeyFinding
+  /** Sends a request with a key of the service in place of `apiKey` (a test run, record 0013); `fetch` unless given. */
+  readonly fetch?: (url: string, init: RequestInit) => Promise<Response>
 }
 
 /** What one try of a request came to: the HTTP status, or why there is none. */
@@ -169,7 +172,8 @@ export class GeminiLanguageModel implements LanguageModel {
   private async tryOnce(body: string, record: RequestRecord): Promise<string | undefined> {
     let response: Response
     try {
-      response = await fetch(
+      const send = this.options.fetch ?? fetch
+      response = await send(
         `${this.options.apiUrl}/v1beta/models/${encodeURIComponent(this.options.model)}:generateContent`,
         {
           method: 'POST',
@@ -179,6 +183,7 @@ export class GeminiLanguageModel implements LanguageModel {
         }
       )
     } catch (error) {
+      if (error instanceof ServiceKeysExhausted) throw error
       if (error instanceof DOMException && error.name === 'TimeoutError') {
         record.tries.push(TryWithoutStatus.Timeout)
         throw new RetryableFailure('Gemini did not answer in time')

@@ -1,0 +1,32 @@
+import type { ReplyLanguage } from './incoming.js'
+
+/** What the service's Telegram bot says, each with the site's address where the person goes on. */
+export type Reply = 'joined' | 'moved' | 'taken' | 'ended' | 'stopped' | 'notJoined' | 'other'
+
+const REPLIES: Readonly<Record<ReplyLanguage, Readonly<Record<Reply, string>>>> = {
+  en: {
+    joined: 'Done: this chat is joined to your Quaerentor Flow account. Send /stop to leave.',
+    moved:
+      'Done: this chat left the other account and is joined to the account of this link. If you did not ask for it, send /stop.',
+    taken:
+      'This chat is joined to another account. To move it to the account you are using now, confirm it on the website. If someone else gave you this link, do nothing.',
+    ended: 'This link has ended or was used. Get a new one on the website.',
+    stopped: 'This chat is left: nothing more will be sent here.',
+    notJoined: 'This chat is not joined to any account.',
+    other: 'I only send your posts here. Everything else is on the website.'
+  },
+  uk: {
+    joined: 'Готово: цей чат приєднано до вашого облікового запису Quaerentor Flow. Щоб вийти, надішліть /stop.',
+    moved:
+      'Готово: чат відʼєднано від іншого облікового запису й приєднано до запису з цього посилання. Якщо ви цього не просили, надішліть /stop.',
+    taken:
+      'Цей чат приєднано до іншого облікового запису. Щоб перенести його до того, у якому ви зараз, підтвердьте це на сайті. Якщо посилання вам дав хтось інший, нічого не робіть.',
+    ended: 'Це посилання вже не діє. Отримайте нове на сайті.',
+    stopped: 'Чат відʼєднано: сюди більше нічого не надходитиме.',
+    notJoined: 'Цей чат не приєднано до жодного облікового запису.',
+    other: 'Сюди я надсилаю лише ваші дописи. Усе інше — на сайті.'
+  }
+}
+
+export const replyText = (reply: Reply, language: ReplyLanguage, siteUrl: string): string =>
+  siteUrl === '' ? REPLIES[language][reply] : `${REPLIES[language][reply]}\n${siteUrl}`

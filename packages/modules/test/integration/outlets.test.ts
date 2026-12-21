@@ -30,6 +30,7 @@ import { largeLimits } from '../support/plans/no-limits.js'
 import { FakeWeb, rssOf } from '../support/search/fake-web.js'
 import { createTestDatabase } from './support/test-database.js'
 import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
+import { runKeysOf } from '../support/run-keys.js'
 
 // The outlets of the runs (I-43), from the candidates that a run kept to the feeds that the next one reads, in the store: every request to a
 // site goes through the guarded requests, whose answers are the pages of the test.
@@ -158,7 +159,7 @@ describe("the outlets that a bot's runs find", () => {
       runs,
       bots,
       new BotSources(
-        new UserKeys(new PrismaApiKeyRepository(database), new FakeCipher(), new RecordingNotifier()),
+        runKeysOf(new UserKeys(new PrismaApiKeyRepository(database), new FakeCipher(), new RecordingNotifier())),
         new HttpSearchers('http://127.0.0.1:1', new GuardedFeedReader(web.requests), log),
         new LibraryOutlets(store),
         log

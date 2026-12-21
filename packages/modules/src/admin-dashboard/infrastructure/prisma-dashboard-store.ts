@@ -1,5 +1,5 @@
 import { USER_ACCESS } from '../../accounts/index.js'
-import { RUN_STATE, RUN_TRIGGER } from '@quaerentor/kernel'
+import { RUN_STATE, UNPUBLISHED_TRIGGERS } from '@quaerentor/kernel'
 import { z } from 'zod'
 import type { Database } from '../../database/index.js'
 import type { DashboardStore, RunsSince } from '../application/dashboard-store.js'
@@ -18,7 +18,7 @@ export class PrismaDashboardStore implements DashboardStore {
   constructor(private readonly database: Database) {}
 
   async runsSince(since: Date, size: number): Promise<RunsSince> {
-    const made = { createdAt: { gte: since }, trigger: { not: RUN_TRIGGER.Preview } }
+    const made = { createdAt: { gte: since }, trigger: { notIn: [...UNPUBLISHED_TRIGGERS] } }
     const [total, failed, newest] = await Promise.all([
       this.database.run.count({ where: made }),
       this.database.run.count({ where: { ...made, state: { in: failedStates } } }),

@@ -966,6 +966,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/account/telegram": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in user's private chat with the service's Telegram bot, and the newest link to join it */
+        get: operations["getTelegramChat"];
+        put?: never;
+        post?: never;
+        /** Leaves the signed-in user's chat with the service's Telegram bot */
+        delete: operations["leaveTelegramChat"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account/telegram/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A new link that joins a chat by its Start, in place of the earlier one; it is used once and ends in a few minutes; 503 where the service has no Telegram bot */
+        post: operations["createTelegramLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/account/keys": {
         parameters: {
             query?: never;
@@ -7081,7 +7116,7 @@ export interface operations {
                             /** Format: uuid */
                             botId: string;
                             /** @enum {string} */
-                            trigger: "scheduled" | "manual" | "preview";
+                            trigger: "scheduled" | "manual" | "preview" | "test";
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             botVersion: number;
@@ -7175,7 +7210,7 @@ export interface operations {
                         /** Format: uuid */
                         botId: string;
                         /** @enum {string} */
-                        trigger: "scheduled" | "manual" | "preview";
+                        trigger: "scheduled" | "manual" | "preview" | "test";
                         /** @enum {string} */
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                         botVersion: number;
@@ -7268,7 +7303,7 @@ export interface operations {
                         /** Format: uuid */
                         botId: string;
                         /** @enum {string} */
-                        trigger: "scheduled" | "manual" | "preview";
+                        trigger: "scheduled" | "manual" | "preview" | "test";
                         /** @enum {string} */
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                         botVersion: number;
@@ -7592,7 +7627,7 @@ export interface operations {
                             /** Format: uuid */
                             botId: string;
                             /** @enum {string} */
-                            trigger: "scheduled" | "manual" | "preview";
+                            trigger: "scheduled" | "manual" | "preview" | "test";
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             botVersion: number;
@@ -8544,6 +8579,144 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         deleted: true;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "channel_not_forum" | "channel_topic_unavailable" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_owner_blocked" | "bot_owner_deleting" | "request_refused" | "notification_locked" | "permission_missing" | "permission_not_held" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getTelegramChat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        available: boolean;
+                        chat?: {
+                            name: string;
+                            /** Format: date-time */
+                            joinedAt: string;
+                        };
+                        link?: {
+                            /** @enum {string} */
+                            state: "waiting" | "taken";
+                            /** Format: date-time */
+                            expiresAt: string;
+                        };
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "channel_not_forum" | "channel_topic_unavailable" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_owner_blocked" | "bot_owner_deleting" | "request_refused" | "notification_locked" | "permission_missing" | "permission_not_held" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    leaveTelegramChat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        deleted: true;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "channel_not_forum" | "channel_topic_unavailable" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "run_in_progress" | "bot_owner_blocked" | "bot_owner_deleting" | "request_refused" | "notification_locked" | "permission_missing" | "permission_not_held" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    createTelegramLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    move?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uri */
+                        url: string;
+                        /** Format: date-time */
+                        expiresAt: string;
                     };
                 };
             };
@@ -10475,7 +10648,7 @@ export interface operations {
                             /** Format: uuid */
                             botId: string;
                             /** @enum {string} */
-                            trigger: "scheduled" | "manual" | "preview";
+                            trigger: "scheduled" | "manual" | "preview" | "test";
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             botVersion: number;
@@ -10569,7 +10742,7 @@ export interface operations {
                         /** Format: uuid */
                         botId: string;
                         /** @enum {string} */
-                        trigger: "scheduled" | "manual" | "preview";
+                        trigger: "scheduled" | "manual" | "preview" | "test";
                         /** @enum {string} */
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                         botVersion: number;
@@ -10664,7 +10837,7 @@ export interface operations {
                             /** Format: uuid */
                             botId: string;
                             /** @enum {string} */
-                            trigger: "scheduled" | "manual" | "preview";
+                            trigger: "scheduled" | "manual" | "preview" | "test";
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             botVersion: number;
@@ -10832,7 +11005,7 @@ export interface operations {
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             /** @enum {string} */
-                            trigger: "scheduled" | "manual" | "preview";
+                            trigger: "scheduled" | "manual" | "preview" | "test";
                             /** Format: date-time */
                             createdAt: string;
                             isNewest: boolean;

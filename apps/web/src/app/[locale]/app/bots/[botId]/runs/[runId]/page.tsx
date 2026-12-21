@@ -1,4 +1,4 @@
-import { FINISHED_RUN_STATES, RUN_STATE, RUN_TRIGGER } from '@quaerentor/contracts'
+import { FINISHED_RUN_STATES, publishes, RUN_STATE } from '@quaerentor/contracts'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import type { JSX } from 'react'
@@ -29,7 +29,7 @@ export default async function RunPage({
   const { run, topics, kept, posts, problems } = detail
   const timeZone = timeZoneName(account.timeZone)
   const unfinished = !FINISHED_RUN_STATES.includes(run.state)
-  const preview = run.trigger === RUN_TRIGGER.Preview
+  const preview = !publishes(run.trigger)
   // A preview that ran to its end and shows no post says why
   const emptyPreview =
     preview && posts.length === 0 && (run.state === RUN_STATE.Previewed || run.state === RUN_STATE.Rejected)

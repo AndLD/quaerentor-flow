@@ -26,6 +26,7 @@ import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { BotSources } from '../../../src/search/application/bot-sources.js'
 import { largeLimits } from '../../support/plans/no-limits.js'
 import { RecordingNotifier } from '../../support/notifications/memory-notifications.js'
+import { runKeysOf } from '../../support/run-keys.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -108,7 +109,12 @@ async function setUp(
   const stage = new SearchStage(
     facade,
     bots,
-    new BotSources(new UserKeys(store, new FakeCipher(), new RecordingNotifier()), searchers, NO_OUTLETS, log),
+    new BotSources(
+      runKeysOf(new UserKeys(store, new FakeCipher(), new RecordingNotifier())),
+      searchers,
+      NO_OUTLETS,
+      log
+    ),
     notifier
   )
   return { stage, runs, runId: started.ok ? started.value.id : '', queue, searchers, notifier, bots }

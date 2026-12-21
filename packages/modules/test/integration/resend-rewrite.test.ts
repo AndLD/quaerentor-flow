@@ -34,6 +34,7 @@ import { TelegramStub } from '../support/publishing/telegram-stub.js'
 import { createGeminiStub, geminiAnswer, GeminiRoute } from '../support/search/stubs/replay-stub.js'
 import { anApiFixedItem } from '../support/writing/builders/fixed-item.js'
 import { createTestDatabase } from './support/test-database.js'
+import { runKeysOf } from '../support/run-keys.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -126,7 +127,19 @@ describe('a resend of a post that reached no destination (I-110)', () => {
       headers: { headerOf: () => Promise.resolve(null) },
       searchOf: () => Promise.reject(new Error('no search of a fixed item is expected'))
     }
-    writing = new WritingStage(runs, bots, userKeys, models, items, posts, sources, records, clock, newId, log)
+    writing = new WritingStage(
+      runs,
+      bots,
+      runKeysOf(userKeys),
+      models,
+      items,
+      posts,
+      sources,
+      records,
+      clock,
+      newId,
+      log
+    )
     publishing = new PublishingStage(
       runs,
       bots,

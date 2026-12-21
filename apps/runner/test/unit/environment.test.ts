@@ -1,5 +1,5 @@
 import { DEFAULT_RUNNER_GROUP, readEnvironment } from '@quaerentor/kernel'
-import { environmentSchema, stageConcurrencyOf } from '../../src/environment.js'
+import { environmentSchema, serviceBotOf, stageConcurrencyOf } from '../../src/environment.js'
 
 describe("the runner's environment", () => {
   it('needs the addresses of the store and the queue', () => {
@@ -29,5 +29,19 @@ describe("the runner's environment", () => {
         /RUNNER_WRITING_CONCURRENCY/
       )
     }
+  })
+})
+
+describe("the service's Telegram bot of a runner", () => {
+  const of = (more: Record<string, string>): boolean =>
+    serviceBotOf(
+      environmentSchema.parse({ DATABASE_URL: 'postgresql://x@localhost/x', REDIS_URL: 'redis://localhost', ...more })
+    ).polls
+
+  it('is polled by a runner of the default group, unless the environment says otherwise', () => {
+    expect(of({})).toBe(true)
+    expect(of({ RUNNER_GROUP: 'proxy' })).toBe(false)
+    expect(of({ RUNNER_GROUP: 'proxy', SERVICE_TELEGRAM_POLL: 'on' })).toBe(true)
+    expect(of({ SERVICE_TELEGRAM_POLL: 'off' })).toBe(false)
   })
 })

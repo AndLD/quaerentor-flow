@@ -24,7 +24,8 @@ export class HttpSearchers implements SearcherFactory {
     settings: SourceSettings,
     tavilyKey: string | null,
     outlets: ActiveOutlets,
-    keyFound?: KeyFinding
+    keyFound?: KeyFinding,
+    requests?: (url: string, init: RequestInit) => Promise<Response>
   ): ItemSearcher {
     switch (settings.kind) {
       case SourceKind.Tavily:
@@ -34,7 +35,8 @@ export class HttpSearchers implements SearcherFactory {
           domains: settings.domains,
           outlets,
           ...(settings.language && { language: settings.language }),
-          ...(keyFound && { keyFound })
+          ...(keyFound && { keyFound }),
+          ...(requests && { fetch: requests })
         })
       case SourceKind.GoogleNewsRss:
         return new GoogleNewsSearcher({

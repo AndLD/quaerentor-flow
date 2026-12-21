@@ -6,6 +6,7 @@ import { BOT_SECRETS, type BotSecrets, BOTS, type Bots, BotsRunnerModule } from 
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, GEMINI_SETTINGS, LOGGER } from '../nest/index.js'
 import { RUNS, type Runs, RunsRunnerModule } from '../runs/index.js'
+import { RUN_KEYS, type RunKeys, RunKeysModule } from '../service-keys/index.js'
 import { BOT_SOURCES, type BotSources, DATA_REQUESTS, type DataRequests, SearchSourcesModule } from '../search/index.js'
 import { POST_REWRITER, RewritePosts } from './application/rewrite-posts.js'
 import { WRITING_STAGE, WritingStage } from './application/writing-stage.js'
@@ -32,14 +33,14 @@ export class WritingPostsModule {}
 
 /** The runner's writing stage (record 0002): the consumer of its group's `writing` queue, and the posts it wrote for the publishing. */
 @Module({
-  imports: [RunsRunnerModule, BotsRunnerModule, UserKeysModule, SearchSourcesModule, WritingPostsModule],
+  imports: [RunsRunnerModule, BotsRunnerModule, UserKeysModule, RunKeysModule, SearchSourcesModule, WritingPostsModule],
   providers: [
     {
       provide: WRITING_STAGE,
       useFactory: (
         runs: Runs,
         bots: Bots,
-        keys: UserKeys,
+        keys: RunKeys,
         database: Database,
         settings: GeminiSettings,
         clock: Clock,
@@ -61,7 +62,7 @@ export class WritingPostsModule {}
           randomUUID,
           log
         ),
-      inject: [RUNS, BOTS, USER_KEYS, DATABASE, GEMINI_SETTINGS, CLOCK, LOGGER, DATA_REQUESTS, BOT_SECRETS, BOT_SOURCES]
+      inject: [RUNS, BOTS, RUN_KEYS, DATABASE, GEMINI_SETTINGS, CLOCK, LOGGER, DATA_REQUESTS, BOT_SECRETS, BOT_SOURCES]
     },
     {
       provide: POST_REWRITER,

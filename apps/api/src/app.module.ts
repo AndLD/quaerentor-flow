@@ -29,8 +29,10 @@ import {
   JOB_QUEUE,
   RUN_SETTINGS,
   SECRET_ENCRYPTER,
+  SERVICE_BOT_NAME,
   TELEGRAM_API_URL
 } from '@quaerentor/modules/nest'
+import { ServiceBotModule } from '@quaerentor/modules/service-bot'
 import { HealthController } from './health/health.controller.js'
 import { OpenApiController } from './http/openapi.controller.js'
 import { READINESS } from './readiness.js'
@@ -54,7 +56,8 @@ import type { ApiServices } from './services.js'
     PlansModule,
     NotificationsModule,
     SiteModule,
-    OperationsModule
+    OperationsModule,
+    ServiceBotModule
   ],
   controllers: [HealthController, OpenApiController]
 })
@@ -70,6 +73,7 @@ export class AppModule {
       log,
       encrypter,
       telegramApiUrl,
+      serviceBotName,
       keyCheck,
       queue,
       runSettings,
@@ -87,6 +91,7 @@ export class AppModule {
       { provide: LOGGER, useValue: log },
       { provide: SECRET_ENCRYPTER, useValue: encrypter },
       { provide: TELEGRAM_API_URL, useValue: telegramApiUrl },
+      { provide: SERVICE_BOT_NAME, useValue: serviceBotName },
       { provide: API_KEY_CHECK, useValue: keyCheck },
       { provide: JOB_QUEUE, useValue: queue },
       { provide: RUN_SETTINGS, useValue: runSettings },

@@ -128,7 +128,8 @@ describe("a bot's run through the runner", () => {
         logger: createLogger({ service: 'runner', level: 'silent' }),
         tavilyApiUrl: tavily.url,
         gemini: { apiUrl: gemini.url, model: 'gemini-test', fallbackModel: undefined },
-        telegramApiUrl: telegram.url
+        telegramApiUrl: telegram.url,
+        serviceBot: { apiUrl: telegram.url, token: '', polls: false, siteUrl: '' }
       }
     )
     // The bot of the owner's configuration, with its user's keys and its destination's token, as the API keeps them (records 0002, 0008)

@@ -4,6 +4,9 @@
 
 **Status:** accepted · **Date:** 2026-12-12 · **Deciders:** the owner (accepts); written by the worker of step 1 of flow 2
 
+**Partly superseded by [record 0013](./0013-the-test-mode.md) (2026-12-21):** the service has keys of its own for the test runs, and for them alone; a user's bot at work
+still runs on its user's keys, and everything else here holds.
+
 ## Context
 
 A user's bot publishes with the token of the user's own Telegram bot, and searches and writes with the user's own keys of the search service and

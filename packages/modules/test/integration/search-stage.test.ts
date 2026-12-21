@@ -22,6 +22,7 @@ import { createTestDatabase } from './support/test-database.js'
 import { BotSources } from '../../src/search/application/bot-sources.js'
 import { largeLimits } from '../support/plans/no-limits.js'
 import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
+import { runKeysOf } from '../support/run-keys.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -109,7 +110,7 @@ describe('the search stage against the stub servers of the sources', () => {
       runs,
       bots,
       new BotSources(
-        new UserKeys(keys, new FakeCipher(), new RecordingNotifier()),
+        runKeysOf(new UserKeys(keys, new FakeCipher(), new RecordingNotifier())),
         new HttpSearchers(
           tavily.url,
           { read: (address) => stubFeedReader.read(address.replace('https:', 'http:')) },

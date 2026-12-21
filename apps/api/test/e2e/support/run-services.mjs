@@ -83,6 +83,9 @@ const readJson = async (request) => {
 
 export class RunServices {
   #sent = []
+  /** What the service's own bot has not confirmed yet. */
+  #updates = []
+  #nextUpdate = 1
   #server = createServer((request, response) => {
     readJson(request).then(
       (body) => {
@@ -97,6 +100,18 @@ export class RunServices {
         const outage = String(body.query).includes('outage') || String(body.include_domains).includes('outage.example')
         if (pathname.endsWith('/search') && outage) {
           response.writeHead(401, { 'content-type': 'application/json' }).end('{}')
+          return
+        }
+        // The long poll of the service's bot: the updates from the confirmed one on, after a short wait when there are none
+        if (pathname.endsWith('/getUpdates')) {
+          this.#updates = this.#updates.filter((update) => update.update_id >= (body.offset ?? 0))
+          setTimeout(
+            () =>
+              response
+                .writeHead(200, { 'content-type': 'application/json' })
+                .end(JSON.stringify({ ok: true, result: this.#updates })),
+            this.#updates.length === 0 ? 300 : 0
+          )
           return
         }
         const answer = this.#answer(pathname, body)
@@ -126,6 +141,18 @@ export class RunServices {
     if (path.endsWith('/search')) return searchAnswer(body)
     const text = JSON.stringify(modelAnswer(body))
     return { candidates: [{ content: { parts: [{ text }] }, finishReason: 'STOP' }] }
+  }
+
+  /** A person presses Start in their private chat with the service's bot, by a link with `code`. */
+  pressStart(chat, username, code) {
+    this.#updates.push({
+      update_id: this.#nextUpdate++,
+      message: {
+        chat: { id: chat, type: 'private' },
+        from: { first_name: username, username, language_code: 'en' },
+        text: `/start ${code}`
+      }
+    })
   }
 
   /** The ids of the messages that the bot of a token has deleted. */

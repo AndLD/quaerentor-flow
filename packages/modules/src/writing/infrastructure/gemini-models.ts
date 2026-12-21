@@ -1,11 +1,11 @@
 import type { Clock, Logger } from '@quaerentor/kernel'
 import type { KeyFinding } from '../../accounts/index.js'
 import type { LanguageModel } from '../application/language-model.js'
-import type { LanguageModels } from '../application/language-models.js'
+import type { LanguageModels, ModelRequests } from '../application/language-models.js'
 import { GeminiLanguageModel } from './gemini/gemini-language-model.js'
 import { LanguageModelWithFallback } from './gemini/language-model-with-fallback.js'
 
-/** The models of Gemini (0.1.0's adapter), their names configuration, asked with a user's own key. */
+/** The models of Gemini (0.1.0's adapter), their names configuration, asked with a user's own key, or for a test run with the service's. */
 export interface GeminiSettings {
   readonly apiUrl: string
   readonly model: string
@@ -26,7 +26,7 @@ export class GeminiModels implements LanguageModels {
     private readonly clock: Clock
   ) {}
 
-  modelOf(apiKey: string, keyFound?: KeyFinding): LanguageModel {
+  modelOf(apiKey: string, keyFound?: KeyFinding, requests?: ModelRequests): LanguageModel {
     const { apiUrl, model, fallbackModel } = this.settings
     const gemini = (
       name: string,
@@ -38,6 +38,7 @@ export class GeminiModels implements LanguageModels {
         model: name,
         ...options,
         ...(keyFound && { keyFound }),
+        ...(requests && { fetch: requests }),
         onRefusedAnswer: (reason) => {
           this.log.warn({ model: name, reason }, 'an answer of the language model was refused')
         },
