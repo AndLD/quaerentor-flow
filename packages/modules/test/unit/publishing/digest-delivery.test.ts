@@ -23,7 +23,7 @@ const post: Delivery = {
 }
 
 /** The sender with a network that fails as `failures` say, call by call. */
-function setUp(failures: (MessageNotSent | null)[] = []): {
+function setUp(failures: (Error | null)[] = []): {
   outlet: FakeDigestOutlet
   sent: string[]
   sender: DigestDelivery
@@ -130,5 +130,13 @@ describe('the sending of a digest', () => {
 
     expect([again.delivery, sent]).toEqual([first.delivery, ['one']])
     expect(first.delivery.messages[1]).toMatchObject({ unknown: true })
+  })
+
+  it('lets a failure that is not the network’s through, and waits where the topics fail', async () => {
+    const { sender, outlet } = setUp([new Error('the store')])
+    await expect(sender.send(run, configuration, post, false)).rejects.toThrow('the store')
+
+    outlet.topicsAllowed = () => Promise.reject(new Error('plain'))
+    expect((await sender.send(run, configuration, post, false)).waiting).toBe(true)
   })
 })
