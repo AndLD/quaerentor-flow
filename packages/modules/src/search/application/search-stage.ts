@@ -65,7 +65,7 @@ export class SearchStage {
           userId: run.userId,
           botId: run.botId,
           trigger: run.trigger,
-          ...(run.wider && { wider: configuration.language })
+          ...(run.wider && { web: true, wider: configuration.language })
         },
         configuration.sources,
         queries.length

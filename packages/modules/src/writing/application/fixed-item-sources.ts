@@ -8,7 +8,7 @@ export interface FixedItemSources {
   readonly headers: FixedItemHeaders
   /** The bot's sources for `searches` searches of its fixed items. */
   searchOf(
-    bot: { readonly userId: string; readonly botId: string; readonly trigger: RunTrigger },
+    bot: { readonly userId: string; readonly botId: string; readonly trigger: RunTrigger; readonly web?: boolean },
     sources: BotConfiguration['sources'],
     searches: number
   ): Promise<FixedItemSearch>

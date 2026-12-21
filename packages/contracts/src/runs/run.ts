@@ -107,6 +107,8 @@ export const runPostSchema = z.object({
 
 /** What a run went without, and why: its post has less in it than the bot names. No reason holds a secret. */
 export const runProblemsSchema = z.object({
+  /** A test run of a bot with Tavily among its sources asked it nothing: no test run that searches the web was left for it (I-141). */
+  webLeftOut: z.literal(true).optional(),
   /** The sources of the search that failed in the run. */
   failedSources: z.array(z.object({ source: z.string(), reason: z.string() })),
   /** The fixed items left out of the post, each by its text as the bot names it. */

@@ -1,12 +1,13 @@
 import {
   type BotConfiguration,
   type KeptCandidate,
+  SOURCE_KIND,
   type RunPost,
   type RunProblems,
   type TopicBreakdown,
   WIDER_SOURCE_ID
 } from '@quaerentor/contracts'
-import { secretCleaner, STAGE } from '@quaerentor/kernel'
+import { RUN_TRIGGER, secretCleaner, STAGE, STAGE_STATE } from '@quaerentor/kernel'
 import type { BotOwner, Bots } from '../../bots/index.js'
 import {
   breakdownOf,
@@ -67,13 +68,15 @@ export class RunReports {
 
 /** What the run went without, from what its stages recorded; every reason cleaned once more of what has the form of a secret. */
 function problemsOf(
-  { stages }: StoredRun,
+  run: StoredRun,
   configuration: BotConfiguration | null,
   leftOut: readonly { readonly itemId: string; readonly reason: string }[]
 ): RunProblems {
+  const { stages } = run
   const clean = secretCleaner()
   const items = configuration?.topics.flatMap(({ fixedItems }) => fixedItems) ?? []
   return {
+    ...(searchedWithoutWeb(run, configuration) && { webLeftOut: true as const }),
     failedSources: (stages[STAGE.Search].failedSources ?? []).map(({ sourceId, reason }) => ({
       source: sourceId,
       reason: clean(reason)
@@ -88,6 +91,14 @@ function problemsOf(
     }))
   }
 }
+
+/** Whether a test run searched and, not counted as a wider run, asked nothing of the bot's own sources of Tavily (I-141). */
+const searchedWithoutWeb = (run: StoredRun, configuration: BotConfiguration | null): boolean =>
+  run.trigger === RUN_TRIGGER.Test &&
+  run.wider !== true &&
+  // A search that had no other source failed, and says why too
+  (run.stages[STAGE.Search].state === STAGE_STATE.Done || run.stages[STAGE.Search].state === STAGE_STATE.Failed) &&
+  (configuration?.sources.sources.some(({ enabled, kind }) => enabled && kind === SOURCE_KIND.Tavily) ?? false)
 
 type TopicNames = (placement: CandidatePlacement) => string
 
