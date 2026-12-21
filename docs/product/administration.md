@@ -32,7 +32,7 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 | Users | `users.view` | the users and a user's page |
 | | `users.manage` | block and unblock a user |
 | | `users.security` | sign a user out everywhere, reset their multi-factor sign-in |
-| | `users.limits` | a user's limits, the limits of data requests included |
+| | `users.limits` | a user's limits, the limits of data requests included, and the closing of the test mode for a user |
 | | `users.deletion` | the pending deletions: erase now, cancel |
 | Sign-up | `signup.manage` | the switches of sign-up, of the waiting list and of the user cap |
 | | `waitlist.approve` | approve a person of the waiting list |
