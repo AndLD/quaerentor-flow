@@ -389,3 +389,12 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-21 03:05 — decision D1: `0.2.2` is cut with no development version
 - **Orchestrator's pick:** as `0.2.1`; the worker's agrees · **Decided by:** orchestrator
 - **From the recommendations:** `SITE_URL` for the links of the emails goes to 16.7; the stale "Current release" line of the plan index becomes I-118 in step 4a. The merge into `main` comes after the run of `0.1.1` at 07:00, and the merge back right after the tag
+
+### 2026-12-21 03:12 — decision D3: `0.2.2` merged into `main` before the run of 07:00
+- **Why:** the owner's word: "You can copy/setup the bot right after 0.2.2, do not wait 7:20". The VM was idle, four hours from its next run, so the merge stays between two runs; its first run after it, at 07:00, is watched
+- **Choice:** #466 merged by merge commit (c871677e); Deploy 50705183576 green in all jobs; the VM runs `0.2.2` and logged "started" and "admin bot polling"; the service is at c871677e with five healthy containers, `/api/ready` 200, the alarm values in the API's environment; tag `v0.2.2`; merge back #467 · **Decided by:** orchestrator, at the owner's word
+
+### 2026-12-21 03:55 — decision D3: the item limit of the service rises to 300, and the copy waits for `0.2.3`
+- **Why:** the dry run of the copy refused twice: first the test chat was a chat of `0.1.1` and the Gemini key its key (the owner made a new topic and a new key); then `NEWS_LIMIT` of `0.1.1` is 333, above the service's cap of 100. Both super-admins are the owner's: the owner named `af417441-74c5-430e-b38c-6329a86d5899` as the copy's owner
+- **Orchestrator's pick:** keep 100 and take the cap in the migration. **The owner's words:** "Make service to allow 300 max for now." and, asked whether to release it as a hotfix, "Wait for 0.2.3"
+- **Choice:** I-119 raises the cap to 300 and takes it for a value above it, in `0.2.3`; step 2b stops for `0.2.3` on production · **Decided by:** the owner
