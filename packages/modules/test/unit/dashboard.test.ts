@@ -79,10 +79,12 @@ describe('the dashboard of the service', () => {
       'default.search',
       'default.writing',
       'default.publishing',
+      'default.test-posts',
       'web.runs',
       'web.search',
       'web.writing',
       'web.publishing',
+      'web.test-posts',
       'maintenance',
       'library',
       'account-erasure',
@@ -216,7 +218,8 @@ describe('the queues of the dashboard', () => {
     const factories: Record<string, () => QueueDefinition<unknown>[]> = {
       runsQueue: () => [contracts.runsQueue(group)],
       stageQueue: () =>
-        [STAGE.Search, STAGE.Writing, STAGE.Publishing].map((stage) => contracts.stageQueue(stage, group))
+        [STAGE.Search, STAGE.Writing, STAGE.Publishing].map((stage) => contracts.stageQueue(stage, group)),
+      testPostQueue: () => [contracts.testPostQueue(group)]
     }
     const declared = Object.entries(contracts)
       .filter(([exported]) => exported.endsWith('Queue'))

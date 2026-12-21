@@ -3,13 +3,23 @@ import {
   type Notifier,
   PassingFailure,
   publishes,
+  RUN_TRIGGER,
   secretCleaner,
   type CleanSecrets,
   STAGE,
   describeError
 } from '@quaerentor/kernel'
 import type { Bots } from '../../bots/index.js'
-import { CANDIDATE_FATE, type CandidateRecord, type Runs, type StoredRun } from '../../runs/index.js'
+import {
+  CANDIDATE_FATE,
+  type CandidateRecord,
+  type Runs,
+  type StoredRun,
+  TEST_ENOUGH_CANDIDATES,
+  TEST_LOOK_BACK_HOURS,
+  testWindow,
+  type TimeWindow
+} from '../../runs/index.js'
 import { searchQueriesOf } from '../domain/search-query.js'
 import type { BotSources } from './bot-sources.js'
 import type { RunSources } from './run-sources.js'
@@ -49,19 +59,7 @@ export class SearchStage {
       )
       key = tavilyKey
       asked = sources
-      const found: CandidateRecord[] = []
-      for (const { placement, query, terms } of queries) {
-        for (const candidate of await sources.search(query, run.timeWindow, terms)) {
-          const { topicId, partId } = placement
-          found.push({
-            topicId,
-            ...(partId !== undefined && { partId }),
-            query,
-            ...candidate,
-            fate: CANDIDATE_FATE.Found
-          })
-        }
-      }
+      const found = await this.searchWindow(run, run.timeWindow, queries, sources)
       await this.runs.recordCandidates(runId, found)
       await this.recordFailures(run, sources, secretCleaner([tavilyKey ?? '']))
       await this.tellOfSources(run, sources)
@@ -77,6 +75,44 @@ export class SearchStage {
       }
       await this.runs.fail(runId, STAGE.Search, clean(reason))
     }
+  }
+
+  /**
+   * The candidates of the run's window. A test run that finds too little looks three days back, then a week, before any request of the model
+   * (record 0013), and keeps the window it found them in, which its post names.
+   */
+  private async searchWindow(
+    run: StoredRun,
+    window: TimeWindow,
+    queries: ReturnType<typeof searchQueriesOf>,
+    sources: RunSources
+  ): Promise<CandidateRecord[]> {
+    const ask = async (within: TimeWindow): Promise<CandidateRecord[]> => {
+      const found: CandidateRecord[] = []
+      for (const { placement, query, terms } of queries) {
+        for (const candidate of await sources.search(query, within, terms)) {
+          const { topicId, partId } = placement
+          found.push({
+            topicId,
+            ...(partId !== undefined && { partId }),
+            query,
+            ...candidate,
+            fate: CANDIDATE_FATE.Found
+          })
+        }
+      }
+      return found
+    }
+    let asked = window
+    let found = await ask(asked)
+    if (run.trigger !== RUN_TRIGGER.Test) return found
+    for (const hours of TEST_LOOK_BACK_HOURS.slice(1)) {
+      if (new Set(found.map(({ link }) => link)).size >= TEST_ENOUGH_CANDIDATES) break
+      asked = testWindow(window.to, hours)
+      await this.runs.lookBack(run, asked.from)
+      found = await ask(asked)
+    }
+    return found
   }
 
   /** Keeps the sources that failed with the run, for its page: a search that succeeds without them says nothing else of them. */

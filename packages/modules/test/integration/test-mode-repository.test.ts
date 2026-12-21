@@ -39,6 +39,40 @@ describe('the store of the test mode', () => {
     expect(await repository.isWaiting(ANN)).toBe(true)
   })
 
+  it('takes the sending of a test post once, and again after a failure, a broken one or a new chat', async () => {
+    const run = '00000000-0000-4000-8000-0000000000c1'
+    const bot = '00000000-0000-4000-8000-0000000000b1'
+    await database.bot.create({
+      data: { id: bot, userId: ANN, name: 'News', state: 'active', version: 1, createdAt: at, updatedAt: at }
+    })
+    await database.run.create({
+      data: {
+        id: run,
+        botId: bot,
+        userId: ANN,
+        botVersion: 1,
+        trigger: 'test',
+        state: 'previewed',
+        stages: {},
+        createdAt: at,
+        updatedAt: at
+      }
+    })
+    const later = (ms: number): Date => new Date(at.getTime() + ms)
+    const before = new Date(0)
+
+    expect(await repository.sendOf(run)).toBeNull()
+    expect(await repository.claimSend(run, at, before, before)).toBe(true)
+    expect(await repository.claimSend(run, later(1), before, before)).toBe(false)
+    expect(await repository.claimSend(run, later(2), before, later(1))).toBe(true)
+    await repository.finishSend(run, 'failed', later(3))
+    expect(await repository.claimSend(run, later(4), before, before)).toBe(true)
+    await repository.finishSend(run, 'sent', later(5))
+    expect(await repository.sendOf(run)).toEqual({ state: 'sent', at: later(5) })
+    expect(await repository.claimSend(run, later(6), later(5), before)).toBe(false)
+    expect(await repository.claimSend(run, later(7), later(6), before)).toBe(true)
+  })
+
   it('has no key with room where the service has no key, and one where it has', async () => {
     const room = createServiceKeyRoom(database, { now: () => at })
 

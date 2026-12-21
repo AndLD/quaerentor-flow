@@ -55,7 +55,7 @@ import {
   destinationTokenStatusSchema
 } from './bots/secrets.js'
 import { newTelegramLinkSchema, telegramChatSchema, telegramLinkSchema } from './telegram/chat.js'
-import { startTestRunSchema, testModeSchema, testResidenceSchema } from './test-mode/test-mode.js'
+import { startTestRunSchema, testModeSchema, testPostStatusSchema, testResidenceSchema } from './test-mode/test-mode.js'
 import {
   fixedItemTestResultSchema,
   fixedItemTestSchema,
@@ -602,6 +602,20 @@ export const API_ROUTES = {
       "Runs a bot on the service's keys: no key or channel needed, nothing sent to a channel, limits of its own; 403 test_residence_needed or test_region, 429 test_runs_used or test_runs_today, 503 test_busy",
     body: startTestRunSchema,
     response: runSchema
+  },
+  getTestPost: {
+    method: 'get',
+    path: '/bots/{botId}/runs/{runId}/test-post',
+    operationId: 'getTestPost',
+    summary: "Whether a test run's post was sent to the user's private chat, and whether a chat is joined",
+    response: testPostStatusSchema
+  },
+  sendTestPost: {
+    method: 'post',
+    path: '/bots/{botId}/runs/{runId}/test-post',
+    operationId: 'sendTestPost',
+    summary: 'Sends the post of a test run that is ready to the joined chat; no new run; 409 telegram_not_joined',
+    response: queuedSchema
   },
   listLibrary: {
     method: 'get',

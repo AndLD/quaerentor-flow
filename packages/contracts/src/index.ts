@@ -466,8 +466,15 @@ export {
   type AuditSearch,
   type AuditTarget
 } from './access/audit.js'
+export { newChannelTemplate, SERVICE_LINES, SERVICE_TEXTS, type ServiceLine } from './bots/new-channel-template.js'
 export {
   startTestRunSchema,
+  TEST_POST_DESTINATION,
+  testPostJobSchema,
+  testPostQueue,
+  testPostStatusSchema,
+  type TestPostJob,
+  type TestPostStatus,
   TEST_POST_STATE,
   TEST_RESIDENCE,
   testModeSchema,

@@ -1,3 +1,4 @@
+import { DEFAULT_RUNNER_GROUP, type QueueDefinition } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
 
 // The test mode (record 0013): who may run a test, what is left of the limits, and the post sent to the user's private chat.
@@ -44,3 +45,24 @@ export const testPostSchema = z.object({
   at: z.iso.datetime()
 })
 export type TestPost = z.infer<typeof testPostSchema>
+
+/** The id of the post that a test run writes for a bot with no channel. */
+export const TEST_POST_DESTINATION = 'test-post'
+
+/** A job of a group's queue of test posts: send the run's post to its user's private chat. */
+export const testPostJobSchema = z.object({ runId: z.uuid() })
+export type TestPostJob = z.infer<typeof testPostJobSchema>
+
+/** The queue of the test posts of a runner group. */
+export const testPostQueue = (group: string = DEFAULT_RUNNER_GROUP): QueueDefinition<TestPostJob> => ({
+  name: `${group}.test-posts`,
+  parse: (value) => testPostJobSchema.parse(value)
+})
+
+/** What the page is told of a test run's post: whether it was sent to the private chat, and whether it can be. */
+export const testPostStatusSchema = z.object({
+  /** A chat is joined, so the post can be sent. */
+  chatJoined: z.boolean(),
+  sent: testPostSchema.optional()
+})
+export type TestPostStatus = z.infer<typeof testPostStatusSchema>

@@ -1,13 +1,19 @@
 import { Module } from '@nestjs/common'
-import type { Clock } from '@quaerentor/kernel'
+import type { Clock, Logger } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE } from '../nest/index.js'
-import { RUNS, type Runs, RunsModule } from '../runs/index.js'
+import { CLOCK, DATABASE, LOGGER, SERVICE_BOT_SETTINGS, type ServiceBotSettings } from '../nest/index.js'
+import { TelegramPublisher } from '../publishing/index.js'
+import { RUNS, type Runs, RunsModule, RunsRunnerModule } from '../runs/index.js'
+import { createChatRepository } from '../service-bot/index.js'
 import { createServiceKeyRoom } from '../service-keys/index.js'
+import { WRITINGS, type Writings, WritingPostsModule } from '../writing/index.js'
+import { SEND_TEST_POST, SendTestPost, sleepFor } from './application/send-test-post.js'
 import { TEST_MODE, TestMode } from './application/test-mode.js'
+import { TEST_POSTS, TestPosts } from './application/test-posts.js'
 import { PrismaTestModeRepository } from './infrastructure/prisma-test-mode-repository.js'
 import { TestModeController } from './interfaces/test-mode.controller.js'
+import { TestPostsConsumer } from './interfaces/test-posts.consumer.js'
 
 /** The API's part of the test mode (record 0013): who may run a test, and the start of one. */
 @Module({
@@ -19,7 +25,45 @@ import { TestModeController } from './interfaces/test-mode.controller.js'
       useFactory: (database: Database, runs: Runs, clock: Clock) =>
         new TestMode(new PrismaTestModeRepository(database), runs, createServiceKeyRoom(database, clock), clock),
       inject: [DATABASE, RUNS, CLOCK]
+    },
+    {
+      provide: TEST_POSTS,
+      useFactory: (database: Database, runs: Runs) =>
+        new TestPosts(new PrismaTestModeRepository(database), runs, createChatRepository(database)),
+      inject: [DATABASE, RUNS]
     }
   ]
 })
 export class TestModeModule {}
+
+/** The runner's part: the test post sent to the private chat, where the runner has the service's bot's token. */
+@Module({
+  imports: [RunsRunnerModule, WritingPostsModule],
+  providers: [
+    {
+      provide: SEND_TEST_POST,
+      useFactory: (
+        database: Database,
+        runs: Runs,
+        writings: Writings,
+        settings: ServiceBotSettings,
+        clock: Clock,
+        log: Logger
+      ) =>
+        new SendTestPost(
+          new PrismaTestModeRepository(database),
+          runs,
+          writings,
+          createChatRepository(database),
+          new TelegramPublisher(settings.apiUrl),
+          settings.token,
+          clock,
+          log,
+          sleepFor
+        ),
+      inject: [DATABASE, RUNS, WRITINGS, SERVICE_BOT_SETTINGS, CLOCK, LOGGER]
+    },
+    TestPostsConsumer
+  ]
+})
+export class TestModeRunnerModule {}

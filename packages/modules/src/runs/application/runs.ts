@@ -1,4 +1,4 @@
-import { LIBRARY_TASK, libraryQueue, stageQueue } from '@quaerentor/contracts'
+import { LIBRARY_TASK, libraryQueue, stageQueue, testPostQueue } from '@quaerentor/contracts'
 import {
   type Clock,
   failed,
@@ -190,6 +190,8 @@ export class Runs {
     if (run !== null && stage === STAGE.Writing && publishes(run.trigger)) {
       await this.queue.send(libraryQueue, { task: LIBRARY_TASK.FindOutlets, runId }, { id: `outlets-${runId}` })
     }
+    // A test run's post goes to the private chat too, when one is joined (record 0013)
+    if (run?.trigger === RUN_TRIGGER.Test && ending === RUN_STATE.Previewed) await this.sendTestPost(run)
     const kind = ending === null ? undefined : KIND_OF_END[ending]
     if (run !== null && kind !== undefined) await this.tellOf(run, kind)
     return run !== null
@@ -221,6 +223,14 @@ export class Runs {
     const jobId = `${id}-${stage}`
     await this.queue.dropDeadLetter(queue, jobId)
     await this.queue.send(queue, { runId: id }, { id: jobId, retry: STAGE_RETRY[stage] })
+  }
+
+  /** Sends a test run's post to its user's private chat by the queue of its group; a dead letter of that job is taken out first. */
+  async sendTestPost({ id, runnerGroup }: Pick<StoredRun, 'id' | 'runnerGroup'>): Promise<void> {
+    const queue = testPostQueue(runnerGroup)
+    const jobId = `${id}-test-post`
+    await this.queue.dropDeadLetter(queue, jobId)
+    await this.queue.send(queue, { runId: id }, { id: jobId })
   }
 
   /** The runs that are not finished and have not moved since `before`. */

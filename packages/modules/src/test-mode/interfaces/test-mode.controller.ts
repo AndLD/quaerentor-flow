@@ -23,12 +23,14 @@ import {
   startTestRunSchema,
   type TestMode as TestModeAnswer,
   type TestResidenceAnswer,
-  testResidenceSchema
+  testResidenceSchema,
+  type TestPostStatus
 } from '@quaerentor/contracts'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { RUN_FAILURE, runAnswerOf } from '../../runs/index.js'
 import { TEST_FAILURE, TEST_MODE, type TestMode, type TestStartRefusal } from '../application/test-mode.js'
+import { TEST_POST_FAILURE, TEST_POSTS, type TestPostFailure, type TestPosts } from '../application/test-posts.js'
 
 const tooMany = (code: ApiErrorCode, message: string): HttpException =>
   new HttpException({ code, message }, HttpStatus.TOO_MANY_REQUESTS)
@@ -67,11 +69,46 @@ function refusal({ failure }: TestStartRefusal): HttpException {
   }
 }
 
-/** The test mode (the routes `getTestMode`, `answerTestResidence` and `startTestRun`). */
+/** The HTTP error of a test post that is not sent. */
+function postRefusal(failure: TestPostFailure): HttpException {
+  return failure === TEST_POST_FAILURE.NoChat
+    ? new ConflictException({ code: API_ERROR_CODE.TelegramNotJoined, message: 'No Telegram chat is joined' })
+    : new NotFoundException('No such test run')
+}
+
+/** The test mode (the routes `getTestMode` to `sendTestPost`). */
 @Controller()
 @UseGuards(SignedIn)
 export class TestModeController {
-  constructor(@Inject(TEST_MODE) private readonly mode: TestMode) {}
+  constructor(
+    @Inject(TEST_MODE) private readonly mode: TestMode,
+    @Inject(TEST_POSTS) private readonly posts: TestPosts
+  ) {}
+
+  @Get('bots/:botId/runs/:runId/test-post')
+  postStatus(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Param('runId') runId: string
+  ): Answer<TestPostStatus> {
+    return this.posts.status(user, botId, runId).then((result) => {
+      if (!result.ok) throw postRefusal(result.error)
+      return result.value
+    })
+  }
+
+  @Post('bots/:botId/runs/:runId/test-post')
+  @HttpCode(200)
+  send(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Param('runId') runId: string
+  ): Answer<{ queued: true }> {
+    return this.posts.send(user, botId, runId).then((result) => {
+      if (!result.ok) throw postRefusal(result.error)
+      return { queued: true as const }
+    })
+  }
 
   @Get('test-mode')
   status(@CurrentUser() user: User): Answer<TestModeAnswer> {

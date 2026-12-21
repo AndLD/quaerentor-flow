@@ -96,6 +96,8 @@ export const API_ERROR_CODE = {
   TestRunsUsed: 'test_runs_used',
   /** The user's test runs of the rolling 24 hours are used up. */
   TestRunsToday: 'test_runs_today',
+  /** No Telegram chat is joined, so nothing can be sent to it. */
+  TelegramNotJoined: 'telegram_not_joined',
   /** The bot is running a run already. */
   RunInProgress: 'run_in_progress',
   /** No run starts for the bot of a blocked user. */

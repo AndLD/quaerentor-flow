@@ -376,6 +376,7 @@
     "testRegion": "No free test is made in your country. Add your own Gemini key to see a post.",
     "testBusy": "The free tests are used up for now. Try again later, or add your own Gemini key.",
     "testRunsUsed": "Your free tests are used up. Add your own Gemini key to go on.",
+    "telegramNotJoined": "Join the service’s Telegram bot first.",
     "testRunsToday": "Today’s free tests are used up. Try again tomorrow, or add your own Gemini key.",
     "runInProgress": "This bot is running already. Wait for the run to end.",
     "botOwnerBlocked": "The bot’s user is blocked, so none of their bots runs.",
