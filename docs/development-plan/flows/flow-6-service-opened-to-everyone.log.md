@@ -509,3 +509,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-21 12:10 — decision D2: five recommendations of the workers of I-125 to I-127
 - **What:** I-129 (two worktrees' end-to-end runs test each other's code on the fixed ports), I-130 (the WebSocket test of `deploy/service/edge.test.mjs` that fails now and then) and I-131 (the lists of runs name the trigger beside "Skipped") first in step 4c of `0.2.3`; I-132 (one rule for the time zones, and the refused admin run's id in its entry) in step 5 of `0.2.4`. Docker Desktop: workers that run at the same time no longer quit it (two pushes of I-127 failed when another worker had); the orchestrator quits it when none runs.
 - **Choice:** as above; step 4c is 18 SP and is split among workers as step 4b was · **Decided by:** orchestrator
+
+### 2026-12-21 12:45 — stop: usage
+- **Why:** the owner's words: "Pause workers, limits are full almost"; the 5-hour window was above 83% (resets 2026-12-21T12:20:00Z), weekly 35%.
+- **State:** step 4b: 21.1 to 21.4 and I-125 to I-127 merged; 21.16 claimed (#496), its worker stopped with one commit not pushed on `feature/21.16-test-guards`. The plan of the new `0.2.4` (the owner's eleven findings): its worker stopped with one commit not pushed on `docs/plan-release-0.2.4` (#497, draft).
+- **Next step:** after the reset, continue both workers in their sessions, then record step 4b's end and the plan's decisions.
