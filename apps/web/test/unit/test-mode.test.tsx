@@ -337,4 +337,27 @@ describe("a bot's page in the test mode", () => {
       `/en/app/bots/${BOT_ID}/runs/${RUN_ID}`
     )
   })
+
+  it('offers it to a bot with a channel whose user has no key, and none for a bot with a channel and a key', async () => {
+    mockBot.mockResolvedValue({ bot: { ...richBot, nextRunAt: null }, lastRun: null })
+    mockRuns.mockResolvedValue(null)
+    const answers = (provider: string): void => {
+      mockServer.mockImplementation((path: string) =>
+        Promise.resolve({
+          data: path === '/test-mode' ? mode : { keys: [{ provider }] },
+          response: new Response(null, { status: 200 })
+        })
+      )
+    }
+
+    answers('tavily')
+    const offered = renderIn('en', await BotPage({ params: Promise.resolve({ locale: 'en', botId: BOT_ID }) }))
+    expect(screen.getByRole('button', { name: 'Run a free test' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'See your last test post' })).not.toBeInTheDocument()
+    offered.unmount()
+
+    answers('gemini')
+    renderIn('en', await BotPage({ params: Promise.resolve({ locale: 'en', botId: BOT_ID }) }))
+    expect(screen.queryByRole('button', { name: 'Run a free test' })).not.toBeInTheDocument()
+  })
 })
