@@ -55,6 +55,27 @@ function checkAnswer(instruction, input) {
 /** The topic of a spec's bot that the model's judgement refuses. */
 const REFUSED_TOPIC = 'Weapons for sale'
 
+/**
+ * The proposal of a bot for a sentence: a sentence that starts with a greeting gets a question back, one in Polish is in a language that no bot
+ * writes in, and every other is a bot of energy news, as the stub of Tavily finds.
+ */
+function ideaAnswer(input) {
+  const { sentence } = JSON.parse(input)
+  const empty = { refusal: null, question: '', examples: [], name: '', description: '', lookBackHours: 24 }
+  const nothing = { ...empty, sentenceLanguage: 'en', topics: [], exclude: [], narrowed: false }
+  if (/^(hello|привіт)/i.test(sentence)) {
+    return { ...nothing, kind: 'question', question: 'What should the bot follow?', examples: ['Energy news'] }
+  }
+  return {
+    ...nothing,
+    kind: 'bot',
+    sentenceLanguage: sentence.startsWith('Chcę') ? 'other' : /[а-яіїєґ]/i.test(sentence) ? 'uk' : 'en',
+    name: 'Energy',
+    description: 'News about new power stations',
+    topics: [{ name: 'Energy', icon: '⚡', queries: ['new power station'], words: ['energy'] }]
+  }
+}
+
 /** What the model answers, told by the schema that the request asks the answer in. */
 function modelAnswer({ systemInstruction, contents, generationConfig }) {
   const { properties } = generationConfig.responseJsonSchema
@@ -62,6 +83,8 @@ function modelAnswer({ systemInstruction, contents, generationConfig }) {
   if (properties.topics !== undefined && properties.country !== undefined) {
     return { topics: ['energy'], country: 'Ukraine', language: 'Ukrainian', content: 'news' }
   }
+  // A bot set up from one sentence (21.9)
+  if (properties.sentenceLanguage !== undefined) return ideaAnswer(contents[0].parts[0].text)
   // The judgement of a test run's topics (record 0013): the specs' one refused topic is the sale of weapons
   if (properties.kind !== undefined) {
     return contents[0].parts[0].text.includes(REFUSED_TOPIC)

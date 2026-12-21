@@ -21,6 +21,7 @@ import { SearchModule } from '@quaerentor/modules/search'
 import { WritingModule } from '@quaerentor/modules/writing'
 import { NotificationsRunnerModule } from '@quaerentor/modules/notifications'
 import { ServiceBotRunnerModule } from '@quaerentor/modules/service-bot'
+import { BotIdeasRunnerModule } from '@quaerentor/modules/bot-ideas'
 import { TestModeRunnerModule, TopicGateModule } from '@quaerentor/modules/test-mode'
 import type { RunnerServices } from './services.js'
 
@@ -35,7 +36,8 @@ import type { RunnerServices } from './services.js'
     PublishingRunnerModule,
     LibraryRunnerModule,
     ServiceBotRunnerModule,
-    TestModeRunnerModule
+    TestModeRunnerModule,
+    BotIdeasRunnerModule
   ]
 })
 export class AppModule {

@@ -1,3 +1,4 @@
+import { botIdeaQueue } from '../../src/bots/bot-idea.js'
 import { queuesOfService } from '../../src/queues.js'
 import { testPostQueue, testWaitQueue } from '../../src/test-mode/test-mode.js'
 
@@ -20,6 +21,7 @@ describe('the queues of the service', () => {
       'alarms',
       'admin-watch',
       'test-waits',
+      'bot-ideas',
       'notify',
       'emails'
     ])
@@ -32,5 +34,7 @@ describe('the queues of the service', () => {
     expect(testPostQueue('web').parse({ runId })).toEqual({ runId })
     expect(() => testPostQueue().parse({})).toThrow()
     expect(testWaitQueue.parse({ task: 'look' })).toEqual({ task: 'look' })
+    expect(botIdeaQueue.parse({ ideaId: runId })).toEqual({ ideaId: runId })
+    expect(botIdeaQueue.parse({ task: 'prune' })).toEqual({ task: 'prune' })
   })
 })

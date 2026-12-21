@@ -59,7 +59,9 @@ const LIMITS = {
   startedPerUserADay: 6,
   perAddressADay: 5,
   keptForNewcomers: 15,
-  judgementsPerUserADay: 10
+  judgementsPerUserADay: 10,
+  ideasPerUserADay: 10,
+  ideasADay: 60
 }
 const bot = { configuration: { topics: [], include: [], destinations: [] } } as unknown as StoredBot
 

@@ -21,6 +21,10 @@ export interface TestRunLimits {
   readonly keptForNewcomers: number
   /** The most judgements of a bot's topics for one user in the rolling 24 hours. */
   readonly judgementsPerUserADay: number
+  /** The most bots one user has the model set up from a sentence in the rolling 24 hours (task 21.9). */
+  readonly ideasPerUserADay: number
+  /** The most such requests on the service's keys in the rolling 24 hours, of all users together. */
+  readonly ideasADay: number
 }
 
 /** What a user's test runs, and the service's, have used of the limits now. */
@@ -42,7 +46,9 @@ export const DEFAULT_TEST_RUN_LIMITS: TestRunLimits = {
   startedPerUserADay: 6,
   perAddressADay: 5,
   keptForNewcomers: 15,
-  judgementsPerUserADay: 10
+  judgementsPerUserADay: 10,
+  ideasPerUserADay: 10,
+  ideasADay: 60
 }
 
 /** The most searches a source may make in one test run over its windows, on the service's key; the first window is never cut. */

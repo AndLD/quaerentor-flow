@@ -1,4 +1,4 @@
-import { BOT_LANGUAGE, type BotLanguage, type CreateBot } from '@quaerentor/contracts'
+import { BOT_LANGUAGE, type BotLanguage, type BotProposal, type CreateBot } from '@quaerentor/contracts'
 import { googleNewsSourceOf } from './default-sources'
 
 /** The one run a day of a new bot, in its time zone. */
@@ -13,30 +13,63 @@ const isLanguage = (language: string): language is BotLanguage => Object.values<
 export const botLanguageOf = (language: string): BotLanguage => (isLanguage(language) ? language : BOT_LANGUAGE.English)
 
 /**
- * The body that makes a bot from a name and one topic: a simple setup that the owner changes in the bot's own pages and that the Free plan
- * allows (one topic, no fixed item, no retention, a run a day, the keyless source of Google News in the user's language, no destination).
- * The time zone is the user's, which the API gives a bot that names none.
+ * What a new bot gets beside its subject: a setup that the owner changes in the bot's own pages and that the Free plan allows (no fixed item,
+ * no retention, a run a day, the keyless source of Google News in the posts' language, no destination). The time zone is the user's, which the
+ * API gives a bot that names none.
  */
+const setupOf = (
+  language: BotLanguage
+): Pick<
+  CreateBot['configuration'],
+  'languageNotes' | 'sources' | 'schedule' | 'itemLimit' | 'retention' | 'destinations'
+> => ({
+  languageNotes: [],
+  sources: {
+    sources: [googleNewsSourceOf(language)],
+    blocked: [],
+    outlets: { minKeptRuns: 3, maxAdded: 30, findFeeds: true, neverAdd: [] }
+  },
+  schedule: { times: [FIRST_TIME] },
+  itemLimit: 30,
+  retention: { enabled: false, days: RETENTION_DAYS },
+  destinations: []
+})
+
+/** The body that makes a bot from a name and one topic. */
 export function newBotOf({ name, topic }: { name: string; topic: string }, language: string): CreateBot {
   const id = 'topic'
   return {
     name,
     configuration: {
+      ...setupOf(botLanguageOf(language)),
       description: topic,
       topics: [{ id, name: topic, parts: [], fixedItems: [] }],
       include: [{ topicId: id, words: [topic], queries: [topic] }],
       exclude: [],
-      languageNotes: [],
-      sources: {
-        sources: [googleNewsSourceOf(botLanguageOf(language))],
-        blocked: [],
-        outlets: { minKeptRuns: 3, maxAdded: 30, findFeeds: true, neverAdd: [] }
-      },
-      schedule: { times: [FIRST_TIME] },
-      lookBackHours: 24,
-      itemLimit: 30,
-      retention: { enabled: false, days: RETENTION_DAYS },
-      destinations: []
+      lookBackHours: 24
+    }
+  }
+}
+
+/** The body that makes a bot from a proposal of the model, as its user left it (task 21.9). */
+export function botOfProposal({ name, description, language, lookBackHours, topics, exclude }: BotProposal): CreateBot {
+  const placed = topics.map((topic, index) => ({ ...topic, id: `topic-${String(index + 1)}` }))
+  return {
+    name,
+    configuration: {
+      ...setupOf(language),
+      language,
+      description,
+      topics: placed.map(({ id, name: title, icon }) => ({
+        id,
+        name: title,
+        ...(icon !== undefined && icon !== '' && { icon }),
+        parts: [],
+        fixedItems: []
+      })),
+      include: placed.map(({ id, words, queries }) => ({ topicId: id, words, queries })),
+      exclude,
+      lookBackHours
     }
   }
 }

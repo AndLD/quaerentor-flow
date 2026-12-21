@@ -104,6 +104,8 @@ export const API_ERROR_CODE = {
   TestTopicRefused: 'test_topic_refused',
   /** The judgements of the user's topics of the rolling 24 hours are used up. */
   TestJudgementsUsed: 'test_judgements_used',
+  /** The user's bots set up from a sentence in the rolling 24 hours are used up (task 21.9). */
+  IdeasUsed: 'ideas_used',
   /** No Telegram chat is joined, so nothing can be sent to it. */
   TelegramNotJoined: 'telegram_not_joined',
   /** The bot is running a run already. */

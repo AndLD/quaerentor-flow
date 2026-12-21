@@ -113,18 +113,25 @@ export class TestMode {
     timeZone: string,
     address: string | undefined
   ): Promise<Result<StoredRun, TestStartRefusal>> {
-    if (await this.repository.isClosed(user.id)) return failed({ failure: TEST_FAILURE.Closed })
-    const outside = await this.repository.residenceOf(user.id)
-    if (outside === null) return failed({ failure: TEST_FAILURE.ResidenceNeeded })
-    if (!outside || inRefusedRegion(timeZone) || inRefusedRegion(user.timeZone)) {
-      return failed({ failure: TEST_FAILURE.Region })
-    }
-    if (!(await this.keys.hasRoom(API_KEY_PROVIDER.Gemini))) return failed({ failure: TEST_FAILURE.NoKeyRoom })
+    const barred = await this.refusalOfServiceKey(user, timeZone)
+    if (barred !== null) return failed({ failure: barred })
     const bot = await this.bots.read(user, botId)
     if (!bot.ok) return failed({ failure: RUN_FAILURE.NotFound })
     const refused = await this.topicStop(user.id, bot.value.configuration)
     if (refused !== null) return failed({ failure: refused })
     return this.runs.test(user, botId, address === undefined ? undefined : this.hashAddress(address))
+  }
+
+  /**
+   * Why a key of the service is not spent for the user now, or nothing when it may be: a test run, and a bot set up from a sentence (21.9).
+   * `timeZone` is the browser's.
+   */
+  async refusalOfServiceKey(user: Pick<BotOwner, 'id' | 'timeZone'>, timeZone: string): Promise<TestFailure | null> {
+    if (await this.repository.isClosed(user.id)) return TEST_FAILURE.Closed
+    const outside = await this.repository.residenceOf(user.id)
+    if (outside === null) return TEST_FAILURE.ResidenceNeeded
+    if (!outside || inRefusedRegion(timeZone) || inRefusedRegion(user.timeZone)) return TEST_FAILURE.Region
+    return (await this.keys.hasRoom(API_KEY_PROVIDER.Gemini)) ? null : TEST_FAILURE.NoKeyRoom
   }
 
   /** Why the topics stop a run before it starts: known to be refused, or not judged and with no judgement of the day left. */

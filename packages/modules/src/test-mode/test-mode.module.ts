@@ -63,7 +63,8 @@ import { TestWaitsConsumer } from './interfaces/test-waits.consumer.js'
         new TestPosts(new PrismaTestModeRepository(database), runs, createChatRepository(database)),
       inject: [DATABASE, RUNS]
     }
-  ]
+  ],
+  exports: [TEST_MODE]
 })
 export class TestModeModule {}
 

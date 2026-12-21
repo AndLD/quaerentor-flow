@@ -62,6 +62,8 @@ The owner's: **5 test runs for a user in all, 3 in a day.** Beside them, each a 
 | of those, kept for users who have seen no test post yet | 15 |
 | test runs from one network address in a rolling 24 hours | 5 |
 | judgements of a bot's topics for one user in a rolling 24 hours | 10 |
+| bots set up from a sentence for one user in a rolling 24 hours (21.9) | 10 |
+| of those, on the service's keys, of all users in a rolling 24 hours | 60 |
 
 - A test run is not one of the plan's runs. A run that the service failed (the model overloaded, the keys spent, any error of ours) and a run whose topic was refused count against none of the user's limits.
 - The network address is kept only as a keyed hash, for that day. The key of the hash is derived from the API's session key for this use alone.
@@ -72,6 +74,10 @@ The owner's: **5 test runs for a user in all, 3 in a day.** Beside them, each a 
 A short list in the specification ([plans and limits](../../../product/plans-and-limits.md#the-test-mode)), judged by the model once for the settings of a bot (their hash), before a test run spends anything on a search, and again when they change; what the provider refuses by its own rules counts as refused. News about such a subject is allowed. A wrong refusal can be reported.
 
 As 21.16 built it: what is judged is every word of the settings that steers a run and its posts, the templates among them, and not when it runs or where it publishes; the judgement is made by the runner, on the model and a key of the service, before the run searches. A run stopped by it ends as skipped, so it counts against no limit, and the 10 judgements a day bound what it spends. A block by the provider's rules while a test run writes skips the run, which spent the keys and so counts among the runs started and the service's, though not the user's tries; it keeps a refusal of the settings that lapses after a day, as what a search found may cause it. Every started run counts against its network address, a refused one too. The personal digest ([21.13](../../phases/phase-21-first-result/21.13.md)) takes the same gate when it is built.
+
+### A bot from one sentence
+
+As 21.9 built it: the API keeps the sentence and queues it, and a runner asks the model once. A user with a key of Gemini of their own spends it; every other request spends the service's, under the rules of "Who may run a test". The sentence is sent as data, and the answer is read by a schema of the fields of a proposal alone: it names a bot, asks a question back, asks in which language the posts are to be, or refuses a topic as above. The proposal becomes a bot only by the user's press, through the same route and limits as any new bot, and its topics are judged again before a test run. The sentence and the proposal are deleted after a day (hourly, by a runner) and are in the account's export until then; a request's job delivered twice asks the model once.
 
 ### A test run
 

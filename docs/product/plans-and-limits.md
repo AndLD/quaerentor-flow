@@ -69,6 +69,11 @@ own keys, and its post is shown on the page and sent to the user's private chat 
 - An admin may close the test mode for one user (`users.limits`), and sees on the dashboard the refusals counted by kind and those reported
   as wrong.
 
+A user may also write one sentence of what they want to follow and get a **bot proposed** from it (name, topics, searches, what to leave out,
+language and period), to look at and change before it is made. A user with a key of Gemini of their own spends it; every other request spends
+the service's key, under the test mode's rules of who may run a test. A user has 10 such proposals in a day, and the service 60 on its own
+keys.
+
 ## A smaller plan
 
 When an account moves to a smaller plan (at the end of a [trial](./billing.md#the-trial) without a payment, or by a change of plan), the user

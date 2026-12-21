@@ -37,6 +37,7 @@ import {
   sentSchema,
   signUpSchema
 } from './accounts/registration.js'
+import { botIdeaSchema, createBotIdeaSchema } from './bots/bot-idea.js'
 import { postPreviewRequestSchema, postPreviewSchema } from './bots/post-preview.js'
 import {
   addDestinationSchema,
@@ -607,6 +608,22 @@ export const API_ROUTES = {
     operationId: 'waitForTest',
     summary: 'Asks to be told by email, once, when a test is possible',
     response: testModeSchema
+  },
+  createBotIdea: {
+    method: 'post',
+    path: '/bot-ideas',
+    operationId: 'createBotIdea',
+    summary:
+      "Asks the model for a bot from one sentence, on the user's own key or on the service's for a test; 429 ideas_used, and where the service's key is spent 403 test_residence_needed, test_region or test_closed, 503 test_busy",
+    body: createBotIdeaSchema,
+    response: botIdeaSchema
+  },
+  getBotIdea: {
+    method: 'get',
+    path: '/bot-ideas/{ideaId}',
+    operationId: 'getBotIdea',
+    summary: 'What has become of an idea: thinking, a proposal, a question back, a refusal or a failure',
+    response: botIdeaSchema
   },
   startTestRun: {
     method: 'post',

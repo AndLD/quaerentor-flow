@@ -1,0 +1,320 @@
+import type { BotProposal, TestMode } from '@quaerentor/contracts'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { IdeaCard } from '../../src/components/bots/idea/idea-card'
+import { botOfProposal } from '../../src/lib/bots/new-bot'
+import { draftOf, proposalOfDraft } from '../../src/lib/bots/proposal-draft'
+import { IDEA_POLL_MS } from '../../src/lib/bots/use-idea'
+import { json, refusal, stubApi } from './api-stub'
+import { BOT_ID, richBot } from './bot-fixture'
+import { renderIn } from './render'
+
+const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
+
+jest.mock('next/navigation', () => ({
+  usePathname: () => '/en/app/bots',
+  useRouter: () => mockRouter
+}))
+
+const press = (name: string): void => {
+  fireEvent.click(screen.getByRole('button', { name }))
+}
+const type = (label: string, value: string): void => {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } })
+}
+
+const IDEA_ID = '00000000-0000-4000-8000-0000000000d1'
+const RUN_ID = '00000000-0000-4000-8000-0000000000e1'
+
+const mode: TestMode = {
+  residence: 'outside',
+  regionRefused: false,
+  ready: true,
+  left: 5,
+  leftToday: 3,
+  waiting: false,
+  closed: false
+}
+
+const proposal: BotProposal = {
+  name: 'Bikes in Kyiv',
+  description: 'Discounts on bicycles for children in Kyiv',
+  language: 'en',
+  lookBackHours: 72,
+  topics: [{ name: 'Discounts', icon: '🚲', queries: ['children bicycle sale Kyiv'], words: ['bicycle', 'sale'] }],
+  exclude: [{ group: 'Used', words: ['second hand'] }],
+  narrowed: true
+}
+
+const answered = (rest: object) => () => json({ id: IDEA_ID, sentence: 'bikes', ...rest })
+
+/** The page asks for the answer a while after the sentence is sent. */
+const POLLED = { timeout: IDEA_POLL_MS * 3 }
+
+/** Sends the sentence and waits for what the poll brings. */
+async function ask(shown: string | RegExp, sentence = 'discounts on bikes'): Promise<void> {
+  type('What do you want to follow?', sentence)
+  press('Propose a bot')
+  await screen.findByText(shown, undefined, POLLED)
+}
+
+describe('a bot from a sentence', () => {
+  it('shows the proposal, lets it be changed, makes the bot and runs a test of it', async () => {
+    const asked = stubApi({
+      'POST /api/bot-ideas': answered({ state: 'thinking' }),
+      [`GET /api/bot-ideas/${IDEA_ID}`]: answered({ state: 'ready', proposal }),
+      'POST /api/bots': () => json({ ...richBot, id: BOT_ID }, 201),
+      [`POST /api/bots/${BOT_ID}/runs/test`]: () => json({ id: RUN_ID })
+    })
+    renderIn('en', <IdeaCard mode={mode} ownKey={false} botLimit={1} offersTest />)
+    await ask(/a narrower bot is proposed/)
+
+    type('Name', 'My bikes')
+    press('Run a free test')
+
+    await waitFor(() => {
+      expect(mockRouter.push).toHaveBeenCalledWith(`/en/app/bots/${BOT_ID}/runs/${RUN_ID}`)
+    })
+    expect(asked.find(({ path }) => path === '/api/bots')).toMatchObject({
+      body: {
+        name: 'My bikes',
+        configuration: {
+          language: 'en',
+          lookBackHours: 72,
+          topics: [{ id: 'topic-1', name: 'Discounts', icon: '🚲' }],
+          include: [{ topicId: 'topic-1', words: ['bicycle', 'sale'], queries: ['children bicycle sale Kyiv'] }],
+          exclude: [{ group: 'Used', words: ['second hand'] }]
+        }
+      }
+    })
+  })
+
+  it('makes the bot without a run on a key of its user, and goes to its page', async () => {
+    stubApi({
+      'POST /api/bot-ideas': answered({ state: 'thinking' }),
+      [`GET /api/bot-ideas/${IDEA_ID}`]: answered({ state: 'ready', proposal }),
+      'POST /api/bots': () => json({ ...richBot, id: BOT_ID }, 201)
+    })
+    renderIn('en', <IdeaCard mode={{ ...mode, ready: false, closed: true }} ownKey botLimit={1} />)
+    await ask('Your bot, as proposed')
+    press('Make the bot')
+
+    await waitFor(() => {
+      expect(mockRouter.push).toHaveBeenCalledWith(`/en/app/bots/${BOT_ID}`)
+    })
+  })
+
+  it('asks back with examples, and sends the one that is picked', async () => {
+    const asked = stubApi({
+      'POST /api/bot-ideas': answered({ state: 'thinking' }),
+      [`GET /api/bot-ideas/${IDEA_ID}`]: answered({
+        state: 'question',
+        question: { text: 'What should it follow?', examples: ['news of space'] }
+      })
+    })
+    renderIn('en', <IdeaCard mode={mode} ownKey={false} botLimit={1} />)
+    await ask('What should it follow?', 'hello there')
+
+    press('news of space')
+    await waitFor(() => {
+      expect(asked.filter(({ method }) => method === 'POST').at(-1)).toMatchObject({
+        body: { sentence: 'news of space' }
+      })
+    })
+  })
+
+  it('asks for the language of the posts where the sentence is in another', async () => {
+    const asked = stubApi({
+      'POST /api/bot-ideas': answered({ state: 'thinking' }),
+      [`GET /api/bot-ideas/${IDEA_ID}`]: answered({ state: 'language' })
+    })
+    renderIn('en', <IdeaCard mode={mode} ownKey={false} botLimit={1} />)
+    await ask('In which language should the posts be?', 'rowery dla dzieci')
+
+    press('Ukrainian')
+    await waitFor(() => {
+      expect(asked.filter(({ method }) => method === 'POST').at(-1)).toMatchObject({
+        body: { sentence: 'bikes', language: 'uk' }
+      })
+    })
+  })
+
+  it.each([
+    [{ state: 'refused', refusal: { kind: 'sales', topic: 'guns' } }, 'The sale of drugs or weapons is not served.'],
+    [{ state: 'failed' }, /No proposal came/]
+  ])('says why there is no proposal (%#)', async (outcome, text) => {
+    stubApi({
+      'POST /api/bot-ideas': answered({ state: 'thinking' }),
+      [`GET /api/bot-ideas/${IDEA_ID}`]: answered(outcome)
+    })
+    renderIn('en', <IdeaCard mode={mode} ownKey={false} botLimit={1} />)
+    await ask(text)
+    expect(screen.getByRole('alert')).toHaveTextContent(text)
+  })
+
+  it("says that the day's bots from a sentence are used up", async () => {
+    stubApi({ 'POST /api/bot-ideas': () => refusal('ideas_used', 429) })
+    renderIn('en', <IdeaCard mode={mode} ownKey={false} botLimit={1} />)
+    await ask(/Too many bots were set up/)
+  })
+
+  it('asks first where the user lives, where the key of the service would be spent', () => {
+    renderIn('en', <IdeaCard mode={{ ...mode, residence: 'unanswered' }} ownKey={false} botLimit={1} />)
+    expect(screen.getByRole('button', { name: 'No, I live elsewhere' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('What do you want to follow?')).not.toBeInTheDocument()
+  })
+
+  it.each([{ regionRefused: true }, { closed: true }, { ready: false }, { residence: 'inside' as const }])(
+    "is not shown where neither the user's key nor the service's may be spent (%o)",
+    (barred) => {
+      const { container } = renderIn('en', <IdeaCard mode={{ ...mode, ...barred }} ownKey={false} botLimit={1} />)
+      expect(container).toBeEmptyDOMElement()
+    }
+  )
+})
+
+describe('the parts of a proposal', () => {
+  const routes = {
+    'POST /api/bot-ideas': answered({ state: 'thinking' }),
+    [`GET /api/bot-ideas/${IDEA_ID}`]: answered({ state: 'ready', proposal })
+  }
+
+  it('are each open to a change, and another language asks the model again', async () => {
+    const asked = stubApi({ ...routes, 'POST /api/bots': () => json({ ...richBot, id: BOT_ID }, 201) })
+    const made = jest.fn()
+    renderIn('en', <IdeaCard mode={mode} ownKey botLimit={1} onCreated={made} />)
+    await ask('Your bot, as proposed')
+
+    type('What it gathers', 'Bikes for children')
+    type('Name of the topic', 'Sales')
+    type('What it searches for', 'bike sale\nbike discount')
+    type('Words of this topic', 'bike')
+    type('Left out: Used', 'used\nrental')
+    type('How far back a run looks', '48')
+    press('Make the bot')
+
+    await waitFor(() => {
+      expect(made).toHaveBeenCalledWith(BOT_ID)
+    })
+    expect(asked.find(({ path }) => path === '/api/bots')).toMatchObject({
+      body: {
+        configuration: {
+          description: 'Bikes for children',
+          lookBackHours: 48,
+          topics: [{ name: 'Sales' }],
+          include: [{ words: ['bike'], queries: ['bike sale', 'bike discount'] }],
+          exclude: [{ group: 'Used', words: ['used', 'rental'] }]
+        }
+      }
+    })
+
+    type('Language of the posts', 'uk')
+    await waitFor(() => {
+      expect(asked.filter(({ path }) => path === '/api/bot-ideas').at(-1)).toMatchObject({
+        body: { sentence: 'bikes', language: 'uk' }
+      })
+    })
+  })
+
+  it('name the field that is left empty, and send nothing', async () => {
+    const asked = stubApi(routes)
+    renderIn('en', <IdeaCard mode={mode} ownKey botLimit={1} />)
+    await ask('Your bot, as proposed')
+
+    type('Name', '')
+    press('Make the bot')
+    expect(screen.getByText('Fill in this field.')).toBeInTheDocument()
+    expect(asked.some(({ path }) => path === '/api/bots')).toBe(false)
+  })
+
+  it('say that the plan allows no more bots', async () => {
+    stubApi({ ...routes, 'POST /api/bots': () => refusal('bot_limit', 409) })
+    renderIn('en', <IdeaCard mode={mode} ownKey botLimit={1} />)
+    await ask('Your bot, as proposed')
+
+    press('Make the bot')
+    expect(await screen.findByText(/Your plan allows|limit/i)).toBeInTheDocument()
+  })
+
+  it("leave the user on the bot's page where the test run does not start", async () => {
+    stubApi({
+      ...routes,
+      'POST /api/bots': () => json({ ...richBot, id: BOT_ID }, 201),
+      [`POST /api/bots/${BOT_ID}/runs/test`]: () => refusal('test_busy', 503)
+    })
+    renderIn('en', <IdeaCard mode={mode} ownKey={false} botLimit={1} offersTest />)
+    await ask('Your bot, as proposed')
+
+    press('Run a free test')
+    await waitFor(() => {
+      expect(mockRouter.push).toHaveBeenCalledWith(`/en/app/bots/${BOT_ID}`)
+    })
+  })
+})
+
+describe('a sentence with no answer', () => {
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  it('asks again while the model is asked, and after an answer that did not come', async () => {
+    const replies = [
+      answered({ state: 'thinking' }),
+      () => Promise.reject(new TypeError('Failed to fetch')),
+      answered({ state: 'ready', proposal })
+    ]
+    let polled = 0
+    stubApi({
+      'POST /api/bot-ideas': answered({ state: 'thinking' }),
+      [`GET /api/bot-ideas/${IDEA_ID}`]: () => (replies[polled++] ?? answered({ state: 'thinking' }))()
+    })
+    renderIn('en', <IdeaCard mode={mode} ownKey botLimit={1} />)
+    type('What do you want to follow?', 'bikes')
+    press('Propose a bot')
+    await screen.findByText('Your bot, as proposed', undefined, { timeout: IDEA_POLL_MS * 6 })
+  }, 15_000)
+
+  it('says that the network gave none', async () => {
+    stubApi({})
+    renderIn('en', <IdeaCard mode={mode} ownKey botLimit={1} />)
+    await ask(/cannot be reached/)
+  })
+
+  it.each([
+    ['the model is still asked', { [`GET /api/bot-ideas/${IDEA_ID}`]: answered({ state: 'thinking' }) }],
+    ['the page gets nothing back', {}]
+  ])('gives up after a while where %s', async (_, polled) => {
+    stubApi({ 'POST /api/bot-ideas': answered({ state: 'thinking' }), ...polled })
+    const start = Date.now()
+    // The clock is past the whole wait at the first ask of the answer
+    jest
+      .spyOn(Date, 'now')
+      .mockReturnValueOnce(start)
+      .mockReturnValue(start + 600_000)
+    renderIn('en', <IdeaCard mode={mode} ownKey botLimit={1} />)
+    await ask(/No proposal came/)
+  })
+})
+
+describe('the draft of a proposal', () => {
+  it('reads the lines back into the proposal, and drops a group left with no word', () => {
+    const draft = draftOf(proposal)
+    expect(proposalOfDraft(draft, proposal)).toEqual({ proposal })
+    expect(proposalOfDraft({ ...draft, exclude: [{ group: 'Used', words: ' ' }] }, proposal)).toEqual({
+      proposal: { ...proposal, exclude: [] }
+    })
+  })
+
+  it('names the fields that are refused', () => {
+    const draft = draftOf(proposal)
+    const read = proposalOfDraft({ ...draft, name: '', topics: [{ name: 'x', queries: '', words: 'a' }] }, proposal)
+    expect(read).toEqual({ invalid: ['name', 'topics.0.queries'] })
+  })
+
+  it('makes a bot of the topics, with no icon where there is none', () => {
+    const { configuration } = botOfProposal({
+      ...proposal,
+      topics: [{ name: 'One', queries: ['q'], words: ['w'] }]
+    })
+    expect(configuration.topics).toEqual([{ id: 'topic-1', name: 'One', parts: [], fixedItems: [] }])
+  })
+})

@@ -14,12 +14,12 @@ import { useApiForm } from '@/lib/forms/use-api-form'
 import type { TOPIC_EXAMPLES } from '@/lib/guide/steps'
 import { useRunTime } from '../runs/use-run-time'
 import { RefusedTopic } from './refused-topic'
+import { ResidenceQuestion } from './residence-question'
 import { SamplePost } from './sample-post'
 import { WaitButton } from './wait-button'
 import { KEYS_PATH } from '@/lib/session/areas'
 
 const NOTHING = z.object({})
-const residence = z.object({ outside: z.boolean() })
 
 interface TestCardProps {
   botId: string
@@ -51,13 +51,6 @@ export function TestCard({ botId, mode, example, lastRunId, timeZone, refusal }:
   const router = useRouter()
   const when = useRunTime(timeZone)
   const [api] = useState(() => createApiClient())
-  const answer = useApiForm({
-    schema: residence,
-    send: (body) => api.PUT('/test-mode/residence', { body }),
-    onSuccess: () => {
-      router.refresh()
-    }
-  })
   const start = useApiForm({
     schema: NOTHING,
     send: () =>
@@ -80,20 +73,7 @@ export function TestCard({ botId, mode, example, lastRunId, timeZone, refusal }:
 
   return (
     <SettingsCard title={t('title')} lead={t('lead')}>
-      {asks && (
-        <div role="group" aria-label={t('residence.question')} className="grid gap-3">
-          <p>{t('residence.question')}</p>
-          <p className="text-sm text-muted-foreground">{t('residence.notice')}</p>
-          <div className="flex flex-wrap gap-2">
-            <Button disabled={answer.pending} onClick={() => void answer.run({ outside: true })}>
-              {t('residence.elsewhere')}
-            </Button>
-            <Button variant="outline" disabled={answer.pending} onClick={() => void answer.run({ outside: false })}>
-              {t('residence.there')}
-            </Button>
-          </div>
-        </div>
-      )}
+      {asks && <ResidenceQuestion />}
       {!asks && reason === null && refusal !== undefined && <RefusedTopic botId={botId} refusal={refusal} />}
       {!asks && reason === null && refusal === undefined && (
         <>
@@ -122,7 +102,7 @@ export function TestCard({ botId, mode, example, lastRunId, timeZone, refusal }:
           {t('lastPost')}
         </Link>
       )}
-      <FormFailure failure={answer.failure ?? start.failure} />
+      <FormFailure failure={start.failure} />
     </SettingsCard>
   )
 }
