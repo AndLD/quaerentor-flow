@@ -57,6 +57,11 @@ function refusal({ failure }: TestStartRefusal): HttpException {
       return tooMany(API_ERROR_CODE.TestRunsToday, "The day's test runs are used up")
     case RUN_FAILURE.Running:
       return new ConflictException({ code: API_ERROR_CODE.RunInProgress, message: 'The bot is running a run already' })
+    case RUN_FAILURE.Previewing:
+      return new ConflictException({
+        code: API_ERROR_CODE.PreviewInProgress,
+        message: 'A preview of the bot is being written'
+      })
     case RUN_FAILURE.Blocked:
       return new ConflictException({ code: API_ERROR_CODE.BotOwnerBlocked, message: "The bot's user is blocked" })
     case RUN_FAILURE.Deleting:

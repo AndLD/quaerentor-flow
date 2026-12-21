@@ -155,6 +155,7 @@ describe('the routes of the test mode', () => {
     expect(await statusOf(RUN_FAILURE.TestRunsUsed)).toEqual([429, 'test_runs_used'])
     expect(await statusOf(RUN_FAILURE.TestRunsToday)).toEqual([429, 'test_runs_today'])
     expect(await statusOf(RUN_FAILURE.Running)).toEqual([409, 'run_in_progress'])
+    expect(await statusOf(RUN_FAILURE.Previewing)).toEqual([409, 'preview_in_progress'])
     expect(await statusOf(RUN_FAILURE.Blocked)).toEqual([409, 'bot_owner_blocked'])
     expect(await statusOf(RUN_FAILURE.Deleting)).toEqual([409, 'bot_owner_deleting'])
     expect((await statusOf(RUN_FAILURE.NotFound))[0]).toBe(404)
