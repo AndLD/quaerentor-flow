@@ -21,18 +21,23 @@ const REFRESHES = 10
 export function TestPostCard({
   botId,
   runId,
-  status
+  status,
+  fresh = false
 }: {
   botId: string
   runId: string
   status: TestPostStatus
+  /** The run ended a moment ago: the runner may be about to send its post by itself. */
+  fresh?: boolean
 }): JSX.Element {
   const t = useTranslations('Test.chat')
   const router = useRouter()
   const [api] = useState(() => createApiClient())
   const [asked, setAsked] = useState(false)
+  const [gaveUp, setGaveUp] = useState(false)
   const sent = status.sent?.state
-  const waiting = sent === TEST_POST_STATE.Sending || (asked && sent !== TEST_POST_STATE.Sent)
+  const due = sent === TEST_POST_STATE.Sending || (asked && sent !== TEST_POST_STATE.Sent)
+  const waiting = !gaveUp && (due || (fresh && status.chatJoined && sent === undefined))
 
   // The runner sends it: the page asks again until it says so
   useEffect(() => {
@@ -40,7 +45,11 @@ export function TestPostCard({
     let left = REFRESHES
     const timer = setInterval(() => {
       left -= 1
-      if (left <= 0) clearInterval(timer)
+      // The button comes back: a post that has not arrived by now may be asked for again
+      if (left <= 0) {
+        clearInterval(timer)
+        setGaveUp(true)
+      }
       router.refresh()
     }, REFRESH_EVERY_MS)
     return () => {
@@ -53,6 +62,7 @@ export function TestPostCard({
     send: () => api.POST('/bots/{botId}/runs/{runId}/test-post', { params: { path: { botId, runId } } }),
     onSuccess: () => {
       setAsked(true)
+      setGaveUp(false)
       router.refresh()
     }
   })

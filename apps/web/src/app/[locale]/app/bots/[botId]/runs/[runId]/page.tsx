@@ -87,7 +87,7 @@ export default async function RunPage({
           ) : undefined
         }
       />
-      {chat !== null && <TestPostCard botId={botId} runId={run.id} status={chat} />}
+      {chat !== null && <TestPostCard botId={botId} runId={run.id} status={chat} fresh={endedLately(run)} />}
       <BreakdownCard topics={topics} />
       <KeptCard kept={kept} />
     </div>
@@ -98,3 +98,6 @@ export default async function RunPage({
 function modelBusy({ stages }: RunDetail['run']): boolean {
   return stages.writing.attempts > 1
 }
+
+/** Whether a run ended within the last minute, in which the runner sends a test post by itself. */
+const endedLately = ({ updatedAt }: RunDetail['run']): boolean => Date.now() - Date.parse(updatedAt) < 60_000

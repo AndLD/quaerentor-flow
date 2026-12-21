@@ -225,12 +225,13 @@ export class Runs {
     await this.queue.send(queue, { runId: id }, { id: jobId, retry: STAGE_RETRY[stage] })
   }
 
-  /** Sends a test run's post to its user's private chat by the queue of its group; a dead letter of that job is taken out first. */
+  /**
+   * Sends a test run's post to its user's private chat by the queue of its group. Each sending is a job of its own, as the queue drops one
+   * with the id of a job it still holds: a press after the run's own sending, which found no chat, must send. The store takes a post once.
+   */
   async sendTestPost({ id, runnerGroup }: Pick<StoredRun, 'id' | 'runnerGroup'>): Promise<void> {
-    const queue = testPostQueue(runnerGroup)
-    const jobId = `${id}-test-post`
-    await this.queue.dropDeadLetter(queue, jobId)
-    await this.queue.send(queue, { runId: id }, { id: jobId })
+    const jobId = `${id}-test-post-${String(this.clock.now().getTime())}`
+    await this.queue.send(testPostQueue(runnerGroup), { runId: id }, { id: jobId })
   }
 
   /** The runs that are not finished and have not moved since `before`. */

@@ -195,6 +195,17 @@ describe('the post of a test run in Telegram', () => {
     expect(mockRouter.refresh.mock.calls.length).toBeGreaterThan(5)
   })
 
+  it('waits for the sending of a run that just ended, and gives the button back when nothing arrives', () => {
+    jest.useFakeTimers()
+    renderIn('en', <TestPostCard botId={BOT_ID} runId={RUN_ID} status={{ chatJoined: true }} fresh />)
+
+    expect(screen.getByRole('status')).toHaveTextContent('Sending…')
+    act(() => {
+      jest.advanceTimersByTime(60_000)
+    })
+    expect(screen.getByRole('button', { name: 'Send it to my Telegram' })).toBeInTheDocument()
+  })
+
   it('says it was sent, or that it did not arrive', () => {
     chat({ chatJoined: true, sent: { state: 'sent', at: AT } })
     expect(screen.getByRole('status')).toHaveTextContent('Sent to your Telegram.')
