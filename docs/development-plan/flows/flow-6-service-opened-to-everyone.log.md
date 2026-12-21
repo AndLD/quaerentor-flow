@@ -433,3 +433,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-21 06:55 — decision D2: three issues from the recommendations of I-119 and step 4a
 - **What:** I-120, Telegram's pace for a long post, in step 4c of `0.2.3`, before the owner raises the copy's limit to 300 (from the worker of I-119); I-121, the plan's generated pages that conflict across pull requests (from both), and I-122, the column `deliveries.retention_days` that nothing reads after I-113 (from worker 1), both in step 5 of `0.2.4`, since a column is dropped only once no version that reads it can come back.
 - **Choice:** as above; step 4c is 15 SP, step 5 is 11 SP · **Decided by:** orchestrator
+
+### 2026-12-21 07:00 — decision D0: step 4b goes to the command line
+- **Why:** the app starts no session on a turn that a background task began while the owner works over Remote Control · **Choice:** the cli executor for this step · **Decided by:** orchestrator
+
+### 2026-12-21 07:00 — step 4b started
+- **Executor:** cli, the fallback of session: the app starts none on a turn that a background task began · **Worker:** 444216ad-33bd-474b-b322-90e83b470b54 · **Account:** the account of the orchestrator · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 14 SP, 3.5%
+- **Usage before:** 5-hour 45% (resets 2026-12-21T07:20:00Z) · weekly 19% (resets 2026-12-27T21:00:00Z)
