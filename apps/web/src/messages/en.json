@@ -790,7 +790,7 @@
       "runLimit": "Your plan allows {limit, plural, one {# run} other {# runs}} of all your bots in 24 hours. The runs past it will not start.",
       "timeZone": "Time zone",
       "retention": "Deletion of posts",
-      "retentionLead": "Deletes each post from the channels some days after it is published. It stays in your cabinet.",
+      "retentionLead": "Deletes each post from the channels some days after it is published, the earlier posts too. It stays in your cabinet.",
       "deletes": "Delete old posts",
       "days": "Days a post stays",
       "daysHint": "From 1 to {limit} in your plan.",

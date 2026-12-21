@@ -36,7 +36,6 @@ the `Reported:` line of the issue that holds it.
 | [I-110](./I-110.md) | A post that reached no destination is sent again as it was composed, not built anew | Unclassified | C2 | 3 | ⬜ | — |
 | [I-111](./I-111.md) | The article that a search fixed item was filled from can be listed again as news in the same post | Unclassified | C2 | 1 | ⬜ | — |
 | [I-112](./I-112.md) | A run does not name the sources that failed, the fixed items left out, or why the footer's line fell back | Unclassified | C2 | 3 | ⬜ | — |
-| [I-113](./I-113.md) | The retention never deletes a post sent while it was off, and a changed period does not reach the posts already sent | Unclassified | C2 | 2 | ⬜ | — |
 | [I-114](./I-114.md) | A bot's user has no statistics | Unclassified | C2 | 3 | ⬜ | — |
 | [I-115](./I-115.md) | A clearing, a resend and a take-down answer that they are queued and never say what happened | Unclassified | C2 | 2 | ⬜ | — |
 | [I-116](./I-116.md) | The record of a run's candidates cannot be switched off and is never cleaned up by age | Unclassified | C1 | 1 | ⬜ | — |

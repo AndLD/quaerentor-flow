@@ -11,6 +11,7 @@ import { type Clock, DEFAULT_RUNNER_GROUP, failed, type Result, succeeded } from
 import { LIMIT, breachedLimit, type Limits } from '../../plans/index.js'
 import { nextRunOf } from '../domain/next-run.js'
 import { FIRST_VERSION, type OwnerDefaults, withOwnerDefaults } from '../domain/bot-version.js'
+import type { BotRetention } from './bot-retention.js'
 import type { BotRepository } from './bot-repository.js'
 import type { BotSchedules, ScheduledBot } from './bot-schedules.js'
 import { BOT_FAILURE, type BotFailure, type BotOverview, type LimitBreach, type StoredBot } from './stored-bot.js'
@@ -80,6 +81,23 @@ export class Bots {
     return bot?.state === BOT_STATE.Active
       ? nextRunOf(bot.configuration.schedule.times, bot.configuration.timeZone, after)
       : null
+  }
+
+  /**
+   * The retention period in force for each bot that deletes its posts: the one its newest configuration names, at most what its user's plan
+   * allows now. A deleted bot keeps deleting its posts by the period it had.
+   */
+  async retentions(): Promise<BotRetention[]> {
+    const allowed = new Map<string, Promise<number>>()
+    const allowedTo = (userId: string): Promise<number> => {
+      const days = allowed.get(userId) ?? this.limits.limitsOf(userId).then((limits) => limits.retentionDays)
+      allowed.set(userId, days)
+      return days
+    }
+    const kept = await this.repository.keptBots()
+    return Promise.all(
+      kept.map(async ({ botId, userId, days }) => ({ botId, days: Math.min(days, await allowedTo(userId)) }))
+    )
   }
 
   /** A new bot of the user, refused with the limit it would pass when their plan allows no such bot. */
