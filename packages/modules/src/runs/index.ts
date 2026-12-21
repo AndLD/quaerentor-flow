@@ -1,5 +1,6 @@
 export { RunsModule, RunsRunnerModule } from './runs.module.js'
 export { RUNS, Runs, type RunSettings, type TestRefusal } from './application/runs.js'
+export { TOPIC_GATE, type TopicGate, type TopicStop } from './application/topic-gate.js'
 export {
   DEFAULT_TEST_RUN_LIMITS,
   TEST_ENOUGH_CANDIDATES,

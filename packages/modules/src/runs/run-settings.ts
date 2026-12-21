@@ -15,7 +15,17 @@ export const runSettingsEnvironment = {
     .number()
     .int()
     .positive()
-    .default(DEFAULT_TEST_RUN_LIMITS.startedPerUserADay)
+    .default(DEFAULT_TEST_RUN_LIMITS.startedPerUserADay),
+  /** The most from one network address in 24 hours. */
+  TEST_RUNS_PER_ADDRESS_A_DAY: z.coerce.number().int().positive().default(DEFAULT_TEST_RUN_LIMITS.perAddressADay),
+  /** Of the service's runs of a day, how many are kept for users who have seen no test post yet. */
+  TEST_RUNS_KEPT_FOR_NEWCOMERS: z.coerce.number().int().nonnegative().default(DEFAULT_TEST_RUN_LIMITS.keptForNewcomers),
+  /** The most judgements of a bot's topics for one user in 24 hours. */
+  TEST_JUDGEMENTS_PER_USER_A_DAY: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(DEFAULT_TEST_RUN_LIMITS.judgementsPerUserADay)
 }
 
 export const runSettingsOf = (environment: {
@@ -24,12 +34,18 @@ export const runSettingsOf = (environment: {
   readonly TEST_RUNS_PER_USER_A_DAY: number
   readonly TEST_RUNS_A_DAY: number
   readonly TEST_RUNS_STARTED_PER_USER_A_DAY: number
+  readonly TEST_RUNS_PER_ADDRESS_A_DAY: number
+  readonly TEST_RUNS_KEPT_FOR_NEWCOMERS: number
+  readonly TEST_JUDGEMENTS_PER_USER_A_DAY: number
 }): RunSettings => ({
   pauseAfterFailures: environment.PAUSE_AFTER_FAILED_RUNS,
   testRuns: {
     perUser: environment.TEST_RUNS_PER_USER,
     perUserADay: environment.TEST_RUNS_PER_USER_A_DAY,
     serviceADay: environment.TEST_RUNS_A_DAY,
-    startedPerUserADay: environment.TEST_RUNS_STARTED_PER_USER_A_DAY
+    startedPerUserADay: environment.TEST_RUNS_STARTED_PER_USER_A_DAY,
+    perAddressADay: environment.TEST_RUNS_PER_ADDRESS_A_DAY,
+    keptForNewcomers: environment.TEST_RUNS_KEPT_FOR_NEWCOMERS,
+    judgementsPerUserADay: environment.TEST_JUDGEMENTS_PER_USER_A_DAY
   }
 })

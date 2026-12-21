@@ -47,7 +47,15 @@ export const UNPUBLISHED_TRIGGERS: readonly RunTrigger[] = [RUN_TRIGGER.Preview,
 export const publishes = (trigger: RunTrigger): boolean => !UNPUBLISHED_TRIGGERS.includes(trigger)
 
 /** Why a run was skipped at its start. */
-export const SKIP_REASON = { Limit: 'limit', Running: 'running', Paused: 'paused' } as const
+export const SKIP_REASON = {
+  Limit: 'limit',
+  Running: 'running',
+  Paused: 'paused',
+  /** A test run whose topics are not served (record 0013); it counts against none of the test mode's limits. */
+  TopicRefused: 'topic',
+  /** A test run whose topics could not be judged: the user's judgements of the day are used up. */
+  JudgementsUsed: 'judgements'
+} as const
 export type SkipReason = (typeof SKIP_REASON)[keyof typeof SKIP_REASON]
 
 /** The state of one stage of a run. */

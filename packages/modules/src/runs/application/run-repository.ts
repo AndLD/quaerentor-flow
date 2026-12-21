@@ -16,6 +16,8 @@ export interface StartRequest {
   readonly windowOf: (lastEnd: Date | null, lookBackHours: number) => TimeWindow
   /** The limits of a test run, which counts against these and not against `limitOf`. */
   readonly testLimits: TestRunLimits
+  /** The keyed hash of the network address a test run was asked from, kept for a day to count its runs (record 0013). */
+  readonly addressHash?: string
 }
 
 /** A run started, or why not: a skipped run is recorded with its reason, a paused or missing bot records nothing. */

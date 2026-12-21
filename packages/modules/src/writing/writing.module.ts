@@ -5,7 +5,7 @@ import { USER_KEYS, type UserKeys, UserKeysModule } from '../accounts/index.js'
 import { BOT_SECRETS, type BotSecrets, BOTS, type Bots, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, GEMINI_SETTINGS, LOGGER } from '../nest/index.js'
-import { RUNS, type Runs, RunsRunnerModule } from '../runs/index.js'
+import { RUNS, type Runs, RunsRunnerModule, TOPIC_GATE, type TopicGate } from '../runs/index.js'
 import { RUN_KEYS, type RunKeys, RunKeysModule } from '../service-keys/index.js'
 import { BOT_SOURCES, type BotSources, DATA_REQUESTS, type DataRequests, SearchSourcesModule } from '../search/index.js'
 import { POST_REWRITER, RewritePosts } from './application/rewrite-posts.js'
@@ -47,7 +47,8 @@ export class WritingPostsModule {}
         log: Logger,
         requests: DataRequests,
         headers: BotSecrets,
-        sources: BotSources
+        sources: BotSources,
+        topics: TopicGate
       ) =>
         new WritingStage(
           runs,
@@ -60,9 +61,22 @@ export class WritingPostsModule {}
           new PrismaFixedItemRecords(database, clock),
           clock,
           randomUUID,
-          log
+          log,
+          topics
         ),
-      inject: [RUNS, BOTS, RUN_KEYS, DATABASE, GEMINI_SETTINGS, CLOCK, LOGGER, DATA_REQUESTS, BOT_SECRETS, BOT_SOURCES]
+      inject: [
+        RUNS,
+        BOTS,
+        RUN_KEYS,
+        DATABASE,
+        GEMINI_SETTINGS,
+        CLOCK,
+        LOGGER,
+        DATA_REQUESTS,
+        BOT_SECRETS,
+        BOT_SOURCES,
+        TOPIC_GATE
+      ]
     },
     {
       provide: POST_REWRITER,

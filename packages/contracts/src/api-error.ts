@@ -96,6 +96,14 @@ export const API_ERROR_CODE = {
   TestRunsUsed: 'test_runs_used',
   /** The user's test runs of the rolling 24 hours are used up. */
   TestRunsToday: 'test_runs_today',
+  /** The test runs of the rolling 24 hours from the request's network address are used up. */
+  TestAddressUsed: 'test_address_used',
+  /** An admin closed the test mode for the user. */
+  TestClosed: 'test_closed',
+  /** A topic of the bot is not served by the test mode; `GET /bots/{botId}/test-refusal` says which. */
+  TestTopicRefused: 'test_topic_refused',
+  /** The judgements of the user's topics of the rolling 24 hours are used up. */
+  TestJudgementsUsed: 'test_judgements_used',
   /** No Telegram chat is joined, so nothing can be sent to it. */
   TelegramNotJoined: 'telegram_not_joined',
   /** The bot is running a run already. */

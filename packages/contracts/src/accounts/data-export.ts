@@ -166,7 +166,20 @@ export const dataExportSchema = earlierExportSchema.extend({
   /** What the user answered before their first test run: whether they live outside the refused countries. */
   testResidence: z.object({ outside: z.boolean(), answeredAt: z.iso.datetime() }).optional(),
   /** Set while the user waits to be told by email that a test is possible. */
-  testWait: z.object({ askedAt: z.iso.datetime() }).optional()
+  testWait: z.object({ askedAt: z.iso.datetime() }).optional(),
+  /** The judgements of the user's topics by the test mode, and whether an admin closed it for them. */
+  topicJudgements: z
+    .array(
+      z.object({
+        judgedAt: z.iso.datetime(),
+        refused: z.boolean().nullable(),
+        kind: z.string().nullable(),
+        topic: z.string().nullable(),
+        reportedAt: z.iso.datetime().nullable()
+      })
+    )
+    .optional(),
+  testModeClosedAt: z.iso.datetime().optional()
 })
 
 /** Reads a file of this version or of the earlier one, which had no notifications. */

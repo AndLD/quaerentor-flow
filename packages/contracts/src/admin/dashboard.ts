@@ -1,5 +1,6 @@
 import { RUN_STATE } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
+import { TOPIC_REFUSAL_KIND } from '../test-mode/test-mode.js'
 
 // The dashboard of the admin area (task 13.7): the health of the services, today's runs and failures, the queues with their dead letters,
 // and the use of what the service has of its providers and its server.
@@ -60,6 +61,12 @@ export const resourceUsageSchema = z.object({
   limit: count.nullable()
 })
 
+/** The refusals of topics by the test mode (record 0013): counted by kind, and the newest ones their users reported as wrong. */
+export const topicRefusalsSchema = z.object({
+  counts: z.array(z.object({ kind: z.enum(TOPIC_REFUSAL_KIND), refused: count, reported: count })),
+  reports: z.array(z.object({ userId: z.uuid(), kind: z.enum(TOPIC_REFUSAL_KIND), reportedAt: z.iso.datetime() }))
+})
+
 export const adminDashboardSchema = z.object({
   services: z.array(serviceHealthSchema),
   runs: z.object({
@@ -71,7 +78,8 @@ export const adminDashboardSchema = z.object({
   }),
   queues: z.array(queueHealthSchema),
   deadLetters: z.array(deadLetterSchema),
-  usage: z.array(resourceUsageSchema)
+  usage: z.array(resourceUsageSchema),
+  topicRefusals: topicRefusalsSchema
 })
 
 /** Which job of the dead letters an action is about. */
@@ -90,4 +98,5 @@ export type QueueHealth = z.infer<typeof queueHealthSchema>
 export type DeadLetterEntry = z.infer<typeof deadLetterSchema>
 export type ResourceUsage = z.infer<typeof resourceUsageSchema>
 export type AdminDashboard = z.infer<typeof adminDashboardSchema>
+export type TopicRefusals = z.infer<typeof topicRefusalsSchema>
 export type DeadLetterAction = z.infer<typeof deadLetterActionSchema>

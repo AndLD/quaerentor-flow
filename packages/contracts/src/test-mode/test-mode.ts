@@ -27,9 +27,39 @@ export const testModeSchema = z.object({
   /** When the service's next run of the day opens, while the service's are used up. */
   serviceOpensAt: z.iso.datetime().optional(),
   /** The user asked to be told by email when a test is possible. */
-  waiting: z.boolean()
+  waiting: z.boolean(),
+  /** An admin closed the test mode for the user: no test run. */
+  closed: z.boolean()
 })
 export type TestMode = z.infer<typeof testModeSchema>
+
+/**
+ * The kinds of topics that the service's keys and Telegram bot do not serve (the product's plans and limits, the test mode); `provider` is what
+ * the model's provider refuses by its own rules.
+ */
+export const TOPIC_REFUSAL_KIND = {
+  Sexual: 'sexual',
+  Sales: 'sales',
+  Hatred: 'hatred',
+  Violence: 'violence',
+  Surveillance: 'surveillance',
+  Fraud: 'fraud',
+  Provider: 'provider'
+} as const
+export type TopicRefusalKind = (typeof TOPIC_REFUSAL_KIND)[keyof typeof TOPIC_REFUSAL_KIND]
+
+export const topicRefusalSchema = z.object({
+  kind: z.enum(TOPIC_REFUSAL_KIND),
+  /** The topic of the bot's settings that is refused, as they name it; empty where the provider refused and named none. */
+  topic: z.string(),
+  /** The user reported the refusal as a wrong one. */
+  reported: z.boolean()
+})
+export type TopicRefusal = z.infer<typeof topicRefusalSchema>
+
+/** What the test mode says of a bot's topics as they are now: the refusal, or nothing where none is known. */
+export const testRefusalSchema = z.object({ refusal: topicRefusalSchema.optional() })
+export type TestRefusalAnswer = z.infer<typeof testRefusalSchema>
 
 export const testResidenceSchema = z.object({ outside: z.boolean() })
 export type TestResidenceAnswer = z.infer<typeof testResidenceSchema>

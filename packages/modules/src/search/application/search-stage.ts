@@ -18,7 +18,8 @@ import {
   TEST_ENOUGH_CANDIDATES,
   TEST_LOOK_BACK_HOURS,
   testWindow,
-  type TimeWindow
+  type TimeWindow,
+  type TopicGate
 } from '../../runs/index.js'
 import { searchQueriesOf } from '../domain/search-query.js'
 import type { BotSources } from './bot-sources.js'
@@ -39,7 +40,8 @@ export class SearchStage {
     private readonly runs: Runs,
     private readonly bots: Bots,
     private readonly botSources: BotSources,
-    private readonly notifier: Notifier
+    private readonly notifier: Notifier,
+    private readonly topics: Pick<TopicGate, 'judge'>
   ) {}
 
   async handle(runId: string, lastTry: boolean): Promise<void> {
@@ -51,6 +53,12 @@ export class SearchStage {
       const configuration = await this.bots.configurationOf(run.botId, run.botVersion)
       if (configuration === null || run.timeWindow === undefined)
         throw new SearchFailed('the run has no configuration or window')
+      // Before anything is spent on a search (record 0013)
+      const stop = await this.topics.judge(run, configuration)
+      if (stop !== null) {
+        await this.runs.skip(run, STAGE.Search, stop)
+        return
+      }
       const queries = searchQueriesOf(configuration.include)
       const { sources, key: tavilyKey } = await this.botSources.forRun(
         { userId: run.userId, botId: run.botId, trigger: run.trigger },

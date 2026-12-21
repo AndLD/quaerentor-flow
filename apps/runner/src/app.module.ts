@@ -21,7 +21,7 @@ import { SearchModule } from '@quaerentor/modules/search'
 import { WritingModule } from '@quaerentor/modules/writing'
 import { NotificationsRunnerModule } from '@quaerentor/modules/notifications'
 import { ServiceBotRunnerModule } from '@quaerentor/modules/service-bot'
-import { TestModeRunnerModule } from '@quaerentor/modules/test-mode'
+import { TestModeRunnerModule, TopicGateModule } from '@quaerentor/modules/test-mode'
 import type { RunnerServices } from './services.js'
 
 /** The runner's composition: the modules whose queue consumers are the stages of a run (record 0002). */
@@ -29,6 +29,7 @@ import type { RunnerServices } from './services.js'
   imports: [
     NotificationsRunnerModule,
     RunsRunnerModule,
+    TopicGateModule,
     SearchModule,
     WritingModule,
     PublishingRunnerModule,

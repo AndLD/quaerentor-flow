@@ -33,11 +33,18 @@ export interface UserAdminStore {
   /** The users that match the search (any when it is empty), the newest first, `size` of them after a position. */
   page(search: string, after: UserPosition | null, size: number): Promise<readonly AdminUserRecord[]>
   /** A user with their bots that are not deleted, the newest first; nothing when there is no such user. */
-  find(userId: string): Promise<{ readonly user: AdminUserRecord; readonly bots: readonly AdminBotRecord[] } | null>
+  find(userId: string): Promise<{
+    readonly user: AdminUserRecord
+    readonly bots: readonly AdminBotRecord[]
+    /** An admin closed the test mode for the user. */
+    readonly testClosed: boolean
+  } | null>
   /**
    * Blocks an active user and pauses their active bots, as one change; false when the user is not active (or is not there), which changes nothing.
    */
   block(userId: string, at: Date): Promise<boolean>
   /** Lets a blocked user in again, leaving their bots paused; false when the user is not blocked. */
   unblock(userId: string): Promise<boolean>
+  /** Closes the test mode for a user who is there, or opens it again; true when it changed. */
+  setTestClosed(userId: string, closed: boolean, at: Date): Promise<boolean>
 }

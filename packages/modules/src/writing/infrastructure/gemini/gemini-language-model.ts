@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 import type { KeyFinding } from '../../../accounts/index.js'
 import { LanguageModelAnswerRefused } from '../../application/language-model-answer-refused.js'
+import { LanguageModelContentBlocked } from '../../application/language-model-content-blocked.js'
 import { LanguageModelFailed } from '../../application/language-model-failed.js'
 import { LanguageModelUnavailable } from '../../application/language-model-unavailable.js'
 import type { LanguageModel, StructuredRequest } from '../../application/language-model.js'
@@ -70,10 +71,12 @@ const generateContentResponseSchema = z.object({
   candidates: z
     .array(
       z.object({
-        content: z.object({ parts: z.array(z.object({ text: z.string().optional() })).optional() }).optional()
+        content: z.object({ parts: z.array(z.object({ text: z.string().optional() })).optional() }).optional(),
+        finishReason: z.string().optional()
       })
     )
     .optional(),
+  promptFeedback: z.object({ blockReason: z.string().optional() }).optional(),
   modelVersion: z.string().optional(),
   usageMetadata: z
     .object({
@@ -97,6 +100,9 @@ const errorResponseSchema = z.object({
   error: z.object({ message: z.string(), details: z.array(z.object({ reason: z.string().optional() })).optional() })
 })
 
+/** The reasons Gemini ends an answer with when its rules on content refuse it. */
+const BLOCKING_FINISH_REASONS = ['SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST', 'SPII']
+
 const BAD_REQUEST = 400
 const REFUSALS = [401, 403]
 /** Gemini's reason of a key it does not know, which it answers with a 400. */
@@ -104,6 +110,9 @@ const INVALID_KEY_REASON = 'API_KEY_INVALID'
 
 /** The answer was not usable: this is the model's fault and worth one more request. */
 class MalformedAnswer extends Error {}
+
+/** The answer of Gemini's rules on content, which says why in place of a text. */
+class BlockedAnswer extends MalformedAnswer {}
 
 /**
  * The Gemini API as the language model (design record 0001): structured output with a JSON schema made from the zod schema of the request,
@@ -135,22 +144,26 @@ export class GeminiLanguageModel implements LanguageModel {
     })
     let lastMalformed: MalformedAnswer | undefined
     for (let tries = 1; tries <= MAX_TRIES_OF_ANSWER; tries++) {
-      const text = await this.post(body)
-      const answer = parseAnswer(text, request.answer)
+      const { text, blocked } = await this.post(body)
+      const answer =
+        text === undefined && blocked !== undefined
+          ? new BlockedAnswer(`the model's rules on content refused it: ${blocked}`)
+          : parseAnswer(text, request.answer)
       if (!(answer instanceof MalformedAnswer)) {
         return answer
       }
       lastMalformed = answer
       this.options.onRefusedAnswer?.(answer.message)
     }
-    throw new LanguageModelAnswerRefused(
+    const Refused = lastMalformed instanceof BlockedAnswer ? LanguageModelContentBlocked : LanguageModelAnswerRefused
+    throw new Refused(
       `${String(MAX_TRIES_OF_ANSWER)} answers in a row were not usable: ${lastMalformed?.message ?? ''}`,
       lastMalformed
     )
   }
 
-  /** The text of the model's answer; a transient failure is tried again. Every request is reported once its tries end. */
-  private async post(body: string): Promise<string | undefined> {
+  /** The model's answer; a transient failure is tried again. Every request is reported once its tries end. */
+  private async post(body: string): Promise<ModelAnswer> {
     const record: RequestRecord = { tries: [] }
     try {
       return await retryWithBackoff(() => this.tryOnce(body, record), {
@@ -169,7 +182,7 @@ export class GeminiLanguageModel implements LanguageModel {
     }
   }
 
-  private async tryOnce(body: string, record: RequestRecord): Promise<string | undefined> {
+  private async tryOnce(body: string, record: RequestRecord): Promise<ModelAnswer> {
     let response: Response
     try {
       const send = this.options.fetch ?? fetch
@@ -222,7 +235,7 @@ export class GeminiLanguageModel implements LanguageModel {
     }
     await this.options.keyFound?.(API_KEY_STATE.Valid)
     record.answer = parsed.data
-    return parsed.data.candidates?.[0]?.content?.parts?.[0]?.text
+    return answerOfResponse(parsed.data)
   }
 
   /**
@@ -244,6 +257,21 @@ export class GeminiLanguageModel implements LanguageModel {
       .trim()
       .slice(0, ERROR_MESSAGE_LENGTH)
     return { message, reasons: (parsed.data.error.details ?? []).map(({ reason }) => reason) }
+  }
+}
+
+/** What an answer of Gemini holds: the text of the first candidate, and why its rules on content gave none. */
+interface ModelAnswer {
+  readonly text: string | undefined
+  readonly blocked: string | undefined
+}
+
+function answerOfResponse({ candidates, promptFeedback }: GenerateContentResponse): ModelAnswer {
+  const first = candidates?.[0]
+  const finished = first?.finishReason
+  return {
+    text: first?.content?.parts?.[0]?.text,
+    blocked: promptFeedback?.blockReason ?? BLOCKING_FINISH_REASONS.find((reason) => reason === finished)
   }
 }
 

@@ -148,7 +148,8 @@ describe('the first sign-in of a new person', () => {
       {
         provider: { signIn: () => Promise.resolve(identification) } as unknown as IdentityProvider,
         verifier: {} as AccessTokenVerifier,
-        cipher: { encrypt: (value: string) => value, decrypt: (value: string) => value }
+        cipher: { encrypt: (value: string) => value, decrypt: (value: string) => value },
+        hashAddress: (address: string) => address
       },
       { ensure: () => Promise.resolve(null) } as unknown as UserRepository,
       {} as SessionRepository,
@@ -171,7 +172,8 @@ describe('the first sign-in of a new person', () => {
           revoke: (token: string) => Promise.resolve(void revoked.push(token))
         } as unknown as IdentityProvider,
         verifier: {} as AccessTokenVerifier,
-        cipher: { encrypt: (value: string) => value, decrypt: (value: string) => value }
+        cipher: { encrypt: (value: string) => value, decrypt: (value: string) => value },
+        hashAddress: (address: string) => address
       },
       {
         ensure: () => Promise.resolve({ ...ann, access: 'blocked' }),

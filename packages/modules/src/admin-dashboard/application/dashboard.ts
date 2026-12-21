@@ -7,6 +7,7 @@ import {
   runsQueue,
   type ServiceHealth,
   type ResourceUsage,
+  type TopicRefusals,
   USAGE_RESOURCE
 } from '@quaerentor/contracts'
 import { type Clock, DEFAULT_RUNNER_GROUP, type JobQueue, type QueueDefinition } from '@quaerentor/kernel'
@@ -47,18 +48,20 @@ export class Dashboard {
     private readonly store: DashboardStore,
     private readonly queue: JobQueue,
     private readonly machine: Machine,
-    private readonly clock: Clock
+    private readonly clock: Clock,
+    private readonly topics: { refusals(): Promise<TopicRefusals> }
   ) {}
 
   async read(): Promise<AdminDashboard> {
     const since = dayStartOf(this.clock.now(), SERVICE_TIME_ZONE, 0)
-    const [runs, groups, size, memory, disk, reachable] = await Promise.all([
+    const [runs, groups, size, memory, disk, reachable, topicRefusals] = await Promise.all([
       this.store.runsSince(since, DASHBOARD_LIST_SIZE),
       this.groups(),
       this.store.databaseBytes(),
       this.machine.memory(),
       this.machine.disk(),
-      this.queue.isReachable()
+      this.queue.isReachable(),
+      this.topics.refusals()
     ])
     // A queue's server that does not answer would keep every request to it waiting: it is not asked for anything more
     const queues = reachable ? await this.queuesOfGroups(groups) : down(groups)
@@ -82,7 +85,8 @@ export class Dashboard {
         ...queues.memory,
         { resource: USAGE_RESOURCE.Memory, ...memory },
         { resource: USAGE_RESOURCE.Disk, ...disk }
-      ]
+      ],
+      topicRefusals
     }
   }
 

@@ -128,7 +128,22 @@ async function testUsageOf(
   )
   // The later of the two, as the user waits for both
   const userOpensAt = [user.opensAt, started.opensAt].filter((at) => at !== undefined).sort((a, b) => +b - +a)[0]
-  const service = await inDay({ trigger: RUN_TRIGGER.Test, state: { not: RUN_STATE.Skipped } }, limits.serviceADay)
+  // What is left of the service's runs of a day, a part of which is kept for those who have seen no post yet
+  const shown = await database.run.findMany({
+    where: { userId, trigger: RUN_TRIGGER.Test, state: RUN_STATE.Previewed },
+    select: { id: true }
+  })
+  const seen =
+    shown.length === 0
+      ? null
+      : await database.writtenPost.findFirst({
+          where: { runId: { in: shown.map(({ id }) => id) } },
+          select: { runId: true }
+        })
+  const service = await inDay(
+    { trigger: RUN_TRIGGER.Test, state: { not: RUN_STATE.Skipped } },
+    seen === null ? limits.serviceADay : Math.max(limits.serviceADay - limits.keptForNewcomers, 0)
+  )
   return {
     used,
     today: user.count,
@@ -137,17 +152,42 @@ async function testUsageOf(
   }
 }
 
+/**
+ * When the test run after the next of an address opens, while its runs of the rolling 24 hours are used up. A run whose topics were refused
+ * counts against no one, and an address's row is gone after its day.
+ */
+async function addressOpensAt(
+  transaction: Prisma.TransactionClient,
+  addressHash: string,
+  at: Date,
+  limit: number
+): Promise<Date | undefined> {
+  const since = rollingWindowStart(at)
+  await transaction.testRunAddress.deleteMany({ where: { at: { lte: since } } })
+  const rows = await transaction.testRunAddress.findMany({
+    where: { addressHash, run: { state: { not: RUN_STATE.Skipped } } },
+    orderBy: { at: 'desc' },
+    take: limit,
+    select: { at: true }
+  })
+  const oldest = rows.at(limit - 1)
+  return oldest && new Date(oldest.at.getTime() + at.getTime() - since.getTime())
+}
+
 /** Why a test run does not start, or nothing: counted under the user's lock and a lock of the service's test runs, so that none passes a limit. */
 async function testRefusal(
   transaction: Prisma.TransactionClient,
   userId: string,
-  { at, testLimits }: StartRequest
+  { at, testLimits, addressHash }: StartRequest
 ): Promise<StartOutcome | null> {
   await transaction.$executeRaw`select pg_advisory_xact_lock(hashtext('quaerentor:test-runs'))`
   const usage = await testUsageOf(transaction, userId, at, testLimits)
   if (usage.used >= testLimits.perUser) return { refused: RUN_FAILURE.TestRunsUsed }
   if (usage.userOpensAt) return { refused: RUN_FAILURE.TestRunsToday, opensAt: usage.userOpensAt }
-  return usage.serviceOpensAt ? { refused: RUN_FAILURE.TestServiceFull, opensAt: usage.serviceOpensAt } : null
+  if (usage.serviceOpensAt) return { refused: RUN_FAILURE.TestServiceFull, opensAt: usage.serviceOpensAt }
+  if (addressHash === undefined) return null
+  const opensAt = await addressOpensAt(transaction, addressHash, at, testLimits.perAddressADay)
+  return opensAt ? { refused: RUN_FAILURE.TestAddressUsed, opensAt } : null
 }
 
 export class PrismaRunRepository implements RunRepository {
@@ -229,6 +269,9 @@ export class PrismaRunRepository implements RunRepository {
       const row = await transaction.run.create({
         data: { ...base, state: RUN_STATE.Queued, windowFrom: window.from, windowTo: window.to }
       })
+      if (trigger === RUN_TRIGGER.Test && request.addressHash !== undefined) {
+        await transaction.testRunAddress.create({ data: { runId, addressHash: request.addressHash, at } })
+      }
       return { run: storedRunOf(row) }
     })
   }

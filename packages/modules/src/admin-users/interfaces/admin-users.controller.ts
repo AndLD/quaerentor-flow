@@ -21,6 +21,8 @@ import {
   type LimitOverride,
   PERMISSION,
   userSearchSchema,
+  userTestModeSchema,
+  type UserTestMode,
   type UserSearch,
   AUDIT_ACTION,
   AUDIT_TARGET
@@ -103,6 +105,21 @@ export class AdminUsersController {
   @Audited(AUDIT_ACTION.UserUnblock, userAudited)
   unblock(@Param('userId') userId: string, @ChangeNote() changed?: ChangeNoter): Answer<AdminUserDetail> {
     return this.users.unblock(idOf(userId), changed).then(detailOf)
+  }
+
+  @Put(':userId/test-mode')
+  @Requires(PERMISSION.UsersLimits)
+  @Audited(AUDIT_ACTION.UserTestMode, ({ params, body }) => ({
+    type: AUDIT_TARGET.User,
+    id: params['userId'] ?? null,
+    change: body as UserTestMode
+  }))
+  testMode(
+    @Param('userId') userId: string,
+    @Body(new ZodValidationPipe(userTestModeSchema)) body: UserTestMode,
+    @ChangeNote() changed?: ChangeNoter
+  ): Answer<AdminUserDetail> {
+    return this.users.setTestClosed(idOf(userId), body.closed, changed).then(detailOf)
   }
 
   @Put(':userId/limits')

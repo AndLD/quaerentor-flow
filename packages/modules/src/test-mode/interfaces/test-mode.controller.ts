@@ -12,7 +12,9 @@ import {
   Param,
   Post,
   Put,
+  Req,
   ServiceUnavailableException,
+  UnprocessableEntityException,
   UseGuards
 } from '@nestjs/common'
 import {
@@ -22,6 +24,7 @@ import {
   type StartTestRun,
   startTestRunSchema,
   type TestMode as TestModeAnswer,
+  type TestRefusalAnswer,
   type TestResidenceAnswer,
   testResidenceSchema,
   type TestPostStatus
@@ -43,6 +46,17 @@ function refusal({ failure }: TestStartRefusal): HttpException {
         code: API_ERROR_CODE.TestResidenceNeeded,
         message: 'Say first where you live'
       })
+    case TEST_FAILURE.Closed:
+      return new ForbiddenException({ code: API_ERROR_CODE.TestClosed, message: 'The test mode is closed to you' })
+    case TEST_FAILURE.TopicRefused:
+      return new UnprocessableEntityException({
+        code: API_ERROR_CODE.TestTopicRefused,
+        message: "A topic of the bot is not served by the test mode"
+      })
+    case TEST_FAILURE.JudgementsUsed:
+      return tooMany(API_ERROR_CODE.TestJudgementsUsed, "The day's judgements of topics are used up")
+    case RUN_FAILURE.TestAddressUsed:
+      return tooMany(API_ERROR_CODE.TestAddressUsed, 'The test runs of this network address are used up')
     case TEST_FAILURE.Region:
       return new ForbiddenException({ code: API_ERROR_CODE.TestRegion, message: 'No test run in your country' })
     case TEST_FAILURE.NoKeyRoom:
@@ -81,6 +95,22 @@ function postRefusal(failure: TestPostFailure): HttpException {
     : new NotFoundException('No such test run')
 }
 
+/** What a request says of where it comes from. */
+interface AddressedRequest {
+  readonly headers: Readonly<Record<string, string | string[] | undefined>>
+  readonly socket: { readonly remoteAddress?: string | undefined }
+}
+
+/**
+ * The network address of a request. The edge's proxy sets `X-Forwarded-For` to the address it took the request from, so its last entry is
+ * that one, whatever a client sent before it; without a proxy the connection's own is taken.
+ */
+export function addressOf({ headers, socket }: AddressedRequest): string | undefined {
+  const forwarded = [headers['x-forwarded-for']].flat().join(',')
+  const last = forwarded.split(',').at(-1)?.trim()
+  return last === undefined || last === '' ? socket.remoteAddress : last
+}
+
 /** The test mode (the routes `getTestMode` to `sendTestPost`). */
 @Controller()
 @UseGuards(SignedIn)
@@ -115,6 +145,23 @@ export class TestModeController {
     })
   }
 
+  @Get('bots/:botId/test-refusal')
+  refusalOfBot(@CurrentUser() user: User, @Param('botId') botId: string): Answer<TestRefusalAnswer> {
+    return this.mode.refusalOfBot(user, botId).then((result) => {
+      if (!result.ok) throw new NotFoundException('No such bot')
+      return result.value
+    })
+  }
+
+  @Post('bots/:botId/test-refusal/report')
+  @HttpCode(200)
+  report(@CurrentUser() user: User, @Param('botId') botId: string): Answer<TestRefusalAnswer> {
+    return this.mode.report(user, botId).then((result) => {
+      if (!result.ok) throw new NotFoundException('No such bot')
+      return result.value
+    })
+  }
+
   @Get('test-mode')
   status(@CurrentUser() user: User): Answer<TestModeAnswer> {
     return this.mode.status(user)
@@ -139,9 +186,10 @@ export class TestModeController {
   start(
     @CurrentUser() user: User,
     @Param('botId') botId: string,
-    @Body(new ZodValidationPipe(startTestRunSchema)) body: StartTestRun
+    @Body(new ZodValidationPipe(startTestRunSchema)) body: StartTestRun,
+    @Req() request: AddressedRequest
   ): Answer<Run> {
-    return this.mode.start(user, botId, body.timeZone).then((result) => {
+    return this.mode.start(user, botId, body.timeZone, addressOf(request)).then((result) => {
       if (!result.ok) throw refusal(result.error)
       return runAnswerOf(result.value)
     })

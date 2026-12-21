@@ -12,6 +12,7 @@ import {
   publishes,
   RUN_STATE,
   RUN_TRIGGER,
+  SKIP_REASON,
   type RunTrigger,
   secretCleaner,
   ServiceKeysExhausted,
@@ -19,7 +20,7 @@ import {
   type TimeWindow
 } from '@quaerentor/kernel'
 import type { Bots } from '../../bots/index.js'
-import { type Runs, type StoredRun, testWritingLaterWait, writingLaterWait } from '../../runs/index.js'
+import { type Runs, type StoredRun, testWritingLaterWait, type TopicGate, writingLaterWait } from '../../runs/index.js'
 import type { RunKeys } from '../../service-keys/index.js'
 import { composeDigest, type Digest } from '../domain/digest.js'
 import { LANGUAGE_PACKS } from '../domain/language-pack.js'
@@ -35,6 +36,7 @@ import { DeduplicateEvents } from './deduplication/deduplicate-events.js'
 import { DropKnownLinks } from './deduplication/drop-known-links.js'
 import { CandidateFates } from './candidate-fates.js'
 import type { FixedItemSources } from './fixed-item-sources.js'
+import { LanguageModelContentBlocked } from './language-model-content-blocked.js'
 import { LanguageModelFailed } from './language-model-failed.js'
 import type { LanguageModel } from './language-model.js'
 import { LanguageModelUnavailable } from './language-model-unavailable.js'
@@ -87,7 +89,8 @@ export class WritingStage {
     private readonly fixedRecords: FixedItemRecords,
     private readonly clock: Clock,
     private readonly newId: () => string,
-    private readonly log: Logger
+    private readonly log: Logger,
+    private readonly topics: Pick<TopicGate, 'refusedByProvider'>
   ) {}
 
   /** `attempt` is the try of the run's writing, the first 1: a passing failure is tried again later inside the run's slot. */
@@ -95,8 +98,9 @@ export class WritingStage {
     const run = await this.runs.begin(runId, STAGE.Writing)
     if (run === null) return
     let key: string | null = null
+    let configuration: BotConfiguration | null = null
     try {
-      const configuration = await this.bots.configurationOf(run.botId, run.botVersion)
+      configuration = await this.bots.configurationOf(run.botId, run.botVersion)
       if (configuration === null || run.timeWindow === undefined)
         throw new WritingFailed('the run has no configuration or window')
       const opened = await this.keys.open(run, API_KEY_PROVIDER.Gemini)
@@ -132,6 +136,12 @@ export class WritingStage {
       if (footerFallbacks.length > 0) await this.runs.mark(run, STAGE.Writing, { footerFallbacks })
       await this.runs.complete(runId, STAGE.Writing, preview ? RUN_STATE.Previewed : undefined)
     } catch (error) {
+      // What the model's provider refuses of a test run is refused as a topic is, and not a failure (record 0013)
+      if (run.trigger === RUN_TRIGGER.Test && error instanceof LanguageModelContentBlocked && configuration !== null) {
+        await this.topics.refusedByProvider(run, configuration)
+        await this.runs.skip(run, STAGE.Writing, SKIP_REASON.TopicRefused)
+        return
+      }
       const clean = secretCleaner(key === null ? [] : [key])
       const passing =
         error instanceof LanguageModelUnavailable ||

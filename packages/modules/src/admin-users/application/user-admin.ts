@@ -93,7 +93,8 @@ export class UserAdmin {
         ...(pauseReason && { pauseReason }),
         updatedAt: updatedAt.toISOString()
       })),
-      limits: await this.limitsOf(userId)
+      limits: await this.limitsOf(userId),
+      testMode: { closed: found.testClosed }
     }
   }
 
@@ -138,6 +139,17 @@ export class UserAdmin {
     // The contract's schema has accepted every value, so only a user who is not there is refused
     if (!saved.ok) return failed(USER_ADMIN_REFUSAL.NotFound)
     return succeeded(await this.limitsOf(userId))
+  }
+
+  /** Closes the test mode, and what the service's Telegram bot sends for them, for a user; or opens it again. */
+  async setTestClosed(
+    userId: string,
+    closed: boolean,
+    changed: () => void = () => undefined
+  ): Promise<Result<AdminUserDetail, UserAdminRefusal>> {
+    if ((await this.store.find(userId)) === null) return failed(USER_ADMIN_REFUSAL.NotFound)
+    if (await this.store.setTestClosed(userId, closed, this.clock.now())) changed()
+    return this.detailOf(userId)
   }
 
   private async stopSchedules(userId: string, { bots }: AdminUserDetail): Promise<void> {
