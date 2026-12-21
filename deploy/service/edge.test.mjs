@@ -18,7 +18,8 @@ const run = `edge-test-${process.pid}`
 const names = { network: run, upstreams: `${run}-upstreams`, caddy: `${run}-caddy` }
 const docker = (...args) => execFileSync('docker', args, { stdio: ['ignore', 'pipe', 'pipe'] }).toString()
 
-// Stands in for both: the web app on 3000 and the API on 3001 name themselves, and the API answers a WebSocket upgrade and echoes one frame
+// Stands in for both: the web app on 3000 and the API on 3001 name themselves, and the API answers a WebSocket upgrade and echoes one frame,
+// in two pieces a moment apart for a path that ends with `?split`
 const UPSTREAMS = `
 const http = require('node:http'), { createHash } = require('node:crypto')
 const serve = (name, port) => {
@@ -26,7 +27,11 @@ const serve = (name, port) => {
   server.on('upgrade', (req, socket) => {
     const accept = createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64')
     socket.write('HTTP/1.1 101 Switching Protocols\\r\\nUpgrade: websocket\\r\\nConnection: Upgrade\\r\\nSec-WebSocket-Accept: ' + accept + '\\r\\n\\r\\n')
-    socket.on('data', (frame) => socket.write(frame))
+    socket.on('data', (frame) => {
+      if (!req.url.endsWith('?split')) return socket.write(frame)
+      socket.write(frame.subarray(0, 1))
+      setTimeout(() => socket.write(frame.subarray(1)), 100)
+    })
   })
   server.listen(port)
 }
@@ -73,10 +78,18 @@ function webSocket(path, frame) {
         'sec-websocket-key': randomBytes(16).toString('base64')
       }
     })
-    sent.on('upgrade', (response, socket) => {
-      socket.once('data', (data) => {
+    sent.on('upgrade', (response, socket, head) => {
+      // The echo may come in more than one piece: it is read until it is as long as what was sent, or until none comes any more
+      let data = head
+      const done = () => {
         socket.destroy()
         resolve({ status: response.statusCode, data })
+      }
+      socket.setTimeout(5000, done)
+      socket.on('close', done)
+      socket.on('data', (piece) => {
+        data = Buffer.concat([data, piece])
+        if (data.length >= frame.length) done()
       })
       socket.write(frame)
     })
@@ -191,6 +204,14 @@ describe('the edge of a server', () => {
     const { status, data } = await webSocket('/api/notifications', frame)
 
     assert.equal(status, 101)
+    assert.deepEqual(data, frame)
+  })
+
+  it('reads an echo that comes back in two pieces', async () => {
+    const frame = Buffer.from([0x81, 0x02, ...Buffer.from('hi')])
+
+    const { data } = await webSocket('/api/notifications?split', frame)
+
     assert.deepEqual(data, frame)
   })
 
