@@ -1,0 +1,27 @@
+// The service-bot module (record 0013): the private chats of users with the service's Telegram bot.
+
+/// A chat joined to an account: a chat belongs to one account, and an account has one.
+model TelegramChat {
+  userId   String   @id @map("user_id") @db.Uuid
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chatId   BigInt   @unique @map("chat_id")
+  /// The Telegram account's name, as the page shows it
+  name     String
+  joinedAt DateTime @map("joined_at") @db.Timestamptz(3)
+
+  @@map("telegram_chats")
+}
+
+/// The newest link a user asked for, by the digest of its code.
+model TelegramLinkCode {
+  userId    String   @id @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  digest    String   @unique
+  /// The chat of another account that the code is about: found, or confirmed to move here; none for most
+  chatId    BigInt?  @map("chat_id")
+  /// waiting, or taken: the chat that pressed Start belongs to another account
+  state     String
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@map("telegram_link_codes")
+}

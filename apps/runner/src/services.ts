@@ -1,3 +1,4 @@
+import type { ServiceBotSettings } from '@quaerentor/modules/nest'
 import type { Clock, JobQueue, Logger, SecretCipher, StageConcurrency } from '@quaerentor/kernel'
 import type { Database } from '@quaerentor/modules/database'
 import type { RunSettings } from '@quaerentor/modules/runs'
@@ -20,6 +21,8 @@ export interface RunnerServices {
   readonly tavilyApiUrl: string
   readonly gemini: GeminiSettings
   readonly telegramApiUrl: string
+  /** The service's own Telegram bot (record 0013). */
+  readonly serviceBot: ServiceBotSettings
   /** Without it, the publisher's own wait for an answer. */
   readonly telegramTimeoutMs?: number
 }

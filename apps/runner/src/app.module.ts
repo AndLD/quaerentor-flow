@@ -8,6 +8,7 @@ import {
   RUN_SETTINGS,
   RUNNER_GROUP,
   SECRET_CIPHER,
+  SERVICE_BOT_SETTINGS,
   STAGE_CONCURRENCY,
   TAVILY_API_URL,
   TELEGRAM_API_URL,
@@ -19,6 +20,7 @@ import { RunsRunnerModule } from '@quaerentor/modules/runs'
 import { SearchModule } from '@quaerentor/modules/search'
 import { WritingModule } from '@quaerentor/modules/writing'
 import { NotificationsRunnerModule } from '@quaerentor/modules/notifications'
+import { ServiceBotRunnerModule } from '@quaerentor/modules/service-bot'
 import type { RunnerServices } from './services.js'
 
 /** The runner's composition: the modules whose queue consumers are the stages of a run (record 0002). */
@@ -29,7 +31,8 @@ import type { RunnerServices } from './services.js'
     SearchModule,
     WritingModule,
     PublishingRunnerModule,
-    LibraryRunnerModule
+    LibraryRunnerModule,
+    ServiceBotRunnerModule
   ]
 })
 export class AppModule {
@@ -37,7 +40,7 @@ export class AppModule {
   static register(services: RunnerServices): DynamicModule {
     const { database, queue, clock, cipher, runSettings, runnerGroup, logger, tavilyApiUrl, gemini, telegramApiUrl } =
       services
-    const { telegramTimeoutMs, stageConcurrency } = services
+    const { telegramTimeoutMs, stageConcurrency, serviceBot } = services
     const providers = [
       { provide: DATABASE, useValue: database },
       { provide: JOB_QUEUE, useValue: queue },
@@ -50,6 +53,7 @@ export class AppModule {
       { provide: TAVILY_API_URL, useValue: tavilyApiUrl },
       { provide: GEMINI_SETTINGS, useValue: gemini },
       { provide: TELEGRAM_API_URL, useValue: telegramApiUrl },
+      { provide: SERVICE_BOT_SETTINGS, useValue: serviceBot },
       { provide: TELEGRAM_TIMEOUT_MS, useValue: telegramTimeoutMs }
     ]
     return { module: AppModule, global: true, providers, exports: providers.map((provider) => provider.provide) }

@@ -30,6 +30,8 @@ const FILES_PORT = Number(process.env.E2E_FILES_PORT ?? '3104')
 const SITE_URL = process.env.E2E_SITE_URL ?? 'http://localhost:3100'
 const ADMIN_PORT = Number(process.env.E2E_ADMIN_PORT ?? '3105')
 const RUNNER_HEALTH_PORT = process.env.E2E_RUNNER_HEALTH_PORT ?? '3106'
+/** The service's own Telegram bot of the stubs. */
+const SERVICE_BOT = { name: 'flow_e2e_bot', token: '555:service-bot-of-the-specs' }
 /** The runner group that the specs' runner takes; a bot is in the default one until a spec moves it. */
 const RUNNER_GROUP = 'web-e2e'
 const POSTGRES_IMAGE = 'docker.io/library/postgres:17-alpine'
@@ -118,6 +120,12 @@ try {
     const token = query.get('sentBy')
     if (token !== null) {
       response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(services.textsOf(token)))
+      return
+    }
+    const chat = query.get('startChat')
+    if (chat !== null) {
+      services.pressStart(Number(chat), query.get('username'), query.get('code'))
+      response.writeHead(200).end()
       return
     }
     const deleter = query.get('deletedBy')
@@ -216,6 +224,7 @@ try {
       FILES_ACCESS_KEY_ID: files.accessKeyId,
       FILES_SECRET_ACCESS_KEY: files.secretAccessKey,
       SECRETS_PUBLIC_KEY: secrets.publicKey,
+      SERVICE_TELEGRAM_BOT_NAME: SERVICE_BOT.name,
       TELEGRAM_API_URL: services.url,
       TAVILY_API_URL: services.url,
       GEMINI_API_URL: services.url,
@@ -238,6 +247,10 @@ try {
     TELEGRAM_API_URL: services.url,
     // A spec has Telegram leave a message unanswered, and the one publishing queue waits meanwhile
     TELEGRAM_TIMEOUT_MS: '2000',
+    // The specs' runner polls the service's bot, though it is not of the default group
+    SERVICE_TELEGRAM_BOT_TOKEN: SERVICE_BOT.token,
+    SERVICE_TELEGRAM_POLL: 'on',
+    SITE_URL,
     LOG_LEVEL: 'warn'
   })
 } catch (error) {

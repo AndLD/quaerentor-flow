@@ -160,7 +160,9 @@ const earlierExportSchema = z.object({
 export const dataExportSchema = earlierExportSchema.extend({
   format: z.literal(DATA_EXPORT_FORMAT),
   /** The newest last; those older than the age of a notification are deleted already. */
-  notifications: z.array(exportedNotificationSchema)
+  notifications: z.array(exportedNotificationSchema),
+  /** The private chat joined to the service's Telegram bot, when one is. */
+  telegramChat: z.object({ chatId: z.string(), name: z.string(), joinedAt: z.iso.datetime() }).optional()
 })
 
 /** Reads a file of this version or of the earlier one, which had no notifications. */

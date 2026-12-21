@@ -323,6 +323,16 @@ export {
   type PostTemplate
 } from './bots/template-schema.js'
 export {
+  newTelegramLinkSchema,
+  TELEGRAM_LINK_STATE,
+  telegramChatSchema,
+  telegramLinkSchema,
+  type NewTelegramLink,
+  type TelegramChat,
+  type TelegramLink,
+  type TelegramLinkState
+} from './telegram/chat.js'
+export {
   API_KEY_PROVIDER,
   API_KEY_STATE,
   apiKeyListSchema,

@@ -481,6 +481,23 @@
       "language": "Language",
       "timeZone": "Time zone"
     },
+    "telegram": {
+      "title": "Telegram chat",
+      "lead": "Join your chat with the Telegram bot of Quaerentor Flow, so that your test posts come there too.",
+      "join": "Join my Telegram",
+      "change": "Join another Telegram account",
+      "move": "Move the chat here",
+      "leave": "Leave",
+      "joined": "Joined: {name}",
+      "press": "Open the bot in Telegram and press Start. The link works once, for 10 minutes.",
+      "open": "Open Telegram",
+      "qr": "QR code of the link to the Telegram bot",
+      "waiting": "Waiting for Start…",
+      "taken": "This Telegram chat is joined to another account. Move it here only if it is yours.",
+      "ended": "The link ended before Start was pressed. Get a new one.",
+      "pending": "One moment…",
+      "failed": "That did not work. Try again."
+    },
     "data": {
       "title": "Your data",
       "lead": "Download what the service keeps about you, or delete your account.",

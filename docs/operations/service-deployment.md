@@ -155,6 +155,8 @@ ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/s
 
 A spent key comes back with its next period, a refused one only by `service-key put-back <id>`; `service-key remove <id>` removes a key and its counts. A key is added once, whatever it is called. With no key that has room, no test run starts.
 
+**The service's Telegram bot** ([record 0013](../development-plan/cross-cutting/decisions/0013-the-test-mode.md)): users join it to get their test posts. Make one bot for each environment with BotFather, apart from the alarm's; put its name (without the `@`) in the variable `SERVICE_TELEGRAM_BOT_NAME` of the GitHub environment and its token in the secret `SERVICE_TELEGRAM_BOT_TOKEN`, then deploy. Set no webhook for it: the runner reads its updates by long polling. Without both, the settings page offers no joining.
+
 After the first deployment: the check of section 1, a sign-up whose code arrives, and **a photo** saved in the cabinet's settings, shown after a reload, one object more in the bucket ([hosting guide](./hosting.md#3-the-check)).
 
 ## 6. The move to a second server
