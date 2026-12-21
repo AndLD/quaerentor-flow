@@ -1,9 +1,10 @@
+import { createHash } from 'node:crypto'
 import { API_KEY_PROVIDER, type ApiKeyProvider } from '@quaerentor/contracts'
 import type { SecretPlace } from '@quaerentor/kernel'
 
 // The keys of the providers that the service owns, which its test runs spend and no other run does (record 0013).
 
-/** Why a key is out of use until its period begins again, or an admin puts it back. */
+/** Why a key is out of use: a spent one until its period begins again, a refused one until an admin puts it back. */
 export const KEY_OUT_REASON = { Refused: 'refused', Spent: 'spent' } as const
 export type KeyOutReason = (typeof KEY_OUT_REASON)[keyof typeof KEY_OUT_REASON]
 
@@ -47,5 +48,16 @@ const geminiDay = new Intl.DateTimeFormat('en-CA', {
 export const keyPeriodOf = (provider: ApiKeyProvider, at: Date): string =>
   provider === API_KEY_PROVIDER.Tavily ? at.toISOString().slice(0, 7) : geminiDay.format(at)
 
+/** Why a key cannot be used in the period, or nothing when it can. */
+export const outIn = (
+  out: { readonly reason: KeyOutReason; readonly period: string } | undefined,
+  period: string
+): KeyOutReason | undefined =>
+  out !== undefined && (out.reason === KEY_OUT_REASON.Refused || out.period === period) ? out.reason : undefined
+
 /** Where a key of the service is kept: its record opens only there (record 0008). */
 export const serviceKeyPlace = (id: string): SecretPlace => ({ table: 'service_keys', rowId: id, field: 'key' })
+
+/** A digest of a key: a provider's key is long and random, so the digest tells nothing of it. */
+export const fingerprintOf = (provider: ApiKeyProvider, key: string): string =>
+  createHash('sha256').update(`${provider}:${key}`).digest('hex')

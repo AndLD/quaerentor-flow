@@ -15,6 +15,7 @@ const keyOf = (provider: 'gemini' | 'tavily', minute: number): StoredServiceKey 
   label: `key ${String(minute)}`,
   record: 'fake.current.record',
   hint: '…abcd',
+  fingerprint: randomUUID(),
   keyId: 'current',
   cap: 3,
   prices: { inputPerMillionTokens: 100_000, outputPerMillionTokens: 400_000, perRequest: 0 },

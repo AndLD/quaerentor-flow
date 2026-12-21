@@ -1,6 +1,13 @@
 import type { ApiKeyProvider } from '@quaerentor/contracts'
 import type { Clock, Logger, SecretCipher } from '@quaerentor/kernel'
-import { costOf, keyPeriodOf, type KeyOutReason, type KeyTokens, serviceKeyPlace } from '../domain/service-key.js'
+import {
+  costOf,
+  keyPeriodOf,
+  type KeyOutReason,
+  type KeyTokens,
+  outIn,
+  serviceKeyPlace
+} from '../domain/service-key.js'
 import type { ServiceKeyRepository, StoredServiceKey } from './service-key-repository.js'
 
 /** A request reserved on a key of the service: the key to send it with, and what became of it. */
@@ -9,7 +16,7 @@ export interface KeyLease {
   readonly key: string
   /** The request was answered, and used these tokens. */
   answered(tokens: KeyTokens): Promise<void>
-  /** The provider refused the key, or says its quota of the period is used up: it is out of use until the period begins again. */
+  /** The provider refused the key, or says its quota of the period is used up: it is out of use (`KEY_OUT_REASON`). */
   takeOut(reason: KeyOutReason): Promise<void>
 }
 
@@ -59,7 +66,7 @@ export class ServiceKeyPool {
   ): Promise<{ key: StoredServiceKey; period: string }[]> {
     const period = keyPeriodOf(provider, this.clock.now())
     const keys = (await this.repository.list(provider)).filter(
-      ({ id, out }) => !tried.has(id) && out?.period !== period
+      ({ id, out }) => !tried.has(id) && outIn(out, period) === undefined
     )
     const left = await Promise.all(
       keys.map(async (key) => ({

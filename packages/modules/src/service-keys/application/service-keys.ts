@@ -4,9 +4,11 @@ import { API_KEY_VERDICT, type ApiKeyCheck } from '../../accounts/index.js'
 import {
   DEFAULT_KEY_CAPS,
   FREE_PRICES,
+  fingerprintOf,
   keyPeriodOf,
   type KeyOutReason,
   type KeyPrices,
+  outIn,
   serviceKeyPlace
 } from '../domain/service-key.js'
 import type { KeyUsage, ServiceKeyRepository } from './service-key-repository.js'
@@ -14,6 +16,8 @@ import type { KeyUsage, ServiceKeyRepository } from './service-key-repository.js
 /** Why a key of the service was not added. */
 export const SERVICE_KEY_FAILURE = {
   NotConfigured: 'not-configured',
+  /** The service has this key already: a second one would give it a second cap */
+  Known: 'known',
   Refused: API_KEY_VERDICT.Refused,
   Unavailable: API_KEY_VERDICT.Unavailable
 } as const
@@ -36,7 +40,7 @@ export interface ServiceKeyStatus {
   readonly cap: number
   readonly period: string
   readonly usage: KeyUsage
-  /** Why it is out of use in this period; none when it can be used */
+  /** Why it is out of use; none when it can be used */
   readonly outFor?: KeyOutReason
 }
 
@@ -55,6 +59,10 @@ export class ServiceKeys {
     if (this.encrypter === null) return failed(SERVICE_KEY_FAILURE.NotConfigured)
     const verdict = await this.check.verdictOf(provider, key)
     if (verdict === API_KEY_VERDICT.Refused || verdict === API_KEY_VERDICT.Unavailable) return failed(verdict)
+    const fingerprint = fingerprintOf(provider, key)
+    if ((await this.repository.list(provider)).some((known) => known.fingerprint === fingerprint)) {
+      return failed(SERVICE_KEY_FAILURE.Known)
+    }
     const id = this.newId()
     const record = this.encrypter.encrypt(key, serviceKeyPlace(id))
     await this.repository.add({
@@ -63,6 +71,7 @@ export class ServiceKeys {
       label,
       record,
       hint: hintOf(key),
+      fingerprint,
       keyId: this.encrypter.keyIdOf(record),
       cap: cap ?? DEFAULT_KEY_CAPS[provider],
       prices: { ...FREE_PRICES, ...prices },
@@ -77,7 +86,8 @@ export class ServiceKeys {
       (await this.repository.list()).map(async ({ id, provider, label, hint, cap, out }) => {
         const period = keyPeriodOf(provider, at)
         const usage = await this.repository.usageOf(id, period)
-        return { id, provider, label, hint, cap, period, usage, ...(out?.period === period && { outFor: out.reason }) }
+        const outFor = outIn(out, period)
+        return { id, provider, label, hint, cap, period, usage, ...(outFor && { outFor }) }
       })
     )
   }

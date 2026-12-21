@@ -9,6 +9,8 @@ model ServiceKey {
   label             String
   record            String
   hint              String
+  /// SHA-256 of the provider and the key: the same key is not added twice
+  fingerprint       String            @unique
   keyId             String            @map("key_id")
   /// The most requests in the provider's period: a day of Gemini, a month of Tavily
   cap               Int

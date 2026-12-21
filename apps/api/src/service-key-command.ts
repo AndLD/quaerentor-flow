@@ -55,7 +55,7 @@ export function parseServiceKeyCommand(args: readonly string[]): ServiceKeyComma
     if (!/^\d{1,9}$/.test(value)) return null
     const price = PRICE_OPTIONS[option]
     if (price !== undefined) prices[price] = Number(value)
-    else if (option === '--cap') cap = Number(value)
+    else if (option === '--cap' && Number(value) > 0) cap = Number(value)
     else return null
   }
   return { action, provider, label, ...(cap !== undefined && { cap }), prices }
@@ -68,6 +68,7 @@ export interface ServiceKeyOperator {
 }
 
 const NOT_ADDED: Readonly<Record<ServiceKeyFailure, string>> = {
+  [SERVICE_KEY_FAILURE.Known]: 'The service has this key already.',
   [SERVICE_KEY_FAILURE.NotConfigured]: 'No public key of the secrets is configured (SECRETS_PUBLIC_KEY).',
   [SERVICE_KEY_FAILURE.Refused]: 'The provider refuses the key.',
   [SERVICE_KEY_FAILURE.Unavailable]: 'The provider could not be asked about the key; nothing is saved.'
