@@ -108,7 +108,7 @@ describe('the home page of the cabinet', () => {
     mockAccount.mockResolvedValue({ onboardingDone: false })
     mockRuns.mockResolvedValue([{ state: 'previewed' }])
     let answered = refusal('validation_failed', 400)
-    const asked = stubApi({ 'PATCH /api/account': () => answered })
+    let asked = stubApi({ 'PATCH /api/account': () => answered })
     const first = renderIn('en', await CabinetPage({ params }))
     await waitFor(() => {
       expect(asked).toHaveLength(1)
@@ -116,13 +116,22 @@ describe('the home page of the cabinet', () => {
     expect(mockRouter.refresh).not.toHaveBeenCalled()
     first.unmount()
 
+    // A request that never gets an answer is not the user's concern: the next visit tries again
+    const cut = stubApi({})
+    const second = renderIn('en', await CabinetPage({ params }))
+    await waitFor(() => {
+      expect(cut).toHaveLength(1)
+    })
+    second.unmount()
+    asked = stubApi({ 'PATCH /api/account': () => answered })
+
     answered = json({})
     renderIn('en', await CabinetPage({ params }))
 
     await waitFor(() => {
       expect(mockRouter.refresh).toHaveBeenCalled()
     })
-    expect(asked[1]).toMatchObject({ body: { onboardingDone: true } })
+    expect(asked.at(-1)).toMatchObject({ body: { onboardingDone: true } })
     expect(mockRedirect).not.toHaveBeenCalled()
   })
 })

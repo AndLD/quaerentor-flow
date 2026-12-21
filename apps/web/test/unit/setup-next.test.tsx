@@ -4,6 +4,8 @@ import { NextStepCard } from '../../src/components/bots/test/next-step-card'
 import { canTestAgain } from '../../src/components/bots/test/quick-change-form'
 import { quickDraftOf, quickTopicsOf, withQuick } from '../../src/lib/bots/quick-draft'
 import { googleNewsSourceOf } from '../../src/lib/bots/default-sources'
+import { createApiClient } from '../../src/lib/api/client'
+import { startTestRun } from '../../src/lib/bots/start-test'
 import { json, refusal, stubApi } from './api-stub'
 import { BOT_ID, richBot } from './bot-fixture'
 import { renderIn } from './render'
@@ -102,6 +104,17 @@ describe('the short form of a bot’s settings', () => {
   })
 })
 
+describe('the start of a test run', () => {
+  it('asks for the web search only where told to', async () => {
+    const asked = stubApi({ [START]: () => json({ id: 'r2' }) })
+
+    await startTestRun(createApiClient(), BOT_ID)
+    await startTestRun(createApiClient(), BOT_ID, true)
+
+    expect(asked.map(({ body }) => (body as { wider?: boolean }).wider)).toEqual([undefined, true])
+  })
+})
+
 describe('what is next after a test post', () => {
   const card = (over: { mode?: Partial<TestMode>; empty?: boolean; bot?: Bot } = {}): ReturnType<typeof renderIn> =>
     renderIn('en', <NextStepCard bot={over.bot ?? made} mode={{ ...mode, ...over.mode }} empty={over.empty ?? false} />)
@@ -192,6 +205,29 @@ describe('what is next after a test post', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Save and try again' })).toBeEnabled()
     })
+  })
+
+  it('shows the problem of each field of a topic and of a group that is cleared', () => {
+    const asked = stubApi({})
+    card({ empty: true })
+    type('Name of the topic', '')
+    type('Words to keep', '')
+
+    press('Save and try again')
+
+    expect(screen.getAllByText('Check this field.')).toHaveLength(2)
+    expect(asked).toHaveLength(0)
+  })
+
+  it('takes an item limit out of the range as a problem', () => {
+    const asked = stubApi({})
+    card({ empty: true })
+    for (const limit of ['0', '100000', '2.5']) {
+      type('How many items at most', limit)
+      press('Save and try again')
+      expect(screen.getByText('Check this field.')).toBeInTheDocument()
+    }
+    expect(asked).toHaveLength(0)
   })
 
   it('offers no new run where none can be made, and keeps the settings', () => {
