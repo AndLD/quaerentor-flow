@@ -7435,7 +7435,7 @@ export interface operations {
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             botVersion: number;
                             /** @enum {string} */
-                            skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed";
+                            skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed" | "digest";
                             timeWindow?: {
                                 /** Format: date-time */
                                 from: string;
@@ -7536,7 +7536,7 @@ export interface operations {
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                         botVersion: number;
                         /** @enum {string} */
-                        skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed";
+                        skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed" | "digest";
                         timeWindow?: {
                             /** Format: date-time */
                             from: string;
@@ -7636,7 +7636,7 @@ export interface operations {
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                         botVersion: number;
                         /** @enum {string} */
-                        skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed";
+                        skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed" | "digest";
                         timeWindow?: {
                             /** Format: date-time */
                             from: string;
@@ -8104,7 +8104,7 @@ export interface operations {
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                         botVersion: number;
                         /** @enum {string} */
-                        skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed";
+                        skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed" | "digest";
                         timeWindow?: {
                             /** Format: date-time */
                             from: string;
@@ -8618,7 +8618,7 @@ export interface operations {
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             botVersion: number;
                             /** @enum {string} */
-                            skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed";
+                            skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed" | "digest";
                             timeWindow?: {
                                 /** Format: date-time */
                                 from: string;
@@ -12082,7 +12082,7 @@ export interface operations {
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             botVersion: number;
                             /** @enum {string} */
-                            skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed";
+                            skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed" | "digest";
                             timeWindow?: {
                                 /** Format: date-time */
                                 from: string;
@@ -12183,7 +12183,7 @@ export interface operations {
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                         botVersion: number;
                         /** @enum {string} */
-                        skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed";
+                        skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed" | "digest";
                         timeWindow?: {
                             /** Format: date-time */
                             from: string;
@@ -12285,7 +12285,7 @@ export interface operations {
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             botVersion: number;
                             /** @enum {string} */
-                            skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed";
+                            skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed" | "digest";
                             timeWindow?: {
                                 /** Format: date-time */
                                 from: string;

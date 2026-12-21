@@ -1,4 +1,4 @@
-import { botConfigurationSchema, type BotConfiguration } from '@quaerentor/contracts'
+import { botConfigurationSchema, type BotConfiguration, DIGEST_CHANNEL, NETWORK } from '@quaerentor/contracts'
 import { ServiceKeysExhausted } from '@quaerentor/kernel'
 import { TopicJudge } from '../../src/test-mode/application/topic-judge.js'
 import {
@@ -54,6 +54,7 @@ interface Given {
   reply?: unknown
   key?: boolean
   closed?: boolean
+  digestUnavailable?: boolean
 }
 
 interface SetUp {
@@ -63,7 +64,13 @@ interface SetUp {
   claimed: number[]
 }
 
-const setUp = ({ known = {}, reply = { kind: 'none', topic: '' }, key = true, closed = false }: Given = {}): SetUp => {
+const setUp = ({
+  known = {},
+  reply = { kind: 'none', topic: '' },
+  key = true,
+  closed = false,
+  digestUnavailable = false
+}: Given = {}): SetUp => {
   const asked: StructuredRequest<unknown>[] = []
   const decided: TopicVerdict[] = []
   const claimed: number[] = []
@@ -88,7 +95,8 @@ const setUp = ({ known = {}, reply = { kind: 'none', topic: '' }, key = true, cl
     { modelOf: () => model },
     () => Promise.resolve(10),
     { now: () => at },
-    { isClosed: () => Promise.resolve(closed) }
+    { isClosed: () => Promise.resolve(closed) },
+    { unavailable: () => Promise.resolve(digestUnavailable) }
   )
   return { judge, asked, decided, claimed }
 }
@@ -101,6 +109,51 @@ describe('the refusal that a judgement shows', () => {
     expect(refusalOf({ refused: false, kind: null, topic: null, reported: false })).toBeUndefined()
     expect(refusalOf({ ...judged, kind: null })).toBeUndefined()
     expect(refusalOf(judged)).toEqual({ kind: 'fraud', topic: '', reported: false })
+  })
+})
+
+const [channel] = configuration.destinations
+const digestOf = (id: string): BotConfiguration['destinations'][number] => ({
+  ...(channel as NonNullable<typeof channel>),
+  id,
+  network: NETWORK.Digest,
+  channel: DIGEST_CHANNEL
+})
+const digestAlone = changed({ destinations: [digestOf('digest')] })
+
+describe('the digest of a bot', () => {
+  it('starts no run that has no other destination while it cannot go out, and no other run', async () => {
+    const { judge } = setUp({ digestUnavailable: true })
+    const scheduled = { userId: 'ann', trigger: 'scheduled' } as const
+
+    expect(await judge.judge(scheduled, digestAlone)).toBe('digest')
+    expect(
+      await judge.judge(scheduled, changed({ destinations: [...configuration.destinations, digestOf('d')] }))
+    ).toBeNull()
+    expect(await judge.judge(scheduled, configuration)).toBeNull()
+    expect(await judge.judge({ userId: 'ann', trigger: 'preview' }, digestAlone)).toBeNull()
+    expect(await setUp().judge.judge(scheduled, digestAlone)).toBeNull()
+  })
+
+  it('is judged once on the user’s own key, without taking one of the service’s judgements of the day', async () => {
+    const { judge, asked, decided, claimed } = setUp({ reply: { kind: 'sexual', topic: 'x' } })
+    const run = { userId: 'ann', trigger: 'scheduled' } as const
+
+    expect(await judge.digestAllowed(run, digestAlone)).toBe(false)
+    expect([asked.length, decided, claimed[0]]).toEqual([
+      1,
+      [expect.objectContaining({ refused: true })],
+      Number.MAX_SAFE_INTEGER
+    ])
+  })
+
+  it('takes a judgement made already, allows what no topic refuses, and fails where the user has no key', async () => {
+    const run = { userId: 'ann', trigger: 'scheduled' } as const
+    const known = setUp({ known: { refused: true, kind: 'sexual' } })
+    expect(await known.judge.digestAllowed(run, digestAlone)).toBe(false)
+    expect(known.asked).toEqual([])
+    expect(await setUp().judge.digestAllowed(run, digestAlone)).toBe(true)
+    await expect(setUp({ key: false }).judge.digestAllowed(run, digestAlone)).rejects.toThrow('no key')
   })
 })
 

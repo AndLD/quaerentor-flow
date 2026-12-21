@@ -33,6 +33,7 @@ import { TELL_WAITING, TellWaiting } from './application/tell-waiting.js'
 import { TopicJudge } from './application/topic-judge.js'
 import { TEST_MODE, TestMode } from './application/test-mode.js'
 import { TEST_POSTS, TestPosts } from './application/test-posts.js'
+import { PrismaDigestAvailability } from './infrastructure/prisma-digest-availability.js'
 import { PrismaTestModeRepository } from './infrastructure/prisma-test-mode-repository.js'
 import { PrismaTopicJudgements } from './infrastructure/prisma-topic-judgements.js'
 import { TestModeController } from './interfaces/test-mode.controller.js'
@@ -139,7 +140,8 @@ export class TestModeRunnerModule {}
           new GeminiModels(settings, log, clock),
           async () => (await testLimitsOf(withStoredTestLimits(database, runSettings))).judgementsPerUserADay,
           clock,
-          new PrismaTestModeRepository(database)
+          new PrismaTestModeRepository(database),
+          new PrismaDigestAvailability(database)
         ),
       inject: [DATABASE, RUN_KEYS, GEMINI_SETTINGS, RUN_SETTINGS, CLOCK, LOGGER]
     }

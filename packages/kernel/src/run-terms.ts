@@ -58,7 +58,9 @@ export const SKIP_REASON = {
   /** A test run that the model's provider blocked while it was writing: it spent the service's keys, so it counts among the runs started. */
   ProviderBlocked: 'provider',
   /** A test run of a user an admin closed the test mode for since it was asked. */
-  TestClosed: 'closed'
+  TestClosed: 'closed',
+  /** A run whose only destination is the digest, which cannot go out: the service's Telegram bot is refused, or no private chat is joined. */
+  DigestUnavailable: 'digest'
 } as const
 export type SkipReason = (typeof SKIP_REASON)[keyof typeof SKIP_REASON]
 

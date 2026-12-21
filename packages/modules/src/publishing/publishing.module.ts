@@ -14,7 +14,7 @@ import {
   TELEGRAM_API_URL,
   TELEGRAM_TIMEOUT_MS
 } from '../nest/index.js'
-import { RUNS, type Runs, RunsModule, RunsRunnerModule } from '../runs/index.js'
+import { RUNS, type Runs, RunsModule, RunsRunnerModule, TOPIC_GATE, type TopicGate } from '../runs/index.js'
 import {
   POST_REWRITER,
   type PostRewriter,
@@ -84,6 +84,7 @@ export class PublishingModule {}
         notifier: Notifier,
         rewriter: PostRewriter,
         serviceBot: ServiceBotSettings,
+        topics: TopicGate,
         telegramTimeoutMs?: number
       ) =>
         new PublishingStage(
@@ -99,7 +100,7 @@ export class PublishingModule {}
           new PrismaRunEraser(database),
           notifier,
           rewriter,
-          digestOutletOf(database, serviceBot.token)
+          digestOutletOf(database, serviceBot.token, topics)
         ),
       inject: [
         RUNS,
@@ -114,6 +115,7 @@ export class PublishingModule {}
         NOTIFIER,
         POST_REWRITER,
         SERVICE_BOT_SETTINGS,
+        TOPIC_GATE,
         { token: TELEGRAM_TIMEOUT_MS, optional: true }
       ]
     },

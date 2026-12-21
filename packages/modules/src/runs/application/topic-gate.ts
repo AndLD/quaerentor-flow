@@ -7,7 +7,10 @@ export const TOPIC_GATE = Symbol('TopicGate')
 
 /** Why the topics of a run stop it. */
 export type TopicStop =
-  typeof SKIP_REASON.TopicRefused | typeof SKIP_REASON.JudgementsUsed | typeof SKIP_REASON.TestClosed
+  | typeof SKIP_REASON.TopicRefused
+  | typeof SKIP_REASON.JudgementsUsed
+  | typeof SKIP_REASON.TestClosed
+  | typeof SKIP_REASON.DigestUnavailable
 
 type RunJudged = Pick<StoredRun, 'userId' | 'trigger'>
 
@@ -18,6 +21,11 @@ type RunJudged = Pick<StoredRun, 'userId' | 'trigger'>
 export interface TopicGate {
   /** Why the run stops here, or nothing when it goes on. */
   judge(run: RunJudged, configuration: BotConfiguration): Promise<TopicStop | null>
+  /**
+   * Whether a digest of the run may go out (record 0013): its settings judged once, on its user's own key. A refusal stops the digest alone,
+   * and the run's channels go on.
+   */
+  digestAllowed(run: RunJudged, configuration: BotConfiguration): Promise<boolean>
   /** Keeps that the model's provider refused what the run sent by its own rules, which refuses these settings as a topic does. */
   refusedByProvider(run: RunJudged, configuration: BotConfiguration): Promise<void>
 }

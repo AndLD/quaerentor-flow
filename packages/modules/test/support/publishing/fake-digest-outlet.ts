@@ -5,6 +5,8 @@ export class FakeDigestOutlet implements DigestOutlet {
   token = ''
   chat: string | null = '777'
   closed = false
+  /** What the judgement of the topics comes to: true allows, false refuses, an error cannot judge. */
+  topics: boolean | Error = true
   readonly gone: string[] = []
 
   chatOf(): Promise<string | null> {
@@ -15,6 +17,10 @@ export class FakeDigestOutlet implements DigestOutlet {
     this.gone.push(chatId)
     this.chat = null
     return Promise.resolve()
+  }
+
+  topicsAllowed(): Promise<boolean> {
+    return this.topics instanceof Error ? Promise.reject(this.topics) : Promise.resolve(this.topics)
   }
 
   isClosed(): Promise<boolean> {
