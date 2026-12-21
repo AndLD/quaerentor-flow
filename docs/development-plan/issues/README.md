@@ -45,4 +45,12 @@ the `Reported:` line of the issue that holds it.
 | [I-130](./I-130.md) | The test "passes a WebSocket" of `deploy/service/edge.test.mjs` fails now and then | Unclassified | C1 | 1 | ⬜ | — |
 | [I-131](./I-131.md) | The lists of runs say "Skipped" without saying which press or schedule it was | Unclassified | C1 | 1 | ⬜ | — |
 | [I-132](./I-132.md) | One rule for the time zone of every time shown, and the refused admin run named in its audit entry | Unclassified | C1 | 1 | ⬜ | — |
+| [I-133](./I-133.md) | The dashboard's list of failed jobs grows without end and pushes the rest of the page away | Unclassified | C1 | 1 | ⬜ | — |
+| [I-134](./I-134.md) | The dashboard says the state of each service in a word, which the eye does not catch in a list | Unclassified | C1 | 1 | ⬜ | — |
+| [I-135](./I-135.md) | A run's breakdown has no totals, and its two long sections cannot be folded | Unclassified | C2 | 2 | ⬜ | — |
+| [I-136](./I-136.md) | Nothing on the pages says what "Its fixed items" are or how they work | Unclassified | C1 | 1 | ⬜ | — |
+| [I-137](./I-137.md) | Links in the lists (a bot's name, a run's date) are not underlined, so it is not seen that they can be pressed | Unclassified | C1 | 2 | ⬜ | — |
+| [I-138](./I-138.md) | The forms that add a channel and a source of one's own stand open on their pages | Unclassified | C2 | 2 | ⬜ | — |
+| [I-139](./I-139.md) | The editor of the fixed items opens every nested form at once, and names them only "Value 1" and "Request 1" | Unclassified | C2 | 3 | ⬜ | — |
+| [I-140](./I-140.md) | The names of a bot's setup pages are conversational ("Its channels", "When it runs") where plain names are wanted | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->

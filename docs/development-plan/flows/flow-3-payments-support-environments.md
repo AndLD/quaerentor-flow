@@ -40,7 +40,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 3 | tasks | `0.3.0-dev.2` | 2 | the owner's acceptance of record 0009 (17.1) and a real payment on production | 31 | 7.8% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
 | 4 | cut | `0.3.0-dev.2` | 3 | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 4b | tasks | `22.1`, `22.2`, `22.3` | 4 | — | 10 | 2.5% | Sonnet 5.5 at high effort, reviews by Opus 5.5 | ⬜ |
-| 4c | tasks | `22.4`, `22.5` | 4b | — | 8 | 2% | Sonnet 5.5 at high effort | ⬜ |
+| 4c | tasks | `22.4`, `22.5`, `22.6` | 4b | — | 13 | 3.3% | Sonnet 5.5 at high effort, reviews by Opus 5.5 | ⬜ |
 | 4d | cut | `0.3.0-dev.3` | 4c | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 5 | tasks | `0.3.0` | 4d | the owner's acceptance of record 0010 (18.1) | 18 | 4.5% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
 | 6 | cut | `0.3.0` | 5 | D3: the final cut; after its deployment the owner switches the waiting list off | 1 | 0.7% | Sonnet 5.5 | ⬜ |
