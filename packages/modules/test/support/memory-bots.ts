@@ -12,6 +12,8 @@ import type { BotRepository } from '../../src/bots/application/bot-repository.js
 /** The store of the bots in memory, with the rules of the repository's port. */
 export class MemoryBots implements BotRepository {
   readonly bots = new Map<string, StoredBot & { deleted?: boolean }>()
+  /** The configurations of the versions that a save has passed. */
+  private readonly passed = new Map<string, StoredBot['configuration']>()
 
   create(bot: StoredBot, allowed: number): Promise<boolean> {
     const used = [...this.bots.values()].filter(({ userId, deleted }) => userId === bot.userId && !deleted).length
@@ -56,6 +58,7 @@ export class MemoryBots implements BotRepository {
       version: bot.version + 1,
       updatedAt: change.at
     }
+    this.passed.set(`${botId}/${String(bot.version)}`, bot.configuration)
     this.bots.set(botId, saved)
     return saved
   }
@@ -111,6 +114,7 @@ export class MemoryBots implements BotRepository {
 
   configurationOf(botId: string, version: number): Promise<BotConfiguration | null> {
     const bot = this.bots.get(botId)
-    return Promise.resolve(bot?.version === version ? bot.configuration : null)
+    if (bot?.version === version) return Promise.resolve(bot.configuration)
+    return Promise.resolve(this.passed.get(`${botId}/${String(version)}`) ?? null)
   }
 }

@@ -1,3 +1,4 @@
+import type { BotConfiguration } from '@quaerentor/contracts'
 import { jest } from '@jest/globals'
 import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
 import { keysAre } from '../../support/key-check.js'
@@ -609,5 +610,67 @@ describe('writing a post again for a resend (I-110)', () => {
     expect(await keyless.rewriter.rewrite({ ...other, userId: ANN.id, botVersion: 99 })).toMatchObject({
       passing: false
     })
+  })
+})
+
+describe('writing a post again after the bot changed (I-110)', () => {
+  const summaryless = [KEPT[2] as FakeReply, KEPT[4] as FakeReply]
+  const written = async (test: Awaited<ReturnType<typeof setUp>>): Promise<StoredRun> => {
+    await test.stage.handle(test.runId, 1)
+    const run = await test.facade.find(test.runId)
+    if (run === null) throw new Error('no run')
+    return run
+  }
+  const change = async (bots: Bots, changes: (configuration: BotConfiguration) => BotConfiguration): Promise<void> => {
+    const bot = await bots.read(ANN, BOT_ID)
+    if (!bot.ok) throw new Error('no bot')
+    const configuration = changes(bot.value.configuration)
+    const saved = await bots.update(ANN, BOT_ID, { version: bot.value.version, configuration })
+    if (!saved.ok) throw new Error('the bot was not saved')
+  }
+
+  it("keeps the run's topics when a story has lost its own, and writes for a destination added since", async () => {
+    const test = await setUp([...KEPT, ...summaryless, ...summaryless])
+    const run = await written(test)
+    await change(test.bots, (configuration) => ({
+      ...configuration,
+      topics: configuration.topics.filter((topic) => topic.id !== 'economy'),
+      destinations: [
+        ...configuration.destinations,
+        ...configuration.destinations.map((destination) => ({ ...destination, id: 'second', channel: '@second' }))
+      ]
+    }))
+
+    expect(await test.rewriter.rewrite(run)).toMatchObject({ rejected: [] })
+
+    const posts = await new Writings(test.posts).postsOf(run.id)
+    expect(posts.map((post) => [post.destinationId, post.generatedText])).toEqual([
+      ['main', 'Гарного вам дня'],
+      ['second', 'Гарного вам дня']
+    ])
+    expect(JSON.stringify(posts[0]?.blocks)).toContain('НБУ зберіг облікову ставку')
+  })
+
+  it("is sent by the run's settings when the bot is gone, and says why when the run has nothing to write from", async () => {
+    const test = await setUp(KEPT)
+    const run = await written(test)
+    await test.bots.delete(ANN, BOT_ID)
+
+    expect(await test.rewriter.configurationFor(run)).toMatchObject({ language: 'uk' })
+    expect(await test.rewriter.rewrite({ ...run, id: 'another' })).toEqual({
+      failed: 'the news of the post are not stored',
+      passing: false
+    })
+    expect(await test.rewriter.rewrite({ ...run, timeWindow: undefined })).toMatchObject({ passing: false })
+  })
+
+  it('keeps the post on a refusal of the model, and passes on a failure of the store', async () => {
+    const refused = { failure: new LanguageModelFailed('the check is refused') }
+    const test = await setUp([...KEPT, KEPT[2] as FakeReply, refused, ...summaryless])
+    const run = await written(test)
+
+    expect(await test.rewriter.rewrite(run)).toMatchObject({ passing: false })
+    test.posts.replace = () => Promise.reject(new Error('the store is down'))
+    await expect(test.rewriter.rewrite(run)).rejects.toThrow('the store is down')
   })
 })

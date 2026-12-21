@@ -79,6 +79,7 @@ describe('a resend of a post that reached no destination (I-110)', () => {
   let runs: Runs
   let writing: WritingStage
   let publishing: PublishingStage
+  let posts: PrismaWrittenPostRepository
   let rate = '41.5'
 
   beforeAll(async () => {
@@ -117,7 +118,7 @@ describe('a resend of a post that reached no destination (I-110)', () => {
     const log = createLogger({ service: 'runner', level: 'silent' })
     const models = new GeminiModels({ apiUrl: gemini.url, model: 'gemini-test', fallbackModel: undefined }, log, clock)
     const items = new PrismaItemStore(database, clock)
-    const posts = new PrismaWrittenPostRepository(database)
+    posts = new PrismaWrittenPostRepository(database)
     const records = new PrismaFixedItemRecords(database, clock)
     const sources = {
       requests: { fetch: () => Promise.resolve({ body: `[{"rate": ${rate}}]` }), textAt: () => undefined },
@@ -189,5 +190,18 @@ describe('a resend of a post that reached no destination (I-110)', () => {
     expect(await database.delivery.findMany({ where: { runId } })).toEqual([
       expect.objectContaining({ state: 'delivered' })
     ])
+
+    // A post with media and no line of the model is replaced as it is written
+    await posts.replace(runId, [
+      {
+        runId,
+        destinationId: 'main',
+        botId: BOT_ID,
+        blocks: [],
+        media: { kind: 'photo', url: 'https://example.com/a.jpg' },
+        createdAt: now
+      }
+    ])
+    expect(await posts.ofRun(runId)).toEqual([expect.objectContaining({ media: expect.anything() as unknown })])
   })
 })
