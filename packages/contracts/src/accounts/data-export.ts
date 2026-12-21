@@ -162,7 +162,11 @@ export const dataExportSchema = earlierExportSchema.extend({
   /** The newest last; those older than the age of a notification are deleted already. */
   notifications: z.array(exportedNotificationSchema),
   /** The private chat joined to the service's Telegram bot, when one is. */
-  telegramChat: z.object({ chatId: z.string(), name: z.string(), joinedAt: z.iso.datetime() }).optional()
+  telegramChat: z.object({ chatId: z.string(), name: z.string(), joinedAt: z.iso.datetime() }).optional(),
+  /** What the user answered before their first test run: whether they live outside the refused countries. */
+  testResidence: z.object({ outside: z.boolean(), answeredAt: z.iso.datetime() }).optional(),
+  /** Set while the user waits to be told by email that a test is possible. */
+  testWait: z.object({ askedAt: z.iso.datetime() }).optional()
 })
 
 /** Reads a file of this version or of the earlier one, which had no notifications. */

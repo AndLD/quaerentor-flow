@@ -344,6 +344,11 @@ describe('the publishing stage against the stub of Telegram', () => {
       'Telegram gave no message'
     )
     await expect(publisher.delete(TOKEN, '@c', 2)).rejects.toThrow(MessageNotSent)
+    // A 403 is a receiver who put the bot out, which no other refusal is
+    telegram.queue({ status: 403, body: { ok: false, description: 'Forbidden: bot was blocked by the user' } })
+    telegram.queue({ status: 401, body: { ok: false, description: 'Unauthorized' } })
+    await expect(publisher.send(TOKEN, '@c', { kind: 'text', body: 'x' })).rejects.toMatchObject({ blocked: true })
+    await expect(publisher.send(TOKEN, '@c', { kind: 'text', body: 'x' })).rejects.toMatchObject({ blocked: false })
     await expect(
       new TelegramPublisher('http://127.0.0.1:9').send(TOKEN, '@c', { kind: 'text', body: 'x' })
     ).rejects.toMatchObject({

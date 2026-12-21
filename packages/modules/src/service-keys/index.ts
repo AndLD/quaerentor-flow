@@ -1,5 +1,12 @@
 export { type KeyOfRun, RUN_KEYS, RunKeys, SERVICE_KEY_HELD } from './application/run-keys.js'
-export { type KeyLease, SERVICE_KEY_POOL, ServiceKeyPool } from './application/service-key-pool.js'
+export {
+  type KeyLease,
+  SERVICE_KEY_POOL,
+  SERVICE_KEY_ROOM,
+  ServiceKeyPool,
+  ServiceKeyRoom
+} from './application/service-key-pool.js'
+export { createServiceKeyRoom } from './infrastructure/create-service-keys.js'
 export {
   type NewServiceKey,
   SERVICE_KEY_FAILURE,

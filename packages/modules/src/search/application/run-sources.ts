@@ -24,6 +24,14 @@ export interface SearchSourcesLog {
   warn(fields: object, message: string): void
 }
 
+/** How often a test run may search: it looks further back when it finds too little, within a bound of the service's own. */
+export interface Passes {
+  /** The windows it may search, each with all its queries. */
+  readonly passes: number
+  /** The most searches of one source over all its windows; the first window is searched as a run's is, however many queries it has. */
+  readonly most: number
+}
+
 /**
  * The enabled sources of one run. Every source still answering is asked each query; a source that fails is logged and asked no more in the
  * run, and the run goes on with the others. A query fails only when every enabled source has failed, or when no source is enabled.
@@ -32,12 +40,15 @@ export class RunSources {
   private readonly answering: Source[] = []
   private readonly failed: SourceFailure[] = []
   private readonly noneEnabled: boolean
+  /** The searches each source has made, counted where the run may search more than once. */
+  private readonly made = new Map<Source, number>()
 
   constructor(
     enabled: readonly Source[],
     private readonly queries: number,
     private readonly blocked: readonly string[],
-    private readonly log: SearchSourcesLog
+    private readonly log: SearchSourcesLog,
+    private readonly again?: Passes
   ) {
     for (const source of enabled) {
       const budget = searchBudgetOf(source.settings)
@@ -54,6 +65,11 @@ export class RunSources {
   }
 
   private readonly heard = new Set<string>()
+
+  /** Whether a source that answers may make this many searches more: a test run looks further back only then. */
+  affords(searches: number): boolean {
+    return this.answering.some((source) => (this.made.get(source) ?? 0) + searches <= this.allowanceOf(source))
+  }
 
   /** The sources that answered a query of the run and have not failed one since. */
   answered(): string[] {
@@ -77,10 +93,15 @@ export class RunSources {
     sourceIds: readonly string[] = []
   ): Promise<ItemCandidate[]> {
     this.expectAnswering()
-    const asked = this.answering.filter(({ settings }) => sourceIds.length === 0 || sourceIds.includes(settings.id))
+    const asked = this.answering.filter(
+      (source) =>
+        (sourceIds.length === 0 || sourceIds.includes(source.settings.id)) &&
+        (this.made.get(source) ?? 0) < this.allowanceOf(source)
+    )
     if (asked.length === 0) {
       throw new SearchFailed(`none of the sources ${sourceIds.join(', ')} is enabled and answering`)
     }
+    if (this.again !== undefined) for (const source of asked) this.made.set(source, (this.made.get(source) ?? 0) + 1)
     const answers = await Promise.allSettled(asked.map(({ searcher }) => searcher.search(query, window, terms)))
     const answered: SourceAnswer[] = []
     answers.forEach((answer, index) => {
@@ -100,6 +121,16 @@ export class RunSources {
     })
     this.expectAnswering()
     return mergeFoundItems(answered, this.blocked)
+  }
+
+  /**
+   * The searches a source may make in a test run: those of its first window, and further windows within its budget for each and the service's
+   * bound, so that looking further back never spends much more of the service's key than one run does.
+   */
+  private allowanceOf({ settings }: Source): number {
+    const budget = searchBudgetOf(settings)
+    if (this.again === undefined || budget === undefined) return Number.POSITIVE_INFINITY
+    return Math.max(this.queries, Math.min(budget * this.again.passes, this.again.most))
   }
 
   private expectAnswering(): void {

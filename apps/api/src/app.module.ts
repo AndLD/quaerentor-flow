@@ -33,6 +33,7 @@ import {
   TELEGRAM_API_URL
 } from '@quaerentor/modules/nest'
 import { ServiceBotModule } from '@quaerentor/modules/service-bot'
+import { TestModeModule } from '@quaerentor/modules/test-mode'
 import { HealthController } from './health/health.controller.js'
 import { OpenApiController } from './http/openapi.controller.js'
 import { READINESS } from './readiness.js'
@@ -57,7 +58,8 @@ import type { ApiServices } from './services.js'
     NotificationsModule,
     SiteModule,
     OperationsModule,
-    ServiceBotModule
+    ServiceBotModule,
+    TestModeModule
   ],
   controllers: [HealthController, OpenApiController]
 })

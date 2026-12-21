@@ -57,6 +57,7 @@ The owner's: **5 test runs for a user in all, 3 in a day.** Beside them, each a 
 
 | Limit | Default |
 | ----- | ------- |
+| test runs that one user starts in a rolling 24 hours, the failed ones too (added by 21.4's review) | 6 |
 | test runs of the whole service in a rolling 24 hours | 40 |
 | of those, kept for users who have seen no test post yet | 15 |
 | test runs from one network address in a rolling 24 hours | 5 |
@@ -72,7 +73,7 @@ A short list in the specification ([plans and limits](../../../product/plans-and
 
 ### A test run
 
-It is a run of its own kind, beside the scheduled, the manual and the preview: it searches, selects and writes as a preview does, takes no item for good, and its post is kept to be shown ([21.4](../../phases/phase-21-first-result/21.4.md)). With no destination it writes by the template that a new channel of the bot's language gets. It looks at the last 24 hours, and at the last 3 and then 7 days when the search finds too little, before any request of the model; the post says which period it covers. An overloaded model is tried again within minutes, not hours; then the run ends and the page shows a sample post of the nearest example, with the offer of an email when a test is possible. The candidates and the post go with the retention; the count of a user's test runs does not.
+It is a run of its own kind, beside the scheduled, the manual and the preview: it searches, selects and writes as a preview does, takes no item for good, and its post is kept to be shown ([21.4](../../phases/phase-21-first-result/21.4.md)). With no destination it writes by the template that a new channel of the bot's language gets. It looks at the last 24 hours, and at the last 3 and then 7 days when the search finds too little, before any request of the model; the post says which period it covers. Looking further back costs a source at most 9 searches in the run, the first window never cut. An overloaded model is tried again within minutes, not hours; then the run ends and the page shows a sample post of the nearest example, with the offer of an email when a test is possible. The candidates and the post go with the retention; the count of a user's test runs does not.
 
 ### The service's Telegram bot
 

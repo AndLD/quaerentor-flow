@@ -39,7 +39,8 @@ own keys, and its post is shown on the page and sent to the user's private chat 
 
 - A user has **5 test runs in all, 3 in a day**. The whole service has a number of them in a day, a part kept for those who have seen no
   post yet, and one network address a number of its own.
-- A test run that the service failed counts against none of these. When a limit is reached, the user is told which and when it opens again;
+- A test run that the service failed is none of the user's tries. So that a bot that fails every time cannot use up the service's day, one
+  user starts no more than 6 test runs in 24 hours, the failed ones too. When a limit is reached, the user is told which and when it opens again;
   their own key always goes on.
 - A person on the waiting list, and a user of the European Economic Area, Switzerland or the United Kingdom, has no test run: they see sample
   posts, and the latter are asked for a key of their own.

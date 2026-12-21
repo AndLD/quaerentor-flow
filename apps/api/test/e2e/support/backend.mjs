@@ -14,7 +14,8 @@ import { fileURLToPath } from 'node:url'
 import { stageQueue } from '@quaerentor/contracts'
 import { createDatabase } from '@quaerentor/modules/database'
 import { BullMqJobQueue } from '@quaerentor/modules/queue'
-import { generateSecretKeyPair } from '@quaerentor/modules/secrets'
+import { generateSecretKeyPair, HybridSecretEncrypter } from '@quaerentor/modules/secrets'
+import { createServiceKeys } from '@quaerentor/modules/service-keys'
 import { PostgreSqlContainer } from '@testcontainers/postgresql'
 import { RedisContainer } from '@testcontainers/redis'
 import { CognitoIdentityProviderClient } from '@aws-sdk/client-cognito-identity-provider'
@@ -235,6 +236,17 @@ try {
     ['--import', LOCAL_DATA_API]
   )
   await apiIsReady()
+  // The service's own keys of the test mode, as the operator's command adds them
+  const serviceKeys = createServiceKeys(
+    db,
+    new HybridSecretEncrypter(secrets.publicKey),
+    { verdictOf: async () => 'valid' },
+    { now: () => new Date() }
+  )
+  for (const provider of ['gemini', 'tavily']) {
+    const added = await serviceKeys.add({ provider, label: 'e2e', key: `stub-service-key-of-${provider}` })
+    if (!added.ok) throw new Error(`The service's key of ${provider} was not added: ${added.error}`)
+  }
   start(RUNNER_ENTRY, {
     DATABASE_URL: database,
     REDIS_URL: redis.getConnectionUrl(),

@@ -1,4 +1,4 @@
-import { RUN_STATE } from '@quaerentor/kernel'
+import { RUN_STATE, RUN_TRIGGER } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
 import type { LimitStore, PlanRecord } from '../application/limit-store.js'
 import type { LimitOverride } from '../domain/plan.js'
@@ -43,10 +43,11 @@ export class PrismaLimitStore implements LimitStore {
     return this.database.bot.count({ where: { userId, deletedAt: null } })
   }
 
-  // The same count as the start of a run makes under its lock (the runs module): the runs that were skipped never started
+  // The same count as the start of a run makes under its lock (the runs module): the runs that were skipped never started, and a test run
+  // is not one of the plan's runs (record 0013)
   countRuns(userId: string, since: Date): Promise<number> {
     return this.database.run.count({
-      where: { userId, state: { not: RUN_STATE.Skipped }, createdAt: { gt: since } }
+      where: { userId, trigger: { not: RUN_TRIGGER.Test }, state: { not: RUN_STATE.Skipped }, createdAt: { gt: since } }
     })
   }
 
