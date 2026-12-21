@@ -1,7 +1,14 @@
-import { setTimeout as sleep } from 'node:timers/promises'
 import { TEST_POST_STATE } from '@quaerentor/contracts'
 import { type Clock, describeError, type Logger, RUN_STATE, RUN_TRIGGER, secretCleaner } from '@quaerentor/kernel'
-import { MessageNotSent, messagesOf, type NetworkPublisher, SEND_FAILURE } from '../../publishing/index.js'
+import {
+  MESSAGE_GAP_MS,
+  MessageNotSent,
+  messagesOf,
+  type NetworkPublisher,
+  type Pause,
+  SEND_FAILURE,
+  sendingAgain
+} from '../../publishing/index.js'
 import type { Runs } from '../../runs/index.js'
 import type { ChatRepository } from '../../service-bot/index.js'
 import type { Writings } from '../../writing/index.js'
@@ -14,18 +21,10 @@ export const SEND_TEST_POST = Symbol('SendTestPost')
 const BROKEN_AFTER_MS = 5 * 60_000
 
 /** The wait between two messages to one chat, which Telegram allows once a second (record 0013). */
-export const CHAT_WAIT_MS = 1100
-
-/** The tries of a message that Telegram asks to send later. */
-const TRIES = 3
+export const CHAT_WAIT_MS = MESSAGE_GAP_MS
 
 /** A longer wait than this that Telegram names is not waited out: the sending fails, and the user may ask for the rest later. */
 const LONGEST_WAIT_MS = 30_000
-
-/** A wait, which a test passes over. */
-export type Pause = (ms: number) => Promise<void>
-
-export const sleepFor: Pause = (ms) => sleep(ms)
 
 /**
  * The runner's side of the test post (record 0013): the post of a test run sent to its user's private chat by the service's Telegram bot,
@@ -78,16 +77,11 @@ export class SendTestPost {
   }
 
   private async sendOne(chatId: string, message: Parameters<NetworkPublisher['send']>[2]): Promise<void> {
-    for (let attempt = 1; ; attempt += 1) {
-      try {
-        await this.publisher.send(this.token, chatId, message)
-        return
-      } catch (error) {
-        const passing = error instanceof MessageNotSent && error.failure === SEND_FAILURE.Passing
-        const wait = passing ? (error.retryAfterMs ?? CHAT_WAIT_MS) : 0
-        if (!passing || attempt >= TRIES || wait > LONGEST_WAIT_MS) throw error
-        await this.pause(wait)
-      }
-    }
+    await sendingAgain(
+      () => this.publisher.send(this.token, chatId, message),
+      this.pause,
+      ({ failure, retryAfterMs }) => (failure === SEND_FAILURE.Passing ? (retryAfterMs ?? CHAT_WAIT_MS) : undefined),
+      LONGEST_WAIT_MS
+    )
   }
 }

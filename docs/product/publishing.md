@@ -164,6 +164,9 @@ publishing. A preview, a [test run](./accounts.md#the-test-mode) and "Post a tes
 - A message whose send fails at the network level (the connection refused or dropped) is sent again, up to **3 tries**, 1 and then 3 seconds
   apart, as one that Telegram limits by rate is; the log keeps the code of the network error. A message that gets no answer in **30 seconds**
   is not sent again, since it may have gone out.
+- **The messages of a post are paced** to what Telegram allows: about one a second to a chat, and no more than twenty a minute to a group or
+  a channel. A message that Telegram still refuses with a wait (`429`, `retry_after`) is sent again after it, up to 3 tries and a wait of at
+  most a minute; past that it is tried again later, or reported as the delivery's reason, as any other failure that passes.
 
 ### A post that reached a destination only in part
 

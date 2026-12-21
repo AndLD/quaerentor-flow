@@ -14,7 +14,7 @@ import {
   SERVICE_BOT_SETTINGS,
   type ServiceBotSettings
 } from '../nest/index.js'
-import { TelegramPublisher } from '../publishing/index.js'
+import { TelegramPublisher, sleepFor } from '../publishing/index.js'
 import {
   DEFAULT_TEST_RUN_LIMITS,
   RUNS,
@@ -27,7 +27,7 @@ import {
 import { createChatRepository } from '../service-bot/index.js'
 import { createServiceKeyRoom, RUN_KEYS, type RunKeys, RunKeysModule } from '../service-keys/index.js'
 import { GeminiModels, type GeminiSettings, WRITINGS, type Writings, WritingPostsModule } from '../writing/index.js'
-import { SEND_TEST_POST, SendTestPost, sleepFor } from './application/send-test-post.js'
+import { SEND_TEST_POST, SendTestPost } from './application/send-test-post.js'
 import { TELL_WAITING, TellWaiting } from './application/tell-waiting.js'
 import { TopicJudge } from './application/topic-judge.js'
 import { TEST_MODE, TestMode } from './application/test-mode.js'
