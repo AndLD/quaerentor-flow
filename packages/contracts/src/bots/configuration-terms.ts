@@ -88,7 +88,7 @@ export const MIN_MINUTES_BETWEEN_RUNS = 120
 
 /** The longest look-back limit of a run's time window, in hours, and the most items a post may list. */
 export const MAX_LOOK_BACK_HOURS = 168
-export const MAX_ITEM_LIMIT = 100
+export const MAX_ITEM_LIMIT = 300
 
 /** The placeholders that a text holds, in order, known or not. */
 export function placeholdersOf(text: string): string[] {

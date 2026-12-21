@@ -37,7 +37,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | - | ---- | ----- | ----- | --------- | -- | ---------- | ----- | ----- |
 | 1 | tasks | `I-95`, `I-96`, `I-98`, `13.8`, `13.5`, `13.7` | — | — | 13 | 3.3% | Sonnet 5.5 at high effort | ✅ |
 | 2 | cut | `0.2.1` | 1 | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
-| 2b | tasks | `16.10` | 2 | `0.2.3` on production, for the item limit of 300 (I-119) | 2 | 0.5% | Sonnet 5.5 at high effort | ⏸ |
+| 2b | tasks | I-119, `16.10` | 2 | `0.2.3` on production, for the item limit of 300 (I-119) | 2 | 0.5% | Sonnet 5.5 at high effort | ⏸ |
 | 3 | tasks | `I-99`, `15.1`, `15.7`, `15.2`, `15.3`, `I-102`, `I-103` | 2 | — | 16 | 4% | Sonnet 5.5 at high effort | ✅ |
 | 3b | tasks | `16.11`, `I-100`, `I-101`, `I-106`, `I-107`, `I-108`, `I-109` | 3 | — | 11 | 2.8% | Sonnet 5.5 at high effort | ✅ |
 | 3c | tasks | `I-104`, `15.4`, `15.5`, `15.6` | 3b | — | 9 | 2.3% | Sonnet 5.5 at high effort | ✅ |

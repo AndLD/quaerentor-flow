@@ -29,7 +29,7 @@ How the items of a bot's search run become one post on the social networks, and 
      cities, large changes only), in two parts: Міста та влада; Системні зміни
 - Each item belongs to exactly one topic. In the post, the topics follow the order of the list, and a topic with no item in this
   run is left out.
-- One post lists at most the **item limit**, configurable and 30 by default. When a run takes more items than that, the most important
+- One post lists at most the **item limit**, configurable from 1 to 300 and 30 by default. When a run takes more items than that, the most important
   ones are listed, and the others are not and stay in the store as skipped.
 
 ### Fixed items
@@ -99,7 +99,7 @@ How the items of a bot's search run become one post on the social networks, and 
   and a highlight its text does not hold is not shown; when the model gives no answer at all, the post is published without them. The
   highlights are those of the text the post shows: where the language check rewrites a title or the summary, it names the numbers and dates
   of the new text with it, in the same request. The
-  summary goes through the language check like the titles: corrected, or left out. A text the check's answer skips is checked again, and left
+  summary goes through the language check like the titles: corrected, or left out; one request checks at most 100 texts. A text the check's answer skips is checked again, and left
   out if it is skipped twice; the answer is refused, and asked of the second model too, only when it skips more than a fifth of the texts. A long post is written in **parts of at most 30
   items**, the summary with the first one from all the titles; how many items got an emoji, and how many did not and why, is logged.
 - One line of the footer may be a **generated line**: the model writes its text anew for every post by a **prompt** the user sets in the

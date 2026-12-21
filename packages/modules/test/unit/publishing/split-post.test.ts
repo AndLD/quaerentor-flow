@@ -296,3 +296,22 @@ describe('the messages of a post', () => {
     expect(messagesOf(blocks)).toEqual([{ kind: 'text', body: 'Новини' }])
   })
 })
+
+describe('a post of 300 items, the most a bot lists (I-119)', () => {
+  it('is split into messages that Telegram takes, with every item once and in order', () => {
+    const lines = Array.from(
+      { length: 300 },
+      (_none, index) =>
+        `• <a href="https://news.example.com/articles/${'x'.repeat(200)}/${String(index)}">Новина номер ${String(index)}</a>`
+    )
+
+    const messages = splitPost([{ kind: PostBlockKind.Quote, heading: '<b>Тема</b>', lines }])
+
+    for (const message of messages) {
+      expect(visibleLength(message)).toBeLessThanOrEqual(TELEGRAM_MESSAGE_LIMIT)
+      expect(entityCount(message)).toBeLessThanOrEqual(TELEGRAM_ENTITY_LIMIT)
+      expect(formattingSize(message)).toBeLessThanOrEqual(TELEGRAM_FORMATTING_LIMIT)
+    }
+    expect(messages.join('\n').match(/• <a [^>]*>[^<]*<\/a>/g)).toEqual(lines)
+  })
+})
