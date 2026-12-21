@@ -2,6 +2,7 @@ import {
   API_KEY_PROVIDER,
   type BotConfiguration,
   type SetupStep,
+  SOURCE_KIND,
   type TestMode as TestModeAnswer,
   type TestRefusalAnswer,
   TEST_RESIDENCE
@@ -37,6 +38,10 @@ export type TestStartRefusal = TestRefusal | { readonly failure: TestFailure; re
 
 /** The keyed hash of a network address, by which its runs of a day are counted. */
 export type HashAddress = (address: string) => string
+
+/** Whether a run of these settings asks Tavily: one of the bot's enabled sources is Tavily. */
+const searchesTavily = ({ sources }: BotConfiguration): boolean =>
+  sources.sources.some((source) => source.enabled && source.kind === SOURCE_KIND.Tavily)
 
 /** The token of `TestMode` among the providers. */
 export const TEST_MODE = Symbol('TestMode')
@@ -128,8 +133,10 @@ export class TestMode {
     if (!bot.ok) return failed({ failure: RUN_FAILURE.NotFound })
     const refused = await this.topicStop(user.id, bot.value.configuration)
     if (refused !== null) return failed({ failure: refused })
-    // With no key of Tavily with room, the run searches the news alone and takes none of the wider runs
-    const web = wider && (await this.keys.hasRoom(API_KEY_PROVIDER.Tavily))
+    // A bot with Tavily among its own sources asks the service's key too, so its run is a wider one (I-141). With no key of Tavily with
+    // room, the run searches the news alone and takes none of the wider runs
+    const searchesWeb = wider || searchesTavily(bot.value.configuration)
+    const web = searchesWeb && (await this.keys.hasRoom(API_KEY_PROVIDER.Tavily))
     return this.runs.test(user, botId, address === undefined ? undefined : this.hashAddress(address), web || undefined)
   }
 

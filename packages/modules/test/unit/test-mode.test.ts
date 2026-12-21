@@ -65,7 +65,9 @@ const LIMITS = {
   widerPerUser: 2,
   widerADay: 5
 }
-const bot = { configuration: { topics: [], include: [], destinations: [] } } as unknown as StoredBot
+const bot = {
+  configuration: { topics: [], include: [], destinations: [], sources: { sources: [] } }
+} as unknown as StoredBot
 
 interface SetUp {
   mode: TestMode
@@ -139,6 +141,12 @@ describe('the countries where no test run is made', () => {
 })
 
 describe('the test mode', () => {
+  it('keeps a step of the first setup with its time', async () => {
+    const controller = new TestModeController(setUp().mode, {} as unknown as TestPosts)
+
+    expect(await controller.mark(user, { step: 'opened' })).toEqual({ marked: true })
+  })
+
   it('tells what is left, when the limits open again and whether the service has room', async () => {
     const opens = new Date('2026-12-13T09:00:00Z')
 

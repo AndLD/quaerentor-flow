@@ -7,6 +7,7 @@ import { SettingsCard } from '@/components/settings/settings-card'
 export function RunProblemsCard({ problems }: { problems: RunProblems }): JSX.Element | null {
   const t = useTranslations('Runs.problems')
   const lines = [
+    ...(problems.webLeftOut ? [t('web')] : []),
     ...problems.failedSources.map(({ source, reason }) => t('source', { source, reason })),
     ...problems.leftOutItems.map(({ item, reason }) => t('item', { item, reason })),
     ...problems.footerFallbacks.map(({ channel, reason }) => t('footer', { channel, reason }))

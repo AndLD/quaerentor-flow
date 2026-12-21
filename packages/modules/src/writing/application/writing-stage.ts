@@ -114,7 +114,7 @@ export class WritingStage {
       const preview = !publishes(run.trigger)
       const digest = await this.takeStories(
         model,
-        { botId: run.botId, userId: run.userId, runId, trigger: run.trigger },
+        { botId: run.botId, userId: run.userId, runId, trigger: run.trigger, ...(run.wider && { web: true }) },
         configuration,
         run.timeWindow
       )
@@ -181,8 +181,15 @@ export class WritingStage {
       botId,
       userId,
       runId,
-      trigger
-    }: { readonly botId: string; readonly userId: string; readonly runId: string; readonly trigger: RunTrigger },
+      trigger,
+      web
+    }: {
+      readonly botId: string
+      readonly userId: string
+      readonly runId: string
+      readonly trigger: RunTrigger
+      readonly web?: boolean
+    },
     configuration: BotConfiguration,
     window: TimeWindow
   ): Promise<Digest | undefined> {
@@ -200,7 +207,7 @@ export class WritingStage {
       at: this.clock.now(),
       timeZone: configuration.timeZone,
       language: LANGUAGE_PACKS[configuration.language],
-      search: () => this.fixedSources.searchOf({ userId, botId, trigger }, configuration.sources, searches)
+      search: () => this.fixedSources.searchOf({ userId, botId, trigger, web }, configuration.sources, searches)
     })
     const stored = this.items.forRun(botId, runId)
     const candidates = (await this.runs.candidatesOf(runId)).map(

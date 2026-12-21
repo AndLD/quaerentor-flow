@@ -170,6 +170,7 @@ describe('the page of a run', () => {
     mockRun.mockResolvedValue({
       ...detail,
       problems: {
+        webLeftOut: true,
         failedSources: [{ source: 'tavily', reason: 'Tavily answered 401' }],
         leftOutItems: [{ item: 'Rates: {USD}', reason: 'api.example answered 500' }],
         footerFallbacks: [{ channel: '@energy', reason: 'the text repeats an earlier one' }]
@@ -178,6 +179,7 @@ describe('the page of a run', () => {
     renderIn('en', await RunPage({ params }))
 
     const problems = screen.getByRole('region', { name: 'What the run went without' })
+    expect(problems).toHaveTextContent('This test run left out the web search (Tavily)')
     expect(problems).toHaveTextContent('The source “tavily” failed: Tavily answered 401')
     expect(problems).toHaveTextContent('The fixed item “Rates: {USD}” was left out: api.example answered 500')
     expect(problems).toHaveTextContent('The footer line for @energy shows its spare text: the text repeats')

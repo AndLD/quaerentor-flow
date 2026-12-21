@@ -22,6 +22,8 @@ export interface BotOfRun {
   readonly trigger: RunTrigger
   /** Set for a test run that searches the web too (task 21.8): the language its results are to be in. */
   readonly wider?: BotLanguage | undefined
+  /** Set for a test run that was counted as a wider run (I-141): without it, a test run asks Tavily nothing. */
+  readonly web?: boolean
 }
 
 /** The web search that a wider test run adds, as a new source of Tavily is made: one search a run, preferring the bot's language. */
@@ -41,7 +43,8 @@ export const BOT_SOURCES = Symbol('BotSources')
 /**
  * The enabled sources of a bot for one run, with the outlets its runs found (I-43) and the key of Tavily when one of them needs it: the
  * search stage's, and the searches of the fixed items that the writing stage fills (11.10). The key is the user's own; a test run takes the
- * service's (record 0013), and goes without Tavily when the service has none with room. Throws `SearchFailed` when the user has no key.
+ * service's (record 0013), and goes without Tavily when it was not counted as a wider run or the service has no key with room. Throws
+ * `SearchFailed` when the user has no key.
  */
 export class BotSources {
   constructor(
@@ -53,9 +56,13 @@ export class BotSources {
 
   async forRun(bot: BotOfRun, sources: BotConfiguration['sources'], queries: number): Promise<SourcesOfRun> {
     let enabled = sources.sources.filter((source) => source.enabled) as SourceSettings[]
+    // A test run spends the service's key only as a wider run, the bot's own sources of Tavily included (I-141)
+    const webless = bot.trigger === RUN_TRIGGER.Test && bot.web !== true
+    if (webless) enabled = enabled.filter((source) => source.kind !== SourceKind.Tavily)
     // Never the bot's own setting, so that no other run of it searches the web on the service's key
     if (
       bot.trigger === RUN_TRIGGER.Test &&
+      !webless &&
       bot.wider !== undefined &&
       !enabled.some((source) => source.kind === SourceKind.Tavily)
     ) {
