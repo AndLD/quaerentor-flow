@@ -31,6 +31,25 @@ Four plans. The admins edit each of them: its name, its limits, its prices, whet
 - The tests of the [data requests](./data-requests.md#defining-a-request) are counted against a small daily limit of their own.
 - An admin may raise any limit for one user, the limits of data requests included; the user is told ([notifications](./notifications.md#for-a-user)).
 
+## The test mode
+
+A new user sees what a bot of theirs makes before they bring a key or a channel: a **test run** searches, selects and writes on the service's
+own keys, and its post is shown on the page and sent to the user's private chat by the service's Telegram bot
+([accounts](./accounts.md#the-test-mode)). It is free, is not one of the plan's runs, and has limits of its own:
+
+- A user has **5 test runs in all, 3 in a day**. The whole service has a number of them in a day, a part kept for those who have seen no
+  post yet, and one network address a number of its own.
+- A test run that the service failed counts against none of these. When a limit is reached, the user is told which and when it opens again;
+  their own key always goes on.
+- A person on the waiting list, and a user of the European Economic Area, Switzerland or the United Kingdom, has no test run: they see sample
+  posts, and the latter are asked for a key of their own.
+- **Topics that are not served:** sexual content; the sale of drugs or weapons; hatred of people for what they are; violence called for; the
+  following of a private person; fraud. News about such a subject is served: "news of the war" is a topic, "where to buy a weapon" is not.
+  The judgement is made before a test run searches, and again when the bot's settings change; what the model's provider refuses counts as
+  refused. The user is told which topic and why, may change it, and may report a wrong refusal. The same holds for what the service's Telegram
+  bot sends for a user; a bot that publishes by its user's own Telegram bot and key is the user's matter.
+- An admin may close the test mode for one user.
+
 ## A smaller plan
 
 When an account moves to a smaller plan (at the end of a [trial](./billing.md#the-trial) without a payment, or by a change of plan), the user

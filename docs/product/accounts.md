@@ -56,10 +56,22 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
 ## The API keys
 
 - A bot searches and writes with its **user's own keys** of the search service and of the language model, entered in the cabinet as the bot's
-  token is; the service pays for neither, and each user has the free tier of their own keys.
+  token is; the service pays for neither, and each user has the free tier of their own keys. Only a [test run](#the-test-mode) uses keys of
+  the service.
 - A key is checked when it is saved, kept encrypted, and shown afterwards only by a masked hint; it is never shown whole again.
 - When a key fails (it is invalid, or its free quota is spent), the user is told ([notifications](./notifications.md#for-a-user)), and the runs that
   need it fail with that reason.
+
+## The test mode
+
+The first runs of a new user need no key and no channel ([limits](./plans-and-limits.md#the-test-mode)): the post is made on the service's keys
+and shown on the page. Before the first of them the user says that they do not live in the European Economic Area, Switzerland or the United
+Kingdom, and is told that the provider of the language model may have people read what a test run sends.
+
+- **The private chat.** A user may join their Telegram chat with the service's Telegram bot, by one press of **Start** from the website (a link
+  on a phone, a QR code on a computer). The test post comes there too, and a post already made is sent with one press. A chat belongs to one
+  account; moving it to another is confirmed by a new code from that account. The page names the Telegram account that was joined. The user
+  leaves from the website, by the word to stop, or by blocking the bot. The chat is personal data: in the export, and erased with the account.
 
 ## Deleting the account and exporting the data
 
