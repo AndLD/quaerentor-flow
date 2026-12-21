@@ -183,6 +183,16 @@ describe('the configuration of the bot', () => {
     })
   })
 
+  it.each([
+    ['333', 100],
+    ['100', 100],
+    ['42', 42]
+  ])('gives the bot no more items than the service allows: NEWS_LIMIT %s becomes %i', (limit, taken) => {
+    const environment = { ...data.environment, NEWS_LIMIT: limit }
+
+    expect(legacyConfiguration({ ...data, environment }).itemLimit).toBe(taken)
+  })
+
   it('refuses an environment with no channel', () => {
     expect(() => legacyConfiguration({ ...data, environment: {} })).toThrow(/names no channel/)
   })

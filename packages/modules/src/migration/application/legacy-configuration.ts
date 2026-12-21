@@ -1,4 +1,10 @@
-import { botConfigurationSchema, type BotConfiguration, NETWORK, BOT_LANGUAGE } from '@quaerentor/contracts'
+import {
+  botConfigurationSchema,
+  type BotConfiguration,
+  NETWORK,
+  BOT_LANGUAGE,
+  MAX_ITEM_LIMIT
+} from '@quaerentor/contracts'
 import { z } from 'zod'
 import type { LegacyData } from '../domain/legacy-data.js'
 import { switchedOffOutlets } from './plan-library.js'
@@ -63,6 +69,19 @@ const scheduleTimesOf = (data: LegacyData): string[] => {
   return [...(data.settings.scheduleTimes ?? (fromEnvironment.length > 0 ? fromEnvironment : DEFAULT_SCHEDULE))]
 }
 
+/** The items a post of 0.1.0 took at most: `NEWS_LIMIT`, which had no upper bound there. */
+const itemLimitOf = (data: LegacyData): number => whole(data.environment['NEWS_LIMIT'], DEFAULT_ITEM_LIMIT)
+
+/** What the move says when the bot gets a smaller item limit than 0.1.0 had: the service caps it. */
+export function itemLimitNotes(data: LegacyData): string[] {
+  const legacy = itemLimitOf(data)
+  return legacy > MAX_ITEM_LIMIT
+    ? [
+        `the item limit of 0.1.0 is ${String(legacy)} (NEWS_LIMIT) and the bot gets ${String(MAX_ITEM_LIMIT)}, the most the service allows`
+      ]
+    : []
+}
+
 /**
  * The configuration of the owner's bot: the five files of 0.1.0 with the values of its environment and the switches and times the owner
  * set from its admin bot, which took the place of the files' and the environment's values there too.
@@ -98,7 +117,7 @@ export function legacyConfiguration(data: LegacyData): BotConfiguration {
     },
     schedule: { times: scheduleTimesOf(data) },
     lookBackHours: whole(data.environment['LOOK_BACK_HOURS'], DEFAULT_LOOK_BACK_HOURS),
-    itemLimit: whole(data.environment['NEWS_LIMIT'], DEFAULT_ITEM_LIMIT),
+    itemLimit: Math.min(itemLimitOf(data), MAX_ITEM_LIMIT),
     retention: {
       enabled: data.environment['RETENTION_ENABLED'] === 'true',
       days: whole(data.environment['RETENTION_DAYS'], DEFAULT_RETENTION_DAYS)
