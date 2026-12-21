@@ -489,3 +489,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-21 11:35 — decision D0: 21.16 starts at the reset of the 5-hour window
 - **Why:** the window is at 72% with the workers of I-125, I-126 and I-127 running; their use and that of 21.16 would pass the account's limit and stop all three. 21.16 starts at 14:21 on the command line.
 - **Choice:** as above · **Decided by:** orchestrator
+
+### 2026-12-21 11:50 — decision D2: the cut of `0.2.3` no longer stops for the owner's keys
+- **Why:** the owner's words: "Please record somewhere that I provided it all in .env.flow-6 file, and stop asking me about them every time, because I already provided the keys". The keys of Gemini and Tavily of the service, its Telegram bot and the values of the copy are in `deploy/service/.env.flow-6`.
+- **Choice:** step 4e stops for nothing; at the cut the orchestrator puts the values in by the scripts that read the file, after a dry run that prints names only, and asks the owner only for a name found missing. The rule is written in the flow file's notes · **Decided by:** the owner
