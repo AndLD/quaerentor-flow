@@ -11,7 +11,13 @@ import { DELIVERY_STATE } from '../../publishing/index.js'
 import type { LegacyData, LegacyPost, LegacyRun } from '../domain/legacy-data.js'
 import { stableId } from '../domain/stable-id.js'
 import { planLibrary } from './plan-library.js'
-import { channelsOf, destinationIdOf, LEGACY_TIME_ZONE, legacyConfiguration } from './legacy-configuration.js'
+import {
+  channelsOf,
+  destinationIdOf,
+  itemLimitNotes,
+  LEGACY_TIME_ZONE,
+  legacyConfiguration
+} from './legacy-configuration.js'
 import type {
   BotRow,
   BotSecretRow,
@@ -278,6 +284,7 @@ export function planMigration(
       'the token and the chat of the admin bot: the service has no admin bot, its operations are the web pages and the admin notifications'
     ],
     notes: [
+      ...itemLimitNotes(data),
       ...library.notes,
       ...(unmatched.size === 0
         ? []

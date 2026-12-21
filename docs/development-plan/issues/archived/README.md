@@ -95,4 +95,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-107](./I-107.md) | A run that never ends keeps its bot from running again | Unclassified | 2 | — |
 | [I-108](./I-108.md) | An overload of the model during the writing of a post fails the run instead of publishing the post without emoji and summary | Unclassified | 1 | — |
 | [I-109](./I-109.md) | A user is not told that a post reached a channel only in part, and the notice of a failed run does not say why | Unclassified | 2 | — |
+| [I-119](./I-119.md) | The copy of the owner's bot is refused when the item limit of 0.1.x is above the service's cap of 100 | Unclassified | 1 | — |
 <!-- issue-queue:end -->
