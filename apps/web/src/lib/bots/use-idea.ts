@@ -26,21 +26,16 @@ export function useIdea(): Idea {
   useEffect(() => {
     if (waiting === null) return undefined
     const timer = setInterval(() => {
-      const answered = (next: BotIdea): void => {
-        setIdea(next)
-        setWaiting(null)
-      }
       // A request with no answer is asked again at the next tick, until the wait is over
-      api
+      void api
         .GET('/bot-ideas/{ideaId}', { params: { path: { ideaId: waiting.id } } })
-        .then(({ data }) => {
-          if (data !== undefined && data.state !== IDEA_STATE.Thinking) answered(data)
-          else if (Date.now() > waiting.until) {
-            answered({ id: waiting.id, state: IDEA_STATE.Failed, sentence: data?.sentence ?? '' })
-          }
-        })
-        .catch(() => {
-          if (Date.now() > waiting.until) answered({ id: waiting.id, state: IDEA_STATE.Failed, sentence: '' })
+        .then(({ data }) => data)
+        .catch(() => undefined)
+        .then((data) => {
+          const answered = data !== undefined && data.state !== IDEA_STATE.Thinking
+          if (!answered && Date.now() <= waiting.until) return
+          setIdea(answered ? data : { id: waiting.id, state: IDEA_STATE.Failed, sentence: '' })
+          setWaiting(null)
         })
     }, IDEA_POLL_MS)
     return () => {

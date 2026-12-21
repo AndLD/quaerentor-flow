@@ -256,6 +256,23 @@ describe('a sentence with no answer', () => {
     jest.restoreAllMocks()
   })
 
+  it('asks again while the model is asked, and after an answer that did not come', async () => {
+    const replies = [
+      answered({ state: 'thinking' }),
+      () => Promise.reject(new TypeError('Failed to fetch')),
+      answered({ state: 'ready', proposal })
+    ]
+    let polled = 0
+    stubApi({
+      'POST /api/bot-ideas': answered({ state: 'thinking' }),
+      [`GET /api/bot-ideas/${IDEA_ID}`]: () => (replies[polled++] ?? answered({ state: 'thinking' }))()
+    })
+    renderIn('en', <IdeaCard mode={mode} ownKey botLimit={1} />)
+    type('What do you want to follow?', 'bikes')
+    press('Propose a bot')
+    await screen.findByText('Your bot, as proposed', undefined, { timeout: IDEA_POLL_MS * 6 })
+  }, 15_000)
+
   it('says that the network gave none', async () => {
     stubApi({})
     renderIn('en', <IdeaCard mode={mode} ownKey botLimit={1} />)
