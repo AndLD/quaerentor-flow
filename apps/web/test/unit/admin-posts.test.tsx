@@ -37,7 +37,13 @@ jest.mock('next/navigation', () => ({
 const BOT = '00000000-0000-4000-8000-0000000000b1'
 const RUN = '00000000-0000-4000-8000-0000000000a1'
 const OTHER = '00000000-0000-4000-8000-0000000000a2'
-const ann = { id: BOT, email: 'admin@example.com', access: 'active', eraseAt: null } as Account
+const ann = {
+  id: BOT,
+  email: 'admin@example.com',
+  access: 'active',
+  eraseAt: null,
+  timeZone: 'Europe/Kyiv'
+} as Account
 const access = (permissions: readonly Permission[]): OwnAccess => ({
   roles: [{ id: BOT, name: 'keepers' }],
   permissions: [...permissions],
@@ -99,6 +105,8 @@ describe('the posts page of the admin area', () => {
     expect(screen.getByText('News found')).toBeInTheDocument()
     expect(screen.getAllByText('published 2, deleted 1')).toHaveLength(3)
     expect(screen.getByText('no right to post')).toBeInTheDocument()
+    // 10:00 UTC, in the admin's zone
+    expect(screen.getAllByText('Dec 19, 2026, 12:00 PM').length).toBeGreaterThan(0)
     expect(screen.queryByRole('button', { name: /Take down|Send again/ })).not.toBeInTheDocument()
   })
 

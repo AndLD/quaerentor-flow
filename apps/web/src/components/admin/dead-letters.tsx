@@ -1,13 +1,14 @@
 'use client'
 
 import type { DeadLetterEntry } from '@quaerentor/contracts'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { z } from 'zod'
 import { FormFailure } from '@/components/account/form-failure'
 import { PendingLabel } from '@/components/account/pending-label'
 import { type Column, DataTable } from '@/components/data/data-table'
 import { Button } from '@/components/ui/button'
+import { useRunTime } from '@/components/bots/runs/use-run-time'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
@@ -68,9 +69,17 @@ function LetterActions({ letter }: { letter: DeadLetterEntry }): JSX.Element {
 }
 
 /** The jobs that failed for good, the newest of each queue; with `queues.manage` each may be tried again or dropped. */
-export function DeadLetters({ letters, manages }: { letters: DeadLetterEntry[]; manages: boolean }): JSX.Element {
+export function DeadLetters({
+  letters,
+  manages,
+  timeZone
+}: {
+  letters: DeadLetterEntry[]
+  manages: boolean
+  timeZone: string
+}): JSX.Element {
   const t = useTranslations('AdminDashboard.dead')
-  const format = useFormatter()
+  const when = useRunTime(timeZone)
   const columns: [Column<DeadLetterEntry>, ...Column<DeadLetterEntry>[]] = [
     {
       key: 'job',
@@ -85,10 +94,7 @@ export function DeadLetters({ letters, manages }: { letters: DeadLetterEntry[]; 
     {
       key: 'at',
       heading: t('at'),
-      cell: ({ failedAt }) =>
-        failedAt === null
-          ? '—'
-          : format.dateTime(new Date(failedAt), { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })
+      cell: ({ failedAt }) => (failedAt === null ? '—' : when(failedAt))
     },
     { key: 'reason', heading: t('reason'), cell: (letter) => <span className="break-words">{letter.reason}</span> },
     ...(manages

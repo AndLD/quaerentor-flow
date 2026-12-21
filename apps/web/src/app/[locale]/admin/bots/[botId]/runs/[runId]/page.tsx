@@ -12,9 +12,9 @@ import { RunUpdates } from '@/components/bots/runs/run-updates'
 import { RunsTitle } from '@/components/bots/runs/runs-title'
 import { adminPageAt } from '@/lib/admin/pages'
 import { readBotRun } from '@/lib/admin/read-admin'
-import { requireAdminPage } from '@/lib/session/guards'
-
-const ADMIN_TIME_ZONE = 'UTC'
+import { AREA_PATH } from '@/lib/session/areas'
+import { requireAccount, requireAdminPage } from '@/lib/session/guards'
+import { timeZoneName } from '@/lib/settings/time-zones'
 
 /** A run of any bot (task 13.4): how it went, its stages, its breakdown and its posts, and the clearing of it. */
 export default async function AdminRunPage({
@@ -29,10 +29,11 @@ export default async function AdminRunPage({
   if (detail === null) notFound()
   const { run, topics, kept, posts, problems } = detail
   const unfinished = !FINISHED_RUN_STATES.includes(run.state)
+  const timeZone = timeZoneName((await requireAccount(locale, AREA_PATH.Admin)).timeZone)
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
       <RunsTitle href={`/admin/bots/${botId}`} back={t('backToBot')} title={t('run')} />
-      <RunFacts run={run} timeZone={ADMIN_TIME_ZONE} />
+      <RunFacts run={run} timeZone={timeZone} />
       <RunProblemsCard problems={problems} />
       {unfinished && (
         <>
@@ -43,7 +44,9 @@ export default async function AdminRunPage({
       <AdminRunPosts posts={posts} />
       <BreakdownCard topics={topics} />
       <KeptCard kept={kept} />
-      {access.permissions.includes(PERMISSION.RunsManage) && <ClearRunCard botId={botId} runId={runId} />}
+      {access.permissions.includes(PERMISSION.RunsManage) && (
+        <ClearRunCard botId={botId} runId={runId} timeZone={timeZone} />
+      )}
     </div>
   )
 }
