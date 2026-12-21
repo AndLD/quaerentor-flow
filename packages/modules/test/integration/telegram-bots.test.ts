@@ -1,6 +1,13 @@
-import { CONNECTION_PROBLEM, CONNECTION_STATE, TELEGRAM_BOT_KIND } from '@quaerentor/contracts'
+import {
+  type ChannelConnection,
+  CONNECTION_PROBLEM,
+  CONNECTION_STATE,
+  type Destination,
+  newChannelTemplate,
+  TELEGRAM_BOT_KIND
+} from '@quaerentor/contracts'
 import { BotSecrets } from '../../src/bots/application/bot-secrets.js'
-import { Bots } from '../../src/bots/application/bots.js'
+import { type BotOwner, Bots } from '../../src/bots/application/bots.js'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
 import { DestinationTokens } from '../../src/bots/application/destination-tokens.js'
 import { tokenPlace } from '../../src/bots/application/token-place.js'
@@ -26,7 +33,7 @@ import { createUser } from '../support/accounts/create-user.js'
 import { FakeCipher } from '../support/fake-cipher.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { largeLimits } from '../support/plans/no-limits.js'
-import { TelegramBotsStub } from '../support/telegram-bots/telegram-stub.js'
+import { type StubBot, TelegramBotsStub } from '../support/telegram-bots/telegram-stub.js'
 import { createTestDatabase } from './support/test-database.js'
 
 const ANN = '00000000-0000-4000-8000-00000000000a'
@@ -51,6 +58,13 @@ const log = {
   error: (fields: unknown, message: string) => logged.push(`${JSON.stringify(fields)} ${message}`)
 }
 
+const newDestination = (id: string, channel: string): Destination => ({
+  id,
+  network: 'telegram',
+  channel,
+  template: newChannelTemplate('uk')
+})
+
 describe("a user's Telegram bots and the connecting of a channel", () => {
   const telegram = new TelegramBotsStub()
   const cipher = new FakeCipher()
@@ -73,7 +87,7 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
   let requests = 0
 
   const newId = (): string => `00000000-0000-4000-9000-${String(++ids).padStart(12, '0')}`
-  const owner = (id: string) => ({ id, language: 'uk', timeZone: 'Europe/Kyiv' })
+  const owner = (id: string): BotOwner => ({ id, language: 'uk', timeZone: 'Europe/Kyiv' })
 
   beforeAll(async () => {
     const test = await createTestDatabase('telegram_bots')
@@ -157,7 +171,7 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
     )
   }
 
-  const destinationsOf = async (botId: string, userId = ANN) => {
+  const destinationsOf = async (botId: string, userId = ANN): Promise<Destination[]> => {
     const bot = await bots.read({ id: userId }, botId)
     if (!bot.ok) throw new Error('no bot')
     return bot.value.configuration.destinations
@@ -166,19 +180,25 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
   const tokenOfDestination = async (botId: string, destinationId: string): Promise<string | null> =>
     secrets.tokenOf(botId, destinationId)
 
+  const stubBot = (token: string): StubBot => {
+    const bot = telegram.bots.get(token)
+    if (bot === undefined) throw new Error('no such bot in the stub')
+    return bot
+  }
+
   const ownBot = async (userId = ANN, token = OWN): Promise<string> => {
     const added = await list.add(userId, token)
     if (!added.ok) throw new Error(added.error)
     return added.value.id
   }
 
-  const start = async (botId: string, userBotId: string, userId = ANN) => {
+  const start = async (botId: string, userBotId: string, userId = ANN): Promise<ChannelConnection | undefined> => {
     const started = await waits.start(owner(userId), botId, userBotId)
     if (!started.ok) throw new Error(started.error)
     return started.value.connection
   }
 
-  const stateOf = async (botId: string, userId = ANN) => {
+  const stateOf = async (botId: string, userId = ANN): Promise<ChannelConnection | undefined> => {
     const answer = await waits.of(owner(userId), botId)
     if (!answer.ok) throw new Error(answer.error)
     return answer.value.connection
@@ -219,8 +239,10 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
     await watch.served()
   }
 
-  const untilState = (botId: string, state: string) => () =>
-    stateOf(botId).then((connection) => connection?.state === state)
+  const untilState =
+    (botId: string, state: string): (() => Promise<boolean>) =>
+    () =>
+      stateOf(botId).then((connection) => connection?.state === state)
 
   it('connects a channel that the bot is added to by the link, with its picture and a copy of the token', async () => {
     channel(CHANNEL, { username: 'ann_news', photo: true })
@@ -358,7 +380,7 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
       version: 1,
       configuration: {
         ...ownerConfiguration,
-        destinations: [{ ...ownerConfiguration.destinations[0]!, id: 'old', channel: CHANNEL }]
+        destinations: [newDestination('old', CHANNEL)]
       }
     })
     await start(BOT, await ownBot())
@@ -371,7 +393,7 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
 
   it('ends a wait on a dead token and on a bot whose updates are taken elsewhere', async () => {
     const userBotId = await ownBot()
-    const bot = telegram.bots.get(OWN)!
+    const bot = stubBot(OWN)
     await start(BOT, userBotId)
     bot.refusal = 401
     await serve()
@@ -413,9 +435,9 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
   it("keeps a pasted token once Telegram answers it, encrypted, and never the service's bot's", async () => {
     expect(await list.add(ANN, `1:${'z'.repeat(35)}`)).toMatchObject({ error: 'refused' })
     expect(await list.add(ANN, MANAGER)).toMatchObject({ error: 'refused' })
-    telegram.bots.get(OWN)!.refusal = 500
+    stubBot(OWN).refusal = 500
     expect(await list.add(ANN, OWN)).toMatchObject({ error: 'unavailable' })
-    delete telegram.bots.get(OWN)!.refusal
+    delete stubBot(OWN).refusal
 
     const id = await ownBot()
     await ownBot()
@@ -485,7 +507,7 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
     expect(await managed.replaceAll()).toEqual({ replaced: 1, failed: [] })
 
     expect((await list.list(ANN)).bots[0]?.hint).toBe('…xxxx')
-    telegram.bots.get(MANAGER)!.refusal = 500
+    stubBot(MANAGER).refusal = 500
     expect(await managed.replaceAll()).toEqual({ replaced: 0, failed: ['ann_made_bot'] })
   })
 

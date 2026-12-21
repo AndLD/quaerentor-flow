@@ -32,7 +32,13 @@ export class TelegramBotsStub extends StubServer {
   readonly sent: { token: string; chatId: string; text: string; markup?: unknown }[] = []
   /** The offsets asked for, by token. */
   readonly offsets = new Map<string, number[]>()
+  private readonly queued: StubReply[] = []
   private nextUpdate = 1
+
+  /** The answers of the next requests, in order, before the stub answers on its own again. */
+  queue(...replies: StubReply[]): void {
+    this.queued.push(...replies)
+  }
 
   add(bot: Omit<StubBot, 'updates'>): StubBot {
     const added = { ...bot, updates: [] }
@@ -60,6 +66,8 @@ export class TelegramBotsStub extends StubServer {
   }
 
   protected handle(request: RecordedRequest): StubReply {
+    const queued = this.queued.shift()
+    if (queued !== undefined) return queued
     const file = FILE_PATH.exec(request.path)
     if (file) return { status: 200, body: 'jpeg-bytes', contentType: 'image/jpeg' }
     const [, token = '', method = ''] = PATH.exec(request.path) ?? []
