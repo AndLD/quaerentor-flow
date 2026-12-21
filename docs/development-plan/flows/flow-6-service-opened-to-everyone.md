@@ -46,8 +46,8 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 4b | tasks | `21.1`, `21.2`, `21.3`, `21.4`, `21.16`, `I-125`, `I-126`, `I-127` | 4a | — | 19 | 4.8% | Sonnet 5.5 at high effort | 🟡 |
 | 4c | tasks | `I-120`, `21.9`, `21.8`, `21.5`, `21.7` | 4b | — | 15 | 3.8% | Sonnet 5.5 at high effort | ⬜ |
 | 4d | tasks | `21.10`, `21.13`, `21.14`, `21.6`, `21.12` | 4c | — | 15 | 3.8% | Sonnet 5.5 at high effort | ⬜ |
-| 4e | cut | `0.2.3` | 4d | the owner's one command that puts the prepared keys in | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 5 | tasks | `14.1`, `21.11`, `14.3`, `14.5`, `14.8`, `I-121`, `I-122`, `I-123` | 4e | — | 12 | 3.0% | Sonnet 5.5 at high effort | ⬜ |
+| 4e | cut | `0.2.3` | 4d | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
+| 5 | tasks | `14.1`, `21.11`, `14.3`, `14.5`, `14.8`, `I-121`, `I-122`, `I-123`, `I-128` | 4e | — | 14 | 3.5% | Sonnet 5.5 at high effort | ⬜ |
 | 5b | tasks | `14.4`, `14.7`, `14.12`, `14.13`, `13.16`, `14.9` | 5 | — | 12 | 3% | Sonnet 5.5 at high effort | ⬜ |
 | 5c | tasks | `14.2` | 5 | the owner's texts and pictures of the social project | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
 | 6 | cut | `0.2.4` | 5b, 5c | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
@@ -72,5 +72,7 @@ State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked
 **Texts are read by the owner at the acceptance** and not on the way: record 0013, the landing page, the guides, the list of outlets (I-94), the Russian translation.
 
 The steps run as [flow 2 says](./flow-2-service-for-many-users.md#how-the-steps-run-since-step-8d): sessions of about ten points, a hand-over at about 500,000 tokens, a review by Opus of the changes that touch secrets, sign-in, sessions or permissions (13.11, 14.10, 15.2, 16.10, 21.2, 21.3, 21.10, 21.16).
+
+**The owner has given every value of production in `deploy/service/.env.flow-6`** (the owner's word of 2026-12-21): the service's own keys of Gemini and Tavily, its Telegram bot (`SERVICE_TELEGRAM_BOT_NAME`, `SERVICE_TELEGRAM_BOT_TOKEN`) and the values of the copy of their bot. Never ask the owner for them again. At a cut, the orchestrator puts them in itself by the scripts that read the file (`deploy/sync-github-env.mjs` for the GitHub environment, `service.sh account service-key add` for the service's keys), first with a dry run that prints names only; no agent opens the file or prints a value. The owner is asked only for a name that the dry run shows missing.
 
 **A worker reports once, at its end** (the owner's decision of 2026-12-19): each end of a worker's turn wakes the orchestrator, which reads its whole conversation again. So every worker's brief says: never end the turn to wait. Wait for a push, a test run or the checks of a pull request in the foreground, in one command of up to 10 minutes that ends when the thing does, repeated when needed; end the turn only with the step report, or when blocked or when the owner is needed. It replaces "one background wait per pull request" of flow 2. The orchestrator answers a note that is not a report in one line and reads nothing for it.
