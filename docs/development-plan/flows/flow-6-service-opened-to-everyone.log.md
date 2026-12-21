@@ -509,3 +509,40 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-21 12:10 — decision D2: five recommendations of the workers of I-125 to I-127
 - **What:** I-129 (two worktrees' end-to-end runs test each other's code on the fixed ports), I-130 (the WebSocket test of `deploy/service/edge.test.mjs` that fails now and then) and I-131 (the lists of runs name the trigger beside "Skipped") first in step 4c of `0.2.3`; I-132 (one rule for the time zones, and the refused admin run's id in its entry) in step 5 of `0.2.4`. Docker Desktop: workers that run at the same time no longer quit it (two pushes of I-127 failed when another worker had); the orchestrator quits it when none runs.
 - **Choice:** as above; step 4c is 18 SP and is split among workers as step 4b was · **Decided by:** orchestrator
+
+### 2026-12-21 12:45 — stop: usage
+- **Why:** the owner's words: "Pause workers, limits are full almost"; the 5-hour window was above 83% (resets 2026-12-21T12:20:00Z), weekly 35%.
+- **State:** step 4b: 21.1 to 21.4 and I-125 to I-127 merged; 21.16 claimed (#496), its worker stopped with one commit not pushed on `feature/21.16-test-guards`. The plan of the new `0.2.4` (the owner's eleven findings): its worker stopped with one commit not pushed on `docs/plan-release-0.2.4` (#497, draft).
+- **Next step:** after the reset, continue both workers in their sessions, then record step 4b's end and the plan's decisions.
+
+### 2026-12-21 14:35 — running
+- **Session:** the orchestrator of the stop before, at the owner's word "Continue flow where you left of" · **Mode:** seamless · **Steps:** 4b (21.16) and the plan of the new `0.2.4`, both continued in their sessions
+- **Usage:** 5-hour 0% (reset) · weekly 37% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 14:40 — step 4b ended: done
+- **Report:** 21.16 merged (#496): the test mode's limits by address, the places kept for newcomers, the judgement of a topic before a test run, the admins' close of the test mode and the count of refusals. The check of about 30 topics by the real model is not run: `packages/modules/test/manual/topic-judgement.test.ts` skips without a Gemini key. The digest's guard waits for 21.13; a block while writing has no report button; the judgements are not counted in the service's 40 runs a day. The worker added the off-plan record of #497, whose missing plan line failed the docs check of every pull request.
+- **Release notes of `0.2.3`:** migration `20261224000000_test_guards`; optional `TEST_RUNS_PER_ADDRESS_A_DAY`, `TEST_RUNS_KEPT_FOR_NEWCOMERS`, `TEST_JUDGEMENTS_PER_USER_A_DAY`; a proxy put before Caddy would make every user one address.
+- **Usage after:** 5-hour 37% (resets 2026-12-21T17:30:00Z) · weekly 42% (resets 2026-12-27T21:00:00Z) · **Measured:** weekly +23% against 4.8% estimated; the 5-hour window reset in between · **Pull requests merged:** #481, #482, #483, #485, #487, #488, #490, #494, #496 · **Ids done:** 21.1, 21.2, 21.3, 21.4, 21.16, I-125, I-126, I-127
+
+### 2026-12-21 14:40 — decision D1: step 4b used over twice its estimate
+- **Options:** escalate the step and stop · go on and calibrate the coefficient at the end of the flow
+- **Orchestrator's pick:** go on. Every measured step of this flow used about four times the estimate per SP (step 1: 13 SP, weekly +8%; step 3: 16 SP, weekly +18%; step 4b: 19 SP, weekly +23%, the plan worker of the new `0.2.4` running in the same window), so the adapter's coefficient for Sonnet at high effort is low, not this step. The gate's estimates of the next steps are read as about four times their value; `harness flow calibrate` proposes the coefficient at the end of the flow.
+- **Choice:** go on · **Decided by:** orchestrator
+
+### 2026-12-21 14:40 — decision D1: the three choices of 21.16
+- **What:** a block by the provider while writing is cached for good (not a lapse after a day); a refused run does not count against its address, nor against any of the user's limits; the admin sees the kind of a refusal and the user, not the topic's text.
+- **Orchestrator's pick:** the same, read after the worker's report: each keeps the free runs for others and shows an admin no more of a user's text than the decision needs (record 0013).
+- **Choice:** as the worker took them · **Decided by:** orchestrator
+
+### 2026-12-21 14:40 — decision D2: the three recommendations of 21.16
+- **What:** the topic test of 21.16 runs on the real model with the service's Gemini key from `deploy/service/.env.flow-6` before the cut of `0.2.3`, as a step of 4e, its result in `21.16.log.md`; `check:boundaries` in the push gate is I-123 already (`0.2.5`); a plan pull request without a plan line or an off-plan record is not merged (#497 was fixed by its record).
+- **Choice:** as above · **Decided by:** orchestrator
+
+### 2026-12-21 14:40 — decision D2: the new release `0.2.4` of the owner's eleven findings (#497)
+- **What:** the owner's findings make a release of their own, `0.2.4`, after `0.2.3`; the releases after it move up by one (the old `0.2.7`, flow 7's Telegram channels as sources, is `0.2.8`). Flow 6's steps 4f to 4i hold it. The transfer of a bot's ownership is task 22.6, after the sharing of a bot, in flow 3.
+- **Choice:** as above · **Decided by:** owner ("add this release between 0.2.3 and 0.2.4")
+
+### 2026-12-21 14:40 — decision D2: the plan's picks for the new `0.2.4`, for the owner's review at 16.9
+- **What:** the review before publishing edits the built text of the post, not the template's fields; a post not reviewed in 24 hours expires and is not published; "unlimited" lifts a user's own limits, never the caps of the test mode or of the service's keys; handing a bot over deletes its secrets and pauses it. Taken alone as D1: the next run of a bot runs while a post waits; presets are copied into the user's limits; the history of resources lives in the queue server; the charts refresh by polling every 10 seconds; the review lives in a new phase 24; the setup's section of the look is named "Post design".
+- **Orchestrator's pick:** the same, read after the plan worker's: each keeps today's behaviour for those who do not turn the new switch on and protects the service's own costs.
+- **Choice:** as the plan worker took them · **Decided by:** orchestrator · **Review later:** whether failed runs should fold on the dashboard as failed jobs do
