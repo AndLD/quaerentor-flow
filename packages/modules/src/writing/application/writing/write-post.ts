@@ -6,6 +6,7 @@ import { HIGHLIGHT_LIMIT, type ItemWriting, NO_WRITING, type PostWriting } from 
 import { placeholdersOf, TemplatePlaceholder } from '../../domain/template-placeholder.js'
 import { LanguageModelFailed } from '../language-model-failed.js'
 import type { LanguageModel } from '../language-model.js'
+import { partsOf } from '../parts-of.js'
 import { writingInput, writingInstruction, type WritingInputItem } from '../prompts.js'
 import { EmojiGap, emojiGaps, readWriting, SUMMARY_LENGTH, writingAnswerSchema } from './writing-answer.js'
 
@@ -67,7 +68,7 @@ export class WritePost {
       written
     )
     // A template that shows nothing of an item needs no request beyond the summary's
-    for (const part of withItems ? partsOf(later) : []) {
+    for (const part of withItems ? partsOf(later, WRITING_PART_SIZE) : []) {
       await this.askFurther(runId, part, written)
     }
     if (withEmoji) {
@@ -124,7 +125,7 @@ export class WritePost {
   private async completeEmoji(runId: string, listed: readonly Entry[], written: Written): Promise<void> {
     const first = countsOf(written.gaps)
     const missing = listed.filter(([ref]) => written.gaps.has(ref))
-    for (const part of partsOf(missing)) {
+    for (const part of partsOf(missing, WRITING_PART_SIZE)) {
       await this.askFurther(runId, part, written)
     }
     this.log.info(
@@ -151,12 +152,6 @@ function listedOf(digest: Digest): Entry[] {
     }))
   )
   return listed.map((entry, index) => [`i${String(index + 1)}`, entry])
-}
-
-function partsOf(entries: readonly Entry[]): Entry[][] {
-  return Array.from({ length: Math.ceil(entries.length / WRITING_PART_SIZE) }, (_none, index) =>
-    entries.slice(index * WRITING_PART_SIZE, (index + 1) * WRITING_PART_SIZE)
-  )
 }
 
 /** An item's writing after another answer: what it had stays, and the answer fills what it lacked. */

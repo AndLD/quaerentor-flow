@@ -195,6 +195,11 @@ describe("a bot's configuration", () => {
     expect(updateBotSchema.safeParse({ name: 'News', version: 1, configuration: owner }).success).toBe(true)
     expect(updateBotSchema.safeParse({ version: 1, configuration: owner }).success).toBe(true)
   })
+
+  it('takes a post of up to 300 items, and no more (I-119)', () => {
+    expect(botConfigurationSchema.parse({ ...owner, itemLimit: 300 }).itemLimit).toBe(300)
+    expect(botConfigurationSchema.safeParse({ ...owner, itemLimit: 301 }).success).toBe(false)
+  })
 })
 
 describe('the template of a destination', () => {
