@@ -27,7 +27,7 @@ import {
   type ServiceBotSettings,
   TELEGRAM_API_URL
 } from '../nest/index.js'
-import { createChatRepository } from '../service-bot/index.js'
+import { createChatRepository, serviceBotIsDown } from '../service-bot/index.js'
 import { CHANNEL_CONNECTIONS, ChannelConnections } from './application/channel-connections.js'
 import { ConnectChannel } from './application/connect-channel.js'
 import { ManagedBots } from './application/managed-bots.js'
@@ -60,6 +60,7 @@ import { TelegramBotsController } from './interfaces/telegram-bots.controller.js
           new HttpTelegramBotsApi(telegram),
           encrypter,
           serviceBot,
+          () => serviceBotIsDown(database),
           clock,
           randomUUID,
           encrypter && createTokenCopies(database, encrypter)

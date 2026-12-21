@@ -9,6 +9,8 @@ export const NOTIFICATION_KIND = {
   PostNotDelivered: 'post.not_delivered',
   PostPartlyDelivered: 'post.partly_delivered',
   BotPaused: 'bot.paused',
+  /** A bot whose only destination is the digest, paused because its user left the private chat (task 21.13). */
+  BotPausedNoChat: 'bot.paused_no_chat',
   RunsUsedUp: 'runs.used_up',
   TestPossible: 'runs.test_possible',
   BotTokenLost: 'bot.token_lost',
@@ -35,6 +37,8 @@ export const NOTIFICATION_KIND = {
   BotInvitation: 'shared.invitation',
   BotInvitationAnswered: 'shared.invitation_answered',
   BotAccessChanged: 'shared.access_changed',
+  /** The digests wait because Telegram blocks or limits the service's bot (task 21.13). */
+  DigestsWaiting: 'service.digests_waiting',
   MaintenanceAnnounced: 'service.maintenance_announced',
   MaintenanceStarted: 'service.maintenance_started',
   MaintenanceEnded: 'service.maintenance_ended',
@@ -96,6 +100,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.PostNotDelivered]: G.BotsAndRuns,
   [K.PostPartlyDelivered]: G.BotsAndRuns,
   [K.BotPaused]: G.BotsAndRuns,
+  [K.BotPausedNoChat]: G.BotsAndRuns,
   [K.RunsUsedUp]: G.BotsAndRuns,
   [K.TestPossible]: G.BotsAndRuns,
   [K.BotTokenLost]: G.KeysAndSources,
@@ -122,6 +127,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.BotInvitation]: G.SharedBots,
   [K.BotInvitationAnswered]: G.SharedBots,
   [K.BotAccessChanged]: G.SharedBots,
+  [K.DigestsWaiting]: G.Service,
   [K.MaintenanceAnnounced]: G.Service,
   [K.MaintenanceStarted]: G.Service,
   [K.MaintenanceEnded]: G.Service,

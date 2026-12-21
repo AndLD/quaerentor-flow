@@ -126,6 +126,7 @@ describe("a pasted token's failures", () => {
       { me },
       encrypter,
       'flow_service_bot',
+      () => Promise.resolve(false),
       clock,
       () => 'id',
       null

@@ -34,3 +34,11 @@ export {
 } from './application/stored-bot.js'
 export { BOT_COPIES, type BotCopies } from './application/bot-copies.js'
 export { dayStartOf, SERVICE_TIME_ZONE } from './domain/next-run.js'
+export {
+  DigestChats,
+  DIGESTS_WAITING,
+  type DigestBot,
+  type DigestBots,
+  type DigestSweep
+} from './application/digest-chats.js'
+export { PrismaDigestBots } from './infrastructure/prisma-digest-bots.js'

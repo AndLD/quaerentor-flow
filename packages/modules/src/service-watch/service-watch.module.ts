@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common'
 import type { Clock, JobQueue, Logger, Notifier, SecretCipher } from '@quaerentor/kernel'
+import { BOTS, type Bots, BotsRunnerModule, DigestChats, PrismaDigestBots } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import {
   CLOCK,
@@ -23,6 +24,7 @@ import { ServiceWatchConsumer } from './interfaces/service-watch.consumer.js'
 
 /** The runner's look at the service's own keys and Telegram bot (task 21.7). */
 @Module({
+  imports: [BotsRunnerModule],
   providers: [
     {
       provide: SERVICE_WATCH,
@@ -35,7 +37,8 @@ import { ServiceWatchConsumer } from './interfaces/service-watch.consumer.js'
         notifier: Notifier,
         queue: JobQueue,
         clock: Clock,
-        log: Logger
+        log: Logger,
+        bots: Bots
       ) =>
         new ServiceWatch(
           createServiceKeyRepository(database),
@@ -46,7 +49,8 @@ import { ServiceWatchConsumer } from './interfaces/service-watch.consumer.js'
           notifier,
           queue,
           clock,
-          log
+          log,
+          new DigestChats(new PrismaDigestBots(database), bots, notifier, clock)
         ),
       inject: [
         DATABASE,
@@ -57,7 +61,8 @@ import { ServiceWatchConsumer } from './interfaces/service-watch.consumer.js'
         NOTIFIER,
         JOB_QUEUE,
         CLOCK,
-        LOGGER
+        LOGGER,
+        BOTS
       ]
     },
     ServiceWatchConsumer

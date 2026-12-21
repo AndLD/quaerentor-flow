@@ -102,7 +102,7 @@ export type ServiceResources = z.infer<typeof serviceResourcesSchema>
 export type ServiceAction = z.infer<typeof serviceActionSchema>
 
 /** The runner's look at the service's keys and bot, on its schedule. */
-export const SERVICE_WATCH_TASK = { Look: 'look' } as const
+export const SERVICE_WATCH_TASK = { Look: 'look', Digests: 'digests' } as const
 
 export const serviceWatchJobSchema = z.object({ task: z.enum(SERVICE_WATCH_TASK) })
 export type ServiceWatchJob = z.infer<typeof serviceWatchJobSchema>

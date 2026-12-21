@@ -36,6 +36,9 @@ interface SetUp {
   queue: InMemoryJobQueue
   watch: (withBot?: boolean) => ServiceWatch
   failBot: (reason: ServiceCheckReason | null) => void
+  /** What the watch told of the digests: the service bot down or well, and the sweeps. */
+  digested: (boolean | 'sweep')[]
+  failSweep: () => void
 }
 
 const setUp = (verdicts: Record<string, ApiKeyVerdict> = {}): SetUp => {
@@ -45,6 +48,16 @@ const setUp = (verdicts: Record<string, ApiKeyVerdict> = {}): SetUp => {
   let botReason: ServiceCheckReason | null = null
   const bot = { check: () => Promise.resolve(botReason) }
   const queue = new InMemoryJobQueue()
+  const digested: (boolean | 'sweep')[] = []
+  let sweeps = true
+  const digests = {
+    sweep: () => {
+      if (!sweeps) return Promise.reject(new Error('the store'))
+      digested.push('sweep')
+      return Promise.resolve({ paused: 1, resumed: 0 })
+    },
+    serviceBot: (down: boolean) => Promise.resolve(void digested.push(down))
+  }
   const watch = (withBot = true): ServiceWatch =>
     new ServiceWatch(
       keys,
@@ -55,7 +68,8 @@ const setUp = (verdicts: Record<string, ApiKeyVerdict> = {}): SetUp => {
       notifier,
       queue,
       { now: () => NOW },
-      createLogger({ service: 'runner', level: 'silent' })
+      createLogger({ service: 'runner', level: 'silent' }),
+      digests
     )
   return {
     keys,
@@ -63,11 +77,47 @@ const setUp = (verdicts: Record<string, ApiKeyVerdict> = {}): SetUp => {
     checked,
     queue,
     watch,
+    digested,
+    failSweep: () => {
+      sweeps = false
+    },
     failBot: (reason) => {
       botReason = reason
     }
   }
 }
+
+describe('the watch over the digests', () => {
+  it('tells the users of a digest while the bot fails its check, and that it is well again', async () => {
+    const { watch, failBot, digested } = setUp()
+
+    failBot(SERVICE_CHECK_REASON.Refused)
+    await watch().look()
+    failBot(null)
+    await watch().look()
+    await watch(false).look()
+
+    expect(digested).toEqual([true, false])
+  })
+
+  it('sweeps the bots of the digests, and a sweep that fails stops nothing', async () => {
+    const { watch, digested, failSweep } = setUp()
+
+    await watch().sweepDigests()
+    failSweep()
+    await expect(watch().sweepDigests()).resolves.toBeUndefined()
+
+    expect(digested).toEqual(['sweep'])
+  })
+
+  it('schedules the sweep each minute beside the look', async () => {
+    const { watch, queue } = setUp()
+
+    await watch().schedule()
+
+    expect((await queue.scheduleIds(serviceWatchQueue)).length).toBe(2)
+  })
+})
 
 describe('the watch over the service’s keys and bot', () => {
   it('checks each key and the bot, and tells the admins of a check that fails, until it passes again', async () => {
