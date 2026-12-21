@@ -229,6 +229,8 @@ try {
       TELEGRAM_API_URL: services.url,
       TAVILY_API_URL: services.url,
       GEMINI_API_URL: services.url,
+      // Every spec's browser comes from one address, whose limit of test runs would stop the later ones
+      TEST_RUNS_PER_ADDRESS_A_DAY: '100',
       // A key of this run only: the sessions of one run are never read by another
       SESSIONS_KEY: randomBytes(32).toString('base64url'),
       LOG_LEVEL: 'warn'

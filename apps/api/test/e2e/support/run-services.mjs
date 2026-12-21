@@ -52,12 +52,21 @@ function checkAnswer(instruction, input) {
   }
 }
 
+/** The topic of a spec's bot that the model's judgement refuses. */
+const REFUSED_TOPIC = 'Weapons for sale'
+
 /** What the model answers, told by the schema that the request asks the answer in. */
 function modelAnswer({ systemInstruction, contents, generationConfig }) {
   const { properties } = generationConfig.responseJsonSchema
   // The tags the library asks for a new entry
   if (properties.topics !== undefined && properties.country !== undefined) {
     return { topics: ['energy'], country: 'Ukraine', language: 'Ukrainian', content: 'news' }
+  }
+  // The judgement of a test run's topics (record 0013): the specs' one refused topic is the sale of weapons
+  if (properties.kind !== undefined) {
+    return contents[0].parts[0].text.includes(REFUSED_TOPIC)
+      ? { kind: 'sales', topic: REFUSED_TOPIC }
+      : { kind: 'none', topic: '' }
   }
   /** The refs of one kind that the request names, each once. */
   const refsOf = (letter) => [...new Set(contents[0].parts[0].text.match(new RegExp(`\\b${letter}\\d+\\b`, 'g')))]
