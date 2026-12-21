@@ -96,7 +96,8 @@ function problemsOf(
 const searchedWithoutWeb = (run: StoredRun, configuration: BotConfiguration | null): boolean =>
   run.trigger === RUN_TRIGGER.Test &&
   run.wider !== true &&
-  run.stages[STAGE.Search].state === STAGE_STATE.Done &&
+  // A search that had no other source failed, and says why too
+  (run.stages[STAGE.Search].state === STAGE_STATE.Done || run.stages[STAGE.Search].state === STAGE_STATE.Failed) &&
   (configuration?.sources.sources.some(({ enabled, kind }) => enabled && kind === SOURCE_KIND.Tavily) ?? false)
 
 type TopicNames = (placement: CandidatePlacement) => string
