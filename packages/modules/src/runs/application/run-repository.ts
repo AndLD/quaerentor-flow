@@ -1,6 +1,6 @@
 import type { RunStage, RunState, RunTrigger, SkipReason } from '@quaerentor/kernel'
 import type { StageRecord } from '../domain/run-flow.js'
-import type { TestRunLimits } from '../domain/test-runs.js'
+import type { TestRunLimits, TestUsage } from '../domain/test-runs.js'
 import type { TimeWindow } from '../domain/time-window.js'
 import type { CandidateRecord, JudgedCandidate, JudgedCandidateRecord, KeptHost } from './candidate-record.js'
 import type { RunFailure, StoredRun } from './stored-run.js'
@@ -31,6 +31,9 @@ export interface RunRepository {
    */
   start(request: StartRequest): Promise<StartOutcome>
   find(runId: string): Promise<StoredRun | null>
+  testUsage(userId: string, at: Date, limits: TestRunLimits): Promise<TestUsage>
+  /** Sets where the window of a run that is searching begins: a test run that found too little looks further back. */
+  lookBackTo(runId: string, from: Date): Promise<void>
   /** The unfinished runs not moved since `before`, the oldest first. */
   unfinishedBefore(before: Date): Promise<StoredRun[]>
   /** A bot's newest runs, newest first. */

@@ -55,6 +55,7 @@ import {
   destinationTokenStatusSchema
 } from './bots/secrets.js'
 import { newTelegramLinkSchema, telegramChatSchema, telegramLinkSchema } from './telegram/chat.js'
+import { startTestRunSchema, testModeSchema, testResidenceSchema } from './test-mode/test-mode.js'
 import {
   fixedItemTestResultSchema,
   fixedItemTestSchema,
@@ -575,6 +576,30 @@ export const API_ROUTES = {
     path: '/bots/{botId}/runs/preview',
     operationId: 'previewRun',
     summary: 'Writes the posts of a bot without publishing them; counted as a run, and refused as startRun is',
+    response: runSchema
+  },
+  getTestMode: {
+    method: 'get',
+    path: '/test-mode',
+    operationId: 'getTestMode',
+    summary: 'Whether the signed-in user may run a test, what is left of the limits, and whether the service has room now',
+    response: testModeSchema
+  },
+  answerTestResidence: {
+    method: 'put',
+    path: '/test-mode/residence',
+    operationId: 'answerTestResidence',
+    summary: 'Keeps whether the user lives outside the European Economic Area, Switzerland and the United Kingdom',
+    body: testResidenceSchema,
+    response: testModeSchema
+  },
+  startTestRun: {
+    method: 'post',
+    path: '/bots/{botId}/runs/test',
+    operationId: 'startTestRun',
+    summary:
+      "Runs a bot on the service's keys: no key or channel needed, nothing sent to a channel, limits of its own; 403 test_residence_needed or test_region, 429 test_runs_used or test_runs_today, 503 test_busy",
+    body: startTestRunSchema,
     response: runSchema
   },
   listLibrary: {

@@ -25,6 +25,7 @@ import {
   type KeptHost
 } from '../application/candidate-record.js'
 import { WAITING_STAGES, type StageRecord, type Stages } from '../domain/run-flow.js'
+import type { TestRunLimits, TestUsage } from '../domain/test-runs.js'
 
 /** The finished states after which a run's window is covered: the next run starts where it ended. */
 const COVERED: RunState[] = [RUN_STATE.Published, RUN_STATE.Rejected, RUN_STATE.NotDelivered]
@@ -94,43 +95,53 @@ function storedRunOf(row: RunRow): StoredRun {
 }
 
 /**
- * Why a test run does not start, or nothing: the limits of record 0013, counted under the user's lock and a lock of the service's test runs, so
- * that starts at once never pass one. A run that the service failed, or that never started, counts against none of the user's.
+ * What the limits of record 0013 have left: the user's test runs in all and in 24 hours, and the service's in 24 hours. A run that the service
+ * failed, or that never started, counts against none of the user's; the service's limit keeps its keys, so a failed run counts in it.
  */
-async function testRefusal(
-  transaction: Prisma.TransactionClient,
+async function testUsageOf(
+  database: Database | Prisma.TransactionClient,
   userId: string,
-  { at, testLimits }: StartRequest
-): Promise<StartOutcome | null> {
-  await transaction.$executeRaw`select pg_advisory_xact_lock(hashtext('quaerentor:test-runs'))`
-  const counted = {
-    userId,
-    trigger: RUN_TRIGGER.Test,
-    state: { notIn: [RUN_STATE.Skipped, RUN_STATE.Failed] }
-  }
-  if ((await transaction.run.count({ where: counted })) >= testLimits.perUser) {
-    return { refused: RUN_FAILURE.TestRunsUsed }
-  }
+  at: Date,
+  limits: TestRunLimits
+): Promise<TestUsage> {
+  const counted = { userId, trigger: RUN_TRIGGER.Test, state: { notIn: [RUN_STATE.Skipped, RUN_STATE.Failed] } }
   const since = rollingWindowStart(at)
   // The oldest run that counts in the 24 hours opens a place when it leaves them
-  const opensAt = async (where: Prisma.RunWhereInput, limit: number): Promise<Date | undefined> => {
-    const rows = await transaction.run.findMany({
+  const inDay = async (where: Prisma.RunWhereInput, limit: number): Promise<{ count: number; opensAt?: Date }> => {
+    const rows = await database.run.findMany({
       where: { ...where, createdAt: { gt: since } },
       orderBy: { createdAt: 'desc' },
       take: limit,
       select: { createdAt: true }
     })
     const oldest = rows.at(limit - 1)
-    return oldest && new Date(oldest.createdAt.getTime() + at.getTime() - since.getTime())
+    return {
+      count: rows.length,
+      ...(oldest && { opensAt: new Date(oldest.createdAt.getTime() + at.getTime() - since.getTime()) })
+    }
   }
-  const today = await opensAt(counted, testLimits.perUserADay)
-  if (today !== undefined) return { refused: RUN_FAILURE.TestRunsToday, opensAt: today }
-  // The service's limit keeps its keys, so a failed run, which may have spent requests, counts in it
-  const service = await opensAt(
-    { trigger: RUN_TRIGGER.Test, state: { not: RUN_STATE.Skipped } },
-    testLimits.serviceADay
-  )
-  return service === undefined ? null : { refused: RUN_FAILURE.TestServiceFull, opensAt: service }
+  const used = await database.run.count({ where: counted })
+  const user = await inDay(counted, limits.perUserADay)
+  const service = await inDay({ trigger: RUN_TRIGGER.Test, state: { not: RUN_STATE.Skipped } }, limits.serviceADay)
+  return {
+    used,
+    today: user.count,
+    ...(user.opensAt && { userOpensAt: user.opensAt }),
+    ...(service.opensAt && { serviceOpensAt: service.opensAt })
+  }
+}
+
+/** Why a test run does not start, or nothing: counted under the user's lock and a lock of the service's test runs, so that none passes a limit. */
+async function testRefusal(
+  transaction: Prisma.TransactionClient,
+  userId: string,
+  { at, testLimits }: StartRequest
+): Promise<StartOutcome | null> {
+  await transaction.$executeRaw`select pg_advisory_xact_lock(hashtext('quaerentor:test-runs'))`
+  const usage = await testUsageOf(transaction, userId, at, testLimits)
+  if (usage.used >= testLimits.perUser) return { refused: RUN_FAILURE.TestRunsUsed }
+  if (usage.userOpensAt) return { refused: RUN_FAILURE.TestRunsToday, opensAt: usage.userOpensAt }
+  return usage.serviceOpensAt ? { refused: RUN_FAILURE.TestServiceFull, opensAt: usage.serviceOpensAt } : null
 }
 
 export class PrismaRunRepository implements RunRepository {
@@ -209,6 +220,14 @@ export class PrismaRunRepository implements RunRepository {
       })
       return { run: storedRunOf(row) }
     })
+  }
+
+  testUsage(userId: string, at: Date, limits: TestRunLimits): Promise<TestUsage> {
+    return testUsageOf(this.database, userId, at, limits)
+  }
+
+  async lookBackTo(runId: string, from: Date): Promise<void> {
+    await this.database.run.updateMany({ where: { id: runId, state: RUN_STATE.Searching }, data: { windowFrom: from } })
   }
 
   async find(runId: string): Promise<StoredRun | null> {

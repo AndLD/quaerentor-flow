@@ -33,6 +33,7 @@ export class PrismaDataExportReader implements DataExportReader {
           select: {
             id: true,
             telegramChat: { select: { chatId: true, name: true, joinedAt: true } },
+            testResidence: { select: { outside: true, answeredAt: true } },
             email: true,
             name: true,
             avatarKey: true,
@@ -92,6 +93,12 @@ export class PrismaDataExportReader implements DataExportReader {
               chatId: String(user.telegramChat.chatId),
               name: user.telegramChat.name,
               joinedAt: iso(user.telegramChat.joinedAt)
+            }
+          }),
+          ...(user.testResidence && {
+            testResidence: {
+              outside: user.testResidence.outside,
+              answeredAt: iso(user.testResidence.answeredAt)
             }
           }),
           profile: {

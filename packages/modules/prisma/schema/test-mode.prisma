@@ -1,0 +1,30 @@
+// The test mode (record 0013): what a user answered before their first test run, the test post sent to their private chat, and who waits to be told.
+
+/// Whether the user says they live outside the European Economic Area, Switzerland and the United Kingdom, and when they said it.
+model TestResidenceAnswer {
+  userId     String   @id @map("user_id") @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  outside    Boolean
+  answeredAt DateTime @map("answered_at") @db.Timestamptz(3)
+
+  @@map("test_residence_answers")
+}
+
+/// The sending of a test run's post to the user's private chat: sending, sent or failed.
+model TestPostSend {
+  runId String   @id @map("run_id") @db.Uuid
+  run   Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+  state String
+  at    DateTime @db.Timestamptz(3)
+
+  @@map("test_post_sends")
+}
+
+/// A user who asked to be told by email when a test is possible; gone once they are told.
+model TestWait {
+  userId  String   @id @map("user_id") @db.Uuid
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  askedAt DateTime @map("asked_at") @db.Timestamptz(3)
+
+  @@map("test_waits")
+}

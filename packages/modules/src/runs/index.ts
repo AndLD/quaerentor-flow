@@ -6,7 +6,8 @@ export {
   TEST_LOOK_BACK_HOURS,
   testWindow,
   testWritingLaterWait,
-  type TestRunLimits
+  type TestRunLimits,
+  type TestUsage
 } from './domain/test-runs.js'
 export { BrokenRuns, type BrokenPublishing } from './application/broken-runs.js'
 export { runAnswerOf } from './interfaces/runs.controller.js'

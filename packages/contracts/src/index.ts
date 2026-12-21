@@ -466,3 +466,17 @@ export {
   type AuditSearch,
   type AuditTarget
 } from './access/audit.js'
+export {
+  startTestRunSchema,
+  TEST_POST_STATE,
+  TEST_RESIDENCE,
+  testModeSchema,
+  testPostSchema,
+  testResidenceSchema,
+  type StartTestRun,
+  type TestMode,
+  type TestPost,
+  type TestPostState,
+  type TestResidence,
+  type TestResidenceAnswer
+} from './test-mode/test-mode.js'

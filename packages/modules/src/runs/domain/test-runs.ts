@@ -12,6 +12,18 @@ export interface TestRunLimits {
   readonly serviceADay: number
 }
 
+/** What a user's test runs, and the service's, have used of the limits now. */
+export interface TestUsage {
+  /** The user's test runs that count, in all. */
+  readonly used: number
+  /** The user's test runs that count, in the rolling 24 hours. */
+  readonly today: number
+  /** When the user's next test run of the day opens; none while there is room. */
+  readonly userOpensAt?: Date
+  /** When the service's next test run of the day opens; none while there is room. */
+  readonly serviceOpensAt?: Date
+}
+
 export const DEFAULT_TEST_RUN_LIMITS: TestRunLimits = { perUser: 5, perUserADay: 3, serviceADay: 40 }
 
 /** How far back a test run looks, the first that finds enough: a day, then three, then a week (record 0013). */

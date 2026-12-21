@@ -27,7 +27,7 @@ import {
   STAGE_RETRY,
   type StageRecord
 } from '../domain/run-flow.js'
-import { DEFAULT_TEST_RUN_LIMITS, type TestRunLimits, testWindow } from '../domain/test-runs.js'
+import { DEFAULT_TEST_RUN_LIMITS, type TestRunLimits, type TestUsage, testWindow } from '../domain/test-runs.js'
 import { nextTimeWindow } from '../domain/time-window.js'
 import type { CandidateRecord, JudgedCandidate, JudgedCandidateRecord, KeptHost } from './candidate-record.js'
 import type { RunRepository, StartOutcome } from './run-repository.js'
@@ -117,6 +117,21 @@ export class Runs {
     }
     await this.sendStage(outcome.run, STAGE.Search)
     return succeeded(outcome.run)
+  }
+
+  /** What the limits of the test runs have left for a user. */
+  testUsage(userId: string): Promise<TestUsage> {
+    return this.repository.testUsage(userId, this.clock.now(), this.testLimits)
+  }
+
+  get testLimits(): TestRunLimits {
+    return this.settings.testRuns ?? DEFAULT_TEST_RUN_LIMITS
+  }
+
+  /** Makes a test run look `from` further back, while it searches; the run with its new window. */
+  async lookBack(run: StoredRun, from: Date): Promise<StoredRun> {
+    await this.repository.lookBackTo(run.id, from)
+    return { ...run, ...(run.timeWindow && { timeWindow: { ...run.timeWindow, from } }) }
   }
 
   /** A schedule's tick: a refusal is recorded on a skipped run, and nothing more. */
@@ -331,7 +346,7 @@ export class Runs {
       trigger,
       at,
       limitOf: (userId) => this.limits.runsPer24Hours(userId),
-      testLimits: this.settings.testRuns ?? DEFAULT_TEST_RUN_LIMITS,
+      testLimits: this.testLimits,
       windowOf: (lastEnd, lookBackHours) =>
         trigger === RUN_TRIGGER.Test ? testWindow(at) : nextTimeWindow(lastEnd, at, lookBackHours)
     })
