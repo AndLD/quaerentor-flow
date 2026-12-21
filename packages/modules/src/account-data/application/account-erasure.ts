@@ -1,5 +1,5 @@
 import { ERASURE_TASK, erasureQueue } from '@quaerentor/contracts'
-import { type Clock, type JobQueue, NOTIFICATION_KIND, type Notifier } from '@quaerentor/kernel'
+import { type Clock, type JobQueue, NOTIFICATION_KIND, type Notifier, describeError } from '@quaerentor/kernel'
 import { IDENTITY_REFUSAL, IdentityRefused, type Identity } from '../../accounts/index.js'
 import type { FileStorage } from '../../accounts/index.js'
 import type { DeletionRepository, ErasureStore } from './deletion-repository.js'
@@ -50,7 +50,9 @@ export class AccountErasure {
     const now = this.clock.now()
     for (const userId of await this.deletions.due(now)) {
       await this.erase(userId, now).catch((error: unknown) => {
-        this.warnings.warn(`The erasure of account ${userId} stopped, and goes on at the next pass: ${String(error)}`)
+        this.warnings.warn(
+          `The erasure of account ${userId} stopped, and goes on at the next pass: ${describeError(error)}`
+        )
       })
     }
     await this.remind(now)

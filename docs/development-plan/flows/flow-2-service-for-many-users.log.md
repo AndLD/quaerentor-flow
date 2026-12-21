@@ -1101,7 +1101,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-18 03:32 — decision D0: the deployment of `0.2.0-dev.5` failed once and was tried again
 - **Why:** the migrations were applied and the API was healthy, then the command `start-waiting-list` failed on its first query with no reason, and the server went back to `0.2.0-dev.4` by itself, the site up. The query is the same as in `0.2.0-dev.4`, whose command succeeded on the same store 50 seconds later: most likely one failed connection, not proven. The failed job was run once more under the owner's approval of 02:53; a second failure stops for a fix · **Decided by:** orchestrator
-- **Filed:** [I-70](../issues/I-70.md)
+- **Filed:** [I-70](../issues/archived/I-70.md)
 
 ### 2026-12-18 03:34 — decision D0: production runs `0.2.0-dev.5`
 - **Why:** the second try of run 50200530963 ended green; `/api/ready` answers, the endpoints of the admin area answer `unauthenticated` without a session, and the sign-in page shows "Continue with Google". Not checked: a whole sign-in with Google and the admin area from inside, which need the owner's account

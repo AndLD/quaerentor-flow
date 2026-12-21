@@ -1,4 +1,5 @@
 export { type Clock, systemClock } from './clock.js'
+export { describeError } from './describe-error.js'
 export { type Result, succeeded, failed } from './result.js'
 export {
   DEFAULT_RUNNER_GROUP,

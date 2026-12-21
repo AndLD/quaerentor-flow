@@ -1,4 +1,4 @@
-import { readEnvironment, systemClock } from '@quaerentor/kernel'
+import { readEnvironment, systemClock, describeError } from '@quaerentor/kernel'
 import { createAccessControl } from '@quaerentor/modules/access'
 import { createServerAdmission } from '@quaerentor/modules/accounts'
 import { createDatabase } from '@quaerentor/modules/database'
@@ -21,7 +21,7 @@ try {
   })
   process.stdout.write(`${told}\n`)
 } catch (error) {
-  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)
+  process.stderr.write(`${describeError(error)}\n`)
   process.exitCode = 1
 } finally {
   await database.$disconnect()

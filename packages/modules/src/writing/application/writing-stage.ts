@@ -2,6 +2,7 @@ import { API_KEY_PROVIDER, type BotConfiguration } from '@quaerentor/contracts'
 import {
   type Clock,
   type Logger,
+  describeError,
   PassingFailure,
   RUN_STATE,
   RUN_TRIGGER,
@@ -108,9 +109,9 @@ export class WritingStage {
       const made = attempt - 1
       if (passing) {
         const waitMs = await this.waitBeforeLaterTry(run, made)
-        if (waitMs !== undefined) throw new PassingFailure(clean(String(error)), waitMs)
+        if (waitMs !== undefined) throw new PassingFailure(clean(describeError(error)), waitMs)
       }
-      const reason = clean(error instanceof WritingFailed ? error.reason : String(error))
+      const reason = clean(error instanceof WritingFailed ? error.reason : describeError(error))
       const later = made > 0 ? `, later tries made: ${String(made)}` : ''
       await this.runs.fail(runId, STAGE.Writing, `${reason}${later}`)
     }
