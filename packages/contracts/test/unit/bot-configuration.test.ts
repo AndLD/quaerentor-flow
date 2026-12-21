@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import {
+  addDestinationSchema,
   apiKeySchema,
   insecureFeedsOf,
   API_ROUTES,
@@ -205,6 +206,16 @@ describe("a bot's configuration", () => {
         ;(destinations(configuration)[0] as Json)['channel'] = DIGEST_CHANNEL
       })
     ).toHaveLength(1)
+  })
+
+  it('takes a channel with a token, and refuses the digest, which has none', () => {
+    const channel = clone(destinations(owner)[0] as Json)
+    const body = (destination: Json): unknown => ({ version: 1, token: `123456789:${'A'.repeat(35)}`, destination })
+
+    expect(addDestinationSchema.safeParse(body(channel)).success).toBe(true)
+    expect(
+      addDestinationSchema.safeParse(body({ ...channel, network: NETWORK.Digest, channel: DIGEST_CHANNEL })).success
+    ).toBe(false)
   })
 
   it("leaves a new bot's language and time zone to its user", () => {
