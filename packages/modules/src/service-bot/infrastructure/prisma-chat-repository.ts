@@ -7,6 +7,26 @@ const chatOf = (row: { userId: string; chatId: bigint; name: string; joinedAt: D
   chatId: String(row.chatId)
 })
 
+interface CodeRow {
+  readonly userId: string
+  readonly digest: string
+  readonly chatId: bigint | null
+  readonly state: string
+  readonly expiresAt: Date
+}
+
+// Only this repository writes the state's column, from the typed constants
+const codeOf = ({ chatId, state, ...row }: CodeRow): LinkCode => ({
+  ...row,
+  state: state as TelegramLinkState,
+  ...(chatId !== null && { chatId: String(chatId) })
+})
+
+const rowOf = ({ chatId, ...code }: LinkCode): CodeRow => ({
+  ...code,
+  chatId: chatId === undefined ? null : BigInt(chatId)
+})
+
 export class PrismaChatRepository implements ChatRepository {
   constructor(private readonly database: Database) {}
 
@@ -22,12 +42,17 @@ export class PrismaChatRepository implements ChatRepository {
 
   async codeOfUser(userId: string): Promise<LinkCode | null> {
     const row = await this.database.telegramLinkCode.findUnique({ where: { userId } })
-    // Only this repository writes the column, from the typed constants
-    return row && { ...row, state: row.state as TelegramLinkState }
+    return row && codeOf(row)
   }
 
-  async saveCode({ userId, ...code }: LinkCode): Promise<void> {
-    await this.database.telegramLinkCode.upsert({ where: { userId }, create: { userId, ...code }, update: code })
+  async saveCode(code: LinkCode): Promise<void> {
+    const data = rowOf(code)
+    await this.database.telegramLinkCode.upsert({ where: { userId: code.userId }, create: data, update: data })
+  }
+
+  async keepTaken(code: LinkCode): Promise<void> {
+    // A newer link of the user is left as it is
+    await this.database.telegramLinkCode.createMany({ data: [rowOf(code)], skipDuplicates: true })
   }
 
   async claimCode(digest: string, now: Date): Promise<LinkCode | null> {
@@ -37,7 +62,7 @@ export class PrismaChatRepository implements ChatRepository {
     const { count } = await this.database.telegramLinkCode.deleteMany({
       where: { digest, state: 'waiting', expiresAt: { gt: now } }
     })
-    return count === 1 ? { ...row, state: row.state as TelegramLinkState } : null
+    return count === 1 ? codeOf(row) : null
   }
 
   async join({ userId, chatId, name, joinedAt }: JoinedChat): Promise<void> {

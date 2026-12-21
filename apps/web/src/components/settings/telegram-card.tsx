@@ -46,6 +46,9 @@ export function TelegramCard(): JSX.Element | null {
   const [url, setUrl] = useState<string>()
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
+  /** The chat as it was when the link was made, to tell a link that ended from one that joined */
+  const [before, setBefore] = useState<string>()
+  const [ended, setEnded] = useState(false)
 
   const read = useCallback(async (): Promise<TelegramChat | undefined> => {
     const { data } = await api.GET('/account/telegram').catch(() => ({ data: undefined }))
@@ -69,20 +72,23 @@ export function TelegramCard(): JSX.Element | null {
     const timer = setInterval(() => {
       void read().then((read_) => {
         // The link is gone: Start was pressed, or its time ran out
-        if (read_ !== undefined && read_.link === undefined) setUrl(undefined)
+        if (read_ === undefined || read_.link !== undefined) return
+        setUrl(undefined)
+        setEnded(read_.chat?.joinedAt === before)
       })
     }, ASK_MS)
     return () => {
       clearInterval(timer)
     }
-  }, [waiting, read])
+  }, [waiting, read, before])
 
   const join = async (move: boolean): Promise<void> => {
     setPending(true)
     setFailed(false)
+    setEnded(false)
     const { data } = await api.POST('/account/telegram/link', { body: { move } }).catch(() => ({ data: undefined }))
     if (data) {
-      await read()
+      setBefore((await read())?.chat?.joinedAt)
       setUrl(data.url)
     } else setFailed(true)
     setPending(false)
@@ -109,6 +115,11 @@ export function TelegramCard(): JSX.Element | null {
         </p>
       )}
       {waiting && <StartLink url={url} />}
+      {ended && (
+        <p role="status" className="text-sm">
+          {t('ended')}
+        </p>
+      )}
       <div className="flex flex-wrap gap-3">
         {!waiting && (
           <Button

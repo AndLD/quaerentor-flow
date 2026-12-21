@@ -494,6 +494,7 @@
       "qr": "QR code of the link to the Telegram bot",
       "waiting": "Waiting for Start…",
       "taken": "This Telegram chat is joined to another account. Move it here only if it is yours.",
+      "ended": "The link ended before Start was pressed. Get a new one.",
       "pending": "One moment…",
       "failed": "That did not work. Try again."
     },

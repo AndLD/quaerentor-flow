@@ -17,7 +17,8 @@ model TelegramLinkCode {
   userId    String   @id @map("user_id") @db.Uuid
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   digest    String   @unique
-  move      Boolean
+  /// The chat of another account that the code is about: found, or confirmed to move here; none for most
+  chatId    BigInt?  @map("chat_id")
   /// waiting, or taken: the chat that pressed Start belongs to another account
   state     String
   expiresAt DateTime @map("expires_at") @db.Timestamptz(3)

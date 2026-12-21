@@ -12,7 +12,7 @@ CREATE TABLE "telegram_chats" (
 CREATE TABLE "telegram_link_codes" (
     "user_id" UUID NOT NULL,
     "digest" TEXT NOT NULL,
-    "move" BOOLEAN NOT NULL,
+    "chat_id" BIGINT,
     "state" TEXT NOT NULL,
     "expires_at" TIMESTAMPTZ(3) NOT NULL,
 

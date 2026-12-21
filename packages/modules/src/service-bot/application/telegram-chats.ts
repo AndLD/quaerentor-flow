@@ -25,15 +25,21 @@ export class TelegramChats {
     }
   }
 
-  /** A new link in place of the earlier one; null when the service has no Telegram bot. */
+  /**
+   * A new link in place of the earlier one; null when the service has no Telegram bot. With `move`, the link may move the one chat that the
+   * earlier link found on another account, and no other: a move is never confirmed before the bot said the chat is taken.
+   */
   async link(userId: string, move: boolean): Promise<TelegramLink | null> {
     if (this.botName === '') return null
     const code = this.newCode()
-    const expiresAt = new Date(this.clock.now().getTime() + LINK_LIFETIME_MS)
+    const now = this.clock.now()
+    const expiresAt = new Date(now.getTime() + LINK_LIFETIME_MS)
+    const earlier = move ? await this.repository.codeOfUser(userId) : null
+    const taken = earlier?.state === TELEGRAM_LINK_STATE.Taken && earlier.expiresAt > now ? earlier.chatId : undefined
     await this.repository.saveCode({
       userId,
       digest: digestOfCode(code),
-      move,
+      ...(taken !== undefined && { chatId: taken }),
       state: TELEGRAM_LINK_STATE.Waiting,
       expiresAt
     })

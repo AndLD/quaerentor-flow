@@ -80,6 +80,7 @@ describe("joining a chat to the service's Telegram bot", () => {
   let chats: TelegramChats
   let polling: PollUpdates
   let now = new Date('2026-12-21T10:00:00Z')
+  let url: string
   const clock = { now: (): Date => now }
 
   beforeAll(async () => {
@@ -87,7 +88,8 @@ describe("joining a chat to the service's Telegram bot", () => {
     drop = test.drop
     await migrateDatabase(test.url)
     database = createDatabase(test.url)
-    const api = new HttpBotApi(await telegram.start(), TOKEN)
+    url = await telegram.start()
+    const api = new HttpBotApi(url, TOKEN)
     const repository = new PrismaChatRepository(database)
     chats = new TelegramChats(repository, 'flow_test_bot', clock)
     const answers = new AnswerUpdates(repository, api, clock, SITE, log)
@@ -124,7 +126,7 @@ describe("joining a chat to the service's Telegram bot", () => {
 
     telegram.says(100, `/start ${code}`)
     await read()
-    expect(last()).toContain('joined already')
+    expect(last()).toContain('has ended or was used')
     telegram.says(300, `/start ${code}`)
     await read()
     expect(last()).toContain('has ended or was used')
@@ -143,6 +145,15 @@ describe("joining a chat to the service's Telegram bot", () => {
     expect((await chats.of(BOB)).chat).toBeUndefined()
   })
 
+  it('moves no chat by a confirmation given before the bot said it is taken', async () => {
+    telegram.says(100, `/start ${await codeOf(BOB, true)}`, { username: 'ann' })
+    await read()
+
+    expect(last()).toContain('joined to another account')
+    expect((await chats.of(ANN)).chat).toBeDefined()
+    expect((await chats.of(BOB)).chat).toBeUndefined()
+  })
+
   it('moves a chat of another account only when the user confirms it by a new code', async () => {
     telegram.says(100, `/start ${await codeOf(BOB)}`, { username: 'ann' })
     await read()
@@ -152,11 +163,35 @@ describe("joining a chat to the service's Telegram bot", () => {
     expect((await chats.of(BOB)).chat).toBeUndefined()
     expect((await chats.of(ANN)).chat).toBeDefined()
 
-    telegram.says(100, `/start ${await codeOf(BOB, true)}`, { username: 'ann' })
+    // The confirmation moves that chat alone
+    const moving = await codeOf(BOB, true)
+    telegram.says(100, `/start ${moving}`, { username: 'ann' })
     await read()
 
+    expect(last()).toContain('left the other account')
     expect((await chats.of(BOB)).chat?.name).toBe('@ann')
     expect((await chats.of(ANN)).chat).toBeUndefined()
+  })
+
+  it('keeps a newer link when an older one finds its chat taken, and confirms no other chat', async () => {
+    await chats.link(ANN, false)
+    const repository = new PrismaChatRepository(database)
+    const newer = await repository.codeOfUser(ANN)
+
+    await repository.keepTaken({ userId: ANN, digest: 'older', chatId: '100', state: 'taken', expiresAt: now })
+
+    expect(await repository.codeOfUser(ANN)).toEqual(newer)
+  })
+
+  it('answers an ended link when the join itself fails', async () => {
+    const code = await codeOf(ANN)
+    const repository = new PrismaChatRepository(database)
+    repository.join = () => Promise.reject(new Error('the account is gone'))
+    const answers = new AnswerUpdates(repository, new HttpBotApi(url, TOKEN), clock, SITE, log)
+
+    await answers.handle({ kind: 'start', chatId: '555', code, name: 'Ann', language: 'en' })
+
+    expect(last()).toContain('has ended or was used')
   })
 
   it('takes the new chat of an account in place of the earlier one', async () => {

@@ -31,21 +31,28 @@ export class AnswerUpdates {
     }
     if (said.code === undefined) return 'other'
     const code = await this.repository.claimCode(digestOfCode(said.code), this.clock.now())
+    if (code === null) return 'ended'
     const joined = await this.repository.chatOfTelegram(said.chatId)
-    if (code === null) return joined === null ? 'ended' : 'already'
-    if (joined !== null && joined.userId !== code.userId && !code.move) {
+    const elsewhere = joined !== null && joined.userId !== code.userId
+    if (elsewhere && code.chatId !== said.chatId) {
       // The chat of another account is not moved without a word: the page of the code's account asks to confirm it
-      await this.repository.saveCode({ ...code, state: TELEGRAM_LINK_STATE.Taken })
+      await this.repository.keepTaken({ ...code, chatId: said.chatId, state: TELEGRAM_LINK_STATE.Taken })
       return 'taken'
     }
-    await this.repository.join({
-      userId: code.userId,
-      chatId: said.chatId,
-      name: said.name,
-      joinedAt: this.clock.now()
-    })
+    try {
+      await this.repository.join({
+        userId: code.userId,
+        chatId: said.chatId,
+        name: said.name,
+        joinedAt: this.clock.now()
+      })
+    } catch (error) {
+      // The account was erased meanwhile, or another chat of it was joined at the same moment: the person is not left without an answer
+      this.log.warn({ err: error }, "a chat could not be joined to the service's Telegram bot")
+      return 'ended'
+    }
     this.log.info({ userId: code.userId }, "a chat was joined to the service's Telegram bot")
-    return 'joined'
+    return elsewhere ? 'moved' : 'joined'
   }
 
   /** A reply that cannot be sent changes nothing of what was done. */

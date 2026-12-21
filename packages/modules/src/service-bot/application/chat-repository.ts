@@ -13,8 +13,11 @@ export interface JoinedChat {
 export interface LinkCode {
   readonly userId: string
   readonly digest: string
-  /** The user confirmed that a chat of another account moves to this one */
-  readonly move: boolean
+  /**
+   * The chat of another account that the code is about: the one found (`taken`), or the one the user confirmed to move here (`waiting`);
+   * none for a code that moves no chat
+   */
+  readonly chatId?: string
   readonly state: TelegramLinkState
   readonly expiresAt: Date
 }
@@ -25,6 +28,8 @@ export interface ChatRepository {
   codeOfUser(userId: string): Promise<LinkCode | null>
   /** Puts the code in place of the user's earlier one. */
   saveCode(code: LinkCode): Promise<void>
+  /** Keeps a claimed code as one whose chat was taken, unless the user asked for a new link meanwhile. */
+  keepTaken(code: LinkCode): Promise<void>
   /** Takes a waiting code that has not ended out of the store, once: a second claim of it gets nothing. */
   claimCode(digest: string, now: Date): Promise<LinkCode | null>
   /** Joins the chat, leaving the user's earlier one and the chat's earlier account. */

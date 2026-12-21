@@ -75,6 +75,27 @@ describe('the card of the Telegram chat', () => {
     expect(asked.find(({ method }) => method === 'POST')?.body).toEqual({ move: true })
   })
 
+  it('says when the link ended with no Start, and offers a new one', async () => {
+    let state: object = { available: true }
+    stubApi({
+      'GET /api/account/telegram': () => json(state),
+      'POST /api/account/telegram/link': () => {
+        state = { available: true, link: { state: 'waiting', expiresAt: later } }
+        return json({ url: URL_OF, expiresAt: later }, 201)
+      }
+    })
+    renderIn('en', <TelegramCard />)
+    await tick()
+    fireEvent.click(within(card()).getByRole('button', { name: 'Join my Telegram' }))
+    await tick()
+
+    state = { available: true }
+    await tick()
+
+    expect(card()).toHaveTextContent('The link ended before Start was pressed')
+    expect(within(card()).getByRole('button', { name: 'Join my Telegram' })).toBeInTheDocument()
+  })
+
   it('says when a link or the leaving does not work', async () => {
     stubApi({
       'GET /api/account/telegram': () => json({ available: true, chat: { name: 'Ann', joinedAt: later } })
