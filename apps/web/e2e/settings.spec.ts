@@ -290,7 +290,8 @@ for (const language of LANGUAGES) {
     test('fits the screen with every card', async ({ page }) => {
       await openSettings(page, language)
 
-      await expect(page.getByRole('region')).toHaveCount(5)
+      // The Telegram card comes last, after the page asks for the account's chat: every card is on the page only then
+      await expect(page.getByRole('region')).toHaveCount(6)
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       expect(overflow).toBeLessThanOrEqual(0)
     })
