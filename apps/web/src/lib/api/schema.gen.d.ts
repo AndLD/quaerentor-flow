@@ -7290,6 +7290,8 @@ export interface operations {
                             trigger: "scheduled" | "manual" | "preview" | "test";
                             /** @constant */
                             byAdmin?: true;
+                            /** @constant */
+                            wider?: true;
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             botVersion: number;
@@ -7389,6 +7391,8 @@ export interface operations {
                         trigger: "scheduled" | "manual" | "preview" | "test";
                         /** @constant */
                         byAdmin?: true;
+                        /** @constant */
+                        wider?: true;
                         /** @enum {string} */
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                         botVersion: number;
@@ -7487,6 +7491,8 @@ export interface operations {
                         trigger: "scheduled" | "manual" | "preview" | "test";
                         /** @constant */
                         byAdmin?: true;
+                        /** @constant */
+                        wider?: true;
                         /** @enum {string} */
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                         botVersion: number;
@@ -7577,6 +7583,7 @@ export interface operations {
                     "application/json": {
                         /** @enum {string} */
                         residence: "unanswered" | "outside" | "inside";
+                        wider: boolean;
                         regionRefused: boolean;
                         ready: boolean;
                         left: number;
@@ -7633,6 +7640,7 @@ export interface operations {
                     "application/json": {
                         /** @enum {string} */
                         residence: "unanswered" | "outside" | "inside";
+                        wider: boolean;
                         regionRefused: boolean;
                         ready: boolean;
                         left: number;
@@ -7683,6 +7691,7 @@ export interface operations {
                     "application/json": {
                         /** @enum {string} */
                         residence: "unanswered" | "outside" | "inside";
+                        wider: boolean;
                         regionRefused: boolean;
                         ready: boolean;
                         left: number;
@@ -7762,6 +7771,8 @@ export interface operations {
                                 words: string[];
                             }[];
                             narrowed: boolean;
+                            web: boolean;
+                            caveat: string;
                         };
                         question?: {
                             text: string;
@@ -7834,6 +7845,8 @@ export interface operations {
                                 words: string[];
                             }[];
                             narrowed: boolean;
+                            web: boolean;
+                            caveat: string;
                         };
                         question?: {
                             text: string;
@@ -7879,6 +7892,7 @@ export interface operations {
             content: {
                 "application/json": {
                     timeZone: string;
+                    wider?: boolean;
                 };
             };
         };
@@ -7898,6 +7912,8 @@ export interface operations {
                         trigger: "scheduled" | "manual" | "preview" | "test";
                         /** @constant */
                         byAdmin?: true;
+                        /** @constant */
+                        wider?: true;
                         /** @enum {string} */
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                         botVersion: number;
@@ -8410,6 +8426,8 @@ export interface operations {
                             trigger: "scheduled" | "manual" | "preview" | "test";
                             /** @constant */
                             byAdmin?: true;
+                            /** @constant */
+                            wider?: true;
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             botVersion: number;
@@ -8492,6 +8510,8 @@ export interface operations {
                             fate: "found" | "same_link" | "excluded" | "out_of_scope" | "unjudged" | "kept" | "same_event" | "taken";
                             topic?: string;
                             importance?: number;
+                            /** @constant */
+                            widerOnly?: true;
                         }[];
                         posts: {
                             destinationId: string;
@@ -11539,6 +11559,8 @@ export interface operations {
                             trigger: "scheduled" | "manual" | "preview" | "test";
                             /** @constant */
                             byAdmin?: true;
+                            /** @constant */
+                            wider?: true;
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             botVersion: number;
@@ -11638,6 +11660,8 @@ export interface operations {
                         trigger: "scheduled" | "manual" | "preview" | "test";
                         /** @constant */
                         byAdmin?: true;
+                        /** @constant */
+                        wider?: true;
                         /** @enum {string} */
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                         botVersion: number;
@@ -11738,6 +11762,8 @@ export interface operations {
                             trigger: "scheduled" | "manual" | "preview" | "test";
                             /** @constant */
                             byAdmin?: true;
+                            /** @constant */
+                            wider?: true;
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             botVersion: number;
@@ -11820,6 +11846,8 @@ export interface operations {
                             fate: "found" | "same_link" | "excluded" | "out_of_scope" | "unjudged" | "kept" | "same_event" | "taken";
                             topic?: string;
                             importance?: number;
+                            /** @constant */
+                            widerOnly?: true;
                         }[];
                         posts: {
                             destinationId: string;

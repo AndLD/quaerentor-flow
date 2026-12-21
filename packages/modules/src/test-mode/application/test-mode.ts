@@ -56,10 +56,11 @@ export class TestMode {
   ) {}
 
   async status(user: BotOwner): Promise<TestModeAnswer> {
-    const [outside, usage, ready, waiting, closed] = await Promise.all([
+    const [outside, usage, ready, webReady, waiting, closed] = await Promise.all([
       this.repository.residenceOf(user.id),
       this.runs.testUsage(user.id),
       this.keys.hasRoom(API_KEY_PROVIDER.Gemini),
+      this.keys.hasRoom(API_KEY_PROVIDER.Tavily),
       this.repository.isWaiting(user.id),
       this.repository.isClosed(user.id)
     ])
@@ -70,6 +71,7 @@ export class TestMode {
         outside === null ? TEST_RESIDENCE.Unanswered : outside ? TEST_RESIDENCE.Outside : TEST_RESIDENCE.Inside,
       regionRefused: inRefusedRegion(user.timeZone),
       ready,
+      wider: webReady && usage.widerLeft > 0,
       left,
       leftToday: Math.min(left, Math.max(perUserADay - usage.today, 0)),
       ...(usage.userOpensAt && { opensAt: usage.userOpensAt.toISOString() }),
@@ -111,7 +113,8 @@ export class TestMode {
     user: BotOwner,
     botId: string,
     timeZone: string,
-    address: string | undefined
+    address: string | undefined,
+    wider = false
   ): Promise<Result<StoredRun, TestStartRefusal>> {
     const barred = await this.refusalOfServiceKey(user, timeZone)
     if (barred !== null) return failed({ failure: barred })
@@ -119,7 +122,9 @@ export class TestMode {
     if (!bot.ok) return failed({ failure: RUN_FAILURE.NotFound })
     const refused = await this.topicStop(user.id, bot.value.configuration)
     if (refused !== null) return failed({ failure: refused })
-    return this.runs.test(user, botId, address === undefined ? undefined : this.hashAddress(address))
+    // With no key of Tavily with room, the run searches the news alone and takes none of the wider runs
+    const web = wider && (await this.keys.hasRoom(API_KEY_PROVIDER.Tavily))
+    return this.runs.test(user, botId, address === undefined ? undefined : this.hashAddress(address), web || undefined)
   }
 
   /**

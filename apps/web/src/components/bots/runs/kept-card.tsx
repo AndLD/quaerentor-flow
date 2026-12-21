@@ -13,7 +13,7 @@ export function KeptCard({ kept }: { kept: KeptCandidate[] }): JSX.Element {
         <p>{t('none')}</p>
       ) : (
         <ul className="grid gap-4">
-          {byImportance.map(({ link, title, source, fate, topic, importance }) => (
+          {byImportance.map(({ link, title, source, fate, topic, importance, widerOnly }) => (
             <li key={link} data-selectable className="grid gap-1">
               <a href={link} target="_blank" rel="noreferrer" className="font-medium break-words underline">
                 {title}
@@ -23,7 +23,8 @@ export function KeptCard({ kept }: { kept: KeptCandidate[] }): JSX.Element {
                   source,
                   topic,
                   importance === undefined ? undefined : t('importance', { importance }),
-                  t(`fate.${fate}`)
+                  t(`fate.${fate}`),
+                  widerOnly === true ? t('widerOnly') : undefined
                 ]
                   .filter((part) => part !== undefined)
                   .join(' · ')}

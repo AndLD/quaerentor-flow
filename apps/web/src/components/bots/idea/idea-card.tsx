@@ -119,6 +119,7 @@ export function IdeaCard({ mode, ownKey, botLimit, offersTest = false, onCreated
           proposal={idea.proposal}
           botLimit={botLimit}
           runsTest={offersTest && testOpen(mode)}
+          widerOpen={mode.wider}
           onLanguage={(language) => void ask(idea.sentence, language)}
           onCreated={onCreated}
         />

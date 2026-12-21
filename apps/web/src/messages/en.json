@@ -1318,7 +1318,8 @@
         "kept": "passed",
         "same_event": "same event",
         "taken": "taken"
-      }
+      },
+      "widerOnly": "found by the wider search only"
     },
     "emptyPreview": {
       "window": "A preview looks at what a run started now would look at: what appeared from {from} to {to}.",
@@ -1922,6 +1923,12 @@
       "report": "This is a mistake: report it",
       "reporting": "Reporting…",
       "reported": "You reported this refusal. The admins see it."
+    },
+    "wider": {
+      "title": "Try with a wider search",
+      "lead": "The same bot once more, searching the web too, not only the news. The items that only the web search found are marked.",
+      "run": "Run a wider test",
+      "working": "Working…"
     }
   },
   "Idea": {
@@ -1955,6 +1962,8 @@
     "run": "Run a free test",
     "create": "Make the bot",
     "creating": "Making the bot…",
-    "fieldError": "Fill in this field."
+    "fieldError": "Fill in this field.",
+    "searchesWeb": "The test searches the web too, not only the news.",
+    "newsOnly": "Only the news is searched now: the web search of the free tests is used up. The bot can search the web with your own Tavily key."
   }
 }

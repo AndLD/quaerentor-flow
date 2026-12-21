@@ -19,12 +19,26 @@ import { RUN_FAILURE, type RunFailure, type StoredRun } from '../application/sto
 
 /** A run as the API answers it. */
 export function runAnswerOf(run: StoredRun): Run {
-  const { id, botId, trigger, byAdmin, state, botVersion, skipReason, timeWindow, stages, createdAt, updatedAt } = run
+  const {
+    id,
+    botId,
+    trigger,
+    byAdmin,
+    wider,
+    state,
+    botVersion,
+    skipReason,
+    timeWindow,
+    stages,
+    createdAt,
+    updatedAt
+  } = run
   return {
     id,
     botId,
     trigger,
     ...(byAdmin && { byAdmin }),
+    ...(wider && { wider }),
     state,
     botVersion,
     ...(skipReason && { skipReason }),

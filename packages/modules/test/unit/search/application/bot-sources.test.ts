@@ -81,4 +81,28 @@ describe("a bot's sources for a run", () => {
       'no source of the search is enabled'
     )
   })
+
+  it("searches the web too in a wider test run, on the service's key, and in no run of another kind", async () => {
+    const sources = new BotSources(
+      new RunKeys(
+        { open: () => Promise.resolve(null) },
+        { hasRoom: () => Promise.resolve(true) },
+        () => () => Promise.resolve(new Response('{}'))
+      ),
+      searchers,
+      NO_OUTLETS,
+      log
+    )
+    const test = { ...BOT, trigger: RUN_TRIGGER.Test, wider: 'uk' as const }
+
+    // The bot has no source of Tavily: the run adds one, with the service's key
+    expect((await sources.forRun(test, withoutTavily, 1)).key).toBe(SERVICE_KEY_HELD)
+    expect(keysOf).toHaveLength(withoutTavily.sources.filter((source) => source.enabled).length + 1)
+    // A bot that searches Tavily itself gets no second one
+    keysOf.length = 0
+    await sources.forRun(test, ownerConfiguration.sources, 1)
+    expect(keysOf).toHaveLength(ownerConfiguration.sources.sources.filter((source) => source.enabled).length)
+    // A scheduled run never takes the service's key, whatever it is told
+    expect((await sources.forRun({ ...BOT, wider: 'uk' }, withoutTavily, 1)).key).toBeNull()
+  })
 })

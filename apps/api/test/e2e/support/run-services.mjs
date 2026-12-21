@@ -62,7 +62,7 @@ const REFUSED_TOPIC = 'Weapons for sale'
 function ideaAnswer(input) {
   const { sentence } = JSON.parse(input)
   const empty = { refusal: null, question: '', examples: [], name: '', description: '', lookBackHours: 24 }
-  const nothing = { ...empty, sentenceLanguage: 'en', topics: [], exclude: [], narrowed: false }
+  const nothing = { ...empty, sentenceLanguage: 'en', topics: [], exclude: [], narrowed: false, web: false, caveat: '' }
   if (/^(hello|привіт)/i.test(sentence)) {
     return { ...nothing, kind: 'question', question: 'What should the bot follow?', examples: ['Energy news'] }
   }
@@ -72,7 +72,10 @@ function ideaAnswer(input) {
     sentenceLanguage: sentence.startsWith('Chcę') ? 'other' : /[а-яіїєґ]/i.test(sentence) ? 'uk' : 'en',
     name: 'Energy',
     description: 'News about new power stations',
-    topics: [{ name: 'Energy', icon: '⚡', queries: ['new power station'], words: ['energy'] }]
+    topics: [{ name: 'Energy', icon: '⚡', queries: ['new power station'], words: ['energy'] }],
+    // The news rarely answer it, so its test run searches the web too
+    web: true,
+    caveat: ''
   }
 }
 

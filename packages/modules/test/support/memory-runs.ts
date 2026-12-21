@@ -132,7 +132,7 @@ export class MemoryRuns implements RunRepository {
   }
 
   /** What the test runs' limits have used; a test sets it. */
-  usage: TestUsage = { used: 0, today: 0 }
+  usage: TestUsage = { used: 0, today: 0, widerLeft: 0 }
 
   testUsage(): Promise<TestUsage> {
     return Promise.resolve(this.usage)

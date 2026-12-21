@@ -19,6 +19,8 @@ export interface StartRequest {
   /** The keyed hash of the network address a test run was asked from, kept for a day to count its runs (record 0013). */
   readonly addressHash?: string
   readonly byAdmin?: true
+  /** A test run that asks to search the web too: it does where a wider run is left, and searches the news alone where none is. */
+  readonly wider?: true
 }
 
 /** A run started, or why not: a skipped run is recorded with its reason, a paused or missing bot records nothing. */

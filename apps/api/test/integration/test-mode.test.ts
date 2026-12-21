@@ -117,6 +117,34 @@ describe('the routes of the test mode', () => {
     expect((await call('GET', '/account/export')).body).toMatchObject({ testResidence: { outside: true } })
   })
 
+  it('searches the web too where the service has a key of Tavily, and says whether it can', async () => {
+    const botId = await createBot()
+    await serviceKey()
+    await call('PUT', '/test-mode/residence', { outside: true })
+    const wider = (): Promise<{ status: number; body: unknown }> =>
+      call('POST', `/bots/${botId}/runs/test`, { timeZone: 'Europe/Kyiv', wider: true })
+
+    expect((await status()).wider).toBe(false)
+    expect(runSchema.parse((await wider()).body)).not.toHaveProperty('wider')
+    await database.run.updateMany({ data: { state: 'previewed' } })
+    await database.serviceKey.create({
+      data: {
+        id: '00000000-0000-4000-8000-0000000000e2',
+        provider: 'tavily',
+        label: 'web',
+        record: 'sealed',
+        hint: '…1234',
+        fingerprint: 't',
+        keyId: 'k',
+        cap: 70,
+        createdAt: new Date()
+      }
+    })
+
+    expect((await status()).wider).toBe(true)
+    expect(runSchema.parse((await wider()).body)).toMatchObject({ trigger: 'test', wider: true })
+  })
+
   it('refuses a test run in a refused country, by the browser, the account or the user’s own word', async () => {
     const botId = await createBot()
     await serviceKey()

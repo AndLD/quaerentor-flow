@@ -61,7 +61,12 @@ export class SearchStage {
       }
       const queries = searchQueriesOf(configuration.include)
       const { sources, key: tavilyKey } = await this.botSources.forRun(
-        { userId: run.userId, botId: run.botId, trigger: run.trigger },
+        {
+          userId: run.userId,
+          botId: run.botId,
+          trigger: run.trigger,
+          ...(run.wider && { wider: configuration.language })
+        },
         configuration.sources,
         queries.length
       )

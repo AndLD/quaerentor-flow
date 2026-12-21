@@ -61,6 +61,7 @@ const SEND = `POST /api/bots/${BOT_ID}/runs/${RUN_ID}/test-post`
 const mode: TestMode = {
   residence: 'outside',
   regionRefused: false,
+  wider: false,
   ready: true,
   left: 4,
   leftToday: 2,
@@ -350,10 +351,12 @@ describe("a test run's page", () => {
 
   it('shows the post under the name of a test post, and offers it in Telegram', async () => {
     mockRun.mockResolvedValue(testRun('previewed'))
-    answers({ '/bots/{botId}/runs/{runId}/test-post': { chatJoined: true } })
+    answers({ '/bots/{botId}/runs/{runId}/test-post': { chatJoined: true }, '/test-mode': { ...mode, wider: true } })
 
     await open()
 
+    // A post from the bot's own sources offers the wider search
+    expect(screen.getByRole('button', { name: 'Run a wider test' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Test post' })).toHaveTextContent('Not sent to any channel: a test run')
     expect(screen.getByRole('button', { name: 'Send it to my Telegram' })).toBeInTheDocument()
   })

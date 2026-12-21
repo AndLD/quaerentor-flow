@@ -45,7 +45,9 @@ const answer: IdeaAnswer = {
     { group: 'Used', words: ['second hand'] },
     { group: 'Empty', words: [' '] }
   ],
-  narrowed: false
+  narrowed: false,
+  web: true,
+  caveat: ''
 }
 
 describe('a proposal within the limits', () => {
