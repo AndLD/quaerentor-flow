@@ -568,7 +568,7 @@ export const API_ROUTES = {
     path: '/bots/{botId}/runs',
     operationId: 'startRun',
     summary:
-      'Runs a bot now; 429 run_limit when the runs of 24 hours are used up, 409 run_in_progress; a paused bot runs too, and stays paused',
+      'Runs a bot now; 429 run_limit when the runs of 24 hours are used up, 409 run_in_progress or preview_in_progress; a paused bot runs too, and stays paused',
     response: runSchema
   },
   previewRun: {
@@ -977,7 +977,7 @@ export const API_ROUTES = {
     path: '/admin/bots/{botId}/runs',
     operationId: 'runAdminBot',
     summary:
-      "Starts a run of a bot of any user now, which counts against its owner's runs of the 24 hours; bots.manage; 404, 409 run_in_progress, bot_owner_blocked or bot_owner_deleting; a paused bot runs too, and stays paused, 429 run_limit",
+      "Starts a run of a bot of any user now, which counts against its owner's runs of the 24 hours; bots.manage; 404, 409 run_in_progress, preview_in_progress, bot_owner_blocked or bot_owner_deleting; a paused bot runs too, and stays paused, 429 run_limit",
     response: runSchema
   },
   listAdminBotRuns: {

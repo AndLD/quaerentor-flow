@@ -21,6 +21,7 @@ export function BotControls({ botId, state }: { botId: string; state: BotState }
   const router = useRouter()
   const [api] = useState(() => createApiClient())
   const [started, setStarted] = useState(false)
+  const [pressed, setPressed] = useState<'toggle' | 'run' | 'preview'>('toggle')
   const params = { params: { path: { botId } } }
   const paused = state === BOT_STATE.Paused
 
@@ -47,6 +48,14 @@ export function BotControls({ botId, state }: { botId: string; state: BotState }
     }
   })
 
+  const forms = { toggle, run, preview }
+  // Only the last press is answered: an older refusal beside a new "started" would say two things at once
+  const press = (button: keyof typeof forms): void => {
+    setStarted(false)
+    setPressed(button)
+    void forms[button].run({})
+  }
+
   return (
     <SettingsCard title={t('title')}>
       <div className="flex flex-wrap gap-2">
@@ -54,8 +63,7 @@ export function BotControls({ botId, state }: { botId: string; state: BotState }
           variant="outline"
           disabled={toggle.pending}
           onClick={() => {
-            setStarted(false)
-            void toggle.run({})
+            press('toggle')
           }}
         >
           <PendingLabel
@@ -67,8 +75,7 @@ export function BotControls({ botId, state }: { botId: string; state: BotState }
         <Button
           disabled={run.pending}
           onClick={() => {
-            setStarted(false)
-            void run.run({})
+            press('run')
           }}
         >
           <PendingLabel pending={run.pending} label={t('run')} pendingLabel={t('working')} />
@@ -77,8 +84,7 @@ export function BotControls({ botId, state }: { botId: string; state: BotState }
           variant="outline"
           disabled={preview.pending}
           onClick={() => {
-            setStarted(false)
-            void preview.run({})
+            press('preview')
           }}
         >
           <PendingLabel pending={preview.pending} label={t('preview')} pendingLabel={t('working')} />
@@ -87,7 +93,7 @@ export function BotControls({ botId, state }: { botId: string; state: BotState }
       {paused ? <p className="text-sm text-muted-foreground">{t('pausedHint')}</p> : null}
       <p className="text-sm text-muted-foreground">{t('previewHint')}</p>
       <FormStatus text={started ? t('started') : null} />
-      <FormFailure failure={toggle.failure ?? run.failure ?? preview.failure} />
+      <FormFailure failure={forms[pressed].failure} />
     </SettingsCard>
   )
 }

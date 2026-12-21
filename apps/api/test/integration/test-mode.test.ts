@@ -132,7 +132,7 @@ describe('the routes of the test mode', () => {
     await call('PUT', '/test-mode/residence', { outside: true })
 
     expect((await startTest(botId)).status).toBe(200)
-    expect(await startTest(botId)).toMatchObject({ status: 409, body: { code: 'run_in_progress' } })
+    expect(await startTest(botId)).toMatchObject({ status: 409, body: { code: 'preview_in_progress' } })
     for (let count = 0; count < 2; count += 1) {
       await database.run.updateMany({ where: { state: 'queued' }, data: { state: 'previewed' } })
       expect((await startTest(botId)).status).toBe(200)

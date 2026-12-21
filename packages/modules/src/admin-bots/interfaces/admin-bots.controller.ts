@@ -63,6 +63,11 @@ function refusal(failure: RunFailure): Error {
       )
     case RUN_FAILURE.Running:
       return new ConflictException({ code: API_ERROR_CODE.RunInProgress, message: 'The bot is running a run already' })
+    case RUN_FAILURE.Previewing:
+      return new ConflictException({
+        code: API_ERROR_CODE.PreviewInProgress,
+        message: 'A preview of the bot is being written'
+      })
     case RUN_FAILURE.Blocked:
       return new ConflictException({
         code: API_ERROR_CODE.BotOwnerBlocked,

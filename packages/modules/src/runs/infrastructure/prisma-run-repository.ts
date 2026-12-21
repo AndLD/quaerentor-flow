@@ -186,8 +186,13 @@ export class PrismaRunRepository implements RunRepository {
         const row = await transaction.run.create({ data: { ...base, state: RUN_STATE.Skipped, skipReason: reason } })
         return { refused, run: storedRunOf(row) }
       }
-      if ((await transaction.run.count({ where: { botId, state: { in: UNFINISHED } } })) > 0) {
-        return skip(SKIP_REASON.Running, RUN_FAILURE.Running)
+      const unfinished = await transaction.run.findFirst({
+        where: { botId, state: { in: UNFINISHED } },
+        select: { trigger: true }
+      })
+      if (unfinished !== null) {
+        const preview = (UNPUBLISHED_TRIGGERS as readonly string[]).includes(unfinished.trigger)
+        return skip(SKIP_REASON.Running, preview ? RUN_FAILURE.Previewing : RUN_FAILURE.Running)
       }
       if (trigger === RUN_TRIGGER.Test) {
         const refused = await testRefusal(transaction, bot.userId, request)
