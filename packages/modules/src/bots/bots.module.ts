@@ -67,8 +67,21 @@ export class BotsModule {}
           cipher
         ),
       inject: [DATABASE, SECRET_CIPHER]
+    },
+    {
+      // The runner connects a channel by a user's Telegram bot (21.10): it encrypts with the public half of its keys
+      provide: DESTINATION_TOKENS,
+      useFactory: (bots: Bots, database: Database, cipher: SecretCipher, telegram: string, clock: Clock) =>
+        new DestinationTokens(
+          bots,
+          new PrismaDestinationTokenRepository(database),
+          cipher,
+          new TelegramChannelCheck(telegram),
+          clock
+        ),
+      inject: [BOTS, DATABASE, SECRET_CIPHER, TELEGRAM_API_URL, CLOCK]
     }
   ],
-  exports: [BOTS, BOT_SECRETS]
+  exports: [BOTS, BOT_SECRETS, DESTINATION_TOKENS]
 })
 export class BotsRunnerModule {}

@@ -33,6 +33,8 @@ model User {
   bots                Bot[]
   apiKeys             UserApiKey[]
   telegramChat        TelegramChat?
+  userTelegramBots    UserTelegramBot[]
+  channelConnections  ChannelConnection[]
   testResidence       TestResidenceAnswer?
   testWait            TestWait?
   topicJudgements     TestTopicJudgement[]

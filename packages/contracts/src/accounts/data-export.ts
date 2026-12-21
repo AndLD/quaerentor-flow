@@ -164,6 +164,18 @@ export const dataExportSchema = earlierExportSchema.extend({
   notifications: z.array(exportedNotificationSchema),
   /** The private chat joined to the service's Telegram bot, when one is. */
   telegramChat: z.object({ chatId: z.string(), name: z.string(), joinedAt: z.iso.datetime() }).optional(),
+  /** The user's own Telegram bots that the service keeps a token of, by the token's hint only. */
+  telegramBots: z
+    .array(
+      z.object({
+        username: z.string(),
+        name: z.string(),
+        kind: z.string(),
+        hint: z.string(),
+        createdAt: z.iso.datetime()
+      })
+    )
+    .optional(),
   /** What the user answered before their first test run: whether they live outside the refused countries. */
   testResidence: z.object({ outside: z.boolean(), answeredAt: z.iso.datetime() }).optional(),
   /** Set while the user waits to be told by email that a test is possible. */

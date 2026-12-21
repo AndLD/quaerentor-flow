@@ -33,6 +33,7 @@ import {
   TELEGRAM_API_URL
 } from '@quaerentor/modules/nest'
 import { ServiceBotModule } from '@quaerentor/modules/service-bot'
+import { TelegramBotsModule } from '@quaerentor/modules/telegram-bots'
 import { BotIdeasModule } from '@quaerentor/modules/bot-ideas'
 import { TestModeModule } from '@quaerentor/modules/test-mode'
 import { HealthController } from './health/health.controller.js'
@@ -60,6 +61,7 @@ import type { ApiServices } from './services.js'
     SiteModule,
     OperationsModule,
     ServiceBotModule,
+    TelegramBotsModule,
     TestModeModule,
     BotIdeasModule
   ],

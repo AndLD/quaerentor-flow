@@ -46,6 +46,7 @@ function DeletionForm({ password, onCancel }: { password: boolean; onCancel: () 
       <ul className="grid list-disc gap-1 pl-5 text-sm">
         <li>{t('confirm.bots')}</li>
         <li>{t('confirm.posts')}</li>
+        <li>{t('confirm.telegram')}</li>
         <li>{t('confirm.erase', { days: ERASURE_DELAY_DAYS })}</li>
       </ul>
       <div className="flex flex-wrap items-center gap-3">

@@ -7,11 +7,13 @@ import {
   CLOCK,
   DATABASE,
   LOGGER,
+  MANAGED_BOT_LISTENER,
   SERVICE_BOT_NAME,
   SERVICE_BOT_SETTINGS,
   type ServiceBotSettings
 } from '../nest/index.js'
 import { AnswerUpdates } from './application/answer-updates.js'
+import type { ManagedBotListener } from './application/managed-bot-listener.js'
 import { PollUpdates } from './application/poll-updates.js'
 import { TELEGRAM_CHATS, TelegramChats } from './application/telegram-chats.js'
 import { HttpBotApi } from './infrastructure/http-bot-api.js'
@@ -43,13 +45,20 @@ const pause = (ms: number, signal: AbortSignal): Promise<void> =>
   providers: [
     {
       provide: UPDATES,
-      useFactory: (database: Database, settings: ServiceBotSettings, clock: Clock, log: Logger) => {
+      useFactory: (
+        database: Database,
+        settings: ServiceBotSettings,
+        clock: Clock,
+        log: Logger,
+        managed: ManagedBotListener | null
+      ) => {
         if (settings.token === '' || !settings.polls) return null
         const api = new HttpBotApi(settings.apiUrl, settings.token)
-        const answers = new AnswerUpdates(new PrismaChatRepository(database), api, clock, settings.siteUrl, log)
+        const chats = new PrismaChatRepository(database)
+        const answers = new AnswerUpdates(chats, api, clock, settings.siteUrl, log, managed)
         return new PollUpdates(api, answers, log, pause)
       },
-      inject: [DATABASE, SERVICE_BOT_SETTINGS, CLOCK, LOGGER]
+      inject: [DATABASE, SERVICE_BOT_SETTINGS, CLOCK, LOGGER, { token: MANAGED_BOT_LISTENER, optional: true }]
     },
     UpdatesPoller
   ]

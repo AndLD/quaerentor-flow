@@ -74,6 +74,8 @@ export const API_ERROR_CODE = {
   ProviderUnavailable: 'provider_unavailable',
   /** The network gives no answer: a token and its channel cannot be checked now. */
   TelegramUnavailable: 'telegram_unavailable',
+  /** The user keeps as many Telegram bots here as the service allows. */
+  TelegramBotLimit: 'telegram_bot_limit',
   /** The runs of the rolling 24 hours are used up. */
   RunLimit: 'run_limit',
   /** The user's plan allows no more bots. */

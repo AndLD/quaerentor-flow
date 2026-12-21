@@ -118,9 +118,11 @@ const readJson = async (request) => {
 
 export class RunServices {
   #sent = []
-  /** What the service's own bot has not confirmed yet. */
-  #updates = []
+  /** What the bot of each token has not confirmed yet: the service's own and the users'. */
+  #updates = new Map()
   #nextUpdate = 1
+  /** The tokens of the bots the service's bot manages, by their ids. */
+  #managed = new Map()
   #server = createServer((request, response) => {
     readJson(request).then(
       (body) => {
@@ -137,15 +139,17 @@ export class RunServices {
           response.writeHead(401, { 'content-type': 'application/json' }).end('{}')
           return
         }
-        // The long poll of the service's bot: the updates from the confirmed one on, after a short wait when there are none
+        // The long poll of a bot: its updates from the confirmed one on, after a short wait when there are none
         if (pathname.endsWith('/getUpdates')) {
-          this.#updates = this.#updates.filter((update) => update.update_id >= (body.offset ?? 0))
+          const token = TELEGRAM_PATH.exec(pathname)?.[1]
+          const waiting = (this.#updates.get(token) ?? []).filter((update) => update.update_id >= (body.offset ?? 0))
+          this.#updates.set(token, waiting)
           setTimeout(
             () =>
               response
                 .writeHead(200, { 'content-type': 'application/json' })
-                .end(JSON.stringify({ ok: true, result: this.#updates })),
-            this.#updates.length === 0 ? 300 : 0
+                .end(JSON.stringify({ ok: true, result: this.#updates.get(token) })),
+            waiting.length === 0 ? 300 : 0
           )
           return
         }
@@ -161,13 +165,20 @@ export class RunServices {
   #answer(path, body) {
     const [, token, method] = TELEGRAM_PATH.exec(path) ?? []
     if (token !== undefined) {
-      if (method === 'getMe') return { ok: true, result: { id: 1, is_bot: true } }
+      // A bot's id is the number its token starts with
+      if (method === 'getMe') {
+        const id = Number(token.split(':')[0]) || 1
+        return { ok: true, result: { id, is_bot: true, username: `stub_${String(id)}_bot`, first_name: 'Stub' } }
+      }
+      if (method === 'getManagedBotToken') return { ok: true, result: this.#managed.get(body.user_id) }
       if (method === 'getChatMember') {
         const rights = { can_post_messages: true, can_delete_messages: body.chat_id !== '@no_delete' }
         return { ok: true, result: { status: 'administrator', ...rights } }
       }
-      // A group of the stub has topics, and the topic 404 of each is gone
-      if (method === 'getChat') return { ok: true, result: { type: 'supergroup', is_forum: true } }
+      // A group of the stub has topics, and the topic 404 of each is gone; a chat's title names its address
+      if (method === 'getChat') {
+        return { ok: true, result: { type: 'supergroup', is_forum: true, title: `Channel ${String(body.chat_id)}` } }
+      }
       this.#sent.push({ token, method, body })
       // A photo of this address is taken and never answered, so that a post goes out only in part
       if (String(body.photo).includes('unanswered')) return NO_ANSWER
@@ -178,14 +189,36 @@ export class RunServices {
     return { candidates: [{ content: { parts: [{ text }] }, finishReason: 'STOP' }] }
   }
 
+  #push(token, update) {
+    this.#updates.set(token, [...(this.#updates.get(token) ?? []), { update_id: this.#nextUpdate++, ...update }])
+  }
+
   /** A person presses Start in their private chat with the service's bot, by a link with `code`. */
-  pressStart(chat, username, code) {
-    this.#updates.push({
-      update_id: this.#nextUpdate++,
+  pressStart(service, chat, username, code) {
+    this.#push(service, {
       message: {
         chat: { id: chat, type: 'private' },
         from: { first_name: username, username, language_code: 'en' },
         text: `/start ${code}`
+      }
+    })
+  }
+
+  /** A person makes a bot in Telegram by the service's link: its bot is told, and can read the new token. */
+  makeBot(service, owner, id, token) {
+    this.#managed.set(id, token)
+    const bot = { id, username: `stub_${String(id)}_bot`, first_name: 'My news bot' }
+    this.#push(service, { managed_bot: { user: { id: owner }, bot } })
+  }
+
+  /** A person adds the bot of a token to their channel, with the rights to post and delete. */
+  addToChannel(token, owner, channel) {
+    this.#push(token, {
+      my_chat_member: {
+        date: Math.floor(Date.now() / 1000),
+        chat: { id: channel, type: 'channel' },
+        from: { id: owner },
+        new_chat_member: { status: 'administrator', can_post_messages: true, can_delete_messages: true }
       }
     })
   }

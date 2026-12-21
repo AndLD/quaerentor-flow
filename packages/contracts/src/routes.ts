@@ -57,6 +57,13 @@ import {
 } from './bots/secrets.js'
 import { newTelegramLinkSchema, telegramChatSchema, telegramLinkSchema } from './telegram/chat.js'
 import {
+  addTelegramBotSchema,
+  channelConnectionAnswerSchema,
+  newChannelConnectionSchema,
+  userTelegramBotSchema,
+  userTelegramBotsSchema
+} from './telegram/bots.js'
+import {
   startTestRunSchema,
   testModeSchema,
   testPostStatusSchema,
@@ -805,6 +812,53 @@ export const API_ROUTES = {
     path: '/account/telegram',
     operationId: 'leaveTelegramChat',
     summary: "Leaves the signed-in user's chat with the service's Telegram bot",
+    response: deletedSchema
+  },
+  listTelegramBots: {
+    method: 'get',
+    path: '/account/telegram-bots',
+    operationId: 'listTelegramBots',
+    summary:
+      "The user's own Telegram bots by their names and token hints, the service's bot that makes new ones, and whether their Telegram account is joined",
+    response: userTelegramBotsSchema
+  },
+  addTelegramBot: {
+    method: 'post',
+    path: '/account/telegram-bots',
+    operationId: 'addTelegramBot',
+    summary:
+      'Keeps the token of a Telegram bot the user has already, encrypted, once Telegram answers it; 409 telegram_bot_limit, 422 secret_refused, 503 telegram_unavailable',
+    body: addTelegramBotSchema,
+    response: userTelegramBotSchema
+  },
+  getChannelConnection: {
+    method: 'get',
+    path: '/bots/{botId}/channel-connection',
+    operationId: 'getChannelConnection',
+    summary: 'The connecting of a channel to a bot that goes on or ended last, if any',
+    response: channelConnectionAnswerSchema
+  },
+  startChannelConnection: {
+    method: 'post',
+    path: '/bots/{botId}/channel-connection',
+    operationId: 'startChannelConnection',
+    summary:
+      "Waits for the user's Telegram bot to be added to their channel, in place of an earlier wait; 409 telegram_not_joined, 503 where secrets cannot be kept",
+    body: newChannelConnectionSchema,
+    response: channelConnectionAnswerSchema
+  },
+  confirmChannelConnection: {
+    method: 'post',
+    path: '/bots/{botId}/channel-connection/confirm',
+    operationId: 'confirmChannelConnection',
+    summary: 'Connects the channel found although another bot of the user publishes to it',
+    response: channelConnectionAnswerSchema
+  },
+  cancelChannelConnection: {
+    method: 'delete',
+    path: '/bots/{botId}/channel-connection',
+    operationId: 'cancelChannelConnection',
+    summary: 'Ends the wait for a channel',
     response: deletedSchema
   },
   listApiKeys: {

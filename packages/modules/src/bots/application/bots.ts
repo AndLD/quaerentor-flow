@@ -157,13 +157,13 @@ export class Bots {
     return bot === null ? failed(BOT_FAILURE.NotFound) : succeeded(bot)
   }
 
-  async read(owner: BotOwner, botId: string): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound>> {
+  async read(owner: Pick<BotOwner, 'id'>, botId: string): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound>> {
     const bot = UUID.test(botId) ? await this.repository.find(owner.id, botId) : null
     return bot === null ? failed(BOT_FAILURE.NotFound) : succeeded(bot)
   }
 
   async update(
-    owner: BotOwner,
+    owner: Pick<BotOwner, 'id'>,
     botId: string,
     request: UpdateBot
   ): Promise<Result<StoredBot, BotFailure | LimitBreach>> {

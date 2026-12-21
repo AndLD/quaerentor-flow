@@ -98,7 +98,9 @@ browser or an account whose time zone is of those countries gets no test run eit
   deletion.
 - The guests of a deleted account's bots lose their access at once, and have it again if the account is kept. A guest who deletes their account leaves the
   bots [shared with them](./bots.md#sharing-a-bot), which stay with their owners.
-- What is erased: the account, its bots with their versions, tokens and keys, their runs, items, posts and deliveries, the data requests' tests, and the
+- The user's Telegram bots and channels stay theirs: the service deletes its records and tokens of them, and says before the deletion that a bot
+  can be deleted in BotFather.
+- What is erased: the account, its bots with their versions, tokens and keys, the records of the user's Telegram bots, their runs, items, posts and deliveries, the data requests' tests, and the
   library entries the user kept private. A source the user shared with everyone stays in the library, with no name beside it. The sign-in itself is deleted
   too, so the same email can sign up again as a new person.
 
