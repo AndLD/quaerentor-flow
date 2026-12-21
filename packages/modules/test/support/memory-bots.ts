@@ -6,6 +6,7 @@ import {
   type ScheduledBot,
   type StoredBot
 } from '../../src/bots/index.js'
+import type { KeptBot } from '../../src/bots/application/bot-retention.js'
 import type { BotRepository } from '../../src/bots/application/bot-repository.js'
 
 /** The store of the bots in memory, with the rules of the repository's port. */
@@ -85,6 +86,14 @@ export class MemoryBots implements BotRepository {
     else (changed as { pauseReason?: PauseReason }).pauseReason = change.pauseReason
     this.bots.set(botId, changed)
     return Promise.resolve(changed)
+  }
+
+  keptBots(): Promise<KeptBot[]> {
+    return Promise.resolve(
+      [...this.bots.values()].flatMap(({ id, userId, configuration: { retention } }) =>
+        retention.enabled ? [{ botId: id, userId, days: retention.days }] : []
+      )
+    )
   }
 
   activeSchedules(): Promise<ScheduledBot[]> {

@@ -9,6 +9,7 @@ import {
 import { DEFAULT_RUNNER_GROUP } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
 import type { BotRepository } from '../application/bot-repository.js'
+import type { KeptBot } from '../application/bot-retention.js'
 import type { ScheduledBot } from '../application/bot-schedules.js'
 import {
   BOT_FAILURE,
@@ -169,6 +170,20 @@ export class PrismaBotRepository implements BotRepository {
       select: { userId: true }
     })
     return this.find(owner, botId)
+  }
+
+  async keptBots(): Promise<KeptBot[]> {
+    const bots = await this.database.bot.findMany({ select: { id: true, userId: true, version: true } })
+    const owners = new Map(bots.map(({ id, userId }) => [id, userId]))
+    const versions = await this.database.botVersion.findMany({
+      where: { OR: bots.map(({ id, version }) => ({ botId: id, version })) },
+      select: { botId: true, configuration: true }
+    })
+    return versions.flatMap(({ botId, configuration }) => {
+      const { retention } = botConfigurationSchema.parse(configuration)
+      const userId = owners.get(botId)
+      return retention.enabled && userId !== undefined ? [{ botId, userId, days: retention.days }] : []
+    })
   }
 
   async activeSchedules(): Promise<ScheduledBot[]> {

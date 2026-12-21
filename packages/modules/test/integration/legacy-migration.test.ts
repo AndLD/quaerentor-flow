@@ -216,11 +216,9 @@ describe('the move of 0.1.0 into the owner’s bot', () => {
       foundBy: ['tavily'],
       partId: null
     })
-    expect(
-      deliveries.map(({ destinationId, chat, state, retentionDays }) => [destinationId, chat, state, retentionDays])
-    ).toEqual([
-      ['main', '@owner_channel', 'deleted', 3],
-      ['main', '@owner_channel', 'delivered', 3]
+    expect(deliveries.map(({ destinationId, chat, state }) => [destinationId, chat, state])).toEqual([
+      ['main', '@owner_channel', 'deleted'],
+      ['main', '@owner_channel', 'delivered']
     ])
     expect(deliveries[0]?.messages).toEqual([
       { kind: 'text', body: '', id: 101 },

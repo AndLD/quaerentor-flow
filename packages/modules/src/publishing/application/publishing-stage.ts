@@ -32,9 +32,6 @@ import type { RunEraser } from './run-eraser.js'
 /** The token of `PublishingStage` among the providers. */
 export const PUBLISHING_STAGE = Symbol('PublishingStage')
 
-/** The shortest retention period: the pass of the retention reads the deliveries at least this old. */
-const SHORTEST_RETENTION_DAYS = 1
-
 const MINUTE_MS = 60_000
 
 /** The id of the job that sends the rest of a run's post for the `later` time, from 0. */
@@ -133,17 +130,18 @@ export class PublishingStage {
   }
 
   /**
-   * Deletes the posts whose bot's retention period has passed (0.1.0's retention, a job of the maintenance queue); how many it deleted. A
-   * post that cannot be deleted does not stop the others: it stays, and the next pass tries it again.
+   * Deletes the published posts older than the retention period in force (0.1.0's retention, a job of the maintenance queue); how many it
+   * deleted. The period is the bot's of today, whenever the post was sent. A post that cannot be deleted does not stop the others: it stays,
+   * and the next pass tries it again.
    */
   async deleteExpired(): Promise<number> {
     const now = this.clock.now()
-    const due = (await this.deliveries.keptSince(retentionCutoff(now, SHORTEST_RETENTION_DAYS))).filter(
-      (delivery) =>
-        delivery.deliveredAt !== undefined && delivery.deliveredAt < retentionCutoff(now, delivery.retentionDays ?? 0)
-    )
     let deleted = 0
-    for (const delivery of due) if (await this.expire(delivery)) deleted += 1
+    for (const { botId, days } of await this.bots.retentions()) {
+      for (const delivery of await this.deliveries.outBefore(botId, retentionCutoff(now, days))) {
+        if (await this.expire(delivery)) deleted += 1
+      }
+    }
     return deleted
   }
 
@@ -213,8 +211,7 @@ export class PublishingStage {
           destinationId: destination.id,
           botId: run.botId,
           chat: destination.channel,
-          messages: messagesOf(post.blocks, post.media),
-          ...(configuration?.retention.enabled === true && { retentionDays: configuration.retention.days })
+          messages: messagesOf(post.blocks, post.media)
         },
         this.clock.now()
       )
