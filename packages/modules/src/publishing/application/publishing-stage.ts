@@ -9,18 +9,20 @@ import {
   describeError,
   PassingFailure,
   RUN_STATE,
+  type RunState,
   secretCleaner,
   STAGE
 } from '@quaerentor/kernel'
 import type { BotSecrets, Bots } from '../../bots/index.js'
 import { BrokenRuns, type Runs, STAGE_RETRY, type StoredRun } from '../../runs/index.js'
-import type { Writings } from '../../writing/index.js'
+import type { PostRewriter, Writings } from '../../writing/index.js'
 import {
   DELIVERY_STATE,
   deliveryStateOf,
   type DeliveryMessage,
   isUnsent,
   messagesOf,
+  reachedNothing,
   sendsRestItself,
   stoppedUnanswered,
   wentOut
@@ -90,7 +92,8 @@ export class PublishingStage {
     private readonly clock: Clock,
     private readonly log: Logger,
     private readonly eraser: RunEraser,
-    private readonly notifier: Notifier
+    private readonly notifier: Notifier,
+    private readonly rewriter: PostRewriter
   ) {}
 
   handle(runId: string, action: PublishingAction, lastTry: boolean, job: PublishingJob = {}): Promise<void> {
@@ -164,12 +167,23 @@ export class PublishingStage {
     }
   }
 
-  /** A user's resend: every unsent message of the run's post, but never one that got no answer in time. */
+  /**
+   * A user's resend: every unsent message of the run's post, but never one that got no answer in time. A post that reached no destination
+   * is written again first, once for the job, and then sent by the bot's settings of now.
+   */
   private async resend(runId: string, jobId: string, lastTry: boolean): Promise<void> {
     const run = await this.runs.beginResend(runId, jobId)
     if (run === null) return
     try {
-      await this.deliver(run, { lastTry, byUser: true })
+      const post = await this.postToSend(run, lastTry)
+      if (post !== undefined) {
+        // The language check may leave nothing of a post written again, for any destination
+        if (post.rewritten && (await this.writings.postsOf(runId)).length === 0) {
+          await this.endResend(runId, RUN_STATE.Rejected)
+          return
+        }
+        await this.deliver(run, { lastTry, byUser: true }, post.version)
+      }
     } catch (error) {
       if (!(error instanceof PassingFailure)) await this.endResend(runId)
       throw error
@@ -177,9 +191,44 @@ export class PublishingStage {
     await this.endResend(runId)
   }
 
-  private async endResend(runId: string): Promise<void> {
+  /**
+   * The post a resend sends: one that reached no destination is written again first, once for the job; one that a channel may have is sent
+   * on as it is. `rewritten` when this job wrote it, and the version of the bot it is sent by. Nothing when it could not be written: its
+   * deliveries say why, and it stays composed.
+   */
+  private async postToSend(
+    run: StoredRun,
+    lastTry: boolean
+  ): Promise<{ readonly version: number; readonly rewritten: boolean } | undefined> {
+    const record = run.stages[STAGE.Publishing]
+    const version = record.postVersion ?? run.botVersion
+    if (record.rewritten === true) return { version, rewritten: true }
+    const deliveries = await this.deliveries.ofRun(run.id)
+    const untouched = deliveries.every(
+      ({ state, messages }) => state !== DELIVERY_STATE.Deleted && reachedNothing(messages)
+    )
+    if (!untouched) return { version, rewritten: false }
+    const outcome = await this.rewriter.rewrite(run, record.refilled !== true)
+    if ('failed' in outcome) {
+      this.log.warn({ runId: run.id, reason: outcome.failed }, 'a post was not written again')
+      if (outcome.passing && !lastTry) {
+        await this.runs.markResend(run, { refilled: true })
+        throw new PassingFailure(outcome.failed)
+      }
+      for (const delivery of deliveries)
+        await this.save({ ...delivery, error: `the post was not written again: ${outcome.failed}` })
+      return undefined
+    }
+    await this.deliveries.discard(run.id)
+    // Told before the mark, so that a try again after a stop still tells it: the same destination of a run is told once
+    for (const destinationId of outcome.rejected) await this.runs.rejected(run.id, destinationId)
+    await this.runs.markResend(run, { rewritten: true, postVersion: outcome.version })
+    return { version: outcome.version, rewritten: true }
+  }
+
+  private async endResend(runId: string, undelivered: RunState = RUN_STATE.NotDelivered): Promise<void> {
     const delivered = (await this.deliveries.ofRun(runId)).some((delivery) => wentOut(delivery.state))
-    await this.runs.complete(runId, STAGE.Publishing, delivered ? RUN_STATE.Published : RUN_STATE.NotDelivered)
+    await this.runs.complete(runId, STAGE.Publishing, delivered ? RUN_STATE.Published : undelivered)
   }
 
   /** Sends the rest of the post later, when a channel misses a part that the service sends itself; whether it queued that. */
@@ -200,8 +249,12 @@ export class PublishingStage {
   }
 
   /** Sends what each destination's post has not sent; the deliveries as they are then. */
-  private async deliver(run: StoredRun, sending: Sending): Promise<Delivery[]> {
-    const configuration = await this.bots.configurationOf(run.botId, run.botVersion)
+  private async deliver(
+    run: StoredRun,
+    sending: Sending,
+    version = run.stages[STAGE.Publishing].postVersion ?? run.botVersion
+  ): Promise<Delivery[]> {
+    const configuration = await this.bots.configurationOf(run.botId, version)
     const deliveries: Delivery[] = []
     for (const post of await this.writings.postsOf(run.id)) {
       const destination = configuration?.destinations.find((candidate) => candidate.id === post.destinationId)

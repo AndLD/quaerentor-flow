@@ -24,6 +24,7 @@ import { type CandidateRecord, Runs } from '../../../src/runs/index.js'
 import { Writings } from '../../../src/writing/application/writings.js'
 import type { WrittenPost, WrittenPostRepository } from '../../../src/writing/application/written-post.js'
 import { FakeCipher } from '../../support/fake-cipher.js'
+import { FakeRewriter } from '../../support/publishing/fake-rewriter.js'
 import { MemoryBots } from '../../support/memory-bots.js'
 import { MemoryRuns, RecordingQueue } from '../../support/memory-runs.js'
 import { MemoryTokens } from '../../support/memory-tokens.js'
@@ -127,6 +128,11 @@ class MemoryDeliveries implements DeliveryRepository {
     return Promise.resolve()
   }
 
+  discard(runId: string): Promise<void> {
+    for (const [key, delivery] of this.rows) if (delivery.runId === runId) this.rows.delete(key)
+    return Promise.resolve()
+  }
+
   ofRun(runId: string): Promise<Delivery[]> {
     return Promise.resolve([...this.rows.values()].filter((delivery) => delivery.runId === runId))
   }
@@ -147,6 +153,12 @@ class MemoryDeliveries implements DeliveryRepository {
 class MemoryPosts implements WrittenPostRepository {
   readonly posts: WrittenPost[] = []
 
+  replace(runId: string, posts: readonly WrittenPost[]): Promise<void> {
+    const others = this.posts.filter((post) => post.runId !== runId)
+    this.posts.splice(0, this.posts.length, ...others, ...posts)
+    return Promise.resolve()
+  }
+
   save(post: WrittenPost): Promise<void> {
     this.posts.push(post)
     return Promise.resolve()
@@ -165,6 +177,8 @@ let ids = 0
 const newId = (): string => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`
 
 interface SetUp {
+  posts: MemoryPosts
+  rewriter: FakeRewriter
   bots: Bots
   stage: PublishingStage
   runs: Runs
@@ -229,6 +243,11 @@ async function setUp(options: { token?: boolean; retentionDays?: number; second?
   const secrets = new BotSecrets(tokens, new MemoryRequestSecrets(), new FakeCipher())
   const eraser = new FakeEraser()
   const notifier = new RecordingNotifier()
+  const rewriter = new FakeRewriter(async () => {
+    const bot = await bots.read(ANN, BOT_ID)
+    if (!bot.ok) throw new Error('no bot')
+    return bot.value.version
+  })
   const stage = new PublishingStage(
     runs,
     bots,
@@ -240,11 +259,27 @@ async function setUp(options: { token?: boolean; retentionDays?: number; second?
     clock,
     log,
     eraser,
-    notifier
+    notifier,
+    rewriter
   )
   const publications = new Publications(runs, queue, clock)
   const reports = new RunReports(runs, bots, new Writings(posts), deliveries)
-  return { bots, stage, runs, memory, runId, network, deliveries, eraser, queue, publications, reports, notifier }
+  return {
+    posts,
+    rewriter,
+    bots,
+    stage,
+    runs,
+    memory,
+    runId,
+    network,
+    deliveries,
+    eraser,
+    queue,
+    publications,
+    reports,
+    notifier
+  }
 }
 
 const stateOf = (memory: MemoryRuns, runId: string): string | undefined => memory.runs.get(runId)?.state
@@ -541,6 +576,44 @@ describe('the publishing stage', () => {
 
     network.refusesIn.clear()
     expect(await stage.deleteExpired()).toBe(1)
+  })
+
+  it('writes a post that reached no destination again, once for the job, and sends that (I-110)', async () => {
+    const { stage, runId, network, memory, rewriter, deliveries } = await setUp()
+    network.failures.push(SEND_FAILURE.Lasting)
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    expect(memory.runs.get(runId)?.state).toBe(RUN_STATE.NotDelivered)
+    rewriter.outcome = { failed: 'no key', passing: false }
+
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { jobId: 'first' })
+
+    expect(memory.runs.get(runId)?.state).toBe(RUN_STATE.NotDelivered)
+    expect([...deliveries.rows.values()][0]?.error).toBe('the post was not written again: no key')
+
+    rewriter.outcome = { failed: 'overloaded', passing: true }
+    await expect(stage.handle(runId, PUBLISHING_ACTION.Resend, false, { jobId: 'second' })).rejects.toBeInstanceOf(
+      PassingFailure
+    )
+    rewriter.outcome = undefined
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { jobId: 'second' })
+
+    expect(memory.runs.get(runId)?.state).toBe(RUN_STATE.Published)
+    // The job tried again fills no fixed item a second time
+    expect(rewriter.asked).toEqual([true, true, false])
+  })
+
+  it('ends the run rejected when the post written again has nothing left (I-110)', async () => {
+    const { stage, runId, network, memory, rewriter, posts } = await setUp()
+    network.failures.push(SEND_FAILURE.Lasting)
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    rewriter.outcome = { version: 1, rejected: ['main'] }
+    await posts.replace(runId, [])
+    network.sent.length = 0
+
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { jobId: 'first' })
+
+    expect(memory.runs.get(runId)?.state).toBe(RUN_STATE.Rejected)
+    expect(network.sent).toHaveLength(0)
   })
 
   it('ends a run that broke off in the publishing as published when its post is out (I-107)', async () => {

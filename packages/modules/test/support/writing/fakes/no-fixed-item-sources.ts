@@ -1,4 +1,4 @@
-import type { FixedItemSources } from '../../../../src/writing/application/writing-stage.js'
+import type { FixedItemSources } from '../../../../src/writing/application/fixed-item-sources.js'
 
 /** The sources of the fixed items of a bot that has none: any call is a mistake of the test. */
 export const NO_FIXED_ITEM_SOURCES: FixedItemSources = {

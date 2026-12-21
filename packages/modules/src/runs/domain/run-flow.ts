@@ -17,6 +17,12 @@ export interface StageRecord {
   readonly finishedAt?: string
   /** The job of the resend that holds a run in publishing again; only the publishing stage's record has it. */
   readonly resendJob?: string
+  /** Set once that resend has written the post again, so that a later try of its job sends it as written. */
+  readonly rewritten?: boolean
+  /** Set once that resend has filled the fixed items again, so that a later try of its job sends no data request again. */
+  readonly refilled?: boolean
+  /** The version of the bot that the post was last written for again, by which every later resend sends it. */
+  readonly postVersion?: number
 }
 
 export type Stages = Readonly<Record<RunStage, StageRecord>>
@@ -87,7 +93,7 @@ export const STAGE_RETRY: Readonly<Record<RunStage, RetryPolicy>> = {
 export const FINAL_STATES: Readonly<Record<RunStage, readonly RunState[]>> = {
   [STAGE.Search]: [],
   [STAGE.Writing]: [RUN_STATE.Rejected, RUN_STATE.Previewed],
-  [STAGE.Publishing]: [RUN_STATE.Published, RUN_STATE.NotDelivered]
+  [STAGE.Publishing]: [RUN_STATE.Published, RUN_STATE.NotDelivered, RUN_STATE.Rejected]
 }
 
 /** Whether a bot's newest scheduled runs, newest first, are `count` failures in a row: the bot is paused then. */

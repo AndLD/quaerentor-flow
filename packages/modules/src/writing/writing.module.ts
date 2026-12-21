@@ -7,6 +7,7 @@ import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, GEMINI_SETTINGS, LOGGER } from '../nest/index.js'
 import { RUNS, type Runs, RunsRunnerModule } from '../runs/index.js'
 import { BOT_SOURCES, type BotSources, DATA_REQUESTS, type DataRequests, SearchSourcesModule } from '../search/index.js'
+import { POST_REWRITER, RewritePosts } from './application/rewrite-posts.js'
 import { WRITING_STAGE, WritingStage } from './application/writing-stage.js'
 import { WRITINGS, Writings } from './application/writings.js'
 import { GeminiModels, type GeminiSettings } from './infrastructure/gemini-models.js'
@@ -61,8 +62,34 @@ export class WritingPostsModule {}
         ),
       inject: [RUNS, BOTS, USER_KEYS, DATABASE, GEMINI_SETTINGS, CLOCK, LOGGER, DATA_REQUESTS, BOT_SECRETS, BOT_SOURCES]
     },
+    {
+      provide: POST_REWRITER,
+      useFactory: (
+        bots: Bots,
+        keys: UserKeys,
+        database: Database,
+        settings: GeminiSettings,
+        clock: Clock,
+        log: Logger,
+        requests: DataRequests,
+        headers: BotSecrets,
+        sources: BotSources
+      ) =>
+        new RewritePosts(
+          bots,
+          keys,
+          new GeminiModels(settings, log, clock),
+          new PrismaItemStore(database, clock),
+          new PrismaWrittenPostRepository(database),
+          { requests, headers, searchOf: sources.searchOf.bind(sources) },
+          new PrismaFixedItemRecords(database, clock),
+          clock,
+          log
+        ),
+      inject: [BOTS, USER_KEYS, DATABASE, GEMINI_SETTINGS, CLOCK, LOGGER, DATA_REQUESTS, BOT_SECRETS, BOT_SOURCES]
+    },
     WritingStageConsumer
   ],
-  exports: [WritingPostsModule]
+  exports: [WritingPostsModule, POST_REWRITER]
 })
 export class WritingModule {}

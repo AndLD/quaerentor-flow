@@ -14,6 +14,8 @@ export const itemIdOf = (outcome: FixedItemOutcome): string =>
 export interface FixedItemRecords {
   /** The outcomes recorded for a run, by the id of their item. */
   ofRun(runId: string): Promise<ReadonlyMap<string, FixedItemOutcome>>
+  /** Forgets what a run made of its items, so that they are filled again. */
+  clear(runId: string): Promise<void>
   /** Records the outcome of one item of a run; an item already recorded keeps its first record. */
   save(run: { readonly runId: string; readonly botId: string }, outcome: FixedItemOutcome): Promise<void>
 }

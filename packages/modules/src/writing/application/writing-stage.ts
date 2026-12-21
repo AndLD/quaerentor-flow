@@ -13,29 +13,20 @@ import {
 import type { UserKeys } from '../../accounts/index.js'
 import type { Bots } from '../../bots/index.js'
 import { type Runs, type StoredRun, writingLaterWait } from '../../runs/index.js'
-import { composeDigest, type Digest, withItems, withoutItems } from '../domain/digest.js'
-import { LANGUAGE_PACKS, type LanguagePack } from '../domain/language-pack.js'
-import { languageRulesOf } from '../domain/language-rules.js'
-import { LanguageVerdict } from '../domain/language-verdict.js'
+import { composeDigest, type Digest } from '../domain/digest.js'
+import { LANGUAGE_PACKS } from '../domain/language-pack.js'
 import { takeItem } from '../domain/item.js'
 import type { PostTemplate } from '../domain/post-template.js'
 import type { SelectedCandidate } from '../domain/selected-candidate.js'
-import { type Highlight, type ItemWriting, NO_WRITING, type PostWriting } from '../domain/post-writing.js'
-import { renderPost } from '../domain/render-post.js'
 import { withFixedItemSubjects } from '../domain/search-criteria.js'
 import { FixedItemKind } from '../domain/fixed-item.js'
-import {
-  FillFixedItems,
-  type FixedItemHeaders,
-  type FixedItemRequests,
-  type FixedItemSearch
-} from './fixed-items/fill-fixed-items.js'
+import { FillFixedItems } from './fixed-items/fill-fixed-items.js'
 import type { FixedItemRecords } from './fixed-items/fixed-item-records.js'
 import { fixedItemsOf } from './fixed-items/fixed-items-of.js'
 import { DeduplicateEvents } from './deduplication/deduplicate-events.js'
 import { DropKnownLinks } from './deduplication/drop-known-links.js'
-import { CheckPostLanguage, type LanguageCheck } from './language/check-post-language.js'
 import { CandidateFates } from './candidate-fates.js'
+import type { FixedItemSources } from './fixed-item-sources.js'
 import { LanguageModelFailed } from './language-model-failed.js'
 import type { LanguageModel } from './language-model.js'
 import { LanguageModelUnavailable } from './language-model-unavailable.js'
@@ -43,24 +34,12 @@ import type { LanguageModels } from './language-models.js'
 import type { ItemStore } from './item-store.js'
 import { SelectItems } from './selection/select-items.js'
 import { WriteGeneratedText } from './writing/write-generated-text.js'
-import { WritePost } from './writing/write-post.js'
+import { composeDestinationPost } from './writing/destination-posts.js'
 import { WritingFailed } from './writing-failed.js'
 import type { WrittenPostRepository } from './written-post.js'
 
 /** The token of `WritingStage` among the providers. */
 export const WRITING_STAGE = Symbol('WritingStage')
-
-/** What the writing stage fills the fixed items with (11.10): the guarded data requests, their secret headers, and a bot's sources. */
-export interface FixedItemSources {
-  readonly requests: FixedItemRequests
-  readonly headers: FixedItemHeaders
-  /** The bot's sources for `searches` searches of its fixed items. */
-  searchOf(
-    bot: { readonly userId: string; readonly botId: string },
-    sources: BotConfiguration['sources'],
-    searches: number
-  ): Promise<FixedItemSearch>
-}
 
 /** The texts of the footer's line that a new one must not repeat (0.1.0's number). */
 const EARLIER_TEXTS = 30
@@ -219,7 +198,7 @@ export class WritingStage {
     }
   }
 
-  /** The post of one destination: written by its template, checked for its language, rendered and kept. */
+  /** The post of one destination, composed and kept. */
   private async write(
     model: LanguageModel,
     at: { readonly runId: string; readonly botId: string; readonly destinationId: string },
@@ -232,92 +211,34 @@ export class WritingStage {
     }: { template: PostTemplate; window: TimeWindow; configuration: BotConfiguration; preview: boolean }
   ): Promise<void> {
     const now = this.clock.now()
-    const writing = await this.writePost(model, digest, template, LANGUAGE_PACKS[configuration.language])
     const earlier = {
       lastGeneratedTexts: (count: number) =>
         this.posts.lastGeneratedTexts(at.botId, at.destinationId, Math.min(count, EARLIER_TEXTS))
     }
-    const generated = await new WriteGeneratedText(model, earlier).write(template, now, {
-      timeZone: configuration.timeZone,
-      language: configuration.language
-    })
-    const generatedText = generated !== undefined && 'text' in generated ? generated.text : undefined
-    const checked = await this.check(model, at.runId, digest, template, configuration, {
-      summary: writing.summary?.text,
-      generatedText
-    })
-    if (checked.verdict === LanguageVerdict.Rejected) {
-      this.log.warn(
-        { runId: at.runId, destinationId: at.destinationId, reason: checked.reason },
-        'the post of a destination was rejected'
-      )
+    const post = await composeDestinationPost(
+      model,
+      this.log,
+      digest,
+      { ...at, template, window, configuration, at: now },
+      async () => {
+        const generated = await new WriteGeneratedText(model, earlier).write(template, now, {
+          timeZone: configuration.timeZone,
+          language: configuration.language
+        })
+        return generated !== undefined && 'text' in generated ? generated.text : undefined
+      }
+    )
+    if ('rejected' in post) {
       await this.runs.rejected(at.runId, at.destinationId)
       return
     }
-    const shown = withItems(withoutItems(digest, new Set(checked.leftOut)), checked.items)
-    const rendered = renderPost(
-      shown,
-      template,
-      { at: now, window, timeZone: configuration.timeZone, language: configuration.language },
-      {
-        items: withTitleHighlights(writing.items, checked.titleHighlights),
-        ...(writing.summary !== undefined &&
-          checked.summary !== undefined && {
-            summary: {
-              text: checked.summary,
-              highlights: checked.summaryHighlights ?? writing.summary.highlights
-            }
-          }),
-        ...(checked.generatedText !== undefined && { generatedText: checked.generatedText })
-      }
-    )
+    const { generatedText, ...rendered } = post
     await this.posts.save({
       ...at,
-      blocks: rendered.blocks,
-      ...(rendered.media && { media: rendered.media }),
+      ...rendered,
       // A preview's footer text was not published, so the next posts may still say it
-      ...(!preview && checked.generatedText !== undefined && { generatedText: checked.generatedText }),
+      ...(!preview && generatedText !== undefined && { generatedText }),
       createdAt: now
     })
   }
-
-  /** What the model writes of a post; a model that gives no answer, or no usable one, leaves the post without it (0.1.0's rule). */
-  private async writePost(
-    model: LanguageModel,
-    digest: Digest,
-    template: PostTemplate,
-    language: LanguagePack
-  ): Promise<PostWriting> {
-    try {
-      return await new WritePost(model, this.log, language).write(digest, template)
-    } catch (error) {
-      if (!(error instanceof LanguageModelFailed)) throw error
-      this.log.warn({ reason: error.message }, 'the post is written without what the model writes')
-      return NO_WRITING
-    }
-  }
-
-  /** The language check of the bot's post, by the rules of its language. */
-  private check(
-    model: LanguageModel,
-    runId: string,
-    digest: Digest,
-    template: PostTemplate,
-    configuration: BotConfiguration,
-    written: { readonly summary?: string | undefined; readonly generatedText?: string | undefined }
-  ): Promise<LanguageCheck> {
-    const rules = languageRulesOf(configuration.language, configuration.languageNotes)
-    return new CheckPostLanguage(model, rules, this.log).check(runId, digest.listed, template, written)
-  }
-}
-
-/** The writing of the items with the highlights of the titles that the language check rewrote (I-95). */
-function withTitleHighlights(
-  items: ReadonlyMap<string, ItemWriting>,
-  rewritten: ReadonlyMap<string, readonly Highlight[]>
-): ReadonlyMap<string, ItemWriting> {
-  return new Map([
-    ...items,
-    ...[...rewritten].map(([id, highlights]) => [id, { ...items.get(id), highlights }] as const)
-  ])
 }

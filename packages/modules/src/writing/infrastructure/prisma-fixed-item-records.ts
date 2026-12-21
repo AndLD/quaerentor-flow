@@ -26,6 +26,10 @@ export class PrismaFixedItemRecords implements FixedItemRecords {
     )
   }
 
+  async clear(runId: string): Promise<void> {
+    await this.database.runFixedItem.deleteMany({ where: { runId } })
+  }
+
   async save(
     { runId, botId }: { readonly runId: string; readonly botId: string },
     outcome: FixedItemOutcome

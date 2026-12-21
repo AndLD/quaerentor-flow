@@ -12,6 +12,11 @@ export class MemoryFixedItemRecords implements FixedItemRecords {
     return Promise.resolve(new Map(this.saved.get(runId)))
   }
 
+  clear(runId: string): Promise<void> {
+    this.saved.delete(runId)
+    return Promise.resolve()
+  }
+
   save({ runId }: { readonly runId: string }, outcome: FixedItemOutcome): Promise<void> {
     const ofRun = this.saved.get(runId) ?? new Map<string, FixedItemOutcome>()
     if (!ofRun.has(itemIdOf(outcome))) ofRun.set(itemIdOf(outcome), outcome)

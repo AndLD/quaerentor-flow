@@ -25,6 +25,23 @@ export class PrismaWrittenPostRepository implements WrittenPostRepository {
     })
   }
 
+  async replace(runId: string, posts: readonly WrittenPost[]): Promise<void> {
+    await this.database.$transaction([
+      this.database.writtenPost.deleteMany({ where: { runId } }),
+      this.database.writtenPost.createMany({
+        data: posts.map(({ destinationId, botId, blocks, media, generatedText, createdAt }) => ({
+          runId,
+          destinationId,
+          botId,
+          blocks: json(blocks),
+          media: media === undefined ? undefined : json(media),
+          generatedText,
+          createdAt
+        }))
+      })
+    ])
+  }
+
   async ofRun(runId: string): Promise<WrittenPost[]> {
     const rows = await this.database.writtenPost.findMany({ where: { runId }, orderBy: { destinationId: 'asc' } })
     return rows.map((row) => ({

@@ -158,6 +158,10 @@ How the items of a bot's search run become one post on the social networks, and 
   with the post, or its fallback when the post has none, and the model is not asked for a new one. It is published to
   every channel and stored as published with its message ids, or stored as rejected when the check leaves nothing of it; when it again reaches no channel, it
   stays composed and can be sent again.
+- The post is written by the bot's settings of the moment of the resend: its template, topics, fixed items and destinations, so a correction
+  of them applies; the news and which of them are listed stay those of the run. A post that cannot be written again (no key of the model, a
+  model that stays unavailable) stays composed, with the reason on its destinations, and nothing is sent. A post that a channel may have,
+  whole or in part, is never written again.
 
 ## Deletion after the retention period
 

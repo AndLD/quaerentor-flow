@@ -97,6 +97,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-107](./I-107.md) | A run that never ends keeps its bot from running again | Unclassified | 2 | — |
 | [I-108](./I-108.md) | An overload of the model during the writing of a post fails the run instead of publishing the post without emoji and summary | Unclassified | 1 | — |
 | [I-109](./I-109.md) | A user is not told that a post reached a channel only in part, and the notice of a failed run does not say why | Unclassified | 2 | — |
+| [I-110](./I-110.md) | A post that reached no destination is sent again as it was composed, not built anew | Unclassified | 3 | — |
 | [I-113](./I-113.md) | The retention never deletes a post sent while it was off, and a changed period does not reach the posts already sent | Unclassified | 2 | — |
 | [I-117](./I-117.md) | The test `sign-in-devices.test.ts` fails now and then in the pre-push gate | Unclassified | 1 | — |
 | [I-119](./I-119.md) | The cap of a post's items is 100, below the 333 of the owner's bot, whose copy is refused | Unclassified | 2 | — |

@@ -19,6 +19,8 @@ export interface DeliveryRepository {
   /** Saves its messages and state, as soon as a message went out. */
   save(delivery: Delivery, at: Date): Promise<void>
   ofRun(runId: string): Promise<Delivery[]>
+  /** Forgets the deliveries of a run, none of whose messages went out: its post is written again. */
+  discard(runId: string): Promise<void>
   /** The bot's deliveries that went out before `before` and are not deleted, the oldest first. */
   outBefore(botId: string, before: Date): Promise<Delivery[]>
 }
