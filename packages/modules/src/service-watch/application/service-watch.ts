@@ -29,6 +29,9 @@ import type { ServiceCheckStore } from './service-check-store.js'
 /** A key is near its cap from this share of it on (task 21.7). */
 export const KEY_NEAR_CAP = 0.8
 
+/** What of an error is logged: its kind alone, as a message could hold what it was asked with. */
+const nameOf = (error: unknown): string => (error instanceof Error ? error.name : 'unknown')
+
 const LOOK_SCHEDULE = { cron: '*/15 * * * *', timeZone: 'UTC' }
 
 /** Whether the service's Telegram bot answers, and why not. */
@@ -64,10 +67,19 @@ export class ServiceWatch {
   }
 
   async look(): Promise<void> {
-    for (const key of await this.keys.list()) await this.lookAtKey(key)
-    if (this.bot === null) return
-    const reason = await this.bot.check()
-    await this.checked(SERVICE_BOT_CHECK, 'Telegram bot', reason)
+    for (const key of await this.keys.list()) await this.alone(key.id, () => this.lookAtKey(key))
+    const { bot } = this
+    if (bot === null) return
+    await this.alone(SERVICE_BOT_CHECK, async () => this.checked(SERVICE_BOT_CHECK, 'Telegram bot', await bot.check()))
+  }
+
+  /** One key's or the bot's look, whose failure (of the store, say) stops none of the others. */
+  private async alone(target: string, look: () => Promise<void>): Promise<void> {
+    try {
+      await look()
+    } catch (error) {
+      this.log.error({ target, error: nameOf(error) }, 'a key or the bot of the service was not looked at')
+    }
   }
 
   private async lookAtKey(key: StoredServiceKey): Promise<void> {
@@ -95,10 +107,7 @@ export class ServiceWatch {
       if (verdict === API_KEY_VERDICT.Refused) return SERVICE_CHECK_REASON.Refused
       return verdict === API_KEY_VERDICT.Unavailable ? SERVICE_CHECK_REASON.Unavailable : null
     } catch (error) {
-      this.log.warn(
-        { serviceKey: id, error: error instanceof Error ? error.name : 'unknown' },
-        'a key could not be checked'
-      )
+      this.log.warn({ serviceKey: id, error: nameOf(error) }, 'a key could not be checked')
       return SERVICE_CHECK_REASON.Unavailable
     }
   }

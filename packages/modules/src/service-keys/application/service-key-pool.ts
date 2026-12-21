@@ -76,9 +76,8 @@ export class ServiceKeyPool {
   /** A request of a provider, counted for a key that is not among `tried`; null when no such key has room. */
   async reserve(provider: ApiKeyProvider, tried: ReadonlySet<string>): Promise<KeyLease | null> {
     for (const { key, period } of await keysWithRoom(this.repository, provider, this.clock.now(), tried)) {
-      if (await this.repository.reserve(key.id, period, key.cap, keyDayOf(this.clock.now()))) {
-        return this.leaseOf(key, period)
-      }
+      const day = keyDayOf(this.clock.now())
+      if (await this.repository.reserve(key.id, period, key.cap, day)) return this.leaseOf(key, period, day)
     }
     return null
   }
@@ -94,7 +93,7 @@ export class ServiceKeyPool {
     return keys.length
   }
 
-  private leaseOf(stored: StoredServiceKey, period: string): KeyLease {
+  private leaseOf(stored: StoredServiceKey, period: string, day: string): KeyLease {
     const { id, provider, record, prices } = stored
     return {
       id,
@@ -104,7 +103,7 @@ export class ServiceKeyPool {
           id,
           period,
           { inputTokens: input, outputTokens: output, costMicros: costOf(prices, { input, output }) },
-          keyDayOf(this.clock.now())
+          day
         ),
       takeOut: async (reason) => {
         this.log.warn({ serviceKey: id, provider, reason }, 'a key of the service is taken out of use')

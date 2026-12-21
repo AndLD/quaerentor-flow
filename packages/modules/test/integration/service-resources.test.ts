@@ -90,6 +90,9 @@ describe('the service’s resources in the store', () => {
   it('takes a key out of use until it is put back, and knows no key of another id', async () => {
     expect(await admin.withdraw(KEY)).toBe(true)
     expect((await admin.read()).keys[0]?.outFor).toBe('withdrawn')
+    // The late answer of a request in flight does not turn the withdrawal into a spent key
+    await createServiceKeyRepository(database).takeOut(KEY, 'spent', '2026-12')
+    expect((await admin.read()).keys[0]?.outFor).toBe('withdrawn')
     expect(await admin.restore(KEY)).toBe(true)
     expect((await admin.read()).keys[0]?.outFor).toBeNull()
     expect(await admin.withdraw(ANN)).toBe(false)

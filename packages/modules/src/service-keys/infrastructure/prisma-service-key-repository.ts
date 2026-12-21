@@ -1,7 +1,7 @@
 import type { ApiKeyProvider } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { KeyUsage, ServiceKeyRepository, StoredServiceKey } from '../application/service-key-repository.js'
-import type { KeyOutReason } from '../application/service-key.js'
+import { KEY_OUT_REASON, type KeyOutReason } from '../application/service-key.js'
 
 /** An id of the store; anything else names no key, and the store is not asked. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -76,7 +76,12 @@ export class PrismaServiceKeyRepository implements ServiceKeyRepository {
   }
 
   async takeOut(id: string, reason: KeyOutReason, period: string): Promise<void> {
-    await this.database.serviceKey.updateMany({ where: { id }, data: { outReason: reason, outPeriod: period } })
+    // An admin's withdrawal holds: the late answer of a request in flight does not turn it into a spent key, which comes back by itself
+    const holds = reason === KEY_OUT_REASON.Withdrawn ? {} : { NOT: { outReason: KEY_OUT_REASON.Withdrawn } }
+    await this.database.serviceKey.updateMany({
+      where: { id, OR: [{ outReason: null }, holds] },
+      data: { outReason: reason, outPeriod: period }
+    })
   }
 
   async putBack(id: string): Promise<boolean> {

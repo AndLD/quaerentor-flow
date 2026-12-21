@@ -28,7 +28,9 @@ export class MemoryServiceKeys implements ServiceKeyRepository {
 
   takeOut(id: string, reason: KeyOutReason, period: string): Promise<void> {
     const key = this.keys.get(id)
-    if (key) this.keys.set(id, { ...key, out: { reason, period } })
+    if (key && (key.out?.reason !== 'withdrawn' || reason === 'withdrawn')) {
+      this.keys.set(id, { ...key, out: { reason, period } })
+    }
     return Promise.resolve()
   }
 

@@ -118,6 +118,21 @@ describe('the watch over the service’s keys and bot', () => {
     expect(notifier.ended).toEqual(expect.arrayContaining(['service-key-spent:near', 'service-check:near']))
   })
 
+  it('looks at the other keys and the bot where the store fails for one', async () => {
+    const { keys, checked, watch } = setUp()
+    await keys.add(keyOf('a'))
+    await keys.add(keyOf('b'))
+    const usageOf = keys.usageOf.bind(keys)
+    jest.spyOn(keys, 'usageOf').mockImplementation((id, period) => {
+      if (id === 'a') return Promise.reject(new Error('the store is down'))
+      return usageOf(id, period)
+    })
+
+    await watch().look()
+
+    expect(checked.map(([target]) => target)).toEqual(['a', 'b', 'telegram-bot'])
+  })
+
   it('looks on its schedule', async () => {
     const { watch, queue } = setUp()
     const schedule = jest.spyOn(queue, 'schedule')
