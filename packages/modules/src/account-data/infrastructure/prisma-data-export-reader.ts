@@ -41,6 +41,7 @@ export class PrismaDataExportReader implements DataExportReader {
               select: { createdAt: true, refused: true, kind: true, topic: true, reportedAt: true }
             },
             testClosure: { select: { closedAt: true } },
+            setupMarks: { orderBy: [{ at: 'asc' }, { step: 'asc' }], select: { step: true, at: true } },
             email: true,
             name: true,
             avatarKey: true,
@@ -122,6 +123,9 @@ export class PrismaDataExportReader implements DataExportReader {
             }))
           }),
           ...(user.testClosure && { testModeClosedAt: iso(user.testClosure.closedAt) }),
+          ...(user.setupMarks.length > 0 && {
+            setupSteps: user.setupMarks.map(({ step, at }) => ({ step, reachedAt: iso(at) }))
+          }),
           profile: {
             id: user.id,
             email: user.email,

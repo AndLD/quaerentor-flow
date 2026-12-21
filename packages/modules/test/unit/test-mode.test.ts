@@ -99,6 +99,7 @@ const setUp = (fakes: Partial<Fakes> = {}): SetUp => {
     waitingSince: () => Promise.resolve([]),
     stopWaiting: () => Promise.resolve(),
     isClosed: () => Promise.resolve(closed),
+    markSetup: () => Promise.resolve(),
     forgetAddressesBefore: () => Promise.resolve()
   }
   const mode = new TestMode(
@@ -140,6 +141,12 @@ describe('the countries where no test run is made', () => {
 })
 
 describe('the test mode', () => {
+  it('keeps a step of the first setup with its time', async () => {
+    const controller = new TestModeController(setUp().mode, {} as unknown as TestPosts)
+
+    expect(await controller.mark(user, { step: 'opened' })).toEqual({ marked: true })
+  })
+
   it('tells what is left, when the limits open again and whether the service has room', async () => {
     const opens = new Date('2026-12-13T09:00:00Z')
 

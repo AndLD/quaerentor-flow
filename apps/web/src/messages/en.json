@@ -542,7 +542,7 @@
     "guide": {
       "title": "Setup and tour",
       "lead": "Go through the setup of a bot again, or take the tour of the cabinet.",
-      "onboarding": "Start the setup again",
+      "onboarding": "First bot and test post",
       "tour": "Show the tour again"
     },
     "notifications": {
@@ -1344,12 +1344,11 @@
     }
   },
   "Guide": {
-    "title": "Set up your first bot",
-    "lead": "A few steps, and your bot can write its first post. You can skip them and come back from the settings.",
+    "title": "Prepare it for real work",
+    "lead": "Your own keys, your channel and the look of the post: then the bot publishes on its schedule.",
     "stepsLabel": "Steps of the setup",
     "steps": {
       "keys": "Keys",
-      "bot": "Your bot",
       "channel": "Channel",
       "post": "Post template",
       "ready": "Ready"
@@ -1385,11 +1384,7 @@
     },
     "noBot": {
       "title": "There is no bot yet",
-      "make": "Make your first bot"
-    },
-    "made": {
-      "title": "Your bot is made",
-      "lead": "The next steps set up “{name}”."
+      "make": "Make a bot"
     },
     "noChannel": {
       "title": "Add a channel first",
@@ -1870,13 +1865,15 @@
     },
     "chat": {
       "title": "In your Telegram",
-      "join": "Join the service’s Telegram bot and this post is sent to your private chat, with no new run.",
-      "joinLink": "Join in the settings",
+      "join": "Press the button, then Start in the service’s Telegram bot: this post comes to your private chat, with no new run.",
       "send": "Send it to my Telegram",
       "sending": "Sending…",
       "sent": "Sent to your Telegram.",
       "failed": "The post did not reach your chat. You can try again.",
-      "working": "Working…"
+      "working": "Working…",
+      "joinFailed": "That did not work. Try again.",
+      "taken": "This Telegram chat is joined to another account. Press again only if it is yours.",
+      "ended": "The link ended before Start was pressed. Press the button again."
     },
     "busy": "The model is busy: the run waits and tries again within a few minutes.",
     "sample": {
@@ -1930,6 +1927,36 @@
       "lead": "The same bot once more, searching the web too, not only the news. The items that only the web search found are marked.",
       "run": "Run a wider test",
       "working": "Working…"
+    },
+    "next": {
+      "title": "Is this what you need?",
+      "lead": "Change the few things that decide the most and try again, or prepare the bot for real work.",
+      "emptyTitle": "Nothing to show yet",
+      "emptyLead": "Change what the bot searches for and keeps, then try again.",
+      "changeIt": "Change it and try again",
+      "real": "Prepare it for real work",
+      "realGives": "Real work means a schedule, your own channel and your own limits.",
+      "working": "Working…",
+      "change": {
+        "title": "Change and try again",
+        "topic": "Topic",
+        "topicName": "Name of the topic",
+        "queries": "What to search for",
+        "words": "Words to keep",
+        "onePerLine": "One per line.",
+        "leftOut": "Leave out: {group}",
+        "leftOutName": "Not wanted",
+        "language": "Language of the post",
+        "itemLimit": "How many items at most",
+        "itemLimitHint": "From 1 to {limit}.",
+        "allSettings": "All the settings of the bot",
+        "left": "Test runs left: {left}, today: {today}.",
+        "retry": "Save and try again",
+        "working": "Working…",
+        "noRuns": "No test run can be made now. Your settings are kept; add your own key to go on.",
+        "notStarted": "Saved, but the test run did not start. The bot’s page says why.",
+        "fieldError": "Check this field."
+      }
     }
   },
   "Idea": {
@@ -1966,5 +1993,13 @@
     "fieldError": "Fill in this field.",
     "searchesWeb": "The test searches the web too, not only the news.",
     "newsOnly": "Only the news is searched now: the web search of the free tests is used up. The bot can search the web with your own Tavily key."
+  },
+  "Setup": {
+    "title": "Your first post",
+    "lead": "Make a bot and see a real post of it, with no key and no channel.",
+    "made": {
+      "title": "Your bot",
+      "lead": "“{name}” is ready for a test run."
+    }
   }
 }

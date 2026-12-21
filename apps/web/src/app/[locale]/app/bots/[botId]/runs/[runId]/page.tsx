@@ -3,6 +3,7 @@ import {
   publishes,
   RUN_STATE,
   RUN_TRIGGER,
+  SETUP_STEP,
   SKIP_REASON,
   type RunDetail
 } from '@quaerentor/contracts'
@@ -17,13 +18,15 @@ import { RunPosts } from '@/components/bots/runs/run-posts'
 import { RunProblemsCard } from '@/components/bots/runs/run-problems'
 import { RunUpdates } from '@/components/bots/runs/run-updates'
 import { RunsTitle } from '@/components/bots/runs/runs-title'
+import { NextStepCard } from '@/components/bots/test/next-step-card'
 import { RefusedTopic } from '@/components/bots/test/refused-topic'
 import { SamplePost } from '@/components/bots/test/sample-post'
 import { TestPostCard } from '@/components/bots/test/test-post-card'
 import { WiderRunCard } from '@/components/bots/test/wider-run-card'
 import { WaitButton } from '@/components/bots/test/wait-button'
+import { SetupMarks } from '@/components/guide/setup-mark'
 import { nearestExample } from '@/lib/bots/nearest-example'
-import { readBotSetup } from '@/lib/bots/read-bots'
+import { readBot, readBotSetup } from '@/lib/bots/read-bots'
 import { readTestMode, readTestPost, readTestRefusal } from '@/lib/bots/read-test'
 import { readRun } from '@/lib/bots/read-runs'
 import { AREA_PATH } from '@/lib/session/areas'
@@ -63,8 +66,11 @@ export default async function RunPage({
     test && run.state === RUN_STATE.Failed
       ? await Promise.all([readBotSetup(botId), readTestMode()]).then(([setup, mode]) => ({ setup, mode }))
       : null
+  // A test run that ended with a post, or with none, asks what is next
+  const ended = test && (run.state === RUN_STATE.Previewed || run.state === RUN_STATE.Rejected)
+  const next = ended ? await Promise.all([readBot(botId), readTestMode()]) : null
   // After a post from the bot's own sources, the wider search is offered where a run of it can be made now
-  const offersWider = test && run.state === RUN_STATE.Previewed && !run.wider && (await readTestMode()).wider
+  const offersWider = test && run.state === RUN_STATE.Previewed && !run.wider && (next?.[1].wider ?? false)
   // A test run whose topics were refused says which and why, while the bot's topics are still those
   const byTopic = run.skipReason === SKIP_REASON.TopicRefused || run.skipReason === SKIP_REASON.ProviderBlocked
   const refusal = test && byTopic ? await readTestRefusal(botId) : undefined
@@ -103,6 +109,17 @@ export default async function RunPage({
         }
       />
       {chat !== null && <TestPostCard botId={botId} runId={run.id} status={chat} fresh={endedLately(run)} />}
+      {next !== null && next[0] !== null && (
+        <NextStepCard bot={next[0].bot} mode={next[1]} empty={posts.length === 0} />
+      )}
+      {test && (
+        <SetupMarks
+          steps={[
+            SETUP_STEP.TestStarted,
+            ...(run.state === RUN_STATE.Previewed && posts.length > 0 ? [SETUP_STEP.PostSeen] : [])
+          ]}
+        />
+      )}
       {offersWider && <WiderRunCard botId={botId} />}
       <BreakdownCard topics={topics} />
       <KeptCard kept={kept} />

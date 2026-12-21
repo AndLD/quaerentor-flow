@@ -56,6 +56,7 @@ const RUN_ID = '00000000-0000-4000-8000-0000000000c1'
 const AT = '2026-12-12T09:00:00.000Z'
 const START = `POST /api/bots/${BOT_ID}/runs/test`
 const ANSWER = 'PUT /api/test-mode/residence'
+const CHAT = 'GET /api/account/telegram'
 const SEND = `POST /api/bots/${BOT_ID}/runs/${RUN_ID}/test-post`
 
 const mode: TestMode = {
@@ -224,10 +225,74 @@ describe('the post of a test run in Telegram', () => {
     renderIn('en', <TestPostCard botId={BOT_ID} runId={RUN_ID} status={status} />)
   }
 
-  it('leads to the settings while no chat is joined', () => {
+  it('joins the private chat by one press and sends the post there as soon as it is joined', async () => {
+    jest.useFakeTimers()
+    let joined = false
+    const link = { state: 'waiting' }
+    const asked = stubApi({
+      [CHAT]: () => json({ available: true, ...(joined ? { chat: { name: 'Ann', joinedAt: AT } } : { link }) }),
+      [`POST /api/account/telegram/link`]: () => json({ url: 'https://t.me/bot?start=1', expiresAt: AT }),
+      [SEND]: () => json({ queued: true })
+    })
     chat({ chatJoined: false })
 
-    expect(screen.getByRole('link', { name: 'Join in the settings' })).toHaveAttribute('href', '/en/app/settings')
+    await act(async () => {
+      press('Send it to my Telegram')
+      await Promise.resolve()
+    })
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(3000)
+    })
+    expect(screen.getByRole('link', { name: 'Open Telegram' })).toHaveAttribute('href', 'https://t.me/bot?start=1')
+    expect(asked.filter(({ path }) => path.endsWith('/test-post'))).toHaveLength(0)
+
+    joined = true
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(3000)
+    })
+
+    expect(asked.filter(({ path }) => path.endsWith('/test-post'))).toHaveLength(1)
+    jest.useRealTimers()
+  })
+
+  it('says why joining did not work: a link that ended, a chat of another account, or a failure', async () => {
+    jest.useFakeTimers()
+    let answer: Response = json({ available: true, link: { state: 'waiting' } })
+    let linked: Response = json({ url: 'https://t.me/bot?start=1', expiresAt: AT })
+    stubApi({
+      [CHAT]: () => answer.clone(),
+      [`POST /api/account/telegram/link`]: () => linked.clone()
+    })
+    chat({ chatJoined: false })
+    await act(async () => {
+      press('Send it to my Telegram')
+      await Promise.resolve()
+    })
+    answer = json({ available: true, link: { state: 'taken' } })
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(3000)
+    })
+    expect(screen.getByRole('alert')).toHaveTextContent('joined to another account')
+
+    answer = json({ available: true })
+    linked = json({ code: 'validation_failed', message: 'no' }, 400)
+    await act(async () => {
+      press('Send it to my Telegram')
+      await Promise.resolve()
+    })
+    expect(screen.getAllByRole('alert').map(({ textContent }) => textContent)).toContain(
+      'That did not work. Try again.'
+    )
+    linked = json({ url: 'https://t.me/bot?start=2', expiresAt: AT })
+    await act(async () => {
+      press('Send it to my Telegram')
+      await Promise.resolve()
+    })
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(3000)
+    })
+    expect(screen.getByRole('status')).toHaveTextContent('before Start was pressed')
+    jest.useRealTimers()
   })
 
   it('sends the post that is ready and asks again until it is sent', async () => {
@@ -347,6 +412,7 @@ describe("a test run's page", () => {
 
   beforeEach(() => {
     mockSetup.mockResolvedValue({ configuration: richBot.configuration })
+    mockBot.mockResolvedValue({ bot: richBot, lastRun: null })
   })
 
   it('shows the post under the name of a test post, and offers it in Telegram', async () => {

@@ -27,7 +27,10 @@ import {
   type TestRefusalAnswer,
   type TestResidenceAnswer,
   testResidenceSchema,
-  type TestPostStatus
+  type TestPostStatus,
+  type SetupMark,
+  type SetupMarked,
+  setupMarkSchema
 } from '@quaerentor/contracts'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
@@ -173,6 +176,15 @@ export class TestModeController {
     @Body(new ZodValidationPipe(testResidenceSchema)) body: TestResidenceAnswer
   ): Answer<TestModeAnswer> {
     return this.mode.answer(user.id, body.outside).then(() => this.mode.status(user))
+  }
+
+  @Post('test-mode/setup-marks')
+  @HttpCode(200)
+  mark(
+    @CurrentUser() user: User,
+    @Body(new ZodValidationPipe(setupMarkSchema)) { step }: SetupMark
+  ): Answer<SetupMarked> {
+    return this.mode.markSetup(user.id, step).then(() => ({ marked: true as const }))
   }
 
   @Post('test-mode/wait')

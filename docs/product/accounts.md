@@ -121,6 +121,10 @@ The signed-in part of the website, where a user runs their bots. Every page work
 - **The waiting list's page**, for a person who waits for approval.
 - "Report a problem" ([support](./support.md)).
 - **The documentation** and **"Support us"** ([the website](./website.md)).
-- A first visit is guided: the **onboarding** leads a new user, a step a page, to the keys, a first bot (its topic may be taken from examples), its first
-  destination and then the look of its post, and ends at a bot ready to run. A **tour** of the cabinet's parts follows it. Each can be skipped at any
-  step, and started again from the settings. That a user finished or skipped them is kept with the account, so no other device starts them again.
+- A first visit is guided to a **first result**: the first setup asks for a bot alone (one sentence, or an example of a topic) and runs it in the
+  test mode, so that the post is on the page before any key, channel, template or Telegram is asked. "Send it to my Telegram" joins the private
+  chat and brings the same post there. Under the post the user changes what decides most (the topics, the words that include and exclude, the
+  language, the number of items) and tries again, or goes on to real work: the keys, a channel, the look of the post. A run with no post leads to
+  that change. A **tour** of the cabinet's parts follows. Each can be skipped, and started again from the settings. Where a user stopped is read
+  from what they made, so they go on there on another device; a user whose bot has run already is not asked again. Each step of the first setup
+  reached is kept with its time, once, and nothing the user wrote, for the admins' figures.

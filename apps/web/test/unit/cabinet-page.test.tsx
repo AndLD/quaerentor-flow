@@ -2,19 +2,28 @@ import type { Usage } from '@quaerentor/contracts'
 import { screen, within } from '@testing-library/react'
 import CabinetPage from '../../src/app/[locale]/app/page'
 import { LimitsCard } from '../../src/components/cabinet/limits-card'
+import { waitFor } from '@testing-library/react'
+import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
 
+const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
 const mockLimits = jest.fn<Promise<Usage>, []>()
 
 const mockAccount = jest.fn<Promise<{ onboardingDone: boolean }>, []>()
+const mockBots = jest.fn<Promise<{ id: string }[]>, []>()
+const mockRuns = jest.fn<Promise<{ state: string }[] | null>, []>()
 const mockRedirect = jest.fn<never, [string]>((to) => {
   throw new Error(`redirect ${to}`)
 })
 
+jest.mock('../../src/lib/bots/read-bots', () => ({ readBots: () => mockBots() }))
+jest.mock('../../src/lib/bots/read-runs', () => ({ readRuns: () => mockRuns() }))
 jest.mock('../../src/lib/limits/read-limits', () => ({ readLimits: () => mockLimits() }))
 jest.mock('../../src/lib/session/guards', () => ({ requireAccount: () => mockAccount() }))
 jest.mock('next/navigation', () => ({
   ...jest.requireActual<object>('next/navigation'),
+  useRouter: () => mockRouter,
+  usePathname: () => '/en/app',
   redirect: (to: string) => mockRedirect(to)
 }))
 
@@ -29,6 +38,8 @@ const free: Usage = {
 }
 
 beforeEach(() => {
+  mockBots.mockResolvedValue([{ id: 'b1' }])
+  mockRuns.mockResolvedValue([])
   mockLimits.mockResolvedValue(free)
   mockAccount.mockResolvedValue({ onboardingDone: true })
 })
@@ -82,9 +93,45 @@ describe('the home page of the cabinet', () => {
     await expect(CabinetPage({ params })).rejects.toThrow('503')
   })
 
-  it('leads a user who has neither finished nor skipped the onboarding to it', async () => {
+  it.each([
+    ['no run at all', []],
+    ['only a run that showed no post', [{ state: 'failed' }, { state: 'skipped' }]],
+    ['a bot that is gone', null]
+  ])('leads a user who has neither finished nor skipped the setup to it, with %s', async (_of, runs) => {
     mockAccount.mockResolvedValue({ onboardingDone: false })
+    mockRuns.mockResolvedValue(runs)
 
     await expect(CabinetPage({ params })).rejects.toThrow('redirect /en/app/welcome')
+  })
+
+  it('does not ask a user whose bot has run already to set one up again, and ends their setup', async () => {
+    mockAccount.mockResolvedValue({ onboardingDone: false })
+    mockRuns.mockResolvedValue([{ state: 'previewed' }])
+    let answered = refusal('validation_failed', 400)
+    let asked = stubApi({ 'PATCH /api/account': () => answered })
+    const first = renderIn('en', await CabinetPage({ params }))
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
+    expect(mockRouter.refresh).not.toHaveBeenCalled()
+    first.unmount()
+
+    // A request that never gets an answer is not the user's concern: the next visit tries again
+    const cut = stubApi({})
+    const second = renderIn('en', await CabinetPage({ params }))
+    await waitFor(() => {
+      expect(cut).toHaveLength(1)
+    })
+    second.unmount()
+    asked = stubApi({ 'PATCH /api/account': () => answered })
+
+    answered = json({})
+    renderIn('en', await CabinetPage({ params }))
+
+    await waitFor(() => {
+      expect(mockRouter.refresh).toHaveBeenCalled()
+    })
+    expect(asked.at(-1)).toMatchObject({ body: { onboardingDone: true } })
+    expect(mockRedirect).not.toHaveBeenCalled()
   })
 })

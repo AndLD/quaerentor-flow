@@ -1,16 +1,16 @@
 import { AREA_PATH, KEYS_PATH, WELCOME_PATH } from '@/lib/session/areas'
 
 /**
- * The steps of the onboarding, in their order (task 12.10). The template of a post belongs to a channel, so the channel comes before it.
- * No step offers a fixed item: the Free plan allows none.
+ * The steps to real work, in their order, after the first post (task 21.5), until the guide of 21.6 takes them over. The template of a post
+ * belongs to a channel, so the channel comes before it. No step offers a fixed item: the Free plan allows none.
  */
-export const ONBOARDING_STEPS = ['keys', 'bot', 'channel', 'post', 'ready'] as const
+export const ONBOARDING_STEPS = ['keys', 'channel', 'post', 'ready'] as const
 
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number]
 
-/** The step a page's query names, or the first one. */
-export const onboardingStepOf = (value: unknown): OnboardingStep =>
-  ONBOARDING_STEPS.find((step) => step === value) ?? ONBOARDING_STEPS[0]
+/** The step to real work that a page's query names, or nothing: the page is then the first setup, the bot and its test run. */
+export const onboardingStepOf = (value: unknown): OnboardingStep | undefined =>
+  ONBOARDING_STEPS.find((step) => step === value)
 
 /** The address of a step, for the bot that the onboarding sets up once there is one. */
 export const onboardingPath = (step: OnboardingStep, botId?: string): string =>

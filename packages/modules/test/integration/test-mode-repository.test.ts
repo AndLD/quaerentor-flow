@@ -1,3 +1,4 @@
+import { SETUP_STEP } from '@quaerentor/contracts'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import { PrismaDataExportReader } from '../../src/account-data/infrastructure/prisma-data-export-reader.js'
 import { PrismaTopicJudgements } from '../../src/test-mode/infrastructure/prisma-topic-judgements.js'
@@ -93,6 +94,21 @@ describe('the store of the test mode', () => {
     })
     await repository.stopWaiting(ANN)
     expect(await new PrismaDataExportReader(database).read(ANN, at)).not.toHaveProperty('testWait')
+  })
+
+  it('keeps each step of the first setup once, with its first time, and gives it in the export', async () => {
+    await repository.markSetup(ANN, SETUP_STEP.Opened, at)
+    await repository.markSetup(ANN, SETUP_STEP.Opened, new Date(at.getTime() + 1000))
+    await repository.markSetup(ANN, SETUP_STEP.PostSeen, new Date(at.getTime() + 2000))
+
+    expect(await new PrismaDataExportReader(database).read(ANN, at)).toMatchObject({
+      setupSteps: [
+        { step: 'opened', reachedAt: at.toISOString() },
+        { step: 'post-seen', reachedAt: new Date(at.getTime() + 2000).toISOString() }
+      ]
+    })
+    await database.setupMark.deleteMany({ where: { userId: ANN } })
+    expect(await new PrismaDataExportReader(database).read(ANN, at)).not.toHaveProperty('setupSteps')
   })
 
   it('closes the test mode for a user, and forgets the hashes of the addresses older than their day', async () => {

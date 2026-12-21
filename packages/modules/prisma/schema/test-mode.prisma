@@ -57,6 +57,17 @@ model TestClosure {
   @@map("test_closures")
 }
 
+/// A step of the first setup that a user reached (task 21.5): the step and when, once a user, and nothing of what they wrote.
+model SetupMark {
+  userId String   @map("user_id") @db.Uuid
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  step   String
+  at     DateTime @db.Timestamptz(3)
+
+  @@id([userId, step])
+  @@map("setup_marks")
+}
+
 /// The keyed hash of the network address a test run was asked from, kept for a day to count the runs of an address.
 model TestRunAddress {
   runId       String   @id @map("run_id") @db.Uuid

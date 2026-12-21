@@ -14,11 +14,7 @@ const WORDS = {
     run: 'Запустити безкоштовний тест',
     post: 'Тестовий допис',
     notSent: 'У канал не надіслано: тестовий запуск',
-    join: 'Приєднати в налаштуваннях',
-    chat: 'Чат у Telegram',
-    joinChat: 'Приєднати мій Telegram',
     open: 'Відкрити Telegram',
-    joined: 'Приєднано: ',
     send: 'Надіслати мені в Telegram',
     sent: 'Надіслано у ваш Telegram.',
     last: 'Переглянути останній тестовий допис',
@@ -35,11 +31,7 @@ const WORDS = {
     run: 'Run a free test',
     post: 'Test post',
     notSent: 'Not sent to any channel: a test run',
-    join: 'Join in the settings',
-    chat: 'Telegram chat',
-    joinChat: 'Join my Telegram',
     open: 'Open Telegram',
-    joined: 'Joined: ',
     send: 'Send it to my Telegram',
     sent: 'Sent to your Telegram.',
     last: 'See your last test post',
@@ -88,7 +80,6 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
     await card.getByRole('button', { name: text.elsewhere }).click()
     await card.getByRole('button', { name: text.run }).click()
     await page.waitForURL(/\/runs\//)
-    const run = page.url()
 
     const post = page.getByRole('region', { name: text.post })
     await expect(post).toContainText(text.title, { timeout: 30_000 })
@@ -101,17 +92,12 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
     await card.getByRole('link', { name: text.last }).click()
     await expect(post).toContainText(text.title)
 
-    // A chat joined afterwards gets the post that is ready, with no new run
-    await page.getByRole('link', { name: text.join }).click()
+    // A chat joined by the press under the post gets the post that is ready, with no new run
+    await page.getByRole('button', { name: text.send }).click()
     const chat = Math.floor(Math.random() * 1_000_000_000) + 1
-    const telegram = page.getByRole('region', { name: text.chat })
-    await telegram.getByRole('button', { name: text.joinChat }).click()
-    const link = await telegram.getByRole('link', { name: text.open }).getAttribute('href')
+    const link = await page.getByRole('link', { name: text.open }).getAttribute('href')
     const code = new URL(link ?? '').searchParams.get('start') ?? ''
     await request.get(`${ADMIN_URL}/?startChat=${String(chat)}&username=person_${String(chat)}&code=${code}`)
-    await expect(telegram).toContainText(text.joined, { timeout: 15_000 })
-    await page.goto(run)
-    await page.getByRole('button', { name: text.send }).click()
     await expect(page.getByText(text.sent, { exact: true })).toBeVisible({ timeout: 30_000 })
     await expect.poll(async () => (await sentTexts(page)).some((body) => body.includes(text.title))).toBe(true)
 
