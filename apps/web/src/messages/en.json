@@ -177,6 +177,7 @@
       "title": "Test mode",
       "lead": "Free test runs on the service’s keys, and what the service’s Telegram bot sends for the user.",
       "open": "Open to this user.",
+      "digest": "The digest cannot go out now: the service’s Telegram bot is not answering, or no private chat is joined",
       "closed": "Closed to this user.",
       "close": "Close the test mode",
       "reopen": "Open the test mode",

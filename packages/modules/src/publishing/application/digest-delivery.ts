@@ -1,4 +1,11 @@
-import { type Logger, type PostBlock, PostBlockKind, secretCleaner } from '@quaerentor/kernel'
+import type { BotConfiguration } from '@quaerentor/contracts'
+import {
+  type Logger,
+  type RunTrigger as Trigger,
+  type PostBlock,
+  PostBlockKind,
+  secretCleaner
+} from '@quaerentor/kernel'
 import { escapeHtml } from '../../writing/index.js'
 import {
   DELIVERY_STATE,
@@ -22,6 +29,8 @@ export const DIGEST_STOPPED = {
   Closed: 'the service’s Telegram bot does not serve this account',
   NoChat: 'no private chat is joined',
   ChatChanged: 'the private chat of the account changed after a part of the post went out',
+  TopicRefused: 'its topics are not served by the service’s Telegram bot',
+  NotJudged: 'its topics could not be judged yet',
   TooOld: 'Telegram lets a message of a private chat be deleted for 48 hours only'
 } as const
 
@@ -31,6 +40,12 @@ export const nameBlock = (name: string): PostBlock => ({
   lines: [`<b>${escapeHtml(name)}</b>`]
 })
 
+/** The run a digest is of. */
+export interface RunOfDigest {
+  readonly userId: string
+  readonly trigger: Trigger
+}
+
 /** Where the digest goes from and to: the service's Telegram bot and the users' chats with it. */
 export interface DigestOutlet {
   /** The token of the service's Telegram bot, which the runners alone have; empty, the service has none. */
@@ -39,6 +54,8 @@ export interface DigestOutlet {
   chatOf(userId: string): Promise<string | null>
   /** The user put the bot out of the chat. */
   left(chatId: string): Promise<void>
+  /** Whether the digest of the run may go out by its topics (record 0013); it throws where they could not be judged. */
+  topicsAllowed(run: RunOfDigest, configuration: BotConfiguration): Promise<boolean>
   /** Whether an admin closed what the service's bot sends for the user. */
   isClosed(userId: string): Promise<boolean>
 }
@@ -65,7 +82,13 @@ export class DigestDelivery {
   ) {}
 
   /** Sends the unsent messages of one delivery in order; one that got no answer is sent on only when its user asks. */
-  async send(userId: string, delivery: Delivery, byUser: boolean): Promise<DigestSent> {
+  async send(
+    run: RunOfDigest,
+    configuration: BotConfiguration,
+    delivery: Delivery,
+    byUser: boolean
+  ): Promise<DigestSent> {
+    const { userId } = run
     const done = (saved: Delivery): DigestSent => ({ delivery: saved, waiting: false })
     if (delivery.state === DELIVERY_STATE.Deleted || !delivery.messages.some(isUnsent)) return done(delivery)
     if (!byUser && stoppedUnanswered(delivery.messages)) return done(delivery)
@@ -80,6 +103,11 @@ export class DigestDelivery {
     if (await this.outlet.isClosed(userId)) return done(await saveAs(DIGEST_STOPPED.Closed))
     const chat = await this.outlet.chatOf(userId)
     if (chat === null) return done(await saveAs(DIGEST_STOPPED.NoChat))
+    const allowed = await this.allowed(run, configuration)
+    if (allowed !== true) {
+      // A topic that is not served stops the digest for good; a judgement that failed is made again later
+      return { delivery: await saveAs(allowed), waiting: allowed === DIGEST_STOPPED.NotJudged }
+    }
     // The ids of a chat's messages are of that chat: a post is not split between two
     const begun = messages.some((message) => message.id !== undefined || message.unknown === true)
     if (begun && delivery.privateChat !== chat) return done(await saveAs(DIGEST_STOPPED.ChatChanged))
@@ -104,5 +132,18 @@ export class DigestDelivery {
       }
     }
     return done(await saveAs())
+  }
+
+  /** True where the digest may go out, and otherwise the reason it does not. */
+  private async allowed(run: RunOfDigest, configuration: BotConfiguration): Promise<true | string> {
+    try {
+      return (await this.outlet.topicsAllowed(run, configuration)) || DIGEST_STOPPED.TopicRefused
+    } catch (error) {
+      this.log.warn(
+        { error: error instanceof Error ? error.name : 'unknown' },
+        'the topics of a digest were not judged'
+      )
+      return DIGEST_STOPPED.NotJudged
+    }
   }
 }

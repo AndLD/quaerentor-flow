@@ -292,11 +292,12 @@ export class PublishingStage {
     version = run.stages[STAGE.Publishing].postVersion ?? run.botVersion
   ): Promise<{ deliveries: Delivery[]; waits?: readonly number[] }> {
     const configuration = await this.bots.configurationOf(run.botId, version)
+    if (configuration === null) return { deliveries: [] }
     const deliveries: Delivery[] = []
     let waits: readonly number[] | undefined
-    const channels = configuration?.destinations.some(({ network }) => network !== NETWORK.Digest) ?? false
+    const channels = configuration.destinations.some(({ network }) => network !== NETWORK.Digest)
     for (const post of await this.writings.postsOf(run.id)) {
-      const destination = configuration?.destinations.find((candidate) => candidate.id === post.destinationId)
+      const destination = configuration.destinations.find((candidate) => candidate.id === post.destinationId)
       if (destination === undefined) continue
       const delivery = await this.open(run, destination, post)
       if (destination.network !== NETWORK.Digest) {
@@ -305,7 +306,7 @@ export class PublishingStage {
       }
       // The posts of several bots of a user go out one after another; a chat of another user does not wait
       const sent = await this.chatsAtWork.run(`${DIGEST_CHANNEL}:${run.userId}`, () =>
-        this.digest.send(run.userId, delivery, sending.byUser)
+        this.digest.send(run, configuration, delivery, sending.byUser)
       )
       deliveries.push(sent.delivery)
       if (sent.waiting) waits = channels ? MIXED_WAITS_MS : DIGEST_WAITS_MS

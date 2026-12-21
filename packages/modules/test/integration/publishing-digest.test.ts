@@ -63,6 +63,7 @@ describe('the publishing of a digest', () => {
   let bots: Bots
   let botIds: string[]
   let nextBot = 0
+  let allowed = true
 
   const botOf = async (name: string, destinations: (typeof digest | typeof channel)[]): Promise<string> => {
     const id = botIds[nextBot++] ?? ''
@@ -113,7 +114,7 @@ describe('the publishing of a digest', () => {
     await migrateDatabase(test.url)
     database = createDatabase(test.url)
     await createUser(database, ANN.id, now)
-    botIds = [1, 2, 3].map((n) => `00000000-0000-4000-8000-0000000000b${String(n)}`)
+    botIds = [1, 2, 3, 4, 5, 6].map((n) => `00000000-0000-4000-8000-0000000000b${String(n)}`)
     const queue = new InMemoryJobQueue()
     let created = 0
     bots = new Bots(
@@ -148,7 +149,7 @@ describe('the publishing of a digest', () => {
       new PrismaRunEraser(database),
       new RecordingNotifier(),
       new FakeRewriter(() => Promise.resolve(1)),
-      digestOutletOf(database, SERVICE_TOKEN)
+      digestOutletOf(database, SERVICE_TOKEN, { digestAllowed: () => Promise.resolve(allowed) })
     )
   })
 
@@ -236,6 +237,29 @@ describe('the publishing of a digest', () => {
     const back = await writtenRun(botId, ['digest'])
     await stage.handle(back, PUBLISHING_ACTION.Publish, false)
     expect(await stateOf(back)).toBe('published')
+  })
+
+  it('sends nothing of a digest whose topics are refused, and keeps the channel beside it going', async () => {
+    await join()
+    const botId = await botOf('Refused', [channel, digest])
+    const record = new FakeCipher().encrypt(CHANNEL_TOKEN, tokenPlace(botId, 'main'))
+    await new PrismaDestinationTokenRepository(database).save({
+      botId,
+      destinationId: 'main',
+      record,
+      hint: '…Dsaw',
+      keyId: 'k',
+      at: now
+    })
+    const runId = await writtenRun(botId, ['main', 'digest'])
+    allowed = false
+
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    allowed = true
+
+    expect(calls()).toEqual([[CHANNEL_TOKEN, 'sendMessage', '@owner_channel']])
+    expect((await deliveryOf(runId)).error).toBe('its topics are not served by the service’s Telegram bot')
+    expect(await stateOf(runId)).toBe('published')
   })
 
   it('takes a digest down within 48 hours only, keeps it past the retention and clears it all the same', async () => {

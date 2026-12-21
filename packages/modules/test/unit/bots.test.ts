@@ -45,6 +45,8 @@ import {
   TAVILY_API_URL,
   TELEGRAM_API_URL
 } from '../../src/nest/index.js'
+import { TOPIC_GATE } from '../../src/runs/index.js'
+import { OPEN_TOPIC_GATE } from '../support/open-topic-gate.js'
 import { createLogger } from '../../src/logging/index.js'
 import { SearchModule } from '../../src/search/index.js'
 import { TopicGateModule } from '../../src/test-mode/index.js'
@@ -332,6 +334,7 @@ describe('the Nest modules of the bots and the accounts', () => {
         { provide: SECRET_ENCRYPTER, useValue: new FakeCipher() },
         { provide: SECRET_CIPHER, useValue: new FakeCipher() },
         { provide: TELEGRAM_API_URL, useValue: 'http://localhost:9' },
+        { provide: TOPIC_GATE, useValue: OPEN_TOPIC_GATE },
         {
           provide: SERVICE_BOT_SETTINGS,
           useValue: { apiUrl: 'http://localhost:9', token: '', polls: false, siteUrl: '' }
@@ -354,6 +357,7 @@ describe('the Nest modules of the bots and the accounts', () => {
         SECRET_CIPHER,
         TELEGRAM_API_URL,
         SERVICE_BOT_SETTINGS,
+        TOPIC_GATE,
         API_KEY_CHECK,
         JOB_QUEUE,
         RUN_SETTINGS,

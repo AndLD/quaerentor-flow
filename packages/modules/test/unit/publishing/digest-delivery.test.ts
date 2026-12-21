@@ -4,9 +4,12 @@ import type { Delivery } from '../../../src/publishing/application/delivery-repo
 import { DIGEST_STOPPED, DigestDelivery } from '../../../src/publishing/application/digest-delivery.js'
 import { MessageNotSent, SEND_FAILURE } from '../../../src/publishing/application/network-publisher.js'
 import { MESSAGE_KIND } from '../../../src/publishing/domain/delivery.js'
+import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { FakeDigestOutlet } from '../../support/publishing/fake-digest-outlet.js'
 
 const TOKEN = '999999999:AAserviceBotToken0000000000000000000'
+const run = { userId: 'user', trigger: 'scheduled' } as const
+const configuration = ownerConfiguration
 const post: Delivery = {
   runId: 'run',
   destinationId: 'digest',
@@ -72,7 +75,7 @@ describe('the sending of a digest', () => {
     const { outlet, sent, sender } = setUp()
     stop(outlet)
 
-    const { delivery, waiting } = await sender.send('user', post, false)
+    const { delivery, waiting } = await sender.send(run, configuration, post, false)
 
     expect([sent, waiting, delivery.error]).toEqual([[], false, reason])
   })
@@ -83,36 +86,47 @@ describe('the sending of a digest', () => {
   ])('waits after %s, keeping what went out, with no token in the reason', async (_name, failure) => {
     const { sender } = setUp([null, failure])
 
-    const { delivery, waiting } = await sender.send('user', post, false)
+    const { delivery, waiting } = await sender.send(run, configuration, post, false)
 
     expect(waiting).toBe(true)
     expect(delivery).toMatchObject({ state: 'partly', privateChat: '777', messages: [{ id: 1 }, { body: 'two' }] })
     expect(delivery.error).not.toContain(TOKEN)
   })
 
+  it('stops a digest whose topics are not served for good, and waits where they could not be judged', async () => {
+    const { sender, outlet, sent } = setUp()
+    outlet.topics = false
+    const refused = await sender.send(run, configuration, post, false)
+    outlet.topics = new Error('no key')
+    const unjudged = await sender.send(run, configuration, post, false)
+
+    expect([sent, refused.waiting, refused.delivery.error]).toEqual([[], false, DIGEST_STOPPED.TopicRefused])
+    expect([unjudged.waiting, unjudged.delivery.error]).toEqual([true, DIGEST_STOPPED.NotJudged])
+  })
+
   it('does not wait for a chat that refused it, and takes a chat that blocked the bot out', async () => {
     const { sender, outlet } = setUp([new MessageNotSent(SEND_FAILURE.Lasting, 'blocked', undefined, true, true)])
 
-    const { waiting } = await sender.send('user', post, false)
+    const { waiting } = await sender.send(run, configuration, post, false)
 
     expect([waiting, outlet.gone]).toEqual([false, ['777']])
   })
 
   it('does not split a post between two chats', async () => {
     const { sender, sent, outlet } = setUp([null, new MessageNotSent(SEND_FAILURE.Passing, 'limit')])
-    const first = await sender.send('user', post, false)
+    const first = await sender.send(run, configuration, post, false)
     outlet.chat = '888'
 
-    const moved = await sender.send('user', first.delivery, false)
+    const moved = await sender.send(run, configuration, first.delivery, false)
 
     expect([sent, moved.delivery.error]).toEqual([['one'], DIGEST_STOPPED.ChatChanged])
   })
 
   it('leaves a message that got no answer to its user', async () => {
     const { sender, sent } = setUp([null, new MessageNotSent(SEND_FAILURE.Unanswered, 'no answer')])
-    const first = await sender.send('user', post, false)
+    const first = await sender.send(run, configuration, post, false)
 
-    const again = await sender.send('user', first.delivery, false)
+    const again = await sender.send(run, configuration, first.delivery, false)
 
     expect([again.delivery, sent]).toEqual([first.delivery, ['one']])
     expect(first.delivery.messages[1]).toMatchObject({ unknown: true })
