@@ -564,3 +564,4 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Orchestrator's pick:** written before the recommendations: start the second worker on 21.9; after them: take I-121 first, as the worker argues, since it is 1 SP and slows every step left.
 - **Choice:** as above · **Decided by:** orchestrator
 - **Usage:** 5-hour 52% (resets 2026-12-21T17:30:00Z) · weekly 44% (resets 2026-12-27T21:00:00Z)
+- **Second worker of step 4c:** session · **Worker:** local_81111eb3-0309-42de-95c8-fa9de10ecb00 · **Share:** I-121, 21.9, 21.8, 21.5, 21.7 (14 SP) · **Start:** cold
