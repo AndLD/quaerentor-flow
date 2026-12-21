@@ -39,6 +39,13 @@ the template, the schedule, the retention period, the channels and the sources.
 - On Telegram a bot publishes through the user's own Telegram bot: the user creates it, adds it to their channel with the right to post and
   delete, and enters its **token** in the cabinet. The token is checked when it is saved (it calls Telegram), kept encrypted, and shown
   afterwards only by a masked hint.
+- **Or Telegram does it,** with nothing copied, where the user's Telegram account is joined to the service's Telegram bot
+  ([accounts](./accounts.md#the-test-mode)). The user makes a bot by a link of Telegram's managed bots, or gives the token of one they
+  have; then the service waits, at most 15 minutes, for that bot to be added to their channel (by a link that opens the list of their
+  channels, or by the button the bot shows in its private chat, which also offers a new channel) and adds the channel to the bot by
+  itself. Only what the joined account does counts. A missing right is named and the wait goes on; a channel that another account
+  publishes to is refused, without naming it; a channel that another bot of the same user publishes to is added only once they
+  confirm it. The service reads such a bot's messages only while it waits.
 - When the token stops working, or the Telegram bot loses its rights in a channel, the user is told ([notifications](./notifications.md#for-a-user)).
 - The template of a destination is edited in the cabinet with a preview; its layout and formatting are those of [publishing](./publishing.md#writing-the-post).
 

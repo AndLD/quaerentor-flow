@@ -155,7 +155,9 @@ describe('the card that connects a channel by Telegram', () => {
   })
 
   it('shows the connected channel, reads the bot again, and lets another be chosen', async () => {
-    const destination = { ...bot.configuration.destinations[0]!, channel: '@news' }
+    const [first] = bot.configuration.destinations
+    if (first === undefined) throw new Error('the fixture has a channel')
+    const destination = { ...first, channel: '@news' }
     bot = { ...bot, configuration: { ...bot.configuration, destinations: [destination] } }
     let save = (): Response => json({ code: 'version_conflict', message: 'no' }, 409)
     await render({

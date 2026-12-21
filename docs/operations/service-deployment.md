@@ -159,6 +159,8 @@ A user gets 5 test runs in all, 3 in a day, and the service 40 in a day. A run t
 
 **The service's Telegram bot** ([record 0013](../development-plan/cross-cutting/decisions/0013-the-test-mode.md)): users join it to get their test posts. Make one bot for each environment with BotFather, apart from the alarm's; put its name (without the `@`) in the variable `SERVICE_TELEGRAM_BOT_NAME` of the GitHub environment and its token in the secret `SERVICE_TELEGRAM_BOT_TOKEN`, then deploy. Set no webhook for it: the runner reads its updates by long polling. Without both, the settings page offers no joining.
 
+**Making users' bots for them** (21.10): in BotFather's Mini App, open the service's bot and turn on **Bot Management Mode**; without it the link that makes a new bot does nothing for the user. The service's bot can then read the token of every bot it made, so its token is as sensitive as the runners' private key (risk [R22](../development-plan/cross-cutting/risk-register.md)). **If it leaks:** revoke it in BotFather (`/revoke`), set the new one in `SERVICE_TELEGRAM_BOT_TOKEN` and deploy, then run `node apps/runner/dist/replace-bot-tokens.js` in the runner's container with its environment: every bot the service made gets a new token, which the destinations that use it take at once, and the old ones stop working. It prints how many it replaced and the usernames it could not.
+
 After the first deployment: the check of section 1, a sign-up whose code arrives, and **a photo** saved in the cabinet's settings, shown after a reload, one object more in the bucket ([hosting guide](./hosting.md#3-the-check)).
 
 ## 6. The move to a second server
