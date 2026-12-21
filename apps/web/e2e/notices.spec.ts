@@ -5,6 +5,8 @@ import { noOverflow } from './support/bots'
 
 // The notice of an admin to every user (task 15.6). A notice reaches every account of the one service the specs share, and the other specs
 // count the notifications of their own users, so this spec runs by itself, after them (the projects `notices-*` of the Playwright config).
+// For the same reason its own tests run one at a time: a notice sent in one language would reach the user of the other's test.
+test.describe.configure({ mode: 'default' })
 
 const TEXT = {
   uk: {
