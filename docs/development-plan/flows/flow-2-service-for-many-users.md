@@ -6,7 +6,7 @@
 
 Delivers release `0.2.0` of the [releases file](../releases.md), the service for many users of the owner's [draft](../../product/archived/draft-release-0.2.0-0.4.0.txt) of 2026-12-09, in seven development versions and the release, each closed by its cut. It starts with the design (step 1), which stops for the owner: every design record of phase 9 is the owner's decision, from their answers to the [product questions](../../product/open-questions.md) and the [engineering questions](../cross-cutting/open-questions.md). The order builds from the bottom: the skeleton, then the bots on the service, the accounts and the cabinet, the admin area with the notifications, the website, and the hosting with the move of production last, so that the owner's channel runs on `packages/bot` until the service is accepted. Planned on 2026-12-09; the owner set its mode to seamless on 2026-12-12.
 
-The owner split `0.2.0` on 2026-12-17, to test the core by hand sooner: this flow now ends with the core, hosted first and then given its first admin pages, and [flow 6](./flow-6-service-opened-to-everyone.md) delivers `0.2.1` to `0.2.6`: the move of production, the notifications, the website and the rest of the admin area.
+The owner split `0.2.0` on 2026-12-17, to test the core by hand sooner: this flow now ends with the core, hosted first and then given its first admin pages, and [flow 6](./flow-6-service-opened-to-everyone.md) delivers `0.2.1` to `0.2.7`: the move of production, the notifications, the website and the rest of the admin area.
 
 ## Settings
 

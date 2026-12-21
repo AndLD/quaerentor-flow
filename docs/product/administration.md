@@ -32,7 +32,7 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 | Users | `users.view` | the users and a user's page |
 | | `users.manage` | block and unblock a user |
 | | `users.security` | sign a user out everywhere, reset their multi-factor sign-in |
-| | `users.limits` | a user's limits, the limits of data requests included |
+| | `users.limits` | a user's limits, the limits of data requests included, and the presets of limits |
 | | `users.deletion` | the pending deletions: erase now, cancel |
 | Sign-up | `signup.manage` | the switches of sign-up, of the waiting list and of the user cap |
 | | `waitlist.approve` | approve a person of the waiting list |
@@ -68,10 +68,11 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 
 ## The pages of the admin area
 
-- **The dashboard:** the health of the services, today's runs and failures, the queues and their failed jobs, which `queues.manage` retries or
-  deletes there, and the use of the database's free storage, of the queue's memory and of the server's memory and disk.
+- **The dashboard:** the health of the services, each shown by a coloured circle (green, it works; red, it does not) with the word for those who
+  cannot see it; today's runs and failures; the queues and their failed jobs, which `queues.manage` retries or deletes there, the newest few shown
+  and the rest opened when asked; and [the use of resources over time](#the-use-of-resources-over-time).
 - **Users:** search; a user's page with their bots, plan and limits; block and unblock; their sessions and multi-factor sign-in (sign them out
-  everywhere, reset it); their limits; the account deletions waiting out their 30 days (erase now, cancel).
+  everywhere, reset it); their limits, set by hand or by a [preset](./plans-and-limits.md#presets-and-unlimited-limits); the account deletions waiting out their 30 days (erase now, cancel).
 - **Sign-up:** the switches of sign-up, of the waiting list and of the user cap ([signing up](./accounts.md#signing-up)), and the waiting list
   to approve.
   An admin with `signup.manage` sets the three switches at once and **removes** a person of the waiting list at their request (the person can
@@ -93,6 +94,18 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 - **The analytics,** **the audit log,** **roles and admins,** and the admin's own [notification settings](./notifications.md#settings).
 - **Promo codes** ([billing](./billing.md#promo-codes)), **support** ([support](./support.md)) and **referrals** ([referrals](./referrals.md)).
 
+## The use of resources over time
+
+The dashboard shows how the use of the database's free storage, of the queue's memory and of the server's memory and disk has changed, each
+as a chart against its limit, over the last hour, day, 7 days or 30 days, with the value of now.
+
+- The service takes a sample every **10 seconds**, but reads the size of the database only **once an hour**, so that watching does not keep an
+  idle database at work; between two readings the chart holds the last one.
+- The samples of the last hour are kept as taken; older ones as one a minute, the highest of that minute. A sample is deleted by itself after
+  **30 days**. They are kept outside the service's database.
+- While the page is open and visible, the charts take the new samples every **10 seconds**, with no reload. A time with no sample (the service
+  was down) is a gap in the chart.
+
 ## What the admins do with runs and posts
 
 These are the actions of the first version's admin bot, now on the pages of the admin area; a user does the same for their own bots in the
@@ -104,7 +117,7 @@ cabinet ([a user's bot](./bots.md#the-runs)).
 - **The runs:** when each ran, its time window, how many items it found and listed, its post, its errors, and the sources that failed in it.
 - **The breakdown** of a run: for each topic of the search, its counts in the order a run drops the items (found, repeated links, out of scope,
   excluded with how many each excluding group dropped, without a judgement, kept by the selection, repeated events, taken) and how many
-  each source found, from the [records of the run](./search.md#the-search-run), with an explanation of each count.
+  each source found, first as the totals of all topics and then, when asked, by topic, from the [records of the run](./search.md#the-search-run), with an explanation of each count.
 - **The posts:** each with its time, number of items and state, so that a post not delivered can be sent again.
 - **Take a post down:** the post is deleted from every destination it was published to, and stays in the store marked as deleted, as after
   the [retention period](./publishing.md#deletion-after-the-retention-period).

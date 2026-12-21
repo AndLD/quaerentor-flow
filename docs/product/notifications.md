@@ -10,7 +10,7 @@ cannot post in its channel, a failing key, a source that stopped, the runs used 
 
 Grouped as the settings group them:
 
-- **Bots and runs:** a post published; a run failed, with its reason; a post rejected by the language check; a post that reached no
+- **Bots and runs:** a post waits for [review](./publishing.md#review-before-publishing); a post published; a run failed, with its reason; a post rejected by the language check; a post that reached no
   destination; a post that [reached a channel only in part](./publishing.md#a-post-that-reached-a-destination-only-in-part), with the channel,
   how many of how many messages it got, why, and a link to the run that sends the rest; a bot paused by the service after repeated failures;
   the runs of the rolling 24 hours used up; a [test run](./accounts.md#the-test-mode) possible again, for a user who asked to be told.
@@ -20,7 +20,8 @@ Grouped as the settings group them:
   data export ready; the terms of use or the privacy policy changed; a reply or a new status of a problem the user reported.
 - **Security:** a sign-in from a new device; the password or the email changed; multi-factor sign-in turned on or off; Google linked or
   unlinked; signed out everywhere.
-- **Shared bots:** an invitation to a [shared bot](./bots.md#sharing-a-bot), and its answer; an access changed or ended. What goes wrong with a bot is
+- **Shared bots:** an invitation to a [shared bot](./bots.md#sharing-a-bot), and its answer; an access changed or ended; a bot
+  [offered to be handed over](./bots.md#handing-a-bot-over), and the answer. What goes wrong with a bot is
   told to its owner; an editor may switch it on for a bot shared with them.
 - **Service:** a maintenance announced, started, ended or cancelled; and a [notice](./administration.md#the-pages-of-the-admin-area) that an admin sent to every user, in the language of the person (this one a person may switch off).
 

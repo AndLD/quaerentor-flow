@@ -20,7 +20,8 @@ A bot belongs to one user, and its user may create several, within the [plan](./
 
 - **What it gathers**, which belongs to the bot: its description; its **topics**, each with its **queries** and the words that include an item;
   the **excluding groups**; its **fixed items**; its **sources** (its own set, and its preferences of outlets: blocked, preferred); its
-  [language](#language); its **schedule** and its time zone; its time window and how it judges a repeat; and its **retention period**.
+  [language](#language); its **schedule** and its time zone; its time window and how it judges a repeat; its **retention period**; and whether its
+  posts wait for [review before publishing](./publishing.md#review-before-publishing).
 - **Where it publishes:** one or more **destinations**. A destination is a channel of a social network (Telegram now; Instagram, Facebook,
   X and others later), and each destination has its own **template**, which lays out the same items in its own way.
 
@@ -52,8 +53,9 @@ A bot belongs to one user, its **owner**, who may give other users access to it.
 | Change the description, the criteria, the sources, the templates, the schedule and the language | – | yes | yes |
 | Run it now, ask for a preview, pause and resume it | – | yes | yes |
 | Take a post down, or send it again | – | yes | yes |
+| Edit and publish, or discard, a post that waits for review | – | yes | yes |
 | Add, remove and switch channels; set tokens and keys | – | – | yes |
-| Share the bot, and delete it | – | – | yes |
+| Share the bot, hand it over, and delete it | – | – | yes |
 
 - The owner invites a person by email. The person accepts the **invitation** in the cabinet, after signing up if they have no account; the owner is
   never told whether an email has an account. The owner may change or end an access at any time, and a guest may leave.
@@ -63,6 +65,23 @@ A bot belongs to one user, its **owner**, who may give other users access to it.
 - Each save keeps who made it. When two people edit at once, the second save is refused and nothing is lost: its author sees who saved, and what.
 - How many people a bot may be shared with comes from the owner's [plan](./plans-and-limits.md#the-plans). A bot shared with a user does not count in
   that user's own bots.
+
+### Handing a bot over
+
+The owner may **hand a bot over** to another user, who then owns it.
+
+- The owner gives the other person's email and says whether they themselves stay as an editor, as a viewer or not at all. The person accepts or
+  declines in the cabinet; the offer ends after 14 days or when the owner takes it back, and the owner is never told whether an email has an
+  account.
+- It can be accepted only when the bot fits the new owner's plan (the number of bots, the topics, the fixed items); they are told what does not.
+  It is not accepted while a run of the bot works. The retention period is cut to what the new plan allows.
+- **What goes with the bot:** its settings and their versions, its schedule, its channels with their templates, its sources, its runs, posts and
+  statistics, the posts that wait for review, and its guests (those over the new plan's number rest until it allows them).
+- **What does not:** no token and no key changes hands. The tokens of the channels and the keys in data requests are deleted, the runs use the
+  new owner's own keys, and the personal digest is switched off, since it goes to the former owner's chat. The bot is **paused** until the new owner
+  gives what is missing and resumes it. The posts already sent are taken down, and deleted after their period, once the new owner's Telegram bot
+  has the right to delete in their channel.
+- Both are told. The runs made before stay counted to the former owner.
 
 ## Language
 
