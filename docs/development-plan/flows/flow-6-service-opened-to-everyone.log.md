@@ -618,3 +618,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 - 21.6 takes over the `?step=` guide and adds its steps to `SETUP_STEP`: given to the 21.6 worker in step 4d.
 - The service's Gemini and Tavily keys on production, with the first checks watched: already at the cut, step 4e.
 - End-to-end width checks wait for cards that the client loads: given to the step 4d workers.
+
+### 2026-12-21 21:22 — decision D0: the first worker of step 4d starts on the command line
+- The app refused a session on a turn that a background task began; the worker starts on `cli`, the fallback of `session`.
+
+### 2026-12-21 21:22 — step 4d started
+- **Executor:** cli, the fallback of session: the app starts no session on an automated turn. Worker: `flow-6-step-4d-1`, fresh. Account: the orchestrator's.
+- **Share:** 21.10 and 21.13 (8 SP); 21.14, 21.6 and 21.12 go to a second worker after the 5-hour reset (22:30 UTC), by the measured use of about 4% of that window per SP.
+- **Usage before:** 5-hour 44% (resets 2026-12-21T22:30:00Z) · weekly 55% (resets 2026-12-27T21:00:00Z)
