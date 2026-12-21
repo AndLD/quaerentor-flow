@@ -3,8 +3,8 @@ import { type Clock, RUN_TRIGGER, ServiceKeysExhausted, SKIP_REASON } from '@qua
 import type { StoredRun, TopicGate, TopicStop } from '../../runs/index.js'
 import type { RunKeys } from '../../service-keys/index.js'
 import { type LanguageModel, LanguageModelContentBlocked, type LanguageModels } from '../../writing/index.js'
-import { judgedSettingsOf, settingsHashOf } from '../domain/judged-settings.js'
-import { LONGEST_REFUSED_TOPIC, NO_REFUSAL, TOPIC_RULES, topicJudgementSchema } from '../domain/topic-rules.js'
+import { judgedSettingsOf, settingsHashOf } from './judged-settings.js'
+import { LONGEST_REFUSED_TOPIC, NO_REFUSAL, TOPIC_RULES, topicJudgementSchema } from './topic-rules.js'
 import type { TopicJudgements, TopicVerdict } from './topic-judgements.js'
 
 type RunJudged = Pick<StoredRun, 'userId' | 'trigger'>

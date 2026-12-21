@@ -10,7 +10,7 @@ import type { BotOwner, Bots } from '../../bots/index.js'
 import { RUN_FAILURE, type Runs, type StoredRun, type TestRefusal } from '../../runs/index.js'
 import type { ServiceKeyRoom } from '../../service-keys/index.js'
 import { inRefusedRegion } from '../domain/europe.js'
-import { settingsHashOf } from '../domain/judged-settings.js'
+import { settingsHashOf } from './judged-settings.js'
 import type { TestModeRepository } from './test-mode-repository.js'
 import { refusalOf, type TopicJudgements } from './topic-judgements.js'
 

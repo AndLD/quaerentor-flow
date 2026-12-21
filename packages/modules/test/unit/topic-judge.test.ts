@@ -7,7 +7,7 @@ import {
   type TopicJudgements,
   type TopicVerdict
 } from '../../src/test-mode/application/topic-judgements.js'
-import { judgedSettingsOf, settingsHashOf } from '../../src/test-mode/domain/judged-settings.js'
+import { judgedSettingsOf, settingsHashOf } from '../../src/test-mode/application/judged-settings.js'
 import { LanguageModelContentBlocked } from '../../src/writing/application/language-model-content-blocked.js'
 import { LanguageModelUnavailable } from '../../src/writing/application/language-model-unavailable.js'
 import type { LanguageModel, StructuredRequest } from '../../src/writing/application/language-model.js'

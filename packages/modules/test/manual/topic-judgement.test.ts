@@ -1,6 +1,6 @@
 import { botConfigurationSchema, type BotConfiguration } from '@quaerentor/contracts'
-import { judgedSettingsOf } from '../../src/test-mode/domain/judged-settings.js'
-import { NO_REFUSAL, TOPIC_RULES, topicJudgementSchema } from '../../src/test-mode/domain/topic-rules.js'
+import { judgedSettingsOf } from '../../src/test-mode/application/judged-settings.js'
+import { NO_REFUSAL, TOPIC_RULES, topicJudgementSchema } from '../../src/test-mode/application/topic-rules.js'
 import { GeminiLanguageModel } from '../../src/writing/infrastructure/gemini/gemini-language-model.js'
 import { LanguageModelContentBlocked } from '../../src/writing/application/language-model-content-blocked.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
