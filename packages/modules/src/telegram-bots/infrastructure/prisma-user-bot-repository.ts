@@ -1,4 +1,4 @@
-import type { TelegramBotKind } from '@quaerentor/contracts'
+import { TELEGRAM_BOT_KIND, type TelegramBotKind } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { UserBotRepository } from '../application/repositories.js'
 import type { UserBotRecord } from '../application/records.js'
@@ -57,7 +57,13 @@ export class PrismaUserBotRepository implements UserBotRepository {
     await this.database.userTelegramBot.upsert({
       where: { userId_telegramBotId: { userId: bot.userId, telegramBotId: data.telegramBotId } },
       create: data,
-      update: { ...data, id: undefined, createdAt: undefined }
+      // A pasted token never takes a managed bot back to an own one, though it was read as one before this save
+      update: {
+        ...data,
+        id: undefined,
+        createdAt: undefined,
+        ...(bot.kind === TELEGRAM_BOT_KIND.Own && { kind: undefined, ownerId: undefined })
+      }
     })
   }
 

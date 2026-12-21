@@ -47,7 +47,9 @@ export class HttpTelegramBotsApi implements TelegramBotsApi {
     const result = await this.call(
       token,
       'getUpdates',
-      { offset, timeout: seconds, allowed_updates: ['message', 'my_chat_member'] },
+      // No `allowed_updates`: Telegram keeps what is named for the next asker, and a user's own bot may be another program's too. The
+      // default holds the messages and the changes of the bot's membership
+      { offset, timeout: seconds },
       AbortSignal.any([signal, AbortSignal.timeout(seconds * 1000 + POLL_MARGIN_MS)])
     )
     return this.parsed(z.array(z.unknown()), result)

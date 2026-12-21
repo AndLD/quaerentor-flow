@@ -42,13 +42,14 @@ describe('what the service bot and the users bots are told', () => {
     expect(id).toBe(7)
     expect(said).toEqual({
       kind: 'managed',
+      language: 'en',
       chatId: '111',
       bot: { id: '6000', username: 'ann_made_bot', name: 'Ann made' }
     })
 
     const sent: string[] = []
     const api = { send: (_: string, text: string) => Promise.resolve(void sent.push(text)) }
-    const outcomes: ('kept' | 'ignored')[] = ['ignored', 'kept']
+    const outcomes: ('made' | 'updated' | 'ignored')[] = ['ignored', 'made', 'updated']
     const listener = { made: () => Promise.resolve(outcomes.shift() ?? 'ignored') }
     const answers = new AnswerUpdates({} as ChatRepository, api, clock, '', log, listener)
     if (said === undefined) throw new Error('nothing said')
@@ -57,6 +58,8 @@ describe('what the service bot and the users bots are told', () => {
     expect(sent).toEqual([])
     await answers.handle(said)
     expect(sent).toEqual([expect.stringContaining('@ann_made_bot')])
+    // A token made anew is no new bot: nothing more is said
+    await answers.handle(said)
     await new AnswerUpdates({} as ChatRepository, api, clock, '', log).handle(said)
     expect(sent).toHaveLength(1)
   })
@@ -209,6 +212,7 @@ describe('the watch of the waits', () => {
     const pauses: number[] = []
     const watch = new WatchConnections(
       connections as never,
+      {} as never,
       {} as never,
       {} as never,
       {} as never,

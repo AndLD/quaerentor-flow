@@ -24,16 +24,16 @@ export class AnswerUpdates {
       return
     }
     if (said.kind === 'managed') {
-      await this.kept(said.chatId, said.bot)
+      await this.kept(said.chatId, said.bot, said.language)
       return
     }
     await this.reply(said.chatId, await this.answer(said), said.language)
   }
 
   /** Keeps the bot's token where its owner is a user of the service; anyone else who made one by the service's link is not answered. */
-  private async kept(telegramUserId: string, bot: ManagedBot): Promise<void> {
-    if ((await this.managed?.made(telegramUserId, bot)) === 'kept') {
-      await this.reply(telegramUserId, 'botMade', 'en', bot.username)
+  private async kept(telegramUserId: string, bot: ManagedBot, language: ReplyLanguage): Promise<void> {
+    if ((await this.managed?.made(telegramUserId, bot)) === 'made') {
+      await this.reply(telegramUserId, 'botMade', language, bot.username)
     }
   }
 

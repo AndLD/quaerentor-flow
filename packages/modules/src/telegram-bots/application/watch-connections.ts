@@ -1,5 +1,6 @@
 import { CONNECTION_PROBLEM, CONNECTION_STATE } from '@quaerentor/contracts'
 import type { Clock, Logger, SecretCipher } from '@quaerentor/kernel'
+import type { ChatRepository } from '../../service-bot/index.js'
 import { isLive } from './channel.js'
 import type { ConnectionRecord } from './records.js'
 import { botUpdateOf } from '../domain/updates.js'
@@ -25,6 +26,7 @@ export class WatchConnections {
   constructor(
     private readonly connections: Pick<ConnectionRepository, 'pending' | 'ofBot' | 'update'>,
     private readonly userBots: Pick<UserBotRepository, 'find'>,
+    private readonly chats: Pick<ChatRepository, 'chatOfUser'>,
     private readonly connect: Pick<ConnectChannel, 'handle' | 'finish'>,
     private readonly api: Pick<TelegramBotsApi, 'updates'>,
     private readonly cipher: Pick<SecretCipher, 'decrypt'>,
@@ -72,6 +74,11 @@ export class WatchConnections {
       const connection = await this.connections.ofBot(botId)
       if (connection === null || connection.userBotId !== userBotId || !isLive(connection, this.clock.now())) break
       if (connection.state === CONNECTION_STATE.Shared) break
+      // Only the account that is joined now is listened to: one that left, or joined another account, ends the wait
+      if ((await this.chats.chatOfUser(connection.userId))?.chatId !== connection.telegramUserId) {
+        await this.connections.update({ ...connection, state: CONNECTION_STATE.Ended })
+        break
+      }
       const bot = await this.userBots.find(connection.userId, userBotId)
       if (bot === null) break
       token = this.cipher.decrypt(bot.record, userBotPlace(bot.id))

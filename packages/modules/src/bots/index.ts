@@ -11,6 +11,7 @@ export {
 } from './application/destination-tokens.js'
 export { CHANNEL_REFUSAL, type ChannelCheck, type ChannelRefusal } from './application/channel-check.js'
 export type { ChannelHolder, ChannelHolders } from './application/channel-holders.js'
+export { createTokenCopies } from './infrastructure/create-token-copies.js'
 export { createBotSecrets } from './infrastructure/create-bot-secrets.js'
 export { createChannelHolders } from './infrastructure/create-channel-holders.js'
 export { TelegramChannelCheck } from './infrastructure/telegram-channel-check.js'

@@ -10,6 +10,7 @@ import {
   BotsModule,
   BotsRunnerModule,
   createChannelHolders,
+  createTokenCopies,
   DESTINATION_TOKENS,
   type DestinationTokens
 } from '../bots/index.js'
@@ -60,7 +61,8 @@ import { TelegramBotsController } from './interfaces/telegram-bots.controller.js
           encrypter,
           serviceBot,
           clock,
-          randomUUID
+          randomUUID,
+          encrypter && createTokenCopies(database, encrypter)
         ),
       inject: [DATABASE, SECRET_ENCRYPTER, TELEGRAM_API_URL, SERVICE_BOT_NAME, CLOCK]
     },
@@ -130,7 +132,8 @@ const managedBotsOf = (
         const connections = new PrismaConnectionRepository(database)
         const connect = new ConnectChannel(connections, bots, tokens, createChannelHolders(database), api, log)
         const userBots = new PrismaUserBotRepository(database)
-        return new WatchConnections(connections, userBots, connect, api, cipher, clock, log)
+        const chats = createChatRepository(database)
+        return new WatchConnections(connections, userBots, chats, connect, api, cipher, clock, log)
       },
       inject: [DATABASE, BOTS, DESTINATION_TOKENS, SECRET_CIPHER, SERVICE_BOT_SETTINGS, CLOCK, LOGGER]
     },

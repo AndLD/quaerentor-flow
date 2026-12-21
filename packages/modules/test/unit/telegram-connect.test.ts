@@ -125,9 +125,10 @@ describe("a pasted token's failures", () => {
       { chatOfUser: () => Promise.resolve(null) },
       { me },
       encrypter,
-      '',
+      'flow_service_bot',
       clock,
-      () => 'id'
+      () => 'id',
+      null
     )
 
   it('refuses where secrets cannot be kept, and passes on what is no answer of Telegram', async () => {
@@ -160,6 +161,7 @@ describe('the serving of a wait', () => {
         update: (connection) => Promise.resolve(changed.push(connection) > 0)
       },
       { find: () => Promise.resolve(options.bot === undefined ? bot : options.bot) },
+      { chatOfUser: () => Promise.resolve({ userId: 'ann', chatId: '111', name: '@ann', joinedAt: at }) },
       { handle: options.handle ?? (() => Promise.resolve(waiting)), finish: () => Promise.resolve(waiting) },
       { updates: options.updates ?? (() => Promise.resolve([])) },
       cipher,

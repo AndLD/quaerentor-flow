@@ -1,7 +1,7 @@
 import { TELEGRAM_BOT_KIND } from '@quaerentor/contracts'
 import { type Clock, hintOf, type Logger, type SecretCipher } from '@quaerentor/kernel'
 import type { BotSecrets } from '../../bots/index.js'
-import type { ChatRepository, ManagedBot, ManagedBotListener } from '../../service-bot/index.js'
+import type { ChatRepository, ManagedBot, ManagedBotListener, ManagedBotOutcome } from '../../service-bot/index.js'
 import type { UserBotRecord } from './records.js'
 import { pause } from './pause.js'
 import type { UserBotRepository } from './repositories.js'
@@ -29,11 +29,12 @@ export class ManagedBots implements ManagedBotListener {
     private readonly wait: (ms: number) => Promise<void> = pause
   ) {}
 
-  async made(telegramUserId: string, bot: ManagedBot): Promise<'kept' | 'ignored'> {
+  async made(telegramUserId: string, bot: ManagedBot): Promise<ManagedBotOutcome> {
     const chat = await this.chats.chatOfTelegram(telegramUserId)
     const known = await this.repository.ofTelegramBot(bot.id)
     const owned = known.find(({ kind, ownerId }) => kind === TELEGRAM_BOT_KIND.Managed && ownerId === telegramUserId)
-    // A managed bot whose owner changed is no longer its old user's: its token and its copies go
+    // A managed bot whose owner changed is no longer its old user's: its token and its copies go. A token that someone pasted is theirs
+    // until BotFather revokes it, and a bot whose owner is the same stays with the account that made it, joined or not
     for (const record of known) {
       if (record.kind === TELEGRAM_BOT_KIND.Managed && record.ownerId !== telegramUserId) {
         await this.secrets.dropCopies(record.id)
@@ -62,7 +63,7 @@ export class ManagedBots implements ManagedBotListener {
       token
     )
     this.log.info({ userId }, "a user's managed Telegram bot was kept")
-    return 'kept'
+    return earlier === undefined ? 'made' : 'updated'
   }
 
   /** Makes every managed bot's token anew, for when the service's bot's token leaks: the users' old tokens stop working. */

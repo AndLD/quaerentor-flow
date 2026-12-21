@@ -1,5 +1,6 @@
-import { hintOf, type SecretCipher } from '@quaerentor/kernel'
+import type { SecretCipher } from '@quaerentor/kernel'
 import type { DestinationTokenRepository } from './destination-token-repository.js'
+import { replaceCopies } from './replace-copies.js'
 import type { RequestSecretRepository } from './request-secret-repository.js'
 import { requestSecretName, requestSecretPlace, tokenPlace } from './token-place.js'
 
@@ -31,19 +32,8 @@ export class BotSecrets {
   }
 
   /** Puts the new token of a user's Telegram bot in every destination that holds a copy of its old one (21.10). */
-  async replaceCopies(telegramBotId: string, token: string, at: Date): Promise<void> {
-    for (const { botId, destinationId } of await this.repository.copiesOf(telegramBotId)) {
-      const record = this.cipher.encrypt(token, tokenPlace(botId, destinationId))
-      await this.repository.save({
-        botId,
-        destinationId,
-        record,
-        hint: hintOf(token),
-        keyId: this.cipher.keyIdOf(record),
-        at,
-        telegramBotId
-      })
-    }
+  replaceCopies(telegramBotId: string, token: string, at: Date): Promise<void> {
+    return replaceCopies(this.repository, this.cipher, telegramBotId, token, at)
   }
 
   /** Deletes every copy of a Telegram bot's token, when the bot is no longer its user's (21.10). */

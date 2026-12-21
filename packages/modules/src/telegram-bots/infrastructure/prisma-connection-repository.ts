@@ -66,11 +66,15 @@ export class PrismaConnectionRepository implements ConnectionRepository {
 
   async start(connection: ConnectionRecord): Promise<void> {
     const data = dataOf(connection)
+    const { telegramBotId } = await this.database.userTelegramBot.findUniqueOrThrow({
+      where: { id: connection.userBotId },
+      select: { telegramBotId: true }
+    })
     await this.database.$transaction([
       // Telegram gives a bot's updates to one asker: the newest wait of it is the one served
       this.database.channelConnection.updateMany({
         where: {
-          userTelegramBotId: connection.userBotId,
+          userTelegramBot: { telegramBotId },
           botId: { not: connection.botId },
           state: { in: [CONNECTION_STATE.Waiting, CONNECTION_STATE.Shared, CONNECTION_STATE.Confirmed] }
         },

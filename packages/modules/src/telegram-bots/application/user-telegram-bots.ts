@@ -38,7 +38,9 @@ export class UserTelegramBotsOfUser {
     /** The service's own Telegram bot, without the `@`; empty where the service has none */
     private readonly managerName: string,
     private readonly clock: Clock,
-    private readonly newId: () => string
+    private readonly newId: () => string,
+    /** The destinations that hold a copy of a bot's token; absent where secrets cannot be kept */
+    private readonly copies: { replaceCopies: (userBotId: string, token: string, at: Date) => Promise<void> } | null
   ) {}
 
   async list(userId: string): Promise<UserTelegramBots> {
@@ -51,7 +53,8 @@ export class UserTelegramBotsOfUser {
   }
 
   async add(userId: string, token: string): Promise<Result<UserTelegramBot, UserBotFailure>> {
-    if (this.encrypter === null) return failed(USER_BOT_FAILURE.NotConfigured)
+    // Without the service's bot no channel can be connected, and nothing tells its own token from a user's
+    if (this.encrypter === null || this.managerName === '') return failed(USER_BOT_FAILURE.NotConfigured)
     let profile
     try {
       profile = await this.api.me(token)
@@ -84,6 +87,8 @@ export class UserTelegramBotsOfUser {
       updatedAt: now
     }
     await this.repository.save(saved)
+    // A token made anew in BotFather and pasted here reaches the channels that the old one served
+    await this.copies?.replaceCopies(id, token, now)
     return succeeded(userBotOf(saved))
   }
 }
