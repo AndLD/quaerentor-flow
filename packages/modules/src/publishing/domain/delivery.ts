@@ -1,5 +1,4 @@
-import { DELIVERY_STATE, type DeliveryState, type PostBlock, PostBlockKind } from '@quaerentor/kernel'
-import { escapeHtml } from '../../writing/index.js'
+import { DELIVERY_STATE, type DeliveryState, type PostBlock } from '@quaerentor/kernel'
 import { splitPost } from './split-post.js'
 
 /** The kinds of a post's messages: its media, sent first with no caption, then its text (0.1.0's layout). */
@@ -17,12 +16,6 @@ export interface DeliveryMessage {
 }
 
 export { DELIVERY_STATE, type DeliveryState }
-
-/** The bot's name above a digest's post: several bots of a user write to one chat. */
-export const nameBlock = (name: string): PostBlock => ({
-  kind: PostBlockKind.Lines,
-  lines: [`<b>${escapeHtml(name)}</b>`]
-})
 
 /** The messages of a post: its media first, then its text split by Telegram's limits. */
 export function messagesOf(

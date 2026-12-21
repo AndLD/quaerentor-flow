@@ -29,7 +29,6 @@ import {
   type DeliveryMessage,
   isUnsent,
   messagesOf,
-  nameBlock,
   reachedNothing,
   sendsRestItself,
   stoppedUnanswered,
@@ -42,7 +41,8 @@ import {
   DIGEST_STOPPED,
   DIGEST_WAITS_MS,
   DigestDelivery,
-  type DigestOutlet
+  type DigestOutlet,
+  nameBlock
 } from './digest-delivery.js'
 import { MessageNotSent, type NetworkPublisher, SEND_FAILURE } from './network-publisher.js'
 import type { RunEraser } from './run-eraser.js'

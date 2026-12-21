@@ -1,4 +1,5 @@
-import { secretCleaner, type Logger } from '@quaerentor/kernel'
+import { type Logger, type PostBlock, PostBlockKind, secretCleaner } from '@quaerentor/kernel'
+import { escapeHtml } from '../../writing/index.js'
 import {
   DELIVERY_STATE,
   deliveryStateOf,
@@ -23,6 +24,12 @@ export const DIGEST_STOPPED = {
   ChatChanged: 'the private chat of the account changed after a part of the post went out',
   TooOld: 'Telegram lets a message of a private chat be deleted for 48 hours only'
 } as const
+
+/** The bot's name above a digest's post: several bots of a user write to one chat. */
+export const nameBlock = (name: string): PostBlock => ({
+  kind: PostBlockKind.Lines,
+  lines: [`<b>${escapeHtml(name)}</b>`]
+})
 
 /** Where the digest goes from and to: the service's Telegram bot and the users' chats with it. */
 export interface DigestOutlet {
