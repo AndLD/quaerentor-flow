@@ -87,6 +87,12 @@ describe('the service’s resources in the store', () => {
     expect(JSON.stringify(read)).not.toContain('the-envelope')
   })
 
+  it('takes a reason it does not know for none', async () => {
+    await database.serviceCheck.update({ where: { target: KEY }, data: { reason: 'odd' } })
+
+    expect((await admin.read()).keys[0]?.check.reason).toBeNull()
+  })
+
   it('takes a key out of use until it is put back, and knows no key of another id', async () => {
     expect(await admin.withdraw(KEY)).toBe(true)
     expect((await admin.read()).keys[0]?.outFor).toBe('withdrawn')

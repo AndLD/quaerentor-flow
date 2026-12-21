@@ -124,6 +124,7 @@ describe('the watch over the service’s keys and bot', () => {
     await keys.add(keyOf('b'))
     const usageOf = keys.usageOf.bind(keys)
     jest.spyOn(keys, 'usageOf').mockImplementation((id, period) => {
+      // A rejection that is no error at all is logged too
       if (id === 'a') return Promise.reject(new Error('the store is down'))
       return usageOf(id, period)
     })
@@ -131,6 +132,16 @@ describe('the watch over the service’s keys and bot', () => {
     await watch().look()
 
     expect(checked.map(([target]) => target)).toEqual(['a', 'b', 'telegram-bot'])
+  })
+
+  it('goes on past a failure that is no error', async () => {
+    const { keys, checked, watch } = setUp()
+    await keys.add(keyOf('a'))
+    jest.spyOn(keys, 'usageOf').mockRejectedValue('gone')
+
+    await watch().look()
+
+    expect(checked.map(([target]) => target)).toEqual(['a', 'telegram-bot'])
   })
 
   it('looks on its schedule', async () => {

@@ -64,16 +64,19 @@ export class ServiceResourcesOfAdmin {
 
   async read(): Promise<ServiceResources> {
     const now = this.clock.now()
-    const chart = daysBetween(new Date(now.getTime() - (CHART_DAYS - 1) * DAY_MS), now)
+    const first = dayOf(new Date(now.getTime() - (CHART_DAYS - 1) * DAY_MS))
+    const chart = daysBetween(new Date(first), now)
     const [checks, keys, runs, users, limits] = await Promise.all([
       this.store.checks(),
       this.keys.list(),
-      this.store.testRunsSince(new Date(`${chart[0] ?? dayOf(now)}T00:00:00Z`)),
+      this.store.testRunsSince(new Date(first)),
       this.store.signUpsSince(new Date(now.getTime() - FUNNEL_WEEKS * 7 * DAY_MS)),
       this.limits.read()
     ])
     return {
-      keys: await Promise.all(keys.map((key) => this.resourceOf(key, chart, checks.get(key.id) ?? NO_CHECK, now))),
+      keys: await Promise.all(
+        keys.map((key) => this.resourceOf(key, { first, chart }, checks.get(key.id) ?? NO_CHECK, now))
+      ),
       bot: checks.get(SERVICE_BOT_CHECK) ?? NO_CHECK,
       testDays: testDaysOf(chart, runs),
       funnel: funnelOf(users),
@@ -99,15 +102,12 @@ export class ServiceResourcesOfAdmin {
 
   private async resourceOf(
     { id, provider, label, cap, out }: StoredServiceKey,
-    chart: readonly string[],
+    { first, chart }: { readonly first: string; readonly chart: readonly string[] },
     check: ServiceCheck,
     now: Date
   ): Promise<ServiceKeyResource> {
     const period = keyPeriodOf(provider, now)
-    const [usage, days] = await Promise.all([
-      this.keys.usageOf(id, period),
-      this.keys.daysOf(id, chart[0] ?? dayOf(now))
-    ])
+    const [usage, days] = await Promise.all([this.keys.usageOf(id, period), this.keys.daysOf(id, first)])
     const byDay = new Map(days.map(({ day, requests }) => [day, requests]))
     const left = Math.max(cap - usage.requests, 0)
     const lastWeek = chart.slice(-PACE_DAYS).map((day) => byDay.get(day) ?? 0)
