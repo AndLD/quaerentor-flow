@@ -546,3 +546,22 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **What:** the review before publishing edits the built text of the post, not the template's fields; a post not reviewed in 24 hours expires and is not published; "unlimited" lifts a user's own limits, never the caps of the test mode or of the service's keys; handing a bot over deletes its secrets and pauses it. Taken alone as D1: the next run of a bot runs while a post waits; presets are copied into the user's limits; the history of resources lives in the queue server; the charts refresh by polling every 10 seconds; the review lives in a new phase 24; the setup's section of the look is named "Post design".
 - **Orchestrator's pick:** the same, read after the plan worker's: each keeps today's behaviour for those who do not turn the new switch on and protects the service's own costs.
 - **Choice:** as the plan worker took them · **Decided by:** orchestrator · **Review later:** whether failed runs should fold on the dashboard as failed jobs do
+
+### 2026-12-21 14:55 — step 4c started
+- **Executor:** session · **Worker:** local_3e1dac12-f35f-4bf3-b588-b1146933b02d · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Start:** cold
+- **Share:** I-129, I-130, I-131 and I-120 (5 SP) first; 21.9, 21.8, 21.5 and 21.7 go to a second worker once I-129 is merged, since end-to-end runs of two worktrees collide on fixed ports until then
+- **Usage before:** 5-hour 37% (resets 2026-12-21T17:30:00Z) · weekly 42% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 17:25 — decision D1: an admin's run is recorded by a flag, not a trigger (I-131)
+- **Options:** a `byAdmin` flag on the run · a new value of the trigger
+- **Orchestrator's pick:** the flag, read after the worker's report: the trigger keeps saying what started the run (a press, the schedule), and the flag only adds who pressed. The change of the contract is additive (`Run.byAdmin`, `byAdmin` in the data export, migration `20261225000000_run_by_admin`); a run made before it reads as the user's own.
+- **Choice:** the flag · **Decided by:** orchestrator
+
+### 2026-12-21 17:25 — decision D2: the first worker's share of step 4c is merged; I-121 joins step 4c
+- **Report:** I-129 (#499), I-130 (#500), I-131 (#501) and I-120 (#502) merged. The end-to-end tests no longer reuse a running server, so a taken port stops the run (D0). The pacing of I-120 is not tried against Telegram itself.
+- **Release notes of `0.2.3`:** migration `20261225000000_run_by_admin`.
+- **What:** I-121 (the generated pages of the plan conflict whenever two pull requests change the plan) moves from step 5 (`0.2.5`) to step 4c (`0.2.3`), before 21.9: every task of this flow waits for the one before to merge only to avoid those conflicts. The second worker is told that a new migration also raises `REQUIRED_MIGRATION` in `database/schema-version.ts`.
+- **Orchestrator's pick:** written before the recommendations: start the second worker on 21.9; after them: take I-121 first, as the worker argues, since it is 1 SP and slows every step left.
+- **Choice:** as above · **Decided by:** orchestrator
+- **Usage:** 5-hour 52% (resets 2026-12-21T17:30:00Z) · weekly 44% (resets 2026-12-27T21:00:00Z)
+- **Second worker of step 4c:** session · **Worker:** local_81111eb3-0309-42de-95c8-fa9de10ecb00 · **Share:** I-121, 21.9, 21.8, 21.5, 21.7 (14 SP) · **Start:** cold
