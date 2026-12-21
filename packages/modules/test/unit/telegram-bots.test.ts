@@ -139,6 +139,8 @@ describe('the wiring of the Telegram bots', () => {
       ChannelConnectionsController
     ])
     expect(factoryOf(TelegramBotsModule, USER_TELEGRAM_BOTS)(database, null, settings.apiUrl, '', clock)).toBeDefined()
+    const encrypting = factoryOf(TelegramBotsModule, USER_TELEGRAM_BOTS)
+    expect(encrypting(database, new FakeCipher(), settings.apiUrl, 'flow_bot', clock)).toBeDefined()
     expect(factoryOf(TelegramBotsModule, CHANNEL_CONNECTIONS)({}, database, clock)).toBeDefined()
     const listener = factoryOf(TelegramBotsRunnerModule, MANAGED_BOT_LISTENER)
     expect(listener(database, {}, new FakeCipher(), settings, clock, log)).toBeInstanceOf(ManagedBots)
