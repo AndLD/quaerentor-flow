@@ -433,3 +433,45 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-21 06:55 — decision D2: three issues from the recommendations of I-119 and step 4a
 - **What:** I-120, Telegram's pace for a long post, in step 4c of `0.2.3`, before the owner raises the copy's limit to 300 (from the worker of I-119); I-121, the plan's generated pages that conflict across pull requests (from both), and I-122, the column `deliveries.retention_days` that nothing reads after I-113 (from worker 1), both in step 5 of `0.2.4`, since a column is dropped only once no version that reads it can come back.
 - **Choice:** as above; step 4c is 15 SP, step 5 is 11 SP · **Decided by:** orchestrator
+
+### 2026-12-21 07:00 — decision D0: step 4b goes to the command line
+- **Why:** the app starts no session on a turn that a background task began while the owner works over Remote Control · **Choice:** the cli executor for this step · **Decided by:** orchestrator
+
+### 2026-12-21 07:00 — step 4b started
+- **Executor:** cli, the fallback of session: the app starts none on a turn that a background task began · **Worker:** 444216ad-33bd-474b-b322-90e83b470b54 · **Account:** the account of the orchestrator · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 14 SP, 3.5%
+- **Usage before:** 5-hour 45% (resets 2026-12-21T07:20:00Z) · weekly 19% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 07:20 — decision D0: the first run of `0.1.1` after the deployment of `0.2.2` is watched, and `0.2.2` stays
+- **What:** the run of 07:00 on the VM (image `0.2.2`, up since 01:06 UTC) succeeded: 221 news items found, 42 taken, the post published with no failed channel. Google News answered 429 once and the other sources carried the run; the log kept before the release shows the same 429 once, so it is not new.
+- **Choice:** no rollback · **Decided by:** orchestrator
+
+### 2026-12-21 08:30 — step 4b ended: partial
+- **Report:** 21.1 (#481, record 0013), 21.2 (#482, the service's own keys) and 21.3 (#483, the join to the service's Telegram bot) merged; 21.4 and 21.16 not started, the worker's context spent. 21.3 is ✅ without its check by hand on a phone and a computer, which needs the real bot of the service (16.9). Not verified against real Gemini, Tavily or Telegram. What 21.4 must do first is in the log of phase 21 (2026-12-21).
+- **Release notes of `0.2.3`:** a bot of BotFather for the service (`SERVICE_TELEGRAM_BOT_NAME` as a variable, `SERVICE_TELEGRAM_BOT_TOKEN` as a secret of the repository; empty hides the join) and the service's Gemini keys by `service.sh account service-key add`.
+- **Usage after:** 5-hour 82% (resets 2026-12-21T07:20:00Z) · weekly 24% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 08:35 — decision D2: the deployment passes the service bot's name and token (`deploy.yml`, #483)
+- **Options:** keep · revert and pass them otherwise
+- **Orchestrator's pick:** keep, written before the worker's: the two lines pass optional values the way the alarm chat's are passed, loosen no check and limit no agent, and 21.3 cannot reach production without them. The worker asked, as the rule on CI definitions asks it to.
+- **Choice:** kept · **Decided by:** orchestrator
+
+### 2026-12-21 08:35 — decision D2: record 0013's limits of the test mode, for the owner's review at 16.9
+- **What the worker picked:** the test mode refused in the EEA, Switzerland and the UK by the browser's time zone and the person's own word; 40 test runs a day in all (15 for people new that day), 5 an address; the service bot by long polling.
+- **Orchestrator's pick:** kept as written: the limits are the record's and are read at the acceptance · **Decided by:** orchestrator
+
+### 2026-12-21 08:35 — decision D3: Gemini's terms for a user of the EEA, Switzerland or the UK with their own bot
+- **Options:** say it in the legal pages only, now · block the free key there
+- **Orchestrator's pick:** the legal pages: it is the user's own key and their contract with Google, which the service does not check; written before the worker's, the same.
+- **Choice:** the legal pages (phase 14), for the owner's review · **Decided by:** orchestrator
+
+### 2026-12-21 08:35 — decision D2: two issues from the recommendations of step 4b
+- **What:** I-123, `check:boundaries` in the push gate (#482 failed on it in the CI after a green gate), in step 5 of `0.2.4`; I-124, the rotation job that record 0008 promises, in step 7d of `0.2.5`. Its third recommendation, a worker of its own for 21.4, is the next decision.
+- **Choice:** as above · **Decided by:** orchestrator
+
+### 2026-12-21 08:35 — decision D0: 21.4 goes to a fresh worker of its own, after the reset of the 5-hour window
+- **Why:** 21.4 is far larger than its 3 SP (the worker's word and the log of phase 21), and the window is at 82% of the 85% stop with 3% left; a worker started now would stop within minutes. It starts at 09:21, when the window resets, and 21.16 follows in another worker.
+- **Choice:** step 4b continues by a fresh worker for 21.4 at 09:21 · **Decided by:** orchestrator
+
+### 2026-12-21 10:20 — decision D2: two defects found by the owner with the copy of the bot go into step 4b, to a worker of their own
+- **What:** the owner pressed "Run now" once and saw three runs and no post. On production: two previews (03:35 and 03:44 UTC, the button "Preview") and the manual run at 03:36, skipped because the first preview was still writing, while the cabinet had said "started" (I-125); the list of runs shows UTC times for an account in `Europe/Kyiv` (I-126). The owner's words: "If it is an issue, register it and run a worker to analyze and fix it".
+- **Choice:** I-125 and I-126 in step 4b and the row of `0.2.3`, built by a worker of their own beside the worker of 21.4 · **Decided by:** the owner
