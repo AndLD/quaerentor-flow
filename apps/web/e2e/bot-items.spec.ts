@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { signedInAccount } from './support/account'
 import { makeBot, noOverflow } from './support/bots'
+import { ADMIN_URL } from './support/ports'
 
 const ITEMS = {
   uk: {
@@ -46,9 +47,6 @@ const ITEMS = {
     blocked: 'The request was blocked (forbidden-address)'
   }
 } as const
-
-/** Where the backend of the specs does what an admin would (apps/api/test/e2e/support/backend.mjs). */
-const ADMIN_URL = 'http://127.0.0.1:3105'
 
 for (const language of ['uk', 'en'] as const) {
   const text = ITEMS[language]

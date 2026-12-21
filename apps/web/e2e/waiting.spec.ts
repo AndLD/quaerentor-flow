@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
 import { type Language, signedInAccount } from './support/account'
 import { TEXTS } from './support/texts'
+import { ADMIN_URL } from './support/ports'
 
 // The waiting page of the sign-up's gate (task 12.16). The specs share one API, so the switches stay open; the spec backend moves one
 // account onto the waiting list and approves it, as the admin area (13.9) will
-const ADMIN_URL = 'http://127.0.0.1:3105'
 const WAITING = { uk: 'Ви в списку очікування', en: 'You are on the waiting list' } as const
 
 for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {

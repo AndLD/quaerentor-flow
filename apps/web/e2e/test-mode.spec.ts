@@ -2,8 +2,8 @@ import { expect, type Page, test } from '@playwright/test'
 import { newBotOf } from '../src/lib/bots/new-bot'
 import { type Language, signedInAccount } from './support/account'
 import { noOverflow } from './support/bots'
+import { ADMIN_URL } from './support/ports'
 
-const ADMIN_URL = 'http://127.0.0.1:3105'
 /** The service's own bot of the stubs (apps/api/test/e2e/support/backend.mjs). */
 const SERVICE_TOKEN = '555:service-bot-of-the-specs'
 

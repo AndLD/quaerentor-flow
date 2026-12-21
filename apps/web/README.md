@@ -28,6 +28,9 @@ Chrome on a developer's machine:
 npm run e2e -w apps/web
 ```
 
+Each checkout takes ports of its own from its path (`e2e/support/ports.ts`), so two worktrees run the specs at once without testing each
+other's code. A run stops when a port is taken; `E2E_PORT_BASE=<port>` moves the run to another block of seven.
+
 The client of the API (`src/lib/api`) is generated from the contracts: after a change of them, `npm run generate:api-client` at the root.
 
 ## What it may depend on

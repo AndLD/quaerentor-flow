@@ -2,12 +2,12 @@ import { type Browser, expect, type Page, test } from '@playwright/test'
 import { type Account, type Language, signedInAccount } from './support/account'
 import { adminOf } from './support/admin'
 import { expectTable } from './support/table'
+import { ADMIN_URL } from './support/ports'
 
 // The sign-up in the admin area (task 13.9): the waiting list with an approval and a removal, and the switches. The specs share one API, so a
 // spec leaves the switches as it found them: it only turns the cap on at a number no spec reaches, and off again. Opening or closing the
 // sign-up and the waiting list are checked by the API's integration test, since they would stop every spec that signs up.
 
-const ADMIN_URL = 'http://127.0.0.1:3105'
 const TEXT = {
   uk: {
     table: 'Список очікування',

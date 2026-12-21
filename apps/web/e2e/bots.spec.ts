@@ -1,11 +1,10 @@
 import { expect, type Page, test } from '@playwright/test'
 import { type Account, type Language, signedInAccount } from './support/account'
 import { makeBot, noOverflow } from './support/bots'
+import { ADMIN_URL } from './support/ports'
 
 /** From this width the sidebar is shown, and below it is a menu (the shell's own breakpoint). */
 const SIDEBAR_WIDTH = 1024
-/** Where the backend of the specs lets the specs act as the admin area to come will (apps/api/test/e2e/support/backend.mjs). */
-const ADMIN_URL = 'http://127.0.0.1:3105'
 const BOT_PAGE = /\/app\/bots\/[0-9a-f-]{36}$/
 
 const BOTS = {
