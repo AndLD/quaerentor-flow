@@ -108,4 +108,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-126](./I-126.md) | The list of a bot's runs shows the times in UTC, not in the account's time zone | Unclassified | 1 | — |
 | [I-127](./I-127.md) | The audit log of production is empty, and nothing tells who started two previews of a bot | Unclassified | 2 | — |
 | [I-129](./I-129.md) | Two worktrees that run the end-to-end tests at once test each other's code | Unclassified | 1 | — |
+| [I-130](./I-130.md) | The test "passes a WebSocket" of `deploy/service/edge.test.mjs` fails now and then | Unclassified | 1 | — |
 <!-- issue-queue:end -->
