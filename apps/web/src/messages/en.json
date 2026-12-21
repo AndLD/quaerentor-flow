@@ -373,6 +373,7 @@
     "filesUnavailable": "Photos cannot be saved or shown now. Try again a little later.",
     "runLimit": "The runs of the last 24 hours are used up. Try again when some are free.",
     "runInProgress": "This bot is running already. Wait for the run to end.",
+    "previewInProgress": "A preview of this bot is still being written. Wait for it to end.",
     "botOwnerBlocked": "The bot’s user is blocked, so none of their bots runs.",
     "botOwnerDeleting": "The bot’s account is being deleted, so none of its bots runs.",
     "botLimit": "Your plan allows no more bots.",

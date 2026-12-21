@@ -168,6 +168,28 @@ describe('the controls of a bot', () => {
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('This bot is running already.')
     })
+
+    answer = () => refusal('preview_in_progress', 409)
+    fireEvent.click(screen.getByRole('button', { name: 'Run now' }))
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('A preview of this bot is still being written.')
+    })
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('answers the last press alone: a refused preview is not said beside a run that started', async () => {
+    stubApi({
+      [`POST /api/bots/${BOT_ID}/runs/preview`]: () => refusal('preview_in_progress', 409),
+      [`POST /api/bots/${BOT_ID}/runs`]: () => json({ id: 'r1' })
+    })
+    renderIn('uk', <BotControls botId={BOT_ID} state="active" />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Переглянути допис' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Перегляд допису цього бота ще пишеться.')
+    fireEvent.click(screen.getByRole('button', { name: 'Запустити зараз' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Запуск розпочато.')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
 

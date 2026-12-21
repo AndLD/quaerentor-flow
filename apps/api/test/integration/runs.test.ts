@@ -134,8 +134,23 @@ describe("the API's runs", () => {
 
     expect([foreign.status, apiErrorSchema.parse(foreign.body).code]).toEqual([404, 'not_found'])
     expect(preview).toMatchObject({ botId: bot.id, trigger: 'preview', state: 'queued' })
-    expect([running.status, apiErrorSchema.parse(running.body).code]).toEqual([409, 'run_in_progress'])
+    expect([running.status, apiErrorSchema.parse(running.body).code]).toEqual([409, 'preview_in_progress'])
     expect([sixth.status, apiErrorSchema.parse(sixth.body).code]).toEqual([429, 'run_limit'])
+  })
+
+  it('refuses a run now while a preview is writing, naming the preview, and keeps the press as skipped', async () => {
+    const bot = await createBot()
+    const preview = runSchema.parse((await call('POST', `/bots/${bot.id}/runs/preview`)).body)
+
+    const pressed = await call('POST', `/bots/${bot.id}/runs`)
+
+    expect([pressed.status, apiErrorSchema.parse(pressed.body).code]).toEqual([409, 'preview_in_progress'])
+    const runs = runListSchema.parse((await call('GET', `/bots/${bot.id}/runs`)).body).runs
+    expect(runs.map(({ trigger, state, skipReason }) => [trigger, state, skipReason]).sort()).toEqual([
+      ['manual', 'skipped', 'running'],
+      ['preview', 'queued', undefined]
+    ])
+    expect(runs.find(({ state }) => state === 'queued')?.id).toBe(preview.id)
   })
 
   it('starts one run when a schedule ticks while its user runs the bot', async () => {

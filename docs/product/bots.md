@@ -81,7 +81,10 @@ A bot belongs to one user, its **owner**, who may give other users access to it.
   It looks at the last day, at up to the last 7 days when there is too little, and its post says which period it covers.
 - The scheduled runs, the manual runs and the previews are counted together against the plan's runs, over a rolling 24 hours
   ([limits](./plans-and-limits.md#how-the-limits-are-counted)). A run that the limit refuses does not start, and its user is told.
-- A bot runs one run at a time. A run moves through its stages (the search, the writing, the publishing), and a stage that fails for a passing
+- A bot runs one run at a time. **A run now or a preview pressed while another run of the bot is not finished is refused at once**: nothing is
+  kept to start later, and the cabinet (the admin area for an admin's run now) says why by the button, naming a preview that is still being
+  written. The refused press stays among the bot's runs as skipped, and counts in no limit; the cabinet never says that it started.
+- A run moves through its stages (the search, the writing, the publishing), and a stage that fails for a passing
   reason is tried again later; a post is never published twice to the same destination.
 - **A run that broke off does not keep its bot from running.** A run that no job of the service works any more (the end of a stage could not be
   recorded, or the job of the next one was lost) is found within about two hours. One that stopped between two stages goes on, unless more than

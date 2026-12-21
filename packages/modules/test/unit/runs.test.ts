@@ -448,6 +448,7 @@ describe('the runs', () => {
       response: { code: 'run_in_progress' }
     })
     for (const [error, code] of [
+      ['previewing', 'preview_in_progress'],
       ['blocked', 'bot_owner_blocked'],
       ['deleting', 'bot_owner_deleting']
     ] as const) {
