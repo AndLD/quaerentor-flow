@@ -15,10 +15,10 @@ const PRUNE_SCHEDULE = { cron: '37 * * * *', timeZone: 'UTC' } as const
 @Injectable()
 export class BotIdeasConsumer implements OnApplicationBootstrap {
   constructor(
-    @Inject(JOB_QUEUE) private readonly queue: Pick<JobQueue, 'consume' | 'schedule'>,
+    @Inject(JOB_QUEUE) private readonly queue: JobQueue,
     @Inject(MAKE_BOT_IDEA) private readonly maker: MakeBotIdea,
-    @Inject(BOT_IDEA_STORE) private readonly ideas: Pick<BotIdeaRepository, 'prune'>,
-    @Inject(CLOCK) private readonly clock: Pick<Clock, 'now'>
+    @Inject(BOT_IDEA_STORE) private readonly ideas: BotIdeaRepository,
+    @Inject(CLOCK) private readonly clock: Clock
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
