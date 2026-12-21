@@ -10,8 +10,7 @@ export interface TopicJudgement {
 
 /** What a judgement came to. */
 export type TopicVerdict =
-  | { readonly refused: false }
-  | { readonly refused: true; readonly kind: TopicRefusalKind; readonly topic: string }
+  { readonly refused: false } | { readonly refused: true; readonly kind: TopicRefusalKind; readonly topic: string }
 
 /** The refusal that a judgement shows its user, or nothing where it refuses nothing. */
 export const refusalOf = (judgement: TopicJudgement | null): TopicRefusal | undefined =>

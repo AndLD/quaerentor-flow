@@ -51,7 +51,7 @@ function refusal({ failure }: TestStartRefusal): HttpException {
     case TEST_FAILURE.TopicRefused:
       return new UnprocessableEntityException({
         code: API_ERROR_CODE.TestTopicRefused,
-        message: "A topic of the bot is not served by the test mode"
+        message: 'A topic of the bot is not served by the test mode'
       })
     case TEST_FAILURE.JudgementsUsed:
       return tooMany(API_ERROR_CODE.TestJudgementsUsed, "The day's judgements of topics are used up")

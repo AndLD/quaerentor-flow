@@ -1,7 +1,8 @@
 import type { RunDetail, TestMode } from '@quaerentor/contracts'
-import { act, fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import BotPage from '../../src/app/[locale]/app/bots/[botId]/page'
 import RunPage from '../../src/app/[locale]/app/bots/[botId]/runs/[runId]/page'
+import { RefusedTopic } from '../../src/components/bots/test/refused-topic'
 import { TestCard } from '../../src/components/bots/test/test-card'
 import { TestPostCard } from '../../src/components/bots/test/test-post-card'
 import { nearestExample } from '../../src/lib/bots/nearest-example'
@@ -63,7 +64,8 @@ const mode: TestMode = {
   ready: true,
   left: 4,
   leftToday: 2,
-  waiting: false
+  waiting: false,
+  closed: false
 }
 
 const card = (over: Partial<TestMode> = {}, lastRunId: string | null = null): ReturnType<typeof renderIn> =>
@@ -137,6 +139,7 @@ describe('the test mode on a bot’s page', () => {
   it.each([
     [{ residence: 'inside' as const }, /No free test is made/, false],
     [{ regionRefused: true }, /No free test is made/, false],
+    [{ closed: true }, /free test is closed for your account/, false],
     [{ left: 0, leftToday: 0 }, /Your free tests are used up/, false],
     [{ leftToday: 0, opensAt: AT }, /The next one opens Dec 12, 2026/, true],
     [{ leftToday: 0 }, /Today’s free tests are used up\./, true],
@@ -162,6 +165,56 @@ describe('the test mode on a bot’s page', () => {
     expect(asked).toHaveLength(1)
     card({ ready: false, waiting: true })
     expect(screen.getAllByRole('status')).toHaveLength(2)
+  })
+})
+
+describe('a topic the test mode does not serve', () => {
+  const refusal_ = { kind: 'sales' as const, topic: 'Buying weapons', reported: false }
+  const REPORT = `POST /api/bots/${BOT_ID}/test-refusal/report`
+
+  it('says which and why in place of the run, leads to the topics, and takes the report of a wrong refusal', async () => {
+    const asked = stubApi({ [REPORT]: () => json({ refusal: { ...refusal_, reported: true } }) })
+    renderIn(
+      'en',
+      <TestCard botId={BOT_ID} mode={mode} example="space" lastRunId={null} timeZone="UTC" refusal={refusal_} />
+    )
+
+    expect(screen.getByText('Topic: “Buying weapons”')).toBeInTheDocument()
+    expect(screen.getByText('The sale of drugs or weapons is not served.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Run a free test' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Change your topics' })).toHaveAttribute(
+      'href',
+      `/en/app/bots/${BOT_ID}/search`
+    )
+    await act(async () => {
+      press('This is a mistake: report it')
+      await Promise.resolve()
+    })
+
+    expect(asked).toHaveLength(1)
+    expect(await screen.findByRole('status')).toHaveTextContent('You reported this refusal.')
+  })
+
+  it('names no topic where the provider refused, and shows a report already made', () => {
+    renderIn('en', <RefusedTopic botId={BOT_ID} refusal={{ kind: 'provider', topic: '', reported: true }} />)
+
+    expect(screen.queryByText(/^Topic:/)).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('You reported this refusal.')
+  })
+
+  it('reads the page again when the start is refused for a topic', async () => {
+    stubApi({ [START]: () => refusal('test_topic_refused', 422) })
+    card()
+
+    await act(async () => {
+      press('Run a free test')
+      await Promise.resolve()
+    })
+
+    await waitFor(() => {
+      expect(mockRouter.refresh).toHaveBeenCalled()
+    })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
 

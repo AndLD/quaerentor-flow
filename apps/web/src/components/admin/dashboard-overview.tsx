@@ -116,6 +116,57 @@ function Use({ usage }: { usage: ResourceUsage[] }): JSX.Element {
   return <DataTable label={t('table')} columns={columns} rows={usage} rowKey={({ resource }) => resource} />
 }
 
+type RefusalCount = AdminDashboard['topicRefusals']['counts'][number]
+type RefusalReport = AdminDashboard['topicRefusals']['reports'][number]
+
+/** The topics the test mode refused, counted by kind, and the refusals their users reported as wrong. */
+function Refusals({
+  refusals,
+  opensUsers,
+  timeZone
+}: {
+  refusals: AdminDashboard['topicRefusals']
+  opensUsers: boolean
+  timeZone: string
+}): JSX.Element {
+  const t = useTranslations('AdminDashboard.topics')
+  const when = useRunTime(timeZone)
+  const counts: Columns<RefusalCount> = [
+    { key: 'kind', heading: t('kind'), cell: ({ kind }) => t(`kinds.${kind}`) },
+    { key: 'refused', heading: t('refused'), cell: ({ refused }) => refused },
+    { key: 'reported', heading: t('reported'), cell: ({ reported }) => reported }
+  ]
+  const reports: Columns<RefusalReport> = [
+    {
+      key: 'at',
+      heading: t('at'),
+      cell: ({ userId, reportedAt }) =>
+        opensUsers ? (
+          <Link className="underline" href={`/admin/users/${userId}`}>
+            {when(reportedAt)}
+          </Link>
+        ) : (
+          when(reportedAt)
+        )
+    },
+    { key: 'kind', heading: t('kind'), cell: ({ kind }) => t(`kinds.${kind}`) }
+  ]
+  if (refusals.counts.length === 0) return <p className="text-sm text-muted-foreground">{t('none')}</p>
+  return (
+    <div className="grid gap-3">
+      <DataTable label={t('table')} columns={counts} rows={refusals.counts} rowKey={({ kind }) => kind} />
+      {refusals.reports.length > 0 && (
+        <DataTable
+          label={t('reports')}
+          columns={reports}
+          rows={refusals.reports}
+          rowKey={({ userId, reportedAt }) => `${userId}:${reportedAt}`}
+        />
+      )}
+    </div>
+  )
+}
+
 function Section({ id, title, children }: { id: string; title: string; children: JSX.Element }): JSX.Element {
   return (
     <section className="grid gap-4" aria-labelledby={id}>
@@ -131,10 +182,12 @@ function Section({ id, title, children }: { id: string; title: string; children:
 export function DashboardOverview({
   dashboard,
   opensRuns,
+  opensUsers,
   timeZone
 }: {
   dashboard: AdminDashboard
   opensRuns: boolean
+  opensUsers: boolean
   timeZone: string
 }): JSX.Element {
   const t = useTranslations('AdminDashboard')
@@ -153,6 +206,9 @@ export function DashboardOverview({
       </Section>
       <Section id="usage" title={t('usage.title')}>
         <Use usage={dashboard.usage} />
+      </Section>
+      <Section id="topics" title={t('topics.title')}>
+        <Refusals refusals={dashboard.topicRefusals} opensUsers={opensUsers} timeZone={timeZone} />
       </Section>
     </>
   )

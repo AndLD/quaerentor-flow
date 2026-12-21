@@ -233,7 +233,7 @@ describe("the repository of the runs and the start's transaction", () => {
   })
 
   it('limits the test runs of the whole service in 24 hours, with the failed ones', async () => {
-    testLimits = { perUser: 10, perUserADay: 10, serviceADay: 2, startedPerUserADay: 10 }
+    testLimits = { ...DEFAULT_TEST_RUN_LIMITS, perUser: 10, perUserADay: 10, serviceADay: 2, startedPerUserADay: 10 }
     try {
       await testRun(start, RUN_STATE.Failed)
       await testRun(new Date(start.getTime() + HOUR))

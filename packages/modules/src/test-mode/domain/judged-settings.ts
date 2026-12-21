@@ -19,9 +19,7 @@ function ordered(value: unknown): unknown {
 export function judgedSettingsOf(configuration: BotConfiguration): string {
   const { description, language, topics, include, exclude, languageNotes, sources, destinations } = configuration
   const templates = destinations.map(({ template }) => template)
-  return JSON.stringify(
-    ordered({ description, language, topics, include, exclude, languageNotes, sources, templates })
-  )
+  return JSON.stringify(ordered({ description, language, topics, include, exclude, languageNotes, sources, templates }))
 }
 
 /** The hash of what is judged, by which a judgement is made once for the settings. */

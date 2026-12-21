@@ -28,6 +28,7 @@ import { BotSources } from '../../../src/search/application/bot-sources.js'
 import { largeLimits } from '../../support/plans/no-limits.js'
 import { RecordingNotifier } from '../../support/notifications/memory-notifications.js'
 import { runKeysOf } from '../../support/run-keys.js'
+import { OPEN_TOPIC_GATE } from '../../support/open-topic-gate.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -123,7 +124,8 @@ async function setUp(
       NO_OUTLETS,
       log
     ),
-    notifier
+    notifier,
+    OPEN_TOPIC_GATE
   )
   return { stage, runs, runId: started.ok ? started.value.id : '', queue, searchers, notifier, bots }
 }

@@ -40,6 +40,7 @@ import { MemoryFixedItemRecords } from '../../support/writing/fakes/memory-fixed
 import { largeLimits } from '../../support/plans/no-limits.js'
 import { RecordingNotifier } from '../../support/notifications/memory-notifications.js'
 import { RunKeys, SERVICE_KEY_HELD } from '../../../src/service-keys/index.js'
+import { OPEN_TOPIC_GATE } from '../../support/open-topic-gate.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -243,7 +244,8 @@ async function setUp(
     records,
     clock,
     newId,
-    log
+    log,
+    OPEN_TOPIC_GATE
   )
   const rewriter = new RewritePosts(
     bots,

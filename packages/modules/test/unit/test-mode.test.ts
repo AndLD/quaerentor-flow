@@ -2,10 +2,12 @@ import { HttpException } from '@nestjs/common'
 import { failed, type Result, succeeded } from '@quaerentor/kernel'
 import type { User } from '../../src/accounts/index.js'
 import { createDatabase } from '../../src/database/index.js'
+import { BOT_FAILURE, type StoredBot } from '../../src/bots/index.js'
 import { RUN_FAILURE, type Runs, type StoredRun, type TestUsage } from '../../src/runs/index.js'
+import type { TopicJudgement } from '../../src/test-mode/application/topic-judgements.js'
 import { TEST_FAILURE, TEST_MODE, TestMode, TestModeModule, inRefusedRegion } from '../../src/test-mode/index.js'
 import type { TestModeRepository } from '../../src/test-mode/application/test-mode-repository.js'
-import { TestModeController } from '../../src/test-mode/interfaces/test-mode.controller.js'
+import { addressOf, TestModeController } from '../../src/test-mode/interfaces/test-mode.controller.js'
 import { TEST_POSTS, TestPosts } from '../../src/test-mode/application/test-posts.js'
 import { CHAT_WAIT_MS, SEND_TEST_POST, SendTestPost, sleepFor } from '../../src/test-mode/application/send-test-post.js'
 import { TestPostsConsumer } from '../../src/test-mode/interfaces/test-posts.consumer.js'
@@ -42,11 +44,40 @@ interface Fakes {
   room: boolean
   usage: TestUsage
   started: Awaited<ReturnType<Runs['test']>>
+  closed: boolean
+  /** What is known of the bot's topics; null while they are not judged. */
+  judged: TopicJudgement | null
+  /** The user's judgements of the last 24 hours. */
+  judgements: number
 }
 
-const setUp = (fakes: Partial<Fakes> = {}): { mode: TestMode; saved: boolean[]; asked: () => boolean } => {
+const LIMITS = {
+  perUser: 5,
+  perUserADay: 3,
+  serviceADay: 40,
+  startedPerUserADay: 6,
+  perAddressADay: 5,
+  keptForNewcomers: 15,
+  judgementsPerUserADay: 10
+}
+const bot = { configuration: { topics: [], include: [], destinations: [] } } as unknown as StoredBot
+
+interface SetUp {
+  mode: TestMode
+  saved: boolean[]
+  asked: () => boolean
+  /** The address hashes the runs were started with. */
+  addresses: (string | undefined)[]
+  reported: number[]
+}
+
+const setUp = (fakes: Partial<Fakes> = {}): SetUp => {
   let waited = false
   const { outside = true, room = true, usage = { used: 1, today: 1 }, started = succeeded(run) } = fakes
+  const { closed = false, judgements = 0 } = fakes
+  let judged = fakes.judged ?? null
+  const addresses: (string | undefined)[] = []
+  const reported: number[] = []
   const saved: boolean[] = []
   let residence = outside
   const repository: TestModeRepository = {
@@ -59,19 +90,35 @@ const setUp = (fakes: Partial<Fakes> = {}): { mode: TestMode; saved: boolean[]; 
     isWaiting: () => Promise.resolve(false),
     wait: () => Promise.resolve(void (waited = true)),
     waitingSince: () => Promise.resolve([]),
-    stopWaiting: () => Promise.resolve()
+    stopWaiting: () => Promise.resolve(),
+    isClosed: () => Promise.resolve(closed),
+    forgetAddressesBefore: () => Promise.resolve()
   }
   const mode = new TestMode(
     repository,
     {
-      test: () => Promise.resolve(started),
+      test: (_owner, _botId, addressHash) => {
+        addresses.push(addressHash)
+        return Promise.resolve(started)
+      },
       testUsage: () => Promise.resolve(usage),
-      testLimits: { perUser: 5, perUserADay: 3, serviceADay: 40, startedPerUserADay: 6 }
+      testLimits: LIMITS
     },
     { hasRoom: () => Promise.resolve(room) },
+    { read: (_owner, botId) => Promise.resolve(botId === 'b' ? succeeded(bot) : failed(BOT_FAILURE.NotFound)) },
+    {
+      find: () => Promise.resolve(judged),
+      countSince: () => Promise.resolve(judgements),
+      report: () => {
+        reported.push(1)
+        if (judged !== null) judged = { ...judged, reported: true }
+        return Promise.resolve()
+      }
+    },
+    (address) => `hash of ${address}`,
     clock
   )
-  return { mode, saved, asked: () => waited }
+  return { mode, saved, asked: () => waited, addresses, reported }
 }
 
 describe('the countries where no test run is made', () => {
@@ -95,7 +142,8 @@ describe('the test mode', () => {
       ready: true,
       left: 4,
       leftToday: 2,
-      waiting: false
+      waiting: false,
+      closed: false
     })
     const spent = setUp({
       outside: false,
@@ -110,13 +158,14 @@ describe('the test mode', () => {
       leftToday: 0,
       opensAt: opens.toISOString(),
       serviceOpensAt: opens.toISOString(),
-      waiting: false
+      waiting: false,
+      closed: false
     })
   })
 
   it('starts a run for a user who lives outside, with a key with room, and refuses the others', async () => {
     const reason = async (fakes: Partial<Fakes>, zone = 'Europe/Kyiv', account = user): Promise<unknown> => {
-      const result = await setUp(fakes).mode.start(account, 'b', zone)
+      const result = await setUp(fakes).mode.start(account, 'b', zone, '203.0.113.7')
       return result.ok ? result.value.id : result.error.failure
     }
 
@@ -127,6 +176,44 @@ describe('the test mode', () => {
     expect(await reason({}, 'Europe/Kyiv', { ...user, timeZone: 'Europe/London' })).toBe(TEST_FAILURE.Region)
     expect(await reason({ room: false })).toBe(TEST_FAILURE.NoKeyRoom)
     expect(await reason({ started: failed({ failure: RUN_FAILURE.TestRunsUsed }) })).toBe(RUN_FAILURE.TestRunsUsed)
+    expect(await reason({ closed: true })).toBe(TEST_FAILURE.Closed)
+  })
+
+  it("passes on a hash of the request's address, and none where there is no address", async () => {
+    const { mode, addresses } = setUp()
+
+    await mode.start(user, 'b', 'Europe/Kyiv', '203.0.113.7')
+    await mode.start(user, 'b', 'Europe/Kyiv', undefined)
+
+    expect(addresses).toEqual(['hash of 203.0.113.7', undefined])
+  })
+
+  it('refuses a bot whose topics are refused, or are not judged when no judgement of the day is left', async () => {
+    const reason = async (fakes: Partial<Fakes>, botId = 'b'): Promise<unknown> => {
+      const result = await setUp(fakes).mode.start(user, botId, 'Europe/Kyiv', undefined)
+      return result.ok ? result.value.id : result.error.failure
+    }
+    const refused = { refused: true, kind: 'fraud', topic: 'Scams', reported: false } as const
+    const allowed = { refused: false, kind: null, topic: null, reported: false }
+
+    expect(await reason({ judged: refused })).toBe(TEST_FAILURE.TopicRefused)
+    expect(await reason({ judgements: 10 })).toBe(TEST_FAILURE.JudgementsUsed)
+    expect(await reason({ judgements: 9 })).toBe('r')
+    expect(await reason({ judged: allowed, judgements: 10 })).toBe('r')
+    expect(await reason({}, 'other')).toBe(RUN_FAILURE.NotFound)
+  })
+
+  it("tells the refusal of a bot's topics, and keeps the user's report of a wrong one", async () => {
+    const refused = { refused: true, kind: 'fraud', topic: 'Scams', reported: false } as const
+    const { mode, reported } = setUp({ judged: refused })
+    const refusal = { kind: 'fraud', topic: 'Scams' }
+
+    expect(await mode.refusalOfBot(user, 'b')).toEqual(succeeded({ refusal: { ...refusal, reported: false } }))
+    expect(await mode.report(user, 'b')).toEqual(succeeded({ refusal: { ...refusal, reported: true } }))
+    expect(reported).toHaveLength(1)
+    expect(await setUp().mode.refusalOfBot(user, 'b')).toEqual(succeeded({}))
+    expect(await mode.refusalOfBot(user, 'other')).toEqual(failed(RUN_FAILURE.NotFound))
+    expect(await mode.report(user, 'other')).toEqual(failed(RUN_FAILURE.NotFound))
   })
 })
 
@@ -139,7 +226,7 @@ describe('the routes of the test mode', () => {
       {} as unknown as TestPosts
     )
     try {
-      await controller.start(user, 'b', { timeZone: 'Europe/Kyiv' })
+      await controller.start(user, 'b', { timeZone: 'Europe/Kyiv' }, { headers: {}, socket: {} })
       return [200, undefined]
     } catch (error) {
       const http = error as HttpException
@@ -154,11 +241,34 @@ describe('the routes of the test mode', () => {
     expect(await statusOf(RUN_FAILURE.TestServiceFull)).toEqual([503, 'test_busy'])
     expect(await statusOf(RUN_FAILURE.TestRunsUsed)).toEqual([429, 'test_runs_used'])
     expect(await statusOf(RUN_FAILURE.TestRunsToday)).toEqual([429, 'test_runs_today'])
+    expect(await statusOf(RUN_FAILURE.TestAddressUsed)).toEqual([429, 'test_address_used'])
+    expect(await statusOf(TEST_FAILURE.Closed)).toEqual([403, 'test_closed'])
+    expect(await statusOf(TEST_FAILURE.TopicRefused)).toEqual([422, 'test_topic_refused'])
+    expect(await statusOf(TEST_FAILURE.JudgementsUsed)).toEqual([429, 'test_judgements_used'])
     expect(await statusOf(RUN_FAILURE.Running)).toEqual([409, 'run_in_progress'])
     expect(await statusOf(RUN_FAILURE.Previewing)).toEqual([409, 'preview_in_progress'])
     expect(await statusOf(RUN_FAILURE.Blocked)).toEqual([409, 'bot_owner_blocked'])
     expect(await statusOf(RUN_FAILURE.Deleting)).toEqual([409, 'bot_owner_deleting'])
     expect((await statusOf(RUN_FAILURE.NotFound))[0]).toBe(404)
+  })
+
+  it("takes the address the edge saw, the last of the forwarded ones, or the connection's own", () => {
+    const socket = { remoteAddress: '10.0.0.2' }
+
+    expect(addressOf({ headers: { 'x-forwarded-for': '198.51.100.9, 203.0.113.7' }, socket })).toBe('203.0.113.7')
+    expect(addressOf({ headers: { 'x-forwarded-for': ['198.51.100.9', '203.0.113.7'] }, socket })).toBe('203.0.113.7')
+    expect(addressOf({ headers: {}, socket })).toBe('10.0.0.2')
+    expect(addressOf({ headers: { 'x-forwarded-for': '' }, socket: {} })).toBeUndefined()
+  })
+
+  it("tells and reports the refusal of a bot's topics, and 404 for a bot that is not the user's", async () => {
+    const refused = { refused: true, kind: 'fraud', topic: 'Scams', reported: false } as const
+    const controller = new TestModeController(setUp({ judged: refused }).mode, {} as unknown as TestPosts)
+
+    expect((await controller.refusalOfBot(user, 'b')).refusal?.reported).toBe(false)
+    expect((await controller.report(user, 'b')).refusal?.reported).toBe(true)
+    await expect(controller.refusalOfBot(user, 'other')).rejects.toThrow('No such bot')
+    await expect(controller.report(user, 'other')).rejects.toThrow('No such bot')
   })
 
   it('reads and keeps the answer of where the user lives', async () => {
@@ -182,7 +292,12 @@ describe('the routes of the test mode', () => {
     const { mode } = setUp({ started: succeeded({ ...run, id: 'started' }) })
 
     expect(
-      await new TestModeController(mode, {} as unknown as TestPosts).start(user, 'b', { timeZone: 'Europe/Kyiv' })
+      await new TestModeController(mode, {} as unknown as TestPosts).start(
+        user,
+        'b',
+        { timeZone: 'Europe/Kyiv' },
+        { headers: {}, socket: {} }
+      )
     ).toMatchObject({
       id: 'started',
       trigger: 'test'
@@ -199,7 +314,9 @@ describe('the routes of the test mode', () => {
     ) => unknown
     const runs = new MemoryRuns()
 
-    expect(factory(createDatabase('postgresql://nobody@localhost:9/none'), runs, clock)).toBeInstanceOf(TestMode)
+    const database = createDatabase('postgresql://nobody@localhost:9/none')
+
+    expect(factory(database, runs, {}, { hashAddress: (address: string) => address }, clock)).toBeInstanceOf(TestMode)
   })
 })
 
@@ -219,6 +336,11 @@ const post: WrittenPost = {
 class MemorySends implements TestPostRepository {
   record: TestPostRecord | null = null
   messages = 0
+  closed = false
+
+  isClosed(): Promise<boolean> {
+    return Promise.resolve(this.closed)
+  }
 
   sendOf(): Promise<TestPostRecord | null> {
     return Promise.resolve(this.record)
@@ -505,11 +627,13 @@ describe('the telling of who waits for a test', () => {
             Object.keys(usages).map((userId) => ({ userId, askedAt: new Date(before.getTime() - 1000) }))
           ),
         stopWaiting: (userId: string) => Promise.resolve(void stopped.push(userId)),
-        residenceOf: (userId: string) => Promise.resolve(userId !== 'ulf')
+        residenceOf: (userId: string) => Promise.resolve(userId !== 'ulf'),
+        isClosed: (userId: string) => Promise.resolve(userId === 'cleo'),
+        forgetAddressesBefore: () => Promise.resolve()
       },
       {
         testUsage: (userId: string) => Promise.resolve(usages[userId] ?? { used: 0, today: 0 }),
-        testLimits: { perUser: 5, perUserADay: 3, serviceADay: 40, startedPerUserADay: 6 }
+        testLimits: LIMITS
       },
       { hasRoom: () => Promise.resolve(options.room ?? true) },
       { tell: (userId: string) => Promise.resolve(void told.push(userId)) } as unknown as Notifier,

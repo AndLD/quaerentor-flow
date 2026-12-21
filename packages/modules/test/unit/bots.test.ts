@@ -46,6 +46,7 @@ import {
 } from '../../src/nest/index.js'
 import { createLogger } from '../../src/logging/index.js'
 import { SearchModule } from '../../src/search/index.js'
+import { TopicGateModule } from '../../src/test-mode/index.js'
 import { LIBRARY, Library, LibraryModule, LibraryRunnerModule } from '../../src/library/index.js'
 import { PUBLICATIONS, Publications, PublishingModule, PublishingRunnerModule } from '../../src/publishing/index.js'
 import { WRITINGS, Writings, WritingModule } from '../../src/writing/index.js'
@@ -368,6 +369,7 @@ describe('the Nest modules of the bots and the accounts', () => {
         UserKeysModule,
         RunsModule,
         RunsRunnerModule,
+        TopicGateModule,
         SearchModule,
         WritingModule,
         PublishingModule,

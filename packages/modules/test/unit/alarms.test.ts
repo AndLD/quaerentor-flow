@@ -192,6 +192,7 @@ describe('the service’s look at itself', () => {
     runs: { total: 0, failed: 0, failures: [] },
     queues: [{ name: 'library', waiting: 0, active: 0, delayed: 0, failed: 0 }],
     deadLetters: [],
+    topicRefusals: { counts: [], reports: [] },
     usage: [
       { resource: 'databaseStorage', used: 1, limit: 100 },
       { resource: 'queueMemory', used: 5, limit: null },

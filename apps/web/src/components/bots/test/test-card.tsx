@@ -1,6 +1,6 @@
 'use client'
 
-import { TEST_RESIDENCE, type TestMode } from '@quaerentor/contracts'
+import { API_ERROR_CODE, TEST_RESIDENCE, type TestMode, type TopicRefusal } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { z } from 'zod'
@@ -13,6 +13,7 @@ import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import type { TOPIC_EXAMPLES } from '@/lib/guide/steps'
 import { useRunTime } from '../runs/use-run-time'
+import { RefusedTopic } from './refused-topic'
 import { SamplePost } from './sample-post'
 import { WaitButton } from './wait-button'
 import { KEYS_PATH } from '@/lib/session/areas'
@@ -28,10 +29,13 @@ interface TestCardProps {
   /** The newest test run of the bot, which the card leads to. */
   lastRunId: string | null
   timeZone: string
+  /** Set where the bot's topics, as they are now, are not served. */
+  refusal?: TopicRefusal | undefined
 }
 
 /** Why no test run can be made now, or nothing when one can. */
-function blocked(mode: TestMode): 'region' | 'used' | 'today' | 'busy' | null {
+function blocked(mode: TestMode): 'closed' | 'region' | 'used' | 'today' | 'busy' | null {
+  if (mode.closed) return 'closed'
   if (mode.residence === TEST_RESIDENCE.Inside || mode.regionRefused) return 'region'
   if (mode.left === 0) return 'used'
   if (mode.leftToday === 0) return 'today'
@@ -42,7 +46,7 @@ function blocked(mode: TestMode): 'region' | 'used' | 'today' | 'busy' | null {
  * The test mode on a bot's page (record 0013): the question of where the user lives, then a test run, or, where none can be made, why, a
  * sample post and the way on with a key of their own.
  */
-export function TestCard({ botId, mode, example, lastRunId, timeZone }: TestCardProps): JSX.Element {
+export function TestCard({ botId, mode, example, lastRunId, timeZone, refusal }: TestCardProps): JSX.Element {
   const t = useTranslations('Test')
   const router = useRouter()
   const when = useRunTime(timeZone)
@@ -63,10 +67,16 @@ export function TestCard({ botId, mode, example, lastRunId, timeZone }: TestCard
       }),
     onSuccess: (_body, { id }) => {
       router.push(`/app/bots/${botId}/runs/${id}`)
+    },
+    // A refusal of the topics is shown by the card, which the page reads again
+    onRefused: (failure) => {
+      if (failure !== API_ERROR_CODE.TestTopicRefused) return false
+      router.refresh()
+      return true
     }
   })
   const reason = blocked(mode)
-  const asks = mode.residence === TEST_RESIDENCE.Unanswered && !mode.regionRefused
+  const asks = mode.residence === TEST_RESIDENCE.Unanswered && !mode.regionRefused && !mode.closed
 
   return (
     <SettingsCard title={t('title')} lead={t('lead')}>
@@ -84,7 +94,8 @@ export function TestCard({ botId, mode, example, lastRunId, timeZone }: TestCard
           </div>
         </div>
       )}
-      {!asks && reason === null && (
+      {!asks && reason === null && refusal !== undefined && <RefusedTopic botId={botId} refusal={refusal} />}
+      {!asks && reason === null && refusal === undefined && (
         <>
           <p className="text-sm text-muted-foreground">{t('left', { left: mode.left, today: mode.leftToday })}</p>
           <Button className="w-fit" disabled={start.pending} onClick={() => void start.run({})}>

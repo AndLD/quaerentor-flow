@@ -46,7 +46,17 @@ function setUp({ reachable = true } = {}): {
     memory: () => Promise.resolve({ used: 1, limit: 2 }),
     disk: () => Promise.resolve({ used: 3, limit: 4 })
   }
-  return { dashboard: new Dashboard(store, queue, machine, { now: () => now }), queue, asked }
+  return {
+    dashboard: new Dashboard(
+      store,
+      queue,
+      machine,
+      { now: () => now },
+      { refusals: () => Promise.resolve({ counts: [], reports: [] }) }
+    ),
+    queue,
+    asked
+  }
 }
 
 /** A job of the search queue of the default group that fails for good. */
