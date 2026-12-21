@@ -398,3 +398,15 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the dry run of the copy refused twice: first the test chat was a chat of `0.1.1` and the Gemini key its key (the owner made a new topic and a new key); then `NEWS_LIMIT` of `0.1.1` is 333, above the service's cap of 100. Both super-admins are the owner's: the owner named `af417441-74c5-430e-b38c-6329a86d5899` as the copy's owner
 - **Orchestrator's pick:** keep 100 and take the cap in the migration. **The owner's words:** "Make service to allow 300 max for now." and, asked whether to release it as a hotfix, "Wait for 0.2.3"
 - **Choice:** I-119 raises the cap to 300 and takes it for a value above it, in `0.2.3`; step 2b stops for `0.2.3` on production · **Decided by:** the owner
+
+### 2026-12-21 04:30 — decision D0: step 4a goes to two workers at once
+- **Why:** 13 SP is more than one worker's context holds (the first worker of step 3c stopped at 400,000 tokens after three tasks); the two halves touch different files · **Choice:** the publishing gaps (I-110 to I-113) and the operations ones (I-72, I-70, I-117, I-118), each with its own worker · **Decided by:** orchestrator
+
+### 2026-12-21 04:30 — step 4a started
+- **Executor:** cli, the fallback of session: the app starts none on a turn that a background task began · **Worker:** 96e98fe0-678c-48f4-81cb-4c60071eee9d (I-110 to I-113) and 84ea81ed-dfea-41e4-a7d4-71faefd0aa56 (I-72, I-70, I-117, I-118) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 13 SP; cold start
+- **Usage before:** 5-hour 1% (resets 2026-12-21T07:20:00Z) · weekly 13% (resets 2026-12-27T21:00:00Z)
+- **Meanwhile, in step 2b:** I-119 is split at the owner's word ("Let's copy bot now, it's okay to be 100 for now, but later we will rise it"): the clamp at 100 first, then the copy, then the cap of 300 (#469, its auto-merge held by the orchestrator until then)
+
+### 2026-12-21 05:05 — decision D1: the copy of the owner's bot is written into the service (step 2b, 16.10)
+- **What:** from develop at 2a0ce72f (the clamp of I-119, #473), the orchestrator exported the bot of `0.1.1`, ran the dry run and applied it into the owner's account `af417441-74c5-430e-b38c-6329a86d5899`: one bot "News digest (copy)", paused by the user, its own Telegram bot in a new topic of the owner's group (the topic of `0.1.1` goes on alone), its own keys of Gemini and Tavily; 73 runs, 2827 items and 54 library entries written, no delivery of `0.1.1`, so the copy never deletes or resends a post of `0.1.1`. Item limit 100 for the 333 of `0.1.1`. The export was deleted
+- **Left:** the owner's "Run now" (the owner's word: the flow does not wait for it), its post in the test topic, and three days later that no post of the channel of `0.1.1` is gone; then 16.10 is done
