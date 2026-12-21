@@ -1,6 +1,6 @@
 import { API_KEY_PROVIDER, type BotConfiguration } from '@quaerentor/contracts'
-import type { Logger } from '@quaerentor/kernel'
-import type { OpenedKey, UserKeys } from '../../accounts/index.js'
+import { type Logger, RUN_TRIGGER, type RunTrigger } from '@quaerentor/kernel'
+import type { KeyOfRun, RunKeys } from '../../service-keys/index.js'
 import { ActiveOutlets, type OutletsOfBots } from './active-outlets.js'
 import { SourceKind, type SourceSettings } from '../domain/source-settings.js'
 import { RunSources } from './run-sources.js'
@@ -17,39 +17,40 @@ export interface SourcesOfRun {
 export interface BotOfRun {
   readonly userId: string
   readonly botId: string
+  /** The run's, which says whose keys it spends */
+  readonly trigger: RunTrigger
 }
 
 /** The token of `BotSources` among the providers. */
 export const BOT_SOURCES = Symbol('BotSources')
 
 /**
- * The enabled sources of a bot for one run, with the outlets its runs found (I-43) and the user's key of Tavily when one of them needs it: the search stage's, and the searches of
- * the fixed items that the writing stage fills (11.10). Throws `SearchFailed` when the key is missing.
+ * The enabled sources of a bot for one run, with the outlets its runs found (I-43) and the key of Tavily when one of them needs it: the
+ * search stage's, and the searches of the fixed items that the writing stage fills (11.10). The key is the user's own; a test run takes the
+ * service's (record 0013), and goes without Tavily when the service has none with room. Throws `SearchFailed` when the user has no key.
  */
 export class BotSources {
   constructor(
-    private readonly keys: UserKeys,
+    private readonly keys: Pick<RunKeys, 'open'>,
     private readonly searchers: SearcherFactory,
     private readonly outlets: OutletsOfBots,
     private readonly log: Logger
   ) {}
 
-  async forRun(
-    { userId, botId }: BotOfRun,
-    sources: BotConfiguration['sources'],
-    queries: number
-  ): Promise<SourcesOfRun> {
-    const enabled = sources.sources.filter((source) => source.enabled) as SourceSettings[]
-    let opened: OpenedKey | null = null
+  async forRun(bot: BotOfRun, sources: BotConfiguration['sources'], queries: number): Promise<SourcesOfRun> {
+    let enabled = sources.sources.filter((source) => source.enabled) as SourceSettings[]
+    let opened: KeyOfRun | null = null
     if (enabled.some((source) => source.kind === SourceKind.Tavily)) {
-      opened = await this.keys.open(userId, API_KEY_PROVIDER.Tavily)
-      if (opened === null) throw new SearchFailed("the bot's user has no key of Tavily")
+      opened = await this.keys.open(bot, API_KEY_PROVIDER.Tavily)
+      if (opened === null && bot.trigger !== RUN_TRIGGER.Test)
+        throw new SearchFailed("the bot's user has no key of Tavily")
+      if (opened === null) enabled = enabled.filter((source) => source.kind !== SourceKind.Tavily)
     }
     const key = opened?.key ?? null
-    const outlets = new ActiveOutlets(this.outlets, botId, sources.blocked, this.log)
+    const outlets = new ActiveOutlets(this.outlets, bot.botId, sources.blocked, this.log)
     const run = enabled.map((settings) => ({
       settings,
-      searcher: this.searchers.searcherOf(settings, key, outlets, opened?.found)
+      searcher: this.searchers.searcherOf(settings, key, outlets, opened?.found, opened?.fetch)
     }))
     return { sources: new RunSources(run, queries, sources.blocked, this.log), key }
   }

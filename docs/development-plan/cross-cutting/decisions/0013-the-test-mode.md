@@ -42,7 +42,7 @@ Option 1, the owner's choice of 2026-12-19, with what is known against it writte
 
 - A key is kept as a user's is: encrypted by record 0008's envelope with the public key, opened by the runners alone, shown only by its last four characters.
 - Each key has its **cap** of requests in its provider's period (a day for Gemini, ending at midnight Pacific; a month for Tavily), set when it is added to what the provider shows for its project, less a margin (by default 400 a day of Gemini and 900 a month of Tavily). Each request is reserved against the cap before it is sent, so two runs at once never pass it, and counted with its tokens and its cost (the key's price; 0 for a free one).
-- A run takes the key with the most of its cap left, and goes on with the next when one is spent or refused. A refused key stays out of use until an admin puts it back; a spent one comes back with its period. With none left a test run does not start, and the user is told, with the way on with a key of their own.
+- A run takes the key with the most of its cap left, and goes on with the next when one is spent or refused. A refused key stays out of use until an admin puts it back; a spent one comes back with its period. With no key of Gemini left a test run does not start (one without Tavily searches without it), and the user is told, with the way on with a key of their own.
 - The keys are added, listed, put back and removed from the server's command line ([21.2](../../phases/phase-21-first-result/21.2.md)); the admin page comes with [21.7](../../phases/phase-21-first-result/21.7.md).
 
 ### Who may run a test

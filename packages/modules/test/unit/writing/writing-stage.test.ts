@@ -2,7 +2,14 @@ import { type BotConfiguration, botConfigurationSchema } from '@quaerentor/contr
 import { jest } from '@jest/globals'
 import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
 import { keysAre } from '../../support/key-check.js'
-import { PassingFailure, RUN_STATE, STAGE } from '@quaerentor/kernel'
+import {
+  PassingFailure,
+  RUN_STATE,
+  RUN_TRIGGER,
+  type RunTrigger,
+  ServiceKeysExhausted,
+  STAGE
+} from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
 import { Bots } from '../../../src/bots/index.js'
@@ -32,6 +39,7 @@ import { NO_FIXED_ITEM_SOURCES } from '../../support/writing/fakes/no-fixed-item
 import { MemoryFixedItemRecords } from '../../support/writing/fakes/memory-fixed-item-records.js'
 import { largeLimits } from '../../support/plans/no-limits.js'
 import { RecordingNotifier } from '../../support/notifications/memory-notifications.js'
+import { RunKeys, SERVICE_KEY_HELD } from '../../../src/service-keys/index.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -141,6 +149,8 @@ async function setUp(
     fixedSources?: FixedItemSources
     title?: string
     economyFixed?: readonly object[]
+    trigger?: RunTrigger
+    serviceHasRoom?: boolean
   } = {}
 ): Promise<{
   stage: WritingStage
@@ -152,6 +162,8 @@ async function setUp(
   posts: MemoryPosts
   model: FakeLanguageModel
   queue: RecordingQueue
+  asked: unknown[][]
+  items: MemoryItems
 }> {
   const queue = new RecordingQueue()
   const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
@@ -186,6 +198,9 @@ async function setUp(
   )
   const started = await facade.runNow(ANN, BOT_ID)
   const runId = started.ok ? started.value.id : ''
+  // A test run is started by its own route (21.4): here the started run is made one
+  const made = runs.runs.get(runId)
+  if (options.trigger !== undefined && made !== undefined) runs.runs.set(runId, { ...made, trigger: options.trigger })
   await facade.begin(runId, STAGE.Search)
   await facade.recordCandidates(runId, [
     {
@@ -210,11 +225,17 @@ async function setUp(
   const items = new MemoryItems()
   const records = new MemoryFixedItemRecords()
   const sources = options.fixedSources ?? NO_FIXED_ITEM_SOURCES
+  const asked: unknown[][] = []
   const stage = new WritingStage(
     facade,
     bots,
-    userKeys,
-    { modelOf: () => model },
+    new RunKeys(userKeys, { hasRoom: () => Promise.resolve(options.serviceHasRoom ?? true) }, () => serviceRequests),
+    {
+      modelOf: (...args) => {
+        asked.push(args)
+        return model
+      }
+    },
     items,
     posts,
     sources,
@@ -234,10 +255,41 @@ async function setUp(
     clock,
     log
   )
-  return { stage, rewriter, facade, bots, runs, runId, posts, model, queue }
+  return { stage, rewriter, facade, bots, runs, runId, posts, model, queue, asked, items }
 }
 
+const serviceRequests = (): Promise<Response> => Promise.resolve(new Response('{}'))
+
 describe('the writing stage', () => {
+  it("asks the model with the user's own key, and a test run with the service's, which takes no item", async () => {
+    const own = await setUp(KEPT)
+    await own.stage.handle(own.runId, 1)
+    expect(own.asked).toEqual([[KEY, expect.any(Function), undefined]])
+
+    const test = await setUp(KEPT, { trigger: RUN_TRIGGER.Test })
+    await test.stage.handle(test.runId, 1)
+
+    expect(test.asked).toEqual([[SERVICE_KEY_HELD, undefined, serviceRequests]])
+    expect(test.runs.runs.get(test.runId)?.state).toBe(RUN_STATE.Previewed)
+    expect(test.posts.posts).not.toHaveLength(0)
+    expect(test.items.items).toHaveLength(0)
+    expect(test.queue.sent.map((job) => job.queue)).not.toContain('library')
+  })
+
+  it.each([
+    ['has no key with room', { serviceHasRoom: false }, []],
+    ['runs out of keys on the way', {}, [{ failure: new ServiceKeysExhausted('gemini') }]]
+  ])('fails a test run at once when the service %s', async (_name, options, replies) => {
+    const { stage, runs, runId } = await setUp(replies as FakeReply[], { ...options, trigger: RUN_TRIGGER.Test })
+
+    await stage.handle(runId, 1)
+
+    expect(runs.runs.get(runId)).toMatchObject({
+      state: RUN_STATE.Failed,
+      stages: { writing: { error: 'the service has no key of gemini with room left' } }
+    })
+  })
+
   it('writes, checks and renders the post of each destination by its template, and hands the run to the publishing', async () => {
     const { stage, runs, runId, posts, queue } = await setUp(KEPT)
 

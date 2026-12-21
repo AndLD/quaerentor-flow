@@ -1168,7 +1168,8 @@
     "trigger": {
       "scheduled": "Started by the schedule",
       "manual": "Started by you",
-      "preview": "A preview"
+      "preview": "A preview",
+      "test": "A test run"
     },
     "skipped": {
       "limit": "The runs of 24 hours were used up",

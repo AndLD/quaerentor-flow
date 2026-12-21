@@ -7081,7 +7081,7 @@ export interface operations {
                             /** Format: uuid */
                             botId: string;
                             /** @enum {string} */
-                            trigger: "scheduled" | "manual" | "preview";
+                            trigger: "scheduled" | "manual" | "preview" | "test";
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             botVersion: number;
@@ -7175,7 +7175,7 @@ export interface operations {
                         /** Format: uuid */
                         botId: string;
                         /** @enum {string} */
-                        trigger: "scheduled" | "manual" | "preview";
+                        trigger: "scheduled" | "manual" | "preview" | "test";
                         /** @enum {string} */
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                         botVersion: number;
@@ -7268,7 +7268,7 @@ export interface operations {
                         /** Format: uuid */
                         botId: string;
                         /** @enum {string} */
-                        trigger: "scheduled" | "manual" | "preview";
+                        trigger: "scheduled" | "manual" | "preview" | "test";
                         /** @enum {string} */
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                         botVersion: number;
@@ -7592,7 +7592,7 @@ export interface operations {
                             /** Format: uuid */
                             botId: string;
                             /** @enum {string} */
-                            trigger: "scheduled" | "manual" | "preview";
+                            trigger: "scheduled" | "manual" | "preview" | "test";
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             botVersion: number;
@@ -10475,7 +10475,7 @@ export interface operations {
                             /** Format: uuid */
                             botId: string;
                             /** @enum {string} */
-                            trigger: "scheduled" | "manual" | "preview";
+                            trigger: "scheduled" | "manual" | "preview" | "test";
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             botVersion: number;
@@ -10569,7 +10569,7 @@ export interface operations {
                         /** Format: uuid */
                         botId: string;
                         /** @enum {string} */
-                        trigger: "scheduled" | "manual" | "preview";
+                        trigger: "scheduled" | "manual" | "preview" | "test";
                         /** @enum {string} */
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                         botVersion: number;
@@ -10664,7 +10664,7 @@ export interface operations {
                             /** Format: uuid */
                             botId: string;
                             /** @enum {string} */
-                            trigger: "scheduled" | "manual" | "preview";
+                            trigger: "scheduled" | "manual" | "preview" | "test";
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             botVersion: number;
@@ -10832,7 +10832,7 @@ export interface operations {
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             /** @enum {string} */
-                            trigger: "scheduled" | "manual" | "preview";
+                            trigger: "scheduled" | "manual" | "preview" | "test";
                             /** Format: date-time */
                             createdAt: string;
                             isNewest: boolean;

@@ -3,7 +3,7 @@ import {
   LIBRARY_KIND,
   outletDomainOf,
   RUN_STATE,
-  RUN_TRIGGER,
+  UNPUBLISHED_TRIGGERS,
   type RunState,
   type RunTrigger
 } from '@quaerentor/kernel'
@@ -32,7 +32,7 @@ async function keptWithout(
     by: ['source', 'runId', 'keptTopicId', 'keptPartId'],
     where: {
       ...(runId !== undefined && { runId: { not: runId } }),
-      run: { botId, trigger: { not: RUN_TRIGGER.Preview } },
+      run: { botId, trigger: { notIn: [...UNPUBLISHED_TRIGGERS] } },
       fate: { in: [...KEPT_FATES] }
     }
   })

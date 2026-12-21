@@ -407,6 +407,7 @@ export {
   type RunState,
   RUN_TRIGGER,
   type RunTrigger,
+  publishes,
   SKIP_REASON,
   STAGE_STATE
 } from '@quaerentor/kernel/terms'

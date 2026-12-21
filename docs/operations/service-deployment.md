@@ -146,6 +146,15 @@ ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/s
 ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/server/service.sh account first-super-admin <email>
 ```
 
+**The service's own keys** of the test runs ([record 0013](../development-plan/cross-cutting/decisions/0013-the-test-mode.md)): the keys of Gemini and Tavily that the test mode spends, one or more of each. A key is read from standard input, so that it is in no command line and no history, checked with its provider and kept encrypted; `--cap` is the most requests of its period (a day for Gemini, read in AI Studio for the key's project; a month for Tavily), less a margin, and without it 400 and 900. A paid key is added with its prices, in millionths of a dollar (`--input-price` and `--output-price` of a million tokens, `--request-price` of a request), so that its cost is counted.
+
+```bash
+ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/server/service.sh account service-key add gemini <label> < <file with the key>
+ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/server/service.sh account service-key list
+```
+
+A spent key comes back with its next period, a refused one only by `service-key put-back <id>`; `service-key remove <id>` removes a key and its counts. A key is added once, whatever it is called. With no key that has room, no test run starts.
+
 After the first deployment: the check of section 1, a sign-up whose code arrives, and **a photo** saved in the cabinet's settings, shown after a reload, one object more in the bucket ([hosting guide](./hosting.md#3-the-check)).
 
 ## 6. The move to a second server

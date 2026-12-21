@@ -1,3 +1,4 @@
+import { ServiceKeysExhausted } from '@quaerentor/kernel'
 import { jest } from '@jest/globals'
 import { z } from 'zod'
 
@@ -204,5 +205,22 @@ describe('GeminiLanguageModel (what a request finds of the key, task 12.13)', ()
     await expect(model.generateStructured(request)).rejects.toThrow(LanguageModelFailed)
 
     expect(found).toEqual(['valid'])
+  })
+})
+
+describe('GeminiLanguageModel (a test run, record 0013)', () => {
+  const model = (fetch: (url: string, init: RequestInit) => Promise<Response>): GeminiLanguageModel =>
+    new GeminiLanguageModel({ apiKey: 'held', apiUrl: 'https://gemini.example', model: 'm', fetch })
+
+  it('sends its requests by the way it is given, and lets the exhaustion of the keys pass as it is', async () => {
+    const asked: string[] = []
+    await model((url) => {
+      asked.push(url)
+      return Promise.resolve(answer())
+    }).generateStructured(request)
+    const exhausted = new ServiceKeysExhausted('gemini')
+
+    expect(asked).toEqual(['https://gemini.example/v1beta/models/m:generateContent'])
+    await expect(model(() => Promise.reject(exhausted)).generateStructured(request)).rejects.toBe(exhausted)
   })
 })

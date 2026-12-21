@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common'
 import type { Logger, Notifier } from '@quaerentor/kernel'
-import { USER_KEYS, type UserKeys, UserKeysModule } from '../accounts/index.js'
 import { BOTS, type Bots, BotsRunnerModule } from '../bots/index.js'
 import { LOGGER, TAVILY_API_URL, NOTIFIER } from '../nest/index.js'
 import { RUNS, type Runs, RunsRunnerModule } from '../runs/index.js'
+import { RUN_KEYS, type RunKeys, RunKeysModule } from '../service-keys/index.js'
 import { OUTLETS_OF_BOTS, type OutletsOfBots } from './application/active-outlets.js'
 import { BOT_SOURCES, BotSources } from './application/bot-sources.js'
 import { DATA_REQUESTS, DataRequests } from './application/data-requests.js'
@@ -18,13 +18,13 @@ import { SearchStageConsumer } from './interfaces/search-stage.consumer.js'
  * their guards with the daily limit of their tests (11.10).
  */
 @Module({
-  imports: [UserKeysModule, DataRequestTestsModule],
+  imports: [RunKeysModule, DataRequestTestsModule],
   providers: [
     {
       provide: BOT_SOURCES,
-      useFactory: (keys: UserKeys, tavilyApiUrl: string, requests: DataRequests, outlets: OutletsOfBots, log: Logger) =>
+      useFactory: (keys: RunKeys, tavilyApiUrl: string, requests: DataRequests, outlets: OutletsOfBots, log: Logger) =>
         new BotSources(keys, new HttpSearchers(tavilyApiUrl, new GuardedFeedReader(requests), log), outlets, log),
-      inject: [USER_KEYS, TAVILY_API_URL, DATA_REQUESTS, OUTLETS_OF_BOTS, LOGGER]
+      inject: [RUN_KEYS, TAVILY_API_URL, DATA_REQUESTS, OUTLETS_OF_BOTS, LOGGER]
     }
   ],
   exports: [BOT_SOURCES, DataRequestTestsModule]

@@ -1,6 +1,14 @@
 import { type AccessControl, FIRST_SUPER_ADMIN_REFUSAL } from '@quaerentor/modules/access'
 import { ADMISSION_REFUSAL, type ServerAdmission } from '@quaerentor/modules/accounts'
 import { LIMIT, type LimitName, type LimitOverride, type UserLimits } from '@quaerentor/modules/plans'
+import {
+  parseServiceKeyCommand,
+  runServiceKeyCommand,
+  SERVICE_KEY_COMMAND,
+  SERVICE_KEY_USAGE,
+  type ServiceKeyCommand,
+  type ServiceKeyOperator
+} from './service-key-command.js'
 
 // What the person who runs the server does from its command line until the admin area does it (docs/operations/service-deployment.md).
 
@@ -22,12 +30,14 @@ export const LIMIT_OPTIONS: Readonly<Record<string, LimitName>> = {
 
 export const USAGE = `usage: operator start-waiting-list
        operator admit <email> [${Object.keys(LIMIT_OPTIONS).join(' <n>] [')} <n>]
-       operator first-super-admin <email>`
+       operator first-super-admin <email>
+${SERVICE_KEY_USAGE}`
 
 export type OperatorCommand =
   | { readonly name: typeof OPERATOR_COMMAND.StartWaitingList }
   | { readonly name: typeof OPERATOR_COMMAND.Admit; readonly email: string; readonly limits: LimitOverride }
   | { readonly name: typeof OPERATOR_COMMAND.FirstSuperAdmin; readonly email: string }
+  | ({ readonly name: typeof SERVICE_KEY_COMMAND } & ServiceKeyCommand)
 
 /** A command line that says no command. */
 export class UsageError extends Error {
@@ -39,6 +49,11 @@ export class UsageError extends Error {
 
 export function parseOperatorCommand(args: readonly string[]): OperatorCommand {
   const [name, email, ...options] = args
+  if (name === SERVICE_KEY_COMMAND) {
+    const command = parseServiceKeyCommand(args.slice(1))
+    if (command === null) throw new UsageError()
+    return { name, ...command }
+  }
   if (name === OPERATOR_COMMAND.StartWaitingList && args.length === 1) return { name }
   if (name === OPERATOR_COMMAND.FirstSuperAdmin && email?.includes('@') === true && args.length === 2) {
     return { name, email }
@@ -54,7 +69,7 @@ export function parseOperatorCommand(args: readonly string[]): OperatorCommand {
   return { name, email, limits }
 }
 
-export interface Operator {
+export interface Operator extends ServiceKeyOperator {
   readonly admission: Pick<ServerAdmission, 'startWithWaitingList' | 'admit'>
   readonly limits: Pick<UserLimits, 'setOverride' | 'limitsOf'>
   readonly access: Pick<AccessControl, 'firstSuperAdmin'>
@@ -68,10 +83,9 @@ const SUPER_ADMIN_REFUSED: Readonly<Record<string, string>> = {
 }
 
 /** Does the command and returns what to tell; throws when there is no one account to let in. */
-export async function runOperatorCommand(
-  command: OperatorCommand,
-  { admission, limits, access }: Operator
-): Promise<string> {
+export async function runOperatorCommand(command: OperatorCommand, operator: Operator): Promise<string> {
+  if (command.name === SERVICE_KEY_COMMAND) return runServiceKeyCommand(command, operator)
+  const { admission, limits, access } = operator
   if (command.name === OPERATOR_COMMAND.FirstSuperAdmin) {
     // The answer names the account by its id only: what the command prints may end in a log
     const made = await access.firstSuperAdmin(command.email)

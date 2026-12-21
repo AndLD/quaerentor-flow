@@ -2,7 +2,7 @@ import {
   NOTIFICATION_KIND,
   type Notifier,
   PassingFailure,
-  RUN_TRIGGER,
+  publishes,
   secretCleaner,
   type CleanSecrets,
   STAGE,
@@ -43,7 +43,7 @@ export class SearchStage {
         throw new SearchFailed('the run has no configuration or window')
       const queries = searchQueriesOf(configuration.include)
       const { sources, key: tavilyKey } = await this.botSources.forRun(
-        { userId: run.userId, botId: run.botId },
+        { userId: run.userId, botId: run.botId, trigger: run.trigger },
         configuration.sources,
         queries.length
       )
@@ -85,9 +85,9 @@ export class SearchStage {
     if (failedSources.length > 0) await this.runs.mark(run, STAGE.Search, { failedSources })
   }
 
-  /** A source of the bot that stopped working is told once, until it answers again; a preview tells nothing. */
+  /** A source of the bot that stopped working is told once, until it answers again; a preview and a test run tell nothing. */
   private async tellOfSources(run: StoredRun, sources: RunSources): Promise<void> {
-    if (run.trigger === RUN_TRIGGER.Preview) return
+    if (!publishes(run.trigger)) return
     const { userId, botId } = run
     const nameOf = (sourceId: string): string => `source:${botId}:${sourceId}`
     for (const sourceId of sources.answered()) await this.notifier.settle(userId, nameOf(sourceId))

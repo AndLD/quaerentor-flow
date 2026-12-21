@@ -41,6 +41,8 @@ export {
   RUN_STAGES,
   RUN_STATE,
   RUN_TRIGGER,
+  UNPUBLISHED_TRIGGERS,
+  publishes,
   SKIP_REASON,
   STAGE_STATE,
   type RunStage,
@@ -49,6 +51,7 @@ export {
   type SkipReason,
   type StageState
 } from './run-terms.js'
+export { ServiceKeysExhausted } from './service-keys-exhausted.js'
 export { DomainRuleViolation } from './items/domain-rule-violation.js'
 export type { FoundItems, ItemCandidate } from './items/item-candidate.js'
 export { normalizeLink } from './items/normalize-link.js'

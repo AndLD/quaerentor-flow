@@ -3,6 +3,7 @@ import {
   RUN_STATE,
   RUN_TRIGGER,
   SKIP_REASON,
+  UNPUBLISHED_TRIGGERS,
   type RunStage,
   type RunState,
   type RunTrigger,
@@ -141,7 +142,7 @@ export class PrismaRunRepository implements RunRepository {
       if (counted >= (await limitOf(bot.userId))) return skip(SKIP_REASON.Limit, RUN_FAILURE.Limit)
       const last = await transaction.run.findFirst({
         // A preview covers no window: the next run looks at the same items again
-        where: { botId, state: { in: COVERED }, trigger: { not: RUN_TRIGGER.Preview } },
+        where: { botId, state: { in: COVERED }, trigger: { notIn: [...UNPUBLISHED_TRIGGERS] } },
         orderBy: { createdAt: 'desc' },
         select: { windowTo: true }
       })
@@ -275,7 +276,7 @@ export class PrismaRunRepository implements RunRepository {
   async keptHosts(botId: string): Promise<KeptHost[]> {
     const rows = await this.database.runCandidate.groupBy({
       by: ['source', 'runId', 'keptTopicId', 'keptPartId'],
-      where: { run: { botId, trigger: { not: RUN_TRIGGER.Preview } }, fate: { in: [...KEPT_FATES] } }
+      where: { run: { botId, trigger: { notIn: [...UNPUBLISHED_TRIGGERS] } }, fate: { in: [...KEPT_FATES] } }
     })
     const byHost = new Map<string, { runIds: Set<string>; topics: Set<string> }>()
     for (const { source, runId, keptTopicId, keptPartId } of rows) {

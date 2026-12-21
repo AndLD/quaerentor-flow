@@ -26,6 +26,7 @@ import { aFilledFixedItem } from '../support/writing/builders/fixed-item.js'
 import { NO_FIXED_ITEM_SOURCES } from '../support/writing/fakes/no-fixed-item-sources.js'
 import { largeLimits } from '../support/plans/no-limits.js'
 import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
+import { runKeysOf } from '../support/run-keys.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -134,7 +135,7 @@ describe('the writing stage against the stub of the model', () => {
     stage = new WritingStage(
       runs,
       bots,
-      new UserKeys(keys, new FakeCipher(), new RecordingNotifier()),
+      runKeysOf(new UserKeys(keys, new FakeCipher(), new RecordingNotifier())),
       new GeminiModels({ apiUrl: gemini.url, model: 'gemini-test', fallbackModel: undefined }, log, clock),
       new PrismaItemStore(database, clock),
       posts,
