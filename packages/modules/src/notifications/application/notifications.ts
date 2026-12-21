@@ -1,0 +1,215 @@
+import type { Permission } from '@quaerentor/contracts'
+import {
+  type Clock,
+  type Logger,
+  NOTIFICATION_CHANNEL,
+  type Notice,
+  type Notifier,
+  ongoingOfUser
+} from '@quaerentor/kernel'
+import { alarmOf, endedAlarmOf } from './alarms.js'
+import { permissionFor } from './audience.js'
+import type { WhoWants } from './notification-choices.js'
+import type { NotificationCursor, NotificationRepository, StoredNotification } from './notification-repository.js'
+
+export const NOTIFICATIONS = Symbol('Notifications')
+
+export const NOTIFICATION_PAGE_SIZE = 20
+
+/** A notification older than this is deleted, read or not. */
+export const NOTIFICATION_AGE_DAYS = 90
+
+const DAY_MS = 86_400_000
+
+/** How long the work that raised an event waits for its notification: a slow store must not hold a sign-in or a password change. */
+export const NOTIFICATION_WAIT_MS = 2000
+
+/** Sends a message to the alarm chat; `id` names it, so that it is queued once. */
+export type PostAlarm = (id: string, text: string) => Promise<void>
+
+/** Sends a notification that was kept on to the open pages of its user. */
+export type LivePush = (notification: StoredNotification) => Promise<void>
+
+/** Hands the email of a notification that was kept on to the one that sends it. */
+export type MailOut = (userId: string, notice: Notice & { readonly key: string }) => Promise<void>
+
+/** Who the admins of a permission are. */
+export type AdminsOf = (permission: Permission) => Promise<readonly string[]>
+
+export interface NotificationPage {
+  readonly items: readonly StoredNotification[]
+  readonly unread: number
+  readonly next: NotificationCursor | null
+}
+
+/** The notifications of the service (task 15.1): the events become them, and a person reads their own. */
+export class Notifications implements Notifier {
+  constructor(
+    private readonly repository: NotificationRepository,
+    private readonly adminsOf: AdminsOf,
+    private readonly whoWants: WhoWants,
+    private readonly post: PostAlarm,
+    private readonly push: LivePush,
+    private readonly mail: MailOut,
+    private readonly clock: Clock,
+    private readonly newId: () => string,
+    private readonly log: Logger,
+    private readonly waitMs = NOTIFICATION_WAIT_MS
+  ) {}
+
+  tell(userId: string, notice: Notice): Promise<void> {
+    return this.within(this.attempt(notice, () => this.store([userId], notice)))
+  }
+
+  tellAdmins(notice: Notice): Promise<void> {
+    return this.within(this.toAdmins(notice))
+  }
+
+  raise(name: string, notice: Notice): Promise<void> {
+    return this.within(
+      this.attempt(notice, async () => {
+        const at = this.clock.now()
+        if (!(await this.repository.beginAlarm(name, at))) return
+        // Admins who could not be told are told at the next look: the alarm is not recorded as going on
+        if (!(await this.toAdmins({ ...notice, key: `${name}:${at.toISOString()}` })))
+          await this.repository.endAlarm(name)
+      })
+    )
+  }
+
+  end(name: string, notice: Notice): Promise<void> {
+    return this.within(
+      this.attempt(notice, async () => {
+        if (!(await this.repository.endAlarm(name))) return
+        const text = endedAlarmOf(notice)
+        if (text === undefined) return
+        try {
+          await this.post(this.newId(), text)
+        } catch (error) {
+          // Not said yet: it stays recorded, so that the next look says it
+          await this.repository.beginAlarm(name, this.clock.now())
+          throw error
+        }
+      })
+    )
+  }
+
+  tellOngoing(userId: string, name: string, notice: Notice): Promise<void> {
+    const ongoing = `${ongoingOfUser(userId)}${name}`
+    return this.within(
+      this.attempt(notice, async () => {
+        const at = this.clock.now()
+        if (!(await this.repository.beginAlarm(ongoing, at))) return
+        try {
+          await this.store([userId], { ...notice, key: `${name}:${at.toISOString()}` })
+        } catch (error) {
+          // Not told: the next time tells it
+          await this.repository.endAlarm(ongoing)
+          throw error
+        }
+      })
+    )
+  }
+
+  settle(userId: string, name: string): Promise<void> {
+    return this.within(
+      this.repository.endAlarm(`${ongoingOfUser(userId)}${name}`).then(
+        () => undefined,
+        (error: unknown) => {
+          this.log.error({ error, name }, 'what a notification told of was not ended')
+        }
+      )
+    )
+  }
+
+  /** Deletes the notifications older than their age, read or not (the hourly maintenance); how many. */
+  deleteOld(): Promise<number> {
+    return this.repository.deleteBefore(new Date(this.clock.now().getTime() - NOTIFICATION_AGE_DAYS * DAY_MS))
+  }
+
+  async page(userId: string, after?: NotificationCursor): Promise<NotificationPage> {
+    const [found, unread] = await Promise.all([
+      // One more than the page, to know whether there are older ones
+      this.repository.page(userId, NOTIFICATION_PAGE_SIZE + 1, after),
+      this.repository.unread(userId)
+    ])
+    const items = found.slice(0, NOTIFICATION_PAGE_SIZE)
+    const last = items.at(-1)
+    const more = found.length > items.length && last !== undefined
+    return { items, unread, next: more ? { at: last.at, id: last.id } : null }
+  }
+
+  /** The unread left, or none when the user has no notification of the id. */
+  async read(userId: string, id: string): Promise<number | null> {
+    return (await this.repository.markRead(userId, id, this.clock.now())) ? this.repository.unread(userId) : null
+  }
+
+  async readAll(userId: string): Promise<number> {
+    await this.repository.markAllRead(userId, this.clock.now())
+    return this.repository.unread(userId)
+  }
+
+  // The list and the chat are tried apart: a failure of one keeps nothing from the other
+  private async toAdmins(notice: Notice): Promise<boolean> {
+    const text = alarmOf(notice)
+    const id = notice.key ?? this.newId()
+    const done = await Promise.all([
+      this.attempt(notice, async () => this.store(await this.adminsOf(permissionFor(notice.kind)), notice)),
+      this.attempt(notice, async () => {
+        if (text !== undefined) await this.post(id, text)
+      })
+    ])
+    return done.every(Boolean)
+  }
+
+  // What raised the event waits for it up to `waitMs`, and it goes on after that
+  private within(work: Promise<unknown>): Promise<void> {
+    return new Promise((resolve) => {
+      const timer = setTimeout(resolve, this.waitMs)
+      void work.then(() => {
+        clearTimeout(timer)
+        resolve()
+      })
+    })
+  }
+
+  // A notification that cannot be kept or posted is logged: the work that raised the event is done already, and must not fail for it
+  private async attempt({ kind }: Notice, work: () => Promise<void>): Promise<boolean> {
+    try {
+      await work()
+      return true
+    } catch (error) {
+      this.log.error({ error, kind }, 'a notification was not kept')
+      return false
+    }
+  }
+
+  private async store(everyone: readonly string[], { kind, params, key }: Notice): Promise<void> {
+    // Those who switched this kind off for the website are not told in it
+    const recipients = await this.whoWants(everyone, kind, NOTIFICATION_CHANNEL.App)
+    const at = this.clock.now()
+    const added = await this.repository.add(
+      recipients.map((userId) => {
+        const id = this.newId()
+        return { id, userId, kind, params: params ?? {}, key: key ?? id, at, readAt: null }
+      })
+    )
+    // A push that fails loses nothing: the notification is in the list, which a page reads when it connects
+    await Promise.all(
+      added.map((notification) =>
+        this.push(notification).catch((error: unknown) => {
+          this.log.warn({ error, kind }, 'a notification was not pushed to the open pages')
+        })
+      )
+    )
+    // The email is chosen apart: it goes where the website's choice kept the notification out, and is checked again when it is sent; the queue
+    // takes the same event of a person once
+    await Promise.all(
+      everyone.map((userId) =>
+        this.mail(userId, { kind, ...(params && { params }), key: key ?? this.newId() }).catch((error: unknown) => {
+          this.log.warn({ error, kind }, 'an email was not handed on')
+        })
+      )
+    )
+  }
+}

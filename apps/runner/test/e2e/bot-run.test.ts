@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import type { INestApplicationContext } from '@nestjs/common'
 import { maintenanceQueue } from '@quaerentor/contracts'
 import { DEFAULT_RUNNER_GROUP } from '@quaerentor/kernel'
@@ -5,6 +6,12 @@ import { apiKeyPlace } from '@quaerentor/modules/accounts'
 import { BOTS, type Bots, tokenPlace } from '@quaerentor/modules/bots'
 import { createDatabase, migrateDatabase, type Database } from '@quaerentor/modules/database'
 import { createLogger } from '@quaerentor/modules/logging'
+import {
+  OwnerBotCopy,
+  PrismaMigrationStore,
+  readLegacyExport,
+  TelegramChatDirectory
+} from '@quaerentor/modules/migration'
 import { BullMqJobQueue } from '@quaerentor/modules/queue'
 import { RUNS, type Runs } from '@quaerentor/modules/runs'
 import { generateSecretKeyPair, HybridSecretCipher } from '@quaerentor/modules/secrets'
@@ -37,6 +44,13 @@ const HELD_TOKEN = `123456:HELD${'x'.repeat(31)}`
 const OTHER_TOKEN = `123457:OTHER${'x'.repeat(30)}`
 const NEW_YORK_TOKEN = '987654321:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw'
 const DAY = 24 * 60 * 60 * 1000
+const OWNER = { ...ANN, id: '00000000-0000-4000-8000-0000000000aa', email: 'owner@example.com' }
+const LEGACY_EXPORT = fileURLToPath(
+  new URL('../../../../packages/modules/test/fixtures/legacy-export', import.meta.url)
+)
+const LEGACY_TOKEN = '123456789:AAtestPublisherTokenOfTheFixture00000'
+const COPY_TOKEN = '555555555:AAcopyBotTokenOfTheTest000000000000'
+const COPY_CHANNEL = '-1002000000000'
 let now = new Date('2026-12-12T10:00:00Z')
 
 /** Waits until `check` holds, asking every 100 ms, for at most 20 s. */
@@ -274,5 +288,84 @@ describe("a bot's run through the runner", () => {
     expect(await stateOf(waiting)).toBe('publishing')
     release()
     await eventually(async () => (await stateOf(waiting)) === 'published')
+  })
+
+  // The rehearsal of task 16.10 on made-up data: the dry run, the copy, a second run that writes nothing, the owner's run by hand of the
+  // paused bot, and its retention. Last in the file: its retention goes over every bot
+  it("runs the copy of 0.1.x's bot by hand: the post goes to the test channel alone, and its retention takes it down", async () => {
+    now = new Date('2026-12-22T10:00:00Z')
+    await database.user.create({ data: { id: OWNER.id, language: 'uk', timeZone: 'Europe/Kyiv', createdAt: now } })
+    await raiseLimits(database, OWNER.id)
+    const exported = readLegacyExport(LEGACY_EXPORT, `${LEGACY_EXPORT}/news-bot.env`)
+    // The fixed items, the feeds and the outlets of the made-up export lead to real sites, which a test must not ask: Tavily's stub alone
+    const { topics } = exported.files.topics as { topics: Record<string, unknown>[] }
+    const { sources, ...file } = exported.files.sources as { sources: Record<string, unknown>[] }
+    const data = {
+      ...exported,
+      outlets: [],
+      feedStates: [],
+      files: {
+        ...exported.files,
+        topics: { topics: topics.map((topic) => ({ ...topic, fixedItems: undefined })) },
+        sources: {
+          ...file,
+          sources: sources.filter(({ kind }) => kind === 'tavily'),
+          outlets: { findFeeds: false }
+        }
+      }
+    }
+    const values = {
+      channel: COPY_CHANNEL,
+      botToken: COPY_TOKEN,
+      geminiKey: `AIza${'c'.repeat(35)}`,
+      tavilyKey: `tvly-${'c'.repeat(32)}`
+    }
+    const answer = (result: unknown): StubReply => ({ status: 200, body: { ok: true, result } })
+    const copy = async (apply: boolean): Promise<readonly number[]> => {
+      telegram.queue(
+        answer({ id: 555555555, username: 'copy_bot' }),
+        answer({ id: Number(COPY_CHANNEL), title: 'Test' }),
+        answer({ id: -1003000000000, title: 'Real', username: 'owner_channel' }),
+        answer({ status: 'administrator', can_post_messages: true, can_delete_messages: true })
+      )
+      const report = await new OwnerBotCopy(
+        new PrismaMigrationStore(database),
+        new TelegramChatDirectory(telegram.url),
+        cipher,
+        { now: () => now }
+      ).run(data, values, { owner: OWNER.id, botName: 'News digest (copy)', apply })
+      return report.migration.tables.map(({ written }) => written)
+    }
+    const callsBefore = telegram.calls.length
+
+    expect((await copy(false)).every((written) => written === 0)).toBe(true)
+    expect(await database.bot.count({ where: { userId: OWNER.id } })).toBe(0)
+    await copy(true)
+    expect((await copy(true)).every((written) => written === 0)).toBe(true)
+    const bot = await database.bot.findFirstOrThrow({ where: { userId: OWNER.id } })
+
+    // Paused, the bot runs by hand and stays paused, so it has no schedule beside 0.1.x's
+    const runs = runner.get<Runs>(RUNS)
+    queueRunReplies()
+    const started = await runs.runNow(OWNER, bot.id)
+    const runId = started.ok ? started.value.id : ''
+    await eventually(async () => (await database.run.findUnique({ where: { id: runId } }))?.state === 'published')
+
+    now = new Date(now.getTime() + 4 * DAY)
+    await queue.send(maintenanceQueue, { task: 'retention' }, { id: 'retention-copy' })
+    await eventually(async () => (await database.delivery.findFirst({ where: { runId } }))?.state === 'deleted')
+
+    const calls = telegram.calls.slice(callsBefore)
+    const writes = calls.filter(({ method }) => !method.startsWith('get'))
+    const ofCopy = writes.filter(({ token }) => token === COPY_TOKEN)
+    expect(ofCopy.map(({ method, body }) => [method, body['chat_id']])).toEqual([
+      ['sendMessage', COPY_CHANNEL],
+      ['deleteMessage', COPY_CHANNEL]
+    ])
+    expect(await database.bot.findUniqueOrThrow({ where: { id: bot.id } })).toMatchObject({ state: 'paused' })
+    const real = ['@owner_channel', '-1003000000000']
+    expect(
+      writes.filter(({ token, body }) => token === LEGACY_TOKEN || real.includes(String(body['chat_id'])))
+    ).toEqual([])
   })
 })

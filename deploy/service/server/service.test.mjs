@@ -2,7 +2,16 @@
 // rehearsed with real containers by rehearsal.sh.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { hostname, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -55,13 +64,15 @@ describe('what service.sh tells the alarm chat', () => {
   const forget = () => rmSync(env.FAKE_LOG, { force: true })
   const service = (args, input = '') =>
     spawnSync('sh', [path('./service.sh'), ...args], { env, input, encoding: 'utf8' })
-  const deploy = (commit, ...options) =>
+  const deploy = (commit, ...options) => deployWith([], commit, ...options)
+  const deployWith = (values, commit, ...options) =>
     service(
       ['deploy', commit, ...options],
       [
         'user',
         'registry-token',
         'SITE_DOMAIN=example.com',
+        ...values,
         ...['API', 'RUNNER', 'WEB'].map(
           (name) => `${name}_IMAGE=${PREFIX}/quaerentor-${name.toLowerCase()}@sha256:${'0'.repeat(64)}`
         )
@@ -201,6 +212,50 @@ describe('what service.sh tells the alarm chat', () => {
     assert.equal(failed.status, 1)
     assert.match(failed.stderr, /the migration of the store failed; nothing was replaced/)
     assert.doesNotMatch(failed.stdout + failed.stderr, /secret-token/)
+  })
+
+  it("gives the alarm chat's two values to the API's environment file alone", () => {
+    const values = [`ALARM_TELEGRAM_TOKEN=${TOKEN}`, 'ALARM_TELEGRAM_CHAT=-100500']
+
+    const result = deployWith(values, FIRST)
+
+    assert.equal(result.status, 0, result.stderr)
+    assert.doesNotMatch(result.stdout + result.stderr, /secret-token|-100500/)
+    const [release] = readdirSync(join(folder, 'releases'))
+    const fileOf = (name) => readFileSync(join(folder, 'releases', release, name), 'utf8')
+    assert.match(fileOf('api.env'), new RegExp(`^ALARM_TELEGRAM_TOKEN='${TOKEN}'$`, 'm'))
+    assert.match(fileOf('api.env'), /^ALARM_TELEGRAM_CHAT='-100500'$/m)
+    for (const name of ['runner.env', 'web.env', 'stack.env']) assert.doesNotMatch(fileOf(name), /ALARM_/)
+  })
+
+  describe('the address the proxy takes the ports 80 and 443 on (I-104)', () => {
+    const bindOf = () => {
+      const [release] = readdirSync(join(folder, 'releases'))
+      const stack = readFileSync(join(folder, 'releases', release, 'stack.env'), 'utf8')
+      return [/^HTTP_BIND='(.*)'$/m, /^HTTPS_BIND='(.*)'$/m].map((pattern) => stack.match(pattern)?.[1])
+    }
+
+    it('is every address on a server, which the rehearsal variable does not reach', () => {
+      assert.equal(deploy(FIRST).status, 0)
+      assert.deepEqual(bindOf(), ['0.0.0.0', '0.0.0.0'])
+    })
+
+    it('stays every address for any value of the rehearsal variable but 1', () => {
+      env.SERVICE_REHEARSAL_LOOPBACK = 'yes'
+      assert.equal(deploy(FIRST).status, 0)
+      assert.deepEqual(bindOf(), ['0.0.0.0', '0.0.0.0'])
+    })
+
+    it("is this machine's own address in the rehearsal, which a runner's listener on 127.0.0.2:443 cannot block", () => {
+      env.SERVICE_REHEARSAL_LOOPBACK = '1'
+      assert.equal(deploy(FIRST).status, 0)
+      assert.deepEqual(bindOf(), ['127.0.0.1', '127.0.0.1'])
+    })
+
+    it('is this machine alone for a server that stands by', () => {
+      assert.equal(deploy(FIRST, '--standby').status, 0)
+      assert.deepEqual(bindOf(), ['127.0.0.1', '127.0.0.1'])
+    })
   })
 
   it('deploys on a server whose alarm is not set', () => {

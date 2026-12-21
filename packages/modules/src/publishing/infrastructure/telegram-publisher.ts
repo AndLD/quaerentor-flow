@@ -1,3 +1,4 @@
+import { telegramTargetOf } from '@quaerentor/contracts'
 import { z } from 'zod'
 import { MessageNotSent, type NetworkPublisher, SEND_FAILURE } from '../application/network-publisher.js'
 import { MESSAGE_KIND, type DeliveryMessage } from '../domain/delivery.js'
@@ -14,8 +15,24 @@ const answerSchema = z.object({
 const TIMEOUT_MS = 30_000
 /** Telegram's statuses of a failure that passes: a limit of requests and the errors of its servers. */
 const PASSING = new Set([429, 500, 502, 503, 504])
+/** Telegram's statuses of a token it does not take (401, or 404 for one of no bot) and of a bot put out of the chat. */
+const NO_ACCESS = new Set([401, 403, 404])
+/** Telegram's words, with a 400, of a chat the bot cannot reach or may not post in. */
+const NO_RIGHTS =
+  /chat not found|not enough rights|have no rights|need administrator rights|CHAT_WRITE_FORBIDDEN|CHAT_ADMIN_REQUIRED/i
 /** Telegram's answer to a message that is already gone. */
 const GONE = /message to delete not found/i
+
+/** What Telegram says of a topic that takes no message, in words of its own for the run's page. */
+const TOPIC_REFUSALS: readonly (readonly [RegExp, string])[] = [
+  [/message thread not found|TOPIC_DELETED/i, 'the topic of the group is gone, or the address names a wrong one'],
+  [/TOPIC_CLOSED/i, 'the topic of the group is closed']
+]
+
+const plainly = (description: string): string => {
+  const words = TOPIC_REFUSALS.find(([said]) => said.test(description))?.[1]
+  return words === undefined ? description : `${description} (${words})`
+}
 
 const METHOD: Readonly<Record<DeliveryMessage['kind'], string>> = {
   [MESSAGE_KIND.Photo]: 'sendPhoto',
@@ -40,11 +57,13 @@ function codeOf(error: unknown): string | undefined {
 }
 
 /** The body of a message: the media with no caption, or the text in HTML without the links' previews (0.1.0's publisher). */
-function bodyOf(chat: string, { kind, body }: DeliveryMessage): Record<string, unknown> {
+function bodyOf(address: string, { kind, body }: DeliveryMessage): Record<string, unknown> {
+  const { chat, topic } = telegramTargetOf(address)
+  const target = { chat_id: chat, ...(topic !== undefined && { message_thread_id: topic }) }
   if (kind === MESSAGE_KIND.Text) {
-    return { chat_id: chat, text: body, parse_mode: 'HTML', link_preview_options: { is_disabled: true } }
+    return { ...target, text: body, parse_mode: 'HTML', link_preview_options: { is_disabled: true } }
   }
-  return { chat_id: chat, [kind]: body }
+  return { ...target, [kind]: body }
 }
 
 /** Telegram's Bot API over HTTP (`apiUrl`, a stub's in the tests), with each bot's own token; an error never names the token. */
@@ -62,7 +81,7 @@ export class TelegramPublisher implements NetworkPublisher {
 
   async delete(token: string, chat: string, messageId: number): Promise<void> {
     try {
-      await this.call(token, 'deleteMessage', { chat_id: chat, message_id: messageId })
+      await this.call(token, 'deleteMessage', { chat_id: telegramTargetOf(chat).chat, message_id: messageId })
     } catch (error) {
       if (!(error instanceof MessageNotSent && GONE.test(error.message))) throw error
     }
@@ -96,8 +115,9 @@ export class TelegramPublisher implements NetworkPublisher {
     const retryAfterMs = answer.parameters?.retry_after === undefined ? undefined : answer.parameters.retry_after * 1000
     throw new MessageNotSent(
       PASSING.has(response.status) ? SEND_FAILURE.Passing : SEND_FAILURE.Lasting,
-      `Telegram refused ${method}: ${String(response.status)} ${answer.description ?? ''}`.trim(),
-      retryAfterMs
+      `Telegram refused ${method}: ${String(response.status)} ${plainly(answer.description ?? '')}`.trim(),
+      retryAfterMs,
+      NO_ACCESS.has(response.status) || NO_RIGHTS.test(answer.description ?? '')
     )
   }
 }

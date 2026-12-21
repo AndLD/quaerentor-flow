@@ -1,8 +1,9 @@
-import { PassingFailure, secretCleaner, STAGE } from '@quaerentor/kernel'
+import { NOTIFICATION_KIND, type Notifier, PassingFailure, RUN_TRIGGER, secretCleaner, STAGE } from '@quaerentor/kernel'
 import type { Bots } from '../../bots/index.js'
-import { CANDIDATE_FATE, type CandidateRecord, type Runs } from '../../runs/index.js'
+import { CANDIDATE_FATE, type CandidateRecord, type Runs, type StoredRun } from '../../runs/index.js'
 import { searchQueriesOf } from '../domain/search-query.js'
 import type { BotSources } from './bot-sources.js'
+import type { RunSources } from './run-sources.js'
 import { SearchFailed } from './search-failed.js'
 
 /** The token of `SearchStage` among the providers. */
@@ -18,13 +19,15 @@ export class SearchStage {
   constructor(
     private readonly runs: Runs,
     private readonly bots: Bots,
-    private readonly botSources: BotSources
+    private readonly botSources: BotSources,
+    private readonly notifier: Notifier
   ) {}
 
   async handle(runId: string, lastTry: boolean): Promise<void> {
     const run = await this.runs.begin(runId, STAGE.Search)
     if (run === null) return
     let key: string | null = null
+    let asked: RunSources | undefined
     try {
       const configuration = await this.bots.configurationOf(run.botId, run.botVersion)
       if (configuration === null || run.timeWindow === undefined)
@@ -36,6 +39,7 @@ export class SearchStage {
         queries.length
       )
       key = tavilyKey
+      asked = sources
       const found: CandidateRecord[] = []
       for (const { placement, query, terms } of queries) {
         for (const candidate of await sources.search(query, run.timeWindow, terms)) {
@@ -50,13 +54,33 @@ export class SearchStage {
         }
       }
       await this.runs.recordCandidates(runId, found)
+      await this.tellOfSources(run, sources)
       await this.runs.complete(runId, STAGE.Search)
     } catch (error) {
       const clean = secretCleaner(key === null ? [] : [key])
       // A search that failed is the run's failure; anything else (the store, the network of the runner) is tried again by the queue
       if (!(error instanceof SearchFailed) && !lastTry) throw new PassingFailure(clean(String(error)))
       const reason = error instanceof SearchFailed ? error.reason : String(error)
+      if (asked !== undefined) await this.tellOfSources(run, asked)
       await this.runs.fail(runId, STAGE.Search, clean(reason))
+    }
+  }
+
+  /** A source of the bot that stopped working is told once, until it answers again; a preview tells nothing. */
+  private async tellOfSources(run: StoredRun, sources: RunSources): Promise<void> {
+    if (run.trigger === RUN_TRIGGER.Preview) return
+    const { userId, botId } = run
+    const nameOf = (sourceId: string): string => `source:${botId}:${sourceId}`
+    for (const sourceId of sources.answered()) await this.notifier.settle(userId, nameOf(sourceId))
+    const failed = sources.failures()
+    if (failed.length === 0) return
+    // A name that cannot be read leaves the notification without it
+    const botName = await this.bots.nameOf(userId, botId).catch(() => undefined)
+    for (const { sourceId } of failed) {
+      await this.notifier.tellOngoing(userId, nameOf(sourceId), {
+        kind: NOTIFICATION_KIND.SourceStopped,
+        params: { botId, source: sourceId, ...(botName !== undefined && { botName }) }
+      })
     }
   }
 }

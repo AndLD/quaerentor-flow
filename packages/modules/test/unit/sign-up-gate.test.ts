@@ -19,6 +19,7 @@ import { admissionOf, SIGN_UP_DEFAULTS, type SignUpSwitches } from '../../src/ac
 import { USER_DEFAULTS, type User } from '../../src/accounts/domain/user.js'
 import { LoggedApprovalNotice } from '../../src/accounts/infrastructure/logged-approval-notice.js'
 import { DeletingAllowed, SignedIn, WaitingAllowed } from '../../src/accounts/interfaces/signed-in.guard.js'
+import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 
 const ann: User = {
   id: 'u1',
@@ -112,7 +113,9 @@ describe('the gate of the sign-up', () => {
     const closed = new AccountCredentials(
       identities,
       { isOpen: () => Promise.resolve(false) },
-      { endOfEmail: () => Promise.resolve({ ended: 0, unrevoked: 0 }) }
+      { endOfEmail: () => Promise.resolve({ ended: 0, unrevoked: 0 }) },
+      { findByEmail: () => Promise.resolve([]) },
+      new RecordingNotifier()
     )
 
     expect(await closed.isSignUpOpen()).toBe(false)
@@ -123,7 +126,9 @@ describe('the gate of the sign-up', () => {
     await new AccountCredentials(
       identities,
       { isOpen: () => Promise.resolve(true) },
-      { endOfEmail: () => Promise.resolve({ ended: 0, unrevoked: 0 }) }
+      { endOfEmail: () => Promise.resolve({ ended: 0, unrevoked: 0 }) },
+      { findByEmail: () => Promise.resolve([]) },
+      new RecordingNotifier()
     ).signUp({
       email: 'a@example.com',
       password: 'p',

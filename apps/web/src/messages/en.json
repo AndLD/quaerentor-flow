@@ -91,6 +91,16 @@
     "dashboardPage": {
       "title": "Dashboard",
       "lead": "Whether the service is well: its services, today’s runs and failures, the queues with their failed jobs, and the use of its resources."
+    },
+    "notices": "Notice",
+    "noticesPage": {
+      "title": "Notice",
+      "lead": "Send a notice to every user: a text in each language, shown in the bell’s list and sent by email as each person chose in their settings. You see it as it will read before it is sent."
+    },
+    "emails": "Emails",
+    "emailsPage": {
+      "title": "Emails",
+      "lead": "The emails the service sent, the newest first, and what became of them: delivered, bounced or complained of. The log has no address and no text."
     }
   },
   "AdminUsers": {
@@ -363,7 +373,8 @@
     "filesUnavailable": "Photos cannot be saved or shown now. Try again a little later.",
     "runLimit": "The runs of the last 24 hours are used up. Try again when some are free.",
     "runInProgress": "This bot is running already. Wait for the run to end.",
-    "botPaused": "This bot is paused. Resume it first.",
+    "botOwnerBlocked": "The bot’s user is blocked, so none of their bots runs.",
+    "botOwnerDeleting": "The bot’s account is being deleted, so none of its bots runs.",
     "botLimit": "Your plan allows no more bots.",
     "topicLimit": "Your plan allows fewer topics in a bot.",
     "fixedItemLimit": "Your plan allows fewer fixed items in a bot.",
@@ -385,6 +396,8 @@
     "channelNotAdmin": "Your bot is not an administrator of this channel. Make it one, with the rights to post and to delete messages.",
     "channelNoPostRight": "Your bot may not post in this channel. Turn on “Post messages” in its administrator rights.",
     "channelNoDeleteRight": "Your bot may not delete messages in this channel. Turn on “Delete messages” in its administrator rights.",
+    "channelNotForum": "The address names a topic, and this chat is not a group with topics. Turn on “Topics” in the group, or write the address without the slash.",
+    "channelTopicUnavailable": "Telegram takes nothing for this topic: it is closed or gone, or the number is wrong. Copy the link of a message in the topic and take the number before the message’s.",
     "telegramUnavailable": "Telegram does not answer now. Try again a little later.",
     "providerUnavailable": "The provider does not answer now. Try again a little later.",
     "feedNotHttps": "A feed’s address must start with https://. A feed over http:// cannot be read.",
@@ -396,7 +409,8 @@
     "roleBuiltIn": "The super-admin role is never changed or deleted.",
     "roleNameTaken": "Another role has this name. Choose another one.",
     "lastSuperAdmin": "The last super-admin keeps the role. Give it to someone else first.",
-    "secondFactorRequired": "The admin area opens only for a sign-in with the password and the code of an authenticator app."
+    "secondFactorRequired": "The admin area opens only for a sign-in with the password and the code of an authenticator app.",
+    "notificationLocked": "This notification cannot be switched off."
   },
   "SignIn": {
     "title": "Sign in",
@@ -492,6 +506,11 @@
       "lead": "Go through the setup of a bot again, or take the tour of the cabinet.",
       "onboarding": "Start the setup again",
       "tour": "Show the tour again"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "lead": "Choose what the service tells you, in the website and by email.",
+      "link": "Choose what to be told"
     }
   },
   "Bots": {
@@ -545,6 +564,7 @@
       "working": "Working…",
       "started": "The run has started.",
       "preview": "Preview a post",
+      "pausedHint": "This bot is paused: it has no scheduled runs and runs only when you start it. It stays paused after a run.",
       "previewHint": "A preview writes the post and sends it to no channel. It counts as a run."
     },
     "rename": {
@@ -803,8 +823,8 @@
       "add": {
         "title": "Add a channel",
         "channel": "Channel address",
-        "channelHint": "A @name, or for a private channel its id that starts with -100.",
-        "channelError": "Write a @name or an id that starts with -100.",
+        "channelHint": "A @name, or for a private channel its id that starts with -100. For one topic of a group, add a slash and the topic’s number: -1001234567890/42.",
+        "channelError": "Write a @name or an id that starts with -100; a topic of a group after a slash.",
         "taken": "The bot has this channel already.",
         "token": "Bot token",
         "tokenHint": "From @BotFather, such as 123456789:AA…",
@@ -1440,7 +1460,8 @@
       "post_take_down": "Post taken down",
       "post_resend": "Post sent again",
       "queue_retry_job": "Queue job tried again",
-      "queue_drop_job": "Queue job dropped"
+      "queue_drop_job": "Queue job dropped",
+      "notice_send": "Notice sent"
     }
   },
   "AdminPosts": {
@@ -1569,5 +1590,182 @@
       "confirmDropOf": "Confirm the drop of the job {id}",
       "working": "Working…"
     }
+  },
+  "Notifications": {
+    "title": "Notifications",
+    "bell": "{count, plural, =0 {Notifications} one {Notifications, # unread} other {Notifications, # unread}}",
+    "readAll": "Mark all read",
+    "none": "No notifications yet.",
+    "loading": "Loading…",
+    "failed": "The notifications could not be read.",
+    "again": "Try again",
+    "arrived": "New notifications",
+    "older": "Show older",
+    "unread": "Unread",
+    "dismiss": "Dismiss the notification",
+    "sentParts": "{sent} of {total} messages sent",
+    "openToResend": "Open the run to send the rest",
+    "failedJobs": "{count, plural, one {# failed job} other {# failed jobs}}",
+    "resources": {
+      "databaseStorage": "database storage",
+      "queueMemory": "queue memory"
+    },
+    "kinds": {
+      "post": {
+        "published": "A post is published",
+        "rejected": "A post was left out by the language check",
+        "not_delivered": "A post reached no destination",
+        "partly_delivered": "A post reached a channel only in part"
+      },
+      "run": {
+        "failed": "A run failed"
+      },
+      "bot": {
+        "paused": "A bot is paused after repeated failures",
+        "token_lost": "A bot’s token or its rights in a channel are lost"
+      },
+      "runs": {
+        "used_up": "The runs of the last 24 hours are used up"
+      },
+      "api_key": {
+        "failing": "Your API key is failing"
+      },
+      "source": {
+        "stopped": "A source stopped working",
+        "approved": "Your source is approved for the library",
+        "rejected": "Your source is rejected for the library"
+      },
+      "account": {
+        "limits_changed": "An admin changed your limits",
+        "blocked": "Your account is blocked",
+        "unblocked": "Your account is unblocked",
+        "deletion_scheduled": "The deletion of your account is scheduled",
+        "deletion_reminder": "Your account will be erased soon",
+        "export_ready": "Your data export is ready",
+        "terms_changed": "The terms or the privacy policy changed",
+        "problem_replied": "There is a reply to your problem"
+      },
+      "security": {
+        "new_device": "A sign-in from a new device",
+        "password_changed": "Your password is changed",
+        "email_changed": "Your email is changed",
+        "mfa_enabled": "Multi-factor sign-in is on",
+        "mfa_disabled": "Multi-factor sign-in is off",
+        "google_linked": "Google is linked",
+        "google_unlinked": "Google is unlinked",
+        "signed_out_everywhere": "You are signed out everywhere"
+      },
+      "shared": {
+        "invitation": "An invitation to a shared bot",
+        "invitation_answered": "Your invitation is answered",
+        "access_changed": "Your access to a shared bot changed"
+      },
+      "service": {
+        "maintenance_announced": "Maintenance is announced",
+        "maintenance_started": "Maintenance started",
+        "maintenance_ended": "Maintenance ended",
+        "maintenance_cancelled": "Maintenance is cancelled",
+        "notice": "A notice from the service"
+      },
+      "admin": {
+        "user_joined": "A new user joined",
+        "waitlist_joined": "A person joined the waiting list",
+        "user_cap_reached": "The cap of users is reached",
+        "runs_failing": "Scheduled runs of a bot fail in a row",
+        "source_failing": "A source is failing",
+        "jobs_piling_up": "Failed jobs are piling up",
+        "incident": "An incident",
+        "free_tier_near_limit": "A free tier is near its limit",
+        "resource_near_limit": "A resource is near its limit",
+        "data_request_blocked": "A data request was blocked",
+        "failed_sign_ins": "Many failed sign-ins on one account",
+        "roles_changed": "A role of the admin area was given or taken",
+        "email_bounces": "Email bounces are rising",
+        "backup_failed": "A backup failed",
+        "domain_ending": "The domain is near its end",
+        "deployed": "A new version is deployed",
+        "deployment_failed": "A deployment failed",
+        "server_wants_restart": "The server wants a restart",
+        "runner_down": "A runner group has no runner",
+        "service_down": "A service is down"
+      }
+    },
+    "settingsLink": "Notification settings"
+  },
+  "NotificationSettings": {
+    "title": "Notification settings",
+    "lead": "Switch a whole group or one event, in the website and by email apart. What is marked “always on” cannot be switched off.",
+    "back": "Back to settings",
+    "channels": "Where",
+    "website": "Website",
+    "email": "Email",
+    "groupOn": "{group}: {channel}",
+    "eventOn": "{event}: {channel}",
+    "always": "Always on",
+    "saving": "Saving…",
+    "failed": "The settings could not be read.",
+    "groups": {
+      "bots_and_runs": "Bots and runs",
+      "keys_and_sources": "Keys and sources",
+      "account": "Account",
+      "security": "Security",
+      "shared_bots": "Shared bots",
+      "service": "Service",
+      "admin": "For the admins"
+    },
+    "eventsOf": "{count, plural, one {# event} other {# events}}",
+    "emailsNotSent": "Emails are not sent yet: the service only logs them until its email sender is set up. What you choose here holds from then on."
+  },
+  "AdminNotices": {
+    "writeTitle": "Write the notice",
+    "writeLead": "Each person reads the text of their own language.",
+    "uk": "In Ukrainian",
+    "en": "In English",
+    "hint": "Up to {largest} characters.",
+    "error": "Write the text, up to {largest} characters.",
+    "preview": "Preview",
+    "previewTitle": "Check the notice",
+    "previewLead": "This is what people will read. It reaches {count, plural, one {# person} other {# people}}, as each chose in their settings; it is sent once.",
+    "send": "Send to {count, plural, one {# person} other {# people}}",
+    "sending": "Sending…",
+    "edit": "Edit",
+    "sentTitle": "Notice sent",
+    "sent": "The notice was handed to {count, plural, one {# person} other {# people}}.",
+    "another": "Write another"
+  },
+  "AdminEmails": {
+    "columns": {
+      "at": "When (UTC)",
+      "user": "User",
+      "template": "Kind",
+      "status": "Status",
+      "detail": "Why"
+    },
+    "statuses": {
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "bounced": "Bounced",
+      "complained": "Complained of"
+    },
+    "statusLabel": "Status",
+    "anyStatus": "Any status",
+    "filter": "Filter",
+    "filtering": "Filtering…",
+    "none": "No emails sent yet.",
+    "table": "Emails sent",
+    "more": "Show older",
+    "loading": "Loading…",
+    "erased": "Erased account",
+    "open": "Open the user"
+  },
+  "Unsubscribe": {
+    "title": "Stop these emails?",
+    "lead": "You will no longer get the emails of this group. The website still tells you, and what cannot be switched off still comes by email. You can change this in the settings.",
+    "stop": "Stop the emails",
+    "stopping": "Stopping…",
+    "doneTitle": "The emails are stopped",
+    "done": "You will get no more emails of the group “{group}”.",
+    "refused": "This link does not work. Open the notification settings and choose there.",
+    "settings": "Notification settings"
   }
 }

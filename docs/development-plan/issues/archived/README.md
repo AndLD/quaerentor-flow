@@ -86,4 +86,13 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-96](./I-96.md) | On a full disk the watch cannot write what it told, so the alarm of a service that is down comes every minute | Unclassified | 1 | — |
 | [I-97](./I-97.md) | The user menu has no way from the cabinet to the admin area, nor back | Unclassified | 1 | — |
 | [I-98](./I-98.md) | `npm audit` reports a high advisory under Prisma: a slow pattern in `effect`, which its command line uses | Unclassified | 1 | — |
+| [I-99](./I-99.md) | The dashboard shows the server's memory as nearly full when it is not, and leaves out two queues that hold failed jobs | Unclassified | 1 | — |
+| [I-100](./I-100.md) | A bot of the service cannot publish to a topic of a forum group, which `0.1.1` can and the specification promises | Unclassified | 2 | — |
+| [I-101](./I-101.md) | A paused bot refuses "Run now", which the specification allows and `0.1.1` does | Unclassified | 1 | — |
+| [I-102](./I-102.md) | The service's own alarms never reach the alarm chat in production, because a deployment does not give the API the chat's two values | Unclassified | 1 | — |
+| [I-103](./I-103.md) | Some notifications that the specification promises are never sent, old ones are never deleted, and a user's export leaves them out | Unclassified | 3 | — |
+| [I-106](./I-106.md) | One post that Telegram refuses to delete stops the retention for every later post of every bot | Unclassified | 1 | — |
+| [I-107](./I-107.md) | A run that never ends keeps its bot from running again | Unclassified | 2 | — |
+| [I-108](./I-108.md) | An overload of the model during the writing of a post fails the run instead of publishing the post without emoji and summary | Unclassified | 1 | — |
+| [I-109](./I-109.md) | A user is not told that a post reached a channel only in part, and the notice of a failed run does not say why | Unclassified | 2 | — |
 <!-- issue-queue:end -->

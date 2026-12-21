@@ -1,0 +1,193 @@
+/**
+ * The kinds of notifications (Q21, the product specification's page on notifications). Names only: the pages write the words. A kind whose
+ * event does not exist yet (the shared bots, the maintenance) is listed all the same, so that a person's choice of 15.4 knows it.
+ */
+export const NOTIFICATION_KIND = {
+  PostPublished: 'post.published',
+  RunFailed: 'run.failed',
+  PostRejected: 'post.rejected',
+  PostNotDelivered: 'post.not_delivered',
+  PostPartlyDelivered: 'post.partly_delivered',
+  BotPaused: 'bot.paused',
+  RunsUsedUp: 'runs.used_up',
+  BotTokenLost: 'bot.token_lost',
+  ApiKeyFailing: 'api_key.failing',
+  SourceStopped: 'source.stopped',
+  SourceApproved: 'source.approved',
+  SourceRejected: 'source.rejected',
+  LimitsChanged: 'account.limits_changed',
+  AccountBlocked: 'account.blocked',
+  AccountUnblocked: 'account.unblocked',
+  DeletionScheduled: 'account.deletion_scheduled',
+  DeletionReminder: 'account.deletion_reminder',
+  DataExportReady: 'account.export_ready',
+  TermsChanged: 'account.terms_changed',
+  ProblemReplied: 'account.problem_replied',
+  NewDeviceSignIn: 'security.new_device',
+  PasswordChanged: 'security.password_changed',
+  EmailChanged: 'security.email_changed',
+  MfaEnabled: 'security.mfa_enabled',
+  MfaDisabled: 'security.mfa_disabled',
+  GoogleLinked: 'security.google_linked',
+  GoogleUnlinked: 'security.google_unlinked',
+  SignedOutEverywhere: 'security.signed_out_everywhere',
+  BotInvitation: 'shared.invitation',
+  BotInvitationAnswered: 'shared.invitation_answered',
+  BotAccessChanged: 'shared.access_changed',
+  MaintenanceAnnounced: 'service.maintenance_announced',
+  MaintenanceStarted: 'service.maintenance_started',
+  MaintenanceEnded: 'service.maintenance_ended',
+  MaintenanceCancelled: 'service.maintenance_cancelled',
+  AdminNotice: 'service.notice',
+  UserJoined: 'admin.user_joined',
+  WaitlistJoined: 'admin.waitlist_joined',
+  UserCapReached: 'admin.user_cap_reached',
+  RunsFailingInARow: 'admin.runs_failing',
+  SourceFailing: 'admin.source_failing',
+  JobsPilingUp: 'admin.jobs_piling_up',
+  Incident: 'admin.incident',
+  FreeTierNearLimit: 'admin.free_tier_near_limit',
+  ResourceNearLimit: 'admin.resource_near_limit',
+  DataRequestBlocked: 'admin.data_request_blocked',
+  FailedSignIns: 'admin.failed_sign_ins',
+  RolesChanged: 'admin.roles_changed',
+  EmailBouncesRising: 'admin.email_bounces',
+  BackupFailed: 'admin.backup_failed',
+  DomainEnding: 'admin.domain_ending',
+  Deployed: 'admin.deployed',
+  DeploymentFailed: 'admin.deployment_failed',
+  ServerWantsRestart: 'admin.server_wants_restart',
+  RunnerDown: 'admin.runner_down',
+  ServiceDown: 'admin.service_down'
+} as const
+
+export type NotificationKind = (typeof NOTIFICATION_KIND)[keyof typeof NOTIFICATION_KIND]
+
+/** The groups of the settings page (Q21): a person switches a group, or one event of it. The admins' events are a group of their own. */
+export const NOTIFICATION_GROUP = {
+  BotsAndRuns: 'bots_and_runs',
+  KeysAndSources: 'keys_and_sources',
+  Account: 'account',
+  Security: 'security',
+  SharedBots: 'shared_bots',
+  Service: 'service',
+  Admin: 'admin'
+} as const
+
+export type NotificationGroup = (typeof NOTIFICATION_GROUP)[keyof typeof NOTIFICATION_GROUP]
+
+/** Where a notification reaches a person: the website, or their email. Each is chosen apart. */
+export const NOTIFICATION_CHANNEL = { App: 'app', Email: 'email' } as const
+
+export type NotificationChannel = (typeof NOTIFICATION_CHANNEL)[keyof typeof NOTIFICATION_CHANNEL]
+
+const G = NOTIFICATION_GROUP
+const K = NOTIFICATION_KIND
+
+/** The group of each kind; a kind with none would not compile. */
+export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
+  [K.PostPublished]: G.BotsAndRuns,
+  [K.RunFailed]: G.BotsAndRuns,
+  [K.PostRejected]: G.BotsAndRuns,
+  [K.PostNotDelivered]: G.BotsAndRuns,
+  [K.PostPartlyDelivered]: G.BotsAndRuns,
+  [K.BotPaused]: G.BotsAndRuns,
+  [K.RunsUsedUp]: G.BotsAndRuns,
+  [K.BotTokenLost]: G.KeysAndSources,
+  [K.ApiKeyFailing]: G.KeysAndSources,
+  [K.SourceStopped]: G.KeysAndSources,
+  [K.SourceApproved]: G.KeysAndSources,
+  [K.SourceRejected]: G.KeysAndSources,
+  [K.LimitsChanged]: G.Account,
+  [K.AccountBlocked]: G.Account,
+  [K.AccountUnblocked]: G.Account,
+  [K.DeletionScheduled]: G.Account,
+  [K.DeletionReminder]: G.Account,
+  [K.DataExportReady]: G.Account,
+  [K.TermsChanged]: G.Account,
+  [K.ProblemReplied]: G.Account,
+  [K.NewDeviceSignIn]: G.Security,
+  [K.PasswordChanged]: G.Security,
+  [K.EmailChanged]: G.Security,
+  [K.MfaEnabled]: G.Security,
+  [K.MfaDisabled]: G.Security,
+  [K.GoogleLinked]: G.Security,
+  [K.GoogleUnlinked]: G.Security,
+  [K.SignedOutEverywhere]: G.Security,
+  [K.BotInvitation]: G.SharedBots,
+  [K.BotInvitationAnswered]: G.SharedBots,
+  [K.BotAccessChanged]: G.SharedBots,
+  [K.MaintenanceAnnounced]: G.Service,
+  [K.MaintenanceStarted]: G.Service,
+  [K.MaintenanceEnded]: G.Service,
+  [K.MaintenanceCancelled]: G.Service,
+  [K.AdminNotice]: G.Service,
+  [K.UserJoined]: G.Admin,
+  [K.WaitlistJoined]: G.Admin,
+  [K.UserCapReached]: G.Admin,
+  [K.RunsFailingInARow]: G.Admin,
+  [K.SourceFailing]: G.Admin,
+  [K.JobsPilingUp]: G.Admin,
+  [K.Incident]: G.Admin,
+  [K.FreeTierNearLimit]: G.Admin,
+  [K.ResourceNearLimit]: G.Admin,
+  [K.DataRequestBlocked]: G.Admin,
+  [K.FailedSignIns]: G.Admin,
+  [K.RolesChanged]: G.Admin,
+  [K.EmailBouncesRising]: G.Admin,
+  [K.BackupFailed]: G.Admin,
+  [K.DomainEnding]: G.Admin,
+  [K.Deployed]: G.Admin,
+  [K.DeploymentFailed]: G.Admin,
+  [K.ServerWantsRestart]: G.Admin,
+  [K.RunnerDown]: G.Admin,
+  [K.ServiceDown]: G.Admin
+}
+
+const kindsOf = (group: NotificationGroup): readonly NotificationKind[] =>
+  Object.values(K).filter((kind) => GROUP_OF[kind] === group)
+
+/** The kinds of each group, in the order of the kinds. */
+export const NOTIFICATION_KINDS_OF: Readonly<Record<NotificationGroup, readonly NotificationKind[]>> = {
+  [G.BotsAndRuns]: kindsOf(G.BotsAndRuns),
+  [G.KeysAndSources]: kindsOf(G.KeysAndSources),
+  [G.Account]: kindsOf(G.Account),
+  [G.Security]: kindsOf(G.Security),
+  [G.SharedBots]: kindsOf(G.SharedBots),
+  [G.Service]: kindsOf(G.Service),
+  [G.Admin]: kindsOf(G.Admin)
+}
+
+/**
+ * What cannot be switched off (Q21): the security events, an account blocked, the terms changed, a planned maintenance, and for the admins a service down.
+ * An admin's notice to everyone is the one event of the service's group that a person may switch off.
+ */
+const LOCKED_KINDS: ReadonlySet<NotificationKind> = new Set<NotificationKind>([
+  ...NOTIFICATION_KINDS_OF[G.Security],
+  K.AccountBlocked,
+  K.TermsChanged,
+  ...NOTIFICATION_KINDS_OF[G.Service].filter((kind) => kind !== K.AdminNotice),
+  K.ServiceDown
+])
+
+export const isLockedNotification = (kind: NotificationKind): boolean => LOCKED_KINDS.has(kind)
+
+/** What a person chose for one channel: a whole group, or one event (which beats its group). Only what was chosen is kept. */
+export interface ChannelChoices {
+  readonly groups: Readonly<Partial<Record<NotificationGroup, boolean>>>
+  readonly events: Readonly<Partial<Record<NotificationKind, boolean>>>
+}
+
+/** Without a choice: every notice reaches the website, and the email too, but for a post published and the admins' events, which are many. */
+export const isNotificationOnByDefault = (kind: NotificationKind, channel: NotificationChannel): boolean =>
+  channel === NOTIFICATION_CHANNEL.App || (kind !== K.PostPublished && GROUP_OF[kind] !== G.Admin)
+
+/** Whether a notification of the kind reaches a person by the channel: what cannot be switched off always, else the event's choice, the group's, the default. */
+export function isNotificationOn(
+  kind: NotificationKind,
+  channel: NotificationChannel,
+  choices: ChannelChoices
+): boolean {
+  if (isLockedNotification(kind)) return true
+  return choices.events[kind] ?? choices.groups[GROUP_OF[kind]] ?? isNotificationOnByDefault(kind, channel)
+}

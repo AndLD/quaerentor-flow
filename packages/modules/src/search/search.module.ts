@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common'
-import type { Logger } from '@quaerentor/kernel'
+import type { Logger, Notifier } from '@quaerentor/kernel'
 import { USER_KEYS, type UserKeys, UserKeysModule } from '../accounts/index.js'
 import { BOTS, type Bots, BotsRunnerModule } from '../bots/index.js'
-import { LOGGER, TAVILY_API_URL } from '../nest/index.js'
+import { LOGGER, TAVILY_API_URL, NOTIFIER } from '../nest/index.js'
 import { RUNS, type Runs, RunsRunnerModule } from '../runs/index.js'
 import { OUTLETS_OF_BOTS, type OutletsOfBots } from './application/active-outlets.js'
 import { BOT_SOURCES, BotSources } from './application/bot-sources.js'
@@ -37,8 +37,9 @@ export class SearchSourcesModule {}
   providers: [
     {
       provide: SEARCH_STAGE,
-      useFactory: (runs: Runs, bots: Bots, sources: BotSources) => new SearchStage(runs, bots, sources),
-      inject: [RUNS, BOTS, BOT_SOURCES]
+      useFactory: (runs: Runs, bots: Bots, sources: BotSources, notifier: Notifier) =>
+        new SearchStage(runs, bots, sources, notifier),
+      inject: [RUNS, BOTS, BOT_SOURCES, NOTIFIER]
     },
     SearchStageConsumer
   ]

@@ -4,13 +4,15 @@ import {
   type Clock,
   type JobQueue,
   type Logger,
+  NOTIFICATION_KIND,
+  type Notifier,
   PassingFailure,
   RUN_STATE,
   secretCleaner,
   STAGE
 } from '@quaerentor/kernel'
 import type { BotSecrets, Bots } from '../../bots/index.js'
-import { type Runs, STAGE_RETRY, type StoredRun } from '../../runs/index.js'
+import { BrokenRuns, type Runs, STAGE_RETRY, type StoredRun } from '../../runs/index.js'
 import type { Writings } from '../../writing/index.js'
 import {
   DELIVERY_STATE,
@@ -35,6 +37,9 @@ const SHORTEST_RETENTION_DAYS = 1
 
 const MINUTE_MS = 60_000
 
+/** The id of the job that sends the rest of a run's post for the `later` time, from 0. */
+const restJobId = (runId: string, later: number): string => `${runId}-${PUBLISHING_ACTION.SendRest}-${String(later)}`
+
 /**
  * The waits before the service sends the rest of a post that a channel got only part of: 2 minutes after the run sent it, then 3 more, so
  * about 2 and 5 minutes later.
@@ -56,6 +61,12 @@ interface Sending {
   readonly lastTry: boolean
   readonly byUser: boolean
 }
+
+/** The run whose user is told when a delivery finds the bot's way into its channel lost. */
+type RunToSend = Pick<StoredRun, 'userId' | 'botId' | 'id'>
+
+/** The name of a destination that the bot cannot post in, which goes on until a post goes out there. */
+const lostAccess = (botId: string, destinationId: string): string => `bot-token:${botId}:${destinationId}`
 
 /**
  * The third stage of a run (0.1.0's publisher, per bot): each destination's post sent to its channel with the bot's own token, split by
@@ -80,7 +91,8 @@ export class PublishingStage {
     private readonly queue: JobQueue,
     private readonly clock: Clock,
     private readonly log: Logger,
-    private readonly eraser: RunEraser
+    private readonly eraser: RunEraser,
+    private readonly notifier: Notifier
   ) {}
 
   handle(runId: string, action: PublishingAction, lastTry: boolean, job: PublishingJob = {}): Promise<void> {
@@ -98,25 +110,59 @@ export class PublishingStage {
       const deliveries = await this.deliver(run, { lastTry, byUser: false })
       const delivered = deliveries.some((delivery) => wentOut(delivery.state))
       if (delivered && (await this.queueRest(run, deliveries, rest ? (job.later ?? 0) + 1 : 0))) return
+      // Told before the run ends, so that a try again after a stop still tells it: the same channel of a run is told once
+      await this.tellPartly(run)
       await this.runs.complete(runId, STAGE.Publishing, delivered ? RUN_STATE.Published : RUN_STATE.NotDelivered)
     } catch (error) {
       if (error instanceof PassingFailure) throw error
       if (!rest) return this.runs.fail(runId, STAGE.Publishing, String(error))
       // The post is out: the run stays published, and its user may still send the rest
       this.log.error({ runId, error: String(error) }, 'the rest of a post was not sent')
+      await this.tellPartly(run)
       await this.runs.complete(runId, STAGE.Publishing, RUN_STATE.Published)
     }
   }
 
-  /** Deletes the posts whose bot's retention period has passed (0.1.0's retention, a job of the maintenance queue). */
+  /** Ends or takes on the runs that broke off (I-107), a job of the maintenance queue. */
+  recoverBrokenRuns(): Promise<void> {
+    return new BrokenRuns(this.runs, this.queue, this.clock, this.log, {
+      tellPartly: (run) => this.tellPartly(run),
+      posted: async (runId) => (await this.deliveries.ofRun(runId)).some((delivery) => wentOut(delivery.state)),
+      laterJobsOf: (runId) => REST_LATER_WAITS_MS.map((_wait, later) => restJobId(runId, later))
+    }).recover()
+  }
+
+  /**
+   * Deletes the posts whose bot's retention period has passed (0.1.0's retention, a job of the maintenance queue); how many it deleted. A
+   * post that cannot be deleted does not stop the others: it stays, and the next pass tries it again.
+   */
   async deleteExpired(): Promise<number> {
     const now = this.clock.now()
     const due = (await this.deliveries.keptSince(retentionCutoff(now, SHORTEST_RETENTION_DAYS))).filter(
       (delivery) =>
         delivery.deliveredAt !== undefined && delivery.deliveredAt < retentionCutoff(now, delivery.retentionDays ?? 0)
     )
-    for (const delivery of due) await this.delete(delivery)
-    return due.length
+    let deleted = 0
+    for (const delivery of due) if (await this.expire(delivery)) deleted += 1
+    return deleted
+  }
+
+  private async expire(delivery: Delivery): Promise<boolean> {
+    const of = { runId: delivery.runId, destinationId: delivery.destinationId }
+    try {
+      const token = await this.secrets.tokenOf(delivery.botId, delivery.destinationId)
+      const ids = delivery.messages.flatMap(({ id }) => (id === undefined ? [] : [id]))
+      const failure = await this.deleteWith(token, delivery, ids)
+      if (failure !== undefined) {
+        this.log.warn({ ...of, reason: failure.reason }, 'a post past its retention was not deleted')
+        return false
+      }
+      await this.save({ ...delivery, state: DELIVERY_STATE.Deleted, deletedAt: this.clock.now() })
+      return true
+    } catch (error) {
+      this.log.error({ ...of, error: String(error) }, 'a post past its retention was not deleted')
+      return false
+    }
   }
 
   /** A user's resend: every unsent message of the run's post, but never one that got no answer in time. */
@@ -146,7 +192,7 @@ export class PublishingStage {
       stageQueue(STAGE.Publishing, run.runnerGroup),
       { runId: run.id, action: PUBLISHING_ACTION.SendRest, later },
       {
-        id: `${run.id}-${PUBLISHING_ACTION.SendRest}-${String(later)}`,
+        id: restJobId(run.id, later),
         delayMs,
         retry: STAGE_RETRY[STAGE.Publishing]
       }
@@ -172,7 +218,7 @@ export class PublishingStage {
         },
         this.clock.now()
       )
-      deliveries.push(await this.chatsAtWork.run(delivery.chat, () => this.send(delivery, sending)))
+      deliveries.push(await this.chatsAtWork.run(delivery.chat, () => this.send(delivery, run, sending)))
     }
     return deliveries
   }
@@ -182,7 +228,7 @@ export class PublishingStage {
    * the rest to the queue's next try. A delivery that was taken down is left alone, and so is one whose last message stayed unanswered,
    * unless its user asks: the resend then sends what comes after that message.
    */
-  private async send(delivery: Delivery, { lastTry, byUser }: Sending): Promise<Delivery> {
+  private async send(delivery: Delivery, run: RunToSend, { lastTry, byUser }: Sending): Promise<Delivery> {
     if (delivery.state === DELIVERY_STATE.Deleted || !delivery.messages.some(isUnsent)) return delivery
     if (!byUser && stoppedUnanswered(delivery.messages)) return delivery
     const messages: DeliveryMessage[] = [...delivery.messages]
@@ -200,6 +246,7 @@ export class PublishingStage {
       } catch (error) {
         if (!(error instanceof MessageNotSent)) throw error
         const reason = clean(error.message)
+        if (error.accessLost) await this.tellAccessLost(run, delivery.destinationId)
         if (error.failure === SEND_FAILURE.Unanswered) messages[index] = { ...message, unknown: true }
         const stopped = await saveAs(reason)
         if (error.failure === SEND_FAILURE.Passing && !lastTry) {
@@ -216,7 +263,40 @@ export class PublishingStage {
         return stopped
       }
     }
+    await this.notifier.settle(run.userId, lostAccess(delivery.botId, delivery.destinationId))
     return saveAs()
+  }
+
+  /** Tells the run's user, for each channel that got only a part of the post, how much of it and why (I-109). */
+  private async tellPartly({ userId, botId, id }: RunToSend): Promise<void> {
+    const partly = (await this.deliveries.ofRun(id)).filter((delivery) => delivery.state === DELIVERY_STATE.Partly)
+    if (partly.length === 0) return
+    // A name that cannot be read leaves the notification without it
+    const botName = await this.bots.nameOf(userId, botId).catch(() => undefined)
+    for (const { destinationId, chat, messages, error } of partly) {
+      await this.notifier.tell(userId, {
+        kind: NOTIFICATION_KIND.PostPartlyDelivered,
+        params: {
+          botId,
+          runId: id,
+          channel: chat,
+          sent: messages.filter((message) => message.id !== undefined).length,
+          total: messages.length,
+          ...(botName !== undefined && { botName }),
+          ...(error !== undefined && { reason: error })
+        },
+        key: `${NOTIFICATION_KIND.PostPartlyDelivered}:${id}:${destinationId}`
+      })
+    }
+  }
+
+  private async tellAccessLost({ userId, botId, id }: RunToSend, destinationId: string): Promise<void> {
+    // A name that cannot be read leaves the notification without it
+    const botName = await this.bots.nameOf(userId, botId).catch(() => undefined)
+    await this.notifier.tellOngoing(userId, lostAccess(botId, destinationId), {
+      kind: NOTIFICATION_KIND.BotTokenLost,
+      params: { botId, runId: id, ...(botName !== undefined && { botName }) }
+    })
   }
 
   private async save(delivery: Delivery): Promise<Delivery> {

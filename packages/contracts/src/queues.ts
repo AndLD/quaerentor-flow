@@ -1,0 +1,30 @@
+import { STAGE, type QueueDefinition } from '@quaerentor/kernel/terms'
+import { erasureQueue } from './accounts/erasure.js'
+import { libraryQueue } from './library/library.js'
+import { adminWatchQueue, alarmQueue } from './notifications/alarms.js'
+import { emailQueue } from './notifications/emails.js'
+import { notifyQueue } from './notifications/live.js'
+import { maintenanceQueue, runsQueue, stageQueue } from './runs/run.js'
+
+/** The queues of a runner group: the starts of its runs and each stage. */
+const queuesOfGroup = (group: string): QueueDefinition<unknown>[] => [
+  runsQueue(group),
+  stageQueue(STAGE.Search, group),
+  stageQueue(STAGE.Writing, group),
+  stageQueue(STAGE.Publishing, group)
+]
+
+/**
+ * Every queue of the service, given the runner groups there are (I-99): the dashboard shows these, and a queue that is missing here is on no
+ * page of the admins. A test holds it against the queues the contracts export.
+ */
+export const queuesOfService = (groups: readonly string[]): QueueDefinition<unknown>[] => [
+  ...groups.flatMap(queuesOfGroup),
+  maintenanceQueue,
+  libraryQueue,
+  erasureQueue,
+  alarmQueue,
+  adminWatchQueue,
+  notifyQueue,
+  emailQueue
+]

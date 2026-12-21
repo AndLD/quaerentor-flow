@@ -12,7 +12,13 @@ import { RunsModule } from '@quaerentor/modules/runs'
 import { PublishingModule } from '@quaerentor/modules/publishing'
 import { LibraryModule } from '@quaerentor/modules/library'
 import { PlansModule } from '@quaerentor/modules/plans'
-import { NotificationsModule } from '@quaerentor/modules/notifications'
+import {
+  ALARM_CHANNEL,
+  EMAIL_EVENTS_SECRET,
+  EMAIL_SENDER,
+  EMAIL_SITE_URL,
+  NotificationsModule
+} from '@quaerentor/modules/notifications'
 import { SiteModule } from '@quaerentor/modules/site'
 import { OperationsModule } from '@quaerentor/modules/operations'
 import {
@@ -55,8 +61,23 @@ import type { ApiServices } from './services.js'
 export class AppModule {
   /** The services of the process, given to every module (record 0002: the API is the composition root). */
   static register(services: ApiServices): DynamicModule {
-    const { isReady, database, identity, files, clock, log, encrypter, telegramApiUrl, keyCheck, queue, runSettings } =
-      services
+    const {
+      isReady,
+      database,
+      identity,
+      files,
+      clock,
+      log,
+      encrypter,
+      telegramApiUrl,
+      keyCheck,
+      queue,
+      runSettings,
+      alarms,
+      emails,
+      siteUrl,
+      emailEventsSecret
+    } = services
     const providers = [
       { provide: READINESS, useValue: isReady },
       { provide: DATABASE, useValue: database },
@@ -68,7 +89,11 @@ export class AppModule {
       { provide: TELEGRAM_API_URL, useValue: telegramApiUrl },
       { provide: API_KEY_CHECK, useValue: keyCheck },
       { provide: JOB_QUEUE, useValue: queue },
-      { provide: RUN_SETTINGS, useValue: runSettings }
+      { provide: RUN_SETTINGS, useValue: runSettings },
+      { provide: ALARM_CHANNEL, useValue: alarms },
+      { provide: EMAIL_SENDER, useValue: emails },
+      { provide: EMAIL_SITE_URL, useValue: siteUrl },
+      { provide: EMAIL_EVENTS_SECRET, useValue: emailEventsSecret }
     ]
     return { module: AppModule, global: true, providers, exports: providers.map((provider) => provider.provide) }
   }

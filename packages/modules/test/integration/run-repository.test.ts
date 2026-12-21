@@ -116,6 +116,37 @@ describe("the repository of the runs and the start's transaction", () => {
     })
   })
 
+  it('starts a run by hand and a preview of a paused bot, however it was paused, which stays paused', async () => {
+    for (const pauseReason of ['user', 'failures', 'blocked'] as const) {
+      await bots.setState(null, SECOND_BOT, { state: 'paused', pauseReason, at: start })
+      for (const trigger of [RUN_TRIGGER.Manual, RUN_TRIGGER.Preview]) {
+        const started = await startRun(SECOND_BOT, start, trigger)
+        expect(started).toMatchObject({ run: { state: 'queued', trigger } })
+        expect(started).not.toHaveProperty('refused')
+        await database.run.deleteMany()
+      }
+      expect(await startRun(SECOND_BOT, start)).toEqual({ refused: 'paused' })
+    }
+    expect(await database.bot.findUniqueOrThrow({ where: { id: SECOND_BOT } })).toMatchObject({ state: 'paused' })
+    await bots.setState(null, SECOND_BOT, { state: 'active', pauseReason: null, at: start })
+  })
+
+  it('starts no run of a blocked user or of an account that waits for its erasure, whatever the bot’s state', async () => {
+    const refusals = async (): Promise<unknown[]> =>
+      Promise.all(Object.values(RUN_TRIGGER).map((trigger) => startRun(BOT, start, trigger)))
+    for (const state of ['active', 'paused'] as const) {
+      await bots.setState(null, BOT, { state, pauseReason: state === 'paused' ? 'user' : null, at: start })
+      await database.user.update({ where: { id: ANN }, data: { access: 'blocked' } })
+      expect(await refusals()).toEqual(Object.values(RUN_TRIGGER).map(() => ({ refused: 'blocked' })))
+      await database.user.update({ where: { id: ANN }, data: { access: 'active' } })
+      await database.accountDeletion.create({ data: { userId: ANN, requestedAt: start, eraseAt: start } })
+      expect(await refusals()).toEqual(Object.values(RUN_TRIGGER).map(() => ({ refused: 'deleting' })))
+      await database.accountDeletion.delete({ where: { userId: ANN } })
+    }
+    expect(await database.run.count()).toBe(0)
+    await bots.setState(null, BOT, { state: 'active', pauseReason: null, at: start })
+  })
+
   it('records as skipped a run of a bot that is running, and starts none for a paused or missing bot', async () => {
     await startRun(BOT, start)
     await bots.setState(null, SECOND_BOT, { state: 'paused', pauseReason: 'user', at: start })
@@ -240,6 +271,18 @@ describe("the repository of the runs and the start's transaction", () => {
       { ...found, fate: 'excluded', excludedGroup: 'war' },
       found
     ])
+  })
+
+  it('gives the unfinished runs that have not moved since a time, of every bot', async () => {
+    const started = await startRun(BOT, new Date(start.getTime() + 100 * HOUR), RUN_TRIGGER.Manual, 500)
+    const id = 'run' in started && started.run ? started.run.id : ''
+    const ids = async (hours: number): Promise<string[]> =>
+      (await runs.unfinishedBefore(new Date(start.getTime() + hours * HOUR))).map((run) => run.id)
+
+    expect(await ids(101)).toContain(id)
+    expect(await ids(100)).not.toContain(id)
+    await finish(id, RUN_STATE.Published)
+    expect(await ids(101)).not.toContain(id)
   })
 
   it("gives a bot's newest scheduled runs that started, newest first", async () => {

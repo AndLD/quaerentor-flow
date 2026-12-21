@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals'
 import { keysAre } from '../../support/key-check.js'
 import { FEED_STATE, type Logger } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
@@ -22,6 +23,7 @@ import { GuardedFeedProbe } from '../../../src/library/infrastructure/guarded-fe
 import { LanguageModelFailed, LanguageModelUnavailable } from '../../../src/writing/index.js'
 import { FakeCipher } from '../../support/fake-cipher.js'
 import { MemoryKeys } from '../../support/memory-keys.js'
+import { RecordingNotifier } from '../../support/notifications/memory-notifications.js'
 
 const ANN = 'a0000000-0000-4000-8000-00000000000a'
 const BEN = 'b0000000-0000-4000-8000-00000000000b'
@@ -103,6 +105,9 @@ class MemoryLibrary implements Pick<LibraryRepository, 'get' | 'setTags' | 'feed
   feeds(): Promise<LibraryEntry[]> {
     return Promise.resolve([...this.entries.values()])
   }
+  readersOf(entryId: string): Promise<{ userId: string; botId: string }[]> {
+    return Promise.resolve(entryId === 'e1' ? [{ userId: 'u1', botId: 'b1' }] : [])
+  }
   saveCheck(id: string, check: Pick<LibraryEntry, 'feedState' | 'failedChecks'>): Promise<void> {
     this.entries.set(id, { ...(this.entries.get(id) as LibraryEntry), ...check })
     return Promise.resolve()
@@ -117,11 +122,50 @@ describe("the runner's work for the library", () => {
   it('marks a feed that stopped answering dead at the third check, and tells it once', async () => {
     const store = new MemoryLibrary(entry(), entry({ id: 'e2', address: 'https://ok.example/rss' }))
     const probe = { answers: (address: string) => Promise.resolve(address.includes('ok.')) }
-    const checks = new CheckFeeds(store as unknown as LibraryRepository, probe, clock, log)
+    const notifier = new RecordingNotifier()
+    const checks = new CheckFeeds(store as unknown as LibraryRepository, probe, clock, log, notifier)
     for (let check = 0; check < 4; check += 1) await checks.check()
     expect(store.entries.get('e1')).toMatchObject({ feedState: 'dead', failedChecks: 4 })
     expect(store.entries.get('e2')).toMatchObject({ feedState: 'answering', failedChecks: 0 })
     expect(warnings).toHaveLength(1)
+    // The reader of the feed is told that the source stopped, once, and the admins that a source is failing
+    expect(notifier.told).toEqual([
+      {
+        userId: 'u1',
+        kind: 'source.stopped',
+        params: { botId: 'b1', source: store.entries.get('e1')?.name },
+        key: expect.stringMatching(/^source\.stopped:b1:e1:\d{4}-\d\d-\d\d$/) as string
+      }
+    ])
+    expect(notifier.raised.get('source-failing:e1')).toMatchObject({ kind: 'admin.source_failing' })
+  })
+
+  it('ends the admins’ alarm once a feed answers again, and tells them nothing of a private one', async () => {
+    const store = new MemoryLibrary(entry({ feedState: 'dead', failedChecks: 3 }))
+    const notifier = new RecordingNotifier()
+    const answering = { answers: () => Promise.resolve(true) }
+
+    await new CheckFeeds(store as unknown as LibraryRepository, answering, clock, log, notifier).check()
+    expect(notifier.ended).toEqual(['source-failing:e1'])
+
+    const dying = new MemoryLibrary(entry({ visibility: 'private', failedChecks: 2 }))
+    const silent = { answers: () => Promise.resolve(false) }
+    await new CheckFeeds(dying as unknown as LibraryRepository, silent, clock, log, notifier).check()
+    expect(notifier.told).toHaveLength(1)
+    expect(notifier.raised.size).toBe(0)
+  })
+
+  it('leaves the change of a feed to the next check when its readers cannot be read', async () => {
+    const store = new MemoryLibrary(entry({ failedChecks: 2 }))
+    jest.spyOn(store, 'readersOf').mockRejectedValueOnce(new Error('the store is down'))
+    const notifier = new RecordingNotifier()
+    const silent = { answers: () => Promise.resolve(false) }
+    const checks = new CheckFeeds(store as unknown as LibraryRepository, silent, clock, log, notifier)
+
+    await expect(checks.check()).rejects.toThrow('the store is down')
+    await checks.check()
+
+    expect(notifier.told).toHaveLength(1)
   })
 
   it('reads a feed through the guarded requests, and takes only an answer that is a feed', async () => {
@@ -138,7 +182,11 @@ describe("the runner's work for the library", () => {
 
   it("proposes an entry's tags with its user's key, and leaves them to the admins without a key or a usable answer", async () => {
     const keys = new MemoryKeys()
-    await new ApiKeys(keys, new FakeCipher(), keysAre(), clock).save(ANN, 'gemini', 'gemini-key')
+    await new ApiKeys(keys, new FakeCipher(), keysAre(), clock, new RecordingNotifier()).save(
+      ANN,
+      'gemini',
+      'gemini-key'
+    )
     const tags = { topics: ['economy'], country: 'Ukraine', language: 'Ukrainian', content: 'news' }
     const replies: unknown[] = [tags, new LanguageModelFailed('no usable answer')]
     const usedKeys: string[] = []
@@ -156,7 +204,7 @@ describe("the runner's work for the library", () => {
     const store = new MemoryLibrary(entry(), entry({ id: 'e2' }))
     const propose = new ProposeTags(
       store as unknown as LibraryRepository,
-      new UserKeys(keys, new FakeCipher()),
+      new UserKeys(keys, new FakeCipher(), new RecordingNotifier()),
       models,
       clock,
       log

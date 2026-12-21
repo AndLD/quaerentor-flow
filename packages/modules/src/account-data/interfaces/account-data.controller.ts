@@ -1,3 +1,4 @@
+import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import {
   ConflictException,
   Controller,
@@ -32,7 +33,7 @@ import {
   type User,
   accountAnswerOf
 } from '../../accounts/index.js'
-import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { Tells, type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { ACCOUNT_DELETIONS, type AccountDeletions } from '../application/account-deletions.js'
 import { DATA_EXPORTS, type DataExports } from '../application/data-exports.js'
 
@@ -56,6 +57,7 @@ export class AccountDataController {
   ) {}
 
   @Get('export')
+  @Tells(NOTIFICATION_KIND.DataExportReady)
   @WaitingAllowed()
   @DeletingAllowed()
   export(@CurrentUser() user: User, @Res({ passthrough: true }) response: ExportResponse): Answer<StreamableFile> {
@@ -70,6 +72,7 @@ export class AccountDataController {
 
   /** Allowed to an account that is being deleted too: asking again gives the same answer, and finishes what a failure left half done. */
   @Post('deletion')
+  @Tells(NOTIFICATION_KIND.DeletionScheduled)
   @HttpCode(200)
   @DeletingAllowed()
   request(

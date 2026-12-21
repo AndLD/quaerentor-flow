@@ -129,3 +129,243 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-19 16:21 — decision D2: the advisory under Prisma (I-98) is fixed in `0.2.1`
 - **Why:** it is in the images, but no text of a user reaches it, so `0.2.0` does not wait · **Choice:** step 1, which has 13 SP · **Decided by:** orchestrator
+
+### 2026-12-19 17:25 — running
+- **Orchestrator:** local_89ec2b01-fc0c-4d94-a229-e3e771b5f7f2 (Opus 5.5) · **Mode:** seamless · **Steps:** 1 to 12
+- **Usage:** 5-hour 86% (resets 2026-12-19T17:20:00Z) · weekly 66% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-19 17:26 — stop: usage
+- **Digest:** done: the claim; decided alone: none; usage: the 5-hour window is at 86%, over the stop of 85%, and step 1 needs about 23% of it; next: step 1 by a session, after the reset at 19:20 (2026-12-19T17:20:00Z)
+
+### 2026-12-19 19:25 — decision D0: step 1 waits for the owner's start, not the cli fallback
+- **Why:** the gate says GO (5-hour 0%, weekly 67%), but the app starts a session only on the owner's own message, and a timer began this turn. A worker on the command line would do what the app had just refused, so the fallback was not used
+- **Choice:** the same brief is proposed to the owner as a card · **Decided by:** orchestrator
+
+### 2026-12-19 19:26 — stop: waits for the owner
+- **Digest:** done: the claim and the gate; decided alone: nothing from D2 up; usage: 5-hour 0%, weekly 67% (resets 2026-12-20T21:00:00Z); next: step 1, when the owner starts it
+
+### 2026-12-19 19:54 — running
+- **Orchestrator:** local_89ec2b01-fc0c-4d94-a229-e3e771b5f7f2 (Opus 5.5) · **Mode:** seamless · **Steps:** 1 to 12; the owner started step 1 from its card
+- **Usage:** 5-hour 0% (resets 2026-12-19T22:20:00Z) · weekly 67% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-19 19:54 — step 1 started
+- **Executor:** session · **Worker:** local_b0e577a1-bc77-478c-b727-1f5500af9103 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 13 SP, 3.3%; cold start
+- **Usage before:** 5-hour 0% (resets 2026-12-19T22:20:00Z) · weekly 67% (resets 2026-12-20T21:00:00Z), read at 19:22
+
+### 2026-12-19 20:45 — decision D0: step 1 goes on with a second worker, the first one ended partial
+- **Report:** I-95 (#430), I-96 (#431), I-98 (#433) and 13.8 (#432) merged; 13.5 and 13.7 not started, its context was past 400,000 tokens. Unapplied drafts of 13.5 are in the notes folder of this orchestrator's sessions. Not tried: I-95 on a whole preview of an English bot, I-96 on a really full disk, 13.8 on a server
+- **Deviation:** the report calls the CI of `develop` green at ef0a3ec6; that run was still going. The orchestrator waits for it
+- **Usage:** 5-hour 34% (resets 2026-12-19T22:20:00Z) · weekly 72% (resets 2026-12-20T21:00:00Z): weekly +5% for 8 of 13 SP, against 3.3% for the step
+- **Next:** a second, fresh worker builds 13.5 and 13.7. The gate says GO; the app refused the start on this turn too, so it waits for the owner's click on its card
+
+### 2026-12-19 20:46 — decision D2: the statistics of the posts (13.5) count the items found and taken, not listed and skipped
+- **Note:** the report and its recommendations came in one message; they say nothing of this question
+- **Options:** show found and taken; or a new column that keeps whether a post listed an item. Picked the first: only the taken items are stored, the old runs would stay empty in the new column, and the breakdown of a run already ends at "taken"
+- **Choice:** found and taken; 13.5 changes the line in [the product's administration](../../product/administration.md). To review later: the column can come when the owner misses the count · **Decided by:** orchestrator
+
+### 2026-12-19 20:47 — decision D1: how the audit log (13.8) fails and is protected
+- **An entry that cannot be written fails the request,** though the action is done: kept. An admin sees that something is wrong, and the ids are in the server's log; success would hide a hole in the log
+- **Append-only by the code alone, with no trigger:** kept. No route changes an entry, and who reaches the database can drop a trigger too · **Decided by:** orchestrator
+
+### 2026-12-19 20:57 — decision D2: the orchestrator starts every worker itself, on the command line when the app refuses a session
+- **Why:** the app refuses a start on a turn that a worker's end or a timer began, and the owner does not want to click for each step ("just start them on your own")
+- **Choice:** a session first; when the app refuses it, the cli fallback of the procedure, logged for each step. The login of the command line has expired (tried at 20:56), so the fallback works only after the owner signs in · **Decided by:** owner
+
+### 2026-12-19 20:57 — step 1 started
+- **Executor:** session, the second worker of the step · **Worker:** local_05a91ef8-31ad-491f-bcf9-db4e24da4486 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 6 SP of 13 (13.5, 13.7); cold start
+- **Usage before:** 5-hour 37% (resets 2026-12-19T22:20:00Z) · weekly 72% (resets 2026-12-20T21:00:00Z). `develop` is green at ef0a3ec6
+
+### 2026-12-19 21:34 — decision D2: a worker ends its turn once, with its step report
+- **Why:** the second worker of step 1 ended seven turns to wait for pushes and checks, and each woke the orchestrator; the owner wants only final reports
+- **Choice:** the waits are in the foreground, inside the turn; the rule is in [the flow file](./flow-6-service-opened-to-everyone.md#steps) and goes into every brief · **Decided by:** owner
+
+### 2026-12-19 21:41 — decision D1: what the second worker of step 1 decided
+- **Note:** the report and its recommendations came in one message, so they were read before these picks
+- **The dashboard shows Neon's storage and not its compute hours:** kept. The hours need a key of Neon's API on the server, one more secret for one number
+- **The port of the queues gained counts, retry, drop and memory, and lists dead letters newest first:** kept, an addition inside the service, with no reader outside it · **Decided by:** orchestrator
+
+### 2026-12-19 21:41 — decision D2: 13.12 is narrowed to the runner groups
+- **Why:** 13.7 built the retry and the drop of dead letters, as its own file asks, so 13.12 would build them twice
+- **Options:** a page of the queues of its own as well; or the runner groups alone. Picked the second: one place for the dead letters, the dashboard
+- **Choice:** a line in the file of [13.12](../phases/phase-13-admin-area/13.12.md); its size stays, to be read again at step 7b · **Decided by:** orchestrator
+
+### 2026-12-19 21:41 — step 1 ended: done
+- **Report:** I-95 (#430), I-96 (#431), I-98 (#433), 13.8 (#432), 13.5 (#434), 13.7 (#435) merged by two workers; `develop` green at 1bf6a7a8
+- **Open:** nothing was seen on a server. To check on production after `0.2.1`: the memory and disk figures of the dashboard, which are what the API's container sees; the audit log's first entries
+- **Usage after:** 5-hour 59% (resets 2026-12-19T22:20:00Z) · weekly 75% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +59% and weekly +8% against 3.3%, the orchestrator's turns in it: over twice the estimate, logged and gone on, as the owner asked on 2026-12-16. At this rate the flow takes about a whole weekly window, so stops for usage are expected
+- **The command line of account 2 works since 20:58,** so the cli fallback can be used
+
+### 2026-12-19 21:47 — step 2 started
+- **Executor:** session · **Worker:** local_6269de4a-8d63-4a27-93c8-5b188c925555 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%; cold start
+- **Usage before:** 5-hour 59% (resets 2026-12-19T22:20:00Z) · weekly 75% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-19 22:04 — decision D3: the release `0.2.1`
+- **Why:** the owner lets the orchestrator make the six releases of this flow. The migration note was read in full against the orchestrator's own list, made before it (one new table, the new script of the watch, no new setting, the restart of `0.1.1`): complete, no TODO
+- **Before the merge:** the 20 checks of #437 green at 9c65fde9; `0.1.1` published at 19:00 on `0.2.0`, no run worked, the next one at 07:00; its log is kept on the owner's computer
+- **Choice:** #437 merged by merge commit (eb7448fb) at 20:03 UTC; Deploy (run 50533424993) green for both servers; the tag `v0.2.1` at the merge commit; `main` goes back into `develop` by #438 · **Decided by:** orchestrator
+- **Seen:** the VM of `0.1.1` runs the image `0.2.1` with `0.2.0` kept as the previous one, `started` and `admin bot polling` logged, its schedule 07:00 and 19:00; the service at eb7448fb with five healthy services, no error in the logs, the watch ends with success, no alarm, the site answers
+- **Found:** the dashboard's memory is wrong, and the note's line on the containers' limits with it: they have one, 384 MB for the API (I-99)
+- **Not seen yet:** the run of `0.1.1` at 07:00, the first entries of the audit log (the owner makes and deletes a role)
+
+### 2026-12-19 22:17 — decision D2: the faults of the dashboard (I-99) are fixed in `0.2.2`, step 3
+- **Why:** the owner asked about 18 failed jobs of `maintenance`. They are of the outage of 2026-12-17 and 18 (I-72), as are 37 more of two queues that the dashboard leaves out; each of these jobs repeats, and all have run well since. Nothing is to be done with them; they go by themselves 30 days after they failed
+- **Options:** a hotfix, or `0.2.2`. Picked the second: one page shows a wrong number, and nothing else depends on it
+- **Choice:** first in step 3, which has 12 SP; the missing reason of a failed job is added to I-70 · **Decided by:** orchestrator
+
+### 2026-12-19 22:17 — step 2 ended: done
+- **Report:** `0.2.1` prepared by the worker (#437), released and checked on both servers. Its recommendation to look at the next run of the VM first is taken
+- **Usage after:** 5-hour 68% (resets 2026-12-19T22:20:00Z) · weekly 76% (resets 2026-12-20T21:00:00Z) · **Used:** 5-hour +9% and weekly +1% against 0.7%
+
+### 2026-12-19 22:17 — stop: usage
+- **Digest:** done: steps 1 and 2, `0.2.1` on production; decided alone: 13.12 narrowed and the counts of the posts (D2), the cut (D3), I-99 in step 3 (D2); usage: the 5-hour window is at 68% and step 3 needs about 26%; next: step 3 by a session after the reset at 00:20 (2026-12-19T22:20:00Z). Step 2b can run beside it
+
+### 2026-12-19 22:29 — running
+- **Orchestrator:** local_89ec2b01-fc0c-4d94-a229-e3e771b5f7f2 (Opus 5.5) · **Mode:** seamless · **Steps:** 2b to 12; the owner's word: do not wait for the reset
+- **Usage:** 5-hour 70% (resets 2026-12-19T22:20:00Z) · weekly 77% (resets 2026-12-20T21:00:00Z), by estimate since the last reading
+
+### 2026-12-19 22:29 — step 2b started
+- **Executor:** session · **Worker:** local_d5093790-3fde-4dd5-b550-4d52d7b7d08f · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 2 SP, 0.5%; cold start
+- **Scope:** all of 16.10 but the owner's commands; the gate said GO. Step 3 comes after it, whatever the gate says, as the owner asked
+
+### 2026-12-19 23:02 — decision D2: the copy of the bot (16.10) is resumed, run and paused by hand
+- **Note:** the report and its recommendations came in one message, so they were read before this pick
+- **Options:** the service refuses "Run now" of a paused bot, so resume, run and pause at once; or let a paused bot run by hand. Picked the first: the second changes what "paused" means for every user, for one test bot
+- **Kept too (D1):** the copy has ids of its own, so the real channel's deliveries never come to it, and 16.5 makes a second bot · **Decided by:** orchestrator
+
+### 2026-12-19 23:02 — stop: waits for the owner, step 2b alone
+- **Digest:** done: the script of the copy, its refusals, the rehearsal on made-up data and the guide (#440), reviewed by Opus; not tried: the real VM, server and Telegram. Left: the owner's three commands of [the guide, section 11](../../operations/deployment.md#11-copying-the-bot-of-011-into-the-service-with-a-test-channel), one run of the copy, and three days later a look that no post of the real channel is gone; then 16.10 is done
+- **Usage:** 5-hour 91% (resets 2026-12-19T22:20:00Z) · weekly 79% (resets 2026-12-20T21:00:00Z): 5-hour +21% and weekly +2% against 0.5%, the orchestrator's release work in it. Next: step 3, which does not need 2b
+
+### 2026-12-19 23:02 — running
+- **Orchestrator:** local_89ec2b01-fc0c-4d94-a229-e3e771b5f7f2 (Opus 5.5) · **Mode:** seamless · **Steps:** 3 to 12
+
+### 2026-12-19 23:02 — step 3 started
+- **Executor:** session · **Worker:** local_aadcb040-ad8a-4855-b336-2e1a800e1017 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 12 SP, 3%; cold start
+- **Usage before:** 5-hour 91% (resets 2026-12-19T22:20:00Z) · weekly 79% (resets 2026-12-20T21:00:00Z). Over the stop of 85%: started at the owner's word (22:20, "do not wait for reset"); the orchestrator resumes the worker after the reset if the limit stops it
+
+### 2026-12-20 00:21 — decision D0: the worker of step 3 goes on after the usage reset
+- **Why:** the limit stopped it in 15.1, after I-99 (#441); its three local commits are whole, and its context is at 24%, so it continues and no fresh worker starts
+- **Usage:** 5-hour 0% · weekly 81% (resets 2026-12-20T21:00:00Z); it stops at 90% of the week · **Decided by:** orchestrator
+
+### 2026-12-20 01:34 — decision D3: the orchestrator runs the copy of the bot (16.10) itself
+- **Why:** the owner asked for it ("go do it yourself"); the script reads their file of keys and shows no value, and the agent still does not open that file
+- **Seen:** the export is done (71 runs, 2,690 items, 57 posts), on the owner's computer. The dry run refused the test chat and wrote nothing: it is a topic of a group, not a channel · **Decided by:** owner
+
+### 2026-12-20 01:34 — decision D2: topics of forum groups (I-100) are in `0.2.2`, step 3b
+- **Why:** `0.1.1` publishes to them and the specification promises them, and the service does not; 16.5 would stop at it too if the real channel is such a topic
+- **Choice:** first in step 3b, which has 10 SP. The copy waits for it, or takes a private channel now: the owner's choice · **Decided by:** orchestrator
+
+### 2026-12-20 01:55 — decision D2: the copy of the bot (16.10) waits for `0.2.2`
+- **Why:** the owner keeps the topic of the group as the test chat, so the service needs I-100 on production first
+- **Choice:** step 2b stays paused and goes on right after the cut of step 4; the orchestrator exports again then and runs the copy, whose only part left to the owner is the run on the website. The export of tonight, which held tokens, is deleted · **Decided by:** owner
+
+### 2026-12-20 02:00 — decision D2: "Run now" works on a paused bot (I-101), in `0.2.2`, step 3b
+- **Why:** the owner's question. It replaces the decision of 2026-12-19 on resume, run and pause: the orchestrator took it without the specification, which allows a run by hand of a paused bot ([search](../../product/search.md)); the service breaks it, and the meaning of "paused" does not change
+- **Choice:** after I-100 in step 3b, which has 11 SP; the owner's part of the copy becomes one press of "Run now" · **Decided by:** owner
+
+### 2026-12-20 02:06 — decision D3: the service is compared with `0.1.1` (16.11) in `0.2.2`, first in step 3b
+- **Why:** the owner's word, after I-100 and I-101 were found by chance
+- **Choice:** 2 SP, before the other tasks of step 3b, which has 13 SP, so that a gap that loses a post, stops a run or holds up the copy still comes into `0.2.2`; the orchestrator places each gap when the list is there · **Decided by:** owner (the task and the release), orchestrator (the place in the step)
+
+### 2026-12-20 02:23 — decision D0: step 3 goes on with a second worker, the first one ended partial
+- **Report:** I-99 (#441), 15.1 (#442), 15.7 (#443) and 15.2 (#444) merged, `develop` green at d8664615; 15.3 not started, the worker's context was at 406,000 tokens. Not seen on a server or in a browser. For the note of `0.2.2`: two migrations; the hourly look tells once of the old failed jobs if ten or more are left
+- **Usage:** 5-hour 36% (resets 2026-12-20T03:20:00Z) · weekly 85% (resets 2026-12-20T21:00:00Z)
+
+### 2026-12-20 02:23 — decision D2: what step 3 left open comes into `0.2.2` (I-102, I-103, I-104)
+- **Note:** the report and its recommendations came in one message, so they were read before these picks
+- **The alarms of the service are silent on production (I-102):** `deploy.yml` passes the two values that the repository holds already, so the owner adds nothing. Not doing it would ship 15.7 without effect. The change of the CI definition is named in the issue
+- **Promised notices that nobody sends, with no age and not in the export (I-103):** those of features that exist come now, the others stay with the tasks that make them
+- **The check that fails on port 443 (I-104):** its cause is looked for; it could hold up the release
+- **Kept (D1):** the severities and the thresholds (80% of a free tier, ten failed jobs) in the specification; a notification to each admin in place of a room of the admins
+- **Choice:** after 15.3 in step 3, which has 17 SP over two workers · **Decided by:** orchestrator
+
+### 2026-12-20 02:25 — step 3 started
+- **Executor:** cli, the fallback of session: the app starts none on this turn, with the owner on Remote Control (the owner lets the orchestrator use the command line then) · **Worker:** e1de7eba-bedc-4499-9a9f-23bbe9ff0794 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 5 SP of 17 (15.3, I-102, I-104); cold start
+- **Usage before:** 5-hour 36% (resets 2026-12-20T03:20:00Z) · weekly 85% (resets 2026-12-20T21:00:00Z). The gate says STOP for the 17 SP of the whole step (90.2% of the week); what is left of it fits. A worker on the command line cannot read the usage, so I-103 is left out of its scope and waits for a reading after it
+
+### 2026-12-20 03:11 — decision D2: the flow goes on past the weekly stop of 90%
+- **Why:** the owner's word ("continue without waiting for the reset"), with the weekly window at 88% and its reset at 2026-12-20T21:00:00Z
+- **Choice:** for this week's window alone; the settings stay. A worker pushes after each part that works, and one that the limit stops goes on in its own session after the reset. Next: I-103, then step 3b with 16.11 first · **Decided by:** owner
+
+### 2026-12-20 04:04 — step 3 started
+- **Executor:** session, beside the second worker, which waits for the long runs of I-104 · **Worker:** local_625eade9-dc89-4e1c-8604-86e74fdc32e2 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 3 SP of 17 (I-103); cold start
+- **Usage before:** weekly 88% at 03:08 (resets 2026-12-20T21:00:00Z); past the stop by the owner's word. Merged since: I-102 (#447), 15.3 (#445); `develop` green at 2c2dd034
+
+### 2026-12-20 04:34 — decision D2: the failure on port 443 (I-104) moves to `0.2.3`, with its recorder in place
+- **Report of the second worker of step 3:** 15.3 (#445) and I-102 (#447) merged, I-104 left open with diagnostics alone (#448); `develop` green at 977bacb3. 15.3 was seen in screenshots and in the end-to-end specs, nothing on a server. The report and its recommendations came in one message, so they were read before these picks
+- **Options:** more runs to provoke the failure; or wait for the next one, which now names who holds the port. Picked the second: 36 repeats did not show it
+- **`verify` does not wait for this check,** so a red one does not hold back a merge into `develop`: changed only after the cause is fixed, else it would stop good merges. The orchestrator looks at it by hand before a cut
+- **Choice:** I-104 goes to step 4d; step 3 has 16 SP and waits for I-103 alone · **Decided by:** orchestrator
+
+### 2026-12-20 04:34 — step 3b started
+- **Executor:** cli, the fallback of session: the app starts none on a turn that a background task began · **Worker:** 142e6b51-698c-4fcd-8a62-4fa51e0aadf8 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 5 SP of 13 (16.11, I-100, I-101); cold start
+- **Usage before:** 5-hour 82% (resets 2026-12-20T03:20:00Z) · weekly 91% (resets 2026-12-20T21:00:00Z), past the stops by the owner's word; beside I-103, which touches other parts
+
+### 2026-12-20 05:21 — decision D0: the two workers go on after the 5-hour reset
+- **Why:** the limit stopped both: I-103 (#449, one end-to-end check red) and 16.11 (#450, claimed). Each goes on in its own conversation, with its work pushed
+- **Usage:** 5-hour 0% · weekly 94% (resets 2026-12-20T21:00:00Z) · **Decided by:** orchestrator
+
+### 2026-12-20 06:03 — decision D1: what the third worker of step 3 decided (I-103)
+- **Note:** the report and its recommendations came in one message, so they were read before these picks
+- **Kept:** a device is known by a sealed cookie and nothing is stored, so each browser is told once as new after the release (for the note of `0.2.2`); a failing source and a refused key are told at once; the runs used up and an export made are told too; the export has the format 3, and 2 is still read
+- **Not taken:** a mirror for the base images of the CI, until the limit of Docker Hub fails a check again · **Decided by:** orchestrator
+
+### 2026-12-20 06:03 — step 3 ended: done
+- **Report:** I-99 (#441), 15.1 (#442), 15.7 (#443), 15.2 (#444), 15.3 (#445), I-102 (#447), I-103 (#449) merged by three workers; nothing was seen on a server. Many failed sign-ins told to no one is I-105
+- **Usage after:** 5-hour 29% (resets 2026-12-20T08:20:00Z) · weekly 97% (resets 2026-12-20T21:00:00Z) · **Used:** weekly +18% from 79% against 4%, with 16.11, I-100, I-101 and the orchestrator's work of the night in it: over twice the estimate, logged and gone on, as the owner asked
+
+### 2026-12-20 06:03 — decision D2: where the gaps against `0.1.1` go (16.11, #450)
+- **Found:** 90 rows the same, 12 different on purpose, 11 planned, 18 with a gap, which are 11 new issues beside I-100 and I-101
+- **Options:** all before `0.2.2` (about 21 SP more), or by what they harm. Picked the second: the real channel stays on `0.1.1` until 16.5, and the copy needs what stops a run or loses a post
+- **`0.2.2`, step 3b:** the retention that one refused deletion stops (I-106), a run that never ends (I-107), an overload that fails a post (I-108), a post that reached a channel in part (I-109). **`0.2.3`, the new step 4a:** I-110 to I-113. **`0.2.5`, the new step 7d:** I-114 to I-116, and I-105
+- **Steps:** 15.4, 15.5 and 15.6 are the new step 3c; 16.5 now needs every gap closed or left by the owner's word · **Decided by:** orchestrator
+
+### 2026-12-20 06:25 — decision D1: what the first worker of step 3b decided
+- **Report:** 16.11 (#450), I-100 (#451) and I-101 (#452) merged. The report and its recommendations came in one message, so they were read before these picks
+- **Kept:** `bot_paused` is gone, and `bot_owner_blocked` and `bot_owner_deleting` answer in its place; a run queued before a deletion was asked for still ends; the topic 1 (General) is written as the group alone
+- **I-110:** the post is built anew, as the specification says
+- **For the copy (16.10):** the owner's account may hold the two runs a day of the free plan, which the schedule's runs of a live bot would use up, so its limit is looked at before "Run now"; and `GEMINI_FALLBACK_MODEL` is checked on production at the cut. What the real Telegram answers for a closed topic was not seen · **Decided by:** orchestrator
+
+### 2026-12-20 06:25 — step 3b started
+- **Executor:** cli, the fallback of session: the app starts none on a turn that a background task began · **Worker:** f2c7398e-bb87-4936-a329-9a38a49815a8, the second of the step · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 6 SP of 11 (I-106, I-108, I-107, I-109); cold start
+- **Usage before:** 5-hour 32% (resets 2026-12-20T08:20:00Z) · weekly 98% (resets 2026-12-20T21:00:00Z), by the owner's word. The limit will stop it; the orchestrator resumes it after the reset
+
+### 2026-12-20 07:06 — stop: waits for the owner
+- **Digest:** the owner stopped the workers. Done since the last entry: I-106, I-108 (#455) and I-107 (#456) merged. I-109 is claimed (#457) and built, its changes committed and not pushed (b56e14c8) in the worktree `flow-6-step-3b-2` on `bugfix/I-109-partial-delivery-and-reason`; its worker is f2c7398e-bb87-4936-a329-9a38a49815a8, on the command line. No timer is left
+- **Usage:** weekly 98% at 06:24 (resets 2026-12-20T21:00:00Z). Next, when the owner says so: finish I-109, then step 3c, then the cut of `0.2.2`
+
+### 2026-12-20 07:30 — decision D2: the port 443 of the checks (I-104) comes back into `0.2.2`, first in step 3c
+- **Why:** the recorder named the holder at the next failure, on #457: a program of GitHub's runner on 127.0.0.2:443. The fix is small, and the failure could hold up the checks of the release
+- **Choice:** 1 SP, in the rehearsal alone; step 3c has 9 SP · **Decided by:** orchestrator
+- **I-109 (#457):** pushed at the owner's word. Two checks failed for reasons outside the code (this port, and a download from Docker Hub), and run again
+
+### 2026-12-20 23:24 — step 3b ended: done
+- **Report:** 16.11 (#450), I-100 (#451), I-101 (#452), I-106 (#454), I-108 (#455), I-107 (#456), I-109 (#457) merged; `develop` green at 47f3a958. The owner stopped the second worker in I-109 at 07:06; the orchestrator committed its work, fixed one test that left messages in the shared stub of Telegram, and merged it at the owner's word. Nothing was seen on a server
+- **Usage after:** weekly 98% at 06:24, before the reset of 2026-12-20T21:00:00Z; the week ran out with this step
+
+### 2026-12-20 23:24 — running
+- **Orchestrator:** local_89ec2b01-fc0c-4d94-a229-e3e771b5f7f2 (Opus 5.5) · **Mode:** seamless · **Steps:** 3c to 12; the owner's word: "Continue flow 6"
+- **Usage:** 5-hour 0% · weekly 0% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-20 23:24 — step 3c started
+- **Executor:** session · **Worker:** local_2a1bb7d4-b10b-4509-88b7-59966dd813ab · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 9 SP, 2.3%; cold start
+- **Usage before:** 5-hour 0% · weekly 0% (resets 2026-12-27T21:00:00Z)
+- **The orchestrator's context is at 47% of its limit of 50%:** it hands over after the report of this step, as the notes of a worker go to the session that started it
+
+### 2026-12-21 01:25 — step 3c ended: partial
+- **Report:** I-104 (#458), 15.4 (#460) and 15.5 (#462) merged; 15.6 not started, the worker's context passed 400,000 tokens. I-104 stays 🟡 until five green runs of `service deployment` on both processors. Emails untested against real SES and SNS. The Opus review of 15.5 found two faults, both fixed
+- **Deviations:** 15.5 added the reminder a day before an erasure (12.18) and an alarm on bounces in the hourly look
+- **Usage after:** 5-hour 55% (resets 2026-12-21T02:20:00Z) · weekly 8% (resets 2026-12-27T21:00:00Z); 3 of 4 tasks against an estimate of 2.3% of the week
+
+### 2026-12-21 01:30 — decision D2: what 15.5 left goes to the tasks that own it
+- **Question:** the command `admit` only logs an approval, with no email; the names of SES are not in `deploy/service`; `sign-in-devices.test.ts` fails by chance
+- **Orchestrator's pick (before the recommendations):** the email of `admit` to 13.16 (0.2.4), which owns the approval; the names of SES and the SNS subscription to 16.7, which switches SES on; the flaky test as I-117, in step 4a (0.2.3). The worker's recommendations agree; the D1 decisions of the report are kept as made
+- **Choice:** as picked · **Decided by:** orchestrator
+
+### 2026-12-21 01:30 — decision D0: 15.6 goes to a fresh worker
+- **Why:** the first worker's context passed 400,000 tokens, so it is not continued; the app refused the start (Remote Control, a turn that began by itself)
+- **Choice:** cli · **Decided by:** orchestrator
+
+### 2026-12-21 01:31 — step 3c started
+- **Executor:** cli, the fallback of session: the app starts none on a turn that it did not see the owner begin · **Worker:** 815d4439-0b26-4953-9dfe-b73e6b2fbb44, the second of the step · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 2 SP of 9; cold start
+- **Usage before:** 5-hour 55% (resets 2026-12-21T02:20:00Z) · weekly 8% (resets 2026-12-27T21:00:00Z)

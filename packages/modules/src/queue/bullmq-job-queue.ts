@@ -23,6 +23,8 @@ const KEPT = { removeOnComplete: { age: DAY_SECONDS }, removeOnFail: { age: 30 *
 /** The name of every job: a queue holds one kind. */
 const JOB_NAME = 'job'
 const BACKOFF = 'exponential-of-passing-failures'
+/** The states of a job that a worker has now or will still take. */
+const HELD = new Set<string>(['waiting', 'active', 'delayed', 'prioritized', 'waiting-children'])
 
 const retrying = (retry?: RetryPolicy): JobsOptions =>
   retry ? { attempts: retry.attempts, backoff: { type: BACKOFF, delay: retry.backoffMs } } : {}
@@ -120,6 +122,11 @@ export class BullMqJobQueue implements JobQueue {
     })
     this.workers.push(worker)
     await worker.waitUntilReady()
+  }
+
+  async holds(definition: QueueDefinition<unknown>, id: string): Promise<boolean> {
+    const state = await (await this.queue(definition.name).getJob(id))?.getState()
+    return state !== undefined && HELD.has(state)
   }
 
   async deadLetters(definition: QueueDefinition<unknown>, limit?: number): Promise<DeadLetter[]> {

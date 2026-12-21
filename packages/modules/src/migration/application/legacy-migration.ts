@@ -52,6 +52,8 @@ export interface MigrationReport {
 export interface MigrationOptions {
   readonly owner: string
   readonly botName: string
+  /** The bot is a test copy beside 0.1.0 (task 16.10): see the plan's request. */
+  readonly copy?: boolean
   /** Writes the rows; without it the move only reads, and reports what it would write. */
   readonly apply: boolean
 }
@@ -101,7 +103,7 @@ export class LegacyMigration {
     const at = this.clock.now()
     const plan = planMigration(
       data,
-      { owner: options.owner, botName: options.botName, at },
+      { owner: options.owner, botName: options.botName, at, copy: options.copy === true },
       sealerOf(this.encrypter, at),
       await this.store.publicEntries(libraryAddressesOf(data, legacyConfiguration(data)))
     )

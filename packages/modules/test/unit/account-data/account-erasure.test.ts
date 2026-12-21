@@ -7,6 +7,7 @@ import {
 } from '../../../src/accounts/application/identity-provider.js'
 import { InMemoryJobQueue } from '../../../src/queue/index.js'
 import { FakeCipher } from '../../support/fake-cipher.js'
+import { RecordingNotifier } from '../../support/notifications/memory-notifications.js'
 import { MemoryDeletions } from '../../support/account-data/memory-deletions.js'
 
 const now = new Date('2027-01-20T10:00:00Z')
@@ -16,6 +17,7 @@ const after = new Date('2027-02-01T10:00:00Z')
 /** The erasure over memory, with deletions of several users whose times are given; the pool, the files and the queue are scripted. */
 function erasureOf(): {
   erasure: AccountErasure
+  notifier: RecordingNotifier
   rows: MemoryDeletions
   queue: InMemoryJobQueue
   cipher: FakeCipher
@@ -36,6 +38,7 @@ function erasureOf(): {
     const failure = failing.get(key)
     return failure === undefined ? Promise.resolve() : Promise.reject(failure)
   }
+  const notifier = new RecordingNotifier()
   const erasure = new AccountErasure(
     rows,
     rows,
@@ -63,9 +66,11 @@ function erasureOf(): {
     },
     queue,
     { now: () => now },
-    { warn: (message) => void warnings.push(message) }
+    { warn: (message) => void warnings.push(message) },
+    notifier
   )
   return {
+    notifier,
     erasure,
     rows,
     queue,
@@ -176,5 +181,22 @@ describe('the erasure of the accounts that are due', () => {
     await erasure.scheduleErasure()
 
     expect(await queue.scheduleIds({ name: 'account-erasure', parse: (value) => value })).toEqual(['erase-due'])
+  })
+
+  it('reminds a person whose account is erased within a day, once, and no one whose time is further or has come', async () => {
+    const { erasure, keep, notifier } = erasureOf()
+    keep('soon', new Date('2027-01-21T09:00:00Z'))
+    keep('later', new Date('2027-01-22T10:00:00Z'))
+    keep('due', new Date('2027-01-20T09:00:00Z'))
+
+    await erasure.eraseDue()
+    await erasure.eraseDue()
+
+    // Told at each pass, with the same key: the store keeps one of it
+    const key = 'account.deletion_reminder:2027-01-21T09:00:00.000Z'
+    expect(notifier.told).toEqual([
+      { userId: 'soon', kind: 'account.deletion_reminder', key },
+      { userId: 'soon', kind: 'account.deletion_reminder', key }
+    ])
   })
 })

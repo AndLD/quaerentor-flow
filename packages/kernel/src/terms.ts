@@ -3,3 +3,4 @@
 export { DEFAULT_RUNNER_GROUP, STAGE, stageQueueName, type QueueDefinition, type Stage } from './job-queue.js'
 export * from './run-terms.js'
 export * from './library-terms.js'
+export * from './notification-terms.js'

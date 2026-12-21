@@ -90,7 +90,10 @@ describe('signing in through the API', () => {
     const cookie = cookieOf(signedIn)
 
     expect(account).toMatchObject({ email: 'ann@example.com', language: 'en', timeZone: 'Europe/Kyiv' })
-    expect(signedIn.setCookie).toMatch(/^session=[\w-]{43}; Expires=.+; Path=\/; HttpOnly; Secure; SameSite=Lax$/)
+    // The session's cookie, and beside it the mark of the device for its next sign-in
+    expect(signedIn.setCookie).toMatch(
+      /^session=[\w-]{43}; Expires=.+; Path=\/; HttpOnly; Secure; SameSite=Lax, device_[0-9a-f]{16}=[^;]+; Max-Age=34560000; Path=\/api\/session; HttpOnly; Secure; SameSite=Lax$/
+    )
     expect((await call('GET', '/account', cookie)).body).toEqual(account)
     expect((await call('GET', '/bots', cookie)).status).toBe(200)
     expect(accountSchema.parse((await signIn('ann@example.com')).body).id).toBe(account.id)

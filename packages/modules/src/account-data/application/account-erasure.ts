@@ -1,5 +1,5 @@
 import { ERASURE_TASK, erasureQueue } from '@quaerentor/contracts'
-import type { Clock, JobQueue } from '@quaerentor/kernel'
+import { type Clock, type JobQueue, NOTIFICATION_KIND, type Notifier } from '@quaerentor/kernel'
 import { IDENTITY_REFUSAL, IdentityRefused, type Identity } from '../../accounts/index.js'
 import type { FileStorage } from '../../accounts/index.js'
 import type { DeletionRepository, ErasureStore } from './deletion-repository.js'
@@ -10,6 +10,9 @@ import type { Warnings } from './warnings.js'
 export const ACCOUNT_ERASURE = Symbol('AccountErasure')
 
 /** The pass that erases the accounts whose time has come: once an hour. */
+/** A person is reminded this long before their account is erased. */
+export const REMINDER_MS = 86_400_000
+
 const ERASURE_SCHEDULE = { cron: '30 * * * *', timeZone: 'UTC' }
 
 /** What the erasure asks of the identity: a new access token for the kept refresh token, and the user's own deletion with it. */
@@ -33,7 +36,8 @@ export class AccountErasure {
     private readonly files: Pick<FileStorage, 'delete'>,
     private readonly queue: JobQueue,
     private readonly clock: Clock,
-    private readonly warnings: Warnings
+    private readonly warnings: Warnings,
+    private readonly notifier: Pick<Notifier, 'tell'>
   ) {}
 
   /** The repeated job that runs the pass, which the API keeps in the queue at its start (a lost Redis is a restart). */
@@ -47,6 +51,17 @@ export class AccountErasure {
     for (const userId of await this.deletions.due(now)) {
       await this.erase(userId, now).catch((error: unknown) => {
         this.warnings.warn(`The erasure of account ${userId} stopped, and goes on at the next pass: ${String(error)}`)
+      })
+    }
+    await this.remind(now)
+  }
+
+  /** Tells the people whose account will be erased within a day, once each (the key names the time of the erasure, so a pass tells it again to no one). */
+  private async remind(now: Date): Promise<void> {
+    for (const { userId, eraseAt } of await this.deletions.within(now, new Date(now.getTime() + REMINDER_MS))) {
+      await this.notifier.tell(userId, {
+        kind: NOTIFICATION_KIND.DeletionReminder,
+        key: `${NOTIFICATION_KIND.DeletionReminder}:${eraseAt.toISOString()}`
       })
     }
   }

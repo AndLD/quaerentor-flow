@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { dataExportSchema } from '@quaerentor/contracts'
 import { AccountDeletions } from '../../src/account-data/application/account-deletions.js'
 import { AccountErasure } from '../../src/account-data/application/account-erasure.js'
@@ -11,6 +12,7 @@ import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-u
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
 import { FakeCipher } from '../support/fake-cipher.js'
+import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 import { createTestDatabase } from './support/test-database.js'
 
 // The export of a user's data and the erasure of an account, against PostgreSQL (task 12.18): what the file holds and never holds, what the
@@ -222,12 +224,15 @@ describe('the data of an account', () => {
       libraryEntries: await database.libraryEntry.count(),
       libraryUses: await database.libraryUse.count(),
       dataRequestTests: await database.dataRequestTest.count(),
-      deletions: await database.accountDeletion.count()
+      deletions: await database.accountDeletion.count(),
+      notifications: await database.notification.count(),
+      ongoingAlarms: await database.ongoingAlarm.count()
     }
   }
 
   const reset = async (): Promise<void> => {
     await database.libraryEntry.deleteMany()
+    await database.ongoingAlarm.deleteMany()
     await database.dataRequestTest.deleteMany()
     await database.run.deleteMany()
     await database.item.deleteMany()
@@ -242,12 +247,49 @@ describe('the data of an account', () => {
     await reset()
     await seed('a', ANN)
     await seed('b', BOB)
+    // Each user's notifications, a user's ongoing things, and one of the admins' alarms
+    await database.notification.createMany({
+      data: [ANN, BOB].flatMap((userId) => [
+        {
+          id: randomUUID(),
+          userId,
+          kind: 'bot.token_lost',
+          params: { botName: 'News' },
+          key: 'bot.token_lost:1',
+          at,
+          readAt: null
+        },
+        {
+          id: randomUUID(),
+          userId,
+          kind: 'admin.roles_changed',
+          params: { userId: BOB },
+          key: 'admin.roles_changed:1',
+          at,
+          readAt: at
+        }
+      ])
+    })
+    await database.ongoingAlarm.createMany({
+      data: [`user:${ANN}:runs-used-up`, `user:${BOB}:runs-used-up`, 'jobs-piling-up'].map((name) => ({
+        name,
+        since: at
+      }))
+    })
   })
 
   describe('the export', () => {
     it("holds the user's profile, bots with every version, runs with candidates, posts, deliveries and library entries, in the contract's shape", async () => {
       const data = dataExportSchema.parse(await new PrismaDataExportReader(database).read(ANN, at))
 
+      // An admin's event names no one else's id in the file
+      expect(data.notifications.map(({ kind, params, readAt }) => [kind, params, readAt])).toEqual(
+        expect.arrayContaining([
+          ['bot.token_lost', { botName: 'News' }, null],
+          ['admin.roles_changed', {}, at.toISOString()]
+        ])
+      )
+      expect(data.notifications).toHaveLength(2)
       expect(data.profile).toMatchObject({
         id: ANN,
         email: 'a@example.com',
@@ -296,6 +338,7 @@ describe('the data of an account', () => {
         bots: [],
         library: [],
         apiKeys: [],
+        notifications: [],
         profile: { hasAvatar: false, limitOverrides: null }
       })
     })
@@ -373,7 +416,10 @@ describe('the data of an account', () => {
         // Bob's use of each of his three entries
         libraryUses: 3,
         dataRequestTests: 1,
-        deletions: 0
+        deletions: 0,
+        // Bob's two, and what of his goes on beside what the admins were told
+        notifications: 2,
+        ongoingAlarms: 2
       })
       expect(before.users).toBe(2)
       expect(await database.user.findMany({ select: { id: true } })).toEqual([{ id: BOB }])
@@ -456,7 +502,8 @@ describe('the data of an account', () => {
           { delete: (key) => Promise.resolve(void done.push(key)) },
           new InMemoryJobQueue(),
           { now: () => now },
-          { warn: (message) => void warnings.push(message) }
+          { warn: (message) => void warnings.push(message) },
+          new RecordingNotifier()
         )
       await deletions().request({
         userId: ANN,
@@ -498,7 +545,8 @@ describe('the data of an account', () => {
         { delete: () => Promise.resolve() },
         new InMemoryJobQueue(),
         { now: () => at },
-        { warn: () => undefined }
+        { warn: () => undefined },
+        new RecordingNotifier()
       )
       await deletions().request({ userId: BOB, requestedAt: at, eraseAt: due, refreshToken: null })
 

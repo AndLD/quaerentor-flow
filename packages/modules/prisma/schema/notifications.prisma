@@ -1,0 +1,64 @@
+// The notifications module (task 15.1): what the service tells a person, kept read or unread.
+
+model Notification {
+  id     String    @id @db.Uuid
+  userId String    @map("user_id") @db.Uuid
+  user   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind   String
+  /// What the event names: ids, names and numbers, never a secret or another person's email
+  params Json
+  /// Names the event it tells of, so that the same event told again adds nothing
+  key    String
+  at     DateTime  @db.Timestamptz(3)
+  readAt DateTime? @map("read_at") @db.Timestamptz(3)
+
+  @@unique([userId, key])
+  @@index([userId, at, id])
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+/// Something the admins were told of that still goes on, so that they are told once until it ends (task 15.7)
+model OngoingAlarm {
+  name  String   @id
+  since DateTime @db.Timestamptz(3)
+
+  @@map("ongoing_alarms")
+}
+
+/// What a person chose to be told (task 15.4): a group or one event, by the website or by the email. Only a choice is kept; the rest is the default
+model NotificationChoice {
+  userId  String  @map("user_id") @db.Uuid
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// `app` or `email`
+  channel String
+  /// `group` or `event`
+  scope   String
+  /// The group, or the kind of the event
+  target  String
+  enabled Boolean
+
+  @@id([userId, channel, scope, target])
+  @@map("notification_choices")
+}
+
+/// An email the service gave to its sender, and what became of it (task 15.5): no address and no text, only whose it was and its kind
+model EmailLog {
+  id        String   @id @db.Uuid
+  /// None once the account is erased
+  userId    String?  @map("user_id") @db.Uuid
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// The kind of notification, or `approval`
+  template  String
+  /// `sent`, `delivered`, `bounced` or `complained`
+  status    String
+  /// The sender's id of the email, which its bounces and complaints name
+  messageId String?  @unique @map("message_id")
+  /// Why it bounced or failed, in the provider's words
+  detail    String?
+  at        DateTime @db.Timestamptz(3)
+
+  @@index([at, id])
+  @@index([status, at])
+  @@map("email_log")
+}

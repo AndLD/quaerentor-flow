@@ -26,6 +26,11 @@ export const RUN_FAILURE = {
   Limit: 'limit',
   /** Another run of the bot is not finished; the run is recorded as skipped. */
   Running: 'running',
-  Paused: 'paused'
+  /** A tick of the schedule found the bot paused: a pause stops the schedule alone. */
+  Paused: 'paused',
+  /** The bot's user is blocked: no run of theirs starts, by hand either. */
+  Blocked: 'blocked',
+  /** The bot's account waits for its erasure. */
+  Deleting: 'deleting'
 } as const
 export type RunFailure = (typeof RUN_FAILURE)[keyof typeof RUN_FAILURE]

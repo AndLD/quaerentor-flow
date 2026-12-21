@@ -1,7 +1,11 @@
+import { totalmem } from 'node:os'
+import { jest } from '@jest/globals'
 import { NotFoundException } from '@nestjs/common'
+import * as contracts from '@quaerentor/contracts'
 import { runsQueue, stageQueue } from '@quaerentor/contracts'
-import { PassingFailure, STAGE } from '@quaerentor/kernel'
+import { PassingFailure, type QueueDefinition, STAGE } from '@quaerentor/kernel'
 import { auditedOf } from '../../src/access/interfaces/audited.js'
+import { ADMIN_WATCH, AdminWatch } from '../../src/admin-dashboard/application/admin-watch.js'
 import { AdminDashboardModule } from '../../src/admin-dashboard/admin-dashboard.module.js'
 import { Dashboard, DASHBOARD, DATABASE_STORAGE_LIMIT_BYTES } from '../../src/admin-dashboard/application/dashboard.js'
 import type { DashboardStore } from '../../src/admin-dashboard/application/dashboard-store.js'
@@ -32,7 +36,9 @@ function setUp({ reachable = true } = {}): {
       return Promise.resolve({ total: 3, failed: 1, failures: [failure] })
     },
     runnerGroups: () => Promise.resolve(['web']),
-    databaseBytes: () => Promise.resolve(5_000_000)
+    databaseBytes: () => Promise.resolve(5_000_000),
+    userCapReached: () => Promise.resolve(false),
+    emailRates: () => Promise.resolve({ sent: 0, bounced: 0, complained: 0 })
   }
   const queue = new InMemoryJobQueue()
   queue.isReachable = () => Promise.resolve(reachable)
@@ -77,7 +83,13 @@ describe('the dashboard of the service', () => {
       'web.search',
       'web.writing',
       'web.publishing',
-      'maintenance'
+      'maintenance',
+      'library',
+      'account-erasure',
+      'alarms',
+      'admin-watch',
+      'notify',
+      'emails'
     ])
     expect(read.queues.find(({ name }) => name === 'default.search')).toMatchObject({ failed: 1, waiting: 0 })
     expect(read.deadLetters).toEqual([
@@ -163,6 +175,7 @@ describe('the dashboard of the service', () => {
     const provider = providers.find((each) => each.provide === DASHBOARD)
 
     expect(provider?.useFactory?.({}, {}, {})).toBeInstanceOf(Dashboard)
+    expect(providers.find((each) => each.provide === ADMIN_WATCH)?.useFactory?.({}, {}, {})).toBeInstanceOf(AdminWatch)
   })
 })
 
@@ -173,5 +186,48 @@ describe('the server of the process', () => {
       expect(used).toBeGreaterThanOrEqual(0)
       expect(limit).toBeGreaterThan(used)
     }
+  })
+
+  it("tells the server's free memory, not the room left under the process's own limit", async () => {
+    const megabytes = (count: number): number => count * 1024 * 1024
+    // A container limited to 384 MB, as the API's: its own room is a fraction of what the server has free
+    const limited = jest.spyOn(process, 'availableMemory').mockReturnValue(megabytes(250))
+    const machine = new NodeMachine({ total: () => megabytes(5915), available: () => megabytes(4805) })
+
+    await expect(machine.memory()).resolves.toEqual({ used: megabytes(1110), limit: megabytes(5915) })
+    limited.mockRestore()
+  })
+
+  it('reads the whole server by default', async () => {
+    const limited = jest.spyOn(process, 'availableMemory').mockReturnValue(1)
+    const { used, limit } = await new NodeMachine().memory()
+
+    // Under such a limit all but one byte would be used
+    expect(limit).toBe(totalmem())
+    expect(used).toBeLessThan(limit - 1)
+    limited.mockRestore()
+  })
+})
+
+describe('the queues of the dashboard', () => {
+  it('holds every queue that the contracts export', async () => {
+    const group = 'web'
+    // A queue that is a factory of a group's queues is named here; a new one fails the test until it is
+    const factories: Record<string, () => QueueDefinition<unknown>[]> = {
+      runsQueue: () => [contracts.runsQueue(group)],
+      stageQueue: () =>
+        [STAGE.Search, STAGE.Writing, STAGE.Publishing].map((stage) => contracts.stageQueue(stage, group))
+    }
+    const declared = Object.entries(contracts)
+      .filter(([exported]) => exported.endsWith('Queue'))
+      .flatMap(([exported, value]) =>
+        typeof value === 'function' ? (factories[exported]?.() ?? [{ name: exported }]) : [value as { name: string }]
+      )
+    const { dashboard } = setUp()
+
+    const shown = (await dashboard.read()).queues.map(({ name }) => name)
+
+    expect(declared.length).toBeGreaterThan(Object.keys(factories).length)
+    expect(shown).toEqual(expect.arrayContaining(declared.map(({ name }) => name)))
   })
 })

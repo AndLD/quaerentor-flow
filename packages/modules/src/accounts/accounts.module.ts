@@ -1,7 +1,8 @@
 import { Logger, Module } from '@nestjs/common'
-import type { Clock, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
+import type { Notifier, Clock, JobQueue, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
 import type { Database } from '../database/index.js'
-import { API_KEY_CHECK, CLOCK, DATABASE, SECRET_CIPHER, SECRET_ENCRYPTER } from '../nest/index.js'
+import { NOTIFIER, API_KEY_CHECK, CLOCK, DATABASE, JOB_QUEUE, SECRET_CIPHER, SECRET_ENCRYPTER } from '../nest/index.js'
+import { announceJoined } from './application/announce-joined.js'
 import { ACCOUNT_CREDENTIALS, AccountCredentials } from './application/account-credentials.js'
 import { ACCOUNT_SECURITY, AccountSecurity } from './application/account-security.js'
 import { ACCOUNT_SETTINGS, AccountSettings } from './application/account-settings.js'
@@ -10,8 +11,9 @@ import { API_KEYS, ApiKeys, USER_KEYS, UserKeys } from './application/api-keys.j
 import { GOOGLE_SIGN_IN, GoogleSignIn } from './application/federated-sign-in.js'
 import { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
 import { type Identity, SESSIONS, Sessions } from './application/sessions.js'
+import { SIGN_IN_DEVICES, SignInDevices } from './application/sign-in-devices.js'
 import { SIGN_UP_GATE, SignUpGate } from './application/sign-up-gate.js'
-import { LoggedApprovalNotice } from './infrastructure/logged-approval-notice.js'
+import { QueuedApprovalNotice } from './infrastructure/queued-approval-notice.js'
 import { PrismaSignUpSettings } from './infrastructure/prisma-sign-up-settings.js'
 import { PrismaApiKeyRepository } from './infrastructure/prisma-api-key-repository.js'
 import { PrismaSessionRepository } from './infrastructure/prisma-session-repository.js'
@@ -42,15 +44,20 @@ export const IDENTITY = Symbol('Identity')
   providers: [
     {
       provide: SESSIONS,
-      useFactory: (identity: Identity, database: Database, clock: Clock) =>
-        new Sessions(identity, new PrismaUserRepository(database), new PrismaSessionRepository(database), clock),
-      inject: [IDENTITY, DATABASE, CLOCK]
+      useFactory: (identity: Identity, database: Database, clock: Clock, notifier: Notifier) =>
+        new Sessions(
+          identity,
+          new PrismaUserRepository(database, announceJoined(notifier)),
+          new PrismaSessionRepository(database),
+          clock
+        ),
+      inject: [IDENTITY, DATABASE, CLOCK, NOTIFIER]
     },
     {
       provide: GOOGLE_SIGN_IN,
-      useFactory: (identity: Identity, sessions: Sessions, database: Database) =>
-        new GoogleSignIn(identity.federation, sessions, identity, new PrismaUserRepository(database)),
-      inject: [IDENTITY, SESSIONS, DATABASE]
+      useFactory: (identity: Identity, sessions: Sessions, database: Database, notifier: Notifier) =>
+        new GoogleSignIn(identity.federation, sessions, identity, new PrismaUserRepository(database), notifier),
+      inject: [IDENTITY, SESSIONS, DATABASE, NOTIFIER]
     },
     {
       provide: ACCOUNT_SECURITY,
@@ -65,20 +72,20 @@ export const IDENTITY = Symbol('Identity')
     },
     {
       provide: SIGN_UP_GATE,
-      useFactory: (database: Database, clock: Clock) =>
+      useFactory: (database: Database, clock: Clock, queue: JobQueue) =>
         new SignUpGate(
           new PrismaSignUpSettings(database),
           new PrismaUserRepository(database),
-          new LoggedApprovalNotice(new Logger(SignUpGate.name)),
+          new QueuedApprovalNotice(queue),
           clock
         ),
-      inject: [DATABASE, CLOCK]
+      inject: [DATABASE, CLOCK, JOB_QUEUE]
     },
     {
       provide: ACCOUNT_CREDENTIALS,
-      useFactory: (identity: Identity, gate: SignUpGate, sessions: Sessions) =>
-        new AccountCredentials(identity.accounts, gate, sessions),
-      inject: [IDENTITY, SIGN_UP_GATE, SESSIONS]
+      useFactory: (identity: Identity, gate: SignUpGate, sessions: Sessions, database: Database, notifier: Notifier) =>
+        new AccountCredentials(identity.accounts, gate, sessions, new PrismaUserRepository(database), notifier),
+      inject: [IDENTITY, SIGN_UP_GATE, SESSIONS, DATABASE, NOTIFIER]
     },
     {
       provide: ACCOUNT_SETTINGS,
@@ -95,9 +102,20 @@ export const IDENTITY = Symbol('Identity')
     },
     {
       provide: API_KEYS,
-      useFactory: (database: Database, encrypter: SecretEncrypter | null, check: ApiKeyCheck, clock: Clock) =>
-        new ApiKeys(new PrismaApiKeyRepository(database), encrypter, check, clock),
-      inject: [DATABASE, SECRET_ENCRYPTER, API_KEY_CHECK, CLOCK]
+      useFactory: (
+        database: Database,
+        encrypter: SecretEncrypter | null,
+        check: ApiKeyCheck,
+        clock: Clock,
+        notifier: Notifier
+      ) => new ApiKeys(new PrismaApiKeyRepository(database), encrypter, check, clock, notifier),
+      inject: [DATABASE, SECRET_ENCRYPTER, API_KEY_CHECK, CLOCK, NOTIFIER]
+    },
+    {
+      provide: SIGN_IN_DEVICES,
+      useFactory: (identity: Identity, notifier: Notifier, clock: Clock) =>
+        new SignInDevices(identity.cipher, notifier, clock),
+      inject: [IDENTITY, NOTIFIER, CLOCK]
     },
     SignedIn
   ],
@@ -110,9 +128,9 @@ export class AccountsModule {}
   providers: [
     {
       provide: USER_KEYS,
-      useFactory: (database: Database, cipher: SecretCipher) =>
-        new UserKeys(new PrismaApiKeyRepository(database), cipher),
-      inject: [DATABASE, SECRET_CIPHER]
+      useFactory: (database: Database, cipher: SecretCipher, notifier: Notifier) =>
+        new UserKeys(new PrismaApiKeyRepository(database), cipher, notifier),
+      inject: [DATABASE, SECRET_CIPHER, NOTIFIER]
     }
   ],
   exports: [USER_KEYS]

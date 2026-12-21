@@ -5,6 +5,7 @@ export {
   DATABASE,
   JOB_QUEUE,
   LOGGER,
+  NOTIFIER,
   RUN_SETTINGS,
   RUNNER_GROUP,
   SECRET_CIPHER,
@@ -16,3 +17,13 @@ export {
   type Answer
 } from './tokens.js'
 export { ZodValidationPipe } from './zod-validation.pipe.js'
+export {
+  ChangeNote,
+  TELL_TO,
+  Tells,
+  tellingOf,
+  type ChangeNoter,
+  type NotedRequest,
+  type Telling,
+  type TellTo
+} from './tells.js'

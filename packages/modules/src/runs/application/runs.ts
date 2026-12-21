@@ -12,7 +12,10 @@ import {
   SKIP_REASON,
   STAGE,
   STAGE_STATE,
-  succeeded
+  succeeded,
+  NOTIFICATION_KIND,
+  type NotificationKind,
+  type Notifier
 } from '@quaerentor/kernel'
 import type { BotOwner, Bots } from '../../bots/index.js'
 import { failedInARow, FINAL_STATES, NEXT_STAGE, STAGE_FLOW, STAGE_RETRY } from '../domain/run-flow.js'
@@ -33,11 +36,23 @@ export interface RunLimits {
   runsPer24Hours(userId: string): Promise<number>
 }
 
+/** The name of the runs of 24 hours being used up, which goes on until a run starts again. */
+const RUNS_USED_UP = 'runs-used-up'
+
 /** A run's id: anything else names no run, and the store is not asked. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
+/** The most characters of a failure's reason that a notification carries; the run's page shows it whole. */
+const REASON_SHOWN = 300
+
 /** The newest runs a bot's list shows. */
 const LISTED_RUNS = 50
+
+/** What a run's end tells its user; a preview ends in none of them, and a writing with nothing to publish tells nothing. */
+const KIND_OF_END: Partial<Record<RunState, NotificationKind>> = {
+  [RUN_STATE.Published]: NOTIFICATION_KIND.PostPublished,
+  [RUN_STATE.NotDelivered]: NOTIFICATION_KIND.PostNotDelivered
+}
 
 /** The token of `Runs` among the providers. */
 export const RUNS = Symbol('Runs')
@@ -54,7 +69,8 @@ export class Runs {
     private readonly clock: Clock,
     private readonly newId: () => string,
     private readonly settings: RunSettings,
-    private readonly limits: RunLimits
+    private readonly limits: RunLimits,
+    private readonly notifier: Notifier
   ) {}
 
   /** A user's "run now": refused with its reason when the bot is paused, running, or its user's runs are used up. */
@@ -112,34 +128,64 @@ export class Runs {
 
   /**
    * Ends a stage: the run goes on to the next stage's queue, or ends in `final` (a state the stage may end a run in). The end of the writing,
-   * when what the run kept is known, is told to the library, which finds the outlets of the bot's items (I-43).
+   * when what the run kept is known, is told to the library, which finds the outlets of the bot's items (I-43). With `attempts`, only a stage
+   * that was tried no more since is ended.
    */
-  async complete(runId: string, stage: RunStage, final?: RunState): Promise<boolean> {
+  async complete(runId: string, stage: RunStage, final?: RunState, attempts?: number): Promise<boolean> {
     const next = NEXT_STAGE[stage]
     const ending = final !== undefined && FINAL_STATES[stage].includes(final) ? final : null
     if (ending === null && next === null)
       throw new Error(`The ${stage} stage ends a run in ${FINAL_STATES[stage].join(' or ')}`)
-    const run = await this.finishStage(runId, stage, ending ?? STAGE_FLOW[stage].during, STAGE_STATE.Done)
-    if (run !== null && ending === null && next !== null) {
-      await this.queue.send(
-        stageQueue(next, run.runnerGroup),
-        { runId },
-        { id: `${runId}-${next}`, retry: STAGE_RETRY[next] }
-      )
-    }
+    const to = ending ?? STAGE_FLOW[stage].during
+    const run = await this.finishStage(runId, stage, to, STAGE_STATE.Done, undefined, attempts)
+    if (run !== null && ending === null && next !== null) await this.sendStage(run, next)
     // A preview's items are not the bot's: they count in nothing, so no outlet is looked for in it
     if (run !== null && stage === STAGE.Writing && run.trigger !== RUN_TRIGGER.Preview) {
       await this.queue.send(libraryQueue, { task: LIBRARY_TASK.FindOutlets, runId }, { id: `outlets-${runId}` })
     }
+    const kind = ending === null ? undefined : KIND_OF_END[ending]
+    if (run !== null && kind !== undefined) await this.tellOf(run, kind)
     return run !== null
   }
 
-  /** Fails a run at a stage with the reason; a bot whose scheduled runs keep failing is paused. */
-  async fail(runId: string, stage: RunStage, error: string): Promise<void> {
-    const run = await this.finishStage(runId, stage, RUN_STATE.Failed, STAGE_STATE.Failed, error)
-    if (run?.trigger !== RUN_TRIGGER.Scheduled) return
+  /**
+   * Fails a run at a stage with the reason; a bot whose scheduled runs keep failing is paused. With `attempts`, only a stage that was tried no
+   * more since.
+   */
+  async fail(runId: string, stage: RunStage, error: string, attempts?: number): Promise<void> {
+    const run = await this.finishStage(runId, stage, RUN_STATE.Failed, STAGE_STATE.Failed, error, attempts)
+    if (run === null || run.trigger === RUN_TRIGGER.Preview) return
+    await this.tellOf(run, NOTIFICATION_KIND.RunFailed, undefined, { reason: error.slice(0, REASON_SHOWN) })
+    if (run.trigger !== RUN_TRIGGER.Scheduled) return
     const newest = await this.repository.newestScheduledStates(run.botId, this.settings.pauseAfterFailures)
-    if (failedInARow(newest, this.settings.pauseAfterFailures)) await this.bots.pauseForFailures(run.botId)
+    if (!failedInARow(newest, this.settings.pauseAfterFailures)) return
+    await this.bots.pauseForFailures(run.botId)
+    await this.tellOf(run, NOTIFICATION_KIND.BotPaused)
+    await this.notifier.tellAdmins({
+      kind: NOTIFICATION_KIND.RunsFailingInARow,
+      params: { botId: run.botId, runId: run.id },
+      key: `${NOTIFICATION_KIND.RunsFailingInARow}:${run.id}`
+    })
+  }
+
+  /** Sends the job of a run's stage to its group's queue; a dead letter of that job is taken out, or the queue would drop the new one. */
+  async sendStage({ id, runnerGroup }: Pick<StoredRun, 'id' | 'runnerGroup'>, stage: RunStage): Promise<void> {
+    const queue = stageQueue(stage, runnerGroup)
+    const jobId = `${id}-${stage}`
+    await this.queue.dropDeadLetter(queue, jobId)
+    await this.queue.send(queue, { runId: id }, { id: jobId, retry: STAGE_RETRY[stage] })
+  }
+
+  /** The runs that are not finished and have not moved since `before`. */
+  unfinishedBefore(before: Date): Promise<StoredRun[]> {
+    return this.repository.unfinishedBefore(before)
+  }
+
+  /** Tells the user that the language check left a destination's post out (the post rejected of Q21). */
+  async rejected(runId: string, destinationId: string): Promise<void> {
+    const run = await this.repository.find(runId)
+    if (run === null || run.trigger === RUN_TRIGGER.Preview) return
+    await this.tellOf(run, NOTIFICATION_KIND.PostRejected, destinationId)
   }
 
   /** A run of a user's bot, or nothing when the run or the bot is not theirs. */
@@ -212,6 +258,22 @@ export class Runs {
     return null
   }
 
+  /** Tells the run's user of what became of it, once for each kind and `part` of a run. */
+  private async tellOf(
+    run: StoredRun,
+    kind: NotificationKind,
+    part?: string,
+    more: Readonly<Record<string, string>> = {}
+  ): Promise<void> {
+    // A name that cannot be read leaves the notification without it: the run's end is recorded and must stand
+    const botName = await this.bots.nameOf(run.userId, run.botId).catch(() => undefined)
+    await this.notifier.tell(run.userId, {
+      kind,
+      params: { botId: run.botId, runId: run.id, ...(botName !== undefined && { botName }), ...more },
+      key: [kind, run.id, part].filter(Boolean).join(':')
+    })
+  }
+
   private async start(botId: string, trigger: RunTrigger): Promise<Result<StoredRun, RunFailure>> {
     const at = this.clock.now()
     const outcome = await this.repository.start({
@@ -222,13 +284,14 @@ export class Runs {
       limitOf: (userId) => this.limits.runsPer24Hours(userId),
       windowOf: (lastEnd, lookBackHours) => nextTimeWindow(lastEnd, at, lookBackHours)
     })
-    if ('refused' in outcome) return failed(outcome.refused)
-    const { id } = outcome.run
-    await this.queue.send(
-      stageQueue(STAGE.Search, outcome.run.runnerGroup),
-      { runId: id },
-      { id: `${id}-${STAGE.Search}`, retry: STAGE_RETRY[STAGE.Search] }
-    )
+    if ('refused' in outcome) {
+      if (outcome.refused === RUN_FAILURE.Limit && outcome.run !== undefined) {
+        await this.notifier.tellOngoing(outcome.run.userId, RUNS_USED_UP, { kind: NOTIFICATION_KIND.RunsUsedUp })
+      }
+      return failed(outcome.refused)
+    }
+    await this.notifier.settle(outcome.run.userId, RUNS_USED_UP)
+    await this.sendStage(outcome.run, STAGE.Search)
     return succeeded(outcome.run)
   }
 
@@ -237,7 +300,8 @@ export class Runs {
     stage: RunStage,
     to: RunState,
     state: typeof STAGE_STATE.Done | typeof STAGE_STATE.Failed,
-    error?: string
+    error?: string,
+    attempts?: number
   ): Promise<StoredRun | null> {
     const run = await this.repository.find(runId)
     if (run === null) return null
@@ -247,7 +311,8 @@ export class Runs {
       to,
       stage,
       record: { ...run.stages[stage], state, ...(error !== undefined && { error }), finishedAt: at.toISOString() },
-      at
+      at,
+      ...(attempts !== undefined && { attempts })
     })
   }
 }

@@ -25,6 +25,8 @@ export interface RunRepository {
    */
   start(request: StartRequest): Promise<StartOutcome>
   find(runId: string): Promise<StoredRun | null>
+  /** The unfinished runs not moved since `before`, the oldest first. */
+  unfinishedBefore(before: Date): Promise<StoredRun[]>
   /** A bot's newest runs, newest first. */
   list(botId: string, limit: number): Promise<StoredRun[]>
   /** Moves a run from one of `from` to `to` and sets a stage's record; nothing when another worker moved it first (record 0002, rule 2). */

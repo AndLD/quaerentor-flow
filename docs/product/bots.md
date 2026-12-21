@@ -81,6 +81,10 @@ A bot belongs to one user, its **owner**, who may give other users access to it.
   ([limits](./plans-and-limits.md#how-the-limits-are-counted)). A run that the limit refuses does not start, and its user is told.
 - A bot runs one run at a time. A run moves through its stages (the search, the writing, the publishing), and a stage that fails for a passing
   reason is tried again later; a post is never published twice to the same destination.
+- **A run that broke off does not keep its bot from running.** A run that no job of the service works any more (the end of a stage could not be
+  recorded, or the job of the next one was lost) is found within about two hours. One that stopped between two stages goes on, unless more than
+  6 hours have passed. Any other is ended: as published when its post reached a channel, else as failed, which its user is told as of any failed
+  run.
 - The user sees each run with its breakdown, and each post with its state; they can take a post down and send again one that reached no
   destination, as the admins can ([administration](./administration.md#what-the-admins-do-with-runs-and-posts)).
 - A bot whose scheduled runs keep failing is paused by the service, and its user is told; the user resumes it. A bot paused by the block of its user (the admin area) stays paused after the unblock, for the user to resume.

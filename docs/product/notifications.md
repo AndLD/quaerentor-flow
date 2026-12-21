@@ -3,14 +3,17 @@
 # Notifications
 
 What the service tells its users and its admins, and where. A **notification** appears in the website at once, while the page is open, and
-stays in the list of notifications; many are also sent by email.
+stays in the list of notifications; many are also sent by email. One older than 90 days is deleted, read or not. What goes on (a bot that
+cannot post in its channel, a failing key, a source that stopped, the runs used up) is told once until it ends.
 
 ## For a user
 
 Grouped as the settings group them:
 
-- **Bots and runs:** a post published; a run failed; a post rejected by the language check; a post that reached no destination; a bot paused
-  by the service after repeated failures; the runs of the rolling 24 hours used up.
+- **Bots and runs:** a post published; a run failed, with its reason; a post rejected by the language check; a post that reached no
+  destination; a post that [reached a channel only in part](./publishing.md#a-post-that-reached-a-destination-only-in-part), with the channel,
+  how many of how many messages it got, why, and a link to the run that sends the rest; a bot paused by the service after repeated failures;
+  the runs of the rolling 24 hours used up.
 - **Keys and sources:** the bot's token, or its rights in a channel, lost; the user's own API key failing (invalid, or its free quota spent);
   a source of the bot that stopped working; a source the user added approved or rejected for the [library](./source-library.md).
 - **Account:** the limits changed by an admin; the account blocked or unblocked; a deletion scheduled, and a reminder before the erasure; a
@@ -19,7 +22,7 @@ Grouped as the settings group them:
   unlinked; signed out everywhere.
 - **Shared bots:** an invitation to a [shared bot](./bots.md#sharing-a-bot), and its answer; an access changed or ended. What goes wrong with a bot is
   told to its owner; an editor may switch it on for a bot shared with them.
-- **Service:** a maintenance announced, started, ended or cancelled.
+- **Service:** a maintenance announced, started, ended or cancelled; and a [notice](./administration.md#the-pages-of-the-admin-area) that an admin sent to every user, in the language of the person (this one a person may switch off).
 
 ## For the admins
 
@@ -35,11 +38,36 @@ Grouped as the settings group them:
 - a service down.
 
 The service's alarms also go to the **alarm chat**, the admins' private chat in Telegram ([administration](./administration.md#the-alarm-chat)).
-Users have the cabinet only, and no chat in Telegram.
+Users have the cabinet only, and no chat in Telegram. The events that cannot wait, with the severity of each:
+
+- **red:** a runner group with no runner;
+- **yellow:** the scheduled runs of a bot fail in a row; ten or more failed jobs wait in the queues; a free tier at 80% of its limit or more
+  (the database's space, the queue's memory); a role given or taken;
+- **blue:** a person on the waiting list; the user cap reached.
+
+What goes on is told once, and once more in green when it ends. What the server's own watch tells (a service down, the backup, the certificate,
+the disk) is not sent twice. A message names no person.
 
 ## Settings
 
-- Users and admins alike switch notifications off by group (bots and runs, keys and sources, account, security, shared bots, service) and by event, in the
-  app and by email separately.
+- Users and admins alike switch notifications off by group (bots and runs, keys and sources, account, security, shared bots, service; for an admin also
+  the group of the admins' events) and by event, in the website and by email apart. The page is **Settings, Notifications**, and the bell's list leads to it.
+  A group's box switches every event of it that can be switched; an event's own box beats its group's, either way.
+- Without a choice every notification reaches the website; the email too, but for a post published and the admins' events, which are many.
 - Some cannot be switched off: the security events, the account blocked, the terms changed and a planned maintenance; and for the admins, a
-  service down.
+  service down. They are shown as always on, and reach a person by both channels. An admin's notice to every user is not one of them.
+- A choice holds for what comes after it; what was kept in the list before stays. The choices go with the account when it is erased, and the alarm chat
+  is the admins' own, which no one's choice changes.
+
+## Emails
+
+- An email says the same as the website's list does, in the language of the person (Ukrainian or English), with the ways on from it: the
+  service, the settings of the notifications and, for an event that can be switched off, a link that stops the emails of its group. The link opens a page
+  that asks before it stops them; a mail program's one-click unsubscribe does the same. A link is made for one person and one group, and can do
+  nothing else. An email of what cannot be switched off has no such link.
+- A person let in from the waiting list gets an email that says so; it is not a notification, and is always sent.
+- Emails go through Amazon SES. Until the service has its email sender it only logs that an email would be sent, with no address and no text,
+  and the settings page says that emails are not sent yet.
+- The **email log** of the admin area (`emails.view`) lists the emails sent, the newest first, and what SES says of each: delivered, bounced or complained of.
+  It has no address and no text. When more than 5% of a day's emails bounce, or complaints reach 0.1%, the admins are told once until it ends.
+

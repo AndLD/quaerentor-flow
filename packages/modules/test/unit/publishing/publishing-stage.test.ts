@@ -1,7 +1,8 @@
+import type { Notifications } from '../../../src/notifications/index.js'
 import { jest } from '@jest/globals'
 import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
 import { maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@quaerentor/contracts'
-import { PassingFailure, PostBlockKind, RUN_STATE, STAGE } from '@quaerentor/kernel'
+import { PassingFailure, PostBlockKind, RUN_STATE, STAGE, STAGE_STATE, NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
 import { BotSecrets, Bots, tokenPlace } from '../../../src/bots/index.js'
 import { createLogger } from '../../../src/logging/index.js'
@@ -29,6 +30,7 @@ import { MemoryTokens } from '../../support/memory-tokens.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { MemoryRequestSecrets } from '../../support/memory-request-secrets.js'
 import { largeLimits } from '../../support/plans/no-limits.js'
+import { RecordingNotifier } from '../../support/notifications/memory-notifications.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -56,20 +58,26 @@ class FakeNetwork {
   readonly sent: { token: string; chat: string; message: DeliveryMessage }[] = []
   readonly deleted: number[] = []
   readonly failures: (SendFailure | null)[] = []
+  /** The channels whose messages cannot be deleted. */
+  readonly refusesIn = new Set<string>()
   /** Whether the messages cannot be deleted. */
   refusesDeleting = false
+  /** Whether a refusal is of the bot's token or of its rights in the channel. */
+  accessLost = false
   /** A passing failure (a limit of requests) of the next deletion. */
   passingOnDelete = false
   private nextId = 1
 
   send(token: string, chat: string, message: DeliveryMessage): Promise<number> {
     const failure = this.failures.shift() ?? null
-    if (failure !== null) return Promise.reject(new MessageNotSent(failure, `refused with ${TOKEN}`, 1000))
+    if (failure !== null)
+      return Promise.reject(new MessageNotSent(failure, `refused with ${TOKEN}`, 1000, this.accessLost))
     this.sent.push({ token, chat, message })
     return Promise.resolve(this.nextId++)
   }
 
-  delete(_token: string, _chat: string, id: number): Promise<void> {
+  delete(_token: string, chat: string, id: number): Promise<void> {
+    if (this.refusesIn.has(chat)) return Promise.reject(new MessageNotSent(SEND_FAILURE.Lasting, `refused ${TOKEN}`))
     if (this.passingOnDelete)
       return Promise.reject(new MessageNotSent(SEND_FAILURE.Passing, `limit with ${TOKEN}`, 2000))
     if (this.refusesDeleting) return Promise.reject(new MessageNotSent(SEND_FAILURE.Lasting, `refused with ${TOKEN}`))
@@ -167,6 +175,7 @@ interface SetUp {
   queue: RecordingQueue
   publications: Publications
   reports: RunReports
+  notifier: RecordingNotifier
 }
 
 /** A run of Ann's bot whose writing ended with a post with media for its destination, at the publishing stage over memory. */
@@ -189,7 +198,8 @@ async function setUp(options: { token?: boolean; retentionDays?: number; second?
     clock,
     newId,
     { pauseAfterFailures: 3 },
-    largeLimits({ runsPer24Hours: 50 })
+    largeLimits({ runsPer24Hours: 50 }),
+    new RecordingNotifier()
   )
   const started = await runs.runNow(ANN, BOT_ID)
   const runId = started.ok ? started.value.id : ''
@@ -217,6 +227,7 @@ async function setUp(options: { token?: boolean; retentionDays?: number; second?
   const deliveries = new MemoryDeliveries()
   const secrets = new BotSecrets(tokens, new MemoryRequestSecrets(), new FakeCipher())
   const eraser = new FakeEraser()
+  const notifier = new RecordingNotifier()
   const stage = new PublishingStage(
     runs,
     bots,
@@ -227,11 +238,12 @@ async function setUp(options: { token?: boolean; retentionDays?: number; second?
     queue,
     clock,
     log,
-    eraser
+    eraser,
+    notifier
   )
   const publications = new Publications(runs, queue, clock)
   const reports = new RunReports(runs, bots, new Writings(posts), deliveries)
-  return { stage, runs, memory, runId, network, deliveries, eraser, queue, publications, reports }
+  return { stage, runs, memory, runId, network, deliveries, eraser, queue, publications, reports, notifier }
 }
 
 const stateOf = (memory: MemoryRuns, runId: string): string | undefined => memory.runs.get(runId)?.state
@@ -239,6 +251,8 @@ const MINUTE = 60_000
 /** The jobs that send the rest of a post later. */
 const restsOf = (queue: RecordingQueue): RecordingQueue['sent'] =>
   queue.sent.filter(({ id }) => id.includes(PUBLISHING_ACTION.SendRest))
+
+const noOldNotifications = { deleteOld: () => Promise.resolve(0) } as unknown as Notifications
 
 describe('the publishing stage', () => {
   it("publishes the media, then the text, to the destination's channel with the bot's own token, and posts once for a job delivered twice", async () => {
@@ -320,6 +334,31 @@ describe('the publishing stage', () => {
     expect(stateOf(memory, runId)).toBe(RUN_STATE.Published)
     expect([...deliveries.rows.values()].map(({ state }) => state)).toEqual(['partly', 'delivered'])
     expect(network.sent.map(({ chat }) => chat)).toEqual(['@owner_channel', '@second_channel', '@second_channel'])
+  })
+
+  it('tells the user once how much of a post a channel got and why, when the rest does not go out (I-109)', async () => {
+    const { stage, runId, network, notifier } = await setUp()
+    network.failures.push(null, SEND_FAILURE.Lasting, SEND_FAILURE.Lasting, SEND_FAILURE.Lasting)
+    const partly = (): unknown[] => notifier.told.filter(({ kind }) => kind === NOTIFICATION_KIND.PostPartlyDelivered)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    await stage.handle(runId, PUBLISHING_ACTION.SendRest, false, { later: 0 })
+    expect(partly()).toEqual([])
+    await stage.handle(runId, PUBLISHING_ACTION.SendRest, false, { later: 1 })
+
+    expect(partly()).toEqual([
+      expect.objectContaining({
+        key: `post.partly_delivered:${runId}:main`,
+        params: expect.objectContaining({
+          runId,
+          botId: BOT_ID,
+          channel: ownerConfiguration.destinations[0]?.channel,
+          sent: 1,
+          total: 2,
+          reason: expect.any(String) as string
+        }) as object
+      })
+    ])
   })
 
   it('publishes the run once the rest went out, with the same text, and sends nothing of a post taken down meanwhile', async () => {
@@ -463,10 +502,82 @@ describe('the publishing stage', () => {
     expect(tokenless.network.deleted).toEqual([])
   })
 
+  it('deletes the other posts past their retention when one cannot be deleted, which the next pass tries again', async () => {
+    const { stage, runId, network, deliveries } = await setUp({ retentionDays: 3, second: true })
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    const [first] = [...deliveries.rows.values()]
+    if (first === undefined) throw new Error('no delivery')
+    for (const destinationId of ['before', 'after'])
+      await deliveries.save({ ...first, destinationId: 'main', runId: destinationId, chat: `@${destinationId}` })
+    network.refusesIn.add(first.chat)
+    now = new Date(now.getTime() + 4 * DAY)
+
+    expect(await stage.deleteExpired()).toBe(3)
+    expect(deliveries.rows.get(`${runId}/${first.destinationId}`)).toMatchObject({ state: 'delivered' })
+
+    network.refusesIn.clear()
+    expect(await stage.deleteExpired()).toBe(1)
+  })
+
+  it('ends a run that broke off in the publishing as published when its post is out (I-107)', async () => {
+    const { stage, runId, memory, queue, deliveries } = await setUp()
+    const before = now
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    const run = memory.runs.get(runId)
+    if (run === undefined) throw new Error('no run')
+    const publishing = { state: STAGE_STATE.Running, attempts: 1 }
+    memory.runs.set(runId, { ...run, state: RUN_STATE.Publishing, stages: { ...run.stages, publishing } })
+    await queue.consume(stageQueue(STAGE.Publishing), () => Promise.resolve())
+    await queue.runPending()
+    now = new Date(now.getTime() + 31 * 60_000)
+
+    try {
+      await stage.recoverBrokenRuns()
+    } finally {
+      now = before
+    }
+
+    expect(deliveries.rows.size).toBeGreaterThan(0)
+    expect(stateOf(memory, runId)).toBe(RUN_STATE.Published)
+  })
+
+  it("tells the user once that the bot's way into a channel is lost, and ends it when a post goes out there", async () => {
+    const { stage, runId, network, notifier } = await setUp()
+    const lost = (): number => notifier.told.filter(({ kind }) => kind === NOTIFICATION_KIND.BotTokenLost).length
+    network.accessLost = true
+    network.failures.push(SEND_FAILURE.Lasting)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+
+    expect(lost()).toBe(1)
+    expect(notifier.ongoing.size).toBe(1)
+    network.failures.push(SEND_FAILURE.Lasting)
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { jobId: 'resend-1' })
+    expect(lost()).toBe(1)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { jobId: 'resend-2' })
+    expect(notifier.ongoing.size).toBe(0)
+  })
+
+  it('tells nothing of a refusal that says nothing of the way into the channel', async () => {
+    const { stage, runId, network, notifier } = await setUp()
+    network.failures.push(SEND_FAILURE.Lasting)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+
+    expect(notifier.told.map(({ kind }) => kind)).not.toContain(NOTIFICATION_KIND.BotTokenLost)
+  })
+
   it('takes its jobs and the pass of the retention from the queues', async () => {
     const { stage, memory, runId, queue, network } = await setUp()
     network.failures.push(null, SEND_FAILURE.Lasting)
-    await new PublishingStageConsumer(queue, stage, 'default', ONE_JOB_A_STAGE).onApplicationBootstrap()
+    await new PublishingStageConsumer(
+      queue,
+      stage,
+      'default',
+      ONE_JOB_A_STAGE,
+      noOldNotifications
+    ).onApplicationBootstrap()
     await queue.send(maintenanceQueue, { task: 'retention' }, { id: 'retention-1' })
 
     await queue.runPending()
@@ -480,7 +591,13 @@ describe("the runner's consumer of a clearing", () => {
   it('hands a job that names the admin to the stage, which clears the run', async () => {
     const { stage, runId, queue, eraser } = await setUp()
     await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
-    await new PublishingStageConsumer(queue, stage, 'default', ONE_JOB_A_STAGE).onApplicationBootstrap()
+    await new PublishingStageConsumer(
+      queue,
+      stage,
+      'default',
+      ONE_JOB_A_STAGE,
+      noOldNotifications
+    ).onApplicationBootstrap()
     await queue.send(
       stageQueue(STAGE.Publishing),
       { runId, action: PUBLISHING_ACTION.Clear, clearedBy: ANN.id },

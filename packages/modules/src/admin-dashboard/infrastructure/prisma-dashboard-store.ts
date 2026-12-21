@@ -1,3 +1,4 @@
+import { USER_ACCESS } from '../../accounts/index.js'
 import { RUN_STATE, RUN_TRIGGER } from '@quaerentor/kernel'
 import { z } from 'zod'
 import type { Database } from '../../database/index.js'
@@ -58,6 +59,19 @@ export class PrismaDashboardStore implements DashboardStore {
       select: { runnerGroup: true }
     })
     return bots.map((bot) => bot.runnerGroup)
+  }
+
+  async userCapReached(): Promise<boolean> {
+    const settings = await this.database.signUpSettings.findUnique({ where: { id: 1 }, select: { cap: true } })
+    const cap = settings?.cap ?? null
+    return cap !== null && (await this.database.user.count({ where: { access: USER_ACCESS.Active } })) >= cap
+  }
+
+  async emailRates(since: Date): Promise<{ sent: number; bounced: number; complained: number }> {
+    const count = (status?: string): Promise<number> =>
+      this.database.emailLog.count({ where: { at: { gte: since }, ...(status !== undefined && { status }) } })
+    const [sent, bounced, complained] = await Promise.all([count(), count('bounced'), count('complained')])
+    return { sent, bounced, complained }
   }
 
   async databaseBytes(): Promise<number> {

@@ -1,43 +1,46 @@
 // The accounts module (record 0002): the users, their sessions and their keys. The passwords are the identity provider's (record 0005).
 model User {
-  id            String             @id @db.Uuid
+  id                  String               @id @db.Uuid
   /// The user's lasting id at the identity provider; none for a record no one has signed in to yet
-  subject       String?            @unique
+  subject             String?              @unique
   /// The address the identity provider confirmed, as of the last sign-in
-  email         String?
+  email               String?
   /// What the user is called, as they wrote it; none until they set one
-  name          String?
+  name                String?
   /// The key of the user's avatar in the file storage, `avatars/<uuid>.jpg`, never an address; none without an avatar
-  avatarKey     String?            @map("avatar_key")
+  avatarKey           String?              @map("avatar_key")
   /// The language of the user's pages and of a new bot: uk or en
-  language      String
+  language            String
   /// The time zone of a new bot, such as Europe/Kyiv
-  timeZone      String             @map("time_zone")
+  timeZone            String               @map("time_zone")
   /// The id of the user's plan, free until they pay for another (the plans module)
-  plan          String             @default("free")
+  plan                String               @default("free")
   /// active, or waiting on the waiting list for an admin's approval (task 12.16)
-  access        String             @default("active")
+  access              String               @default("active")
   /// Whether only Google signs the user in: `subject` is then a Google user of the identity provider (task 12.17)
-  googleOnly    Boolean            @default(false) @map("google_only")
+  googleOnly          Boolean              @default(false) @map("google_only")
   /// Whether the user turned Google off for the account; the link stays at the identity provider, and the service refuses the sign-in
-  googleOff     Boolean            @default(false) @map("google_off")
+  googleOff           Boolean              @default(false) @map("google_off")
   /// Whether the user has an authenticator app, as the service last saw it: a password sign-in tells it, and so does each change of the app (task 13.15)
-  authenticator Boolean            @default(false)
+  authenticator       Boolean              @default(false)
   /// The Google user that `subject` was before the user added a password; none for everyone else
-  formerSubject String?            @unique @map("former_subject")
+  formerSubject       String?              @unique @map("former_subject")
   /// Whether the user finished or skipped the onboarding and the tour of the cabinet (task 12.10)
-  onboardingDone Boolean            @default(false) @map("onboarding_done")
-  tourDone      Boolean            @default(false) @map("tour_done")
-  createdAt     DateTime           @map("created_at") @db.Timestamptz(3)
-  sessions      Session[]
-  bots          Bot[]
-  apiKeys       UserApiKey[]
-  runs          Run[]
-  limitOverride UserLimitOverride?
+  onboardingDone      Boolean              @default(false) @map("onboarding_done")
+  tourDone            Boolean              @default(false) @map("tour_done")
+  createdAt           DateTime             @map("created_at") @db.Timestamptz(3)
+  sessions            Session[]
+  bots                Bot[]
+  apiKeys             UserApiKey[]
+  runs                Run[]
+  limitOverride       UserLimitOverride?
   /// The deletion the user asked for, while it waits for its erasure (task 12.18)
-  deletion      AccountDeletion?
+  deletion            AccountDeletion?
   /// The roles of the admin area the user holds (task 13.1)
-  roles         UserRole[]
+  roles               UserRole[]
+  notifications       Notification[]
+  notificationChoices NotificationChoice[]
+  emails              EmailLog[]
 
   @@map("users")
 }

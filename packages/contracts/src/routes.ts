@@ -83,6 +83,19 @@ import { adminPostListSchema, adminPostSearchSchema, adminPostStatisticsSchema }
 import { adminDashboardSchema, deadLetterActionSchema, deadLetterHandledSchema } from './admin/dashboard.js'
 import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
 import { queuedSchema, runDetailSchema, runListSchema, runSchema } from './runs/run.js'
+import {
+  notificationListSchema,
+  notificationSearchSchema,
+  notificationsReadSchema
+} from './notifications/notifications.js'
+import {
+  emailLogListSchema,
+  emailLogSearchSchema,
+  unsubscribedSchema,
+  unsubscribeSchema
+} from './notifications/emails.js'
+import { noticeAudienceSchema, noticeSentSchema, sendNoticeSchema } from './notifications/notices.js'
+import { chooseNotificationSchema, notificationSettingsSchema } from './notifications/settings.js'
 
 /** An answer that is the bytes of a file, not JSON: its media type. */
 export interface FileAnswer {
@@ -475,11 +488,85 @@ export const API_ROUTES = {
     summary: 'Resumes a paused bot and its schedule',
     response: botSchema
   },
+  searchNotifications: {
+    method: 'post',
+    path: '/notifications/search',
+    operationId: 'searchNotifications',
+    summary: "The signed-in user's notifications, the newest first, a page at a time, with how many are unread",
+    body: notificationSearchSchema,
+    response: notificationListSchema
+  },
+  readNotification: {
+    method: 'post',
+    path: '/notifications/{notificationId}/read',
+    operationId: 'readNotification',
+    summary: "Marks one of the user's notifications read; 404 for one that is not theirs",
+    response: notificationsReadSchema
+  },
+  readAllNotifications: {
+    method: 'post',
+    path: '/notifications/read-all',
+    operationId: 'readAllNotifications',
+    summary: "Marks all the user's notifications read",
+    response: notificationsReadSchema
+  },
+  getNotificationSettings: {
+    method: 'get',
+    path: '/notifications/settings',
+    operationId: 'getNotificationSettings',
+    summary:
+      "What the signed-in user chose to be told, by group and by event, for the website and for the email apart; the admins' events only for an admin",
+    response: notificationSettingsSchema
+  },
+  chooseNotification: {
+    method: 'put',
+    path: '/notifications/settings',
+    operationId: 'chooseNotification',
+    summary:
+      'Switches a group, or one event of it, on or off for the website or for the email, and answers with the settings; a group clears the choices of its events; 422 notification_locked for an event that cannot be switched off, or a group of them alone',
+    body: chooseNotificationSchema,
+    response: notificationSettingsSchema
+  },
+  unsubscribeFromNotifications: {
+    method: 'post',
+    path: '/notifications/unsubscribe',
+    operationId: 'unsubscribeFromNotifications',
+    summary:
+      "Switches off the emails of the group that the token of an email's link names, for the user it names, with no session: the token is the proof, and only the service can make one; 404 for a token that does not open. A mail program's one-click unsubscribe posts the token in the address, the page in the body",
+    body: unsubscribeSchema,
+    response: unsubscribedSchema
+  },
+  searchEmailLog: {
+    method: 'post',
+    path: '/admin/emails/search',
+    operationId: 'searchEmailLog',
+    summary:
+      'The emails the service sent, the newest first, a page at a time, with their bounces and complaints, by a status; no address and no text (permission emails.view)',
+    body: emailLogSearchSchema,
+    response: emailLogListSchema
+  },
+  getNoticeAudience: {
+    method: 'get',
+    path: '/admin/notices/audience',
+    operationId: 'getNoticeAudience',
+    summary: 'How many people a notice to every user reaches now: the active accounts (permission notices.send)',
+    response: noticeAudienceSchema
+  },
+  sendNotice: {
+    method: 'post',
+    path: '/admin/notices',
+    operationId: 'sendNotice',
+    summary:
+      "Sends a notice, a text in each language, to every active account, in the website's list and by email, as each person chose; the id the page made for the notice sends it once, however often it is posted (permission notices.send, audited)",
+    body: sendNoticeSchema,
+    response: noticeSentSchema
+  },
   startRun: {
     method: 'post',
     path: '/bots/{botId}/runs',
     operationId: 'startRun',
-    summary: 'Runs a bot now; 429 run_limit when the runs of 24 hours are used up, 409 run_in_progress or bot_paused',
+    summary:
+      'Runs a bot now; 429 run_limit when the runs of 24 hours are used up, 409 run_in_progress; a paused bot runs too, and stays paused',
     response: runSchema
   },
   previewRun: {
@@ -819,7 +906,7 @@ export const API_ROUTES = {
     path: '/admin/bots/{botId}/runs',
     operationId: 'runAdminBot',
     summary:
-      "Starts a run of a bot of any user now, which counts against its owner's runs of the 24 hours; bots.manage; 404, 409 bot_paused or run_in_progress, 429 run_limit",
+      "Starts a run of a bot of any user now, which counts against its owner's runs of the 24 hours; bots.manage; 404, 409 run_in_progress, bot_owner_blocked or bot_owner_deleting; a paused bot runs too, and stays paused, 429 run_limit",
     response: runSchema
   },
   listAdminBotRuns: {

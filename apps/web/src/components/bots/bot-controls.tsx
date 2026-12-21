@@ -65,7 +65,7 @@ export function BotControls({ botId, state }: { botId: string; state: BotState }
           />
         </Button>
         <Button
-          disabled={run.pending || paused}
+          disabled={run.pending}
           onClick={() => {
             setStarted(false)
             void run.run({})
@@ -75,7 +75,7 @@ export function BotControls({ botId, state }: { botId: string; state: BotState }
         </Button>
         <Button
           variant="outline"
-          disabled={preview.pending || paused}
+          disabled={preview.pending}
           onClick={() => {
             setStarted(false)
             void preview.run({})
@@ -84,6 +84,7 @@ export function BotControls({ botId, state }: { botId: string; state: BotState }
           <PendingLabel pending={preview.pending} label={t('preview')} pendingLabel={t('working')} />
         </Button>
       </div>
+      {paused ? <p className="text-sm text-muted-foreground">{t('pausedHint')}</p> : null}
       <p className="text-sm text-muted-foreground">{t('previewHint')}</p>
       <FormStatus text={started ? t('started') : null} />
       <FormFailure failure={toggle.failure ?? run.failure ?? preview.failure} />

@@ -29,7 +29,8 @@ const recordOf = (n: number): AdminBotRecord => ({
 const RUN_REFUSED: Record<string, RunFailure | undefined> = {
   [idOf(1)]: RUN_FAILURE.Running,
   [idOf(4)]: RUN_FAILURE.Limit,
-  [idOf(5)]: RUN_FAILURE.Paused
+  [idOf(5)]: RUN_FAILURE.Blocked,
+  [idOf(6)]: RUN_FAILURE.Deleting
 }
 
 function setUp(count = 3): { admin: BotAdmin; seen: string[]; controller: AdminBotsController } {
@@ -140,7 +141,7 @@ describe('the bots of the admin area', () => {
   })
 
   it('answers its routes with the HTTP error of a refusal', async () => {
-    const { controller } = setUp(5)
+    const { controller } = setUp(6)
 
     expect(() => controller.read('not-an-id')).toThrow('No such bot')
     await expect(controller.read(idOf(2))).rejects.toMatchObject({ status: 404 })
@@ -148,7 +149,8 @@ describe('the bots of the admin area', () => {
     await expect(controller.run(idOf(1))).rejects.toMatchObject({ status: 409 })
     await expect(controller.run(idOf(99))).rejects.toMatchObject({ status: 404 })
     await expect(controller.run(idOf(4))).rejects.toMatchObject({ status: 429 })
-    await expect(controller.run(idOf(5))).rejects.toMatchObject({ status: 409 })
+    await expect(controller.run(idOf(5))).rejects.toMatchObject({ response: { code: 'bot_owner_blocked' } })
+    await expect(controller.run(idOf(6))).rejects.toMatchObject({ response: { code: 'bot_owner_deleting' } })
     await expect(controller.runs(idOf(99))).rejects.toMatchObject({ status: 404 })
     await expect(controller.report(idOf(1), idOf(5))).rejects.toMatchObject({ status: 404 })
     expect(await controller.runs(idOf(1))).toEqual({ runs: [] })

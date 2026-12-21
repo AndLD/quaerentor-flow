@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import { Module } from '@nestjs/common'
-import type { Clock, JobQueue } from '@quaerentor/kernel'
+import type { Clock, JobQueue, Notifier } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import { BOTS, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import { PlansModule, PlansRunnerModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
-import { CLOCK, DATABASE, JOB_QUEUE, RUN_SETTINGS } from '../nest/index.js'
+import { CLOCK, DATABASE, JOB_QUEUE, NOTIFIER, RUN_SETTINGS } from '../nest/index.js'
 import { RUNS, Runs, type RunSettings } from './application/runs.js'
 import { PrismaRunRepository } from './infrastructure/prisma-run-repository.js'
 import { RunStartConsumer } from './interfaces/run-start.consumer.js'
@@ -20,9 +20,10 @@ const runsProvider = {
     queue: JobQueue,
     clock: Clock,
     settings: RunSettings,
-    limits: UserLimits
-  ): Runs => new Runs(new PrismaRunRepository(database), bots, queue, clock, randomUUID, settings, limits),
-  inject: [DATABASE, BOTS, JOB_QUEUE, CLOCK, RUN_SETTINGS, USER_LIMITS]
+    limits: UserLimits,
+    notifier: Notifier
+  ): Runs => new Runs(new PrismaRunRepository(database), bots, queue, clock, randomUUID, settings, limits, notifier),
+  inject: [DATABASE, BOTS, JOB_QUEUE, CLOCK, RUN_SETTINGS, USER_LIMITS, NOTIFIER]
 }
 
 /** The API's part of the runs: "run now" and a bot's list of runs. */

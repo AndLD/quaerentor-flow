@@ -66,6 +66,10 @@ export const API_ERROR_CODE = {
   ChannelNoPostRight: 'channel_no_post_right',
   /** The token's bot may not delete messages in the channel, which the retention needs. */
   ChannelNoDeleteRight: 'channel_no_delete_right',
+  /** The address names a topic, and the chat is not a group with topics. */
+  ChannelNotForum: 'channel_not_forum',
+  /** The group has no topic of this number that takes a message. */
+  ChannelTopicUnavailable: 'channel_topic_unavailable',
   /** A provider of the search or of the model gives no answer: a key cannot be checked now. */
   ProviderUnavailable: 'provider_unavailable',
   /** The network gives no answer: a token and its channel cannot be checked now. */
@@ -84,9 +88,13 @@ export const API_ERROR_CODE = {
   RetentionLimit: 'retention_limit',
   /** The bot is running a run already. */
   RunInProgress: 'run_in_progress',
-  /** The bot is paused. */
-  BotPaused: 'bot_paused',
+  /** No run starts for the bot of a blocked user. */
+  BotOwnerBlocked: 'bot_owner_blocked',
+  /** No run starts for a bot of an account that waits for its erasure. */
+  BotOwnerDeleting: 'bot_owner_deleting',
   RequestRefused: 'request_refused',
+  /** A notification that cannot be switched off (task 15.4). */
+  NotificationLocked: 'notification_locked',
   /** The signed-in user holds no role that gives the permission the route needs, or the route names none (task 13.1). */
   PermissionMissing: 'permission_missing',
   /** A role that gives, or a change that takes, a permission the admin does not hold themself. */

@@ -34,7 +34,15 @@ export interface MigrationRequest {
   readonly owner: string
   readonly botName: string
   readonly at: Date
+  /**
+   * The bot is a test copy beside the process of 0.1.0 (task 16.10): its ids are its own, so that the move of the real channel later makes
+   * a bot beside it, and no delivery comes with it, so that nothing of the service touches a post of the real channel.
+   */
+  readonly copy?: boolean
 }
+
+/** The id of the owner's copy of the bot (task 16.10), of which there is one. */
+export const copyBotId = (owner: string): string => stableId(owner, 'bot', 'copy')
 
 /** The records of the secrets: what the move makes of a value of 0.1.0 before it is written. */
 export interface Sealer {
@@ -194,7 +202,9 @@ export function planMigration(
 ): MigrationPlan {
   const { owner, botName, at } = request
   const configuration: BotConfiguration = legacyConfiguration(data)
-  const botId = stableId(owner, 'bot', 'owner')
+  const space = request.copy === true ? 'copy-' : ''
+  const idOf = (kind: string, legacyId: string): string => stableId(owner, `${space}${kind}`, legacyId)
+  const botId = request.copy === true ? copyBotId(owner) : stableId(owner, 'bot', 'owner')
   const paused = data.settings.schedulePaused
   const user: UserRow = { id: owner, language: configuration.language, timeZone: LEGACY_TIME_ZONE, createdAt: at }
   const bot: BotRow = {
@@ -209,21 +219,21 @@ export function planMigration(
   }
   const version: BotVersionRow = { botId, version: MOVED_VERSION, configuration, createdAt: at }
 
-  const runIds = new Map(data.runs.map((run) => [run.id, stableId(owner, 'run', run.id)]))
+  const runIds = new Map(data.runs.map((run) => [run.id, idOf('run', run.id)]))
   const postOfRun = new Map<string, LegacyPost>()
   for (const post of data.posts) {
     const known = postOfRun.get(post.runId)
     if (known === undefined || known.composedAt < post.composedAt) postOfRun.set(post.runId, post)
   }
   const runs = data.runs.map((run) =>
-    runOf(run, postOfRun.get(run.id), { botId, userId: owner, id: stableId(owner, 'run', run.id) })
+    runOf(run, postOfRun.get(run.id), { botId, userId: owner, id: idOf('run', run.id) })
   )
 
   const startedAt = new Map(data.runs.map((run) => [run.id, run.startedAt]))
   const items = data.newsItems.map((item): ItemRow => ({
-    id: stableId(owner, 'news-item', item.id),
+    id: idOf('news-item', item.id),
     botId,
-    runId: runIds.get(item.runId) ?? stableId(owner, 'run', item.runId),
+    runId: runIds.get(item.runId) ?? idOf('run', item.runId),
     title: item.title,
     link: item.link,
     normalizedLink: normalizeLink(item.link),
@@ -240,11 +250,11 @@ export function planMigration(
   const destinations = new Map(channelsOf(data).map((channel, position) => [channel, destinationIdOf(position)]))
   const retentionDays = configuration.retention.enabled ? configuration.retention.days : null
   const unmatched = new Set<string>()
-  const deliveries = data.runs.flatMap((run) => {
+  const deliveries = (request.copy === true ? [] : data.runs).flatMap((run) => {
     const post = postOfRun.get(run.id)
     return post === undefined
       ? []
-      : deliveriesOf(post, { runId: stableId(owner, 'run', run.id), botId, destinations, retentionDays }, unmatched)
+      : deliveriesOf(post, { runId: idOf('run', run.id), botId, destinations, retentionDays }, unmatched)
   })
 
   const { candidates } = data.untransferred
@@ -277,7 +287,9 @@ export function planMigration(
       ...(orphanPosts === 0
         ? []
         : [`${String(orphanPosts)} posts name a run that the store of 0.1.0 does not hold, so they are left out`]),
-      'the text of a post was never stored by 0.1.0, so a moved delivery keeps only its message ids: its take-down and its retention work, a resend of a missed channel does not',
+      request.copy === true
+        ? 'no delivery of 0.1.0 comes with the copy, so the service never takes down or sends again a post of the channels of 0.1.0'
+        : 'the text of a post was never stored by 0.1.0, so a moved delivery keeps only its message ids: its take-down and its retention work, a resend of a missed channel does not',
       "the letters of the language rules file are the language pack's in the service, so only its notes are moved"
     ]
   }

@@ -1,0 +1,93 @@
+import {
+  GROUP_OF,
+  isLockedNotification,
+  isNotificationOn,
+  NOTIFICATION_CHANNEL,
+  NOTIFICATION_GROUP,
+  NOTIFICATION_KIND,
+  NOTIFICATION_KINDS_OF,
+  type NotificationKind
+} from '../../src/index.js'
+
+const { App, Email } = NOTIFICATION_CHANNEL
+const none = { groups: {}, events: {} }
+
+describe('the groups of the notifications', () => {
+  it('hold every kind once', () => {
+    const all = Object.values(NOTIFICATION_GROUP).flatMap((group) => NOTIFICATION_KINDS_OF[group])
+    expect([...all].sort()).toEqual(Object.values(NOTIFICATION_KIND).sort())
+  })
+
+  it('keep the admins events together and the users apart', () => {
+    for (const kind of Object.values(NOTIFICATION_KIND))
+      expect(kind.startsWith('admin.')).toBe(GROUP_OF[kind] === NOTIFICATION_GROUP.Admin)
+  })
+})
+
+describe('what cannot be switched off', () => {
+  it('is the security events, an account blocked, the terms changed, a planned maintenance and a service down', () => {
+    const locked = Object.values(NOTIFICATION_KIND).filter(isLockedNotification)
+    expect(locked).toEqual([
+      NOTIFICATION_KIND.AccountBlocked,
+      NOTIFICATION_KIND.TermsChanged,
+      ...NOTIFICATION_KINDS_OF[NOTIFICATION_GROUP.Security],
+      ...NOTIFICATION_KINDS_OF[NOTIFICATION_GROUP.Service].filter((kind) => kind !== NOTIFICATION_KIND.AdminNotice),
+      NOTIFICATION_KIND.ServiceDown
+    ])
+  })
+
+  it("is not the admins' notice to everyone, which a person may switch off by its event or by its group", () => {
+    const off = { groups: { service: false }, events: {} }
+
+    expect(isLockedNotification(NOTIFICATION_KIND.AdminNotice)).toBe(false)
+    expect(GROUP_OF[NOTIFICATION_KIND.AdminNotice]).toBe(NOTIFICATION_GROUP.Service)
+    expect(isNotificationOn(NOTIFICATION_KIND.AdminNotice, App, off)).toBe(false)
+    expect(isNotificationOn(NOTIFICATION_KIND.AdminNotice, Email, off)).toBe(false)
+    expect(isNotificationOn(NOTIFICATION_KIND.MaintenanceAnnounced, App, off)).toBe(true)
+    expect(isNotificationOn(NOTIFICATION_KIND.AdminNotice, Email, { groups: {}, events: {} })).toBe(true)
+  })
+
+  it('is on whatever a person chose, for the website and for the email', () => {
+    const off = {
+      groups: Object.fromEntries(Object.values(NOTIFICATION_GROUP).map((group) => [group, false])),
+      events: Object.fromEntries(Object.values(NOTIFICATION_KIND).map((kind) => [kind, false]))
+    }
+    for (const kind of Object.values(NOTIFICATION_KIND).filter(isLockedNotification))
+      for (const channel of [App, Email]) expect(isNotificationOn(kind, channel, off)).toBe(true)
+  })
+})
+
+describe('the rules of delivery', () => {
+  const run: NotificationKind = NOTIFICATION_KIND.RunFailed
+  const published: NotificationKind = NOTIFICATION_KIND.PostPublished
+
+  it('send every notice to the website, and by email all but a post published and the admins events, without a choice', () => {
+    expect(isNotificationOn(run, App, none)).toBe(true)
+    expect(isNotificationOn(run, Email, none)).toBe(true)
+    expect(isNotificationOn(published, App, none)).toBe(true)
+    expect(isNotificationOn(published, Email, none)).toBe(false)
+    expect(isNotificationOn(NOTIFICATION_KIND.UserJoined, App, none)).toBe(true)
+    expect(isNotificationOn(NOTIFICATION_KIND.UserJoined, Email, none)).toBe(false)
+  })
+
+  it('follow the choice of a group, for the events that can be switched', () => {
+    const off = { groups: { [NOTIFICATION_GROUP.BotsAndRuns]: false }, events: {} }
+    expect(isNotificationOn(run, App, off)).toBe(false)
+    expect(isNotificationOn(NOTIFICATION_KIND.SourceStopped, App, off)).toBe(true)
+    expect(isNotificationOn(NOTIFICATION_KIND.AccountBlocked, App, { groups: { account: false }, events: {} })).toBe(
+      true
+    )
+    expect(isNotificationOn(NOTIFICATION_KIND.LimitsChanged, App, { groups: { account: false }, events: {} })).toBe(
+      false
+    )
+  })
+
+  it('let an event beat its group, either way', () => {
+    const groupOff = { groups: { [NOTIFICATION_GROUP.BotsAndRuns]: false }, events: { [run]: true } }
+    expect(isNotificationOn(run, App, groupOff)).toBe(true)
+    expect(isNotificationOn(NOTIFICATION_KIND.BotPaused, App, groupOff)).toBe(false)
+    const eventOff = { groups: { [NOTIFICATION_GROUP.BotsAndRuns]: true }, events: { [run]: false } }
+    expect(isNotificationOn(run, App, eventOff)).toBe(false)
+    expect(isNotificationOn(published, Email, { groups: {}, events: { [published]: true } })).toBe(true)
+  })
+})

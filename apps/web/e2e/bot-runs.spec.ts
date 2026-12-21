@@ -21,7 +21,10 @@ const RUNS = {
     kept: 'Знахідки, що пройшли відбір',
     importance: 'важливість 4',
     title: 'Нова електростанція запрацювала',
-    none: 'Запусків ще не було'
+    none: 'Запусків ще не було',
+    pause: 'Призупинити',
+    resume: 'Відновити',
+    paused: /запускається лише вручну/
   },
   en: {
     runs: 'Runs and posts',
@@ -41,7 +44,10 @@ const RUNS = {
     kept: 'Items that passed',
     importance: 'importance 4',
     title: 'A new power station has started working',
-    none: 'No runs yet'
+    none: 'No runs yet',
+    pause: 'Pause',
+    resume: 'Resume',
+    paused: /runs only when you start it/
   }
 } as const
 
@@ -51,6 +57,20 @@ for (const language of ['uk', 'en'] as const) {
   test.describe(`the runs of a bot in ${language}`, () => {
     test.beforeEach(async ({ page }) => {
       await signedInAccount(page, language)
+    })
+
+    test('run a paused bot by hand, which publishes and leaves it paused', async ({ page }) => {
+      const { id, token } = await makePublishingBot(page, language)
+      await page.goto(`/${language}/app/bots/${id}`)
+      await page.getByRole('button', { name: text.pause, exact: true }).click()
+      await expect(page.getByText(text.paused)).toBeVisible()
+
+      await page.getByRole('button', { name: text.run }).click()
+
+      await expect.poll(() => sentBy(page, token), { timeout: 20_000 }).toHaveLength(1)
+      await page.reload()
+      await expect(page.getByRole('button', { name: text.resume, exact: true })).toBeVisible()
+      await expect(page.getByText(text.paused)).toBeVisible()
     })
 
     test('show the breakdown of a run, and take its post down from the channel', async ({ page }) => {

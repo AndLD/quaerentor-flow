@@ -6,7 +6,7 @@ release needs some of them, the owner runs a command that takes them from the fi
 
 | # | What | Where | Goes into the file as | Used by |
 | - | ---- | ----- | --------------------- | ------- |
-| 1 | a private channel of Telegram for tests | Telegram, New channel, Private | `COPY_TELEGRAM_CHANNEL` (its id, `-100…`) | [16.10](../development-plan/phases/phase-16-service-hosting/16.10.md) |
+| 1 | a private channel of Telegram for tests, or one topic of a group | Telegram, New channel, Private | `COPY_TELEGRAM_CHANNEL` (its id, `-100…`; a topic as `-100…/<topic id>`) | [16.10](../development-plan/phases/phase-16-service-hosting/16.10.md) |
 | 2 | a Telegram bot that posts to it, an admin of that channel who may post and delete messages | @BotFather, `/newbot` | `COPY_TELEGRAM_BOT_TOKEN` | 16.10 |
 | 3 | a key of Gemini for the copy, in a Google project of its own, not the one of `0.1.1`, whose limits it would share | [Google AI Studio](https://aistudio.google.com/apikey) | `COPY_GEMINI_API_KEY` | 16.10 |
 | 3b | the first key of Tavily, the one that `0.1.1` uses, so that the copy searches as `0.1.1` does; the copy is run by hand, up to about 15 times a month, to leave the credits to `0.1.1` | [Tavily](https://app.tavily.com) | `COPY_TAVILY_API_KEY` | 16.10 |

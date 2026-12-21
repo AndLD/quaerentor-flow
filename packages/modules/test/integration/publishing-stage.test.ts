@@ -25,6 +25,7 @@ import { TelegramStub } from '../support/publishing/telegram-stub.js'
 import { createTestDatabase } from './support/test-database.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
 import { largeLimits } from '../support/plans/no-limits.js'
+import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -44,10 +45,12 @@ const newId = (): string => `00000000-0000-4000-8000-${String(++ids).padStart(12
 describe('the publishing stage against the stub of Telegram', () => {
   const telegram = new TelegramStub()
   let database: Database
+  const publishingNotifier = new RecordingNotifier()
   let drop: () => Promise<void>
   let runs: Runs
   let stage: PublishingStage
   let posts: PrismaWrittenPostRepository
+  let bots: Bots
 
   /** A run of the bot whose writing ended with a post for its destination. */
   async function writtenRun(): Promise<string> {
@@ -76,13 +79,7 @@ describe('the publishing stage against the stub of Telegram', () => {
     database = createDatabase(test.url)
     await createUser(database, ANN.id, now)
     const queue = new InMemoryJobQueue()
-    const bots = new Bots(
-      new PrismaBotRepository(database),
-      new BotSchedules(queue),
-      clock,
-      () => BOT_ID,
-      largeLimits()
-    )
+    bots = new Bots(new PrismaBotRepository(database), new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
     await bots.create(ANN, {
       name: 'News',
       configuration: { ...ownerConfiguration, retention: { enabled: true, days: 3 } }
@@ -97,7 +94,8 @@ describe('the publishing stage against the stub of Telegram', () => {
       clock,
       newId,
       { pauseAfterFailures: 3 },
-      largeLimits({ runsPer24Hours: 50 })
+      largeLimits({ runsPer24Hours: 50 }),
+      new RecordingNotifier()
     )
     posts = new PrismaWrittenPostRepository(database)
     stage = new PublishingStage(
@@ -110,7 +108,8 @@ describe('the publishing stage against the stub of Telegram', () => {
       queue,
       clock,
       createLogger({ service: 'runner', level: 'silent' }),
-      new PrismaRunEraser(database)
+      new PrismaRunEraser(database),
+      publishingNotifier
     )
   })
 
@@ -217,6 +216,35 @@ describe('the publishing stage against the stub of Telegram', () => {
     expect(await database.run.findUnique({ where: { id: left } })).toMatchObject({ state: 'published' })
   })
 
+  it('tells the user how much of a post a channel got and why, when the rest does not go out (I-109)', async () => {
+    const runId = await writtenRun()
+    const refused = { status: 403, body: { ok: false, error_code: 403, description: 'Forbidden: bot was kicked' } }
+    telegram.queue({ status: 200, body: { ok: true, result: { message_id: 41 } } })
+    telegram.queue(refused)
+    telegram.queue(refused)
+    telegram.queue(refused)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    await stage.handle(runId, PUBLISHING_ACTION.SendRest, false, { later: 0 })
+    await stage.handle(runId, PUBLISHING_ACTION.SendRest, false, { later: 1 })
+
+    const told = publishingNotifier.told.filter(
+      ({ kind, params }) => kind === 'post.partly_delivered' && params?.['runId'] === runId
+    )
+    expect(told).toEqual([
+      expect.objectContaining({
+        params: expect.objectContaining({
+          runId,
+          channel: '@owner_channel',
+          sent: 1,
+          total: 2,
+          reason: expect.stringContaining('kicked') as string
+        }) as object
+      })
+    ])
+    expect(await database.run.findUnique({ where: { id: runId } })).toMatchObject({ state: 'published' })
+  })
+
   it('keeps a delivery with no retention, and its error', async () => {
     const repository = new PrismaDeliveryRepository(database)
     const runId = await writtenRun()
@@ -290,5 +318,52 @@ describe('the publishing stage against the stub of Telegram', () => {
     ).rejects.toMatchObject({
       failure: 'passing'
     })
+  })
+
+  it('sends every message of a post into the topic of a group, sends the rest again and takes it down there', async () => {
+    const [main] = ownerConfiguration.destinations
+    await bots.update(ANN, BOT_ID, {
+      version: 1,
+      configuration: {
+        ...ownerConfiguration,
+        retention: { enabled: true, days: 3 },
+        destinations: main === undefined ? [] : [{ ...main, channel: '-1001234567890/42' }]
+      }
+    })
+    await database.run.deleteMany()
+    telegram.calls.length = 0
+    const runId = await writtenRun()
+    const closed = {
+      status: 400,
+      body: { ok: false, error_code: 400, description: 'Bad Request: TOPIC_CLOSED' }
+    }
+    // The photo goes out; the text is refused by the run's sending and by the two later sendings of the rest
+    telegram.queue({ status: 200, body: { ok: true, result: { message_id: 300 } } }, closed, closed, closed)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, true)
+    expect(await database.delivery.findMany({ where: { runId } })).toEqual([
+      expect.objectContaining({
+        chat: '-1001234567890/42',
+        state: 'partly',
+        error: 'Telegram refused sendMessage: 400 Bad Request: TOPIC_CLOSED (the topic of the group is closed)'
+      })
+    ])
+    await stage.handle(runId, PUBLISHING_ACTION.SendRest, true)
+    await stage.handle(runId, PUBLISHING_ACTION.SendRest, true, { later: 1 })
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, true)
+    await stage.handle(runId, PUBLISHING_ACTION.TakeDown, true)
+
+    expect(telegram.calls.map(({ method, body }) => [method, body['chat_id'], body['message_thread_id']])).toEqual([
+      ['sendPhoto', '-1001234567890', 42],
+      ['sendMessage', '-1001234567890', 42],
+      ['sendMessage', '-1001234567890', 42],
+      ['sendMessage', '-1001234567890', 42],
+      ['sendMessage', '-1001234567890', 42],
+      ['deleteMessage', '-1001234567890', undefined],
+      ['deleteMessage', '-1001234567890', undefined]
+    ])
+    expect(await database.delivery.findMany({ where: { runId } })).toEqual([
+      expect.objectContaining({ state: 'deleted' })
+    ])
   })
 })

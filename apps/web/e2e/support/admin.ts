@@ -1,6 +1,8 @@
 import { expect, type Page } from '@playwright/test'
 import { type Account, createAccount, type Language, signInThroughApi, STUB_AUTHENTICATOR_CODE } from './account'
 
+const DISMISS: Readonly<Record<Language, string>> = { uk: 'Прибрати сповіщення', en: 'Dismiss the notification' }
+
 /** Where the backend of the specs does what an admin of the admin area does (apps/api/test/e2e/support/backend.mjs). */
 const ADMIN_URL = 'http://127.0.0.1:3105'
 
@@ -15,6 +17,15 @@ export const grant = async (page: Page, { email }: Account, permissions: readonl
 export async function adminOf(page: Page, language: Language, permissions: readonly string[]): Promise<Account> {
   const account = await createAccount(page.request, language, { label: 'admin' })
   await signInThroughApi(page, account)
+  // The specs run side by side against one service, so an admin of one hears of every account that the others make: a toast that lies over
+  // what a spec is about to click is closed, as a person would close it
+  await page.addLocatorHandler(
+    page.getByRole('button', { name: DISMISS[language] }).last(),
+    async (dismiss) => {
+      await dismiss.click()
+    },
+    { noWaitAfter: true }
+  )
   expect((await page.request.post('/api/account/authenticator', { data: { password: account.password } })).ok()).toBe(
     true
   )

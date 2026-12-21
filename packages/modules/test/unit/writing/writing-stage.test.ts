@@ -27,6 +27,7 @@ import type { FixedItemSources } from '../../../src/writing/application/writing-
 import { NO_FIXED_ITEM_SOURCES } from '../../support/writing/fakes/no-fixed-item-sources.js'
 import { MemoryFixedItemRecords } from '../../support/writing/fakes/memory-fixed-item-records.js'
 import { largeLimits } from '../../support/plans/no-limits.js'
+import { RecordingNotifier } from '../../support/notifications/memory-notifications.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -155,7 +156,8 @@ async function setUp(
     clock,
     newId,
     { pauseAfterFailures: 3 },
-    largeLimits({ runsPer24Hours: 5 })
+    largeLimits({ runsPer24Hours: 5 }),
+    new RecordingNotifier()
   )
   const started = await facade.runNow(ANN, BOT_ID)
   const runId = started.ok ? started.value.id : ''
@@ -176,13 +178,13 @@ async function setUp(
   await facade.complete(runId, STAGE.Search)
   const store = new MemoryKeys()
   if (options.withKey !== false)
-    await new ApiKeys(store, new FakeCipher(), keysAre(), clock).save(ANN.id, 'gemini', KEY)
+    await new ApiKeys(store, new FakeCipher(), keysAre(), clock, new RecordingNotifier()).save(ANN.id, 'gemini', KEY)
   const model = new FakeLanguageModel().reply(...replies)
   const posts = new MemoryPosts()
   const stage = new WritingStage(
     facade,
     bots,
-    new UserKeys(store, new FakeCipher()),
+    new UserKeys(store, new FakeCipher(), new RecordingNotifier()),
     { modelOf: () => model },
     new MemoryItems(),
     posts,
@@ -395,11 +397,15 @@ describe('the writing stage', () => {
     expect(written).toContain('<u>21 грудня</u>')
   })
 
-  it('leaves a model unavailable for the writing of the post to the queue', async () => {
-    const replies = [...KEPT.slice(0, 2), { failure: new LanguageModelUnavailable('overloaded') }]
-    const { stage, runId } = await setUp(replies)
+  it('publishes the post without what the model writes when the model is unavailable for it (I-108)', async () => {
+    const replies = [...KEPT.slice(0, 2), { failure: new LanguageModelUnavailable('overloaded') }, ...KEPT.slice(3)]
+    const { stage, runs, runId, posts } = await setUp(replies)
 
-    await expect(stage.handle(runId, 1)).rejects.toThrow(PassingFailure)
+    await stage.handle(runId, 1)
+
+    expect(runs.runs.get(runId)?.stages.writing.state).toBe('done')
+    expect(await new Writings(posts).postsOf(runId)).toHaveLength(1)
+    expect(JSON.stringify(posts.posts[0]?.blocks)).not.toContain('💵')
   })
 
   /** The wait the queue is asked for before the next try. */

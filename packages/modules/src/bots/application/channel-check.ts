@@ -9,6 +9,10 @@ export const CHANNEL_REFUSAL = {
   NoPostRight: 'channel-no-post-right',
   /** Without it the retention cannot delete the posts. */
   NoDeleteRight: 'channel-no-delete-right',
+  /** The address names a topic, and the chat is not a forum group. */
+  NotForum: 'channel-not-forum',
+  /** The network does not take anything for the topic: it is closed or gone, or the number is wrong. */
+  TopicUnavailable: 'channel-topic-unavailable',
   /** The network does not answer now: nothing is known of the token or of the channel. */
   Unavailable: 'unavailable'
 } as const

@@ -41,9 +41,9 @@ beforeEach(() => {
 
 describe('the settings page', () => {
   it.each([
-    ['en', 'Settings', ['Profile', 'Language and time zone', 'Setup and tour', 'Your data']],
-    ['uk', 'Налаштування', ['Профіль', 'Мова й часовий пояс', 'Налаштування бота і тур', 'Ваші дані']]
-  ] as const)('shows the account’s four cards in %s', async (locale, title, cards) => {
+    ['en', 'Settings', ['Profile', 'Language and time zone', 'Notifications', 'Setup and tour', 'Your data']],
+    ['uk', 'Налаштування', ['Профіль', 'Мова й часовий пояс', 'Сповіщення', 'Налаштування бота і тур', 'Ваші дані']]
+  ] as const)('shows the account’s five cards in %s', async (locale, title, cards) => {
     renderIn(locale, await SettingsPage({ params: params(locale) }))
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title)

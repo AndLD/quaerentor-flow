@@ -24,6 +24,7 @@ import { createTestDatabase } from './support/test-database.js'
 import { aFilledFixedItem } from '../support/writing/builders/fixed-item.js'
 import { NO_FIXED_ITEM_SOURCES } from '../support/writing/fakes/no-fixed-item-sources.js'
 import { largeLimits } from '../support/plans/no-limits.js'
+import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -121,17 +122,18 @@ describe('the writing stage against the stub of the model', () => {
       clock,
       newId,
       { pauseAfterFailures: 3 },
-      largeLimits({ runsPer24Hours: 50 })
+      largeLimits({ runsPer24Hours: 50 }),
+      new RecordingNotifier()
     )
     const keys = new PrismaApiKeyRepository(database)
-    await new ApiKeys(keys, new FakeCipher(), keysAre(), clock).save(ANN.id, 'gemini', KEY)
+    await new ApiKeys(keys, new FakeCipher(), keysAre(), clock, new RecordingNotifier()).save(ANN.id, 'gemini', KEY)
     const log = createLogger({ service: 'runner', level: 'silent' })
     posts = new PrismaWrittenPostRepository(database)
     records = new PrismaFixedItemRecords(database, clock)
     stage = new WritingStage(
       runs,
       bots,
-      new UserKeys(keys, new FakeCipher()),
+      new UserKeys(keys, new FakeCipher(), new RecordingNotifier()),
       new GeminiModels({ apiUrl: gemini.url, model: 'gemini-test', fallbackModel: undefined }, log, clock),
       new PrismaItemStore(database, clock),
       posts,

@@ -1,13 +1,13 @@
 [← Development plan](../../README.md)
 
-# Phase 16 — Hosting the service: the capacity, the reverse proxy and TLS, the deployment of every service, backups and monitoring, the email sender, the move of production from 0.1.0, and the owner's acceptance (30 SP)
+# Phase 16 — Hosting the service: the capacity, the reverse proxy and TLS, the deployment of every service, backups and monitoring, the email sender, the move of production from 0.1.0, and the owner's acceptance (32 SP)
 
 **Status:** 🟡 In progress · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 The service goes to production by record 0006, and the owner's bot is copied to it; the real channel moves from `packages/bot` later, at the owner's word, without a gap or a doubled post.
-Each creation in a cloud console waits for the owner's confirmation, as in phase 7. Releases: `0.2.0`; 16.10 comes after `0.2.1`, 16.7 and 16.9 after `0.2.6`, and 16.5 when the owner says that `0.1.1` is out of support ([releases](../../releases.md)).
+Each creation in a cloud console waits for the owner's confirmation, as in phase 7. Releases: `0.2.0`; 16.11 is in `0.2.2`, 16.10 comes after it, 16.7 and 16.9 after `0.2.6`, and 16.5 when the owner says that `0.1.1` is out of support ([releases](../../releases.md)).
 
-**Execution order:** 16.1, 16.2, 16.3, 16.4, 16.8, 16.6, 16.10, 16.7, 16.9, 16.5: the core is hosted, on its own address, and accepted in part (`0.2.0`), then the owner's bot is copied to a test channel, the email sender comes after `0.2.6`, the whole service is accepted, and the real channel moves last, at the owner's word.
+**Execution order:** 16.1, 16.2, 16.3, 16.4, 16.8, 16.6, 16.11, 16.10, 16.7, 16.9, 16.5: the core is hosted, on its own address, and accepted in part (`0.2.0`), then the service is compared with `0.1.1` and the owner's bot is copied to a test chat, the email sender comes after `0.2.6`, the whole service is accepted, and the real channel moves last, at the owner's word.
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
@@ -21,7 +21,8 @@ Each creation in a cloud console waits for the owner's confirmation, as in phase
 | [16.7](./16.7.md) | Send the emails of the accounts through Amazon SES: the domain verified in SES by its DNS records, AWS's production access asked for, and the production user pool's sender moved from Cognito's own to SES | C2 | 3 | ⬜ |
 | [16.8](./16.8.md) | Move the website from `quaerentor.duckdns.org` to `quaerentor.dpdns.org` until `eu.org` is granted, and take DuckDNS out | C2 | 2 | ✅ |
 | [16.9](./16.9.md) | The owner accepts every version from `0.2.0` to `0.2.6` on production, all at once: sign-up, a bot, its runs and posts, the admin area and the website, on a phone and a desktop | C1 | 3 | ⬜ |
-| [16.10](./16.10.md) | Copy the owner's bot of `0.1.1` into the service with a test channel, so that both run side by side and the real channel is touched by `0.1.1` alone | C3 | 2 | ⬜ |
+| [16.10](./16.10.md) | Copy the owner's bot of `0.1.1` into the service with a test channel, so that both run side by side and the real channel is touched by `0.1.1` alone | C3 | 2 | 🟡 |
+| [16.11](./16.11.md) | Compare the service with everything that `0.1.1` promises and does, and file each gap | C2 | 2 | ✅ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).
