@@ -14,6 +14,8 @@ export { AUDIT_LOG, AUDIT_PAGE_SIZE, AuditLog, type AuditedAction, type AuditPag
 export {
   Audited,
   auditedOf,
+  AuditRefusal,
+  type AuditRefuser,
   AuditNote,
   type Audit,
   type AuditedCall,

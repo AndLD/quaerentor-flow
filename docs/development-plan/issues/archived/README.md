@@ -104,4 +104,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-113](./I-113.md) | The retention never deletes a post sent while it was off, and a changed period does not reach the posts already sent | Unclassified | 2 | — |
 | [I-117](./I-117.md) | The test `sign-in-devices.test.ts` fails now and then in the pre-push gate | Unclassified | 1 | — |
 | [I-119](./I-119.md) | The cap of a post's items is 100, below the 333 of the owner's bot, whose copy is refused | Unclassified | 2 | — |
+| [I-127](./I-127.md) | The audit log of production is empty, and nothing tells who started two previews of a bot | Unclassified | 2 | — |
 <!-- issue-queue:end -->

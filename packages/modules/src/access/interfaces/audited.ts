@@ -9,7 +9,7 @@ import {
   SetMetadata
 } from '@nestjs/common'
 import type { AuditAction, AuditTarget } from '@quaerentor/contracts'
-import { mergeMap, type Observable } from 'rxjs'
+import { catchError, from, mergeMap, type Observable, throwError } from 'rxjs'
 import type { User } from '../../accounts/index.js'
 import { AUDIT_LOG, type AuditLog } from '../application/audit-log.js'
 
@@ -48,6 +48,7 @@ interface AuditedRequest {
   readonly params: Record<string, string>
   readonly body: unknown
   auditNote?: Record<string, unknown>
+  auditRefused?: AuditedTarget
 }
 
 /** Notes what the log should say of the action that the handler alone knows, such as the name of what it removes. */
@@ -59,9 +60,19 @@ export const AuditNote = createParamDecorator((_data: unknown, context: Executio
 })
 export type AuditNoter = (note: Readonly<Record<string, unknown>>) => void
 
+/** Notes that the refusal the handler is about to throw still kept something, such as a run recorded as skipped (I-127). */
+export const AuditRefusal = createParamDecorator((_data: unknown, context: ExecutionContext) => {
+  const request = context.switchToHttp().getRequest<AuditedRequest>()
+  return (kept: NonNullable<AuditedTarget>): void => {
+    request.auditRefused = kept
+  }
+})
+export type AuditRefuser = (kept: NonNullable<AuditedTarget>) => void
+
 /**
- * Writes the entry of every action of the admin area (task 13.8) once it has succeeded, before the answer goes: a request refused or failed
- * changed nothing, and an entry that cannot be written fails the request, so that the admin knows.
+ * Writes the entry of every action of the admin area (task 13.8) once it has succeeded, before the answer goes, and of a refused one that the
+ * handler notes as having kept something (I-127). Any other request refused or failed changed nothing. An entry that cannot be written fails
+ * the request, so that the admin knows.
  */
 @Injectable()
 export class Auditing implements NestInterceptor {
@@ -72,28 +83,31 @@ export class Auditing implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const audit = auditedOf(context.getHandler())
     if (audit === undefined) return next.handle()
+    const request = (): AuditedRequest => context.switchToHttp().getRequest<AuditedRequest>()
     return next.handle().pipe(
+      catchError((refusal: unknown) => {
+        const { user, auditRefused } = request()
+        if (auditRefused === undefined) return throwError(() => refusal)
+        return from(this.write(user, audit.action, auditRefused)).pipe(mergeMap(() => throwError(() => refusal)))
+      }),
       mergeMap(async (answer: unknown) => {
-        const { user, params, body, auditNote = {} } = context.switchToHttp().getRequest<AuditedRequest>()
-        const target = audit.of({ params, body, answer, note: auditNote })
-        if (target !== null) {
-          const { type, id, change } = target
-          const entry = {
-            actorId: user.id,
-            action: audit.action,
-            target: { type, id },
-            ...(change !== undefined && { change })
-          }
-          try {
-            await this.log.record(entry)
-          } catch (error) {
-            // The action is done: the server's log keeps what the audit log could not, ids and settings only
-            this.errors.error(`An audit entry could not be written: ${JSON.stringify(entry)}`)
-            throw error
-          }
-        }
+        const { user, params, body, auditNote = {} } = request()
+        await this.write(user, audit.action, audit.of({ params, body, answer, note: auditNote }))
         return answer
       })
     )
+  }
+
+  private async write(user: User, action: AuditAction, target: AuditedTarget): Promise<void> {
+    if (target === null) return
+    const { type, id, change } = target
+    const entry = { actorId: user.id, action, target: { type, id }, ...(change !== undefined && { change }) }
+    try {
+      await this.log.record(entry)
+    } catch (error) {
+      // The action is done: the server's log keeps what the audit log could not, ids and settings only
+      this.errors.error(`An audit entry could not be written: ${JSON.stringify(entry)}`)
+      throw error
+    }
   }
 }

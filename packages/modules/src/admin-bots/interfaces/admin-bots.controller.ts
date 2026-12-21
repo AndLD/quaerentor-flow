@@ -30,11 +30,18 @@ import {
   type RunList
 } from '@quaerentor/contracts'
 import { z } from 'zod'
-import { Audited, type AuditedCall, type AuditedTarget, Requires } from '../../access/index.js'
+import {
+  Audited,
+  type AuditedCall,
+  type AuditedTarget,
+  AuditRefusal,
+  type AuditRefuser,
+  Requires
+} from '../../access/index.js'
 import { CurrentUser, type User } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { runAnswerOf } from '../../runs/index.js'
-import { RUN_FAILURE, type RunFailure } from '../../runs/index.js'
+import { REFUSALS_KEPT_AS_SKIPPED, RUN_FAILURE, type RunFailure } from '../../runs/index.js'
 import { BOT_ADMIN, type BotAdmin } from '../application/bot-admin.js'
 import { CLEARING_REFUSAL } from '../application/run-clearing.js'
 
@@ -120,9 +127,13 @@ export class AdminBotsController {
     id: params['botId'] ?? null,
     change: { runId: (answer as Run).id }
   }))
-  run(@Param('botId') botId: string): Answer<Run> {
+  run(@Param('botId') botId: string, @AuditRefusal() refused: AuditRefuser): Answer<Run> {
     return this.bots.run(idOf(botId, 'bot')).then((result) => {
-      if (!result.ok) throw refusal(result.error)
+      if (!result.ok) {
+        if (REFUSALS_KEPT_AS_SKIPPED.has(result.error))
+          refused({ type: AUDIT_TARGET.Bot, id: botId, change: { refused: result.error } })
+        throw refusal(result.error)
+      }
       return runAnswerOf(result.value)
     })
   }

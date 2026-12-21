@@ -146,15 +146,24 @@ describe('the bots of the admin area', () => {
     expect(() => controller.read('not-an-id')).toThrow('No such bot')
     await expect(controller.read(idOf(2))).rejects.toMatchObject({ status: 404 })
     await expect(controller.pause(idOf(2))).rejects.toMatchObject({ status: 404 })
-    await expect(controller.run(idOf(1))).rejects.toMatchObject({ status: 409 })
-    await expect(controller.run(idOf(99))).rejects.toMatchObject({ status: 404 })
-    await expect(controller.run(idOf(4))).rejects.toMatchObject({ status: 429 })
-    await expect(controller.run(idOf(5))).rejects.toMatchObject({ response: { code: 'bot_owner_blocked' } })
-    await expect(controller.run(idOf(6))).rejects.toMatchObject({ response: { code: 'bot_owner_deleting' } })
+    const kept: unknown[] = []
+    const refused = (entry: unknown): void => {
+      kept.push(entry)
+    }
+    await expect(controller.run(idOf(1), refused)).rejects.toMatchObject({ status: 409 })
+    await expect(controller.run(idOf(99), refused)).rejects.toMatchObject({ status: 404 })
+    await expect(controller.run(idOf(4), refused)).rejects.toMatchObject({ status: 429 })
+    await expect(controller.run(idOf(5), refused)).rejects.toMatchObject({ response: { code: 'bot_owner_blocked' } })
+    await expect(controller.run(idOf(6), refused)).rejects.toMatchObject({ response: { code: 'bot_owner_deleting' } })
+    // Only the refusals that leave a skipped run among the bot's are noted for the audit log
+    expect(kept).toEqual([
+      { type: 'bot', id: idOf(1), change: { refused: 'running' } },
+      { type: 'bot', id: idOf(4), change: { refused: 'limit' } }
+    ])
     await expect(controller.runs(idOf(99))).rejects.toMatchObject({ status: 404 })
     await expect(controller.report(idOf(1), idOf(5))).rejects.toMatchObject({ status: 404 })
     expect(await controller.runs(idOf(1))).toEqual({ runs: [] })
-    expect(await controller.run(idOf(3))).toMatchObject({ id: 'run', state: 'queued' })
+    expect(await controller.run(idOf(3), refused)).toMatchObject({ id: 'run', state: 'queued' })
   })
 
   it('answers the routes that succeed, and reports a run with its breakdown when the owner has it', async () => {

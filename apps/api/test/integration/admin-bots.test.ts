@@ -265,6 +265,10 @@ describe("the API's bots and runs of the admin area", () => {
     )
     expect((await call(OWNER, 'POST', `/admin/bots/${botId}/runs/${NONE}/take-down`)).status).toBe(404)
     const audited = await database.auditEntry.findMany({ where: { targetId: run.id, action: { startsWith: 'post.' } } })
-    expect(audited.map(({ action }) => action).sort()).toEqual(['post.resend', 'post.take_down'])
+    const entry = { actorId: OWNER.id, targetType: 'run', targetId: run.id, change: { botId } }
+    expect(audited.sort((a, b) => a.action.localeCompare(b.action))).toMatchObject([
+      { ...entry, action: 'post.resend' },
+      { ...entry, action: 'post.take_down' }
+    ])
   })
 })

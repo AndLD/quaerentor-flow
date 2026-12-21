@@ -34,3 +34,6 @@ export const RUN_FAILURE = {
   Deleting: 'deleting'
 } as const
 export type RunFailure = (typeof RUN_FAILURE)[keyof typeof RUN_FAILURE]
+
+/** The refusals that leave a skipped run among the bot's runs, so that the refused press is not one that changed nothing. */
+export const REFUSALS_KEPT_AS_SKIPPED: ReadonlySet<RunFailure> = new Set([RUN_FAILURE.Limit, RUN_FAILURE.Running])

@@ -167,6 +167,9 @@ describe('the audit log of the admin area', () => {
     await wrote({ action: AUDIT_ACTION.BotResume })
     const run = runSchema.parse(await call(OWNER, 'POST', `/admin/bots/${bot.id}/runs`, undefined, 201))
     await wrote({ action: AUDIT_ACTION.BotRun, target: { id: bot.id }, change: { runId: run.id } })
+    // A press refused because a run is going is kept as a skipped run of the bot, so the log keeps it too (I-127)
+    await call(OWNER, 'POST', `/admin/bots/${bot.id}/runs`, undefined, 409)
+    await wrote({ action: AUDIT_ACTION.BotRun, target: { id: bot.id }, change: { refused: 'running' } })
 
     await database.run.updateMany({ where: { botId: bot.id }, data: { state: 'published' } })
     const before = (await log()).length
