@@ -10,7 +10,7 @@ describe("a new channel's template", () => {
       const template = newChannelTemplate(language)
 
       expect(template.header.text).toBe(header)
-      expect(destinationSchema.parse({ id: 'c', network: 'telegram', channel: '@c', template }).template).toEqual(
+      expect(destinationSchema.parse({ id: 'c', network: 'telegram', channel: '@channel', template }).template).toEqual(
         template
       )
     }
