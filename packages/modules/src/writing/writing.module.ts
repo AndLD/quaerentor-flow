@@ -21,8 +21,9 @@ import { WritingStageConsumer } from './interfaces/writing-stage.consumer.js'
   providers: [
     {
       provide: WRITINGS,
-      useFactory: (database: Database) => new Writings(new PrismaWrittenPostRepository(database)),
-      inject: [DATABASE]
+      useFactory: (database: Database, clock: Clock) =>
+        new Writings(new PrismaWrittenPostRepository(database), new PrismaFixedItemRecords(database, clock)),
+      inject: [DATABASE, CLOCK]
     }
   ],
   exports: [WRITINGS]

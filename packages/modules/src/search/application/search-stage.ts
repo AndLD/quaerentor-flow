@@ -4,6 +4,7 @@ import {
   PassingFailure,
   RUN_TRIGGER,
   secretCleaner,
+  type CleanSecrets,
   STAGE,
   describeError
 } from '@quaerentor/kernel'
@@ -62,6 +63,7 @@ export class SearchStage {
         }
       }
       await this.runs.recordCandidates(runId, found)
+      await this.recordFailures(run, sources, secretCleaner([tavilyKey ?? '']))
       await this.tellOfSources(run, sources)
       await this.runs.complete(runId, STAGE.Search)
     } catch (error) {
@@ -69,9 +71,18 @@ export class SearchStage {
       // A search that failed is the run's failure; anything else (the store, the network of the runner) is tried again by the queue
       if (!(error instanceof SearchFailed) && !lastTry) throw new PassingFailure(clean(describeError(error)))
       const reason = error instanceof SearchFailed ? error.reason : describeError(error)
-      if (asked !== undefined) await this.tellOfSources(run, asked)
+      if (asked !== undefined) {
+        await this.recordFailures(run, asked, clean)
+        await this.tellOfSources(run, asked)
+      }
       await this.runs.fail(runId, STAGE.Search, clean(reason))
     }
+  }
+
+  /** Keeps the sources that failed with the run, for its page: a search that succeeds without them says nothing else of them. */
+  private async recordFailures(run: StoredRun, sources: RunSources, clean: CleanSecrets): Promise<void> {
+    const failedSources = sources.failures().map(({ sourceId, reason }) => ({ sourceId, reason: clean(reason) }))
+    if (failedSources.length > 0) await this.runs.mark(run, STAGE.Search, { failedSources })
   }
 
   /** A source of the bot that stopped working is told once, until it answers again; a preview tells nothing. */

@@ -1,3 +1,5 @@
+import { aFilledFixedItem } from '../../support/writing/builders/fixed-item.js'
+import { MemoryFixedItemRecords } from '../../support/writing/fakes/memory-fixed-item-records.js'
 import type { Notifications } from '../../../src/notifications/index.js'
 import { jest } from '@jest/globals'
 import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
@@ -177,6 +179,7 @@ let ids = 0
 const newId = (): string => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`
 
 interface SetUp {
+  records: MemoryFixedItemRecords
   posts: MemoryPosts
   rewriter: FakeRewriter
   bots: Bots
@@ -252,7 +255,7 @@ async function setUp(options: { token?: boolean; retentionDays?: number; second?
     runs,
     bots,
     secrets,
-    new Writings(posts),
+    new Writings(posts, new MemoryFixedItemRecords()),
     deliveries,
     network,
     queue,
@@ -263,8 +266,10 @@ async function setUp(options: { token?: boolean; retentionDays?: number; second?
     rewriter
   )
   const publications = new Publications(runs, queue, clock)
-  const reports = new RunReports(runs, bots, new Writings(posts), deliveries)
+  const records = new MemoryFixedItemRecords()
+  const reports = new RunReports(runs, bots, new Writings(posts, records), deliveries)
   return {
+    records,
     posts,
     rewriter,
     bots,
@@ -614,6 +619,33 @@ describe('the publishing stage', () => {
 
     expect(memory.runs.get(runId)?.state).toBe(RUN_STATE.Rejected)
     expect(network.sent).toHaveLength(0)
+  })
+
+  it('reports what the run went without, with every secret cleaned from the reasons (I-112)', async () => {
+    const { runId, memory, reports, records } = await setUp()
+    const run = memory.runs.get(runId)
+    if (run === undefined) throw new Error('no run')
+    const { search, writing, publishing } = run.stages
+    memory.runs.set(runId, {
+      ...run,
+      stages: {
+        publishing,
+        search: { ...search, failedSources: [{ sourceId: 'tavily', reason: `refused ${TOKEN}` }] },
+        writing: { ...writing, footerFallbacks: [{ destinationId: 'main', reason: 'a repeat' }] }
+      }
+    })
+    const failed = { itemId: 'nbu-rates', reason: 'api.example answered 500' }
+    await records.save({ runId }, { failed })
+    // An item that was filled is not named
+    await records.save({ runId }, { filled: aFilledFixedItem({ id: 'filled' }) })
+
+    const report = await reports.of(ANN, BOT_ID, runId)
+
+    expect(report?.problems).toEqual({
+      failedSources: [{ source: 'tavily', reason: 'refused [redacted]' }],
+      leftOutItems: [{ item: expect.any(String) as string, reason: 'api.example answered 500' }],
+      footerFallbacks: [{ channel: '@owner_channel', reason: 'a repeat' }]
+    })
   })
 
   it('ends a run that broke off in the publishing as published when its post is out (I-107)', async () => {

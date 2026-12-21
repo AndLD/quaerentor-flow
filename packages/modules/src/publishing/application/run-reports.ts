@@ -1,4 +1,5 @@
-import type { BotConfiguration, KeptCandidate, RunPost, TopicBreakdown } from '@quaerentor/contracts'
+import type { BotConfiguration, KeptCandidate, RunPost, RunProblems, TopicBreakdown } from '@quaerentor/contracts'
+import { secretCleaner, STAGE } from '@quaerentor/kernel'
 import type { BotOwner, Bots } from '../../bots/index.js'
 import {
   breakdownOf,
@@ -22,6 +23,7 @@ export interface RunReport {
   readonly topics: TopicBreakdown[]
   readonly kept: KeptCandidate[]
   readonly posts: RunPost[]
+  readonly problems: RunProblems
 }
 
 /** What a bot's owner sees of one run (the product's bots, The runs): the breakdown and the posts, by the configuration the run took. */
@@ -37,19 +39,46 @@ export class RunReports {
   async of(owner: BotOwner, botId: string, runId: string): Promise<RunReport | null> {
     const run = await this.runs.ofBot(owner, botId, runId)
     if (run === null) return null
-    const [configuration, candidates, written, delivered] = await Promise.all([
-      this.bots.configurationOf(run.botId, run.botVersion),
+    const [configuration, candidates, written, delivered, leftOut] = await Promise.all([
+      // A post written again is by a later version of the bot
+      this.bots.configurationOf(run.botId, run.stages[STAGE.Publishing].postVersion ?? run.botVersion),
       this.runs.candidatesOf(run.id),
       this.writings.postsOf(run.id),
-      this.deliveries.ofRun(run.id)
+      this.deliveries.ofRun(run.id),
+      this.writings.leftOutOf(run.id)
     ])
     const names = topicNames(configuration)
     return {
       run,
       topics: breakdownOf(candidates).map((topic) => shownTopic(topic, names)),
       kept: candidates.filter(({ fate }) => KEPT_FATES.includes(fate)).map((candidate) => shownKept(candidate, names)),
-      posts: postsOf(configuration, written, delivered)
+      posts: postsOf(configuration, written, delivered),
+      problems: problemsOf(run, configuration, leftOut)
     }
+  }
+}
+
+/** What the run went without, from what its stages recorded; every reason cleaned once more of what has the form of a secret. */
+function problemsOf(
+  { stages }: StoredRun,
+  configuration: BotConfiguration | null,
+  leftOut: readonly { readonly itemId: string; readonly reason: string }[]
+): RunProblems {
+  const clean = secretCleaner()
+  const items = configuration?.topics.flatMap(({ fixedItems }) => fixedItems) ?? []
+  return {
+    failedSources: (stages[STAGE.Search].failedSources ?? []).map(({ sourceId, reason }) => ({
+      source: sourceId,
+      reason: clean(reason)
+    })),
+    leftOutItems: leftOut.map(({ itemId, reason }) => ({
+      item: items.find(({ id }) => id === itemId)?.text ?? itemId,
+      reason: clean(reason)
+    })),
+    footerFallbacks: (stages[STAGE.Writing].footerFallbacks ?? []).map(({ destinationId, reason }) => ({
+      channel: configuration?.destinations.find(({ id }) => id === destinationId)?.channel ?? destinationId,
+      reason: clean(reason)
+    }))
   }
 }
 

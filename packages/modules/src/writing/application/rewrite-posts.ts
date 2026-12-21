@@ -18,7 +18,7 @@ import type { LanguageModel } from './language-model.js'
 import { LanguageModelUnavailable } from './language-model-unavailable.js'
 import type { LanguageModels } from './language-models.js'
 import { WritingFailed } from './writing-failed.js'
-import { composeDestinationPost } from './writing/destination-posts.js'
+import { type ComposedPost, composeDestinationPost } from './writing/destination-posts.js'
 import type { WrittenPost, WrittenPostRepository } from './written-post.js'
 
 /** The token of `PostRewriter` among the providers. */
@@ -94,10 +94,11 @@ export class RewritePosts implements PostRewriter {
         this.log,
         digest,
         { ...at, template: destination.template, window, configuration, at: now },
-        () => Promise.resolve(stored)
+        () => Promise.resolve({ text: stored })
       )
       if ('rejected' in post) rejected.push(destination.id)
-      else posts.push({ ...at, ...post, createdAt: now })
+      // Why a line fell back stays as the run's writing recorded it
+      else posts.push(writtenPostOf(at, post, now))
     }
     await this.posts.replace(run.id, posts)
     return { version, rejected }
@@ -162,4 +163,12 @@ const placedIn = (item: Item, { topics }: BotConfiguration): boolean => {
   } catch {
     return false
   }
+}
+
+function writtenPostOf(
+  at: Pick<WrittenPost, 'runId' | 'botId' | 'destinationId'>,
+  { blocks, media, generatedText }: Exclude<ComposedPost, { readonly rejected: string }>,
+  createdAt: Date
+): WrittenPost {
+  return { ...at, blocks, ...(media && { media }), ...(generatedText !== undefined && { generatedText }), createdAt }
 }

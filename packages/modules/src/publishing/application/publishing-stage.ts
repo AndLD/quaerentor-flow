@@ -212,7 +212,7 @@ export class PublishingStage {
     if ('failed' in outcome) {
       this.log.warn({ runId: run.id, reason: outcome.failed }, 'a post was not written again')
       if (outcome.passing && !lastTry) {
-        await this.runs.markResend(run, { refilled: true })
+        await this.runs.mark(run, STAGE.Publishing, { refilled: true })
         throw new PassingFailure(outcome.failed)
       }
       for (const delivery of deliveries)
@@ -222,7 +222,7 @@ export class PublishingStage {
     await this.deliveries.discard(run.id)
     // Told before the mark, so that a try again after a stop still tells it: the same destination of a run is told once
     for (const destinationId of outcome.rejected) await this.runs.rejected(run.id, destinationId)
-    await this.runs.markResend(run, { rewritten: true, postVersion: outcome.version })
+    await this.runs.mark(run, STAGE.Publishing, { rewritten: true, postVersion: outcome.version })
     return { version: outcome.version, rewritten: true }
   }
 

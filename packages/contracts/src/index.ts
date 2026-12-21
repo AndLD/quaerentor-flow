@@ -357,6 +357,8 @@ export {
   type Run,
   type RunDetail,
   runDetailSchema,
+  runProblemsSchema,
+  type RunProblems,
   type RunJob,
   type RunList,
   type RunPost,

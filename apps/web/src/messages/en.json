@@ -1286,6 +1286,12 @@
       "noChannel": "The bot has no channel, so there is no post to show.",
       "addChannel": "Add a channel",
       "notWritten": "No post could be written: the text of the model was not in the bot’s language. Try again."
+    },
+    "problems": {
+      "title": "What the run went without",
+      "source": "The source “{source}” failed: {reason}",
+      "item": "The fixed item “{item}” was left out: {reason}",
+      "footer": "The footer line for {channel} shows its spare text: {reason}"
     }
   },
   "Guide": {
