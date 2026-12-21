@@ -42,4 +42,5 @@ the `Reported:` line of the issue that holds it.
 | [I-124](./I-124.md) | No job re-encrypts the stored secrets to a new key pair, which record 0008 promises | Unclassified | C2 | 3 | ⬜ | — |
 | [I-125](./I-125.md) | "Run now" pressed while a preview is still writing is skipped, while the cabinet says the run started | Unclassified | C2 | 2 | ⬜ | — |
 | [I-126](./I-126.md) | The list of a bot's runs shows the times in UTC, not in the account's time zone | Unclassified | C1 | 1 | ⬜ | — |
+| [I-127](./I-127.md) | The audit log of production is empty, and nothing tells who started two previews of a bot | Unclassified | C2 | 2 | ⬜ | — |
 <!-- issue-queue:end -->
