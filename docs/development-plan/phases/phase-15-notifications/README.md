@@ -2,7 +2,7 @@
 
 # Phase 15 — Notifications: their kinds by the product specification, stored per person, delivered live over WebSocket to the cabinet and the admin area, by email, and chosen by each person (19 SP)
 
-**Status:** 🟡 In progress · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
+**Status:** ✅ Done · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 The admin chat of 0.1.0 tells the owner when a run fails, a post is rejected or not delivered. In the service each user learns this about their
 own bots, and the admins about the service, in the web app and live. The kinds are Q21; the channel is record 0007's. Release: `0.2.2` ([releases](../../releases.md)).
