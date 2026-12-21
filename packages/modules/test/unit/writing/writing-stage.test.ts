@@ -708,6 +708,40 @@ describe('writing a post again after the bot changed (I-110)', () => {
     expect(await test.rewriter.rewrite({ ...run, timeWindow: undefined }, false)).toMatchObject({ passing: false })
   })
 
+  it('does not show the article that a search fixed item, filled anew, was filled from (I-111)', async () => {
+    const article = {
+      title: 'НБУ зберіг облікову ставку',
+      link: 'https://example.com/rate',
+      source: 'example.com',
+      summary: 'Ставка — 15,5 %.',
+      publishedAt: new Date('2026-12-12T08:00:00Z'),
+      foundBy: ['tavily']
+    }
+    const fixedSources: FixedItemSources = {
+      ...NO_FIXED_ITEM_SOURCES,
+      searchOf: () => Promise.resolve({ search: () => Promise.resolve([article]) })
+    }
+    const answer = { answer: { ref: 'r1', values: { personnel: '900' } } }
+    const check = { answer: { texts: [{ ref: 't1', problems: [], corrected: null, inLanguage: true }] } }
+    const test = await setUp([...KEPT, answer, check], { fixedSources })
+    const run = await written(test)
+    const fixedItem = Object.fromEntries(Object.entries(aSearchFixedItem()).filter(([key]) => key !== 'topicId'))
+    await change(test.bots, (configuration) =>
+      botConfigurationSchema.parse({
+        ...configuration,
+        topics: configuration.topics.map((topic) =>
+          topic.id === 'economy' ? { ...topic, fixedItems: [fixedItem] } : topic
+        )
+      })
+    )
+
+    expect(await test.rewriter.rewrite(run, true)).toMatchObject({ rejected: [] })
+
+    const blocks = JSON.stringify((await new Writings(test.posts).postsOf(run.id))[0]?.blocks)
+    expect(blocks).toContain('900')
+    expect(blocks).not.toContain('НБУ зберіг облікову ставку')
+  })
+
   it('keeps the posts when the bot has no destination left to write for', async () => {
     const test = await setUp(KEPT)
     const run = await written(test)
