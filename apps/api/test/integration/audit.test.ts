@@ -177,6 +177,20 @@ describe('the audit log of the admin area', () => {
     expect(await log()).toHaveLength(before)
     await call(OWNER, 'POST', `/admin/bots/${bot.id}/runs/${run.id}/clear`, { confirm: true })
     await wrote({ action: AUDIT_ACTION.RunClear, target: { type: 'run', id: run.id }, change: { botId: bot.id } })
+
+    // A used up limit keeps a skipped run as well; a refusal that keeps nothing writes nothing
+    await call(OWNER, 'PUT', `/admin/users/${BOB.id}/limits`, {
+      bots: null,
+      topicsPerBot: null,
+      runsPer24Hours: 1,
+      fixedItemsPerBot: null,
+      retentionDays: null
+    })
+    await call(OWNER, 'POST', `/admin/bots/${bot.id}/runs`, undefined, 429)
+    await wrote({ action: AUDIT_ACTION.BotRun, target: { id: bot.id }, change: { refused: 'limit' } })
+    const kept = (await log()).length
+    await call(OWNER, 'POST', `/admin/bots/${OWNER.id}/runs`, undefined, 404)
+    expect(await log()).toHaveLength(kept)
   })
 
   it('narrows to an action, an admin and an object, for audit.view alone', async () => {

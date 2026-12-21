@@ -7,6 +7,9 @@ const CHECK_ROUTES: ReadonlySet<string> = new Set(['/api/health', '/api/ready'])
 /** What a line says of a request of no route: its address is not written, as anything may be in it. */
 const UNMATCHED_ROUTE = 'unmatched'
 
+/** The status of a line of a request that was never answered. */
+const ABORTED = 'aborted'
+
 interface Request {
   readonly method: string
   /** The route that took the request: its pattern, with no id of the address in it. */
@@ -17,6 +20,8 @@ interface Request {
 
 interface Response {
   readonly statusCode: number
+  /** Not so for a request that its caller dropped before the answer went. */
+  readonly writableFinished: boolean
   once(event: 'close', listener: () => void): unknown
 }
 
@@ -34,7 +39,8 @@ export function requestLog(log: Logger) {
         const line = {
           method: request.method,
           route,
-          status: response.statusCode,
+          // The status of a dropped request is the default 200, which would read as a success
+          status: response.writableFinished ? response.statusCode : ABORTED,
           userId: request.user?.id ?? null
         }
         if (CHECK_ROUTES.has(route)) log.debug(line, 'request')

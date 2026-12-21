@@ -3,6 +3,7 @@ import { currentContext } from '@quaerentor/kernel'
 import type { Database } from '@quaerentor/modules/database'
 import { InMemoryJobQueue } from '@quaerentor/modules/queue'
 import { createApp } from '../../src/create-app.js'
+import { requestLog } from '../../src/http/request-log.js'
 import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
 import { testServices } from '../support/services.js'
 import { signedIn, stubIdentity, type SignedInUser } from '../support/signed-in.js'
@@ -83,6 +84,27 @@ describe('the log of the requests (I-127)', () => {
     expect(line?.fields).toMatchObject({ status: 404, userId: null })
     // The line names a route's pattern, never the address that was asked
     expect(JSON.stringify(lines)).not.toMatch(/nothing|example\.com/)
+  })
+
+  it('does not tell a request that its caller dropped as a success', () => {
+    const kept: Record<string, unknown>[] = []
+    const log = requestLog({
+      debug: () => undefined,
+      info: (fields) => kept.push(fields),
+      warn: () => undefined,
+      error: () => undefined
+    })
+    let close = (): void => undefined
+    const response = {
+      statusCode: 200,
+      writableFinished: false,
+      once: (_event: 'close', listener: () => void) => (close = listener)
+    }
+
+    log({ method: 'POST', route: { path: '/api/bots' } }, response, () => undefined)
+    close()
+
+    expect(kept).toMatchObject([{ status: 'aborted' }])
   })
 
   it('keeps the checks of the server, which come all the time, for debug', async () => {
