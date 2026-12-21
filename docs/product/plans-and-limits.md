@@ -29,7 +29,20 @@ Four plans. The admins edit each of them: its name, its limits, its prices, whet
 - Two scheduled runs of one bot are at least **2 hours** apart, on every plan.
 - A run the limit refuses does not start, and the user is told; the home page of the cabinet shows the runs left.
 - The tests of the [data requests](./data-requests.md#defining-a-request) are counted against a small daily limit of their own.
-- An admin may raise any limit for one user, the limits of data requests included; the user is told ([notifications](./notifications.md#for-a-user)).
+- An admin may raise any limit for one user, or make it [unlimited](#presets-and-unlimited-limits), the limits of data requests included; the user is told ([notifications](./notifications.md#for-a-user)).
+
+## Presets and unlimited limits
+
+- A **preset** is a named set of limits that the admins create, change and delete. Applying one to a user sets, for each limit the preset names,
+  that user's raised limit; the limits it does not name stay as they were. The preset is **copied**: a later change or deletion of it changes no
+  user. As a limit raised by hand, one of a preset never lowers what the plan gives.
+- A limit of one user may be **unlimited**, set by hand or by a preset: its count is not checked for that user. No plan of the four is made
+  unlimited by it.
+- Unlimited lifts a user's own limits only. **What guards the service's own costs is no limit of a user and is never lifted:** the numbers of the
+  [test mode](#the-test-mode) (a user's test runs, the service's day, a network address) and the caps of the service's keys.
+- The bounds of the service itself stay too: at least 2 hours between two scheduled runs of a bot, one run of a bot at a time, at most 5 queries
+  a topic, the item limit of a post, and the [guards of the data requests](./data-requests.md#the-guards). With unlimited runs no count over 24
+  hours holds; with an unlimited retention the user keeps posts for any period, or deletes none.
 
 ## The test mode
 

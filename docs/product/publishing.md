@@ -115,6 +115,35 @@ How the items of a bot's search run become one post on the social networks, and 
     words of the user, and is published all the same; the reason is logged and named in the run.
   - A template without such a line makes no request.
 
+## Review before publishing
+
+A bot has a switch **Review before publishing**, off by default: the bot publishes on its own. When its user switches it on, a run that would
+publish, scheduled or run now (by the user or by an admin), writes and checks its post as always and then **waits for review** in place of
+publishing. A preview, a [test run](./accounts.md#the-test-mode) and "Post a test here" are not changed.
+
+- **What waits** is the post as it was built for each channel that the run would publish to, the personal digest among them, each by its own
+  template.
+- **Who is told:** the bot's user ([notifications](./notifications.md#for-a-user)): in the website, by email unless they switched it off, and in
+  their private chat by the service's Telegram bot when they are joined to it, each with the way to the post. Of a shared bot, the owner; an
+  editor who asked to be told, too.
+- **The user** sees each channel's post as the channel will show it, may **edit its text** with the formatting kept (media are not added or
+  changed), and **publishes** or **discards** it. The language check is not made again over what the user wrote; the service holds only what the
+  network takes, and splits a long text into messages as it splits any post.
+- **Publishing** sends the post once, to the channels it was built for that are live at that moment; with none of them live it is refused, with
+  the reason. A channel added or switched on after the run gets nothing.
+- **It waits 24 hours** from when it was written. Then it **expires**: it is never published by itself, and stays in the store as expired.
+- **A later run does not wait for it.** The bot runs as usual and takes only new items; its post waits beside the first, each for its own 24
+  hours. A waiting run has ended: it holds no other run back, the next time window starts from it, and it counts once in the plan's runs.
+- **Its items stay taken**, whether the post is published, discarded or expires: a later run does not take them again.
+- **What is recorded:** the run keeps whether the post was published after a review, **whether it was edited** before that, by whom and when, or
+  that it was discarded and by whom, or expired. The post keeps the text as it was published.
+- A published post is like any other: its [retention period](#deletion-after-the-retention-period) counts from when it went out, it is taken
+  down and counted in the statistics as any post, and a channel that did not get it whole gets the rest as
+  [above](#a-post-that-reached-a-destination-only-in-part). A resend of it sends the text that the user approved, and **never writes it again**.
+  A post that waits, was discarded or expired is in no channel and is not counted as published.
+- Switching the review off publishes nothing: what waits is still published, discarded or left to expire.
+- An admin sees that a post waits and what became of it, and cannot edit or publish it.
+
 ## Destinations and networks
 
 - A **channel** is a group or a channel on a social network. A **destination** of a bot is one channel with its own template; a post is
@@ -149,7 +178,7 @@ How the items of a bot's search run become one post on the social networks, and 
 
 ### A post that reached no destination
 
-- A post that no channel accepted stays stored as composed. Its items are already listed or skipped, so a later run neither takes them
+- A post that no channel accepted stays stored as composed (one that was [reviewed](#review-before-publishing) is sent again as approved, not written again). Its items are already listed or skipped, so a later run neither takes them
   again (their links are stored) nor publishes them. Of the texts the model wrote for the post, only the one of the
   [generated line](#writing-the-post) is stored.
 - Its user or an admin can send it again ([administration](./administration.md#what-the-admins-do-with-runs-and-posts)): its listed news
