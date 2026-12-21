@@ -475,3 +475,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-21 10:20 — decision D2: two defects found by the owner with the copy of the bot go into step 4b, to a worker of their own
 - **What:** the owner pressed "Run now" once and saw three runs and no post. On production: two previews (03:35 and 03:44 UTC, the button "Preview") and the manual run at 03:36, skipped because the first preview was still writing, while the cabinet had said "started" (I-125); the list of runs shows UTC times for an account in `Europe/Kyiv` (I-126). The owner's words: "If it is an issue, register it and run a worker to analyze and fix it".
 - **Choice:** I-125 and I-126 in step 4b and the row of `0.2.3`, built by a worker of their own beside the worker of 21.4 · **Decided by:** the owner
+
+### 2026-12-21 11:15 — decision D2: the empty audit log and the previews nobody pressed (I-127), to a worker of their own
+- **What:** the owner did not press a preview and saw only "Resume the bot" and "Run now" (the admin area's page of the bot), so the two previews of 03:35 and 03:44 UTC are unexplained: no agent reached the route, the API logs no request, and `audit_entries` holds no row although an admin's "Run now" is audited. The orchestrator's first answer, that the cabinet's preview button made them, is withdrawn.
+- **Choice:** I-127 in step 4b and the row of `0.2.3`, by a worker of its own · **Decided by:** the owner ("If it is an issue, register it and run a worker to analyze and fix it")
