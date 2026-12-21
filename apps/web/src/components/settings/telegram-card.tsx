@@ -59,6 +59,7 @@ export function TelegramCard(): JSX.Element | null {
           <Button
             type="button"
             variant={state.chat === undefined || taken ? 'default' : 'outline'}
+            className="h-auto min-h-9 whitespace-normal"
             disabled={pending}
             onClick={() => void join(taken)}
           >

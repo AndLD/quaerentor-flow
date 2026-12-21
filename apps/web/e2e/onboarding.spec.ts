@@ -19,6 +19,7 @@ const TEXTS = {
     send: 'Надіслати мені в Telegram',
     open: 'Відкрити Telegram',
     sent: 'Надіслано у ваш Telegram.',
+    leave: 'Відʼєднати',
     next: 'Це те, що вам потрібно?',
     change: 'Змінити й спробувати ще',
     topic: 'Назва теми',
@@ -63,6 +64,7 @@ const TEXTS = {
     send: 'Send it to my Telegram',
     open: 'Open Telegram',
     sent: 'Sent to your Telegram.',
+    leave: 'Leave',
     next: 'Is this what you need?',
     change: 'Change it and try again',
     topic: 'Name of the topic',
@@ -230,8 +232,10 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await expect(elsewhere.getByRole('region', { name: text.tour })).toHaveCount(0)
       await elsewhere.close()
 
-      // Both start again from the settings
+      // Both start again from the settings, where the joined chat's card is read after the page
       await page.goto(`/${language}/app/settings`)
+      await expect(page.getByRole('button', { name: text.leave, exact: true })).toBeVisible()
+      await noOverflow(page)
       await page.getByRole('button', { name: text.again }).click()
       await expect(tour).toBeVisible()
       await page.getByRole('button', { name: text.end }).click()
