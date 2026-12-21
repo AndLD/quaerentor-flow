@@ -24,10 +24,13 @@ import { EmailConsumer } from './interfaces/email.consumer.js'
 import { EmailEventsController } from './interfaces/email-events.controller.js'
 import { EmailLogController } from './interfaces/email-log.controller.js'
 import { UnsubscribeController } from './interfaces/unsubscribe.controller.js'
+import { NOTICES, Notices } from './application/notices.js'
 import { NOTIFICATIONS, Notifications } from './application/notifications.js'
 import { AlarmConsumer } from './interfaces/alarm.consumer.js'
+import { PrismaNoticeAudience } from './infrastructure/prisma-notice-audience.js'
 import { PrismaChoiceRepository } from './infrastructure/prisma-choice-repository.js'
 import { PrismaNotificationRepository } from './infrastructure/prisma-notification-repository.js'
+import { NoticesController } from './interfaces/notices.controller.js'
 import { NotificationsController } from './interfaces/notifications.controller.js'
 import { NotificationsGateway } from './interfaces/notifications.gateway.js'
 import { NotifyConsumer } from './interfaces/notify.consumer.js'
@@ -88,6 +91,10 @@ const emailProviders = [
   { provide: EMAIL_EVENTS, useFactory: createEmailEvents, inject: [EMAIL_LOG, LOGGER] }
 ]
 
+/** The notice to every user (task 15.6): the active accounts are told through the notifications, which keep each person's choices. */
+export const createNotices = (database: Database, notifications: Notifications): Notices =>
+  new Notices(new PrismaNoticeAudience(database), notifications)
+
 const providers = [
   {
     provide: NOTIFICATION_CHOICES,
@@ -103,10 +110,17 @@ const providers = [
 @Global()
 @Module({
   imports: [AccountsModule],
-  controllers: [NotificationsController, UnsubscribeController, EmailEventsController, EmailLogController],
+  controllers: [
+    NotificationsController,
+    UnsubscribeController,
+    EmailEventsController,
+    EmailLogController,
+    NoticesController
+  ],
   providers: [
     ...providers,
     ...emailProviders,
+    { provide: NOTICES, useFactory: createNotices, inject: [DATABASE, NOTIFICATIONS] },
     EmailConsumer,
     { provide: APP_INTERCEPTOR, useClass: TellingInterceptor },
     AlarmConsumer,

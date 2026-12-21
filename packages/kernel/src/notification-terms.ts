@@ -38,6 +38,7 @@ export const NOTIFICATION_KIND = {
   MaintenanceStarted: 'service.maintenance_started',
   MaintenanceEnded: 'service.maintenance_ended',
   MaintenanceCancelled: 'service.maintenance_cancelled',
+  AdminNotice: 'service.notice',
   UserJoined: 'admin.user_joined',
   WaitlistJoined: 'admin.waitlist_joined',
   UserCapReached: 'admin.user_cap_reached',
@@ -120,6 +121,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.MaintenanceStarted]: G.Service,
   [K.MaintenanceEnded]: G.Service,
   [K.MaintenanceCancelled]: G.Service,
+  [K.AdminNotice]: G.Service,
   [K.UserJoined]: G.Admin,
   [K.WaitlistJoined]: G.Admin,
   [K.UserCapReached]: G.Admin,
@@ -156,12 +158,15 @@ export const NOTIFICATION_KINDS_OF: Readonly<Record<NotificationGroup, readonly 
   [G.Admin]: kindsOf(G.Admin)
 }
 
-/** What cannot be switched off (Q21): the security events, an account blocked, the terms changed, a planned maintenance, and for the admins a service down. */
+/**
+ * What cannot be switched off (Q21): the security events, an account blocked, the terms changed, a planned maintenance, and for the admins a service down.
+ * An admin's notice to everyone is the one event of the service's group that a person may switch off.
+ */
 const LOCKED_KINDS: ReadonlySet<NotificationKind> = new Set<NotificationKind>([
   ...NOTIFICATION_KINDS_OF[G.Security],
   K.AccountBlocked,
   K.TermsChanged,
-  ...NOTIFICATION_KINDS_OF[G.Service],
+  ...NOTIFICATION_KINDS_OF[G.Service].filter((kind) => kind !== K.AdminNotice),
   K.ServiceDown
 ])
 

@@ -23,7 +23,8 @@ export const AUDIT_ACTION = {
   PostTakeDown: 'post.take_down',
   PostResend: 'post.resend',
   QueueRetryJob: 'queue.retry_job',
-  QueueDropJob: 'queue.drop_job'
+  QueueDropJob: 'queue.drop_job',
+  NoticeSend: 'notice.send'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]
@@ -38,7 +39,8 @@ export const AUDIT_TARGET = {
   SignUp: 'signup',
   Bot: 'bot',
   Run: 'run',
-  Job: 'job'
+  Job: 'job',
+  Notice: 'notice'
 } as const
 
 export type AuditTarget = (typeof AUDIT_TARGET)[keyof typeof AUDIT_TARGET]

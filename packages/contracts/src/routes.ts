@@ -94,6 +94,7 @@ import {
   unsubscribedSchema,
   unsubscribeSchema
 } from './notifications/emails.js'
+import { noticeAudienceSchema, noticeSentSchema, sendNoticeSchema } from './notifications/notices.js'
 import { chooseNotificationSchema, notificationSettingsSchema } from './notifications/settings.js'
 
 /** An answer that is the bytes of a file, not JSON: its media type. */
@@ -543,6 +544,22 @@ export const API_ROUTES = {
       'The emails the service sent, the newest first, a page at a time, with their bounces and complaints, by a status; no address and no text (permission emails.view)',
     body: emailLogSearchSchema,
     response: emailLogListSchema
+  },
+  getNoticeAudience: {
+    method: 'get',
+    path: '/admin/notices/audience',
+    operationId: 'getNoticeAudience',
+    summary: 'How many people a notice to every user reaches now: the active accounts (permission notices.send)',
+    response: noticeAudienceSchema
+  },
+  sendNotice: {
+    method: 'post',
+    path: '/admin/notices',
+    operationId: 'sendNotice',
+    summary:
+      "Sends a notice, a text in each language, to every active account, in the website's list and by email, as each person chose; the id the page made for the notice sends it once, however often it is posted (permission notices.send, audited)",
+    body: sendNoticeSchema,
+    response: noticeSentSchema
   },
   startRun: {
     method: 'post',

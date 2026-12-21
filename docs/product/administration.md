@@ -83,7 +83,7 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 - **Users' data requests:** the outside domains the users' requests call, their failures, and the global block list of domains ([data requests](./data-requests.md)).
 - **The defaults:** the default schedule and limits; **the plans** ([plans and limits](./plans-and-limits.md)).
 - **The queues:** their failed jobs, to retry or delete; **the runner groups:** which runner takes which bots, and their health.
-- **The maintenance mode** ([the website](./website.md#the-maintenance-mode)); **a notice** sent to every user.
+- **The maintenance mode** ([the website](./website.md#the-maintenance-mode)); **a notice** sent to every user: a text in Ukrainian and in English (up to 500 characters each), shown as it will read with the number of people it reaches, and sent once the admin confirms. It goes to the active accounts, not to the people who wait or are blocked, through the notifications, so each person has it in their bell and by email as they chose ([settings](./notifications.md#settings)). It has a line of the audit log, with its words.
 - **The website's content:** the landing's texts, the questions and answers, the testimonials, the page of the social project; **the legal
   pages:** their versions, and who accepted which.
 - **The email log:** the emails sent, the bounces and the complaints.

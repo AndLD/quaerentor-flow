@@ -114,6 +114,15 @@ export {
   type Unsubscribed
 } from './notifications/emails.js'
 export {
+  NOTICE_TEXT_MAX,
+  noticeAudienceSchema,
+  noticeSentSchema,
+  sendNoticeSchema,
+  type NoticeAudience,
+  type NoticeSent,
+  type SendNotice
+} from './notifications/notices.js'
+export {
   chooseNotificationSchema,
   notificationChannelSchema,
   notificationEventSettingSchema,
