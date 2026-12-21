@@ -269,7 +269,10 @@ describe('a sentence with no answer', () => {
     stubApi({ 'POST /api/bot-ideas': answered({ state: 'thinking' }), ...polled })
     const start = Date.now()
     // The clock is past the whole wait at the first ask of the answer
-    jest.spyOn(Date, 'now').mockReturnValueOnce(start).mockReturnValue(start + 600_000)
+    jest
+      .spyOn(Date, 'now')
+      .mockReturnValueOnce(start)
+      .mockReturnValue(start + 600_000)
     renderIn('en', <IdeaCard mode={mode} ownKey botLimit={1} />)
     await ask(/No proposal came/)
   })
