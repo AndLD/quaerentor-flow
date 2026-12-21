@@ -37,6 +37,7 @@ const exportedRunSchema = z.object({
   id: z.uuid(),
   botVersion: z.number().int(),
   trigger: z.string(),
+  byAdmin: z.boolean(),
   state: z.string(),
   skipReason: z.string().nullable(),
   timeWindow: z.object({ from: time, to: time }).nullable(),

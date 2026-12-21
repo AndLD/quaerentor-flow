@@ -111,12 +111,30 @@ describe("a bot's runs", () => {
 
     const items = screen.getAllByRole('listitem')
     expect(items[0]).toHaveTextContent('The post reached no channel')
-    expect(items[0]).toHaveTextContent('Started by you')
+    expect(items[0]).toHaveTextContent('The post reached no channel · Run now')
     expect(items[1]).toHaveTextContent('The runs of 24 hours were used up')
     expect(screen.getAllByRole('link', { name: /2026/ })[0]).toHaveAttribute(
       'href',
       `/en/app/bots/${BOT_ID}/runs/${RUN_ID}`
     )
+  })
+
+  it('say what asked for each run, a skipped one too', async () => {
+    const skipped = { ...run, state: 'skipped', skipReason: 'running' } as const
+    mockRuns.mockResolvedValue([
+      { ...skipped, id: 'r1', trigger: 'scheduled' },
+      { ...skipped, id: 'r2', trigger: 'manual' },
+      { ...skipped, id: 'r3', trigger: 'preview' },
+      { ...skipped, id: 'r4', trigger: 'test' },
+      { ...skipped, id: 'r5', trigger: 'manual', byAdmin: true }
+    ])
+    renderIn('en', await RunsPage({ params }))
+
+    const items = screen.getAllByRole('listitem')
+    for (const [index, asked] of ['Scheduled', 'Run now', 'Preview', 'Test run', 'An admin’s run'].entries()) {
+      expect(items[index]).toHaveTextContent(`Skipped · ${asked}`)
+      expect(items[index]).toHaveTextContent('Another run of the bot was not finished')
+    }
   })
 
   it('say so while there is none', async () => {

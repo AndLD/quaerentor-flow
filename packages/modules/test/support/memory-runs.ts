@@ -120,6 +120,7 @@ export class MemoryRuns implements RunRepository {
       botVersion: 1,
       runnerGroup: this.runnerGroup,
       trigger: request.trigger,
+      ...(request.byAdmin && { byAdmin: request.byAdmin }),
       state: this.outcome === 'start' ? RUN_STATE.Queued : RUN_STATE.Skipped,
       ...(this.outcome === 'start' ? { timeWindow: request.windowOf(null, 24) } : { skipReason: SKIP_REASON.Limit }),
       stages: WAITING_STAGES,
