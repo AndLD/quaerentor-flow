@@ -96,7 +96,7 @@ export default async function RunPage({
 
 /** Whether the model of a test run has not answered at the first try: the run waits and tries again within minutes. */
 function modelBusy({ stages }: RunDetail['run']): boolean {
-  return stages.writing.attempts > 1
+  return stages.writing.busy === true || stages.writing.attempts > 1
 }
 
 /** Whether a run ended within the last minute, in which the runner sends a test post by itself. */

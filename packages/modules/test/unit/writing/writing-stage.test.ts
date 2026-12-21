@@ -617,6 +617,7 @@ describe('the writing stage', () => {
     const { stage, runs, runId } = await setUp([unavailable, unavailable, unavailable], { trigger: 'test' })
 
     expect(await waitOf(stage.handle(runId, 1))).toBe(MINUTE)
+    expect(runs.runs.get(runId)?.stages.writing.busy).toBe(true)
     expect(await waitOf(stage.handle(runId, 2))).toBe(3 * MINUTE)
     await stage.handle(runId, 3)
 

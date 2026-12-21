@@ -143,7 +143,13 @@ export class WritingStage {
       const made = attempt - 1
       if (passing) {
         const waitMs = await this.waitBeforeLaterTry(run, made)
-        if (waitMs !== undefined) throw new PassingFailure(clean(describeError(error)), waitMs)
+        if (waitMs !== undefined) {
+          // A test run's user waits at its page, which says why nothing moves
+          if (run.trigger === RUN_TRIGGER.Test && error instanceof LanguageModelUnavailable) {
+            await this.runs.mark(run, STAGE.Writing, { busy: true })
+          }
+          throw new PassingFailure(clean(describeError(error)), waitMs)
+        }
       }
       const reason = clean(error instanceof WritingFailed ? error.reason : describeError(error))
       const later = made > 0 ? `, later tries made: ${String(made)}` : ''
