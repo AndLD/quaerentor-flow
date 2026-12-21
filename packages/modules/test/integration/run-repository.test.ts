@@ -187,7 +187,7 @@ describe("the repository of the runs and the start's transaction", () => {
     state: (typeof RUN_STATE)[keyof typeof RUN_STATE] = RUN_STATE.Previewed
   ): Promise<StartOutcome> => {
     const outcome = await startRun(BOT, at, RUN_TRIGGER.Test)
-    if (!('refused' in outcome) && outcome.run) await finish(outcome.run.id, state)
+    if (!('refused' in outcome)) await finish(outcome.run.id, state)
     return outcome
   }
 
