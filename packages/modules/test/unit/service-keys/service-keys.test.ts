@@ -1,9 +1,11 @@
+import 'reflect-metadata'
+import { jest } from '@jest/globals'
 import { RUN_TRIGGER, ServiceKeysExhausted, type Logger } from '@quaerentor/kernel'
-import { RunKeys, SERVICE_KEY_HELD } from '../../../src/service-keys/application/run-keys.js'
-import { ServiceKeyPool } from '../../../src/service-keys/application/service-key-pool.js'
+import { RUN_KEYS, RunKeys, SERVICE_KEY_HELD } from '../../../src/service-keys/application/run-keys.js'
+import { SERVICE_KEY_POOL, ServiceKeyPool } from '../../../src/service-keys/application/service-key-pool.js'
 import { SERVICE_KEY_FAILURE, ServiceKeys } from '../../../src/service-keys/application/service-keys.js'
 import { costOf, keyPeriodOf } from '../../../src/service-keys/domain/service-key.js'
-import { keyedFetch, type KeyedRequests } from '../../../src/service-keys/index.js'
+import { keyedFetch, type KeyedRequests, RunKeysModule } from '../../../src/service-keys/index.js'
 import { FakeCipher } from '../../support/fake-cipher.js'
 import { keysAre } from '../../support/key-check.js'
 import { MemoryServiceKeys } from '../../support/memory-service-keys.js'
@@ -244,5 +246,66 @@ describe("the service's keys", () => {
     expect(await pool.rotate('next', 10)).toBe(2)
     expect([...store.keys.values()].map(({ keyId }) => keyId)).toEqual(['next', 'next'])
     expect(await pool.rotate('next', 10)).toBe(0)
+  })
+
+  it('goes to the next key when another request took the last room of the first', async () => {
+    const { pool, store } = await setUp()
+    const reserve = store.reserve.bind(store)
+    store.reserve = (id, period, cap) => (id === 'key-1' ? Promise.resolve(false) : reserve(id, period, cap))
+
+    expect((await pool.reserve('gemini', new Set()))?.id).toBe('key-2')
+    store.reserve = () => Promise.resolve(false)
+    expect(await pool.reserve('gemini', new Set())).toBeNull()
+  })
+
+  it('counts no tokens of an answer that names none, and takes a Tavily key that is unknown out', async () => {
+    const { pool, keys } = await setUp()
+    let body = 'not json'
+    const ask = keyedFetch(pool, 'gemini', () => Promise.resolve(new Response(body, { status: 200 })))
+    await ask(URL_OF, request)
+    body = '{}'
+    await ask(URL_OF, request)
+
+    expect((await keys.list()).reduce((tokens, { usage }) => tokens + usage.inputTokens, 0)).toBe(0)
+
+    await keys.add({ provider: 'tavily', label: 'one', key: 'tvly-one' })
+    const statuses = [429, 401]
+    const tavily = keyedFetch(pool, 'tavily', () => Promise.resolve(json(statuses.shift() ?? 200, {})))
+    expect((await tavily('https://tavily.example/search', { body: '{}' })).status).toBe(429)
+    expect((await tavily('https://tavily.example/search', { body: '{}' })).status).toBe(401)
+    expect((await keys.list()).find(({ provider }) => provider === 'tavily')?.outFor).toBe('refused')
+  })
+
+  it('sends by fetch itself unless a way is given', async () => {
+    const { pool } = await setUp()
+    const real = globalThis.fetch
+    const sent: string[] = []
+    globalThis.fetch = (url) => {
+      sent.push(url as string)
+      return Promise.resolve(answered())
+    }
+    try {
+      await keyedFetch(pool, 'gemini')(URL_OF, request)
+    } finally {
+      globalThis.fetch = real
+    }
+
+    expect(sent).toEqual([URL_OF])
+  })
+
+  it('is wired for the runner: a test run gets a keyed way to send, any other its user’s key', async () => {
+    const providers = Reflect.getMetadata('providers', RunKeysModule) as {
+      provide: symbol
+      useFactory: (...args: unknown[]) => unknown
+    }[]
+    const factory = (token: symbol): ((...args: unknown[]) => unknown) =>
+      providers.find(({ provide }) => provide === token)?.useFactory ?? (() => undefined)
+    const pool = factory(SERVICE_KEY_POOL)({}, new FakeCipher(), clock, log)
+    const runKeys = factory(RUN_KEYS)({ open: () => Promise.resolve(null) }, pool) as RunKeys
+
+    expect(pool).toBeInstanceOf(ServiceKeyPool)
+    expect(await runKeys.open({ userId: 'ann', trigger: RUN_TRIGGER.Manual }, 'gemini')).toBeNull()
+    jest.spyOn(pool as ServiceKeyPool, 'hasRoom').mockResolvedValue(true)
+    expect((await runKeys.open({ userId: 'ann', trigger: RUN_TRIGGER.Test }, 'gemini'))?.fetch).toBeDefined()
   })
 })

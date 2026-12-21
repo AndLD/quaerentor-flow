@@ -2,6 +2,9 @@ import { randomUUID } from 'node:crypto'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import type { StoredServiceKey } from '../../src/service-keys/application/service-key-repository.js'
 import { PrismaServiceKeyRepository } from '../../src/service-keys/infrastructure/prisma-service-key-repository.js'
+import { createServiceKeys } from '../../src/service-keys/index.js'
+import { FakeCipher } from '../support/fake-cipher.js'
+import { keysAre } from '../support/key-check.js'
 import { createTestDatabase } from './support/test-database.js'
 
 const at = new Date('2026-12-21T10:00:00Z')
@@ -89,5 +92,16 @@ describe("the store of the service's keys", () => {
     await store.replaceRecord(first?.id ?? '', 'fake.next.record', 'next')
 
     expect((await store.ofOtherKeyPairs('current', 10)).map(({ record }) => record)).toEqual(['fake.next.record'])
+  })
+
+  it("serves the server's command line: a key added there is listed by its hint", async () => {
+    const keys = createServiceKeys(database, new FakeCipher(), keysAre(), { now: () => at })
+    const added = await keys.add({ provider: 'gemini', label: 'from the server', key: 'AIza-server-key' })
+
+    expect(added.ok).toBe(true)
+    expect((await keys.list()).find(({ label }) => label === 'from the server')).toMatchObject({
+      hint: '…-key',
+      cap: 400
+    })
   })
 })
