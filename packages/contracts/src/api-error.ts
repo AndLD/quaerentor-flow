@@ -86,6 +86,18 @@ export const API_ERROR_CODE = {
   DataRequestTestLimit: 'data_request_test_limit',
   /** A bot whose retention period is longer than the user's plan allows. */
   RetentionLimit: 'retention_limit',
+  /** The test mode: the user has not said where they live. */
+  TestResidenceNeeded: 'test_residence_needed',
+  /** No test run in the European Economic Area, Switzerland or the United Kingdom (record 0013). */
+  TestRegion: 'test_region',
+  /** The service has no room for a test run now: its keys or its runs of the day are used up. */
+  TestBusy: 'test_busy',
+  /** The user's test runs in all are used up. */
+  TestRunsUsed: 'test_runs_used',
+  /** The user's test runs of the rolling 24 hours are used up. */
+  TestRunsToday: 'test_runs_today',
+  /** No Telegram chat is joined, so nothing can be sent to it. */
+  TelegramNotJoined: 'telegram_not_joined',
   /** The bot is running a run already. */
   RunInProgress: 'run_in_progress',
   /** A preview of the bot is not finished, and the bot runs one run at a time. */

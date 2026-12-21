@@ -13,7 +13,7 @@ Grouped as the settings group them:
 - **Bots and runs:** a post published; a run failed, with its reason; a post rejected by the language check; a post that reached no
   destination; a post that [reached a channel only in part](./publishing.md#a-post-that-reached-a-destination-only-in-part), with the channel,
   how many of how many messages it got, why, and a link to the run that sends the rest; a bot paused by the service after repeated failures;
-  the runs of the rolling 24 hours used up.
+  the runs of the rolling 24 hours used up; a [test run](./accounts.md#the-test-mode) possible again, for a user who asked to be told.
 - **Keys and sources:** the bot's token, or its rights in a channel, lost; the user's own API key failing (invalid, or its free quota spent);
   a source of the bot that stopped working; a source the user added approved or rejected for the [library](./source-library.md).
 - **Account:** the limits changed by an admin; the account blocked or unblocked; a deletion scheduled, and a reminder before the erasure; a

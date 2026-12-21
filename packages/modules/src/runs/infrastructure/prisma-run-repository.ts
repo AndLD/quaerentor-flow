@@ -25,6 +25,7 @@ import {
   type KeptHost
 } from '../application/candidate-record.js'
 import { WAITING_STAGES, type StageRecord, type Stages } from '../domain/run-flow.js'
+import type { TestRunLimits, TestUsage } from '../domain/test-runs.js'
 
 /** The finished states after which a run's window is covered: the next run starts where it ended. */
 const COVERED: RunState[] = [RUN_STATE.Published, RUN_STATE.Rejected, RUN_STATE.NotDelivered]
@@ -93,6 +94,62 @@ function storedRunOf(row: RunRow): StoredRun {
   }
 }
 
+/**
+ * What the limits of record 0013 have left: the user's test runs in all and in 24 hours, and the service's in 24 hours. A run that the service
+ * failed, or that never started, counts against none of the user's; the service's limit keeps its keys, so a failed run counts in it.
+ */
+async function testUsageOf(
+  database: Database | Prisma.TransactionClient,
+  userId: string,
+  at: Date,
+  limits: TestRunLimits
+): Promise<TestUsage> {
+  const counted = { userId, trigger: RUN_TRIGGER.Test, state: { notIn: [RUN_STATE.Skipped, RUN_STATE.Failed] } }
+  const since = rollingWindowStart(at)
+  // The oldest run that counts in the 24 hours opens a place when it leaves them
+  const inDay = async (where: Prisma.RunWhereInput, limit: number): Promise<{ count: number; opensAt?: Date }> => {
+    const rows = await database.run.findMany({
+      where: { ...where, createdAt: { gt: since } },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+      select: { createdAt: true }
+    })
+    const oldest = rows.at(limit - 1)
+    return {
+      count: rows.length,
+      ...(oldest && { opensAt: new Date(oldest.createdAt.getTime() + at.getTime() - since.getTime()) })
+    }
+  }
+  const used = await database.run.count({ where: counted })
+  const user = await inDay(counted, limits.perUserADay)
+  const started = await inDay(
+    { userId, trigger: RUN_TRIGGER.Test, state: { not: RUN_STATE.Skipped } },
+    limits.startedPerUserADay
+  )
+  // The later of the two, as the user waits for both
+  const userOpensAt = [user.opensAt, started.opensAt].filter((at) => at !== undefined).sort((a, b) => +b - +a)[0]
+  const service = await inDay({ trigger: RUN_TRIGGER.Test, state: { not: RUN_STATE.Skipped } }, limits.serviceADay)
+  return {
+    used,
+    today: user.count,
+    ...(userOpensAt && { userOpensAt }),
+    ...(service.opensAt && { serviceOpensAt: service.opensAt })
+  }
+}
+
+/** Why a test run does not start, or nothing: counted under the user's lock and a lock of the service's test runs, so that none passes a limit. */
+async function testRefusal(
+  transaction: Prisma.TransactionClient,
+  userId: string,
+  { at, testLimits }: StartRequest
+): Promise<StartOutcome | null> {
+  await transaction.$executeRaw`select pg_advisory_xact_lock(hashtext('quaerentor:test-runs'))`
+  const usage = await testUsageOf(transaction, userId, at, testLimits)
+  if (usage.used >= testLimits.perUser) return { refused: RUN_FAILURE.TestRunsUsed }
+  if (usage.userOpensAt) return { refused: RUN_FAILURE.TestRunsToday, opensAt: usage.userOpensAt }
+  return usage.serviceOpensAt ? { refused: RUN_FAILURE.TestServiceFull, opensAt: usage.serviceOpensAt } : null
+}
+
 export class PrismaRunRepository implements RunRepository {
   constructor(private readonly database: Database) {}
 
@@ -137,14 +194,24 @@ export class PrismaRunRepository implements RunRepository {
         const preview = (UNPUBLISHED_TRIGGERS as readonly string[]).includes(unfinished.trigger)
         return skip(SKIP_REASON.Running, preview ? RUN_FAILURE.Previewing : RUN_FAILURE.Running)
       }
-      const counted = await transaction.run.count({
-        where: {
-          userId: bot.userId,
-          state: { not: RUN_STATE.Skipped },
-          createdAt: { gt: rollingWindowStart(at) }
-        }
-      })
-      if (counted >= (await limitOf(bot.userId))) return skip(SKIP_REASON.Limit, RUN_FAILURE.Limit)
+      if (trigger === RUN_TRIGGER.Test) {
+        const refused = await testRefusal(transaction, bot.userId, request)
+        if (refused !== null) return refused
+      }
+      const counted =
+        trigger === RUN_TRIGGER.Test
+          ? 0
+          : await transaction.run.count({
+              where: {
+                userId: bot.userId,
+                // A test run is not one of the plan's runs: it has limits of its own (record 0013)
+                trigger: { not: RUN_TRIGGER.Test },
+                state: { not: RUN_STATE.Skipped },
+                createdAt: { gt: rollingWindowStart(at) }
+              }
+            })
+      if (trigger !== RUN_TRIGGER.Test && counted >= (await limitOf(bot.userId)))
+        return skip(SKIP_REASON.Limit, RUN_FAILURE.Limit)
       const last = await transaction.run.findFirst({
         // A preview covers no window: the next run looks at the same items again
         where: { botId, state: { in: COVERED }, trigger: { notIn: [...UNPUBLISHED_TRIGGERS] } },
@@ -164,6 +231,14 @@ export class PrismaRunRepository implements RunRepository {
       })
       return { run: storedRunOf(row) }
     })
+  }
+
+  testUsage(userId: string, at: Date, limits: TestRunLimits): Promise<TestUsage> {
+    return testUsageOf(this.database, userId, at, limits)
+  }
+
+  async lookBackTo(runId: string, from: Date): Promise<void> {
+    await this.database.run.updateMany({ where: { id: runId, state: RUN_STATE.Searching }, data: { windowFrom: from } })
   }
 
   async find(runId: string): Promise<StoredRun | null> {

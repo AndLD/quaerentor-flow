@@ -12,6 +12,7 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
   [K.PostPartlyDelivered]: { en: 'A post reached a channel only in part', uk: 'Пост дійшов до каналу лише частково' },
   [K.BotPaused]: { en: 'A bot is paused after repeated failures', uk: 'Бота призупинено після кількох невдач поспіль' },
   [K.RunsUsedUp]: { en: 'The runs of the last 24 hours are used up', uk: 'Запуски за останні 24 години вичерпано' },
+  [K.TestPossible]: { en: 'You can test your bot now', uk: 'Тепер можна протестувати бота' },
   [K.BotTokenLost]: {
     en: 'A bot’s token or its rights in a channel are lost',
     uk: 'Втрачено токен бота або його права в каналі'

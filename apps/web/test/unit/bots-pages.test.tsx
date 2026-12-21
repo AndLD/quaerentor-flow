@@ -31,6 +31,12 @@ jest.mock('../../src/lib/bots/read-library', () => ({
   readLibrary: () => Promise.resolve([])
 }))
 jest.mock('../../src/lib/limits/read-limits', () => ({ readLimits: () => mockLimits() }))
+jest.mock('../../src/lib/bots/read-test', () => ({
+  readTestMode: () => Promise.resolve(null),
+  readTestPost: () => Promise.resolve(null),
+  // The user has a key of their own, and the bot a channel: the page offers no test run
+  hasOwnGeminiKey: () => Promise.resolve(true)
+}))
 jest.mock('next/navigation', () => ({
   usePathname: () => '/en/app/bots',
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }),
@@ -83,7 +89,7 @@ beforeEach(() => {
   mockBots.mockResolvedValue([active])
   mockSources.mockResolvedValue([])
   mockBot.mockResolvedValue({
-    bot: { ...active, configuration: {}, tokens: [], createdAt: active.updatedAt },
+    bot: { ...active, configuration: richBot.configuration, tokens: [], createdAt: active.updatedAt },
     lastRun: run
   })
 })
@@ -137,7 +143,7 @@ describe("a bot's page", () => {
   })
 
   it('says no run yet, and asks for the error page when the visitor has no such bot', async () => {
-    mockBot.mockResolvedValue({ bot: { ...active }, lastRun: null })
+    mockBot.mockResolvedValue({ bot: { ...active, configuration: richBot.configuration }, lastRun: null })
     renderIn('en', await BotPage({ params: params('en') }))
     expect(screen.getByText('No runs yet')).toBeInTheDocument()
 

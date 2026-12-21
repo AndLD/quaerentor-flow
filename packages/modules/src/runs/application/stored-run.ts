@@ -33,6 +33,12 @@ export const RUN_FAILURE = {
   /** The bot's user is blocked: no run of theirs starts, by hand either. */
   Blocked: 'blocked',
   /** The bot's account waits for its erasure. */
-  Deleting: 'deleting'
+  Deleting: 'deleting',
+  /** The user's test runs in all are used up (record 0013); nothing is recorded. */
+  TestRunsUsed: 'test-runs-used',
+  /** The user's test runs of the rolling 24 hours are used up. */
+  TestRunsToday: 'test-runs-today',
+  /** The service's test runs of the rolling 24 hours are used up. */
+  TestServiceFull: 'test-service-full'
 } as const
 export type RunFailure = (typeof RUN_FAILURE)[keyof typeof RUN_FAILURE]

@@ -151,6 +151,7 @@ async function setUp(
     economyFixed?: readonly object[]
     trigger?: RunTrigger
     serviceHasRoom?: boolean
+    withoutDestinations?: boolean
   } = {}
 ): Promise<{
   stage: WritingStage
@@ -181,7 +182,7 @@ async function setUp(
     configuration: botConfigurationSchema.parse({
       ...ownerConfiguration,
       language: options.language ?? 'uk',
-      destinations,
+      destinations: options.withoutDestinations === true ? [] : destinations,
       topics
     })
   })
@@ -585,6 +586,42 @@ describe('the writing stage', () => {
     expect(run?.stages.writing.error).toContain('overloaded')
     expect(run?.stages.writing.error?.includes('later tries made')).toBe(made > 0)
     at = before
+  })
+
+  it('writes a test run of a bot with no channel by the template a new channel gets (record 0013)', async () => {
+    const { stage, posts, runId, runs, queue } = await setUp(
+      [...KEPT.slice(0, 3), { answer: { texts: [{ ref: 't1', problems: [], corrected: null, inLanguage: true }] } }],
+      {
+        trigger: 'test',
+        withoutDestinations: true
+      }
+    )
+
+    await stage.handle(runId, 1)
+
+    expect(posts.posts.map(({ destinationId }) => destinationId)).toEqual(['test-post'])
+    expect(JSON.stringify(posts.posts[0]?.blocks)).toContain('Головне за')
+    expect(runs.runs.get(runId)?.state).toBe('previewed')
+    expect(queue.sent.map((job) => job.queue)).toContain('default.test-posts')
+  })
+
+  it('writes one post for a test run of a bot with several channels', async () => {
+    const { stage, posts, runId } = await setUp(KEPT, { trigger: 'test' })
+
+    await stage.handle(runId, 1)
+
+    expect(posts.posts).toHaveLength(1)
+  })
+
+  it('tries a test run again after a minute and then three, not hours (record 0013)', async () => {
+    const { stage, runs, runId } = await setUp([unavailable, unavailable, unavailable], { trigger: 'test' })
+
+    expect(await waitOf(stage.handle(runId, 1))).toBe(MINUTE)
+    expect(runs.runs.get(runId)?.stages.writing.busy).toBe(true)
+    expect(await waitOf(stage.handle(runId, 2))).toBe(3 * MINUTE)
+    await stage.handle(runId, 3)
+
+    expect(runs.runs.get(runId)?.state).toBe('failed')
   })
 
   it('still tries again when the next scheduled run cannot be read', async () => {

@@ -13,6 +13,38 @@ export interface KeyLease {
   takeOut(reason: KeyOutReason): Promise<void>
 }
 
+/** The usable keys of a provider with requests left in the period, the one with the most left first. */
+export async function keysWithRoom(
+  repository: ServiceKeyRepository,
+  provider: ApiKeyProvider,
+  now: Date,
+  tried: ReadonlySet<string> = new Set()
+): Promise<{ key: StoredServiceKey; period: string }[]> {
+  const period = keyPeriodOf(provider, now)
+  const keys = (await repository.list(provider)).filter(
+    ({ id, out }) => !tried.has(id) && outIn(out, period) === undefined
+  )
+  const left = await Promise.all(
+    keys.map(async (key) => ({ key, period, left: key.cap - (await repository.usageOf(key.id, period)).requests }))
+  )
+  return left.filter(({ left }) => left > 0).sort((first, second) => second.left - first.left)
+}
+
+/** The token of `ServiceKeyRoom` among the providers. */
+export const SERVICE_KEY_ROOM = Symbol('ServiceKeyRoom')
+
+/** Whether a provider has a key of the service with room: it needs no private key, so the API can ask it. */
+export class ServiceKeyRoom {
+  constructor(
+    private readonly repository: ServiceKeyRepository,
+    private readonly clock: Clock
+  ) {}
+
+  async hasRoom(provider: ApiKeyProvider): Promise<boolean> {
+    return (await keysWithRoom(this.repository, provider, this.clock.now())).length > 0
+  }
+}
+
 /** The token of `ServiceKeyPool` among the providers. */
 export const SERVICE_KEY_POOL = Symbol('ServiceKeyPool')
 
@@ -30,12 +62,12 @@ export class ServiceKeyPool {
 
   /** Whether a request could be sent now: a test run does not start without it. */
   async hasRoom(provider: ApiKeyProvider): Promise<boolean> {
-    return (await this.withRoom(provider, new Set())).length > 0
+    return (await keysWithRoom(this.repository, provider, this.clock.now())).length > 0
   }
 
   /** A request of a provider, counted for a key that is not among `tried`; null when no such key has room. */
   async reserve(provider: ApiKeyProvider, tried: ReadonlySet<string>): Promise<KeyLease | null> {
-    for (const { key, period } of await this.withRoom(provider, tried)) {
+    for (const { key, period } of await keysWithRoom(this.repository, provider, this.clock.now(), tried)) {
       if (await this.repository.reserve(key.id, period, key.cap)) return this.leaseOf(key, period)
     }
     return null
@@ -50,25 +82,6 @@ export class ServiceKeyPool {
       await this.repository.replaceRecord(id, moved, this.cipher.keyIdOf(moved))
     }
     return keys.length
-  }
-
-  /** The usable keys of a provider with requests left in the period, the one with the most left first. */
-  private async withRoom(
-    provider: ApiKeyProvider,
-    tried: ReadonlySet<string>
-  ): Promise<{ key: StoredServiceKey; period: string }[]> {
-    const period = keyPeriodOf(provider, this.clock.now())
-    const keys = (await this.repository.list(provider)).filter(
-      ({ id, out }) => !tried.has(id) && outIn(out, period) === undefined
-    )
-    const left = await Promise.all(
-      keys.map(async (key) => ({
-        key,
-        period,
-        left: key.cap - (await this.repository.usageOf(key.id, period)).requests
-      }))
-    )
-    return left.filter(({ left }) => left > 0).sort((first, second) => second.left - first.left)
   }
 
   private leaseOf(stored: StoredServiceKey, period: string): KeyLease {
