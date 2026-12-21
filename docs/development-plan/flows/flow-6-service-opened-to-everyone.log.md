@@ -591,3 +591,30 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the app refused the session's start on a turn begun by the wait for the reset ("Start sessions only on the user's own words")
 - **Third worker of step 4c:** cli, the fallback of session: the app refuses a start on an automated turn · **Worker:** `claude -p` in the worktree `flow-6-step-4c-3` · **Account:** the orchestrator's · **Share:** I-141, 21.5, 21.7 (9 SP) · **Start:** cold
 - **Usage:** 5-hour 0% (reset) · weekly 49% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 21:21 — step 4c ended: done
+- **Executor:** cli, the fallback of session (third worker, I-141, 21.5, 21.7; 178 turns).
+- **Merged:** #508 (I-141), #509 (21.5), #510 (21.7); with the first two shares, every id of the step is done.
+- **Deviations:** 21.5's trial with a person who is not technical is left to the owner's acceptance (16.9, 21.17); 21.7's funnel has no steps of the second guide yet (21.6, step 4d); nothing was tried against the real Gemini, Tavily or Telegram.
+- **Release notes of `0.2.3`:** migrations `20261228000000` and `20261229000000`; an admin other than the super admin needs `defaults.manage` to act on the service's keys.
+- **Usage after:** 5-hour 44% (resets 2026-12-21T22:30:00Z) · weekly 55% (resets 2026-12-27T21:00:00Z)
+- **Measured:** weekly +13% against an estimate of 4.8%, over twice it, as every step of this flow; the 5-hour part was cut by a reset.
+
+### 2026-12-21 21:21 — decision D1: step 4c over twice its estimate
+- **Pick:** go on, as for step 4b: the gate's coefficients are about four times low for this account, and the flow's end calibrates them. Steps are split by the measured use (about 4% of the 5-hour window per SP).
+
+### 2026-12-21 21:21 — decision D1: the worker's two local choices
+- Until 21.6, real work goes through the old steps of keys, channel and post (taken over a list of links): it keeps the way working. Setup marks are sent by the browser (taken): the steps are pages of the browser. Both kept.
+
+### 2026-12-21 21:21 — decision D2: 21.7's permissions, and the limits an admin saves
+- **Question 1:** view the service's resources with `dashboard.view` and act on them with `defaults.manage`, or a new permission. **My pick, before reading the worker's:** the existing two; a new permission adds a role choice no admin needs yet. The worker took the same.
+- **Question 2:** limits that an admin saves replace the environment's, or only narrow them. **My pick:** replace; the environment gives the defaults, and 13.14 makes them editable on purpose. The worker took the same.
+- For review at 16.9.
+
+### 2026-12-21 21:21 — decision D2: changes of meaning of the contract in step 4c
+- A test run of a bot with its own Tavily counts as a wider run (I-141, decided before); a run's problems gain `webLeftOut`; a service key can be withdrawn. All three add to the contract and break no consumer. **Pick:** keep them; this entry is their approval (`contract.change`). For review at 16.9.
+
+### 2026-12-21 21:21 — decision D2: the worker's recommendations
+- 21.6 takes over the `?step=` guide and adds its steps to `SETUP_STEP`: given to the 21.6 worker in step 4d.
+- The service's Gemini and Tavily keys on production, with the first checks watched: already at the cut, step 4e.
+- End-to-end width checks wait for cards that the client loads: given to the step 4d workers.
