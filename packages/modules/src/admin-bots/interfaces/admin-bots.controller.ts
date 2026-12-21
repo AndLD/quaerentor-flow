@@ -167,8 +167,8 @@ export class AdminBotsController {
   report(@Param('botId') botId: string, @Param('runId') runId: string): Answer<RunDetail> {
     return this.bots.report(idOf(botId, 'bot'), idOf(runId, 'run')).then((report) => {
       if (report === null) throw new NotFoundException('No such run')
-      const { run, topics, kept, posts } = report
-      return { run: runAnswerOf(run), topics, kept, posts }
+      const { run, topics, kept, posts, problems } = report
+      return { run: runAnswerOf(run), topics, kept, posts, problems }
     })
   }
 }

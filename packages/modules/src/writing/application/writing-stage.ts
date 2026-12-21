@@ -92,14 +92,18 @@ export class WritingStage {
         await this.runs.complete(runId, STAGE.Writing, RUN_STATE.Rejected)
         return
       }
+      const footerFallbacks: { destinationId: string; reason: string }[] = []
       for (const destination of configuration.destinations) {
-        await this.write(model, { runId, botId: run.botId, destinationId: destination.id }, digest, {
+        const reason = await this.write(model, { runId, botId: run.botId, destinationId: destination.id }, digest, {
           template: destination.template,
           window: run.timeWindow,
           configuration,
           preview
         })
+        if (reason !== undefined)
+          footerFallbacks.push({ destinationId: destination.id, reason: secretCleaner([opened.key])(reason) })
       }
+      if (footerFallbacks.length > 0) await this.runs.mark(run, STAGE.Writing, { footerFallbacks })
       await this.runs.complete(runId, STAGE.Writing, preview ? RUN_STATE.Previewed : undefined)
     } catch (error) {
       const clean = secretCleaner(key === null ? [] : [key])
@@ -210,7 +214,7 @@ export class WritingStage {
       configuration,
       preview
     }: { template: PostTemplate; window: TimeWindow; configuration: BotConfiguration; preview: boolean }
-  ): Promise<void> {
+  ): Promise<string | undefined> {
     const now = this.clock.now()
     const earlier = {
       lastGeneratedTexts: (count: number) =>
@@ -226,14 +230,14 @@ export class WritingStage {
           timeZone: configuration.timeZone,
           language: configuration.language
         })
-        return generated !== undefined && 'text' in generated ? generated.text : undefined
+        return generated ?? {}
       }
     )
     if ('rejected' in post) {
       await this.runs.rejected(at.runId, at.destinationId)
-      return
+      return undefined
     }
-    const { generatedText, ...rendered } = post
+    const { generatedText, footerFallback, ...rendered } = post
     await this.posts.save({
       ...at,
       ...rendered,
@@ -241,5 +245,6 @@ export class WritingStage {
       ...(!preview && generatedText !== undefined && { generatedText }),
       createdAt: now
     })
+    return footerFallback
   }
 }

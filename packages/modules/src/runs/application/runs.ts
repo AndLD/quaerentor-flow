@@ -231,13 +231,14 @@ export class Runs {
     })
   }
 
-  /** Records what the resend that holds the run has done of writing its post again. */
-  async markResend(run: StoredRun, done: Pick<StageRecord, 'rewritten' | 'refilled' | 'postVersion'>): Promise<void> {
-    const record = run.stages[STAGE.Publishing]
+  /** Records on a stage's record what the run's stage has done or gone without, while the stage holds the run. */
+  async mark(run: StoredRun, stage: RunStage, done: Partial<StageRecord>): Promise<void> {
+    const record = run.stages[stage]
+    const { during } = STAGE_FLOW[stage]
     await this.repository.move(run.id, {
-      from: [RUN_STATE.Publishing],
-      to: RUN_STATE.Publishing,
-      stage: STAGE.Publishing,
+      from: [during],
+      to: during,
+      stage,
       record: { ...record, ...done },
       at: this.clock.now(),
       attempts: record.attempts

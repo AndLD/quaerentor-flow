@@ -1,9 +1,12 @@
 import { expect, test } from '@playwright/test'
 import { signedInAccount } from './support/account'
-import { deletedBy, makeBot, makePublishingBot, noOverflow, sentBy } from './support/bots'
+import { deletedBy, makeBot, makePublishingBot, noOverflow, sentBy, withFailures } from './support/bots'
 
 const RUNS = {
   uk: {
+    without: 'Без чого пройшов запуск',
+    failedSource: 'Джерело «broken» не спрацювало',
+    leftOut: 'Постійний пункт «Курс: {rate}» пропущено',
     runs: 'Запуски й дописи',
     run: 'Запустити зараз',
     preview: 'Переглянути допис',
@@ -27,6 +30,9 @@ const RUNS = {
     paused: /запускається лише вручну/
   },
   en: {
+    without: 'What the run went without',
+    failedSource: 'The source “broken” failed',
+    leftOut: 'The fixed item “Курс: {rate}” was left out',
     runs: 'Runs and posts',
     run: 'Run now',
     preview: 'Preview a post',
@@ -71,6 +77,25 @@ for (const language of ['uk', 'en'] as const) {
       await page.reload()
       await expect(page.getByRole('button', { name: text.resume, exact: true })).toBeVisible()
       await expect(page.getByText(text.paused)).toBeVisible()
+    })
+
+    test('name the source that failed and the fixed item left out, each with why', async ({ page }) => {
+      const { id, token } = await makePublishingBot(page, language)
+      await withFailures(page, id)
+      await page.goto(`/${language}/app/bots/${id}`)
+      await page.getByRole('button', { name: text.run }).click()
+      await expect.poll(() => sentBy(page, token), { timeout: 20_000 }).toHaveLength(1)
+
+      await page.getByRole('link', { name: text.runs }).click()
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.runs)
+      await page.getByRole('listitem').getByRole('link').click()
+
+      const without = page.getByRole('region', { name: text.without })
+      await expect(without).toContainText(text.failedSource)
+      await expect(without).toContainText(text.leftOut)
+      await expect(without).toContainText('rates.invalid')
+      await expect(page.locator('main')).not.toContainText('stub-key-of')
+      await noOverflow(page)
     })
 
     test('show the breakdown of a run, and take its post down from the channel', async ({ page }) => {

@@ -1,3 +1,4 @@
+import { MemoryFixedItemRecords } from '../support/writing/fakes/memory-fixed-item-records.js'
 import { keysAre } from '../support/key-check.js'
 import { STAGE } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../src/accounts/index.js'
@@ -162,7 +163,7 @@ describe('the writing stage against the stub of the model', () => {
 
     await stage.handle(runId, 1)
 
-    const [post] = await new Writings(posts).postsOf(runId)
+    const [post] = await new Writings(posts, new MemoryFixedItemRecords()).postsOf(runId)
     expect(JSON.stringify(post?.blocks)).toMatch(/12 DECEMBER|12 December/)
     expect(JSON.stringify(post?.blocks)).not.toMatch(/грудня|ГРУДНЯ/)
     expect(JSON.stringify(post?.blocks)).toContain('The bank kept its rate')
@@ -180,7 +181,7 @@ describe('the writing stage against the stub of the model', () => {
       state: 'previewed',
       trigger: 'preview'
     })
-    const [post] = await new Writings(posts).postsOf(preview)
+    const [post] = await new Writings(posts, new MemoryFixedItemRecords()).postsOf(preview)
     expect(JSON.stringify(post?.blocks)).toContain('15,5')
     expect(post?.generatedText).toBeUndefined()
     expect(await database.item.count({ where: { runId: preview } })).toBe(0)
@@ -201,7 +202,7 @@ describe('the writing stage against the stub of the model', () => {
 
     await stage.handle(first, 1)
 
-    const [post] = await new Writings(posts).postsOf(first)
+    const [post] = await new Writings(posts, new MemoryFixedItemRecords()).postsOf(first)
     expect(post).toMatchObject({ destinationId: 'main', botId: BOT_ID, generatedText: 'Гарного вам дня' })
     expect(JSON.stringify(post?.blocks)).toContain('15,5')
     expect(await database.item.count({ where: { runId: first } })).toBe(1)
@@ -214,7 +215,7 @@ describe('the writing stage against the stub of the model', () => {
     await stage.handle(second, 1)
 
     expect(await database.run.findUnique({ where: { id: second } })).toMatchObject({ state: 'rejected' })
-    expect(await new Writings(posts).postsOf(second)).toEqual([])
+    expect(await new Writings(posts, new MemoryFixedItemRecords()).postsOf(second)).toEqual([])
   })
 
   it('asks again for a malformed answer, and fails the stage when every answer is malformed', async () => {

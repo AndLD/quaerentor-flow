@@ -147,7 +147,7 @@ describe('the search stage', () => {
   })
 
   it('tells the user which source stopped working, and ends it for one that answers', async () => {
-    const { stage, runId, notifier } = await setUp((settings) =>
+    const { stage, runId, notifier, runs } = await setUp((settings) =>
       settings.id === 'rss' ? Promise.reject(new SearchFailed('the feed is gone')) : Promise.resolve([])
     )
 
@@ -161,6 +161,8 @@ describe('the search stage', () => {
       }
     ])
     expect(notifier.settled.map((settled) => settled.split(':').at(-1))).toEqual(['tavily', 'google-news'])
+    // Kept with the run for its page (I-112)
+    expect(runs.runs.get(runId)?.stages.search.failedSources).toEqual([{ sourceId: 'rss', reason: 'the feed is gone' }])
   })
 
   it('names a stopped source without the bot’s name when that cannot be read', async () => {

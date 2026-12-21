@@ -97,12 +97,25 @@ export const runPostSchema = z.object({
   deletedAt: z.iso.datetime().optional()
 })
 
+/** What a run went without, and why: its post has less in it than the bot names. No reason holds a secret. */
+export const runProblemsSchema = z.object({
+  /** The sources of the search that failed in the run. */
+  failedSources: z.array(z.object({ source: z.string(), reason: z.string() })),
+  /** The fixed items left out of the post, each by its text as the bot names it. */
+  leftOutItems: z.array(z.object({ item: z.string(), reason: z.string() })),
+  /** The channels whose footer line shows its fallback in place of the model's text. */
+  footerFallbacks: z.array(z.object({ channel: z.string(), reason: z.string() }))
+})
+
+export type RunProblems = z.infer<typeof runProblemsSchema>
+
 /** A run with its breakdown and its posts. */
 export const runDetailSchema = z.object({
   run: runSchema,
   topics: z.array(topicBreakdownSchema),
   kept: z.array(keptCandidateSchema),
-  posts: z.array(runPostSchema)
+  posts: z.array(runPostSchema),
+  problems: runProblemsSchema
 })
 
 export type TopicBreakdown = z.infer<typeof topicBreakdownSchema>

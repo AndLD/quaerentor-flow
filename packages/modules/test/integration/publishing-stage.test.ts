@@ -1,3 +1,4 @@
+import { MemoryFixedItemRecords } from '../support/writing/fakes/memory-fixed-item-records.js'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { PUBLISHING_ACTION } from '@quaerentor/contracts'
@@ -103,7 +104,7 @@ describe('the publishing stage against the stub of Telegram', () => {
       runs,
       bots,
       new BotSecrets(tokens, new MemoryRequestSecrets(), new FakeCipher()),
-      new Writings(posts),
+      new Writings(posts, new MemoryFixedItemRecords()),
       new PrismaDeliveryRepository(database),
       new TelegramPublisher(telegram.url),
       queue,

@@ -1,0 +1,26 @@
+import type { RunProblems } from '@quaerentor/contracts'
+import { useTranslations } from 'next-intl'
+import type { JSX } from 'react'
+import { SettingsCard } from '@/components/settings/settings-card'
+
+/** What the run went without, each with why: sources that failed, fixed items left out, and footer lines that fell back. */
+export function RunProblemsCard({ problems }: { problems: RunProblems }): JSX.Element | null {
+  const t = useTranslations('Runs.problems')
+  const lines = [
+    ...problems.failedSources.map(({ source, reason }) => t('source', { source, reason })),
+    ...problems.leftOutItems.map(({ item, reason }) => t('item', { item, reason })),
+    ...problems.footerFallbacks.map(({ channel, reason }) => t('footer', { channel, reason }))
+  ]
+  if (lines.length === 0) return null
+  return (
+    <SettingsCard title={t('title')}>
+      <ul className="grid gap-2 text-sm">
+        {lines.map((line, index) => (
+          <li key={index} className="break-words">
+            {line}
+          </li>
+        ))}
+      </ul>
+    </SettingsCard>
+  )
+}

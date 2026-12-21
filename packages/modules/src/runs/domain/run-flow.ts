@@ -15,6 +15,10 @@ export interface StageRecord {
   readonly error?: string
   readonly startedAt?: string
   readonly finishedAt?: string
+  /** The sources that failed in the run; only the search stage's record has them. */
+  readonly failedSources?: readonly { readonly sourceId: string; readonly reason: string }[]
+  /** The destinations whose footer line shows its fallback, and why; only the writing stage's record has them. */
+  readonly footerFallbacks?: readonly { readonly destinationId: string; readonly reason: string }[]
   /** The job of the resend that holds a run in publishing again; only the publishing stage's record has it. */
   readonly resendJob?: string
   /** Set once that resend has written the post again, so that a later try of its job sends it as written. */

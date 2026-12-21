@@ -68,6 +68,46 @@ export async function makePublishingBot(
   return { id, token }
 }
 
+/** Gives a bot a second source that always fails, and a fixed item whose data request fails. */
+export async function withFailures(page: Page, botId: string): Promise<void> {
+  const account = (await (await page.request.get('/api/account')).json()) as { email: string }
+  // The Free plan has no fixed item
+  const raised = await page.request.post(`${ADMIN_URL}/?allowItemOf=${encodeURIComponent(account.email)}`)
+  if (!raised.ok()) throw new Error(`The raising of a limit failed: ${String(raised.status())}`)
+  const bot = (await (await page.request.get(`/api/bots/${botId}`)).json()) as {
+    version: number
+    configuration: { sources: { sources: object[] }; topics: object[] }
+  }
+  const { sources, topics } = bot.configuration
+  const broken = {
+    id: 'broken',
+    kind: 'tavily',
+    enabled: true,
+    maxCandidates: 30,
+    searchesPerRun: 1,
+    domains: ['outage.example']
+  }
+  const rate = {
+    kind: 'api',
+    id: 'rate',
+    position: 1,
+    emoji: '💵',
+    text: 'Курс: {rate}',
+    subject: ['курс'],
+    link: 'https://rates.invalid/',
+    label: 'Курс',
+    requests: [{ id: 'main', method: 'GET', url: 'https://rates.invalid/today' }],
+    fields: [{ name: 'rate', request: 'main', path: '$.rate', type: 'number', min: 1, max: 100, decimals: 2 }]
+  }
+  const configuration = {
+    ...bot.configuration,
+    sources: { ...bot.configuration.sources, sources: [...sources.sources, broken] },
+    topics: topics.map((topic, index) => (index === 0 ? { ...topic, fixedItems: [rate] } : topic))
+  }
+  const saved = await page.request.put(`/api/bots/${botId}`, { data: { version: bot.version, configuration } })
+  if (!saved.ok()) throw new Error(`The change of a test bot failed: ${String(saved.status())} ${await saved.text()}`)
+}
+
 /** A run of a bot that failed, with what its search said. */
 export async function failedRun(page: Page, botId: string, reason: string): Promise<void> {
   const made = await page.request.post(`${ADMIN_URL}/?failRun=${botId}&reason=${encodeURIComponent(reason)}`)

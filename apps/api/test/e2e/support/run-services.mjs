@@ -2,7 +2,8 @@
 // by the path. It answers by what it is asked and keeps no queue of answers, so that the specs can run side by side: each search finds one fresh
 // item (two when its query names a pair), the model keeps them and finds nothing to correct, and Telegram takes every message and tells which it got by the bot's token. A bot is an
 // administrator of every channel, with the right to delete in each but one named `@no_delete`. Both providers of the keys know every key but one
-// that starts with `unknown`. A search whose query names an outage is refused, so that its run fails.
+// that starts with `unknown`. A search whose query names an outage is refused, so that its run fails; so is one limited to the
+// domain `outage.example`, so that a source of a bot fails while another answers.
 import { createServer } from 'node:http'
 
 const HOUR = 3_600_000
@@ -93,7 +94,8 @@ export class RunServices {
             .end('{}')
           return
         }
-        if (pathname.endsWith('/search') && String(body.query).includes('outage')) {
+        const outage = String(body.query).includes('outage') || String(body.include_domains).includes('outage.example')
+        if (pathname.endsWith('/search') && outage) {
           response.writeHead(401, { 'content-type': 'application/json' }).end('{}')
           return
         }

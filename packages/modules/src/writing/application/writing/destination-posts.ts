@@ -30,7 +30,15 @@ export type ComposedPost =
       readonly media?: PostMedia
       /** The footer's line the post shows, when it is one the model wrote. */
       readonly generatedText?: string
+      /** Why the footer's line shows its fallback in place of a text of the model, when it does. */
+      readonly footerFallback?: string
     }
+
+/** The footer's line to show: the model's text, or why there is none; neither for a template without such a line. */
+export interface FooterText {
+  readonly text?: string | undefined
+  readonly problem?: string | undefined
+}
 
 /**
  * The post of one destination: what the model writes of it, the footer's line that `generatedText` gives, the language check, and the
@@ -41,12 +49,13 @@ export async function composeDestinationPost(
   log: Logger,
   digest: Digest,
   { runId, destinationId, template, window, configuration, at }: DestinationPostContext,
-  generatedText: () => Promise<string | undefined>
+  footerText: () => Promise<FooterText>
 ): Promise<ComposedPost> {
   const writing = await writeOf(model, log, digest, template, LANGUAGE_PACKS[configuration.language])
+  const footer = await footerText()
   const checked = await check(model, log, runId, digest, template, configuration, {
     summary: writing.summary?.text,
-    generatedText: await generatedText()
+    generatedText: footer.text
   })
   if (checked.verdict === LanguageVerdict.Rejected) {
     log.warn({ runId, destinationId, reason: checked.reason }, 'the post of a destination was rejected')
@@ -69,8 +78,15 @@ export async function composeDestinationPost(
   return {
     blocks: rendered.blocks,
     ...(rendered.media && { media: rendered.media }),
-    ...(checked.generatedText !== undefined && { generatedText: checked.generatedText })
+    ...(checked.generatedText !== undefined && { generatedText: checked.generatedText }),
+    ...footerFallbackOf(footer, checked.generatedText)
   }
+}
+
+function footerFallbackOf(footer: FooterText, shown: string | undefined): { readonly footerFallback?: string } {
+  if (shown !== undefined) return {}
+  const reason = footer.text === undefined ? footer.problem : 'the language check left it out'
+  return reason === undefined ? {} : { footerFallback: reason }
 }
 
 async function writeOf(

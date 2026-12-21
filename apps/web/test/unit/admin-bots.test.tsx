@@ -95,6 +95,7 @@ const report = (rest: Partial<Run> = {}): RunDetail => ({
   run: run(rest),
   topics: [],
   kept: [],
+  problems: { failedSources: [], leftOutItems: [], footerFallbacks: [] },
   posts: [
     {
       destinationId: 'main',

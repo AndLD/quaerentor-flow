@@ -244,7 +244,7 @@ describe('the writing stage', () => {
     await stage.handle(runId, 1)
 
     expect(runs.runs.get(runId)).toMatchObject({ state: RUN_STATE.Writing, stages: { writing: { state: 'done' } } })
-    const [post] = await new Writings(posts).postsOf(runId)
+    const [post] = await new Writings(posts, new MemoryFixedItemRecords()).postsOf(runId)
     expect(post).toMatchObject({ runId, destinationId: 'main', botId: BOT_ID, generatedText: 'Гарного вам дня' })
     expect(JSON.stringify(post?.blocks)).toContain('НБУ зберіг облікову ставку')
     expect(JSON.stringify(post?.blocks)).toContain('💵')
@@ -257,6 +257,18 @@ describe('the writing stage', () => {
     expect(queue.sent.at(-1)?.payload).toEqual({ task: 'find-outlets', runId })
     expect(runs.judged.get(runId)).toMatchObject([
       { position: 0, fate: 'taken', importance: 4, keptIn: { topicId: 'economy' } }
+    ])
+  })
+
+  it('keeps with the run why the footer line of a destination fell back (I-112)', async () => {
+    const replies = [...KEPT.slice(0, 3), { failure: new LanguageModelFailed('no answer') }, KEPT[4] as FakeReply]
+    const check = { answer: { texts: [{ ref: 't1', problems: [], corrected: null, inLanguage: true }] } }
+    const { stage, runs, runId } = await setUp([...replies.slice(0, 4), check])
+
+    await stage.handle(runId, 1)
+
+    expect(runs.runs.get(runId)?.stages.writing.footerFallbacks).toEqual([
+      { destinationId: 'main', reason: expect.stringContaining('no answer') as string }
     ])
   })
 
@@ -289,7 +301,7 @@ describe('the writing stage', () => {
       { position: 0, fate: 'taken' },
       { position: 1, fate: 'same_link' }
     ])
-    const blocks = JSON.stringify((await new Writings(posts).postsOf(runId))[0]?.blocks)
+    const blocks = JSON.stringify((await new Writings(posts, new MemoryFixedItemRecords()).postsOf(runId))[0]?.blocks)
     expect(blocks).toContain('900')
     expect(blocks).not.toContain('Генштаб: втрати ворога за добу')
   })
@@ -314,7 +326,7 @@ describe('the writing stage', () => {
     at = new Date('2026-12-12T10:00:00Z')
     expect(sent).toHaveLength(2)
     expect(sent[0]).toContain('date=20261214')
-    const [post] = await new Writings(posts).postsOf(runId)
+    const [post] = await new Writings(posts, new MemoryFixedItemRecords()).postsOf(runId)
     expect(JSON.stringify(post?.blocks)).toContain('41,20')
     expect(JSON.stringify(post?.blocks)).toContain('48,05')
   })
@@ -341,7 +353,7 @@ describe('the writing stage', () => {
 
     at = new Date('2026-12-12T10:00:00Z')
     expect(sent).toHaveLength(2)
-    const [post] = await new Writings(posts).postsOf(runId)
+    const [post] = await new Writings(posts, new MemoryFixedItemRecords()).postsOf(runId)
     expect(JSON.stringify(post?.blocks)).toContain('41,20')
     expect(JSON.stringify(post?.blocks)).toContain('48,05')
   })
@@ -478,7 +490,7 @@ describe('the writing stage', () => {
     await stage.handle(runId, 1)
 
     expect(runs.runs.get(runId)?.stages.writing.state).toBe('done')
-    expect(await new Writings(posts).postsOf(runId)).toHaveLength(1)
+    expect(await new Writings(posts, new MemoryFixedItemRecords()).postsOf(runId)).toHaveLength(1)
     expect(JSON.stringify(posts.posts[0]?.blocks)).not.toContain('💵')
   })
 
@@ -615,7 +627,7 @@ describe('writing a post again for a resend (I-110)', () => {
 
     expect(outcome).toMatchObject({ rejected: [] })
     expect(test.model.requests).toHaveLength(KEPT.length + 2)
-    const posts = await new Writings(test.posts).postsOf(run.id)
+    const posts = await new Writings(test.posts, new MemoryFixedItemRecords()).postsOf(run.id)
     expect(posts).toHaveLength(1)
     expect(posts[0]).toMatchObject({ destinationId: 'main', generatedText: 'Гарного вам дня' })
     expect(JSON.stringify(posts[0]?.blocks)).toContain('НБУ зберіг облікову ставку')
@@ -634,7 +646,7 @@ describe('writing a post again for a resend (I-110)', () => {
     const run = await stored(test)
 
     expect(await test.rewriter.rewrite(run, true)).toMatchObject({ rejected: ['main'] })
-    expect(await new Writings(test.posts).postsOf(run.id)).toEqual([])
+    expect(await new Writings(test.posts, new MemoryFixedItemRecords()).postsOf(run.id)).toEqual([])
   })
 
   it('says why it could not, and whether that may pass, keeping the post as it was', async () => {
@@ -643,7 +655,7 @@ describe('writing a post again for a resend (I-110)', () => {
     const run = await stored(test)
 
     expect(await test.rewriter.rewrite(run, true)).toMatchObject({ passing: true })
-    expect(await new Writings(test.posts).postsOf(run.id)).toHaveLength(1)
+    expect(await new Writings(test.posts, new MemoryFixedItemRecords()).postsOf(run.id)).toHaveLength(1)
 
     const keyless = await setUp([], { withKey: false })
     const other = await keyless.facade.find(keyless.runId)
@@ -688,7 +700,7 @@ describe('writing a post again after the bot changed (I-110)', () => {
 
     expect(await test.rewriter.rewrite(run, true)).toMatchObject({ rejected: [] })
 
-    const posts = await new Writings(test.posts).postsOf(run.id)
+    const posts = await new Writings(test.posts, new MemoryFixedItemRecords()).postsOf(run.id)
     expect(posts.map((post) => [post.destinationId, post.generatedText])).toEqual([
       ['main', 'Гарного вам дня'],
       ['second', 'Гарного вам дня']
@@ -737,7 +749,9 @@ describe('writing a post again after the bot changed (I-110)', () => {
 
     expect(await test.rewriter.rewrite(run, true)).toMatchObject({ rejected: [] })
 
-    const blocks = JSON.stringify((await new Writings(test.posts).postsOf(run.id))[0]?.blocks)
+    const blocks = JSON.stringify(
+      (await new Writings(test.posts, new MemoryFixedItemRecords()).postsOf(run.id))[0]?.blocks
+    )
     expect(blocks).toContain('900')
     expect(blocks).not.toContain('НБУ зберіг облікову ставку')
   })
@@ -748,7 +762,7 @@ describe('writing a post again after the bot changed (I-110)', () => {
     await change(test.bots, (configuration) => ({ ...configuration, destinations: [] }))
 
     expect(await test.rewriter.rewrite(run, true)).toEqual({ failed: 'the bot has no destination', passing: false })
-    expect(await new Writings(test.posts).postsOf(run.id)).toHaveLength(1)
+    expect(await new Writings(test.posts, new MemoryFixedItemRecords()).postsOf(run.id)).toHaveLength(1)
   })
 
   it('keeps the post on a refusal of the model, and passes on a failure of the store', async () => {

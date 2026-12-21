@@ -65,6 +65,7 @@ const post: RunDetail['posts'][number] = {
 const detail: RunDetail = {
   run,
   posts: [post],
+  problems: { failedSources: [], leftOutItems: [], footerFallbacks: [] },
   topics: [
     {
       topicId: 'energy',
@@ -147,6 +148,23 @@ describe('the page of a run', () => {
     expect(second).toHaveTextContent('a.example · same event')
   })
 
+  it('names what the run went without, each with why (I-112)', async () => {
+    mockRun.mockResolvedValue({
+      ...detail,
+      problems: {
+        failedSources: [{ source: 'tavily', reason: 'Tavily answered 401' }],
+        leftOutItems: [{ item: 'Rates: {USD}', reason: 'api.example answered 500' }],
+        footerFallbacks: [{ channel: '@energy', reason: 'the text repeats an earlier one' }]
+      }
+    })
+    renderIn('en', await RunPage({ params }))
+
+    const problems = screen.getByRole('region', { name: 'What the run went without' })
+    expect(problems).toHaveTextContent('The source “tavily” failed: Tavily answered 401')
+    expect(problems).toHaveTextContent('The fixed item “Rates: {USD}” was left out: api.example answered 500')
+    expect(problems).toHaveTextContent('The footer line for @energy shows its spare text: the text repeats')
+  })
+
   it('reads itself again while its run is not finished, and says so', async () => {
     mockRun.mockResolvedValue({ ...detail, run: { ...run, trigger: 'preview', state: 'writing' } })
     jest.useFakeTimers()
@@ -166,7 +184,8 @@ describe('the page of a run', () => {
       run: { ...run, state: 'skipped', skipReason: 'paused', timeWindow: undefined, stages: run.stages },
       topics: [],
       kept: [],
-      posts: []
+      posts: [],
+      problems: { failedSources: [], leftOutItems: [], footerFallbacks: [] }
     })
     renderIn('en', await RunPage({ params }))
 

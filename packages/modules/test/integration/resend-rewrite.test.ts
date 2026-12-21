@@ -1,3 +1,4 @@
+import { MemoryFixedItemRecords } from '../support/writing/fakes/memory-fixed-item-records.js'
 import { botConfigurationSchema, PUBLISHING_ACTION } from '@quaerentor/contracts'
 import { STAGE } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../src/accounts/index.js'
@@ -130,7 +131,7 @@ describe('a resend of a post that reached no destination (I-110)', () => {
       runs,
       bots,
       new BotSecrets(tokens, new MemoryRequestSecrets(), new FakeCipher()),
-      new Writings(posts),
+      new Writings(posts, new MemoryFixedItemRecords()),
       new PrismaDeliveryRepository(database),
       new TelegramPublisher(telegram.url),
       queue,

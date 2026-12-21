@@ -7691,6 +7691,20 @@ export interface operations {
                             /** Format: date-time */
                             deletedAt?: string;
                         }[];
+                        problems: {
+                            failedSources: {
+                                source: string;
+                                reason: string;
+                            }[];
+                            leftOutItems: {
+                                item: string;
+                                reason: string;
+                            }[];
+                            footerFallbacks: {
+                                channel: string;
+                                reason: string;
+                            }[];
+                        };
                     };
                 };
             };
@@ -10749,6 +10763,20 @@ export interface operations {
                             /** Format: date-time */
                             deletedAt?: string;
                         }[];
+                        problems: {
+                            failedSources: {
+                                source: string;
+                                reason: string;
+                            }[];
+                            leftOutItems: {
+                                item: string;
+                                reason: string;
+                            }[];
+                            footerFallbacks: {
+                                channel: string;
+                                reason: string;
+                            }[];
+                        };
                     };
                 };
             };

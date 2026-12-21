@@ -7,6 +7,7 @@ import { EmptyPreview } from '@/components/bots/runs/empty-preview'
 import { KeptCard } from '@/components/bots/runs/kept-card'
 import { RunFacts } from '@/components/bots/runs/run-facts'
 import { RunPosts } from '@/components/bots/runs/run-posts'
+import { RunProblemsCard } from '@/components/bots/runs/run-problems'
 import { RunUpdates } from '@/components/bots/runs/run-updates'
 import { RunsTitle } from '@/components/bots/runs/runs-title'
 import { readBotSetup } from '@/lib/bots/read-bots'
@@ -25,7 +26,7 @@ export default async function RunPage({
   const account = await requireAccount(locale, AREA_PATH.Cabinet)
   const [detail, t] = await Promise.all([readRun(botId, runId), getTranslations('Runs')])
   if (detail === null) notFound()
-  const { run, topics, kept, posts } = detail
+  const { run, topics, kept, posts, problems } = detail
   const timeZone = timeZoneName(account.timeZone)
   const unfinished = !FINISHED_RUN_STATES.includes(run.state)
   const preview = run.trigger === RUN_TRIGGER.Preview
@@ -40,6 +41,7 @@ export default async function RunPage({
     <div className="mx-auto grid max-w-2xl gap-6">
       <RunsTitle href={`/app/bots/${botId}/runs`} back={t('toRuns')} title={t('run')} />
       <RunFacts run={run} timeZone={timeZone} />
+      <RunProblemsCard problems={problems} />
       {unfinished && (
         <>
           <p role="status">{t('facts.inProgress')}</p>
