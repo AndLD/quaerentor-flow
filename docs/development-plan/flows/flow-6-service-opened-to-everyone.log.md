@@ -398,3 +398,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the dry run of the copy refused twice: first the test chat was a chat of `0.1.1` and the Gemini key its key (the owner made a new topic and a new key); then `NEWS_LIMIT` of `0.1.1` is 333, above the service's cap of 100. Both super-admins are the owner's: the owner named `af417441-74c5-430e-b38c-6329a86d5899` as the copy's owner
 - **Orchestrator's pick:** keep 100 and take the cap in the migration. **The owner's words:** "Make service to allow 300 max for now." and, asked whether to release it as a hotfix, "Wait for 0.2.3"
 - **Choice:** I-119 raises the cap to 300 and takes it for a value above it, in `0.2.3`; step 2b stops for `0.2.3` on production · **Decided by:** the owner
+
+### 2026-12-21 04:10 — decision D2: the outage's two issues go into `0.2.3`
+- **Why:** the owner pointed at the 55 failed jobs on the dashboard of `0.2.2` and asked to fix their cause if it is not accounted for. They are the hourly sweeps of `maintenance`, `account-erasure` and `library`, failed from 2026-12-17 15:00 to 2026-12-18 15:30 UTC on their first query, with Prisma's message and no cause; each has run well every hour since. Their cause is the outage of I-72, fixed by #360 and never verified, and the lost cause of the message is I-70; neither was in a release
+- **Choice:** I-72 (verify on Oracle's metric and close) and I-70 in step 4a, 13 SP; the failed jobs of the outage leave by the dashboard or by their age (30 days) · **Decided by:** orchestrator
