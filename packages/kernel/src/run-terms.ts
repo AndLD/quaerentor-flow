@@ -33,9 +33,18 @@ export const FINISHED_RUN_STATES: readonly RunState[] = [
   RUN_STATE.Skipped
 ]
 
-/** What started a run; all of them count against the limit of runs in 24 hours. */
-export const RUN_TRIGGER = { Scheduled: 'scheduled', Manual: 'manual', Preview: 'preview' } as const
+/**
+ * What started a run. All but a test run count against the plan's limit of runs in 24 hours; a test run is made on the service's keys and has
+ * limits of its own (record 0013).
+ */
+export const RUN_TRIGGER = { Scheduled: 'scheduled', Manual: 'manual', Preview: 'preview', Test: 'test' } as const
 export type RunTrigger = (typeof RUN_TRIGGER)[keyof typeof RUN_TRIGGER]
+
+/** The triggers of a run that publishes nothing and takes no item: its post is only shown, so its end tells no one. */
+export const UNPUBLISHED_TRIGGERS: readonly RunTrigger[] = [RUN_TRIGGER.Preview, RUN_TRIGGER.Test]
+
+/** Whether a run publishes: a preview and a test run do not. */
+export const publishes = (trigger: RunTrigger): boolean => !UNPUBLISHED_TRIGGERS.includes(trigger)
 
 /** Why a run was skipped at its start. */
 export const SKIP_REASON = { Limit: 'limit', Running: 'running', Paused: 'paused' } as const

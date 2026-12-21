@@ -1,5 +1,5 @@
 import type { PeriodCounts } from '@quaerentor/contracts'
-import { DELIVERY_STATE, RUN_STATE, RUN_TRIGGER } from '@quaerentor/kernel'
+import { DELIVERY_STATE, RUN_STATE, UNPUBLISHED_TRIGGERS } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
 import { Prisma } from '../../generated/prisma/client.js'
 import type { AdminPostRecord, AdminPostStore, ChannelCounts, PostPosition } from '../application/admin-post-store.js'
@@ -65,7 +65,7 @@ export class PrismaAdminPostStore implements AdminPostStore {
   async countsSince(since: Date): Promise<PeriodCounts> {
     const [found, taken, rejected, published, deleted] = await Promise.all([
       this.database.runCandidate.count({
-        where: { run: { createdAt: { gte: since }, trigger: { not: RUN_TRIGGER.Preview } } }
+        where: { run: { createdAt: { gte: since }, trigger: { notIn: [...UNPUBLISHED_TRIGGERS] } } }
       }),
       this.database.item.count({ where: { createdAt: { gte: since } } }),
       this.database.run.count({ where: { createdAt: { gte: since }, state: RUN_STATE.Rejected } }),

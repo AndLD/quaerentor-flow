@@ -1,0 +1,129 @@
+import type { ApiKeyProvider } from '@quaerentor/contracts'
+import type { Database } from '../../database/index.js'
+import type { KeyUsage, ServiceKeyRepository, StoredServiceKey } from '../application/service-key-repository.js'
+import type { KeyOutReason } from '../domain/service-key.js'
+
+/** An id of the store; anything else names no key, and the store is not asked. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+const NO_USAGE: KeyUsage = { requests: 0, inputTokens: 0, outputTokens: 0, costMicros: 0 }
+
+interface KeyRow {
+  readonly id: string
+  readonly provider: string
+  readonly label: string
+  readonly record: string
+  readonly hint: string
+  readonly keyId: string
+  readonly cap: number
+  readonly inputPriceMicros: number
+  readonly outputPriceMicros: number
+  readonly requestPriceMicros: number
+  readonly outReason: string | null
+  readonly outPeriod: string | null
+  readonly createdAt: Date
+}
+
+function storedOf(row: KeyRow): StoredServiceKey {
+  const { id, label, record, hint, keyId, cap, outReason, outPeriod, createdAt } = row
+  return {
+    id,
+    // Only this repository writes the columns, from the typed constants
+    provider: row.provider as ApiKeyProvider,
+    label,
+    record,
+    hint,
+    keyId,
+    cap,
+    prices: {
+      inputPerMillionTokens: row.inputPriceMicros,
+      outputPerMillionTokens: row.outputPriceMicros,
+      perRequest: row.requestPriceMicros
+    },
+    ...(outReason !== null && outPeriod !== null && { out: { reason: outReason as KeyOutReason, period: outPeriod } }),
+    createdAt
+  }
+}
+
+export class PrismaServiceKeyRepository implements ServiceKeyRepository {
+  constructor(private readonly database: Database) {}
+
+  async add({ prices, out, ...key }: StoredServiceKey): Promise<void> {
+    await this.database.serviceKey.create({
+      data: {
+        ...key,
+        inputPriceMicros: prices.inputPerMillionTokens,
+        outputPriceMicros: prices.outputPerMillionTokens,
+        requestPriceMicros: prices.perRequest,
+        ...(out && { outReason: out.reason, outPeriod: out.period })
+      }
+    })
+  }
+
+  async list(provider?: ApiKeyProvider): Promise<StoredServiceKey[]> {
+    const rows = await this.database.serviceKey.findMany({
+      where: { provider },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }]
+    })
+    return rows.map(storedOf)
+  }
+
+  async remove(id: string): Promise<boolean> {
+    if (!UUID.test(id)) return false
+    return (await this.database.serviceKey.deleteMany({ where: { id } })).count > 0
+  }
+
+  async takeOut(id: string, reason: KeyOutReason, period: string): Promise<void> {
+    await this.database.serviceKey.updateMany({ where: { id }, data: { outReason: reason, outPeriod: period } })
+  }
+
+  async putBack(id: string): Promise<boolean> {
+    if (!UUID.test(id)) return false
+    const changed = await this.database.serviceKey.updateMany({
+      where: { id },
+      data: { outReason: null, outPeriod: null }
+    })
+    return changed.count > 0
+  }
+
+  async reserve(id: string, period: string, cap: number): Promise<boolean> {
+    if (cap < 1) return false
+    // One statement: the row is locked while it is counted, so two requests at once never pass the cap
+    const counted = await this.database.$executeRaw`
+      insert into service_key_usage (service_key_id, period, requests) values (${id}::uuid, ${period}, 1)
+      on conflict (service_key_id, period) do update set requests = service_key_usage.requests + 1
+      where service_key_usage.requests < ${cap}`
+    return counted > 0
+  }
+
+  async spent(
+    id: string,
+    period: string,
+    { inputTokens, outputTokens, costMicros }: Omit<KeyUsage, 'requests'>
+  ): Promise<void> {
+    await this.database.serviceKeyUsage.updateMany({
+      where: { keyId: id, period },
+      data: {
+        inputTokens: { increment: inputTokens },
+        outputTokens: { increment: outputTokens },
+        costMicros: { increment: costMicros }
+      }
+    })
+  }
+
+  async usageOf(id: string, period: string): Promise<KeyUsage> {
+    const row = await this.database.serviceKeyUsage.findUnique({ where: { keyId_period: { keyId: id, period } } })
+    if (row === null) return NO_USAGE
+    const { requests, inputTokens, outputTokens, costMicros } = row
+    return { requests, inputTokens, outputTokens, costMicros: Number(costMicros) }
+  }
+
+  async ofOtherKeyPairs(currentKeyId: string, batch: number): Promise<StoredServiceKey[]> {
+    const rows = await this.database.serviceKey.findMany({ where: { keyId: { not: currentKeyId } }, take: batch })
+    return rows.map(storedOf)
+  }
+
+  async replaceRecord(id: string, record: string, keyId: string): Promise<void> {
+    await this.database.serviceKey.updateMany({ where: { id }, data: { record, keyId } })
+  }
+}

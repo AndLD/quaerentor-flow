@@ -1,3 +1,4 @@
+import { ServiceKeysExhausted } from '@quaerentor/kernel'
 import { jest } from '@jest/globals'
 import { SearchFailed } from '../../../../../src/search/application/search-failed.js'
 import { createTimeWindow } from '@quaerentor/kernel'
@@ -85,5 +86,23 @@ describe('TavilySearcher (what a request finds of the key, task 12.13)', () => {
     })
 
     expect(found).toEqual(expected)
+  })
+})
+
+describe('TavilySearcher (a test run, record 0013)', () => {
+  const searcher = (fetch: (url: string, init: RequestInit) => Promise<Response>): TavilySearcher =>
+    new TavilySearcher({ apiKey: 'held', apiUrl: 'https://tavily.example', fetch })
+
+  it('sends its searches by the way it is given, and fails the source when the keys are exhausted', async () => {
+    const asked: string[] = []
+    await searcher((url) => {
+      asked.push(url)
+      return Promise.resolve(answer())
+    }).search('q', window)
+
+    expect(asked).toEqual(['https://tavily.example/search'])
+    await expect(
+      searcher(() => Promise.reject(new ServiceKeysExhausted('tavily'))).search('q', window)
+    ).rejects.toThrow('the service has no key of tavily with room left')
   })
 })

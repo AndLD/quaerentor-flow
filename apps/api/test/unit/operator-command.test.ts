@@ -1,5 +1,6 @@
 import { jest } from '@jest/globals'
 import { FIRST_SUPER_ADMIN_REFUSAL, type FirstSuperAdminRefusal } from '@quaerentor/modules/access'
+import { SERVICE_KEY_FAILURE } from '@quaerentor/modules/service-keys'
 import { parseOperatorCommand, runOperatorCommand, type Operator, USAGE } from '../../src/operator-command.js'
 
 const limitsNow = { bots: 1, topicsPerBot: 2, runsPer24Hours: 24, fixedItemsPerBot: 5, retentionDays: 14 }
@@ -22,7 +23,14 @@ const operator = (
         admit: () => Promise.resolve(admitted)
       },
       limits: { setOverride, limitsOf: () => Promise.resolve(limitsNow) },
-      access: { firstSuperAdmin: () => Promise.resolve({ ok: false, error: FIRST_SUPER_ADMIN_REFUSAL.Exists }) }
+      access: { firstSuperAdmin: () => Promise.resolve({ ok: false, error: FIRST_SUPER_ADMIN_REFUSAL.Exists }) },
+      serviceKeys: {
+        add: () => Promise.resolve({ ok: false, error: SERVICE_KEY_FAILURE.Refused }),
+        list: () => Promise.resolve([]),
+        putBack: () => Promise.resolve(false),
+        remove: () => Promise.resolve(false)
+      },
+      readKey: () => Promise.resolve('')
     }
   }
 }
@@ -131,5 +139,76 @@ describe('the operator command', () => {
         )
       ).rejects.toThrow(told)
     })
+  })
+
+  it('adds a key of the service from standard input, and lists, puts back and removes by its id', async () => {
+    const added: unknown[] = []
+    const { operator: of } = operator({ id: 'u1', approved: true })
+    const keys: Operator = {
+      ...of,
+      readKey: () => Promise.resolve('  AIza-secret\n'),
+      serviceKeys: {
+        add: (key) => {
+          added.push(key)
+          return Promise.resolve({ ok: true, value: 'k1' })
+        },
+        list: () =>
+          Promise.resolve([
+            {
+              id: 'k1',
+              provider: 'gemini',
+              label: 'project-a',
+              hint: '…cret',
+              cap: 400,
+              period: '2026-12-21',
+              usage: { requests: 3, inputTokens: 100, outputTokens: 20, costMicros: 1500 },
+              outFor: 'spent'
+            }
+          ]),
+        putBack: (id) => Promise.resolve(id === 'k1'),
+        remove: (id) => Promise.resolve(id === 'k1')
+      }
+    }
+    const run = (line: string): Promise<string> => runOperatorCommand(parseOperatorCommand(line.split(' ')), keys)
+
+    expect(await run('service-key add gemini project-a --cap 400 --input-price 100000')).toBe('The key k1 is added.')
+    expect(added).toEqual([
+      {
+        provider: 'gemini',
+        label: 'project-a',
+        key: 'AIza-secret',
+        cap: 400,
+        prices: { inputPerMillionTokens: 100000 }
+      }
+    ])
+    expect(await run('service-key list')).toBe(
+      'k1  gemini  project-a  …cret  2026-12-21: 3 of 400 requests, 120 tokens, $0.0015  OUT (spent)'
+    )
+    expect(await run('service-key put-back k1')).toBe('The key is in use again.')
+    expect(await run('service-key remove k1')).toBe('The key is removed.')
+    await expect(run('service-key remove k2')).rejects.toThrow('No key has this id.')
+  })
+
+  it('tells why a key of the service is not added, and lists none', async () => {
+    const { operator: of } = operator({ id: 'u1', approved: true })
+    const add = parseOperatorCommand(['service-key', 'add', 'tavily', 'one'])
+
+    await expect(runOperatorCommand(add, of)).rejects.toThrow('No key was given')
+    await expect(runOperatorCommand(add, { ...of, readKey: () => Promise.resolve('k') })).rejects.toThrow('refuses')
+    expect(await runOperatorCommand(parseOperatorCommand(['service-key', 'list']), of)).toBe('The service has no key.')
+  })
+
+  it.each([
+    ['service-key'],
+    ['service-key list all'],
+    ['service-key add openai one'],
+    ['service-key add gemini'],
+    ['service-key add gemini one --cap'],
+    ['service-key add gemini one --cap many'],
+    ['service-key add gemini one --colour 1'],
+    ['service-key remove'],
+    ['service-key put-back a b']
+  ])('refuses the line "%s"', (line) => {
+    expect(() => parseOperatorCommand(line.split(' '))).toThrow(USAGE)
   })
 })

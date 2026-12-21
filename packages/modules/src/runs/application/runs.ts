@@ -15,7 +15,8 @@ import {
   succeeded,
   NOTIFICATION_KIND,
   type NotificationKind,
-  type Notifier
+  type Notifier,
+  publishes
 } from '@quaerentor/kernel'
 import type { BotOwner, Bots } from '../../bots/index.js'
 import {
@@ -55,7 +56,7 @@ const REASON_SHOWN = 300
 /** The newest runs a bot's list shows. */
 const LISTED_RUNS = 50
 
-/** What a run's end tells its user; a preview ends in none of them, and a writing with nothing to publish tells nothing. */
+/** What a run's end tells its user; a preview or a test run ends in none of them, and a writing with nothing to publish tells nothing. */
 const KIND_OF_END: Partial<Record<RunState, NotificationKind>> = {
   [RUN_STATE.Published]: NOTIFICATION_KIND.PostPublished,
   [RUN_STATE.NotDelivered]: NOTIFICATION_KIND.PostNotDelivered
@@ -146,8 +147,8 @@ export class Runs {
     const to = ending ?? STAGE_FLOW[stage].during
     const run = await this.finishStage(runId, stage, to, STAGE_STATE.Done, undefined, attempts)
     if (run !== null && ending === null && next !== null) await this.sendStage(run, next)
-    // A preview's items are not the bot's: they count in nothing, so no outlet is looked for in it
-    if (run !== null && stage === STAGE.Writing && run.trigger !== RUN_TRIGGER.Preview) {
+    // The items of a preview or a test run are not the bot's: they count in nothing, so no outlet is looked for in them
+    if (run !== null && stage === STAGE.Writing && publishes(run.trigger)) {
       await this.queue.send(libraryQueue, { task: LIBRARY_TASK.FindOutlets, runId }, { id: `outlets-${runId}` })
     }
     const kind = ending === null ? undefined : KIND_OF_END[ending]
@@ -161,7 +162,7 @@ export class Runs {
    */
   async fail(runId: string, stage: RunStage, error: string, attempts?: number): Promise<void> {
     const run = await this.finishStage(runId, stage, RUN_STATE.Failed, STAGE_STATE.Failed, error, attempts)
-    if (run === null || run.trigger === RUN_TRIGGER.Preview) return
+    if (run === null || !publishes(run.trigger)) return
     await this.tellOf(run, NOTIFICATION_KIND.RunFailed, undefined, { reason: error.slice(0, REASON_SHOWN) })
     if (run.trigger !== RUN_TRIGGER.Scheduled) return
     const newest = await this.repository.newestScheduledStates(run.botId, this.settings.pauseAfterFailures)
@@ -191,7 +192,7 @@ export class Runs {
   /** Tells the user that the language check left a destination's post out (the post rejected of Q21). */
   async rejected(runId: string, destinationId: string): Promise<void> {
     const run = await this.repository.find(runId)
-    if (run === null || run.trigger === RUN_TRIGGER.Preview) return
+    if (run === null || !publishes(run.trigger)) return
     await this.tellOf(run, NOTIFICATION_KIND.PostRejected, destinationId)
   }
 

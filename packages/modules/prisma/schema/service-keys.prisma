@@ -1,0 +1,42 @@
+// The service-keys module (record 0013): the keys of the providers that the service owns, which its test runs alone spend.
+
+/// A key of the service, encrypted by record 0008 as a user's is: only the runners open it.
+model ServiceKey {
+  id                String            @id @db.Uuid
+  /// tavily or gemini
+  provider          String
+  /// What the admin calls it, such as the project it belongs to
+  label             String
+  record            String
+  hint              String
+  keyId             String            @map("key_id")
+  /// The most requests in the provider's period: a day of Gemini, a month of Tavily
+  cap               Int
+  /// Prices in millionths of a dollar; all zero for a free key
+  inputPriceMicros  Int               @default(0) @map("input_price_micros")
+  outputPriceMicros Int               @default(0) @map("output_price_micros")
+  requestPriceMicros Int              @default(0) @map("request_price_micros")
+  /// refused or spent, in the period named beside it and no other
+  outReason         String?           @map("out_reason")
+  outPeriod         String?           @map("out_period")
+  createdAt         DateTime          @map("created_at") @db.Timestamptz(3)
+  usage             ServiceKeyUsage[]
+
+  @@index([provider])
+  @@map("service_keys")
+}
+
+/// What a key was asked in one period of its cap.
+model ServiceKeyUsage {
+  keyId        String     @map("service_key_id") @db.Uuid
+  key          ServiceKey @relation(fields: [keyId], references: [id], onDelete: Cascade)
+  /// `2026-12-21` for a day, `2026-12` for a month
+  period       String
+  requests     Int        @default(0)
+  inputTokens  Int        @default(0) @map("input_tokens")
+  outputTokens Int        @default(0) @map("output_tokens")
+  costMicros   BigInt     @default(0) @map("cost_micros")
+
+  @@id([keyId, period])
+  @@map("service_key_usage")
+}

@@ -150,7 +150,11 @@ export class RewritePosts implements PostRewriter {
       timeZone: configuration.timeZone,
       language: LANGUAGE_PACKS[configuration.language],
       search: () =>
-        this.fixedSources.searchOf({ userId: run.userId, botId: run.botId }, configuration.sources, searches)
+        this.fixedSources.searchOf(
+          { userId: run.userId, botId: run.botId, trigger: run.trigger },
+          configuration.sources,
+          searches
+        )
     })
     return fixed.filled
   }

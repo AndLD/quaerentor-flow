@@ -1,0 +1,93 @@
+import { randomUUID } from 'node:crypto'
+import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
+import type { StoredServiceKey } from '../../src/service-keys/application/service-key-repository.js'
+import { PrismaServiceKeyRepository } from '../../src/service-keys/infrastructure/prisma-service-key-repository.js'
+import { createTestDatabase } from './support/test-database.js'
+
+const at = new Date('2026-12-21T10:00:00Z')
+
+const keyOf = (provider: 'gemini' | 'tavily', minute: number): StoredServiceKey => ({
+  id: randomUUID(),
+  provider,
+  label: `key ${String(minute)}`,
+  record: 'fake.current.record',
+  hint: '…abcd',
+  keyId: 'current',
+  cap: 3,
+  prices: { inputPerMillionTokens: 100_000, outputPerMillionTokens: 400_000, perRequest: 0 },
+  createdAt: new Date(at.getTime() + minute * 60_000)
+})
+
+describe("the store of the service's keys", () => {
+  let database: Database
+  let drop: () => Promise<void>
+  let store: PrismaServiceKeyRepository
+
+  beforeAll(async () => {
+    const test = await createTestDatabase('service_keys')
+    drop = test.drop
+    await migrateDatabase(test.url)
+    database = createDatabase(test.url)
+    store = new PrismaServiceKeyRepository(database)
+  })
+
+  afterAll(async () => {
+    await database.$disconnect()
+    await drop()
+  })
+
+  it('keeps a key with its prices, and takes it out and puts it back', async () => {
+    const gemini = keyOf('gemini', 1)
+    const tavily = keyOf('tavily', 2)
+    await store.add(tavily)
+    await store.add(gemini)
+
+    expect(await store.list()).toEqual([gemini, tavily])
+    expect(await store.list('tavily')).toEqual([tavily])
+    await store.takeOut(gemini.id, 'spent', '2026-12-21')
+    expect((await store.list('gemini'))[0]?.out).toEqual({ reason: 'spent', period: '2026-12-21' })
+    expect(await store.putBack(gemini.id)).toBe(true)
+    expect((await store.list('gemini'))[0]?.out).toBeUndefined()
+    expect(await store.putBack(randomUUID())).toBe(false)
+    expect(await store.putBack('not-an-id')).toBe(false)
+    expect(await store.remove('not-an-id')).toBe(false)
+  })
+
+  it('never counts past the cap of a period, however many ask at once', async () => {
+    const key = keyOf('gemini', 3)
+    await store.add(key)
+
+    const counted = await Promise.all(Array.from({ length: 10 }, () => store.reserve(key.id, '2026-12-21', key.cap)))
+
+    expect(counted.filter(Boolean)).toHaveLength(3)
+    expect((await store.usageOf(key.id, '2026-12-21')).requests).toBe(3)
+    expect(await store.reserve(key.id, '2026-12-22', key.cap)).toBe(true)
+    expect(await store.reserve(key.id, '2026-12-23', 0)).toBe(false)
+  })
+
+  it('adds what the answers used to the period, and forgets it with the key', async () => {
+    const key = keyOf('gemini', 4)
+    await store.add(key)
+    await store.reserve(key.id, '2026-12-21', key.cap)
+
+    await store.spent(key.id, '2026-12-21', { inputTokens: 10, outputTokens: 2, costMicros: 3 })
+    await store.spent(key.id, '2026-12-21', { inputTokens: 5, outputTokens: 1, costMicros: 4 })
+
+    expect(await store.usageOf(key.id, '2026-12-21')).toEqual({
+      requests: 1,
+      inputTokens: 15,
+      outputTokens: 3,
+      costMicros: 7
+    })
+    expect(await store.remove(key.id)).toBe(true)
+    expect(await store.usageOf(key.id, '2026-12-21')).toMatchObject({ requests: 0 })
+  })
+
+  it('moves a record to the current key pair', async () => {
+    const [first] = await store.list('tavily')
+
+    await store.replaceRecord(first?.id ?? '', 'fake.next.record', 'next')
+
+    expect((await store.ofOtherKeyPairs('current', 10)).map(({ record }) => record)).toEqual(['fake.next.record'])
+  })
+})
