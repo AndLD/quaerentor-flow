@@ -637,3 +637,12 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-21 22:27 — decision D0: the second worker of step 4d starts on the command line
 - **Executor:** cli, the fallback of session: the app starts no session on an automated turn. Worker: `flow-6-step-4d-2`, fresh. Share: 21.13 alone; 21.14, 21.6 and 21.12 need it.
+
+### 2026-12-22 00:58 — decision D1: the second share of step 4d
+- **Merged:** #514, #515, #516, #517; 21.13 is done (the digest to the user's private chat, sent by the service's bot). CI green on all four, its end-to-end spec included. Usage after: 5-hour 4% (reset in between), weekly 60%.
+- **Deviation, kept:** a digest waits in its run as the rest of a post does, so a bot with only a digest skips its next run as "running" while the service's bot is down; with channels as well, the waits are short and hold no channel back.
+- **Release note of `0.2.3`:** migration `20261231000000_digest_deliveries`; the runner schedules the digests' watch task itself, nothing is set on production.
+- **Recommendations:** the manual check of `21.13.log.md` at 16.9 (taken); 21.6 links the digest card and reuses its parts (given to its worker); a flaky test, `telegram-bots.test.ts` "connects a channel … by the link", failed once in a push hook: filed as an issue with the step's record if it fails again.
+
+### 2026-12-22 00:58 — decision D0: the third worker of step 4d starts on the command line
+- **Executor:** cli, the fallback of session: the app starts no session on an automated turn. Worker: `flow-6-step-4d-3`, fresh. Share: 21.14, 21.6 and 21.12 (7 SP).
