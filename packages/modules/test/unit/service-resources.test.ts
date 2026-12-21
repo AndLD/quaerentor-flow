@@ -60,7 +60,7 @@ describe('the routes of the service’s resources', () => {
   it('names each action for the audit log with what it was done to', () => {
     const handlers = ServiceResourcesController.prototype
     const audit = (handler: 'withdraw' | 'restore' | 'changeLimits'): ReturnType<typeof auditedOf> =>
-      auditedOf(handlers[handler])
+      auditedOf(Reflect.get(handlers, handler) as object)
     const call = { params: { keyId: 'k' }, body: DEFAULT_TEST_RUN_LIMITS, answer: undefined, note: {} }
 
     expect(audit('withdraw')?.action).toBe(AUDIT_ACTION.ServiceKeyWithdraw)
