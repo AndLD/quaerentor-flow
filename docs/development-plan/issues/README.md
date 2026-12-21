@@ -30,10 +30,12 @@ the `Reported:` line of the issue that holds it.
 | [I-91](./I-91.md) | The website, its emails and its sign-in are in Ukrainian and English only, while some of the invited testers rely on Russian | Unclassified | C2 | 5 | ⬜ | — |
 | [I-92](./I-92.md) | A bot cannot write its posts in Russian | Unclassified | C2 | 3 | ⬜ | — |
 | [I-94](./I-94.md) | A bot in Russian finds media of Russia among the others, and its user has no simple way to leave them out | Unclassified | C2 | 2 | ⬜ | — |
-| [I-104](./I-104.md) | The check "service deployment" fails now and then because port 443 of the runner is in use | Unclassified | C1 | 1 | 🟡 | — |
 | [I-105](./I-105.md) | Many failed sign-ins on one account are told to no one | Unclassified | C2 | 2 | ⬜ | — |
 | [I-114](./I-114.md) | A bot's user has no statistics | Unclassified | C2 | 3 | ⬜ | — |
 | [I-115](./I-115.md) | A clearing, a resend and a take-down answer that they are queued and never say what happened | Unclassified | C2 | 2 | ⬜ | — |
 | [I-116](./I-116.md) | The record of a run's candidates cannot be switched off and is never cleaned up by age | Unclassified | C1 | 1 | ⬜ | — |
 | [I-118](./I-118.md) | The plan index names `0.1.0-dev.1` as the current release | Unclassified | C1 | 1 | 🟡 | — |
+| [I-120](./I-120.md) | A long post is sent to Telegram without pacing, so Telegram may refuse its last messages | Unclassified | C2 | 2 | ⬜ | — |
+| [I-121](./I-121.md) | The generated pages of the plan conflict whenever two pull requests change the plan at once | Unclassified | C1 | 1 | ⬜ | — |
+| [I-122](./I-122.md) | Drop the column `deliveries.retention_days`, which nothing reads or writes since I-113 | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->

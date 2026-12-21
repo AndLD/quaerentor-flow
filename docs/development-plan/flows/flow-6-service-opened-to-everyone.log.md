@@ -410,3 +410,26 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-21 05:05 — decision D1: the copy of the owner's bot is written into the service (step 2b, 16.10)
 - **What:** from develop at 2a0ce72f (the clamp of I-119, #473), the orchestrator exported the bot of `0.1.1`, ran the dry run and applied it into the owner's account `af417441-74c5-430e-b38c-6329a86d5899`: one bot "News digest (copy)", paused by the user, its own Telegram bot in a new topic of the owner's group (the topic of `0.1.1` goes on alone), its own keys of Gemini and Tavily; 73 runs, 2827 items and 54 library entries written, no delivery of `0.1.1`, so the copy never deletes or resends a post of `0.1.1`. Item limit 100 for the 333 of `0.1.1`. The export was deleted
 - **Left:** the owner's "Run now" (the owner's word: the flow does not wait for it), its post in the test topic, and three days later that no post of the channel of `0.1.1` is gone; then 16.10 is done
+
+### 2026-12-21 06:50 — step 4a ended: done
+- **Report:** worker 1 merged I-113 (#470), I-110 (#474), I-111 (#478) and I-112 (#479); worker 2 merged I-72 (#471, closed on Oracle's metric), I-70 (#472), I-117 (#476, with the same flaw fixed in two more tests) and I-118's correction of the release rows (#477, the framework's bug filed as AndLD/harness-framework#276). Deviations: worker 1 read no context of its own (estimated); its review of #474 found five faults, fixed before merge.
+- **Release notes of `0.2.3`:** the first hourly pass after the deployment deletes the posts older than a bot's current period, those sent while retention was off included; the retry of a deployment after one failed connection to the store (I-70) works only from the deployment after the one that brings it.
+- **Usage after:** 5-hour 45% (resets 2026-12-21T07:20:00Z) · weekly 19% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 06:55 — decision D2: a lowered retention period deletes the posts already past it at the next pass (I-113)
+- **Options:** delete at the next hourly pass (built) · keep them until the user confirms
+- **Orchestrator's pick:** delete at the next pass: the specification deletes by the period in force, and the cabinet says so where the period is set; written after the report was read. The worker's pick is the same.
+- **Choice:** as built · **Decided by:** orchestrator
+
+### 2026-12-21 06:55 — decision D2: a resend of an undelivered post is written with the bot's current settings (I-110)
+- **Options:** the bot's current settings (built) · the settings of the run
+- **Orchestrator's pick:** current settings: a resend follows a fix that the user made, most often in the settings; written after the report was read. The worker's pick is the same.
+- **Choice:** as built; a post that cannot be written again (no model key, the model down) stays unsent with its reason, the worker's D1, kept · **Decided by:** orchestrator
+
+### 2026-12-21 06:55 — decision D2: I-118 waits for the framework in step 9, and I-104 is closed
+- **Why:** what is left of I-118 is a version of the framework that carries AndLD/harness-framework#276; no step of `0.2.3` takes one, so I-118 moves to step 9 (`0.2.6`), the worker's D1 (the rows corrected by hand) kept. I-104: `service deployment` passed 55 times on both processors since #458 and failed none, so the check of its log is met.
+- **Choice:** I-118 in step 9 and the row of `0.2.6`; I-104 ✅, so step 3c is whole · **Decided by:** orchestrator
+
+### 2026-12-21 06:55 — decision D2: three issues from the recommendations of I-119 and step 4a
+- **What:** I-120, Telegram's pace for a long post, in step 4c of `0.2.3`, before the owner raises the copy's limit to 300 (from the worker of I-119); I-121, the plan's generated pages that conflict across pull requests (from both), and I-122, the column `deliveries.retention_days` that nothing reads after I-113 (from worker 1), both in step 5 of `0.2.4`, since a column is dropped only once no version that reads it can come back.
+- **Choice:** as above; step 4c is 15 SP, step 5 is 11 SP · **Decided by:** orchestrator
