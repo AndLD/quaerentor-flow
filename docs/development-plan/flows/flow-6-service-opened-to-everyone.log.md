@@ -440,3 +440,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-21 07:00 — step 4b started
 - **Executor:** cli, the fallback of session: the app starts none on a turn that a background task began · **Worker:** 444216ad-33bd-474b-b322-90e83b470b54 · **Account:** the account of the orchestrator · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 14 SP, 3.5%
 - **Usage before:** 5-hour 45% (resets 2026-12-21T07:20:00Z) · weekly 19% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 07:20 — decision D0: the first run of `0.1.1` after the deployment of `0.2.2` is watched, and `0.2.2` stays
+- **What:** the run of 07:00 on the VM (image `0.2.2`, up since 01:06 UTC) succeeded: 221 news items found, 42 taken, the post published with no failed channel. Google News answered 429 once and the other sources carried the run; the log kept before the release shows the same 429 once, so it is not new.
+- **Choice:** no rollback · **Decided by:** orchestrator
