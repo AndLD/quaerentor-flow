@@ -18,7 +18,7 @@ import { BotsController } from '../../src/bots/interfaces/bots.controller.js'
 import { DestinationTokens } from '../../src/bots/application/destination-tokens.js'
 import { scheduleJobsOf } from '../../src/bots/domain/schedule.js'
 import { MissingSecretKeys } from '../../src/secrets/index.js'
-import { Runs, runSettingsOf } from '../../src/runs/index.js'
+import { DEFAULT_TEST_RUN_LIMITS, Runs, runSettingsOf } from '../../src/runs/index.js'
 import { failedInARow } from '../../src/runs/domain/run-flow.js'
 import { nextTimeWindow } from '../../src/runs/domain/time-window.js'
 import { RunStartConsumer } from '../../src/runs/interfaces/run-start.consumer.js'
@@ -98,11 +98,22 @@ describe('the time window of a run', () => {
         TEST_RUNS_PER_USER: 5,
         TEST_RUNS_PER_USER_A_DAY: 3,
         TEST_RUNS_A_DAY: 40,
-        TEST_RUNS_STARTED_PER_USER_A_DAY: 6
+        TEST_RUNS_STARTED_PER_USER_A_DAY: 6,
+        TEST_RUNS_PER_ADDRESS_A_DAY: 5,
+        TEST_RUNS_KEPT_FOR_NEWCOMERS: 15,
+        TEST_JUDGEMENTS_PER_USER_A_DAY: 10
       })
     ).toEqual({
       pauseAfterFailures: 3,
-      testRuns: { perUser: 5, perUserADay: 3, serviceADay: 40, startedPerUserADay: 6 }
+      testRuns: {
+        perUser: 5,
+        perUserADay: 3,
+        serviceADay: 40,
+        startedPerUserADay: 6,
+        perAddressADay: 5,
+        keptForNewcomers: 15,
+        judgementsPerUserADay: 10
+      }
     })
   })
 })
@@ -298,7 +309,7 @@ describe('the runs', () => {
     expect(started.value.trigger).toBe(RUN_TRIGGER.Test)
     expect(to.getTime() - from.getTime()).toBe(24 * 60 * 60 * 1000)
     expect(await runs.testUsage(ANN.id)).toEqual({ used: 2, today: 1 })
-    expect(runs.testLimits).toEqual({ perUser: 5, perUserADay: 3, serviceADay: 40, startedPerUserADay: 6 })
+    expect(runs.testLimits).toEqual(DEFAULT_TEST_RUN_LIMITS)
     const further = new Date(from.getTime() - 48 * 60 * 60 * 1000)
     expect((await runs.lookBack(started.value, further)).timeWindow).toEqual({ from: further, to })
     expect((await runs.find(started.value.id))?.timeWindow?.from).toEqual(further)

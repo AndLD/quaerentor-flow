@@ -12,7 +12,7 @@ model Run {
   trigger       String
   /// queued, searching, writing, publishing, published, previewed, rejected, not_delivered, failed, cleared or skipped
   state         String
-  /// Why a skipped run did not start: limit, running or paused
+  /// Why a skipped run did not start or go on: limit, running, paused, topic, judgements, provider or closed
   skipReason    String?        @map("skip_reason")
   windowFrom    DateTime?      @map("window_from") @db.Timestamptz(3)
   windowTo      DateTime?      @map("window_to") @db.Timestamptz(3)
@@ -24,6 +24,7 @@ model Run {
   updatedAt     DateTime       @map("updated_at") @db.Timestamptz(3)
   runCandidates RunCandidate[]
   testPostSend  TestPostSend?
+  testAddress   TestRunAddress?
 
   @@index([userId, createdAt])
   @@index([botId, createdAt])

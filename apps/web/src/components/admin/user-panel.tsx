@@ -1,6 +1,6 @@
 'use client'
 
-import { type AdminUserDetail, limitOverrideSchema } from '@quaerentor/contracts'
+import { type AdminUserDetail, limitOverrideSchema, userTestModeSchema } from '@quaerentor/contracts'
 import { useFormatter, useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
@@ -68,6 +68,7 @@ export function UserPanel({ detail: read, rights }: { detail: AdminUserDetail; r
         </ul>
       </SettingsCard>
       <AccessCard detail={detail} canManage={rights.manage} onChanged={setDetail} />
+      <TestModeCard detail={detail} canChange={rights.limits} onChanged={setDetail} />
       {rights.limits && (
         <LimitsCard
           detail={detail}
@@ -178,6 +179,44 @@ function AccessCard({
           <FormFailure failure={block.failure} />
         </div>
       )}
+    </SettingsCard>
+  )
+}
+
+/** Whether the test mode is closed for the user, and the closing or opening of it. */
+function TestModeCard({
+  detail,
+  canChange,
+  onChanged
+}: {
+  detail: AdminUserDetail
+  canChange: boolean
+  onChanged: (detail: AdminUserDetail) => void
+}): JSX.Element {
+  const t = useTranslations('AdminUsers.testMode')
+  const [api] = useState(() => createApiClient())
+  const { closed } = detail.testMode
+  const change = useApiForm({
+    schema: userTestModeSchema,
+    send: (body) => api.PUT('/admin/users/{userId}/test-mode', { params: { path: { userId: detail.user.id } }, body }),
+    onSuccess: (_body, changed) => {
+      onChanged(changed)
+    }
+  })
+  return (
+    <SettingsCard title={t('title')} lead={t('lead')}>
+      <p className="text-sm">{t(closed ? 'closed' : 'open')}</p>
+      {canChange && (
+        <Button
+          variant="outline"
+          className="w-fit"
+          disabled={change.pending}
+          onClick={() => void change.run({ closed: !closed })}
+        >
+          <PendingLabel pending={change.pending} label={t(closed ? 'reopen' : 'close')} pendingLabel={t('working')} />
+        </Button>
+      )}
+      <FormFailure failure={change.failure} />
     </SettingsCard>
   )
 }

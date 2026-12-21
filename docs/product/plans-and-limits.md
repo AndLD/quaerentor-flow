@@ -50,8 +50,8 @@ A new user sees what a bot of theirs makes before they bring a key or a channel:
 own keys, and its post is shown on the page and sent to the user's private chat by the service's Telegram bot
 ([accounts](./accounts.md#the-test-mode)). It is free, is not one of the plan's runs, and has limits of its own:
 
-- A user has **5 test runs in all, 3 in a day**. The whole service has a number of them in a day, a part kept for those who have seen no
-  post yet, and one network address a number of its own.
+- A user has **5 test runs in all, 3 in a day**. The whole service has 40 of them in a day, 15 kept for those who have seen no test post
+  yet, and one network address 5 of its own. The address is kept only as a keyed hash, for that day.
 - A test run that the service failed is none of the user's tries. So that a bot that fails every time cannot use up the service's day, one
   user starts no more than 6 test runs in 24 hours, the failed ones too. When a limit is reached, the user is told which and when it opens again;
   their own key always goes on.
@@ -62,7 +62,12 @@ own keys, and its post is shown on the page and sent to the user's private chat 
   The judgement is made before a test run searches, and again when the bot's settings change; what the model's provider refuses counts as
   refused. The user is told which topic and why, may change it, and may report a wrong refusal. The same holds for what the service's Telegram
   bot sends for a user; a bot that publishes by its user's own Telegram bot and key is the user's matter.
-- An admin may close the test mode for one user.
+- What is judged is every word of the settings that steers a run and its posts (topics, searches, excluded words, fixed items, sources,
+  templates and notes), not the schedule or the channels. A user's settings are judged at most 10 times in a day, and a run stopped by its
+  topics before it searches counts against none of the user's limits, only against its address. A run the provider blocks while it writes
+  also counts among the runs started and the service's, and its refusal lapses after a day.
+- An admin may close the test mode for one user (`users.limits`), and sees on the dashboard the refusals counted by kind and those reported
+  as wrong.
 
 ## A smaller plan
 

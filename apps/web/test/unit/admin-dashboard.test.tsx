@@ -1,6 +1,6 @@
 import type { Account, AdminDashboard, OwnAccess, Permission } from '@quaerentor/contracts'
 import { PERMISSION } from '@quaerentor/contracts'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import DashboardPage from '../../src/app/[locale]/admin/dashboard/page'
 import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
@@ -73,14 +73,19 @@ const dashboard: AdminDashboard = {
   usage: [
     { resource: 'databaseStorage', used: 512 * 1024 * 1024, limit: 1024 * 1024 * 1024 },
     { resource: 'queueMemory', used: 1024 * 1024, limit: null }
-  ]
+  ],
+  topicRefusals: {
+    counts: [{ kind: 'sales', refused: 3, reported: 1 }],
+    reports: [{ userId: '00000000-0000-4000-8000-000000000009', kind: 'sales', reportedAt: '2026-12-19T11:00:00.000Z' }]
+  }
 }
 const quiet: AdminDashboard = {
   services: [],
   runs: { total: 0, failed: 0, failures: [] },
   queues: [],
   deadLetters: [],
-  usage: []
+  usage: [],
+  topicRefusals: { counts: [], reports: [] }
 }
 const page = (): Promise<{ locale: string }> => Promise.resolve({ locale: 'en' })
 const reads = (read: AdminDashboard): void => {
@@ -121,6 +126,20 @@ describe('the dashboard of the admin area', () => {
     expect(screen.getByText('broken')).toBeInTheDocument()
     expect(screen.getByText('50%')).toBeInTheDocument()
     expect(screen.getByText('no limit')).toBeInTheDocument()
+  })
+
+  it('counts the refused topics by kind and leads from a reported refusal to its user', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.DashboardView, PERMISSION.UsersView]))
+    reads(dashboard)
+    renderIn('en', await DashboardPage({ params: page() }))
+
+    const counted = screen.getByRole('table', { name: 'Refused topics by kind' })
+    expect(counted).toHaveTextContent('Sale of drugs or weapons')
+    const reports = screen.getByRole('table', { name: 'Refusals reported as wrong' })
+    expect(within(reports).getByRole('link')).toHaveAttribute(
+      'href',
+      '/en/admin/users/00000000-0000-4000-8000-000000000009'
+    )
   })
 
   it('gives a viewer no way to a run and no action on a job, and says when there is nothing', async () => {

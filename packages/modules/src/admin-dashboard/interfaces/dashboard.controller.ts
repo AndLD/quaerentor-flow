@@ -5,9 +5,10 @@ import {
   AUDIT_TARGET,
   type DeadLetterAction,
   deadLetterActionSchema,
+  type Permission,
   PERMISSION
 } from '@quaerentor/contracts'
-import { Audited, type AuditedCall, type AuditedTarget, Requires } from '../../access/index.js'
+import { Audited, type AuditedCall, type AuditedTarget, HeldPermissions, Requires } from '../../access/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { DASHBOARD, type Dashboard } from '../application/dashboard.js'
 
@@ -21,6 +22,15 @@ const jobAudited = ({ body }: AuditedCall): AuditedTarget => {
   return { type: AUDIT_TARGET.Job, id, change: { queue } }
 }
 
+/** The dashboard without the users of the reported refusals, for an admin who may not see the users. */
+const unnamed = (dashboard: AdminDashboard): AdminDashboard => ({
+  ...dashboard,
+  topicRefusals: {
+    ...dashboard.topicRefusals,
+    reports: dashboard.topicRefusals.reports.map((report) => ({ ...report, userId: null }))
+  }
+})
+
 /** The dashboard of the admin area and the actions on its dead letters (task 13.7): each route names the permission it needs. */
 @Controller('admin')
 export class DashboardController {
@@ -28,8 +38,10 @@ export class DashboardController {
 
   @Get('dashboard')
   @Requires(PERMISSION.DashboardView)
-  read(): Answer<AdminDashboard> {
-    return this.dashboard.read()
+  read(@HeldPermissions() held: readonly Permission[] = []): Answer<AdminDashboard> {
+    return this.dashboard
+      .read()
+      .then((dashboard) => (held.includes(PERMISSION.UsersView) ? dashboard : unnamed(dashboard)))
   }
 
   @Post('queues/retry-job')

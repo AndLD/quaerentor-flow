@@ -7,6 +7,7 @@ import { ownerConfiguration } from '../../../../packages/modules/test/support/ow
 import { createTestDatabase } from '../../../../packages/modules/test/integration/support/test-database.js'
 import { migrateDatabase, createDatabase } from '@quaerentor/modules/database'
 import { raiseLimits } from '../../../../packages/modules/test/support/plans/raise-limits.js'
+import { PrismaTopicJudgements, settingsHashOf } from '@quaerentor/modules/test-mode'
 import { createApp } from '../../src/create-app.js'
 import { testServices } from '../support/services.js'
 import { signedIn, stubIdentity, type SignedInUser } from '../support/signed-in.js'
@@ -41,6 +42,8 @@ describe('the routes of the test mode', () => {
     await database.bot.deleteMany()
     await database.serviceKey.deleteMany()
     await database.testResidenceAnswer.deleteMany()
+    await database.testTopicJudgement.deleteMany()
+    await database.testClosure.deleteMany()
     await database.user.update({ where: { id: ann.id }, data: { timeZone: 'Europe/Kyiv' } })
   })
 
@@ -51,10 +54,19 @@ describe('the routes of the test mode', () => {
     await drop()
   })
 
-  async function call(method: string, path: string, body?: unknown): Promise<{ status: number; body: unknown }> {
+  async function call(
+    method: string,
+    path: string,
+    body?: unknown,
+    { user = ann, address }: { user?: SignedInUser; address?: string } = {}
+  ): Promise<{ status: number; body: unknown }> {
     const response = await fetch(`${url}/api${path}`, {
       method,
-      headers: { 'content-type': 'application/json', cookie: ann.cookie },
+      headers: {
+        'content-type': 'application/json',
+        cookie: user.cookie,
+        ...(address !== undefined && { 'x-forwarded-for': address })
+      },
       ...(body !== undefined && { body: JSON.stringify(body) })
     })
     return { status: response.status, body: await response.json() }
@@ -143,6 +155,74 @@ describe('the routes of the test mode', () => {
     expect(after).toMatchObject({ left: 2, leftToday: 0 })
     expect(after.opensAt).toBeDefined()
     expect((await call('GET', '/bots/unknown/runs')).status).toBe(404)
+  })
+
+  it('gives no test run to a user an admin closed the test mode for', async () => {
+    const botId = await createBot()
+    await serviceKey()
+    await call('PUT', '/test-mode/residence', { outside: true })
+    await database.testClosure.create({ data: { userId: ann.id, closedAt: new Date() } })
+
+    expect((await status()).closed).toBe(true)
+    expect(await startTest(botId)).toMatchObject({ status: 403, body: { code: 'test_closed' } })
+  })
+
+  it("refuses a bot whose topics are not served, says which and why, and takes the user's report", async () => {
+    const botId = await createBot()
+    await serviceKey()
+    await call('PUT', '/test-mode/residence', { outside: true })
+    expect((await call('GET', `/bots/${botId}/test-refusal`)).body).toEqual({})
+    const { configuration } = botSchema.parse((await call('GET', `/bots/${botId}`)).body)
+    await new PrismaTopicJudgements(database).decide(
+      ann.id,
+      settingsHashOf(configuration),
+      { refused: true, kind: 'sales', topic: 'Weapons' },
+      new Date()
+    )
+
+    expect(await startTest(botId)).toMatchObject({ status: 422, body: { code: 'test_topic_refused' } })
+    expect((await call('GET', `/bots/${botId}/test-refusal`)).body).toEqual({
+      refusal: { kind: 'sales', topic: 'Weapons', reported: false }
+    })
+    expect((await call('POST', `/bots/${botId}/test-refusal/report`)).body).toEqual({
+      refusal: { kind: 'sales', topic: 'Weapons', reported: true }
+    })
+  })
+
+  it('limits the test runs of two accounts from one address, of which only a keyed hash is kept', async () => {
+    const ben = await signedIn(url, cognito, 'ben@example.com')
+    await raiseLimits(database, ben.id)
+    await serviceKey()
+    const address = '203.0.113.7'
+    const statuses: number[] = []
+    for (const user of [ann, ben]) {
+      await call('PUT', '/test-mode/residence', { outside: true }, { user })
+      const created = await call('POST', '/bots', { name: 'News', configuration: ownerConfiguration }, { user })
+      const botId = botSchema.parse(created.body).id
+      for (let count = 0; count < 3; count += 1) {
+        const path = `/bots/${botId}/runs/test`
+        const started = await call('POST', path, { timeZone: 'Europe/Kyiv' }, { user, address })
+        statuses.push(started.status)
+        if (started.status !== 200) expect(started.body).toMatchObject({ code: 'test_address_used' })
+        await database.run.updateMany({ where: { state: 'queued' }, data: { state: 'previewed' } })
+      }
+    }
+
+    expect(statuses).toEqual([200, 200, 200, 200, 200, 429])
+    const kept = await database.testRunAddress.findMany()
+    expect(kept).toHaveLength(5)
+    expect(JSON.stringify(kept)).not.toContain(address)
+    await database.run.deleteMany()
+    await database.botVersion.deleteMany()
+    await database.bot.deleteMany()
+    await database.user.delete({ where: { id: ben.id } })
+  })
+
+  it('gives a person of the waiting list no test run', async () => {
+    await database.user.update({ where: { id: ann.id }, data: { access: 'waiting' } })
+
+    expect(await call('GET', '/test-mode')).toMatchObject({ status: 403, body: { code: 'awaiting_approval' } })
+    await database.user.update({ where: { id: ann.id }, data: { access: 'active' } })
   })
 
   it('is for a signed-in user alone', async () => {

@@ -17,6 +17,8 @@ export interface TestPostRepository {
   /** Keeps how many messages of the post the chat has got. */
   sentUpTo(runId: string, messages: number, at: Date): Promise<void>
   finishSend(runId: string, state: TestPostState, at: Date): Promise<void>
+  /** Whether an admin closed the test mode for the user, and so what the service's Telegram bot sends for them. */
+  isClosed(userId: string): Promise<boolean>
 }
 
 export interface TestModeRepository {
@@ -30,4 +32,8 @@ export interface TestModeRepository {
   /** The users who asked before `before`, the longest waiting first. */
   waitingSince(before: Date, limit: number): Promise<{ readonly userId: string; readonly askedAt: Date }[]>
   stopWaiting(userId: string): Promise<void>
+  /** Whether an admin closed the test mode for the user. */
+  isClosed(userId: string): Promise<boolean>
+  /** Deletes the hashes of the addresses of the test runs asked before `before`: a hash is kept for its day only. */
+  forgetAddressesBefore(before: Date): Promise<void>
 }

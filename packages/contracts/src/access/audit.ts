@@ -13,6 +13,7 @@ export const AUDIT_ACTION = {
   UserBlock: 'user.block',
   UserUnblock: 'user.unblock',
   UserLimits: 'user.limits',
+  UserTestMode: 'user.test_mode',
   SignupSwitches: 'signup.switches',
   WaitlistApprove: 'waitlist.approve',
   WaitlistRemove: 'waitlist.remove',

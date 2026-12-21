@@ -6,6 +6,7 @@ import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
 import { Bots } from '../../../src/bots/index.js'
 import { Runs } from '../../../src/runs/index.js'
+import type { TopicGate } from '../../../src/runs/index.js'
 import { createLogger } from '../../../src/logging/index.js'
 import type { ItemSearcher } from '../../../src/search/application/item-searcher.js'
 import { SearchFailed } from '../../../src/search/application/search-failed.js'
@@ -28,6 +29,7 @@ import { BotSources } from '../../../src/search/application/bot-sources.js'
 import { largeLimits } from '../../support/plans/no-limits.js'
 import { RecordingNotifier } from '../../support/notifications/memory-notifications.js'
 import { runKeysOf } from '../../support/run-keys.js'
+import { OPEN_TOPIC_GATE } from '../../support/open-topic-gate.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -84,7 +86,8 @@ const newId = (): string => `00000000-0000-4000-8000-${String(++ids).padStart(12
 /** A bot of Ann's with the owner's configuration, a run of it started, and the stage over memory. */
 async function setUp(
   answer: (settings: SourceSettings, query: string) => Promise<FoundItems[]>,
-  withKey = true
+  withKey = true,
+  gate: TopicGate = OPEN_TOPIC_GATE
 ): Promise<{
   stage: SearchStage
   runs: MemoryRuns
@@ -123,7 +126,8 @@ async function setUp(
       NO_OUTLETS,
       log
     ),
-    notifier
+    notifier,
+    gate
   )
   return { stage, runs, runId: started.ok ? started.value.id : '', queue, searchers, notifier, bots }
 }
@@ -285,6 +289,20 @@ describe('the search stage', () => {
     await stage.handle(runId, true)
 
     expect(runs.runs.get(runId)).toMatchObject({ state: 'failed', stages: { search: { attempts: 3 } } })
+  })
+
+  it('ends skipped, before any search, a run whose topics stop it (record 0013)', async () => {
+    const { stage, runs, runId, searchers, queue } = await setUp(() => Promise.resolve([]), true, {
+      ...OPEN_TOPIC_GATE,
+      judge: () => Promise.resolve('topic')
+    })
+    asTest(runs, runId)
+
+    await stage.handle(runId, false)
+
+    expect(runs.runs.get(runId)).toMatchObject({ state: RUN_STATE.Skipped, skipReason: 'topic' })
+    expect(searchers.windows).toEqual([])
+    expect(queue.sent.map((job) => job.queue)).toEqual(['default.search'])
   })
 
   it('fails a run whose configuration is gone', async () => {

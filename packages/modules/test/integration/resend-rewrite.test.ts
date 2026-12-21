@@ -35,6 +35,7 @@ import { createGeminiStub, geminiAnswer, GeminiRoute } from '../support/search/s
 import { anApiFixedItem } from '../support/writing/builders/fixed-item.js'
 import { createTestDatabase } from './support/test-database.js'
 import { runKeysOf } from '../support/run-keys.js'
+import { OPEN_TOPIC_GATE } from '../support/open-topic-gate.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -138,7 +139,8 @@ describe('a resend of a post that reached no destination (I-110)', () => {
       records,
       clock,
       newId,
-      log
+      log,
+      OPEN_TOPIC_GATE
     )
     publishing = new PublishingStage(
       runs,

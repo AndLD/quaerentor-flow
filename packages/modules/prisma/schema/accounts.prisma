@@ -35,6 +35,8 @@ model User {
   telegramChat        TelegramChat?
   testResidence       TestResidenceAnswer?
   testWait            TestWait?
+  topicJudgements     TestTopicJudgement[]
+  testClosure         TestClosure?
   telegramLinkCode    TelegramLinkCode?
   runs                Run[]
   limitOverride       UserLimitOverride?

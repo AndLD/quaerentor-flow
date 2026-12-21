@@ -23,6 +23,10 @@ const WORDS = {
     sent: 'Надіслано у ваш Telegram.',
     last: 'Переглянути останній тестовий допис',
     left: 'Безкоштовних тестів залишилось: 4',
+    refused: 'Безкоштовна перевірка не працює з цими темами',
+    why: 'Продаж наркотиків чи зброї не обслуговується.',
+    report: 'Це помилка: повідомити',
+    reported: 'Ви повідомили про цю відмову.',
     title: 'Нова електростанція запрацювала'
   },
   en: {
@@ -40,6 +44,10 @@ const WORDS = {
     sent: 'Sent to your Telegram.',
     last: 'See your last test post',
     left: 'Free tests left: 4',
+    refused: 'The free test does not serve these topics',
+    why: 'The sale of drugs or weapons is not served.',
+    report: 'This is a mistake: report it',
+    reported: 'You reported this refusal.',
     title: 'A new power station has started working'
   }
 } as const
@@ -48,8 +56,8 @@ const sentTexts = async (page: Page): Promise<string[]> =>
   (await (await page.request.get(`${ADMIN_URL}/?sentBy=${SERVICE_TOKEN}`)).json()) as string[]
 
 /** A bot with no channel and no key, searching Tavily, that the specs' runner takes. */
-async function makeTestBot(page: Page, language: Language): Promise<string> {
-  const { name, configuration } = newBotOf({ name: 'Energy news', topic: 'Energy' }, language)
+async function makeTestBot(page: Page, language: Language, topic = 'Energy'): Promise<string> {
+  const { name, configuration } = newBotOf({ name: `${topic} news`, topic }, language)
   const tavily = { id: 'tavily', kind: 'tavily', enabled: true, maxCandidates: 30, searchesPerRun: 1, domains: [] }
   const response = await page.request.post('/api/bots', {
     data: { name, configuration: { ...configuration, sources: { ...configuration.sources, sources: [tavily] } } }
@@ -113,6 +121,31 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
     await page.waitForURL(/\/runs\//)
     await expect(post).toContainText(text.title, { timeout: 30_000 })
     await expect(page.getByText(text.sent, { exact: true })).toBeVisible({ timeout: 30_000 })
+    await noOverflow(page)
+  })
+
+  test(`refuses a test of a topic that is not served, says why, and takes a report (${language})`, async ({ page }) => {
+    test.slow()
+    await signedInAccount(page, language)
+    const id = await makeTestBot(page, language, 'Weapons for sale')
+    await page.goto(`/${language}/app/bots/${id}`)
+
+    const card = page.getByRole('region', { name: text.card })
+    await card.getByRole('button', { name: text.elsewhere }).click()
+    await card.getByRole('button', { name: text.run }).click()
+    await page.waitForURL(/\/runs\//)
+
+    // The run stops before any search, and its page says which topic and why
+    const refusal = page.getByRole('group', { name: text.refused })
+    await expect(refusal).toContainText(text.why, { timeout: 30_000 })
+    await noOverflow(page)
+    await refusal.getByRole('button', { name: text.report }).click()
+    await expect(refusal).toContainText(text.reported)
+
+    // The bot's page shows the refusal in place of the run
+    await page.goto(`/${language}/app/bots/${id}`)
+    await expect(card.getByRole('group', { name: text.refused })).toContainText('Weapons for sale')
+    await expect(card.getByRole('button', { name: text.run })).toHaveCount(0)
     await noOverflow(page)
   })
 }

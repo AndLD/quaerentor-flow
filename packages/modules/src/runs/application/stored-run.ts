@@ -38,8 +38,10 @@ export const RUN_FAILURE = {
   TestRunsUsed: 'test-runs-used',
   /** The user's test runs of the rolling 24 hours are used up. */
   TestRunsToday: 'test-runs-today',
-  /** The service's test runs of the rolling 24 hours are used up. */
-  TestServiceFull: 'test-service-full'
+  /** The service's test runs of the rolling 24 hours are used up, or what is left of them is kept for newcomers. */
+  TestServiceFull: 'test-service-full',
+  /** The test runs of the rolling 24 hours from the request's network address are used up. */
+  TestAddressUsed: 'test-address-used'
 } as const
 export type RunFailure = (typeof RUN_FAILURE)[keyof typeof RUN_FAILURE]
 

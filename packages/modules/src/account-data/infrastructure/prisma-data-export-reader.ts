@@ -35,6 +35,11 @@ export class PrismaDataExportReader implements DataExportReader {
             telegramChat: { select: { chatId: true, name: true, joinedAt: true } },
             testResidence: { select: { outside: true, answeredAt: true } },
             testWait: { select: { askedAt: true } },
+            topicJudgements: {
+              orderBy: { createdAt: 'asc' },
+              select: { createdAt: true, refused: true, kind: true, topic: true, reportedAt: true }
+            },
+            testClosure: { select: { closedAt: true } },
             email: true,
             name: true,
             avatarKey: true,
@@ -103,6 +108,16 @@ export class PrismaDataExportReader implements DataExportReader {
             }
           }),
           ...(user.testWait && { testWait: { askedAt: iso(user.testWait.askedAt) } }),
+          ...(user.topicJudgements.length > 0 && {
+            topicJudgements: user.topicJudgements.map(({ createdAt, refused, kind, topic, reportedAt }) => ({
+              judgedAt: iso(createdAt),
+              refused,
+              kind,
+              topic,
+              reportedAt: reportedAt === null ? null : iso(reportedAt)
+            }))
+          }),
+          ...(user.testClosure && { testModeClosedAt: iso(user.testClosure.closedAt) }),
           profile: {
             id: user.id,
             email: user.email,

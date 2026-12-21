@@ -31,6 +31,7 @@ import { FakeWeb, rssOf } from '../support/search/fake-web.js'
 import { createTestDatabase } from './support/test-database.js'
 import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 import { runKeysOf } from '../support/run-keys.js'
+import { OPEN_TOPIC_GATE } from '../support/open-topic-gate.js'
 
 // The outlets of the runs (I-43), from the candidates that a run kept to the feeds that the next one reads, in the store: every request to a
 // site goes through the guarded requests, whose answers are the pages of the test.
@@ -164,7 +165,8 @@ describe("the outlets that a bot's runs find", () => {
         new LibraryOutlets(store),
         log
       ),
-      new RecordingNotifier()
+      new RecordingNotifier(),
+      OPEN_TOPIC_GATE
     )
   })
 

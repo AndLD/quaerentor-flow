@@ -6,6 +6,7 @@ import { CLOCK, DATABASE, JOB_QUEUE, NOTIFIER } from '../nest/index.js'
 import { ADMIN_WATCH, AdminWatch } from './application/admin-watch.js'
 import { DASHBOARD, Dashboard } from './application/dashboard.js'
 import { NodeMachine } from './infrastructure/node-machine.js'
+import { PrismaTopicJudgements } from '../test-mode/index.js'
 import { PrismaDashboardStore } from './infrastructure/prisma-dashboard-store.js'
 import { AdminWatchConsumer } from './interfaces/admin-watch.consumer.js'
 import { DashboardController } from './interfaces/dashboard.controller.js'
@@ -18,7 +19,13 @@ import { DashboardController } from './interfaces/dashboard.controller.js'
     {
       provide: DASHBOARD,
       useFactory: (database: Database, queue: JobQueue, clock: Clock) =>
-        new Dashboard(new PrismaDashboardStore(database), queue, new NodeMachine(), clock),
+        new Dashboard(
+          new PrismaDashboardStore(database),
+          queue,
+          new NodeMachine(),
+          clock,
+          new PrismaTopicJudgements(database)
+        ),
       inject: [DATABASE, JOB_QUEUE, CLOCK]
     },
     {

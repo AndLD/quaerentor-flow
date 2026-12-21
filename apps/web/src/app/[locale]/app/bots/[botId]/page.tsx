@@ -14,7 +14,7 @@ import { Link } from '@/i18n/navigation'
 import { nearestExample } from '@/lib/bots/nearest-example'
 import { readBot } from '@/lib/bots/read-bots'
 import { readRuns } from '@/lib/bots/read-runs'
-import { hasOwnGeminiKey, readTestMode } from '@/lib/bots/read-test'
+import { hasOwnGeminiKey, readTestMode, readTestRefusal } from '@/lib/bots/read-test'
 import { readLimits } from '@/lib/limits/read-limits'
 import { AREA_PATH } from '@/lib/session/areas'
 import { requireAccount } from '@/lib/session/guards'
@@ -47,7 +47,7 @@ export default async function BotPage({
   const { bot, lastRun } = found
   // The test mode is for a bot that cannot run at work yet: no channel of its own, or no key of its user's
   const offered = bot.configuration.destinations.length === 0 || !(await hasOwnGeminiKey())
-  const test = offered ? await Promise.all([readTestMode(), readRuns(botId)]) : null
+  const test = offered ? await Promise.all([readTestMode(), readRuns(botId), readTestRefusal(botId)]) : null
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <BotTitle bot={bot} />
@@ -59,6 +59,7 @@ export default async function BotPage({
           example={nearestExample(bot.configuration)}
           lastRunId={test[1]?.find(({ trigger }) => trigger === RUN_TRIGGER.Test)?.id ?? null}
           timeZone={timeZoneName(account.timeZone)}
+          refusal={test[2]}
         />
       )}
       <BotControls botId={bot.id} state={bot.state} />

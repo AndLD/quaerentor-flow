@@ -55,7 +55,13 @@ import {
   destinationTokenStatusSchema
 } from './bots/secrets.js'
 import { newTelegramLinkSchema, telegramChatSchema, telegramLinkSchema } from './telegram/chat.js'
-import { startTestRunSchema, testModeSchema, testPostStatusSchema, testResidenceSchema } from './test-mode/test-mode.js'
+import {
+  startTestRunSchema,
+  testModeSchema,
+  testPostStatusSchema,
+  testRefusalSchema,
+  testResidenceSchema
+} from './test-mode/test-mode.js'
 import {
   fixedItemTestResultSchema,
   fixedItemTestSchema,
@@ -68,6 +74,7 @@ import { usageSchema } from './plans/limits.js'
 import {
   adminUserDetailSchema,
   adminUserLimitsSchema,
+  userTestModeSchema,
   adminUserListSchema,
   limitOverrideSchema,
   userSearchSchema
@@ -606,9 +613,23 @@ export const API_ROUTES = {
     path: '/bots/{botId}/runs/test',
     operationId: 'startTestRun',
     summary:
-      "Runs a bot on the service's keys: no key or channel needed, nothing sent to a channel, limits of its own; 403 test_residence_needed or test_region, 429 test_runs_used or test_runs_today, 503 test_busy",
+      "Runs a bot on the service's keys: no key or channel needed, nothing sent to a channel, limits of its own; 403 test_residence_needed or test_region, 429 test_runs_used, test_runs_today, test_address_used or test_judgements_used, 403 test_closed, 422 test_topic_refused, 503 test_busy",
     body: startTestRunSchema,
     response: runSchema
+  },
+  getTestRefusal: {
+    method: 'get',
+    path: '/bots/{botId}/test-refusal',
+    operationId: 'getTestRefusal',
+    summary: "Whether the bot's topics, as they are now, are refused by the test mode, and which and why",
+    response: testRefusalSchema
+  },
+  reportTestRefusal: {
+    method: 'post',
+    path: '/bots/{botId}/test-refusal/report',
+    operationId: 'reportTestRefusal',
+    summary: 'Reports the refusal of the topics of the bot as a wrong one, for the admins to see',
+    response: testRefusalSchema
   },
   getTestPost: {
     method: 'get',
@@ -903,6 +924,14 @@ export const API_ROUTES = {
     summary: "Replaces what is raised for a user, each limit a number or none (the plan's again); users.limits; 404",
     body: limitOverrideSchema,
     response: adminUserLimitsSchema
+  },
+  setUserTestMode: {
+    method: 'put',
+    path: '/admin/users/{userId}/test-mode',
+    operationId: 'setUserTestMode',
+    summary: 'Closes the test mode for a user, or opens it again; users.limits; 404',
+    body: userTestModeSchema,
+    response: adminUserDetailSchema
   },
   getSignUp: {
     method: 'get',

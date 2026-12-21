@@ -50,7 +50,8 @@ export class SendTestPost {
     const run = await this.runs.find(runId)
     if (run?.trigger !== RUN_TRIGGER.Test || run.state !== RUN_STATE.Previewed) return
     const chat = await this.chats.chatOfUser(run.userId)
-    if (chat === null) return
+    // An admin's closing stops what the service's bot sends for the user
+    if (chat === null || (await this.repository.isClosed(run.userId))) return
     const [post] = await this.writings.postsOf(runId)
     if (post === undefined) return
     const now = this.clock.now()

@@ -34,6 +34,8 @@ export interface Identity {
   readonly own: OwnIdentity
   readonly verifier: AccessTokenVerifier
   readonly cipher: SessionCipher
+  /** The keyed hash of a network address, by a key derived from the sessions' key for this use alone (record 0013). */
+  readonly hashAddress: (address: string) => string
   /** The sign-in with Google through the provider's own pages; nothing in an environment without it. */
   readonly federation: FederatedSignIn | null
 }

@@ -15,6 +15,12 @@ export interface TestRunLimits {
    * this one bot that fails every time would use up the service's day.
    */
   readonly startedPerUserADay: number
+  /** The most test runs from one network address in the rolling 24 hours. */
+  readonly perAddressADay: number
+  /** Of the service's runs of a day, how many are kept for users who have seen no test post yet. */
+  readonly keptForNewcomers: number
+  /** The most judgements of a bot's topics for one user in the rolling 24 hours. */
+  readonly judgementsPerUserADay: number
 }
 
 /** What a user's test runs, and the service's, have used of the limits now. */
@@ -33,7 +39,10 @@ export const DEFAULT_TEST_RUN_LIMITS: TestRunLimits = {
   perUser: 5,
   perUserADay: 3,
   serviceADay: 40,
-  startedPerUserADay: 6
+  startedPerUserADay: 6,
+  perAddressADay: 5,
+  keptForNewcomers: 15,
+  judgementsPerUserADay: 10
 }
 
 /** The most searches a source may make in one test run over its windows, on the service's key; the first window is never cut. */

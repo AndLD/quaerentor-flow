@@ -1,5 +1,6 @@
 import {
   type CanActivate,
+  createParamDecorator,
   type ExecutionContext,
   ForbiddenException,
   Inject,
@@ -20,6 +21,16 @@ export const ADMIN_PATH = 'admin'
 /** The permission a route needs; a route that names several lets in a user who holds any one of them. */
 export const Requires = (permission: Permission, ...more: readonly Permission[]): MethodDecorator & ClassDecorator =>
   SetMetadata(REQUIRED, [permission, ...more])
+
+interface PermittedRequest {
+  permissions?: readonly Permission[]
+}
+
+export const heldPermissionsFrom = (_data: unknown, context: ExecutionContext): readonly Permission[] =>
+  context.switchToHttp().getRequest<PermittedRequest>().permissions ?? []
+
+/** The permissions of the admin of a request, as the guard read them for it; none on a route that names no permission. */
+export const HeldPermissions = createParamDecorator(heldPermissionsFrom)
 
 /** The permissions a handler of a controller names, by `@Requires` on the handler or else on its controller; none when neither names one. */
 export function requiredOf(controller: object, handler: object): readonly Permission[] {
@@ -84,6 +95,7 @@ export class Permitted implements CanActivate {
     const { user } = context.switchToHttp().getRequest<{ user: User }>()
     const held = await this.access.permissionsOf(user.id)
     if (!required.some((permission) => held.includes(permission))) throw missing()
+    context.switchToHttp().getRequest<PermittedRequest>().permissions = held
     // Cognito asks no second factor of a sign-in with Google, so the session must have passed it itself (record 0005)
     const request = context.switchToHttp().getRequest<CookieRequest>()
     if (!(await this.sessions.hasSecondFactor(sessionSecretOf(request)))) throw secondFactorRequired()

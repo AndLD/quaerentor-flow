@@ -66,6 +66,14 @@ export class PrismaTestModeRepository implements TestModeRepository, TestPostRep
     await this.database.testWait.deleteMany({ where: { userId } })
   }
 
+  async isClosed(userId: string): Promise<boolean> {
+    return (await this.database.testClosure.count({ where: { userId } })) > 0
+  }
+
+  async forgetAddressesBefore(before: Date): Promise<void> {
+    await this.database.testRunAddress.deleteMany({ where: { at: { lte: before } } })
+  }
+
   async isWaiting(userId: string): Promise<boolean> {
     return (await this.database.testWait.count({ where: { userId } })) > 0
   }

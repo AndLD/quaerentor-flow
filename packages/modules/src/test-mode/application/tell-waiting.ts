@@ -1,5 +1,6 @@
 import { API_KEY_PROVIDER, TEST_WAIT_TASK, testWaitQueue } from '@quaerentor/contracts'
 import { type Clock, type JobQueue, NOTIFICATION_KIND, type Notifier } from '@quaerentor/kernel'
+import { rollingWindowStart } from '../../plans/index.js'
 import type { Runs } from '../../runs/index.js'
 import type { ServiceKeyRoom } from '../../service-keys/index.js'
 import type { TestModeRepository } from './test-mode-repository.js'
@@ -25,7 +26,10 @@ const LOOKED_AT = 200
  */
 export class TellWaiting {
   constructor(
-    private readonly repository: Pick<TestModeRepository, 'waitingSince' | 'stopWaiting' | 'residenceOf'>,
+    private readonly repository: Pick<
+      TestModeRepository,
+      'waitingSince' | 'stopWaiting' | 'residenceOf' | 'isClosed' | 'forgetAddressesBefore'
+    >,
     private readonly runs: Pick<Runs, 'testUsage' | 'testLimits'>,
     private readonly keys: Pick<ServiceKeyRoom, 'hasRoom'>,
     private readonly notifier: Notifier,
@@ -38,6 +42,8 @@ export class TellWaiting {
   }
 
   async look(): Promise<void> {
+    // The look comes every few minutes, so that the hash of an address is gone soon after its day (record 0013)
+    await this.repository.forgetAddressesBefore(rollingWindowStart(this.clock.now()))
     if (!(await this.keys.hasRoom(API_KEY_PROVIDER.Gemini))) return
     const before = new Date(this.clock.now().getTime() - TELL_AFTER_MS)
     let told = 0
@@ -46,7 +52,9 @@ export class TellWaiting {
       const usage = await this.runs.testUsage(userId)
       if (usage.serviceOpensAt !== undefined) return
       const eligible =
-        usage.used < this.runs.testLimits.perUser && (await this.repository.residenceOf(userId)) !== false
+        usage.used < this.runs.testLimits.perUser &&
+        (await this.repository.residenceOf(userId)) !== false &&
+        !(await this.repository.isClosed(userId))
       if (eligible) {
         if (usage.userOpensAt !== undefined) continue
         told += 1

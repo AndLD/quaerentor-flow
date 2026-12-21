@@ -1,4 +1,11 @@
-import { FINISHED_RUN_STATES, publishes, RUN_STATE, RUN_TRIGGER, type RunDetail } from '@quaerentor/contracts'
+import {
+  FINISHED_RUN_STATES,
+  publishes,
+  RUN_STATE,
+  RUN_TRIGGER,
+  SKIP_REASON,
+  type RunDetail
+} from '@quaerentor/contracts'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import type { JSX } from 'react'
@@ -10,12 +17,13 @@ import { RunPosts } from '@/components/bots/runs/run-posts'
 import { RunProblemsCard } from '@/components/bots/runs/run-problems'
 import { RunUpdates } from '@/components/bots/runs/run-updates'
 import { RunsTitle } from '@/components/bots/runs/runs-title'
+import { RefusedTopic } from '@/components/bots/test/refused-topic'
 import { SamplePost } from '@/components/bots/test/sample-post'
 import { TestPostCard } from '@/components/bots/test/test-post-card'
 import { WaitButton } from '@/components/bots/test/wait-button'
 import { nearestExample } from '@/lib/bots/nearest-example'
 import { readBotSetup } from '@/lib/bots/read-bots'
-import { readTestMode, readTestPost } from '@/lib/bots/read-test'
+import { readTestMode, readTestPost, readTestRefusal } from '@/lib/bots/read-test'
 import { readRun } from '@/lib/bots/read-runs'
 import { AREA_PATH } from '@/lib/session/areas'
 import { requireAccount } from '@/lib/session/guards'
@@ -54,11 +62,15 @@ export default async function RunPage({
     test && run.state === RUN_STATE.Failed
       ? await Promise.all([readBotSetup(botId), readTestMode()]).then(([setup, mode]) => ({ setup, mode }))
       : null
+  // A test run whose topics were refused says which and why, while the bot's topics are still those
+  const byTopic = run.skipReason === SKIP_REASON.TopicRefused || run.skipReason === SKIP_REASON.ProviderBlocked
+  const refusal = test && byTopic ? await readTestRefusal(botId) : undefined
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <RunsTitle href={`/app/bots/${botId}/runs`} back={t('toRuns')} title={t('run')} />
       <RunFacts run={run} timeZone={timeZone} />
       <RunProblemsCard problems={problems} />
+      {refusal !== undefined && <RefusedTopic botId={botId} refusal={refusal} />}
       {failed !== null && (
         <div className="grid gap-3">
           <p>{tTest('failed')}</p>

@@ -2,7 +2,7 @@ import { BOT_STATE, PAUSE_REASON, type BotState, type PauseReason } from '@quaer
 import { z } from 'zod'
 import { USER_ACCESS, type UserAccess } from '../../accounts/index.js'
 import type { Database } from '../../database/index.js'
-import type { AdminBotRecord, AdminUserRecord, UserAdminStore, UserPosition } from '../application/user-admin-store.js'
+import type { AdminUserRecord, UserAdminStore, UserPosition } from '../application/user-admin-store.js'
 
 interface UserRow {
   readonly id: string
@@ -77,13 +77,12 @@ export class PrismaUserAdminStore implements UserAdminStore {
     return rows.map(userOf)
   }
 
-  async find(
-    userId: string
-  ): Promise<{ readonly user: AdminUserRecord; readonly bots: readonly AdminBotRecord[] } | null> {
+  async find(userId: string): ReturnType<UserAdminStore['find']> {
     const row = await this.database.user.findUnique({
       where: { id: userId },
       select: {
         ...USER_FIELDS,
+        testClosure: { select: { userId: true } },
         bots: {
           where: { deletedAt: null },
           select: { id: true, name: true, state: true, pauseReason: true, updatedAt: true },
@@ -94,6 +93,7 @@ export class PrismaUserAdminStore implements UserAdminStore {
     if (row === null) return null
     return {
       user: userOf(row),
+      testClosed: row.testClosure !== null,
       bots: row.bots.map(({ id, name, state, pauseReason, updatedAt }) => {
         const reason = reasonOf(pauseReason)
         return { id, name, state: stateOf(state), ...(reason && { pauseReason: reason }), updatedAt }
@@ -115,6 +115,12 @@ export class PrismaUserAdminStore implements UserAdminStore {
       })
       return true
     })
+  }
+
+  async setTestClosed(userId: string, closed: boolean, at: Date): Promise<boolean> {
+    if (!closed) return (await this.database.testClosure.deleteMany({ where: { userId } })).count > 0
+    const made = await this.database.testClosure.createMany({ data: { userId, closedAt: at }, skipDuplicates: true })
+    return made.count > 0
   }
 
   async unblock(userId: string): Promise<boolean> {

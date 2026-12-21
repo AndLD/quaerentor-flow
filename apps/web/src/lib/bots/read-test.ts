@@ -1,4 +1,4 @@
-import { API_KEY_PROVIDER, type TestMode, type TestPostStatus } from '@quaerentor/contracts'
+import { API_KEY_PROVIDER, type TestMode, type TestPostStatus, type TopicRefusal } from '@quaerentor/contracts'
 import { answerOf } from '@/lib/api/answer-of'
 import { createServerApi } from '@/lib/api/server-client'
 
@@ -6,6 +6,13 @@ import { createServerApi } from '@/lib/api/server-client'
 export async function readTestMode(): Promise<TestMode> {
   const api = await createServerApi()
   return answerOf(await api.GET('/test-mode'), 'the test mode')
+}
+
+/** The refusal of the bot's topics as they are now, or nothing where they are served or not judged yet. */
+export async function readTestRefusal(botId: string): Promise<TopicRefusal | undefined> {
+  const api = await createServerApi()
+  const answer = await api.GET('/bots/{botId}/test-refusal', { params: { path: { botId } } })
+  return (await answerOf(answer, 'a refusal of topics')).refusal
 }
 
 /** Whether the post of a test run was sent to the private chat, or nothing for a run that is no test run of the visitor's. */

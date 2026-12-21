@@ -10,6 +10,7 @@ import {
   type RunState,
   type RunTrigger,
   SKIP_REASON,
+  type SkipReason,
   STAGE,
   STAGE_STATE,
   succeeded,
@@ -108,10 +109,10 @@ export class Runs {
    * A test run (record 0013): a run that stops before the publishing stage, made on the service's keys, with limits of its own. Who may have
    * one is the test mode's to judge, before this.
    */
-  async test(owner: BotOwner, botId: string): Promise<Result<StoredRun, TestRefusal>> {
+  async test(owner: BotOwner, botId: string, addressHash?: string): Promise<Result<StoredRun, TestRefusal>> {
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return failed({ failure: RUN_FAILURE.NotFound })
-    const outcome = await this.startOf(botId, RUN_TRIGGER.Test)
+    const outcome = await this.startOf(botId, RUN_TRIGGER.Test, addressHash)
     if ('refused' in outcome) {
       return failed({ failure: outcome.refused, ...(outcome.opensAt && { opensAt: outcome.opensAt }) })
     }
@@ -322,15 +323,23 @@ export class Runs {
 
   /** Ends a run whose user is blocked: skipped as for a paused bot, and none of its stages goes on. */
   private async skipBlocked(run: StoredRun, stage: RunStage): Promise<null> {
+    await this.skip(run, stage, SKIP_REASON.Paused)
+    return null
+  }
+
+  /**
+   * Ends a run at a stage as skipped, with the reason: none of its stages goes on, and for a test run it counts against none of the test mode's
+   * limits (record 0013). Nothing is told: the run's page says why.
+   */
+  async skip(run: StoredRun, stage: RunStage, reason: SkipReason): Promise<void> {
     await this.repository.move(run.id, {
       from: [STAGE_FLOW[stage].before, STAGE_FLOW[stage].during],
       to: RUN_STATE.Skipped,
       stage,
       record: run.stages[stage],
       at: this.clock.now(),
-      skipReason: SKIP_REASON.Paused
+      skipReason: reason
     })
-    return null
   }
 
   /** Tells the run's user of what became of it, once for each kind and `part` of a run. */
@@ -349,7 +358,7 @@ export class Runs {
     })
   }
 
-  private startOf(botId: string, trigger: RunTrigger): Promise<StartOutcome> {
+  private startOf(botId: string, trigger: RunTrigger, addressHash?: string): Promise<StartOutcome> {
     const at = this.clock.now()
     return this.repository.start({
       runId: this.newId(),
@@ -358,6 +367,7 @@ export class Runs {
       at,
       limitOf: (userId) => this.limits.runsPer24Hours(userId),
       testLimits: this.testLimits,
+      ...(addressHash !== undefined && { addressHash }),
       windowOf: (lastEnd, lookBackHours) =>
         trigger === RUN_TRIGGER.Test ? testWindow(at) : nextTimeWindow(lastEnd, at, lookBackHours)
     })

@@ -36,6 +36,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
         timeZone={timeZone}
         // A run's page is the bots' one: it needs both of their permissions
         opensRuns={holds.includes(PERMISSION.BotsView) && holds.includes(PERMISSION.RunsView)}
+        opensUsers={holds.includes(PERMISSION.UsersView)}
       />
       <DeadLetters
         letters={dashboard.deadLetters}

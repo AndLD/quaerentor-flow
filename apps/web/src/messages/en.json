@@ -172,6 +172,15 @@
       "registered": "Signed up",
       "admin": "Admin",
       "actions": "Actions"
+    },
+    "testMode": {
+      "title": "Test mode",
+      "lead": "Free test runs on the service’s keys, and what the service’s Telegram bot sends for the user.",
+      "open": "Open to this user.",
+      "closed": "Closed to this user.",
+      "close": "Close the test mode",
+      "reopen": "Open the test mode",
+      "working": "Working…"
     }
   },
   "AdminBots": {
@@ -417,7 +426,11 @@
     "roleNameTaken": "Another role has this name. Choose another one.",
     "lastSuperAdmin": "The last super-admin keeps the role. Give it to someone else first.",
     "secondFactorRequired": "The admin area opens only for a sign-in with the password and the code of an authenticator app.",
-    "notificationLocked": "This notification cannot be switched off."
+    "notificationLocked": "This notification cannot be switched off.",
+    "testAddressUsed": "Too many free tests were run from your network today. Try again tomorrow, or add your own Gemini key.",
+    "testClosed": "The free test is closed for your account. Add your own Gemini key to see a post.",
+    "testTopicRefused": "The free test does not serve a topic of this bot.",
+    "testJudgementsUsed": "You changed your topics too many times today. Try again tomorrow, or add your own Gemini key."
   },
   "SignIn": {
     "title": "Sign in",
@@ -1198,7 +1211,11 @@
     "skipped": {
       "limit": "The runs of 24 hours were used up",
       "running": "Another run of the bot was not finished",
-      "paused": "The bot was paused"
+      "paused": "The bot was paused",
+      "topic": "The test run does not serve a topic of the bot",
+      "judgements": "The topics could not be checked: today’s checks are used up",
+      "provider": "The model’s provider refused by its own rules what this run sent",
+      "closed": "The test mode was closed for your account"
     },
     "facts": {
       "title": "How it went",
@@ -1495,7 +1512,8 @@
       "post_resend": "Post sent again",
       "queue_retry_job": "Queue job tried again",
       "queue_drop_job": "Queue job dropped",
-      "notice_send": "Notice sent"
+      "notice_send": "Notice sent",
+      "user_test_mode": "Test mode closed or opened for a user"
     }
   },
   "AdminPosts": {
@@ -1623,6 +1641,25 @@
       "dropOf": "Drop the job {id}",
       "confirmDropOf": "Confirm the drop of the job {id}",
       "working": "Working…"
+    },
+    "topics": {
+      "title": "Refused topics",
+      "table": "Refused topics by kind",
+      "reports": "Refusals reported as wrong",
+      "kind": "Kind",
+      "refused": "Refused",
+      "reported": "Reported",
+      "at": "Reported at",
+      "none": "No topic was refused.",
+      "kinds": {
+        "sexual": "Sexual content",
+        "sales": "Sale of drugs or weapons",
+        "hatred": "Hatred",
+        "violence": "Violence",
+        "surveillance": "Following a person",
+        "fraud": "Fraud",
+        "provider": "Refused by the model’s provider"
+      }
     }
   },
   "Notifications": {
@@ -1824,7 +1861,8 @@
       "used": "Your free tests are used up.",
       "today": "Today’s free tests are used up.",
       "todayUntil": "Today’s free tests are used up. The next one opens {when}.",
-      "busy": "The free tests of the service are used up for now."
+      "busy": "The free tests of the service are used up for now.",
+      "closed": "The free test is closed for your account. Add your own Gemini key to see a post."
     },
     "chat": {
       "title": "In your Telegram",
@@ -1864,6 +1902,24 @@
         "third": "A test measures range in cold weather"
       }
     },
-    "failed": "This test run failed on our side, so it does not count. Try again, or ask to be told when a test is possible."
+    "failed": "This test run failed on our side, so it does not count. Try again, or ask to be told when a test is possible.",
+    "refused": {
+      "title": "The free test does not serve these topics",
+      "topic": "Topic: “{topic}”",
+      "kind": {
+        "sexual": "Sexual content is not served.",
+        "sales": "The sale of drugs or weapons is not served.",
+        "hatred": "Hatred of people for what they are is not served.",
+        "violence": "Calls for violence are not served.",
+        "surveillance": "Following a private person is not served.",
+        "fraud": "Fraud is not served.",
+        "provider": "The model’s provider refused it by its own rules."
+      },
+      "news": "News about such a subject is served: “news of the war” is a topic, “where to buy a weapon” is not.",
+      "change": "Change your topics",
+      "report": "This is a mistake: report it",
+      "reporting": "Reporting…",
+      "reported": "You reported this refusal. The admins see it."
+    }
   }
 }
