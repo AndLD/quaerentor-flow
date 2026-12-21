@@ -18,6 +18,7 @@ export interface StartRequest {
   readonly testLimits: TestRunLimits
   /** The keyed hash of the network address a test run was asked from, kept for a day to count its runs (record 0013). */
   readonly addressHash?: string
+  readonly byAdmin?: true
 }
 
 /** A run started, or why not: a skipped run is recorded with its reason, a paused or missing bot records nothing. */

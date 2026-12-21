@@ -1203,10 +1203,11 @@
       "lead": "The newest 50 runs, each with what became of what it found, and its posts."
     },
     "trigger": {
-      "scheduled": "Started by the schedule",
-      "manual": "Started by you",
-      "preview": "A preview",
-      "test": "A test run"
+      "scheduled": "Scheduled",
+      "manual": "Run now",
+      "preview": "Preview",
+      "test": "Test run",
+      "admin": "An admin’s run"
     },
     "skipped": {
       "limit": "The runs of 24 hours were used up",

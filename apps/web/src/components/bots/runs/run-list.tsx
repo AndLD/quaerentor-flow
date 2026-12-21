@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Link } from '@/i18n/navigation'
+import { RunSummary } from './run-summary'
 import { useRunTime } from './use-run-time'
 
 /** A bot's newest runs, each with what started it, how it ended and the way to its breakdown and posts. */
@@ -25,10 +26,7 @@ export function RunList({ botId, runs, timeZone }: { botId: string; runs: Run[];
               >
                 {when(run.createdAt)}
               </Link>
-              <p className="text-sm">{bots(`runState.${run.state}`)}</p>
-              <p className="text-sm text-muted-foreground">
-                {run.skipReason === undefined ? t(`trigger.${run.trigger}`) : t(`skipped.${run.skipReason}`)}
-              </p>
+              <RunSummary run={run} />
             </li>
           ))}
         </ul>

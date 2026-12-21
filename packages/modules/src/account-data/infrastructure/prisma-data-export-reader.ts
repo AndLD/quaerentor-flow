@@ -174,6 +174,7 @@ export class PrismaDataExportReader implements DataExportReader {
               id: run.id,
               botVersion: run.botVersion,
               trigger: run.trigger,
+              byAdmin: run.byAdmin,
               state: run.state,
               skipReason: run.skipReason,
               timeWindow:

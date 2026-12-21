@@ -29,6 +29,7 @@ const RUNS = {
     resume: 'Відновити',
     paused: /запускається лише вручну/,
     previewing: 'Перегляд допису цього бота ще пишеться. Дочекайтеся, коли він буде готовий.',
+    skippedPress: 'Пропущено · «Запустити зараз»',
     started: 'Запуск розпочато.'
   },
   en: {
@@ -57,6 +58,7 @@ const RUNS = {
     resume: 'Resume',
     paused: /runs only when you start it/,
     previewing: 'A preview of this bot is still being written. Wait for it to end.',
+    skippedPress: 'Skipped · Run now',
     started: 'The run has started.'
   }
 } as const
@@ -188,6 +190,10 @@ for (const language of ['uk', 'en'] as const) {
       await expect(page.getByRole('alert').filter({ hasText: text.previewing })).toBeVisible()
       await expect(page.getByText(text.started)).toHaveCount(0)
       await noOverflow(page)
+
+      // The list says which press was skipped, so that it is told from the preview
+      await page.goto(`/${language}/app/bots/${id}/runs`)
+      await expect(page.getByRole('listitem').filter({ hasText: text.skippedPress })).toHaveCount(1)
     })
 
     test('say so while a bot has no run, and find no page for a run that is not there', async ({ page }) => {

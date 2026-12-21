@@ -11,6 +11,7 @@ import { Link, useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { PendingLabel } from '@/components/account/pending-label'
+import { RunSummary } from '@/components/bots/runs/run-summary'
 import { useRunTime } from '@/components/bots/runs/use-run-time'
 
 const NOTHING = z.object({})
@@ -30,8 +31,6 @@ export function BotPanel({
   timeZone: string
 }): JSX.Element {
   const t = useTranslations('AdminBots')
-  const bots = useTranslations('Bots')
-  const runsT = useTranslations('Runs')
   const { bot, configuration } = detail
   const when = useRunTime(timeZone)
   return (
@@ -78,12 +77,7 @@ export function BotPanel({
                   >
                     {when(run.createdAt)}
                   </Link>
-                  <p className="text-sm">{bots(`runState.${run.state}`)}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {run.skipReason === undefined
-                      ? runsT(`trigger.${run.trigger}`)
-                      : runsT(`skipped.${run.skipReason}`)}
-                  </p>
+                  <RunSummary run={run} />
                 </li>
               ))}
             </ul>

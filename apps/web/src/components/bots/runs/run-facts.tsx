@@ -2,6 +2,7 @@ import { type Run, STAGE_STATE } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { SettingsCard } from '@/components/settings/settings-card'
+import { useAskedBy } from './run-summary'
 import { useRunTime } from './use-run-time'
 
 const STAGES = ['search', 'writing', 'publishing'] as const
@@ -10,6 +11,7 @@ const STAGES = ['search', 'writing', 'publishing'] as const
 export function RunFacts({ run, timeZone }: { run: Run; timeZone: string }): JSX.Element {
   const t = useTranslations('Runs')
   const bots = useTranslations('Bots')
+  const askedBy = useAskedBy()
   const when = useRunTime(timeZone)
   const errors = STAGES.flatMap((stage) => {
     const { error, state } = run.stages[stage]
@@ -19,7 +21,7 @@ export function RunFacts({ run, timeZone }: { run: Run; timeZone: string }): JSX
     <SettingsCard title={t('facts.title')}>
       <dl className="grid gap-4 sm:grid-cols-2">
         <Fact label={t('facts.result')} value={bots(`runState.${run.state}`)} />
-        <Fact label={t('facts.started')} value={t(`trigger.${run.trigger}`)} />
+        <Fact label={t('facts.started')} value={askedBy(run)} />
         {run.skipReason !== undefined && <Fact label={t('facts.skipped')} value={t(`skipped.${run.skipReason}`)} />}
         {run.timeWindow !== undefined && (
           <Fact

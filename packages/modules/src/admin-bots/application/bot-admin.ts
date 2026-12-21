@@ -78,7 +78,7 @@ export class BotAdmin {
   /** Runs the bot now, refused as its owner's "run now" is. */
   async run(botId: string): Promise<Result<StoredRun, RunFailure>> {
     const record = await this.store.find(botId)
-    return record === null ? failed(RUN_FAILURE.NotFound) : this.runs.runNow(ownerOf(record), botId)
+    return record === null ? failed(RUN_FAILURE.NotFound) : this.runs.runNow(ownerOf(record), botId, true)
   }
 
   /** A bot's newest runs; nothing when there is no such bot. */
