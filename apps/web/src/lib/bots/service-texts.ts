@@ -1,16 +1,7 @@
-import { BOT_LANGUAGE, type BotLanguage } from '@quaerentor/contracts'
+import { BOT_LANGUAGE, type BotLanguage, SERVICE_LINES, SERVICE_TEXTS, type ServiceLine } from '@quaerentor/contracts'
 import type { DestinationDraft, TemplateDraft } from './post-draft'
 
 // The texts that the service gives a new channel's template, and those of them that a change of the bot's language takes along (I-93).
-
-/** The lines of a first template whose words differ by the language of the bot's posts. */
-const SERVICE_LINES = ['header', 'summary'] as const
-type ServiceLine = (typeof SERVICE_LINES)[number]
-
-export const SERVICE_TEXTS: Readonly<Record<BotLanguage, Readonly<Record<ServiceLine, string>>>> = {
-  [BOT_LANGUAGE.Ukrainian]: { header: '📰 Головне за {date}', summary: '⚠️ Коротко:' },
-  [BOT_LANGUAGE.English]: { header: '📰 Highlights of {date}', summary: '⚠️ In short:' }
-}
 
 /** The headers that the service gave before its texts changed: a template that holds one is still the service's. */
 const EARLIER_HEADERS: Readonly<Record<BotLanguage, readonly string[]>> = {

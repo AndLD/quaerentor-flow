@@ -31,7 +31,14 @@ describe("the store of the users' limits", () => {
     createdAt: at,
     updatedAt: at
   })
-  const runOf = (id: string, botId: string, userId: string, state: string, createdAt: Date): Promise<unknown> =>
+  const runOf = (
+    id: string,
+    botId: string,
+    userId: string,
+    state: string,
+    createdAt: Date,
+    trigger = 'manual'
+  ): Promise<unknown> =>
     database.run.create({
       data: {
         id,
@@ -39,7 +46,7 @@ describe("the store of the users' limits", () => {
         userId,
         botVersion: 1,
         runnerGroup: 'default',
-        trigger: 'manual',
+        trigger,
         state,
         stages: {},
         createdAt,
@@ -103,6 +110,16 @@ describe("the store of the users' limits", () => {
       ANN,
       RUN_STATE.Published,
       new Date(at.getTime() - 25 * HOUR)
+    )
+
+    // A test run has limits of its own, and is not one of the plan's runs (record 0013)
+    await runOf(
+      '00000000-0000-4000-8000-0000000000c4',
+      '00000000-0000-4000-8000-0000000000b1',
+      ANN,
+      RUN_STATE.Previewed,
+      at,
+      'test'
     )
 
     expect(await store.countBots(ANN)).toBe(1)

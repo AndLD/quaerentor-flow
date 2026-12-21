@@ -1,6 +1,6 @@
 'use client'
 
-import { DELIVERY_STATE, type RunDetail, RUN_STATE, type RunState } from '@quaerentor/contracts'
+import { DELIVERY_STATE, type RunDetail, RUN_STATE, type RunState, TEST_POST_DESTINATION } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, type ReactNode, useEffect, useState } from 'react'
 import { z } from 'zod'
@@ -27,6 +27,8 @@ interface RunPostsProps {
   state: RunState
   /** A preview's posts go to no channel. */
   preview: boolean
+  /** A test run's post is made on the service's keys, for a bot that may have no channel. */
+  test?: boolean
   posts: RunDetail['posts']
   timeZone: string
   /** What to say in place of the posts, when there is more to say than that there is none. */
@@ -34,7 +36,16 @@ interface RunPostsProps {
 }
 
 /** A run's post in each channel, with where it stands, and the ways to send it again or to take it down. */
-export function RunPosts({ botId, runId, state, preview, posts, timeZone, empty }: RunPostsProps): JSX.Element {
+export function RunPosts({
+  botId,
+  runId,
+  state,
+  preview,
+  test = false,
+  posts,
+  timeZone,
+  empty
+}: RunPostsProps): JSX.Element {
   const t = useTranslations('Runs.posts')
   const router = useRouter()
   const [api] = useState(() => createApiClient())
@@ -76,10 +87,10 @@ export function RunPosts({ botId, runId, state, preview, posts, timeZone, empty 
   const canResend = state === RUN_STATE.NotDelivered || restMissing
 
   return (
-    <SettingsCard title={t('title')} lead={preview ? t('previewLead') : t('lead')}>
+    <SettingsCard title={t('title')} lead={test ? t('testLead') : preview ? t('previewLead') : t('lead')}>
       {posts.length === 0 && (empty ?? <p>{t('none')}</p>)}
       {posts.map((post) => (
-        <Post key={post.destinationId} post={post} runState={state} preview={preview} timeZone={timeZone} />
+        <Post key={post.destinationId} post={post} runState={state} preview={preview} test={test} timeZone={timeZone} />
       ))}
       {canResend && (
         <Button className="w-fit" disabled={resend.pending} onClick={() => void resend.run({})}>
@@ -153,20 +164,22 @@ interface PostProps {
   post: ShownPost
   runState: RunState
   preview: boolean
+  test: boolean
   timeZone: string
 }
 
-function Post({ post, runState, preview, timeZone }: PostProps): JSX.Element {
+function Post({ post, runState, preview, test, timeZone }: PostProps): JSX.Element {
   const t = useTranslations('Runs.posts')
   const when = useRunTime(timeZone)
   const { channel, state, error, messages, deliveredAt, deletedAt } = post
   const note = restNote(post, runState)
+  const name = channel === TEST_POST_DESTINATION ? t('testPost') : channel
   return (
-    <section aria-label={channel} className="grid min-w-0 gap-2">
+    <section aria-label={name} className="grid min-w-0 gap-2">
       <h3 data-selectable className="font-semibold break-all">
-        {channel}
+        {name}
       </h3>
-      <p>{preview ? t('previewed') : t(`state.${state}`)}</p>
+      <p>{test ? t('previewedTest') : preview ? t('previewed') : t(`state.${state}`)}</p>
       {deliveredAt !== undefined && (
         <p data-selectable className="text-sm text-muted-foreground">
           {t('sentAt', { when: when(deliveredAt) })}

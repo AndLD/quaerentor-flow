@@ -20,7 +20,9 @@ const stageSchema = z.object({
   attempts: z.number().int(),
   error: z.string().optional(),
   startedAt: z.iso.datetime().optional(),
-  finishedAt: z.iso.datetime().optional()
+  finishedAt: z.iso.datetime().optional(),
+  /** A test run waits for the model to answer again. */
+  busy: z.boolean().optional()
 })
 
 /** A run as the API answers it, with each stage's state and error (the product's bots, The runs). */

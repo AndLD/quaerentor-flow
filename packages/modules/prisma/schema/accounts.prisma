@@ -33,6 +33,8 @@ model User {
   bots                Bot[]
   apiKeys             UserApiKey[]
   telegramChat        TelegramChat?
+  testResidence       TestResidenceAnswer?
+  testWait            TestWait?
   telegramLinkCode    TelegramLinkCode?
   runs                Run[]
   limitOverride       UserLimitOverride?

@@ -92,7 +92,18 @@ describe('the time window of a run', () => {
   })
 
   it('reads its numbers from the environment', () => {
-    expect(runSettingsOf({ PAUSE_AFTER_FAILED_RUNS: 3 })).toEqual({ pauseAfterFailures: 3 })
+    expect(
+      runSettingsOf({
+        PAUSE_AFTER_FAILED_RUNS: 3,
+        TEST_RUNS_PER_USER: 5,
+        TEST_RUNS_PER_USER_A_DAY: 3,
+        TEST_RUNS_A_DAY: 40,
+        TEST_RUNS_STARTED_PER_USER_A_DAY: 6
+      })
+    ).toEqual({
+      pauseAfterFailures: 3,
+      testRuns: { perUser: 5, perUserADay: 3, serviceADay: 40, startedPerUserADay: 6 }
+    })
   })
 })
 
@@ -272,6 +283,28 @@ describe('the runs', () => {
     expect(notifier.told.map(({ kind }) => kind)).toEqual(['run.failed', 'run.failed', 'run.failed', 'bot.paused'])
     expect(notifier.told[0]?.params).toMatchObject({ reason: 'no sources' })
     expect(notifier.admins.map(({ kind }) => kind)).toEqual(['admin.runs_failing'])
+  })
+
+  it('start a test run on a day’s window, tell what its limits have left, and look further back', async () => {
+    const { runs, repository, queue } = await setUp()
+    const sent: unknown[] = []
+    await queue.consume(stageQueue(STAGE.Search), ({ payload }) => Promise.resolve(void sent.push(payload.runId)))
+    repository.usage = { used: 2, today: 1 }
+
+    const started = await runs.test(ANN, BOT_ID)
+    if (!started.ok) throw new Error('not started')
+    const { from, to } = started.value.timeWindow ?? { from: clock.now(), to: clock.now() }
+
+    expect(started.value.trigger).toBe(RUN_TRIGGER.Test)
+    expect(to.getTime() - from.getTime()).toBe(24 * 60 * 60 * 1000)
+    expect(await runs.testUsage(ANN.id)).toEqual({ used: 2, today: 1 })
+    expect(runs.testLimits).toEqual({ perUser: 5, perUserADay: 3, serviceADay: 40, startedPerUserADay: 6 })
+    const further = new Date(from.getTime() - 48 * 60 * 60 * 1000)
+    expect((await runs.lookBack(started.value, further)).timeWindow).toEqual({ from: further, to })
+    expect((await runs.find(started.value.id))?.timeWindow?.from).toEqual(further)
+    expect(await runs.test(ANN, 'unknown')).toEqual({ ok: false, error: { failure: 'not-found' } })
+    repository.outcome = 'limit'
+    expect((await runs.test(ANN, BOT_ID)).ok).toBe(false)
   })
 
   it('tell nothing of a preview', async () => {
