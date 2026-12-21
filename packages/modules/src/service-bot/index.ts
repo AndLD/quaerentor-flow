@@ -5,4 +5,4 @@ export type { ManagedBotListener, ManagedBotOutcome } from './application/manage
 export type { ManagedBot } from './domain/incoming.js'
 export { createChatRepository } from './infrastructure/create-chat-repository.js'
 export { HttpBotApi } from './infrastructure/http-bot-api.js'
-export { serviceBotIsDown } from './infrastructure/service-bot-down.js'
+export { serviceBotDownOf, serviceBotIsDown } from './infrastructure/service-bot-down.js'

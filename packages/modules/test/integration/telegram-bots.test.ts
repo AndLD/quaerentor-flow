@@ -21,7 +21,7 @@ import { createDatabase, migrateDatabase, type Database } from '../../src/databa
 import { PrismaDataExportReader } from '../../src/account-data/infrastructure/prisma-data-export-reader.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
 import { PrismaChatRepository } from '../../src/service-bot/infrastructure/prisma-chat-repository.js'
-import { serviceBotIsDown } from '../../src/service-bot/index.js'
+import { serviceBotDownOf } from '../../src/service-bot/index.js'
 import { ChannelConnections } from '../../src/telegram-bots/application/channel-connections.js'
 import { ConnectChannel } from '../../src/telegram-bots/application/connect-channel.js'
 import { ManagedBots } from '../../src/telegram-bots/application/managed-bots.js'
@@ -112,7 +112,7 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
       api,
       cipher,
       'flow_service_bot',
-      () => serviceBotIsDown(database),
+      serviceBotDownOf(database),
       clock,
       newId,
       copies

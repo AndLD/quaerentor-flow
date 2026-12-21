@@ -54,7 +54,7 @@ const setUp = (verdicts: Record<string, ApiKeyVerdict> = {}): SetUp => {
     sweep: () => {
       if (!sweeps) return Promise.reject(new Error('the store'))
       digested.push('sweep')
-      return Promise.resolve({ paused: 1, resumed: 0 })
+      return Promise.resolve({ paused: digested.length === 1 ? 1 : 0, resumed: 0 })
     },
     serviceBot: (down: boolean) => Promise.resolve(void digested.push(down))
   }
@@ -104,10 +104,11 @@ describe('the watch over the digests', () => {
     const { watch, digested, failSweep } = setUp()
 
     await watch().sweepDigests()
+    await watch().sweepDigests()
     failSweep()
     await expect(watch().sweepDigests()).resolves.toBeUndefined()
 
-    expect(digested).toEqual(['sweep'])
+    expect(digested).toEqual(['sweep', 'sweep'])
   })
 
   it('schedules the sweep each minute beside the look', async () => {
