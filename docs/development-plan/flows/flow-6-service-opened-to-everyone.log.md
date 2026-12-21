@@ -369,3 +369,32 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-21 01:31 — step 3c started
 - **Executor:** cli, the fallback of session: the app starts none on a turn that it did not see the owner begin · **Worker:** 815d4439-0b26-4953-9dfe-b73e6b2fbb44, the second of the step · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 2 SP of 9; cold start
 - **Usage before:** 5-hour 55% (resets 2026-12-21T02:20:00Z) · weekly 8% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 02:20 — step 3c ended: done
+- **Report:** 15.6 merged (#463), so I-104, 15.4, 15.5 and 15.6 are in; phase 15 has all its tasks done. A notice reaches active accounts only, up to 500 characters a language, and follows each person's choices, as the specification says. The limits its Opus review named (one request for the whole send, a repeat of the same id writes a second audit line) are in `15.6.log.md`. Not tried on a server
+- **Usage after:** 5-hour 70% (resets 2026-12-21T02:20:00Z) · weekly 10% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 02:20 — decision D0: the closing of phase 15 goes with the cut
+- **Why:** its last task merged; the release should hold the closed phase · **Choice:** the worker of step 4 runs `finish-phase` for phase 15 before the release branch · **Decided by:** orchestrator
+
+### 2026-12-21 02:21 — step 4 started
+- **Executor:** cli, the fallback of session: the app starts none on a turn that a background task began · **Worker:** b19342c8-21f0-4abe-b974-ee4f8dc2d9f1 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%; cold start
+- **Usage before:** 5-hour 70% (resets 2026-12-21T02:20:00Z) · weekly 10% (resets 2026-12-27T21:00:00Z)
+- **The merge into `main`:** after the run of `0.1.1` at 07:00, which is watched first
+
+### 2026-12-21 03:05 — step 4 ended: done
+- **Report:** phase 15 closed (#465); the release pull request #466 into `main` is green (20 of 20) and not merged. The migration note of `0.2.2` (on the release branch) was read in full against the orchestrator's list: it holds the four migrations, the alarm values, the device notice, the hourly look, export format 3, emails only logged, `GEMINI_FALLBACK_MODEL`, topics and Run now. A race of the notices' end-to-end spec was fixed on the release branch (tests only)
+- **Usage after:** 5-hour about 75% (resets 2026-12-21T02:20:00Z) · weekly about 11%
+
+### 2026-12-21 03:05 — decision D1: `0.2.2` is cut with no development version
+- **Orchestrator's pick:** as `0.2.1`; the worker's agrees · **Decided by:** orchestrator
+- **From the recommendations:** `SITE_URL` for the links of the emails goes to 16.7; the stale "Current release" line of the plan index becomes I-118 in step 4a. The merge into `main` comes after the run of `0.1.1` at 07:00, and the merge back right after the tag
+
+### 2026-12-21 03:12 — decision D3: `0.2.2` merged into `main` before the run of 07:00
+- **Why:** the owner's word: "You can copy/setup the bot right after 0.2.2, do not wait 7:20". The VM was idle, four hours from its next run, so the merge stays between two runs; its first run after it, at 07:00, is watched
+- **Choice:** #466 merged by merge commit (c871677e); Deploy 50705183576 green in all jobs; the VM runs `0.2.2` and logged "started" and "admin bot polling"; the service is at c871677e with five healthy containers, `/api/ready` 200, the alarm values in the API's environment; tag `v0.2.2`; merge back #467 · **Decided by:** orchestrator, at the owner's word
+
+### 2026-12-21 03:55 — decision D3: the item limit of the service rises to 300, and the copy waits for `0.2.3`
+- **Why:** the dry run of the copy refused twice: first the test chat was a chat of `0.1.1` and the Gemini key its key (the owner made a new topic and a new key); then `NEWS_LIMIT` of `0.1.1` is 333, above the service's cap of 100. Both super-admins are the owner's: the owner named `af417441-74c5-430e-b38c-6329a86d5899` as the copy's owner
+- **Orchestrator's pick:** keep 100 and take the cap in the migration. **The owner's words:** "Make service to allow 300 max for now." and, asked whether to release it as a hotfix, "Wait for 0.2.3"
+- **Choice:** I-119 raises the cap to 300 and takes it for a value above it, in `0.2.3`; step 2b stops for `0.2.3` on production · **Decided by:** the owner
