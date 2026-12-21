@@ -1,4 +1,7 @@
 import 'reflect-metadata'
+import { NotFoundException, ServiceUnavailableException } from '@nestjs/common'
+import type { User } from '../../src/accounts/index.js'
+import { TelegramChatController } from '../../src/service-bot/interfaces/telegram-chat.controller.js'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { TelegramChats } from '../../src/service-bot/application/telegram-chats.js'
@@ -167,6 +170,55 @@ describe("the replies of the service's bot", () => {
       new Error('Telegram refused getUpdates: 409 Conflict')
     )
     await expect(api.send('1', 'x')).rejects.toThrow(new Error('Telegram refused sendMessage: 409'))
+    server.close()
+  })
+})
+
+describe("the controller of a user's chat", () => {
+  const user = { id: 'ann' } as User
+  const controller = (link: boolean, left: boolean): TelegramChatController =>
+    new TelegramChatController({
+      of: () => Promise.resolve({ available: link }),
+      link: (_user: string, move: boolean) =>
+        Promise.resolve(link ? { url: `https://t.me/b?start=${String(move)}`, expiresAt: '' } : null),
+      leave: () => Promise.resolve(left)
+    } as unknown as TelegramChats)
+
+  it('gives the status, a link and the leaving, and tells what there is not', async () => {
+    expect(await controller(true, true).of(user)).toEqual({ available: true })
+    expect((await controller(true, true).link(user, { move: true })).url).toContain('start=true')
+    expect((await controller(true, true).link(user, {})).url).toContain('start=false')
+    expect(await controller(true, true).leave(user)).toEqual({ deleted: true })
+    await expect(controller(false, true).link(user, {})).rejects.toThrow(ServiceUnavailableException)
+    await expect(controller(true, false).leave(user)).rejects.toThrow(NotFoundException)
+  })
+})
+
+describe('the waits and refusals of the long polling', () => {
+  it('pauses until its time, or until the runner stops', async () => {
+    const polling = factoryOf(ServiceBotRunnerModule, UPDATES)(
+      {},
+      { apiUrl: 'http://localhost:9', token: 't', polls: true, siteUrl: '' },
+      clock,
+      log
+    ) as { pause: (ms: number, signal: AbortSignal) => Promise<void> }
+    const stop = new AbortController()
+
+    await expect(polling.pause(1, stop.signal)).resolves.toBeUndefined()
+    const waiting = polling.pause(60_000, stop.signal)
+    stop.abort()
+    await expect(waiting).resolves.toBeUndefined()
+  })
+
+  it('tells a refusal with no description by its status', async () => {
+    const server = createServer((request, response) => {
+      request.resume()
+      response.writeHead(403, { 'content-type': 'application/json' }).end('{"ok":false}')
+    })
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    const api = new HttpBotApi(`http://127.0.0.1:${String((server.address() as AddressInfo).port)}`, 't')
+
+    await expect(api.send('1', 'x')).rejects.toThrow(new Error('Telegram refused sendMessage: 403'))
     server.close()
   })
 })
