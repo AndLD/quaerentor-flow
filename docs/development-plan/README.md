@@ -47,9 +47,8 @@ is updated in the change that starts or finishes it.
 |  | **Total of Phases 1–24** | **686** | | |
 <!-- plan-summary:end -->
 
-<!-- plan-issues:start -->
-**Issue queue** (not a phase; its size is not in the totals above): [36 open](./issues/README.md), 65 SP, 5 in progress; 103 archived.
-<!-- plan-issues:end -->
+**Issue queue** (not a phase; its size is not in the totals above): [the open issues](./issues/README.md) and [the archived ones](./issues/archived/README.md). No count stands here:
+every pull request that files or finishes an issue would rewrite it, and two such pull requests would conflict (I-121).
 
 **Order of development.** The [releases file](./releases.md); within a phase, the `Needs` of each task give the order.
 
