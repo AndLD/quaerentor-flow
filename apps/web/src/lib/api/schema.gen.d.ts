@@ -7224,6 +7224,7 @@ export interface operations {
                                     startedAt?: string;
                                     /** Format: date-time */
                                     finishedAt?: string;
+                                    busy?: boolean;
                                 };
                                 writing: {
                                     /** @enum {string} */
@@ -7234,6 +7235,7 @@ export interface operations {
                                     startedAt?: string;
                                     /** Format: date-time */
                                     finishedAt?: string;
+                                    busy?: boolean;
                                 };
                                 publishing: {
                                     /** @enum {string} */
@@ -7244,6 +7246,7 @@ export interface operations {
                                     startedAt?: string;
                                     /** Format: date-time */
                                     finishedAt?: string;
+                                    busy?: boolean;
                                 };
                             };
                             /** Format: date-time */
@@ -7318,6 +7321,7 @@ export interface operations {
                                 startedAt?: string;
                                 /** Format: date-time */
                                 finishedAt?: string;
+                                busy?: boolean;
                             };
                             writing: {
                                 /** @enum {string} */
@@ -7328,6 +7332,7 @@ export interface operations {
                                 startedAt?: string;
                                 /** Format: date-time */
                                 finishedAt?: string;
+                                busy?: boolean;
                             };
                             publishing: {
                                 /** @enum {string} */
@@ -7338,6 +7343,7 @@ export interface operations {
                                 startedAt?: string;
                                 /** Format: date-time */
                                 finishedAt?: string;
+                                busy?: boolean;
                             };
                         };
                         /** Format: date-time */
@@ -7411,6 +7417,7 @@ export interface operations {
                                 startedAt?: string;
                                 /** Format: date-time */
                                 finishedAt?: string;
+                                busy?: boolean;
                             };
                             writing: {
                                 /** @enum {string} */
@@ -7421,6 +7428,7 @@ export interface operations {
                                 startedAt?: string;
                                 /** Format: date-time */
                                 finishedAt?: string;
+                                busy?: boolean;
                             };
                             publishing: {
                                 /** @enum {string} */
@@ -7431,6 +7439,7 @@ export interface operations {
                                 startedAt?: string;
                                 /** Format: date-time */
                                 finishedAt?: string;
+                                busy?: boolean;
                             };
                         };
                         /** Format: date-time */
@@ -7663,6 +7672,7 @@ export interface operations {
                                 startedAt?: string;
                                 /** Format: date-time */
                                 finishedAt?: string;
+                                busy?: boolean;
                             };
                             writing: {
                                 /** @enum {string} */
@@ -7673,6 +7683,7 @@ export interface operations {
                                 startedAt?: string;
                                 /** Format: date-time */
                                 finishedAt?: string;
+                                busy?: boolean;
                             };
                             publishing: {
                                 /** @enum {string} */
@@ -7683,6 +7694,7 @@ export interface operations {
                                 startedAt?: string;
                                 /** Format: date-time */
                                 finishedAt?: string;
+                                busy?: boolean;
                             };
                         };
                         /** Format: date-time */
@@ -8078,6 +8090,7 @@ export interface operations {
                                     startedAt?: string;
                                     /** Format: date-time */
                                     finishedAt?: string;
+                                    busy?: boolean;
                                 };
                                 writing: {
                                     /** @enum {string} */
@@ -8088,6 +8101,7 @@ export interface operations {
                                     startedAt?: string;
                                     /** Format: date-time */
                                     finishedAt?: string;
+                                    busy?: boolean;
                                 };
                                 publishing: {
                                     /** @enum {string} */
@@ -8098,6 +8112,7 @@ export interface operations {
                                     startedAt?: string;
                                     /** Format: date-time */
                                     finishedAt?: string;
+                                    busy?: boolean;
                                 };
                             };
                             /** Format: date-time */
@@ -11099,6 +11114,7 @@ export interface operations {
                                     startedAt?: string;
                                     /** Format: date-time */
                                     finishedAt?: string;
+                                    busy?: boolean;
                                 };
                                 writing: {
                                     /** @enum {string} */
@@ -11109,6 +11125,7 @@ export interface operations {
                                     startedAt?: string;
                                     /** Format: date-time */
                                     finishedAt?: string;
+                                    busy?: boolean;
                                 };
                                 publishing: {
                                     /** @enum {string} */
@@ -11119,6 +11136,7 @@ export interface operations {
                                     startedAt?: string;
                                     /** Format: date-time */
                                     finishedAt?: string;
+                                    busy?: boolean;
                                 };
                             };
                             /** Format: date-time */
@@ -11193,6 +11211,7 @@ export interface operations {
                                 startedAt?: string;
                                 /** Format: date-time */
                                 finishedAt?: string;
+                                busy?: boolean;
                             };
                             writing: {
                                 /** @enum {string} */
@@ -11203,6 +11222,7 @@ export interface operations {
                                 startedAt?: string;
                                 /** Format: date-time */
                                 finishedAt?: string;
+                                busy?: boolean;
                             };
                             publishing: {
                                 /** @enum {string} */
@@ -11213,6 +11233,7 @@ export interface operations {
                                 startedAt?: string;
                                 /** Format: date-time */
                                 finishedAt?: string;
+                                busy?: boolean;
                             };
                         };
                         /** Format: date-time */
@@ -11288,6 +11309,7 @@ export interface operations {
                                     startedAt?: string;
                                     /** Format: date-time */
                                     finishedAt?: string;
+                                    busy?: boolean;
                                 };
                                 writing: {
                                     /** @enum {string} */
@@ -11298,6 +11320,7 @@ export interface operations {
                                     startedAt?: string;
                                     /** Format: date-time */
                                     finishedAt?: string;
+                                    busy?: boolean;
                                 };
                                 publishing: {
                                     /** @enum {string} */
@@ -11308,6 +11331,7 @@ export interface operations {
                                     startedAt?: string;
                                     /** Format: date-time */
                                     finishedAt?: string;
+                                    busy?: boolean;
                                 };
                             };
                             /** Format: date-time */
