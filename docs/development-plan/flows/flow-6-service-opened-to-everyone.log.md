@@ -471,3 +471,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-21 08:35 — decision D0: 21.4 goes to a fresh worker of its own, after the reset of the 5-hour window
 - **Why:** 21.4 is far larger than its 3 SP (the worker's word and the log of phase 21), and the window is at 82% of the 85% stop with 3% left; a worker started now would stop within minutes. It starts at 09:21, when the window resets, and 21.16 follows in another worker.
 - **Choice:** step 4b continues by a fresh worker for 21.4 at 09:21 · **Decided by:** orchestrator
+
+### 2026-12-21 10:20 — decision D2: two defects found by the owner with the copy of the bot go into step 4b, to a worker of their own
+- **What:** the owner pressed "Run now" once and saw three runs and no post. On production: two previews (03:35 and 03:44 UTC, the button "Preview") and the manual run at 03:36, skipped because the first preview was still writing, while the cabinet had said "started" (I-125); the list of runs shows UTC times for an account in `Europe/Kyiv` (I-126). The owner's words: "If it is an issue, register it and run a worker to analyze and fix it".
+- **Choice:** I-125 and I-126 in step 4b and the row of `0.2.3`, built by a worker of their own beside the worker of 21.4 · **Decided by:** the owner
