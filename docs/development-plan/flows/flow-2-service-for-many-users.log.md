@@ -1142,7 +1142,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-18 17:57 — decision D3: Oracle's firewall forgets the visitors' connections (I-72)
 - **Why:** most new connections to production timed out from about 17:12, and the cabinet and the admin area answered 500: Oracle's table of remembered connections was full, while the server was healthy
-- **Choice:** the rules of 22, 80 and 443 are stateless, in both directions ([I-72](../issues/I-72.md)), applied by Terraform (0 to add, 1 to change, 0 to destroy) and merged in #360 · **Decided by:** owner
+- **Choice:** the rules of 22, 80 and 443 are stateless, in both directions ([I-72](../issues/archived/I-72.md)), applied by Terraform (0 to add, 1 to change, 0 to destroy) and merged in #360 · **Decided by:** owner
 - **Known:** no packet is dropped since 18:00 and new connections answer; the table stays at 99% with old entries, so what filled it is not proven, and I-72 stays open until it is empty
 
 ### 2026-12-18 18:18 — decision D3: production moves to `quaerentor.dpdns.org`
