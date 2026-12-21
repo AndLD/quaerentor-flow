@@ -4,6 +4,7 @@ import type { AdminDashboard, FailedRun, QueueHealth, ServiceHealth, ResourceUsa
 import { useFormatter, useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { type Column, DataTable } from '@/components/data/data-table'
+import { useRunTime } from '@/components/bots/runs/use-run-time'
 import { Link } from '@/i18n/navigation'
 
 const MEGABYTE = 1024 * 1024
@@ -34,11 +35,17 @@ function Services({ services }: { services: ServiceHealth[] }): JSX.Element {
   )
 }
 
-function Failures({ runs, opensRuns }: { runs: AdminDashboard['runs']; opensRuns: boolean }): JSX.Element {
+function Failures({
+  runs,
+  opensRuns,
+  timeZone
+}: {
+  runs: AdminDashboard['runs']
+  opensRuns: boolean
+  timeZone: string
+}): JSX.Element {
   const t = useTranslations('AdminDashboard.runs')
-  const format = useFormatter()
-  const when = (at: string): string =>
-    format.dateTime(new Date(at), { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })
+  const when = useRunTime(timeZone)
   const columns: Columns<FailedRun> = [
     {
       key: 'at',
@@ -123,10 +130,12 @@ function Section({ id, title, children }: { id: string; title: string; children:
 /** The health of the services, today's runs and their failures, the queues, and the use of what the service has. */
 export function DashboardOverview({
   dashboard,
-  opensRuns
+  opensRuns,
+  timeZone
 }: {
   dashboard: AdminDashboard
   opensRuns: boolean
+  timeZone: string
 }): JSX.Element {
   const t = useTranslations('AdminDashboard')
   return (
@@ -136,7 +145,7 @@ export function DashboardOverview({
       </Section>
       <Section id="runs" title={t('runs.title')}>
         <div className="grid gap-3">
-          <Failures runs={dashboard.runs} opensRuns={opensRuns} />
+          <Failures runs={dashboard.runs} opensRuns={opensRuns} timeZone={timeZone} />
         </div>
       </Section>
       <Section id="queues" title={t('queues.title')}>

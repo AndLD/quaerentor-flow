@@ -53,6 +53,9 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
   the profile, which shows the email and leads to the security page, the language and time zone, the [notification settings](./notifications.md#settings),
   the [API keys](#the-api-keys), the export of the user's data and the deletion of the account.
 
+- The cabinet and the admin area show the times of runs, posts and deliveries, and of the jobs behind them, in the **account's time zone**: in the
+  admin area the admin's own, never the zone of the bot or of its owner.
+
 ## The API keys
 
 - A bot searches and writes with its **user's own keys** of the search service and of the language model, entered in the cabinet as the bot's

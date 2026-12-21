@@ -27,7 +27,13 @@ jest.mock('next/navigation', () => ({
 }))
 
 const ID = '00000000-0000-4000-8000-0000000000b1'
-const ann = { id: ID, email: 'admin@example.com', access: 'active', eraseAt: null } as Account
+const ann = {
+  id: ID,
+  email: 'admin@example.com',
+  access: 'active',
+  eraseAt: null,
+  timeZone: 'Europe/Kyiv'
+} as Account
 const access = (permissions: readonly Permission[]): OwnAccess => ({
   roles: [{ id: ID, name: 'keepers' }],
   permissions: [...permissions],
@@ -54,7 +60,16 @@ const dashboard: AdminDashboard = {
     ]
   },
   queues: [{ name: 'default.search', waiting: 1, active: 0, delayed: 2, failed: 1 }],
-  deadLetters: [{ queue: 'default.search', id: 'job-1', botId: null, runId: null, reason: 'broken', failedAt: null }],
+  deadLetters: [
+    {
+      queue: 'default.search',
+      id: 'job-1',
+      botId: null,
+      runId: null,
+      reason: 'broken',
+      failedAt: '2026-12-19T23:30:00.000Z'
+    }
+  ],
   usage: [
     { resource: 'databaseStorage', used: 512 * 1024 * 1024, limit: 1024 * 1024 * 1024 },
     { resource: 'queueMemory', used: 1024 * 1024, limit: null }
@@ -96,7 +111,9 @@ describe('the dashboard of the admin area', () => {
     expect(screen.getByText('Runner of the group default')).toBeInTheDocument()
     expect(screen.getByText('does not answer')).toBeInTheDocument()
     expect(screen.getByText('Runs today: 4, failed: 1.')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Dec 19, 2026/ })).toHaveAttribute(
+    // The times in the admin's zone, two hours ahead of UTC: the failed job's is already the next day
+    expect(screen.getByText('Dec 20, 2026, 1:30 AM')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Dec 19, 2026, 12:00 PM' })).toHaveAttribute(
       'href',
       `/en/admin/bots/${ID}/runs/${ID}`
     )
