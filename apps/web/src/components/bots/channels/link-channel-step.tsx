@@ -16,7 +16,7 @@ import { type ConnectionOfPage, useChannelConnection } from '@/lib/telegram/use-
 type Way = 'have' | 'new'
 
 /** The channel of the user's Telegram bot: asked about, waited for, and shown once connected. */
-export function ChannelStep({
+export function LinkChannelStep({
   bot,
   telegramBots,
   selected,

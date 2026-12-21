@@ -3,6 +3,7 @@ import { type Clock, hintOf, type Logger, type SecretCipher } from '@quaerentor/
 import type { BotSecrets } from '../../bots/index.js'
 import type { ChatRepository, ManagedBot, ManagedBotListener } from '../../service-bot/index.js'
 import type { UserBotRecord } from './records.js'
+import { pause } from './pause.js'
 import type { UserBotRepository } from './repositories.js'
 import type { TelegramBotsApi } from './telegram-api.js'
 import { userBotPlace } from './token-place.js'
@@ -25,7 +26,7 @@ export class ManagedBots implements ManagedBotListener {
     private readonly clock: Clock,
     private readonly newId: () => string,
     private readonly log: Logger,
-    private readonly pause: (ms: number) => Promise<void>
+    private readonly wait: (ms: number) => Promise<void> = pause
   ) {}
 
   async made(telegramUserId: string, bot: ManagedBot): Promise<'kept' | 'ignored'> {
@@ -104,7 +105,7 @@ export class ManagedBots implements ManagedBotListener {
         return await this.api.managedBotToken(this.managerToken, telegramBotId)
       } catch (error) {
         if (tried >= TOKEN_TRIES) throw error
-        await this.pause(RETRY_MS)
+        await this.wait(RETRY_MS)
       }
     }
   }

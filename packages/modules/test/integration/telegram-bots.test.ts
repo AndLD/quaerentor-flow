@@ -84,7 +84,6 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
   let waits: ChannelConnections
   let watch: WatchConnections
   let ids = 0
-  let requests = 0
 
   const newId = (): string => `00000000-0000-4000-9000-${String(++ids).padStart(12, '0')}`
   const owner = (id: string): BotOwner => ({ id, language: 'uk', timeZone: 'Europe/Kyiv' })
@@ -108,15 +107,15 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
     managed = new ManagedBots(userBots, chats, secrets, api, cipher, MANAGER, clock, newId, log, () =>
       Promise.resolve()
     )
-    waits = new ChannelConnections(bots, userBots, connections, chats, clock, () => ++requests)
+    waits = new ChannelConnections(bots, userBots, connections, chats, clock)
     const connect = new ConnectChannel(
       connections,
       bots,
       tokens,
       new PrismaChannelHolders(database),
       api,
-      () => `channel-${String(++ids)}`,
-      log
+      log,
+      () => `channel-${String(++ids)}`
     )
     watch = new WatchConnections(connections, userBots, connect, api, cipher, clock, log, () => Promise.resolve())
   })

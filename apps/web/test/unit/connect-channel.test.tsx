@@ -3,7 +3,7 @@ import { act, fireEvent, screen, within } from '@testing-library/react'
 import { ConnectChannelCard } from '../../src/components/bots/channels/connect-channel-card'
 import { addToChannelUrl, newBotUrl, suggestedUsername } from '../../src/lib/telegram/links'
 import { json, stubApi } from './api-stub'
-import { richBot } from './bot-fixture'
+import { BOT_ID, richBot } from './bot-fixture'
 import { renderIn } from './render'
 
 jest.mock('next/navigation', () => ({ usePathname: () => '/en/app/bots' }))
@@ -210,5 +210,191 @@ describe('the card that connects a channel by Telegram', () => {
   it('suggests a username that ends as a bot', () => {
     expect(suggestedUsername(() => 0)).toBe('qf_aaaaaaaa_bot')
     expect(newBotUrl('m', 'u_bot', 'My news')).toBe('https://t.me/newbot/m/u_bot?name=My%20news')
+  })
+})
+
+describe('the states the card goes through', () => {
+  let current: { connection?: ChannelConnection }
+  let bots: UserTelegramBots
+  let chat: object
+
+  beforeEach(() => {
+    jest.useFakeTimers()
+    current = {}
+    chat = { available: true }
+    bots = { manager: 'flow_test_bot', joined: true, bots: [mine, { ...mine, id: BOT_ID, username: 'other_bot' }] }
+  })
+  afterEach(() => jest.useRealTimers())
+
+  const render = async (routes: Parameters<typeof stubApi>[0] = {}): Promise<void> => {
+    stubApi({
+      'GET /api/account/telegram': () => json(chat),
+      'GET /api/account/telegram-bots': () => json(bots),
+      [`GET /api/bots/${richBot.id}/channel-connection`]: () => json(current),
+      ...routes
+    })
+    renderIn('en', <ConnectChannelCard bot={richBot} onChanged={() => undefined} />)
+    await tick(0)
+  }
+
+  it('picks the newest bot, and another when the user picks it', async () => {
+    await render()
+
+    expect(within(card()).getByRole('radio', { name: '@other_bot — Ann news' })).toBeChecked()
+    fireEvent.click(within(card()).getByRole('radio', { name: '@ann_news_bot — Ann news' }))
+    expect(within(card()).getByRole('radio', { name: '@ann_news_bot — Ann news' })).toBeChecked()
+  })
+
+  it('reads the bots again once the chat is joined, and says when the join does not work or is taken', async () => {
+    bots = { ...bots, joined: false }
+    await render({
+      'POST /api/account/telegram/link': () => {
+        chat = { available: true, link: { state: 'waiting', expiresAt: later } }
+        return json({ url: 'https://t.me/flow_test_bot?start=x', expiresAt: later }, 201)
+      }
+    })
+    await click('button', 'Join my Telegram')
+    await tick(0)
+
+    bots = { ...bots, joined: true }
+    chat = { available: true, chat: { name: '@ann', joinedAt: later } }
+    await tick()
+    await tick(0)
+    expect(card()).toHaveTextContent('1. Your Telegram bot')
+  })
+
+  it('offers to move a taken chat, and says when it does not join', async () => {
+    bots = { ...bots, joined: false }
+    chat = { available: true, link: { state: 'taken', expiresAt: later } }
+    await render()
+
+    await click('button', 'Move the chat here')
+
+    expect(within(card()).getByRole('alert')).toHaveTextContent('The chat was not joined')
+  })
+
+  it('shows a wait that goes on when the page is opened, but not one that ended', async () => {
+    current = connection({ state: 'ended', problem: 'bot-busy' })
+    await render()
+    expect(card()).toHaveTextContent('Do you already have a channel?')
+
+    current = connection({ state: 'confirmed' })
+    await render()
+    expect(screen.getAllByRole('link', { name: 'Add the bot to my channel' }).length).toBeGreaterThan(0)
+  })
+
+  it('says an ended wait with no reason, a channel with no picture, and a warning with no names', async () => {
+    current = connection({ state: 'shared' })
+    await render({
+      [`DELETE /api/bots/${richBot.id}/channel-connection`]: () => json({ deleted: true }),
+      [`POST /api/bots/${richBot.id}/channel-connection`]: () => json(connection({ state: 'ended' })),
+      [`POST /api/bots/${richBot.id}/channel-connection/confirm`]: () => json({ code: 'not_found', message: 'x' }, 404)
+    })
+    await click('button', 'Connect it anyway')
+    expect(within(card()).getAllByRole('alert').length).toBeGreaterThan(0)
+    await click('button', 'Choose another')
+    await click('button', 'No, make one')
+    expect(card()).toHaveTextContent('The wait for the channel ended.')
+  })
+
+  it('keeps what it has when the API cannot be asked', async () => {
+    await render({
+      [`POST /api/bots/${richBot.id}/channel-connection`]: () => {
+        throw new Error('offline')
+      },
+      [`DELETE /api/bots/${richBot.id}/channel-connection`]: () => {
+        throw new Error('offline')
+      }
+    })
+
+    await click('button', 'Yes, I have one')
+
+    expect(within(card()).getByRole('alert')).toBeInTheDocument()
+  })
+
+  it('goes on asking while a wait lasts, and through a failed question', async () => {
+    let fails = false
+    await render({
+      [`GET /api/bots/${richBot.id}/channel-connection`]: () => {
+        if (fails) throw new Error('offline')
+        return json(current)
+      },
+      [`POST /api/bots/${richBot.id}/channel-connection`]: () => json(connection({})),
+      [`GET /api/bots/${richBot.id}`]: () => {
+        throw new Error('offline')
+      }
+    })
+    await click('button', 'Yes, I have one')
+    fails = true
+    await tick()
+    expect(card()).toHaveTextContent('Waiting for the channel')
+    fails = false
+    current = connection({ state: 'connected', channel: { address: '-100123', title: 'Mine' } })
+    await tick()
+    expect(card()).toHaveTextContent('“Mine” is connected.')
+    expect(within(card()).queryByRole('img')).not.toBeInTheDocument()
+  })
+
+  it('keeps the bots it knows when a question about them fails while it waits for a new one', async () => {
+    let fails = false
+    stubApi({
+      'GET /api/account/telegram': () => json(chat),
+      'GET /api/account/telegram-bots': () => {
+        if (fails) throw new Error('offline')
+        return json(bots)
+      },
+      [`GET /api/bots/${richBot.id}/channel-connection`]: () => json({})
+    })
+    renderIn('en', <ConnectChannelCard bot={richBot} onChanged={() => undefined} />)
+    await tick(0)
+
+    fireEvent.click(within(card()).getByRole('link', { name: 'Make a new bot in Telegram' }))
+    fails = true
+    await tick()
+
+    expect(card()).toHaveTextContent('Confirm the new bot in Telegram.')
+    expect(within(card()).getByRole('radio', { name: '@ann_news_bot — Ann news' })).toBeInTheDocument()
+  })
+
+  it('shows nothing while the API cannot be asked', async () => {
+    const offline = (): never => {
+      throw new Error('offline')
+    }
+    stubApi({
+      'GET /api/account/telegram': offline,
+      'GET /api/account/telegram-bots': offline,
+      [`GET /api/bots/${richBot.id}/channel-connection`]: offline
+    })
+    renderIn('en', <ConnectChannelCard bot={richBot} onChanged={() => undefined} />)
+    await tick()
+    stubApi({})
+    renderIn('en', <ConnectChannelCard bot={richBot} onChanged={() => undefined} />)
+    await tick()
+
+    expect(screen.queryByRole('region')).not.toBeInTheDocument()
+  })
+
+  it('asks for no wait it cannot read, and forgets one whose ending cannot be sent', async () => {
+    const offline = (): never => {
+      throw new Error('offline')
+    }
+    await render({
+      [`GET /api/bots/${richBot.id}/channel-connection`]: offline,
+      [`POST /api/bots/${richBot.id}/channel-connection`]: () => json(connection({})),
+      [`DELETE /api/bots/${richBot.id}/channel-connection`]: offline
+    })
+    await click('button', 'Yes, I have one')
+
+    await click('button', 'Stop waiting')
+
+    expect(card()).toHaveTextContent('Do you already have a channel?')
+  })
+
+  it('shows nothing where the list of bots is refused', async () => {
+    stubApi({ 'GET /api/account/telegram-bots': () => json({ code: 'internal', message: 'x' }, 500) })
+    renderIn('en', <ConnectChannelCard bot={richBot} onChanged={() => undefined} />)
+    await tick()
+
+    expect(screen.queryByRole('region')).not.toBeInTheDocument()
   })
 })

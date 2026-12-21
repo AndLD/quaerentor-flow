@@ -4,6 +4,7 @@ import { isLive } from './channel.js'
 import type { ConnectionRecord } from './records.js'
 import { botUpdateOf } from '../domain/updates.js'
 import type { ConnectChannel } from './connect-channel.js'
+import { pause } from './pause.js'
 import type { ConnectionRepository, UserBotRepository } from './repositories.js'
 import { TELEGRAM_FAILURE, TelegramCallFailed, type TelegramBotsApi } from './telegram-api.js'
 import { userBotPlace } from './token-place.js'
@@ -29,7 +30,7 @@ export class WatchConnections {
     private readonly cipher: Pick<SecretCipher, 'decrypt'>,
     private readonly clock: Clock,
     private readonly log: Logger,
-    private readonly pause: (ms: number, signal: AbortSignal) => Promise<void>
+    private readonly wait: (ms: number, signal: AbortSignal) => Promise<void> = pause
   ) {}
 
   async run(signal: AbortSignal): Promise<void> {
@@ -39,7 +40,7 @@ export class WatchConnections {
       } catch (error) {
         this.log.warn({ err: error }, 'the waits for channels could not be read')
       }
-      await this.pause(LOOK_MS, signal)
+      await this.wait(LOOK_MS, signal)
     }
     await Promise.all(this.serving.values())
   }
@@ -98,7 +99,7 @@ export class WatchConnections {
     } catch (error) {
       if (!(error instanceof TelegramCallFailed)) throw error
       if (error.failure === TELEGRAM_FAILURE.Unavailable) {
-        await this.pause(RETRY_MS, signal)
+        await this.wait(RETRY_MS, signal)
         return []
       }
       const problem =

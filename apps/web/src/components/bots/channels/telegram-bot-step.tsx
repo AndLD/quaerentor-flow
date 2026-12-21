@@ -64,7 +64,7 @@ export function TelegramBotStep({
             target="_blank"
             rel="noreferrer"
             onClick={() => {
-              telegram.expect()
+              telegram.expect(bots.map((bot) => bot.id))
               // The next bot gets another name, as Telegram takes each only once
               setTimeout(() => {
                 setUsername(suggestedUsername())

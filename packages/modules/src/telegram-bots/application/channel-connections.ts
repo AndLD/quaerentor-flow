@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto'
 import { type ChannelConnectionAnswer, CONNECTION_STATE } from '@quaerentor/contracts'
 import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
 import type { BotOwner, Bots } from '../../bots/index.js'
@@ -46,7 +47,8 @@ export class ChannelConnections {
     private readonly connections: ConnectionRepository,
     private readonly chats: Pick<ChatRepository, 'chatOfUser'>,
     private readonly clock: Clock,
-    private readonly newRequestId: () => number
+    /** Tells the button of one wait from another's: Telegram answers it with this number */
+    private readonly newRequestId: () => number = () => randomInt(1, 2 ** 31)
   ) {}
 
   async of(owner: BotOwner, botId: string): Promise<Result<ChannelConnectionAnswer, ConnectFailure>> {

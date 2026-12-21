@@ -19,8 +19,8 @@ export interface TelegramBotsOfPage {
   /** The id of the bot that came while the page waited. */
   readonly made: string | undefined
   readonly read: () => Promise<UserTelegramBots | undefined>
-  /** Starts the wait for a bot, when the link that makes one is pressed. */
-  readonly expect: () => void
+  /** Starts the wait for a bot beside the ones of these ids, when the link that makes one is pressed. */
+  readonly expect: (ids: readonly string[]) => void
 }
 
 /** The user's own Telegram bots (task 21.10), and the wait for a new one made in Telegram. */
@@ -66,10 +66,10 @@ export function useUserTelegramBots(): TelegramBotsOfPage {
     }
   }, [known, read])
 
-  const expect = (): void => {
+  const expect = (ids: readonly string[]): void => {
     setOverdue(false)
     setMade(undefined)
-    setKnown(state?.bots.map((bot) => bot.id) ?? [])
+    setKnown(ids)
   }
 
   return { state, making: known !== undefined, overdue, made, read, expect }

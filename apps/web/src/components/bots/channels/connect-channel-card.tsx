@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
 import { useTelegramLink } from '@/lib/telegram/use-telegram-link'
 import { useUserTelegramBots } from '@/lib/telegram/use-user-telegram-bots'
-import { ChannelStep } from './channel-step'
+import { LinkChannelStep } from './link-channel-step'
 import { TelegramBotStep } from './telegram-bot-step'
 
 /**
@@ -60,7 +60,7 @@ export function ConnectChannelCard({
             onSelect={setChosen}
           />
           {selected !== undefined && (
-            <ChannelStep
+            <LinkChannelStep
               bot={bot}
               telegramBots={state.bots}
               selected={selected}

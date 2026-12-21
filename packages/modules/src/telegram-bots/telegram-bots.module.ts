@@ -1,5 +1,4 @@
-import { randomInt, randomUUID } from 'node:crypto'
-import { setTimeout as sleep } from 'node:timers/promises'
+import { randomUUID } from 'node:crypto'
 import { Global, Module } from '@nestjs/common'
 import type { Clock, Logger, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
@@ -73,18 +72,13 @@ import { TelegramBotsController } from './interfaces/telegram-bots.controller.js
           new PrismaUserBotRepository(database),
           new PrismaConnectionRepository(database),
           createChatRepository(database),
-          clock,
-          () => randomInt(1, 2 ** 31)
+          clock
         ),
       inject: [BOTS, DATABASE, CLOCK]
     }
   ]
 })
 export class TelegramBotsModule {}
-
-/** A wait that ends early when the runner stops. */
-const pause = (ms: number, signal?: AbortSignal): Promise<void> =>
-  sleep(ms, undefined, signal ? { signal } : {}).catch(() => undefined)
 
 /** The managed bots of a runner, from its settings. */
 const managedBotsOf = (
@@ -104,8 +98,7 @@ const managedBotsOf = (
     settings.token,
     clock,
     randomUUID,
-    log,
-    pause
+    log
   )
 
 /**
@@ -135,17 +128,9 @@ const managedBotsOf = (
         if (!settings.polls) return null
         const api = new HttpTelegramBotsApi(settings.apiUrl)
         const connections = new PrismaConnectionRepository(database)
-        const connect = new ConnectChannel(
-          connections,
-          bots,
-          tokens,
-          createChannelHolders(database),
-          api,
-          () => `channel-${randomUUID().slice(0, 8)}`,
-          log
-        )
+        const connect = new ConnectChannel(connections, bots, tokens, createChannelHolders(database), api, log)
         const userBots = new PrismaUserBotRepository(database)
-        return new WatchConnections(connections, userBots, connect, api, cipher, clock, log, pause)
+        return new WatchConnections(connections, userBots, connect, api, cipher, clock, log)
       },
       inject: [DATABASE, BOTS, DESTINATION_TOKENS, SECRET_CIPHER, SERVICE_BOT_SETTINGS, CLOCK, LOGGER]
     },

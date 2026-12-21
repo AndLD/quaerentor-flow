@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import {
   CONNECTION_PROBLEM,
   CONNECTION_STATE,
@@ -50,8 +51,8 @@ export class ConnectChannel {
     private readonly tokens: Pick<DestinationTokens, 'save' | 'connect'>,
     private readonly holders: ChannelHolders,
     private readonly api: Pick<TelegramBotsApi, 'send' | 'chat' | 'photo'>,
-    private readonly newDestinationId: () => string,
-    private readonly log: Logger
+    private readonly log: Logger,
+    private readonly newDestinationId: () => string = () => `channel-${randomUUID().slice(0, 8)}`
   ) {}
 
   /** What the update changes of the wait; only the user's own doings count. */

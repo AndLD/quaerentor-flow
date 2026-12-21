@@ -28,6 +28,5 @@ export const createManagedBots = ({ database, cipher, apiUrl, token, clock, log 
     token,
     clock,
     randomUUID,
-    log,
-    () => Promise.resolve()
+    log
   )
