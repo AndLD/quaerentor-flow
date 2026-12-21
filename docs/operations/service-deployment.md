@@ -125,7 +125,7 @@ A merge into `main` deploys by itself (the workflow [Deploy](../../.github/workf
 gh workflow run deploy.yml --ref release/0.2.0
 ```
 
-The server starts Redis and the API (which applies the migrations), turns the **waiting list** on if nobody has set the switches yet, then starts the rest. A release that does not become healthy gives way to the one before, and the run fails.
+The server starts Redis and the API (which applies the migrations), turns the **waiting list** on if nobody has set the switches yet (tried up to three times, ten seconds apart, so that one failed connection to the store takes no release back), then starts the rest. A release that does not become healthy gives way to the one before, and the run fails.
 A rollback by hand (the database's migrations are not undone; Neon can restore a moment of the database):
 
 ```bash

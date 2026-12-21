@@ -462,7 +462,7 @@ describe('the publishing stage', () => {
     await broken.stage.handle(broken.runId, PUBLISHING_ACTION.Publish, false)
     expect(broken.memory.runs.get(broken.runId)).toMatchObject({
       state: 'failed',
-      stages: { publishing: { error: 'Error: the store is down' } }
+      stages: { publishing: { error: 'the store is down' } }
     })
     const resent = await setUp()
     resent.network.failures.push(SEND_FAILURE.Lasting)

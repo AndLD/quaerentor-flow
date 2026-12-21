@@ -6,6 +6,7 @@ import {
   type Logger,
   NOTIFICATION_KIND,
   type Notifier,
+  describeError,
   PassingFailure,
   RUN_STATE,
   secretCleaner,
@@ -115,9 +116,9 @@ export class PublishingStage {
       await this.runs.complete(runId, STAGE.Publishing, delivered ? RUN_STATE.Published : RUN_STATE.NotDelivered)
     } catch (error) {
       if (error instanceof PassingFailure) throw error
-      if (!rest) return this.runs.fail(runId, STAGE.Publishing, String(error))
+      if (!rest) return this.runs.fail(runId, STAGE.Publishing, describeError(error))
       // The post is out: the run stays published, and its user may still send the rest
-      this.log.error({ runId, error: String(error) }, 'the rest of a post was not sent')
+      this.log.error({ runId, error: describeError(error) }, 'the rest of a post was not sent')
       await this.tellPartly(run)
       await this.runs.complete(runId, STAGE.Publishing, RUN_STATE.Published)
     }
@@ -160,7 +161,7 @@ export class PublishingStage {
       await this.save({ ...delivery, state: DELIVERY_STATE.Deleted, deletedAt: this.clock.now() })
       return true
     } catch (error) {
-      this.log.error({ ...of, error: String(error) }, 'a post past its retention was not deleted')
+      this.log.error({ ...of, error: describeError(error) }, 'a post past its retention was not deleted')
       return false
     }
   }
