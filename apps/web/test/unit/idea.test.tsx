@@ -172,6 +172,109 @@ describe('a bot from a sentence', () => {
   )
 })
 
+describe('the parts of a proposal', () => {
+  const routes = {
+    'POST /api/bot-ideas': answered({ state: 'thinking' }),
+    [`GET /api/bot-ideas/${IDEA_ID}`]: answered({ state: 'ready', proposal })
+  }
+
+  it('are each open to a change, and another language asks the model again', async () => {
+    const asked = stubApi({ ...routes, 'POST /api/bots': () => json({ ...richBot, id: BOT_ID }, 201) })
+    const made = jest.fn()
+    renderIn('en', <IdeaCard mode={mode} ownKey botLimit={1} onCreated={made} />)
+    await ask('Your bot, as proposed')
+
+    type('What it gathers', 'Bikes for children')
+    type('Name of the topic', 'Sales')
+    type('What it searches for', 'bike sale\nbike discount')
+    type('Words of this topic', 'bike')
+    type('Left out: Used', 'used\nrental')
+    type('How far back a run looks', '48')
+    press('Make the bot')
+
+    await waitFor(() => {
+      expect(made).toHaveBeenCalledWith(BOT_ID)
+    })
+    expect(asked.find(({ path }) => path === '/api/bots')).toMatchObject({
+      body: {
+        configuration: {
+          description: 'Bikes for children',
+          lookBackHours: 48,
+          topics: [{ name: 'Sales' }],
+          include: [{ words: ['bike'], queries: ['bike sale', 'bike discount'] }],
+          exclude: [{ group: 'Used', words: ['used', 'rental'] }]
+        }
+      }
+    })
+
+    type('Language of the posts', 'uk')
+    await waitFor(() => {
+      expect(asked.filter(({ path }) => path === '/api/bot-ideas').at(-1)).toMatchObject({
+        body: { sentence: 'bikes', language: 'uk' }
+      })
+    })
+  })
+
+  it('name the field that is left empty, and send nothing', async () => {
+    const asked = stubApi(routes)
+    renderIn('en', <IdeaCard mode={mode} ownKey botLimit={1} />)
+    await ask('Your bot, as proposed')
+
+    type('Name', '')
+    press('Make the bot')
+    expect(screen.getByText('Fill in this field.')).toBeInTheDocument()
+    expect(asked.some(({ path }) => path === '/api/bots')).toBe(false)
+  })
+
+  it('say that the plan allows no more bots', async () => {
+    stubApi({ ...routes, 'POST /api/bots': () => refusal('bot_limit', 409) })
+    renderIn('en', <IdeaCard mode={mode} ownKey botLimit={1} />)
+    await ask('Your bot, as proposed')
+
+    press('Make the bot')
+    expect(await screen.findByText(/Your plan allows|limit/i)).toBeInTheDocument()
+  })
+
+  it("leave the user on the bot's page where the test run does not start", async () => {
+    stubApi({
+      ...routes,
+      'POST /api/bots': () => json({ ...richBot, id: BOT_ID }, 201),
+      [`POST /api/bots/${BOT_ID}/runs/test`]: () => refusal('test_busy', 503)
+    })
+    renderIn('en', <IdeaCard mode={mode} ownKey={false} botLimit={1} offersTest />)
+    await ask('Your bot, as proposed')
+
+    press('Run a free test')
+    await waitFor(() => {
+      expect(mockRouter.push).toHaveBeenCalledWith(`/en/app/bots/${BOT_ID}`)
+    })
+  })
+})
+
+describe('a sentence with no answer', () => {
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  it('says that the network gave none', async () => {
+    stubApi({})
+    renderIn('en', <IdeaCard mode={mode} ownKey botLimit={1} />)
+    await ask(/cannot be reached/)
+  })
+
+  it.each([
+    ['the model is still asked', { [`GET /api/bot-ideas/${IDEA_ID}`]: answered({ state: 'thinking' }) }],
+    ['the page gets nothing back', {}]
+  ])('gives up after a while where %s', async (_, polled) => {
+    stubApi({ 'POST /api/bot-ideas': answered({ state: 'thinking' }), ...polled })
+    const start = Date.now()
+    // The clock is past the whole wait at the first ask of the answer
+    jest.spyOn(Date, 'now').mockReturnValueOnce(start).mockReturnValue(start + 600_000)
+    renderIn('en', <IdeaCard mode={mode} ownKey botLimit={1} />)
+    await ask(/No proposal came/)
+  })
+})
+
 describe('the draft of a proposal', () => {
   it('reads the lines back into the proposal, and drops a group left with no word', () => {
     const draft = draftOf(proposal)

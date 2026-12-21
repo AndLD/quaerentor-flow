@@ -40,7 +40,7 @@ export function outcomeOf(answer: IdeaAnswer, idea: Pick<StoredIdea, 'language' 
 /** The runner's side of a bot set up from a sentence (task 21.9): one request of the model, on the key that the request names. */
 export class MakeBotIdea {
   constructor(
-    private readonly repository: Pick<BotIdeaRepository, 'pending' | 'decide'>,
+    private readonly repository: Pick<BotIdeaRepository, 'take' | 'decide'>,
     private readonly keys: Pick<RunKeys, 'open'>,
     private readonly models: LanguageModels,
     private readonly closures: { isClosed(userId: string): Promise<boolean> },
@@ -49,7 +49,7 @@ export class MakeBotIdea {
 
   /** Every outcome is kept, a failure too: the user waits at the page, and asks again rather than a job being tried again. */
   async handle(ideaId: string): Promise<void> {
-    const idea = await this.repository.pending(ideaId)
+    const idea = await this.repository.take(ideaId)
     if (idea === null) return
     await this.repository.decide(ideaId, await this.answerTo(idea))
   }

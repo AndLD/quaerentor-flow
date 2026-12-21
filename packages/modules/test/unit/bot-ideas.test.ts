@@ -9,7 +9,8 @@ import { type IdeaAnswer, ideaRules } from '../../src/bot-ideas/application/idea
 import { MAKE_BOT_IDEA, MakeBotIdea, outcomeOf } from '../../src/bot-ideas/application/make-bot-idea.js'
 import { proposalOf } from '../../src/bot-ideas/application/proposal.js'
 import { BotIdeasModule, BotIdeasRunnerModule } from '../../src/bot-ideas/index.js'
-import { BotIdeasConsumer } from '../../src/bot-ideas/interfaces/bot-ideas.consumer.js'
+import { PrismaBotIdeaRepository } from '../../src/bot-ideas/infrastructure/prisma-bot-idea-repository.js'
+import { BOT_IDEA_STORE, BotIdeasConsumer } from '../../src/bot-ideas/interfaces/bot-ideas.consumer.js'
 import { BotIdeasController } from '../../src/bot-ideas/interfaces/bot-ideas.controller.js'
 import { createDatabase } from '../../src/database/index.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
@@ -135,8 +136,17 @@ class MemoryIdeas implements BotIdeaRepository {
     return Promise.resolve(this.stored)
   }
 
-  pending(): Promise<StoredIdea | null> {
-    return Promise.resolve(this.waiting)
+  readonly pruned: Date[] = []
+
+  take(): Promise<StoredIdea | null> {
+    const taken = this.waiting
+    this.waiting = null
+    return Promise.resolve(taken)
+  }
+
+  prune(before: Date): Promise<void> {
+    this.pruned.push(before)
+    return Promise.resolve()
   }
 
   decide(_id: string, outcome: IdeaOutcome): Promise<void> {
@@ -294,6 +304,7 @@ describe('the request of the model', () => {
     closed = true
     await maker().handle('i')
     closed = false
+    repository.waiting = idea
     key = null
     await maker().handle('i')
     expect(asked).toEqual([])
@@ -304,6 +315,7 @@ describe('the request of the model', () => {
     failure = new Error('overloaded')
     await maker().handle('i')
     failure = new LanguageModelContentBlocked('blocked')
+    repository.waiting = idea
     await maker().handle('i')
     expect(repository.decided).toEqual([
       { state: 'failed' },
@@ -311,20 +323,27 @@ describe('the request of the model', () => {
     ])
   })
 
-  it('does nothing for a request that is answered or gone', async () => {
+  it('does nothing for a request that is answered or gone, or whose job is delivered again', async () => {
     repository.waiting = null
     await maker().handle('i')
     expect(repository.decided).toEqual([])
+    repository.waiting = idea
+    await maker().handle('i')
+    await maker().handle('i')
+    expect(asked).toHaveLength(1)
   })
 
   it('is taken from its queue by the runner', async () => {
     const queue = new InMemoryJobQueue()
     const handled: string[] = []
     const worker = { handle: (id: string) => Promise.resolve(void handled.push(id)) } as unknown as MakeBotIdea
-    await new BotIdeasConsumer(queue, worker).onApplicationBootstrap()
+    await new BotIdeasConsumer(queue, worker, repository, clock).onApplicationBootstrap()
     await queue.send(botIdeaQueue, { ideaId: '00000000-0000-4000-8000-000000000001' }, { id: 'one' })
+    await queue.send(botIdeaQueue, { task: 'prune' }, { id: 'two' })
     await queue.runPending()
     expect(handled).toEqual(['00000000-0000-4000-8000-000000000001'])
+    expect(repository.pruned).toEqual([at])
+    expect(await queue.scheduleIds(botIdeaQueue)).toEqual(['prune'])
   })
 
   it('is wired into the API and into the runner', async () => {
@@ -336,6 +355,7 @@ describe('the request of the model', () => {
 
     expect(factoryOf(BotIdeasModule, BOT_IDEAS)(database, {}, {}, {}, {}, {}, clock)).toBeInstanceOf(BotIdeas)
     expect(factoryOf(BotIdeasRunnerModule, MAKE_BOT_IDEA)(database, {}, {}, clock, log)).toBeInstanceOf(MakeBotIdea)
+    expect(factoryOf(BotIdeasRunnerModule, BOT_IDEA_STORE)(database)).toBeInstanceOf(PrismaBotIdeaRepository)
     await database.$disconnect()
   })
 })

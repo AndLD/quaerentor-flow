@@ -168,6 +168,8 @@ export const dataExportSchema = earlierExportSchema.extend({
   testResidence: z.object({ outside: z.boolean(), answeredAt: z.iso.datetime() }).optional(),
   /** Set while the user waits to be told by email that a test is possible. */
   testWait: z.object({ askedAt: z.iso.datetime() }).optional(),
+  /** The sentences the user had a bot proposed from, kept for a day. */
+  botIdeas: z.array(z.object({ askedAt: z.iso.datetime(), sentence: z.string() })).optional(),
   /** The judgements of the user's topics by the test mode, and whether an admin closed it for them. */
   topicJudgements: z
     .array(

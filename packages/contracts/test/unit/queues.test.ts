@@ -35,5 +35,6 @@ describe('the queues of the service', () => {
     expect(() => testPostQueue().parse({})).toThrow()
     expect(testWaitQueue.parse({ task: 'look' })).toEqual({ task: 'look' })
     expect(botIdeaQueue.parse({ ideaId: runId })).toEqual({ ideaId: runId })
+    expect(botIdeaQueue.parse({ task: 'prune' })).toEqual({ task: 'prune' })
   })
 })

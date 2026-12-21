@@ -1,3 +1,4 @@
+import { PrismaDataExportReader } from '../../src/account-data/infrastructure/prisma-data-export-reader.js'
 import type { StoredIdea } from '../../src/bot-ideas/application/bot-idea-repository.js'
 import { PrismaBotIdeaRepository } from '../../src/bot-ideas/infrastructure/prisma-bot-idea-repository.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
@@ -46,16 +47,18 @@ describe('the store of the sentences that bots are set up from', () => {
 
   it('keeps a request until it is answered, and gives it to its user alone', async () => {
     expect(await repository.add({ ...idea(1), language: 'uk' }, at, LIMITS)).toBeNull()
-    expect(await repository.pending(id(1))).toEqual({ ...idea(1), language: 'uk' })
     expect(await repository.find(ANN, id(1))).toEqual({
       id: id(1),
       sentence: 'discounts on bikes',
       state: 'thinking'
     })
     expect(await repository.find(BEN, id(1))).toBeNull()
+    // Of two deliveries of its job at once, one takes it
+    const taken = await Promise.all([repository.take(id(1)), repository.take(id(1))])
+    expect(taken.filter((each) => each !== null)).toEqual([{ ...idea(1), language: 'uk' }])
 
     await repository.decide(id(1), { state: 'question', question: { text: 'What?', examples: ['space'] } })
-    expect(await repository.pending(id(1))).toBeNull()
+    expect(await repository.take(id(1))).toBeNull()
     expect(await repository.find(ANN, id(1))).toMatchObject({
       state: 'question',
       question: { text: 'What?', examples: ['space'] }
@@ -83,6 +86,22 @@ describe('the store of the sentences that bots are set up from', () => {
   it('passes no limit by requests made at once', async () => {
     const all = await Promise.all([1, 2, 3, 4].map((number) => repository.add(idea(number), at, LIMITS)))
     expect(all.filter((full) => full === null)).toHaveLength(2)
+  })
+
+  it('deletes the requests of a day ago, and no newer one', async () => {
+    await repository.add(idea(1), at, LIMITS)
+    await repository.add(idea(2, BEN), new Date(at.getTime() + 1000), LIMITS)
+    await repository.prune(new Date(at.getTime() + DAY_MS))
+    expect(await database.botIdea.findMany({ select: { id: true } })).toEqual([{ id: id(2) }])
+  })
+
+  it("is in the user's export, the sentence and when it was asked", async () => {
+    await repository.add(idea(1), at, LIMITS)
+    expect(await new PrismaDataExportReader(database).read(ANN, at)).toMatchObject({
+      botIdeas: [{ askedAt: at.toISOString(), sentence: 'discounts on bikes' }]
+    })
+    await database.botIdea.deleteMany()
+    expect(await new PrismaDataExportReader(database).read(ANN, at)).not.toHaveProperty('botIdeas')
   })
 
   it('erases the requests with their account', async () => {

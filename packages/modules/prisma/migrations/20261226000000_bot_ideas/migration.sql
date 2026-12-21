@@ -7,6 +7,7 @@ CREATE TABLE "bot_ideas" (
     "own_key" BOOLEAN NOT NULL,
     "max_topics" INTEGER NOT NULL,
     "state" TEXT NOT NULL,
+    "taken" BOOLEAN NOT NULL DEFAULT false,
     "answer" JSONB,
     "created_at" TIMESTAMPTZ(3) NOT NULL,
 

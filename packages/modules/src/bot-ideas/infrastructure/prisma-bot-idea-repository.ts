@@ -17,8 +17,8 @@ export class PrismaBotIdeaRepository implements BotIdeaRepository {
     return this.database.$transaction(async (transaction) => {
       // One request of all users at a time, so that the counts and the insert are one; a request is rare and the transaction short
       await transaction.$executeRaw`select pg_advisory_xact_lock(hashtext('bot_ideas'))`
-      const since = rollingWindowStart(at)
-      await transaction.botIdea.deleteMany({ where: { createdAt: { lte: since } } })
+      // The day's counts are of what is left
+      await transaction.botIdea.deleteMany({ where: { createdAt: { lte: rollingWindowStart(at) } } })
       const made = await transaction.botIdea.count({ where: { userId: idea.userId } })
       if (made >= limits.ideasPerUserADay) return IDEA_FULL.User
       if (!idea.ownKey && (await transaction.botIdea.count({ where: { ownKey: false } })) >= limits.ideasADay) {
@@ -39,10 +39,16 @@ export class PrismaBotIdeaRepository implements BotIdeaRepository {
     return { id: row.id, sentence: row.sentence, state: row.state as IdeaState, ...answer }
   }
 
-  async pending(id: string): Promise<StoredIdea | null> {
-    const row = await this.database.botIdea.findFirst({ where: { id, state: IDEA_STATE.Thinking } })
-    if (row === null) return null
-    const { userId, sentence, language, ownKey, maxTopics } = row
+  async take(id: string): Promise<StoredIdea | null> {
+    // One conditional update: of two deliveries of a job, one finds the request untaken
+    const { count } = await this.database.botIdea.updateMany({
+      where: { id, state: IDEA_STATE.Thinking, taken: false },
+      data: { taken: true }
+    })
+    if (count === 0) return null
+    const { userId, sentence, language, ownKey, maxTopics } = await this.database.botIdea.findUniqueOrThrow({
+      where: { id }
+    })
     return {
       id,
       userId,
@@ -55,5 +61,9 @@ export class PrismaBotIdeaRepository implements BotIdeaRepository {
 
   async decide(id: string, { state, ...answer }: IdeaOutcome): Promise<void> {
     await this.database.botIdea.updateMany({ where: { id }, data: { state, answer } })
+  }
+
+  async prune(at: Date): Promise<void> {
+    await this.database.botIdea.deleteMany({ where: { createdAt: { lte: rollingWindowStart(at) } } })
   }
 }

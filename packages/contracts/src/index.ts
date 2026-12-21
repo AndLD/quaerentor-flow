@@ -156,6 +156,7 @@ export {
   botIdeaJobSchema,
   botIdeaQueue,
   botIdeaSchema,
+  BOT_IDEA_TASK,
   botProposalSchema,
   createBotIdeaSchema,
   IDEA_DESCRIPTION_MAX,

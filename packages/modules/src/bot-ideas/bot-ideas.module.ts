@@ -11,7 +11,7 @@ import { GeminiModels, type GeminiSettings } from '../writing/index.js'
 import { BOT_IDEAS, BotIdeas } from './application/bot-ideas.js'
 import { MAKE_BOT_IDEA, MakeBotIdea } from './application/make-bot-idea.js'
 import { PrismaBotIdeaRepository } from './infrastructure/prisma-bot-idea-repository.js'
-import { BotIdeasConsumer } from './interfaces/bot-ideas.consumer.js'
+import { BOT_IDEA_STORE, BotIdeasConsumer } from './interfaces/bot-ideas.consumer.js'
 import { BotIdeasController } from './interfaces/bot-ideas.controller.js'
 
 /** The API's part of a bot set up from a sentence (task 21.9). */
@@ -60,6 +60,11 @@ export class BotIdeasModule {}
           log
         ),
       inject: [DATABASE, RUN_KEYS, GEMINI_SETTINGS, CLOCK, LOGGER]
+    },
+    {
+      provide: BOT_IDEA_STORE,
+      useFactory: (database: Database) => new PrismaBotIdeaRepository(database),
+      inject: [DATABASE]
     },
     BotIdeasConsumer
   ]

@@ -79,8 +79,14 @@ export const botIdeaSchema = z.object({
 })
 export type BotIdea = z.infer<typeof botIdeaSchema>
 
-/** A job of the queue of ideas, which every runner consumes. */
-export const botIdeaJobSchema = z.object({ ideaId: z.uuid() })
+/** The hourly deletion of the ideas older than a day, whose sentences are kept no longer. */
+export const BOT_IDEA_TASK = { Prune: 'prune' } as const
+
+/** A job of the queue of ideas, which every runner consumes: an idea to ask the model about, or the hourly deletion. */
+export const botIdeaJobSchema = z.union([
+  z.strictObject({ ideaId: z.uuid() }),
+  z.strictObject({ task: z.enum(BOT_IDEA_TASK) })
+])
 export type BotIdeaJob = z.infer<typeof botIdeaJobSchema>
 
 export const botIdeaQueue: QueueDefinition<BotIdeaJob> = {

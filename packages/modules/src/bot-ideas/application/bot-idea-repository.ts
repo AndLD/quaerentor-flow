@@ -36,7 +36,12 @@ export interface BotIdeaRepository {
   add(idea: StoredIdea, at: Date, limits: IdeaLimits): Promise<IdeaFull | null>
   /** The user's idea, or null. */
   find(userId: string, id: string): Promise<BotIdea | null>
-  /** The request that the model is still to answer, or null. */
-  pending(id: string): Promise<StoredIdea | null>
+  /**
+   * Takes the request that the model is still to answer, once: null where there is none, or another delivery of its job took it, so that the
+   * model is never asked twice about one request.
+   */
+  take(id: string): Promise<StoredIdea | null>
   decide(id: string, outcome: IdeaOutcome): Promise<void>
+  /** Deletes the requests a day old and older at `at`. */
+  prune(at: Date): Promise<void>
 }

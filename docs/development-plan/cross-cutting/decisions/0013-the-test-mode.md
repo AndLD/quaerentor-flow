@@ -77,7 +77,7 @@ As 21.16 built it: what is judged is every word of the settings that steers a ru
 
 ### A bot from one sentence
 
-As 21.9 built it: the API keeps the sentence and queues it, and a runner asks the model once. A user with a key of Gemini of their own spends it; every other request spends the service's, under the rules of "Who may run a test". The sentence is sent as data, and the answer is read by a schema of the fields of a proposal alone: it names a bot, asks a question back, asks in which language the posts are to be, or refuses a topic as above. The proposal becomes a bot only by the user's press, through the same route and limits as any new bot, and its topics are judged again before a test run. The sentence and the proposal are kept for a day.
+As 21.9 built it: the API keeps the sentence and queues it, and a runner asks the model once. A user with a key of Gemini of their own spends it; every other request spends the service's, under the rules of "Who may run a test". The sentence is sent as data, and the answer is read by a schema of the fields of a proposal alone: it names a bot, asks a question back, asks in which language the posts are to be, or refuses a topic as above. The proposal becomes a bot only by the user's press, through the same route and limits as any new bot, and its topics are judged again before a test run. The sentence and the proposal are deleted after a day (hourly, by a runner) and are in the account's export until then; a request's job delivered twice asks the model once.
 
 ### A test run
 
