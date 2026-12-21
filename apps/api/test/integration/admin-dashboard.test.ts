@@ -86,6 +86,10 @@ describe("the API's dashboard of the admin area", () => {
     expect((await call(OWNER, 'POST', '/admin/queues/drop-job', job)).body).toEqual({ done: true })
     expect((await call(OWNER, 'POST', '/admin/queues/drop-job', job)).status).toBe(404)
     const audited = await database.auditEntry.findMany({ where: { targetId: job.id } })
-    expect(audited.map(({ action }) => action).sort()).toEqual(['queue.drop_job', 'queue.retry_job'])
+    const entry = { actorId: OWNER.id, targetType: 'job', targetId: job.id, change: { queue: job.queue } }
+    expect(audited.sort((a, b) => a.action.localeCompare(b.action))).toMatchObject([
+      { ...entry, action: 'queue.drop_job' },
+      { ...entry, action: 'queue.retry_job' }
+    ])
   })
 })

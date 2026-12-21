@@ -106,4 +106,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-119](./I-119.md) | The cap of a post's items is 100, below the 333 of the owner's bot, whose copy is refused | Unclassified | 2 | — |
 | [I-125](./I-125.md) | "Run now" pressed while a preview is still writing is skipped, while the cabinet says the run started | Unclassified | 2 | — |
 | [I-126](./I-126.md) | The list of a bot's runs shows the times in UTC, not in the account's time zone | Unclassified | 1 | — |
+| [I-127](./I-127.md) | The audit log of production is empty, and nothing tells who started two previews of a bot | Unclassified | 2 | — |
 <!-- issue-queue:end -->
