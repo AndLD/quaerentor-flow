@@ -36,6 +36,7 @@ model User {
   testResidence       TestResidenceAnswer?
   testWait            TestWait?
   topicJudgements     TestTopicJudgement[]
+  botIdeas            BotIdea[]
   testClosure         TestClosure?
   telegramLinkCode    TelegramLinkCode?
   runs                Run[]

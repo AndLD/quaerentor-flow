@@ -34,6 +34,11 @@ jest.mock('../../src/lib/session/guards', () => ({
 }))
 jest.mock('../../src/lib/bots/read-bots', () => ({ readBots: () => mockBots(), readBotSetup: () => mockSetup() }))
 jest.mock('../../src/lib/bots/read-runs', () => ({ readRun: () => mockRun() }))
+// The test mode is closed here, so the step of the first bot shows its form alone
+jest.mock('../../src/lib/bots/read-test', () => ({
+  readTestMode: () => Promise.resolve({ closed: true }),
+  hasOwnGeminiKey: () => Promise.resolve(false)
+}))
 jest.mock('../../src/lib/keys/read-keys', () => ({ readKeys: () => mockKeys() }))
 jest.mock('../../src/lib/limits/read-limits', () => ({
   readLimits: () => Promise.resolve({ limits: { bots: 1 } })
@@ -59,6 +64,17 @@ beforeEach(() => {
   mockSetup.mockResolvedValue(richBot)
   mockKeys.mockResolvedValue([{ provider: 'gemini' }])
 })
+
+// The test mode is closed to the user, so no card of a sentence stands beside the form
+const closedMode = {
+  residence: 'outside',
+  regionRefused: false,
+  ready: true,
+  left: 5,
+  leftToday: 3,
+  waiting: false,
+  closed: true
+} as const
 
 describe('the onboarding', () => {
   const show = async (query: { step?: string; bot?: string }): Promise<void> => {
@@ -172,7 +188,7 @@ describe('the onboarding', () => {
 
   it('fills the new bot from an example of a topic, and goes on to its channel', async () => {
     const asked = stubApi({ 'POST /api/bots': () => json({ ...richBot, id: BOT_ID }, 201) })
-    renderIn('uk', <FirstBotStep language="uk" botLimit={1} />)
+    renderIn('uk', <FirstBotStep language="uk" botLimit={1} mode={closedMode} ownKey={false} />)
 
     press('Космос')
     expect(screen.getByRole('button', { name: 'Космос' })).toHaveAttribute('aria-pressed', 'true')

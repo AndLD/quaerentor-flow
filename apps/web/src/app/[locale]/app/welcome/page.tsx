@@ -11,6 +11,7 @@ import { KeyCard } from '@/components/keys/key-card'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Link } from '@/i18n/navigation'
 import { readBots, readBotSetup } from '@/lib/bots/read-bots'
+import { hasOwnGeminiKey, readTestMode } from '@/lib/bots/read-test'
 import { ONBOARDING_STEPS, onboardingPath, type OnboardingStep, onboardingStepOf } from '@/lib/guide/steps'
 import { KEY_PROVIDERS } from '@/lib/keys/providers'
 import { readKeys } from '@/lib/keys/read-keys'
@@ -88,8 +89,8 @@ async function stepContent(step: OnboardingStep, bot: Bot | null, language: stri
   }
   if (step === 'bot') {
     if (bot !== null) return <MadeBot name={bot.name} />
-    const usage = await readLimits()
-    return <FirstBotStep language={language} botLimit={usage.limits.bots} />
+    const [usage, mode, ownKey] = await Promise.all([readLimits(), readTestMode(), hasOwnGeminiKey()])
+    return <FirstBotStep language={language} botLimit={usage.limits.bots} mode={mode} ownKey={ownKey} />
   }
   if (bot === null) return <NoBot />
   if (step === 'channel') {

@@ -119,7 +119,7 @@ export const IDENTITY = Symbol('Identity')
     },
     SignedIn
   ],
-  exports: [SESSIONS, SIGN_UP_GATE, SignedIn]
+  exports: [API_KEYS, SESSIONS, SIGN_UP_GATE, SignedIn]
 })
 export class AccountsModule {}
 

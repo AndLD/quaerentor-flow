@@ -78,3 +78,7 @@ export class PrismaTestModeRepository implements TestModeRepository, TestPostRep
     return (await this.database.testWait.count({ where: { userId } })) > 0
   }
 }
+
+/** Whether an admin closed the test mode for a user, for who else spends a key of the service (21.9). */
+export const testModeClosures = (database: Database): { isClosed(userId: string): Promise<boolean> } =>
+  new PrismaTestModeRepository(database)

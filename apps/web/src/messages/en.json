@@ -430,7 +430,8 @@
     "testAddressUsed": "Too many free tests were run from your network today. Try again tomorrow, or add your own Gemini key.",
     "testClosed": "The free test is closed for your account. Add your own Gemini key to see a post.",
     "testTopicRefused": "The free test does not serve a topic of this bot.",
-    "testJudgementsUsed": "You changed your topics too many times today. Try again tomorrow, or add your own Gemini key."
+    "testJudgementsUsed": "You changed your topics too many times today. Try again tomorrow, or add your own Gemini key.",
+    "ideasUsed": "Too many bots were set up from a sentence today. Fill in the form with a name and a topic, or try again tomorrow."
   },
   "SignIn": {
     "title": "Sign in",
@@ -1922,5 +1923,38 @@
       "reporting": "Reporting…",
       "reported": "You reported this refusal. The admins see it."
     }
+  },
+  "Idea": {
+    "title": "Say what you want to follow",
+    "lead": "Write one sentence. The bot’s name, topics and searches are proposed for you to look at and change.",
+    "sentence": "What do you want to follow?",
+    "sentenceHint": "For example: discounts on children’s bicycles in Kyiv. In Ukrainian, English or another language.",
+    "ask": "Propose a bot",
+    "asking": "Thinking…",
+    "question": "A question about your sentence",
+    "whichLanguage": "In which language should the posts be?",
+    "failed": "No proposal came. Try again, or fill in the form with a name and a topic.",
+    "proposal": "Your bot, as proposed",
+    "narrowed": "Your sentence is wide, so a narrower bot is proposed. Change it as you like.",
+    "name": "Name",
+    "description": "What it gathers",
+    "topic": "Topic {number, number}",
+    "topicName": "Name of the topic",
+    "queries": "What it searches for",
+    "words": "Words of this topic",
+    "onePerLine": "One a line.",
+    "leftOut": "Left out: {group}",
+    "leftOutHint": "One word a line; clear the field to leave nothing out.",
+    "language": "Language of the posts",
+    "languages": {
+      "uk": "Ukrainian",
+      "en": "English"
+    },
+    "period": "How far back a run looks",
+    "hours": "{hours, plural, one {# hour} other {# hours}}",
+    "run": "Run a free test",
+    "create": "Make the bot",
+    "creating": "Making the bot…",
+    "fieldError": "Fill in this field."
   }
 }

@@ -152,6 +152,22 @@ export {
   type NotifyJob
 } from './notifications/live.js'
 export { queuesOfService } from './queues.js'
+export {
+  botIdeaJobSchema,
+  botIdeaQueue,
+  botIdeaSchema,
+  botProposalSchema,
+  createBotIdeaSchema,
+  IDEA_DESCRIPTION_MAX,
+  IDEA_NAME_MAX,
+  IDEA_SENTENCE,
+  IDEA_STATE,
+  type BotIdea,
+  type BotIdeaJob,
+  type BotProposal,
+  type CreateBotIdea,
+  type IdeaState
+} from './bots/bot-idea.js'
 export { buildOpenApiDocument, type OpenApiDocument } from './openapi.js'
 export { API_PREFIX, OPENAPI_PATH } from './prefix.js'
 export { API_ROUTES, type ApiRoute, type FileAnswer, type RedirectAnswer } from './routes.js'

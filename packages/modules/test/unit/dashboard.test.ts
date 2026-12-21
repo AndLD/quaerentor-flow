@@ -101,6 +101,7 @@ describe('the dashboard of the service', () => {
       'alarms',
       'admin-watch',
       'test-waits',
+      'bot-ideas',
       'notify',
       'emails'
     ])

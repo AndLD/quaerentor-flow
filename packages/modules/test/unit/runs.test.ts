@@ -101,7 +101,9 @@ describe('the time window of a run', () => {
         TEST_RUNS_STARTED_PER_USER_A_DAY: 6,
         TEST_RUNS_PER_ADDRESS_A_DAY: 5,
         TEST_RUNS_KEPT_FOR_NEWCOMERS: 15,
-        TEST_JUDGEMENTS_PER_USER_A_DAY: 10
+        TEST_JUDGEMENTS_PER_USER_A_DAY: 10,
+        BOT_IDEAS_PER_USER_A_DAY: 10,
+        BOT_IDEAS_A_DAY: 60
       })
     ).toEqual({
       pauseAfterFailures: 3,
@@ -112,7 +114,9 @@ describe('the time window of a run', () => {
         startedPerUserADay: 6,
         perAddressADay: 5,
         keptForNewcomers: 15,
-        judgementsPerUserADay: 10
+        judgementsPerUserADay: 10,
+        ideasPerUserADay: 10,
+        ideasADay: 60
       }
     })
   })
