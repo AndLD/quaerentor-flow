@@ -369,3 +369,15 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-21 01:31 — step 3c started
 - **Executor:** cli, the fallback of session: the app starts none on a turn that it did not see the owner begin · **Worker:** 815d4439-0b26-4953-9dfe-b73e6b2fbb44, the second of the step · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 2 SP of 9; cold start
 - **Usage before:** 5-hour 55% (resets 2026-12-21T02:20:00Z) · weekly 8% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 02:20 — step 3c ended: done
+- **Report:** 15.6 merged (#463), so I-104, 15.4, 15.5 and 15.6 are in; phase 15 has all its tasks done. A notice reaches active accounts only, up to 500 characters a language, and follows each person's choices, as the specification says. The limits its Opus review named (one request for the whole send, a repeat of the same id writes a second audit line) are in `15.6.log.md`. Not tried on a server
+- **Usage after:** 5-hour 70% (resets 2026-12-21T02:20:00Z) · weekly 10% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 02:20 — decision D0: the closing of phase 15 goes with the cut
+- **Why:** its last task merged; the release should hold the closed phase · **Choice:** the worker of step 4 runs `finish-phase` for phase 15 before the release branch · **Decided by:** orchestrator
+
+### 2026-12-21 02:21 — step 4 started
+- **Executor:** cli, the fallback of session: the app starts none on a turn that a background task began · **Worker:** b19342c8-21f0-4abe-b974-ee4f8dc2d9f1 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%; cold start
+- **Usage before:** 5-hour 70% (resets 2026-12-21T02:20:00Z) · weekly 10% (resets 2026-12-27T21:00:00Z)
+- **The merge into `main`:** after the run of `0.1.1` at 07:00, which is watched first
