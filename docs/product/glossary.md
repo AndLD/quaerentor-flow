@@ -41,7 +41,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **maintenance** | `Maintenance` | maintenance mode | a time when the website shows the maintenance page, scheduled and announced or started at once; admins pass through |
 | **multi-factor sign-in** | `mfa` | – | a second step of signing in; an option of every user and required of every admin |
 | **news** | – | – | the subject of the owner's bot: news about Ukraine, international news that concerns Ukraine included |
-| **item limit** | `itemLimit` | – | the most items one post lists; 30 by default |
+| **item limit** | `itemLimit` | – | the most items one post lists; 30 by default, at most 300 |
 | **notification** | `Notification` | – | a message of the service to a user or an admin, in the website at once and in some cases by email, switched off by group or event |
 | **outlet** | `Outlet` | – | a site whose items the runs keep, known by its registrable domain, in the library of sources |
 | **owner** | `BotOwner` | – | the user a bot belongs to, whose plan and keys its runs use; "the owner" of the service is another person, who runs it |

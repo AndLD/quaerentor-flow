@@ -186,10 +186,9 @@ describe('the plan of the move', () => {
     const [delivery] = store.rows('deliveries') as {
       state: string
       error: string
-      retentionDays: null
       deliveredAt: null
     }[]
-    expect(delivery).toMatchObject({ state: 'failed', retentionDays: null, deliveredAt: null })
+    expect(delivery).toMatchObject({ state: 'failed', deliveredAt: null })
     expect(delivery?.error).not.toContain('AAtestPublisherToken')
   })
 

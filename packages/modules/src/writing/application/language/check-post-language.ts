@@ -8,6 +8,7 @@ import { placeholdersOf, TemplatePlaceholder } from '../../domain/template-place
 import { summaryOfCorrections } from '../answer-corrections.js'
 import { LanguageModelFailed } from '../language-model-failed.js'
 import type { LanguageModel } from '../language-model.js'
+import { partsOf } from '../parts-of.js'
 import { languageCheckInput, languageCheckInstruction } from '../prompts.js'
 import { languageCheckAnswerSchema, readLanguageCheck } from './language-check-answer.js'
 
@@ -58,12 +59,26 @@ interface Reading {
   readonly highlights: readonly Highlight[]
 }
 
+/** The most texts one request checks (I-119): the answer for a long post would outgrow the request's time. */
+export const CHECK_PART_SIZE = 100
 /** What the model writes for an empty value at times (I-14): it is no correction. */
 const NO_CORRECTION = 'null'
 /** The most a correction may grow a text, as a factor of its length and a number of characters, before it is ignored. */
 const CORRECTION_GROWTH = { factor: 2, extra: 100 } as const
 /** The most characters of a rejection reason. */
 const REASON_LENGTH = 1000
+
+/**
+ * The texts in parts, one for each request. The generated text goes with the last part: a request for it alone, failing, would cost the
+ * post, which that text never does.
+ */
+function requestPartsOf(texts: readonly PostText[]): PostText[][] {
+  const others = texts.filter((text) => text.field !== GENERATED_TEXT)
+  const generated = texts.filter((text) => text.field === GENERATED_TEXT)
+  const [last = [], ...earlier] = partsOf(others, CHECK_PART_SIZE).reverse()
+  const parts = [...earlier.reverse(), [...last, ...generated]]
+  return parts.filter((part) => part.length > 0)
+}
 
 /**
  * Checks the language of a post (task 4.3, I-16, [publishing: writing the post](../../../../../docs/product/publishing.md#writing-the-post)):
@@ -85,7 +100,7 @@ export class CheckPostLanguage {
 
   /**
    * The verdict on `post`, whose listed items are `items` in the order it shows them, and whose summary at the top and generated
-   * text in the footer are those of `written`, if it has them; at most two requests to the model.
+   * text in the footer are those of `written`, if it has them; at most two requests to the model for each part of the texts.
    */
   async check(
     postId: string,
@@ -158,11 +173,16 @@ export class CheckPostLanguage {
     }
   }
 
-  /** What one request says of each of the texts, in their order. */
+  /** What the model says of each of the texts, in their order, in requests of at most `CHECK_PART_SIZE` texts. */
   private async read(texts: readonly PostText[]): Promise<Reading[]> {
-    if (texts.length === 0) {
-      return []
+    const readings: Reading[] = []
+    for (const part of requestPartsOf(texts)) {
+      readings.push(...(await this.readPart(part)))
     }
+    return readings
+  }
+
+  private async readPart(texts: readonly PostText[]): Promise<Reading[]> {
     const byRef = new Map(texts.map((text, index) => [`t${String(index + 1)}`, text]))
     const isOptional = (text: PostText): boolean => text.field === GENERATED_TEXT
     const answer = await this.model.generateStructured({

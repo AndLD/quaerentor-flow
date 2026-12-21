@@ -89,6 +89,22 @@ describe('CheckPostLanguage', () => {
     })
   })
 
+  it('checks a post of 300 items in requests of at most 100 texts, the generated text with the last (I-119)', async () => {
+    const { model, check } = setUp()
+    const items = Array.from({ length: 300 }, (_none, index) => anItem({ id: `item-${String(index + 1)}` }))
+    const answersOf = (count: number): object => ({
+      answer: { texts: Array.from({ length: count }, (_none, index) => ok(`t${String(index + 1)}`)) }
+    })
+    model.reply(answersOf(100), answersOf(100), answersOf(101))
+
+    const result = await check.check(post, items, template, { generatedText: 'Бережіть себе.' })
+
+    expect(result).toMatchObject({ verdict: LanguageVerdict.Passed, items, leftOut: [] })
+    expect(model.requests.map(({ input }) => (JSON.parse(input) as { texts: unknown[] }).texts.length)).toEqual([
+      100, 100, 101
+    ])
+  })
+
   it('publishes all 30 items of a post whose second check still names three titles, with their corrections (I-16)', async () => {
     const { model, logged, check } = setUp()
     const named = [

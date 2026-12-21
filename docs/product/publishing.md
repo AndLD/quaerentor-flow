@@ -99,7 +99,7 @@ How the items of a bot's search run become one post on the social networks, and 
   and a highlight its text does not hold is not shown; when the model gives no answer at all, the post is published without them. The
   highlights are those of the text the post shows: where the language check rewrites a title or the summary, it names the numbers and dates
   of the new text with it, in the same request. The
-  summary goes through the language check like the titles: corrected, or left out. A text the check's answer skips is checked again, and left
+  summary goes through the language check like the titles: corrected, or left out; one request checks at most 100 texts. A text the check's answer skips is checked again, and left
   out if it is skipped twice; the answer is refused, and asked of the second model too, only when it skips more than a fifth of the texts. A long post is written in **parts of at most 30
   items**, the summary with the first one from all the titles; how many items got an emoji, and how many did not and why, is logged.
 - One line of the footer may be a **generated line**: the model writes its text anew for every post by a **prompt** the user sets in the
@@ -163,5 +163,8 @@ How the items of a bot's search run become one post on the social networks, and 
 
 - Deletion after the **retention period** is a setting of each bot, which its user turns on or off; the period is the bot's, at most what its
   [plan](./plans-and-limits.md#the-plans) allows, so every published post older than it is deleted from every network.
+- The period **in force** is the one that counts, whenever a post was sent: the bot's newest setting, cut to what its user's plan allows
+  now. Turning deletion on, a shorter period or a smaller plan reaches the posts already sent, and those already past the period go at the
+  next pass. A longer period, or turning deletion off, keeps the posts that are still in the channels; a deleted post does not come back.
 - Deleting a post from the networks never deletes it from the store; the post is marked as deleted there, with the time.
 - Its user or an admin can also take a single post down by hand ([administration](./administration.md#what-the-admins-do-with-runs-and-posts)).

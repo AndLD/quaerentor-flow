@@ -63,6 +63,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-66](./I-66.md) | Blocking a user pauses their bots in the store but leaves their schedules, so a run already queued may still publish once | Unclassified | 2 | — |
 | [I-68](./I-68.md) | A server that is off cannot raise its own alarm: an outside check of the site's address | Unclassified | 1 | — |
 | [I-71](./I-71.md) | The server installs Ubuntu's `age`, which cannot encrypt the backups to the post-quantum key that `age-keygen` makes by default | Unclassified | 1 | — |
+| [I-72](./I-72.md) | Oracle's table of remembered connections fills up, and the website and SSH stop taking new ones | Unclassified | 1 | — |
 | [I-73](./I-73.md) | The closed admin area tells a person who signed in with a password that they signed in with Google | Unclassified | 1 | — |
 | [I-74](./I-74.md) | The permissions in the form of a role are one plain list, with no sections to read or to tick as a whole | Unclassified | 2 | — |
 | [I-75](./I-75.md) | The admins, the users, the waiting list and the bots of the admin area are cards, where a table is easier to read | Unclassified | 3 | — |
@@ -95,5 +96,6 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-107](./I-107.md) | A run that never ends keeps its bot from running again | Unclassified | 2 | — |
 | [I-108](./I-108.md) | An overload of the model during the writing of a post fails the run instead of publishing the post without emoji and summary | Unclassified | 1 | — |
 | [I-109](./I-109.md) | A user is not told that a post reached a channel only in part, and the notice of a failed run does not say why | Unclassified | 2 | — |
-| [I-119](./I-119.md) | The copy of the owner's bot is refused when the item limit of 0.1.x is above the service's cap | Unclassified | 1 | — |
+| [I-113](./I-113.md) | The retention never deletes a post sent while it was off, and a changed period does not reach the posts already sent | Unclassified | 2 | — |
+| [I-119](./I-119.md) | The cap of a post's items is 100, below the 333 of the owner's bot, whose copy is refused | Unclassified | 2 | — |
 <!-- issue-queue:end -->

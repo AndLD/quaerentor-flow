@@ -175,6 +175,19 @@ describe('WritePost of a long post (I-17)', () => {
     ])
   })
 
+  it('writes a post of 300 items, the most a bot lists, in ten requests (I-119)', async () => {
+    const parts = Array.from({ length: 10 }, (_none, index) => refs(index * 30 + 1, index * 30 + 30))
+    const model = new FakeLanguageModel().reply(
+      ...parts.map((part, index) => answered(part, index ? null : 'Підсумок'))
+    )
+
+    const writing = await new WritePost(model, log, LANGUAGE_PACKS.uk).write(longDigest(300), template)
+
+    expect(inputs(model).map(({ items }) => items.length)).toEqual(Array<number>(10).fill(30))
+    expect(inputs(model)[0]?.otherItems).toHaveLength(270)
+    expect(writing.items.size).toBe(300)
+  })
+
   it('asks once more for the items left out or without a valid emoji, and leaves only those still without one', async () => {
     const model = new FakeLanguageModel().reply(
       {
