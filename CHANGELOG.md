@@ -6,6 +6,49 @@ a release moves the fragments under its version.
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-21
+
+Migration note: [docs/migrations/0.2.2.md](docs/migrations/0.2.2.md)
+
+### Added
+
+- notifications in the service. A user is told of their bots' posts published, not delivered or left out by the language check, of failed
+  runs and a paused bot, of changes of their password, email, multi-factor sign-in and Google link, of a sign-out everywhere, a scheduled
+  deletion, a block and changed limits; admins are told of new and waiting accounts, roles given or taken and runs failing in a row. The API
+  lists a person's own, with how many are unread, and marks them read.
+- notifications are delivered live: the API keeps a Socket.IO connection at `/api/socket.io`, admitted by the session's cookie from the
+  site's own pages, sends each new notification to its user's open pages, and tells a page that reconnects what it missed.
+- a bell in the cabinet and the admin area shows how many notifications are unread, lists them in Ukrainian or English, marks them all
+  read, and shows a toast for a new one without a reload.
+- Settings has a page where a person chooses which notifications to be told, by group and by event, in the website and by email apart; the security events, an account blocked, the terms changed and a planned maintenance stay on.
+- the notifications come by email too, in Ukrainian or English, to the people who have not switched them off; an email has a link that stops the emails of its group, and the admins have a log of the emails sent, with their bounces and complaints. A person let in from the waiting list is told by email. Until the service has its email sender, the emails are only logged and the settings page says so.
+- an admin who may send notices writes a notice in Ukrainian and in English, sees how it reads and how many people it reaches, and sends it to every active user: it shows in each person's bell in their language and goes by email, as each person chose in their settings (a person may switch it off, by its event or by the service group). Each notice is in the audit log.
+- the service tells the admins' alarm chat in Telegram of what cannot wait: a runner group with no runner, a bot's scheduled runs failing
+  in a row, failed jobs piling up, a free tier near its limit, a role given or taken and a person on the waiting list. The API needs
+  `ALARM_TELEGRAM_TOKEN` and `ALARM_TELEGRAM_CHAT`; without them nothing is sent.
+- a bot can publish to one topic of a forum group of Telegram: write the channel’s address with the topic after a slash, such as
+  `-1001234567890/42`. In a group the Telegram bot needs only the right to delete messages, and the copy of a bot of 0.1.x takes such an address too.
+- you are told when a post reached a channel only in part, with how many messages it got, why, and a link to send the rest; the
+  notification of a failed run says why it failed.
+
+### Fixed
+
+- **Run now** and the preview work on a paused bot, which stays paused: a pause stops its schedule alone. No run starts for the bot of a
+  blocked user or of an account being deleted, each with a reason of its own.
+- the deployment gives the API the alarm chat's token and chat id, so that the service's own alarms reach the admins' chat in production.
+- the service now sends the notifications it promised: a bot's way into its channel lost, a failing API key, a source that stopped
+  working, the runs of the last 24 hours used up, a sign-in from a new device, a password reset from the sign-in page, Google linked, a
+  data export made, and for the admins the cap of users reached. Notifications older than 90 days are deleted, and the data export holds
+  them (its format is now version 3).
+- a post that Telegram refuses to delete no longer stops the deletion of the other posts past their retention period; the next pass
+  tries it again.
+- a run that broke off (the database or Redis was down at the wrong moment, or a runner stopped) no longer keeps its bot from running:
+  within about two hours it goes on, or ends and tells its user.
+- a model that is overloaded while it writes a post's emoji, summary and highlights no longer fails the run: the post is published
+  without them.
+- the admins' dashboard showed the server's memory as nearly full when it was not, because it compared the server's total with the room
+  left under the API container's own limit; and it left out the queues of the library and of the erasure of accounts, with their failed jobs.
+
 ## [0.2.1] - 2026-12-19
 
 Migration note: [docs/migrations/0.2.1.md](docs/migrations/0.2.1.md)
@@ -174,7 +217,8 @@ Migration note: [docs/migrations/0.1.0.md](docs/migrations/0.1.0.md)
 
 - no bot token, MongoDB password or API key is written to the log, stored with a run or sent to the admin chat: a network error of Telegram used to write the bot's token into the log.
 
-[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/AndLD/quaerentor-flow/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/AndLD/news-bot/compare/v0.1.0...v0.1.1
