@@ -236,6 +236,22 @@ describe('the posts of a run', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
+  it('names the digest as the private chat, and says it can be taken down for 48 hours only', () => {
+    show('published', [
+      {
+        ...post,
+        channel: 'private-chat',
+        state: 'delivered',
+        error: undefined,
+        deliveredAt: '2026-12-12T10:00:00.000Z'
+      }
+    ])
+
+    const digest = screen.getByRole('region', { name: 'Your private chat' })
+    expect(digest).toHaveTextContent('taken down for 48 hours')
+    expect(screen.queryByText('private-chat')).not.toBeInTheDocument()
+  })
+
   it('tells where each stands, with the messages that did not go out', () => {
     show('published')
 

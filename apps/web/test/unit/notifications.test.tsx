@@ -112,6 +112,21 @@ describe('the bell', () => {
     }
   )
 
+  it('links a bot paused for want of a chat to its channels', async () => {
+    const params = { botName: 'Energy news', botId: 'b1' }
+    stubApi({ [SEARCH]: listOf([notification({ kind: 'bot.paused_no_chat', params })]) })
+    renderIn('en', <NotificationBell />)
+    await screen.findByRole('button', { name: /1/ })
+    fireEvent.click(screen.getAllByRole('button')[0] as HTMLElement)
+
+    const item = within(panel()).getByRole('listitem')
+    expect(item).toHaveTextContent('A bot is paused: its private chat was leftEnergy news')
+    expect(within(item).getByRole('link', { name: 'Open the bot’s channels' })).toHaveAttribute(
+      'href',
+      '/en/app/bots/b1/channels'
+    )
+  })
+
   it('shows at most 99 and says so', async () => {
     stubApi({ [SEARCH]: listOf([notification()], 150) })
     renderIn('en', <NotificationBell />)

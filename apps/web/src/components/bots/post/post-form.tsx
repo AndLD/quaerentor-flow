@@ -2,6 +2,7 @@
 
 import type { Bot } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
+import { useChannelName } from '@/lib/bots/use-channel-name'
 import { type JSX, useState } from 'react'
 import { SelectField } from '@/components/account/select-field'
 import { SaveBar } from '@/components/bots/save-bar'
@@ -19,6 +20,7 @@ import { usePostText } from './use-post-text'
 /** How a bot's posts look: their language and topics, and the template of each channel beside the post it makes. */
 export function PostForm({ bot }: { bot: Bot }): JSX.Element {
   const t = useTranslations('Bots.post')
+  const nameOf = useChannelName()
   const [draft, setDraft] = useState<PostDraft>(() => postDraftOf(bot.configuration))
   const [problems, setProblems] = useState<PostProblems>({})
   const [shownId, setShownId] = useState(draft.destinations[0]?.id)
@@ -69,7 +71,7 @@ export function PostForm({ bot }: { bot: Bot }): JSX.Element {
           >
             {draft.destinations.map(({ id, channel }) => (
               <option key={id} value={id}>
-                {channel}
+                {nameOf(channel)}
               </option>
             ))}
           </SelectField>

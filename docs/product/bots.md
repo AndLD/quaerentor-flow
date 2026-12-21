@@ -46,6 +46,9 @@ the template, the schedule, the retention period, the channels and the sources.
   itself. Only what the joined account does counts. A missing right is named and the wait goes on; a channel that another account
   publishes to is refused, without naming it; a channel that another bot of the same user publishes to is added only once they
   confirm it. The service reads such a bot's messages only while it waits.
+- A bot may also have the **digest**: its posts for good in the user's private chat with the service's Telegram bot, with no channel and no
+  Telegram bot of the user's own ([publishing](./publishing.md#destinations-and-networks)). It is switched on in the bot's channels once the
+  chat is joined, and after a test post; it runs on the user's own key of Gemini and within their plan.
 - When the token stops working, or the Telegram bot loses its rights in a channel, the user is told ([notifications](./notifications.md#for-a-user)).
 - The template of a destination is edited in the cabinet with a preview; its layout and formatting are those of [publishing](./publishing.md#writing-the-post).
 

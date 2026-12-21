@@ -132,6 +132,14 @@ describe('what is next after a test post', () => {
     )
   })
 
+  it('leads to the channels of the bot, where its digest is switched on', () => {
+    card()
+
+    press('Keep it going to my private chat')
+
+    expect(mockRouter.push).toHaveBeenCalledWith(`/en/app/bots/${BOT_ID}/channels`)
+  })
+
   it('opens the change at once for a run with no post', () => {
     card({ empty: true })
 
