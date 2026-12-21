@@ -29,7 +29,7 @@ before the public pages are written (`0.2.5`), and long before people with no he
 | [21.11](./21.11.md) | Show sample posts on the landing page: a real post for each example of a bot, in both languages, with a way to make one like it | C2 | 2 | ⬜ |
 | [21.12](./21.12.md) | Remind a user in Telegram who stopped half way in the first setup or in the second guide, once each, with the way to go on and the way to stop | C1 | 1 | ⬜ |
 | [21.13](./21.13.md) | Let a bot publish to its user's private chat for good, a personal digest on a schedule, with the user's own key and with no channel and no Telegram bot of their own | C2 | 3 | ✅ |
-| [21.14](./21.14.md) | Let a user set each channel of a bot to live, test or off, so that a test channel stands beside the real one and takes nothing from it | C2 | 3 | ⬜ |
+| [21.14](./21.14.md) | Let a user set each channel of a bot to live, test or off, so that a test channel stands beside the real one and takes nothing from it | C2 | 3 | ✅ |
 | [21.15](./21.15.md) | Let a user keep a draft of a bot's settings beside the live ones: change it, test it, see what differs, then publish or discard it | C2 | 5 | ⬜ |
 | [21.16](./21.16.md) | Guard the test mode: free runs that one person cannot use up for all, and topics that the service's keys and Telegram bot do not serve | C2 | 3 | ✅ |
 | [21.17](./21.17.md) | One or two colleagues of the owner make their first bot with no help, and the owner accepts the first result by what is seen | C1 | 1 | ⬜ |

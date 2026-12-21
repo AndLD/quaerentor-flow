@@ -65,7 +65,7 @@ const post: RunDetail['posts'][number] = {
 const detail: RunDetail = {
   run,
   posts: [post],
-  problems: { failedSources: [], leftOutItems: [], footerFallbacks: [] },
+  problems: { failedSources: [], leftOutItems: [], footerFallbacks: [], channelsLeftOut: [] },
   topics: [
     {
       topicId: 'energy',
@@ -173,7 +173,8 @@ describe('the page of a run', () => {
         webLeftOut: true,
         failedSources: [{ source: 'tavily', reason: 'Tavily answered 401' }],
         leftOutItems: [{ item: 'Rates: {USD}', reason: 'api.example answered 500' }],
-        footerFallbacks: [{ channel: '@energy', reason: 'the text repeats an earlier one' }]
+        footerFallbacks: [{ channel: '@energy', reason: 'the text repeats an earlier one' }],
+        channelsLeftOut: []
       }
     })
     renderIn('en', await RunPage({ params }))
@@ -205,7 +206,7 @@ describe('the page of a run', () => {
       topics: [],
       kept: [],
       posts: [],
-      problems: { failedSources: [], leftOutItems: [], footerFallbacks: [] }
+      problems: { failedSources: [], leftOutItems: [], footerFallbacks: [], channelsLeftOut: [] }
     })
     renderIn('en', await RunPage({ params }))
 

@@ -51,7 +51,11 @@ export type RunTrigger = (typeof RUN_TRIGGER)[keyof typeof RUN_TRIGGER]
  * The triggers of a run that takes no item and is not one of the bot's posts: a preview and a test run only show their post, a channel test
  * sends it to one test channel, so that the next scheduled run still publishes the same items in the live channels.
  */
-export const UNPUBLISHED_TRIGGERS: readonly RunTrigger[] = [RUN_TRIGGER.Preview, RUN_TRIGGER.Test, RUN_TRIGGER.ChannelTest]
+export const UNPUBLISHED_TRIGGERS: readonly RunTrigger[] = [
+  RUN_TRIGGER.Preview,
+  RUN_TRIGGER.Test,
+  RUN_TRIGGER.ChannelTest
+]
 
 /** Whether a run publishes for good, taking its items: a preview, a test run and a channel test do not. */
 export const publishes = (trigger: RunTrigger): boolean => !UNPUBLISHED_TRIGGERS.includes(trigger)

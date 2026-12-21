@@ -326,7 +326,7 @@ describe('the page of a preview with no post', () => {
   const topic = { topicId: 'a', name: 'A', found: 0 } as RunDetail['topics'][number]
   const show = async (state: string, found: number): Promise<void> => {
     mockRun.mockResolvedValue({
-      problems: { failedSources: [], leftOutItems: [], footerFallbacks: [] },
+      problems: { failedSources: [], leftOutItems: [], footerFallbacks: [], channelsLeftOut: [] },
       run: { ...run, state: state as RunDetail['run']['state'] },
       topics: [
         {

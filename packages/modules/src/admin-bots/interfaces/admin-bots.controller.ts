@@ -79,11 +79,14 @@ function refusal(failure: RunFailure): Error {
         message: "The bot's account is being deleted: none of its bots runs"
       })
     case RUN_FAILURE.ChannelOff:
-      return new ConflictException({ code: API_ERROR_CODE.ChannelOff, message: 'The channel is off: switch it on to test it' })
+      return new ConflictException({
+        code: API_ERROR_CODE.ChannelOff,
+        message: 'The channel is off: switch it on to test it'
+      })
     case RUN_FAILURE.NoLiveChannel:
       return new ConflictException({
         code: API_ERROR_CODE.NoLiveChannel,
-        message: 'None of the bot\'s channels is live: a run would work for nobody'
+        message: "None of the bot's channels is live: a run would work for nobody"
       })
     default:
       return new NotFoundException('No such bot')

@@ -8895,6 +8895,11 @@ export interface operations {
                                 channel: string;
                                 reason: string;
                             }[];
+                            channelsLeftOut: {
+                                channel: string;
+                                /** @enum {string} */
+                                mode: "test" | "off";
+                            }[];
                         };
                     };
                 };
@@ -12578,6 +12583,11 @@ export interface operations {
                             footerFallbacks: {
                                 channel: string;
                                 reason: string;
+                            }[];
+                            channelsLeftOut: {
+                                channel: string;
+                                /** @enum {string} */
+                                mode: "test" | "off";
                             }[];
                         };
                     };

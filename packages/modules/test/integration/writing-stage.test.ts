@@ -164,7 +164,7 @@ describe('the writing stage against the stub of the model', () => {
     nextBotId = MODES_BOT_ID
     const [main] = ownerConfiguration.destinations
     if (main === undefined) throw new Error('the configuration has a destination')
-    const channel = (id: string, address: string, mode: 'live' | 'test' | 'off') => ({
+    const channel = (id: string, address: string, mode: 'live' | 'test' | 'off'): typeof main => ({
       ...main,
       id,
       channel: address,

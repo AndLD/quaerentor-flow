@@ -48,7 +48,11 @@ const later = (ms: number): void => {
 
 const [main] = ownerConfiguration.destinations
 if (main === undefined) throw new Error('the configuration has a destination')
-const channel = (id: string, address: string, mode: BotConfiguration['destinations'][number]['mode']) => ({
+const channel = (
+  id: string,
+  address: string,
+  mode: BotConfiguration['destinations'][number]['mode']
+): BotConfiguration['destinations'][number] => ({
   ...main,
   id,
   channel: address,

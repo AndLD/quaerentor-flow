@@ -37,5 +37,7 @@ export function destinationsToRewrite(
   const notLiveThen = new Set(
     original.destinations.filter(({ mode }) => mode !== DESTINATION_MODE.Live).map(({ id }) => id)
   )
-  return destinationsOfRun(newest, run).filter(({ id }) => !notLiveThen.has(id) || run.trigger === RUN_TRIGGER.ChannelTest)
+  return destinationsOfRun(newest, run).filter(
+    ({ id }) => !notLiveThen.has(id) || run.trigger === RUN_TRIGGER.ChannelTest
+  )
 }

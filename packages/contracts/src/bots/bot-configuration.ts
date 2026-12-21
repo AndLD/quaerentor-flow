@@ -222,3 +222,10 @@ export type Destination = z.infer<typeof destinationSchema>
 /** The destinations that get the posts of the scheduled runs and of "run now": those that are live. */
 export const liveDestinations = (destinations: readonly Destination[]): Destination[] =>
   destinations.filter(({ mode }) => mode === DESTINATION_MODE.Live)
+
+/**
+ * Whether a bot has destinations and none is live: a scheduled run and "run now" would work for nobody, so they do not start. A bot with no
+ * destination at all is not this: it has not been given one yet.
+ */
+export const noneLive = (destinations: readonly Destination[]): boolean =>
+  destinations.length > 0 && liveDestinations(destinations).length === 0

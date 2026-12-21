@@ -1,6 +1,6 @@
 import { type BotConfiguration } from '@quaerentor/contracts'
 import { RUN_TRIGGER } from '@quaerentor/kernel'
-import { destinationsOfRun, destinationsToRewrite } from '../../../src/runs/domain/run-destinations.js'
+import { destinationsOfRun, destinationsToRewrite } from '../../../src/runs/application/run-destinations.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 
 const [main] = ownerConfiguration.destinations

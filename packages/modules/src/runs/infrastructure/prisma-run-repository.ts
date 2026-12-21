@@ -40,8 +40,11 @@ function destinationsOf(configuration: unknown): readonly { id: string; mode: st
   return destinations.map(({ id, mode }) => ({ id, mode: mode ?? DESTINATION_MODE.Live }))
 }
 
-const hasLiveDestination = (configuration: unknown): boolean =>
-  destinationsOf(configuration).some(({ mode }) => mode === DESTINATION_MODE.Live)
+/** Whether the configuration has destinations and none is live. */
+const hasNoneLive = (configuration: unknown): boolean => {
+  const destinations = destinationsOf(configuration)
+  return destinations.length > 0 && !destinations.some(({ mode }) => mode === DESTINATION_MODE.Live)
+}
 
 interface RunRow {
   readonly id: string
@@ -245,7 +248,8 @@ export class PrismaRunRepository implements RunRepository {
         runnerGroup: bot.runnerGroup,
         trigger,
         byAdmin: request.byAdmin === true,
-        ...(trigger === RUN_TRIGGER.ChannelTest && request.destinationId !== undefined && { destinationId: request.destinationId }),
+        ...(trigger === RUN_TRIGGER.ChannelTest &&
+          request.destinationId !== undefined && { destinationId: request.destinationId }),
         stages: json(WAITING_STAGES),
         createdAt: at,
         updatedAt: at
@@ -255,7 +259,7 @@ export class PrismaRunRepository implements RunRepository {
         select: { configuration: true }
       })
       // A run that publishes for good has a live destination to publish to, or it would spend the key and take items for nobody
-      if (RUNS_FOR_LIVE_CHANNELS.includes(trigger) && !hasLiveDestination(version.configuration))
+      if (RUNS_FOR_LIVE_CHANNELS.includes(trigger) && hasNoneLive(version.configuration))
         return { refused: RUN_FAILURE.NoLiveChannel }
       if (trigger === RUN_TRIGGER.ChannelTest) {
         const target = destinationsOf(version.configuration).find(({ id }) => id === request.destinationId)

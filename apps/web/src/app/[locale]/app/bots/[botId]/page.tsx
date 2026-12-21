@@ -11,6 +11,7 @@ import { SetupCard } from '@/components/bots/setup-card'
 import { TestCard } from '@/components/bots/test/test-card'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Link } from '@/i18n/navigation'
+import { hasNoLiveDestination } from '@/lib/bots/channel-mode'
 import { nearestExample } from '@/lib/bots/nearest-example'
 import { readBot } from '@/lib/bots/read-bots'
 import { readRuns } from '@/lib/bots/read-runs'
@@ -76,6 +77,14 @@ function StateCard({ bot, lastRun, timeZone }: { bot: Bot; lastRun: Run | null; 
   return (
     <SettingsCard title={t('stateLabel')}>
       <BotFacts bot={bot} timeZone={timeZone} lastRun={lastRun} />
+      {hasNoLiveDestination(bot.configuration) && (
+        <p role="status" className="text-sm">
+          {t('noLive')}{' '}
+          <Link href={`/app/bots/${bot.id}/channels`} className="font-medium underline underline-offset-4">
+            {t('toChannels')}
+          </Link>
+        </p>
+      )}
       <Link href={`/app/bots/${bot.id}/runs`} className="w-fit font-medium underline-offset-4 hover:underline">
         {t('runs')}
       </Link>
