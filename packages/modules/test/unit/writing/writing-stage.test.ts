@@ -1,4 +1,4 @@
-import type { BotConfiguration } from '@quaerentor/contracts'
+import { type BotConfiguration, botConfigurationSchema } from '@quaerentor/contracts'
 import { jest } from '@jest/globals'
 import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
 import { keysAre } from '../../support/key-check.js'
@@ -27,6 +27,7 @@ import { MemoryRuns, RecordingQueue } from '../../support/memory-runs.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { FakeLanguageModel, type FakeReply } from '../../support/writing/fakes/fake-language-model.js'
 import type { FixedItemSources } from '../../../src/writing/application/fixed-item-sources.js'
+import { aSearchFixedItem } from '../../support/writing/builders/fixed-item.js'
 import { NO_FIXED_ITEM_SOURCES } from '../../support/writing/fakes/no-fixed-item-sources.js'
 import { MemoryFixedItemRecords } from '../../support/writing/fakes/memory-fixed-item-records.js'
 import { largeLimits } from '../../support/plans/no-limits.js'
@@ -139,6 +140,7 @@ async function setUp(
     template?: object
     fixedSources?: FixedItemSources
     title?: string
+    economyFixed?: readonly object[]
   } = {}
 ): Promise<{
   stage: WritingStage
@@ -157,9 +159,19 @@ async function setUp(
     ...destination,
     template: { ...destination.template, ...options.template }
   }))
+  const topics = ownerConfiguration.topics.map((topic) =>
+    topic.id === 'economy' && options.economyFixed !== undefined
+      ? { ...topic, fixedItems: options.economyFixed }
+      : topic
+  )
   await bots.create(ANN, {
     name: 'News',
-    configuration: { ...ownerConfiguration, language: options.language ?? 'uk', destinations }
+    configuration: botConfigurationSchema.parse({
+      ...ownerConfiguration,
+      language: options.language ?? 'uk',
+      destinations,
+      topics
+    })
   })
   const runs = new MemoryRuns()
   const facade = new Runs(
@@ -246,6 +258,40 @@ describe('the writing stage', () => {
     expect(runs.judged.get(runId)).toMatchObject([
       { position: 0, fate: 'taken', importance: 4, keptIn: { topicId: 'economy' } }
     ])
+  })
+
+  it('does not list again as news the article that a search fixed item was filled from (I-111)', async () => {
+    const economyFixed = [Object.fromEntries(Object.entries(aSearchFixedItem()).filter(([key]) => key !== 'topicId'))]
+    const article = {
+      title: 'Генштаб: втрати ворога за добу',
+      link: 'https://www.example.com/losses/',
+      source: 'Генштаб',
+      summary: '900 осіб.',
+      publishedAt: new Date('2026-12-12T08:00:00Z'),
+      foundBy: ['tavily']
+    }
+    const fixedSources: FixedItemSources = {
+      ...NO_FIXED_ITEM_SOURCES,
+      searchOf: () => Promise.resolve({ search: () => Promise.resolve([article]) })
+    }
+    const answer = { answer: { ref: 'r1', values: { personnel: '900' } } }
+    const { stage, facade, runs, runId, posts } = await setUp([answer, ...KEPT], { economyFixed, fixedSources })
+    const [found] = await facade.candidatesOf(runId)
+    if (found === undefined) throw new Error('no candidate')
+    await facade.recordCandidates(runId, [
+      found,
+      { ...article, link: 'https://example.com/losses', topicId: 'economy', query: 'курс', fate: 'found' }
+    ])
+
+    await stage.handle(runId, 1)
+
+    expect(runs.judged.get(runId)).toMatchObject([
+      { position: 0, fate: 'taken' },
+      { position: 1, fate: 'same_link' }
+    ])
+    const blocks = JSON.stringify((await new Writings(posts).postsOf(runId))[0]?.blocks)
+    expect(blocks).toContain('900')
+    expect(blocks).not.toContain('Генштаб: втрати ворога за добу')
   })
 
   it("fills the bot's fixed items on their days through the guarded requests, and shows them in the post", async () => {

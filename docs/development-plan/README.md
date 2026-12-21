@@ -46,7 +46,7 @@ is updated in the change that starts or finishes it.
 <!-- plan-summary:end -->
 
 <!-- plan-issues:start -->
-**Issue queue** (not a phase; its size is not in the totals above): [25 open](./issues/README.md), 48 SP, 6 in progress; 93 archived.
+**Issue queue** (not a phase; its size is not in the totals above): [24 open](./issues/README.md), 47 SP, 6 in progress; 94 archived.
 <!-- plan-issues:end -->
 
 **Order of development.** The [releases file](./releases.md); within a phase, the `Needs` of each task give the order.
