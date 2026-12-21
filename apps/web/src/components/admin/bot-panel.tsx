@@ -1,7 +1,7 @@
 'use client'
 
 import type { AdminBotDetail, Run } from '@quaerentor/contracts'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { z } from 'zod'
 import { FormFailure } from '@/components/account/form-failure'
@@ -11,6 +11,7 @@ import { Link, useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { PendingLabel } from '@/components/account/pending-label'
+import { useRunTime } from '@/components/bots/runs/use-run-time'
 
 const NOTHING = z.object({})
 
@@ -18,20 +19,21 @@ const NOTHING = z.object({})
 export function BotPanel({
   detail,
   runs,
-  canManage
+  canManage,
+  timeZone
 }: {
   detail: AdminBotDetail
   /** None when the admin may not see runs. */
   runs: Run[] | null
   canManage: boolean
+  /** The admin's own, in which the runs' times are shown. */
+  timeZone: string
 }): JSX.Element {
   const t = useTranslations('AdminBots')
   const bots = useTranslations('Bots')
   const runsT = useTranslations('Runs')
-  const format = useFormatter()
   const { bot, configuration } = detail
-  const when = (iso: string): string =>
-    format.dateTime(new Date(iso), { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })
+  const when = useRunTime(timeZone)
   return (
     <div className="grid gap-6">
       <SettingsCard selectable title={bot.name} lead={t('ownerLine')}>

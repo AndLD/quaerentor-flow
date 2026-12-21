@@ -5,7 +5,9 @@ import { DashboardOverview } from '@/components/admin/dashboard-overview'
 import { DeadLetters } from '@/components/admin/dead-letters'
 import { adminPageAt } from '@/lib/admin/pages'
 import { readDashboard } from '@/lib/admin/read-admin'
-import { requireAdminPage } from '@/lib/session/guards'
+import { AREA_PATH } from '@/lib/session/areas'
+import { requireAccount, requireAdminPage } from '@/lib/session/guards'
+import { timeZoneName } from '@/lib/settings/time-zones'
 
 /** The title of the page: an async page cannot use `useTranslations`. */
 function DashboardTitle(): JSX.Element {
@@ -22,6 +24,8 @@ function DashboardTitle(): JSX.Element {
 export default async function DashboardPage({ params }: { params: Promise<{ locale: string }> }): Promise<JSX.Element> {
   const { locale } = await params
   const access = await requireAdminPage(locale, adminPageAt('/dashboard'))
+  const account = await requireAccount(locale, AREA_PATH.Admin)
+  const timeZone = timeZoneName(account.timeZone)
   const dashboard = await readDashboard()
   const holds = access.permissions
   return (
@@ -29,10 +33,15 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
       <DashboardTitle />
       <DashboardOverview
         dashboard={dashboard}
+        timeZone={timeZone}
         // A run's page is the bots' one: it needs both of their permissions
         opensRuns={holds.includes(PERMISSION.BotsView) && holds.includes(PERMISSION.RunsView)}
       />
-      <DeadLetters letters={dashboard.deadLetters} manages={holds.includes(PERMISSION.QueuesManage)} />
+      <DeadLetters
+        letters={dashboard.deadLetters}
+        manages={holds.includes(PERMISSION.QueuesManage)}
+        timeZone={timeZone}
+      />
     </div>
   )
 }

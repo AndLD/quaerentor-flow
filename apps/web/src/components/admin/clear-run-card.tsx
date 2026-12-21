@@ -1,7 +1,7 @@
 'use client'
 
 import { CLEARING_CONFIRMATION_MINUTES, clearRunRequestSchema, type RunToClear } from '@quaerentor/contracts'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { type JSX, useEffect, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { SettingsCard } from '@/components/settings/settings-card'
@@ -10,6 +10,7 @@ import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { PendingLabel } from '@/components/account/pending-label'
+import { useRunTime } from '@/components/bots/runs/use-run-time'
 
 /** How often and how many times the page asks whether the run is gone, which the runner does in its next seconds. */
 const CHECK_EVERY_MS = 2000
@@ -21,7 +22,15 @@ const NOT_FOUND = 404
  * what stays and changes nothing; the same admin confirms within 10 minutes. Then the runner takes the messages down and deletes the run, and
  * the page waits until the run is gone.
  */
-export function ClearRunCard({ botId, runId }: { botId: string; runId: string }): JSX.Element {
+export function ClearRunCard({
+  botId,
+  runId,
+  timeZone
+}: {
+  botId: string
+  runId: string
+  timeZone: string
+}): JSX.Element {
   const t = useTranslations('AdminBots.clear')
   const router = useRouter()
   const [api] = useState(() => createApiClient())
@@ -106,6 +115,7 @@ export function ClearRunCard({ botId, runId }: { botId: string; runId: string })
       ) : (
         <Shown
           shown={shown}
+          timeZone={timeZone}
           again={again}
           pending={ask.pending}
           onConfirm={() => {
@@ -140,18 +150,20 @@ function Shown({
   again,
   pending,
   onConfirm,
-  onCancel
+  onCancel,
+  timeZone
 }: {
   shown: RunToClear
   again: boolean
   pending: boolean
   onConfirm: () => void
   onCancel: () => void
+  timeZone: string
 }): JSX.Element {
   const t = useTranslations('AdminBots.clear')
   const bots = useTranslations('Bots')
   const posts = useTranslations('Runs.posts.state')
-  const format = useFormatter()
+  const when = useRunTime(timeZone)
   return (
     <div className="grid gap-3">
       {again && (
@@ -163,11 +175,7 @@ function Shown({
         <Fact
           label={t('run')}
           value={t('runValue', {
-            when: format.dateTime(new Date(shown.createdAt), {
-              dateStyle: 'medium',
-              timeStyle: 'short',
-              timeZone: 'UTC'
-            }),
+            when: when(shown.createdAt),
             state: bots(`runState.${shown.state}`)
           })}
         />

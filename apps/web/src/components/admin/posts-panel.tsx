@@ -9,7 +9,7 @@ import {
   DELIVERY_STATE,
   STATISTICS_PERIOD
 } from '@quaerentor/contracts'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { z } from 'zod'
 import { FormFailure } from '@/components/account/form-failure'
@@ -18,6 +18,7 @@ import { SearchButton } from '@/components/account/search-button'
 import { TextField } from '@/components/account/text-field'
 import { type Column, DataTable } from '@/components/data/data-table'
 import { Button } from '@/components/ui/button'
+import { useRunTime } from '@/components/bots/runs/use-run-time'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 
@@ -137,9 +138,17 @@ function PostActions({ post, rights }: { post: AdminPost; rights: PostRights }):
 }
 
 /** The recent posts of all bots: a search, and the list the newest first, a page at a time. */
-export function PostsPanel({ first, rights }: { first: AdminPostList; rights: PostRights }): JSX.Element {
+export function PostsPanel({
+  first,
+  rights,
+  timeZone
+}: {
+  first: AdminPostList
+  rights: PostRights
+  timeZone: string
+}): JSX.Element {
   const t = useTranslations('AdminPosts')
-  const format = useFormatter()
+  const when = useRunTime(timeZone)
   const [api] = useState(() => createApiClient())
   const [search, setSearch] = useState('')
   // The search that the list below answers: "show more" asks for the next page of it, not of what is being typed
@@ -164,7 +173,7 @@ export function PostsPanel({ first, rights }: { first: AdminPostList; rights: Po
     {
       key: 'at',
       heading: t('columns.at'),
-      cell: (post) => format.dateTime(new Date(post.at), { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })
+      cell: (post) => when(post.at)
     },
     { key: 'bot', heading: t('columns.bot'), cell: (post) => post.botName },
     { key: 'owner', heading: t('columns.owner'), cell: (post) => post.ownerEmail ?? '—' },
