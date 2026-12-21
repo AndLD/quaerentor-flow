@@ -120,7 +120,7 @@ async function testRefusal(
       take: limit,
       select: { createdAt: true }
     })
-    const oldest = rows[limit - 1]
+    const oldest = rows.at(limit - 1)
     return oldest && new Date(oldest.createdAt.getTime() + at.getTime() - since.getTime())
   }
   const today = await opensAt(counted, testLimits.perUserADay)
