@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import type { Clock } from '@quaerentor/kernel'
 import {
+  formatMigrationReport,
   LegacyMigration,
   readLegacyExport,
   SecretsNotConfigured,
@@ -140,6 +141,27 @@ describe('the plan of the move', () => {
     expect(report.notes.join(' ')).toContain('1 posts name a run that the store of 0.1.0 does not hold')
   })
 
+  it('says in the dry run and in the move that the item limit is capped', async () => {
+    const data = { ...base, environment: { ...base.environment, NEWS_LIMIT: '333' } }
+    const line = 'the item limit of 0.1.0 is 333 (NEWS_LIMIT) and the bot gets 100, the most the service allows'
+    const store = new MemoryStore()
+
+    const dryRun = await move(store, data, { apply: false })
+    const applied = await move(store, data)
+
+    expect(dryRun.notes).toContain(line)
+    expect(formatMigrationReport(applied)).toContain(`  - ${line}`)
+    expect(store.rows('botVersions')).toMatchObject([{ configuration: { itemLimit: 100 } }])
+  })
+
+  it('says nothing of the item limit when the service allows that of 0.1.0', async () => {
+    const data = { ...base, environment: { ...base.environment, NEWS_LIMIT: '100' } }
+
+    const report = await move(new MemoryStore(), data, { apply: false })
+
+    expect(report.notes.join(' ')).not.toContain('item limit')
+  })
+
   it('keeps a missed channel as a failed delivery with its error cleaned, and no retention without it', async () => {
     const store = new MemoryStore()
     const channel = { network: 'telegram', address: '@owner_channel' }
@@ -164,10 +186,9 @@ describe('the plan of the move', () => {
     const [delivery] = store.rows('deliveries') as {
       state: string
       error: string
-      retentionDays: null
       deliveredAt: null
     }[]
-    expect(delivery).toMatchObject({ state: 'failed', retentionDays: null, deliveredAt: null })
+    expect(delivery).toMatchObject({ state: 'failed', deliveredAt: null })
     expect(delivery?.error).not.toContain('AAtestPublisherToken')
   })
 

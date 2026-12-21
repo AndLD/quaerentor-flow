@@ -58,13 +58,25 @@ release_of() {
   [ -d "$releases/$id" ] && echo "$releases/$id"
 }
 
+# The waiting list of the release in the folder $1. Tried again after a pause: one failed connection to the store must not take a
+# release back, and the command changes nothing when the switches are set
+start_waiting_list() {
+  tried=1
+  until compose "$1" exec -T api node apps/api/dist/operator.js start-waiting-list; do
+    [ "$tried" -lt 3 ] || return 1
+    tried=$((tried + 1))
+    echo "service: the waiting list was not started; try $tried of 3" >&2
+    sleep "${SERVICE_RETRY_SECONDS:-10}"
+  done
+}
+
 # Starts a release and waits until it is healthy: the queue and the API first, so that a new store starts with the waiting list before the
 # proxy lets anybody sign up
 start() {
   started="$1"
   wanted="$(cat "$started/services")"
   compose "$started" up -d --wait --wait-timeout "$wait_seconds" redis api || return 1
-  compose "$started" exec -T api node apps/api/dist/operator.js start-waiting-list || return 1
+  start_waiting_list "$started" || return 1
   case " $wanted " in
     *" runner "*) ;;
     *) compose "$started" stop runner || return 1 ;;

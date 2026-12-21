@@ -11,7 +11,13 @@ import { DELIVERY_STATE } from '../../publishing/index.js'
 import type { LegacyData, LegacyPost, LegacyRun } from '../domain/legacy-data.js'
 import { stableId } from '../domain/stable-id.js'
 import { planLibrary } from './plan-library.js'
-import { channelsOf, destinationIdOf, LEGACY_TIME_ZONE, legacyConfiguration } from './legacy-configuration.js'
+import {
+  channelsOf,
+  destinationIdOf,
+  itemLimitNotes,
+  LEGACY_TIME_ZONE,
+  legacyConfiguration
+} from './legacy-configuration.js'
 import type {
   BotRow,
   BotSecretRow,
@@ -126,7 +132,6 @@ function deliveriesOf(
     readonly runId: string
     readonly botId: string
     readonly destinations: ReadonlyMap<string, string>
-    readonly retentionDays: number | null
   },
   unmatched: Set<string>
 ): DeliveryRow[] {
@@ -156,7 +161,6 @@ function deliveriesOf(
           ? DELIVERY_STATE.Deleted
           : DELIVERY_STATE.Delivered,
       error: entry.reason === null ? null : clean(entry.reason),
-      retentionDays: context.retentionDays,
       deliveredAt: reached ? at : null,
       deletedAt: post.state === 'deleted' ? (post.deletedAt ?? at) : null,
       createdAt: post.composedAt,
@@ -248,13 +252,10 @@ export function planMigration(
   }))
 
   const destinations = new Map(channelsOf(data).map((channel, position) => [channel, destinationIdOf(position)]))
-  const retentionDays = configuration.retention.enabled ? configuration.retention.days : null
   const unmatched = new Set<string>()
   const deliveries = (request.copy === true ? [] : data.runs).flatMap((run) => {
     const post = postOfRun.get(run.id)
-    return post === undefined
-      ? []
-      : deliveriesOf(post, { runId: idOf('run', run.id), botId, destinations, retentionDays }, unmatched)
+    return post === undefined ? [] : deliveriesOf(post, { runId: idOf('run', run.id), botId, destinations }, unmatched)
   })
 
   const { candidates } = data.untransferred
@@ -278,6 +279,7 @@ export function planMigration(
       'the token and the chat of the admin bot: the service has no admin bot, its operations are the web pages and the admin notifications'
     ],
     notes: [
+      ...itemLimitNotes(data),
       ...library.notes,
       ...(unmatched.size === 0
         ? []

@@ -5,7 +5,8 @@ import {
   RUN_STATE,
   type RunStage,
   STAGE,
-  STAGE_STATE
+  STAGE_STATE,
+  describeError
 } from '@quaerentor/kernel'
 import { stageQueue } from '@quaerentor/contracts'
 import {
@@ -50,7 +51,7 @@ export class BrokenRuns {
       try {
         await this.recoverOne(run, now)
       } catch (error) {
-        this.log.error({ runId: run.id, error: String(error) }, 'a run that broke off was not recovered')
+        this.log.error({ runId: run.id, error: describeError(error) }, 'a run that broke off was not recovered')
       }
     }
   }
@@ -60,7 +61,7 @@ export class BrokenRuns {
     try {
       return await this.runs.unfinishedBefore(new Date(now - BROKEN_AFTER_MS))
     } catch (error) {
-      this.log.error({ error: String(error) }, 'the runs that broke off were not looked for')
+      this.log.error({ error: describeError(error) }, 'the runs that broke off were not looked for')
       return []
     }
   }

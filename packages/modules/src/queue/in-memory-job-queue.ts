@@ -1,5 +1,6 @@
 import {
   currentContext,
+  describeError,
   PassingFailure,
   runInContext,
   type DeadLetter,
@@ -147,7 +148,7 @@ export class InMemoryJobQueue implements JobQueue {
         return
       } catch (error) {
         if (!(error instanceof PassingFailure) || attempt >= job.attempts) {
-          const reason = error instanceof Error ? error.message : String(error)
+          const reason = describeError(error)
           state.dead.push({ id: job.id, payload: job.payload, reason, failedAt: new Date() })
           state.failed.set(job.id, job)
           return

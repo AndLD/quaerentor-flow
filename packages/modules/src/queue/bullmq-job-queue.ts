@@ -1,5 +1,6 @@
 import {
   currentContext,
+  describeError,
   PassingFailure,
   runInContext,
   type ConsumeOptions,
@@ -58,7 +59,7 @@ async function deliver<Payload>(
     await runInContext({ correlationId: id, ...context }, () => handle({ id, payload, attempt: job.attemptsMade + 1 }))
   } catch (error) {
     if (error instanceof PassingFailure) throw error
-    throw new UnrecoverableError(error instanceof Error ? error.message : String(error))
+    throw new UnrecoverableError(describeError(error))
   }
 }
 

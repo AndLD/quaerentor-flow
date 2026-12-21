@@ -131,12 +131,12 @@ class MemoryDeliveries implements DeliveryRepository {
     return Promise.resolve([...this.rows.values()].filter((delivery) => delivery.runId === runId))
   }
 
-  keptSince(before: Date): Promise<Delivery[]> {
+  outBefore(botId: string, before: Date): Promise<Delivery[]> {
     return Promise.resolve(
       [...this.rows.values()].filter(
         (delivery) =>
+          delivery.botId === botId &&
           ['delivered', 'partly'].includes(delivery.state) &&
-          delivery.retentionDays !== undefined &&
           delivery.deliveredAt !== undefined &&
           delivery.deliveredAt < before
       )
@@ -165,6 +165,7 @@ let ids = 0
 const newId = (): string => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`
 
 interface SetUp {
+  bots: Bots
   stage: PublishingStage
   runs: Runs
   memory: MemoryRuns
@@ -243,7 +244,7 @@ async function setUp(options: { token?: boolean; retentionDays?: number; second?
   )
   const publications = new Publications(runs, queue, clock)
   const reports = new RunReports(runs, bots, new Writings(posts), deliveries)
-  return { stage, runs, memory, runId, network, deliveries, eraser, queue, publications, reports, notifier }
+  return { bots, stage, runs, memory, runId, network, deliveries, eraser, queue, publications, reports, notifier }
 }
 
 const stateOf = (memory: MemoryRuns, runId: string): string | undefined => memory.runs.get(runId)?.state
@@ -462,7 +463,7 @@ describe('the publishing stage', () => {
     await broken.stage.handle(broken.runId, PUBLISHING_ACTION.Publish, false)
     expect(broken.memory.runs.get(broken.runId)).toMatchObject({
       state: 'failed',
-      stages: { publishing: { error: 'Error: the store is down' } }
+      stages: { publishing: { error: 'the store is down' } }
     })
     const resent = await setUp()
     resent.network.failures.push(SEND_FAILURE.Lasting)
@@ -500,6 +501,29 @@ describe('the publishing stage', () => {
     })
     await tokenless.stage.handle(tokenless.runId, PUBLISHING_ACTION.TakeDown, false)
     expect(tokenless.network.deleted).toEqual([])
+  })
+
+  it("deletes a post by the bot's period in force, whenever it was sent", async () => {
+    const { stage, runId, network, bots } = await setUp()
+    const keep = async (days: number | null): Promise<void> => {
+      const bot = await bots.read(ANN, BOT_ID)
+      if (!bot.ok) throw new Error('no bot')
+      const retention = { enabled: days !== null, days: days ?? 3 }
+      const configuration = { ...bot.value.configuration, retention }
+      const saved = await bots.update(ANN, BOT_ID, { version: bot.value.version, configuration })
+      if (!saved.ok) throw new Error('the bot was not saved')
+    }
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    now = new Date(now.getTime() + 4 * DAY)
+    expect(await stage.deleteExpired()).toBe(0)
+
+    await keep(7)
+    expect(await stage.deleteExpired()).toBe(0)
+    await keep(null)
+    expect(await stage.deleteExpired()).toBe(0)
+    await keep(3)
+    expect(await stage.deleteExpired()).toBe(1)
+    expect(network.deleted).toEqual([1, 2])
   })
 
   it('deletes the other posts past their retention when one cannot be deleted, which the next pass tries again', async () => {
