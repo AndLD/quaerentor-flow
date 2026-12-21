@@ -514,3 +514,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the owner's words: "Pause workers, limits are full almost"; the 5-hour window was above 83% (resets 2026-12-21T12:20:00Z), weekly 35%.
 - **State:** step 4b: 21.1 to 21.4 and I-125 to I-127 merged; 21.16 claimed (#496), its worker stopped with one commit not pushed on `feature/21.16-test-guards`. The plan of the new `0.2.4` (the owner's eleven findings): its worker stopped with one commit not pushed on `docs/plan-release-0.2.4` (#497, draft).
 - **Next step:** after the reset, continue both workers in their sessions, then record step 4b's end and the plan's decisions.
+
+### 2026-12-21 14:35 — running
+- **Session:** the orchestrator of the stop before, at the owner's word "Continue flow where you left of" · **Mode:** seamless · **Steps:** 4b (21.16) and the plan of the new `0.2.4`, both continued in their sessions
+- **Usage:** 5-hour 0% (reset) · weekly 37% (resets 2026-12-27T21:00:00Z)
