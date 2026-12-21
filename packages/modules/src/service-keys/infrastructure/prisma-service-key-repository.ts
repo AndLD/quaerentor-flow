@@ -14,6 +14,7 @@ interface KeyRow {
   readonly label: string
   readonly record: string
   readonly hint: string
+  readonly fingerprint: string
   readonly keyId: string
   readonly cap: number
   readonly inputPriceMicros: number
@@ -25,7 +26,7 @@ interface KeyRow {
 }
 
 function storedOf(row: KeyRow): StoredServiceKey {
-  const { id, label, record, hint, keyId, cap, outReason, outPeriod, createdAt } = row
+  const { id, label, record, hint, fingerprint, keyId, cap, outReason, outPeriod, createdAt } = row
   return {
     id,
     // Only this repository writes the columns, from the typed constants
@@ -33,6 +34,7 @@ function storedOf(row: KeyRow): StoredServiceKey {
     label,
     record,
     hint,
+    fingerprint,
     keyId,
     cap,
     prices: {

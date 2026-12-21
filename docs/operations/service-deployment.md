@@ -153,7 +153,7 @@ ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/s
 ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/server/service.sh account service-key list
 ```
 
-`service-key put-back <id>` puts a refused or spent key back into use before its period ends, and `service-key remove <id>` removes it. With no key that has room, no test run starts.
+A spent key comes back with its next period, a refused one only by `service-key put-back <id>`; `service-key remove <id>` removes a key and its counts. A key is added once, whatever it is called. With no key that has room, no test run starts.
 
 After the first deployment: the check of section 1, a sign-up whose code arrives, and **a photo** saved in the cabinet's settings, shown after a reload, one object more in the bucket ([hosting guide](./hosting.md#3-the-check)).
 

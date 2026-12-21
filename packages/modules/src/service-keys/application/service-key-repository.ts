@@ -9,11 +9,13 @@ export interface StoredServiceKey {
   /** The envelope of record 0008 */
   readonly record: string
   readonly hint: string
+  /** A digest of the key, by which the same key is not added twice */
+  readonly fingerprint: string
   readonly keyId: string
   /** The most requests in the provider's period */
   readonly cap: number
   readonly prices: KeyPrices
-  /** Out of use in the period it was taken out in, and no other */
+  /** Why it is out of use and the period it was taken out in */
   readonly out?: { readonly reason: KeyOutReason; readonly period: string }
   readonly createdAt: Date
 }

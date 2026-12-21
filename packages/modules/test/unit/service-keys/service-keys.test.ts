@@ -172,15 +172,32 @@ describe("the service's keys", () => {
     expect(JSON.stringify(warnings)).not.toContain('AIza')
   })
 
-  it('uses a key that is out again once an admin puts it back, or the period begins again', async () => {
+  it('adds no key twice, whatever it is called', async () => {
+    const { keys, store } = await setUp()
+
+    expect(await keys.add({ provider: 'gemini', label: 'again', key: FIRST })).toEqual({
+      ok: false,
+      error: SERVICE_KEY_FAILURE.Known
+    })
+    expect(store.keys.size).toBe(2)
+  })
+
+  it('keeps a spent key out until its period begins again, and a refused one until it is put back', async () => {
+    const { pool, keys } = await setUp()
+    const refused = (): Response => json(401, {})
+    const spent = (): Response => quota('GenerateRequestsPerDayPerProjectPerModel')
+    await keyedFetch(pool, 'gemini', provider({ [FIRST]: refused, [SECOND]: spent }).send)(URL_OF, request)
+
+    clockNow = new Date('2026-12-22T09:00:00Z')
+
+    expect((await keys.list()).map(({ outFor }) => outFor)).toEqual(['refused', undefined])
+  })
+
+  it('uses a key that is out again once an admin puts it back', async () => {
     const { pool, keys, ids } = await setUp()
     await keyedFetch(pool, 'gemini', provider({ [FIRST]: () => json(401, {}) }).send)(URL_OF, request)
 
     expect(await keys.putBack(ids[0] ?? '')).toBe(true)
-    expect((await keys.list())[0]?.outFor).toBeUndefined()
-    await keyedFetch(pool, 'gemini', provider({ [FIRST]: () => json(401, {}) }).send)(URL_OF, request)
-    clockNow = new Date('2026-12-22T09:00:00Z')
-
     expect((await keys.list())[0]?.outFor).toBeUndefined()
     expect(await keys.putBack('no-such')).toBe(false)
     expect(await keys.remove(ids[0] ?? '')).toBe(true)

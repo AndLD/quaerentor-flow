@@ -205,6 +205,7 @@ describe('the operator command', () => {
     ['service-key add gemini'],
     ['service-key add gemini one --cap'],
     ['service-key add gemini one --cap many'],
+    ['service-key add gemini one --cap 0'],
     ['service-key add gemini one --colour 1'],
     ['service-key remove'],
     ['service-key put-back a b']

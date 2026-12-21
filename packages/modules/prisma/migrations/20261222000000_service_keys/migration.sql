@@ -5,6 +5,7 @@ CREATE TABLE "service_keys" (
     "label" TEXT NOT NULL,
     "record" TEXT NOT NULL,
     "hint" TEXT NOT NULL,
+    "fingerprint" TEXT NOT NULL,
     "key_id" TEXT NOT NULL,
     "cap" INTEGER NOT NULL,
     "input_price_micros" INTEGER NOT NULL DEFAULT 0,
@@ -28,6 +29,9 @@ CREATE TABLE "service_key_usage" (
 
     CONSTRAINT "service_key_usage_pkey" PRIMARY KEY ("service_key_id","period")
 );
+
+-- CreateIndex
+CREATE UNIQUE INDEX "service_keys_fingerprint_key" ON "service_keys"("fingerprint");
 
 -- CreateIndex
 CREATE INDEX "service_keys_provider_idx" ON "service_keys"("provider");
