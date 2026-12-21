@@ -87,6 +87,16 @@ describe('the service’s resources in the store', () => {
     expect(JSON.stringify(read)).not.toContain('the-envelope')
   })
 
+  it('reads a check that never had a good answer', async () => {
+    await new PrismaServiceCheckStore(database).record('other', NOW, 'unavailable')
+
+    expect((await new PrismaServiceResourcesStore(database).checks()).get('other')).toEqual({
+      okAt: null,
+      badAt: NOW.toISOString(),
+      reason: 'unavailable'
+    })
+  })
+
   it('takes a reason it does not know for none', async () => {
     await database.serviceCheck.update({ where: { target: KEY }, data: { reason: 'odd' } })
 
