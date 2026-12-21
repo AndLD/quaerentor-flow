@@ -15,6 +15,7 @@ import { InMemoryJobQueue } from '../../src/queue/index.js'
 import { MemoryChoices } from '../support/notifications/memory-notifications.js'
 import { MemoryEmailLog } from '../support/notifications/memory-emails.js'
 import { emailQueue } from '@quaerentor/contracts'
+import { changedRecord } from '../support/changed-record.js'
 
 const ann = '00000000-0000-4000-8000-0000000000a1'
 const bob = '00000000-0000-4000-8000-0000000000b1'
@@ -63,7 +64,7 @@ describe('the link that stops a group of emails', () => {
       '',
       'nonsense',
       `${bob}.${token.slice(37)}`,
-      token.slice(0, -2) + 'xx',
+      changedRecord(token),
       links.tokenOf(ann, 'security'),
       links.tokenOf(ann, 'admin')
     ])

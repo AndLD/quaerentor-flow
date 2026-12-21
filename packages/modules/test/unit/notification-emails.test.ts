@@ -26,6 +26,7 @@ import { SymmetricSecretCipher } from '../../src/secrets/symmetric-secret-cipher
 import { InMemoryJobQueue } from '../../src/queue/index.js'
 import { MemoryChoices } from '../support/notifications/memory-notifications.js'
 import { MemoryEmailLog, MemoryRecipients, RecordingSender } from '../support/notifications/memory-emails.js'
+import { changedRecord } from '../support/changed-record.js'
 
 const ann = '00000000-0000-4000-8000-0000000000a1'
 const bob = '00000000-0000-4000-8000-0000000000b1'
@@ -222,7 +223,7 @@ describe('the links that stop a group of emails', () => {
     const [, sealed] = [links.tokenOf(ann, 'account').split('.')[0], links.tokenOf(ann, 'account').slice(37)]
 
     expect(links.read(`${bob}.${sealed}`)).toBeNull()
-    expect(links.read(links.tokenOf(ann, 'account').slice(0, -2) + 'xx')).toBeNull()
+    expect(links.read(changedRecord(links.tokenOf(ann, 'account')))).toBeNull()
   })
 
   it('refuse what is not a token', () => {
