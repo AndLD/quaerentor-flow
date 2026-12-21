@@ -16,6 +16,8 @@ export interface WrittenPost {
 export interface WrittenPostRepository {
   /** Keeps a run's post for a destination; a stage tried again replaces it. */
   save(post: WrittenPost): Promise<void>
+  /** Replaces every post of a run by these, at once. */
+  replace(runId: string, posts: readonly WrittenPost[]): Promise<void>
   ofRun(runId: string): Promise<WrittenPost[]>
   /** The texts of the footer's line in a destination's latest posts, newest first. */
   lastGeneratedTexts(botId: string, destinationId: string, count: number): Promise<string[]>

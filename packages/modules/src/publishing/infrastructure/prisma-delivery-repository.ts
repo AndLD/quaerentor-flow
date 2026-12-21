@@ -68,6 +68,10 @@ export class PrismaDeliveryRepository implements DeliveryRepository {
     })
   }
 
+  async discard(runId: string): Promise<void> {
+    await this.database.delivery.deleteMany({ where: { runId } })
+  }
+
   async ofRun(runId: string): Promise<Delivery[]> {
     const rows = await this.database.delivery.findMany({ where: { runId }, orderBy: { destinationId: 'asc' } })
     return rows.map(deliveryOf)

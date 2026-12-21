@@ -63,6 +63,11 @@ export class Bots {
     }))
   }
 
+  /** The newest configuration of a user's bot; none for a bot that is gone. */
+  async newestConfigurationOf(userId: string, botId: string): Promise<BotConfiguration | null> {
+    return (await this.repository.find(userId, botId))?.configuration ?? null
+  }
+
   /** The time of a bot's next scheduled run; none for a paused bot. */
   nextRunOf(bot: StoredBot): Date | null {
     return bot.state === BOT_STATE.Active

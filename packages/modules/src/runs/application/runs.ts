@@ -214,8 +214,22 @@ export class Runs {
         state: STAGE_STATE.Running,
         attempts: record.attempts + 1,
         startedAt: this.clock.now().toISOString(),
-        resendJob: jobId
+        resendJob: jobId,
+        ...(again && record.rewritten === true && { rewritten: true })
       },
+      at: this.clock.now(),
+      attempts: record.attempts
+    })
+  }
+
+  /** Records that the resend that holds the run has written its post again. */
+  async rewrote(run: StoredRun): Promise<void> {
+    const record = run.stages[STAGE.Publishing]
+    await this.repository.move(run.id, {
+      from: [RUN_STATE.Publishing],
+      to: RUN_STATE.Publishing,
+      stage: STAGE.Publishing,
+      record: { ...record, rewritten: true },
       at: this.clock.now(),
       attempts: record.attempts
     })

@@ -10,6 +10,8 @@ import { Runs } from '../../../src/runs/index.js'
 import { LanguageModelFailed } from '../../../src/writing/application/language-model-failed.js'
 import { LanguageModelUnavailable } from '../../../src/writing/application/language-model-unavailable.js'
 import type { ItemRepository } from '../../../src/writing/application/item-repository.js'
+import type { StoredRun } from '../../../src/runs/index.js'
+import { RewritePosts } from '../../../src/writing/application/rewrite-posts.js'
 import { WritingStage } from '../../../src/writing/application/writing-stage.js'
 import { Writings } from '../../../src/writing/application/writings.js'
 import type { WrittenPost, WrittenPostRepository } from '../../../src/writing/application/written-post.js'
@@ -23,7 +25,7 @@ import { MemoryKeys } from '../../support/memory-keys.js'
 import { MemoryRuns, RecordingQueue } from '../../support/memory-runs.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { FakeLanguageModel, type FakeReply } from '../../support/writing/fakes/fake-language-model.js'
-import type { FixedItemSources } from '../../../src/writing/application/writing-stage.js'
+import type { FixedItemSources } from '../../../src/writing/application/fixed-item-sources.js'
 import { NO_FIXED_ITEM_SOURCES } from '../../support/writing/fakes/no-fixed-item-sources.js'
 import { MemoryFixedItemRecords } from '../../support/writing/fakes/memory-fixed-item-records.js'
 import { largeLimits } from '../../support/plans/no-limits.js'
@@ -74,7 +76,8 @@ class MemoryItems {
       },
       storedLinks: () =>
         Promise.resolve(new Set(this.items.filter((item) => item.runId !== runId).map((item) => item.link))),
-      publishedSince: () => Promise.resolve(this.items.filter((item) => item.runId !== runId))
+      publishedSince: () => Promise.resolve(this.items.filter((item) => item.runId !== runId)),
+      ofThisRun: () => Promise.resolve(this.items.filter((item) => item.runId === runId))
     }
   }
 }
@@ -102,6 +105,12 @@ const ENGLISH_CHECK: FakeReply[] = [
 /** The written posts in memory. */
 class MemoryPosts implements WrittenPostRepository {
   readonly posts: WrittenPost[] = []
+
+  replace(runId: string, posts: readonly WrittenPost[]): Promise<void> {
+    const others = this.posts.filter((post) => post.runId !== runId)
+    this.posts.splice(0, this.posts.length, ...others, ...posts)
+    return Promise.resolve()
+  }
 
   save(post: WrittenPost): Promise<void> {
     this.posts.push(post)
@@ -132,6 +141,9 @@ async function setUp(
   } = {}
 ): Promise<{
   stage: WritingStage
+  rewriter: RewritePosts
+  facade: Runs
+  bots: Bots
   runs: MemoryRuns
   runId: string
   posts: MemoryPosts
@@ -181,20 +193,35 @@ async function setUp(
     await new ApiKeys(store, new FakeCipher(), keysAre(), clock, new RecordingNotifier()).save(ANN.id, 'gemini', KEY)
   const model = new FakeLanguageModel().reply(...replies)
   const posts = new MemoryPosts()
+  const userKeys = new UserKeys(store, new FakeCipher(), new RecordingNotifier())
+  const items = new MemoryItems()
+  const records = new MemoryFixedItemRecords()
+  const sources = options.fixedSources ?? NO_FIXED_ITEM_SOURCES
   const stage = new WritingStage(
     facade,
     bots,
-    new UserKeys(store, new FakeCipher(), new RecordingNotifier()),
+    userKeys,
     { modelOf: () => model },
-    new MemoryItems(),
+    items,
     posts,
-    options.fixedSources ?? NO_FIXED_ITEM_SOURCES,
-    new MemoryFixedItemRecords(),
+    sources,
+    records,
     clock,
     newId,
     log
   )
-  return { stage, runs, runId, posts, model, queue }
+  const rewriter = new RewritePosts(
+    bots,
+    userKeys,
+    { modelOf: () => model },
+    items,
+    posts,
+    sources,
+    records,
+    clock,
+    log
+  )
+  return { stage, rewriter, facade, bots, runs, runId, posts, model, queue }
 }
 
 describe('the writing stage', () => {
@@ -521,5 +548,66 @@ describe('the models of a run', () => {
     expect(new GeminiModels({ ...settings, fallbackModel: undefined }, log, clock).modelOf(KEY)).toBeInstanceOf(
       LanguageModelWithFallback
     )
+  })
+})
+
+describe('writing a post again for a resend (I-110)', () => {
+  const written = [...KEPT, KEPT[2] as FakeReply, KEPT[4] as FakeReply]
+  const stored = async (rewriter: Awaited<ReturnType<typeof setUp>>): Promise<StoredRun> => {
+    await rewriter.stage.handle(rewriter.runId, 1)
+    const run = await rewriter.facade.find(rewriter.runId)
+    if (run === null) throw new Error('no run')
+    return run
+  }
+
+  it('builds it from the stored stories, with the stored footer line and no request for a new one', async () => {
+    const test = await setUp(written)
+    const run = await stored(test)
+
+    const outcome = await test.rewriter.rewrite(run)
+
+    expect(outcome).toMatchObject({ rejected: [] })
+    expect(test.model.requests).toHaveLength(KEPT.length + 2)
+    const posts = await new Writings(test.posts).postsOf(run.id)
+    expect(posts).toHaveLength(1)
+    expect(posts[0]).toMatchObject({ destinationId: 'main', generatedText: 'Гарного вам дня' })
+    expect(JSON.stringify(posts[0]?.blocks)).toContain('НБУ зберіг облікову ставку')
+    expect(await test.rewriter.configurationFor(run)).toMatchObject({ language: 'uk' })
+  })
+
+  it('names the destinations the language check left nothing for', async () => {
+    const foreign = {
+      answer: {
+        texts: [
+          { ref: 't1', problems: ['Russian'], corrected: null, inLanguage: false },
+          { ref: 't2', problems: [], corrected: null, inLanguage: true }
+        ]
+      }
+    }
+    const test = await setUp([...KEPT, KEPT[2] as FakeReply, foreign, foreign])
+    const run = await stored(test)
+
+    expect(await test.rewriter.rewrite(run)).toMatchObject({ rejected: ['main'] })
+    expect(await new Writings(test.posts).postsOf(run.id)).toEqual([])
+  })
+
+  it('says why it could not, and whether that may pass, keeping the post as it was', async () => {
+    const unavailable = { failure: new LanguageModelUnavailable('overloaded') }
+    const test = await setUp([...KEPT, KEPT[2] as FakeReply, unavailable, unavailable])
+    const run = await stored(test)
+
+    expect(await test.rewriter.rewrite(run)).toMatchObject({ passing: true })
+    expect(await new Writings(test.posts).postsOf(run.id)).toHaveLength(1)
+
+    const keyless = await setUp([], { withKey: false })
+    const other = await keyless.facade.find(keyless.runId)
+    if (other === null) throw new Error('no run')
+    expect(await keyless.rewriter.rewrite(other)).toEqual({
+      failed: "the bot's user has no key of Gemini",
+      passing: false
+    })
+    expect(await keyless.rewriter.rewrite({ ...other, userId: ANN.id, botVersion: 99 })).toMatchObject({
+      passing: false
+    })
   })
 })

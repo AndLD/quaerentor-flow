@@ -5,7 +5,14 @@ import { BOT_SECRETS, BOTS, type BotSecrets, type Bots, BotsModule, BotsRunnerMo
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, TELEGRAM_API_URL, TELEGRAM_TIMEOUT_MS, NOTIFIER } from '../nest/index.js'
 import { RUNS, type Runs, RunsModule, RunsRunnerModule } from '../runs/index.js'
-import { WRITINGS, type Writings, WritingModule, WritingPostsModule } from '../writing/index.js'
+import {
+  POST_REWRITER,
+  type PostRewriter,
+  WRITINGS,
+  type Writings,
+  WritingModule,
+  WritingPostsModule
+} from '../writing/index.js'
 import { POST_PREVIEWS, PostPreviews } from './application/post-previews.js'
 import { PUBLICATIONS, Publications } from './application/publications.js'
 import { PUBLISHING_STAGE, PublishingStage } from './application/publishing-stage.js'
@@ -63,6 +70,7 @@ export class PublishingModule {}
         clock: Clock,
         log: Logger,
         notifier: Notifier,
+        rewriter: PostRewriter,
         telegramTimeoutMs?: number
       ) =>
         new PublishingStage(
@@ -76,7 +84,8 @@ export class PublishingModule {}
           clock,
           log,
           new PrismaRunEraser(database),
-          notifier
+          notifier,
+          rewriter
         ),
       inject: [
         RUNS,
@@ -89,6 +98,7 @@ export class PublishingModule {}
         CLOCK,
         LOGGER,
         NOTIFIER,
+        POST_REWRITER,
         { token: TELEGRAM_TIMEOUT_MS, optional: true }
       ]
     },

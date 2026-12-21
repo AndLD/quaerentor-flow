@@ -19,6 +19,7 @@ import { Runs } from '../../src/runs/index.js'
 import { PrismaRunRepository } from '../../src/runs/infrastructure/prisma-run-repository.js'
 import { Writings } from '../../src/writing/application/writings.js'
 import { PrismaWrittenPostRepository } from '../../src/writing/infrastructure/prisma-written-post-repository.js'
+import { FakeRewriter } from '../support/publishing/fake-rewriter.js'
 import { FakeCipher } from '../support/fake-cipher.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { TelegramStub } from '../support/publishing/telegram-stub.js'
@@ -109,7 +110,12 @@ describe('the publishing stage against the stub of Telegram', () => {
       clock,
       createLogger({ service: 'runner', level: 'silent' }),
       new PrismaRunEraser(database),
-      publishingNotifier
+      publishingNotifier,
+      new FakeRewriter(async () => {
+        const bot = await bots.read(ANN, BOT_ID)
+        if (!bot.ok) throw new Error('no bot')
+        return bot.value.configuration
+      })
     )
   })
 
