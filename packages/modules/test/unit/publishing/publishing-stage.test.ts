@@ -1,3 +1,4 @@
+import { aFilledFixedItem } from '../../support/writing/builders/fixed-item.js'
 import { MemoryFixedItemRecords } from '../../support/writing/fakes/memory-fixed-item-records.js'
 import type { Notifications } from '../../../src/notifications/index.js'
 import { jest } from '@jest/globals'
@@ -635,6 +636,8 @@ describe('the publishing stage', () => {
     })
     const failed = { itemId: 'nbu-rates', reason: 'api.example answered 500' }
     await records.save({ runId }, { failed })
+    // An item that was filled is not named
+    await records.save({ runId }, { filled: aFilledFixedItem({ id: 'filled' }) })
 
     const report = await reports.of(ANN, BOT_ID, runId)
 
