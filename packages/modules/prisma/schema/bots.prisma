@@ -20,6 +20,7 @@ model Bot {
   secrets        BotSecret[]
   requestSecrets RequestSecret[]
   runs           Run[]
+  connection     ChannelConnection?
 
   @@index([userId])
   @@map("bots")
@@ -49,11 +50,15 @@ model BotSecret {
   hint          String
   /// The key pair of the record, to find what a rotation has yet to move
   keyId         String   @map("key_id")
+  /// The user's Telegram bot whose token this is a copy of, so that a new token reaches it (21.10)
+  telegramBotId String?  @map("telegram_bot_id") @db.Uuid
+  telegramBot   UserTelegramBot? @relation(fields: [telegramBotId], references: [id], onDelete: SetNull)
   createdAt     DateTime @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime @map("updated_at") @db.Timestamptz(3)
 
   @@id([botId, destinationId])
   @@index([keyId])
+  @@index([telegramBotId])
   @@map("bot_secrets")
 }
 

@@ -18,7 +18,7 @@ export class HttpBotApi implements BotApi {
   async updates(offset: number, seconds: number, signal: AbortSignal): Promise<readonly unknown[]> {
     const result = await this.call(
       'getUpdates',
-      { offset, timeout: seconds, allowed_updates: ['message', 'my_chat_member'] },
+      { offset, timeout: seconds, allowed_updates: ['message', 'my_chat_member', 'managed_bot'] },
       AbortSignal.any([signal, AbortSignal.timeout(seconds * 1000 + POLL_MARGIN_MS)])
     )
     return z.array(z.unknown()).parse(result)

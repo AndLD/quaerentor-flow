@@ -1,0 +1,64 @@
+import type { ReplyLanguage } from './updates.js'
+
+// What a user's Telegram bot says to its owner while a channel is connected by it.
+
+export type BotReply = 'choose' | 'connected' | 'shared' | 'problem'
+
+const REPLIES: Readonly<Record<ReplyLanguage, Readonly<Record<BotReply, string>>>> = {
+  en: {
+    choose: 'Press the button below and choose your channel, or create a new one there.',
+    connected: 'Done: the channel is connected. Go back to the website.',
+    shared: 'Another of your bots already posts to this channel. Go back to the website to confirm or choose another.',
+    problem: 'The channel could not be connected. Go back to the website: it says why.'
+  },
+  uk: {
+    choose: 'Натисніть кнопку нижче й виберіть свій канал або створіть новий.',
+    connected: 'Готово: канал підключено. Поверніться на сайт.',
+    shared: 'У цей канал уже пише інший ваш бот. Поверніться на сайт, щоб підтвердити або вибрати інший.',
+    problem: 'Канал не вдалося підключити. Поверніться на сайт: там написано чому.'
+  }
+}
+
+const BUTTON: Readonly<Record<ReplyLanguage, string>> = {
+  en: 'Choose or create a channel',
+  uk: 'Вибрати або створити канал'
+}
+
+export const botReplyText = (reply: BotReply, language: ReplyLanguage): string => REPLIES[language][reply]
+
+/** The rights the bot needs in a channel, and the rights its user needs to give them: Telegram wants the first within the second. */
+const NO_RIGHTS = {
+  is_anonymous: false,
+  can_manage_chat: true,
+  can_delete_messages: true,
+  can_manage_video_chats: false,
+  can_restrict_members: false,
+  can_promote_members: false,
+  can_change_info: false,
+  can_invite_users: false,
+  can_post_stories: false,
+  can_edit_stories: false,
+  can_delete_stories: false,
+  can_post_messages: true
+}
+
+/** The one button that opens Telegram's list of the user's channels, with a way to make a new one there. */
+export const chooseChannelKeyboard = (language: ReplyLanguage, requestId: number): object => ({
+  keyboard: [
+    [
+      {
+        text: BUTTON[language],
+        request_chat: {
+          request_id: requestId,
+          chat_is_channel: true,
+          user_administrator_rights: { ...NO_RIGHTS, can_promote_members: true },
+          bot_administrator_rights: NO_RIGHTS
+        }
+      }
+    ]
+  ],
+  resize_keyboard: true,
+  one_time_keyboard: true
+})
+
+export const REMOVE_KEYBOARD = { remove_keyboard: true }

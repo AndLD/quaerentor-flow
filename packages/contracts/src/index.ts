@@ -378,6 +378,26 @@ export {
   type TelegramLinkState
 } from './telegram/chat.js'
 export {
+  addTelegramBotSchema,
+  channelConnectionAnswerSchema,
+  channelConnectionSchema,
+  CONNECTION_PROBLEM,
+  CONNECTION_STATE,
+  newChannelConnectionSchema,
+  TELEGRAM_BOT_KIND,
+  userTelegramBotSchema,
+  userTelegramBotsSchema,
+  type AddTelegramBot,
+  type ChannelConnection,
+  type ChannelConnectionAnswer,
+  type ConnectionProblem,
+  type ConnectionState,
+  type NewChannelConnection,
+  type TelegramBotKind,
+  type UserTelegramBot,
+  type UserTelegramBots
+} from './telegram/bots.js'
+export {
   API_KEY_PROVIDER,
   API_KEY_STATE,
   apiKeyListSchema,

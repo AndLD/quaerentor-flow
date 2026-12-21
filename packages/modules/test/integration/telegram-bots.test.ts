@@ -1,0 +1,527 @@
+import { CONNECTION_PROBLEM, CONNECTION_STATE, TELEGRAM_BOT_KIND } from '@quaerentor/contracts'
+import { BotSecrets } from '../../src/bots/application/bot-secrets.js'
+import { Bots } from '../../src/bots/application/bots.js'
+import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
+import { DestinationTokens } from '../../src/bots/application/destination-tokens.js'
+import { tokenPlace } from '../../src/bots/application/token-place.js'
+import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
+import { PrismaChannelHolders } from '../../src/bots/infrastructure/prisma-channel-holders.js'
+import { PrismaDestinationTokenRepository } from '../../src/bots/infrastructure/prisma-destination-token-repository.js'
+import { PrismaRequestSecretRepository } from '../../src/bots/infrastructure/prisma-request-secret-repository.js'
+import { TelegramChannelCheck } from '../../src/bots/infrastructure/telegram-channel-check.js'
+import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
+import { PrismaDataExportReader } from '../../src/account-data/infrastructure/prisma-data-export-reader.js'
+import { InMemoryJobQueue } from '../../src/queue/index.js'
+import { PrismaChatRepository } from '../../src/service-bot/infrastructure/prisma-chat-repository.js'
+import { ChannelConnections } from '../../src/telegram-bots/application/channel-connections.js'
+import { ConnectChannel } from '../../src/telegram-bots/application/connect-channel.js'
+import { ManagedBots } from '../../src/telegram-bots/application/managed-bots.js'
+import { userBotPlace } from '../../src/telegram-bots/application/token-place.js'
+import { MAX_BOTS_OF_A_USER, UserTelegramBotsOfUser } from '../../src/telegram-bots/application/user-telegram-bots.js'
+import { WatchConnections } from '../../src/telegram-bots/application/watch-connections.js'
+import { HttpTelegramBotsApi } from '../../src/telegram-bots/infrastructure/http-telegram-bots-api.js'
+import { PrismaConnectionRepository } from '../../src/telegram-bots/infrastructure/prisma-connection-repository.js'
+import { PrismaUserBotRepository } from '../../src/telegram-bots/infrastructure/prisma-user-bot-repository.js'
+import { createUser } from '../support/accounts/create-user.js'
+import { FakeCipher } from '../support/fake-cipher.js'
+import { ownerConfiguration } from '../support/owner-configuration.js'
+import { largeLimits } from '../support/plans/no-limits.js'
+import { TelegramBotsStub } from '../support/telegram-bots/telegram-stub.js'
+import { createTestDatabase } from './support/test-database.js'
+
+const ANN = '00000000-0000-4000-8000-00000000000a'
+const BOB = '00000000-0000-4000-8000-00000000000b'
+const BOT = '00000000-0000-4000-8000-0000000000b1'
+const SECOND = '00000000-0000-4000-8000-0000000000b2'
+const BOBS = '00000000-0000-4000-8000-0000000000b3'
+const ANN_TG = 111
+const BOB_TG = 222
+const EVE_TG = 333
+const MANAGER = '9000:manager-token-of-the-service-bot-xx'
+const OWN = `5000:${'own'.repeat(11)}`
+const MADE = `6000:${'made'.repeat(9)}`
+const CHANNEL = '-1001234567890'
+const at = new Date('2026-12-21T10:00:00Z')
+
+const logged: string[] = []
+const log = {
+  debug: (_: unknown, message: string) => logged.push(message),
+  info: (fields: unknown, message: string) => logged.push(`${JSON.stringify(fields)} ${message}`),
+  warn: (fields: unknown, message: string) => logged.push(`${JSON.stringify(fields)} ${message}`),
+  error: (fields: unknown, message: string) => logged.push(`${JSON.stringify(fields)} ${message}`)
+}
+
+describe("a user's Telegram bots and the connecting of a channel", () => {
+  const telegram = new TelegramBotsStub()
+  const cipher = new FakeCipher()
+  let now = at
+  const clock = { now: () => now }
+  let database: Database
+  let drop: () => Promise<void>
+  let bots: Bots
+  let tokens: DestinationTokens
+  let secrets: BotSecrets
+  let userBots: PrismaUserBotRepository
+  let connections: PrismaConnectionRepository
+  let chats: PrismaChatRepository
+  let api: HttpTelegramBotsApi
+  let list: UserTelegramBotsOfUser
+  let managed: ManagedBots
+  let waits: ChannelConnections
+  let watch: WatchConnections
+  let ids = 0
+  let requests = 0
+
+  const newId = (): string => `00000000-0000-4000-9000-${String(++ids).padStart(12, '0')}`
+  const owner = (id: string) => ({ id, language: 'uk', timeZone: 'Europe/Kyiv' })
+
+  beforeAll(async () => {
+    const test = await createTestDatabase('telegram_bots')
+    drop = test.drop
+    await migrateDatabase(test.url)
+    database = createDatabase(test.url)
+    await telegram.start()
+    api = new HttpTelegramBotsApi(telegram.url)
+    userBots = new PrismaUserBotRepository(database)
+    connections = new PrismaConnectionRepository(database)
+    chats = new PrismaChatRepository(database)
+    const repository = new PrismaBotRepository(database)
+    bots = new Bots(repository, new BotSchedules(new InMemoryJobQueue()), clock, newId, largeLimits())
+    const destinationRepository = new PrismaDestinationTokenRepository(database)
+    tokens = new DestinationTokens(bots, destinationRepository, cipher, new TelegramChannelCheck(telegram.url), clock)
+    secrets = new BotSecrets(destinationRepository, new PrismaRequestSecretRepository(database), cipher)
+    list = new UserTelegramBotsOfUser(userBots, chats, api, cipher, 'flow_service_bot', clock, newId)
+    managed = new ManagedBots(userBots, chats, secrets, api, cipher, MANAGER, clock, newId, log, () =>
+      Promise.resolve()
+    )
+    waits = new ChannelConnections(bots, userBots, connections, chats, clock, () => ++requests)
+    const connect = new ConnectChannel(
+      connections,
+      bots,
+      tokens,
+      new PrismaChannelHolders(database),
+      api,
+      () => `channel-${String(++ids)}`,
+      log
+    )
+    watch = new WatchConnections(connections, userBots, connect, api, cipher, clock, log, () => Promise.resolve())
+  })
+
+  beforeEach(async () => {
+    now = at
+    logged.length = 0
+    telegram.bots.clear()
+    telegram.chats.clear()
+    telegram.sent.length = 0
+    telegram.offsets.clear()
+    await database.channelConnection.deleteMany()
+    await database.botSecret.deleteMany()
+    await database.userTelegramBot.deleteMany()
+    await database.botVersion.deleteMany()
+    await database.bot.deleteMany()
+    await database.telegramChat.deleteMany()
+    await database.user.deleteMany()
+    await createUser(database, ANN, at)
+    await createUser(database, BOB, at)
+    await chats.join({ userId: ANN, chatId: String(ANN_TG), name: '@ann', joinedAt: at })
+    await chats.join({ userId: BOB, chatId: String(BOB_TG), name: '@bob', joinedAt: at })
+    await makeBot(BOT, ANN, 'News')
+    await makeBot(SECOND, ANN, 'Sport')
+    await makeBot(BOBS, BOB, 'Bobs')
+    telegram.add({ id: 9000, username: 'flow_service_bot', name: 'Flow', token: MANAGER })
+    telegram.add({ id: 5000, username: 'ann_news_bot', name: 'Ann news', token: OWN })
+    telegram.add({ id: 6000, username: 'ann_made_bot', name: 'Ann made', token: MADE })
+  })
+
+  afterAll(async () => {
+    await telegram.stop()
+    await database.$disconnect()
+    await drop()
+  })
+
+  async function makeBot(id: string, userId: string, name: string): Promise<void> {
+    await new PrismaBotRepository(database).create(
+      {
+        id,
+        userId,
+        name,
+        state: 'active',
+        runnerGroup: 'default',
+        version: 1,
+        configuration: { ...ownerConfiguration, destinations: [] },
+        tokens: [],
+        createdAt: at,
+        updatedAt: at
+      },
+      10
+    )
+  }
+
+  const destinationsOf = async (botId: string, userId = ANN) => {
+    const bot = await bots.read({ id: userId }, botId)
+    if (!bot.ok) throw new Error('no bot')
+    return bot.value.configuration.destinations
+  }
+
+  const tokenOfDestination = async (botId: string, destinationId: string): Promise<string | null> =>
+    secrets.tokenOf(botId, destinationId)
+
+  const ownBot = async (userId = ANN, token = OWN): Promise<string> => {
+    const added = await list.add(userId, token)
+    if (!added.ok) throw new Error(added.error)
+    return added.value.id
+  }
+
+  const start = async (botId: string, userBotId: string, userId = ANN) => {
+    const started = await waits.start(owner(userId), botId, userBotId)
+    if (!started.ok) throw new Error(started.error)
+    return started.value.connection
+  }
+
+  const stateOf = async (botId: string, userId = ANN) => {
+    const answer = await waits.of(owner(userId), botId)
+    if (!answer.ok) throw new Error(answer.error)
+    return answer.value.connection
+  }
+
+  const serve = async (): Promise<void> => {
+    await watch.look(new AbortController().signal)
+    await watch.served()
+  }
+
+  const seconds = (): number => Math.floor(now.getTime() / 1000)
+
+  const added = (token: string, chat = CHANNEL, from = ANN_TG, rights = { post: true, delete: true }): void => {
+    telegram.push(token, {
+      my_chat_member: {
+        date: seconds(),
+        chat: { id: Number(chat), type: 'channel' },
+        from: { id: from },
+        new_chat_member: { status: 'administrator', can_post_messages: rights.post, can_delete_messages: rights.delete }
+      }
+    })
+  }
+
+  const channel = (id = CHANNEL, more: { username?: string; photo?: boolean } = {}, botId = 5000): void => {
+    telegram.chat(id, { title: 'Ann channel', ...more }).rights.set(botId, { post: true, delete: true })
+  }
+
+  /** A watch serves while the wait goes on; a test ends it by changing the wait, so a poll returns after what it was given. */
+  const serveUntil = async (done: () => Promise<boolean>): Promise<void> => {
+    const stop = new AbortController()
+    const running = watch.look(stop.signal)
+    for (let tried = 0; tried < 200; tried += 1) {
+      if (await done()) break
+      await new Promise((resolve) => setTimeout(resolve, 10))
+    }
+    await running
+    stop.abort()
+    await watch.served()
+  }
+
+  const untilState = (botId: string, state: string) => () =>
+    stateOf(botId).then((connection) => connection?.state === state)
+
+  it('connects a channel that the bot is added to by the link, with its picture and a copy of the token', async () => {
+    channel(CHANNEL, { username: 'ann_news', photo: true })
+    const userBotId = await ownBot()
+    await start(BOT, userBotId)
+    added(OWN)
+
+    await serveUntil(untilState(BOT, CONNECTION_STATE.Connected))
+
+    const connection = await stateOf(BOT)
+    expect(connection).toMatchObject({
+      state: CONNECTION_STATE.Connected,
+      channel: { address: '@ann_news', title: 'Ann channel', photo: 'data:image/jpeg;base64,anBlZy1ieXRlcw==' }
+    })
+    const [destination] = await destinationsOf(BOT)
+    expect(destination).toMatchObject({ channel: '@ann_news', network: 'telegram' })
+    expect(await tokenOfDestination(BOT, destination?.id ?? '')).toBe(OWN)
+    expect(await database.botSecret.findFirst()).toMatchObject({ telegramBotId: userBotId, botId: BOT })
+    // The update that was answered is confirmed, so that a later wait does not hear it again
+    expect(telegram.offsets.get(OWN)?.at(-1)).toBeGreaterThan(1)
+    expect(logged.join()).not.toContain(OWN)
+  })
+
+  it('connects by the button: /start shows it, and the channel chosen or made there is connected', async () => {
+    channel()
+    await start(BOT, await ownBot())
+    const request = await database.channelConnection.findUniqueOrThrow({ where: { botId: BOT } })
+    telegram.push(OWN, {
+      message: { date: seconds(), chat: { id: ANN_TG, type: 'private' }, from: { id: ANN_TG, language_code: 'uk' } }
+    })
+    telegram.push(OWN, {
+      message: {
+        date: seconds(),
+        chat: { id: ANN_TG, type: 'private' },
+        from: { id: ANN_TG },
+        chat_shared: { request_id: request.requestId, chat_id: Number(CHANNEL) }
+      }
+    })
+
+    await serveUntil(untilState(BOT, CONNECTION_STATE.Connected))
+
+    expect(telegram.sent[0]).toMatchObject({
+      chatId: String(ANN_TG),
+      markup: {
+        keyboard: [[{ request_chat: { chat_is_channel: true, request_id: request.requestId } }]]
+      }
+    })
+    expect(telegram.sent.at(-1)).toMatchObject({ markup: { remove_keyboard: true } })
+    expect((await destinationsOf(BOT))[0]?.channel).toBe(CHANNEL)
+  })
+
+  it('takes no word of another person, an old update, or a shared chat of another wait', async () => {
+    channel()
+    await start(BOT, await ownBot())
+    added(OWN, CHANNEL, EVE_TG)
+    now = new Date(at.getTime() - 60_000)
+    added(OWN)
+    now = at
+    telegram.push(OWN, {
+      message: {
+        date: seconds(),
+        chat: { id: ANN_TG, type: 'private' },
+        from: { id: ANN_TG },
+        chat_shared: { request_id: 999_999, chat_id: Number(CHANNEL) }
+      }
+    })
+    telegram.push(OWN, {
+      my_chat_member: {
+        date: seconds(),
+        chat: { id: -100999, type: 'supergroup' },
+        from: { id: ANN_TG },
+        new_chat_member: { status: 'administrator', can_post_messages: true, can_delete_messages: true }
+      }
+    })
+    await serveUntil(() => Promise.resolve((telegram.offsets.get(OWN)?.length ?? 0) > 1))
+    await database.channelConnection.update({ where: { botId: BOT }, data: { state: CONNECTION_STATE.Ended } })
+
+    expect(await destinationsOf(BOT)).toEqual([])
+  })
+
+  it('names a missing right and goes on waiting until it is given', async () => {
+    channel()
+    await start(BOT, await ownBot())
+    added(OWN, CHANNEL, ANN_TG, { post: false, delete: true })
+    await serveUntil(() => stateOf(BOT).then((connection) => connection?.problem === CONNECTION_PROBLEM.NoPostRight))
+    added(OWN, CHANNEL, ANN_TG, { post: true, delete: false })
+    await serveUntil(() => stateOf(BOT).then((connection) => connection?.problem === CONNECTION_PROBLEM.NoDeleteRight))
+    expect((await stateOf(BOT))?.state).toBe(CONNECTION_STATE.Waiting)
+    added(OWN)
+    await serveUntil(untilState(BOT, CONNECTION_STATE.Connected))
+    expect((await stateOf(BOT))?.problem).toBeUndefined()
+  })
+
+  it('refuses the channel of another account without naming it', async () => {
+    channel(CHANNEL, { username: 'taken_channel' }, 5000)
+    telegram.chats.get(CHANNEL)?.rights.set(5000, { post: true, delete: true })
+    const bobsBot = await ownBot(BOB)
+    await start(BOBS, bobsBot, BOB)
+    added(OWN, CHANNEL, BOB_TG)
+    await serveUntil(() => stateOf(BOBS, BOB).then((c) => c?.state === CONNECTION_STATE.Connected))
+
+    await start(BOT, await ownBot())
+    added(OWN)
+    await serveUntil(() => stateOf(BOT).then((connection) => connection?.problem === CONNECTION_PROBLEM.OtherUser))
+
+    expect((await stateOf(BOT))?.state).toBe(CONNECTION_STATE.Waiting)
+    expect(await destinationsOf(BOT)).toEqual([])
+    expect(JSON.stringify(await stateOf(BOT))).not.toContain('Bobs')
+  })
+
+  it('warns of another bot of the user that posts there, and connects on their word', async () => {
+    channel()
+    const userBotId = await ownBot()
+    await start(BOT, userBotId)
+    added(OWN)
+    await serveUntil(untilState(BOT, CONNECTION_STATE.Connected))
+
+    await start(SECOND, userBotId)
+    added(OWN)
+    await serveUntil(untilState(SECOND, CONNECTION_STATE.Shared))
+    expect(await stateOf(SECOND)).toMatchObject({ state: CONNECTION_STATE.Shared, sharedWith: ['News'] })
+    expect(await destinationsOf(SECOND)).toEqual([])
+
+    expect((await waits.confirm(owner(ANN), SECOND)).ok).toBe(true)
+    await serve()
+
+    expect((await stateOf(SECOND))?.state).toBe(CONNECTION_STATE.Connected)
+    expect(await destinationsOf(SECOND)).toHaveLength(1)
+    expect((await waits.confirm(owner(ANN), SECOND)).ok).toBe(false)
+  })
+
+  it('gives the token to a destination that the bot has already', async () => {
+    channel()
+    await bots.update({ id: ANN }, BOT, {
+      version: 1,
+      configuration: {
+        ...ownerConfiguration,
+        destinations: [{ ...ownerConfiguration.destinations[0]!, id: 'old', channel: CHANNEL }]
+      }
+    })
+    await start(BOT, await ownBot())
+    added(OWN)
+    await serveUntil(untilState(BOT, CONNECTION_STATE.Connected))
+
+    expect((await destinationsOf(BOT)).map(({ id }) => id)).toEqual(['old'])
+    expect(await tokenOfDestination(BOT, 'old')).toBe(OWN)
+  })
+
+  it('ends a wait on a dead token and on a bot whose updates are taken elsewhere', async () => {
+    const userBotId = await ownBot()
+    const bot = telegram.bots.get(OWN)!
+    await start(BOT, userBotId)
+    bot.refusal = 401
+    await serve()
+    expect(await stateOf(BOT)).toMatchObject({ state: 'ended', problem: CONNECTION_PROBLEM.TokenRefused })
+    await start(BOT, userBotId)
+    bot.refusal = 409
+    await serve()
+    expect(await stateOf(BOT)).toMatchObject({ state: 'ended', problem: CONNECTION_PROBLEM.BotBusy })
+  })
+
+  it('ends with the plan limit, and shows an unused wait as ended after its time', async () => {
+    channel()
+    await start(BOT, await ownBot())
+    now = new Date(at.getTime() + 16 * 60_000)
+    expect((await stateOf(BOT))?.state).toBe(CONNECTION_STATE.Ended)
+    await serve()
+    expect((await waits.confirm(owner(ANN), BOT)).ok).toBe(false)
+    expect(await waits.cancel(owner(ANN), BOT)).toBe(true)
+    expect(await stateOf(BOT)).toBeUndefined()
+  })
+
+  it('serves a Telegram bot for one wait at a time, the newest', async () => {
+    const userBotId = await ownBot()
+    await start(BOT, userBotId)
+    await start(SECOND, userBotId)
+    expect((await stateOf(BOT))?.state).toBe(CONNECTION_STATE.Ended)
+    expect((await stateOf(SECOND))?.state).toBe(CONNECTION_STATE.Waiting)
+  })
+
+  it('refuses a wait without a joined Telegram account or of another user', async () => {
+    const userBotId = await ownBot()
+    expect(await waits.start(owner(BOB), BOBS, userBotId)).toMatchObject({ error: 'not-found' })
+    expect(await waits.start(owner(ANN), BOBS, userBotId)).toMatchObject({ error: 'not-found' })
+    await chats.leaveOfUser(ANN)
+    expect(await waits.start(owner(ANN), BOT, userBotId)).toMatchObject({ error: 'not-joined' })
+    expect(await list.list(ANN)).toMatchObject({ joined: false, manager: 'flow_service_bot' })
+  })
+
+  it("keeps a pasted token once Telegram answers it, encrypted, and never the service's bot's", async () => {
+    expect(await list.add(ANN, `1:${'z'.repeat(35)}`)).toMatchObject({ error: 'refused' })
+    expect(await list.add(ANN, MANAGER)).toMatchObject({ error: 'refused' })
+    telegram.bots.get(OWN)!.refusal = 500
+    expect(await list.add(ANN, OWN)).toMatchObject({ error: 'unavailable' })
+    delete telegram.bots.get(OWN)!.refusal
+
+    const id = await ownBot()
+    await ownBot()
+
+    expect(await list.list(ANN)).toMatchObject({
+      joined: true,
+      bots: [{ id, username: 'ann_news_bot', kind: TELEGRAM_BOT_KIND.Own, hint: `…${OWN.slice(-4)}` }]
+    })
+    const record = await database.userTelegramBot.findUniqueOrThrow({ where: { id } })
+    expect(cipher.decrypt(record.record, userBotPlace(id))).toBe(OWN)
+    expect(JSON.stringify(await list.list(ANN))).not.toContain(OWN)
+  })
+
+  it('keeps no more bots of a user than Telegram lets one person own', async () => {
+    for (let index = 0; index < MAX_BOTS_OF_A_USER; index += 1) {
+      const token = `${String(7000 + index)}:${'y'.repeat(35)}`
+      telegram.add({ id: 7000 + index, username: `many_${String(index)}_bot`, name: 'Many', token })
+      await ownBot(ANN, token)
+    }
+    expect(await list.add(ANN, OWN)).toMatchObject({ error: 'limit' })
+  })
+
+  it('keeps a managed bot made by the link, made twice, and reads its new token into the copies', async () => {
+    channel(CHANNEL, {}, 6000)
+    expect(await managed.made(String(ANN_TG), { id: '6000', username: 'ann_made_bot', name: 'Ann made' })).toBe('kept')
+    expect(await managed.made(String(ANN_TG), { id: '6000', username: 'ann_made_bot', name: 'Ann made' })).toBe('kept')
+    const [bot] = (await list.list(ANN)).bots
+    expect((await list.list(ANN)).bots).toHaveLength(1)
+    expect(bot?.kind).toBe(TELEGRAM_BOT_KIND.Managed)
+    await start(BOT, bot?.id ?? '')
+    added(MADE)
+    await serveUntil(untilState(BOT, CONNECTION_STATE.Connected))
+    const destinationId = (await destinationsOf(BOT))[0]?.id ?? ''
+
+    const changed = `6000:${'new'.repeat(11)}`
+    telegram.replaceToken(6000, changed)
+    await managed.made(String(ANN_TG), { id: '6000', username: 'ann_made_bot', name: 'Ann made' })
+
+    expect(await tokenOfDestination(BOT, destinationId)).toBe(changed)
+    expect((await list.list(ANN)).bots[0]?.hint).toBe(`…${changed.slice(-4)}`)
+    const record = await database.botSecret.findFirstOrThrow()
+    expect(cipher.decrypt(record.record, tokenPlace(BOT, destinationId))).toBe(changed)
+    expect(logged.join()).not.toContain(changed)
+  })
+
+  it("keeps no one else's bot, and drops a bot whose owner changed", async () => {
+    const made = { id: '6000', username: 'ann_made_bot', name: 'Ann made' }
+    expect(await managed.made(String(EVE_TG), made)).toBe('ignored')
+    expect(await database.userTelegramBot.count()).toBe(0)
+
+    await managed.made(String(ANN_TG), made)
+    // Its owner leaving the service's chat does not take the bot from them
+    await chats.leaveOfUser(ANN)
+    expect(await managed.made(String(ANN_TG), made)).toBe('kept')
+    expect((await list.list(ANN)).bots).toHaveLength(1)
+
+    expect(await managed.made(String(EVE_TG), made)).toBe('ignored')
+    expect((await list.list(ANN)).bots).toHaveLength(0)
+  })
+
+  it('makes a pasted bot a managed one, and replaces every managed token when asked', async () => {
+    await ownBot(ANN, MADE)
+    await managed.made(String(ANN_TG), { id: '6000', username: 'ann_made_bot', name: 'Ann made' })
+    const [bot] = (await list.list(ANN)).bots
+    expect(bot?.kind).toBe(TELEGRAM_BOT_KIND.Managed)
+
+    expect(await managed.replaceAll()).toEqual({ replaced: 1, failed: [] })
+
+    expect((await list.list(ANN)).bots[0]?.hint).toBe('…xxxx')
+    telegram.bots.get(MANAGER)!.refusal = 500
+    expect(await managed.replaceAll()).toEqual({ replaced: 0, failed: ['ann_made_bot'] })
+  })
+
+  it('moves the records to the current key pair in a rotation', async () => {
+    await ownBot()
+    const rotated = new ManagedBots(
+      userBots,
+      chats,
+      secrets,
+      api,
+      new FakeCipher('next'),
+      MANAGER,
+      clock,
+      newId,
+      log,
+      () => Promise.resolve()
+    )
+    expect(await rotated.rotate('next', 10)).toBe(1)
+    expect(await rotated.rotate('next', 10)).toBe(0)
+  })
+
+  it('goes with the account and is in its export, without a token', async () => {
+    channel()
+    const userBotId = await ownBot()
+    await start(BOT, userBotId)
+
+    const exported = await new PrismaDataExportReader(database).read(ANN, at)
+
+    expect(exported.telegramBots).toEqual([
+      expect.objectContaining({ username: 'ann_news_bot', kind: TELEGRAM_BOT_KIND.Own, hint: `…${OWN.slice(-4)}` })
+    ])
+    expect(JSON.stringify(exported)).not.toContain(OWN)
+    await database.botVersion.deleteMany({ where: { bot: { userId: ANN } } })
+    await database.channelConnection.deleteMany()
+    await database.bot.deleteMany({ where: { userId: ANN } })
+    await database.user.delete({ where: { id: ANN } })
+    expect(await database.userTelegramBot.count()).toBe(0)
+  })
+})

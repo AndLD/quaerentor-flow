@@ -1,7 +1,7 @@
 import type { ReplyLanguage } from './incoming.js'
 
 /** What the service's Telegram bot says, each with the site's address where the person goes on. */
-export type Reply = 'joined' | 'moved' | 'taken' | 'ended' | 'stopped' | 'notJoined' | 'other'
+export type Reply = 'joined' | 'moved' | 'taken' | 'ended' | 'stopped' | 'notJoined' | 'other' | 'botMade'
 
 const REPLIES: Readonly<Record<ReplyLanguage, Readonly<Record<Reply, string>>>> = {
   en: {
@@ -13,7 +13,9 @@ const REPLIES: Readonly<Record<ReplyLanguage, Readonly<Record<Reply, string>>>> 
     ended: 'This link has ended or was used. Get a new one on the website.',
     stopped: 'This chat is left: nothing more will be sent here.',
     notJoined: 'This chat is not joined to any account.',
-    other: 'I only send your posts here. Everything else is on the website.'
+    other: 'I only send your posts here. Everything else is on the website.',
+    botMade:
+      'Done: @{bot} is ready, and its token is kept safely. Go back to the website to connect it to your channel.'
   },
   uk: {
     joined: 'Готово: цей чат приєднано до вашого облікового запису Quaerentor Flow. Щоб вийти, надішліть /stop.',
@@ -24,9 +26,13 @@ const REPLIES: Readonly<Record<ReplyLanguage, Readonly<Record<Reply, string>>>> 
     ended: 'Це посилання вже не діє. Отримайте нове на сайті.',
     stopped: 'Чат відʼєднано: сюди більше нічого не надходитиме.',
     notJoined: 'Цей чат не приєднано до жодного облікового запису.',
-    other: 'Сюди я надсилаю лише ваші дописи. Усе інше — на сайті.'
+    other: 'Сюди я надсилаю лише ваші дописи. Усе інше — на сайті.',
+    botMade:
+      'Готово: @{bot} створено, а його токен збережено захищено. Поверніться на сайт, щоб підключити його до каналу.'
   }
 }
 
-export const replyText = (reply: Reply, language: ReplyLanguage, siteUrl: string): string =>
-  siteUrl === '' ? REPLIES[language][reply] : `${REPLIES[language][reply]}\n${siteUrl}`
+export const replyText = (reply: Reply, language: ReplyLanguage, siteUrl: string, bot = ''): string => {
+  const text = REPLIES[language][reply].replace('{bot}', bot)
+  return siteUrl === '' ? text : `${text}\n${siteUrl}`
+}

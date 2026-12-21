@@ -21,6 +21,7 @@ import { SearchModule } from '@quaerentor/modules/search'
 import { WritingModule } from '@quaerentor/modules/writing'
 import { NotificationsRunnerModule } from '@quaerentor/modules/notifications'
 import { ServiceBotRunnerModule } from '@quaerentor/modules/service-bot'
+import { TelegramBotsRunnerModule } from '@quaerentor/modules/telegram-bots'
 import { BotIdeasRunnerModule } from '@quaerentor/modules/bot-ideas'
 import { TestModeRunnerModule, TopicGateModule } from '@quaerentor/modules/test-mode'
 import { ServiceWatchModule } from '@quaerentor/modules/service-watch'
@@ -37,6 +38,7 @@ import type { RunnerServices } from './services.js'
     PublishingRunnerModule,
     LibraryRunnerModule,
     ServiceBotRunnerModule,
+    TelegramBotsRunnerModule,
     TestModeRunnerModule,
     BotIdeasRunnerModule,
     ServiceWatchModule

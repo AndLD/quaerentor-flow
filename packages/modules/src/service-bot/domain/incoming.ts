@@ -20,8 +20,23 @@ const update = z.object({
       text: z.string().optional()
     })
     .optional(),
-  my_chat_member: z.object({ chat, new_chat_member: z.object({ status: z.string() }) }).optional()
+  my_chat_member: z.object({ chat, new_chat_member: z.object({ status: z.string() }) }).optional(),
+  // A bot the service's bot manages was made, or its token or owner changed (21.10); `user` owns it
+  managed_bot: z
+    .object({
+      user: z.object({ id: z.number().int() }),
+      bot: z.object({ id: z.number().int(), username: z.string(), first_name: z.string() })
+    })
+    .optional()
 })
+
+/** A Telegram bot that the service's bot manages, as Telegram tells of it. */
+export interface ManagedBot {
+  readonly id: string
+  /** Without the `@` */
+  readonly username: string
+  readonly name: string
+}
 
 /** The language of the bot's replies: Ukrainian for a person whose Telegram is in it, else English. */
 export type ReplyLanguage = 'uk' | 'en'
@@ -40,6 +55,8 @@ export type Incoming =
   | (FromChat & { readonly kind: 'stop'; readonly language: ReplyLanguage })
   | (FromChat & { readonly kind: 'other'; readonly language: ReplyLanguage })
   | (FromChat & { readonly kind: 'blocked' })
+  /** `chatId` is the Telegram id of the bot's owner: the id of their private chat */
+  | (FromChat & { readonly kind: 'managed'; readonly bot: ManagedBot })
 
 const PRIVATE = 'private'
 /** The status of a member who blocked the bot. */
@@ -54,7 +71,12 @@ export function incomingOf(payload: unknown): { readonly id?: number; readonly s
     const id = z.object({ update_id: z.number().int() }).safeParse(payload)
     return id.success ? { id: id.data.update_id } : {}
   }
-  const { update_id: id, message, my_chat_member: member } = parsed.data
+  const { update_id: id, message, my_chat_member: member, managed_bot: managed } = parsed.data
+  if (managed !== undefined) {
+    const { user, bot } = managed
+    const made = { id: String(bot.id), username: bot.username, name: bot.first_name }
+    return { id, said: { kind: 'managed', chatId: String(user.id), bot: made } }
+  }
   if (member !== undefined) {
     const blocked = member.chat.type === PRIVATE && member.new_chat_member.status === BLOCKED
     return blocked ? { id, said: { kind: 'blocked', chatId: String(member.chat.id) } } : { id }

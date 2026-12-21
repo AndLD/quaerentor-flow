@@ -4,12 +4,24 @@ import type { DestinationTokenRepository, StoredToken } from '../application/des
 export class PrismaDestinationTokenRepository implements DestinationTokenRepository {
   constructor(private readonly database: Database) {}
 
-  async save({ botId, destinationId, record, hint, keyId, at }: StoredToken): Promise<void> {
+  async save({ botId, destinationId, record, hint, keyId, at, telegramBotId }: StoredToken): Promise<void> {
+    const source = telegramBotId ?? null
     await this.database.botSecret.upsert({
       where: { botId_destinationId: { botId, destinationId } },
-      create: { botId, destinationId, record, hint, keyId, createdAt: at, updatedAt: at },
-      update: { record, hint, keyId, updatedAt: at }
+      create: { botId, destinationId, record, hint, keyId, telegramBotId: source, createdAt: at, updatedAt: at },
+      update: { record, hint, keyId, telegramBotId: source, updatedAt: at }
     })
+  }
+
+  copiesOf(telegramBotId: string): Promise<{ botId: string; destinationId: string }[]> {
+    return this.database.botSecret.findMany({
+      where: { telegramBotId },
+      select: { botId: true, destinationId: true }
+    })
+  }
+
+  async deleteCopies(telegramBotId: string): Promise<void> {
+    await this.database.botSecret.deleteMany({ where: { telegramBotId } })
   }
 
   async delete(botId: string, destinationId: string): Promise<boolean> {

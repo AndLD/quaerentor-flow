@@ -62,3 +62,6 @@ export interface ServiceBotSettings {
   readonly polls: boolean
   readonly siteUrl: string
 }
+
+/** What keeps the bots that the service's bot manages (21.10): a runner that has none keeps no token. */
+export const MANAGED_BOT_LISTENER = Symbol('ManagedBotListener')

@@ -34,24 +34,26 @@ export class DestinationTokens {
   ) {}
 
   async save(
-    owner: BotOwner,
+    owner: Pick<BotOwner, 'id'>,
     botId: string,
     destinationId: string,
-    token: string
+    token: string,
+    telegramBotId?: string
   ): Promise<Result<TokenStatus, TokenFailure>> {
     if (this.encrypter === null) return failed(TOKEN_FAILURE.NotConfigured)
     const destination = await this.destinationOf(owner, botId, destinationId)
     if (destination === undefined) return failed(TOKEN_FAILURE.NotFound)
     const refusal = await this.check.refusalOf(token, destination.channel)
     if (refusal !== null) return failed(refusal)
-    return succeeded(await this.keep(this.encrypter, botId, destinationId, token))
+    return succeeded(await this.keep(this.encrypter, botId, destinationId, token, telegramBotId))
   }
 
   /** Adds a destination to the bot as a new version of its configuration, with its token, once the token serves its channel. */
   async connect(
-    owner: BotOwner,
+    owner: Pick<BotOwner, 'id'>,
     botId: string,
-    { version, token, destination }: AddDestination
+    { version, token, destination }: AddDestination,
+    telegramBotId?: string
   ): Promise<Result<StoredBot, ConnectFailure>> {
     if (this.encrypter === null) return failed(TOKEN_FAILURE.NotConfigured)
     const bot = await this.bots.read(owner, botId)
@@ -67,12 +69,12 @@ export class DestinationTokens {
     if (refusal !== null) return failed(refusal)
     const saved = await this.bots.update(owner, botId, { version, configuration: changed.data })
     if (!saved.ok) return saved
-    const status = await this.keep(this.encrypter, botId, destination.id, token)
+    const status = await this.keep(this.encrypter, botId, destination.id, token, telegramBotId)
     return succeeded({ ...saved.value, tokens: [...saved.value.tokens, status] })
   }
 
   async delete(
-    owner: BotOwner,
+    owner: Pick<BotOwner, 'id'>,
     botId: string,
     destinationId: string
   ): Promise<Result<true, typeof TOKEN_FAILURE.NotFound>> {
@@ -86,7 +88,8 @@ export class DestinationTokens {
     encrypter: SecretEncrypter,
     botId: string,
     destinationId: string,
-    token: string
+    token: string,
+    telegramBotId: string | undefined
   ): Promise<TokenStatus> {
     const record = encrypter.encrypt(token, tokenPlace(botId, destinationId))
     const status = { destinationId, hint: hintOf(token), updatedAt: this.clock.now() }
@@ -96,12 +99,17 @@ export class DestinationTokens {
       record,
       hint: status.hint,
       keyId: encrypter.keyIdOf(record),
-      at: status.updatedAt
+      at: status.updatedAt,
+      ...(telegramBotId !== undefined && { telegramBotId })
     })
     return status
   }
 
-  private async destinationOf(owner: BotOwner, botId: string, destinationId: string): Promise<Destination | undefined> {
+  private async destinationOf(
+    owner: Pick<BotOwner, 'id'>,
+    botId: string,
+    destinationId: string
+  ): Promise<Destination | undefined> {
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return undefined
     return bot.value.configuration.destinations.find((destination) => destination.id === destinationId)
