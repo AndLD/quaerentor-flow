@@ -86,7 +86,7 @@ const setUp = ({ known = {}, reply = { kind: 'none', topic: '' }, key = true, cl
     judgements,
     { open: () => Promise.resolve(key ? { key: 'held' } : null) },
     { modelOf: () => model },
-    10,
+    () => Promise.resolve(10),
     { now: () => at },
     { isClosed: () => Promise.resolve(closed) }
   )

@@ -313,6 +313,30 @@ export {
   type ResourceUsage,
   type UsageResource
 } from './admin/dashboard.js'
+export {
+  funnelStepSchema,
+  funnelWeekSchema,
+  SERVICE_BOT_CHECK,
+  SERVICE_CHECK_REASON,
+  SERVICE_WATCH_TASK,
+  serviceActionSchema,
+  serviceCheckSchema,
+  serviceKeyResourceSchema,
+  serviceResourcesSchema,
+  serviceWatchJobSchema,
+  serviceWatchQueue,
+  testDaySchema,
+  testLimitsSchema,
+  type FunnelWeek,
+  type ServiceAction,
+  type ServiceCheck,
+  type ServiceCheckReason,
+  type ServiceKeyResource,
+  type ServiceResources,
+  type ServiceWatchJob,
+  type TestDay,
+  type TestLimits
+} from './admin/service-resources.js'
 export { fixedItemSchema, type FixedItem } from './bots/fixed-item-schema.js'
 export {
   FIXED_ITEM_TEST_PROBLEM,

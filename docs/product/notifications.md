@@ -36,14 +36,15 @@ Grouped as the settings group them:
 - a backup or a certificate renewal failed; the domain near its end;
 - a new version deployed, or a deployment that failed; a server that wants a restart;
 - a runner down, or a runner group with none;
+- a key or the Telegram bot of the service that fails its check; a key of the service near its cap, or with its cap used;
 - a service down.
 
 The service's alarms also go to the **alarm chat**, the admins' private chat in Telegram ([administration](./administration.md#the-alarm-chat)).
 Users have the cabinet only, and no chat in Telegram. The events that cannot wait, with the severity of each:
 
-- **red:** a runner group with no runner;
+- **red:** a runner group with no runner; a key or the Telegram bot of the service fails its check; a key of the service has used its cap;
 - **yellow:** the scheduled runs of a bot fail in a row; ten or more failed jobs wait in the queues; a free tier at 80% of its limit or more
-  (the database's space, the queue's memory); a role given or taken;
+  (the database's space, the queue's memory); a key of the service at 80% of its cap or more; a role given or taken;
 - **blue:** a person on the waiting list; the user cap reached.
 
 What goes on is told once, and once more in green when it ends. What the server's own watch tells (a service down, the backup, the certificate,

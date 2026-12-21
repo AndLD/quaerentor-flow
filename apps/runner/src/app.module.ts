@@ -23,6 +23,7 @@ import { NotificationsRunnerModule } from '@quaerentor/modules/notifications'
 import { ServiceBotRunnerModule } from '@quaerentor/modules/service-bot'
 import { BotIdeasRunnerModule } from '@quaerentor/modules/bot-ideas'
 import { TestModeRunnerModule, TopicGateModule } from '@quaerentor/modules/test-mode'
+import { ServiceWatchModule } from '@quaerentor/modules/service-watch'
 import type { RunnerServices } from './services.js'
 
 /** The runner's composition: the modules whose queue consumers are the stages of a run (record 0002). */
@@ -37,7 +38,8 @@ import type { RunnerServices } from './services.js'
     LibraryRunnerModule,
     ServiceBotRunnerModule,
     TestModeRunnerModule,
-    BotIdeasRunnerModule
+    BotIdeasRunnerModule,
+    ServiceWatchModule
   ]
 })
 export class AppModule {

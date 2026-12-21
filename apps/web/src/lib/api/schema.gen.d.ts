@@ -1706,6 +1706,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/service": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The service's keys and Telegram bot with their checks and use, what the test mode brings and its limits, never a key; dashboard.view */
+        get: operations["readServiceResources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/service/keys/{keyId}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes a key of the service out of use until it is put back; defaults.manage; 404 */
+        post: operations["withdrawServiceKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/service/keys/{keyId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Puts a key of the service back into use; defaults.manage; 404 */
+        post: operations["restoreServiceKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/service/test-limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets the limits of the test mode, which apply at once; defaults.manage */
+        put: operations["changeTestLimits"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/queues/retry-job": {
         parameters: {
             query?: never;
@@ -6837,7 +6905,7 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind: "post.published" | "run.failed" | "post.rejected" | "post.not_delivered" | "post.partly_delivered" | "bot.paused" | "runs.used_up" | "runs.test_possible" | "bot.token_lost" | "api_key.failing" | "source.stopped" | "source.approved" | "source.rejected" | "account.limits_changed" | "account.blocked" | "account.unblocked" | "account.deletion_scheduled" | "account.deletion_reminder" | "account.export_ready" | "account.terms_changed" | "account.problem_replied" | "security.new_device" | "security.password_changed" | "security.email_changed" | "security.mfa_enabled" | "security.mfa_disabled" | "security.google_linked" | "security.google_unlinked" | "security.signed_out_everywhere" | "shared.invitation" | "shared.invitation_answered" | "shared.access_changed" | "service.maintenance_announced" | "service.maintenance_started" | "service.maintenance_ended" | "service.maintenance_cancelled" | "service.notice" | "admin.user_joined" | "admin.waitlist_joined" | "admin.user_cap_reached" | "admin.runs_failing" | "admin.source_failing" | "admin.jobs_piling_up" | "admin.incident" | "admin.free_tier_near_limit" | "admin.resource_near_limit" | "admin.data_request_blocked" | "admin.failed_sign_ins" | "admin.roles_changed" | "admin.email_bounces" | "admin.backup_failed" | "admin.domain_ending" | "admin.deployed" | "admin.deployment_failed" | "admin.server_wants_restart" | "admin.runner_down" | "admin.service_down";
+                            kind: "post.published" | "run.failed" | "post.rejected" | "post.not_delivered" | "post.partly_delivered" | "bot.paused" | "runs.used_up" | "runs.test_possible" | "bot.token_lost" | "api_key.failing" | "source.stopped" | "source.approved" | "source.rejected" | "account.limits_changed" | "account.blocked" | "account.unblocked" | "account.deletion_scheduled" | "account.deletion_reminder" | "account.export_ready" | "account.terms_changed" | "account.problem_replied" | "security.new_device" | "security.password_changed" | "security.email_changed" | "security.mfa_enabled" | "security.mfa_disabled" | "security.google_linked" | "security.google_unlinked" | "security.signed_out_everywhere" | "shared.invitation" | "shared.invitation_answered" | "shared.access_changed" | "service.maintenance_announced" | "service.maintenance_started" | "service.maintenance_ended" | "service.maintenance_cancelled" | "service.notice" | "admin.user_joined" | "admin.waitlist_joined" | "admin.user_cap_reached" | "admin.runs_failing" | "admin.source_failing" | "admin.jobs_piling_up" | "admin.incident" | "admin.free_tier_near_limit" | "admin.resource_near_limit" | "admin.data_request_blocked" | "admin.failed_sign_ins" | "admin.roles_changed" | "admin.email_bounces" | "admin.backup_failed" | "admin.domain_ending" | "admin.deployed" | "admin.deployment_failed" | "admin.server_wants_restart" | "admin.runner_down" | "admin.service_down" | "admin.service_check_failed" | "admin.service_key_near_cap" | "admin.service_key_spent";
                             params: {
                                 [key: string]: string | number;
                             };
@@ -6978,7 +7046,7 @@ export interface operations {
                             email: boolean;
                             events: {
                                 /** @enum {string} */
-                                kind: "post.published" | "run.failed" | "post.rejected" | "post.not_delivered" | "post.partly_delivered" | "bot.paused" | "runs.used_up" | "runs.test_possible" | "bot.token_lost" | "api_key.failing" | "source.stopped" | "source.approved" | "source.rejected" | "account.limits_changed" | "account.blocked" | "account.unblocked" | "account.deletion_scheduled" | "account.deletion_reminder" | "account.export_ready" | "account.terms_changed" | "account.problem_replied" | "security.new_device" | "security.password_changed" | "security.email_changed" | "security.mfa_enabled" | "security.mfa_disabled" | "security.google_linked" | "security.google_unlinked" | "security.signed_out_everywhere" | "shared.invitation" | "shared.invitation_answered" | "shared.access_changed" | "service.maintenance_announced" | "service.maintenance_started" | "service.maintenance_ended" | "service.maintenance_cancelled" | "service.notice" | "admin.user_joined" | "admin.waitlist_joined" | "admin.user_cap_reached" | "admin.runs_failing" | "admin.source_failing" | "admin.jobs_piling_up" | "admin.incident" | "admin.free_tier_near_limit" | "admin.resource_near_limit" | "admin.data_request_blocked" | "admin.failed_sign_ins" | "admin.roles_changed" | "admin.email_bounces" | "admin.backup_failed" | "admin.domain_ending" | "admin.deployed" | "admin.deployment_failed" | "admin.server_wants_restart" | "admin.runner_down" | "admin.service_down";
+                                kind: "post.published" | "run.failed" | "post.rejected" | "post.not_delivered" | "post.partly_delivered" | "bot.paused" | "runs.used_up" | "runs.test_possible" | "bot.token_lost" | "api_key.failing" | "source.stopped" | "source.approved" | "source.rejected" | "account.limits_changed" | "account.blocked" | "account.unblocked" | "account.deletion_scheduled" | "account.deletion_reminder" | "account.export_ready" | "account.terms_changed" | "account.problem_replied" | "security.new_device" | "security.password_changed" | "security.email_changed" | "security.mfa_enabled" | "security.mfa_disabled" | "security.google_linked" | "security.google_unlinked" | "security.signed_out_everywhere" | "shared.invitation" | "shared.invitation_answered" | "shared.access_changed" | "service.maintenance_announced" | "service.maintenance_started" | "service.maintenance_ended" | "service.maintenance_cancelled" | "service.notice" | "admin.user_joined" | "admin.waitlist_joined" | "admin.user_cap_reached" | "admin.runs_failing" | "admin.source_failing" | "admin.jobs_piling_up" | "admin.incident" | "admin.free_tier_near_limit" | "admin.resource_near_limit" | "admin.data_request_blocked" | "admin.failed_sign_ins" | "admin.roles_changed" | "admin.email_bounces" | "admin.backup_failed" | "admin.domain_ending" | "admin.deployed" | "admin.deployment_failed" | "admin.server_wants_restart" | "admin.runner_down" | "admin.service_down" | "admin.service_check_failed" | "admin.service_key_near_cap" | "admin.service_key_spent";
                                 locked: boolean;
                                 app: boolean;
                                 email: boolean;
@@ -7028,7 +7096,7 @@ export interface operations {
                     /** @constant */
                     scope: "event";
                     /** @enum {string} */
-                    kind: "post.published" | "run.failed" | "post.rejected" | "post.not_delivered" | "post.partly_delivered" | "bot.paused" | "runs.used_up" | "runs.test_possible" | "bot.token_lost" | "api_key.failing" | "source.stopped" | "source.approved" | "source.rejected" | "account.limits_changed" | "account.blocked" | "account.unblocked" | "account.deletion_scheduled" | "account.deletion_reminder" | "account.export_ready" | "account.terms_changed" | "account.problem_replied" | "security.new_device" | "security.password_changed" | "security.email_changed" | "security.mfa_enabled" | "security.mfa_disabled" | "security.google_linked" | "security.google_unlinked" | "security.signed_out_everywhere" | "shared.invitation" | "shared.invitation_answered" | "shared.access_changed" | "service.maintenance_announced" | "service.maintenance_started" | "service.maintenance_ended" | "service.maintenance_cancelled" | "service.notice" | "admin.user_joined" | "admin.waitlist_joined" | "admin.user_cap_reached" | "admin.runs_failing" | "admin.source_failing" | "admin.jobs_piling_up" | "admin.incident" | "admin.free_tier_near_limit" | "admin.resource_near_limit" | "admin.data_request_blocked" | "admin.failed_sign_ins" | "admin.roles_changed" | "admin.email_bounces" | "admin.backup_failed" | "admin.domain_ending" | "admin.deployed" | "admin.deployment_failed" | "admin.server_wants_restart" | "admin.runner_down" | "admin.service_down";
+                    kind: "post.published" | "run.failed" | "post.rejected" | "post.not_delivered" | "post.partly_delivered" | "bot.paused" | "runs.used_up" | "runs.test_possible" | "bot.token_lost" | "api_key.failing" | "source.stopped" | "source.approved" | "source.rejected" | "account.limits_changed" | "account.blocked" | "account.unblocked" | "account.deletion_scheduled" | "account.deletion_reminder" | "account.export_ready" | "account.terms_changed" | "account.problem_replied" | "security.new_device" | "security.password_changed" | "security.email_changed" | "security.mfa_enabled" | "security.mfa_disabled" | "security.google_linked" | "security.google_unlinked" | "security.signed_out_everywhere" | "shared.invitation" | "shared.invitation_answered" | "shared.access_changed" | "service.maintenance_announced" | "service.maintenance_started" | "service.maintenance_ended" | "service.maintenance_cancelled" | "service.notice" | "admin.user_joined" | "admin.waitlist_joined" | "admin.user_cap_reached" | "admin.runs_failing" | "admin.source_failing" | "admin.jobs_piling_up" | "admin.incident" | "admin.free_tier_near_limit" | "admin.resource_near_limit" | "admin.data_request_blocked" | "admin.failed_sign_ins" | "admin.roles_changed" | "admin.email_bounces" | "admin.backup_failed" | "admin.domain_ending" | "admin.deployed" | "admin.deployment_failed" | "admin.server_wants_restart" | "admin.runner_down" | "admin.service_down" | "admin.service_check_failed" | "admin.service_key_near_cap" | "admin.service_key_spent";
                     /** @enum {string} */
                     channel: "app" | "email";
                     enabled: boolean;
@@ -7051,7 +7119,7 @@ export interface operations {
                             email: boolean;
                             events: {
                                 /** @enum {string} */
-                                kind: "post.published" | "run.failed" | "post.rejected" | "post.not_delivered" | "post.partly_delivered" | "bot.paused" | "runs.used_up" | "runs.test_possible" | "bot.token_lost" | "api_key.failing" | "source.stopped" | "source.approved" | "source.rejected" | "account.limits_changed" | "account.blocked" | "account.unblocked" | "account.deletion_scheduled" | "account.deletion_reminder" | "account.export_ready" | "account.terms_changed" | "account.problem_replied" | "security.new_device" | "security.password_changed" | "security.email_changed" | "security.mfa_enabled" | "security.mfa_disabled" | "security.google_linked" | "security.google_unlinked" | "security.signed_out_everywhere" | "shared.invitation" | "shared.invitation_answered" | "shared.access_changed" | "service.maintenance_announced" | "service.maintenance_started" | "service.maintenance_ended" | "service.maintenance_cancelled" | "service.notice" | "admin.user_joined" | "admin.waitlist_joined" | "admin.user_cap_reached" | "admin.runs_failing" | "admin.source_failing" | "admin.jobs_piling_up" | "admin.incident" | "admin.free_tier_near_limit" | "admin.resource_near_limit" | "admin.data_request_blocked" | "admin.failed_sign_ins" | "admin.roles_changed" | "admin.email_bounces" | "admin.backup_failed" | "admin.domain_ending" | "admin.deployed" | "admin.deployment_failed" | "admin.server_wants_restart" | "admin.runner_down" | "admin.service_down";
+                                kind: "post.published" | "run.failed" | "post.rejected" | "post.not_delivered" | "post.partly_delivered" | "bot.paused" | "runs.used_up" | "runs.test_possible" | "bot.token_lost" | "api_key.failing" | "source.stopped" | "source.approved" | "source.rejected" | "account.limits_changed" | "account.blocked" | "account.unblocked" | "account.deletion_scheduled" | "account.deletion_reminder" | "account.export_ready" | "account.terms_changed" | "account.problem_replied" | "security.new_device" | "security.password_changed" | "security.email_changed" | "security.mfa_enabled" | "security.mfa_disabled" | "security.google_linked" | "security.google_unlinked" | "security.signed_out_everywhere" | "shared.invitation" | "shared.invitation_answered" | "shared.access_changed" | "service.maintenance_announced" | "service.maintenance_started" | "service.maintenance_ended" | "service.maintenance_cancelled" | "service.notice" | "admin.user_joined" | "admin.waitlist_joined" | "admin.user_cap_reached" | "admin.runs_failing" | "admin.source_failing" | "admin.jobs_piling_up" | "admin.incident" | "admin.free_tier_near_limit" | "admin.resource_near_limit" | "admin.data_request_blocked" | "admin.failed_sign_ins" | "admin.roles_changed" | "admin.email_bounces" | "admin.backup_failed" | "admin.domain_ending" | "admin.deployed" | "admin.deployment_failed" | "admin.server_wants_restart" | "admin.runner_down" | "admin.service_down" | "admin.service_check_failed" | "admin.service_key_near_cap" | "admin.service_key_spent";
                                 locked: boolean;
                                 app: boolean;
                                 email: boolean;
@@ -9808,7 +9876,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    action?: "role.create" | "role.update" | "role.delete" | "admin.grant_role" | "admin.revoke_role" | "admin.first_super_admin" | "user.block" | "user.unblock" | "user.limits" | "user.test_mode" | "signup.switches" | "waitlist.approve" | "waitlist.remove" | "bot.pause" | "bot.resume" | "bot.run" | "run.clear" | "post.take_down" | "post.resend" | "queue.retry_job" | "queue.drop_job" | "notice.send";
+                    action?: "role.create" | "role.update" | "role.delete" | "admin.grant_role" | "admin.revoke_role" | "admin.first_super_admin" | "user.block" | "user.unblock" | "user.limits" | "user.test_mode" | "signup.switches" | "waitlist.approve" | "waitlist.remove" | "bot.pause" | "bot.resume" | "bot.run" | "run.clear" | "post.take_down" | "post.resend" | "queue.retry_job" | "queue.drop_job" | "notice.send" | "service_key.withdraw" | "service_key.restore" | "test_mode.limits";
                     admin?: string;
                     target?: string;
                     after?: {
@@ -12359,6 +12427,248 @@ export interface operations {
                                 reportedAt: string;
                             }[];
                         };
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "channel_not_forum" | "channel_topic_unavailable" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "test_residence_needed" | "test_region" | "test_busy" | "test_runs_used" | "test_runs_today" | "test_address_used" | "test_closed" | "test_topic_refused" | "test_judgements_used" | "ideas_used" | "telegram_not_joined" | "run_in_progress" | "preview_in_progress" | "bot_owner_blocked" | "bot_owner_deleting" | "request_refused" | "notification_locked" | "permission_missing" | "permission_not_held" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    readServiceResources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        keys: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            provider: "tavily" | "gemini";
+                            label: string;
+                            cap: number;
+                            period: string;
+                            requests: number;
+                            inputTokens: number;
+                            outputTokens: number;
+                            costMicros: number;
+                            left: number;
+                            outFor: string | null;
+                            endsOn: string | null;
+                            check: {
+                                okAt: string | null;
+                                badAt: string | null;
+                                reason: ("refused" | "unavailable") | null;
+                            };
+                            days: {
+                                /** Format: date */
+                                day: string;
+                                requests: number;
+                            }[];
+                        }[];
+                        bot: {
+                            okAt: string | null;
+                            badAt: string | null;
+                            reason: ("refused" | "unavailable") | null;
+                        };
+                        testDays: {
+                            /** Format: date */
+                            day: string;
+                            runs: number;
+                            empty: number;
+                            refused: number;
+                            failed: number;
+                        }[];
+                        funnel: {
+                            /** Format: date */
+                            week: string;
+                            signedUp: number;
+                            steps: {
+                                /** @enum {string} */
+                                step: "opened" | "sentence-written" | "settings-accepted" | "test-started" | "post-seen" | "sent-to-telegram" | "changed-and-retried" | "real-work-chosen";
+                                reached: number;
+                                stopped: number;
+                                medianMinutes: number | null;
+                            }[];
+                        }[];
+                        limits: {
+                            perUser: number;
+                            perUserADay: number;
+                            serviceADay: number;
+                            startedPerUserADay: number;
+                            perAddressADay: number;
+                            keptForNewcomers: number;
+                            judgementsPerUserADay: number;
+                            ideasPerUserADay: number;
+                            ideasADay: number;
+                            widerPerUser: number;
+                            widerADay: number;
+                        };
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "channel_not_forum" | "channel_topic_unavailable" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "test_residence_needed" | "test_region" | "test_busy" | "test_runs_used" | "test_runs_today" | "test_address_used" | "test_closed" | "test_topic_refused" | "test_judgements_used" | "ideas_used" | "telegram_not_joined" | "run_in_progress" | "preview_in_progress" | "bot_owner_blocked" | "bot_owner_deleting" | "request_refused" | "notification_locked" | "permission_missing" | "permission_not_held" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    withdrawServiceKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                keyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        done: true;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "channel_not_forum" | "channel_topic_unavailable" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "test_residence_needed" | "test_region" | "test_busy" | "test_runs_used" | "test_runs_today" | "test_address_used" | "test_closed" | "test_topic_refused" | "test_judgements_used" | "ideas_used" | "telegram_not_joined" | "run_in_progress" | "preview_in_progress" | "bot_owner_blocked" | "bot_owner_deleting" | "request_refused" | "notification_locked" | "permission_missing" | "permission_not_held" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    restoreServiceKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                keyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        done: true;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "channel_not_forum" | "channel_topic_unavailable" | "provider_unavailable" | "telegram_unavailable" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "test_residence_needed" | "test_region" | "test_busy" | "test_runs_used" | "test_runs_today" | "test_address_used" | "test_closed" | "test_topic_refused" | "test_judgements_used" | "ideas_used" | "telegram_not_joined" | "run_in_progress" | "preview_in_progress" | "bot_owner_blocked" | "bot_owner_deleting" | "request_refused" | "notification_locked" | "permission_missing" | "permission_not_held" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    changeTestLimits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    perUser: number;
+                    perUserADay: number;
+                    serviceADay: number;
+                    startedPerUserADay: number;
+                    perAddressADay: number;
+                    keptForNewcomers: number;
+                    judgementsPerUserADay: number;
+                    ideasPerUserADay: number;
+                    ideasADay: number;
+                    widerPerUser: number;
+                    widerADay: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        done: true;
                     };
                 };
             };

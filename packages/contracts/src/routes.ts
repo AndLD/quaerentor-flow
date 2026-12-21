@@ -92,6 +92,7 @@ import {
 } from './admin/bots.js'
 import { adminPostListSchema, adminPostSearchSchema, adminPostStatisticsSchema } from './admin/posts.js'
 import { adminDashboardSchema, deadLetterActionSchema, deadLetterHandledSchema } from './admin/dashboard.js'
+import { serviceActionSchema, serviceResourcesSchema, testLimitsSchema } from './admin/service-resources.js'
 import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
 import { queuedSchema, runDetailSchema, runListSchema, runSchema } from './runs/run.js'
 import {
@@ -1098,6 +1099,36 @@ export const API_ROUTES = {
     summary:
       "The health of the services, today's runs and failures, the queues with their dead letters, and the use of the resources; dashboard.view",
     response: adminDashboardSchema
+  },
+  readServiceResources: {
+    method: 'get',
+    path: '/admin/service',
+    operationId: 'readServiceResources',
+    summary:
+      "The service's keys and Telegram bot with their checks and use, what the test mode brings and its limits, never a key; dashboard.view",
+    response: serviceResourcesSchema
+  },
+  withdrawServiceKey: {
+    method: 'post',
+    path: '/admin/service/keys/{keyId}/withdraw',
+    operationId: 'withdrawServiceKey',
+    summary: 'Takes a key of the service out of use until it is put back; defaults.manage; 404',
+    response: serviceActionSchema
+  },
+  restoreServiceKey: {
+    method: 'post',
+    path: '/admin/service/keys/{keyId}/restore',
+    operationId: 'restoreServiceKey',
+    summary: 'Puts a key of the service back into use; defaults.manage; 404',
+    response: serviceActionSchema
+  },
+  changeTestLimits: {
+    method: 'put',
+    path: '/admin/service/test-limits',
+    operationId: 'changeTestLimits',
+    summary: 'Sets the limits of the test mode, which apply at once; defaults.manage',
+    body: testLimitsSchema,
+    response: serviceActionSchema
   },
   retryDeadLetter: {
     method: 'post',

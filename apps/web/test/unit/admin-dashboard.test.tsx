@@ -88,8 +88,29 @@ const quiet: AdminDashboard = {
   topicRefusals: { counts: [], reports: [] }
 }
 const page = (): Promise<{ locale: string }> => Promise.resolve({ locale: 'en' })
+const resources = {
+  keys: [],
+  bot: { okAt: null, badAt: null, reason: null },
+  testDays: [],
+  funnel: [],
+  limits: {
+    perUser: 5,
+    perUserADay: 3,
+    serviceADay: 40,
+    startedPerUserADay: 6,
+    perAddressADay: 5,
+    keptForNewcomers: 15,
+    judgementsPerUserADay: 10,
+    ideasPerUserADay: 10,
+    ideasADay: 60,
+    widerPerUser: 2,
+    widerADay: 5
+  }
+}
 const reads = (read: AdminDashboard): void => {
-  mockGet.mockResolvedValue({ data: read, response: { status: 200 } })
+  mockGet.mockImplementation((path: string) =>
+    Promise.resolve({ data: path === '/admin/service' ? resources : read, response: { status: 200 } })
+  )
 }
 const press = (name: string): void => {
   fireEvent.click(screen.getByRole('button', { name }))

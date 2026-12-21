@@ -170,7 +170,7 @@ describe('a request for a bot from a sentence', () => {
       { refusalOfServiceKey: () => Promise.resolve(barred) },
       { limitsOf: () => Promise.resolve({ topicsPerBot: 3 }) },
       queue,
-      DEFAULT_TEST_RUN_LIMITS,
+      () => Promise.resolve(DEFAULT_TEST_RUN_LIMITS),
       clock
     )
   const request = { sentence: 'bikes', timeZone: 'Europe/Kyiv' }

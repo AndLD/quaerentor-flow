@@ -20,6 +20,7 @@ describe('the queues of the service', () => {
       'account-erasure',
       'alarms',
       'admin-watch',
+      'service-watch',
       'test-waits',
       'bot-ideas',
       'notify',

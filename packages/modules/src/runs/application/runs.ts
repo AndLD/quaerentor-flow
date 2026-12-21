@@ -34,12 +34,18 @@ import type { CandidateRecord, JudgedCandidate, JudgedCandidateRecord, KeptHost 
 import type { RunRepository, StartOutcome } from './run-repository.js'
 import { RUN_FAILURE, type RunFailure, type StoredRun } from './stored-run.js'
 
+/** The limits of the test mode as they are now: those an admin set, else the configuration's, else the service's. */
+export const testLimitsOf = async ({ testRuns, storedTestLimits }: RunSettings): Promise<TestRunLimits> =>
+  (await storedTestLimits?.()) ?? testRuns ?? DEFAULT_TEST_RUN_LIMITS
+
 /** The numbers of the runs, which are configuration; the limit of the runs of 24 hours is the user's plan's. */
 export interface RunSettings {
   /** A bot whose scheduled runs failed this many times in a row is paused. */
   readonly pauseAfterFailures: number
   /** The limits of the test mode's runs; the service's defaults when none is set. */
   readonly testRuns?: TestRunLimits
+  /** The limits an admin set, which take the place of the configuration's; nothing while none is set (task 21.7). */
+  readonly storedTestLimits?: () => Promise<TestRunLimits | undefined>
 }
 
 /** The limit of a user's runs, as the runs read it (the plans module's `UserLimits`). */
@@ -127,11 +133,12 @@ export class Runs {
 
   /** What the limits of the test runs have left for a user. */
   testUsage(userId: string): Promise<TestUsage> {
-    return this.repository.testUsage(userId, this.clock.now(), this.testLimits)
+    return this.testLimits().then((limits) => this.repository.testUsage(userId, this.clock.now(), limits))
   }
 
-  get testLimits(): TestRunLimits {
-    return this.settings.testRuns ?? DEFAULT_TEST_RUN_LIMITS
+  /** The limits of the test mode as they are now. */
+  testLimits(): Promise<TestRunLimits> {
+    return testLimitsOf(this.settings)
   }
 
   /** Makes a test run look `from` further back, while it searches; the run with its new window. */
@@ -363,7 +370,7 @@ export class Runs {
     })
   }
 
-  private startOf(
+  private async startOf(
     botId: string,
     trigger: RunTrigger,
     {
@@ -373,13 +380,14 @@ export class Runs {
     }: { addressHash?: string | undefined; byAdmin?: true | undefined; wider?: true | undefined } = {}
   ): Promise<StartOutcome> {
     const at = this.clock.now()
+    const testLimits = await this.testLimits()
     return this.repository.start({
       runId: this.newId(),
       botId,
       trigger,
       at,
       limitOf: (userId) => this.limits.runsPer24Hours(userId),
-      testLimits: this.testLimits,
+      testLimits,
       ...(addressHash !== undefined && { addressHash }),
       ...(byAdmin && { byAdmin }),
       ...(wider && { wider }),

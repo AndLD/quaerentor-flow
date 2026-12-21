@@ -317,7 +317,7 @@ describe('the runs', () => {
     expect(started.value.trigger).toBe(RUN_TRIGGER.Test)
     expect(to.getTime() - from.getTime()).toBe(24 * 60 * 60 * 1000)
     expect(await runs.testUsage(ANN.id)).toEqual({ used: 2, today: 1, widerLeft: 0 })
-    expect(runs.testLimits).toEqual(DEFAULT_TEST_RUN_LIMITS)
+    expect(await runs.testLimits()).toEqual(DEFAULT_TEST_RUN_LIMITS)
     const further = new Date(from.getTime() - 48 * 60 * 60 * 1000)
     expect((await runs.lookBack(started.value, further)).timeWindow).toEqual({ from: further, to })
     expect((await runs.find(started.value.id))?.timeWindow?.from).toEqual(further)

@@ -1,3 +1,4 @@
+import { SERVICE_CHECK_REASON, type ServiceCheckReason } from '@quaerentor/contracts'
 import { z } from 'zod'
 import type { BotApi } from '../application/bot-api.js'
 
@@ -29,6 +30,19 @@ export class HttpBotApi implements BotApi {
       { chat_id: chatId, text, link_preview_options: { is_disabled: true } },
       AbortSignal.timeout(SEND_TIMEOUT_MS)
     )
+  }
+
+  /** Whether Telegram answers the bot's token, and why not: a request that costs nothing (task 21.7). */
+  async check(): Promise<ServiceCheckReason | null> {
+    try {
+      await this.call('getMe', {}, AbortSignal.timeout(SEND_TIMEOUT_MS))
+      return null
+    } catch (error) {
+      // A token that Telegram does not know is answered 401 or 404
+      return error instanceof Error && /refused getMe: 40[14]/.test(error.message)
+        ? SERVICE_CHECK_REASON.Refused
+        : SERVICE_CHECK_REASON.Unavailable
+    }
   }
 
   private async call(method: string, body: object, signal: AbortSignal): Promise<unknown> {

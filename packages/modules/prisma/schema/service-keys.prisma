@@ -23,6 +23,7 @@ model ServiceKey {
   outPeriod         String?           @map("out_period")
   createdAt         DateTime          @map("created_at") @db.Timestamptz(3)
   usage             ServiceKeyUsage[]
+  days              ServiceKeyDay[]
 
   @@index([provider])
   @@map("service_keys")
@@ -41,4 +42,37 @@ model ServiceKeyUsage {
 
   @@id([keyId, period])
   @@map("service_key_usage")
+}
+
+/// What a key was asked on one day (UTC), whatever its cap's period: the chart of the last 30 days (task 21.7).
+model ServiceKeyDay {
+  keyId        String     @map("service_key_id") @db.Uuid
+  key          ServiceKey @relation(fields: [keyId], references: [id], onDelete: Cascade)
+  day          DateTime   @db.Date
+  requests     Int        @default(0)
+  inputTokens  Int        @default(0) @map("input_tokens")
+  outputTokens Int        @default(0) @map("output_tokens")
+  costMicros   BigInt     @default(0) @map("cost_micros")
+
+  @@id([keyId, day])
+  @@map("service_key_days")
+}
+
+/// The last checks of the service's keys and Telegram bot (task 21.7), by the runners: the key's id, or `telegram-bot`.
+model ServiceCheck {
+  target String    @id
+  okAt   DateTime? @map("ok_at") @db.Timestamptz(3)
+  badAt  DateTime? @map("bad_at") @db.Timestamptz(3)
+  reason String?
+
+  @@map("service_checks")
+}
+
+/// The limits of the test mode that an admin set, in place of the configuration's (task 21.7): one row.
+model TestModeLimits {
+  id        Int      @id @default(1)
+  limits    Json
+  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@map("test_mode_limits")
 }

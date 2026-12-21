@@ -7,7 +7,7 @@ import { createUserLimits } from '@quaerentor/modules/plans'
 import { HybridSecretEncrypter } from '@quaerentor/modules/secrets'
 import { createServiceKeys } from '@quaerentor/modules/service-keys'
 import { z } from 'zod'
-import { keyCheckOf } from './key-check.js'
+import { keyCheckOf } from '@quaerentor/modules/search'
 import { parseOperatorCommand, runOperatorCommand } from './operator-command.js'
 
 // The command line of the server's owner: `node apps/api/dist/operator.js <command>`, which deploy/service/server/service.sh runs in the API's

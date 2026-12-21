@@ -110,7 +110,7 @@ const setUp = (fakes: Partial<Fakes> = {}): SetUp => {
         return Promise.resolve(started)
       },
       testUsage: () => Promise.resolve(usage),
-      testLimits: LIMITS
+      testLimits: () => Promise.resolve(LIMITS)
     },
     { hasRoom: () => Promise.resolve(room) },
     { read: (_owner, botId) => Promise.resolve(botId === 'b' ? succeeded(bot) : failed(BOT_FAILURE.NotFound)) },
@@ -651,7 +651,7 @@ describe('the telling of who waits for a test', () => {
       },
       {
         testUsage: (userId: string) => Promise.resolve(usages[userId] ?? { used: 0, today: 0, widerLeft: 0 }),
-        testLimits: LIMITS
+        testLimits: () => Promise.resolve(LIMITS)
       },
       { hasRoom: () => Promise.resolve(options.room ?? true) },
       { tell: (userId: string) => Promise.resolve(void told.push(userId)) } as unknown as Notifier,

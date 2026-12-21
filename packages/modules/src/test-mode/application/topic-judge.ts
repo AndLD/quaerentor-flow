@@ -20,7 +20,7 @@ export class TopicJudge implements TopicGate {
     private readonly judgements: Pick<TopicJudgements, 'claim' | 'decide'>,
     private readonly keys: Pick<RunKeys, 'open'>,
     private readonly models: LanguageModels,
-    private readonly perUserADay: number,
+    private readonly perUserADay: () => Promise<number>,
     private readonly clock: Clock,
     private readonly closures: { isClosed(userId: string): Promise<boolean> }
   ) {}
@@ -30,7 +30,7 @@ export class TopicJudge implements TopicGate {
     // Closed since the run was asked for: nothing of the service's is spent on it
     if (await this.closures.isClosed(run.userId)) return SKIP_REASON.TestClosed
     const hash = settingsHashOf(configuration)
-    const known = await this.judgements.claim(run.userId, hash, this.clock.now(), this.perUserADay)
+    const known = await this.judgements.claim(run.userId, hash, this.clock.now(), await this.perUserADay())
     if (known === null) return SKIP_REASON.JudgementsUsed
     if (known.refused !== null) return known.refused ? SKIP_REASON.TopicRefused : null
     const opened = await this.keys.open(run, API_KEY_PROVIDER.Gemini)

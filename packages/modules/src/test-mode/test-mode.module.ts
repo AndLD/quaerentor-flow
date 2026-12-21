@@ -16,13 +16,14 @@ import {
 } from '../nest/index.js'
 import { TelegramPublisher, sleepFor } from '../publishing/index.js'
 import {
-  DEFAULT_TEST_RUN_LIMITS,
   RUNS,
   type RunSettings,
   type Runs,
   RunsModule,
   RunsRunnerModule,
-  TOPIC_GATE
+  testLimitsOf,
+  TOPIC_GATE,
+  withStoredTestLimits
 } from '../runs/index.js'
 import { createChatRepository } from '../service-bot/index.js'
 import { createServiceKeyRoom, RUN_KEYS, type RunKeys, RunKeysModule } from '../service-keys/index.js'
@@ -136,7 +137,7 @@ export class TestModeRunnerModule {}
           new PrismaTopicJudgements(database),
           keys,
           new GeminiModels(settings, log, clock),
-          (runSettings.testRuns ?? DEFAULT_TEST_RUN_LIMITS).judgementsPerUserADay,
+          async () => (await testLimitsOf(withStoredTestLimits(database, runSettings))).judgementsPerUserADay,
           clock,
           new PrismaTestModeRepository(database)
         ),

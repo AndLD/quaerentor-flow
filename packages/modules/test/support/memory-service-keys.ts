@@ -11,6 +11,7 @@ const NONE: KeyUsage = { requests: 0, inputTokens: 0, outputTokens: 0, costMicro
 export class MemoryServiceKeys implements ServiceKeyRepository {
   readonly keys = new Map<string, StoredServiceKey>()
   readonly usage = new Map<string, KeyUsage>()
+  readonly days = new Map<string, number>()
 
   add(key: StoredServiceKey): Promise<void> {
     this.keys.set(key.id, key)
@@ -27,7 +28,9 @@ export class MemoryServiceKeys implements ServiceKeyRepository {
 
   takeOut(id: string, reason: KeyOutReason, period: string): Promise<void> {
     const key = this.keys.get(id)
-    if (key) this.keys.set(id, { ...key, out: { reason, period } })
+    if (key && (key.out?.reason !== 'withdrawn' || reason === 'withdrawn')) {
+      this.keys.set(id, { ...key, out: { reason, period } })
+    }
     return Promise.resolve()
   }
 
@@ -38,9 +41,10 @@ export class MemoryServiceKeys implements ServiceKeyRepository {
     return Promise.resolve(true)
   }
 
-  reserve(id: string, period: string, cap: number): Promise<boolean> {
+  reserve(id: string, period: string, cap: number, day = period): Promise<boolean> {
     const used = this.of(id, period)
     if (used.requests >= cap) return Promise.resolve(false)
+    this.days.set(`${id}/${day}`, (this.days.get(`${id}/${day}`) ?? 0) + 1)
     this.usage.set(`${id}/${period}`, { ...used, requests: used.requests + 1 })
     return Promise.resolve(true)
   }
@@ -58,6 +62,15 @@ export class MemoryServiceKeys implements ServiceKeyRepository {
 
   usageOf(id: string, period: string): Promise<KeyUsage> {
     return Promise.resolve(this.of(id, period))
+  }
+
+  daysOf(id: string, since: string): Promise<{ day: string; requests: number }[]> {
+    const days = [...this.days]
+      .map(([key, requests]) => ({ owner: key.split('/')[0], day: key.split('/')[1] ?? '', requests }))
+      .filter(({ owner, day }) => owner === id && day >= since)
+    return Promise.resolve(
+      days.map(({ day, requests }) => ({ day, requests })).sort((a, b) => a.day.localeCompare(b.day))
+    )
   }
 
   ofOtherKeyPairs(currentKeyId: string, batch: number): Promise<StoredServiceKey[]> {

@@ -1,6 +1,14 @@
 import type { ApiKeyProvider } from '@quaerentor/contracts'
 import type { Clock, Logger, SecretCipher } from '@quaerentor/kernel'
-import { costOf, keyPeriodOf, type KeyOutReason, type KeyTokens, outIn, serviceKeyPlace } from './service-key.js'
+import {
+  costOf,
+  keyDayOf,
+  keyPeriodOf,
+  type KeyOutReason,
+  type KeyTokens,
+  outIn,
+  serviceKeyPlace
+} from './service-key.js'
 import type { ServiceKeyRepository, StoredServiceKey } from './service-key-repository.js'
 
 /** A request reserved on a key of the service: the key to send it with, and what became of it. */
@@ -68,7 +76,8 @@ export class ServiceKeyPool {
   /** A request of a provider, counted for a key that is not among `tried`; null when no such key has room. */
   async reserve(provider: ApiKeyProvider, tried: ReadonlySet<string>): Promise<KeyLease | null> {
     for (const { key, period } of await keysWithRoom(this.repository, provider, this.clock.now(), tried)) {
-      if (await this.repository.reserve(key.id, period, key.cap)) return this.leaseOf(key, period)
+      const day = keyDayOf(this.clock.now())
+      if (await this.repository.reserve(key.id, period, key.cap, day)) return this.leaseOf(key, period, day)
     }
     return null
   }
@@ -84,17 +93,18 @@ export class ServiceKeyPool {
     return keys.length
   }
 
-  private leaseOf(stored: StoredServiceKey, period: string): KeyLease {
+  private leaseOf(stored: StoredServiceKey, period: string, day: string): KeyLease {
     const { id, provider, record, prices } = stored
     return {
       id,
       key: this.cipher.decrypt(record, serviceKeyPlace(id)),
       answered: ({ input, output }) =>
-        this.repository.spent(id, period, {
-          inputTokens: input,
-          outputTokens: output,
-          costMicros: costOf(prices, { input, output })
-        }),
+        this.repository.spent(
+          id,
+          period,
+          { inputTokens: input, outputTokens: output, costMicros: costOf(prices, { input, output }) },
+          day
+        ),
       takeOut: async (reason) => {
         this.log.warn({ serviceKey: id, provider, reason }, 'a key of the service is taken out of use')
         await this.repository.takeOut(id, reason, period)

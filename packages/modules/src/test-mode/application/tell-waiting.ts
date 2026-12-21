@@ -52,7 +52,7 @@ export class TellWaiting {
       const usage = await this.runs.testUsage(userId)
       if (usage.serviceOpensAt !== undefined) return
       const eligible =
-        usage.used < this.runs.testLimits.perUser &&
+        usage.used < (await this.runs.testLimits()).perUser &&
         (await this.repository.residenceOf(userId)) !== false &&
         !(await this.repository.isClosed(userId))
       if (eligible) {

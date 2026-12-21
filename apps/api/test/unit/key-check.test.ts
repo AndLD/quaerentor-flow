@@ -1,6 +1,6 @@
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { keyCheckOf } from '../../src/key-check.js'
+import { keyCheckOf } from '@quaerentor/modules/search'
 
 const KEY = 'a-users-own-key-1234567890'
 

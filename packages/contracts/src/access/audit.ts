@@ -25,7 +25,10 @@ export const AUDIT_ACTION = {
   PostResend: 'post.resend',
   QueueRetryJob: 'queue.retry_job',
   QueueDropJob: 'queue.drop_job',
-  NoticeSend: 'notice.send'
+  NoticeSend: 'notice.send',
+  ServiceKeyWithdraw: 'service_key.withdraw',
+  ServiceKeyRestore: 'service_key.restore',
+  TestModeLimits: 'test_mode.limits'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]
@@ -41,7 +44,9 @@ export const AUDIT_TARGET = {
   Bot: 'bot',
   Run: 'run',
   Job: 'job',
-  Notice: 'notice'
+  Notice: 'notice',
+  ServiceKey: 'service_key',
+  TestMode: 'test_mode'
 } as const
 
 export type AuditTarget = (typeof AUDIT_TARGET)[keyof typeof AUDIT_TARGET]

@@ -73,5 +73,11 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
   [K.DeploymentFailed]: { en: 'A deployment failed', uk: 'Розгортання не вдалося' },
   [K.ServerWantsRestart]: { en: 'The server wants a restart', uk: 'Сервер потребує перезапуску' },
   [K.RunnerDown]: { en: 'A runner group has no runner', uk: 'У групі виконавців немає жодного виконавця' },
-  [K.ServiceDown]: { en: 'A service is down', uk: 'Сервіс не працює' }
+  [K.ServiceDown]: { en: 'A service is down', uk: 'Сервіс не працює' },
+  [K.ServiceCheckFailed]: {
+    en: 'A key or the bot of the service failed its check',
+    uk: 'Ключ або бот сервісу не пройшов перевірку'
+  },
+  [K.ServiceKeyNearCap]: { en: 'A key of the service is near its cap', uk: 'Ключ сервісу близький до ліміту' },
+  [K.ServiceKeySpent]: { en: 'A key of the service has used its cap', uk: 'Ключ сервісу вичерпав ліміт' }
 }

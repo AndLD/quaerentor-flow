@@ -1512,6 +1512,9 @@
       "queue_retry_job": "Queue job tried again",
       "queue_drop_job": "Queue job dropped",
       "notice_send": "Notice sent",
+      "service_key_withdraw": "Key of the service taken out of use",
+      "service_key_restore": "Key of the service put back into use",
+      "test_mode_limits": "Limits of the test mode changed",
       "user_test_mode": "Test mode closed or opened for a user"
     }
   },
@@ -1659,6 +1662,95 @@
         "fraud": "Fraud",
         "provider": "Refused by the model’s provider"
       }
+    },
+    "service": {
+      "keys": "The service's keys and bot",
+      "noKeys": "The service has no key yet; add one on the server.",
+      "bot": "The service's Telegram bot",
+      "check": {
+        "never": "Not checked yet.",
+        "well": "Passed its last check",
+        "failing": "Failed its last check",
+        "okAt": "Last good answer: {when}",
+        "badAt": "Last bad answer: {when} ({reason})",
+        "reasons": {
+          "refused": "refused",
+          "unavailable": "did not answer"
+        }
+      },
+      "key": {
+        "name": "{provider}: {label}",
+        "out": {
+          "refused": "Out of use: the provider refused it",
+          "spent": "Out of use: spent for this period",
+          "withdrawn": "Out of use: withdrawn by an admin"
+        },
+        "used": "{requests} of {cap} requests used, {left} left",
+        "tokens": "Tokens: {input} in, {output} out",
+        "cost": "Cost this period: {cost}",
+        "endsOn": "At the pace of the last week, the cap ends on {day}",
+        "chart": "{name}: {total} requests in the last 30 days",
+        "withdraw": "Take out of use",
+        "withdrawOf": "Take {name} out of use",
+        "confirmWithdraw": "Confirm",
+        "confirmWithdrawOf": "Confirm taking {name} out of use",
+        "restore": "Put back",
+        "restoreOf": "Put {name} back into use",
+        "working": "Working…"
+      },
+      "tests": {
+        "title": "Test runs",
+        "none": "No test run in the last 30 days.",
+        "chart": "{total} test runs in the last 30 days",
+        "table": "Test runs by day",
+        "day": "Day",
+        "runs": "Runs",
+        "empty": "Empty",
+        "refused": "Refused topics",
+        "failed": "Failed"
+      },
+      "funnel": {
+        "title": "The first setup, by week of sign-up",
+        "none": "No sign-up in the last 8 weeks.",
+        "week": "Week of {week}: {signedUp} signed up",
+        "step": "Step",
+        "reached": "Reached",
+        "stopped": "Stopped there",
+        "took": "Time from sign-up",
+        "minutes": "{minutes} min",
+        "hours": "{hours} h",
+        "days": "{days} days",
+        "steps": {
+          "opened": "Opened the setup",
+          "sentence-written": "Wrote a sentence",
+          "settings-accepted": "Accepted the settings",
+          "test-started": "Started a test run",
+          "post-seen": "Saw the post",
+          "sent-to-telegram": "Sent it to Telegram",
+          "changed-and-retried": "Changed and tried again",
+          "real-work-chosen": "Chose real work"
+        }
+      },
+      "limits": {
+        "title": "Limits of the test mode",
+        "save": "Save the limits",
+        "saved": "Saved.",
+        "working": "Saving…",
+        "fieldError": "A whole number from 0.",
+        "fields": {
+          "perUser": "Test runs of a user in all",
+          "perUserADay": "Test runs of a user a day",
+          "serviceADay": "Test runs of the service a day",
+          "startedPerUserADay": "Runs a user may start a day, failed ones too",
+          "perAddressADay": "Test runs of one address a day",
+          "keptForNewcomers": "Kept of the day for newcomers",
+          "judgementsPerUserADay": "Topic judgements of a user a day",
+          "ideasPerUserADay": "Bots from a sentence of a user a day",
+          "ideasADay": "Bots from a sentence a day on the service’s keys",
+          "widerPerUser": "Web-search runs of a user in all",
+          "widerADay": "Web-search runs a day"
+        }
+      }
     }
   },
   "Notifications": {
@@ -1758,7 +1850,10 @@
         "deployment_failed": "A deployment failed",
         "server_wants_restart": "The server wants a restart",
         "runner_down": "A runner group has no runner",
-        "service_down": "A service is down"
+        "service_down": "A service is down",
+        "service_check_failed": "A key or the bot of the service failed its check",
+        "service_key_near_cap": "A key of the service is near its cap",
+        "service_key_spent": "A key of the service has used its cap"
       }
     },
     "settingsLink": "Notification settings"

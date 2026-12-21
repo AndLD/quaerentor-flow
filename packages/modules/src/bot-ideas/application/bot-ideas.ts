@@ -31,7 +31,7 @@ export class BotIdeas {
     private readonly testMode: Pick<TestMode, 'refusalOfServiceKey'>,
     private readonly plans: { limitsOf(userId: string): Promise<{ readonly topicsPerBot: number }> },
     private readonly queue: Pick<JobQueue, 'send'>,
-    private readonly limits: IdeaLimits,
+    private readonly limits: () => Promise<IdeaLimits>,
     private readonly clock: Clock
   ) {}
 
@@ -48,7 +48,7 @@ export class BotIdeas {
     const id = randomUUID()
     const { topicsPerBot } = await this.plans.limitsOf(user.id)
     const idea = { id, userId: user.id, sentence, language, ownKey, maxTopics: topicsPerBot }
-    const full = await this.repository.add(idea, this.clock.now(), this.limits)
+    const full = await this.repository.add(idea, this.clock.now(), await this.limits())
     if (full !== null) return failed(full === IDEA_FULL.User ? IDEA_FAILURE.Used : IDEA_FAILURE.Busy)
     await this.queue.send(botIdeaQueue, { ideaId: id }, { id })
     return succeeded({ id, state: IDEA_STATE.Thinking, sentence })
