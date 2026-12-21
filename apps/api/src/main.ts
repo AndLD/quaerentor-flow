@@ -13,7 +13,7 @@ import { runSettingsOf } from '@quaerentor/modules/runs'
 import { HybridSecretEncrypter } from '@quaerentor/modules/secrets'
 import { createApp } from './create-app.js'
 import { environmentSchema } from './environment.js'
-import { keyCheckOf } from './key-check.js'
+import { keyCheckOf } from '@quaerentor/modules/search'
 
 const environment = readEnvironment(environmentSchema, process.env)
 const logger = createLogger({ service: 'api', level: environment.LOG_LEVEL })

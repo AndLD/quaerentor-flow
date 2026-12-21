@@ -59,7 +59,10 @@ export const NOTIFICATION_KIND = {
   DeploymentFailed: 'admin.deployment_failed',
   ServerWantsRestart: 'admin.server_wants_restart',
   RunnerDown: 'admin.runner_down',
-  ServiceDown: 'admin.service_down'
+  ServiceDown: 'admin.service_down',
+  ServiceCheckFailed: 'admin.service_check_failed',
+  ServiceKeyNearCap: 'admin.service_key_near_cap',
+  ServiceKeySpent: 'admin.service_key_spent'
 } as const
 
 export type NotificationKind = (typeof NOTIFICATION_KIND)[keyof typeof NOTIFICATION_KIND]
@@ -143,7 +146,10 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.DeploymentFailed]: G.Admin,
   [K.ServerWantsRestart]: G.Admin,
   [K.RunnerDown]: G.Admin,
-  [K.ServiceDown]: G.Admin
+  [K.ServiceDown]: G.Admin,
+  [K.ServiceCheckFailed]: G.Admin,
+  [K.ServiceKeyNearCap]: G.Admin,
+  [K.ServiceKeySpent]: G.Admin
 }
 
 const kindsOf = (group: NotificationGroup): readonly NotificationKind[] =>

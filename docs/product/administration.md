@@ -28,7 +28,7 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 
 | Area | Permission | What it allows |
 | ---- | ---------- | -------------- |
-| Dashboard | `dashboard.view` | the dashboard |
+| Dashboard | `dashboard.view` | the dashboard, the service's own resources included |
 | Users | `users.view` | the users and a user's page |
 | | `users.manage` | block and unblock a user |
 | | `users.security` | sign a user out everywhere, reset their multi-factor sign-in |
@@ -71,6 +71,7 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 - **The dashboard:** the health of the services, each shown by a coloured circle (green, it works; red, it does not) with the word for those who
   cannot see it; today's runs and failures; the queues and their failed jobs, which `queues.manage` retries or deletes there, the newest few shown
   and the rest opened when asked; and [the use of resources over time](#the-use-of-resources-over-time).
+  It also shows [the service's own resources](#the-services-own-resources).
 - **Users:** search; a user's page with their bots, plan and limits; block and unblock; their sessions and multi-factor sign-in (sign them out
   everywhere, reset it); their limits, set by hand or by a [preset](./plans-and-limits.md#presets-and-unlimited-limits); the account deletions waiting out their 30 days (erase now, cancel).
 - **Sign-up:** the switches of sign-up, of the waiting list and of the user cap ([signing up](./accounts.md#signing-up)), and the waiting list
@@ -93,6 +94,20 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 - **The email log:** the emails sent, the bounces and the complaints.
 - **The analytics,** **the audit log,** **roles and admins,** and the admin's own [notification settings](./notifications.md#settings).
 - **Promo codes** ([billing](./billing.md#promo-codes)), **support** ([support](./support.md)) and **referrals** ([referrals](./referrals.md)).
+
+## The service's own resources
+
+On the dashboard, for the keys and the Telegram bot that the test mode spends ([plans and limits](./plans-and-limits.md)); no page shows a key.
+
+- **Is it well:** each key and the bot checked every 15 minutes by a request that costs nothing, with the last good answer and the last bad one
+  with its reason.
+- **How far from the limit:** each key's requests (a credit is a request for Tavily), tokens and cost of its period against its cap, what is
+  left, a chart of the last 30 days, and the day the cap would end at the pace of the last week, where that comes before the period does.
+- **What the test mode brings:** the test runs a day with the empty ones, the refused topics and the failed ones; the way of the users through
+  the first setup by the week of their sign-up: how many reached each step, how many stopped there and how long it took. The steps of the
+  second guide join them with that guide.
+- **With `defaults.manage`:** a key is taken out of use and put back, and the limits of the test mode are changed; the change applies at once
+  and is in the audit log.
 
 ## The use of resources over time
 

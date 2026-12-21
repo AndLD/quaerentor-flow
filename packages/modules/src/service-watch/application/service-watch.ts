@@ -1,0 +1,117 @@
+import {
+  type ApiKeyProvider,
+  SERVICE_BOT_CHECK,
+  SERVICE_CHECK_REASON,
+  SERVICE_WATCH_TASK,
+  type ServiceCheckReason,
+  serviceWatchQueue
+} from '@quaerentor/contracts'
+import {
+  type Clock,
+  type JobQueue,
+  type Logger,
+  type Notice,
+  type Notifier,
+  NOTIFICATION_KIND,
+  type SecretCipher
+} from '@quaerentor/kernel'
+import { API_KEY_VERDICT, type ApiKeyCheck } from '../../accounts/index.js'
+import {
+  KEY_OUT_REASON,
+  keyPeriodOf,
+  outIn,
+  serviceKeyPlace,
+  type ServiceKeyRepository,
+  type StoredServiceKey
+} from '../../service-keys/index.js'
+import type { ServiceCheckStore } from './service-check-store.js'
+
+/** A key is near its cap from this share of it on (task 21.7). */
+export const KEY_NEAR_CAP = 0.8
+
+const LOOK_SCHEDULE = { cron: '*/15 * * * *', timeZone: 'UTC' }
+
+/** Whether the service's Telegram bot answers, and why not. */
+export interface BotCheck {
+  check(): Promise<ServiceCheckReason | null>
+}
+
+/** The token of `ServiceWatch` among the providers. */
+export const SERVICE_WATCH = Symbol('ServiceWatch')
+
+/**
+ * The runners' look at the service's own keys and Telegram bot (task 21.7): each checked by a request that costs nothing, its share of its
+ * cap read, and the admins told once of a failed check, of a key near its cap and of a spent one, until each ends.
+ */
+export class ServiceWatch {
+  constructor(
+    private readonly keys: Pick<ServiceKeyRepository, 'list' | 'usageOf'>,
+    private readonly cipher: SecretCipher,
+    private readonly check: ApiKeyCheck,
+    /** None where the runner has no token of the bot. */
+    private readonly bot: BotCheck | null,
+    private readonly checks: ServiceCheckStore,
+    private readonly notifier: Notifier,
+    private readonly queue: Pick<JobQueue, 'schedule'>,
+    private readonly clock: Clock,
+    private readonly log: Logger
+  ) {}
+
+  async schedule(): Promise<void> {
+    await this.queue.schedule(serviceWatchQueue, SERVICE_WATCH_TASK.Look, LOOK_SCHEDULE, {
+      task: SERVICE_WATCH_TASK.Look
+    })
+  }
+
+  async look(): Promise<void> {
+    for (const key of await this.keys.list()) await this.lookAtKey(key)
+    if (this.bot === null) return
+    const reason = await this.bot.check()
+    await this.checked(SERVICE_BOT_CHECK, 'Telegram bot', reason)
+  }
+
+  private async lookAtKey(key: StoredServiceKey): Promise<void> {
+    const { id, provider, label, cap, out } = key
+    const name = `${provider} key “${label}”`
+    await this.checked(id, name, await this.reasonOf(provider, key))
+    const period = keyPeriodOf(provider, this.clock.now())
+    const { requests } = await this.keys.usageOf(id, period)
+    const spent = requests >= cap || outIn(out, period) === KEY_OUT_REASON.Spent
+    const percent = spent ? 100 : Math.floor((requests / cap) * 100)
+    await this.tell(`service-key-cap:${id}`, spent || requests >= cap * KEY_NEAR_CAP, {
+      kind: NOTIFICATION_KIND.ServiceKeyNearCap,
+      params: { name, percent }
+    })
+    await this.tell(`service-key-spent:${id}`, spent, { kind: NOTIFICATION_KIND.ServiceKeySpent, params: { name } })
+  }
+
+  /** A key that cannot be opened or asked about is one that nothing is known of: a check that failed as unavailable. */
+  private async reasonOf(
+    provider: ApiKeyProvider,
+    { id, record }: StoredServiceKey
+  ): Promise<ServiceCheckReason | null> {
+    try {
+      const verdict = await this.check.verdictOf(provider, this.cipher.decrypt(record, serviceKeyPlace(id)))
+      if (verdict === API_KEY_VERDICT.Refused) return SERVICE_CHECK_REASON.Refused
+      return verdict === API_KEY_VERDICT.Unavailable ? SERVICE_CHECK_REASON.Unavailable : null
+    } catch (error) {
+      this.log.warn(
+        { serviceKey: id, error: error instanceof Error ? error.name : 'unknown' },
+        'a key could not be checked'
+      )
+      return SERVICE_CHECK_REASON.Unavailable
+    }
+  }
+
+  private async checked(target: string, name: string, reason: ServiceCheckReason | null): Promise<void> {
+    await this.checks.record(target, this.clock.now(), reason)
+    await this.tell(`service-check:${target}`, reason !== null, {
+      kind: NOTIFICATION_KIND.ServiceCheckFailed,
+      params: { name }
+    })
+  }
+
+  private tell(name: string, goingOn: boolean, notice: Notice): Promise<void> {
+    return goingOn ? this.notifier.raise(name, notice) : this.notifier.end(name, notice)
+  }
+}

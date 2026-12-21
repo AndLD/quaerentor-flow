@@ -46,6 +46,24 @@ const ALARMS: Partial<Record<NotificationKind, Alarm>> = {
     words: ({ failed }) => `${String(failed)} failed jobs wait in the queues.`,
     well: () => 'The failed jobs of the queues are few again.'
   },
+  [NOTIFICATION_KIND.ServiceCheckFailed]: {
+    circle: CIRCLE.red,
+    subject: '🗝️',
+    words: ({ name }) => `The service's ${String(name)} failed its check.`,
+    well: ({ name }) => `The service's ${String(name)} passes its check again.`
+  },
+  [NOTIFICATION_KIND.ServiceKeyNearCap]: {
+    circle: CIRCLE.yellow,
+    subject: '🗝️',
+    words: ({ name, percent }) => `The service's ${String(name)} has used ${String(percent)}% of its cap.`,
+    well: ({ name }) => `The service's ${String(name)} is below its cap's warning again.`
+  },
+  [NOTIFICATION_KIND.ServiceKeySpent]: {
+    circle: CIRCLE.red,
+    subject: '🗝️',
+    words: ({ name }) => `The service's ${String(name)} has used its whole cap.`,
+    well: ({ name }) => `The service's ${String(name)} has room again.`
+  },
   [NOTIFICATION_KIND.RunnerDown]: {
     circle: CIRCLE.red,
     subject: '⚙️',

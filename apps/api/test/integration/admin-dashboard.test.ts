@@ -1,5 +1,12 @@
 import type { INestApplication } from '@nestjs/common'
-import { adminDashboardSchema, apiErrorSchema, PERMISSION, roleSchema, stageQueue } from '@quaerentor/contracts'
+import {
+  adminDashboardSchema,
+  apiErrorSchema,
+  PERMISSION,
+  roleSchema,
+  serviceResourcesSchema,
+  stageQueue
+} from '@quaerentor/contracts'
 import { STAGE } from '@quaerentor/kernel'
 import { ACCESS_CONTROL, type AccessControl } from '@quaerentor/modules/access'
 import type { Database } from '@quaerentor/modules/database'
@@ -91,5 +98,45 @@ describe("the API's dashboard of the admin area", () => {
       { ...entry, action: 'queue.drop_job' },
       { ...entry, action: 'queue.retry_job' }
     ])
+  })
+
+  it('shows the service’s resources to dashboard.view, and lets only defaults.manage act on them, keeping the audit', async () => {
+    const id = '00000000-0000-4000-8000-0000000000e1'
+    await database.serviceKey.create({
+      data: {
+        id,
+        provider: 'tavily',
+        label: 'one',
+        record: 'envelope',
+        hint: 'abcd',
+        fingerprint: 'f',
+        keyId: 'k',
+        cap: 5,
+        createdAt: new Date()
+      }
+    })
+    const read = serviceResourcesSchema.parse((await call(VIEWER, 'GET', '/admin/service')).body)
+    expect(read.keys).toMatchObject([{ id, cap: 5, outFor: null }])
+    expect(JSON.stringify(read)).not.toContain('envelope')
+
+    for (const [method, path, body] of [
+      ['POST', `/admin/service/keys/${id}/withdraw`],
+      ['POST', `/admin/service/keys/${id}/restore`],
+      ['PUT', '/admin/service/test-limits', read.limits]
+    ] as const) {
+      expect(code(await call(VIEWER, method, path, body))).toBe('permission_missing')
+    }
+    expect((await call(OWNER, 'POST', `/admin/service/keys/${id}/withdraw`)).body).toEqual({ done: true })
+    expect((await call(OWNER, 'POST', `/admin/service/keys/${id}/restore`)).body).toEqual({ done: true })
+    expect((await call(OWNER, 'POST', '/admin/service/keys/00000000-0000-4000-8000-0000000000e2/restore')).status).toBe(
+      404
+    )
+    expect((await call(OWNER, 'PUT', '/admin/service/test-limits', { perUser: 1 })).status).toBe(400)
+    expect((await call(OWNER, 'PUT', '/admin/service/test-limits', { ...read.limits, perUser: 2 })).status).toBe(200)
+    expect(
+      (await database.auditEntry.findMany({ where: { targetType: { in: ['service_key', 'test_mode'] } } }))
+        .map(({ action }) => action)
+        .sort()
+    ).toEqual(['service_key.restore', 'service_key.withdraw', 'test_mode.limits'])
   })
 })

@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { type Language, signedInAccount } from './support/account'
 import { adminOf } from './support/admin'
 import { deadJob, failedRun, makePublishingBot, noOverflow } from './support/bots'
+import { ADMIN_URL } from './support/ports'
 import { expectTable } from './support/table'
 
 // The dashboard of the admin area (task 13.7): a failed run and a dead letter shown, and the dead letter retried and dropped.
@@ -16,6 +17,15 @@ const TEXT = {
     retry: 'Повторити завдання',
     drop: 'Видалити завдання',
     confirm: 'Підтвердити видалення завдання',
+    keys: 'Ключі та бот сервісу',
+    used: 'Використано 2 з 2 запитів, лишилося 0',
+    withdraw: (name: string) => `Вимкнути ${name}`,
+    confirmWithdraw: (name: string) => `Підтвердити вимкнення ${name}`,
+    withdrawn: 'Вимкнено адміністратором',
+    restore: (name: string) => `Повернути ${name} в роботу`,
+    limits: 'Ліміти тестового режиму',
+    save: 'Зберегти ліміти',
+    saved: 'Збережено.',
     notFound: 'Сторінку не знайдено'
   },
   en: {
@@ -27,6 +37,15 @@ const TEXT = {
     retry: 'Retry the job',
     drop: 'Drop the job',
     confirm: 'Confirm the drop of the job',
+    keys: "The service's keys and bot",
+    used: '2 of 2 requests used, 0 left',
+    withdraw: (name: string) => `Take ${name} out of use`,
+    confirmWithdraw: (name: string) => `Confirm taking ${name} out of use`,
+    withdrawn: 'Out of use: withdrawn by an admin',
+    restore: (name: string) => `Put ${name} back into use`,
+    limits: 'Limits of the test mode',
+    save: 'Save the limits',
+    saved: 'Saved.',
     notFound: 'Page not found'
   }
 } as const satisfies Record<Language, object>
@@ -69,6 +88,31 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await user.context().close()
     })
 
+    test('shows a spent key of the service, takes it out and puts it back, and saves the limits', async ({ page }) => {
+      await adminOf(page, language, ['dashboard.view', 'defaults.manage'])
+      const label = `spent-${language}-${String(Date.now())}`
+      expect((await page.request.post(`${ADMIN_URL}/?spentKey=${label}`)).ok()).toBe(true)
+      const name = `tavily: ${label}`
+
+      await page.goto(`/${language}/admin/dashboard`)
+      await expect(page.getByRole('heading', { name: text.keys })).toBeVisible()
+      const key = page.getByRole('region', { name })
+      await expect(key).toContainText(text.used)
+      await expect(page.locator('body')).not.toContainText(`stub-${label}`)
+      await noOverflow(page)
+
+      await key.getByRole('button', { name: text.withdraw(name) }).click()
+      await key.getByRole('button', { name: text.confirmWithdraw(name) }).click()
+      await expect(key).toContainText(text.withdrawn)
+      await key.getByRole('button', { name: text.restore(name) }).click()
+      await expect(key).not.toContainText(text.withdrawn)
+
+      // The limits are saved as they are: the specs' test runs count against them
+      const limits = page.getByRole('form', { name: text.limits })
+      await limits.getByRole('button', { name: text.save }).click()
+      await expect(limits.getByRole('status')).toHaveText(text.saved)
+    })
+
     test('is not there for an admin without the permission', async ({ page }) => {
       await adminOf(page, language, ['users.view'])
 
@@ -76,6 +120,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
 
       await expect(page.getByRole('heading', { name: text.notFound })).toBeVisible()
       expect((await page.request.get('/api/admin/dashboard')).status()).toBe(403)
+      expect((await page.request.get('/api/admin/service')).status()).toBe(403)
     })
   })
 }

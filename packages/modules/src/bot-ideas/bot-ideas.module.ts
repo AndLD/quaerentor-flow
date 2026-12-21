@@ -4,7 +4,7 @@ import { AccountsModule, API_KEYS, type ApiKeys } from '../accounts/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, GEMINI_SETTINGS, JOB_QUEUE, LOGGER, RUN_SETTINGS } from '../nest/index.js'
 import { PlansModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
-import { DEFAULT_TEST_RUN_LIMITS, type RunSettings } from '../runs/index.js'
+import { type RunSettings, testLimitsOf, withStoredTestLimits } from '../runs/index.js'
 import { RUN_KEYS, type RunKeys, RunKeysModule } from '../service-keys/index.js'
 import { TEST_MODE, type TestMode, TestModeModule, testModeClosures } from '../test-mode/index.js'
 import { GeminiModels, type GeminiSettings } from '../writing/index.js'
@@ -36,7 +36,7 @@ import { BotIdeasController } from './interfaces/bot-ideas.controller.js'
           testMode,
           plans,
           queue,
-          settings.testRuns ?? DEFAULT_TEST_RUN_LIMITS,
+          () => testLimitsOf(withStoredTestLimits(database, settings)),
           clock
         ),
       inject: [DATABASE, API_KEYS, TEST_MODE, USER_LIMITS, JOB_QUEUE, RUN_SETTINGS, CLOCK]

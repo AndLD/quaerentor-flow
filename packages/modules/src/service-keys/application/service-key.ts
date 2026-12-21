@@ -4,8 +4,11 @@ import type { SecretPlace } from '@quaerentor/kernel'
 
 // The keys of the providers that the service owns, which its test runs spend and no other run does (record 0013).
 
-/** Why a key is out of use: a spent one until its period begins again, a refused one until an admin puts it back. */
-export const KEY_OUT_REASON = { Refused: 'refused', Spent: 'spent' } as const
+/**
+ * Why a key is out of use: a spent one until its period begins again; a refused one, and one an admin withdrew (task 21.7), until it is put
+ * back.
+ */
+export const KEY_OUT_REASON = { Refused: 'refused', Spent: 'spent', Withdrawn: 'withdrawn' } as const
 export type KeyOutReason = (typeof KEY_OUT_REASON)[keyof typeof KEY_OUT_REASON]
 
 /** The cap of a key that none was given for: Gemini's requests of a day and Tavily's credits of a month, less a margin. */
@@ -53,7 +56,10 @@ export const outIn = (
   out: { readonly reason: KeyOutReason; readonly period: string } | undefined,
   period: string
 ): KeyOutReason | undefined =>
-  out !== undefined && (out.reason === KEY_OUT_REASON.Refused || out.period === period) ? out.reason : undefined
+  out !== undefined && (out.reason !== KEY_OUT_REASON.Spent || out.period === period) ? out.reason : undefined
+
+/** The day (UTC) that a key's use is kept under for the chart of the last days (task 21.7). */
+export const keyDayOf = (at: Date): string => at.toISOString().slice(0, 10)
 
 /** Where a key of the service is kept: its record opens only there (record 0008). */
 export const serviceKeyPlace = (id: string): SecretPlace => ({ table: 'service_keys', rowId: id, field: 'key' })

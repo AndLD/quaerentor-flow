@@ -88,29 +88,41 @@ export class PrismaServiceKeyRepository implements ServiceKeyRepository {
     return changed.count > 0
   }
 
-  async reserve(id: string, period: string, cap: number): Promise<boolean> {
+  async reserve(id: string, period: string, cap: number, day: string): Promise<boolean> {
     if (cap < 1) return false
     // One statement: the row is locked while it is counted, so two requests at once never pass the cap
     const counted = await this.database.$executeRaw`
       insert into service_key_usage (service_key_id, period, requests) values (${id}::uuid, ${period}, 1)
       on conflict (service_key_id, period) do update set requests = service_key_usage.requests + 1
       where service_key_usage.requests < ${cap}`
-    return counted > 0
+    if (counted === 0) return false
+    await this.database.$executeRaw`
+      insert into service_key_days (service_key_id, day, requests) values (${id}::uuid, ${day}::date, 1)
+      on conflict (service_key_id, day) do update set requests = service_key_days.requests + 1`
+    return true
   }
 
   async spent(
     id: string,
     period: string,
-    { inputTokens, outputTokens, costMicros }: Omit<KeyUsage, 'requests'>
+    { inputTokens, outputTokens, costMicros }: Omit<KeyUsage, 'requests'>,
+    day: string
   ): Promise<void> {
-    await this.database.serviceKeyUsage.updateMany({
-      where: { keyId: id, period },
-      data: {
-        inputTokens: { increment: inputTokens },
-        outputTokens: { increment: outputTokens },
-        costMicros: { increment: costMicros }
-      }
+    const data = {
+      inputTokens: { increment: inputTokens },
+      outputTokens: { increment: outputTokens },
+      costMicros: { increment: costMicros }
+    }
+    await this.database.serviceKeyUsage.updateMany({ where: { keyId: id, period }, data })
+    await this.database.serviceKeyDay.updateMany({ where: { keyId: id, day: new Date(day) }, data })
+  }
+
+  async daysOf(id: string, since: string): Promise<{ day: string; requests: number }[]> {
+    const rows = await this.database.serviceKeyDay.findMany({
+      where: { keyId: id, day: { gte: new Date(since) } },
+      orderBy: { day: 'asc' }
     })
+    return rows.map(({ day, requests }) => ({ day: day.toISOString().slice(0, 10), requests }))
   }
 
   async usageOf(id: string, period: string): Promise<KeyUsage> {

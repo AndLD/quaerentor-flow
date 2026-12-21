@@ -70,7 +70,7 @@ export class TestMode {
       this.repository.isWaiting(user.id),
       this.repository.isClosed(user.id)
     ])
-    const { perUser, perUserADay } = this.runs.testLimits
+    const { perUser, perUserADay } = await this.runs.testLimits()
     const left = Math.max(perUser - usage.used, 0)
     return {
       residence:
@@ -157,7 +157,8 @@ export class TestMode {
     const judged = await this.judgements.find(userId, settingsHashOf(configuration), this.clock.now())
     if (judged !== null) return judged.refused === true ? TEST_FAILURE.TopicRefused : null
     const made = await this.judgements.countSince(userId, this.clock.now())
-    return made < this.runs.testLimits.judgementsPerUserADay ? null : TEST_FAILURE.JudgementsUsed
+    const { judgementsPerUserADay } = await this.runs.testLimits()
+    return made < judgementsPerUserADay ? null : TEST_FAILURE.JudgementsUsed
   }
 
   private async refusalFor(userId: string, configuration: BotConfiguration): Promise<TestRefusalAnswer> {

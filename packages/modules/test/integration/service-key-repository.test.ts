@@ -61,21 +61,25 @@ describe("the store of the service's keys", () => {
     const key = keyOf('gemini', 3)
     await store.add(key)
 
-    const counted = await Promise.all(Array.from({ length: 10 }, () => store.reserve(key.id, '2026-12-21', key.cap)))
+    const counted = await Promise.all(
+      Array.from({ length: 10 }, () => store.reserve(key.id, '2026-12-21', key.cap, '2026-12-21'))
+    )
 
     expect(counted.filter(Boolean)).toHaveLength(3)
     expect((await store.usageOf(key.id, '2026-12-21')).requests).toBe(3)
-    expect(await store.reserve(key.id, '2026-12-22', key.cap)).toBe(true)
-    expect(await store.reserve(key.id, '2026-12-23', 0)).toBe(false)
+    expect(await store.reserve(key.id, '2026-12-22', key.cap, '2026-12-22')).toBe(true)
+    expect(await store.reserve(key.id, '2026-12-23', 0, '2026-12-23')).toBe(false)
   })
 
   it('adds what the answers used to the period, and forgets it with the key', async () => {
     const key = keyOf('gemini', 4)
     await store.add(key)
-    await store.reserve(key.id, '2026-12-21', key.cap)
+    await store.reserve(key.id, '2026-12-21', key.cap, '2026-12-21')
 
-    await store.spent(key.id, '2026-12-21', { inputTokens: 10, outputTokens: 2, costMicros: 3 })
-    await store.spent(key.id, '2026-12-21', { inputTokens: 5, outputTokens: 1, costMicros: 4 })
+    await store.spent(key.id, '2026-12-21', { inputTokens: 10, outputTokens: 2, costMicros: 3 }, '2026-12-21')
+    await store.spent(key.id, '2026-12-21', { inputTokens: 5, outputTokens: 1, costMicros: 4 }, '2026-12-21')
+    expect(await store.daysOf(key.id, '2026-12-21')).toEqual([{ day: '2026-12-21', requests: 1 }])
+    expect(await store.daysOf(key.id, '2026-12-22')).toEqual([])
 
     expect(await store.usageOf(key.id, '2026-12-21')).toEqual({
       requests: 1,

@@ -1,5 +1,5 @@
-import { type KeyRequests, type ProviderAddresses, ProviderKeyCheck } from '@quaerentor/modules/accounts'
-import { HttpsGuardedFetcher } from '@quaerentor/modules/search'
+import { type KeyRequests, type ProviderAddresses, ProviderKeyCheck } from '../../accounts/index.js'
+import { HttpsGuardedFetcher } from './data-requests/https-guarded-fetcher.js'
 
 const THIS_MACHINE = ['localhost', '127.0.0.1']
 

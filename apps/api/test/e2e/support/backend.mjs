@@ -161,6 +161,15 @@ try {
         await queue.send(search, { broken: true }, { id: job })
         return
       }
+      // A key of the service that has used its whole cap: it is never picked, so it takes nothing from the specs' test runs (21.7)
+      const spent = query.get('spentKey')
+      if (spent !== null) {
+        const added = await serviceKeys.add({ provider: 'tavily', label: spent, key: `stub-${spent}`, cap: 2 })
+        if (!added.ok) throw new Error(`The spent key was not added: ${added.error}`)
+        const period = new Date().toISOString().slice(0, 7)
+        await db.serviceKeyUsage.create({ data: { keyId: added.value, period, requests: 2 } })
+        return
+      }
       const moved = query.get('runBot')
       if (moved !== null) {
         await db.bot.update({ where: { id: moved }, data: { runnerGroup: RUNNER_GROUP } })

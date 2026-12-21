@@ -37,11 +37,16 @@ export interface ServiceKeyRepository {
   takeOut(id: string, reason: KeyOutReason, period: string): Promise<void>
   /** False when no key has the id. */
   putBack(id: string): Promise<boolean>
-  /** Counts one request of the key in the period, unless the period's cap is reached: one statement, so that two never pass the cap. */
-  reserve(id: string, period: string, cap: number): Promise<boolean>
-  /** Adds what an answered request used to the period of the key. */
-  spent(id: string, period: string, used: Omit<KeyUsage, 'requests'>): Promise<void>
+  /**
+   * Counts one request of the key in the period, unless the period's cap is reached: one statement, so that two never pass the cap. A counted
+   * one is kept under its day too.
+   */
+  reserve(id: string, period: string, cap: number, day: string): Promise<boolean>
+  /** Adds what an answered request used to the period of the key, and to its day. */
+  spent(id: string, period: string, used: Omit<KeyUsage, 'requests'>, day: string): Promise<void>
   usageOf(id: string, period: string): Promise<KeyUsage>
+  /** The requests of each day from `since` on that the key was asked on, the oldest first. */
+  daysOf(id: string, since: string): Promise<{ readonly day: string; readonly requests: number }[]>
   ofOtherKeyPairs(currentKeyId: string, batch: number): Promise<StoredServiceKey[]>
   replaceRecord(id: string, record: string, keyId: string): Promise<void>
 }

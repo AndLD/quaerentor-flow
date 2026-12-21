@@ -8,6 +8,7 @@ import { PlansModule, PlansRunnerModule, USER_LIMITS, type UserLimits } from '..
 import { CLOCK, DATABASE, JOB_QUEUE, NOTIFIER, RUN_SETTINGS } from '../nest/index.js'
 import { RUNS, Runs, type RunSettings } from './application/runs.js'
 import { PrismaRunRepository } from './infrastructure/prisma-run-repository.js'
+import { withStoredTestLimits } from './infrastructure/stored-test-limits.js'
 import { RunStartConsumer } from './interfaces/run-start.consumer.js'
 import { RunsController } from './interfaces/runs.controller.js'
 
@@ -22,7 +23,17 @@ const runsProvider = {
     settings: RunSettings,
     limits: UserLimits,
     notifier: Notifier
-  ): Runs => new Runs(new PrismaRunRepository(database), bots, queue, clock, randomUUID, settings, limits, notifier),
+  ): Runs =>
+    new Runs(
+      new PrismaRunRepository(database),
+      bots,
+      queue,
+      clock,
+      randomUUID,
+      withStoredTestLimits(database, settings),
+      limits,
+      notifier
+    ),
   inject: [DATABASE, BOTS, JOB_QUEUE, CLOCK, RUN_SETTINGS, USER_LIMITS, NOTIFIER]
 }
 
