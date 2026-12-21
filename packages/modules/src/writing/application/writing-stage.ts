@@ -19,7 +19,7 @@ import { takeItem } from '../domain/item.js'
 import type { PostTemplate } from '../domain/post-template.js'
 import type { SelectedCandidate } from '../domain/selected-candidate.js'
 import { withFixedItemSubjects } from '../domain/search-criteria.js'
-import { FixedItemKind } from '../domain/fixed-item.js'
+import { FixedItemKind, linkedByFixedItem } from '../domain/fixed-item.js'
 import { FillFixedItems } from './fixed-items/fill-fixed-items.js'
 import type { FixedItemRecords } from './fixed-items/fixed-item-records.js'
 import { fixedItemsOf } from './fixed-items/fixed-items-of.js'
@@ -167,7 +167,8 @@ export class WritingStage {
     const fates = new CandidateFates(candidates)
     let stories: SelectedCandidate[]
     try {
-      const unknown = await new DropKnownLinks(stored).drop(candidates)
+      const isLinked = linkedByFixedItem(fixed.filled)
+      const unknown = (await new DropKnownLinks(stored).drop(candidates)).filter(({ link }) => !isLinked(link))
       fates.linksMatched(unknown)
       const selection = await new SelectItems(model, this.log).select(unknown, criteria)
       fates.selected(selection)

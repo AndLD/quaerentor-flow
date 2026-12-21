@@ -1,3 +1,4 @@
+import { normalizeLink } from '@quaerentor/kernel'
 import type { HighlightKind, TextSegment } from './post-writing.js'
 import { type Weekday, weekdayOf } from './weekday.js'
 
@@ -161,3 +162,9 @@ export interface FixedItemsOfRun {
 
 /** A run with no fixed item. */
 export const NO_FIXED_ITEMS: FixedItemsOfRun = { filled: [], failed: [] }
+
+/** Whether a link is of an article that a fixed item of the post links: such an article is not listed again as news (I-111). */
+export function linkedByFixedItem(items: readonly FilledFixedItem[]): (link: string) => boolean {
+  const linked = new Set(items.map((item) => normalizeLink(item.link)))
+  return (link) => linked.has(normalizeLink(link))
+}

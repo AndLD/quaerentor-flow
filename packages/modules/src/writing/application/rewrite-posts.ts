@@ -3,11 +3,11 @@ import { type Clock, type Logger, secretCleaner } from '@quaerentor/kernel'
 import type { UserKeys } from '../../accounts/index.js'
 import type { Bots } from '../../bots/index.js'
 import type { StoredRun } from '../../runs/index.js'
-import { composeDigest, type Digest } from '../domain/digest.js'
+import { composeDigest, type Digest, withoutItems } from '../domain/digest.js'
 import { LANGUAGE_PACKS } from '../domain/language-pack.js'
 import type { Item } from '../domain/item.js'
 import { resolvePlacement } from '../domain/topic-placement.js'
-import { FixedItemKind, type FilledFixedItem } from '../domain/fixed-item.js'
+import { FixedItemKind, type FilledFixedItem, linkedByFixedItem } from '../domain/fixed-item.js'
 import type { FixedItemSources } from './fixed-item-sources.js'
 import { FillFixedItems } from './fixed-items/fill-fixed-items.js'
 import type { FixedItemRecords } from './fixed-items/fixed-item-records.js'
@@ -118,7 +118,12 @@ export class RewritePosts implements PostRewriter {
     const digest = composeDigest(listed, topics, Math.max(listed.length, 1), fixed)
     if (digest === undefined) throw new WritingFailed('the news of the post are not stored')
     const isListed = new Set(listed.map((item) => item.id))
-    return { ...digest, skipped: taken.filter((item) => !isListed.has(item.id)) }
+    // A search fixed item filled anew may have chosen an article that the run listed
+    const isLinked = linkedByFixedItem(fixed)
+    return {
+      ...withoutItems(digest, new Set(listed.filter(({ link }) => isLinked(link)).map((item) => item.id))),
+      skipped: taken.filter((item) => !isListed.has(item.id) && !isLinked(item.link))
+    }
   }
 
   private async fill(
