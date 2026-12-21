@@ -64,7 +64,8 @@ own keys, and its post is shown on the page and sent to the user's private chat 
   bot sends for a user; a bot that publishes by its user's own Telegram bot and key is the user's matter.
 - What is judged is every word of the settings that steers a run and its posts (topics, searches, excluded words, fixed items, sources,
   templates and notes), not the schedule or the channels. A user's settings are judged at most 10 times in a day, and a run stopped by its
-  topics counts against none of the limits above.
+  topics before it searches counts against none of the user's limits, only against its address. A run the provider blocks while it writes
+  also counts among the runs started and the service's, and its refusal lapses after a day.
 - An admin may close the test mode for one user (`users.limits`), and sees on the dashboard the refusals counted by kind and those reported
   as wrong.
 
