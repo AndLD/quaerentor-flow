@@ -77,6 +77,8 @@ A bot belongs to one user, its **owner**, who may give other users access to it.
 
 - A bot runs on its **schedule**, in its own time zone, with at least **2 hours** between two scheduled runs. Its user may also start a run now,
   or ask for a **preview**: a post written and shown in the cabinet but not published.
+- A **test run** is a preview on the service's keys, for a new user with no key and no destination yet ([the test mode](./accounts.md#the-test-mode)).
+  It looks at the last day, at up to the last 7 days when there is too little, and its post says which period it covers.
 - The scheduled runs, the manual runs and the previews are counted together against the plan's runs, over a rolling 24 hours
   ([limits](./plans-and-limits.md#how-the-limits-are-counted)). A run that the limit refuses does not start, and its user is told.
 - A bot runs one run at a time. A run moves through its stages (the search, the writing, the publishing), and a stage that fails for a passing

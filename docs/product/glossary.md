@@ -60,11 +60,14 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **search criteria** | `SearchCriteria` | criteria | a bot's topics to include, the words that exclude an item, and its scope |
 | **search run** | `SearchRun` | run | one search of a bot inside one time window, scheduled, manual or a preview |
 | **seller of record** | – | – | the payment gateway as the seller of a subscription: it takes the payment, the taxes, the refunds and the disputes |
+| **service's key** | `ServiceKey` | – | a key of the search or the model that the service owns, used by test runs alone, within its cap |
+| **service's Telegram bot** | – | – | the service's own Telegram bot, which writes to users' private chats; not the alarm's, and not a user's |
 | **source** | `Source` | – | a service or feed that finds items for a query: the search, a feed, or a user's data request |
 | **super-admin** | `SUPER_ADMIN` | – | the role that holds every permission and cannot be deleted or emptied; the owner holds it first |
 | **template** | `PostTemplate` | – | the description of a post's header, topics, item lines, formatting and media, one per destination |
 | **generated line** | `GeneratedLine`, `generatedText` | – | the one line of the template's footer whose text the language model writes anew for every post by the user's prompt, with a fixed fallback |
 | **topic** | `Topic` | – | one group of a bot's topic list; each item belongs to one, and the post lists the items by topic |
+| **test run** | `test` (a run's trigger) | test mode | a run on the service's keys for a user with no key yet: its post is shown and sent to the user's private chat, and takes no item |
 | **time window** | `timeWindow` | window | the span of publication times that a search run looks at |
 | **trial** | `Trial` | – | seven days of Pro for a new account, without a card, run by the service; one per account |
 | **user** | `User` | account | a person with an account of the service, signed in with an email and a password, Google, or both linked |
