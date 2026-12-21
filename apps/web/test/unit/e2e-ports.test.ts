@@ -17,7 +17,7 @@ describe('the ports of an end-to-end run', () => {
   })
 
   it('are seven different ports below the range of outgoing connections', () => {
-    const ports: number[] = Object.values(portsOf(WORKTREE))
+    const ports = Object.values(portsOf(WORKTREE))
 
     expect(new Set(ports).size).toBe(7)
     expect(Math.min(...ports)).toBeGreaterThanOrEqual(20000)

@@ -11,15 +11,7 @@ const BLOCK = 10
 const BLOCKS = 2900
 const HIGHEST_BASE = 65000
 
-export interface E2ePorts {
-  readonly edge: number
-  readonly api: number
-  readonly web: number
-  readonly cognito: number
-  readonly files: number
-  readonly admin: number
-  readonly runnerHealth: number
-}
+export type E2ePorts = Readonly<Record<'edge' | 'api' | 'web' | 'cognito' | 'files' | 'admin' | 'runnerHealth', number>>
 
 function baseOf(checkout: string, override: string | undefined): number {
   if (override === undefined || override === '') {
