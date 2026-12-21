@@ -1,5 +1,5 @@
 import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common'
-import { serviceWatchQueue } from '@quaerentor/contracts'
+import { SERVICE_WATCH_TASK, serviceWatchQueue } from '@quaerentor/contracts'
 import type { JobQueue } from '@quaerentor/kernel'
 import { JOB_QUEUE } from '../../nest/index.js'
 import { SERVICE_WATCH, type ServiceWatch } from '../application/service-watch.js'
@@ -14,6 +14,8 @@ export class ServiceWatchConsumer implements OnApplicationBootstrap {
 
   async onApplicationBootstrap(): Promise<void> {
     await this.watch.schedule()
-    await this.queue.consume(serviceWatchQueue, () => this.watch.look())
+    await this.queue.consume(serviceWatchQueue, ({ payload }) =>
+      payload.task === SERVICE_WATCH_TASK.Digests ? this.watch.sweepDigests() : this.watch.look()
+    )
   }
 }

@@ -37,6 +37,8 @@ export class UserTelegramBotsOfUser {
     private readonly encrypter: SecretEncrypter | null,
     /** The service's own Telegram bot, without the `@`; empty where the service has none */
     private readonly managerName: string,
+    /** Whether Telegram refuses the service's bot now (task 21.13): no bot is made by its link then */
+    private readonly managerDown: () => Promise<boolean>,
     private readonly clock: Clock,
     private readonly newId: () => string,
     /** The destinations that hold a copy of a bot's token; absent where secrets cannot be kept */
@@ -44,9 +46,14 @@ export class UserTelegramBotsOfUser {
   ) {}
 
   async list(userId: string): Promise<UserTelegramBots> {
-    const [chat, bots] = await Promise.all([this.chats.chatOfUser(userId), this.repository.list(userId)])
+    const [chat, bots, down] = await Promise.all([
+      this.chats.chatOfUser(userId),
+      this.repository.list(userId),
+      this.managerName === '' ? false : this.managerDown()
+    ])
     return {
-      ...(this.managerName !== '' && { manager: this.managerName }),
+      ...(this.managerName !== '' && !down && { manager: this.managerName }),
+      ...(down && { managerDown: true as const }),
       joined: chat !== null,
       bots: bots.map(userBotOf)
     }

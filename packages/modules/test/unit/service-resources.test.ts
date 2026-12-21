@@ -146,14 +146,22 @@ describe('the runner’s watch as a module', () => {
 
   it('keeps its schedule and looks when the queue asks', async () => {
     const queue = new InMemoryJobQueue()
-    const watch = { schedule: jest.fn(() => Promise.resolve()), look: jest.fn(() => Promise.resolve()) }
+    const watch = {
+      schedule: jest.fn(() => Promise.resolve()),
+      look: jest.fn(() => Promise.resolve()),
+      sweepDigests: jest.fn(() => Promise.resolve())
+    }
     await new ServiceWatchConsumer(queue, watch as unknown as ServiceWatch).onApplicationBootstrap()
 
     await queue.send(serviceWatchQueue, { task: 'look' }, { id: 'now' })
     await queue.runPending()
 
+    await queue.send(serviceWatchQueue, { task: 'digests' }, { id: 'sweep' })
+    await queue.runPending()
+
     expect(watch.schedule).toHaveBeenCalled()
-    expect(watch.look).toHaveBeenCalled()
+    expect(watch.look).toHaveBeenCalledTimes(1)
+    expect(watch.sweepDigests).toHaveBeenCalledTimes(1)
   })
 })
 

@@ -22,6 +22,8 @@ export type UserTelegramBot = z.infer<typeof userTelegramBotSchema>
 export const userTelegramBotsSchema = z.object({
   /** The service's Telegram bot, which makes a bot by `t.me/newbot/<manager>/<username>`; absent where the service has none */
   manager: z.string().optional(),
+  /** The service's Telegram bot is refused or silent now: `manager` is left out, and the user goes to a bot of their own by BotFather */
+  managerDown: z.literal(true).optional(),
   /** Whether the user's Telegram account is joined (21.3): the service tells who did what by it */
   joined: z.boolean(),
   bots: z.array(userTelegramBotSchema)

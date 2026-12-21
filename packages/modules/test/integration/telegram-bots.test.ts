@@ -21,6 +21,7 @@ import { createDatabase, migrateDatabase, type Database } from '../../src/databa
 import { PrismaDataExportReader } from '../../src/account-data/infrastructure/prisma-data-export-reader.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
 import { PrismaChatRepository } from '../../src/service-bot/infrastructure/prisma-chat-repository.js'
+import { serviceBotDownOf } from '../../src/service-bot/index.js'
 import { ChannelConnections } from '../../src/telegram-bots/application/channel-connections.js'
 import { ConnectChannel } from '../../src/telegram-bots/application/connect-channel.js'
 import { ManagedBots } from '../../src/telegram-bots/application/managed-bots.js'
@@ -105,7 +106,17 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
     tokens = new DestinationTokens(bots, destinationRepository, cipher, new TelegramChannelCheck(telegram.url), clock)
     secrets = new BotSecrets(destinationRepository, new PrismaRequestSecretRepository(database), cipher)
     const copies = createTokenCopies(database, cipher)
-    list = new UserTelegramBotsOfUser(userBots, chats, api, cipher, 'flow_service_bot', clock, newId, copies)
+    list = new UserTelegramBotsOfUser(
+      userBots,
+      chats,
+      api,
+      cipher,
+      'flow_service_bot',
+      serviceBotDownOf(database),
+      clock,
+      newId,
+      copies
+    )
     managed = new ManagedBots(userBots, chats, secrets, api, cipher, MANAGER, clock, newId, log, () =>
       Promise.resolve()
     )
@@ -473,6 +484,14 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
     await chats.leaveOfUser(ANN)
     expect(await waits.start(owner(ANN), BOT, userBotId)).toMatchObject({ error: 'not-joined' })
     expect(await list.list(ANN)).toMatchObject({ joined: false, manager: 'flow_service_bot' })
+    // The service's bot refused by its last look: no bot is made by its link, and the user is told
+    await database.serviceCheck.create({
+      data: { target: 'telegram-bot', okAt: new Date(0), badAt: new Date(1), reason: 'refused' }
+    })
+    const down = await list.list(ANN)
+    expect(down).toMatchObject({ joined: false, managerDown: true })
+    expect(down).not.toHaveProperty('manager')
+    await database.serviceCheck.delete({ where: { target: 'telegram-bot' } })
   })
 
   it("keeps a pasted token once Telegram answers it, encrypted, and never the service's bot's", async () => {

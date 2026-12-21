@@ -207,6 +207,16 @@ export class Bots {
     await this.setState(null, botId, BOT_STATE.Paused, PAUSE_REASON.Failures)
   }
 
+  /** Pauses a bot whose digest has no private chat to go to (task 21.13); its user's joining of the chat resumes it. */
+  async pauseWithoutChat(botId: string): Promise<void> {
+    await this.setState(null, botId, BOT_STATE.Paused, PAUSE_REASON.NoChat)
+  }
+
+  /** Resumes a bot that was paused for want of a chat, as the service does. */
+  async resumeWithChat(botId: string): Promise<void> {
+    await this.setState(null, botId, BOT_STATE.Active, null)
+  }
+
   /**
    * Mirrors one bot's schedule in the queue after its state was changed in the store by another module (the block of its user, I-66): a
    * paused bot has none. Nothing when the user has no such bot.

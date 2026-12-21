@@ -131,7 +131,8 @@
     "pausedBy": {
       "user": "paused by the user",
       "failures": "paused after its runs kept failing",
-      "blocked": "paused by the block"
+      "blocked": "paused by the block",
+      "no_chat": "paused: its private chat was left"
     },
     "usage": "Usage",
     "botsUsed": "Bots: {used} of {limit}",
@@ -202,7 +203,8 @@
     "pausedBy": {
       "user": "paused by the user",
       "failures": "paused after its runs kept failing",
-      "blocked": "paused by the block"
+      "blocked": "paused by the block",
+      "no_chat": "paused: its private chat was left"
     },
     "ownerLine": "The owner",
     "runnerGroup": "Runner group {group}",
@@ -567,7 +569,8 @@
     "pausedBy": {
       "user": "Paused by you",
       "failures": "Paused after its scheduled runs kept failing",
-      "blocked": "Paused because your account was blocked"
+      "blocked": "Paused because your account was blocked",
+      "no_chat": "Paused because you left its private chat"
     },
     "stateLabel": "State",
     "nextRun": "Next run",
@@ -1842,6 +1845,7 @@
       },
       "bot": {
         "paused": "A bot is paused after repeated failures",
+        "paused_no_chat": "A bot is paused: its private chat was left",
         "token_lost": "A bot’s token or its rights in a channel are lost"
       },
       "runs": {
@@ -1882,6 +1886,7 @@
         "access_changed": "Your access to a shared bot changed"
       },
       "service": {
+        "digests_waiting": "Your digests wait: Telegram does not take the service’s bot now",
         "maintenance_announced": "Maintenance is announced",
         "maintenance_started": "Maintenance started",
         "maintenance_ended": "Maintenance ended",

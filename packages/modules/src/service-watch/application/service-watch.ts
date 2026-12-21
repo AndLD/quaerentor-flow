@@ -24,6 +24,7 @@ import {
   type ServiceKeyRepository,
   type StoredServiceKey
 } from '../../service-keys/index.js'
+import type { DigestChats } from '../../bots/index.js'
 import type { ServiceCheckStore } from './service-check-store.js'
 
 /** A key is near its cap from this share of it on (task 21.7). */
@@ -33,6 +34,7 @@ export const KEY_NEAR_CAP = 0.8
 const nameOf = (error: unknown): string => (error instanceof Error ? error.name : 'unknown')
 
 const LOOK_SCHEDULE = { cron: '*/15 * * * *', timeZone: 'UTC' }
+const DIGESTS_SCHEDULE = { cron: '* * * * *', timeZone: 'UTC' }
 
 /** Whether the service's Telegram bot answers, and why not. */
 export interface BotCheck {
@@ -57,20 +59,39 @@ export class ServiceWatch {
     private readonly notifier: Notifier,
     private readonly queue: Pick<JobQueue, 'schedule'>,
     private readonly clock: Clock,
-    private readonly log: Logger
+    private readonly log: Logger,
+    /** The users of a digest, told while the bot does not answer, and the bots whose chat was left (task 21.13). */
+    private readonly digests: Pick<DigestChats, 'sweep' | 'serviceBot'>
   ) {}
 
   async schedule(): Promise<void> {
     await this.queue.schedule(serviceWatchQueue, SERVICE_WATCH_TASK.Look, LOOK_SCHEDULE, {
       task: SERVICE_WATCH_TASK.Look
     })
+    await this.queue.schedule(serviceWatchQueue, SERVICE_WATCH_TASK.Digests, DIGESTS_SCHEDULE, {
+      task: SERVICE_WATCH_TASK.Digests
+    })
+  }
+
+  /** Pauses the bots whose digest has no chat left, and brings back those whose user joined again, each minute. */
+  async sweepDigests(): Promise<void> {
+    try {
+      const { paused, resumed } = await this.digests.sweep()
+      if (paused + resumed > 0) this.log.info({ paused, resumed }, 'the bots of the digests were swept')
+    } catch (error) {
+      this.log.error({ error: nameOf(error) }, 'the bots of the digests were not swept')
+    }
   }
 
   async look(): Promise<void> {
     for (const key of await this.keys.list()) await this.alone(key.id, () => this.lookAtKey(key))
     const { bot } = this
     if (bot === null) return
-    await this.alone(SERVICE_BOT_CHECK, async () => this.checked(SERVICE_BOT_CHECK, 'Telegram bot', await bot.check()))
+    await this.alone(SERVICE_BOT_CHECK, async () => {
+      const reason = await bot.check()
+      await this.checked(SERVICE_BOT_CHECK, 'Telegram bot', reason)
+      await this.digests.serviceBot(reason !== null)
+    })
   }
 
   /** One key's or the bot's look, whose failure (of the store, say) stops none of the others. */

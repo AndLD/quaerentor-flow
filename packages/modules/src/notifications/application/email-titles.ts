@@ -11,11 +11,19 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
   [K.PostNotDelivered]: { en: 'A post reached no destination', uk: 'Допис не дійшов нікуди' },
   [K.PostPartlyDelivered]: { en: 'A post reached a channel only in part', uk: 'Пост дійшов до каналу лише частково' },
   [K.BotPaused]: { en: 'A bot is paused after repeated failures', uk: 'Бота призупинено після кількох невдач поспіль' },
+  [K.BotPausedNoChat]: {
+    en: 'A bot is paused: its private chat was left',
+    uk: 'Бота призупинено: приватний чат залишено'
+  },
   [K.RunsUsedUp]: { en: 'The runs of the last 24 hours are used up', uk: 'Запуски за останні 24 години вичерпано' },
   [K.TestPossible]: { en: 'You can test your bot now', uk: 'Тепер можна протестувати бота' },
   [K.BotTokenLost]: {
     en: 'A bot’s token or its rights in a channel are lost',
     uk: 'Втрачено токен бота або його права в каналі'
+  },
+  [K.DigestsWaiting]: {
+    en: 'Your digests wait: Telegram does not take the service’s bot now',
+    uk: 'Ваші дайджести чекають: Telegram зараз не приймає бота сервісу'
   },
   [K.ApiKeyFailing]: { en: 'Your API key is failing', uk: 'Ваш API-ключ не працює' },
   [K.SourceStopped]: { en: 'A source stopped working', uk: 'Джерело перестало працювати' },
