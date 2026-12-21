@@ -4,6 +4,7 @@ import {
   RUN_STAGES,
   RUN_STATE,
   RUN_TRIGGER,
+  sendsPost,
   ServiceKeysExhausted
 } from '../../src/index.js'
 
@@ -20,6 +21,11 @@ describe('the words of a run', () => {
 
   it('publishes no preview and no test run', () => {
     expect(Object.values(RUN_TRIGGER).filter(publishes)).toEqual(['scheduled', 'manual'])
+  })
+
+  it('sends the post of a run that publishes and of a channel test, and of no preview or test run', () => {
+    expect(Object.values(RUN_TRIGGER).filter(sendsPost)).toEqual(['scheduled', 'manual', 'channel_test'])
+    expect(publishes(RUN_TRIGGER.ChannelTest)).toBe(false)
   })
 
   it('says of which provider the service has no key left', () => {

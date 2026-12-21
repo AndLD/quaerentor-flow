@@ -31,7 +31,9 @@ const RUN_REFUSED: Record<string, RunFailure | undefined> = {
   [idOf(7)]: RUN_FAILURE.Previewing,
   [idOf(4)]: RUN_FAILURE.Limit,
   [idOf(5)]: RUN_FAILURE.Blocked,
-  [idOf(6)]: RUN_FAILURE.Deleting
+  [idOf(6)]: RUN_FAILURE.Deleting,
+  [idOf(8)]: RUN_FAILURE.NoLiveChannel,
+  [idOf(9)]: RUN_FAILURE.ChannelOff
 }
 
 function setUp(count = 3): { admin: BotAdmin; seen: string[]; controller: AdminBotsController } {
@@ -143,7 +145,7 @@ describe('the bots of the admin area', () => {
   })
 
   it('answers its routes with the HTTP error of a refusal', async () => {
-    const { controller } = setUp(7)
+    const { controller } = setUp(9)
 
     expect(() => controller.read('not-an-id')).toThrow('No such bot')
     await expect(controller.read(idOf(2))).rejects.toMatchObject({ status: 404 })
@@ -158,6 +160,8 @@ describe('the bots of the admin area', () => {
     await expect(controller.run(idOf(5), refused)).rejects.toMatchObject({ response: { code: 'bot_owner_blocked' } })
     await expect(controller.run(idOf(6), refused)).rejects.toMatchObject({ response: { code: 'bot_owner_deleting' } })
     await expect(controller.run(idOf(7), refused)).rejects.toMatchObject({ response: { code: 'preview_in_progress' } })
+    await expect(controller.run(idOf(8), refused)).rejects.toMatchObject({ response: { code: 'no_live_channel' } })
+    await expect(controller.run(idOf(9), refused)).rejects.toMatchObject({ response: { code: 'channel_off' } })
     // Only the refusals that leave a skipped run among the bot's are noted for the audit log
     expect(kept).toEqual([
       { type: 'bot', id: idOf(1), change: { refused: 'running' } },
