@@ -150,6 +150,17 @@ describe("the API's users of the admin area", () => {
     expect((await call(OWNER, 'PUT', `/admin/users/${NONE}/limits`, none)).status).toBe(404)
   })
 
+  it('closes the test mode for a user with users.limits, and opens it again', async () => {
+    const path = `/admin/users/${ANN.id}/test-mode`
+    expect(code(await call(VIEWER, 'PUT', path, { closed: true }))).toBe('permission_missing')
+    expect((await call(OWNER, 'PUT', path, { closed: 'yes' })).status).toBe(400)
+
+    expect((await call(OWNER, 'PUT', path, { closed: true })).body).toMatchObject({ testMode: { closed: true } })
+    expect((await call(ANN, 'GET', '/test-mode')).body).toMatchObject({ closed: true })
+    expect((await call(OWNER, 'PUT', path, { closed: false })).body).toMatchObject({ testMode: { closed: false } })
+    expect((await call(OWNER, 'PUT', `/admin/users/${NONE}/test-mode`, { closed: true })).status).toBe(404)
+  })
+
   it('refuses to block a user who holds a role, and a user who is not there', async () => {
     expect(code(await call(OWNER, 'PUT', `/admin/users/${VIEWER.id}/block`))).toBe('user_is_admin')
     expect((await call(OWNER, 'PUT', `/admin/users/${OWNER.id}/block`)).status).toBe(409)

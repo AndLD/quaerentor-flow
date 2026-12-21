@@ -1,5 +1,6 @@
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import { PrismaDataExportReader } from '../../src/account-data/infrastructure/prisma-data-export-reader.js'
+import { PrismaTopicJudgements } from '../../src/test-mode/infrastructure/prisma-topic-judgements.js'
 import { PrismaTestModeRepository } from '../../src/test-mode/infrastructure/prisma-test-mode-repository.js'
 import { createServiceKeyRoom } from '../../src/service-keys/index.js'
 import { createUser } from '../support/accounts/create-user.js'
@@ -92,6 +93,65 @@ describe('the store of the test mode', () => {
     })
     await repository.stopWaiting(ANN)
     expect(await new PrismaDataExportReader(database).read(ANN, at)).not.toHaveProperty('testWait')
+  })
+
+  it('closes the test mode for a user, and forgets the hashes of the addresses older than their day', async () => {
+    expect(await repository.isClosed(ANN)).toBe(false)
+    await database.testClosure.create({ data: { userId: ANN, closedAt: at } })
+    expect(await repository.isClosed(ANN)).toBe(true)
+    expect(await new PrismaDataExportReader(database).read(ANN, at)).toMatchObject({
+      testModeClosedAt: at.toISOString()
+    })
+    await database.testClosure.delete({ where: { userId: ANN } })
+
+    const runId = '00000000-0000-4000-8000-0000000000c1'
+    await database.testRunAddress.create({ data: { runId, addressHash: 'h', at } })
+    await repository.forgetAddressesBefore(new Date(at.getTime() - 1))
+    expect(await database.testRunAddress.count()).toBe(1)
+    await repository.forgetAddressesBefore(at)
+    expect(await database.testRunAddress.count()).toBe(0)
+  })
+
+  it('takes a judgement of the day once for the settings, within the limit, and counts and reports the refusals', async () => {
+    const judgements = new PrismaTopicJudgements(database)
+    const unjudged = { refused: null, kind: null, topic: null, reported: false }
+
+    expect(await judgements.find(ANN, 'one')).toBeNull()
+    expect(await judgements.claim(ANN, 'one', at, 2)).toEqual(unjudged)
+    expect(await judgements.claim(ANN, 'one', at, 2)).toEqual(unjudged)
+    const both = await Promise.all([judgements.claim(ANN, 'two', at, 2), judgements.claim(ANN, 'three', at, 2)])
+    expect(both.filter((claimed) => claimed === null)).toHaveLength(1)
+    expect(await judgements.countSince(ANN, at)).toBe(2)
+    expect(await judgements.countSince(ANN, new Date(at.getTime() + 25 * 60 * 60 * 1000))).toBe(0)
+
+    await judgements.decide(ANN, 'one', { refused: true, kind: 'sales', topic: 'Weapons' }, at)
+    await judgements.decide(ANN, 'four', { refused: true, kind: 'fraud', topic: 'Scams' }, at)
+    await judgements.decide(ANN, 'two', { refused: false }, at)
+    // A report of what is not refused changes nothing
+    await judgements.report(ANN, 'two', at)
+    await judgements.report(ANN, 'one', at)
+
+    expect(await judgements.find(ANN, 'one')).toEqual({
+      refused: true,
+      kind: 'sales',
+      topic: 'Weapons',
+      reported: true
+    })
+    expect(await judgements.refusals()).toEqual({
+      counts: [
+        { kind: 'sales', refused: 1, reported: 1 },
+        { kind: 'fraud', refused: 1, reported: 0 }
+      ],
+      reports: [{ userId: ANN, kind: 'sales', reportedAt: at.toISOString() }]
+    })
+    const exported = await new PrismaDataExportReader(database).read(ANN, at)
+    expect(exported.topicJudgements).toContainEqual({
+      judgedAt: at.toISOString(),
+      refused: true,
+      kind: 'sales',
+      topic: 'Weapons',
+      reportedAt: at.toISOString()
+    })
   })
 
   it('has no key with room where the service has no key, and one where it has', async () => {

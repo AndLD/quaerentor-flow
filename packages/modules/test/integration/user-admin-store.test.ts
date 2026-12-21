@@ -168,4 +168,13 @@ describe('the users of the admin area in the store', () => {
     expect(found?.bots[0]).toMatchObject({ state: 'paused', pauseReason: 'blocked' })
     expect((await store.find(cy))?.user.access).toBe('waiting')
   })
+
+  it('closes the test mode for a user and opens it again, telling whether anything changed', async () => {
+    expect((await store.find(ann))?.testClosed).toBe(false)
+    expect(await store.setTestClosed(ann, true, at)).toBe(true)
+    expect(await store.setTestClosed(ann, true, at)).toBe(false)
+    expect((await store.find(ann))?.testClosed).toBe(true)
+    expect(await store.setTestClosed(ann, false, at)).toBe(true)
+    expect(await store.setTestClosed(ann, false, at)).toBe(false)
+  })
 })

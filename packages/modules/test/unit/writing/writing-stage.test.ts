@@ -1,3 +1,5 @@
+import { LanguageModelContentBlocked } from '../../../src/writing/application/language-model-content-blocked.js'
+import type { TopicGate } from '../../../src/runs/index.js'
 import { type BotConfiguration, botConfigurationSchema } from '@quaerentor/contracts'
 import { jest } from '@jest/globals'
 import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
@@ -153,6 +155,7 @@ async function setUp(
     trigger?: RunTrigger
     serviceHasRoom?: boolean
     withoutDestinations?: boolean
+    topics?: TopicGate
   } = {}
 ): Promise<{
   stage: WritingStage
@@ -245,7 +248,7 @@ async function setUp(
     clock,
     newId,
     log,
-    OPEN_TOPIC_GATE
+    options.topics ?? OPEN_TOPIC_GATE
   )
   const rewriter = new RewritePosts(
     bots,
@@ -291,6 +294,24 @@ describe('the writing stage', () => {
       state: RUN_STATE.Failed,
       stages: { writing: { error: 'the service has no key of gemini with room left' } }
     })
+  })
+
+  it('ends a test run whose writing the provider blocks as refused, which is kept and is no failure (record 0013)', async () => {
+    const kept: string[] = []
+    const topics: TopicGate = {
+      ...OPEN_TOPIC_GATE,
+      refusedByProvider: ({ userId }) => Promise.resolve(void kept.push(userId))
+    }
+    const blocked = [{ failure: new LanguageModelContentBlocked('refused by its rules') }] as FakeReply[]
+    const test = await setUp(blocked, { trigger: RUN_TRIGGER.Test, topics })
+    const own = await setUp(blocked, { topics })
+
+    await test.stage.handle(test.runId, 1)
+    await own.stage.handle(own.runId, 1)
+
+    expect(test.runs.runs.get(test.runId)).toMatchObject({ state: RUN_STATE.Skipped, skipReason: 'topic' })
+    expect(own.runs.runs.get(own.runId)?.state).toBe(RUN_STATE.Failed)
+    expect(kept).toEqual([ANN.id])
   })
 
   it('writes, checks and renders the post of each destination by its template, and hands the run to the publishing', async () => {
