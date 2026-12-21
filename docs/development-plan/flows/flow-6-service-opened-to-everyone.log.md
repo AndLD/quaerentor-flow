@@ -565,3 +565,24 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Choice:** as above · **Decided by:** orchestrator
 - **Usage:** 5-hour 52% (resets 2026-12-21T17:30:00Z) · weekly 44% (resets 2026-12-27T21:00:00Z)
 - **Second worker of step 4c:** session · **Worker:** local_81111eb3-0309-42de-95c8-fa9de10ecb00 · **Share:** I-121, 21.9, 21.8, 21.5, 21.7 (14 SP) · **Start:** cold
+
+### 2026-12-21 19:00 — decision D2: the second worker's share of step 4c; I-121's rest waits for the framework
+- **Report:** partial. I-121 (#503: local merges and the count line), 21.9 (#505, a bot from one sentence) and 21.8 (#506, Tavily on the service's key in a test run) merged; 21.5 and 21.7 not started, the worker's context past 400,000 tokens. Nothing of 21.9 or 21.8 has met the real model or search. The host still conflicts on the issue tables: harness-framework#277.
+- **Release notes of `0.2.3`:** migrations `20261226000000_bot_ideas` and `20261227000000_wider_test_runs`.
+- **What:** I-121 stays 🟡 and moves to step 9 (`0.2.7`) beside I-118, until a version of the framework with #277 is taken in, so step 4c can end without it.
+- **Choice:** as above · **Decided by:** orchestrator
+
+### 2026-12-21 19:00 — decision D2: a test run's Tavily searches of a bot's own sources count as wider runs (I-141)
+- **Options:** count them against the limits of the wider runs · leave them to the key's own cap
+- **Orchestrator's pick:** count them, written before the worker's recommendations: the wider runs exist to share the service's Tavily credits among users, and a search that counts against nothing lets one user's bot take them. A run past the limit searches without Tavily and says why. Filed as I-141 (1 SP), in step 4c before 21.5.
+- **Choice:** count them · **Decided by:** orchestrator
+
+### 2026-12-21 19:00 — decision D1: the new limits of 21.9 and 21.8
+- **What:** sentences 10 a user and 60 a day in all; wider runs 2 a user in all and 5 a day, each an env value; a user with their own Gemini key spends it on a sentence, never the service's.
+- **Orchestrator's pick:** the same, read after the report: each keeps the service's keys for those who have none.
+- **Choice:** as the worker took them · **Decided by:** orchestrator
+
+### 2026-12-21 19:00 — decision D2: three recommendations of the second worker
+- **What:** at the cut of `0.2.3` (step 4e) the service's Tavily key is added with a cap of about 70, not the default 900, so test runs cannot take the credits of the owner's own bots; the manual tests `bot-idea` and `topic-judgement` run on the real model with the service's Gemini key before the cut, their results in the tasks' logs.
+- **Choice:** as above · **Decided by:** orchestrator
+- **Usage:** 5-hour 86% (resets 2026-12-21T17:30:00Z) · weekly 49% (resets 2026-12-27T21:00:00Z); the third worker (I-141, 21.5, 21.7; 9 SP) starts at the reset
