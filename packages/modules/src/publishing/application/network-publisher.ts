@@ -20,7 +20,9 @@ export class MessageNotSent extends Error {
     /** Whether the network refused the bot's token, or the bot's rights in the channel: every later post fails too. */
     readonly accessLost = false,
     /** Whether the network says the receiver put the bot out, as a person who blocked it. */
-    readonly blocked = false
+    readonly blocked = false,
+    /** Whether the network refused the token itself: the bot is revoked or blocked by the network. */
+    readonly botRefused = false
   ) {
     super(reason)
     this.name = 'MessageNotSent'

@@ -28,6 +28,7 @@ import { createTestDatabase } from './support/test-database.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
 import { largeLimits } from '../support/plans/no-limits.js'
 import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
+import { FakeDigestOutlet } from '../support/publishing/fake-digest-outlet.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -116,7 +117,8 @@ describe('the publishing stage against the stub of Telegram', () => {
         const bot = await bots.read(ANN, BOT_ID)
         if (!bot.ok) throw new Error('no bot')
         return bot.value.version
-      })
+      }),
+      new FakeDigestOutlet()
     )
   })
 

@@ -3,7 +3,17 @@ import type { Clock, JobQueue, Logger, Notifier } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import { BOT_SECRETS, BOTS, type BotSecrets, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, TELEGRAM_API_URL, TELEGRAM_TIMEOUT_MS, NOTIFIER } from '../nest/index.js'
+import {
+  CLOCK,
+  DATABASE,
+  JOB_QUEUE,
+  LOGGER,
+  NOTIFIER,
+  SERVICE_BOT_SETTINGS,
+  type ServiceBotSettings,
+  TELEGRAM_API_URL,
+  TELEGRAM_TIMEOUT_MS
+} from '../nest/index.js'
 import { RUNS, type Runs, RunsModule, RunsRunnerModule } from '../runs/index.js'
 import {
   POST_REWRITER,
@@ -19,6 +29,7 @@ import { PacedPublisher, sleepFor } from './application/paced-publisher.js'
 import { PUBLISHING_STAGE, PublishingStage } from './application/publishing-stage.js'
 import { RUN_ERASER, type RunEraser } from './application/run-eraser.js'
 import { RUN_REPORTS, RunReports } from './application/run-reports.js'
+import { digestOutletOf } from './infrastructure/digest-outlet.js'
 import { PrismaDeliveryRepository } from './infrastructure/prisma-delivery-repository.js'
 import { PrismaRunEraser } from './infrastructure/prisma-run-eraser.js'
 import { TelegramPublisher } from './infrastructure/telegram-publisher.js'
@@ -72,6 +83,7 @@ export class PublishingModule {}
         log: Logger,
         notifier: Notifier,
         rewriter: PostRewriter,
+        serviceBot: ServiceBotSettings,
         telegramTimeoutMs?: number
       ) =>
         new PublishingStage(
@@ -86,7 +98,8 @@ export class PublishingModule {}
           log,
           new PrismaRunEraser(database),
           notifier,
-          rewriter
+          rewriter,
+          digestOutletOf(database, serviceBot.token)
         ),
       inject: [
         RUNS,
@@ -100,6 +113,7 @@ export class PublishingModule {}
         LOGGER,
         NOTIFIER,
         POST_REWRITER,
+        SERVICE_BOT_SETTINGS,
         { token: TELEGRAM_TIMEOUT_MS, optional: true }
       ]
     },

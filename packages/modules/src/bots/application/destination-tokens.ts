@@ -1,4 +1,4 @@
-import { type AddDestination, botConfigurationSchema, type Destination } from '@quaerentor/contracts'
+import { type AddDestination, botConfigurationSchema, NETWORK, type Destination } from '@quaerentor/contracts'
 import { type Clock, failed, hintOf, type Result, type SecretEncrypter, succeeded } from '@quaerentor/kernel'
 import type { BotOwner, Bots } from './bots.js'
 import { type ChannelCheck, type ChannelRefusal } from './channel-check.js'
@@ -42,7 +42,8 @@ export class DestinationTokens {
   ): Promise<Result<TokenStatus, TokenFailure>> {
     if (this.encrypter === null) return failed(TOKEN_FAILURE.NotConfigured)
     const destination = await this.destinationOf(owner, botId, destinationId)
-    if (destination === undefined) return failed(TOKEN_FAILURE.NotFound)
+    // The digest is sent by the service's bot, and takes no token
+    if (destination === undefined || destination.network === NETWORK.Digest) return failed(TOKEN_FAILURE.NotFound)
     const refusal = await this.check.refusalOf(token, destination.channel)
     if (refusal !== null) return failed(refusal)
     return succeeded(await this.keep(this.encrypter, botId, destinationId, token, telegramBotId))

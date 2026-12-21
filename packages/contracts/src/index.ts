@@ -175,6 +175,7 @@ export { API_ROUTES, type ApiRoute, type FileAnswer, type RedirectAnswer } from 
 export {
   botConfigurationSchema,
   destinationSchema,
+  telegramChannelSchema,
   isTimeZone,
   newBotConfigurationSchema,
   type BotConfiguration,

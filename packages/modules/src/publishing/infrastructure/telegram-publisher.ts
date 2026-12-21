@@ -118,7 +118,8 @@ export class TelegramPublisher implements NetworkPublisher {
       `Telegram refused ${method}: ${String(response.status)} ${plainly(answer.description ?? '')}`.trim(),
       retryAfterMs,
       NO_ACCESS.has(response.status) || NO_RIGHTS.test(answer.description ?? ''),
-      response.status === 403
+      response.status === 403,
+      response.status === 401 || response.status === 404
     )
   }
 }

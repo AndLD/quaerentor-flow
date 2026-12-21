@@ -3,7 +3,7 @@ import { NO_COPIES } from '../support/no-copies.js'
 import { jest } from '@jest/globals'
 import type { ApiKeyVerdict } from '../../src/accounts/index.js'
 import { keysAre } from '../support/key-check.js'
-import type { Destination } from '@quaerentor/contracts'
+import { DIGEST_CHANNEL, type Destination, NETWORK } from '@quaerentor/contracts'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { SecretRefused, NOTIFICATION_KIND } from '@quaerentor/kernel'
@@ -101,6 +101,28 @@ describe("a destination's token", () => {
       at
     })
     await expect(secrets.tokenOf(BOT_ID, 'copied')).rejects.toThrow(SecretRefused)
+  })
+
+  it('is refused for the digest, which the service’s bot sends and which has no token of its own', async () => {
+    const digest: Destination = { ...MAIN, id: 'digest', network: NETWORK.Digest, channel: DIGEST_CHANNEL }
+    const memory = new MemoryBots()
+    await memory.create(
+      { ...botOfOwner(BOT_ID), configuration: { ...ownerConfiguration, destinations: [MAIN, digest] } },
+      10
+    )
+    const one = new Bots(memory, new BotSchedules(new InMemoryJobQueue()), clock, () => BOT_ID, largeLimits())
+
+    expect(
+      await new DestinationTokens(one, new MemoryTokens(), new FakeCipher(), telegram(), clock).save(
+        ANN,
+        BOT_ID,
+        'digest',
+        TOKEN
+      )
+    ).toEqual({
+      ok: false,
+      error: 'not-found'
+    })
   })
 
   it('is refused for a destination the bot lacks, by Telegram, and when no key pair is configured', async () => {

@@ -3785,8 +3785,8 @@ export interface operations {
                         /** @default [] */
                         destinations?: {
                             id: string;
-                            /** @constant */
-                            network: "telegram";
+                            /** @enum {string} */
+                            network: "telegram" | "telegram-digest";
                             channel: string;
                             template: {
                                 header: {
@@ -4104,8 +4104,8 @@ export interface operations {
                             /** @default [] */
                             destinations: {
                                 id: string;
-                                /** @constant */
-                                network: "telegram";
+                                /** @enum {string} */
+                                network: "telegram" | "telegram-digest";
                                 channel: string;
                                 template: {
                                     header: {
@@ -4458,8 +4458,8 @@ export interface operations {
                             /** @default [] */
                             destinations: {
                                 id: string;
-                                /** @constant */
-                                network: "telegram";
+                                /** @enum {string} */
+                                network: "telegram" | "telegram-digest";
                                 channel: string;
                                 template: {
                                     header: {
@@ -4795,8 +4795,8 @@ export interface operations {
                         /** @default [] */
                         destinations?: {
                             id: string;
-                            /** @constant */
-                            network: "telegram";
+                            /** @enum {string} */
+                            network: "telegram" | "telegram-digest";
                             channel: string;
                             template: {
                                 header: {
@@ -5114,8 +5114,8 @@ export interface operations {
                             /** @default [] */
                             destinations: {
                                 id: string;
-                                /** @constant */
-                                network: "telegram";
+                                /** @enum {string} */
+                                network: "telegram" | "telegram-digest";
                                 channel: string;
                                 template: {
                                     header: {
@@ -5516,8 +5516,8 @@ export interface operations {
                             /** @default [] */
                             destinations: {
                                 id: string;
-                                /** @constant */
-                                network: "telegram";
+                                /** @enum {string} */
+                                network: "telegram" | "telegram-digest";
                                 channel: string;
                                 template: {
                                     header: {
@@ -6124,8 +6124,8 @@ export interface operations {
                             /** @default [] */
                             destinations: {
                                 id: string;
-                                /** @constant */
-                                network: "telegram";
+                                /** @enum {string} */
+                                network: "telegram" | "telegram-digest";
                                 channel: string;
                                 template: {
                                     header: {
@@ -6478,8 +6478,8 @@ export interface operations {
                             /** @default [] */
                             destinations: {
                                 id: string;
-                                /** @constant */
-                                network: "telegram";
+                                /** @enum {string} */
+                                network: "telegram" | "telegram-digest";
                                 channel: string;
                                 template: {
                                     header: {
@@ -6832,8 +6832,8 @@ export interface operations {
                             /** @default [] */
                             destinations: {
                                 id: string;
-                                /** @constant */
-                                network: "telegram";
+                                /** @enum {string} */
+                                network: "telegram" | "telegram-digest";
                                 channel: string;
                                 template: {
                                     header: {
@@ -8857,8 +8857,8 @@ export interface operations {
                     token: string;
                     destination: {
                         id: string;
-                        /** @constant */
-                        network: "telegram";
+                        /** @enum {string} */
+                        network: "telegram" | "telegram-digest";
                         channel: string;
                         template: {
                             header: {
@@ -9175,8 +9175,8 @@ export interface operations {
                             /** @default [] */
                             destinations: {
                                 id: string;
-                                /** @constant */
-                                network: "telegram";
+                                /** @enum {string} */
+                                network: "telegram" | "telegram-digest";
                                 channel: string;
                                 template: {
                                     header: {
@@ -11843,8 +11843,8 @@ export interface operations {
                             /** @default [] */
                             destinations: {
                                 id: string;
-                                /** @constant */
-                                network: "telegram";
+                                /** @enum {string} */
+                                network: "telegram" | "telegram-digest";
                                 channel: string;
                                 template: {
                                     header: {

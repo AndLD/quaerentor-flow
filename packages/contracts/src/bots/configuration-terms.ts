@@ -5,9 +5,15 @@
 export const BOT_LANGUAGE = { Ukrainian: 'uk', English: 'en' } as const
 export type BotLanguage = (typeof BOT_LANGUAGE)[keyof typeof BOT_LANGUAGE]
 
-/** The social networks a destination publishes to; Telegram now, others later. */
-export const NETWORK = { Telegram: 'telegram' } as const
+/**
+ * Where a destination publishes to: a Telegram channel or group by a bot of its own, or the digest, the user's private chat with the
+ * service's Telegram bot (task 21.13). Other social networks later.
+ */
+export const NETWORK = { Telegram: 'telegram', Digest: 'telegram-digest' } as const
 export type Network = (typeof NETWORK)[keyof typeof NETWORK]
+
+/** The channel that a digest names: its chat is the user's joined chat at the time of a send, and no address of theirs. */
+export const DIGEST_CHANNEL = 'private-chat'
 
 /** The kinds of the sources of the search (task 8.1 of 0.1.0). */
 export const SOURCE_KIND = { Tavily: 'tavily', GoogleNewsRss: 'google-news-rss', Rss: 'rss' } as const

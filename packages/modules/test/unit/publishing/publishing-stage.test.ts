@@ -34,6 +34,7 @@ import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { MemoryRequestSecrets } from '../../support/memory-request-secrets.js'
 import { largeLimits } from '../../support/plans/no-limits.js'
 import { RecordingNotifier } from '../../support/notifications/memory-notifications.js'
+import { FakeDigestOutlet } from '../../support/publishing/fake-digest-outlet.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -263,7 +264,8 @@ async function setUp(options: { token?: boolean; retentionDays?: number; second?
     log,
     eraser,
     notifier,
-    rewriter
+    rewriter,
+    new FakeDigestOutlet()
   )
   const publications = new Publications(runs, queue, clock)
   const records = new MemoryFixedItemRecords()

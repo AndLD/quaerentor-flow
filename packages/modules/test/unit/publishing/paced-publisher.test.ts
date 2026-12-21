@@ -7,6 +7,7 @@ import {
   SEND_FAILURE
 } from '../../../src/publishing/application/network-publisher.js'
 import {
+  BOT_GAP_MS,
   GROUP_MESSAGES,
   GROUP_WINDOW_MS,
   MESSAGE_GAP_MS,
@@ -171,7 +172,7 @@ describe('the pace of the messages to Telegram', () => {
     await pause(GROUP_WINDOW_MS)
     await publisher.send(TOKEN, '@news', text('two'))
 
-    expect(waits).toEqual([GROUP_WINDOW_MS])
+    expect(waits).toEqual([BOT_GAP_MS, GROUP_WINDOW_MS])
   })
 
   it('takes a message down at once', async () => {
@@ -187,5 +188,19 @@ describe('the pace of the messages to Telegram', () => {
 
     expect(deleted).toEqual([5])
     expect(waits).toEqual([])
+  })
+})
+
+describe('the pace of one bot across chats', () => {
+  it('leaves a short gap between two messages of one bot to different chats, and none between bots', async () => {
+    const { clock, pause, waits } = time()
+    const network: NetworkPublisher = { send: () => Promise.resolve(1), delete: () => Promise.resolve() }
+    const paced = new PacedPublisher(network, clock, pause)
+
+    await paced.send(TOKEN, '1', text('a'))
+    await paced.send(TOKEN, '2', text('b'))
+    await paced.send('556:other', '3', text('c'))
+
+    expect(waits).toEqual([BOT_GAP_MS])
   })
 })
