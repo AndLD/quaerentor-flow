@@ -63,6 +63,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-66](./I-66.md) | Blocking a user pauses their bots in the store but leaves their schedules, so a run already queued may still publish once | Unclassified | 2 | — |
 | [I-68](./I-68.md) | A server that is off cannot raise its own alarm: an outside check of the site's address | Unclassified | 1 | — |
 | [I-71](./I-71.md) | The server installs Ubuntu's `age`, which cannot encrypt the backups to the post-quantum key that `age-keygen` makes by default | Unclassified | 1 | — |
+| [I-72](./I-72.md) | Oracle's table of remembered connections fills up, and the website and SSH stop taking new ones | Unclassified | 1 | — |
 | [I-73](./I-73.md) | The closed admin area tells a person who signed in with a password that they signed in with Google | Unclassified | 1 | — |
 | [I-74](./I-74.md) | The permissions in the form of a role are one plain list, with no sections to read or to tick as a whole | Unclassified | 2 | — |
 | [I-75](./I-75.md) | The admins, the users, the waiting list and the bots of the admin area are cards, where a table is easier to read | Unclassified | 3 | — |
