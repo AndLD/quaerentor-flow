@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 import { signedInAccount } from './support/account'
 import { makeBot, noOverflow } from './support/bots'
+import { ADMIN_URL } from './support/ports'
 
 const TEXTS = {
   uk: {
@@ -38,9 +39,6 @@ const TEXTS = {
 interface LibraryAnswer {
   readonly sources: readonly { readonly name: string; readonly tags?: unknown }[]
 }
-
-/** Where an admin's doing of the specs' backend is asked: the Free plan has one bot. */
-const ADMIN_URL = 'http://127.0.0.1:3105'
 
 const catalog = async (page: Page): Promise<LibraryAnswer['sources']> =>
   ((await (await page.request.get('/api/library')).json()) as LibraryAnswer).sources

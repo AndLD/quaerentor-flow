@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { type Language, signedInAccount } from './support/account'
-
-const ADMIN_URL = 'http://127.0.0.1:3105'
+import { ADMIN_URL } from './support/ports'
 
 const WORDS = {
   en: { title: 'Telegram chat', join: 'Join my Telegram', open: 'Open Telegram', joined: 'Joined: ', leave: 'Leave' },

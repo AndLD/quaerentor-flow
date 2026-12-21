@@ -1,0 +1,47 @@
+// The ports of the end-to-end run of this checkout (I-129). Two checkouts that run the specs at once, such as two git worktrees, must not
+// share a port: each would test the other's servers. So a checkout takes a block of ports of its own, chosen by the path of this folder,
+// which every process of one run (Playwright's, its workers' and its web servers') computes alike. `E2E_PORT_BASE` names a block by hand,
+// for the rare case that two checkouts got the same one.
+import { createHash } from 'node:crypto'
+
+/** The first port of the blocks; all of them end below the range that the system gives to outgoing connections. */
+const FIRST_BASE = 20000
+/** The width of a block, more than the run needs, and how many blocks there are: they end at 49000. */
+const BLOCK = 10
+const BLOCKS = 2900
+const HIGHEST_BASE = 65000
+
+export type E2ePorts = Readonly<Record<'edge' | 'api' | 'web' | 'cognito' | 'files' | 'admin' | 'runnerHealth', number>>
+
+function baseOf(checkout: string, override: string | undefined): number {
+  if (override === undefined || override === '') {
+    const digest = createHash('sha256').update(checkout).digest()
+    return FIRST_BASE + (digest.readUInt32BE(0) % BLOCKS) * BLOCK
+  }
+  const base = Number(override)
+  if (!Number.isInteger(base) || base < 1024 || base > HIGHEST_BASE) {
+    throw new Error(`E2E_PORT_BASE must be a whole number from 1024 to ${String(HIGHEST_BASE)}, not "${override}"`)
+  }
+  return base
+}
+
+export function portsOf(checkout: string, override?: string): E2ePorts {
+  const base = baseOf(checkout, override)
+  return {
+    edge: base,
+    api: base + 1,
+    web: base + 2,
+    cognito: base + 3,
+    files: base + 4,
+    admin: base + 5,
+    runnerHealth: base + 6
+  }
+}
+
+export const PORTS = portsOf(__dirname, process.env['E2E_PORT_BASE'])
+
+/** The origin the browser opens the site at. */
+export const SITE_URL = `http://localhost:${String(PORTS.edge)}`
+
+/** The backend's own helper of the specs, which raises limits, moves bots and tells what a bot's Telegram got. */
+export const ADMIN_URL = `http://127.0.0.1:${String(PORTS.admin)}`

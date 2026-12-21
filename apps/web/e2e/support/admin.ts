@@ -1,10 +1,8 @@
 import { expect, type Page } from '@playwright/test'
 import { type Account, createAccount, type Language, signInThroughApi, STUB_AUTHENTICATOR_CODE } from './account'
+import { ADMIN_URL } from './ports'
 
 const DISMISS: Readonly<Record<Language, string>> = { uk: 'Прибрати сповіщення', en: 'Dismiss the notification' }
-
-/** Where the backend of the specs does what an admin of the admin area does (apps/api/test/e2e/support/backend.mjs). */
-const ADMIN_URL = 'http://127.0.0.1:3105'
 
 export const grant = async (page: Page, { email }: Account, permissions: readonly string[]): Promise<void> => {
   const answer = await page.request.post(

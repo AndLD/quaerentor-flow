@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { newBotOf } from '../../src/lib/bots/new-bot'
 import type { Language } from './account'
+import { ADMIN_URL } from './ports'
 
 /** A bot made through the API, as the form makes it; its id. */
 export async function makeBot(page: Page, language: Language, name = 'Energy news'): Promise<string> {
@@ -14,9 +15,6 @@ export const noOverflow = async (page: Page): Promise<void> => {
   const width = await page.evaluate(() => document.documentElement.scrollWidth)
   expect(width).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0)
 }
-
-/** Where the backend of the specs gives a bot to its runner, and tells what a bot has sent and deleted (apps/api/test/e2e/support/backend.mjs). */
-const ADMIN_URL = 'http://127.0.0.1:3105'
 
 const put = async (page: Page, path: string, data: object): Promise<void> => {
   const response = await page.request.put(`/api${path}`, { data })
