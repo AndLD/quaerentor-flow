@@ -106,6 +106,15 @@ Taken by the owner on 2026-12-19: the first result on the page (21.4, 21.5); the
 
 The private chat with the service's Telegram bot as a destination for good, with the user's own key of Gemini ([21.13](../../phases/phase-21-first-result/21.13.md)). One bot serves it far past the service's size: at 20 messages a second, 3 messages a digest, 1,000 users' digests of one hour take under 3 minutes. Near the limits (digests of one hour taking more than a quarter of it, about 6,000 users at the same hour), schedules are spread inside the hour first, then a second bot is added; Telegram's paid broadcasts are not used.
 
+As 21.13 built it:
+
+- **A destination of its own:** the network `telegram-digest`, whose channel is the fixed marker `private-chat`, with a template as a channel's; one for a bot, and no token (the service's Telegram bot sends it, with the chat of the user's account at the time of the send, never an address in the destination). A post starts with the name of its bot, so that several bots of a user write to one chat. A delivery keeps the chat its messages went to, so that a change of chat never splits a post.
+- **Deletion:** the retention period skips it; a take-down or a clear after 48 hours leaves the messages, says why on the run's page, and a clear still completes.
+- **The topic gate:** the settings are judged once on the user's own key before the first send, and a verdict made already, by a test run too, is taken; a refusal stops the digest alone, and a judgement that fails waits.
+- **Waiting:** a limit of Telegram, a refused or silent service bot and a network failure make a digest wait and never fail it: the run stays publishing and sends again after 2, 5, 15, 30, 60, 120, 240 and 480 minutes (2, 3, 10 and 30 where the bot has channels too, so that its next run is not held back). A run whose only destination is the digest is not started while the user has no chat, an admin closed the digest, or the last look at the service's bot found it refused; it is skipped with the reason `digest`, and spends no key.
+- **Leaving:** `/stop`, a block of the service's bot, the website and an erased chat leave the chat; each minute the runner pauses the bots whose only destination is the digest (pause reason `no_chat`) and tells their users, and resumes them when the user joins again or the bot gets a channel.
+- **The service's bot down (R23):** each user of a digest is told once, in the cabinet and by email, that the digests wait and that a channel with a bot of their own, made by BotFather, works all the same; the list of a user's Telegram bots offers no service bot to make one by, and the page says so. The alarm chat is told by the look at the bot (21.7).
+
 ## Consequences
 
 - **Easier:** a new user sees a real post with nothing copied from another service; the store, the envelope and the runners' stages serve the service's keys as they serve a user's.

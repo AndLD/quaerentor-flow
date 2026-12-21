@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { editorPath } from '@/lib/bots/bot-editors'
 import { onboardingPath } from '@/lib/guide/steps'
 import { markSetup } from '@/lib/setup/mark'
 import { QuickChangeForm } from './quick-change-form'
@@ -49,6 +50,15 @@ export function NextStepCard({ bot, mode, empty }: { bot: Bot; mode: TestMode; e
           </Button>
         )}
         <Button
+          variant="outline"
+          className={BUTTON}
+          onClick={() => {
+            router.push(editorPath(bot.id, 'channels'))
+          }}
+        >
+          {t('digest')}
+        </Button>
+        <Button
           className={BUTTON}
           disabled={real.pending}
           onClick={() => {
@@ -60,6 +70,7 @@ export function NextStepCard({ bot, mode, empty }: { bot: Bot; mode: TestMode; e
         </Button>
       </div>
       <p className="text-sm text-muted-foreground">{t('realGives')}</p>
+      <p className="text-sm text-muted-foreground">{t('digestGives')}</p>
       {changes && <QuickChangeForm bot={bot} mode={mode} />}
       <FormFailure failure={real.failure} />
     </SettingsCard>

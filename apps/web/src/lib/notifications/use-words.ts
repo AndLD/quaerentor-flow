@@ -45,11 +45,13 @@ export function useNotificationWords(): (notification: Notification) => Notifica
     ]
       .filter(Boolean)
       .join(' · ')
+    const toChannels = kind === 'bot.paused_no_chat' && typeof botId === 'string'
     const resendable = kind === 'post.partly_delivered' && typeof botId === 'string' && typeof runId === 'string'
     return {
       title: t(`kinds.${kind}`),
       detail,
-      ...(resendable && { link: { href: `/app/bots/${botId}/runs/${runId}`, label: t('openToResend') } })
+      ...(resendable && { link: { href: `/app/bots/${botId}/runs/${runId}`, label: t('openToResend') } }),
+      ...(toChannels && { link: { href: `/app/bots/${botId}/channels`, label: t('openChannels') } })
     }
   }
 }

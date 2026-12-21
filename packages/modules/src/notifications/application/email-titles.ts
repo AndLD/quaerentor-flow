@@ -22,8 +22,8 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
     uk: 'Втрачено токен бота або його права в каналі'
   },
   [K.DigestsWaiting]: {
-    en: 'Your digests wait: Telegram does not take the service’s bot now',
-    uk: 'Ваші дайджести чекають: Telegram зараз не приймає бота сервісу'
+    en: 'Your digests wait: Telegram does not take the service’s bot now. A channel with a bot of your own still works',
+    uk: 'Ваші дайджести чекають: Telegram зараз не приймає бота сервісу. Канал із власним ботом працює як завжди'
   },
   [K.ApiKeyFailing]: { en: 'Your API key is failing', uk: 'Ваш API-ключ не працює' },
   [K.SourceStopped]: { en: 'A source stopped working', uk: 'Джерело перестало працювати' },

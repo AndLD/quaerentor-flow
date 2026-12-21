@@ -8,6 +8,8 @@ import { BOT_ID, richBot } from './bot-fixture'
 import { renderIn } from './render'
 
 // The card that connects a channel by Telegram asks the API by itself; its own tests are in connect-channel.test.tsx
+// The card of the digest asks the API by itself; its own tests are in digest-card.test.tsx
+jest.mock('../../src/components/bots/channels/digest-card', () => ({ DigestCard: () => null }))
 jest.mock('../../src/components/bots/channels/connect-channel-card', () => ({ ConnectChannelCard: () => null }))
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }

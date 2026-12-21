@@ -1,0 +1,104 @@
+'use client'
+
+import { type Bot, updateBotSchema } from '@quaerentor/contracts'
+import { useTranslations } from 'next-intl'
+import { type JSX, useEffect, useState } from 'react'
+import { FormFailure } from '@/components/account/form-failure'
+import { PendingLabel } from '@/components/account/pending-label'
+import { SettingsCard } from '@/components/settings/settings-card'
+import { StartLink } from '@/components/settings/telegram-card'
+import { Button } from '@/components/ui/button'
+import { createApiClient } from '@/lib/api/client'
+import { isDigest, withDigest, withoutDigest } from '@/lib/bots/digest'
+import { useApiForm } from '@/lib/forms/use-api-form'
+import { useTelegramLink } from '@/lib/telegram/use-telegram-link'
+
+const BUTTON = 'h-auto min-h-9 whitespace-normal'
+const RULES = ['from', 'name', 'hours', 'stop', 'key'] as const
+
+/**
+ * The digest of a bot (task 21.13): its posts sent for good to the user's private chat with the service's Telegram bot, with no channel and
+ * no Telegram bot of their own. It is switched on and off here, once the chat is joined; nothing is shown where the service has no bot.
+ */
+export function DigestCard({ bot, onChanged }: { bot: Bot; onChanged: (bot: Bot) => void }): JSX.Element | null {
+  const t = useTranslations('Bots.channels.digest')
+  const [api] = useState(() => createApiClient())
+  const { state, url, waiting, pending, failed, ended, join } = useTelegramLink()
+  const [down, setDown] = useState(false)
+  const { configuration, version } = bot
+  const on = configuration.destinations.some(isDigest)
+
+  useEffect(() => {
+    void api
+      .GET('/account/telegram-bots')
+      .then(({ data }) => {
+        setDown(data?.managerDown === true)
+      })
+      .catch(() => undefined)
+  }, [api])
+
+  const change = useApiForm({
+    schema: updateBotSchema,
+    send: (body) => api.PUT('/bots/{botId}', { params: { path: { botId: bot.id } }, body }),
+    onSuccess: (_body, answer) => {
+      onChanged(answer)
+    }
+  })
+
+  if (state?.available !== true) return null
+  const joined = state.chat !== undefined
+  return (
+    <SettingsCard title={t('title')} lead={t('lead')}>
+      <ul className="grid list-disc gap-1 pl-5 text-sm">
+        {RULES.map((rule) => (
+          <li key={rule}>{t(`rules.${rule}`)}</li>
+        ))}
+      </ul>
+      {down && (
+        <p role="status" className="text-sm">
+          {t('down')}
+        </p>
+      )}
+      {!joined && !waiting && <p className="text-sm">{t('notJoined')}</p>}
+      {joined && <p className="text-sm font-medium">{t(on ? 'on' : 'off', { name: state.chat?.name ?? '' })}</p>}
+      {waiting && url !== undefined && <StartLink url={url} />}
+      {ended && (
+        <p role="status" className="text-sm">
+          {t('ended')}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {!joined && !waiting && (
+          <Button className={BUTTON} disabled={pending} onClick={() => void join(false)}>
+            <PendingLabel pending={pending} label={t('join')} pendingLabel={t('working')} />
+          </Button>
+        )}
+        {joined && (
+          <Button
+            variant={on ? 'outline' : 'default'}
+            className={BUTTON}
+            disabled={change.pending}
+            onClick={() =>
+              void change.run({
+                version,
+                configuration: on ? withoutDigest(configuration) : withDigest(configuration, configuration.language)
+              })
+            }
+          >
+            <PendingLabel
+              pending={change.pending}
+              label={t(on ? 'switchOff' : 'switchOn')}
+              pendingLabel={t('working')}
+            />
+          </Button>
+        )}
+      </div>
+      {failed && (
+        <p role="alert" className="text-sm text-destructive">
+          {t('failed')}
+        </p>
+      )}
+      <FormFailure failure={change.failure} />
+    </SettingsCard>
+  )
+}

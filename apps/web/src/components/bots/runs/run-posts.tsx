@@ -1,6 +1,13 @@
 'use client'
 
-import { DELIVERY_STATE, type RunDetail, RUN_STATE, type RunState, TEST_POST_DESTINATION } from '@quaerentor/contracts'
+import {
+  DELIVERY_STATE,
+  DIGEST_CHANNEL,
+  type RunDetail,
+  RUN_STATE,
+  type RunState,
+  TEST_POST_DESTINATION
+} from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, type ReactNode, useEffect, useState } from 'react'
 import { z } from 'zod'
@@ -173,7 +180,8 @@ function Post({ post, runState, preview, test, timeZone }: PostProps): JSX.Eleme
   const when = useRunTime(timeZone)
   const { channel, state, error, messages, deliveredAt, deletedAt } = post
   const note = restNote(post, runState)
-  const name = channel === TEST_POST_DESTINATION ? t('testPost') : channel
+  const digest = channel === DIGEST_CHANNEL
+  const name = channel === TEST_POST_DESTINATION ? t('testPost') : digest ? t('digest') : channel
   return (
     <section aria-label={name} className="grid min-w-0 gap-2">
       <h3 data-selectable className="font-semibold break-all">
@@ -201,6 +209,9 @@ function Post({ post, runState, preview, test, timeZone }: PostProps): JSX.Eleme
         </p>
       )}
       {note !== null && <p className="text-sm">{t(note)}</p>}
+      {digest && deliveredAt !== undefined && state !== DELIVERY_STATE.Deleted && (
+        <p className="text-sm text-muted-foreground">{t('digestHours')}</p>
+      )}
       {messages.map((message, index) => (
         <PostMessage key={index} kind={message.kind} body={message.body}>
           {message.unknown && <p className="text-sm text-destructive">{t('unknown')}</p>}

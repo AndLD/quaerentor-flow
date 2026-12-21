@@ -1,4 +1,5 @@
 import { type BotLanguage, MEDIA_KIND, TEMPLATE_PLACEHOLDER } from '@quaerentor/contracts'
+import { useChannelName } from '@/lib/bots/use-channel-name'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { SelectField } from '@/components/account/select-field'
@@ -34,6 +35,7 @@ export function TemplateCard({
   onChange: (template: TemplateDraft) => void
 }): JSX.Element {
   const t = useTranslations('Bots.post')
+  const nameOf = useChannelName()
   const cautionOf = useLanguageCaution(language)
   const fieldOf = (line: string, field: string): string => templateField(id, line, field)
   const change = (part: Partial<TemplateDraft>): void => {
@@ -54,7 +56,7 @@ export function TemplateCard({
   )
   const { item } = template
   return (
-    <SettingsCard selectable title={t('template', { channel })} lead={t('templateLead')}>
+    <SettingsCard selectable title={t('template', { channel: nameOf(channel) })} lead={t('templateLead')}>
       <LanguageHint language={language} />
       <PlaceholderHelp />
       {TEMPLATE_LINES.map(lineOf)}

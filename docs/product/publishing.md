@@ -150,6 +150,14 @@ publishing. A preview, a [test run](./accounts.md#the-test-mode) and "Post a tes
   published to every destination of its bot. Where this file says a channel, it means the channel of a destination.
 - On Telegram a channel can also be one topic of a forum group: every message of the post goes into that topic. Two topics of one group are two
   channels.
+- The **personal digest** is a destination of its own kind: the user's private chat with the service's Telegram bot, instead of a channel
+  and with no Telegram bot of the user's own ([accounts](./accounts.md#the-test-mode)). It has a template as a channel has, one a bot, may
+  stand beside channels, and every post of it starts with the name of its bot, since several bots of a user write to one chat. The service's
+  bot sends it, about 30 messages a second at most and one a second to a chat, so the digests of one hour wait for each other; a limit of
+  Telegram delays a digest and never fails it. Telegram lets a bot delete a message of a private chat for **48 hours** only: the retention
+  period does not apply to a digest, and it can be taken down for 48 hours after it was sent, which its page says. After `/stop` or a block
+  of the service's bot nothing is sent, and a bot with no other destination is paused until its user joins again. While Telegram does
+  not take the service's bot the digests wait, and their users are told; a channel with a bot of the user's own is not affected.
 - The service publishes to **Telegram** only. Instagram, Facebook, Threads and X follow in later versions, each on its own (see the
   [versions](./README.md#versions-of-the-product)).
 - A post with media is published as two messages in a row: the media (a photo or a video) first, then the text of the digest. A post without
