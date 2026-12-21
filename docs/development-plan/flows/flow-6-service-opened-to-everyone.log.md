@@ -479,3 +479,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-21 11:15 — decision D2: the empty audit log and the previews nobody pressed (I-127), to a worker of their own
 - **What:** the owner did not press a preview and saw only "Resume the bot" and "Run now" (the admin area's page of the bot), so the two previews of 03:35 and 03:44 UTC are unexplained: no agent reached the route, the API logs no request, and `audit_entries` holds no row although an admin's "Run now" is audited. The orchestrator's first answer, that the cabinet's preview button made them, is withdrawn.
 - **Choice:** I-127 in step 4b and the row of `0.2.3`, by a worker of its own · **Decided by:** the owner ("If it is an issue, register it and run a worker to analyze and fix it")
+
+### 2026-12-21 11:35 — decision D2: the test runs of one user are capped at 6 in 24 hours, failed ones too (21.4)
+- **Report of the worker of 21.4:** #485 merged; not tried against the real Gemini, Tavily and Telegram. Left to 21.16 by its text: the limit of an address, the newcomers' share, the topics and the admins' close. Release note of `0.2.3`: the migration `20261223000000_test_mode`, and the owner adds the service's keys of Gemini and Tavily and its Telegram bot.
+- **Options:** keep 6 a user, failed runs counted (added to record 0013) · count only the runs that reached a post
+- **Orchestrator's pick:** keep, written after the report was read: a bot that keeps failing would otherwise spend the service's 40 a day for all; the same as the worker's. Its two D1 (searches 3 and 7 days back, at most 9 a source and a run; the API still gives a test run to a user with their own key and channel, inside the 6) are kept.
+- **Choice:** as built; I-128 (the retention never deletes the posts of previews and test runs, from its recommendation) in step 5 of `0.2.4` · **Decided by:** orchestrator
+
+### 2026-12-21 11:35 — decision D0: 21.16 starts at the reset of the 5-hour window
+- **Why:** the window is at 72% with the workers of I-125, I-126 and I-127 running; their use and that of 21.16 would pass the account's limit and stop all three. 21.16 starts at 14:21 on the command line.
+- **Choice:** as above · **Decided by:** orchestrator
