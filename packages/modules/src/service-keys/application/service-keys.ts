@@ -10,7 +10,7 @@ import {
   type KeyPrices,
   outIn,
   serviceKeyPlace
-} from '../domain/service-key.js'
+} from './service-key.js'
 import type { KeyUsage, ServiceKeyRepository } from './service-key-repository.js'
 
 /** Why a key of the service was not added. */

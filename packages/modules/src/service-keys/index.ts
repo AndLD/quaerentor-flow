@@ -7,7 +7,7 @@ export {
   ServiceKeys,
   type ServiceKeyStatus
 } from './application/service-keys.js'
-export { DEFAULT_KEY_CAPS, KEY_OUT_REASON, keyPeriodOf, type KeyPrices } from './domain/service-key.js'
+export { DEFAULT_KEY_CAPS, KEY_OUT_REASON, keyPeriodOf, type KeyPrices } from './application/service-key.js'
 export { createServiceKeys } from './infrastructure/create-service-keys.js'
 export type { KeyedRequests } from './application/keyed-requests.js'
 export { keyedFetch } from './infrastructure/keyed-fetch.js'

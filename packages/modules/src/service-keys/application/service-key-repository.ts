@@ -1,5 +1,5 @@
 import type { ApiKeyProvider } from '@quaerentor/contracts'
-import type { KeyOutReason, KeyPrices } from '../domain/service-key.js'
+import type { KeyOutReason, KeyPrices } from './service-key.js'
 
 /** A key as it is stored: never the key itself. */
 export interface StoredServiceKey {

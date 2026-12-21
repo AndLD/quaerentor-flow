@@ -3,7 +3,7 @@ import { ServiceKeysExhausted } from '@quaerentor/kernel'
 import { z } from 'zod'
 import type { KeyedRequests } from '../application/keyed-requests.js'
 import type { KeyLease, ServiceKeyPool } from '../application/service-key-pool.js'
-import { KEY_OUT_REASON, type KeyOutReason, type KeyTokens } from '../domain/service-key.js'
+import { KEY_OUT_REASON, type KeyOutReason, type KeyTokens } from '../application/service-key.js'
 
 /** What an answer says of the key that sent it: nothing, that it is rate limited for a moment, or that it is out of use. */
 const BUSY = 'busy'

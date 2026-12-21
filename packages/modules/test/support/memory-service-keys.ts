@@ -3,7 +3,7 @@ import type {
   ServiceKeyRepository,
   StoredServiceKey
 } from '../../src/service-keys/application/service-key-repository.js'
-import type { KeyOutReason } from '../../src/service-keys/domain/service-key.js'
+import type { KeyOutReason } from '../../src/service-keys/application/service-key.js'
 
 const NONE: KeyUsage = { requests: 0, inputTokens: 0, outputTokens: 0, costMicros: 0 }
 
