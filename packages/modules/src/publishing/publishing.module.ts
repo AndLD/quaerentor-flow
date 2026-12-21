@@ -15,6 +15,7 @@ import {
 } from '../writing/index.js'
 import { POST_PREVIEWS, PostPreviews } from './application/post-previews.js'
 import { PUBLICATIONS, Publications } from './application/publications.js'
+import { PacedPublisher, sleepFor } from './application/paced-publisher.js'
 import { PUBLISHING_STAGE, PublishingStage } from './application/publishing-stage.js'
 import { RUN_ERASER, type RunEraser } from './application/run-eraser.js'
 import { RUN_REPORTS, RunReports } from './application/run-reports.js'
@@ -79,7 +80,7 @@ export class PublishingModule {}
           secrets,
           writings,
           new PrismaDeliveryRepository(database),
-          new TelegramPublisher(telegram, telegramTimeoutMs),
+          new PacedPublisher(new TelegramPublisher(telegram, telegramTimeoutMs), clock, sleepFor),
           queue,
           clock,
           log,
