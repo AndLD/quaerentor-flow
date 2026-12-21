@@ -170,6 +170,40 @@ describe('what is next after a test post', () => {
     expect(asked).toContainEqual(expect.objectContaining({ body: { step: 'changed-and-retried' } }))
   })
 
+  it('changes one topic and one group of several, and leaves the others', async () => {
+    const two: Bot = {
+      ...made,
+      configuration: {
+        ...made.configuration,
+        topics: [...made.configuration.topics, { id: 'topic-2', name: 'Moon', parts: [], fixedItems: [] }],
+        include: [...made.configuration.include, { topicId: 'topic-2', words: ['moon'], queries: ['moon base'] }],
+        exclude: [
+          { group: 'war', words: ['war'] },
+          { group: 'ads', words: ['sale'] }
+        ]
+      }
+    }
+    const asked = stubApi({ [SAVE]: () => json(two), [START]: () => json({ id: 'r2' }), [MARK]: () => json({}) })
+    card({ empty: true, bot: two })
+    fireEvent.change(screen.getAllByLabelText('Name of the topic')[1] as HTMLElement, { target: { value: 'Mars' } })
+    type('Leave out: ads', 'advert')
+
+    press('Save and try again')
+
+    await waitFor(() => {
+      expect(mockRouter.push).toHaveBeenCalled()
+    })
+    expect(asked.find(({ method }) => method === 'PUT')?.body).toMatchObject({
+      configuration: {
+        topics: [{ name: 'Space' }, { name: 'Mars' }],
+        exclude: [
+          { group: 'war', words: ['war'] },
+          { group: 'ads', words: ['advert'] }
+        ]
+      }
+    })
+  })
+
   it('says what to fix before saving', () => {
     const asked = stubApi({})
     card({ empty: true })

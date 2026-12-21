@@ -105,9 +105,10 @@ export function QuickChangeForm({ bot, mode }: { bot: Bot; mode: TestMode }): JS
         save.save(configuration)
       }}
     >
-      {quickTopicsOf(draft).map((topic) => {
-        const section = topic.sections[0]
-        return (
+      {quickTopicsOf(draft)
+        // A topic with no parts holds its words and queries in its one section
+        .flatMap((topic) => topic.sections.map((section) => ({ topic, section })))
+        .map(({ topic, section }) => (
           <fieldset key={topic.id} className="grid gap-3 rounded-md border p-3">
             <legend className="px-1 text-sm font-medium">{t('topic')}</legend>
             <TextField
@@ -123,8 +124,8 @@ export function QuickChangeForm({ bot, mode }: { bot: Bot; mode: TestMode }): JS
               name={`queries-${topic.id}`}
               label={t('queries')}
               hint={t('onePerLine')}
-              value={section?.queries ?? ''}
-              error={errorOf(sectionField(topic.id, section?.id ?? topic.id, 'queries'))}
+              value={section.queries}
+              error={errorOf(sectionField(topic.id, section.id, 'queries'))}
               onChange={(event) => {
                 changeTopic(topic.id, { queries: event.target.value })
               }}
@@ -133,15 +134,14 @@ export function QuickChangeForm({ bot, mode }: { bot: Bot; mode: TestMode }): JS
               name={`words-${topic.id}`}
               label={t('words')}
               hint={t('onePerLine')}
-              value={section?.words ?? ''}
-              error={errorOf(sectionField(topic.id, section?.id ?? topic.id, 'words'))}
+              value={section.words}
+              error={errorOf(sectionField(topic.id, section.id, 'words'))}
               onChange={(event) => {
                 changeTopic(topic.id, { words: event.target.value })
               }}
             />
           </fieldset>
-        )
-      })}
+        ))}
       {draft.criteria.groups.map(({ key, group, words }) => (
         <TextAreaField
           key={key}
