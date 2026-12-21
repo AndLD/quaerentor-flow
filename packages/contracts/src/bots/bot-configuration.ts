@@ -8,7 +8,8 @@ import {
   MAX_LOOK_BACK_HOURS,
   MIN_MINUTES_BETWEEN_RUNS,
   NETWORK,
-  DIGEST_CHANNEL
+  DIGEST_CHANNEL,
+  DESTINATION_MODE
 } from './configuration-terms.js'
 import { TELEGRAM_ADDRESS } from './telegram-address.js'
 import { fixedItemSchema } from './fixed-item-schema.js'
@@ -103,7 +104,9 @@ export const destinationSchema = z
     id,
     network: z.enum(NETWORK),
     channel: z.string(),
-    template: postTemplateSchema
+    template: postTemplateSchema,
+    /** A destination stored with no mode is live, as every one was before the modes. */
+    mode: z.enum(DESTINATION_MODE).default(DESTINATION_MODE.Live)
   })
   .superRefine(({ network, channel }, context) => {
     const right = network === NETWORK.Digest ? channel === DIGEST_CHANNEL : TELEGRAM_ADDRESS.test(channel)
@@ -215,3 +218,7 @@ export const newBotConfigurationSchema = z
 export type BotConfiguration = z.infer<typeof botConfigurationSchema>
 export type NewBotConfiguration = z.infer<typeof newBotConfigurationSchema>
 export type Destination = z.infer<typeof destinationSchema>
+
+/** The destinations that get the posts of the scheduled runs and of "run now": those that are live. */
+export const liveDestinations = (destinations: readonly Destination[]): Destination[] =>
+  destinations.filter(({ mode }) => mode === DESTINATION_MODE.Live)

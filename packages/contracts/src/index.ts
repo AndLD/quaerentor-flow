@@ -177,6 +177,7 @@ export {
   destinationSchema,
   telegramChannelSchema,
   isTimeZone,
+  liveDestinations,
   newBotConfigurationSchema,
   type BotConfiguration,
   type Destination,

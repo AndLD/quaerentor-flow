@@ -10,6 +10,7 @@ import {
   describeError,
   PassingFailure,
   publishes,
+  sendsPost,
   RUN_STATE,
   RUN_TRIGGER,
   SKIP_REASON,
@@ -20,7 +21,15 @@ import {
   type TimeWindow
 } from '@quaerentor/kernel'
 import type { Bots } from '../../bots/index.js'
-import { type Runs, type StoredRun, testWritingLaterWait, type TopicGate, writingLaterWait } from '../../runs/index.js'
+import {
+  destinationsOfRun,
+  type RunTarget,
+  type Runs,
+  type StoredRun,
+  testWritingLaterWait,
+  type TopicGate,
+  writingLaterWait
+} from '../../runs/index.js'
 import type { RunKeys } from '../../service-keys/index.js'
 import { composeDigest, type Digest } from '../domain/digest.js'
 import { LANGUAGE_PACKS } from '../domain/language-pack.js'
@@ -49,14 +58,15 @@ import { WritingFailed } from './writing-failed.js'
 import type { WrittenPostRepository } from './written-post.js'
 
 /**
- * The destinations a run writes for. A test run writes one post: for the bot's first channel, or, where it has none, by the template that a
+ * The destinations a run writes for: those that are live (task 21.14), or a channel test's own. A test run writes one post: for the bot's first channel, or, where it has none, by the template that a
  * new channel of its language gets (record 0013).
  */
 function destinationsOf(
-  { destinations, language }: BotConfiguration,
-  trigger: RunTrigger
+  configuration: BotConfiguration,
+  run: RunTarget
 ): readonly Pick<BotConfiguration['destinations'][number], 'id' | 'template'>[] {
-  if (trigger !== RUN_TRIGGER.Test) return destinations
+  if (run.trigger !== RUN_TRIGGER.Test) return destinationsOfRun(configuration, run)
+  const { destinations, language } = configuration
   return destinations.length > 0
     ? destinations.slice(0, 1)
     : [{ id: TEST_POST_DESTINATION, template: newChannelTemplate(language) }]
@@ -111,7 +121,7 @@ export class WritingStage {
       key = opened.key
       const model = this.models.modelOf(opened.key, opened.found, opened.fetch)
       // A preview and a test run keep their posts to be shown, and take no item
-      const preview = !publishes(run.trigger)
+      const preview = !sendsPost(run.trigger)
       const digest = await this.takeStories(
         model,
         { botId: run.botId, userId: run.userId, runId, trigger: run.trigger, ...(run.wider && { web: true }) },
@@ -123,7 +133,7 @@ export class WritingStage {
         return
       }
       const footerFallbacks: { destinationId: string; reason: string }[] = []
-      for (const destination of destinationsOf(configuration, run.trigger)) {
+      for (const destination of destinationsOf(configuration, run)) {
         const reason = await this.write(model, { runId, botId: run.botId, destinationId: destination.id }, digest, {
           template: destination.template,
           window: run.timeWindow,

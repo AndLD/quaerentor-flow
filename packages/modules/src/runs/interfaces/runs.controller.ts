@@ -74,8 +74,35 @@ function refusal(failure: RunFailure): HttpException {
         code: API_ERROR_CODE.BotOwnerDeleting,
         message: "The bot's account is being deleted: none of its bots runs"
       })
+    case RUN_FAILURE.ChannelOff:
+      return new ConflictException({ code: API_ERROR_CODE.ChannelOff, message: 'The channel is off: switch it on to test it' })
+    case RUN_FAILURE.NoLiveChannel:
+      return new ConflictException({
+        code: API_ERROR_CODE.NoLiveChannel,
+        message: 'None of the bot\'s channels is live: a run would work for nobody'
+      })
     default:
       return new NotFoundException('No such bot')
+  }
+}
+
+/** The test post to one channel of a bot (the route `postTestToChannel` of the contracts). */
+@Controller('bots/:botId/destinations/:destinationId/test-post')
+@UseGuards(SignedIn)
+export class ChannelTestController {
+  constructor(@Inject(RUNS) private readonly runs: Runs) {}
+
+  @Post()
+  @HttpCode(200)
+  send(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Param('destinationId') destinationId: string
+  ): Answer<Run> {
+    return this.runs.testChannel(user, botId, destinationId).then((result) => {
+      if (!result.ok) throw refusal(result.error)
+      return runAnswerOf(result.value)
+    })
   }
 }
 

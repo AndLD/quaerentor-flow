@@ -9,7 +9,7 @@ import {
   type RunTrigger,
   type SkipReason
 } from '@quaerentor/kernel'
-import { BOT_STATE } from '@quaerentor/contracts'
+import { BOT_STATE, DESTINATION_MODE } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import { USER_ACCESS } from '../../accounts/index.js'
 import { rollingWindowStart } from '../../plans/index.js'
@@ -31,6 +31,18 @@ import type { TestRunLimits, TestUsage } from '../domain/test-runs.js'
 const COVERED: RunState[] = [RUN_STATE.Published, RUN_STATE.Rejected, RUN_STATE.NotDelivered]
 const UNFINISHED: RunState[] = Object.values(RUN_STATE).filter((state) => !FINISHED_RUN_STATES.includes(state))
 
+/** The triggers of the runs that publish to the live destinations of a bot. */
+const RUNS_FOR_LIVE_CHANNELS: readonly RunTrigger[] = [RUN_TRIGGER.Scheduled, RUN_TRIGGER.Manual]
+
+/** The destinations of a stored configuration; one stored with no mode is live. */
+function destinationsOf(configuration: unknown): readonly { id: string; mode: string }[] {
+  const { destinations } = configuration as { destinations: readonly { id: string; mode?: string }[] }
+  return destinations.map(({ id, mode }) => ({ id, mode: mode ?? DESTINATION_MODE.Live }))
+}
+
+const hasLiveDestination = (configuration: unknown): boolean =>
+  destinationsOf(configuration).some(({ mode }) => mode === DESTINATION_MODE.Live)
+
 interface RunRow {
   readonly id: string
   readonly botId: string
@@ -40,6 +52,7 @@ interface RunRow {
   readonly trigger: string
   readonly byAdmin: boolean
   readonly wider: boolean
+  readonly destinationId: string | null
   readonly state: string
   readonly skipReason: string | null
   readonly windowFrom: Date | null
@@ -89,6 +102,7 @@ function storedRunOf(row: RunRow): StoredRun {
     trigger: row.trigger as RunTrigger,
     ...(row.byAdmin && { byAdmin: true }),
     ...(row.wider && { wider: true }),
+    ...(row.destinationId !== null && { destinationId: row.destinationId }),
     state: row.state as RunState,
     ...(skipReason && { skipReason }),
     ...(row.windowFrom && row.windowTo && { timeWindow: { from: row.windowFrom, to: row.windowTo } }),
@@ -231,9 +245,22 @@ export class PrismaRunRepository implements RunRepository {
         runnerGroup: bot.runnerGroup,
         trigger,
         byAdmin: request.byAdmin === true,
+        ...(trigger === RUN_TRIGGER.ChannelTest && request.destinationId !== undefined && { destinationId: request.destinationId }),
         stages: json(WAITING_STAGES),
         createdAt: at,
         updatedAt: at
+      }
+      const version = await transaction.botVersion.findUniqueOrThrow({
+        where: { botId_version: { botId, version: bot.version } },
+        select: { configuration: true }
+      })
+      // A run that publishes for good has a live destination to publish to, or it would spend the key and take items for nobody
+      if (RUNS_FOR_LIVE_CHANNELS.includes(trigger) && !hasLiveDestination(version.configuration))
+        return { refused: RUN_FAILURE.NoLiveChannel }
+      if (trigger === RUN_TRIGGER.ChannelTest) {
+        const target = destinationsOf(version.configuration).find(({ id }) => id === request.destinationId)
+        if (target === undefined) return { refused: RUN_FAILURE.NotFound }
+        if (target.mode === DESTINATION_MODE.Off) return { refused: RUN_FAILURE.ChannelOff }
       }
       const skip = async (reason: SkipReason, refused: RunFailure): Promise<StartOutcome> => {
         const row = await transaction.run.create({ data: { ...base, state: RUN_STATE.Skipped, skipReason: reason } })
@@ -274,10 +301,6 @@ export class PrismaRunRepository implements RunRepository {
         where: { botId, state: { in: COVERED }, trigger: { notIn: [...UNPUBLISHED_TRIGGERS] } },
         orderBy: { createdAt: 'desc' },
         select: { windowTo: true }
-      })
-      const version = await transaction.botVersion.findUniqueOrThrow({
-        where: { botId_version: { botId, version: bot.version } },
-        select: { configuration: true }
       })
       const window = windowOf(
         last?.windowTo ?? null,
