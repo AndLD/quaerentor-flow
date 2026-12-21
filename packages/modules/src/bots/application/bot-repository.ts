@@ -1,5 +1,6 @@
 import type { BotConfiguration, BotState, PauseReason } from '@quaerentor/contracts'
 import type { ScheduledBot } from './bot-schedules.js'
+import type { KeptBot } from './bot-retention.js'
 import type { BotFailure, ListedBot, StoredBot } from './stored-bot.js'
 
 /** The store of the bots; every query is of one user's bots that are not deleted. */
@@ -32,6 +33,8 @@ export interface BotRepository {
     botId: string,
     change: { readonly state: BotState; readonly pauseReason: PauseReason | null; readonly at: Date }
   ): Promise<StoredBot | null>
+  /** The bots of every user whose newest configuration deletes its posts after a time, a deleted bot's included. */
+  keptBots(): Promise<KeptBot[]>
   /** The schedules of the active bots of every user. */
   activeSchedules(): Promise<ScheduledBot[]>
   /** A version of a bot's configuration, whatever was saved after it; nothing when there is no such version. */

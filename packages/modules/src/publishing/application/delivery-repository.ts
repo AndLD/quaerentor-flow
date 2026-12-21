@@ -9,7 +9,6 @@ export interface Delivery {
   readonly messages: readonly DeliveryMessage[]
   readonly state: DeliveryState
   readonly error?: string | undefined
-  readonly retentionDays?: number
   readonly deliveredAt?: Date
   readonly deletedAt?: Date
 }
@@ -20,6 +19,6 @@ export interface DeliveryRepository {
   /** Saves its messages and state, as soon as a message went out. */
   save(delivery: Delivery, at: Date): Promise<void>
   ofRun(runId: string): Promise<Delivery[]>
-  /** The deliveries that went out, not deleted, before `before`, of a bot that keeps its posts for a time. */
-  keptSince(before: Date): Promise<Delivery[]>
+  /** The bot's deliveries that went out before `before` and are not deleted, the oldest first. */
+  outBefore(botId: string, before: Date): Promise<Delivery[]>
 }

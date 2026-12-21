@@ -135,7 +135,6 @@ describe('the publishing stage against the stub of Telegram', () => {
     expect(await database.delivery.findMany({ where: { runId } })).toEqual([
       expect.objectContaining({
         state: 'delivered',
-        retentionDays: 3,
         messages: [expect.objectContaining({ id: 101 }), expect.objectContaining({ id: 102 })]
       })
     ])
@@ -172,6 +171,31 @@ describe('the publishing stage against the stub of Telegram', () => {
     await stage.handle(shown, PUBLISHING_ACTION.Publish, false)
     await stage.handle(shown, PUBLISHING_ACTION.TakeDown, false)
     expect(await database.delivery.findMany({ where: { runId: shown } })).toEqual([
+      expect.objectContaining({ state: 'deleted' })
+    ])
+  })
+
+  it("deletes a post sent before the retention was turned on, by the period of the bot's newest version", async () => {
+    const keep = async (enabled: boolean): Promise<void> => {
+      const bot = await bots.read(ANN, BOT_ID)
+      if (!bot.ok) throw new Error('no bot')
+      const configuration = { ...bot.value.configuration, retention: { enabled, days: 3 } }
+      const saved = await bots.update(ANN, BOT_ID, { version: bot.value.version, configuration })
+      if (!saved.ok) throw new Error('the bot was not saved')
+    }
+    await keep(false)
+    const runId = await writtenRun()
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    now = new Date(now.getTime() + 4 * 24 * 3_600_000)
+    await stage.deleteExpired()
+    expect(await database.delivery.findMany({ where: { runId } })).toEqual([
+      expect.objectContaining({ state: 'delivered' })
+    ])
+
+    await keep(true)
+    await stage.deleteExpired()
+
+    expect(await database.delivery.findMany({ where: { runId } })).toEqual([
       expect.objectContaining({ state: 'deleted' })
     ])
   })
@@ -322,8 +346,9 @@ describe('the publishing stage against the stub of Telegram', () => {
 
   it('sends every message of a post into the topic of a group, sends the rest again and takes it down there', async () => {
     const [main] = ownerConfiguration.destinations
+    const bot = await bots.read(ANN, BOT_ID)
     await bots.update(ANN, BOT_ID, {
-      version: 1,
+      version: bot.ok ? bot.value.version : 0,
       configuration: {
         ...ownerConfiguration,
         retention: { enabled: true, days: 3 },
