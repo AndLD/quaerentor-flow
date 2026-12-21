@@ -1,6 +1,6 @@
-import { destinationSchema, telegramTargetOf } from '../../src/index.js'
+import { telegramChannelSchema, telegramTargetOf } from '../../src/index.js'
 
-const channelOf = (channel: string): boolean => destinationSchema.shape.channel.safeParse(channel).success
+const channelOf = (channel: string): boolean => telegramChannelSchema.safeParse(channel).success
 
 describe('the address of a destination on Telegram', () => {
   it.each([

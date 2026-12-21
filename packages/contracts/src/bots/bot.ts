@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { NETWORK } from './configuration-terms.js'
 import { botConfigurationSchema, destinationSchema, newBotConfigurationSchema } from './bot-configuration.js'
 import { destinationTokenSchema, destinationTokenStatusSchema } from './secrets.js'
 
@@ -28,7 +29,11 @@ export const updateBotSchema = z.strictObject({
 export const addDestinationSchema = z.strictObject({
   version,
   token: destinationTokenSchema.shape.token,
-  destination: destinationSchema
+  // A channel alone has a token of a bot: the digest is added with the bot's settings
+  destination: destinationSchema.refine(({ network }) => network === NETWORK.Telegram, {
+    path: ['network'],
+    error: 'the digest takes no token'
+  })
 })
 
 /** A new name of a bot, or the name of its copy. */

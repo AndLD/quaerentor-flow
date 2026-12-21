@@ -7,6 +7,8 @@ model Delivery {
   botId         String    @map("bot_id") @db.Uuid
   /// The channel, as the destination named it when the run published
   chat          String
+  /// The private chat that the messages of a digest went to; `chat` then holds the marker of the destination
+  privateChat   String?   @map("private_chat")
   /// The messages in order: their kind, their body, their id once sent, or `unknown` for one that got no answer in time (never sent again)
   messages      Json
   /// pending, delivered, partly, failed or deleted

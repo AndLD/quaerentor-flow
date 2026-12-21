@@ -6,6 +6,8 @@ export interface Delivery {
   readonly destinationId: string
   readonly botId: string
   readonly chat: string
+  /** The private chat that a digest's messages went to; `chat` holds the digest's marker. */
+  readonly privateChat?: string
   readonly messages: readonly DeliveryMessage[]
   readonly state: DeliveryState
   readonly error?: string | undefined

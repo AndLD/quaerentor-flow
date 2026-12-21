@@ -7,7 +7,8 @@ import {
   MAX_ITEM_LIMIT,
   MAX_LOOK_BACK_HOURS,
   MIN_MINUTES_BETWEEN_RUNS,
-  NETWORK
+  NETWORK,
+  DIGEST_CHANNEL
 } from './configuration-terms.js'
 import { TELEGRAM_ADDRESS } from './telegram-address.js'
 import { fixedItemSchema } from './fixed-item-schema.js'
@@ -90,18 +91,26 @@ export function isTimeZone(name: string): boolean {
 
 export const timeZoneSchema = z.string().refine(isTimeZone, 'must be a time zone such as Europe/Kyiv')
 
+const CHANNEL_PROBLEM =
+  'must be a channel @username or its id, such as -1001234567890; a topic of a group after a slash, such as -1001234567890/42'
+
 /** A Telegram channel: its @username or its id, -100 and digits. */
-export const destinationSchema = z.strictObject({
-  id,
-  network: z.literal(NETWORK.Telegram),
-  channel: z
-    .string()
-    .regex(
-      TELEGRAM_ADDRESS,
-      'must be a channel @username or its id, such as -1001234567890; a topic of a group after a slash, such as -1001234567890/42'
-    ),
-  template: postTemplateSchema
-})
+export const telegramChannelSchema = z.string().regex(TELEGRAM_ADDRESS, CHANNEL_PROBLEM)
+
+/** A destination of a bot: a Telegram channel or group, or the digest, which names no address. */
+export const destinationSchema = z
+  .strictObject({
+    id,
+    network: z.enum(NETWORK),
+    channel: z.string(),
+    template: postTemplateSchema
+  })
+  .superRefine(({ network, channel }, context) => {
+    const right = network === NETWORK.Digest ? channel === DIGEST_CHANNEL : TELEGRAM_ADDRESS.test(channel)
+    if (right) return
+    const message = network === NETWORK.Digest ? `must be "${DIGEST_CHANNEL}" for the digest` : CHANNEL_PROBLEM
+    context.addIssue({ code: 'custom', path: ['channel'], message })
+  })
 
 const configurationShape = {
   /** What the bot gathers, in words the prompts of the model are made from (0.1.0's scope). */

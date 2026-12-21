@@ -41,6 +41,7 @@ import {
   STAGE_CONCURRENCY,
   SECRET_CIPHER,
   SECRET_ENCRYPTER,
+  SERVICE_BOT_SETTINGS,
   TAVILY_API_URL,
   TELEGRAM_API_URL
 } from '../../src/nest/index.js'
@@ -331,6 +332,10 @@ describe('the Nest modules of the bots and the accounts', () => {
         { provide: SECRET_ENCRYPTER, useValue: new FakeCipher() },
         { provide: SECRET_CIPHER, useValue: new FakeCipher() },
         { provide: TELEGRAM_API_URL, useValue: 'http://localhost:9' },
+        {
+          provide: SERVICE_BOT_SETTINGS,
+          useValue: { apiUrl: 'http://localhost:9', token: '', polls: false, siteUrl: '' }
+        },
         { provide: API_KEY_CHECK, useValue: keysAre() },
         { provide: JOB_QUEUE, useValue: new InMemoryJobQueue() },
         { provide: RUN_SETTINGS, useValue: { pauseAfterFailures: 3 } },
@@ -348,6 +353,7 @@ describe('the Nest modules of the bots and the accounts', () => {
         SECRET_ENCRYPTER,
         SECRET_CIPHER,
         TELEGRAM_API_URL,
+        SERVICE_BOT_SETTINGS,
         API_KEY_CHECK,
         JOB_QUEUE,
         RUN_SETTINGS,

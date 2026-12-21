@@ -13,3 +13,4 @@ export type { LanguageModel, StructuredRequest } from './application/language-mo
 export type { LanguageModels } from './application/language-models.js'
 export { LanguageModelUnavailable } from './application/language-model-unavailable.js'
 export { POST_REWRITER, type PostRewriter, type Rewritten } from './application/rewrite-posts.js'
+export { escapeHtml } from './domain/render-post.js'

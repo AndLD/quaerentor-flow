@@ -8,6 +8,7 @@ interface DeliveryRow {
   readonly destinationId: string
   readonly botId: string
   readonly chat: string
+  readonly privateChat: string | null
   readonly messages: unknown
   readonly state: string
   readonly error: string | null
@@ -20,6 +21,7 @@ const deliveryOf = (row: DeliveryRow): Delivery => ({
   destinationId: row.destinationId,
   botId: row.botId,
   chat: row.chat,
+  ...(row.privateChat !== null && { privateChat: row.privateChat }),
   messages: row.messages as DeliveryMessage[],
   // Only this repository writes the column, from the typed constants
   state: row.state as DeliveryState,
@@ -54,11 +56,12 @@ export class PrismaDeliveryRepository implements DeliveryRepository {
   }
 
   async save(delivery: Delivery, at: Date): Promise<void> {
-    const { runId, destinationId, messages, state, error, deliveredAt, deletedAt } = delivery
+    const { runId, destinationId, messages, state, error, deliveredAt, deletedAt, privateChat } = delivery
     await this.database.delivery.update({
       where: { runId_destinationId: { runId, destinationId } },
       data: {
         messages: json(messages),
+        privateChat: privateChat ?? null,
         state,
         error: error ?? null,
         deliveredAt: deliveredAt ?? null,

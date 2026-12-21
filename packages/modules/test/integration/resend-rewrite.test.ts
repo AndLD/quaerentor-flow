@@ -36,6 +36,7 @@ import { anApiFixedItem } from '../support/writing/builders/fixed-item.js'
 import { createTestDatabase } from './support/test-database.js'
 import { runKeysOf } from '../support/run-keys.js'
 import { OPEN_TOPIC_GATE } from '../support/open-topic-gate.js'
+import { FakeDigestOutlet } from '../support/publishing/fake-digest-outlet.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -154,7 +155,8 @@ describe('a resend of a post that reached no destination (I-110)', () => {
       log,
       new PrismaRunEraser(database),
       new RecordingNotifier(),
-      new RewritePosts(bots, userKeys, models, items, posts, sources, records, clock, log)
+      new RewritePosts(bots, userKeys, models, items, posts, sources, records, clock, log),
+      new FakeDigestOutlet()
     )
   })
 

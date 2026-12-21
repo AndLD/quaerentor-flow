@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import {
+  addDestinationSchema,
   apiKeySchema,
   insecureFeedsOf,
   API_ROUTES,
@@ -8,7 +9,9 @@ import {
   buildOpenApiDocument,
   createBotSchema,
   fixedItemSchema,
+  DIGEST_CHANNEL,
   isTimeZone,
+  NETWORK,
   newBotConfigurationSchema,
   postTemplateSchema,
   maintenanceQueue,
@@ -178,6 +181,41 @@ describe("a bot's configuration", () => {
     ).toEqual([
       'destinations.0.channel: must be a channel @username or its id, such as -1001234567890; a topic of a group after a slash, such as -1001234567890/42'
     ])
+  })
+
+  it('takes the digest by its marker, once, beside a channel, and refuses a channel by it', () => {
+    const digest = (channel: string): Json => ({ ...template2(), id: 'digest', network: NETWORK.Digest, channel })
+    const template2 = (): Json => clone(destinations(owner)[0] as Json)
+    expect(
+      configurationWith((configuration) => {
+        destinations(configuration).push(digest(DIGEST_CHANNEL))
+      })
+    ).toEqual([])
+    expect(
+      configurationWith((configuration) => {
+        destinations(configuration).push(digest(DIGEST_CHANNEL), { ...digest(DIGEST_CHANNEL), id: 'again' })
+      })
+    ).toEqual([`destinations.2.channel: repeats the channel "${NETWORK.Digest}:${DIGEST_CHANNEL}"`])
+    expect(
+      configurationWith((configuration) => {
+        destinations(configuration).push(digest('@owner_channel'))
+      })
+    ).toEqual([`destinations.1.channel: must be "${DIGEST_CHANNEL}" for the digest`])
+    expect(
+      configurationWith((configuration) => {
+        ;(destinations(configuration)[0] as Json)['channel'] = DIGEST_CHANNEL
+      })
+    ).toHaveLength(1)
+  })
+
+  it('takes a channel with a token, and refuses the digest, which has none', () => {
+    const channel = clone(destinations(owner)[0] as Json)
+    const body = (destination: Json): unknown => ({ version: 1, token: `123456789:${'A'.repeat(35)}`, destination })
+
+    expect(addDestinationSchema.safeParse(body(channel)).success).toBe(true)
+    expect(
+      addDestinationSchema.safeParse(body({ ...channel, network: NETWORK.Digest, channel: DIGEST_CHANNEL })).success
+    ).toBe(false)
   })
 
   it("leaves a new bot's language and time zone to its user", () => {

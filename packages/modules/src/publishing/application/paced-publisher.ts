@@ -14,6 +14,9 @@ export const MESSAGE_GAP_MS = 1100
 export const GROUP_MESSAGES = 20
 export const GROUP_WINDOW_MS = 60_000
 
+/** The least gap between any two messages of one bot: Telegram takes about 30 a second, and the digest's bot writes to many chats. */
+export const BOT_GAP_MS = 50
+
 /** The tries of a message that Telegram asks to send later. */
 const TRIES = 3
 
@@ -52,6 +55,8 @@ export async function sendingAgain<Value>(
 export class PacedPublisher implements NetworkPublisher {
   /** When the newest messages of each bot to each chat went, the oldest first. */
   private readonly sent = new Map<string, readonly number[]>()
+  /** When each bot wrote last, to any chat. */
+  private readonly lastOfBot = new Map<string, number>()
 
   constructor(
     private readonly network: NetworkPublisher,
@@ -85,11 +90,15 @@ export class PacedPublisher implements NetworkPublisher {
     const recent = (this.sent.get(key) ?? []).filter((at) => at > now - GROUP_WINDOW_MS)
     const last = recent.at(-1)
     const oldestOfFull = PRIVATE_CHAT.test(target) ? undefined : recent.at(-GROUP_MESSAGES)
+    const ofBot = this.lastOfBot.get(botId)
     const openAt = Math.max(
       last === undefined ? now : last + MESSAGE_GAP_MS,
+      ofBot === undefined ? now : ofBot + BOT_GAP_MS,
       oldestOfFull === undefined ? now : oldestOfFull + GROUP_WINDOW_MS
     )
     if (openAt > now) await this.pause(openAt - now)
-    this.sent.set(key, [...recent, this.clock.now().getTime()].slice(-GROUP_MESSAGES))
+    const at = this.clock.now().getTime()
+    this.sent.set(key, [...recent, at].slice(-GROUP_MESSAGES))
+    this.lastOfBot.set(botId, at)
   }
 }
