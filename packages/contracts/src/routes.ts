@@ -582,7 +582,8 @@ export const API_ROUTES = {
     method: 'get',
     path: '/test-mode',
     operationId: 'getTestMode',
-    summary: 'Whether the signed-in user may run a test, what is left of the limits, and whether the service has room now',
+    summary:
+      'Whether the signed-in user may run a test, what is left of the limits, and whether the service has room now',
     response: testModeSchema
   },
   answerTestResidence: {
