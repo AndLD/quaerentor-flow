@@ -8,15 +8,17 @@ model Run {
   user          User           @relation(fields: [userId], references: [id], onDelete: Restrict)
   /// The version of the bot's configuration the run took at its start (record 0002, rule 4)
   botVersion    Int            @map("bot_version")
-  /// scheduled, manual or preview
+  /// scheduled, manual, preview, test or channel_test
   trigger       String
   /// Whether an admin asked for the run in the admin area (I-131)
   byAdmin       Boolean        @default(false) @map("by_admin")
   /// A test run that searches the web too, on the service's key of Tavily
   wider         Boolean        @default(false)
+  /// The destination a channel test sends its post to (task 21.14)
+  destinationId String?        @map("destination_id")
   /// queued, searching, writing, publishing, published, previewed, rejected, not_delivered, failed, cleared or skipped
   state         String
-  /// Why a skipped run did not start or go on: limit, running, paused, topic, judgements, provider or closed
+  /// Why a skipped run did not start or go on: limit, running, paused, topic, judgements, provider, closed or digest
   skipReason    String?        @map("skip_reason")
   windowFrom    DateTime?      @map("window_from") @db.Timestamptz(3)
   windowTo      DateTime?      @map("window_to") @db.Timestamptz(3)

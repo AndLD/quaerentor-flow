@@ -142,6 +142,29 @@ describe("a bot's page", () => {
     expect(screen.getAllByRole('region')).toHaveLength(6)
   })
 
+  it('says that no channel is live, and that no run is next, with the way to the channels (task 21.14)', async () => {
+    const [main] = richBot.configuration.destinations
+    const off = { ...main, mode: 'off' as const }
+    mockBot.mockResolvedValue({
+      bot: {
+        ...active,
+        nextRunAt: undefined,
+        configuration: { ...richBot.configuration, destinations: [off] },
+        tokens: [],
+        createdAt: active.updatedAt
+      },
+      lastRun: run
+    })
+    renderIn('en', await BotPage({ params: params('en') }))
+
+    expect(screen.getByText('None while no channel is live')).toBeInTheDocument()
+    expect(screen.getByText(/None of this bot’s channels is live/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Change that on the channels page' })).toHaveAttribute(
+      'href',
+      `/en/app/bots/${BOT_ID}/channels`
+    )
+  })
+
   it('says no run yet, and asks for the error page when the visitor has no such bot', async () => {
     mockBot.mockResolvedValue({ bot: { ...active, configuration: richBot.configuration }, lastRun: null })
     renderIn('en', await BotPage({ params: params('en') }))

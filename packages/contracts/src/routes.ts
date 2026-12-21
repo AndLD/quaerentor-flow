@@ -595,6 +595,14 @@ export const API_ROUTES = {
     summary: 'Writes the posts of a bot without publishing them; counted as a run, and refused as startRun is',
     response: runSchema
   },
+  postTestToChannel: {
+    method: 'post',
+    path: '/bots/{botId}/destinations/{destinationId}/test-post',
+    operationId: 'postTestToChannel',
+    summary:
+      "Sends a post to one channel of a bot that is not off, as a run on the user's own key that takes no item and counts among the runs of 24 hours; 404, 409 channel_off, run_in_progress or preview_in_progress, 429 run_limit",
+    response: runSchema
+  },
   getTestMode: {
     method: 'get',
     path: '/test-mode',

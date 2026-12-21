@@ -43,6 +43,7 @@ export {
   RUN_TRIGGER,
   UNPUBLISHED_TRIGGERS,
   publishes,
+  sendsPost,
   SKIP_REASON,
   STAGE_STATE,
   type RunStage,

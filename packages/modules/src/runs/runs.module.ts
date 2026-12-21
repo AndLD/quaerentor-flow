@@ -10,7 +10,7 @@ import { RUNS, Runs, type RunSettings } from './application/runs.js'
 import { PrismaRunRepository } from './infrastructure/prisma-run-repository.js'
 import { withStoredTestLimits } from './infrastructure/stored-test-limits.js'
 import { RunStartConsumer } from './interfaces/run-start.consumer.js'
-import { RunsController } from './interfaces/runs.controller.js'
+import { ChannelTestController, RunsController } from './interfaces/runs.controller.js'
 
 /** The facade of the runs, which both processes take. */
 const runsProvider = {
@@ -40,7 +40,7 @@ const runsProvider = {
 /** The API's part of the runs: "run now" and a bot's list of runs. */
 @Module({
   imports: [AccountsModule, BotsModule, PlansModule],
-  controllers: [RunsController],
+  controllers: [RunsController, ChannelTestController],
   providers: [runsProvider],
   exports: [RUNS]
 })

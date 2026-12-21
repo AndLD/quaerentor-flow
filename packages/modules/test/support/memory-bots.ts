@@ -1,4 +1,4 @@
-import type { BotConfiguration, BotState, PauseReason } from '@quaerentor/contracts'
+import { type BotConfiguration, type BotState, noneLive, type PauseReason } from '@quaerentor/contracts'
 import {
   BOT_FAILURE,
   type BotFailure,
@@ -33,7 +33,8 @@ export class MemoryBots implements BotRepository {
           version,
           updatedAt,
           times: configuration.schedule.times,
-          timeZone: configuration.timeZone
+          timeZone: configuration.timeZone,
+          live: !noneLive(configuration.destinations)
         }))
     )
   }

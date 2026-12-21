@@ -64,7 +64,8 @@ const newDestination = (id: string, channel: string): Destination => ({
   id,
   network: 'telegram',
   channel,
-  template: newChannelTemplate('uk')
+  template: newChannelTemplate('uk'),
+  mode: 'live'
 })
 
 describe("a user's Telegram bots and the connecting of a channel", () => {

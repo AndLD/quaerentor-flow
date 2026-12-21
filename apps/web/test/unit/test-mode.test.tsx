@@ -394,7 +394,7 @@ function testRun(state: RunDetail['run']['state'], attempts = 1): RunDetail {
             }
           ]
         : [],
-    problems: { failedSources: [], leftOutItems: [], footerFallbacks: [] },
+    problems: { failedSources: [], leftOutItems: [], footerFallbacks: [], channelsLeftOut: [] },
     topics: [],
     kept: []
   }

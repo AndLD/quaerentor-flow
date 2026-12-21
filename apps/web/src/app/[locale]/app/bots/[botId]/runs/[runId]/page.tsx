@@ -1,6 +1,6 @@
 import {
   FINISHED_RUN_STATES,
-  publishes,
+  sendsPost,
   RUN_STATE,
   RUN_TRIGGER,
   SETUP_STEP,
@@ -50,7 +50,7 @@ export default async function RunPage({
   const { run, topics, kept, posts, problems } = detail
   const timeZone = timeZoneName(account.timeZone)
   const unfinished = !FINISHED_RUN_STATES.includes(run.state)
-  const preview = !publishes(run.trigger)
+  const preview = !sendsPost(run.trigger)
   // A preview that ran to its end and shows no post says why
   const emptyPreview =
     preview && posts.length === 0 && (run.state === RUN_STATE.Previewed || run.state === RUN_STATE.Rejected)

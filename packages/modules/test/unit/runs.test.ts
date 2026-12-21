@@ -22,7 +22,7 @@ import { DEFAULT_TEST_RUN_LIMITS, Runs, runSettingsOf } from '../../src/runs/ind
 import { failedInARow } from '../../src/runs/domain/run-flow.js'
 import { nextTimeWindow } from '../../src/runs/domain/time-window.js'
 import { RunStartConsumer } from '../../src/runs/interfaces/run-start.consumer.js'
-import { RunsController } from '../../src/runs/interfaces/runs.controller.js'
+import { ChannelTestController, RunsController } from '../../src/runs/interfaces/runs.controller.js'
 import { MemoryBots } from '../support/memory-bots.js'
 import { MemoryRuns, RecordingQueue } from '../support/memory-runs.js'
 import { MemoryTokens } from '../support/memory-tokens.js'
@@ -502,10 +502,29 @@ describe('the runs', () => {
     for (const [error, code] of [
       ['previewing', 'preview_in_progress'],
       ['blocked', 'bot_owner_blocked'],
-      ['deleting', 'bot_owner_deleting']
+      ['deleting', 'bot_owner_deleting'],
+      ['no-live-channel', 'no_live_channel'],
+      ['channel-off', 'channel_off']
     ] as const) {
       const gone = new RunsController({ runNow: () => Promise.resolve({ ok: false, error }) } as unknown as Runs)
       await expect(gone.start(ANN, BOT_ID)).rejects.toMatchObject({ status: 409, response: { code } })
+    }
+  })
+
+  it('send a test post to a channel by its route, refused with the code that tells why', async () => {
+    const { runs } = await setUp()
+    const controller = new ChannelTestController(runs)
+
+    expect(await controller.send(ANN, BOT_ID, 'main')).toMatchObject({ state: 'queued', trigger: 'channel_test' })
+    await expect(controller.send(ANN, 'other', 'main')).rejects.toMatchObject({ status: 404 })
+    for (const [error, code] of [
+      ['channel-off', 'channel_off'],
+      ['running', 'run_in_progress']
+    ] as const) {
+      const refused = new ChannelTestController({
+        testChannel: () => Promise.resolve({ ok: false, error })
+      } as unknown as Runs)
+      await expect(refused.send(ANN, BOT_ID, 'main')).rejects.toMatchObject({ status: 409, response: { code } })
     }
   })
 

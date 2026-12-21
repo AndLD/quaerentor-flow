@@ -63,6 +63,8 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.RetentionLimit]: 'retentionLimit',
   [API_ERROR_CODE.RunInProgress]: 'runInProgress',
   [API_ERROR_CODE.PreviewInProgress]: 'previewInProgress',
+  [API_ERROR_CODE.ChannelOff]: 'channelOff',
+  [API_ERROR_CODE.NoLiveChannel]: 'noLiveChannel',
   [API_ERROR_CODE.BotOwnerBlocked]: 'botOwnerBlocked',
   [API_ERROR_CODE.BotOwnerDeleting]: 'botOwnerDeleting',
   [API_ERROR_CODE.RequestRefused]: 'general',

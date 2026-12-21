@@ -1,4 +1,4 @@
-import type { Bot, BotList, Run } from '@quaerentor/contracts'
+import { BOT_STATE, type Bot, type BotList, type Run } from '@quaerentor/contracts'
 import { useFormatter, useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 
@@ -31,7 +31,11 @@ export function BotFacts({
       </div>
       <div className="grid gap-1">
         <dt className="text-sm text-muted-foreground">{t('nextRun')}</dt>
-        <dd>{bot.nextRunAt === undefined ? t('noNextRun') : when(bot.nextRunAt)}</dd>
+        <dd>
+          {bot.nextRunAt === undefined
+            ? t(bot.state === BOT_STATE.Paused ? 'noNextRun' : 'noNextRunNoLive')
+            : when(bot.nextRunAt)}
+        </dd>
       </div>
       {lastRun !== undefined && (
         <div className="grid gap-1">

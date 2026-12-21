@@ -274,6 +274,19 @@ describe('the bots renamed, copied and listed with their next run', () => {
     expect(bots.nextRunOf(paused.value)).toBeNull()
     expect(await bots.list(ANN)).toMatchObject([{ id: BOT_ID, state: 'paused', nextRunAt: null }])
   })
+
+  it('give a bot with no live channel no next run, as none of its runs starts (task 21.14)', async () => {
+    const bots = botsOf()
+    const destinations = ownerConfiguration.destinations.map((destination) => ({
+      ...destination,
+      mode: 'test' as const
+    }))
+    const created = await bots.create(ANN, { name: 'News', configuration: { ...ownerConfiguration, destinations } })
+    if (!created.ok) throw new Error('The bot was refused')
+
+    expect(bots.nextRunOf(created.value)).toBeNull()
+    expect(await bots.list(ANN)).toMatchObject([{ id: BOT_ID, state: 'active', nextRunAt: null }])
+  })
 })
 
 describe('the controller of the bots', () => {

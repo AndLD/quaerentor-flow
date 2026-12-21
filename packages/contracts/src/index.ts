@@ -177,6 +177,8 @@ export {
   destinationSchema,
   telegramChannelSchema,
   isTimeZone,
+  liveDestinations,
+  noneLive,
   newBotConfigurationSchema,
   type BotConfiguration,
   type Destination,
@@ -484,6 +486,7 @@ export {
   RUN_TRIGGER,
   type RunTrigger,
   publishes,
+  sendsPost,
   SKIP_REASON,
   STAGE_STATE
 } from '@quaerentor/kernel/terms'

@@ -1,6 +1,7 @@
 import {
   type BotConfiguration,
   type BotLanguage,
+  DESTINATION_MODE,
   DIGEST_CHANNEL,
   type Destination,
   NETWORK,
@@ -22,7 +23,8 @@ export function withDigest(configuration: BotConfiguration, language: BotLanguag
     id: newIdOf('digest'),
     network: NETWORK.Digest,
     channel: DIGEST_CHANNEL,
-    template: newChannelTemplate(language)
+    template: newChannelTemplate(language),
+    mode: DESTINATION_MODE.Live
   }
   return { ...configuration, destinations: [...configuration.destinations, digest] }
 }

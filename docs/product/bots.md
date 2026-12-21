@@ -49,6 +49,8 @@ the template, the schedule, the retention period, the channels and the sources.
 - A bot may also have the **digest**: its posts for good in the user's private chat with the service's Telegram bot, with no channel and no
   Telegram bot of the user's own ([publishing](./publishing.md#destinations-and-networks)). It is switched on in the bot's channels once the
   chat is joined, and after a test post; it runs on the user's own key of Gemini and within their plan.
+- Each channel, the digest too, is `live`, `test` or `off` ([publishing](./publishing.md#destinations-and-networks)): a test channel stands
+  beside the real one and takes a post only by "Post a test here", with no news taken from the live channels.
 - When the token stops working, or the Telegram bot loses its rights in a channel, the user is told ([notifications](./notifications.md#for-a-user)).
 - The template of a destination is edited in the cabinet with a preview; its layout and formatting are those of [publishing](./publishing.md#writing-the-post).
 

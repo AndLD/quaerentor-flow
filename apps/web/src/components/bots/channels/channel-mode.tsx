@@ -1,0 +1,144 @@
+'use client'
+
+import {
+  type Bot,
+  DESTINATION_MODE,
+  type Destination,
+  type DestinationMode,
+  updateBotSchema
+} from '@quaerentor/contracts'
+import { useTranslations } from 'next-intl'
+import { type JSX, useState } from 'react'
+import { z } from 'zod'
+import { FormFailure } from '@/components/account/form-failure'
+import { FormStatus } from '@/components/account/form-status'
+import { PendingLabel } from '@/components/account/pending-label'
+import { Button } from '@/components/ui/button'
+import { Link } from '@/i18n/navigation'
+import { createApiClient } from '@/lib/api/client'
+import { leavesNoneLive, withMode } from '@/lib/bots/channel-mode'
+import { useApiForm } from '@/lib/forms/use-api-form'
+
+const MODES = [DESTINATION_MODE.Live, DESTINATION_MODE.Test, DESTINATION_MODE.Off] as const
+const NOTHING = z.object({})
+const BUTTON = 'h-auto min-h-9 whitespace-normal'
+
+interface ChannelModeProps {
+  readonly bot: Bot
+  readonly destination: Destination
+  /** What the destination is called to the user: its address, or "your private chat". */
+  readonly name: string
+  readonly onChanged: (bot: Bot) => void
+}
+
+/**
+ * What a destination gets (task 21.14): live, a test or nothing, switched at once as a new version of the bot, and for a test the button
+ * that sends it a post. The last live destination is switched off after a question.
+ */
+export function ChannelMode({ bot, destination, name, onChanged }: ChannelModeProps): JSX.Element {
+  const t = useTranslations('Bots.channels.mode')
+  const [api] = useState(() => createApiClient())
+  const [asked, setAsked] = useState<DestinationMode | null>(null)
+  const [runId, setRunId] = useState<string | null>(null)
+  const { configuration, version } = bot
+  const { id: destinationId, mode } = destination
+
+  const change = useApiForm({
+    schema: updateBotSchema,
+    send: (body) => api.PUT('/bots/{botId}', { params: { path: { botId: bot.id } }, body }),
+    onSuccess: (_body, answer) => {
+      setAsked(null)
+      setRunId(null)
+      onChanged(answer)
+    }
+  })
+  const post = useApiForm({
+    schema: NOTHING,
+    send: () =>
+      api.POST('/bots/{botId}/destinations/{destinationId}/test-post', {
+        params: { path: { botId: bot.id, destinationId } }
+      }),
+    onSuccess: (_body, run) => {
+      setRunId(run.id)
+    }
+  })
+
+  const switchTo = (next: DestinationMode): void => {
+    if (next === mode) return
+    if (leavesNoneLive(configuration, destination, next)) {
+      setAsked(next)
+      return
+    }
+    void change.run({ version, configuration: withMode(configuration, destinationId, next) })
+  }
+
+  return (
+    <div className="grid gap-3">
+      <div role="radiogroup" aria-label={t('label', { channel: name })} className="flex flex-wrap gap-2">
+        {MODES.map((option) => (
+          <Button
+            key={option}
+            role="radio"
+            aria-checked={option === mode}
+            variant={option === mode ? 'default' : 'outline'}
+            className={BUTTON}
+            disabled={change.pending}
+            onClick={() => {
+              switchTo(option)
+            }}
+          >
+            {t(option)}
+          </Button>
+        ))}
+      </div>
+      <p className="text-sm text-muted-foreground">{t(`${mode}Hint`)}</p>
+      {asked !== null && (
+        <div role="group" aria-label={t('lastLive', { channel: name })} className="grid gap-3">
+          <p className="text-sm">{t('lastLive', { channel: name })}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              className={BUTTON}
+              disabled={change.pending}
+              onClick={() => void change.run({ version, configuration: withMode(configuration, destinationId, asked) })}
+            >
+              <PendingLabel pending={change.pending} label={t('yes')} pendingLabel={t('working')} />
+            </Button>
+            <Button
+              variant="ghost"
+              className={BUTTON}
+              disabled={change.pending}
+              onClick={() => {
+                setAsked(null)
+              }}
+            >
+              {t('no')}
+            </Button>
+          </div>
+        </div>
+      )}
+      {mode === DESTINATION_MODE.Test && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            variant="outline"
+            className={BUTTON}
+            disabled={post.pending}
+            onClick={() => {
+              setRunId(null)
+              void post.run({})
+            }}
+          >
+            <PendingLabel pending={post.pending} label={t('post')} pendingLabel={t('posting')} />
+          </Button>
+          {runId !== null && (
+            <Link href={`/app/bots/${bot.id}/runs/${runId}`} className="text-sm underline-offset-4 hover:underline">
+              {t('seeRun')}
+            </Link>
+          )}
+        </div>
+      )}
+      <FormStatus text={runId === null ? null : t('posted', { channel: name })} />
+      <FormFailure failure={change.failure ?? post.failure} />
+    </div>
+  )
+}

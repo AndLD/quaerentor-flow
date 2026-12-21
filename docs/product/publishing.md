@@ -158,6 +158,20 @@ publishing. A preview, a [test run](./accounts.md#the-test-mode) and "Post a tes
   period does not apply to a digest, and it can be taken down for 48 hours after it was sent, which its page says. After `/stop` or a block
   of the service's bot nothing is sent, and a bot with no other destination is paused until its user joins again. While Telegram does
   not take the service's bot the digests wait, and their users are told; a channel with a bot of the user's own is not affected.
+- Each destination has a **mode**, which its user sets on the bot's channels page, the digest too:
+  - `live` (a destination stored with no mode is live) gets the posts of the scheduled runs and of "Run now"; each live destination costs
+    requests of the user's key, since its post is written apart.
+  - `test` gets a post only when the user presses "Post a test here". That is a run of its own kind (the trigger `channel_test`) on the
+    user's own key, counted among the plan's runs as a preview is, whose post is written and sent to that destination alone. It takes no
+    item, so the next scheduled run still publishes the same news in the live destinations, and it covers no time window.
+  - `off` gets nothing, and keeps its token, its template and its posts; one press brings it back. The retention and the take-down still
+    work in a destination that is off.
+  - The destinations share the topics, the sources and the schedule and differ in the template. A change holds from the next run: a run under
+    way goes by the settings it started with, a destination that is switched on gets no old post (a post written again for a resend skips it),
+    and neither the first send, the rest of a post nor a resend goes to a destination that is **off now**.
+  - A bot with destinations and **none live** starts no scheduled run and refuses "Run now" (`no_live_channel`), since it would spend the key and take
+    items for nobody; its page says so, and it shows no next run (a bot with no destination at all is another matter: it has not been given one yet). The last live destination is switched off after a question. A run's page
+    names the channels it went without because they were a test or off.
 - The service publishes to **Telegram** only. Instagram, Facebook, Threads and X follow in later versions, each on its own (see the
   [versions](./README.md#versions-of-the-product)).
 - A post with media is published as two messages in a row: the media (a photo or a video) first, then the text of the digest. A post without

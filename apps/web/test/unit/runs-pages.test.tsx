@@ -65,7 +65,7 @@ const post: RunDetail['posts'][number] = {
 const detail: RunDetail = {
   run,
   posts: [post],
-  problems: { failedSources: [], leftOutItems: [], footerFallbacks: [] },
+  problems: { failedSources: [], leftOutItems: [], footerFallbacks: [], channelsLeftOut: [] },
   topics: [
     {
       topicId: 'energy',
@@ -173,7 +173,8 @@ describe('the page of a run', () => {
         webLeftOut: true,
         failedSources: [{ source: 'tavily', reason: 'Tavily answered 401' }],
         leftOutItems: [{ item: 'Rates: {USD}', reason: 'api.example answered 500' }],
-        footerFallbacks: [{ channel: '@energy', reason: 'the text repeats an earlier one' }]
+        footerFallbacks: [{ channel: '@energy', reason: 'the text repeats an earlier one' }],
+        channelsLeftOut: []
       }
     })
     renderIn('en', await RunPage({ params }))
@@ -183,6 +184,26 @@ describe('the page of a run', () => {
     expect(problems).toHaveTextContent('The source “tavily” failed: Tavily answered 401')
     expect(problems).toHaveTextContent('The fixed item “Rates: {USD}” was left out: api.example answered 500')
     expect(problems).toHaveTextContent('The footer line for @energy shows its spare text: the text repeats')
+  })
+
+  it('names the channels the run went without because they were a test or off, the digest as the private chat (task 21.14)', async () => {
+    mockRun.mockResolvedValue({
+      ...detail,
+      problems: {
+        failedSources: [],
+        leftOutItems: [],
+        footerFallbacks: [],
+        channelsLeftOut: [
+          { channel: '@energy_test', mode: 'test' },
+          { channel: 'private-chat', mode: 'off' }
+        ]
+      }
+    })
+    renderIn('en', await RunPage({ params }))
+
+    const problems = screen.getByRole('region', { name: 'What the run went without' })
+    expect(problems).toHaveTextContent('@energy_test is a test channel and got no post of this run.')
+    expect(problems).toHaveTextContent('Your private chat was off and got no post of this run.')
   })
 
   it('reads itself again while its run is not finished, and says so', async () => {
@@ -205,7 +226,7 @@ describe('the page of a run', () => {
       topics: [],
       kept: [],
       posts: [],
-      problems: { failedSources: [], leftOutItems: [], footerFallbacks: [] }
+      problems: { failedSources: [], leftOutItems: [], footerFallbacks: [], channelsLeftOut: [] }
     })
     renderIn('en', await RunPage({ params }))
 

@@ -112,6 +112,16 @@ export class Runs {
   }
 
   /**
+   * A post to one channel of a bot that is not off (task 21.14): a run on the user's own key that writes the channel's post and sends it
+   * there, takes no item, and counts among the plan's runs as a preview does.
+   */
+  async testChannel(owner: BotOwner, botId: string, destinationId: string): Promise<Result<StoredRun, RunFailure>> {
+    const bot = await this.bots.read(owner, botId)
+    if (!bot.ok) return failed(RUN_FAILURE.NotFound)
+    return this.start(botId, RUN_TRIGGER.ChannelTest, undefined, destinationId)
+  }
+
+  /**
    * A test run (record 0013): a run that stops before the publishing stage, made on the service's keys, with limits of its own. Who may have
    * one is the test mode's to judge, before this.
    */
@@ -205,7 +215,8 @@ export class Runs {
     }
     // A test run's post goes to the private chat too, when one is joined (record 0013)
     if (run?.trigger === RUN_TRIGGER.Test && ending === RUN_STATE.Previewed) await this.sendTestPost(run)
-    const kind = ending === null ? undefined : KIND_OF_END[ending]
+    // What a channel test sends tells no one: its user pressed it and sees the run's page
+    const kind = ending === null || run?.trigger === RUN_TRIGGER.ChannelTest ? undefined : KIND_OF_END[ending]
     if (run !== null && kind !== undefined) await this.tellOf(run, kind)
     return run !== null
   }
@@ -376,8 +387,14 @@ export class Runs {
     {
       addressHash,
       byAdmin,
-      wider
-    }: { addressHash?: string | undefined; byAdmin?: true | undefined; wider?: true | undefined } = {}
+      wider,
+      destinationId
+    }: {
+      addressHash?: string | undefined
+      byAdmin?: true | undefined
+      wider?: true | undefined
+      destinationId?: string | undefined
+    } = {}
   ): Promise<StartOutcome> {
     const at = this.clock.now()
     const testLimits = await this.testLimits()
@@ -391,13 +408,19 @@ export class Runs {
       ...(addressHash !== undefined && { addressHash }),
       ...(byAdmin && { byAdmin }),
       ...(wider && { wider }),
+      ...(destinationId !== undefined && { destinationId }),
       windowOf: (lastEnd, lookBackHours) =>
         trigger === RUN_TRIGGER.Test ? testWindow(at) : nextTimeWindow(lastEnd, at, lookBackHours)
     })
   }
 
-  private async start(botId: string, trigger: RunTrigger, byAdmin?: true): Promise<Result<StoredRun, RunFailure>> {
-    const outcome = await this.startOf(botId, trigger, { byAdmin })
+  private async start(
+    botId: string,
+    trigger: RunTrigger,
+    byAdmin?: true,
+    destinationId?: string
+  ): Promise<Result<StoredRun, RunFailure>> {
+    const outcome = await this.startOf(botId, trigger, { byAdmin, destinationId })
     if ('refused' in outcome) {
       if (outcome.refused === RUN_FAILURE.Limit && outcome.run !== undefined) {
         await this.notifier.tellOngoing(outcome.run.userId, RUNS_USED_UP, { kind: NOTIFICATION_KIND.RunsUsedUp })

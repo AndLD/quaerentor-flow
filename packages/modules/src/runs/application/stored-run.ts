@@ -15,6 +15,8 @@ export interface StoredRun {
   readonly byAdmin?: true
   /** A test run that searches the web too, on the service's key of Tavily (task 21.8). */
   readonly wider?: true
+  /** The destination a channel test sends its post to (task 21.14). */
+  readonly destinationId?: string
   readonly state: RunState
   readonly skipReason?: SkipReason
   readonly timeWindow?: TimeWindow
@@ -45,7 +47,11 @@ export const RUN_FAILURE = {
   /** The service's test runs of the rolling 24 hours are used up, or what is left of them is kept for newcomers. */
   TestServiceFull: 'test-service-full',
   /** The test runs of the rolling 24 hours from the request's network address are used up. */
-  TestAddressUsed: 'test-address-used'
+  TestAddressUsed: 'test-address-used',
+  /** A test post was asked for a channel that is off (task 21.14). */
+  ChannelOff: 'channel-off',
+  /** None of the bot's destinations is live, so a scheduled run or a run now would work for nobody (task 21.14); nothing is recorded. */
+  NoLiveChannel: 'no-live-channel'
 } as const
 export type RunFailure = (typeof RUN_FAILURE)[keyof typeof RUN_FAILURE]
 
