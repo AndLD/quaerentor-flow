@@ -20,6 +20,7 @@ import { RunsTitle } from '@/components/bots/runs/runs-title'
 import { RefusedTopic } from '@/components/bots/test/refused-topic'
 import { SamplePost } from '@/components/bots/test/sample-post'
 import { TestPostCard } from '@/components/bots/test/test-post-card'
+import { WiderRunCard } from '@/components/bots/test/wider-run-card'
 import { WaitButton } from '@/components/bots/test/wait-button'
 import { nearestExample } from '@/lib/bots/nearest-example'
 import { readBotSetup } from '@/lib/bots/read-bots'
@@ -62,6 +63,8 @@ export default async function RunPage({
     test && run.state === RUN_STATE.Failed
       ? await Promise.all([readBotSetup(botId), readTestMode()]).then(([setup, mode]) => ({ setup, mode }))
       : null
+  // After a post from the bot's own sources, the wider search is offered where a run of it can be made now
+  const offersWider = test && run.state === RUN_STATE.Previewed && !run.wider && (await readTestMode()).wider
   // A test run whose topics were refused says which and why, while the bot's topics are still those
   const byTopic = run.skipReason === SKIP_REASON.TopicRefused || run.skipReason === SKIP_REASON.ProviderBlocked
   const refusal = test && byTopic ? await readTestRefusal(botId) : undefined
@@ -100,6 +103,7 @@ export default async function RunPage({
         }
       />
       {chat !== null && <TestPostCard botId={botId} runId={run.id} status={chat} fresh={endedLately(run)} />}
+      {offersWider && <WiderRunCard botId={botId} />}
       <BreakdownCard topics={topics} />
       <KeptCard kept={kept} />
     </div>

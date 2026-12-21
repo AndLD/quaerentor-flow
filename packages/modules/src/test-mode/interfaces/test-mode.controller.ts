@@ -189,7 +189,7 @@ export class TestModeController {
     @Body(new ZodValidationPipe(startTestRunSchema)) body: StartTestRun,
     @Req() request: AddressedRequest
   ): Answer<Run> {
-    return this.mode.start(user, botId, body.timeZone, addressOf(request)).then((result) => {
+    return this.mode.start(user, botId, body.timeZone, addressOf(request), body.wider).then((result) => {
       if (!result.ok) throw refusal(result.error)
       return runAnswerOf(result.value)
     })

@@ -33,7 +33,9 @@ export const ideaAnswerSchema = z.object({
     z.object({ name: z.string(), icon: z.string(), queries: z.array(z.string()), words: z.array(z.string()) })
   ),
   exclude: z.array(z.object({ group: z.string(), words: z.array(z.string()) })),
-  narrowed: z.boolean()
+  narrowed: z.boolean(),
+  web: z.boolean(),
+  caveat: z.string()
 })
 export type IdeaAnswer = z.infer<typeof ideaAnswerSchema>
 
@@ -69,7 +71,11 @@ Otherwise answer kind "${ANSWER_KIND.Bot}":
   the search;
 - lookBackHours: how far back one run looks: 24 for a busy subject, up to 168 for a rare one;
 - narrowed: true when the sentence is too wide ("all the news") or holds more unlike subjects than the topics allow, and you propose a narrower
-  bot.
+  bot;
+- web: true when news reports rarely answer the sentence and pages of the web do (where to buy something cheaper, tickets to events, offers,
+  vacancies), false for a subject that the news covers;
+- caveat: where neither the news nor a web search can do it well (a price that changes by the hour, a live score, what is inside an account),
+  one or two honest sentences on that and on what the bot can do instead; else empty.
 
 ${
   language === undefined

@@ -15,6 +15,8 @@ const count = z.number().int().nonnegative()
 
 export const testModeSchema = z.object({
   residence: z.enum(TEST_RESIDENCE),
+  /** A test run can search the web too now: a key of Tavily has room, and the user's and the day's wider runs are not used up. */
+  wider: z.boolean(),
   /** The account's time zone is one of the European Economic Area, Switzerland or the United Kingdom: no test run. */
   regionRefused: z.boolean(),
   /** A key of the service has room: without it no test run starts. */
@@ -66,7 +68,9 @@ export type TestResidenceAnswer = z.infer<typeof testResidenceSchema>
 
 export const startTestRunSchema = z.object({
   /** The time zone of the browser, such as Europe/Kyiv; checked with the account's. */
-  timeZone: z.string().min(1).max(64)
+  timeZone: z.string().min(1).max(64),
+  /** Search the web with Tavily too, on the service's key; where none is left, the run searches the news alone. */
+  wider: z.boolean().optional()
 })
 export type StartTestRun = z.infer<typeof startTestRunSchema>
 
@@ -75,6 +79,9 @@ export const testPostSchema = z.object({
   at: z.iso.datetime()
 })
 export type TestPost = z.infer<typeof testPostSchema>
+
+/** The id of the source that a wider test run searches beside the bot's own; no source of a bot's configuration has it. */
+export const WIDER_SOURCE_ID = 'wider-search'
 
 /** The id of the post that a test run writes for a bot with no channel. */
 export const TEST_POST_DESTINATION = 'test-post'

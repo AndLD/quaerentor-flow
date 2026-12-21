@@ -61,7 +61,9 @@ const LIMITS = {
   keptForNewcomers: 15,
   judgementsPerUserADay: 10,
   ideasPerUserADay: 10,
-  ideasADay: 60
+  ideasADay: 60,
+  widerPerUser: 2,
+  widerADay: 5
 }
 const bot = { configuration: { topics: [], include: [], destinations: [] } } as unknown as StoredBot
 
@@ -76,7 +78,7 @@ interface SetUp {
 
 const setUp = (fakes: Partial<Fakes> = {}): SetUp => {
   let waited = false
-  const { outside = true, room = true, usage = { used: 1, today: 1 }, started = succeeded(run) } = fakes
+  const { outside = true, room = true, usage = { used: 1, today: 1, widerLeft: 0 }, started = succeeded(run) } = fakes
   const { closed = false, judgements = 0 } = fakes
   let judged = fakes.judged ?? null
   const addresses: (string | undefined)[] = []
@@ -143,6 +145,7 @@ describe('the test mode', () => {
       residence: 'unanswered',
       regionRefused: false,
       ready: true,
+      wider: false,
       left: 4,
       leftToday: 2,
       waiting: false,
@@ -151,12 +154,13 @@ describe('the test mode', () => {
     const spent = setUp({
       outside: false,
       room: false,
-      usage: { used: 9, today: 3, userOpensAt: opens, serviceOpensAt: opens }
+      usage: { used: 9, today: 3, widerLeft: 0, userOpensAt: opens, serviceOpensAt: opens }
     })
     expect(await spent.mode.status({ ...user, timeZone: 'Europe/Paris' })).toEqual({
       residence: 'inside',
       regionRefused: true,
       ready: false,
+      wider: false,
       left: 0,
       leftToday: 0,
       opensAt: opens.toISOString(),
@@ -180,6 +184,8 @@ describe('the test mode', () => {
     expect(await reason({ room: false })).toBe(TEST_FAILURE.NoKeyRoom)
     expect(await reason({ started: failed({ failure: RUN_FAILURE.TestRunsUsed }) })).toBe(RUN_FAILURE.TestRunsUsed)
     expect(await reason({ closed: true })).toBe(TEST_FAILURE.Closed)
+    // A wider run is asked for where a key of Tavily has room
+    expect((await setUp({}).mode.start(user, 'b', 'Europe/Kyiv', undefined, true)).ok).toBe(true)
   })
 
   it("passes on a hash of the request's address, and none where there is no address", async () => {
@@ -622,7 +628,7 @@ describe('the telling of who waits for a test', () => {
     const told: string[] = []
     const stopped: string[] = []
     const queue = new InMemoryJobQueue()
-    const usages = options.usages ?? { ann: { used: 1, today: 1 } }
+    const usages = options.usages ?? { ann: { used: 1, today: 1, widerLeft: 0 } }
     const tell = new TellWaiting(
       {
         waitingSince: (before) =>
@@ -635,7 +641,7 @@ describe('the telling of who waits for a test', () => {
         forgetAddressesBefore: () => Promise.resolve()
       },
       {
-        testUsage: (userId: string) => Promise.resolve(usages[userId] ?? { used: 0, today: 0 }),
+        testUsage: (userId: string) => Promise.resolve(usages[userId] ?? { used: 0, today: 0, widerLeft: 0 }),
         testLimits: LIMITS
       },
       { hasRoom: () => Promise.resolve(options.room ?? true) },
@@ -649,10 +655,10 @@ describe('the telling of who waits for a test', () => {
   it('tells who has a test left, once, and drops who has none left without a word', async () => {
     const { tell, told, stopped } = setUpTelling({
       usages: {
-        ann: { used: 1, today: 1 },
-        bob: { used: 5, today: 0 },
-        ulf: { used: 0, today: 0 },
-        eve: { used: 2, today: 3, userOpensAt: new Date() }
+        ann: { used: 1, today: 1, widerLeft: 0 },
+        bob: { used: 5, today: 0, widerLeft: 0 },
+        ulf: { used: 0, today: 0, widerLeft: 0 },
+        eve: { used: 2, today: 3, widerLeft: 0, userOpensAt: new Date() }
       }
     })
 
@@ -663,9 +669,12 @@ describe('the telling of who waits for a test', () => {
   })
 
   it('tells ten in one look, past those who must wait for their own day', async () => {
-    const waiting = { used: 1, today: 3, userOpensAt: new Date() }
+    const waiting = { used: 1, today: 3, widerLeft: 0, userOpensAt: new Date() }
     const usages = Object.fromEntries(
-      Array.from({ length: 25 }, (_, place) => [`u${String(place)}`, place < 12 ? waiting : { used: 0, today: 0 }])
+      Array.from({ length: 25 }, (_, place) => [
+        `u${String(place)}`,
+        place < 12 ? waiting : { used: 0, today: 0, widerLeft: 0 }
+      ])
     )
     const { tell, told } = setUpTelling({ usages })
 
@@ -678,7 +687,7 @@ describe('the telling of who waits for a test', () => {
   it('tells no one while no key has room or the service’s runs of the day are used up', async () => {
     const noRoom = setUpTelling({ room: false })
     await noRoom.tell.look()
-    const full = setUpTelling({ usages: { ann: { used: 0, today: 0, serviceOpensAt: new Date() } } })
+    const full = setUpTelling({ usages: { ann: { used: 0, today: 0, widerLeft: 0, serviceOpensAt: new Date() } } })
     await full.tell.look()
 
     expect([noRoom.told, full.told, noRoom.stopped, full.stopped]).toEqual([[], [], [], []])

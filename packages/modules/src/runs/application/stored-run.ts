@@ -13,6 +13,8 @@ export interface StoredRun {
   readonly trigger: RunTrigger
   /** An admin asked for the run in the admin area, not the bot's user (I-131). */
   readonly byAdmin?: true
+  /** A test run that searches the web too, on the service's key of Tavily (task 21.8). */
+  readonly wider?: true
   readonly state: RunState
   readonly skipReason?: SkipReason
   readonly timeWindow?: TimeWindow

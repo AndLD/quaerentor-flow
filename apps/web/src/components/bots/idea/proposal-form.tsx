@@ -26,6 +26,8 @@ interface ProposalFormProps {
   botLimit: number
   /** A test run can be made now, so the press that makes the bot runs it too. */
   runsTest: boolean
+  /** A wider search can be made now, which a test run of a bot that the news rarely answer takes. */
+  widerOpen: boolean
   /** Asks the model again for the bot's posts in another language. */
   onLanguage: (language: BotLanguage) => void
   /** Where to go with a bot that is not run at once; its own page when nothing else is asked. */
@@ -33,7 +35,14 @@ interface ProposalFormProps {
 }
 
 /** The bot that the model proposes, in plain words, each part open to a change, and the one press that makes it (task 21.9). */
-export function ProposalForm({ proposal, botLimit, runsTest, onLanguage, onCreated }: ProposalFormProps): JSX.Element {
+export function ProposalForm({
+  proposal,
+  botLimit,
+  runsTest,
+  widerOpen,
+  onLanguage,
+  onCreated
+}: ProposalFormProps): JSX.Element {
   const t = useTranslations('Idea')
   const router = useRouter()
   const [api] = useState(() => createApiClient())
@@ -52,7 +61,10 @@ export function ProposalForm({ proposal, botLimit, runsTest, onLanguage, onCreat
       }
       const { data } = await api.POST('/bots/{botId}/runs/test', {
         params: { path: { botId: bot.id } },
-        body: { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }
+        body: {
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          ...(proposal.web && widerOpen && { wider: true })
+        }
       })
       // Where the run does not start, the bot's page says why and offers it again
       router.push(data === undefined ? `/app/bots/${bot.id}` : `/app/bots/${bot.id}/runs/${data.id}`)
@@ -94,6 +106,10 @@ export function ProposalForm({ proposal, botLimit, runsTest, onLanguage, onCreat
     >
       <p className="font-medium">{t('proposal')}</p>
       {proposal.narrowed && <p className="text-sm text-muted-foreground">{t('narrowed')}</p>}
+      {proposal.caveat !== '' && <p data-selectable>{proposal.caveat}</p>}
+      {runsTest && proposal.web && (
+        <p className="text-sm text-muted-foreground">{widerOpen ? t('searchesWeb') : t('newsOnly')}</p>
+      )}
       <TextField
         name="name"
         label={t('name')}

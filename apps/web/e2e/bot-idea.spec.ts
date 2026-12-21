@@ -16,7 +16,8 @@ const WORDS = {
     greeting: 'Привіт, як справи?',
     language: 'Якою мовою мають бути дописи?',
     ukrainian: 'Українська',
-    request: 'Новини про нові електростанції'
+    request: 'Новини про нові електростанції',
+    widerOnly: 'знайдено лише ширшим пошуком'
   },
   en: {
     card: 'Say what you want to follow',
@@ -30,7 +31,8 @@ const WORDS = {
     greeting: 'Hello, how are you?',
     language: 'In which language should the posts be?',
     ukrainian: 'Ukrainian',
-    request: 'News about new power stations'
+    request: 'News about new power stations',
+    widerOnly: 'found by the wider search only'
   }
 } as const
 
@@ -40,7 +42,8 @@ async function readyForTheRunner(page: Page, id: string): Promise<void> {
     version: number
     configuration: { sources: object }
   }
-  const tavily = { id: 'tavily', kind: 'tavily', enabled: true, maxCandidates: 30, searchesPerRun: 1, domains: [] }
+  // The bot's own source is off, so that what the run finds is what the wider search alone found
+  const tavily = { id: 'tavily', kind: 'tavily', enabled: false, maxCandidates: 30, searchesPerRun: 1, domains: [] }
   const saved = await page.request.put(`/api/bots/${id}`, {
     data: { version, configuration: { ...configuration, sources: { ...configuration.sources, sources: [tavily] } } }
   })
@@ -89,6 +92,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
     await page.waitForURL(/\/runs\//)
 
     await expect(page.getByRole('region', { name: text.post })).toContainText(/\S/, { timeout: 30_000 })
+    await expect(page.getByText(text.widerOnly).first()).toBeVisible()
     await noOverflow(page)
   })
 }

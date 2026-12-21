@@ -25,6 +25,10 @@ export interface TestRunLimits {
   readonly ideasPerUserADay: number
   /** The most such requests on the service's keys in the rolling 24 hours, of all users together. */
   readonly ideasADay: number
+  /** The most test runs of a user, in all, that search the web with Tavily too, on the service's key (task 21.8). */
+  readonly widerPerUser: number
+  /** The most such runs of the whole service in the rolling 24 hours; the credits of a month are the cap of the service's key. */
+  readonly widerADay: number
 }
 
 /** What a user's test runs, and the service's, have used of the limits now. */
@@ -37,6 +41,8 @@ export interface TestUsage {
   readonly userOpensAt?: Date
   /** When the service's next test run of the day opens; none while there is room. */
   readonly serviceOpensAt?: Date
+  /** The wider test runs the user may still start now: none where the user's are used up, or the service's of the day. */
+  readonly widerLeft: number
 }
 
 export const DEFAULT_TEST_RUN_LIMITS: TestRunLimits = {
@@ -48,7 +54,9 @@ export const DEFAULT_TEST_RUN_LIMITS: TestRunLimits = {
   keptForNewcomers: 15,
   judgementsPerUserADay: 10,
   ideasPerUserADay: 10,
-  ideasADay: 60
+  ideasADay: 60,
+  widerPerUser: 2,
+  widerADay: 5
 }
 
 /** The most searches a source may make in one test run over its windows, on the service's key; the first window is never cut. */

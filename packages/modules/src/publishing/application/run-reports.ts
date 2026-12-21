@@ -1,4 +1,11 @@
-import type { BotConfiguration, KeptCandidate, RunPost, RunProblems, TopicBreakdown } from '@quaerentor/contracts'
+import {
+  type BotConfiguration,
+  type KeptCandidate,
+  type RunPost,
+  type RunProblems,
+  type TopicBreakdown,
+  WIDER_SOURCE_ID
+} from '@quaerentor/contracts'
 import { secretCleaner, STAGE } from '@quaerentor/kernel'
 import type { BotOwner, Bots } from '../../bots/index.js'
 import {
@@ -110,7 +117,7 @@ function shownTopic({ byGroup, bySource, ...topic }: TopicCounts, names: TopicNa
 }
 
 function shownKept(candidate: JudgedCandidateRecord, names: TopicNames): KeptCandidate {
-  const { title, link, source, publishedAt, fate, keptIn, importance } = candidate
+  const { title, link, source, publishedAt, fate, keptIn, importance, foundBy } = candidate
   return {
     title,
     link,
@@ -118,7 +125,8 @@ function shownKept(candidate: JudgedCandidateRecord, names: TopicNames): KeptCan
     publishedAt: publishedAt.toISOString(),
     fate,
     ...(keptIn !== undefined && { topic: names(keptIn) }),
-    ...(importance !== undefined && { importance })
+    ...(importance !== undefined && { importance }),
+    ...(foundBy.length > 0 && foundBy.every((id) => id === WIDER_SOURCE_ID) && { widerOnly: true as const })
   }
 }
 

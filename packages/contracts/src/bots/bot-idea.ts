@@ -54,7 +54,11 @@ export const botProposalSchema = z.object({
     .min(1),
   exclude: z.array(z.object({ group: name, words })),
   /** The sentence was wider than one bot holds, or of several unlike subjects, and a narrower one is proposed. */
-  narrowed: z.boolean()
+  narrowed: z.boolean(),
+  /** The news alone rarely answer it, so a test run searches the web too (task 21.8). */
+  web: z.boolean(),
+  /** What the bot cannot do well for this sentence, and what it can do instead; empty where there is nothing to warn of. */
+  caveat: z.string().trim().max(IDEA_DESCRIPTION_MAX)
 })
 export type BotProposal = z.infer<typeof botProposalSchema>
 

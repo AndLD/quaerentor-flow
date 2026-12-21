@@ -39,6 +39,7 @@ interface RunRow {
   readonly runnerGroup: string
   readonly trigger: string
   readonly byAdmin: boolean
+  readonly wider: boolean
   readonly state: string
   readonly skipReason: string | null
   readonly windowFrom: Date | null
@@ -87,6 +88,7 @@ function storedRunOf(row: RunRow): StoredRun {
     // Only this repository writes the column, from the typed constants
     trigger: row.trigger as RunTrigger,
     ...(row.byAdmin && { byAdmin: true }),
+    ...(row.wider && { wider: true }),
     state: row.state as RunState,
     ...(skipReason && { skipReason }),
     ...(row.windowFrom && row.windowTo && { timeWindow: { from: row.windowFrom, to: row.windowTo } }),
@@ -147,11 +149,18 @@ async function testUsageOf(
           select: { runId: true }
         })
   const service = await inDay(spent, seen === null ? limits.serviceADay : limits.serviceADay - limits.keptForNewcomers)
+  // The wider runs are counted as their searches are paid: every one that started, failed or not, so that none passes the credits
+  const wider = { ...spent, wider: true }
+  const [widerUsed, widerToday] = await Promise.all([
+    database.run.count({ where: { ...wider, userId } }),
+    database.run.count({ where: { ...wider, createdAt: { gt: since } } })
+  ])
   return {
     used,
     today: user.count,
     ...(userOpensAt && { userOpensAt }),
-    ...(service.opensAt && { serviceOpensAt: service.opensAt })
+    ...(service.opensAt && { serviceOpensAt: service.opensAt }),
+    widerLeft: widerToday >= limits.widerADay ? 0 : Math.max(limits.widerPerUser - widerUsed, 0)
   }
 }
 
@@ -238,9 +247,13 @@ export class PrismaRunRepository implements RunRepository {
         const preview = (UNPUBLISHED_TRIGGERS as readonly string[]).includes(unfinished.trigger)
         return skip(SKIP_REASON.Running, preview ? RUN_FAILURE.Previewing : RUN_FAILURE.Running)
       }
+      let wider = false
       if (trigger === RUN_TRIGGER.Test) {
         const refused = await testRefusal(transaction, bot.userId, request)
         if (refused !== null) return refused
+        // Under the lock of the test runs that the refusal took, so that two starts never pass the wider runs' limit
+        wider =
+          request.wider === true && (await testUsageOf(transaction, bot.userId, at, request.testLimits)).widerLeft > 0
       }
       const counted =
         trigger === RUN_TRIGGER.Test
@@ -271,7 +284,7 @@ export class PrismaRunRepository implements RunRepository {
         (version.configuration as { lookBackHours: number }).lookBackHours
       )
       const row = await transaction.run.create({
-        data: { ...base, state: RUN_STATE.Queued, windowFrom: window.from, windowTo: window.to }
+        data: { ...base, wider, state: RUN_STATE.Queued, windowFrom: window.from, windowTo: window.to }
       })
       if (trigger === RUN_TRIGGER.Test && request.addressHash !== undefined) {
         await transaction.testRunAddress.create({ data: { runId, addressHash: request.addressHash, at } })

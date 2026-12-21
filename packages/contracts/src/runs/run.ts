@@ -32,6 +32,8 @@ export const runSchema = z.object({
   trigger: z.enum(RUN_TRIGGER),
   /** Present when an admin asked for the run in the admin area. */
   byAdmin: z.literal(true).optional(),
+  /** A test run that searched the web too, beside the bot's own sources. */
+  wider: z.literal(true).optional(),
   state: z.enum(RUN_STATE),
   /** The version of the bot's configuration that the run took at its start. */
   botVersion: z.number().int(),
@@ -79,7 +81,9 @@ export const keptCandidateSchema = z.object({
   /** The name of the topic the model put it in. */
   topic: z.string().optional(),
   /** None for a run recorded before the importance was kept. */
-  importance: count.optional()
+  importance: count.optional(),
+  /** Found by the wider search of a test run alone, and by none of the bot's own sources. */
+  widerOnly: z.literal(true).optional()
 })
 
 /** A run's post in one destination: where it stands, and the messages of it that the channel gets. */

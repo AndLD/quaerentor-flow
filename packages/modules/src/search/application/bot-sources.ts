@@ -1,4 +1,4 @@
-import { API_KEY_PROVIDER, type BotConfiguration } from '@quaerentor/contracts'
+import { API_KEY_PROVIDER, type BotConfiguration, type BotLanguage, WIDER_SOURCE_ID } from '@quaerentor/contracts'
 import { type Logger, RUN_TRIGGER, type RunTrigger } from '@quaerentor/kernel'
 import type { KeyOfRun, RunKeys } from '../../service-keys/index.js'
 import { ActiveOutlets, type OutletsOfBots } from './active-outlets.js'
@@ -20,7 +20,20 @@ export interface BotOfRun {
   readonly botId: string
   /** The run's, which says whose keys it spends */
   readonly trigger: RunTrigger
+  /** Set for a test run that searches the web too (task 21.8): the language its results are to be in. */
+  readonly wider?: BotLanguage | undefined
 }
+
+/** The web search that a wider test run adds, as a new source of Tavily is made: one search a run, preferring the bot's language. */
+const widerSourceOf = (language: BotLanguage): SourceSettings => ({
+  id: WIDER_SOURCE_ID,
+  kind: SourceKind.Tavily,
+  enabled: true,
+  maxCandidates: 30,
+  searchesPerRun: 1,
+  domains: [],
+  language: { code: language, strict: false }
+})
 
 /** The token of `BotSources` among the providers. */
 export const BOT_SOURCES = Symbol('BotSources')
@@ -40,6 +53,14 @@ export class BotSources {
 
   async forRun(bot: BotOfRun, sources: BotConfiguration['sources'], queries: number): Promise<SourcesOfRun> {
     let enabled = sources.sources.filter((source) => source.enabled) as SourceSettings[]
+    // Never the bot's own setting, so that no other run of it searches the web on the service's key
+    if (
+      bot.trigger === RUN_TRIGGER.Test &&
+      bot.wider !== undefined &&
+      !enabled.some((source) => source.kind === SourceKind.Tavily)
+    ) {
+      enabled = [...enabled, widerSourceOf(bot.wider)]
+    }
     let opened: KeyOfRun | null = null
     if (enabled.some((source) => source.kind === SourceKind.Tavily)) {
       opened = await this.keys.open(bot, API_KEY_PROVIDER.Tavily)

@@ -1,6 +1,8 @@
 import type { BotProposal, TestMode } from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { IdeaCard } from '../../src/components/bots/idea/idea-card'
+import { KeptCard } from '../../src/components/bots/runs/kept-card'
+import { WiderRunCard } from '../../src/components/bots/test/wider-run-card'
 import { botOfProposal } from '../../src/lib/bots/new-bot'
 import { draftOf, proposalOfDraft } from '../../src/lib/bots/proposal-draft'
 import { IDEA_POLL_MS } from '../../src/lib/bots/use-idea'
@@ -29,6 +31,7 @@ const mode: TestMode = {
   residence: 'outside',
   regionRefused: false,
   ready: true,
+  wider: false,
   left: 5,
   leftToday: 3,
   waiting: false,
@@ -42,7 +45,9 @@ const proposal: BotProposal = {
   lookBackHours: 72,
   topics: [{ name: 'Discounts', icon: '🚲', queries: ['children bicycle sale Kyiv'], words: ['bicycle', 'sale'] }],
   exclude: [{ group: 'Used', words: ['second hand'] }],
-  narrowed: true
+  narrowed: true,
+  web: false,
+  caveat: ''
 }
 
 const answered = (rest: object) => () => json({ id: IDEA_ID, sentence: 'bikes', ...rest })
@@ -235,6 +240,32 @@ describe('the parts of a proposal', () => {
     expect(await screen.findByText(/Your plan allows|limit/i)).toBeInTheDocument()
   })
 
+  it.each([
+    [true, /searches the web too/, { wider: true }],
+    [false, /Only the news is searched now/, {}]
+  ])(
+    'say before the run whether the web is searched too (%s), and what cannot be done well',
+    async (wider, told, body) => {
+      const caveat = 'A price that changes by the hour cannot be followed.'
+      const asked = stubApi({
+        'POST /api/bot-ideas': answered({ state: 'thinking' }),
+        [`GET /api/bot-ideas/${IDEA_ID}`]: answered({ state: 'ready', proposal: { ...proposal, web: true, caveat } }),
+        'POST /api/bots': () => json({ ...richBot, id: BOT_ID }, 201),
+        [`POST /api/bots/${BOT_ID}/runs/test`]: () => json({ id: RUN_ID })
+      })
+      renderIn('en', <IdeaCard mode={{ ...mode, wider }} ownKey={false} botLimit={1} offersTest />)
+      await ask(told)
+      expect(screen.getByText(caveat)).toBeInTheDocument()
+
+      press('Run a free test')
+      await waitFor(() => {
+        expect(mockRouter.push).toHaveBeenCalledWith(`/en/app/bots/${BOT_ID}/runs/${RUN_ID}`)
+      })
+      expect(asked.at(-1)?.body).toMatchObject(body)
+      expect(Object.keys(asked.at(-1)?.body as object)).toHaveLength(1 + Object.keys(body).length)
+    }
+  )
+
   it("leave the user on the bot's page where the test run does not start", async () => {
     stubApi({
       ...routes,
@@ -292,6 +323,33 @@ describe('a sentence with no answer', () => {
       .mockReturnValue(start + 600_000)
     renderIn('en', <IdeaCard mode={mode} ownKey botLimit={1} />)
     await ask(/No proposal came/)
+  })
+})
+
+describe('the wider search after a test post', () => {
+  it('runs the same bot with the web too, and goes to that run', async () => {
+    const asked = stubApi({ [`POST /api/bots/${BOT_ID}/runs/test`]: () => json({ id: RUN_ID }) })
+    renderIn('en', <WiderRunCard botId={BOT_ID} />)
+    press('Run a wider test')
+
+    await waitFor(() => {
+      expect(mockRouter.push).toHaveBeenCalledWith(`/en/app/bots/${BOT_ID}/runs/${RUN_ID}`)
+    })
+    expect(asked[0]?.body).toMatchObject({ wider: true })
+  })
+
+  it('marks what the wider search alone found', () => {
+    const item = { source: 'x', publishedAt: '2026-12-21T10:00:00.000Z', fate: 'kept' as const }
+    renderIn(
+      'en',
+      <KeptCard
+        kept={[
+          { ...item, title: 'Shop', link: 'https://example.com/a', widerOnly: true },
+          { ...item, title: 'News', link: 'https://example.com/b' }
+        ]}
+      />
+    )
+    expect(screen.getAllByText(/found by the wider search only/)).toHaveLength(1)
   })
 })
 

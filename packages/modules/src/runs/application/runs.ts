@@ -109,10 +109,15 @@ export class Runs {
    * A test run (record 0013): a run that stops before the publishing stage, made on the service's keys, with limits of its own. Who may have
    * one is the test mode's to judge, before this.
    */
-  async test(owner: BotOwner, botId: string, addressHash?: string): Promise<Result<StoredRun, TestRefusal>> {
+  async test(
+    owner: BotOwner,
+    botId: string,
+    addressHash?: string,
+    wider?: true
+  ): Promise<Result<StoredRun, TestRefusal>> {
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return failed({ failure: RUN_FAILURE.NotFound })
-    const outcome = await this.startOf(botId, RUN_TRIGGER.Test, { addressHash })
+    const outcome = await this.startOf(botId, RUN_TRIGGER.Test, { addressHash, wider })
     if ('refused' in outcome) {
       return failed({ failure: outcome.refused, ...(outcome.opensAt && { opensAt: outcome.opensAt }) })
     }
@@ -361,7 +366,11 @@ export class Runs {
   private startOf(
     botId: string,
     trigger: RunTrigger,
-    { addressHash, byAdmin }: { addressHash?: string | undefined; byAdmin?: true | undefined } = {}
+    {
+      addressHash,
+      byAdmin,
+      wider
+    }: { addressHash?: string | undefined; byAdmin?: true | undefined; wider?: true | undefined } = {}
   ): Promise<StartOutcome> {
     const at = this.clock.now()
     return this.repository.start({
@@ -373,6 +382,7 @@ export class Runs {
       testLimits: this.testLimits,
       ...(addressHash !== undefined && { addressHash }),
       ...(byAdmin && { byAdmin }),
+      ...(wider && { wider }),
       windowOf: (lastEnd, lookBackHours) =>
         trigger === RUN_TRIGGER.Test ? testWindow(at) : nextTimeWindow(lastEnd, at, lookBackHours)
     })

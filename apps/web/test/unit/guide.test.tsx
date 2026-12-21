@@ -70,6 +70,7 @@ const closedMode = {
   residence: 'outside',
   regionRefused: false,
   ready: true,
+  wider: false,
   left: 5,
   leftToday: 3,
   waiting: false,

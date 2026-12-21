@@ -221,6 +221,39 @@ describe("the repository of the runs and the start's transaction", () => {
     expect(await database.run.count({ where: { state: RUN_STATE.Skipped } })).toBe(0)
   })
 
+  it("searches the web too in a few test runs of a user and of the service's day, and then in the news alone", async () => {
+    testLimits = { ...DEFAULT_TEST_RUN_LIMITS, perUser: 10, perUserADay: 10, startedPerUserADay: 10, widerADay: 2 }
+    const widerRun = async (at: Date): Promise<boolean> => {
+      const outcome = await runs.start({
+        runId: newId(),
+        botId: BOT,
+        trigger: RUN_TRIGGER.Test,
+        at,
+        limitOf: () => Promise.resolve(0),
+        testLimits,
+        wider: true,
+        windowOf: () => ({ from: new Date(at.getTime() - HOUR), to: at })
+      })
+      if (!('run' in outcome) || !outcome.run) throw new Error('not started')
+      await finish(outcome.run.id, RUN_STATE.Failed)
+      return outcome.run.wider === true
+    }
+    try {
+      expect(await runs.testUsage(ANN, start, testLimits)).toMatchObject({ widerLeft: 2 })
+      expect(await widerRun(start)).toBe(true)
+      expect(await widerRun(start)).toBe(true)
+      // The user's two are used, whether the runs failed or not: their searches were paid
+      expect(await widerRun(new Date(start.getTime() + 25 * HOUR))).toBe(false)
+      testLimits = { ...testLimits, widerPerUser: 5 }
+      expect(await runs.testUsage(ANN, start, testLimits)).toMatchObject({ widerLeft: 0 })
+      expect(await runs.testUsage(ANN, new Date(start.getTime() + 25 * HOUR), testLimits)).toMatchObject({
+        widerLeft: 3
+      })
+    } finally {
+      testLimits = DEFAULT_TEST_RUN_LIMITS
+    }
+  })
+
   it('stops a user whose test runs keep failing after six started in 24 hours, with none of their tries used', async () => {
     for (let count = 0; count < 6; count += 1) {
       expect(await testRun(new Date(start.getTime() + count * 1000), RUN_STATE.Failed)).not.toHaveProperty('refused')

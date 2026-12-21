@@ -888,7 +888,8 @@ describe("a run's report", () => {
         topicId: 'gone',
         partId: 'gone',
         fate: 'kept',
-        keptIn: { topicId: 'gone' }
+        keptIn: { topicId: 'gone' },
+        foundBy: ['wider-search']
       } as CandidateRecord
     ])
     const controller = new RunReportsController(reports)
@@ -903,8 +904,10 @@ describe("a run's report", () => {
     expect(before.topics[1]?.bySource).toEqual([{ source: 'tavily', count: 2 }])
     expect(before.kept).toEqual([
       expect.objectContaining({ title: 'Taken', topic: name, importance: 4 }),
-      expect.objectContaining({ title: 'Gone', topic: 'gone' })
+      // What the wider search of a test run alone found is marked
+      expect.objectContaining({ title: 'Gone', topic: 'gone', widerOnly: true })
     ])
+    expect(before.kept[0]).not.toHaveProperty('widerOnly')
     expect(before.posts).toEqual([
       expect.objectContaining({ destinationId: 'main', channel: '@owner_channel', state: 'pending' })
     ])

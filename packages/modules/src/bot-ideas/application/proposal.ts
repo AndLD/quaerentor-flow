@@ -25,6 +25,8 @@ export interface DraftedBot {
   }[]
   readonly exclude: readonly { readonly group: string; readonly words: readonly string[] }[]
   readonly narrowed: boolean
+  readonly web: boolean
+  readonly caveat: string
 }
 
 const cut = (text: string, max: number): string => text.trim().slice(0, max).trim()
@@ -66,7 +68,9 @@ export function proposalOf(drafted: DraftedBot, language: BotLanguage, maxTopics
       const named = textsOf(words, IDEA_NAME_MAX)
       return name === '' || named.length === 0 ? [] : [{ group: name, words: named }]
     }),
-    narrowed: drafted.narrowed || topics.length > maxTopics
+    narrowed: drafted.narrowed || topics.length > maxTopics,
+    web: drafted.web,
+    caveat: cut(drafted.caveat, IDEA_DESCRIPTION_MAX)
   })
   return proposal.success ? proposal.data : null
 }
