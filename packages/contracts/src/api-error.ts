@@ -114,6 +114,10 @@ export const API_ERROR_CODE = {
   RunInProgress: 'run_in_progress',
   /** A preview of the bot is not finished, and the bot runs one run at a time. */
   PreviewInProgress: 'preview_in_progress',
+  /** A test post was asked for a channel that is off (task 21.14). */
+  ChannelOff: 'channel_off',
+  /** No run starts for a bot none of whose channels is live (task 21.14). */
+  NoLiveChannel: 'no_live_channel',
   /** No run starts for the bot of a blocked user. */
   BotOwnerBlocked: 'bot_owner_blocked',
   /** No run starts for a bot of an account that waits for its erasure. */

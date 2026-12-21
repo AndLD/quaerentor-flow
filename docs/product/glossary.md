@@ -72,6 +72,8 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **topic** | `Topic` | – | one group of a bot's topic list; each item belongs to one, and the post lists the items by topic |
 | **test run** | `test` (a run's trigger) | test mode | a run on the service's keys for a user with no key yet: its post is shown and sent to the user's private chat, and takes no item |
 | **personal digest** | `telegram-digest` (a destination's network), `private-chat` (its channel) | – | the destination that is the user's private chat with the service's Telegram bot, with a template as a channel's, no token, and the name of the bot above each post; kept past the retention period, since Telegram deletes in a private chat for 48 hours only |
+| **destination mode** | `DESTINATION_MODE`, `mode` (a destination's field) | – | what a destination gets: `live` (the posts of the scheduled runs and of "Run now"), `test` (a post only by the user's press) or `off` (nothing, with its token, template and posts kept) |
+| **channel test** | `channel_test` (a run's trigger) | test post | a run on the user's own key that writes and sends a post to one test channel, takes no item, and counts among the plan's runs as a preview does |
 | **time window** | `timeWindow` | window | the span of publication times that a search run looks at |
 | **trial** | `Trial` | – | seven days of Pro for a new account, without a card, run by the service; one per account |
 | **user** | `User` | account | a person with an account of the service, signed in with an email and a password, Google, or both linked |

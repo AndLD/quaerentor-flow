@@ -1,6 +1,7 @@
 import {
   BOT_STATE,
   botConfigurationSchema,
+  noneLive,
   PAUSE_REASON,
   type BotConfiguration,
   type BotState,
@@ -86,8 +87,13 @@ export class PrismaBotRepository implements BotRepository {
     })
     return rows.flatMap((row) =>
       row.versions.map(({ configuration }) => {
-        const { schedule, timeZone } = botConfigurationSchema.parse(configuration)
-        return { ...summaryOf(row), times: schedule.times, timeZone }
+        const { schedule, timeZone, destinations } = botConfigurationSchema.parse(configuration)
+        return {
+          ...summaryOf(row),
+          times: schedule.times,
+          timeZone,
+          live: !noneLive(destinations)
+        }
       })
     )
   }

@@ -3,6 +3,7 @@ import {
   type BotConfiguration,
   type CreateBot,
   insecureFeedsOf,
+  noneLive,
   PAUSE_REASON,
   type PauseReason,
   type UpdateBot
@@ -57,9 +58,9 @@ export class Bots {
 
   async list(owner: BotOwner): Promise<BotOverview[]> {
     const now = this.clock.now()
-    return (await this.repository.list(owner.id)).map(({ times, timeZone, ...summary }) => ({
+    return (await this.repository.list(owner.id)).map(({ times, timeZone, live, ...summary }) => ({
       ...summary,
-      nextRunAt: summary.state === BOT_STATE.Active ? nextRunOf(times, timeZone, now) : null
+      nextRunAt: summary.state === BOT_STATE.Active && live ? nextRunOf(times, timeZone, now) : null
     }))
   }
 
@@ -69,9 +70,9 @@ export class Bots {
     return bot && { version: bot.version, configuration: bot.configuration }
   }
 
-  /** The time of a bot's next scheduled run; none for a paused bot. */
+  /** The time of a bot's next scheduled run; none for a paused bot, or one with no live destination, whose runs do not start. */
   nextRunOf(bot: StoredBot): Date | null {
-    return bot.state === BOT_STATE.Active
+    return bot.state === BOT_STATE.Active && !noneLive(bot.configuration.destinations)
       ? nextRunOf(bot.configuration.schedule.times, bot.configuration.timeZone, this.clock.now())
       : null
   }

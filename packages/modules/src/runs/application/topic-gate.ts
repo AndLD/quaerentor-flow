@@ -12,7 +12,7 @@ export type TopicStop =
   | typeof SKIP_REASON.TestClosed
   | typeof SKIP_REASON.DigestUnavailable
 
-type RunJudged = Pick<StoredRun, 'userId' | 'trigger'>
+type RunJudged = Pick<StoredRun, 'userId' | 'trigger' | 'destinationId'>
 
 /**
  * The judgement of a run's topics where the service spends its own keys on it (record 0013, topics that are not served): a test run's, before

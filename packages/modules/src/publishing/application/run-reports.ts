@@ -1,5 +1,6 @@
 import {
   type BotConfiguration,
+  DESTINATION_MODE,
   type KeptCandidate,
   SOURCE_KIND,
   type RunPost,
@@ -7,7 +8,7 @@ import {
   type TopicBreakdown,
   WIDER_SOURCE_ID
 } from '@quaerentor/contracts'
-import { RUN_TRIGGER, secretCleaner, STAGE, STAGE_STATE } from '@quaerentor/kernel'
+import { publishes, RUN_TRIGGER, secretCleaner, STAGE, STAGE_STATE } from '@quaerentor/kernel'
 import type { BotOwner, Bots } from '../../bots/index.js'
 import {
   breakdownOf,
@@ -88,8 +89,17 @@ function problemsOf(
     footerFallbacks: (stages[STAGE.Writing].footerFallbacks ?? []).map(({ destinationId, reason }) => ({
       channel: configuration?.destinations.find(({ id }) => id === destinationId)?.channel ?? destinationId,
       reason: clean(reason)
-    }))
+    })),
+    channelsLeftOut: channelsLeftOutOf(run, configuration)
   }
+}
+
+/** The channels that a run which publishes for good did not write for, since they were a test or off when it started (task 21.14). */
+function channelsLeftOutOf(run: StoredRun, configuration: BotConfiguration | null): RunProblems['channelsLeftOut'] {
+  if (!publishes(run.trigger)) return []
+  return (configuration?.destinations ?? []).flatMap(({ channel, mode }) =>
+    mode === DESTINATION_MODE.Live ? [] : [{ channel, mode }]
+  )
 }
 
 /** Whether a test run searched and, not counted as a wider run, asked nothing of the bot's own sources of Tavily (I-141). */

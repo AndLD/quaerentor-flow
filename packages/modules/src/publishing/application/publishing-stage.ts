@@ -1,5 +1,6 @@
 import { OneAtATime } from './one-at-a-time.js'
 import {
+  DESTINATION_MODE,
   DIGEST_CHANNEL,
   type Destination,
   NETWORK,
@@ -296,9 +297,11 @@ export class PublishingStage {
     const deliveries: Delivery[] = []
     let waits: readonly number[] | undefined
     const channels = configuration.destinations.some(({ network }) => network !== NETWORK.Digest)
+    const off = await this.switchedOff(run)
     for (const post of await this.writings.postsOf(run.id)) {
       const destination = configuration.destinations.find((candidate) => candidate.id === post.destinationId)
-      if (destination === undefined) continue
+      // A run goes by the settings it started with, but nothing goes to a channel that is off now: not its post, nor the rest, nor a resend
+      if (destination === undefined || off.has(destination.id)) continue
       const delivery = await this.open(run, destination, post)
       if (destination.network !== NETWORK.Digest) {
         deliveries.push(await this.chatsAtWork.run(delivery.chat, () => this.send(delivery, run, sending)))
@@ -312,6 +315,13 @@ export class PublishingStage {
       if (sent.waiting) waits = channels ? MIXED_WAITS_MS : DIGEST_WAITS_MS
     }
     return { deliveries, ...(waits && { waits }) }
+  }
+
+  /** The destinations that the bot's settings of now have off (task 21.14). */
+  private async switchedOff(run: Pick<StoredRun, 'userId' | 'botId'>): Promise<ReadonlySet<string>> {
+    const newest = await this.bots.newestOf(run.userId, run.botId)
+    const off = newest?.configuration.destinations.filter(({ mode }) => mode === DESTINATION_MODE.Off) ?? []
+    return new Set(off.map(({ id }) => id))
   }
 
   /** The delivery of a post to a destination; a digest's post names its bot, as several write to one chat. */

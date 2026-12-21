@@ -1,6 +1,6 @@
 import { API_KEY_PROVIDER, type BotConfiguration, NETWORK, TOPIC_REFUSAL_KIND } from '@quaerentor/contracts'
-import { type Clock, publishes, RUN_TRIGGER, ServiceKeysExhausted, SKIP_REASON } from '@quaerentor/kernel'
-import type { StoredRun, TopicGate, TopicStop } from '../../runs/index.js'
+import { type Clock, sendsPost, RUN_TRIGGER, ServiceKeysExhausted, SKIP_REASON } from '@quaerentor/kernel'
+import { destinationsOfRun, type StoredRun, type TopicGate, type TopicStop } from '../../runs/index.js'
 import type { RunKeys } from '../../service-keys/index.js'
 import { type LanguageModel, LanguageModelContentBlocked, type LanguageModels } from '../../writing/index.js'
 import type { DigestAvailability } from './digest-availability.js'
@@ -8,7 +8,7 @@ import { judgedSettingsOf, settingsHashOf } from './judged-settings.js'
 import { LONGEST_REFUSED_TOPIC, NO_REFUSAL, TOPIC_RULES, topicJudgementSchema } from './topic-rules.js'
 import type { TopicJudgements, TopicVerdict } from './topic-judgements.js'
 
-type RunJudged = Pick<StoredRun, 'userId' | 'trigger'>
+type RunJudged = Pick<StoredRun, 'userId' | 'trigger' | 'destinationId'>
 
 const PROVIDER_REFUSED: TopicVerdict = { refused: true, kind: TOPIC_REFUSAL_KIND.Provider, topic: '' }
 
@@ -44,9 +44,9 @@ export class TopicJudge implements TopicGate {
 
   /** A run that publishes to the digest alone starts nothing while the digest cannot go out: no item is lost and no key is spent. */
   private async digestStop(run: RunJudged, configuration: BotConfiguration): Promise<TopicStop | null> {
-    const { destinations } = configuration
+    const destinations = destinationsOfRun(configuration, run)
     const digestAlone = destinations.length > 0 && destinations.every(({ network }) => network === NETWORK.Digest)
-    if (!digestAlone || !publishes(run.trigger)) return null
+    if (!digestAlone || !sendsPost(run.trigger)) return null
     return (await this.digests.unavailable(run.userId)) ? SKIP_REASON.DigestUnavailable : null
   }
 

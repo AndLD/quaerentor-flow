@@ -198,7 +198,9 @@ interface SetUp {
 }
 
 /** A run of Ann's bot whose writing ended with a post with media for its destination, at the publishing stage over memory. */
-async function setUp(options: { token?: boolean; retentionDays?: number; second?: boolean } = {}): Promise<SetUp> {
+async function setUp(
+  options: { token?: boolean; retentionDays?: number; second?: boolean; secondMode?: 'test' | 'off' } = {}
+): Promise<SetUp> {
   const queue = new RecordingQueue()
   const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
   const retention = { enabled: options.retentionDays !== undefined, days: options.retentionDays ?? 3 }
@@ -207,7 +209,12 @@ async function setUp(options: { token?: boolean; retentionDays?: number; second?
   const destinations =
     main === undefined
       ? []
-      : ids.map((id) => ({ ...main, id, channel: id === 'main' ? main.channel : '@second_channel' }))
+      : ids.map((id) => ({
+          ...main,
+          id,
+          channel: id === 'main' ? main.channel : '@second_channel',
+          mode: id === 'main' ? main.mode : (options.secondMode ?? main.mode)
+        }))
   await bots.create(ANN, { name: 'News', configuration: { ...ownerConfiguration, destinations, retention } })
   const memory = new MemoryRuns()
   const runs = new Runs(
@@ -646,9 +653,21 @@ describe('the publishing stage', () => {
     expect(report?.problems).toEqual({
       failedSources: [{ source: 'tavily', reason: 'refused [redacted]' }],
       leftOutItems: [{ item: expect.any(String) as string, reason: 'api.example answered 500' }],
-      footerFallbacks: [{ channel: '@owner_channel', reason: 'a repeat' }]
+      footerFallbacks: [{ channel: '@owner_channel', reason: 'a repeat' }],
+      channelsLeftOut: []
     })
   })
+
+  it.each(['test', 'off'] as const)(
+    'names a channel that was %s when the run started as one it went without',
+    async (mode) => {
+      const { runId, reports } = await setUp({ second: true, secondMode: mode })
+
+      const report = await reports.of(ANN, BOT_ID, runId)
+
+      expect(report?.problems.channelsLeftOut).toEqual([{ channel: '@second_channel', mode }])
+    }
+  )
 
   it('ends a run that broke off in the publishing as published when its post is out (I-107)', async () => {
     const { stage, runId, memory, queue, deliveries } = await setUp()

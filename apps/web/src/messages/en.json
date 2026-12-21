@@ -435,7 +435,9 @@
     "testTopicRefused": "The free test does not serve a topic of this bot.",
     "testJudgementsUsed": "You changed your topics too many times today. Try again tomorrow, or add your own Gemini key.",
     "ideasUsed": "Too many bots were set up from a sentence today. Fill in the form with a name and a topic, or try again tomorrow.",
-    "telegramBotLimit": "The service keeps no more Telegram bots for you. Use one of those you have here."
+    "telegramBotLimit": "The service keeps no more Telegram bots for you. Use one of those you have here.",
+    "channelOff": "This channel is off. Switch it on or to test first.",
+    "noLiveChannel": "None of this bot’s channels is live, so a run would work for nobody. Switch a channel to live first."
   },
   "SignIn": {
     "title": "Sign in",
@@ -967,6 +969,23 @@
         "switchOff": "Switch the digest off",
         "ended": "The link ended before Start was pressed. Try again.",
         "failed": "The link could not be made. Try again in a moment."
+      },
+      "mode": {
+        "label": "What {channel} gets",
+        "live": "Live",
+        "test": "Test",
+        "off": "Off",
+        "liveHint": "Live: gets the posts of the scheduled runs and of “Run now”. Each live channel costs requests of your Gemini key, since its post is written apart.",
+        "testHint": "Test: gets a post only when you press “Post a test here”. That run takes no news, so the next scheduled run still publishes it in the live channels.",
+        "offHint": "Off: gets nothing. Its token, its template and its posts stay, and one press brings it back.",
+        "post": "Post a test here",
+        "posting": "Sending…",
+        "posted": "A test post is on its way to {channel}.",
+        "seeRun": "See the run",
+        "lastLive": "{channel} is the last live channel. With none live, no scheduled run starts and “Run now” is refused. Switch it anyway?",
+        "yes": "Yes, switch it",
+        "no": "Keep it live",
+        "working": "Switching…"
       }
     },
     "runs": "Runs and posts",
@@ -1144,7 +1163,10 @@
     "language": {
       "hint": "Write these texts in {language, select, uk {Ukrainian} other {English}}, the language of this bot's posts. We do not translate them.",
       "caution": "This looks {looks, select, uk {Ukrainian} ru {Russian} en {English} other {Ukrainian or Russian}}, and the bot writes in {language, select, uk {Ukrainian} other {English}}."
-    }
+    },
+    "noLive": "None of this bot’s channels is live, so its scheduled runs do not start and “Run now” is refused.",
+    "toChannels": "Change that on the channels page",
+    "noNextRunNoLive": "None while no channel is live"
   },
   "Waiting": {
     "title": "You are on the waiting list",
@@ -1291,7 +1313,8 @@
       "manual": "Run now",
       "preview": "Preview",
       "test": "Test run",
-      "admin": "An admin’s run"
+      "admin": "An admin’s run",
+      "channel_test": "Test post to a channel"
     },
     "skipped": {
       "limit": "The runs of 24 hours were used up",
@@ -1425,7 +1448,11 @@
       "title": "What the run went without",
       "source": "The source “{source}” failed: {reason}",
       "item": "The fixed item “{item}” was left out: {reason}",
-      "footer": "The footer line for {channel} shows its spare text: {reason}"
+      "footer": "The footer line for {channel} shows its spare text: {reason}",
+      "left": {
+        "test": "{channel} is a test channel and got no post of this run.",
+        "off": "{channel} was off and got no post of this run."
+      }
     }
   },
   "Guide": {

@@ -39,6 +39,7 @@ const ANN = {
 const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
 const ENGLISH_BOT_ID = '00000000-0000-4000-8000-0000000000b2'
 const PREVIEW_BOT_ID = '00000000-0000-4000-8000-0000000000b3'
+const MODES_BOT_ID = '00000000-0000-4000-8000-0000000000b4'
 const KEY = `AIza${'k'.repeat(35)}`
 let now = new Date('2026-12-12T10:00:00Z')
 const clock = { now: () => now }
@@ -87,8 +88,12 @@ describe('the writing stage against the stub of the model', () => {
   let records: PrismaFixedItemRecords
 
   /** A run of the bot at the writing stage, whose search found the candidate `link`. */
-  async function searchedRun(link: string, botId = BOT_ID, preview = false): Promise<string> {
-    const started = await (preview ? runs.preview(ANN, botId) : runs.runNow(ANN, botId))
+  async function searchedRun(link: string, botId = BOT_ID, preview = false, channelTest?: string): Promise<string> {
+    const started = await (channelTest === undefined
+      ? preview
+        ? runs.preview(ANN, botId)
+        : runs.runNow(ANN, botId)
+      : runs.testChannel(ANN, botId, channelTest))
     const runId = started.ok ? started.value.id : ''
     await runs.begin(runId, STAGE.Search)
     await runs.recordCandidates(runId, [
@@ -153,6 +158,54 @@ describe('the writing stage against the stub of the model', () => {
     await gemini.stop()
     await database.$disconnect()
     await drop()
+  })
+
+  it('writes a post for each live channel alone, and a channel test for the channel it was pressed for, taking no news', async () => {
+    nextBotId = MODES_BOT_ID
+    const [main] = ownerConfiguration.destinations
+    if (main === undefined) throw new Error('the configuration has a destination')
+    const channel = (id: string, address: string, mode: 'live' | 'test' | 'off'): typeof main => ({
+      ...main,
+      id,
+      channel: address,
+      mode
+    })
+    await bots.create(ANN, {
+      name: 'Modes',
+      configuration: {
+        ...ownerConfiguration,
+        destinations: [
+          channel('live', '@news_live', 'live'),
+          channel('test', '@news_test', 'test'),
+          channel('off', '@news_off', 'off')
+        ]
+      }
+    })
+    for (const answer of KEPT) gemini.queueReply(GeminiRoute.GenerateContent, geminiAnswer(answer))
+    const test = await searchedRun('https://example.com/modes', MODES_BOT_ID, false, 'test')
+
+    await stage.handle(test, 1)
+
+    const written = new Writings(posts, new MemoryFixedItemRecords())
+    expect((await written.postsOf(test)).map(({ destinationId }) => destinationId)).toEqual(['test'])
+    expect(await database.item.count({ where: { runId: test } })).toBe(0)
+    // It goes on to the publishing stage, which sends the post to the test channel, and stays a run of its own kind
+    expect(await database.run.findUnique({ where: { id: test } })).toMatchObject({
+      state: 'writing',
+      trigger: 'channel_test',
+      destinationId: 'test'
+    })
+
+    await database.run.update({ where: { id: test }, data: { state: 'published' } })
+    now = new Date(now.getTime() + 3 * 3_600_000)
+    for (const answer of KEPT) gemini.queueReply(GeminiRoute.GenerateContent, geminiAnswer(answer))
+    // The same news: the test post took none of it
+    const scheduled = await searchedRun('https://example.com/modes', MODES_BOT_ID)
+
+    await stage.handle(scheduled, 1)
+
+    expect((await written.postsOf(scheduled)).map(({ destinationId }) => destinationId)).toEqual(['live'])
+    expect(await database.item.count({ where: { runId: scheduled } })).toBe(1)
   })
 
   it('writes the date of the post in English for a bot whose language is English (I-48)', async () => {

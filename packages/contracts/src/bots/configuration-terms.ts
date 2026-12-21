@@ -12,6 +12,13 @@ export type BotLanguage = (typeof BOT_LANGUAGE)[keyof typeof BOT_LANGUAGE]
 export const NETWORK = { Telegram: 'telegram', Digest: 'telegram-digest' } as const
 export type Network = (typeof NETWORK)[keyof typeof NETWORK]
 
+/**
+ * What a destination gets (task 21.14): the posts of the scheduled runs and of "run now" when it is live, a post only by the user's press when
+ * it is a test, and nothing when it is off, with its token, its template and its posts kept.
+ */
+export const DESTINATION_MODE = { Live: 'live', Test: 'test', Off: 'off' } as const
+export type DestinationMode = (typeof DESTINATION_MODE)[keyof typeof DESTINATION_MODE]
+
 /** The channel that a digest names: its chat is the user's joined chat at the time of a send, and no address of theirs. */
 export const DIGEST_CHANNEL = 'private-chat'
 

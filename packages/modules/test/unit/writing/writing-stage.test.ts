@@ -877,6 +877,21 @@ describe('writing a post again after the bot changed (I-110)', () => {
     expect(await new Writings(test.posts, new MemoryFixedItemRecords()).postsOf(run.id)).toHaveLength(1)
   })
 
+  it('keeps the posts when every channel is off now', async () => {
+    const test = await setUp(KEPT)
+    const run = await written(test)
+    await change(test.bots, (configuration) => ({
+      ...configuration,
+      destinations: configuration.destinations.map((destination) => ({ ...destination, mode: 'off' as const }))
+    }))
+
+    expect(await test.rewriter.rewrite(run, true)).toEqual({
+      failed: 'the bot has no channel to send to',
+      passing: false
+    })
+    expect(await new Writings(test.posts, new MemoryFixedItemRecords()).postsOf(run.id)).toHaveLength(1)
+  })
+
   it('keeps the post on a refusal of the model, and passes on a failure of the store', async () => {
     const refused = { failure: new LanguageModelFailed('the check is refused') }
     const test = await setUp([...KEPT, KEPT[2] as FakeReply, refused, ...summaryless])

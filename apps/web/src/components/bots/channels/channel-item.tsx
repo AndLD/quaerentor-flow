@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { PendingLabel } from '@/components/account/pending-label'
+import { ChannelMode } from '@/components/bots/channels/channel-mode'
 
 interface ChannelItemProps {
   readonly bot: Bot
@@ -18,7 +19,7 @@ interface ChannelItemProps {
   readonly onChanged: (bot: Bot) => void
 }
 
-/** One channel of a bot: the hint of its token, a new token for it, and its removal. */
+/** One channel of a bot: its mode, the hint of its token, a new token for it, and its removal. */
 export function ChannelItem({ bot, destination, onChanged }: ChannelItemProps): JSX.Element {
   const t = useTranslations('Bots.channels')
   const { channel } = destination
@@ -28,6 +29,7 @@ export function ChannelItem({ bot, destination, onChanged }: ChannelItemProps): 
       <h3 data-selectable className="font-medium">
         {channel}
       </h3>
+      <ChannelMode bot={bot} destination={destination} name={channel} onChanged={onChanged} />
       <p className="text-sm text-muted-foreground">{hint === undefined ? t('noToken') : t('hasToken', { hint })}</p>
       <TokenForm bot={bot} destination={destination} onChanged={onChanged} />
       <RemoveChannel bot={bot} destination={destination} onChanged={onChanged} />

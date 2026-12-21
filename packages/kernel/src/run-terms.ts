@@ -37,14 +37,31 @@ export const FINISHED_RUN_STATES: readonly RunState[] = [
  * What started a run. All but a test run count against the plan's limit of runs in 24 hours; a test run is made on the service's keys and has
  * limits of its own (record 0013).
  */
-export const RUN_TRIGGER = { Scheduled: 'scheduled', Manual: 'manual', Preview: 'preview', Test: 'test' } as const
+export const RUN_TRIGGER = {
+  Scheduled: 'scheduled',
+  Manual: 'manual',
+  Preview: 'preview',
+  Test: 'test',
+  /** A post sent to one test channel of a bot by its user's press (task 21.14): a run on the user's own key that takes no item. */
+  ChannelTest: 'channel_test'
+} as const
 export type RunTrigger = (typeof RUN_TRIGGER)[keyof typeof RUN_TRIGGER]
 
-/** The triggers of a run that publishes nothing and takes no item: its post is only shown, so its end tells no one. */
-export const UNPUBLISHED_TRIGGERS: readonly RunTrigger[] = [RUN_TRIGGER.Preview, RUN_TRIGGER.Test]
+/**
+ * The triggers of a run that takes no item and is not one of the bot's posts: a preview and a test run only show their post, a channel test
+ * sends it to one test channel, so that the next scheduled run still publishes the same items in the live channels.
+ */
+export const UNPUBLISHED_TRIGGERS: readonly RunTrigger[] = [
+  RUN_TRIGGER.Preview,
+  RUN_TRIGGER.Test,
+  RUN_TRIGGER.ChannelTest
+]
 
-/** Whether a run publishes: a preview and a test run do not. */
+/** Whether a run publishes for good, taking its items: a preview, a test run and a channel test do not. */
 export const publishes = (trigger: RunTrigger): boolean => !UNPUBLISHED_TRIGGERS.includes(trigger)
+
+/** Whether a run goes through the publishing stage: the runs that publish, and a channel test, which sends its post to one channel. */
+export const sendsPost = (trigger: RunTrigger): boolean => publishes(trigger) || trigger === RUN_TRIGGER.ChannelTest
 
 /** Why a run was skipped at its start. */
 export const SKIP_REASON = {

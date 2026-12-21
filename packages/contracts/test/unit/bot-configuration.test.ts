@@ -11,6 +11,7 @@ import {
   fixedItemSchema,
   DIGEST_CHANNEL,
   isTimeZone,
+  liveDestinations,
   NETWORK,
   newBotConfigurationSchema,
   postTemplateSchema,
@@ -216,6 +217,23 @@ describe("a bot's configuration", () => {
     expect(
       addDestinationSchema.safeParse(body({ ...channel, network: NETWORK.Digest, channel: DIGEST_CHANNEL })).success
     ).toBe(false)
+  })
+
+  it('takes a destination stored with no mode as live, and only live, test and off as modes', () => {
+    const modes = (configuration: Json): unknown[] =>
+      (botConfigurationSchema.parse(configuration)['destinations'] as { mode: string }[]).map(({ mode }) => mode)
+    const stored = clone(owner)
+    expect(modes(stored)).toEqual(['live'])
+    for (const mode of ['live', 'test', 'off']) {
+      ;(destinations(stored)[0] as Json)['mode'] = mode
+      expect(modes(stored)).toEqual([mode])
+    }
+    expect(
+      configurationWith((configuration) => {
+        ;(destinations(configuration)[0] as Json)['mode'] = 'paused'
+      })
+    ).toHaveLength(1)
+    expect(liveDestinations(botConfigurationSchema.parse(stored).destinations)).toEqual([])
   })
 
   it("leaves a new bot's language and time zone to its user", () => {

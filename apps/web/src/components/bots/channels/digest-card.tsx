@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { type JSX, useEffect, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { PendingLabel } from '@/components/account/pending-label'
+import { ChannelMode } from '@/components/bots/channels/channel-mode'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { StartLink } from '@/components/settings/telegram-card'
 import { Button } from '@/components/ui/button'
@@ -26,7 +27,8 @@ export function DigestCard({ bot, onChanged }: { bot: Bot; onChanged: (bot: Bot)
   const { state, url, waiting, pending, failed, ended, join } = useTelegramLink()
   const [down, setDown] = useState(false)
   const { configuration, version } = bot
-  const on = configuration.destinations.some(isDigest)
+  const digest = configuration.destinations.find(isDigest)
+  const on = digest !== undefined
 
   useEffect(() => {
     void api
@@ -61,6 +63,9 @@ export function DigestCard({ bot, onChanged }: { bot: Bot; onChanged: (bot: Bot)
       )}
       {!joined && !waiting && <p className="text-sm">{t('notJoined')}</p>}
       {joined && <p className="text-sm font-medium">{t(on ? 'on' : 'off', { name: state.chat?.name ?? '' })}</p>}
+      {joined && digest !== undefined && (
+        <ChannelMode bot={bot} destination={digest} name={t('name')} onChanged={onChanged} />
+      )}
       {waiting && url !== undefined && <StartLink url={url} />}
       {ended && (
         <p role="status" className="text-sm">

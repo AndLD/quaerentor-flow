@@ -36,6 +36,8 @@ export type BotSummary = Omit<StoredBot, 'userId' | 'runnerGroup' | 'configurati
 /** A bot of a user's list with the schedule it runs on, which the list's next runs are read from. */
 export interface ListedBot extends BotSummary {
   readonly times: readonly string[]
+  /** Whether its scheduled runs start: not where it has destinations and none is live (task 21.14). */
+  readonly live: boolean
   readonly timeZone: string
 }
 

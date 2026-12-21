@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import {
   CONNECTION_PROBLEM,
   CONNECTION_STATE,
+  DESTINATION_MODE,
   type ConnectionProblem,
   NETWORK,
   newChannelTemplate
@@ -153,7 +154,8 @@ export class ConnectChannel {
                   id: this.newDestinationId(),
                   network: NETWORK.Telegram,
                   channel: addressOf(channel),
-                  template: newChannelTemplate(configuration.language)
+                  template: newChannelTemplate(configuration.language),
+                  mode: DESTINATION_MODE.Live
                 }
               },
               userBotId

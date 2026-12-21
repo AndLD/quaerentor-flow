@@ -12,6 +12,7 @@ import {
   type RunStage
 } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
+import { DESTINATION_MODE } from '../bots/configuration-terms.js'
 import { PREVIEW_MESSAGE_KIND } from '../bots/post-preview.js'
 
 const stageSchema = z.object({
@@ -114,7 +115,11 @@ export const runProblemsSchema = z.object({
   /** The fixed items left out of the post, each by its text as the bot names it. */
   leftOutItems: z.array(z.object({ item: z.string(), reason: z.string() })),
   /** The channels whose footer line shows its fallback in place of the model's text. */
-  footerFallbacks: z.array(z.object({ channel: z.string(), reason: z.string() }))
+  footerFallbacks: z.array(z.object({ channel: z.string(), reason: z.string() })),
+  /** The channels of the run's bot that got no post of it because they were not live then (task 21.14): a test channel or one that was off. */
+  channelsLeftOut: z.array(
+    z.object({ channel: z.string(), mode: z.enum([DESTINATION_MODE.Test, DESTINATION_MODE.Off]) })
+  )
 })
 
 export type RunProblems = z.infer<typeof runProblemsSchema>

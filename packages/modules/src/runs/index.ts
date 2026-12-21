@@ -13,6 +13,7 @@ export {
   type TestUsage
 } from './domain/test-runs.js'
 export { BrokenRuns, type BrokenPublishing } from './application/broken-runs.js'
+export { destinationsOfRun, destinationsToRewrite, type RunTarget } from './application/run-destinations.js'
 export { runAnswerOf } from './interfaces/runs.controller.js'
 export { REFUSALS_KEPT_AS_SKIPPED, RUN_FAILURE, type RunFailure, type StoredRun } from './application/stored-run.js'
 export { STAGE_RETRY, writingLaterWait, type Stages, type StageRecord } from './domain/run-flow.js'
