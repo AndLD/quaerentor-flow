@@ -565,7 +565,7 @@ describe('writing a post again for a resend (I-110)', () => {
     const test = await setUp(written)
     const run = await stored(test)
 
-    const outcome = await test.rewriter.rewrite(run)
+    const outcome = await test.rewriter.rewrite(run, true)
 
     expect(outcome).toMatchObject({ rejected: [] })
     expect(test.model.requests).toHaveLength(KEPT.length + 2)
@@ -573,7 +573,6 @@ describe('writing a post again for a resend (I-110)', () => {
     expect(posts).toHaveLength(1)
     expect(posts[0]).toMatchObject({ destinationId: 'main', generatedText: 'Гарного вам дня' })
     expect(JSON.stringify(posts[0]?.blocks)).toContain('НБУ зберіг облікову ставку')
-    expect(await test.rewriter.configurationFor(run)).toMatchObject({ language: 'uk' })
   })
 
   it('names the destinations the language check left nothing for', async () => {
@@ -588,7 +587,7 @@ describe('writing a post again for a resend (I-110)', () => {
     const test = await setUp([...KEPT, KEPT[2] as FakeReply, foreign, foreign])
     const run = await stored(test)
 
-    expect(await test.rewriter.rewrite(run)).toMatchObject({ rejected: ['main'] })
+    expect(await test.rewriter.rewrite(run, true)).toMatchObject({ rejected: ['main'] })
     expect(await new Writings(test.posts).postsOf(run.id)).toEqual([])
   })
 
@@ -597,17 +596,17 @@ describe('writing a post again for a resend (I-110)', () => {
     const test = await setUp([...KEPT, KEPT[2] as FakeReply, unavailable, unavailable])
     const run = await stored(test)
 
-    expect(await test.rewriter.rewrite(run)).toMatchObject({ passing: true })
+    expect(await test.rewriter.rewrite(run, true)).toMatchObject({ passing: true })
     expect(await new Writings(test.posts).postsOf(run.id)).toHaveLength(1)
 
     const keyless = await setUp([], { withKey: false })
     const other = await keyless.facade.find(keyless.runId)
     if (other === null) throw new Error('no run')
-    expect(await keyless.rewriter.rewrite(other)).toEqual({
+    expect(await keyless.rewriter.rewrite(other, true)).toEqual({
       failed: "the bot's user has no key of Gemini",
       passing: false
     })
-    expect(await keyless.rewriter.rewrite({ ...other, userId: ANN.id, botVersion: 99 })).toMatchObject({
+    expect(await keyless.rewriter.rewrite({ ...other, userId: ANN.id, botVersion: 99 }, true)).toMatchObject({
       passing: false
     })
   })
@@ -641,7 +640,7 @@ describe('writing a post again after the bot changed (I-110)', () => {
       ]
     }))
 
-    expect(await test.rewriter.rewrite(run)).toMatchObject({ rejected: [] })
+    expect(await test.rewriter.rewrite(run, true)).toMatchObject({ rejected: [] })
 
     const posts = await new Writings(test.posts).postsOf(run.id)
     expect(posts.map((post) => [post.destinationId, post.generatedText])).toEqual([
@@ -656,12 +655,20 @@ describe('writing a post again after the bot changed (I-110)', () => {
     const run = await written(test)
     await test.bots.delete(ANN, BOT_ID)
 
-    expect(await test.rewriter.configurationFor(run)).toMatchObject({ language: 'uk' })
-    expect(await test.rewriter.rewrite({ ...run, id: 'another' })).toEqual({
+    expect(await test.rewriter.rewrite({ ...run, id: 'another' }, true)).toEqual({
       failed: 'the news of the post are not stored',
       passing: false
     })
-    expect(await test.rewriter.rewrite({ ...run, timeWindow: undefined })).toMatchObject({ passing: false })
+    expect(await test.rewriter.rewrite({ ...run, timeWindow: undefined }, false)).toMatchObject({ passing: false })
+  })
+
+  it('keeps the posts when the bot has no destination left to write for', async () => {
+    const test = await setUp(KEPT)
+    const run = await written(test)
+    await change(test.bots, (configuration) => ({ ...configuration, destinations: [] }))
+
+    expect(await test.rewriter.rewrite(run, true)).toEqual({ failed: 'the bot has no destination', passing: false })
+    expect(await new Writings(test.posts).postsOf(run.id)).toHaveLength(1)
   })
 
   it('keeps the post on a refusal of the model, and passes on a failure of the store', async () => {
@@ -669,8 +676,8 @@ describe('writing a post again after the bot changed (I-110)', () => {
     const test = await setUp([...KEPT, KEPT[2] as FakeReply, refused, ...summaryless])
     const run = await written(test)
 
-    expect(await test.rewriter.rewrite(run)).toMatchObject({ passing: false })
+    expect(await test.rewriter.rewrite(run, true)).toMatchObject({ passing: false })
     test.posts.replace = () => Promise.reject(new Error('the store is down'))
-    await expect(test.rewriter.rewrite(run)).rejects.toThrow('the store is down')
+    await expect(test.rewriter.rewrite(run, true)).rejects.toThrow('the store is down')
   })
 })

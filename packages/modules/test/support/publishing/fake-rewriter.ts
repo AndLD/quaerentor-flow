@@ -1,19 +1,15 @@
-import type { BotConfiguration } from '@quaerentor/contracts'
 import type { PostRewriter, Rewritten } from '../../../src/writing/index.js'
 
-/** A rewriter that keeps the posts as they are, unless a test names another outcome; `current` is the bot's configuration of now. */
+/** A rewriter that keeps the posts as they are, unless a test names another outcome; `current` is the bot's version of now. */
 export class FakeRewriter implements PostRewriter {
-  readonly asked: string[] = []
+  /** Whether each rewrite was asked to fill the fixed items anew. */
+  readonly asked: boolean[] = []
   outcome: Rewritten | undefined
 
-  constructor(private readonly current: () => Promise<BotConfiguration>) {}
+  constructor(private readonly current: () => Promise<number>) {}
 
-  async rewrite({ id }: { readonly id: string }): Promise<Rewritten> {
-    this.asked.push(id)
-    return this.outcome ?? { configuration: await this.current(), rejected: [] }
-  }
-
-  configurationFor(): Promise<BotConfiguration> {
-    return this.current()
+  async rewrite(_run: unknown, refill: boolean): Promise<Rewritten> {
+    this.asked.push(refill)
+    return this.outcome ?? { version: await this.current(), rejected: [] }
   }
 }

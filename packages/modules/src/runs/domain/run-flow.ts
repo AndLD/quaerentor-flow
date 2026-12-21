@@ -19,6 +19,10 @@ export interface StageRecord {
   readonly resendJob?: string
   /** Set once that resend has written the post again, so that a later try of its job sends it as written. */
   readonly rewritten?: boolean
+  /** Set once that resend has filled the fixed items again, so that a later try of its job sends no data request again. */
+  readonly refilled?: boolean
+  /** The version of the bot that the post was last written for again, by which every later resend sends it. */
+  readonly postVersion?: number
 }
 
 export type Stages = Readonly<Record<RunStage, StageRecord>>

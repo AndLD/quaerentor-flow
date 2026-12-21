@@ -177,6 +177,7 @@ let ids = 0
 const newId = (): string => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`
 
 interface SetUp {
+  posts: MemoryPosts
   rewriter: FakeRewriter
   bots: Bots
   stage: PublishingStage
@@ -245,7 +246,7 @@ async function setUp(options: { token?: boolean; retentionDays?: number; second?
   const rewriter = new FakeRewriter(async () => {
     const bot = await bots.read(ANN, BOT_ID)
     if (!bot.ok) throw new Error('no bot')
-    return bot.value.configuration
+    return bot.value.version
   })
   const stage = new PublishingStage(
     runs,
@@ -264,6 +265,7 @@ async function setUp(options: { token?: boolean; retentionDays?: number; second?
   const publications = new Publications(runs, queue, clock)
   const reports = new RunReports(runs, bots, new Writings(posts), deliveries)
   return {
+    posts,
     rewriter,
     bots,
     stage,
@@ -596,16 +598,16 @@ describe('the publishing stage', () => {
     await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { jobId: 'second' })
 
     expect(memory.runs.get(runId)?.state).toBe(RUN_STATE.Published)
-    expect(rewriter.asked).toHaveLength(3)
+    // The job tried again fills no fixed item a second time
+    expect(rewriter.asked).toEqual([true, true, false])
   })
 
   it('ends the run rejected when the post written again has nothing left (I-110)', async () => {
-    const { stage, runId, network, memory, rewriter, bots } = await setUp()
+    const { stage, runId, network, memory, rewriter, posts } = await setUp()
     network.failures.push(SEND_FAILURE.Lasting)
     await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
-    const bot = await bots.read(ANN, BOT_ID)
-    if (!bot.ok) throw new Error('no bot')
-    rewriter.outcome = { configuration: bot.value.configuration, rejected: ['main'] }
+    rewriter.outcome = { version: 1, rejected: ['main'] }
+    await posts.replace(runId, [])
     network.sent.length = 0
 
     await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { jobId: 'first' })

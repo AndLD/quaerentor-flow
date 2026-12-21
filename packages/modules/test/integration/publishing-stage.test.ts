@@ -114,7 +114,7 @@ describe('the publishing stage against the stub of Telegram', () => {
       new FakeRewriter(async () => {
         const bot = await bots.read(ANN, BOT_ID)
         if (!bot.ok) throw new Error('no bot')
-        return bot.value.configuration
+        return bot.value.version
       })
     )
   })

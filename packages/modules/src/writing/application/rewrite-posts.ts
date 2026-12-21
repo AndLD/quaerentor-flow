@@ -27,15 +27,14 @@ export const POST_REWRITER = Symbol('PostRewriter')
 /** What became of writing a run's post again. */
 export type Rewritten =
   /** The posts were replaced; `rejected` names the destinations the language check left nothing for. */
-  | { readonly configuration: BotConfiguration; readonly rejected: readonly string[] }
+  | { readonly version: number; readonly rejected: readonly string[] }
   /** Nothing changed: why, and whether it may pass by itself. */
   | { readonly failed: string; readonly passing: boolean }
 
 /** Writes again the post of a run that reached no destination (the product's "A post that reached no destination"). */
 export interface PostRewriter {
-  rewrite(run: StoredRun): Promise<Rewritten>
-  /** The configuration a written-again post is sent by: the bot's newest, or the run's for a bot that is gone. */
-  configurationFor(run: StoredRun): Promise<BotConfiguration | null>
+  /** With `refill`, what the run made of its fixed items is forgotten first; a later try of one resend goes on with what it filled. */
+  rewrite(run: StoredRun, refill: boolean): Promise<Rewritten>
 }
 
 /**
@@ -56,19 +55,12 @@ export class RewritePosts implements PostRewriter {
     private readonly log: Logger
   ) {}
 
-  async configurationFor(run: StoredRun): Promise<BotConfiguration | null> {
-    return (
-      (await this.bots.newestConfigurationOf(run.userId, run.botId)) ??
-      (await this.bots.configurationOf(run.botId, run.botVersion))
-    )
-  }
-
-  async rewrite(run: StoredRun): Promise<Rewritten> {
+  async rewrite(run: StoredRun, refill: boolean): Promise<Rewritten> {
     const opened = await this.keys.open(run.userId, API_KEY_PROVIDER.Gemini)
     if (opened === null) return { failed: "the bot's user has no key of Gemini", passing: false }
     const clean = secretCleaner([opened.key])
     try {
-      return await this.write(run, this.models.modelOf(opened.key, opened.found))
+      return await this.write(run, this.models.modelOf(opened.key, opened.found), refill)
     } catch (error) {
       if (error instanceof LanguageModelUnavailable) return { failed: clean(String(error)), passing: true }
       if (error instanceof WritingFailed) return { failed: clean(error.reason), passing: false }
@@ -77,13 +69,18 @@ export class RewritePosts implements PostRewriter {
     }
   }
 
-  private async write(run: StoredRun, model: LanguageModel): Promise<Rewritten> {
-    const configuration = await this.configurationFor(run)
+  private async write(run: StoredRun, model: LanguageModel, refill: boolean): Promise<Rewritten> {
+    // The bot's settings of now; a bot that is gone leaves the run's
+    const newest = await this.bots.newestOf(run.userId, run.botId)
+    const version = newest?.version ?? run.botVersion
+    const configuration = newest?.configuration ?? (await this.bots.configurationOf(run.botId, run.botVersion))
     const original = await this.bots.configurationOf(run.botId, run.botVersion)
     const window = run.timeWindow
     if (configuration === null || original === null || window === undefined)
       throw new WritingFailed('the run has no configuration or window')
-    const digest = await this.digestOf(run, model, original, configuration)
+    // Nothing to write for would lose the posts that are kept
+    if (configuration.destinations.length === 0) throw new WritingFailed('the bot has no destination')
+    const digest = await this.digestOf(run, model, original, configuration, refill)
     const written = new Map((await this.posts.ofRun(run.id)).map((post) => [post.destinationId, post]))
     const posts: WrittenPost[] = []
     const rejected: string[] = []
@@ -103,7 +100,7 @@ export class RewritePosts implements PostRewriter {
       else posts.push({ ...at, ...post, createdAt: now })
     }
     await this.posts.replace(run.id, posts)
-    return { configuration, rejected }
+    return { version, rejected }
   }
 
   /** The digest of the run's stories: those its post listed, grouped by the topics of now when each still has its topic. */
@@ -111,12 +108,13 @@ export class RewritePosts implements PostRewriter {
     run: StoredRun,
     model: LanguageModel,
     original: BotConfiguration,
-    configuration: BotConfiguration
+    configuration: BotConfiguration,
+    refill: boolean
   ): Promise<Digest> {
     const taken = await this.items.forRun(run.botId, run.id).ofThisRun()
     const listed = composeDigest(taken, original.topics, original.itemLimit)?.listed ?? []
     const topics = listed.every((item) => placedIn(item, configuration)) ? configuration.topics : original.topics
-    const fixed = await this.fill(run, model, configuration)
+    const fixed = await this.fill(run, model, configuration, refill)
     const digest = composeDigest(listed, topics, Math.max(listed.length, 1), fixed)
     if (digest === undefined) throw new WritingFailed('the news of the post are not stored')
     const isListed = new Set(listed.map((item) => item.id))
@@ -126,12 +124,13 @@ export class RewritePosts implements PostRewriter {
   private async fill(
     run: StoredRun,
     model: LanguageModel,
-    configuration: BotConfiguration
+    configuration: BotConfiguration,
+    refill: boolean
   ): Promise<readonly FilledFixedItem[]> {
     const items = fixedItemsOf(configuration)
     const searches = items.filter((item) => item.kind === FixedItemKind.Search).length
     // What the run made of its fixed items was of its own time: they are filled again, and recorded in its place
-    await this.fixedRecords.clear(run.id)
+    if (refill) await this.fixedRecords.clear(run.id)
     const fixed = await new FillFixedItems(
       this.fixedSources.requests,
       this.fixedSources.headers,

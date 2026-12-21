@@ -63,9 +63,10 @@ export class Bots {
     }))
   }
 
-  /** The newest configuration of a user's bot; none for a bot that is gone. */
-  async newestConfigurationOf(userId: string, botId: string): Promise<BotConfiguration | null> {
-    return (await this.repository.find(userId, botId))?.configuration ?? null
+  /** The newest version of a user's bot and its configuration; none for a bot that is gone. */
+  async newestOf(userId: string, botId: string): Promise<Pick<StoredBot, 'version' | 'configuration'> | null> {
+    const bot = await this.repository.find(userId, botId)
+    return bot && { version: bot.version, configuration: bot.configuration }
   }
 
   /** The time of a bot's next scheduled run; none for a paused bot. */

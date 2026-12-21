@@ -18,7 +18,14 @@ import {
   type Notifier
 } from '@quaerentor/kernel'
 import type { BotOwner, Bots } from '../../bots/index.js'
-import { failedInARow, FINAL_STATES, NEXT_STAGE, STAGE_FLOW, STAGE_RETRY } from '../domain/run-flow.js'
+import {
+  failedInARow,
+  FINAL_STATES,
+  NEXT_STAGE,
+  STAGE_FLOW,
+  STAGE_RETRY,
+  type StageRecord
+} from '../domain/run-flow.js'
 import { nextTimeWindow } from '../domain/time-window.js'
 import type { CandidateRecord, JudgedCandidate, JudgedCandidateRecord, KeptHost } from './candidate-record.js'
 import type { RunRepository } from './run-repository.js'
@@ -215,21 +222,23 @@ export class Runs {
         attempts: record.attempts + 1,
         startedAt: this.clock.now().toISOString(),
         resendJob: jobId,
-        ...(again && record.rewritten === true && { rewritten: true })
+        ...(record.postVersion !== undefined && { postVersion: record.postVersion }),
+        ...(again && record.rewritten === true && { rewritten: true }),
+        ...(again && record.refilled === true && { refilled: true })
       },
       at: this.clock.now(),
       attempts: record.attempts
     })
   }
 
-  /** Records that the resend that holds the run has written its post again. */
-  async rewrote(run: StoredRun): Promise<void> {
+  /** Records what the resend that holds the run has done of writing its post again. */
+  async markResend(run: StoredRun, done: Pick<StageRecord, 'rewritten' | 'refilled' | 'postVersion'>): Promise<void> {
     const record = run.stages[STAGE.Publishing]
     await this.repository.move(run.id, {
       from: [RUN_STATE.Publishing],
       to: RUN_STATE.Publishing,
       stage: STAGE.Publishing,
-      record: { ...record, rewritten: true },
+      record: { ...record, ...done },
       at: this.clock.now(),
       attempts: record.attempts
     })
