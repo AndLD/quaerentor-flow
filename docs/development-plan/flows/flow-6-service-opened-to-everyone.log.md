@@ -493,3 +493,19 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-21 11:50 — decision D2: the cut of `0.2.3` no longer stops for the owner's keys
 - **Why:** the owner's words: "Please record somewhere that I provided it all in .env.flow-6 file, and stop asking me about them every time, because I already provided the keys". The keys of Gemini and Tavily of the service, its Telegram bot and the values of the copy are in `deploy/service/.env.flow-6`.
 - **Choice:** step 4e stops for nothing; at the cut the orchestrator puts the values in by the scripts that read the file, after a dry run that prints names only, and asks the owner only for a name found missing. The rule is written in the flow file's notes · **Decided by:** the owner
+
+### 2026-12-21 12:10 — decision D2: a "Run now" pressed while another run is unfinished is refused at once, and a preview that holds it back is named (I-125)
+- **Report of the worker of I-125 and I-126:** #487 (I-125), #488 (I-126) and #493 (the log corrected: the press was the cabinet's) merged; not verified on production. The API already refused the press at `0.2.2` ("This bot is running already"); what changed is that the refusal names the preview and an old refusal no longer stays by the buttons. I-126 was the admin area alone; the cabinet was right.
+- **Options:** refuse at once (built, written in `docs/product/bots.md`) · keep the press and start it when the running one ends
+- **Orchestrator's pick:** refuse at once, as I-125 asked: the user is told there and then, and nothing starts later that they no longer expect; the same as the worker's. Its contract change (a press held back by a preview or a test run answers 409 `preview_in_progress`, on the run, preview, test-run and admin routes) is kept, a new reason added beside the old; its D1, the admin area's times in the admin's own zone, is kept.
+- **Choice:** as built · **Decided by:** orchestrator
+
+### 2026-12-21 12:10 — decision D2: an admin's refused "Run now" is audited when it leaves a skipped run (I-127)
+- **Report of the worker of I-127:** #490 and #494 merged; the audit was not broken (no admin action after its table reached production, 2026-12-19 20:06 UTC); the evidence points to two presses of "Preview a post" in the cabinet without proving them; every request of the API is now logged (method, route, status, user id). Release note of `0.2.3`: after the deployment, one admin action seen in the audit log and a `request` line in the API's log.
+- **Options:** keep the entry with `change.refused` (built, after the orchestrator's correction had asked to change no working code) · revert it
+- **Orchestrator's pick:** keep, written after the report was read: an admin's press that leaves a run behind is an admin action, and the log should hold it; the correction asked not to fix what was not broken, and this closes a gap instead. The run's id in that entry goes to I-132.
+- **Choice:** kept · **Decided by:** orchestrator
+
+### 2026-12-21 12:10 — decision D2: five recommendations of the workers of I-125 to I-127
+- **What:** I-129 (two worktrees' end-to-end runs test each other's code on the fixed ports), I-130 (the WebSocket test of `deploy/service/edge.test.mjs` that fails now and then) and I-131 (the lists of runs name the trigger beside "Skipped") first in step 4c of `0.2.3`; I-132 (one rule for the time zones, and the refused admin run's id in its entry) in step 5 of `0.2.4`. Docker Desktop: workers that run at the same time no longer quit it (two pushes of I-127 failed when another worker had); the orchestrator quits it when none runs.
+- **Choice:** as above; step 4c is 18 SP and is split among workers as step 4b was · **Decided by:** orchestrator
