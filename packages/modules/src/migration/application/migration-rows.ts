@@ -95,7 +95,6 @@ export interface DeliveryRow {
   readonly messages: readonly MovedMessage[]
   readonly state: string
   readonly error: string | null
-  readonly retentionDays: number | null
   readonly deliveredAt: Date | null
   readonly deletedAt: Date | null
   readonly createdAt: Date

@@ -58,7 +58,7 @@ import { InMemoryJobQueue } from '../../src/queue/index.js'
 import { NotificationsRunnerModule } from '../../src/notifications/index.js'
 import { RUNS, Runs, RunsModule, RunsRunnerModule } from '../../src/runs/index.js'
 import { MemoryTokens } from '../support/memory-tokens.js'
-import { largeLimits } from '../support/plans/no-limits.js'
+import { LARGE_LIMITS, largeLimits } from '../support/plans/no-limits.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -97,6 +97,34 @@ const idsFrom = (): (() => string) => {
 const BOB = { ...ANN, id: '00000000-0000-4000-8000-00000000000b' }
 // The owner's configuration runs at 07:00 and 16:00 Kyiv time, which is 05:00 and 14:00 UTC in December
 const NEXT_RUN = new Date('2026-12-12T14:00:00Z')
+
+describe('the retention in force (I-113)', () => {
+  it("is each bot's newest period, at most what its user's plan allows, a deleted bot's too", async () => {
+    let next = 0
+    let allowed = 60
+    const bots = new Bots(
+      new MemoryBots(),
+      new BotSchedules(new InMemoryJobQueue()),
+      { now: () => new Date(0) },
+      () => `00000000-0000-4000-8000-0000000000b${String(++next)}`,
+      { limitsOf: () => Promise.resolve({ ...LARGE_LIMITS, retentionDays: allowed }) }
+    )
+    const make = (days: number, enabled = true): ReturnType<Bots['create']> =>
+      bots.create(ANN, { name: 'News', configuration: { ...ownerConfiguration, retention: { enabled, days } } })
+    await make(3)
+    await make(30)
+    await make(3, false)
+    await bots.delete(ANN, '00000000-0000-4000-8000-0000000000b1')
+
+    // A smaller plan reaches the posts already sent
+    allowed = 14
+
+    expect(await bots.retentions()).toEqual([
+      { botId: '00000000-0000-4000-8000-0000000000b1', days: 3 },
+      { botId: '00000000-0000-4000-8000-0000000000b2', days: 14 }
+    ])
+  })
+})
 
 describe('the bots', () => {
   it("give a new bot its user's language and time zone where its configuration names none", async () => {

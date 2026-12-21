@@ -11,7 +11,6 @@ interface DeliveryRow {
   readonly messages: unknown
   readonly state: string
   readonly error: string | null
-  readonly retentionDays: number | null
   readonly deliveredAt: Date | null
   readonly deletedAt: Date | null
 }
@@ -25,7 +24,6 @@ const deliveryOf = (row: DeliveryRow): Delivery => ({
   // Only this repository writes the column, from the typed constants
   state: row.state as DeliveryState,
   ...(row.error !== null && { error: row.error }),
-  ...(row.retentionDays !== null && { retentionDays: row.retentionDays }),
   ...(row.deliveredAt !== null && { deliveredAt: row.deliveredAt }),
   ...(row.deletedAt !== null && { deletedAt: row.deletedAt })
 })
@@ -37,7 +35,7 @@ export class PrismaDeliveryRepository implements DeliveryRepository {
   constructor(private readonly database: Database) {}
 
   async open(delivery: Omit<Delivery, 'state'>, at: Date): Promise<Delivery> {
-    const { runId, destinationId, botId, chat, messages, retentionDays } = delivery
+    const { runId, destinationId, botId, chat, messages } = delivery
     const row = await this.database.delivery.upsert({
       where: { runId_destinationId: { runId, destinationId } },
       create: {
@@ -47,7 +45,6 @@ export class PrismaDeliveryRepository implements DeliveryRepository {
         chat,
         messages: json(messages),
         state: DELIVERY_STATE.Pending,
-        retentionDays: retentionDays ?? null,
         createdAt: at,
         updatedAt: at
       },
@@ -76,13 +73,14 @@ export class PrismaDeliveryRepository implements DeliveryRepository {
     return rows.map(deliveryOf)
   }
 
-  async keptSince(before: Date): Promise<Delivery[]> {
+  async outBefore(botId: string, before: Date): Promise<Delivery[]> {
     const rows = await this.database.delivery.findMany({
       where: {
+        botId,
         state: { in: [DELIVERY_STATE.Delivered, DELIVERY_STATE.Partly] },
-        retentionDays: { not: null },
         deliveredAt: { lt: before }
-      }
+      },
+      orderBy: { deliveredAt: 'asc' }
     })
     return rows.map(deliveryOf)
   }
