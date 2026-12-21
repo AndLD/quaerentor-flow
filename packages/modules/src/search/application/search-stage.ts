@@ -1,4 +1,12 @@
-import { NOTIFICATION_KIND, type Notifier, PassingFailure, RUN_TRIGGER, secretCleaner, STAGE } from '@quaerentor/kernel'
+import {
+  NOTIFICATION_KIND,
+  type Notifier,
+  PassingFailure,
+  RUN_TRIGGER,
+  secretCleaner,
+  STAGE,
+  describeError
+} from '@quaerentor/kernel'
 import type { Bots } from '../../bots/index.js'
 import { CANDIDATE_FATE, type CandidateRecord, type Runs, type StoredRun } from '../../runs/index.js'
 import { searchQueriesOf } from '../domain/search-query.js'
@@ -59,8 +67,8 @@ export class SearchStage {
     } catch (error) {
       const clean = secretCleaner(key === null ? [] : [key])
       // A search that failed is the run's failure; anything else (the store, the network of the runner) is tried again by the queue
-      if (!(error instanceof SearchFailed) && !lastTry) throw new PassingFailure(clean(String(error)))
-      const reason = error instanceof SearchFailed ? error.reason : String(error)
+      if (!(error instanceof SearchFailed) && !lastTry) throw new PassingFailure(clean(describeError(error)))
+      const reason = error instanceof SearchFailed ? error.reason : describeError(error)
       if (asked !== undefined) await this.tellOfSources(run, asked)
       await this.runs.fail(runId, STAGE.Search, clean(reason))
     }
