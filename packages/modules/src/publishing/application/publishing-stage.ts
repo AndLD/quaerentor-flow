@@ -208,9 +208,8 @@ export class PublishingStage {
           await this.endResend(runId, RUN_STATE.Rejected)
           return
         }
-        const { waits } = await this.deliver(run, { lastTry, byUser: true }, post.version)
-        // A resend's digest that waits goes on by the run's later jobs, as a run's does
-        if (await this.queueRest(run, [], waits, 0)) return
+        // A digest that waits stays with its reason: the user sends again, as no later job may begin a resend's run
+        await this.deliver(run, { lastTry, byUser: true }, post.version)
       }
     } catch (error) {
       if (!(error instanceof PassingFailure)) await this.endResend(runId)
