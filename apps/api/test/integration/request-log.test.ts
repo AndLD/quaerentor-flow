@@ -103,8 +103,13 @@ describe('the log of the requests (I-127)', () => {
 
     log({ method: 'POST', route: { path: '/api/bots' } }, response, () => undefined)
     close()
+    log({ method: 'POST' }, response, () => undefined)
+    close()
 
-    expect(kept).toMatchObject([{ status: 'aborted' }])
+    expect(kept).toMatchObject([
+      { route: '/api/bots', status: 'aborted' },
+      { route: 'unmatched', status: 'aborted' }
+    ])
   })
 
   it('keeps the checks of the server, which come all the time, for debug', async () => {

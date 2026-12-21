@@ -1,7 +1,13 @@
 import { ROUTE_ARGS_METADATA } from '@nestjs/common/constants.js'
 import type { ExecutionContext } from '@nestjs/common'
 import { AdminsController } from '../../../src/access/interfaces/admins.controller.js'
-import { AuditNote, type AuditedCall, type AuditedTarget, auditedOf } from '../../../src/access/interfaces/audited.js'
+import {
+  AuditNote,
+  AuditRefusal,
+  type AuditedCall,
+  type AuditedTarget,
+  auditedOf
+} from '../../../src/access/interfaces/audited.js'
 import { RolesController } from '../../../src/access/interfaces/roles.controller.js'
 import { AdminBotsController } from '../../../src/admin-bots/interfaces/admin-bots.controller.js'
 import { AdminSignUpController } from '../../../src/admin-signup/interfaces/admin-signup.controller.js'
@@ -121,26 +127,36 @@ describe('what the handlers of the admin area tell the audit log', () => {
     expect(did(AdminBotsController, 'clear', { params, answer: { outcome: 'shown' } })).toBeNull()
   })
 
-  it('takes what a handler notes of its request', () => {
+  /** What a parameter decorator of the log gives the handler for a request. */
+  function given(decorator: () => ParameterDecorator, request: object): (value: object) => void {
     class Handler {
-      act(@AuditNote() note: (change: object) => void): void {
-        note({})
-      }
+      act(): void {}
     }
+    decorator()(Handler.prototype, 'act', 0)
     const [{ factory }] = Object.values(
       Reflect.getMetadata(ROUTE_ARGS_METADATA, Handler, 'act') as Record<
         string,
-        { factory: (data: unknown, context: ExecutionContext) => (note: object) => void }
+        { factory: (data: unknown, context: ExecutionContext) => (value: object) => void }
       >
-    ) as [{ factory: (data: unknown, context: ExecutionContext) => (note: object) => void }]
+    ) as [{ factory: (data: unknown, context: ExecutionContext) => (value: object) => void }]
+    return factory(undefined, { switchToHttp: () => ({ getRequest: () => request }) } as unknown as ExecutionContext)
+  }
+
+  it('takes what a handler notes of its request', () => {
     const request: { auditNote?: object } = {}
-    const note = factory(undefined, {
-      switchToHttp: () => ({ getRequest: () => request })
-    } as unknown as ExecutionContext)
+    const note = given(AuditNote, request)
 
     note({ name: 'News' })
     note({ role: 'helpers' })
 
     expect(request.auditNote).toEqual({ name: 'News', role: 'helpers' })
+  })
+
+  it('takes what a handler says its refusal still kept', () => {
+    const request: { auditRefused?: object } = {}
+
+    given(AuditRefusal, request)({ type: 'bot', id: 'b', change: { refused: 'running' } })
+
+    expect(request.auditRefused).toEqual({ type: 'bot', id: 'b', change: { refused: 'running' } })
   })
 })
