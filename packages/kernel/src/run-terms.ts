@@ -54,7 +54,11 @@ export const SKIP_REASON = {
   /** A test run whose topics are not served (record 0013); it counts against none of the test mode's limits. */
   TopicRefused: 'topic',
   /** A test run whose topics could not be judged: the user's judgements of the day are used up. */
-  JudgementsUsed: 'judgements'
+  JudgementsUsed: 'judgements',
+  /** A test run that the model's provider blocked while it was writing: it spent the service's keys, so it counts among the runs started. */
+  ProviderBlocked: 'provider',
+  /** A test run of a user an admin closed the test mode for since it was asked. */
+  TestClosed: 'closed'
 } as const
 export type SkipReason = (typeof SKIP_REASON)[keyof typeof SKIP_REASON]
 

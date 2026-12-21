@@ -64,7 +64,14 @@ export const resourceUsageSchema = z.object({
 /** The refusals of topics by the test mode (record 0013): counted by kind, and the newest ones their users reported as wrong. */
 export const topicRefusalsSchema = z.object({
   counts: z.array(z.object({ kind: z.enum(TOPIC_REFUSAL_KIND), refused: count, reported: count })),
-  reports: z.array(z.object({ userId: z.uuid(), kind: z.enum(TOPIC_REFUSAL_KIND), reportedAt: z.iso.datetime() }))
+  reports: z.array(
+    z.object({
+      /** None for an admin who may not see the users. */
+      userId: z.uuid().nullable(),
+      kind: z.enum(TOPIC_REFUSAL_KIND),
+      reportedAt: z.iso.datetime()
+    })
+  )
 })
 
 export const adminDashboardSchema = z.object({

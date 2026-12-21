@@ -139,7 +139,7 @@ export class WritingStage {
       // What the model's provider refuses of a test run is refused as a topic is, and not a failure (record 0013)
       if (run.trigger === RUN_TRIGGER.Test && error instanceof LanguageModelContentBlocked && configuration !== null) {
         await this.topics.refusedByProvider(run, configuration)
-        await this.runs.skip(run, STAGE.Writing, SKIP_REASON.TopicRefused)
+        await this.runs.skip(run, STAGE.Writing, SKIP_REASON.ProviderBlocked)
         return
       }
       const clean = secretCleaner(key === null ? [] : [key])

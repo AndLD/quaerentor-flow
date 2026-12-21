@@ -293,14 +293,38 @@ describe("the repository of the runs and the start's transaction", () => {
     return outcome
   }
 
+  it('counts a run the provider blocked among those started and the service’s, and as none of the user’s tries', async () => {
+    testLimits = { ...DEFAULT_TEST_RUN_LIMITS, startedPerUserADay: 2 }
+    try {
+      for (let count = 0; count < 2; count += 1) {
+        const outcome = await testRun(start, RUN_STATE.Skipped)
+        const runId = 'run' in outcome && outcome.run ? outcome.run.id : ''
+        await database.run.update({ where: { id: runId }, data: { skipReason: 'provider' } })
+      }
+
+      expect(await testRun(start)).toMatchObject({ refused: 'test-runs-today' })
+      expect(await runs.testUsage(ANN, start, testLimits)).toMatchObject({ used: 0, today: 0 })
+      // All of the day kept for newcomers: who has seen a post has nothing left, and waits
+      const none = { ...DEFAULT_TEST_RUN_LIMITS, serviceADay: 1 }
+      const seen = await database.run.findFirstOrThrow()
+      await database.run.update({ where: { id: seen.id }, data: { state: RUN_STATE.Previewed, skipReason: null } })
+      await database.writtenPost.create({
+        data: { runId: seen.id, destinationId: 'test-post', botId: BOT, blocks: [], createdAt: start }
+      })
+      expect((await runs.testUsage(ANN, start, none)).serviceOpensAt).toEqual(new Date(start.getTime() + 24 * HOUR))
+    } finally {
+      testLimits = DEFAULT_TEST_RUN_LIMITS
+      await database.writtenPost.deleteMany()
+    }
+  })
+
   it('limits the test runs of one network address, of two accounts together, and keeps its hash for a day only', async () => {
     testLimits = { ...DEFAULT_TEST_RUN_LIMITS, perAddressADay: 2 }
     await withBen(async () => {
       const at = (hours: number): Date => new Date(start.getTime() + hours * HOUR)
       await testFrom(BOT, at(0), 'home')
-      // A run whose topics were refused counts against no address
-      await testFrom(BOT, at(0), 'home', RUN_STATE.Skipped)
-      await testFrom(BEN_BOT, at(1), 'home', RUN_STATE.Failed)
+      // A run whose topics were then refused counts against its address too: it spent a judgement
+      await testFrom(BEN_BOT, at(1), 'home', RUN_STATE.Skipped)
 
       expect(await testFrom(BEN_BOT, at(2), 'home')).toEqual({ refused: 'test-address-used', opensAt: at(24) })
       expect(await testFrom(BEN_BOT, at(2), 'work')).toMatchObject({ run: { state: 'queued' } })

@@ -11,6 +11,7 @@ interface JudgementRow {
   readonly kind: string | null
   readonly topic: string | null
   readonly reportedAt: Date | null
+  readonly createdAt: Date
 }
 
 const judgementOf = ({ refused, kind, topic, reportedAt }: JudgementRow): TopicJudgement => ({
@@ -21,14 +22,18 @@ const judgementOf = ({ refused, kind, topic, reportedAt }: JudgementRow): TopicJ
   reported: reportedAt !== null
 })
 
+/** Whether a refusal of the model's provider is a day old: the settings are judged again then. */
+const lapsed = ({ kind, createdAt }: JudgementRow, at: Date): boolean =>
+  kind === TOPIC_REFUSAL_KIND.Provider && createdAt <= rollingWindowStart(at)
+
 export class PrismaTopicJudgements implements TopicJudgements {
   constructor(private readonly database: Database) {}
 
-  async find(userId: string, settingsHash: string): Promise<TopicJudgement | null> {
+  async find(userId: string, settingsHash: string, at: Date): Promise<TopicJudgement | null> {
     const row = await this.database.testTopicJudgement.findUnique({
       where: { userId_settingsHash: { userId, settingsHash } }
     })
-    return row && judgementOf(row)
+    return row === null || lapsed(row, at) ? null : judgementOf(row)
   }
 
   countSince(userId: string, at: Date): Promise<number> {
@@ -42,12 +47,19 @@ export class PrismaTopicJudgements implements TopicJudgements {
       const row = await transaction.testTopicJudgement.findUnique({
         where: { userId_settingsHash: { userId, settingsHash } }
       })
-      if (row !== null) return judgementOf(row)
+      if (row !== null && !lapsed(row, at)) return judgementOf(row)
       const made = await transaction.testTopicJudgement.count({
         where: { userId, createdAt: { gt: rollingWindowStart(at) } }
       })
       if (made >= limit) return null
-      return judgementOf(await transaction.testTopicJudgement.create({ data: { userId, settingsHash, createdAt: at } }))
+      const anew = { refused: null, kind: null, topic: null, reportedAt: null, createdAt: at }
+      return judgementOf(
+        await transaction.testTopicJudgement.upsert({
+          where: { userId_settingsHash: { userId, settingsHash } },
+          create: { userId, settingsHash, ...anew },
+          update: anew
+        })
+      )
     })
   }
 
@@ -58,7 +70,8 @@ export class PrismaTopicJudgements implements TopicJudgements {
     await this.database.testTopicJudgement.upsert({
       where: { userId_settingsHash: { userId, settingsHash } },
       create: { userId, settingsHash, createdAt: at, ...data },
-      update: data
+      // A provider's refusal lapses a day after it was made
+      update: verdict.refused && verdict.kind === TOPIC_REFUSAL_KIND.Provider ? { ...data, createdAt: at } : data
     })
   }
 

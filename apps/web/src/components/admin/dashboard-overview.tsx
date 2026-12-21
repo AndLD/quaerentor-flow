@@ -141,7 +141,7 @@ function Refusals({
       key: 'at',
       heading: t('at'),
       cell: ({ userId, reportedAt }) =>
-        opensUsers ? (
+        opensUsers && userId !== null ? (
           <Link className="underline" href={`/admin/users/${userId}`}>
             {when(reportedAt)}
           </Link>
@@ -160,7 +160,7 @@ function Refusals({
           label={t('reports')}
           columns={reports}
           rows={refusals.reports}
-          rowKey={({ userId, reportedAt }) => `${userId}:${reportedAt}`}
+          rowKey={({ userId, kind, reportedAt }) => `${userId ?? ''}:${kind}:${reportedAt}`}
         />
       )}
     </div>

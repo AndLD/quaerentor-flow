@@ -63,7 +63,8 @@ export default async function RunPage({
       ? await Promise.all([readBotSetup(botId), readTestMode()]).then(([setup, mode]) => ({ setup, mode }))
       : null
   // A test run whose topics were refused says which and why, while the bot's topics are still those
-  const refusal = test && run.skipReason === SKIP_REASON.TopicRefused ? await readTestRefusal(botId) : undefined
+  const byTopic = run.skipReason === SKIP_REASON.TopicRefused || run.skipReason === SKIP_REASON.ProviderBlocked
+  const refusal = test && byTopic ? await readTestRefusal(botId) : undefined
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <RunsTitle href={`/app/bots/${botId}/runs`} back={t('toRuns')} title={t('run')} />

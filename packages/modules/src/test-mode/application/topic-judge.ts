@@ -21,11 +21,14 @@ export class TopicJudge implements TopicGate {
     private readonly keys: Pick<RunKeys, 'open'>,
     private readonly models: LanguageModels,
     private readonly perUserADay: number,
-    private readonly clock: Clock
+    private readonly clock: Clock,
+    private readonly closures: { isClosed(userId: string): Promise<boolean> }
   ) {}
 
   async judge(run: RunJudged, configuration: BotConfiguration): Promise<TopicStop | null> {
     if (run.trigger !== RUN_TRIGGER.Test) return null
+    // Closed since the run was asked for: nothing of the service's is spent on it
+    if (await this.closures.isClosed(run.userId)) return SKIP_REASON.TestClosed
     const hash = settingsHashOf(configuration)
     const known = await this.judgements.claim(run.userId, hash, this.clock.now(), this.perUserADay)
     if (known === null) return SKIP_REASON.JudgementsUsed

@@ -18,8 +18,12 @@ export const refusalOf = (judgement: TopicJudgement | null): TopicRefusal | unde
     ? { kind: judgement.kind, topic: judgement.topic ?? '', reported: judgement.reported }
     : undefined
 
+/**
+ * A judgement is kept for the settings it was made for. A refusal of the model's provider alone lapses after a day: it may come from what a
+ * search found and not from the settings.
+ */
 export interface TopicJudgements {
-  find(userId: string, settingsHash: string): Promise<TopicJudgement | null>
+  find(userId: string, settingsHash: string, at: Date): Promise<TopicJudgement | null>
   /** How many judgements the user has had in the rolling 24 hours before `at`. */
   countSince(userId: string, at: Date): Promise<number>
   /**

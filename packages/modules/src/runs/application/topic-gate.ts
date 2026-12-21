@@ -6,7 +6,8 @@ import type { StoredRun } from './stored-run.js'
 export const TOPIC_GATE = Symbol('TopicGate')
 
 /** Why the topics of a run stop it. */
-export type TopicStop = typeof SKIP_REASON.TopicRefused | typeof SKIP_REASON.JudgementsUsed
+export type TopicStop =
+  typeof SKIP_REASON.TopicRefused | typeof SKIP_REASON.JudgementsUsed | typeof SKIP_REASON.TestClosed
 
 type RunJudged = Pick<StoredRun, 'userId' | 'trigger'>
 

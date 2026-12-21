@@ -129,14 +129,15 @@ export class TestMode {
 
   /** Why the topics stop a run before it starts: known to be refused, or not judged and with no judgement of the day left. */
   private async topicStop(userId: string, configuration: BotConfiguration): Promise<TestFailure | null> {
-    const judged = await this.judgements.find(userId, settingsHashOf(configuration))
+    const judged = await this.judgements.find(userId, settingsHashOf(configuration), this.clock.now())
     if (judged !== null) return judged.refused === true ? TEST_FAILURE.TopicRefused : null
     const made = await this.judgements.countSince(userId, this.clock.now())
     return made < this.runs.testLimits.judgementsPerUserADay ? null : TEST_FAILURE.JudgementsUsed
   }
 
   private async refusalFor(userId: string, configuration: BotConfiguration): Promise<TestRefusalAnswer> {
-    const refusal = refusalOf(await this.judgements.find(userId, settingsHashOf(configuration)))
+    const judged = await this.judgements.find(userId, settingsHashOf(configuration), this.clock.now())
+    const refusal = refusalOf(judged)
     return refusal === undefined ? {} : { refusal }
   }
 }

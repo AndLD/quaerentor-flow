@@ -163,6 +163,15 @@ describe('the dashboard of the service', () => {
     await expect(controller.read()).resolves.toMatchObject({ runs: { total: 3 } })
   })
 
+  it('names the users of the reported refusals to an admin who may see the users alone', async () => {
+    const report = { userId: 'ann', kind: 'sales', reportedAt: '2026-12-19T11:00:00.000Z' }
+    const read = { topicRefusals: { counts: [], reports: [report] } } as unknown as contracts.AdminDashboard
+    const controller = new DashboardController({ read: () => Promise.resolve(read) } as unknown as Dashboard)
+
+    expect((await controller.read([contracts.PERMISSION.DashboardView])).topicRefusals.reports[0]?.userId).toBeNull()
+    expect((await controller.read([contracts.PERMISSION.UsersView])).topicRefusals.reports[0]?.userId).toBe('ann')
+  })
+
   it('tells the audit log of a retry and a drop: the job and its queue', () => {
     const handlers = DashboardController.prototype as unknown as Record<'retry' | 'drop', object>
     for (const [handler, action] of [

@@ -136,7 +136,8 @@ export class TestModeRunnerModule {}
           keys,
           new GeminiModels(settings, log, clock),
           (runSettings.testRuns ?? DEFAULT_TEST_RUN_LIMITS).judgementsPerUserADay,
-          clock
+          clock,
+          new PrismaTestModeRepository(database)
         ),
       inject: [DATABASE, RUN_KEYS, GEMINI_SETTINGS, RUN_SETTINGS, CLOCK, LOGGER]
     }

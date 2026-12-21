@@ -12,7 +12,7 @@ model Run {
   trigger       String
   /// queued, searching, writing, publishing, published, previewed, rejected, not_delivered, failed, cleared or skipped
   state         String
-  /// Why a skipped run did not start or go on: limit, running, paused, topic or judgements
+  /// Why a skipped run did not start or go on: limit, running, paused, topic, judgements, provider or closed
   skipReason    String?        @map("skip_reason")
   windowFrom    DateTime?      @map("window_from") @db.Timestamptz(3)
   windowTo      DateTime?      @map("window_to") @db.Timestamptz(3)

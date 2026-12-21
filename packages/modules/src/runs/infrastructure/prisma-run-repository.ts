@@ -108,6 +108,8 @@ async function testUsageOf(
   const since = rollingWindowStart(at)
   // The oldest run that counts in the 24 hours opens a place when it leaves them
   const inDay = async (where: Prisma.RunWhereInput, limit: number): Promise<{ count: number; opensAt?: Date }> => {
+    // Nothing is left for them at all: all of the service's day is kept for others
+    if (limit <= 0) return { count: 0, opensAt: new Date(at.getTime() + at.getTime() - since.getTime()) }
     const rows = await database.run.findMany({
       where: { ...where, createdAt: { gt: since } },
       orderBy: { createdAt: 'desc' },
@@ -120,12 +122,14 @@ async function testUsageOf(
       ...(oldest && { opensAt: new Date(oldest.createdAt.getTime() + at.getTime() - since.getTime()) })
     }
   }
+  // What spent the service's keys: every run that started, and one the model's provider blocked while it was writing
+  const spent: Prisma.RunWhereInput = {
+    trigger: RUN_TRIGGER.Test,
+    OR: [{ state: { not: RUN_STATE.Skipped } }, { skipReason: SKIP_REASON.ProviderBlocked }]
+  }
   const used = await database.run.count({ where: counted })
   const user = await inDay(counted, limits.perUserADay)
-  const started = await inDay(
-    { userId, trigger: RUN_TRIGGER.Test, state: { not: RUN_STATE.Skipped } },
-    limits.startedPerUserADay
-  )
+  const started = await inDay({ ...spent, userId }, limits.startedPerUserADay)
   // The later of the two, as the user waits for both
   const userOpensAt = [user.opensAt, started.opensAt].filter((at) => at !== undefined).sort((a, b) => +b - +a)[0]
   // What is left of the service's runs of a day, a part of which is kept for those who have seen no post yet
@@ -140,10 +144,7 @@ async function testUsageOf(
           where: { runId: { in: shown.map(({ id }) => id) } },
           select: { runId: true }
         })
-  const service = await inDay(
-    { trigger: RUN_TRIGGER.Test, state: { not: RUN_STATE.Skipped } },
-    seen === null ? limits.serviceADay : Math.max(limits.serviceADay - limits.keptForNewcomers, 0)
-  )
+  const service = await inDay(spent, seen === null ? limits.serviceADay : limits.serviceADay - limits.keptForNewcomers)
   return {
     used,
     today: user.count,
@@ -153,8 +154,8 @@ async function testUsageOf(
 }
 
 /**
- * When the test run after the next of an address opens, while its runs of the rolling 24 hours are used up. A run whose topics were refused
- * counts against no one, and an address's row is gone after its day.
+ * When the next test run of an address opens, while its runs of the rolling 24 hours are used up. Every run that was started counts, one whose
+ * topics were then refused too, so that many accounts of one address spend no more judgements than runs; an address's row is gone after its day.
  */
 async function addressOpensAt(
   transaction: Prisma.TransactionClient,
@@ -165,7 +166,7 @@ async function addressOpensAt(
   const since = rollingWindowStart(at)
   await transaction.testRunAddress.deleteMany({ where: { at: { lte: since } } })
   const rows = await transaction.testRunAddress.findMany({
-    where: { addressHash, run: { state: { not: RUN_STATE.Skipped } } },
+    where: { addressHash },
     orderBy: { at: 'desc' },
     take: limit,
     select: { at: true }

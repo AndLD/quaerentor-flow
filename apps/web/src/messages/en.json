@@ -1213,7 +1213,9 @@
       "running": "Another run of the bot was not finished",
       "paused": "The bot was paused",
       "topic": "The test run does not serve a topic of the bot",
-      "judgements": "The topics could not be checked: today’s checks are used up"
+      "judgements": "The topics could not be checked: today’s checks are used up",
+      "provider": "The model’s provider refused by its own rules what this run sent",
+      "closed": "The test mode was closed for your account"
     },
     "facts": {
       "title": "How it went",

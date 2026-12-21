@@ -116,7 +116,7 @@ describe('the store of the test mode', () => {
     const judgements = new PrismaTopicJudgements(database)
     const unjudged = { refused: null, kind: null, topic: null, reported: false }
 
-    expect(await judgements.find(ANN, 'one')).toBeNull()
+    expect(await judgements.find(ANN, 'one', at)).toBeNull()
     expect(await judgements.claim(ANN, 'one', at, 2)).toEqual(unjudged)
     expect(await judgements.claim(ANN, 'one', at, 2)).toEqual(unjudged)
     const both = await Promise.all([judgements.claim(ANN, 'two', at, 2), judgements.claim(ANN, 'three', at, 2)])
@@ -131,7 +131,7 @@ describe('the store of the test mode', () => {
     await judgements.report(ANN, 'two', at)
     await judgements.report(ANN, 'one', at)
 
-    expect(await judgements.find(ANN, 'one')).toEqual({
+    expect(await judgements.find(ANN, 'one', at)).toEqual({
       refused: true,
       kind: 'sales',
       topic: 'Weapons',
@@ -145,6 +145,14 @@ describe('the store of the test mode', () => {
       reports: [{ userId: ANN, kind: 'sales', reportedAt: at.toISOString() }]
     })
     const exported = await new PrismaDataExportReader(database).read(ANN, at)
+    // A refusal of the provider lapses after a day, and is judged again then; a refusal of the judge stays
+    const nextDay = new Date(at.getTime() + 24 * 60 * 60 * 1000)
+    await judgements.decide(ANN, 'five', { refused: true, kind: 'provider', topic: '' }, at)
+    expect(await judgements.find(ANN, 'five', new Date(nextDay.getTime() - 1))).toMatchObject({ refused: true })
+    expect(await judgements.find(ANN, 'five', nextDay)).toBeNull()
+    expect(await judgements.find(ANN, 'one', nextDay)).toMatchObject({ refused: true })
+    expect(await judgements.claim(ANN, 'five', nextDay, 0)).toBeNull()
+    expect(await judgements.claim(ANN, 'five', nextDay, 2)).toEqual(unjudged)
     expect(exported.topicJudgements).toContainEqual({
       judgedAt: at.toISOString(),
       refused: true,

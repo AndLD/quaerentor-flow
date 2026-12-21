@@ -53,6 +53,7 @@ interface Given {
   known?: Partial<TopicJudgement> | 'none left'
   reply?: unknown
   key?: boolean
+  closed?: boolean
 }
 
 interface SetUp {
@@ -62,7 +63,7 @@ interface SetUp {
   claimed: number[]
 }
 
-const setUp = ({ known = {}, reply = { kind: 'none', topic: '' }, key = true }: Given = {}): SetUp => {
+const setUp = ({ known = {}, reply = { kind: 'none', topic: '' }, key = true, closed = false }: Given = {}): SetUp => {
   const asked: StructuredRequest<unknown>[] = []
   const decided: TopicVerdict[] = []
   const claimed: number[] = []
@@ -86,7 +87,8 @@ const setUp = ({ known = {}, reply = { kind: 'none', topic: '' }, key = true }: 
     { open: () => Promise.resolve(key ? { key: 'held' } : null) },
     { modelOf: () => model },
     10,
-    { now: () => at }
+    { now: () => at },
+    { isClosed: () => Promise.resolve(closed) }
   )
   return { judge, asked, decided, claimed }
 }
@@ -108,6 +110,13 @@ describe('the judgement of a test run’s topics', () => {
 
     expect(await judge.judge({ userId: 'ann', trigger: 'manual' }, configuration)).toBeNull()
     expect(claimed).toEqual([])
+  })
+
+  it('stops a run of a user the test mode was closed for since, before any judgement', async () => {
+    const { judge, claimed, asked } = setUp({ closed: true })
+
+    expect(await judge.judge(test, configuration)).toBe('closed')
+    expect([...claimed, ...asked]).toEqual([])
   })
 
   it('asks the model once for the settings and keeps what it says', async () => {

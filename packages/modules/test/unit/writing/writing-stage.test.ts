@@ -309,7 +309,7 @@ describe('the writing stage', () => {
     await test.stage.handle(test.runId, 1)
     await own.stage.handle(own.runId, 1)
 
-    expect(test.runs.runs.get(test.runId)).toMatchObject({ state: RUN_STATE.Skipped, skipReason: 'topic' })
+    expect(test.runs.runs.get(test.runId)).toMatchObject({ state: RUN_STATE.Skipped, skipReason: 'provider' })
     expect(own.runs.runs.get(own.runId)?.state).toBe(RUN_STATE.Failed)
     expect(kept).toEqual([ANN.id])
   })
