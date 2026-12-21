@@ -44,14 +44,14 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 4 | cut | `0.2.2` | 3c | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 4a | tasks | `I-110`, `I-111`, `I-112`, `I-113`, `I-117`, `I-72`, `I-70` | 4 | — | 12 | 3.0% | Sonnet 5.5 at high effort | ✅ |
 | 4b | tasks | `21.1`, `21.2`, `21.3`, `21.4`, `21.16`, `I-125`, `I-126`, `I-127` | 4a | — | 19 | 4.8% | Sonnet 5.5 at high effort | ✅ |
-| 4c | tasks | `I-129`, `I-130`, `I-131`, `I-120`, `21.9`, `21.8`, `21.5`, `21.7` | 4b | — | 18 | 4.5% | Sonnet 5.5 at high effort | ⬜ |
+| 4c | tasks | `I-129`, `I-130`, `I-131`, `I-120`, `I-121`, `21.9`, `21.8`, `21.5`, `21.7` | 4b | — | 19 | 4.5% | Sonnet 5.5 at high effort | 🟡 |
 | 4d | tasks | `21.10`, `21.13`, `21.14`, `21.6`, `21.12` | 4c | — | 15 | 3.8% | Sonnet 5.5 at high effort | ⬜ |
 | 4e | cut | `0.2.3` | 4d | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 4f | tasks | `I-140`, `I-138`, `I-139`, `I-137`, `I-136`, `I-133`, `I-134`, `I-135` | 4e | — | 13 | 3.3% | Sonnet 5.5 at high effort | ⬜ |
 | 4g | tasks | `13.17`, `13.18`, `13.19` | 4f | — | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
 | 4h | tasks | `24.1`, `24.2`, `24.3` | 4g | — | 12 | 3% | Sonnet 5.5 at high effort | ⬜ |
 | 4i | cut | `0.2.4` | 4h | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 5 | tasks | `14.1`, `21.11`, `14.3`, `14.5`, `14.8`, `I-121`, `I-122`, `I-123`, `I-128`, `I-132` | 4i | — | 15 | 3.8% | Sonnet 5.5 at high effort | ⬜ |
+| 5 | tasks | `14.1`, `21.11`, `14.3`, `14.5`, `14.8`, `I-122`, `I-123`, `I-128`, `I-132` | 4i | — | 14 | 3.8% | Sonnet 5.5 at high effort | ⬜ |
 | 5b | tasks | `14.4`, `14.7`, `14.12`, `14.13`, `13.16`, `14.9` | 5 | — | 12 | 3% | Sonnet 5.5 at high effort | ⬜ |
 | 5c | tasks | `14.2` | 5 | the owner's texts and pictures of the social project | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
 | 6 | cut | `0.2.5` | 5b, 5c | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
