@@ -3,6 +3,7 @@ import { NEW_ACCOUNT_MS, SignInDevices } from '../../src/accounts/application/si
 import { deviceCookieName, deviceCookieOf } from '../../src/accounts/interfaces/device-cookie.js'
 import { SymmetricSecretCipher } from '../../src/secrets/index.js'
 import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
+import { changedRecord } from '../support/changed-record.js'
 
 const made = new Date('2026-12-01T10:00:00Z')
 const later = new Date(made.getTime() + NEW_ACCOUNT_MS + 1)
@@ -30,7 +31,7 @@ describe('the devices a user signs in on', () => {
     const mark = await devices.seen(ann, undefined)
 
     await devices.seen(bob, mark)
-    await devices.seen(ann, `${mark.slice(0, -2)}AA`)
+    await devices.seen(ann, changedRecord(mark))
 
     expect(notifier.told.map(({ userId }) => userId)).toEqual([ann.id, bob.id, ann.id])
   })
