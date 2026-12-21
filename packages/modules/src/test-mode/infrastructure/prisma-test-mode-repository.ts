@@ -1,9 +1,14 @@
-import { TEST_POST_STATE, type TestPostState } from '@quaerentor/contracts'
+import { TEST_POST_STATE, type SetupStep, type TestPostState } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { TestModeRepository, TestPostRecord, TestPostRepository } from '../application/test-mode-repository.js'
 
 export class PrismaTestModeRepository implements TestModeRepository, TestPostRepository {
   constructor(private readonly database: Database) {}
+
+  async markSetup(userId: string, step: SetupStep, at: Date): Promise<void> {
+    // The primary key keeps the first time alone, of two presses at once too
+    await this.database.setupMark.createMany({ data: [{ userId, step, at }], skipDuplicates: true })
+  }
 
   async residenceOf(userId: string): Promise<boolean | null> {
     const answer = await this.database.testResidenceAnswer.findUnique({ where: { userId }, select: { outside: true } })

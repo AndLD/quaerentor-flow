@@ -61,7 +61,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
   test(`sets up a bot from one sentence, and runs a test of it by one press (${language})`, async ({ page }) => {
     test.slow()
     await signedInAccount(page, language)
-    await page.goto(`/${language}/app/welcome?step=bot`)
+    await page.goto(`/${language}/app/welcome`)
     const card = page.getByRole('region', { name: text.card })
     await card.getByRole('button', { name: text.elsewhere }).click()
 

@@ -63,6 +63,7 @@ import {
   testRefusalSchema,
   testResidenceSchema
 } from './test-mode/test-mode.js'
+import { setupMarkedSchema, setupMarkSchema } from './test-mode/setup-marks.js'
 import {
   fixedItemTestResultSchema,
   fixedItemTestSchema,
@@ -608,6 +609,14 @@ export const API_ROUTES = {
     operationId: 'waitForTest',
     summary: 'Asks to be told by email, once, when a test is possible',
     response: testModeSchema
+  },
+  markSetupStep: {
+    method: 'post',
+    path: '/test-mode/setup-marks',
+    operationId: 'markSetupStep',
+    summary: 'Keeps that the signed-in user reached a step of the first setup, with its time, once',
+    body: setupMarkSchema,
+    response: setupMarkedSchema
   },
   createBotIdea: {
     method: 'post',

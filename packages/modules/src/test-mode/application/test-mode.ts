@@ -1,6 +1,7 @@
 import {
   API_KEY_PROVIDER,
   type BotConfiguration,
+  type SetupStep,
   type TestMode as TestModeAnswer,
   type TestRefusalAnswer,
   TEST_RESIDENCE
@@ -94,6 +95,11 @@ export class TestMode {
     if (!bot.ok) return failed(RUN_FAILURE.NotFound)
     await this.judgements.report(user.id, settingsHashOf(bot.value.configuration), this.clock.now())
     return succeeded(await this.refusalFor(user.id, bot.value.configuration))
+  }
+
+  /** Keeps that the user reached a step of the first setup. */
+  markSetup(userId: string, step: SetupStep): Promise<void> {
+    return this.repository.markSetup(userId, step, this.clock.now())
   }
 
   /** Asks to be told by email when a test is possible. */

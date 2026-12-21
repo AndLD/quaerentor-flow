@@ -38,6 +38,7 @@ model User {
   topicJudgements     TestTopicJudgement[]
   botIdeas            BotIdea[]
   testClosure         TestClosure?
+  setupMarks          SetupMark[]
   telegramLinkCode    TelegramLinkCode?
   runs                Run[]
   limitOverride       UserLimitOverride?

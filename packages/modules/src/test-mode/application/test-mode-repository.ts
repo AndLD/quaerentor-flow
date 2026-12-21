@@ -1,4 +1,4 @@
-import type { TestPostState } from '@quaerentor/contracts'
+import type { SetupStep, TestPostState } from '@quaerentor/contracts'
 
 /** The sending of a test run's post to the private chat. */
 export interface TestPostRecord {
@@ -23,6 +23,8 @@ export interface TestPostRepository {
 
 export interface TestModeRepository {
   /** Whether the user says they live outside the refused countries; null while they have not said. */
+  /** Keeps a step of the first setup with its time, unless the user reached it before. */
+  markSetup(userId: string, step: SetupStep, at: Date): Promise<void>
   residenceOf(userId: string): Promise<boolean | null>
   saveResidence(userId: string, outside: boolean, at: Date): Promise<void>
   /** Whether the user waits to be told that a test is possible. */

@@ -519,3 +519,11 @@ export {
   type TestResidence,
   type TestResidenceAnswer
 } from './test-mode/test-mode.js'
+export {
+  SETUP_STEP,
+  type SetupMark,
+  setupMarkedSchema,
+  type SetupMarked,
+  setupMarkSchema,
+  type SetupStep
+} from './test-mode/setup-marks.js'

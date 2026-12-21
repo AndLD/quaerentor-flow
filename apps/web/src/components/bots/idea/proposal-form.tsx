@@ -1,6 +1,6 @@
 'use client'
 
-import { API_ERROR_CODE, BOT_LANGUAGE, type BotLanguage, type BotProposal } from '@quaerentor/contracts'
+import { API_ERROR_CODE, BOT_LANGUAGE, type BotLanguage, type BotProposal, SETUP_STEP } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { z } from 'zod'
@@ -14,6 +14,7 @@ import { createApiClient } from '@/lib/api/client'
 import { botOfProposal } from '@/lib/bots/new-bot'
 import { draftOf, type ProposalDraft, proposalOfDraft } from '@/lib/bots/proposal-draft'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { markSetup } from '@/lib/setup/mark'
 import { LimitNotice } from '../limit-notice'
 
 /** The periods that a run may look back, in hours; the proposed one is offered beside them. */
@@ -54,6 +55,7 @@ export function ProposalForm({
     schema: anyBody,
     send: (body) => api.POST('/bots', { body }),
     onSuccess: async (_body, bot) => {
+      markSetup(SETUP_STEP.SettingsAccepted)
       if (!runsTest) {
         if (onCreated === undefined) router.push(`/app/bots/${bot.id}`)
         else onCreated(bot.id)

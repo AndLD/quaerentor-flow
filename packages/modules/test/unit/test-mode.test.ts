@@ -97,6 +97,7 @@ const setUp = (fakes: Partial<Fakes> = {}): SetUp => {
     waitingSince: () => Promise.resolve([]),
     stopWaiting: () => Promise.resolve(),
     isClosed: () => Promise.resolve(closed),
+    markSetup: () => Promise.resolve(),
     forgetAddressesBefore: () => Promise.resolve()
   }
   const mode = new TestMode(

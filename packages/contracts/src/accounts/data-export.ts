@@ -182,7 +182,9 @@ export const dataExportSchema = earlierExportSchema.extend({
       })
     )
     .optional(),
-  testModeClosedAt: z.iso.datetime().optional()
+  testModeClosedAt: z.iso.datetime().optional(),
+  /** The steps of the first setup that the user reached, each with the time it was first reached. */
+  setupSteps: z.array(z.object({ step: z.string(), reachedAt: z.iso.datetime() })).optional()
 })
 
 /** Reads a file of this version or of the earlier one, which had no notifications. */

@@ -1,6 +1,13 @@
 'use client'
 
-import { BOT_LANGUAGE, IDEA_SENTENCE, IDEA_STATE, TEST_RESIDENCE, type TestMode } from '@quaerentor/contracts'
+import {
+  BOT_LANGUAGE,
+  IDEA_SENTENCE,
+  IDEA_STATE,
+  SETUP_STEP,
+  TEST_RESIDENCE,
+  type TestMode
+} from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
@@ -9,6 +16,7 @@ import { TextAreaField } from '@/components/account/text-area-field'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { useIdea } from '@/lib/bots/use-idea'
+import { markSetup } from '@/lib/setup/mark'
 import { ResidenceQuestion } from '../test/residence-question'
 import { ProposalForm } from './proposal-form'
 
@@ -58,7 +66,9 @@ export function IdeaCard({ mode, ownKey, botLimit, offersTest = false, onCreated
         className="grid gap-4"
         onSubmit={(event) => {
           event.preventDefault()
-          if (!short) void ask(sentence.trim())
+          if (short) return
+          markSetup(SETUP_STEP.SentenceWritten)
+          void ask(sentence.trim())
         }}
       >
         <TextAreaField

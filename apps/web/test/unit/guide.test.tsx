@@ -33,10 +33,14 @@ jest.mock('../../src/lib/session/guards', () => ({
   opensAdminArea: () => Promise.resolve(false)
 }))
 jest.mock('../../src/lib/bots/read-bots', () => ({ readBots: () => mockBots(), readBotSetup: () => mockSetup() }))
-jest.mock('../../src/lib/bots/read-runs', () => ({ readRun: () => mockRun() }))
+jest.mock('../../src/lib/bots/read-runs', () => ({
+  readRun: () => mockRun(),
+  readRuns: () => Promise.resolve([{ id: 'r9', trigger: 'test', state: 'previewed' }])
+}))
 // The test mode is closed here, so the step of the first bot shows its form alone
 jest.mock('../../src/lib/bots/read-test', () => ({
   readTestMode: () => Promise.resolve({ closed: true }),
+  readTestRefusal: () => Promise.resolve(undefined),
   hasOwnGeminiKey: () => Promise.resolve(false)
 }))
 jest.mock('../../src/lib/keys/read-keys', () => ({ readKeys: () => mockKeys() }))
@@ -87,46 +91,48 @@ describe('the onboarding', () => {
   const step = (name: string): string => `/en/app/welcome?step=${name}&bot=${BOT_ID}`
 
   it('starts with the keys, says where the user is, and offers the next step and the way out', async () => {
-    await show({})
+    await show({ step: 'keys' })
 
     const steps = within(screen.getByRole('list', { name: 'Steps of the setup' })).getAllByRole('listitem')
-    expect(steps.map((each) => each.textContent)).toEqual([
-      '1. Keys',
-      '2. Your bot',
-      '3. Channel',
-      '4. Post template',
-      '5. Ready'
-    ])
+    expect(steps.map((each) => each.textContent)).toEqual(['1. Keys', '2. Channel', '3. Post template', '4. Ready'])
     expect(steps[0]).toHaveAttribute('aria-current', 'step')
     expect(screen.getByRole('region', { name: 'Google Gemini' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Tavily' })).toBeInTheDocument()
-    expect(links()).toContain(step('bot'))
+    expect(links()).toContain(step('channel'))
+    expect(links()).not.toContain('/en/app/welcome')
     expect(screen.getByRole('button', { name: 'Skip the setup' })).toBeInTheDocument()
   })
 
-  it('offers no next step before there is a bot, and the steps after it lead to making one', async () => {
+  it('begins with a bot from a sentence or an example, and marks the setup opened', async () => {
     mockBots.mockResolvedValue([])
+    const asked = stubApi({ 'POST /api/test-mode/setup-marks': () => json({ marked: true }) })
+    await show({})
+
+    expect(screen.getByRole('heading', { name: 'Your first post' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Technology' })).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Steps of the setup' })).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(asked).toContainEqual(expect.objectContaining({ body: { step: 'opened' } }))
+    })
+  })
+
+  it('goes on with the bot that is there, offering its test run', async () => {
     await show({ step: 'bot' })
 
-    expect(screen.getByRole('button', { name: 'Technology' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Continue' })).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Your bot' })).toHaveTextContent(richBot.name)
+    expect(screen.getByRole('region', { name: 'Test your bot for free' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'See your last test post' })).toHaveAttribute(
+      'href',
+      `/en/app/bots/${BOT_ID}/runs/r9`
+    )
+    expect(screen.queryByRole('button', { name: 'Technology' })).not.toBeInTheDocument()
   })
 
   it.each(['channel', 'post', 'ready'])('leads from the step “%s” to making a bot when there is none', async (name) => {
     mockBots.mockResolvedValue([])
     await show({ step: name })
 
-    expect(screen.getByRole('link', { name: 'Make your first bot' })).toHaveAttribute(
-      'href',
-      '/en/app/welcome?step=bot'
-    )
-  })
-
-  it('sets up the bot that is there, without asking for another', async () => {
-    await show({ step: 'bot' })
-
-    expect(screen.getByRole('region', { name: 'Your bot is made' })).toHaveTextContent(richBot.name)
-    expect(links()).toContain(step('channel'))
+    expect(screen.getByRole('link', { name: 'Make a bot' })).toHaveAttribute('href', '/en/app/welcome')
   })
 
   it('adds a channel with the editor of the channels', async () => {
@@ -187,7 +193,7 @@ describe('the onboarding', () => {
     expect(asked.at(-1)).toMatchObject({ body: { onboardingDone: true } })
   })
 
-  it('fills the new bot from an example of a topic, and goes on to its channel', async () => {
+  it('fills the new bot from an example of a topic, and offers its test run', async () => {
     const asked = stubApi({ 'POST /api/bots': () => json({ ...richBot, id: BOT_ID }, 201) })
     renderIn('uk', <FirstBotStep language="uk" botLimit={1} mode={closedMode} ownKey={false} />)
 
@@ -197,9 +203,41 @@ describe('the onboarding', () => {
     press('Створити бота')
 
     await waitFor(() => {
-      expect(mockRouter.push).toHaveBeenCalledWith(`/uk/app/welcome?step=channel&bot=${BOT_ID}`)
+      expect(mockRouter.push).toHaveBeenCalledWith(`/uk/app/welcome?bot=${BOT_ID}`)
     })
     expect(asked[0]).toMatchObject({ body: { name: 'Новини космосу' } })
+  })
+
+  it('runs the test of an example’s bot at once where a test can be run', async () => {
+    const asked = stubApi({
+      'POST /api/bots': () => json({ ...richBot, id: BOT_ID }, 201),
+      [`POST /api/bots/${BOT_ID}/runs/test`]: () => json({ id: 'r1' }),
+      'POST /api/test-mode/setup-marks': () => json({ marked: true })
+    })
+    renderIn('en', <FirstBotStep language="en" botLimit={1} mode={{ ...closedMode, closed: false }} ownKey={false} />)
+
+    press('Space')
+    press('Create the bot')
+
+    await waitFor(() => {
+      expect(mockRouter.push).toHaveBeenCalledWith(`/en/app/bots/${BOT_ID}/runs/r1`)
+    })
+    expect(asked).toContainEqual(expect.objectContaining({ body: { step: 'settings-accepted' } }))
+  })
+
+  it('stays on the setup where the test run does not start', async () => {
+    stubApi({
+      'POST /api/bots': () => json({ ...richBot, id: BOT_ID }, 201),
+      [`POST /api/bots/${BOT_ID}/runs/test`]: () => refusal('validation_failed', 400)
+    })
+    renderIn('en', <FirstBotStep language="en" botLimit={1} mode={{ ...closedMode, closed: false }} ownKey={false} />)
+
+    press('Space')
+    press('Create the bot')
+
+    await waitFor(() => {
+      expect(mockRouter.push).toHaveBeenCalledWith(`/en/app/welcome?bot=${BOT_ID}`)
+    })
   })
 })
 
@@ -259,7 +297,7 @@ describe('the tour of the cabinet', () => {
     const asked = stubApi({ 'PATCH /api/account': () => json({}) })
     renderIn('en', <GuideCard />)
 
-    expect(screen.getByRole('link', { name: 'Start the setup again' })).toHaveAttribute('href', '/en/app/welcome')
+    expect(screen.getByRole('link', { name: 'First bot and test post' })).toHaveAttribute('href', '/en/app/welcome')
     press('Show the tour again')
     await waitFor(() => {
       expect(mockRouter.push).toHaveBeenCalledWith('/en/app')
