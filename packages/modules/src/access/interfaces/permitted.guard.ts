@@ -26,11 +26,11 @@ interface PermittedRequest {
   permissions?: readonly Permission[]
 }
 
+export const heldPermissionsFrom = (_data: unknown, context: ExecutionContext): readonly Permission[] =>
+  context.switchToHttp().getRequest<PermittedRequest>().permissions ?? []
+
 /** The permissions of the admin of a request, as the guard read them for it; none on a route that names no permission. */
-export const HeldPermissions = createParamDecorator(
-  (_data: unknown, context: ExecutionContext): readonly Permission[] =>
-    context.switchToHttp().getRequest<PermittedRequest>().permissions ?? []
-)
+export const HeldPermissions = createParamDecorator(heldPermissionsFrom)
 
 /** The permissions a handler of a controller names, by `@Requires` on the handler or else on its controller; none when neither names one. */
 export function requiredOf(controller: object, handler: object): readonly Permission[] {
