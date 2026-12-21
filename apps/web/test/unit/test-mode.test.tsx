@@ -1,0 +1,340 @@
+import type { RunDetail, TestMode } from '@quaerentor/contracts'
+import { act, fireEvent, screen } from '@testing-library/react'
+import BotPage from '../../src/app/[locale]/app/bots/[botId]/page'
+import RunPage from '../../src/app/[locale]/app/bots/[botId]/runs/[runId]/page'
+import { TestCard } from '../../src/components/bots/test/test-card'
+import { TestPostCard } from '../../src/components/bots/test/test-post-card'
+import { nearestExample } from '../../src/lib/bots/nearest-example'
+import { hasOwnGeminiKey, readTestMode, readTestPost } from '../../src/lib/bots/read-test'
+import { json, refusal, stubApi } from './api-stub'
+import { richBot } from './bot-fixture'
+import { renderIn } from './render'
+
+const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
+const mockBot = jest.fn()
+const mockSetup = jest.fn()
+const mockRun = jest.fn()
+const mockRuns = jest.fn()
+const mockServer = jest.fn()
+
+jest.mock('../../src/lib/session/read-session', () => ({
+  readSession: () => Promise.resolve({ access: 'active', eraseAt: null, timeZone: 'UTC' })
+}))
+jest.mock('../../src/lib/bots/read-bots', () => ({
+  readBot: () => mockBot() as unknown,
+  readBotSetup: () => mockSetup() as unknown,
+  hasKeyOf: () => Promise.resolve(false)
+}))
+jest.mock('../../src/lib/bots/read-runs', () => ({
+  readRun: () => mockRun() as unknown,
+  readRuns: () => mockRuns() as unknown
+}))
+jest.mock('../../src/lib/limits/read-limits', () => ({
+  readLimits: () => Promise.resolve({ limits: { bots: 1 }, botsUsed: 1, plan: 'free', runsUsed: 0, runsLeft: 1 })
+}))
+jest.mock('../../src/lib/api/server-client', () => ({
+  createServerApi: () => Promise.resolve({ GET: (path: string) => mockServer(path) as unknown })
+}))
+jest.mock('next-intl/server', () => ({
+  getTranslations: (namespace: string) => {
+    const { createTranslator } = jest.requireActual<typeof import('next-intl')>('next-intl')
+    const { messages } = jest.requireActual<typeof import('../../src/i18n/messages')>('../../src/i18n/messages')
+    return Promise.resolve(createTranslator({ locale: 'en', messages: messages.en, namespace: namespace as 'Runs' }))
+  }
+}))
+jest.mock('next/navigation', () => ({
+  usePathname: () => '/en/app/bots',
+  useRouter: () => mockRouter,
+  notFound: () => {
+    throw new Error('NOT FOUND')
+  }
+}))
+
+const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
+const RUN_ID = '00000000-0000-4000-8000-0000000000c1'
+const AT = '2026-12-12T09:00:00.000Z'
+const START = `POST /api/bots/${BOT_ID}/runs/test`
+const ANSWER = 'PUT /api/test-mode/residence'
+const SEND = `POST /api/bots/${BOT_ID}/runs/${RUN_ID}/test-post`
+
+const mode: TestMode = {
+  residence: 'outside',
+  regionRefused: false,
+  ready: true,
+  left: 4,
+  leftToday: 2,
+  waiting: false
+}
+
+const card = (over: Partial<TestMode> = {}, lastRunId: string | null = null): ReturnType<typeof renderIn> =>
+  renderIn(
+    'en',
+    <TestCard botId={BOT_ID} mode={{ ...mode, ...over }} example="space" lastRunId={lastRunId} timeZone="UTC" />
+  )
+
+const press = (name: string): void => {
+  fireEvent.click(screen.getByRole('button', { name }))
+}
+
+afterEach(() => {
+  jest.useRealTimers()
+  jest.clearAllMocks()
+})
+
+describe('the test mode on a bot’s page', () => {
+  it('asks where the user lives before the first run, and keeps the answer', async () => {
+    const asked = stubApi({ [ANSWER]: () => json(mode) })
+    card({ residence: 'unanswered' })
+
+    expect(screen.queryByRole('button', { name: 'Run a free test' })).not.toBeInTheDocument()
+    await act(async () => {
+      press('No, I live elsewhere')
+      await Promise.resolve()
+    })
+
+    expect(asked[0]).toMatchObject({ body: { outside: true } })
+    expect(mockRouter.refresh).toHaveBeenCalled()
+  })
+
+  it('takes the answer that the user lives in a refused country', async () => {
+    const asked = stubApi({ [ANSWER]: () => json(mode) })
+    card({ residence: 'unanswered' })
+
+    await act(async () => {
+      press('Yes, I live there')
+      await Promise.resolve()
+    })
+
+    expect(asked[0]).toMatchObject({ body: { outside: false } })
+  })
+
+  it('runs a test with the browser’s time zone and leads to its run', async () => {
+    const asked = stubApi({ [START]: () => json({ id: RUN_ID }) })
+    card({}, 'older')
+
+    expect(screen.getByText('Free tests left: 4, of them today: 2.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'See your last test post' })).toHaveAttribute(
+      'href',
+      `/en/app/bots/${BOT_ID}/runs/older`
+    )
+    await act(async () => {
+      press('Run a free test')
+      await Promise.resolve()
+    })
+
+    expect(asked[0]?.body).toEqual({ timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone })
+  })
+
+  it('shows why the run did not start', async () => {
+    stubApi({ [START]: () => refusal('test_busy', 503) })
+    card()
+
+    press('Run a free test')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The free tests are used up for now.')
+  })
+
+  it.each([
+    [{ residence: 'inside' as const }, /No free test is made/, false],
+    [{ regionRefused: true }, /No free test is made/, false],
+    [{ left: 0, leftToday: 0 }, /Your free tests are used up/, false],
+    [{ leftToday: 0, opensAt: AT }, /The next one opens Dec 12, 2026/, true],
+    [{ leftToday: 0 }, /Today’s free tests are used up\./, true],
+    [{ ready: false }, /free tests of the service are used up/, true],
+    [{ serviceOpensAt: AT }, /free tests of the service are used up/, true]
+  ])('says why none can run and shows a sample post: %o', (over, why, asks) => {
+    card(over)
+
+    expect(screen.getByText(why)).toBeInTheDocument()
+    expect(screen.getByText(/An example, not real news/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Run a free test' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Add your own Gemini key to go on' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Tell me by email/ }) !== null).toBe(asks)
+  })
+
+  it('asks to be told by email, once', async () => {
+    const asked = stubApi({ 'POST /api/test-mode/wait': () => json(mode) })
+    card({ ready: false })
+
+    press('Tell me by email when a test is possible')
+
+    expect(await screen.findByRole('status')).toHaveTextContent('We will email you')
+    expect(asked).toHaveLength(1)
+    card({ ready: false, waiting: true })
+    expect(screen.getAllByRole('status')).toHaveLength(2)
+  })
+})
+
+describe('the post of a test run in Telegram', () => {
+  const chat = (status: Parameters<typeof TestPostCard>[0]['status']): void => {
+    renderIn('en', <TestPostCard botId={BOT_ID} runId={RUN_ID} status={status} />)
+  }
+
+  it('leads to the settings while no chat is joined', () => {
+    chat({ chatJoined: false })
+
+    expect(screen.getByRole('link', { name: 'Join in the settings' })).toHaveAttribute('href', '/en/app/settings')
+  })
+
+  it('sends the post that is ready and asks again until it is sent', async () => {
+    jest.useFakeTimers()
+    const asked = stubApi({ [SEND]: () => json({ queued: true }) })
+    chat({ chatJoined: true })
+
+    await act(async () => {
+      press('Send it to my Telegram')
+      await Promise.resolve()
+    })
+
+    expect(asked).toHaveLength(1)
+    expect(screen.getByRole('status')).toHaveTextContent('Sending…')
+    mockRouter.refresh.mockClear()
+    act(() => {
+      jest.advanceTimersByTime(60_000)
+    })
+    expect(mockRouter.refresh.mock.calls.length).toBeGreaterThan(5)
+  })
+
+  it('says it was sent, or that it did not arrive', () => {
+    chat({ chatJoined: true, sent: { state: 'sent', at: AT } })
+    expect(screen.getByRole('status')).toHaveTextContent('Sent to your Telegram.')
+
+    chat({ chatJoined: true, sent: { state: 'failed', at: AT } })
+    expect(screen.getByText('The post did not reach your chat. You can try again.')).toBeInTheDocument()
+
+    chat({ chatJoined: true, sent: { state: 'sending', at: AT } })
+    expect(screen.getAllByRole('status')[1]).toHaveTextContent('Sending…')
+  })
+})
+
+describe('the example nearest to a bot', () => {
+  it('is chosen by the words of its topics, in both languages, and the first where none match', () => {
+    const of = (name: string): string =>
+      nearestExample({ topics: [{ name }], include: [] } as unknown as Parameters<typeof nearestExample>[0])
+
+    expect(of('Space exploration')).toBe('space')
+    expect(of('Сонячна енергетика')).toBe('energy')
+    expect(of('Електромобілі та авто')).toBe('cars')
+    expect(of('Cooking')).toBe('technology')
+  })
+})
+
+describe('the reading of the test mode', () => {
+  const answer = (status: number, data: unknown): void => {
+    mockServer.mockResolvedValue({ data, response: new Response(null, { status }) })
+  }
+
+  it('reads the mode, the sending and whether the user has a key of Gemini', async () => {
+    answer(200, mode)
+    expect(await readTestMode()).toEqual(mode)
+    answer(200, { chatJoined: true })
+    expect(await readTestPost(BOT_ID, RUN_ID)).toEqual({ chatJoined: true })
+    answer(404, undefined)
+    expect(await readTestPost(BOT_ID, RUN_ID)).toBeNull()
+    answer(200, { keys: [{ provider: 'gemini' }] })
+    expect(await hasOwnGeminiKey()).toBe(true)
+    answer(200, { keys: [{ provider: 'tavily' }] })
+    expect(await hasOwnGeminiKey()).toBe(false)
+  })
+})
+
+const stage = { state: 'done', attempts: 1 } as const
+
+function testRun(state: RunDetail['run']['state'], attempts = 1): RunDetail {
+  return {
+    run: {
+      id: RUN_ID,
+      botId: BOT_ID,
+      trigger: 'test',
+      state,
+      botVersion: 1,
+      timeWindow: { from: AT, to: AT },
+      stages: { search: stage, writing: { state: 'running', attempts }, publishing: stage },
+      createdAt: AT,
+      updatedAt: AT
+    },
+    posts:
+      state === 'previewed'
+        ? [
+            {
+              destinationId: 'test-post',
+              channel: 'test-post',
+              state: 'pending',
+              messages: [{ kind: 'text', body: 'A headline', sent: false, unknown: false }]
+            }
+          ]
+        : [],
+    problems: { failedSources: [], leftOutItems: [], footerFallbacks: [] },
+    topics: [],
+    kept: []
+  }
+}
+
+describe("a test run's page", () => {
+  const open = async (): Promise<void> => {
+    renderIn('en', await RunPage({ params: Promise.resolve({ locale: 'en', botId: BOT_ID, runId: RUN_ID }) }))
+  }
+  const answers = (bodies: Record<string, unknown>): void => {
+    mockServer.mockImplementation((path: string) =>
+      Promise.resolve({ data: bodies[path], response: new Response(null, { status: 200 }) })
+    )
+  }
+
+  beforeEach(() => {
+    mockSetup.mockResolvedValue({ configuration: richBot.configuration })
+  })
+
+  it('shows the post under the name of a test post, and offers it in Telegram', async () => {
+    mockRun.mockResolvedValue(testRun('previewed'))
+    answers({ '/bots/{botId}/runs/{runId}/test-post': { chatJoined: true } })
+
+    await open()
+
+    expect(screen.getByRole('region', { name: 'Test post' })).toHaveTextContent('Not sent to any channel: a test run')
+    expect(screen.getByRole('button', { name: 'Send it to my Telegram' })).toBeInTheDocument()
+  })
+
+  it('says the model is busy while the run tries again', async () => {
+    mockRun.mockResolvedValue(testRun('writing', 2))
+
+    await open()
+
+    expect(screen.getByText(/The model is busy/)).toBeInTheDocument()
+  })
+
+  it('shows a sample and offers an email for a run that failed on the service’s side', async () => {
+    mockRun.mockResolvedValue(testRun('failed'))
+    answers({ '/test-mode': mode })
+
+    await open()
+
+    expect(screen.getByText(/it does not count/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tell me by email when a test is possible' })).toBeInTheDocument()
+  })
+})
+
+describe("a bot's page in the test mode", () => {
+  it('offers a test run to a bot with no channel, and leads to its last one', async () => {
+    mockBot.mockResolvedValue({
+      bot: {
+        ...richBot,
+        configuration: { ...richBot.configuration, destinations: [] },
+        nextRunAt: null
+      },
+      lastRun: null
+    })
+    mockRuns.mockResolvedValue([
+      { id: 'x', trigger: 'manual' },
+      { id: RUN_ID, trigger: 'test' }
+    ])
+    mockServer.mockResolvedValue({ data: mode, response: new Response(null, { status: 200 }) })
+
+    renderIn('en', await BotPage({ params: Promise.resolve({ locale: 'en', botId: BOT_ID }) }))
+
+    expect(screen.getByRole('button', { name: 'Run a free test' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'See your last test post' })).toHaveAttribute(
+      'href',
+      `/en/app/bots/${BOT_ID}/runs/${RUN_ID}`
+    )
+  })
+})
