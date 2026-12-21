@@ -12,10 +12,13 @@ model TestResidenceAnswer {
 
 /// The sending of a test run's post to the user's private chat: sending, sent or failed.
 model TestPostSend {
-  runId String   @id @map("run_id") @db.Uuid
-  run   Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
-  state String
-  at    DateTime @db.Timestamptz(3)
+  runId        String   @id @map("run_id") @db.Uuid
+  run          Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+  state        String
+  /// The messages of the post the chat has got, which a later try does not send again
+  sentMessages Int      @default(0) @map("sent_messages")
+  /// When the sending last moved
+  at           DateTime @db.Timestamptz(3)
 
   @@map("test_post_sends")
 }

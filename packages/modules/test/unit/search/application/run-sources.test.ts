@@ -57,6 +57,50 @@ describe('the sources of the search', () => {
     notes.length = 0
   })
 
+  describe('in a test run, which searches up to three windows', () => {
+    const passes = { passes: 3, most: 9 }
+    const log = { info: () => undefined, warn: () => undefined }
+
+    it('asks a source its budget for each window, within nine searches, and never more', async () => {
+      const own = new FakeSearcher(['a'])
+      const large = new FakeSearcher(['b'])
+      const run = new RunSources(
+        [aSource(own, 'own', { searchesPerRun: 4 }), aSource(large, 'large', { searchesPerRun: 100 })],
+        4,
+        [],
+        log,
+        passes
+      )
+
+      for (let pass = 0; pass < 2; pass += 1) {
+        for (let query = 0; query < 4; query += 1) await run.search('q', WINDOW)
+      }
+
+      // Nine each: a third window of four queries does not fit, so none is asked for it
+      expect(run.affords(4)).toBe(false)
+      expect(run.affords(1)).toBe(true)
+      await run.search('q', WINDOW)
+      expect([own.queries.length, large.queries.length]).toEqual([9, 9])
+      await expect(run.search('q', WINDOW)).rejects.toThrow(SearchFailed)
+    })
+
+    it('searches the first window of many queries as a run does, and looks no further with them', async () => {
+      const many = new FakeSearcher(['b'])
+      const run = new RunSources([aSource(many, 'many', { searchesPerRun: 50 })], 12, [], log, passes)
+
+      for (let query = 0; query < 12; query += 1) await run.search('q', WINDOW)
+
+      expect(run.affords(12)).toBe(false)
+      expect([many.queries.length, run.failures()]).toEqual([12, []])
+    })
+
+    it('leaves the feeds, which search nothing, out of the count', () => {
+      const run = new RunSources([aFeedsSource(new FakeSearcher(['a']))], 10, [], log, passes)
+
+      expect(run.affords(1000)).toBe(true)
+    })
+  })
+
   describe('in a run', () => {
     it('asks every enabled source each query and merges their answers, one candidate for a link with every source that found it', async () => {
       const tavily = new FakeSearcher(['a', 'b'])

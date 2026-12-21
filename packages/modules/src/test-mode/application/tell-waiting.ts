@@ -16,13 +16,16 @@ const LOOK_SCHEDULE = { cron: '*/15 * * * *', timeZone: 'UTC' }
 /** The most told in one look, so that a test possible for one is not told to more than the service's runs of a day can serve. */
 const TOLD_AT_ONCE = 10
 
+/** The most looked at in one look: those who cannot be told yet must not stand in the way of the rest. */
+const LOOKED_AT = 200
+
 /**
  * Tells a user who asked, once, that a test is possible: a key of the service has room, the service and the user have runs left. A user who has
- * used all their test runs is not told, and waits no more.
+ * used all their test runs, or says they live where no test run is made, is not told, and waits no more.
  */
 export class TellWaiting {
   constructor(
-    private readonly repository: Pick<TestModeRepository, 'waitingSince' | 'stopWaiting'>,
+    private readonly repository: Pick<TestModeRepository, 'waitingSince' | 'stopWaiting' | 'residenceOf'>,
     private readonly runs: Pick<Runs, 'testUsage' | 'testLimits'>,
     private readonly keys: Pick<ServiceKeyRoom, 'hasRoom'>,
     private readonly notifier: Notifier,
@@ -37,11 +40,16 @@ export class TellWaiting {
   async look(): Promise<void> {
     if (!(await this.keys.hasRoom(API_KEY_PROVIDER.Gemini))) return
     const before = new Date(this.clock.now().getTime() - TELL_AFTER_MS)
-    for (const { userId, askedAt } of await this.repository.waitingSince(before, TOLD_AT_ONCE)) {
+    let told = 0
+    for (const { userId, askedAt } of await this.repository.waitingSince(before, LOOKED_AT)) {
+      if (told >= TOLD_AT_ONCE) return
       const usage = await this.runs.testUsage(userId)
       if (usage.serviceOpensAt !== undefined) return
-      if (usage.used < this.runs.testLimits.perUser) {
+      const eligible =
+        usage.used < this.runs.testLimits.perUser && (await this.repository.residenceOf(userId)) !== false
+      if (eligible) {
         if (usage.userOpensAt !== undefined) continue
+        told += 1
         await this.notifier.tell(userId, {
           kind: NOTIFICATION_KIND.TestPossible,
           key: `${NOTIFICATION_KIND.TestPossible}:${userId}:${String(askedAt.getTime())}`

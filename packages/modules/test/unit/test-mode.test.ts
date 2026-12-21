@@ -66,7 +66,7 @@ const setUp = (fakes: Partial<Fakes> = {}): { mode: TestMode; saved: boolean[]; 
     {
       test: () => Promise.resolve(started),
       testUsage: () => Promise.resolve(usage),
-      testLimits: { perUser: 5, perUserADay: 3, serviceADay: 40 }
+      testLimits: { perUser: 5, perUserADay: 3, serviceADay: 40, startedPerUserADay: 6 }
     },
     { hasRoom: () => Promise.resolve(room) },
     clock
@@ -217,16 +217,22 @@ const post: WrittenPost = {
 
 class MemorySends implements TestPostRepository {
   record: TestPostRecord | null = null
+  messages = 0
 
   sendOf(): Promise<TestPostRecord | null> {
     return Promise.resolve(this.record)
   }
 
-  claimSend(_runId: string, when: Date, joinedAt: Date): Promise<boolean> {
+  claimSend(_runId: string, when: Date, joinedAt: Date): Promise<number | null> {
     const taken = this.record !== null && this.record.state !== 'failed' && this.record.at >= joinedAt
-    if (taken) return Promise.resolve(false)
+    if (taken) return Promise.resolve(null)
     this.record = { state: 'sending', at: when }
-    return Promise.resolve(true)
+    return Promise.resolve(this.messages)
+  }
+
+  sentUpTo(_runId: string, messages: number): Promise<void> {
+    this.messages = messages
+    return Promise.resolve()
   }
 
   finishSend(_runId: string, state: TestPostRecord['state'], when: Date): Promise<void> {
@@ -339,6 +345,38 @@ describe("the post of a test run in the user's private chat", () => {
 
     expect(left).toEqual([])
     expect(waits).toEqual([CHAT_WAIT_MS, CHAT_WAIT_MS])
+    expect(repository.record?.state).toBe('failed')
+  })
+
+  it('sends only the messages the chat has not got when the sending is asked for again', async () => {
+    const repository = new MemorySends()
+    const sent: string[] = []
+    let down = true
+    const { send } = sender(repository, {
+      send: (_token, _to, message) => {
+        if (down && sent.length === 2) return Promise.reject(new MessageNotSent(SEND_FAILURE.Lasting, 'no'))
+        sent.push(message.kind)
+        return Promise.resolve(sent.length)
+      }
+    })
+
+    await send.handle('r')
+    expect(repository.record?.state).toBe('failed')
+    down = false
+    await send.handle('r')
+
+    expect(sent).toEqual(['photo', 'text', 'text'])
+    expect(repository.record?.state).toBe('sent')
+  })
+
+  it('does not wait out a wait longer than half a minute', async () => {
+    const repository = new MemorySends()
+    const flooded = new MessageNotSent(SEND_FAILURE.Passing, 'slow down', 600_000)
+    const { send, waits } = sender(repository, { send: () => Promise.reject(flooded) })
+
+    await send.handle('r')
+
+    expect(waits).toEqual([])
     expect(repository.record?.state).toBe('failed')
   })
 
@@ -465,11 +503,12 @@ describe('the telling of who waits for a test', () => {
           Promise.resolve(
             Object.keys(usages).map((userId) => ({ userId, askedAt: new Date(before.getTime() - 1000) }))
           ),
-        stopWaiting: (userId: string) => Promise.resolve(void stopped.push(userId))
+        stopWaiting: (userId: string) => Promise.resolve(void stopped.push(userId)),
+        residenceOf: (userId: string) => Promise.resolve(userId !== 'ulf')
       },
       {
         testUsage: (userId: string) => Promise.resolve(usages[userId] ?? { used: 0, today: 0 }),
-        testLimits: { perUser: 5, perUserADay: 3, serviceADay: 40 }
+        testLimits: { perUser: 5, perUserADay: 3, serviceADay: 40, startedPerUserADay: 6 }
       },
       { hasRoom: () => Promise.resolve(options.room ?? true) },
       { tell: (userId: string) => Promise.resolve(void told.push(userId)) } as unknown as Notifier,
@@ -484,6 +523,7 @@ describe('the telling of who waits for a test', () => {
       usages: {
         ann: { used: 1, today: 1 },
         bob: { used: 5, today: 0 },
+        ulf: { used: 0, today: 0 },
         eve: { used: 2, today: 3, userOpensAt: new Date() }
       }
     })
@@ -491,7 +531,20 @@ describe('the telling of who waits for a test', () => {
     await tell.look()
 
     expect(told).toEqual(['ann'])
-    expect(stopped).toEqual(['ann', 'bob'])
+    expect(stopped).toEqual(['ann', 'bob', 'ulf'])
+  })
+
+  it('tells ten in one look, past those who must wait for their own day', async () => {
+    const waiting = { used: 1, today: 3, userOpensAt: new Date() }
+    const usages = Object.fromEntries(
+      Array.from({ length: 25 }, (_, place) => [`u${String(place)}`, place < 12 ? waiting : { used: 0, today: 0 }])
+    )
+    const { tell, told } = setUpTelling({ usages })
+
+    await tell.look()
+
+    expect(told).toHaveLength(10)
+    expect(told[0]).toBe('u12')
   })
 
   it('tells no one while no key has room or the service’s runs of the day are used up', async () => {

@@ -97,9 +97,13 @@ describe('the time window of a run', () => {
         PAUSE_AFTER_FAILED_RUNS: 3,
         TEST_RUNS_PER_USER: 5,
         TEST_RUNS_PER_USER_A_DAY: 3,
-        TEST_RUNS_A_DAY: 40
+        TEST_RUNS_A_DAY: 40,
+        TEST_RUNS_STARTED_PER_USER_A_DAY: 6
       })
-    ).toEqual({ pauseAfterFailures: 3, testRuns: { perUser: 5, perUserADay: 3, serviceADay: 40 } })
+    ).toEqual({
+      pauseAfterFailures: 3,
+      testRuns: { perUser: 5, perUserADay: 3, serviceADay: 40, startedPerUserADay: 6 }
+    })
   })
 })
 
@@ -294,7 +298,7 @@ describe('the runs', () => {
     expect(started.value.trigger).toBe(RUN_TRIGGER.Test)
     expect(to.getTime() - from.getTime()).toBe(24 * 60 * 60 * 1000)
     expect(await runs.testUsage(ANN.id)).toEqual({ used: 2, today: 1 })
-    expect(runs.testLimits).toEqual({ perUser: 5, perUserADay: 3, serviceADay: 40 })
+    expect(runs.testLimits).toEqual({ perUser: 5, perUserADay: 3, serviceADay: 40, startedPerUserADay: 6 })
     const further = new Date(from.getTime() - 48 * 60 * 60 * 1000)
     expect((await runs.lookBack(started.value, further)).timeWindow).toEqual({ from: further, to })
     expect((await runs.find(started.value.id))?.timeWindow?.from).toEqual(further)

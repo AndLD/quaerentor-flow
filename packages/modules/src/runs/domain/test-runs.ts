@@ -10,6 +10,11 @@ export interface TestRunLimits {
   readonly perUserADay: number
   /** The most test runs of the whole service in the rolling 24 hours. */
   readonly serviceADay: number
+  /**
+   * The most test runs a user may start in the rolling 24 hours, the failed ones too: a failed run is none of the user's tries, and without
+   * this one bot that fails every time would use up the service's day.
+   */
+  readonly startedPerUserADay: number
 }
 
 /** What a user's test runs, and the service's, have used of the limits now. */
@@ -24,7 +29,15 @@ export interface TestUsage {
   readonly serviceOpensAt?: Date
 }
 
-export const DEFAULT_TEST_RUN_LIMITS: TestRunLimits = { perUser: 5, perUserADay: 3, serviceADay: 40 }
+export const DEFAULT_TEST_RUN_LIMITS: TestRunLimits = {
+  perUser: 5,
+  perUserADay: 3,
+  serviceADay: 40,
+  startedPerUserADay: 6
+}
+
+/** The most searches a source may make in one test run over its windows, on the service's key; the first window is never cut. */
+export const TEST_SEARCHES_PER_RUN = 9
 
 /** How far back a test run looks, the first that finds enough: a day, then three, then a week (record 0013). */
 export const TEST_LOOK_BACK_HOURS = [24, 72, 168] as const

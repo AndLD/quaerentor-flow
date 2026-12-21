@@ -9,6 +9,7 @@ import { Runs } from '../../../src/runs/index.js'
 import { createLogger } from '../../../src/logging/index.js'
 import type { ItemSearcher } from '../../../src/search/application/item-searcher.js'
 import { SearchFailed } from '../../../src/search/application/search-failed.js'
+import { RunSources } from '../../../src/search/application/run-sources.js'
 import { SearchStage } from '../../../src/search/application/search-stage.js'
 import type { SourceSettings } from '../../../src/search/domain/source-settings.js'
 import type { FoundItems } from '@quaerentor/kernel'
@@ -176,6 +177,36 @@ describe('the search stage', () => {
     const lookBacks = new Set(searchers.windows.map((from) => (to.getTime() - from.getTime()) / HOUR))
     expect([...lookBacks].slice(1)).toEqual([72, 168])
     expect(runs.runs.get(runId)?.timeWindow?.from).toEqual(new Date(to.getTime() - 168 * HOUR))
+  })
+
+  it('looks no further than its searches allow', async () => {
+    const { stage, runs, runId, searchers } = await setUp(() =>
+      Promise.resolve([found('Курс', 'https://example.com/rate')])
+    )
+    asTest(runs, runId)
+    const affords = jest.spyOn(RunSources.prototype, 'affords').mockReturnValue(false)
+
+    await stage.handle(runId, false)
+
+    expect(new Set(searchers.windows.map(Number)).size).toBe(1)
+    affords.mockRestore()
+  })
+
+  it('keeps what a source that could not search again had found in the shorter window', async () => {
+    let asked = 0
+    const { stage, runs, runId } = await setUp(() => {
+      asked += 1
+
+      // The first window, all three sources with each of the twelve queries, finds one item; the wider ones, the feeds alone, another
+      const link = asked <= 36 ? 'https://example.com/first' : 'https://example.com/wider'
+      return Promise.resolve([found('Курс', link)])
+    })
+    asTest(runs, runId)
+
+    await stage.handle(runId, false)
+
+    const links = new Set((runs.candidates.get(runId) ?? []).map(({ link }) => link))
+    expect([...links].sort()).toEqual(['https://example.com/first', 'https://example.com/wider'])
   })
 
   it('looks no further once it found enough, and never for a run by hand', async () => {

@@ -11,6 +11,7 @@ CREATE TABLE "test_residence_answers" (
 CREATE TABLE "test_post_sends" (
     "run_id" UUID NOT NULL,
     "state" TEXT NOT NULL,
+    "sent_messages" INTEGER NOT NULL DEFAULT 0,
     "at" TIMESTAMPTZ(3) NOT NULL,
 
     CONSTRAINT "test_post_sends_pkey" PRIMARY KEY ("run_id")

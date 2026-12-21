@@ -4,6 +4,7 @@ export {
   DEFAULT_TEST_RUN_LIMITS,
   TEST_ENOUGH_CANDIDATES,
   TEST_LOOK_BACK_HOURS,
+  TEST_SEARCHES_PER_RUN,
   testWindow,
   testWritingLaterWait,
   type TestRunLimits,

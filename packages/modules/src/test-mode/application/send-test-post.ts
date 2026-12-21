@@ -19,6 +19,9 @@ export const CHAT_WAIT_MS = 1100
 /** The tries of a message that Telegram asks to send later. */
 const TRIES = 3
 
+/** A longer wait than this that Telegram names is not waited out: the sending fails, and the user may ask for the rest later. */
+const LONGEST_WAIT_MS = 30_000
+
 /** A wait, which a test passes over. */
 export type Pause = (ms: number) => Promise<void>
 
@@ -52,12 +55,15 @@ export class SendTestPost {
     if (post === undefined) return
     const now = this.clock.now()
     const stale = new Date(now.getTime() - BROKEN_AFTER_MS)
-    if (!(await this.repository.claimSend(runId, now, chat.joinedAt, stale))) return
+    const got = await this.repository.claimSend(runId, now, chat.joinedAt, stale)
+    if (got === null) return
     try {
       const messages = messagesOf(post.blocks, post.media)
       for (const [index, message] of messages.entries()) {
-        if (index > 0) await this.pause(CHAT_WAIT_MS)
+        if (index < got) continue
+        if (index > got) await this.pause(CHAT_WAIT_MS)
         await this.sendOne(chat.chatId, message)
+        await this.repository.sentUpTo(runId, index + 1, this.clock.now())
       }
       await this.repository.finishSend(runId, TEST_POST_STATE.Sent, this.clock.now())
     } catch (error) {
@@ -76,9 +82,10 @@ export class SendTestPost {
         await this.publisher.send(this.token, chatId, message)
         return
       } catch (error) {
-        const later = error instanceof MessageNotSent && error.failure === SEND_FAILURE.Passing && attempt < TRIES
-        if (!later) throw error
-        await this.pause(error.retryAfterMs ?? CHAT_WAIT_MS)
+        const passing = error instanceof MessageNotSent && error.failure === SEND_FAILURE.Passing
+        const wait = passing ? (error.retryAfterMs ?? CHAT_WAIT_MS) : 0
+        if (!passing || attempt >= TRIES || wait > LONGEST_WAIT_MS) throw error
+        await this.pause(wait)
       }
     }
   }

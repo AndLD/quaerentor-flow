@@ -108,9 +108,14 @@ export class SearchStage {
     if (run.trigger !== RUN_TRIGGER.Test) return found
     for (const hours of TEST_LOOK_BACK_HOURS.slice(1)) {
       if (new Set(found.map(({ link }) => link)).size >= TEST_ENOUGH_CANDIDATES) break
+      // No source may search again: the service's key is not spent past the bound
+      if (!sources.affords(queries.length)) break
       asked = testWindow(window.to, hours)
       await this.runs.lookBack(run, asked.from)
-      found = await ask(asked)
+      const wider = await ask(asked)
+      // What a source that could not search again found stays
+      const again = new Set(wider.map(({ query, link }) => `${query} ${link}`))
+      found = [...wider, ...found.filter(({ query, link }) => !again.has(`${query} ${link}`))]
     }
     return found
   }

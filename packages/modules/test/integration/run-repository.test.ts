@@ -217,8 +217,23 @@ describe("the repository of the runs and the start's transaction", () => {
     expect(await database.run.count({ where: { state: RUN_STATE.Skipped } })).toBe(0)
   })
 
+  it('stops a user whose test runs keep failing after six started in 24 hours, with none of their tries used', async () => {
+    for (let count = 0; count < 6; count += 1) {
+      expect(await testRun(new Date(start.getTime() + count * 1000), RUN_STATE.Failed)).not.toHaveProperty('refused')
+    }
+
+    expect(await testRun(new Date(start.getTime() + HOUR))).toEqual({
+      refused: 'test-runs-today',
+      opensAt: new Date(start.getTime() + 24 * HOUR)
+    })
+    expect(await runs.testUsage(ANN, new Date(start.getTime() + HOUR), testLimits)).toMatchObject({
+      used: 0,
+      today: 0
+    })
+  })
+
   it('limits the test runs of the whole service in 24 hours, with the failed ones', async () => {
-    testLimits = { perUser: 10, perUserADay: 10, serviceADay: 2 }
+    testLimits = { perUser: 10, perUserADay: 10, serviceADay: 2, startedPerUserADay: 10 }
     try {
       await testRun(start, RUN_STATE.Failed)
       await testRun(new Date(start.getTime() + HOUR))

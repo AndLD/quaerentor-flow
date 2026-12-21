@@ -10,9 +10,12 @@ export interface TestPostRepository {
   sendOf(runId: string): Promise<TestPostRecord | null>
   /**
    * Takes the sending of a run's post, once: not while it is being sent, nor after it was sent to the chat joined at `chatJoinedAt`; a sending
-   * that started before `staleBefore` broke off, and is taken again.
+   * that last moved before `staleBefore` broke off, and is taken again. Answers how many messages the chat has already got, which are not sent
+   * again, or null when the sending is not taken.
    */
-  claimSend(runId: string, at: Date, chatJoinedAt: Date, staleBefore: Date): Promise<boolean>
+  claimSend(runId: string, at: Date, chatJoinedAt: Date, staleBefore: Date): Promise<number | null>
+  /** Keeps how many messages of the post the chat has got. */
+  sentUpTo(runId: string, messages: number, at: Date): Promise<void>
   finishSend(runId: string, state: TestPostState, at: Date): Promise<void>
 }
 

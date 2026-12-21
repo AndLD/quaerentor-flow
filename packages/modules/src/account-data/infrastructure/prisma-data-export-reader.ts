@@ -34,6 +34,7 @@ export class PrismaDataExportReader implements DataExportReader {
             id: true,
             telegramChat: { select: { chatId: true, name: true, joinedAt: true } },
             testResidence: { select: { outside: true, answeredAt: true } },
+            testWait: { select: { askedAt: true } },
             email: true,
             name: true,
             avatarKey: true,
@@ -101,6 +102,7 @@ export class PrismaDataExportReader implements DataExportReader {
               answeredAt: iso(user.testResidence.answeredAt)
             }
           }),
+          ...(user.testWait && { testWait: { askedAt: iso(user.testWait.askedAt) } }),
           profile: {
             id: user.id,
             email: user.email,

@@ -122,11 +122,17 @@ async function testUsageOf(
   }
   const used = await database.run.count({ where: counted })
   const user = await inDay(counted, limits.perUserADay)
+  const started = await inDay(
+    { userId, trigger: RUN_TRIGGER.Test, state: { not: RUN_STATE.Skipped } },
+    limits.startedPerUserADay
+  )
+  // The later of the two, as the user waits for both
+  const userOpensAt = [user.opensAt, started.opensAt].filter((at) => at !== undefined).sort((a, b) => +b - +a)[0]
   const service = await inDay({ trigger: RUN_TRIGGER.Test, state: { not: RUN_STATE.Skipped } }, limits.serviceADay)
   return {
     used,
     today: user.count,
-    ...(user.opensAt && { userOpensAt: user.opensAt }),
+    ...(userOpensAt && { userOpensAt }),
     ...(service.opensAt && { serviceOpensAt: service.opensAt })
   }
 }

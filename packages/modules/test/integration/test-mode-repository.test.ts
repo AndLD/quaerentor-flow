@@ -1,4 +1,5 @@
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
+import { PrismaDataExportReader } from '../../src/account-data/infrastructure/prisma-data-export-reader.js'
 import { PrismaTestModeRepository } from '../../src/test-mode/infrastructure/prisma-test-mode-repository.js'
 import { createServiceKeyRoom } from '../../src/service-keys/index.js'
 import { createUser } from '../support/accounts/create-user.js'
@@ -67,15 +68,30 @@ describe('the store of the test mode', () => {
     const before = new Date(0)
 
     expect(await repository.sendOf(run)).toBeNull()
-    expect(await repository.claimSend(run, at, before, before)).toBe(true)
-    expect(await repository.claimSend(run, later(1), before, before)).toBe(false)
-    expect(await repository.claimSend(run, later(2), before, later(1))).toBe(true)
-    await repository.finishSend(run, 'failed', later(3))
-    expect(await repository.claimSend(run, later(4), before, before)).toBe(true)
-    await repository.finishSend(run, 'sent', later(5))
-    expect(await repository.sendOf(run)).toEqual({ state: 'sent', at: later(5) })
-    expect(await repository.claimSend(run, later(6), later(5), before)).toBe(false)
-    expect(await repository.claimSend(run, later(7), later(6), before)).toBe(true)
+    expect(await repository.claimSend(run, at, before, before)).toBe(0)
+    expect(await repository.claimSend(run, later(1), before, before)).toBeNull()
+    await repository.sentUpTo(run, 2, later(1))
+    // Broken off: taken again, with what the chat has got
+    expect(await repository.claimSend(run, later(3), before, later(2))).toBe(2)
+    await repository.finishSend(run, 'failed', later(4))
+    expect(await repository.claimSend(run, later(5), before, before)).toBe(2)
+    await repository.finishSend(run, 'sent', later(6))
+    expect(await repository.sendOf(run)).toEqual({ state: 'sent', at: later(6) })
+    expect(await repository.claimSend(run, later(7), later(6), before)).toBeNull()
+    // A chat joined since has got nothing of it
+    expect(await repository.claimSend(run, later(9), later(8), before)).toBe(0)
+  })
+
+  it("is in the user's export: where they live, and that they wait", async () => {
+    await repository.saveResidence(ANN, true, at)
+    await repository.wait(ANN, at)
+
+    expect(await new PrismaDataExportReader(database).read(ANN, at)).toMatchObject({
+      testResidence: { outside: true, answeredAt: at.toISOString() },
+      testWait: { askedAt: at.toISOString() }
+    })
+    await repository.stopWaiting(ANN)
+    expect(await new PrismaDataExportReader(database).read(ANN, at)).not.toHaveProperty('testWait')
   })
 
   it('has no key with room where the service has no key, and one where it has', async () => {

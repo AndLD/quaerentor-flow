@@ -3,6 +3,7 @@ import { type Logger, RUN_TRIGGER, type RunTrigger } from '@quaerentor/kernel'
 import type { KeyOfRun, RunKeys } from '../../service-keys/index.js'
 import { ActiveOutlets, type OutletsOfBots } from './active-outlets.js'
 import { SourceKind, type SourceSettings } from '../domain/source-settings.js'
+import { TEST_LOOK_BACK_HOURS, TEST_SEARCHES_PER_RUN } from '../../runs/index.js'
 import { RunSources } from './run-sources.js'
 import { SearchFailed } from './search-failed.js'
 import type { SearcherFactory } from './searcher-factory.js'
@@ -52,7 +53,11 @@ export class BotSources {
       settings,
       searcher: this.searchers.searcherOf(settings, key, outlets, opened?.found, opened?.fetch)
     }))
-    return { sources: new RunSources(run, queries, sources.blocked, this.log), key }
+    const again =
+      bot.trigger === RUN_TRIGGER.Test
+        ? { passes: TEST_LOOK_BACK_HOURS.length, most: TEST_SEARCHES_PER_RUN }
+        : undefined
+    return { sources: new RunSources(run, queries, sources.blocked, this.log, again), key }
   }
 
   /** The sources of a run for the searches of a bot's fixed items (11.10). */
