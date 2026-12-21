@@ -90,9 +90,9 @@ describe("a bot's post in the editor", () => {
   })
 
   it('refuses a number of items that the contract does not take', () => {
-    for (const itemLimit of ['', '0', '1.5', '101', 'x'])
+    for (const itemLimit of ['', '0', '1.5', '301', 'x'])
       expect(problemsOf({ ...draft, itemLimit })).toEqual({ itemLimit: 'itemLimit' })
-    expect(problemsOf({ ...draft, itemLimit: '100' })).toEqual({})
+    expect(problemsOf({ ...draft, itemLimit: '300' })).toEqual({})
   })
 
   it('leaves alone a topic and a destination that it was not given', () => {

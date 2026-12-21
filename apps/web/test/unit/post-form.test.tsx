@@ -206,9 +206,9 @@ describe('the form of a post', () => {
     renderIn('en', <PostForm bot={richBot} />)
     const limit = screen.getByLabelText('Items in one post, at most')
 
-    type(limit, '101')
+    type(limit, '301')
     press('Save')
-    expect(limit).toHaveAccessibleDescription('Enter a whole number from 1 to 100.')
+    expect(limit).toHaveAccessibleDescription('Enter a whole number from 1 to 300.')
 
     type(limit, '7')
     type(screen.getByLabelText('Notes on the language'), 'Plain words\nNo calques')

@@ -29,7 +29,7 @@ How the items of a bot's search run become one post on the social networks, and 
      cities, large changes only), in two parts: Міста та влада; Системні зміни
 - Each item belongs to exactly one topic. In the post, the topics follow the order of the list, and a topic with no item in this
   run is left out.
-- One post lists at most the **item limit**, configurable and 30 by default. When a run takes more items than that, the most important
+- One post lists at most the **item limit**, configurable from 1 to 300 and 30 by default. When a run takes more items than that, the most important
   ones are listed, and the others are not and stay in the store as skipped.
 
 ### Fixed items

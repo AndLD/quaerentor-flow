@@ -184,9 +184,9 @@ describe('the configuration of the bot', () => {
   })
 
   it.each([
-    ['333', 100],
-    ['100', 100],
-    ['42', 42]
+    ['333', 300],
+    ['300', 300],
+    ['101', 101]
   ])('gives the bot no more items than the service allows: NEWS_LIMIT %s becomes %i', (limit, taken) => {
     const environment = { ...data.environment, NEWS_LIMIT: limit }
 

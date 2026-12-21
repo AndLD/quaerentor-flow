@@ -143,7 +143,7 @@ describe('the plan of the move', () => {
 
   it('says in the dry run and in the move that the item limit is capped', async () => {
     const data = { ...base, environment: { ...base.environment, NEWS_LIMIT: '333' } }
-    const line = 'the item limit of 0.1.0 is 333 (NEWS_LIMIT) and the bot gets 100, the most the service allows'
+    const line = 'the item limit of 0.1.0 is 333 (NEWS_LIMIT) and the bot gets 300, the most the service allows'
     const store = new MemoryStore()
 
     const dryRun = await move(store, data, { apply: false })
@@ -151,11 +151,11 @@ describe('the plan of the move', () => {
 
     expect(dryRun.notes).toContain(line)
     expect(formatMigrationReport(applied)).toContain(`  - ${line}`)
-    expect(store.rows('botVersions')).toMatchObject([{ configuration: { itemLimit: 100 } }])
+    expect(store.rows('botVersions')).toMatchObject([{ configuration: { itemLimit: 300 } }])
   })
 
   it('says nothing of the item limit when the service allows that of 0.1.0', async () => {
-    const data = { ...base, environment: { ...base.environment, NEWS_LIMIT: '100' } }
+    const data = { ...base, environment: { ...base.environment, NEWS_LIMIT: '300' } }
 
     const report = await move(new MemoryStore(), data, { apply: false })
 
