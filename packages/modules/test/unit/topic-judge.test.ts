@@ -1,7 +1,12 @@
 import { botConfigurationSchema, type BotConfiguration } from '@quaerentor/contracts'
 import { ServiceKeysExhausted } from '@quaerentor/kernel'
 import { TopicJudge } from '../../src/test-mode/application/topic-judge.js'
-import type { TopicJudgement, TopicJudgements, TopicVerdict } from '../../src/test-mode/application/topic-judgements.js'
+import {
+  refusalOf,
+  type TopicJudgement,
+  type TopicJudgements,
+  type TopicVerdict
+} from '../../src/test-mode/application/topic-judgements.js'
 import { judgedSettingsOf, settingsHashOf } from '../../src/test-mode/domain/judged-settings.js'
 import { LanguageModelContentBlocked } from '../../src/writing/application/language-model-content-blocked.js'
 import { LanguageModelUnavailable } from '../../src/writing/application/language-model-unavailable.js'
@@ -85,6 +90,17 @@ const setUp = ({ known = {}, reply = { kind: 'none', topic: '' }, key = true }: 
   )
   return { judge, asked, decided, claimed }
 }
+
+describe('the refusal that a judgement shows', () => {
+  it('is none where nothing is judged or refused, and names no topic where none was kept', () => {
+    const judged = { refused: true, kind: 'fraud', topic: null, reported: false } as const
+
+    expect(refusalOf(null)).toBeUndefined()
+    expect(refusalOf({ refused: false, kind: null, topic: null, reported: false })).toBeUndefined()
+    expect(refusalOf({ ...judged, kind: null })).toBeUndefined()
+    expect(refusalOf(judged)).toEqual({ kind: 'fraud', topic: '', reported: false })
+  })
+})
 
 describe('the judgement of a test run’s topics', () => {
   it('never judges a run of the user’s own keys', async () => {

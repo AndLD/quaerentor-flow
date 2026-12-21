@@ -70,6 +70,12 @@ const userAudited = ({ params }: AuditedCall): AuditedTarget => ({
   id: params['userId'] ?? null
 })
 
+/** A change of a user that the log keeps: who was changed, and to what. */
+const userChangeAudited = (call: AuditedCall): AuditedTarget => ({
+  ...userAudited(call),
+  change: call.body as LimitOverride | UserTestMode
+})
+
 /** The users of the admin area (task 13.3): each route names the permission it needs. */
 @Controller('admin/users')
 @Requires(PERMISSION.UsersView)
@@ -109,11 +115,7 @@ export class AdminUsersController {
 
   @Put(':userId/test-mode')
   @Requires(PERMISSION.UsersLimits)
-  @Audited(AUDIT_ACTION.UserTestMode, ({ params, body }) => ({
-    type: AUDIT_TARGET.User,
-    id: params['userId'] ?? null,
-    change: body as UserTestMode
-  }))
+  @Audited(AUDIT_ACTION.UserTestMode, userChangeAudited)
   testMode(
     @Param('userId') userId: string,
     @Body(new ZodValidationPipe(userTestModeSchema)) body: UserTestMode,
@@ -125,11 +127,7 @@ export class AdminUsersController {
   @Put(':userId/limits')
   @Tells(NOTIFICATION_KIND.LimitsChanged, TELL_TO.Subject)
   @Requires(PERMISSION.UsersLimits)
-  @Audited(AUDIT_ACTION.UserLimits, ({ params, body }) => ({
-    type: AUDIT_TARGET.User,
-    id: params['userId'] ?? null,
-    change: body as LimitOverride
-  }))
+  @Audited(AUDIT_ACTION.UserLimits, userChangeAudited)
   limits(
     @Param('userId') userId: string,
     @Body(new ZodValidationPipe(limitOverrideSchema)) body: LimitOverride

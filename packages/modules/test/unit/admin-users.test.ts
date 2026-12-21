@@ -172,6 +172,22 @@ describe('the users of the admin area', () => {
     expect(await admin.unblock(NONE)).toEqual({ ok: false, error: USER_ADMIN_REFUSAL.NotFound })
   })
 
+  it('closes the test mode for a user and opens it again, noting a change only when it is one', async () => {
+    const { admin, controller } = setUp()
+    const noted: number[] = []
+    const changed = (): void => void noted.push(1)
+
+    const closed = await admin.setTestClosed(idOf(1), true, changed)
+    expect(closed.ok && closed.value.testMode).toEqual({ closed: true })
+    await admin.setTestClosed(idOf(1), true, changed)
+    expect((await controller.testMode(idOf(1), { closed: false })).testMode).toEqual({ closed: false })
+    await admin.setTestClosed(idOf(1), false)
+
+    expect(noted).toHaveLength(1)
+    await expect(controller.testMode(NONE, { closed: true })).rejects.toBeInstanceOf(NotFoundException)
+    expect(() => controller.testMode('not-an-id', { closed: true })).toThrow(NotFoundException)
+  })
+
   it('raises limits for a user, and the limits left empty are the plan again', async () => {
     const { admin } = setUp()
     const none = { bots: null, topicsPerBot: null, runsPer24Hours: null, fixedItemsPerBot: null, retentionDays: null }
@@ -246,5 +262,6 @@ describe('the controller of the users of the admin area', () => {
     expect(permission('block')).toEqual([PERMISSION.UsersManage])
     expect(permission('unblock')).toEqual([PERMISSION.UsersManage])
     expect(permission('limits')).toEqual([PERMISSION.UsersLimits])
+    expect(permission('testMode')).toEqual([PERMISSION.UsersLimits])
   })
 })
