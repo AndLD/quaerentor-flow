@@ -1,7 +1,7 @@
 import type { ApiKeyProvider } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { KeyUsage, ServiceKeyRepository, StoredServiceKey } from '../application/service-key-repository.js'
-import type { KeyOutReason } from '../domain/service-key.js'
+import type { KeyOutReason } from '../application/service-key.js'
 
 /** An id of the store; anything else names no key, and the store is not asked. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

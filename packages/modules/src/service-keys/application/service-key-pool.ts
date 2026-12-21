@@ -1,13 +1,6 @@
 import type { ApiKeyProvider } from '@quaerentor/contracts'
 import type { Clock, Logger, SecretCipher } from '@quaerentor/kernel'
-import {
-  costOf,
-  keyPeriodOf,
-  type KeyOutReason,
-  type KeyTokens,
-  outIn,
-  serviceKeyPlace
-} from '../domain/service-key.js'
+import { costOf, keyPeriodOf, type KeyOutReason, type KeyTokens, outIn, serviceKeyPlace } from './service-key.js'
 import type { ServiceKeyRepository, StoredServiceKey } from './service-key-repository.js'
 
 /** A request reserved on a key of the service: the key to send it with, and what became of it. */

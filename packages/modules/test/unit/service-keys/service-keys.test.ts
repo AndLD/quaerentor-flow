@@ -4,7 +4,7 @@ import { RUN_TRIGGER, ServiceKeysExhausted, type Logger } from '@quaerentor/kern
 import { RUN_KEYS, RunKeys, SERVICE_KEY_HELD } from '../../../src/service-keys/application/run-keys.js'
 import { SERVICE_KEY_POOL, ServiceKeyPool } from '../../../src/service-keys/application/service-key-pool.js'
 import { SERVICE_KEY_FAILURE, ServiceKeys } from '../../../src/service-keys/application/service-keys.js'
-import { costOf, keyPeriodOf } from '../../../src/service-keys/domain/service-key.js'
+import { costOf, keyPeriodOf } from '../../../src/service-keys/application/service-key.js'
 import { keyedFetch, type KeyedRequests, RunKeysModule } from '../../../src/service-keys/index.js'
 import { FakeCipher } from '../../support/fake-cipher.js'
 import { keysAre } from '../../support/key-check.js'
