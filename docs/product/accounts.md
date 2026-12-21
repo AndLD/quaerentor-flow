@@ -69,7 +69,15 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
 
 The first runs of a new user need no key and no channel ([limits](./plans-and-limits.md#the-test-mode)): the post is made on the service's keys
 and shown on the page. Before the first of them the user says that they do not live in the European Economic Area, Switzerland or the United
-Kingdom, and is told that the provider of the language model may have people read what a test run sends.
+Kingdom, and is told that the provider of the language model may have people read what a test run sends. The answer is kept with its date; a
+browser or an account whose time zone is of those countries gets no test run either.
+
+- **Where it is.** On the page of a bot that cannot run at work yet: one with no channel, or whose user has no key of the model. It shows how
+  many test runs are left, and, where none can be made, why, a **sample post** (a made-up example, said to be one) and the way on with a key of
+  the user's own.
+- **A test run** writes one post: for the bot's first channel, or by the template a new channel gets. It looks at the last 24 hours, and at the
+  last 3 and then 7 days when it finds too little; the post says which period it covers. An overloaded model is tried again within minutes.
+- **Told when possible.** A user who cannot run a test now may ask to be told by email, once ([notifications](./notifications.md#for-a-user)).
 
 - **The private chat.** A user may join their Telegram chat with the service's Telegram bot, by one press of **Start** from the website (a link
   on a phone, a QR code on a computer). The test post comes there too, and a post already made is sent with one press. A chat belongs to one

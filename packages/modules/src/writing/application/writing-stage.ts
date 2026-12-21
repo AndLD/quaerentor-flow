@@ -1,4 +1,9 @@
-import { API_KEY_PROVIDER, type BotConfiguration } from '@quaerentor/contracts'
+import {
+  API_KEY_PROVIDER,
+  type BotConfiguration,
+  newChannelTemplate,
+  TEST_POST_DESTINATION
+} from '@quaerentor/contracts'
 import {
   type Clock,
   type Logger,
@@ -14,7 +19,7 @@ import {
   type TimeWindow
 } from '@quaerentor/kernel'
 import type { Bots } from '../../bots/index.js'
-import { type Runs, type StoredRun, writingLaterWait } from '../../runs/index.js'
+import { type Runs, type StoredRun, testWritingLaterWait, writingLaterWait } from '../../runs/index.js'
 import type { RunKeys } from '../../service-keys/index.js'
 import { composeDigest, type Digest } from '../domain/digest.js'
 import { LANGUAGE_PACKS } from '../domain/language-pack.js'
@@ -40,6 +45,20 @@ import { WriteGeneratedText } from './writing/write-generated-text.js'
 import { composeDestinationPost } from './writing/destination-posts.js'
 import { WritingFailed } from './writing-failed.js'
 import type { WrittenPostRepository } from './written-post.js'
+
+/**
+ * The destinations a run writes for. A test run writes one post: for the bot's first channel, or, where it has none, by the template that a
+ * new channel of its language gets (record 0013).
+ */
+function destinationsOf(
+  { destinations, language }: BotConfiguration,
+  trigger: RunTrigger
+): readonly Pick<BotConfiguration['destinations'][number], 'id' | 'template'>[] {
+  if (trigger !== RUN_TRIGGER.Test) return destinations
+  return destinations.length > 0
+    ? destinations.slice(0, 1)
+    : [{ id: TEST_POST_DESTINATION, template: newChannelTemplate(language) }]
+}
 
 /** The token of `WritingStage` among the providers. */
 export const WRITING_STAGE = Symbol('WritingStage')
@@ -100,7 +119,7 @@ export class WritingStage {
         return
       }
       const footerFallbacks: { destinationId: string; reason: string }[] = []
-      for (const destination of configuration.destinations) {
+      for (const destination of destinationsOf(configuration, run.trigger)) {
         const reason = await this.write(model, { runId, botId: run.botId, destinationId: destination.id }, digest, {
           template: destination.template,
           window: run.timeWindow,
@@ -124,7 +143,13 @@ export class WritingStage {
       const made = attempt - 1
       if (passing) {
         const waitMs = await this.waitBeforeLaterTry(run, made)
-        if (waitMs !== undefined) throw new PassingFailure(clean(describeError(error)), waitMs)
+        if (waitMs !== undefined) {
+          // A test run's user waits at its page, which says why nothing moves
+          if (run.trigger === RUN_TRIGGER.Test && error instanceof LanguageModelUnavailable) {
+            await this.runs.mark(run, STAGE.Writing, { busy: true })
+          }
+          throw new PassingFailure(clean(describeError(error)), waitMs)
+        }
       }
       const reason = clean(error instanceof WritingFailed ? error.reason : describeError(error))
       const later = made > 0 ? `, later tries made: ${String(made)}` : ''
@@ -133,6 +158,7 @@ export class WritingStage {
   }
 
   private async waitBeforeLaterTry(run: StoredRun, made: number): Promise<number | undefined> {
+    if (run.trigger === RUN_TRIGGER.Test) return testWritingLaterWait(made)
     // A schedule that cannot be read does not stop the try: the store that fails it will fail the run's end too
     const nextRun = await this.bots.nextScheduledRunAfter(run.userId, run.botId, run.createdAt).catch(() => null)
     return writingLaterWait(made, this.clock.now(), nextRun)

@@ -372,7 +372,14 @@
     "imageRefused": "This picture cannot be used. Choose another one.",
     "filesUnavailable": "Photos cannot be saved or shown now. Try again a little later.",
     "runLimit": "The runs of the last 24 hours are used up. Try again when some are free.",
+    "testResidenceNeeded": "Say first whether you live in one of these countries.",
+    "testRegion": "No free test is made in your country. Add your own Gemini key to see a post.",
+    "testBusy": "The free tests are used up for now. Try again later, or add your own Gemini key.",
+    "testRunsUsed": "Your free tests are used up. Add your own Gemini key to go on.",
+    "telegramNotJoined": "Join the service’s Telegram bot first.",
+    "testRunsToday": "Today’s free tests are used up. Try again tomorrow, or add your own Gemini key.",
     "runInProgress": "This bot is running already. Wait for the run to end.",
+    "previewInProgress": "A preview of this bot is still being written. Wait for it to end.",
     "botOwnerBlocked": "The bot’s user is blocked, so none of their bots runs.",
     "botOwnerDeleting": "The bot’s account is being deleted, so none of its bots runs.",
     "botLimit": "Your plan allows no more bots.",
@@ -1244,7 +1251,10 @@
         "takeDown": "Asked to take it down. This page updates itself for a while."
       },
       "previewLead": "The post each channel would get. A preview sends nothing.",
-      "previewed": "Not sent: a preview"
+      "previewed": "Not sent: a preview",
+      "testLead": "The post of your test run. It is sent to no channel.",
+      "previewedTest": "Not sent to any channel: a test run",
+      "testPost": "Test post"
     },
     "breakdown": {
       "title": "What became of the items",
@@ -1649,7 +1659,8 @@
         "token_lost": "A bot’s token or its rights in a channel are lost"
       },
       "runs": {
-        "used_up": "The runs of the last 24 hours are used up"
+        "used_up": "The runs of the last 24 hours are used up",
+        "test_possible": "You can test your bot now"
       },
       "api_key": {
         "failing": "Your API key is failing"
@@ -1791,5 +1802,68 @@
     "done": "You will get no more emails of the group “{group}”.",
     "refused": "This link does not work. Open the notification settings and choose there.",
     "settings": "Notification settings"
+  },
+  "Test": {
+    "title": "Test your bot for free",
+    "lead": "A real run on the service’s own keys: no key, channel or Telegram bot needed. The post is shown here and sent nowhere else unless you join the service’s Telegram bot.",
+    "run": "Run a free test",
+    "working": "Working…",
+    "left": "Free tests left: {left, number}, of them today: {today, number}.",
+    "lastPost": "See your last test post",
+    "addKey": "Add your own Gemini key to go on",
+    "notify": "Tell me by email when a test is possible",
+    "waiting": "We will email you when a test is possible.",
+    "residence": {
+      "question": "Do you live in the European Economic Area, Switzerland or the United Kingdom?",
+      "notice": "The provider of the language model may have people read what a test run sends, so put no personal data in your topics.",
+      "elsewhere": "No, I live elsewhere",
+      "there": "Yes, I live there"
+    },
+    "blocked": {
+      "region": "No free test is made for people who live in the European Economic Area, Switzerland or the United Kingdom. Add your own key of a paid Gemini project instead.",
+      "used": "Your free tests are used up.",
+      "today": "Today’s free tests are used up.",
+      "todayUntil": "Today’s free tests are used up. The next one opens {when}.",
+      "busy": "The free tests of the service are used up for now."
+    },
+    "chat": {
+      "title": "In your Telegram",
+      "join": "Join the service’s Telegram bot and this post is sent to your private chat, with no new run.",
+      "joinLink": "Join in the settings",
+      "send": "Send it to my Telegram",
+      "sending": "Sending…",
+      "sent": "Sent to your Telegram.",
+      "failed": "The post did not reach your chat. You can try again.",
+      "working": "Working…"
+    },
+    "busy": "The model is busy: the run waits and tries again within a few minutes.",
+    "sample": {
+      "note": "An example, not real news: your bot’s post looks like this.",
+      "technology": {
+        "header": "📰 Highlights of today: technology",
+        "first": "A new open model reads long documents on a laptop",
+        "second": "A research group publishes a test of how AI assistants check facts",
+        "third": "A browser adds a built-in summary of long pages"
+      },
+      "space": {
+        "header": "📰 Highlights of today: space",
+        "first": "A test flight of a reusable rocket is moved to next week",
+        "second": "A telescope sends its first picture of a distant galaxy cluster",
+        "third": "A small satellite begins to map ice from orbit"
+      },
+      "energy": {
+        "header": "📰 Highlights of today: energy",
+        "first": "A city puts solar panels on its school roofs",
+        "second": "A new battery store comes online near a wind farm",
+        "third": "A study compares the cost of heat pumps over ten years"
+      },
+      "cars": {
+        "header": "📰 Highlights of today: electric cars",
+        "first": "A carmaker shows a cheaper electric model",
+        "second": "A network of fast chargers opens along a highway",
+        "third": "A test measures range in cold weather"
+      }
+    },
+    "failed": "This test run failed on our side, so it does not count. Try again, or ask to be told when a test is possible."
   }
 }

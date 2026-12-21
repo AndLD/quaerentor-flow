@@ -1,3 +1,4 @@
+import type { TestUsage } from '../../src/runs/index.js'
 import {
   DEFAULT_RUNNER_GROUP,
   FINISHED_RUN_STATES,
@@ -127,6 +128,19 @@ export class MemoryRuns implements RunRepository {
     }
     this.runs.set(run.id, run)
     return Promise.resolve(this.outcome === 'start' ? { run } : { refused: RUN_FAILURE.Limit, run })
+  }
+
+  /** What the test runs' limits have used; a test sets it. */
+  usage: TestUsage = { used: 0, today: 0 }
+
+  testUsage(): Promise<TestUsage> {
+    return Promise.resolve(this.usage)
+  }
+
+  lookBackTo(runId: string, from: Date): Promise<void> {
+    const run = this.runs.get(runId)
+    if (run?.timeWindow) this.runs.set(runId, { ...run, timeWindow: { ...run.timeWindow, from } })
+    return Promise.resolve()
   }
 
   unfinishedBefore(before: Date): Promise<StoredRun[]> {

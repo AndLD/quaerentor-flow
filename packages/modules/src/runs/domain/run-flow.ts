@@ -15,6 +15,8 @@ export interface StageRecord {
   readonly error?: string
   readonly startedAt?: string
   readonly finishedAt?: string
+  /** Set while a test run waits for the model to answer again, so that its page can say so. */
+  readonly busy?: boolean
   /** The sources that failed in the run; only the search stage's record has them. */
   readonly failedSources?: readonly { readonly sourceId: string; readonly reason: string }[]
   /** The destinations whose footer line shows its fallback, and why; only the writing stage's record has them. */

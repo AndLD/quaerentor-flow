@@ -163,6 +163,13 @@ describe("the API's bots and runs of the admin area", () => {
     expect(await database.run.count({ where: { botId } })).toBe(2)
   })
 
+  it("refuses an admin's run now while a preview of the bot is writing, naming the preview", async () => {
+    await call(OWNER, 'POST', `/admin/bots/${botId}/runs`)
+    await database.run.updateMany({ where: { botId }, data: { trigger: 'preview' } })
+
+    expect(code(await call(OWNER, 'POST', `/admin/bots/${botId}/runs`))).toBe('preview_in_progress')
+  })
+
   it('shows what clearing a run takes, and begins it only when the same admin confirms, not while a run works', async () => {
     const running = (await database.run.findFirstOrThrow({ where: { botId, state: 'queued' } })).id
     const path = `/admin/bots/${botId}/runs/${running}/clear`

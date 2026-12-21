@@ -55,6 +55,7 @@ import {
   destinationTokenStatusSchema
 } from './bots/secrets.js'
 import { newTelegramLinkSchema, telegramChatSchema, telegramLinkSchema } from './telegram/chat.js'
+import { startTestRunSchema, testModeSchema, testPostStatusSchema, testResidenceSchema } from './test-mode/test-mode.js'
 import {
   fixedItemTestResultSchema,
   fixedItemTestSchema,
@@ -567,7 +568,7 @@ export const API_ROUTES = {
     path: '/bots/{botId}/runs',
     operationId: 'startRun',
     summary:
-      'Runs a bot now; 429 run_limit when the runs of 24 hours are used up, 409 run_in_progress; a paused bot runs too, and stays paused',
+      'Runs a bot now; 429 run_limit when the runs of 24 hours are used up, 409 run_in_progress or preview_in_progress; a paused bot runs too, and stays paused',
     response: runSchema
   },
   previewRun: {
@@ -576,6 +577,52 @@ export const API_ROUTES = {
     operationId: 'previewRun',
     summary: 'Writes the posts of a bot without publishing them; counted as a run, and refused as startRun is',
     response: runSchema
+  },
+  getTestMode: {
+    method: 'get',
+    path: '/test-mode',
+    operationId: 'getTestMode',
+    summary:
+      'Whether the signed-in user may run a test, what is left of the limits, and whether the service has room now',
+    response: testModeSchema
+  },
+  answerTestResidence: {
+    method: 'put',
+    path: '/test-mode/residence',
+    operationId: 'answerTestResidence',
+    summary: 'Keeps whether the user lives outside the European Economic Area, Switzerland and the United Kingdom',
+    body: testResidenceSchema,
+    response: testModeSchema
+  },
+  waitForTest: {
+    method: 'post',
+    path: '/test-mode/wait',
+    operationId: 'waitForTest',
+    summary: 'Asks to be told by email, once, when a test is possible',
+    response: testModeSchema
+  },
+  startTestRun: {
+    method: 'post',
+    path: '/bots/{botId}/runs/test',
+    operationId: 'startTestRun',
+    summary:
+      "Runs a bot on the service's keys: no key or channel needed, nothing sent to a channel, limits of its own; 403 test_residence_needed or test_region, 429 test_runs_used or test_runs_today, 503 test_busy",
+    body: startTestRunSchema,
+    response: runSchema
+  },
+  getTestPost: {
+    method: 'get',
+    path: '/bots/{botId}/runs/{runId}/test-post',
+    operationId: 'getTestPost',
+    summary: "Whether a test run's post was sent to the user's private chat, and whether a chat is joined",
+    response: testPostStatusSchema
+  },
+  sendTestPost: {
+    method: 'post',
+    path: '/bots/{botId}/runs/{runId}/test-post',
+    operationId: 'sendTestPost',
+    summary: 'Sends the post of a test run that is ready to the joined chat; no new run; 409 telegram_not_joined',
+    response: queuedSchema
   },
   listLibrary: {
     method: 'get',
@@ -930,7 +977,7 @@ export const API_ROUTES = {
     path: '/admin/bots/{botId}/runs',
     operationId: 'runAdminBot',
     summary:
-      "Starts a run of a bot of any user now, which counts against its owner's runs of the 24 hours; bots.manage; 404, 409 run_in_progress, bot_owner_blocked or bot_owner_deleting; a paused bot runs too, and stays paused, 429 run_limit",
+      "Starts a run of a bot of any user now, which counts against its owner's runs of the 24 hours; bots.manage; 404, 409 run_in_progress, preview_in_progress, bot_owner_blocked or bot_owner_deleting; a paused bot runs too, and stays paused, 429 run_limit",
     response: runSchema
   },
   listAdminBotRuns: {

@@ -26,11 +26,19 @@ export const RUN_FAILURE = {
   Limit: 'limit',
   /** Another run of the bot is not finished; the run is recorded as skipped. */
   Running: 'running',
+  /** As `Running`, but what is not finished is a preview, which its user is told by name; the run is recorded as skipped for `running`. */
+  Previewing: 'previewing',
   /** A tick of the schedule found the bot paused: a pause stops the schedule alone. */
   Paused: 'paused',
   /** The bot's user is blocked: no run of theirs starts, by hand either. */
   Blocked: 'blocked',
   /** The bot's account waits for its erasure. */
-  Deleting: 'deleting'
+  Deleting: 'deleting',
+  /** The user's test runs in all are used up (record 0013); nothing is recorded. */
+  TestRunsUsed: 'test-runs-used',
+  /** The user's test runs of the rolling 24 hours are used up. */
+  TestRunsToday: 'test-runs-today',
+  /** The service's test runs of the rolling 24 hours are used up. */
+  TestServiceFull: 'test-service-full'
 } as const
 export type RunFailure = (typeof RUN_FAILURE)[keyof typeof RUN_FAILURE]

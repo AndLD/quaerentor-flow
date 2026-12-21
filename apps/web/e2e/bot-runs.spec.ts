@@ -27,7 +27,9 @@ const RUNS = {
     none: 'Запусків ще не було',
     pause: 'Призупинити',
     resume: 'Відновити',
-    paused: /запускається лише вручну/
+    paused: /запускається лише вручну/,
+    previewing: 'Перегляд допису цього бота ще пишеться. Дочекайтеся, коли він буде готовий.',
+    started: 'Запуск розпочато.'
   },
   en: {
     without: 'What the run went without',
@@ -53,7 +55,9 @@ const RUNS = {
     none: 'No runs yet',
     pause: 'Pause',
     resume: 'Resume',
-    paused: /runs only when you start it/
+    paused: /runs only when you start it/,
+    previewing: 'A preview of this bot is still being written. Wait for it to end.',
+    started: 'The run has started.'
   }
 } as const
 
@@ -169,6 +173,21 @@ for (const language of ['uk', 'en'] as const) {
       await page.goto(`/${language}/app/bots/${id}`)
       await page.getByRole('button', { name: text.run }).click()
       await expect.poll(() => sentBy(page, token), { timeout: 20_000 }).toHaveLength(1)
+    })
+
+    test('refuse a run now while a preview is writing, naming the preview by the button', async ({ page }) => {
+      // A bot of the default group, which no runner of the specs takes: its preview stays unfinished
+      const id = await makeBot(page, language)
+      await page.goto(`/${language}/app/bots/${id}`)
+      await page.getByRole('button', { name: text.preview }).click()
+      await page.waitForURL(`**/app/bots/${id}/runs/*`)
+
+      await page.goto(`/${language}/app/bots/${id}`)
+      await page.getByRole('button', { name: text.run }).click()
+
+      await expect(page.getByRole('alert').filter({ hasText: text.previewing })).toBeVisible()
+      await expect(page.getByText(text.started)).toHaveCount(0)
+      await noOverflow(page)
     })
 
     test('say so while a bot has no run, and find no page for a run that is not there', async ({ page }) => {
