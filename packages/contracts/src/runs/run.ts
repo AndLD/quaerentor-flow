@@ -30,6 +30,8 @@ export const runSchema = z.object({
   id: z.uuid(),
   botId: z.uuid(),
   trigger: z.enum(RUN_TRIGGER),
+  /** Present when an admin asked for the run in the admin area. */
+  byAdmin: z.literal(true).optional(),
   state: z.enum(RUN_STATE),
   /** The version of the bot's configuration that the run took at its start. */
   botVersion: z.number().int(),

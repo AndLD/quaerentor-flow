@@ -103,6 +103,8 @@ The owner may **hand a bot over** to another user, who then owns it.
 - A bot runs one run at a time. **A run now or a preview pressed while another run of the bot is not finished is refused at once**: nothing is
   kept to start later, and the cabinet (the admin area for an admin's run now) says why by the button, naming a preview that is still being
   written. The refused press stays among the bot's runs as skipped, and counts in no limit; the cabinet never says that it started.
+- **The lists of runs say what asked for each run** beside how it ended, a skipped one too: the schedule, "Run now", a preview, a test run,
+  or an admin's run, so that a user tells their presses apart.
 - A run moves through its stages (the search, the writing, the publishing), and a stage that fails for a passing
   reason is tried again later; a post is never published twice to the same destination.
 - **A run that broke off does not keep its bot from running.** A run that no job of the service works any more (the end of a stage could not be

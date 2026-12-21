@@ -148,12 +148,14 @@ describe("the API's bots and runs of the admin area", () => {
 
   it("runs a bot now in its owner's name, once at a time, and shows the run with its stages and its breakdown", async () => {
     const started = runSchema.parse((await call(OWNER, 'POST', `/admin/bots/${botId}/runs`)).body)
-    expect(started).toMatchObject({ botId, trigger: 'manual', state: 'queued' })
+    // The lists say that an admin asked, so that the user can tell it from a press of their own
+    expect(started).toMatchObject({ botId, trigger: 'manual', byAdmin: true, state: 'queued' })
     expect(code(await call(OWNER, 'POST', `/admin/bots/${botId}/runs`))).toBe('run_in_progress')
 
     const listed = runListSchema.parse((await call(VIEWER, 'GET', `/admin/bots/${botId}/runs`)).body)
     // The refused second run is recorded as skipped, and is the newest
     expect(listed.runs.map(({ state }) => state)).toEqual(['skipped', 'queued'])
+    expect(listed.runs.map(({ byAdmin }) => byAdmin)).toEqual([true, true])
     expect(listed.runs.find(({ id }) => id === started.id)).toMatchObject({ stages: { search: { state: 'waiting' } } })
     const detail = runDetailSchema.parse((await call(VIEWER, 'GET', `/admin/bots/${botId}/runs/${started.id}`)).body)
     expect(detail.run.id).toBe(started.id)

@@ -10,6 +10,8 @@ model Run {
   botVersion    Int            @map("bot_version")
   /// scheduled, manual or preview
   trigger       String
+  /// Whether an admin asked for the run in the admin area (I-131)
+  byAdmin       Boolean        @default(false) @map("by_admin")
   /// queued, searching, writing, publishing, published, previewed, rejected, not_delivered, failed, cleared or skipped
   state         String
   /// Why a skipped run did not start or go on: limit, running, paused, topic, judgements, provider or closed

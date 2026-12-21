@@ -92,10 +92,10 @@ export class Runs {
   ) {}
 
   /** A user's "run now": refused with its reason when the bot is paused, running, or its user's runs are used up. */
-  async runNow(owner: BotOwner, botId: string): Promise<Result<StoredRun, RunFailure>> {
+  async runNow(owner: BotOwner, botId: string, byAdmin?: true): Promise<Result<StoredRun, RunFailure>> {
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return failed(RUN_FAILURE.NotFound)
-    return this.start(botId, RUN_TRIGGER.Manual)
+    return this.start(botId, RUN_TRIGGER.Manual, byAdmin)
   }
 
   /** A user's preview: a run that stops before the publishing stage, and is refused as "run now" is. */
@@ -112,7 +112,7 @@ export class Runs {
   async test(owner: BotOwner, botId: string, addressHash?: string): Promise<Result<StoredRun, TestRefusal>> {
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return failed({ failure: RUN_FAILURE.NotFound })
-    const outcome = await this.startOf(botId, RUN_TRIGGER.Test, addressHash)
+    const outcome = await this.startOf(botId, RUN_TRIGGER.Test, { addressHash })
     if ('refused' in outcome) {
       return failed({ failure: outcome.refused, ...(outcome.opensAt && { opensAt: outcome.opensAt }) })
     }
@@ -358,7 +358,11 @@ export class Runs {
     })
   }
 
-  private startOf(botId: string, trigger: RunTrigger, addressHash?: string): Promise<StartOutcome> {
+  private startOf(
+    botId: string,
+    trigger: RunTrigger,
+    { addressHash, byAdmin }: { addressHash?: string | undefined; byAdmin?: true | undefined } = {}
+  ): Promise<StartOutcome> {
     const at = this.clock.now()
     return this.repository.start({
       runId: this.newId(),
@@ -368,13 +372,14 @@ export class Runs {
       limitOf: (userId) => this.limits.runsPer24Hours(userId),
       testLimits: this.testLimits,
       ...(addressHash !== undefined && { addressHash }),
+      ...(byAdmin && { byAdmin }),
       windowOf: (lastEnd, lookBackHours) =>
         trigger === RUN_TRIGGER.Test ? testWindow(at) : nextTimeWindow(lastEnd, at, lookBackHours)
     })
   }
 
-  private async start(botId: string, trigger: RunTrigger): Promise<Result<StoredRun, RunFailure>> {
-    const outcome = await this.startOf(botId, trigger)
+  private async start(botId: string, trigger: RunTrigger, byAdmin?: true): Promise<Result<StoredRun, RunFailure>> {
+    const outcome = await this.startOf(botId, trigger, { byAdmin })
     if ('refused' in outcome) {
       if (outcome.refused === RUN_FAILURE.Limit && outcome.run !== undefined) {
         await this.notifier.tellOngoing(outcome.run.userId, RUNS_USED_UP, { kind: NOTIFICATION_KIND.RunsUsedUp })

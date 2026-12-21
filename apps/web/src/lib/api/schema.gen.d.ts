@@ -7254,6 +7254,8 @@ export interface operations {
                             botId: string;
                             /** @enum {string} */
                             trigger: "scheduled" | "manual" | "preview" | "test";
+                            /** @constant */
+                            byAdmin?: true;
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             botVersion: number;
@@ -7351,6 +7353,8 @@ export interface operations {
                         botId: string;
                         /** @enum {string} */
                         trigger: "scheduled" | "manual" | "preview" | "test";
+                        /** @constant */
+                        byAdmin?: true;
                         /** @enum {string} */
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                         botVersion: number;
@@ -7447,6 +7451,8 @@ export interface operations {
                         botId: string;
                         /** @enum {string} */
                         trigger: "scheduled" | "manual" | "preview" | "test";
+                        /** @constant */
+                        byAdmin?: true;
                         /** @enum {string} */
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                         botVersion: number;
@@ -7705,6 +7711,8 @@ export interface operations {
                         botId: string;
                         /** @enum {string} */
                         trigger: "scheduled" | "manual" | "preview" | "test";
+                        /** @constant */
+                        byAdmin?: true;
                         /** @enum {string} */
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                         botVersion: number;
@@ -8215,6 +8223,8 @@ export interface operations {
                             botId: string;
                             /** @enum {string} */
                             trigger: "scheduled" | "manual" | "preview" | "test";
+                            /** @constant */
+                            byAdmin?: true;
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             botVersion: number;
@@ -11342,6 +11352,8 @@ export interface operations {
                             botId: string;
                             /** @enum {string} */
                             trigger: "scheduled" | "manual" | "preview" | "test";
+                            /** @constant */
+                            byAdmin?: true;
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             botVersion: number;
@@ -11439,6 +11451,8 @@ export interface operations {
                         botId: string;
                         /** @enum {string} */
                         trigger: "scheduled" | "manual" | "preview" | "test";
+                        /** @constant */
+                        byAdmin?: true;
                         /** @enum {string} */
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                         botVersion: number;
@@ -11537,6 +11551,8 @@ export interface operations {
                             botId: string;
                             /** @enum {string} */
                             trigger: "scheduled" | "manual" | "preview" | "test";
+                            /** @constant */
+                            byAdmin?: true;
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
                             botVersion: number;

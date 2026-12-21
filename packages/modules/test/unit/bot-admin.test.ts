@@ -52,8 +52,8 @@ function setUp(count = 3): { admin: BotAdmin; seen: string[]; controller: AdminB
     configurationOf: (botId: string) => Promise.resolve(botId === idOf(1) ? { topics: [] } : null)
   } as unknown as Bots
   const runs = {
-    runNow: (owner: { id: string }, botId: string) => {
-      seen.push(`run ${owner.id}`)
+    runNow: (owner: { id: string }, botId: string, byAdmin?: true) => {
+      seen.push(`run ${owner.id}${byAdmin ? ' for an admin' : ''}`)
       return Promise.resolve(
         RUN_REFUSED[botId]
           ? failed(RUN_REFUSED[botId])
@@ -134,6 +134,7 @@ describe('the bots of the admin area', () => {
     expect(await admin.run(idOf(1))).toEqual({ ok: false, error: RUN_FAILURE.Running })
     expect(await admin.run(idOf(3))).toMatchObject({ ok: true })
     expect(await admin.run(idOf(99))).toEqual({ ok: false, error: RUN_FAILURE.NotFound })
+    expect(seen).toContain(`run ${idOf(900)} for an admin`)
     expect(await admin.runsOf(idOf(1))).toEqual([])
     expect(await admin.runsOf(idOf(99))).toBeNull()
     expect(await admin.report(idOf(99), idOf(5))).toBeNull()

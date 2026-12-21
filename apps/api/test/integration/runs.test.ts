@@ -111,6 +111,7 @@ describe("the API's runs", () => {
     await queue.runPending()
 
     expect(started).toMatchObject({ botId: bot.id, trigger: 'manual', state: 'queued', botVersion: 1 })
+    expect(started).not.toHaveProperty('byAdmin')
     expect([running.status, apiErrorSchema.parse(running.body).code]).toEqual([409, 'run_in_progress'])
     expect([sixth.status, apiErrorSchema.parse(sixth.body).code]).toEqual([429, 'run_limit'])
     expect(searches).toHaveLength(5)
