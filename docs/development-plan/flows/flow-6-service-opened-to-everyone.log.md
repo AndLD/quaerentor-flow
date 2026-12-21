@@ -546,3 +546,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **What:** the review before publishing edits the built text of the post, not the template's fields; a post not reviewed in 24 hours expires and is not published; "unlimited" lifts a user's own limits, never the caps of the test mode or of the service's keys; handing a bot over deletes its secrets and pauses it. Taken alone as D1: the next run of a bot runs while a post waits; presets are copied into the user's limits; the history of resources lives in the queue server; the charts refresh by polling every 10 seconds; the review lives in a new phase 24; the setup's section of the look is named "Post design".
 - **Orchestrator's pick:** the same, read after the plan worker's: each keeps today's behaviour for those who do not turn the new switch on and protects the service's own costs.
 - **Choice:** as the plan worker took them · **Decided by:** orchestrator · **Review later:** whether failed runs should fold on the dashboard as failed jobs do
+
+### 2026-12-21 14:55 — step 4c started
+- **Executor:** session · **Worker:** local_3e1dac12-f35f-4bf3-b588-b1146933b02d · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Start:** cold
+- **Share:** I-129, I-130, I-131 and I-120 (5 SP) first; 21.9, 21.8, 21.5 and 21.7 go to a second worker once I-129 is merged, since end-to-end runs of two worktrees collide on fixed ports until then
+- **Usage before:** 5-hour 37% (resets 2026-12-21T17:30:00Z) · weekly 42% (resets 2026-12-27T21:00:00Z)
