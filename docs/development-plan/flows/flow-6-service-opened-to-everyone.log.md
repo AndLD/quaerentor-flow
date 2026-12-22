@@ -646,3 +646,14 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-22 00:58 — decision D0: the third worker of step 4d starts on the command line
 - **Executor:** cli, the fallback of session: the app starts no session on an automated turn. Worker: `flow-6-step-4d-3`, fresh. Share: 21.14, 21.6 and 21.12 (7 SP).
+
+### 2026-12-22 02:41 — decision D1: the third share of step 4d
+- **Merged:** #518 (21.14), #519 (21.6); 21.12 not started, the worker past its budget for a new task. CI green; the new end-to-end specs passed at 360 px and on the desktop in both languages. Usage after: 5-hour 23%, weekly 63%.
+- **Deviations, kept:** 21.14 refuses runs only for a bot that has destinations and none live, so a bot with none runs as before; 21.6 leaves "tell me when runs need no key of my own" to 17.1, as the task says; its step pictures are drawings with a text alternative; its post step is done when a post has gone out, a test post too.
+- **Release note of `0.2.3`:** migration `20261231010000_channel_test_runs` (`runs.destination_id`). Manual checks for 16.9: `21.14.log.md`, and the guide's texts in both languages.
+
+### 2026-12-22 02:41 — decision D2: I-142, the flaky test of `telegram-bots.test.ts`, into step 4d
+- The test "connects a channel … by the link" failed in the push hook 5 times of 8 for the third worker, only in the whole suite. **Pick:** file it as I-142 in `0.2.3` and put it in step 4d before 21.12: every push of every later worker pays for it, and a cut on a suite that fails half the time is a cut on luck. Step 4d grows to 16 SP.
+
+### 2026-12-22 02:41 — decision D0: the fourth worker of step 4d starts on the command line
+- **Executor:** cli, the fallback of session: the app starts no session on an automated turn. Worker: `flow-6-step-4d-4`, fresh. Share: I-142, then 21.12.
