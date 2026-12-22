@@ -124,4 +124,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-143](./I-143.md) | The notification settings have no Telegram column, so the website's switch rules the setup reminder sent by Telegram | Unclassified | 1 | — |
 | [I-144](./I-144.md) | A bot set up from a sentence in Russian comes back ready, in Ukrainian, without asking the language of its posts | Unclassified | 1 | — |
 | [I-145](./I-145.md) | Run a flow by waves: its independent steps and tasks at once, row by row, until the framework has it | Unclassified | 5 | — |
+| [I-146](./I-146.md) | Clear a wave's worktrees when the wave ends, so the disk does not fill after several waves | Unclassified | 2 | — |
 <!-- issue-queue:end -->
