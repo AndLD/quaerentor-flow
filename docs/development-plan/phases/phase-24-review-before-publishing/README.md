@@ -2,7 +2,7 @@
 
 # Phase 24 — Review before publishing: a user who switches it on sees each post as built, edits its text and publishes or discards it (12 SP)
 
-**Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
+**Status:** ✅ Done · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 Asked by the owner on 2026-12-21. A bot publishes on its own, and its user cannot touch a post before it is in the channel. This phase adds an optional step
 ([review before publishing](../../../product/publishing.md#review-before-publishing)), off by default: the post is built by the template, waits, and goes
