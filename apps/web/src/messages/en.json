@@ -2096,11 +2096,12 @@
   },
   "NotificationSettings": {
     "title": "Notification settings",
-    "lead": "Switch a whole group or one event, in the website and by email apart. What is marked “always on” cannot be switched off.",
+    "lead": "Switch a whole group or one event, in the website, by email and in Telegram apart; a dash means that the channel does not carry the event. What is marked “always on” cannot be switched off.",
     "back": "Back to settings",
     "channels": "Where",
     "website": "Website",
     "email": "Email",
+    "telegram": "Telegram",
     "groupOn": "{group}: {channel}",
     "eventOn": "{event}: {channel}",
     "always": "Always on",

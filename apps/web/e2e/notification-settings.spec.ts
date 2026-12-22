@@ -14,6 +14,8 @@ const TEXT = {
     admin: 'Для адмінів',
     website: 'Сайт',
     email: 'Пошта',
+    telegram: 'Telegram',
+    reminder: 'Нагадування в Telegram завершити налаштування',
     always: 'Завжди ввімкнено',
     blocked: 'Ваш обліковий запис заблоковано',
     failed: 'Запуск не вдався',
@@ -37,6 +39,8 @@ const TEXT = {
     admin: 'For the admins',
     website: 'Website',
     email: 'Email',
+    telegram: 'Telegram',
+    reminder: 'A reminder in Telegram to finish your setup',
     always: 'Always on',
     blocked: 'Your account is blocked',
     failed: 'A run failed',
@@ -79,6 +83,34 @@ for (const language of ['uk', 'en'] as const) {
 
       await page.reload()
       await expect(page.getByRole('checkbox', { name: text.group(text.account, text.website) })).not.toBeChecked()
+    })
+
+    test('give the setup reminder a Telegram column of its own, which the website’s box does not rule', async ({
+      page
+    }) => {
+      await signedInAccount(page, language)
+      await page.goto(`/${language}/app/settings/notifications`)
+      // The website's box of the group is off, and the reminder, sent by Telegram alone, is still on there
+      await page.getByRole('checkbox', { name: text.group(text.account, text.website) }).click()
+      await expect(page.getByRole('checkbox', { name: text.group(text.account, text.website) })).not.toBeChecked()
+      const group = page.getByRole('checkbox', { name: text.group(text.account, text.telegram) })
+      await expect(group).toBeChecked()
+      // Only the groups and the events that Telegram carries have a box in its column
+      await expect(page.getByRole('checkbox', { name: text.group(text.runs, text.telegram) })).toHaveCount(0)
+
+      await page.getByRole('region', { name: text.account }).locator('summary').click()
+      const reminder = page.getByRole('checkbox', { name: text.group(text.reminder, text.telegram) })
+      await expect(reminder).toBeChecked()
+      await expect(page.getByRole('checkbox', { name: text.group(text.reminder, text.website) })).not.toBeChecked()
+      await noOverflow(page)
+
+      await reminder.click()
+      await expect(reminder).not.toBeChecked()
+      await expect(page.getByRole('checkbox', { name: text.group(text.reminder, text.website) })).not.toBeChecked()
+      await page.reload()
+      await page.getByRole('region', { name: text.account }).locator('summary').click()
+      await expect(page.getByRole('checkbox', { name: text.group(text.reminder, text.telegram) })).not.toBeChecked()
+      await noOverflow(page)
     })
 
     test('keep a switched-off group out of the list while the others come', async ({ page }) => {

@@ -14,19 +14,24 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 
-type Channel = 'app' | 'email'
+type Channel = 'app' | 'email' | 'telegram'
 
-const CHANNELS: readonly Channel[] = ['app', 'email']
+const CHANNELS: readonly Channel[] = ['app', 'email', 'telegram']
 
-/** The state of a group's box: ticked when every event that can be switched is on, mixed when some are. */
+/** The columns of the page: the words, then one narrow column for each channel. */
+const COLUMNS = 'grid-cols-[1fr_repeat(3,3.75rem)]'
+
+const CHANNEL_WORD = { app: 'website', email: 'email', telegram: 'telegram' } as const satisfies Record<Channel, string>
+
+/** The state of a group's box: ticked when every event that can be switched, and that the channel carries, is on, mixed when some are. */
 function groupState({ events }: NotificationGroupSetting, channel: Channel): boolean | 'indeterminate' {
-  const switchable = events.filter(({ locked }) => !locked)
-  const on = switchable.filter((event) => event[channel]).length
+  const switchable = events.filter((event) => !event.locked && event[channel] !== null)
+  const on = switchable.filter((event) => event[channel] === true).length
   if (on === 0) return false
   return on === switchable.length ? true : 'indeterminate'
 }
 
-/** What a person chose to be told, by group and by event, in the website and by email apart (task 15.4). */
+/** What a person chose to be told, by group and by event, in the website, by email and in Telegram apart (task 15.4, I-143). */
 export function NotificationSettingsForm({ initial }: { initial: NotificationSettings }): JSX.Element {
   const t = useTranslations('NotificationSettings')
   const kinds = useTranslations('Notifications')
@@ -39,7 +44,7 @@ export function NotificationSettingsForm({ initial }: { initial: NotificationSet
       setSettings(answer)
     }
   })
-  const channelName = (channel: Channel): string => t(channel === 'app' ? 'website' : 'email')
+  const channelName = (channel: Channel): string => t(CHANNEL_WORD[channel])
   const choose = (choice: ChooseNotification): void => {
     void form.run(choice)
   }
@@ -51,26 +56,27 @@ export function NotificationSettingsForm({ initial }: { initial: NotificationSet
           {t('emailsNotSent')}
         </p>
       )}
-      <div
-        role="presentation"
-        className="grid grid-cols-[1fr_4.5rem_4.5rem] gap-x-2 text-sm font-medium text-muted-foreground"
-      >
+      <div role="presentation" className={`grid ${COLUMNS} gap-x-2 text-sm font-medium text-muted-foreground`}>
         <span>{t('channels')}</span>
         {CHANNELS.map((channel) => (
-          <span key={channel} className="text-center">
+          <span key={channel} className="text-center text-xs break-words">
             {channelName(channel)}
           </span>
         ))}
       </div>
       {settings.groups.map((group) => (
         <section key={group.group} aria-labelledby={`group-${group.group}`} className="rounded-lg border">
-          <div className="grid grid-cols-[1fr_4.5rem_4.5rem] items-center gap-x-2 p-3">
+          <div className={`grid ${COLUMNS} items-center gap-x-2 p-3`}>
             <h2 id={`group-${group.group}`} className="font-medium">
               {t(`groups.${group.group}`)}
             </h2>
             {CHANNELS.map((channel) => (
               <span key={channel} className="flex justify-center">
-                {group.locked ? (
+                {group[channel] === null ? (
+                  <span aria-hidden="true" className="text-muted-foreground">
+                    —
+                  </span>
+                ) : group.locked ? (
                   <span className="text-center text-xs text-muted-foreground">{t('always')}</span>
                 ) : (
                   <Checkbox
@@ -123,21 +129,26 @@ function EventRow({
 }): JSX.Element {
   const t = useTranslations('NotificationSettings')
   return (
-    <li className="grid grid-cols-[1fr_4.5rem_4.5rem] items-center gap-x-2 text-sm">
+    <li className={`grid ${COLUMNS} items-center gap-x-2 text-sm`}>
       <span>
-        {title}
-        {event.locked && <span className="ml-2 text-xs text-muted-foreground">{t('always')}</span>}
+        {title} {event.locked && <span className="text-xs text-muted-foreground">{t('always')}</span>}
       </span>
       {CHANNELS.map((channel) => (
         <span key={channel} className="flex justify-center">
-          <Checkbox
-            aria-label={t('eventOn', { event: title, channel: t(channel === 'app' ? 'website' : 'email') })}
-            checked={event[channel]}
-            disabled={pending || event.locked}
-            onCheckedChange={(state) => {
-              onChoose(channel, state === true)
-            }}
-          />
+          {event[channel] === null ? (
+            <span aria-hidden="true" className="text-muted-foreground">
+              —
+            </span>
+          ) : (
+            <Checkbox
+              aria-label={t('eventOn', { event: title, channel: t(CHANNEL_WORD[channel]) })}
+              checked={event[channel]}
+              disabled={pending || event.locked}
+              onCheckedChange={(state) => {
+                onChoose(channel, state === true)
+              }}
+            />
+          )}
         </span>
       ))}
     </li>

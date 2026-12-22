@@ -200,6 +200,40 @@ describe('the notifications of the API', () => {
     })
   })
 
+  it('keeps Telegram’s choice of the setup reminder apart from the website’s, and has none for what Telegram does not carry', async () => {
+    const reminder = (settings: NotificationSettings): NotificationEventSetting | undefined =>
+      settings.groups.flatMap((g) => g.events).find(({ kind }) => kind === 'account.setup_reminder')
+    const base = { scope: 'event', kind: 'account.setup_reminder', enabled: false }
+    expect(reminder(notificationSettingsSchema.parse(await call(BOB, 'GET', '/notifications/settings')))).toMatchObject(
+      {
+        app: true,
+        telegram: true
+      }
+    )
+
+    const chosen = notificationSettingsSchema.parse(
+      await call(BOB, 'PUT', '/notifications/settings', { ...base, channel: 'telegram' })
+    )
+    expect(reminder(chosen)).toMatchObject({ app: true, email: true, telegram: false })
+    // The other events have no Telegram, in the settings or as a choice
+    expect(chosen.groups.flatMap((g) => g.events).find(({ kind }) => kind === 'run.failed')?.telegram).toBeNull()
+    await call(
+      BOB,
+      'PUT',
+      '/notifications/settings',
+      { scope: 'event', kind: 'run.failed', channel: 'telegram', enabled: false },
+      404
+    )
+    await call(
+      BOB,
+      'PUT',
+      '/notifications/settings',
+      { scope: 'group', group: 'bots_and_runs', channel: 'telegram', enabled: false },
+      404
+    )
+    await call(BOB, 'PUT', '/notifications/settings', { ...base, channel: 'telegram', enabled: true })
+  })
+
   it('refuses to switch off what cannot be switched off, and the admins’ events to one who is not an admin', async () => {
     const locked = { scope: 'event', kind: 'security.new_device', channel: 'app', enabled: false }
     expect(await call(ANN, 'PUT', '/notifications/settings', locked, 422)).toMatchObject({

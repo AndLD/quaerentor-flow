@@ -86,8 +86,8 @@ export const NOTIFICATION_GROUP = {
 
 export type NotificationGroup = (typeof NOTIFICATION_GROUP)[keyof typeof NOTIFICATION_GROUP]
 
-/** Where a notification reaches a person: the website, or their email. Each is chosen apart. */
-export const NOTIFICATION_CHANNEL = { App: 'app', Email: 'email' } as const
+/** Where a notification reaches a person: the website, their email, or their private chat of Telegram. Each is chosen apart. */
+export const NOTIFICATION_CHANNEL = { App: 'app', Email: 'email', Telegram: 'telegram' } as const
 
 export type NotificationChannel = (typeof NOTIFICATION_CHANNEL)[keyof typeof NOTIFICATION_CHANNEL]
 
@@ -195,7 +195,15 @@ export interface ChannelChoices {
   readonly events: Readonly<Partial<Record<NotificationKind, boolean>>>
 }
 
-/** Without a choice: every notice reaches the website, and the email too, but for a post published and the admins' events, which are many. */
+/**
+ * The kinds that the service sends to a person's private chat of Telegram, which only these kinds have a switch for. Their choices are kept apart
+ * from the website's (I-143): the setup reminder is sent by Telegram alone, so the website's switch must not rule it.
+ */
+const TELEGRAM_KINDS: ReadonlySet<NotificationKind> = new Set<NotificationKind>([K.SetupReminder])
+
+export const isCarriedByTelegram = (kind: NotificationKind): boolean => TELEGRAM_KINDS.has(kind)
+
+/** Without a choice: every notice reaches the website, and the email too, but for a post published and the admins' events, which are many; Telegram carries its few kinds. */
 export const isNotificationOnByDefault = (kind: NotificationKind, channel: NotificationChannel): boolean =>
   channel === NOTIFICATION_CHANNEL.App || (kind !== K.PostPublished && GROUP_OF[kind] !== G.Admin)
 

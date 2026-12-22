@@ -116,4 +116,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-140](./I-140.md) | The names of a bot's setup pages are conversational ("Its channels", "When it runs") where plain names are wanted | Unclassified | 1 | — |
 | [I-141](./I-141.md) | A test run whose bot has Tavily among its own sources spends the service's key outside the limits of the wider runs | Unclassified | 1 | — |
 | [I-142](./I-142.md) | The integration test "connects a channel … by the link" of `telegram-bots.test.ts` fails when the whole suite runs | Unclassified | 1 | — |
+| [I-143](./I-143.md) | The notification settings have no Telegram column, so the website's switch rules the setup reminder sent by Telegram | Unclassified | 1 | — |
 <!-- issue-queue:end -->
