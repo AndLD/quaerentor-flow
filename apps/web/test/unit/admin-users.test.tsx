@@ -11,7 +11,7 @@ import { PERMISSION } from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import UsersPage from '../../src/app/[locale]/admin/users/page'
 import UserPage from '../../src/app/[locale]/admin/users/[userId]/page'
-import { json, refusal, stubApi } from './api-stub'
+import { type Asked, json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
 
 const mockSession = jest.fn<Promise<Account | null>, []>()
@@ -96,6 +96,9 @@ beforeEach(() => {
   })
   mockGet.mockResolvedValue({ data: detail(), response: { status: 200 } })
 })
+
+/** What a page wrote, not what it read: a page with the limits reads the presets of limits at once. */
+const writes = (asked: readonly Asked[]): Asked[] => asked.filter(({ method }) => method !== 'GET')
 
 const press = (name: string | RegExp): void => {
   fireEvent.click(screen.getByRole('button', { name }))
@@ -249,12 +252,12 @@ describe("a user's page", () => {
     fireEvent.change(screen.getByLabelText('Number of bots'), { target: { value: 'many' } })
     press('Save the limits')
     expect(await screen.findByText(/Enter a whole number from 0 to 1,000,000/)).toBeInTheDocument()
-    expect(asked).toEqual([])
+    expect(writes(asked)).toEqual([])
 
     fireEvent.change(screen.getByLabelText('Number of bots'), { target: { value: ' 5 ' } })
     press('Save the limits')
     await screen.findByText('The limits are saved.')
-    expect(asked[0]).toMatchObject({ method: 'PUT', body: { ...NONE, bots: 5, topicsPerBot: 6 } })
+    expect(writes(asked)[0]).toMatchObject({ method: 'PUT', body: { ...NONE, bots: 5, topicsPerBot: 6 } })
     expect(screen.getByText('The limit now: 5')).toBeInTheDocument()
   })
 })
@@ -281,7 +284,10 @@ describe('the unlimited limits of a user', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'Runs in 24 hours: unlimited' }))
     press('Save the limits')
     await screen.findByText('The limits are saved.')
-    expect(asked[0]).toMatchObject({ method: 'PUT', body: { ...NONE, bots: 'unlimited', runsPer24Hours: 'unlimited' } })
+    expect(writes(asked)[0]).toMatchObject({
+      method: 'PUT',
+      body: { ...NONE, bots: 'unlimited', runsPer24Hours: 'unlimited' }
+    })
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Number of bots: unlimited' }))
     expect(screen.getByLabelText('Number of bots')).toBeEnabled()
@@ -305,7 +311,7 @@ describe("a user's test mode", () => {
     expect(await screen.findByText('Closed to this user.')).toBeInTheDocument()
     press('Open the test mode')
     expect(await screen.findByText('Open to this user.')).toBeInTheDocument()
-    expect(asked.map(({ body }) => body)).toEqual([{ closed: true }, { closed: false }])
+    expect(writes(asked).map(({ body }) => body)).toEqual([{ closed: true }, { closed: false }])
   })
 
   it('is only shown to an admin without users.limits', async () => {

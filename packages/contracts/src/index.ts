@@ -220,6 +220,18 @@ export {
   type PostPreviewRequest
 } from './bots/post-preview.js'
 export {
+  applyLimitPresetSchema,
+  LIMIT_PRESET_NAME_MAX,
+  limitPresetDeletedSchema,
+  limitPresetListSchema,
+  limitPresetSchema,
+  saveLimitPresetSchema,
+  type ApplyLimitPreset,
+  type LimitPreset,
+  type LimitPresetList,
+  type SaveLimitPreset
+} from './admin/limit-presets.js'
+export {
   limitSchema,
   limitsSchema,
   UNLIMITED,

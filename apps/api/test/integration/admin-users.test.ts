@@ -3,6 +3,8 @@ import type { INestApplication } from '@nestjs/common'
 import {
   adminUserDetailSchema,
   adminUserLimitsSchema,
+  limitPresetListSchema,
+  limitPresetSchema,
   adminUserListSchema,
   apiErrorSchema,
   botListSchema,
@@ -187,6 +189,71 @@ describe("the API's users of the admin area", () => {
     expect((await call(OWNER, 'PUT', path, { ...none, bots: 2 })).status).toBe(200)
     expect(usageSchema.parse((await call(ANN, 'GET', '/account/limits')).body).limits.bots).toBe(2)
     expect((await call(OWNER, 'PUT', path, none)).status).toBe(200)
+  })
+
+  it('keeps presets of limits for users.limits alone, applies one by copying what it names, and tells the user and the log', async () => {
+    const preset = {
+      name: 'Pilot',
+      limits: { ...none, bots: 4, retentionDays: 'unlimited' }
+    }
+    expect(code(await call(VIEWER, 'GET', '/admin/limit-presets'))).toBe('permission_missing')
+    expect(code(await call(VIEWER, 'POST', '/admin/limit-presets', preset))).toBe('permission_missing')
+    expect((await call(OWNER, 'POST', '/admin/limit-presets', { name: 'Empty', limits: none })).status).toBe(400)
+    const made = limitPresetSchema.parse((await call(OWNER, 'POST', '/admin/limit-presets', preset)).body)
+    expect(code(await call(OWNER, 'POST', '/admin/limit-presets', preset))).toBe('limit_preset_name_taken')
+    expect(limitPresetListSchema.parse((await call(OWNER, 'GET', '/admin/limit-presets')).body).presets).toEqual([made])
+
+    // The user had raised the runs by hand: the preset names the bots and the retention, so the runs stay as they were
+    const path = `/admin/users/${ANN.id}/limits`
+    await call(OWNER, 'PUT', path, { ...none, runsPer24Hours: 9 })
+    expect(code(await call(VIEWER, 'POST', `${path}/apply-preset`, { presetId: made.id }))).toBe('permission_missing')
+    expect((await call(OWNER, 'POST', `${path}/apply-preset`, { presetId: NONE })).status).toBe(404)
+    const applied = adminUserLimitsSchema.parse(
+      (await call(OWNER, 'POST', `${path}/apply-preset`, { presetId: made.id })).body
+    )
+    expect(applied.override).toEqual({ ...none, runsPer24Hours: 9, bots: 4, retentionDays: 'unlimited' })
+    expect(usageSchema.parse((await call(ANN, 'GET', '/account/limits')).body).limits).toMatchObject({
+      bots: 4,
+      runsPer24Hours: 9,
+      retentionDays: 'unlimited'
+    })
+    expect((await call(OWNER, 'POST', `/admin/users/${NONE}/limits/apply-preset`, { presetId: made.id })).status).toBe(
+      404
+    )
+
+    // A change or a deletion of the preset changes no user
+    const changed = limitPresetSchema.parse(
+      (await call(OWNER, 'PUT', `/admin/limit-presets/${made.id}`, { ...preset, limits: { ...none, bots: 99 } })).body
+    )
+    expect(changed.limits.bots).toBe(99)
+    expect((await call(OWNER, 'DELETE', `/admin/limit-presets/${made.id}`)).body).toEqual({ deleted: true })
+    expect((await call(OWNER, 'DELETE', `/admin/limit-presets/${made.id}`)).status).toBe(404)
+    expect(usageSchema.parse((await call(ANN, 'GET', '/account/limits')).body).limits.bots).toBe(4)
+
+    const entries = await database.auditEntry.findMany({
+      where: {
+        action: { in: ['limit_preset.create', 'limit_preset.update', 'limit_preset.delete', 'user.apply_limit_preset'] }
+      }
+    })
+    expect(entries.map(({ action }) => action).sort()).toEqual([
+      'limit_preset.create',
+      'limit_preset.delete',
+      'limit_preset.update',
+      'user.apply_limit_preset'
+    ])
+    expect(entries.find(({ action }) => action === 'limit_preset.delete')).toMatchObject({
+      targetType: 'limit_preset',
+      targetId: made.id,
+      change: { name: 'Pilot' }
+    })
+    expect(entries.find(({ action }) => action === 'user.apply_limit_preset')).toMatchObject({
+      targetId: ANN.id,
+      change: { presetId: made.id, override: { bots: 4, retentionDays: 'unlimited' } }
+    })
+    // The user is told as of any change of their limits
+    expect(
+      await database.notification.count({ where: { userId: ANN.id, kind: 'account.limits_changed' } })
+    ).toBeGreaterThanOrEqual(2)
   })
 
   it('closes the test mode for a user with users.limits, and opens it again', async () => {

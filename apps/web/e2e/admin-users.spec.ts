@@ -24,6 +24,16 @@ const TEXT = {
     saved: 'Ліміти збережено.',
     limitError: 'Введіть ціле число від 0 до 1 000 000 або залиште порожнім.',
     unlimitedBots: 'Кількість ботів: без обмеження',
+    presetNew: 'Новий набір',
+    presetName: 'Назва набору',
+    presetMake: 'Створити набір',
+    presetApply: (name: string) => `Застосувати ${name} до цього користувача`,
+    presetConfirm: (name: string) => `Підтвердити застосування ${name}`,
+    presetChange: 'Кількість ботів: зараз 1, з набором 5',
+    presetApplied: (name: string) => `${name} застосовано. Користувача сповіщено.`,
+    presetDelete: (name: string) => `Видалити ${name}`,
+    presetConfirmDelete: (name: string) => `Підтвердити видалення ${name}`,
+    presetNone: 'Наборів ще немає.',
     cabinetBots: 'Боти',
     cabinetNoLimit: 'без обмеження',
     notFound: 'Сторінку не знайдено'
@@ -44,6 +54,16 @@ const TEXT = {
     saved: 'The limits are saved.',
     limitError: 'Enter a whole number from 0 to 1,000,000, or leave it empty.',
     unlimitedBots: 'Number of bots: unlimited',
+    presetNew: 'New preset',
+    presetName: 'Name of the preset',
+    presetMake: 'Make the preset',
+    presetApply: (name: string) => `Apply ${name} to this user`,
+    presetConfirm: (name: string) => `Confirm applying ${name}`,
+    presetChange: 'Number of bots: 1 now, 5 with the preset',
+    presetApplied: (name: string) => `${name} is applied. The user is told.`,
+    presetDelete: (name: string) => `Delete ${name}`,
+    presetConfirmDelete: (name: string) => `Confirm deleting ${name}`,
+    presetNone: 'No preset yet.',
     cabinetBots: 'Bots',
     cabinetNoLimit: 'no limit',
     notFound: 'Page not found'
@@ -182,6 +202,42 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.getByRole('button', { name: text.save }).click()
       await expect(page.getByText(text.saved)).toBeVisible()
       expect(await bots()).toBe(1)
+      await user.context().close()
+    })
+
+    test('makes a preset of limits, says what applying it changes, applies it, and deletes it', async ({
+      browser,
+      page
+    }) => {
+      await adminOf(page, language, ['users.view', 'users.limits'])
+      const { page: user, person } = await personWithBot(browser, language)
+      const name = `Pilot ${language} ${String(Date.now())}`
+      const bots = async (): Promise<unknown> =>
+        ((await (await user.request.get('/api/account/limits')).json()) as { limits: { bots: unknown } }).limits.bots
+
+      await openUser(page, language, person.email)
+      await page.getByRole('button', { name: text.presetNew }).click()
+      const form = page.getByRole('form', { name: /^(New preset of limits|Новий набір лімітів)$/ })
+      await form.getByLabel(text.presetName).fill(name)
+      await form.getByLabel(text.limitBots, { exact: true }).fill('5')
+      await noOverflow(page)
+      await form.getByRole('button', { name: text.presetMake }).click()
+      await expect(page.getByRole('heading', { name })).toBeVisible()
+
+      // The page says what will change before anything is applied
+      await page.getByRole('button', { name: text.presetApply(name) }).click()
+      await expect(page.getByText(text.presetChange)).toBeVisible()
+      expect(await bots()).toBe(1)
+      await noOverflow(page)
+      await page.getByRole('button', { name: text.presetConfirm(name) }).click()
+      await expect(page.getByText(text.presetApplied(name))).toBeVisible()
+      expect(await bots()).toBe(5)
+
+      await page.getByRole('button', { name: text.presetDelete(name) }).click()
+      await page.getByRole('button', { name: text.presetConfirmDelete(name) }).click()
+      await expect(page.getByRole('heading', { name })).toHaveCount(0)
+      // A preset deleted changes no user
+      expect(await bots()).toBe(5)
       await user.context().close()
     })
 

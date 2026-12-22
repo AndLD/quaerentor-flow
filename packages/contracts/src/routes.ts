@@ -99,6 +99,13 @@ import {
 } from './admin/bots.js'
 import { adminPostListSchema, adminPostSearchSchema, adminPostStatisticsSchema } from './admin/posts.js'
 import { adminDashboardSchema, deadLetterActionSchema, deadLetterHandledSchema } from './admin/dashboard.js'
+import {
+  applyLimitPresetSchema,
+  limitPresetDeletedSchema,
+  limitPresetListSchema,
+  limitPresetSchema,
+  saveLimitPresetSchema
+} from './admin/limit-presets.js'
 import { serviceActionSchema, serviceResourcesSchema, testLimitsSchema } from './admin/service-resources.js'
 import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
 import { queuedSchema, runDetailSchema, runListSchema, runSchema } from './runs/run.js'
@@ -1153,6 +1160,47 @@ export const API_ROUTES = {
     summary:
       "Sends again what the posts of a run of any user's bot did not deliver; the runner does it; posts.resend; 404",
     response: queuedSchema
+  },
+  listLimitPresets: {
+    method: 'get',
+    path: '/admin/limit-presets',
+    operationId: 'listLimitPresets',
+    summary: 'The presets of limits, by name; users.limits',
+    response: limitPresetListSchema
+  },
+  createLimitPreset: {
+    method: 'post',
+    path: '/admin/limit-presets',
+    operationId: 'createLimitPreset',
+    summary:
+      'Keeps a preset of limits: a name and the limits it names, each a number or unlimited; users.limits; 409 limit_preset_name_taken',
+    body: saveLimitPresetSchema,
+    response: limitPresetSchema
+  },
+  updateLimitPreset: {
+    method: 'put',
+    path: '/admin/limit-presets/{presetId}',
+    operationId: 'updateLimitPreset',
+    summary:
+      'Changes a preset of limits; no user changes by it, as a preset is copied when it is applied; users.limits; 404; 409 limit_preset_name_taken',
+    body: saveLimitPresetSchema,
+    response: limitPresetSchema
+  },
+  deleteLimitPreset: {
+    method: 'delete',
+    path: '/admin/limit-presets/{presetId}',
+    operationId: 'deleteLimitPreset',
+    summary: 'Deletes a preset of limits; no user changes by it; users.limits; 404',
+    response: limitPresetDeletedSchema
+  },
+  applyLimitPreset: {
+    method: 'post',
+    path: '/admin/users/{userId}/limits/apply-preset',
+    operationId: 'applyLimitPreset',
+    summary:
+      "Copies the limits a preset names to the user's raised limits, the others staying as they were, and tells the user; users.limits; 404",
+    body: applyLimitPresetSchema,
+    response: adminUserLimitsSchema
   },
   readDashboard: {
     method: 'get',

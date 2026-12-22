@@ -129,6 +129,8 @@ export const API_ERROR_CODE = {
   PermissionMissing: 'permission_missing',
   /** A role that gives, or a change that takes, a permission the admin does not hold themself. */
   PermissionNotHeld: 'permission_not_held',
+  /** Another preset of limits has the name already (task 13.19). */
+  LimitPresetNameTaken: 'limit_preset_name_taken',
   /** The super-admin role, which is never changed or deleted. */
   RoleBuiltIn: 'role_built_in',
   /** Another role has the name already. */

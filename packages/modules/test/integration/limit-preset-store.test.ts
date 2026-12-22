@@ -1,0 +1,63 @@
+import { PRESET_REFUSAL, type StoredPreset } from '../../src/admin-users/application/limit-presets.js'
+import { PrismaLimitPresetStore } from '../../src/admin-users/infrastructure/prisma-limit-preset-store.js'
+import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
+import { createTestDatabase } from './support/test-database.js'
+
+const at = new Date('2026-12-22T10:00:00Z')
+const NONE = {
+  bots: null,
+  topicsPerBot: null,
+  runsPer24Hours: null,
+  fixedItemsPerBot: null,
+  retentionDays: null,
+  dataRequestTestsPerDay: null
+}
+const preset = (n: number, name: string, limits: Partial<StoredPreset['limits']> = { bots: 3 }): StoredPreset => ({
+  id: `00000000-0000-4000-8000-00000000010${String(n)}`,
+  name,
+  limits: { ...NONE, ...limits },
+  updatedAt: at
+})
+
+describe('the store of the presets of limits', () => {
+  let database: Database
+  let drop: () => Promise<void>
+  let store: PrismaLimitPresetStore
+
+  beforeAll(async () => {
+    const test = await createTestDatabase('limit_presets')
+    drop = test.drop
+    await migrateDatabase(test.url)
+    database = createDatabase(test.url)
+    store = new PrismaLimitPresetStore(database)
+  })
+
+  afterAll(async () => {
+    await database.$disconnect()
+    await drop()
+  })
+
+  it('keeps a preset with its numbers and its unlimited ones, lists them by name, and finds one by its id', async () => {
+    expect(await store.create(preset(2, 'Beta', { bots: 5, retentionDays: 'unlimited' }))).toBe(true)
+    expect(await store.create(preset(1, 'Alpha', { runsPer24Hours: 'unlimited' }))).toBe(true)
+
+    expect((await store.list()).map(({ name }) => name)).toEqual(['Alpha', 'Beta'])
+    expect(await store.find(preset(2, '').id)).toEqual(preset(2, 'Beta', { bots: 5, retentionDays: 'unlimited' }))
+    expect(await store.find(preset(9, '').id)).toBeNull()
+  })
+
+  it('refuses a name another preset has, on a new preset and on a change, and a change of one that is not there', async () => {
+    expect(await store.create(preset(3, 'Alpha'))).toBe(false)
+    expect(await store.update(preset(2, 'Alpha'))).toBe(PRESET_REFUSAL.NameTaken)
+    expect(await store.update(preset(9, 'Gone'))).toBe(PRESET_REFUSAL.NotFound)
+    expect(await store.update(preset(2, 'Beta', { bots: 8 }))).toBeNull()
+    expect((await store.find(preset(2, '').id))?.limits.bots).toBe(8)
+    expect((await store.find(preset(2, '').id))?.limits.retentionDays).toBeNull()
+  })
+
+  it('deletes a preset once, and no user holds a reference to it', async () => {
+    expect(await store.delete(preset(1, '').id)).toBe(true)
+    expect(await store.delete(preset(1, '').id)).toBe(false)
+    expect((await store.list()).map(({ name }) => name)).toEqual(['Beta'])
+  })
+})
