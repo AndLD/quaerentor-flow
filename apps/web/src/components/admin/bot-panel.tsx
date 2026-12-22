@@ -11,6 +11,7 @@ import { Link, useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { PendingLabel } from '@/components/account/pending-label'
+import { FixedItemsHelp } from '@/components/bots/fixed-items-help'
 import { RunSummary } from '@/components/bots/runs/run-summary'
 import { useRunTime } from '@/components/bots/runs/use-run-time'
 
@@ -60,6 +61,10 @@ export function BotPanel({
             {t('channels', { channels: configuration.destinations.map(({ channel }) => channel).join(', ') || '—' })}
           </li>
           <li>{t('schedule', { times: configuration.schedule.times.join(', '), zone: configuration.timeZone })}</li>
+          <li className="flex items-center gap-1">
+            {t('fixedItems', { count: configuration.topics.reduce((sum, topic) => sum + topic.fixedItems.length, 0) })}
+            <FixedItemsHelp />
+          </li>
         </ul>
       </SettingsCard>
       {runs !== null && (

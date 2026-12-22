@@ -1,6 +1,7 @@
 import type { Bot } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
+import { FixedItemsHelp } from '@/components/bots/fixed-items-help'
 import { Link } from '@/i18n/navigation'
 import type { BotEditor } from '@/lib/bots/bot-editors'
 
@@ -16,7 +17,10 @@ export function EditorTitle({ bot, editor }: { bot: Bot; editor: BotEditor }): J
       >
         {t('setup.back', { name: bot.name })}
       </Link>
-      <h1 className="text-2xl font-semibold">{t(`setup.editor.${editor}`)}</h1>
+      <div className="flex items-center gap-1">
+        <h1 className="text-2xl font-semibold">{t(`setup.editor.${editor}`)}</h1>
+        {editor === 'items' && <FixedItemsHelp />}
+      </div>
     </header>
   )
 }
