@@ -16,16 +16,16 @@ describe('the ports of an end-to-end run', () => {
     expect(own.filter((port) => other.includes(port))).toEqual([])
   })
 
-  it('are seven different ports below the range of outgoing connections', () => {
+  it('are eight different ports below the range of outgoing connections', () => {
     const ports = Object.values(portsOf(WORKTREE))
 
-    expect(new Set(ports).size).toBe(7)
+    expect(new Set(ports).size).toBe(8)
     expect(Math.min(...ports)).toBeGreaterThanOrEqual(20000)
     expect(Math.max(...ports)).toBeLessThan(49152)
   })
 
   it('start at the base named by hand', () => {
-    expect(portsOf(MAIN, '3100')).toMatchObject({ edge: 3100, api: 3101, runnerHealth: 3106 })
+    expect(portsOf(MAIN, '3100')).toMatchObject({ edge: 3100, api: 3101, runnerHealth: 3106, supportWeb: 3107 })
     expect(portsOf(MAIN, '')).toEqual(portsOf(MAIN))
   })
 

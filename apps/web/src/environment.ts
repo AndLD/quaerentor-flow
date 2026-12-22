@@ -2,7 +2,9 @@ import { z } from 'zod'
 
 const environmentSchema = z.object({
   /** The API's address inside the private network, with its prefix: the server's calls go there. */
-  API_URL: z.url().default('http://localhost:3001/api')
+  API_URL: z.url().default('http://localhost:3001/api'),
+  /** The address of the donation service the "Support us" link goes to (task 14.8, Q23): an https address, and no link anywhere while it is unset. */
+  SUPPORT_URL: z.url({ protocol: /^https$/ }).optional()
 })
 
 export type WebEnvironment = z.infer<typeof environmentSchema>

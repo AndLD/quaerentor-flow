@@ -11,7 +11,9 @@ const BLOCK = 10
 const BLOCKS = 2900
 const HIGHEST_BASE = 65000
 
-export type E2ePorts = Readonly<Record<'edge' | 'api' | 'web' | 'cognito' | 'files' | 'admin' | 'runnerHealth', number>>
+export type E2ePorts = Readonly<
+  Record<'edge' | 'api' | 'web' | 'cognito' | 'files' | 'admin' | 'runnerHealth' | 'supportWeb', number>
+>
 
 function baseOf(checkout: string, override: string | undefined): number {
   if (override === undefined || override === '') {
@@ -34,7 +36,8 @@ export function portsOf(checkout: string, override?: string): E2ePorts {
     cognito: base + 3,
     files: base + 4,
     admin: base + 5,
-    runnerHealth: base + 6
+    runnerHealth: base + 6,
+    supportWeb: base + 7
   }
 }
 
@@ -42,6 +45,12 @@ export const PORTS = portsOf(__dirname, process.env['E2E_PORT_BASE'])
 
 /** The origin the browser opens the site at. */
 export const SITE_URL = `http://localhost:${String(PORTS.edge)}`
+
+/** The address of the "Support us" link that the second web server is given (task 14.8); the first has none, as a deployment before its setting. */
+export const SUPPORT_URL = 'https://donate.example.test/flow'
+
+/** The origin of the second web server, which has the address set and no edge: the specs of the link open it directly. */
+export const SUPPORT_SITE_URL = `http://127.0.0.1:${String(PORTS.supportWeb)}`
 
 /** The backend's own helper of the specs, which raises limits, moves bots and tells what a bot's Telegram got. */
 export const ADMIN_URL = `http://127.0.0.1:${String(PORTS.admin)}`

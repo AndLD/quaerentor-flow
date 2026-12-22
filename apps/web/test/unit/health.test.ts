@@ -36,6 +36,12 @@ describe("the web server's checks", () => {
   it('reads its environment at the start, refusing a wrong value by its name', () => {
     expect(readWebEnvironment({ API_URL: '' })).toEqual({ API_URL: 'http://localhost:3001/api' })
     expect(() => readWebEnvironment({ API_URL: 'secret' })).toThrow('The environment is not valid: API_URL')
+    expect(readWebEnvironment({ SUPPORT_URL: '' }).SUPPORT_URL).toBeUndefined()
+    expect(readWebEnvironment({ SUPPORT_URL: 'https://donate.example.test/flow' }).SUPPORT_URL).toBe(
+      'https://donate.example.test/flow'
+    )
+    expect(() => readWebEnvironment({ SUPPORT_URL: 'http://donate.example.test' })).toThrow('SUPPORT_URL')
+    expect(() => readWebEnvironment({ SUPPORT_URL: 'javascript:alert(1)' })).toThrow('SUPPORT_URL')
     expect(() => {
       register()
     }).not.toThrow()

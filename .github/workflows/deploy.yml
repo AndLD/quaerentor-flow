@@ -245,6 +245,7 @@ jobs:
           LEGAL_OWNER_NAME: ${{ secrets.LEGAL_OWNER_NAME }}
           LEGAL_OWNER_ADDRESS: ${{ secrets.LEGAL_OWNER_ADDRESS }}
           LEGAL_OWNER_EMAIL: ${{ secrets.LEGAL_OWNER_EMAIL }}
+          SUPPORT_URL: ${{ vars.SUPPORT_URL }}
           SERVICE_TELEGRAM_BOT_NAME: ${{ vars.SERVICE_TELEGRAM_BOT_NAME }}
           SERVICE_TELEGRAM_BOT_TOKEN: ${{ secrets.SERVICE_TELEGRAM_BOT_TOKEN }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}

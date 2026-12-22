@@ -1,5 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react'
-import type { JSX } from 'react'
+import { Children, isValidElement, type JSX, type ReactNode } from 'react'
+import { LegalFooter } from '../../src/components/legal/legal-footer'
 import UnknownPage from '../../src/app/[locale]/[...rest]/page'
 import AdminPage from '../../src/app/[locale]/admin/page'
 import ErrorPage from '../../src/app/[locale]/error'
@@ -8,6 +9,20 @@ import NotFoundPage from '../../src/app/[locale]/not-found'
 import SiteLayout from '../../src/app/[locale]/(site)/layout'
 import { renderIn } from './render'
 
+let mockSupportUrl: string | null = null
+
+/** The footer element inside the tree of a layout, without rendering its document and provider. */
+function footerOf(node: ReactNode): ReactNode {
+  if (!isValidElement<{ children?: ReactNode }>(node)) return null
+  if (node.type === LegalFooter) return node
+  return (
+    Children.toArray(node.props.children)
+      .map((child) => footerOf(child))
+      .find((found) => found !== null) ?? null
+  )
+}
+
+jest.mock('../../src/lib/site/support-link', () => ({ readSupportUrl: () => Promise.resolve(mockSupportUrl) }))
 jest.mock('next/navigation', () => ({
   notFound: () => {
     throw new Error('NEXT_NOT_FOUND')
@@ -17,6 +32,10 @@ jest.mock('next/navigation', () => ({
 }))
 
 describe('the pages of the shell', () => {
+  beforeEach(() => {
+    mockSupportUrl = null
+  })
+
   it.each([
     ['the admin area', <AdminPage key="admin" />, 'Admin area'],
     ['the not-found page', <NotFoundPage key="404" />, 'Page not found']
@@ -26,11 +45,19 @@ describe('the pages of the shell', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(heading)
   })
 
-  it('wrap the public site in its layout', () => {
-    renderIn('en', <SiteLayout>inside</SiteLayout>)
+  it('wrap the public site in its layout', async () => {
+    renderIn('en', await SiteLayout({ children: 'inside' }))
 
     expect(screen.getByRole('link', { name: 'Cabinet' })).toBeInTheDocument()
     expect(screen.getByRole('main')).toHaveTextContent('inside')
+    expect(screen.queryByRole('link', { name: 'Support us' })).not.toBeInTheDocument()
+  })
+
+  it('give the header the address of the "Support us" link once it is set (task 14.8)', async () => {
+    mockSupportUrl = 'https://donate.example.test/flow'
+    renderIn('en', await SiteLayout({ children: 'inside' }))
+
+    expect(screen.getByRole('link', { name: 'Support us' })).toHaveAttribute('href', mockSupportUrl)
   })
 
   it('offers to try again after an error', () => {
@@ -60,6 +87,14 @@ describe('the root layout', () => {
     const element = await LocaleLayout({ children: 'page', params: Promise.resolve({ locale: 'en' }) })
 
     expect(element.props).toMatchObject({ lang: 'en' })
+  })
+
+  it('gives the footer the address of the "Support us" link once it is set (task 14.8)', async () => {
+    mockSupportUrl = 'https://donate.example.test/flow'
+    const element = await LocaleLayout({ children: 'page', params: Promise.resolve({ locale: 'en' }) })
+    renderIn('en', footerOf(element))
+
+    expect(screen.getByRole('link', { name: 'Support us' })).toHaveAttribute('href', mockSupportUrl)
   })
 
   it('answers not found for a language the site does not have', async () => {

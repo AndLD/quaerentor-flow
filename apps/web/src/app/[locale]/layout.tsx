@@ -4,6 +4,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import type { JSX, ReactNode } from 'react'
 import { LegalFooter } from '@/components/legal/legal-footer'
 import { routing } from '@/i18n/routing'
+import { readSupportUrl } from '@/lib/site/support-link'
 import '../globals.css'
 
 export const metadata: Metadata = { title: 'Quaerentor Flow', appleWebApp: { title: 'Quaerentor Flow' } }
@@ -25,13 +26,14 @@ export default async function LocaleLayout({
 }): Promise<JSX.Element> {
   const { locale } = await params
   if (!hasLocale(routing.locales, locale)) notFound()
+  const supportUrl = await readSupportUrl()
 
   return (
     <html lang={locale}>
       <body>
         <NextIntlClientProvider>
           {children}
-          <LegalFooter />
+          <LegalFooter supportUrl={supportUrl} />
         </NextIntlClientProvider>
       </body>
     </html>
