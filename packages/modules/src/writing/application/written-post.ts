@@ -10,6 +10,8 @@ export interface WrittenPost {
   readonly media?: PostMedia
   /** The text the model wrote for the footer's line, which the next posts of the destination must not repeat. */
   readonly generatedText?: string
+  /** When the retention emptied the post of a preview or a test run (I-128): its blocks and media are gone. */
+  readonly deletedAt?: Date
   readonly createdAt: Date
 }
 

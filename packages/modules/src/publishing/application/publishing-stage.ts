@@ -36,7 +36,7 @@ import {
   stoppedUnanswered,
   wentOut
 } from '../domain/delivery.js'
-import { retentionCutoff } from '../domain/retention-cutoff.js'
+import { retentionCutoff, UNPUBLISHED_POST_DAYS } from '../domain/retention-cutoff.js'
 import type { Delivery, DeliveryRepository } from './delivery-repository.js'
 import {
   DIGEST_DELETABLE_MS,
@@ -178,7 +178,8 @@ export class PublishingStage {
   /**
    * Deletes the published posts older than the retention period in force (0.1.0's retention, a job of the maintenance queue); how many it
    * deleted. The period is the bot's of today, whenever the post was sent. A post that cannot be deleted does not stop the others: it stays,
-   * and the next pass tries it again.
+   * and the next pass tries it again. The posts of the previews and of the test runs reached no channel: they are emptied after a period
+   * of their own (I-128), whatever the bot's retention.
    */
   async deleteExpired(): Promise<number> {
     const now = this.clock.now()
@@ -190,7 +191,17 @@ export class PublishingStage {
         if (await this.expire(delivery)) deleted += 1
       }
     }
-    return deleted
+    return deleted + (await this.emptyUnpublished(now))
+  }
+
+  /** A failure leaves the posts of the previews as they are: the next pass tries again, and the deliveries' count stands. */
+  private async emptyUnpublished(now: Date): Promise<number> {
+    try {
+      return await this.eraser.emptyUnpublishedBefore(retentionCutoff(now, UNPUBLISHED_POST_DAYS), now)
+    } catch (error) {
+      this.log.error({ error: describeError(error) }, 'the posts of the previews past their period were not emptied')
+      return 0
+    }
   }
 
   private async expire(delivery: Delivery): Promise<boolean> {

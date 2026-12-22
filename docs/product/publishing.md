@@ -228,4 +228,8 @@ publishing. A preview, a [test run](./accounts.md#the-test-mode) and "Post a tes
   now. Turning deletion on, a shorter period or a smaller plan reaches the posts already sent, and those already past the period go at the
   next pass. A longer period, or turning deletion off, keeps the posts that are still in the channels; a deleted post does not come back.
 - Deleting a post from the networks never deletes it from the store; the post is marked as deleted there, with the time.
+- **The post of a preview and of a test run** reaches no channel, so the bot's retention period does not apply to it: its own period is **7 days**
+  from the run, whether the bot deletes its posts or not, and the same hourly pass applies it. The pass empties the text and the picture of the post
+  and the news the run took (its candidates and its fixed items), and marks the post as deleted with the time; the run itself and its counts
+  stay, since the limits count it. A channel test's post went to a channel and is a published post: the bot's period reaches it.
 - Its user or an admin can also take a single post down by hand ([administration](./administration.md#what-the-admins-do-with-runs-and-posts)).
