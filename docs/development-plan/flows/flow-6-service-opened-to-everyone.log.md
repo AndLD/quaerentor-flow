@@ -1000,3 +1000,18 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-155
 - **Executor:** session `local_20a7fbed-b890-4d00-8ac3-be936dcb6c3e` (`flow-6-wave9-i-155`), Sonnet 5.5 at high effort, on the owner's turn.
 - **Usage before:** 5-hour 38% (resets 2026-12-22T18:30Z) · weekly 81% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 21:03 — step 5 ended: partial
+- **Unit:** 14.8
+- **Status:** done. #563: "Support us" in the public header, every footer and a closing section of the landing page, from the optional `SUPPORT_URL` (a variable of `production`, https only); empty, the link shows nowhere.
+- **Usage:** Measured use of step 5: weekly +1%; the fiveHour window reset in between, so that part is cut and counts for nothing; estimated 5-hour 43.2%, weekly 6%. A step over twice its estimate is an escalation (the procedure run-flow, step 7). (both command-line units of wave 9 together; the 5-hour window reset between the two samples, so this one counts for nothing).
+
+### 2026-12-22 21:03 — step 5 ended: partial
+- **Unit:** I-151
+- **Status:** done. #562: a channel test's written post is emptied after 7 days, as a preview's.
+- **Release note of 0.2.5:** count first with `select count(*) from runs where trigger = 'channel_test' and created_at < now() - interval '7 days'`.
+
+### 2026-12-22 21:03 — decision D1: wave 9's choices
+- **My pick, before the workers':** one `SUPPORT_URL`, off until Q23 is answered; checked against the owner's preparation list, which has no row for it, so nothing is asked of the owner. A second link (a monobank jar's for abroad) waits for Q23. The link stays out of the cabinet's and admin's headers: the footer covers them.
+- **Declined:** blanking a channel test's message text in its delivery; it is kept as every published post's is, until the run is erased.
+- **Noted:** I-151's worker saw 27 lint errors `outside-sdk-only-in-its-adapter` in untouched files that the hook still passed, likely a path artifact of its worktree; CI was green. Watched for at the next wave, not filed.
