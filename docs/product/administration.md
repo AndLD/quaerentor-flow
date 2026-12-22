@@ -73,7 +73,7 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
   cannot see it; today's runs and failures; the queues and their failed jobs, which `queues.manage` retries or deletes there, the newest few shown
   and the rest opened when asked; and [the use of resources over time](#the-use-of-resources-over-time).
   It also shows [the service's own resources](#the-services-own-resources).
-- **Users:** search; a user's page with their bots, plan and limits; block and unblock; their sessions and multi-factor sign-in (sign them out
+- **Users:** search; a user's page with their bots, plan and limits and the versions of the legal pages they accepted, with the time; block and unblock; their sessions and multi-factor sign-in (sign them out
   everywhere, reset it); their limits, set by hand or by a [preset](./plans-and-limits.md#presets-and-unlimited-limits); the account deletions waiting out their 30 days (erase now, cancel).
 - **Sign-up:** the switches of sign-up, of the waiting list and of the user cap ([signing up](./accounts.md#signing-up)), and the waiting list
   to approve.

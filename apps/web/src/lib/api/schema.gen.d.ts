@@ -11715,6 +11715,13 @@ export interface operations {
                         testMode: {
                             closed: boolean;
                         };
+                        legalAcceptances: {
+                            /** @enum {string} */
+                            document: "terms" | "privacy";
+                            version: string;
+                            /** Format: date-time */
+                            acceptedAt: string;
+                        }[];
                     };
                 };
             };
@@ -11805,6 +11812,13 @@ export interface operations {
                         testMode: {
                             closed: boolean;
                         };
+                        legalAcceptances: {
+                            /** @enum {string} */
+                            document: "terms" | "privacy";
+                            version: string;
+                            /** Format: date-time */
+                            acceptedAt: string;
+                        }[];
                     };
                 };
             };
@@ -11895,6 +11909,13 @@ export interface operations {
                         testMode: {
                             closed: boolean;
                         };
+                        legalAcceptances: {
+                            /** @enum {string} */
+                            document: "terms" | "privacy";
+                            version: string;
+                            /** Format: date-time */
+                            acceptedAt: string;
+                        }[];
                     };
                 };
             };
@@ -12064,6 +12085,13 @@ export interface operations {
                         testMode: {
                             closed: boolean;
                         };
+                        legalAcceptances: {
+                            /** @enum {string} */
+                            document: "terms" | "privacy";
+                            version: string;
+                            /** Format: date-time */
+                            acceptedAt: string;
+                        }[];
                     };
                 };
             };

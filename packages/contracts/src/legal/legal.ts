@@ -40,10 +40,18 @@ export const legalAcceptanceSchema = z.object({
   versions: versionsSchema
 })
 
+/** One acceptance a user made: which page, the version of it, and when. It is in the user's data export and on the user's page of the admin area. */
+export const acceptedLegalSchema = z.object({
+  document: z.enum(LEGAL_DOCUMENTS),
+  version: z.string(),
+  acceptedAt: z.iso.datetime()
+})
+
 /** What the page that asks for the acceptance checks before it sends it: the box is ticked. The route itself takes no body. */
 export const acceptLegalSchema = z.strictObject({ acceptsTerms: z.literal(true) })
 
 export type LegalOwner = z.infer<typeof legalOwnerSchema>
 export type LegalNotice = z.infer<typeof legalNoticeSchema>
 export type LegalAcceptance = z.infer<typeof legalAcceptanceSchema>
+export type AcceptedLegal = z.infer<typeof acceptedLegalSchema>
 export type AcceptLegal = z.infer<typeof acceptLegalSchema>

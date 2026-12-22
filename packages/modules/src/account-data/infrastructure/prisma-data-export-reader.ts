@@ -1,4 +1,5 @@
 import { DATA_EXPORT_FORMAT, type DataExport, UNLIMITED } from '@quaerentor/contracts'
+import { ACCEPTED_LEGAL_COLUMNS, acceptedLegalOf } from '../../accounts/index.js'
 import type { Database } from '../../database/index.js'
 import type { DataExportReader } from '../application/data-export-reader.js'
 import { LONG_TRANSACTION } from './long-transaction.js'
@@ -50,6 +51,10 @@ export class PrismaDataExportReader implements DataExportReader {
               select: { createdAt: true, refused: true, kind: true, topic: true, reportedAt: true }
             },
             testClosure: { select: { closedAt: true } },
+            legalAcceptances: {
+              orderBy: [{ acceptedAt: 'asc' }, { document: 'asc' }, { id: 'asc' }],
+              select: ACCEPTED_LEGAL_COLUMNS
+            },
             setupMarks: { orderBy: [{ at: 'asc' }, { step: 'asc' }], select: { step: true, at: true } },
             setupReminders: { orderBy: [{ at: 'asc' }, { kind: 'asc' }], select: { kind: true, at: true } },
             email: true,
@@ -135,6 +140,7 @@ export class PrismaDataExportReader implements DataExportReader {
               reportedAt: reportedAt === null ? null : iso(reportedAt)
             }))
           }),
+          ...(user.legalAcceptances.length > 0 && { legalAcceptances: acceptedLegalOf(user.legalAcceptances) }),
           ...(user.testClosure && { testModeClosedAt: iso(user.testClosure.closedAt) }),
           ...(user.setupMarks.length > 0 && {
             setupSteps: user.setupMarks.map(({ step, at }) => ({ step, reachedAt: iso(at) }))
