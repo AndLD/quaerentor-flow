@@ -1,3 +1,4 @@
+import { type Limit, UNLIMITED } from '@quaerentor/contracts'
 import { type AccessControl, FIRST_SUPER_ADMIN_REFUSAL } from '@quaerentor/modules/access'
 import { ADMISSION_REFUSAL, type ServerAdmission } from '@quaerentor/modules/accounts'
 import { LIMIT, type LimitName, type LimitOverride, type UserLimits } from '@quaerentor/modules/plans'
@@ -25,11 +26,12 @@ export const LIMIT_OPTIONS: Readonly<Record<string, LimitName>> = {
   '--topics': LIMIT.TopicsPerBot,
   '--runs-per-day': LIMIT.RunsPer24Hours,
   '--fixed-items': LIMIT.FixedItemsPerBot,
-  '--retention-days': LIMIT.RetentionDays
+  '--retention-days': LIMIT.RetentionDays,
+  '--data-request-tests': LIMIT.DataRequestTestsPerDay
 }
 
 export const USAGE = `usage: operator start-waiting-list
-       operator admit <email> [${Object.keys(LIMIT_OPTIONS).join(' <n>] [')} <n>]
+       operator admit <email> [${Object.keys(LIMIT_OPTIONS).join(' <n|unlimited>] [')} <n|unlimited>]
        operator first-super-admin <email>
 ${SERVICE_KEY_USAGE}`
 
@@ -59,12 +61,12 @@ export function parseOperatorCommand(args: readonly string[]): OperatorCommand {
     return { name, email }
   }
   if (name !== OPERATOR_COMMAND.Admit || !email?.includes('@') || options.length % 2 !== 0) throw new UsageError()
-  const limits: Partial<Record<LimitName, number>> = {}
+  const limits: Partial<Record<LimitName, Limit>> = {}
   for (let index = 0; index < options.length; index += 2) {
     const limit = LIMIT_OPTIONS[options[index] ?? '']
     const value = options[index + 1] ?? ''
-    if (limit === undefined || !/^\d{1,9}$/.test(value)) throw new UsageError()
-    limits[limit] = Number(value)
+    if (limit === undefined || !(value === UNLIMITED || /^\d{1,9}$/.test(value))) throw new UsageError()
+    limits[limit] = value === UNLIMITED ? UNLIMITED : Number(value)
   }
   return { name, email, limits }
 }

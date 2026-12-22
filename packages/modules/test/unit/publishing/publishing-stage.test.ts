@@ -4,7 +4,15 @@ import type { Notifications } from '../../../src/notifications/index.js'
 import { jest } from '@jest/globals'
 import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
 import { maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@quaerentor/contracts'
-import { PassingFailure, PostBlockKind, RUN_STATE, STAGE, STAGE_STATE, NOTIFICATION_KIND } from '@quaerentor/kernel'
+import {
+  PassingFailure,
+  type PostBlock,
+  PostBlockKind,
+  RUN_STATE,
+  STAGE,
+  STAGE_STATE,
+  NOTIFICATION_KIND
+} from '@quaerentor/kernel'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
 import { BotSecrets, Bots, tokenPlace } from '../../../src/bots/index.js'
 import { createLogger } from '../../../src/logging/index.js'
@@ -164,6 +172,13 @@ class MemoryPosts implements WrittenPostRepository {
 
   save(post: WrittenPost): Promise<void> {
     this.posts.push(post)
+    return Promise.resolve()
+  }
+
+  editBlocks(runId: string, destinationId: string, blocks: readonly PostBlock[]): Promise<void> {
+    for (const [index, post] of this.posts.entries()) {
+      if (post.runId === runId && post.destinationId === destinationId) this.posts[index] = { ...post, blocks }
+    }
     return Promise.resolve()
   }
 

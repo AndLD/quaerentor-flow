@@ -9,10 +9,17 @@ jest.mock('next/navigation', () => ({ usePathname: () => '/en/app', useRouter: (
 
 const PUT = 'PUT /api/notifications/settings'
 
-const event = (kind: string, on = true, locked = false): NotificationSettings['groups'][number]['events'][number] =>
-  ({ kind, locked, app: on, email: true }) as never
+// Telegram carries the setup reminder alone: the other events have no box in its column
+const REMINDER = 'account.setup_reminder'
+const event = (
+  kind: string,
+  on = true,
+  locked = false,
+  telegram = true
+): NotificationSettings['groups'][number]['events'][number] =>
+  ({ kind, locked, app: on, email: true, telegram: kind === REMINDER ? telegram : null }) as never
 
-const settings = (account: boolean, emailsSent = true): NotificationSettings => ({
+const settings = (account: boolean, emailsSent = true, reminder = true): NotificationSettings => ({
   emailsSent,
   groups: [
     {
@@ -20,6 +27,7 @@ const settings = (account: boolean, emailsSent = true): NotificationSettings => 
       locked: false,
       app: true,
       email: true,
+      telegram: null,
       events: [event('run.failed'), event('bot.paused')]
     },
     {
@@ -27,9 +35,21 @@ const settings = (account: boolean, emailsSent = true): NotificationSettings => 
       locked: false,
       app: account,
       email: true,
-      events: [event('account.limits_changed', account), event('account.blocked', true, true)]
+      telegram: reminder,
+      events: [
+        event('account.limits_changed', account),
+        event('account.blocked', true, true),
+        event(REMINDER, account, false, reminder)
+      ]
     },
-    { group: 'security', locked: true, app: false, email: false, events: [event('security.new_device', true, true)] }
+    {
+      group: 'security',
+      locked: true,
+      app: false,
+      email: false,
+      telegram: null,
+      events: [event('security.new_device', true, true)]
+    }
   ] as NotificationGroupSetting[]
 })
 
@@ -105,5 +125,32 @@ describe('the settings of the notifications', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('This notification cannot be switched off.')
     expect(screen.getByRole('checkbox', { name: 'Account: Website' })).toBeChecked()
+  })
+
+  it('has a Telegram column for the setup reminder alone, which the website’s box does not rule', async () => {
+    const asked = stubApi({ [PUT]: () => json(settings(true, true, false)) })
+    renderIn('en', <NotificationSettingsForm initial={settings(false)} />)
+
+    // The website's box of the account group is off, and the reminder's Telegram box is on of its own
+    expect(screen.getByRole('checkbox', { name: 'Account: Website' })).not.toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'Account: Telegram' })).toBeChecked()
+    expect(
+      screen.getByRole('checkbox', { name: 'A reminder in Telegram to finish your setup: Telegram' })
+    ).toBeChecked()
+    // The other events, and the groups with none, have no box there
+    expect(screen.queryByRole('checkbox', { name: 'A run failed: Telegram' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: 'Bots and runs: Telegram' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: 'Your account is blocked: Telegram' })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'A reminder in Telegram to finish your setup: Telegram' }))
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('checkbox', { name: 'A reminder in Telegram to finish your setup: Telegram' })
+      ).not.toBeChecked()
+    })
+    expect(asked.map((request) => request.body)).toEqual([
+      { scope: 'event', kind: 'account.setup_reminder', channel: 'telegram', enabled: false }
+    ])
   })
 })

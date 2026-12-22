@@ -1,31 +1,29 @@
 import { RUN_STATE, RUN_TRIGGER } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
 import type { LimitStore, PlanRecord } from '../application/limit-store.js'
-import type { LimitOverride } from '../domain/plan.js'
+import { type Limit, UNLIMITED } from '../domain/limit.js'
+import { LIMIT, type LimitName, type LimitOverride } from '../domain/plan.js'
 
-/** The columns of an override, each null where the plan's limit stands. */
-interface OverrideColumns {
-  readonly bots: number | null
-  readonly topicsPerBot: number | null
-  readonly runsPer24Hours: number | null
-  readonly fixedItemsPerBot: number | null
-  readonly retentionDays: number | null
-}
+/** The limits whose number a column holds, each by the name of its column's field. */
+const NUMBER_COLUMNS = Object.values(LIMIT)
 
-const overrideOf = (row: OverrideColumns | null): LimitOverride => ({
-  ...(row?.bots != null && { bots: row.bots }),
-  ...(row?.topicsPerBot != null && { topicsPerBot: row.topicsPerBot }),
-  ...(row?.runsPer24Hours != null && { runsPer24Hours: row.runsPer24Hours }),
-  ...(row?.fixedItemsPerBot != null && { fixedItemsPerBot: row.fixedItemsPerBot }),
-  ...(row?.retentionDays != null && { retentionDays: row.retentionDays })
-})
+/** What an override's row holds: a number in each column, null where the plan's limit stands, and the names of the unlimited ones. */
+type OverrideColumns = Record<LimitName, number | null> & { readonly unlimited: string[] }
+
+const overrideOf = (row: OverrideColumns | null): LimitOverride =>
+  Object.fromEntries(
+    NUMBER_COLUMNS.flatMap((name): [LimitName, Limit][] => {
+      if (row?.unlimited.includes(name)) return [[name, UNLIMITED]]
+      const number = row?.[name]
+      return number == null ? [] : [[name, number]]
+    })
+  )
 
 const columnsOf = (override: LimitOverride): OverrideColumns => ({
-  bots: override.bots ?? null,
-  topicsPerBot: override.topicsPerBot ?? null,
-  runsPer24Hours: override.runsPer24Hours ?? null,
-  fixedItemsPerBot: override.fixedItemsPerBot ?? null,
-  retentionDays: override.retentionDays ?? null
+  ...(Object.fromEntries(
+    NUMBER_COLUMNS.map((name) => [name, typeof override[name] === 'number' ? override[name] : null])
+  ) as Record<LimitName, number | null>),
+  unlimited: NUMBER_COLUMNS.filter((name) => override[name] === UNLIMITED)
 })
 
 export class PrismaLimitStore implements LimitStore {

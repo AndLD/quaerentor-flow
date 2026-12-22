@@ -673,3 +673,125 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-22 04:51 — decision D2: a Telegram column in the notification settings (I-143), in `0.2.4`
 - **Pick:** file it as I-143 in `0.2.4` (step 4f, with the owner's findings on the cabinet), not in `0.2.3`: the workaround works, and `0.2.3` is ready to cut. The worker's two other notes (`GUIDE_WAYS` follows `GUIDE_STEPS`; a new queue joins `queuesOfService`) are held by tests already.
+
+### 2026-12-22 05:54 — step 4e started
+- **Executor:** cli, the fallback of session: the app starts no session on an automated turn. Worker: `flow-6-step-4e`, fresh · **Model:** Sonnet 5.5 at high effort · **Estimate:** 1 SP
+
+### 2026-12-22 05:54 — step 4e ended: done
+- **Report:** `release/0.2.3` cut and #524 into `main` green (20 of 20); no development version. The migration note of `0.2.3` was read in full against the orchestrator's list: it holds every item, and three migrations the list had missed (thirteen in all, `REQUIRED_MIGRATION` at `20261231020000_setup_reminders`).
+- **Usage after:** 5-hour 2% (resets 2026-12-22T08:30:00Z) · weekly 64% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-22 05:54 — decision D3: `0.2.3` merged into `main` before the run of 07:00
+- **Why:** the VM was idle (nothing in its log for three hours), 90 minutes before its next run; its log was kept as `~/news-bot-0.2.2.log` · **Choice:** #524 merged by merge commit (20a686ce); Deploy 50964168799 green in all jobs; the VM runs `0.2.3` and logged "started" and "admin bot polling"; the service is at 20a686ce with five healthy containers and `/api/ready` 200 (it answers only after the last migration); tag `v0.2.3`; merge back #525 · **Decided by:** orchestrator (seamless)
+
+### 2026-12-22 05:54 — decision D2: the test mode's production values wait for the owner's allowance; step 4f goes on
+- **Why:** the auto mode's check refused, twice, every reading of `deploy/service/.env.flow-6` by the orchestrator, the names-only dry run of `deploy/sync-github-env.mjs` included. The orchestrator does not work around it.
+- **What waits:** the variable `SERVICE_TELEGRAM_BOT_NAME` and the secret `SERVICE_TELEGRAM_BOT_TOKEN` of the environment `production`, then one more Deploy between two runs of `0.1.1`; the service's Gemini and Tavily keys by `service-key add` (Tavily capped at about 70); the manual tests `topic-judgement` and `bot-idea`; Bot Management Mode in BotFather (the owner's, in Telegram). Until then `0.2.3` runs whole and its test mode stays closed.
+- **Next:** step 4f (the new `0.2.4`) goes on meanwhile; step 2b (16.10) waits for the owner's Run now of the copy.
+
+### 2026-12-22 05:55 — decision D0: step 4f goes to two workers at once, on the command line
+- **Why:** 14 SP is more than one worker's context holds; the bot's setup pages (I-140, I-138, I-139, I-136) and the lists, the admin area and the notification settings (I-137, I-133, I-134, I-135, I-143) touch different files. The app starts no session on an automated turn, so both start on `cli`, the fallback of `session`.
+
+### 2026-12-22 05:55 — step 4f started
+- **Executor:** cli, the fallback of session: the app starts no session on an automated turn · **Workers:** `flow-6-step-4f-a` and `flow-6-step-4f-b`, fresh · **Model:** Sonnet 5.5 at high effort · **Estimate:** 14 SP; cold start
+- **Usage before:** 5-hour 2% (resets 2026-12-22T08:30:00Z) · weekly 64% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-22 07:25 — decision D2: the test mode of `0.2.3` switched on, by the owner's allowance of each command
+- **What:** the owner allowed, one command at a time, the reading of `deploy/service/.env.flow-6` that the auto mode's check had refused. With it: the variable `SERVICE_TELEGRAM_BOT_NAME` and the secret `SERVICE_TELEGRAM_BOT_TOKEN` set in the environment `production` (`sync-github-env.mjs`, restricted to those two names, after its dry run); the service's keys added on production, `service-gemini-1` (cap 400 a day) and `service-tavily-1` (cap 70 a month); no value printed. After the run of `0.1.1` at 07:00, which published, Deploy 50980021438 ran on `main`, green in all jobs: the VM is at `0.2.3` with "started" and "admin bot polling", the service has five healthy containers, `/api/ready` 200, the name in the API and the token in the runner.
+- **Left:** the manual tests `topic-judgement` and `bot-idea` against the real Gemini (they read the same file; each needs the owner's allowance); Bot Management Mode in BotFather (the owner's, in Telegram); a free test run of a new user (16.9). The sync script also says the environment `production` is not limited to the branch `main`: a repository setting, the owner's.
+
+### 2026-12-22 07:33 — decision D2: the manual tests of `0.2.3` against the real model, and I-144 into `0.2.4`
+- **Run** at the owner's allowance, with the service's Gemini key, no key printed: `topic-judgement` passed whole; `bot-idea` 33 of 34: a Russian sentence came back ready as a bot in Ukrainian instead of the question of the language. Results in `21.16.log.md` and `21.9.log.md`.
+- **Pick:** keep `0.2.3` as it is (a Russian speaker gets a working bot in Ukrainian, and can change its language) and file I-144 in `0.2.4`, first in step 4g: the language of a sentence decided in code, not by the model alone. Step 4g grows to 12 SP.
+
+### 2026-12-22 09:21 — step 4f ended: done
+- **Merged:** #526 (I-140), #527 (I-137), #529 (I-138), #530 (I-133), #531 (I-139), #532 (I-134), #533 (I-135), #534 (I-136), #535 (I-143); all nine issues archived.
+- **Usage after:** 5-hour 22% (resets 2026-12-22T08:30:00Z) · weekly 67% (resets 2026-12-27T21:00:00Z)
+- **Against the estimate:** 5-hour +20% against 25.2%, weekly +3% against 3.5%; within it.
+- **Deviations:** none.
+- **For the release note of 0.2.4:** migration `20261231030000_telegram_notification_choices` (REQUIRED_MIGRATION) copies the website's choices of the setup reminder to Telegram; a plain insert, no production setup.
+
+### 2026-12-22 09:21 — decision D2: how the nested forms of "Its fixed items" are wrapped (I-139)
+- **Question:** the owner's finding 9 asks the add forms of channels and sources in a window, and the nested forms of the fixed items wrapped so they are not all open at once.
+- **Options:** (a) a window per value or request; (b) each line folds open in place, one at a time.
+- **My pick, before reading the worker's:** (b): the finding asks windows only for the channels and sources; for the fixed items it asks that the forms not be open all at once, and editing a draft in place keeps the page's single save.
+- **Worker's pick:** (b), the same. Decided (b); review later.
+
+### 2026-12-22 09:21 — decision D0: the recommendations of step 4f
+- `schema.gen.d.ts` is already in the root `.prettierignore`; prettier run from `apps/web` misses it. Workers' briefs will say to run prettier from the root; no issue.
+- Plan pages conflicting after each merge, and stacked pull requests waiting on each other: noted for the calibration at the flow's end; no change now.
+
+### 2026-12-22 09:27 — decision D0: step 4g goes to the command line
+- The app refused the session's start on a turn that a background task began; the fallback for this step only.
+
+### 2026-12-22 09:27 — step 4g started
+- **Executor:** cli, the fallback of session: the app refuses a start on a turn that an automated event began
+- **Worker:** flow-6-step-4g (fresh, Sonnet 5.5 at high effort)
+- **Usage before:** 5-hour 23% (resets 2026-12-22T08:30:00Z) · weekly 67% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-22 11:55 — decision D2: a stand-in for waves (I-145) as step 4j, run beside 4g
+- **Question:** the owner asked (2026-12-22) for flows to run by waves, rows of independent units, to use the double usage until 2027-01-03; the framework has no such feature.
+- **Options:** (a) wait for the framework; (b) a stand-in of the project outside `harness/`, as an issue in this flow, built now.
+- **My pick:** (b), the owner's request: filed upstream as harness-framework#278, planned as I-145 (5 SP, C3), step 4j after 4i with `Needs` 4f, so that it runs now beside 4g (it touches tooling and documents, not the files of 4g). Opus 5.5 at high effort: it designs how the orchestrator works. In no release: it ships no product change.
+
+### 2026-12-22 11:57 — step 4j started
+- **Executor:** session
+- **Worker:** flow-6-step-4j, local_bf97c2fd-7dfb-467c-9a7f-8a138d81c87a (fresh, Opus 5.5 at high effort)
+- **Note:** the owner's word (2026-12-22): waves do not replace steps; a flow switches between the two modes either way at any point.
+- **Usage before:** 5-hour 17% (resets 2026-12-22T13:30:00Z) · weekly 70% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-22 12:04 — decision D2: clear each wave's worktrees (I-146), added to step 4j
+- **Question:** the owner asked (2026-12-22) that an agent clear a wave's worktrees after each wave, so that several waves in a row do not fill the disk.
+- **Options:** (a) a task of its own in a later step; (b) a second issue of step 4j, built by its worker with I-145.
+- **My pick:** (b), as the owner asked: I-146 (2 SP, C2) joins step 4j, which grows to 7 SP. The cleanup keeps a worktree in use, one with unsaved work, and one whose env file the main checkout lacks.
+
+### 2026-12-22 12:06 — decision D2: an env file never keeps a wave's worktree (I-146)
+- **Question:** the owner (2026-12-22): an env file in a wave's worktree, such as `.env.manual`, must not block its removal, since the main checkout holds every env file.
+- **My pick:** as the owner said: I-146 now removes such a worktree with its env files; the command never opens one, and its report notes any env file whose name the main checkout lacks. A worktree in use or with unsaved work is still kept.
+
+### 2026-12-22 13:15 — step 4g ended: done
+- **Merged:** #537 (I-144), #538 (13.17), #539 (13.18), #540 (13.19); done: I-144, 13.17, 13.18, 13.19.
+- **Not run:** I-144's manual test against the real model (no key in the worker's worktree); the orchestrator runs it at the cut of `0.2.4`.
+- **For the release note:** migrations `20261231040000_unlimited_limits` and `20261231050000_limit_presets`, plain; nothing to set on production.
+- **Usage after:** 5-hour 32% (resets 2026-12-22T13:30Z) · weekly 72% (resets 2026-12-27T21:00Z)
+- **Measured:** weekly +5% against 3% estimated; the 5-hour window reset in between, so that part counts for nothing. Under twice the estimate.
+
+### 2026-12-22 13:15 — decision D2: "unlimited" is a value of its own in the contract of a user's limits (13.18)
+- **Question:** the override of a limit already used `null` for "the plan's own"; how is "unlimited" said?
+- **Options:** (a) a string `unlimited`, kept in a column of its own; (b) a large number; (c) `null` re-meant as unlimited.
+- **My pick:** (a): (b) lies on the page and in sums, (c) changes what every stored override means. The worker chose (a) too; the meaning of the contract changes, and this entry is its approval.
+- **Review later:** unlimited never lifts the test mode's limits, the daily limits of proposals and judgements, or the caps of the service's keys (`plans-and-limits.md`).
+
+### 2026-12-22 13:15 — decision D1: the choices of step 4g's worker stand
+- I-144: the language read from the letters in code, the model where letters do not say. 13.17: polling every 10 s, not WebSocket or SSE (the reply is at most 720 points). 13.18: the data requests' tests became a raisable limit of a user (20 a day). 13.19: no preview route; the page shows what changes.
+
+### 2026-12-22 13:15 — decision D0: the recommendations of step 4g
+- Check the charts on the VM after the API restarts: at the cut of `0.2.4`.
+- Samples share Redis's 128 MB with the queues: the queue memory alarm already covers it; no issue.
+- A runner test failed once under load and passed on a rerun: watched; filed if it fails again.
+
+### 2026-12-22 13:16 — decision D0: the owner's order (2026-12-22): steps 4h and 4i, then waves once 4j is done
+- The owner asked for 4h and the cut of `0.2.4` with its deploy, then to go on by waves if step 4j has ended by then. Row 3 of the wave map is 4h alone, so the two modes agree until the cut.
+
+### 2026-12-22 13:16 — step 4h started
+- **Unit:** 4h
+- **Executor:** session
+- **Worker:** flow-6-step-4h, local_10fe80bd-98db-46e4-a4bb-3b979517ea86 (fresh, Sonnet 5.5 at high effort)
+- **Usage before:** 5-hour 32% (resets 2026-12-22T13:30Z) · weekly 72% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 13:57 — step 4j ended: done
+- **Unit:** 4j
+- **Merged:** #542 (I-145), #543 (I-146); done: I-145, I-146.
+- **Not verified:** a real wave run, a real clearing of worktrees, `--gate` against a real reading of usage; the next waves of this flow are the first real run.
+- **Deviation:** CI's static checks run `npm run test:tools`, the tests of both commands: a change of the CI that I-145 names, kept.
+- **Usage after:** 5-hour 47% (resets 2026-12-22T13:30Z) · weekly 74% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 13:57 — decision D2: the areas of a wave map are apps and packages, and a task unit keeps its step's `Needs`
+- **Question:** how fine is an area, and do task units of a step need their step's `Needs`?
+- **Options:** (a) apps and packages, `Needs` kept; (b) modules or groups of routes, fewer `Needs` across steps.
+- **My pick:** (a): finer areas widen waves but bring merge conflicts in the shared files of `apps/web` and `packages/modules`; the worker picked (a) too. Revisit after a few waves if rows stay narrow.
+
+### 2026-12-22 13:57 — decision D0: the recommendations of step 4j
+- The clearing of a wave's worktrees runs from the orchestrator's worktree, which the command keeps, since the app's sessions do not show as processes using theirs.
+- A pull request that changes flow 6's steps changes its map with them and runs `--check`.
+- A step whose ids cannot share a row stays one unit with one worker.

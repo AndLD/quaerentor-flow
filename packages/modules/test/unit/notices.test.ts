@@ -38,6 +38,7 @@ function setUp(accounts: number): {
     () => Promise.resolve(),
     () => Promise.resolve(),
     mail.out,
+    () => Promise.resolve(),
     { now: () => new Date(Date.UTC(2026, 11, 21, 10)) },
     () => `10000000-0000-4000-8000-${String(++made).padStart(12, '0')}`,
     log

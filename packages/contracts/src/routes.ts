@@ -98,10 +98,29 @@ import {
   clearRunRequestSchema
 } from './admin/bots.js'
 import { adminPostListSchema, adminPostSearchSchema, adminPostStatisticsSchema } from './admin/posts.js'
-import { adminDashboardSchema, deadLetterActionSchema, deadLetterHandledSchema } from './admin/dashboard.js'
+import {
+  adminDashboardSchema,
+  deadLetterActionSchema,
+  deadLetterHandledSchema,
+  usageSeriesSchema
+} from './admin/dashboard.js'
+import {
+  applyLimitPresetSchema,
+  limitPresetDeletedSchema,
+  limitPresetListSchema,
+  limitPresetSchema,
+  saveLimitPresetSchema
+} from './admin/limit-presets.js'
 import { serviceActionSchema, serviceResourcesSchema, testLimitsSchema } from './admin/service-resources.js'
 import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
-import { queuedSchema, runDetailSchema, runListSchema, runSchema } from './runs/run.js'
+import {
+  publishReviewSchema,
+  queuedSchema,
+  reviewPreviewSchema,
+  runDetailSchema,
+  runListSchema,
+  runSchema
+} from './runs/run.js'
 import {
   notificationListSchema,
   notificationSearchSchema,
@@ -742,6 +761,32 @@ export const API_ROUTES = {
     summary: "Sends again the messages of a run's posts that reached no destination; the runner does it",
     response: queuedSchema
   },
+  publishReview: {
+    method: 'post',
+    path: '/bots/{botId}/runs/{runId}/review/publish',
+    operationId: 'publishReview',
+    summary:
+      "Publishes the post that waits for review, with the text the user left, once; the runner sends it to the channels that are live now; 404 for another user's bot or run, 409 review_decided (published, discarded or expired already) or review_no_live_channel, 422 review_edit_refused",
+    body: publishReviewSchema,
+    response: queuedSchema
+  },
+  previewReview: {
+    method: 'post',
+    path: '/bots/{botId}/runs/{runId}/review/preview',
+    operationId: 'previewReview',
+    summary:
+      'The messages each channel would get of the post that waits for review with the text the user has left so far, checked as a publish checks it; changes nothing; 404, 409 review_decided, 422 review_edit_refused',
+    body: publishReviewSchema,
+    response: reviewPreviewSchema
+  },
+  discardReview: {
+    method: 'post',
+    path: '/bots/{botId}/runs/{runId}/review/discard',
+    operationId: 'discardReview',
+    summary:
+      "Discards the post that waits for review: it is in no channel, and its items stay taken; 404 for another user's bot or run, 409 review_decided",
+    response: runSchema
+  },
   takeDownRun: {
     method: 'post',
     path: '/bots/{botId}/runs/{runId}/take-down',
@@ -1154,6 +1199,47 @@ export const API_ROUTES = {
       "Sends again what the posts of a run of any user's bot did not deliver; the runner does it; posts.resend; 404",
     response: queuedSchema
   },
+  listLimitPresets: {
+    method: 'get',
+    path: '/admin/limit-presets',
+    operationId: 'listLimitPresets',
+    summary: 'The presets of limits, by name; users.limits',
+    response: limitPresetListSchema
+  },
+  createLimitPreset: {
+    method: 'post',
+    path: '/admin/limit-presets',
+    operationId: 'createLimitPreset',
+    summary:
+      'Keeps a preset of limits: a name and the limits it names, each a number or unlimited; users.limits; 409 limit_preset_name_taken',
+    body: saveLimitPresetSchema,
+    response: limitPresetSchema
+  },
+  updateLimitPreset: {
+    method: 'put',
+    path: '/admin/limit-presets/{presetId}',
+    operationId: 'updateLimitPreset',
+    summary:
+      'Changes a preset of limits; no user changes by it, as a preset is copied when it is applied; users.limits; 404; 409 limit_preset_name_taken',
+    body: saveLimitPresetSchema,
+    response: limitPresetSchema
+  },
+  deleteLimitPreset: {
+    method: 'delete',
+    path: '/admin/limit-presets/{presetId}',
+    operationId: 'deleteLimitPreset',
+    summary: 'Deletes a preset of limits; no user changes by it; users.limits; 404',
+    response: limitPresetDeletedSchema
+  },
+  applyLimitPreset: {
+    method: 'post',
+    path: '/admin/users/{userId}/limits/apply-preset',
+    operationId: 'applyLimitPreset',
+    summary:
+      "Copies the limits a preset names to the user's raised limits, the others staying as they were, and tells the user; users.limits; 404",
+    body: applyLimitPresetSchema,
+    response: adminUserLimitsSchema
+  },
   readDashboard: {
     method: 'get',
     path: '/admin/dashboard',
@@ -1161,6 +1247,14 @@ export const API_ROUTES = {
     summary:
       "The health of the services, today's runs and failures, the queues with their dead letters, and the use of the resources; dashboard.view",
     response: adminDashboardSchema
+  },
+  readUsageSeries: {
+    method: 'get',
+    path: '/admin/dashboard/usage/{span}',
+    operationId: 'readUsageSeries',
+    summary:
+      "The use of the database's storage, of the queue's memory and of the server's memory and disk over the last hour, day, 7 days or 30 days (span: hour, day, week or month), each with its limit, as sampled every 10 seconds; dashboard.view; 404 for another span",
+    response: usageSeriesSchema
   },
   readServiceResources: {
     method: 'get',

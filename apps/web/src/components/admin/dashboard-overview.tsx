@@ -1,13 +1,12 @@
 'use client'
 
-import type { AdminDashboard, FailedRun, QueueHealth, ServiceHealth, ResourceUsage } from '@quaerentor/contracts'
-import { useFormatter, useTranslations } from 'next-intl'
+import type { AdminDashboard, FailedRun, QueueHealth, ServiceHealth, UsageSeries } from '@quaerentor/contracts'
+import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { type Column, DataTable } from '@/components/data/data-table'
 import { useRunTime } from '@/components/bots/runs/use-run-time'
 import { Link } from '@/i18n/navigation'
-
-const MEGABYTE = 1024 * 1024
+import { UsageCharts } from './usage-charts'
 
 type Columns<Row> = [Column<Row>, ...Column<Row>[]]
 
@@ -22,7 +21,12 @@ function Services({ services }: { services: ServiceHealth[] }): JSX.Element {
     {
       key: 'state',
       heading: t('state'),
-      cell: ({ up }) => <span className={up ? undefined : 'text-destructive'}>{t(up ? 'up' : 'down')}</span>
+      // A circle, which the eye catches in a list; its word is its name and its hint, for a screen reader and for who tells no colours apart (I-134)
+      cell: ({ up }) => (
+        <span role="img" aria-label={t(up ? 'up' : 'down')} title={t(up ? 'up' : 'down')}>
+          {up ? '🟢' : '🔴'}
+        </span>
+      )
     }
   ]
   return (
@@ -51,13 +55,7 @@ function Failures({
       key: 'at',
       heading: t('at'),
       cell: (run) =>
-        opensRuns ? (
-          <Link className="underline" href={`/admin/bots/${run.botId}/runs/${run.runId}`}>
-            {when(run.at)}
-          </Link>
-        ) : (
-          when(run.at)
-        )
+        opensRuns ? <Link href={`/admin/bots/${run.botId}/runs/${run.runId}`}>{when(run.at)}</Link> : when(run.at)
     },
     { key: 'bot', heading: t('bot'), cell: (run) => run.botName },
     { key: 'owner', heading: t('owner'), cell: (run) => run.ownerEmail ?? '—' },
@@ -94,28 +92,6 @@ function Queues({ queues }: { queues: QueueHealth[] }): JSX.Element {
   return <DataTable label={t('table')} columns={columns} rows={queues} rowKey={(queue) => queue.name} />
 }
 
-function Use({ usage }: { usage: ResourceUsage[] }): JSX.Element {
-  const t = useTranslations('AdminDashboard.usage')
-  const format = useFormatter()
-  const megabytes = (bytes: number): string => format.number(bytes / MEGABYTE, { maximumFractionDigits: 0 })
-  const columns: Columns<ResourceUsage> = [
-    { key: 'resource', heading: t('resource'), cell: ({ resource }) => t(`names.${resource}`) },
-    { key: 'used', heading: t('used'), cell: ({ used }) => t('megabytes', { value: megabytes(used) }) },
-    {
-      key: 'limit',
-      heading: t('limit'),
-      cell: ({ limit }) => (limit === null ? t('noLimit') : t('megabytes', { value: megabytes(limit) }))
-    },
-    {
-      key: 'share',
-      heading: t('share'),
-      cell: ({ used, limit }) =>
-        limit === null || limit === 0 ? '—' : format.number(used / limit, { style: 'percent' })
-    }
-  ]
-  return <DataTable label={t('table')} columns={columns} rows={usage} rowKey={({ resource }) => resource} />
-}
-
 type RefusalCount = AdminDashboard['topicRefusals']['counts'][number]
 type RefusalReport = AdminDashboard['topicRefusals']['reports'][number]
 
@@ -142,9 +118,7 @@ function Refusals({
       heading: t('at'),
       cell: ({ userId, reportedAt }) =>
         opensUsers && userId !== null ? (
-          <Link className="underline" href={`/admin/users/${userId}`}>
-            {when(reportedAt)}
-          </Link>
+          <Link href={`/admin/users/${userId}`}>{when(reportedAt)}</Link>
         ) : (
           when(reportedAt)
         )
@@ -181,11 +155,13 @@ function Section({ id, title, children }: { id: string; title: string; children:
 /** The health of the services, today's runs and their failures, the queues, and the use of what the service has. */
 export function DashboardOverview({
   dashboard,
+  usage,
   opensRuns,
   opensUsers,
   timeZone
 }: {
   dashboard: AdminDashboard
+  usage: UsageSeries
   opensRuns: boolean
   opensUsers: boolean
   timeZone: string
@@ -205,7 +181,7 @@ export function DashboardOverview({
         <Queues queues={dashboard.queues} />
       </Section>
       <Section id="usage" title={t('usage.title')}>
-        <Use usage={dashboard.usage} />
+        <UsageCharts initial={usage} timeZone={timeZone} />
       </Section>
       <Section id="topics" title={t('topics.title')}>
         <Refusals refusals={dashboard.topicRefusals} opensUsers={opensUsers} timeZone={timeZone} />

@@ -5,12 +5,17 @@ import { ADMIN_URL } from './support/ports'
 
 const TEXTS = {
   uk: {
-    title: 'Його джерела',
+    title: 'Джерела',
     kind: 'Що це',
     address: 'Адреса стрічки',
     name: 'Назва',
     private: 'Залишити приватним',
+    open: 'Додати власне джерело',
     submit: 'Додати джерело',
+    cancel: 'Скасувати',
+    discard: 'Відкинути',
+    keep: 'Продовжити',
+    leave: 'Відкинути те, що ви ввели?',
     added: (name: string): string => `«${name}» додано.`,
     chosen: 'Джерела цього бота',
     library: 'Бібліотека',
@@ -20,12 +25,17 @@ const TEXTS = {
     empty: 'Бібліотеці ще нічого запропонувати. Додайте власне джерело.'
   },
   en: {
-    title: 'Its sources',
+    title: 'Sources',
     kind: 'What it is',
     address: 'Feed address',
     name: 'Name',
     private: 'Keep it private',
+    open: 'Add your own source',
     submit: 'Add source',
+    cancel: 'Cancel',
+    discard: 'Throw it away',
+    keep: 'Keep editing',
+    leave: 'Throw away what you typed?',
     added: (name: string): string => `${name} is added.`,
     chosen: 'This bot’s sources',
     library: 'Library',
@@ -65,12 +75,26 @@ for (const language of ['uk', 'en'] as const) {
       await expect(page.getByText(text.empty)).toBeVisible()
       await noOverflow(page)
 
-      await page.getByLabel(text.address).fill('https://grid.example/rss')
-      await page.getByLabel(text.name, { exact: true }).fill(name)
-      await page.getByRole('checkbox', { name: text.private }).click()
-      await page.getByRole('button', { name: text.submit }).click()
-      await expect(page.getByRole('status')).toHaveText(text.added(name))
+      // The list is empty: the button stands in its card, and opens the form in a window
       const chosen = page.getByRole('region', { name: text.chosen })
+      const opener = chosen.getByRole('button', { name: text.open })
+      await opener.click()
+      const window = page.getByRole('dialog', { name: text.open })
+      await noOverflow(page)
+      await window.getByLabel(text.address).fill('https://grid.example/rss')
+      await window.getByRole('button', { name: text.cancel }).click()
+      await expect(window.getByText(text.leave)).toBeVisible()
+      await window.getByRole('button', { name: text.discard }).click()
+      await expect(window).toBeHidden()
+      await expect(opener).toBeFocused()
+
+      await opener.click()
+      await window.getByLabel(text.address).fill('https://grid.example/rss')
+      await window.getByLabel(text.name, { exact: true }).fill(name)
+      await window.getByRole('checkbox', { name: text.private }).click()
+      await window.getByRole('button', { name: text.submit }).click()
+      await expect(window).toBeHidden()
+      await expect(page.getByRole('status')).toHaveText(text.added(name))
       await expect(chosen.getByRole('button', { name: text.remove(name) })).toBeVisible()
       await noOverflow(page)
 

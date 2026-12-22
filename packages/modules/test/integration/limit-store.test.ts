@@ -86,6 +86,33 @@ describe("the store of the users' limits", () => {
     expect((await store.recordOf(BOB))?.override).toEqual({})
   })
 
+  it('keeps a limit that is unlimited by its name beside the numbers, and a limit that is a number or none again by the next save', async () => {
+    expect(
+      await store.saveOverride(BOB, { bots: 'unlimited', retentionDays: 30, dataRequestTestsPerDay: 'unlimited' }, at)
+    ).toBe(true)
+    expect((await store.recordOf(BOB))?.override).toEqual({
+      bots: 'unlimited',
+      retentionDays: 30,
+      dataRequestTestsPerDay: 'unlimited'
+    })
+    expect(await store.saveOverride(BOB, { bots: 7, dataRequestTestsPerDay: 50 }, at)).toBe(true)
+    expect((await store.recordOf(BOB))?.override).toEqual({ bots: 7, dataRequestTestsPerDay: 50 })
+    expect(await store.saveOverride(BOB, {}, at)).toBe(true)
+    expect((await store.recordOf(BOB))?.override).toEqual({})
+  })
+
+  it('lets a user whose bots are unlimited have more than any number, and a limited one has no more than their number', async () => {
+    const CAL = '00000000-0000-4000-8000-00000000000c'
+    await createUser(database, CAL, at)
+    for (const number of [1, 2, 3]) {
+      expect(await bots.create(botOf(`00000000-0000-4000-8000-0000000000e${String(number)}`, CAL), 'unlimited')).toBe(
+        true
+      )
+    }
+    expect(await bots.create(botOf('00000000-0000-4000-8000-0000000000e4', CAL), 3)).toBe(false)
+    expect(await store.countBots(CAL)).toBe(3)
+  })
+
   it("counts a user's bots that are not deleted, and their runs of the window that started", async () => {
     expect(await bots.create(botOf('00000000-0000-4000-8000-0000000000b1', ANN), 5)).toBe(true)
     expect(await bots.create(botOf('00000000-0000-4000-8000-0000000000b2', ANN), 5)).toBe(true)

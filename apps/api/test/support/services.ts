@@ -1,7 +1,7 @@
 import { systemClock } from '@quaerentor/kernel'
 import { createFileStorage, createIdentity } from '@quaerentor/modules/accounts'
 import { createDatabase } from '@quaerentor/modules/database'
-import { InMemoryJobQueue } from '@quaerentor/modules/queue'
+import { InMemoryJobQueue, InMemoryResourceSamples } from '@quaerentor/modules/queue'
 import { NO_FILES } from '../../../../packages/modules/test/support/accounts/no-files.js'
 import { NO_IDENTITY } from '../../../../packages/modules/test/support/accounts/no-identity.js'
 import type { ApiServices } from '../../src/services.js'
@@ -23,6 +23,7 @@ export const testServices = (overrides: Partial<ApiServices> = {}): ApiServices 
   emailEventsSecret: '',
   keyCheck: { verdictOf: () => Promise.resolve('valid') },
   queue: new InMemoryJobQueue(),
+  samples: new InMemoryResourceSamples(),
   runSettings: { pauseAfterFailures: 3 },
   ...overrides
 })

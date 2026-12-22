@@ -1,4 +1,4 @@
-import type { Account, AdminDashboard, OwnAccess, Permission } from '@quaerentor/contracts'
+import type { Account, AdminDashboard, OwnAccess, Permission, UsageSeries } from '@quaerentor/contracts'
 import { PERMISSION } from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import DashboardPage from '../../src/app/[locale]/admin/dashboard/page'
@@ -87,6 +87,15 @@ const quiet: AdminDashboard = {
   usage: [],
   topicRefusals: { counts: [], reports: [] }
 }
+const letters = (count: number): AdminDashboard['deadLetters'] =>
+  Array.from({ length: count }, (_, index) => ({
+    queue: 'default.search',
+    id: `job-${String(index + 1)}`,
+    botId: null,
+    runId: null,
+    reason: `broken ${String(index + 1)}`,
+    failedAt: `2026-12-19T10:0${String(index)}:00.000Z`
+  }))
 const page = (): Promise<{ locale: string }> => Promise.resolve({ locale: 'en' })
 const resources = {
   keys: [],
@@ -107,10 +116,24 @@ const resources = {
     widerADay: 5
   }
 }
+const MEGABYTE = 1024 * 1024
+const series: UsageSeries = {
+  span: 'hour',
+  pointSeconds: 10,
+  until: 1_797_854_400,
+  times: [1_797_854_380, 1_797_854_390, 1_797_854_400],
+  figures: [
+    { resource: 'databaseStorage', limit: 1024 * MEGABYTE, values: [510 * MEGABYTE, 511 * MEGABYTE, 512 * MEGABYTE] },
+    { resource: 'queueMemory', limit: null, values: [MEGABYTE, null, 2 * MEGABYTE] },
+    { resource: 'memory', limit: 1000 * MEGABYTE, values: [null, null, null] },
+    { resource: 'disk', limit: 100 * MEGABYTE, values: [10 * MEGABYTE, 10 * MEGABYTE, 10 * MEGABYTE] }
+  ]
+}
 const reads = (read: AdminDashboard): void => {
-  mockGet.mockImplementation((path: string) =>
-    Promise.resolve({ data: path === '/admin/service' ? resources : read, response: { status: 200 } })
-  )
+  mockGet.mockImplementation((path: string) => {
+    const data = path === '/admin/service' ? resources : path.startsWith('/admin/dashboard/usage') ? series : read
+    return Promise.resolve({ data, response: { status: 200 } })
+  })
 }
 const press = (name: string): void => {
   fireEvent.click(screen.getByRole('button', { name }))
@@ -135,7 +158,11 @@ describe('the dashboard of the admin area', () => {
     renderIn('en', await DashboardPage({ params: page() }))
 
     expect(screen.getByText('Runner of the group default')).toBeInTheDocument()
-    expect(screen.getByText('does not answer')).toBeInTheDocument()
+    // The state of a service is a circle, named by its word
+    expect(screen.getByRole('img', { name: 'does not answer' })).toHaveTextContent('🔴')
+    expect(screen.getByRole('img', { name: 'does not answer' })).toHaveAttribute('title', 'does not answer')
+    expect(screen.getByRole('img', { name: 'works' })).toHaveTextContent('🟢')
+    expect(screen.queryByText('works')).not.toBeInTheDocument()
     expect(screen.getByText('Runs today: 4, failed: 1.')).toBeInTheDocument()
     // The times in the admin's zone, two hours ahead of UTC: the failed job's is already the next day
     expect(screen.getByText('Dec 20, 2026, 1:30 AM')).toBeInTheDocument()
@@ -145,8 +172,37 @@ describe('the dashboard of the admin area', () => {
     )
     expect(screen.getByText('the model is down')).toBeInTheDocument()
     expect(screen.getByText('broken')).toBeInTheDocument()
-    expect(screen.getByText('50%')).toBeInTheDocument()
-    expect(screen.getByText('no limit')).toBeInTheDocument()
+    // Each figure against its limit, with the value of now in words
+    expect(screen.getByText('Now: 512 MB of 1,024 MB (50%)')).toBeInTheDocument()
+    expect(screen.getByText('Now: 2 MB, no limit')).toBeInTheDocument()
+    expect(screen.getByText('No sample yet.')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /^Database storage .* over Hour: Now: 512 MB/ })).toBeInTheDocument()
+  })
+
+  it('shows a run that reached no channel with no error text, and a reported refusal with no user', async () => {
+    const [failed] = dashboard.runs.failures
+    const undelivered = failed && {
+      ...failed,
+      state: 'not_delivered' as const,
+      error: null,
+      runId: '00000000-0000-4000-8000-0000000000c1'
+    }
+    reads({
+      ...dashboard,
+      runs: { ...dashboard.runs, failures: undelivered ? [undelivered] : [] },
+      topicRefusals: {
+        ...dashboard.topicRefusals,
+        reports: dashboard.topicRefusals.reports.map((report) => ({ ...report, userId: null }))
+      }
+    })
+    mockAccess.mockResolvedValue(access([PERMISSION.DashboardView, PERMISSION.UsersView]))
+    renderIn('en', await DashboardPage({ params: page() }))
+
+    const runs = screen.getByRole('table', { name: 'Failed runs' })
+    expect(within(runs).getByText('Not delivered')).toBeInTheDocument()
+    expect(within(runs).getAllByText('—').length).toBeGreaterThan(0)
+    const reports = screen.getByRole('table', { name: 'Refusals reported as wrong' })
+    expect(within(reports).queryByRole('link')).not.toBeInTheDocument()
   })
 
   it('counts the refused topics by kind and leads from a reported refusal to its user', async () => {
@@ -167,7 +223,8 @@ describe('the dashboard of the admin area', () => {
     mockAccess.mockResolvedValue(access([PERMISSION.DashboardView]))
     renderIn('en', await DashboardPage({ params: page() }))
     expect(screen.queryByRole('link', { name: /Dec 19, 2026/ })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    // The buttons of the charts' spans are for any viewer; a job has none
+    expect(screen.queryByRole('button', { name: /job/i })).not.toBeInTheDocument()
 
     reads(quiet)
     renderIn('en', await DashboardPage({ params: page() }))
@@ -197,5 +254,60 @@ describe('the dashboard of the admin area', () => {
       { queue: 'default.search', id: 'job-1' },
       { queue: 'default.search', id: 'job-1' }
     ])
+  })
+
+  it('shows the newest five failed jobs with how many there are, opens the rest and closes them again', async () => {
+    const requests = stubApi({ 'POST /api/admin/queues/retry-job': () => json({ done: true }) })
+    reads({ ...dashboard, deadLetters: letters(7) })
+    renderIn('en', await DashboardPage({ params: page() }))
+
+    const table = (): HTMLElement => screen.getByRole('table', { name: 'The failed jobs of the queues' })
+    // The newest first: job-7 failed last, job-1 and job-2 are behind the button
+    expect(within(table()).getAllByRole('row')).toHaveLength(6)
+    expect(within(table()).getByText('job-7')).toBeInTheDocument()
+    expect(within(table()).queryByText('job-2')).not.toBeInTheDocument()
+    expect(screen.getByText('Showing 5 of 7.')).toBeInTheDocument()
+
+    press('Show all 7')
+    expect(within(table()).getAllByRole('row')).toHaveLength(8)
+    expect(screen.getByText('Showing 7 of 7.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Show only the newest 5' })).toHaveAttribute('aria-expanded', 'true')
+    // A job that the button opened is retried like the others
+    press('Retry the job job-1')
+    await waitFor(() => {
+      expect(mockRefresh).toHaveBeenCalledTimes(1)
+    })
+    expect(requests.map((request) => request.body)).toEqual([{ queue: 'default.search', id: 'job-1' }])
+
+    press('Show only the newest 5')
+    expect(within(table()).getAllByRole('row')).toHaveLength(6)
+    expect(screen.queryByRole('button', { name: 'Retry the job job-1' })).not.toBeInTheDocument()
+  })
+
+  it('has no button for five failed jobs or fewer', async () => {
+    reads({ ...dashboard, deadLetters: letters(5) })
+    renderIn('en', await DashboardPage({ params: page() }))
+
+    expect(
+      within(screen.getByRole('table', { name: 'The failed jobs of the queues' })).getAllByRole('row')
+    ).toHaveLength(6)
+    expect(screen.queryByRole('button', { name: /Show/ })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Showing/)).not.toBeInTheDocument()
+  })
+
+  it('puts a failed job with no time of failure last, behind the button', async () => {
+    reads({
+      ...dashboard,
+      deadLetters: letters(6).map((letter, index) =>
+        index === 0 ? { ...letter, id: 'job-undated', failedAt: null } : letter
+      )
+    })
+    renderIn('en', await DashboardPage({ params: page() }))
+
+    expect(screen.queryByText('job-undated')).not.toBeInTheDocument()
+    press('Show all 6')
+    const rows = within(screen.getByRole('table', { name: 'The failed jobs of the queues' })).getAllByRole('row')
+    expect(rows.at(-1)).toHaveTextContent('job-undated')
+    expect(rows.at(-1)).toHaveTextContent('—')
   })
 })

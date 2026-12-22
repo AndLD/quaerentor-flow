@@ -1,3 +1,4 @@
+import type { PostBlock } from '@quaerentor/kernel'
 import type { FixedItemFailure } from '../domain/fixed-item.js'
 import type { FixedItemRecords } from './fixed-items/fixed-item-records.js'
 import type { WrittenPost, WrittenPostRepository } from './written-post.js'
@@ -20,5 +21,13 @@ export class Writings {
 
   postsOf(runId: string): Promise<WrittenPost[]> {
     return this.posts.ofRun(runId)
+  }
+
+  /** Sets the blocks of a run's posts to what their user left of them before publishing (task 24.1); the same edits set them the same way again. */
+  async editPosts(
+    runId: string,
+    edits: readonly { readonly destinationId: string; readonly blocks: readonly PostBlock[] }[]
+  ): Promise<void> {
+    for (const { destinationId, blocks } of edits) await this.posts.editBlocks(runId, destinationId, blocks)
   }
 }

@@ -10,9 +10,7 @@ export const DATA_REQUEST_LIMITS = {
   /** A feed's answer read, in bytes (10 MB): some outlets' feeds hold several megabytes (I-49). */
   maxFeedBytes: 10 * 1024 * 1024,
   /** The redirects followed, each one checked as the first address is. */
-  maxRedirects: 5,
-  /** The tests of the editor of the requests a user may send in 24 hours, until the admins set a user's limits (13.x). */
-  testsPerDay: 20
+  maxRedirects: 5
 } as const
 
 /** Why a guard stopped a data request: told to the admins, and the item is left out of the post. */

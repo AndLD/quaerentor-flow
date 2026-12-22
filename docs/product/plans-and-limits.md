@@ -28,7 +28,7 @@ Four plans. The admins edit each of them: its name, its limits, its prices, whet
   24 hours**, not a calendar day.
 - Two scheduled runs of one bot are at least **2 hours** apart, on every plan.
 - A run the limit refuses does not start, and the user is told; the home page of the cabinet shows the runs left.
-- The tests of the [data requests](./data-requests.md#defining-a-request) are counted against a small daily limit of their own.
+- The tests of the [data requests](./data-requests.md#defining-a-request) are counted against a small daily limit of their own: **20 in 24 hours** on every plan, which an admin may raise or make unlimited for one user like any other limit.
 - An admin may raise any limit for one user, or make it [unlimited](#presets-and-unlimited-limits), the limits of data requests included; the user is told ([notifications](./notifications.md#for-a-user)).
 
 ## Presets and unlimited limits
@@ -40,6 +40,10 @@ Four plans. The admins edit each of them: its name, its limits, its prices, whet
   unlimited by it.
 - Unlimited lifts a user's own limits only. **What guards the service's own costs is no limit of a user and is never lifted:** the numbers of the
   [test mode](#the-test-mode) (a user's test runs, the service's day, a network address) and the caps of the service's keys.
+- **The free test runs on the service's own keys, so no unlimited limit of a user lifts what guards it.** A user whose runs, bots or topics are
+  unlimited still has the test mode's 5 test runs in all and 3 in a day, the service's 40 a day and the 6 starts a day, the daily limits of the
+  proposals made from a sentence and of the judgements of a topic, and the caps of the service's keys; only a key of their own goes on past them.
+  A proposal made from a sentence for a user whose topics are unlimited has at most 12 topics.
 - The bounds of the service itself stay too: at least 2 hours between two scheduled runs of a bot, one run of a bot at a time, at most 5 queries
   a topic, the item limit of a post, and the [guards of the data requests](./data-requests.md#the-guards). With unlimited runs no count over 24
   hours holds; with an unlimited retention the user keeps posts for any period, or deletes none.
@@ -75,7 +79,9 @@ service 5 in a day, within the credits of the month. A test run of a bot that ha
 none is left, it searches without Tavily, and its page says so.
 
 A user may also write one sentence of what they want to follow and get a **bot proposed** from it (name, topics, searches, what to leave out,
-language and period), to look at and change before it is made. A user with a key of Gemini of their own spends it; every other request spends
+language and period), to look at and change before it is made. The language of the sentence is read from its letters, not by the model alone (it takes Russian for Ukrainian): a sentence in
+Ukrainian or English gives a bot in that language, and one in any other (Russian, Polish) makes the page ask in which of the languages of a bot the
+posts are to be. A user with a key of Gemini of their own spends it; every other request spends
 the service's key, under the test mode's rules of who may run a test. A user has 10 such proposals in a day, and the service 60 on its own
 keys.
 

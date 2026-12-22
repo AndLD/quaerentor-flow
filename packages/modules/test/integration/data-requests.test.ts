@@ -1,3 +1,4 @@
+import type { Limit } from '@quaerentor/contracts'
 import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -119,9 +120,14 @@ describe('the users data requests against a local HTTPS server and the store', (
       response.writeHead(200, { 'content-type': 'application/json' }).end('{}')
     })
     let now = at
-    const tests = new DataRequestTests(requests, new PrismaDataRequestTestRepository(database, randomUUID), 3, {
-      now: () => now
-    })
+    const tests = new DataRequestTests(
+      requests,
+      new PrismaDataRequestTestRepository(database, randomUUID),
+      () => Promise.resolve(3),
+      {
+        now: () => now
+      }
+    )
     const spec = { method: 'GET', url: server.url('/'), headers: {} } as const
     const sent = await Promise.all([1, 2, 3, 4, 5].map(() => tests.test(USER, spec)))
     expect(sent.filter((result) => result.ok)).toHaveLength(3)
@@ -131,6 +137,23 @@ describe('the users data requests against a local HTTPS server and the store', (
     ])
     now = new Date(at.getTime() + 24 * 60 * 60 * 1000 + 1)
     expect((await tests.test(USER, spec)).ok).toBe(true)
+  })
+
+  it('counts no test of a user whose tests are unlimited, and a limit of each user by itself', async () => {
+    server.answer((_request, response) => {
+      response.writeHead(200, { 'content-type': 'application/json' }).end('{}')
+    })
+    const limits: Record<string, Limit> = { [USER]: 'unlimited' }
+    const tests = new DataRequestTests(
+      requests,
+      new PrismaDataRequestTestRepository(database, randomUUID),
+      (userId) => Promise.resolve(limits[userId] ?? 1),
+      { now: () => new Date(at.getTime() + 3 * 24 * 60 * 60 * 1000) }
+    )
+    const spec = { method: 'GET', url: server.url('/'), headers: {} } as const
+
+    const sent = await Promise.all(Array.from({ length: 30 }, () => tests.test(USER, spec)))
+    expect(sent.every((result) => result.ok)).toBe(true)
   })
 
   it('reads a feed over 1 MB, stops one over the feeds limit, and still stops a data request at 1 MB (I-49)', async () => {

@@ -1,6 +1,6 @@
 'use client'
 
-import { API_ERROR_CODE } from '@quaerentor/contracts'
+import { API_ERROR_CODE, type Limit } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { z } from 'zod'
@@ -35,7 +35,7 @@ export interface TopicExample {
 
 interface NewBotFormProps {
   language: string
-  botLimit: number
+  botLimit: Limit
   /** Topics the user may start from, under their label (the onboarding, task 12.10). */
   examples?: readonly TopicExample[]
   examplesLabel?: string

@@ -2,6 +2,7 @@ import type { ChooseNotification, NotificationSettings } from '@quaerentor/contr
 import {
   type ChannelChoices,
   GROUP_OF,
+  isCarriedByTelegram,
   isLockedNotification,
   isNotificationOn,
   NOTIFICATION_CHANNEL,
@@ -27,7 +28,9 @@ export const CHOICE_REFUSAL = {
   /** An event that cannot be switched off, or a group of such events alone. */
   Locked: 'locked',
   /** The admins' events, for a person who is not an admin. */
-  NotYours: 'not_yours'
+  NotYours: 'not_yours',
+  /** An event, or a group, that Telegram does not carry, chosen for Telegram. */
+  NotCarried: 'not_carried'
 } as const
 
 export type ChoiceRefusal = (typeof CHOICE_REFUSAL)[keyof typeof CHOICE_REFUSAL]
@@ -59,14 +62,19 @@ export class NotificationChoices {
           kind,
           locked: isLockedNotification(kind),
           app: isNotificationOn(kind, NOTIFICATION_CHANNEL.App, of(NOTIFICATION_CHANNEL.App)),
-          email: isNotificationOn(kind, NOTIFICATION_CHANNEL.Email, of(NOTIFICATION_CHANNEL.Email))
+          email: isNotificationOn(kind, NOTIFICATION_CHANNEL.Email, of(NOTIFICATION_CHANNEL.Email)),
+          telegram: isCarriedByTelegram(kind)
+            ? isNotificationOn(kind, NOTIFICATION_CHANNEL.Telegram, of(NOTIFICATION_CHANNEL.Telegram))
+            : null
         }))
         const switchable = events.filter(({ locked }) => !locked)
+        const carried = switchable.filter(({ telegram }) => telegram !== null)
         return {
           group,
           locked: switchable.length === 0,
           app: switchable.some(({ app }) => app),
           email: switchable.some(({ email }) => email),
+          telegram: carried.length === 0 ? null : carried.some(({ telegram }) => telegram === true),
           events
         }
       })
@@ -77,13 +85,16 @@ export class NotificationChoices {
   async choose(userId: string, choice: ChooseNotification): Promise<ChoiceRefusal | null> {
     const group = choice.scope === 'group' ? choice.group : GROUP_OF[choice.kind]
     if (group === NOTIFICATION_GROUP.Admin && !(await this.isAdmin(userId))) return CHOICE_REFUSAL.NotYours
+    const telegram = choice.channel === NOTIFICATION_CHANNEL.Telegram
     if (choice.scope === 'event') {
       if (isLockedNotification(choice.kind)) return CHOICE_REFUSAL.Locked
+      if (telegram && !isCarriedByTelegram(choice.kind)) return CHOICE_REFUSAL.NotCarried
       await this.repository.chooseEvent(userId, choice.channel, choice.kind, choice.enabled)
       return null
     }
     const kinds = NOTIFICATION_KINDS_OF[choice.group]
     if (kinds.every(isLockedNotification)) return CHOICE_REFUSAL.Locked
+    if (telegram && !kinds.some(isCarriedByTelegram)) return CHOICE_REFUSAL.NotCarried
     await this.repository.chooseGroup(
       userId,
       choice.channel,

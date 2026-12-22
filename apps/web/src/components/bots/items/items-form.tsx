@@ -1,6 +1,7 @@
 'use client'
 
 import { type Bot, FIXED_ITEM_KIND, type RequestSecret, type RequestSecretStatus } from '@quaerentor/contracts'
+import type { Limit } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
@@ -18,10 +19,12 @@ import {
   type SecretValues,
   withItems
 } from '@/lib/bots/items-draft'
+import { lineIdsOf, linesWithProblems } from '@/lib/bots/item-lines'
 import { useBotSave, useProblemFocus } from '@/lib/bots/use-bot-save'
 import { type Failure, failureOf, NETWORK_FAILURE } from '@/lib/forms/failure'
 import { ItemFields } from './item-fields'
 import { useItemErrors } from './use-item-errors'
+import { reached } from '@/lib/limits'
 
 /**
  * The fixed items of a bot, saved together with its configuration; the keys typed for their secret headers are saved after it, since the
@@ -33,13 +36,15 @@ export function ItemsForm({
   savedSecrets
 }: {
   bot: Bot
-  itemLimit: number
+  itemLimit: Limit
   savedSecrets: readonly RequestSecretStatus[]
 }): JSX.Element {
   const t = useTranslations('Bots.items')
   const [api] = useState(() => createApiClient())
   const [items, setItems] = useState<readonly ItemDraft[]>(() => itemDraftsOf(bot.configuration))
   const [problems, setProblems] = useState<ItemProblems>({})
+  // The line of each item whose form is open: one at a time in an item
+  const [opened, setOpened] = useState<Readonly<Record<string, string | undefined>>>({})
   const [secrets, setSecrets] = useState(savedSecrets)
   const [typed, setTyped] = useState<SecretValues>({})
   const [secretFailure, setSecretFailure] = useState<Failure | null>(null)
@@ -78,7 +83,7 @@ export function ItemsForm({
     setSecretFailure(null)
     setItems(changed)
   }
-  const full = items.length >= itemLimit
+  const full = reached(items.length, itemLimit)
 
   return (
     <form
@@ -91,6 +96,13 @@ export function ItemsForm({
         setSecretFailure(null)
         const found = itemProblemsOf(items)
         setProblems(found)
+        // The form of the first line that a save refused is opened in each item, so that no error is hidden in a closed form
+        setOpened((current) => ({
+          ...current,
+          ...Object.fromEntries(
+            items.flatMap((item) => [...linesWithProblems(item, found)].slice(0, 1).map((line) => [item.key, line]))
+          )
+        }))
         if (Object.keys(found).length === 0) save.save(withItems(save.configuration, items))
       }}
     >
@@ -113,6 +125,11 @@ export function ItemsForm({
                       secrets={secrets}
                       typed={typed}
                       errorsOf={errorsOf}
+                      opened={opened[item.key]}
+                      invalid={linesWithProblems(item, problems)}
+                      onOpen={(line) => {
+                        setOpened((current) => ({ ...current, [item.key]: line }))
+                      }}
                       onType={(name, value) => {
                         save.touch()
                         setTyped((current) => ({ ...current, [name]: value }))
@@ -143,7 +160,10 @@ export function ItemsForm({
                     size="sm"
                     disabled={full}
                     onClick={() => {
-                      change([...items, newItem(topic.id, kind)])
+                      const added = newItem(topic.id, kind)
+                      change([...items, added])
+                      // A new item opens its first line, where it is filled
+                      setOpened((current) => ({ ...current, [added.key]: lineIdsOf(added)[0] }))
                     }}
                   >
                     {t(`add.${kind}`)}

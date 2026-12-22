@@ -16,15 +16,19 @@ const WORDS = {
     approval: 'Вас впустили в сервіс',
     approvalBody: 'Адмін підтвердив ваш обліковий запис. Тепер можна увійти.',
     open: 'Відкрити сервіс',
+    openPost: 'Відкрити допис',
     settings: 'Налаштувати сповіщення',
-    unsubscribe: 'Більше не надсилати листів цієї групи'
+    unsubscribe: 'Більше не надсилати листів цієї групи',
+    waits: 'Допис чекає 24 години, потім його час виходить, і сам він не публікується.'
   },
   en: {
     approval: 'You are let in',
     approvalBody: 'An admin has approved your account. You can sign in now.',
     open: 'Open the service',
+    openPost: 'Open the post',
     settings: 'Choose the notifications',
-    unsubscribe: 'Stop the emails of this group'
+    unsubscribe: 'Stop the emails of this group',
+    waits: 'The post waits for 24 hours; then it expires and is never published by itself.'
   }
 } as const
 
@@ -62,14 +66,18 @@ export function renderEmail({ template, params, language, siteUrl, unsubscribeUr
     .filter((value) => value !== undefined && value !== '')
     .join(' · ')
   const area = !approval && GROUP_OF[template] === NOTIFICATION_GROUP.Admin ? 'admin' : approval ? 'sign-in' : 'app'
-  const open = `${siteUrl}/${lang}/${area}`
+  const { botId, runId } = params
+  const post = template === NOTIFICATION_KIND.PostAwaitsReview && typeof botId === 'string' && typeof runId === 'string'
+  // A post that waits is opened at its own page, and the email says how long it waits: it holds none of the post's text
+  const open = post ? `${siteUrl}/${lang}/app/bots/${botId}/runs/${runId}` : `${siteUrl}/${lang}/${area}`
   const lines = [
     { text: title, strong: true },
     ...(approval ? [{ text: words.approvalBody }] : []),
+    ...(post ? [{ text: words.waits }] : []),
     ...(detail === '' ? [] : [{ text: detail }])
   ]
   const links = [
-    { label: words.open, url: open },
+    { label: post ? words.openPost : words.open, url: open },
     ...(approval ? [] : [{ label: words.settings, url: `${siteUrl}/${lang}/app/settings/notifications` }]),
     ...(unsubscribeUrl === undefined ? [] : [{ label: words.unsubscribe, url: unsubscribeUrl }])
   ]

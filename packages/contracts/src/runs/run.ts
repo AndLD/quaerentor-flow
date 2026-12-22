@@ -2,6 +2,7 @@ import {
   CANDIDATE_FATE,
   DEFAULT_RUNNER_GROUP,
   DELIVERY_STATE,
+  REVIEW_STATE,
   RUN_STATE,
   RUN_TRIGGER,
   SKIP_REASON,
@@ -26,6 +27,20 @@ const stageSchema = z.object({
   busy: z.boolean().optional()
 })
 
+/** Where a run's post stands in its review (task 24.1): until when it waits, or who decided and whether the text was changed. */
+export const reviewSchema = z.object({
+  state: z.enum(REVIEW_STATE),
+  /** When the post expires, 24 hours after it was written. */
+  expiresAt: z.iso.datetime(),
+  /** When it was published or discarded, or expired. */
+  decidedAt: z.iso.datetime().optional(),
+  /** The user who published or discarded it; none for a post that waits or expired. */
+  decidedBy: z.uuid().optional(),
+  /** The user changed the text before publishing it. */
+  edited: z.boolean()
+})
+export type Review = z.infer<typeof reviewSchema>
+
 /** A run as the API answers it, with each stage's state and error (the product's bots, The runs). */
 export const runSchema = z.object({
   id: z.uuid(),
@@ -42,6 +57,8 @@ export const runSchema = z.object({
   /** The publication times the run looks at: from the end of the last finished run's window, at most the look-back limit. */
   timeWindow: z.object({ from: z.iso.datetime(), to: z.iso.datetime() }).optional(),
   stages: z.object({ search: stageSchema, writing: stageSchema, publishing: stageSchema }),
+  /** Present for a run whose post waited for review. */
+  review: reviewSchema.optional(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime()
 })
@@ -87,6 +104,23 @@ export const keptCandidateSchema = z.object({
   widerOnly: z.literal(true).optional()
 })
 
+/** The most characters of a line of a post that the service reads from a user; Telegram's own limits are checked after. */
+const MAX_REVIEW_LINE = 8000
+const MAX_REVIEW_LINES = 500
+const MAX_REVIEW_BLOCKS = 100
+
+const reviewLines = z.array(z.string().max(MAX_REVIEW_LINE)).max(MAX_REVIEW_LINES)
+
+/**
+ * A block of a waiting post as its user reads and changes it (task 24.1): lines in Telegram's HTML, which a topic keeps in one collapsed
+ * quote under its heading. The lines are whole texts, with no line break inside.
+ */
+export const postBlockSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('lines'), lines: reviewLines }),
+  z.strictObject({ kind: z.literal('quote'), heading: z.string().max(MAX_REVIEW_LINE), lines: reviewLines })
+])
+export type ReviewBlock = z.infer<typeof postBlockSchema>
+
 /** A run's post in one destination: where it stands, and the messages of it that the channel gets. */
 export const runPostSchema = z.object({
   destinationId: z.string(),
@@ -103,7 +137,9 @@ export const runPostSchema = z.object({
     })
   ),
   deliveredAt: z.iso.datetime().optional(),
-  deletedAt: z.iso.datetime().optional()
+  deletedAt: z.iso.datetime().optional(),
+  /** The blocks of a post that waits for review, which its user may change; none for any other post. */
+  blocks: z.array(postBlockSchema).max(MAX_REVIEW_BLOCKS).optional()
 })
 
 /** What a run went without, and why: its post has less in it than the bot names. No reason holds a secret. */
@@ -181,7 +217,7 @@ export const stageQueue = (stage: RunStage, group: string = DEFAULT_RUNNER_GROUP
 })
 
 /** The service's own repeated work (record 0004): the retention's pass. */
-export const MAINTENANCE_TASK = { Retention: 'retention' } as const
+export const MAINTENANCE_TASK = { Retention: 'retention', ExpireReviews: 'expire-reviews' } as const
 
 export const maintenanceJobSchema = z.object({ task: z.enum(MAINTENANCE_TASK) })
 export type MaintenanceJob = z.infer<typeof maintenanceJobSchema>
@@ -191,5 +227,27 @@ export const maintenanceQueue: QueueDefinition<MaintenanceJob> = {
   name: 'maintenance',
   parse: (value) => maintenanceJobSchema.parse(value)
 }
+
+/** What a user publishes of a waiting post: the blocks they changed, for each destination; a destination left out goes out as it was built. */
+export const publishReviewSchema = z.strictObject({
+  edits: z
+    .array(
+      z.strictObject({ destinationId: z.string().min(1), blocks: z.array(postBlockSchema).max(MAX_REVIEW_BLOCKS) })
+    )
+    .max(20)
+    .default([])
+})
+export type PublishReview = z.infer<typeof publishReviewSchema>
+
+/** The messages that each channel would get of a waiting post with the text a user has left so far: what the preview shows and the count of messages. */
+export const reviewPreviewSchema = z.object({
+  posts: z.array(
+    z.object({
+      destinationId: z.string(),
+      messages: z.array(z.object({ kind: z.enum(PREVIEW_MESSAGE_KIND), body: z.string() }))
+    })
+  )
+})
+export type ReviewPreview = z.infer<typeof reviewPreviewSchema>
 
 export const queuedSchema = z.object({ queued: z.literal(true) })

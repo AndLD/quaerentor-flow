@@ -15,7 +15,14 @@ export {
 export { BrokenRuns, type BrokenPublishing } from './application/broken-runs.js'
 export { destinationsOfRun, destinationsToRewrite, type RunTarget } from './application/run-destinations.js'
 export { runAnswerOf } from './interfaces/runs.controller.js'
-export { REFUSALS_KEPT_AS_SKIPPED, RUN_FAILURE, type RunFailure, type StoredRun } from './application/stored-run.js'
+export {
+  REFUSALS_KEPT_AS_SKIPPED,
+  type ReviewEdit,
+  RUN_FAILURE,
+  type RunFailure,
+  type StoredReview,
+  type StoredRun
+} from './application/stored-run.js'
 export { STAGE_RETRY, writingLaterWait, type Stages, type StageRecord } from './domain/run-flow.js'
 export type { TimeWindow } from './domain/time-window.js'
 export { breakdownOf, type BreakdownCounts, type TopicCounts } from './domain/run-breakdown.js'

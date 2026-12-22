@@ -26,6 +26,7 @@ interface SetUp {
   repository: MemoryNotifications
   choiceRepository: MemoryChoices
   mail: MemoryMail
+  chatted: { userId: string; kind: string; key: string }[]
   choices: NotificationChoices
   adminsOf: jest.Mock<(permission: Permission) => Promise<string[]>>
   asked: Permission[]
@@ -39,6 +40,7 @@ function setUp(admin = false): SetUp {
   const repository = new MemoryNotifications()
   const choiceRepository = new MemoryChoices()
   const mail = new MemoryMail()
+  const chatted: { userId: string; kind: string; key: string }[] = []
   const choices = new NotificationChoices(choiceRepository, () => Promise.resolve(admin), false)
   const asked: Permission[] = []
   const logged = jest.fn()
@@ -54,6 +56,10 @@ function setUp(admin = false): SetUp {
     () => Promise.resolve(),
     () => Promise.resolve(),
     mail.out,
+    (userId, notice) => {
+      chatted.push({ userId, kind: notice.kind, key: notice.key })
+      return Promise.resolve()
+    },
     { now: () => new Date(Date.UTC(2026, 11, 19, 10, minute++)) },
     () => `00000000-0000-4000-8000-${String(++made).padStart(12, '0')}`,
     log
@@ -64,6 +70,7 @@ function setUp(admin = false): SetUp {
     repository,
     choiceRepository,
     mail,
+    chatted,
     choices,
     adminsOf,
     asked,
@@ -88,6 +95,39 @@ describe('the notifications', () => {
       ['run.failed', { botName: 'News' }, null]
     ])
     await expect(controller.search(bob, {})).resolves.toEqual({ items: [], unread: 0, next: null })
+  })
+
+  it('hands a notice that is told in the private chat to the one that sends it, and no other kind', async () => {
+    const { notifications, chatted } = setUp()
+    const waits = {
+      kind: NOTIFICATION_KIND.PostAwaitsReview,
+      params: { botId: 'b', runId: 'r' },
+      key: 'post.awaits_review:r'
+    }
+
+    await notifications.tell(ann.id, waits)
+    await notifications.tell(ann.id, { kind: NOTIFICATION_KIND.RunFailed, key: 'run.failed:r1' })
+
+    expect(chatted).toEqual([{ userId: ann.id, kind: 'post.awaits_review', key: 'post.awaits_review:r' }])
+  })
+
+  it('does not fail the work that raised an event when the notice of the private chat cannot be handed on', async () => {
+    const { repository, log } = setUp()
+    const failing = new Notifications(
+      repository,
+      () => Promise.resolve([]),
+      everyoneWants,
+      () => Promise.resolve(),
+      () => Promise.resolve(),
+      noMail,
+      () => Promise.reject(new Error('the queue is away')),
+      { now: () => new Date() },
+      () => 'id',
+      log
+    )
+
+    await expect(failing.tell(ann.id, { kind: NOTIFICATION_KIND.PostAwaitsReview })).resolves.toBeUndefined()
+    expect(repository.kept).toHaveLength(1)
   })
 
   it('gives a page at a time, the newest first', async () => {
@@ -148,6 +188,7 @@ describe('the notifications', () => {
       () => Promise.resolve(),
       () => Promise.resolve(),
       noMail,
+      () => Promise.resolve(),
       { now: () => new Date() },
       () => 'id',
       log,
@@ -417,6 +458,7 @@ describe('what a person chose to be told', () => {
       () => Promise.resolve(),
       () => Promise.resolve(),
       () => Promise.reject(new Error('the queue is away')),
+      () => Promise.resolve(),
       { now: () => new Date() },
       () => 'id',
       log

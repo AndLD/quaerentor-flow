@@ -6,6 +6,7 @@ import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
 import { keysAre } from '../../support/key-check.js'
 import {
   PassingFailure,
+  type PostBlock,
   RUN_STATE,
   RUN_TRIGGER,
   type RunTrigger,
@@ -130,6 +131,13 @@ class MemoryPosts implements WrittenPostRepository {
     return Promise.resolve()
   }
 
+  editBlocks(runId: string, destinationId: string, blocks: readonly PostBlock[]): Promise<void> {
+    for (const [index, post] of this.posts.entries()) {
+      if (post.runId === runId && post.destinationId === destinationId) this.posts[index] = { ...post, blocks }
+    }
+    return Promise.resolve()
+  }
+
   ofRun(runId: string): Promise<WrittenPost[]> {
     return Promise.resolve(this.posts.filter((post) => post.runId === runId))
   }
@@ -156,6 +164,7 @@ async function setUp(
     serviceHasRoom?: boolean
     withoutDestinations?: boolean
     topics?: TopicGate
+    review?: boolean
   } = {}
 ): Promise<{
   stage: WritingStage
@@ -187,6 +196,7 @@ async function setUp(
       ...ownerConfiguration,
       language: options.language ?? 'uk',
       destinations: options.withoutDestinations === true ? [] : destinations,
+      reviewBeforePublishing: options.review === true,
       topics
     })
   })
@@ -335,6 +345,33 @@ describe('the writing stage', () => {
       { position: 0, fate: 'taken', importance: 4, keptIn: { topicId: 'economy' } }
     ])
   })
+
+  it('leaves the post waiting for review when the bot asks for it: the run ends, its post is kept for 24 hours, and no publishing is queued (task 24.1)', async () => {
+    const { stage, runs, runId, posts, queue } = await setUp(KEPT, { review: true })
+
+    await stage.handle(runId, 1)
+
+    expect(runs.runs.get(runId)).toMatchObject({
+      state: RUN_STATE.AwaitingReview,
+      stages: { writing: { state: 'done' } },
+      review: { state: 'waiting', expiresAt: new Date(clock.now().getTime() + 24 * 60 * 60 * 1000), edited: false }
+    })
+    expect(await new Writings(posts, new MemoryFixedItemRecords()).postsOf(runId)).toHaveLength(1)
+    // The items it took count, so that the outlets are found: only the publishing is held back
+    expect(queue.sent.map((job) => job.queue)).toEqual(['default.search', 'default.writing', 'library'])
+  })
+
+  it.each([RUN_TRIGGER.Test, RUN_TRIGGER.Preview, RUN_TRIGGER.ChannelTest])(
+    'does not hold a %s run for review, whatever the bot asks (task 24.1)',
+    async (trigger) => {
+      const { stage, runs, runId } = await setUp(KEPT, { review: true, trigger })
+
+      await stage.handle(runId, 1)
+
+      expect(runs.runs.get(runId)?.state).not.toBe(RUN_STATE.AwaitingReview)
+      expect(runs.runs.get(runId)?.review).toBeUndefined()
+    }
+  )
 
   it('keeps with the run why the footer line of a destination fell back (I-112)', async () => {
     const replies = [...KEPT.slice(0, 3), { failure: new LanguageModelFailed('no answer') }, KEPT[4] as FakeReply]

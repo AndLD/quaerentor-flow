@@ -6,7 +6,8 @@ import {
   IDEA_STATE,
   SETUP_STEP,
   TEST_RESIDENCE,
-  type TestMode
+  type TestMode,
+  type Limit
 } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
@@ -25,7 +26,7 @@ interface IdeaCardProps {
   mode: TestMode
   /** The user saved a key of Gemini of their own, which the request spends. */
   ownKey: boolean
-  botLimit: number
+  botLimit: Limit
   /** The press that makes the bot runs a test of it too, where one can be run: the first setup. */
   offersTest?: boolean
   onCreated?: (botId: string) => void

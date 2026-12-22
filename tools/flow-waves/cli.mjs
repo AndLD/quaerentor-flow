@@ -1,0 +1,218 @@
+#!/usr/bin/env node
+// `npm run --silent flow-waves -- <n> [status | --check | --plan [--write] | --switch on|off | --gate --five-hour <p>@<reset> --weekly <p>@<reset>]`
+// (I-145): the waves of flow <n>, read from the repository as `harness flow status` reads it. The names follow the framework's request
+// (harness-framework#278: `harness flow waves <n> --plan | --check | status`), so that dropping this stand-in for the framework's command is a rename.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { planFacts } from '../../harness/tools/lib/flow-check.mjs'
+import { flowTruth, gatherFacts, logEntries } from '../../harness/tools/lib/flow-status.mjs'
+import { localProfile } from '../../harness/tools/lib/flow-usage-check.mjs'
+import {
+  MAX_WAIT_MINUTES,
+  SAFETY_FACTOR,
+  estimateStep,
+  estimateText,
+  gateHeadline,
+  gateStep,
+  readingFromFlags,
+  resolveSubscription,
+  runtimeUsage
+} from '../../harness/tools/lib/flow-usage.mjs'
+import { readFlowsOf } from '../../harness/tools/lib/flows.mjs'
+import { loadProfile } from '../../harness/tools/lib/profile.mjs'
+import { ADAPTER_RUNTIMES } from '../../harness/tools/lib/runtimes.mjs'
+import {
+  checkMap,
+  mapFileOf,
+  parseMap,
+  proposeMap,
+  readTaskFile,
+  resolveUnit,
+  statusLines,
+  unitSp,
+  waveContext,
+  waveGate,
+  waveStatus,
+  withSwitch
+} from './waves.mjs'
+
+const USAGE = [
+  'Usage: npm run --silent flow-waves -- <flow> [action]',
+  '  status (the default)   the current wave, the units that can start now, and the next step by steps',
+  '  --check                the map against the rule of a row (exit 1 on a problem)',
+  '  --plan [--write]       a proposed map of what the flow has left (--write saves it beside the flow, keeping its switch and its areas)',
+  '  --switch on|off        run the flow by waves or by steps; nothing else changes',
+  '  --gate --five-hour <percent>@<reset> --weekly <percent>@<reset>   the sum of the current wave against the usage windows'
+].join('\n')
+
+/** The words and flags of a command line: `--name value` and `--name` alone. */
+export function parseArgs(argv) {
+  const words = []
+  const flags = {}
+  for (let index = 0; index < argv.length; index++) {
+    const arg = argv[index]
+    if (!arg.startsWith('--')) words.push(arg)
+    else if (
+      index + 1 < argv.length &&
+      !argv[index + 1].startsWith('--') &&
+      !['--check', '--plan', '--write', '--gate'].includes(arg)
+    )
+      flags[arg.slice(2)] = argv[++index]
+    else flags[arg.slice(2)] = true
+  }
+  return { words, flags }
+}
+
+// The file of an id of the plan: a task's beside its phase's index, an issue's in the queue or its archive; null without one
+function taskFilePath(root, plan, id) {
+  if (id.startsWith('I-')) {
+    const dir = plan.queue?.dir
+    if (!dir) return null
+    return [join(root, dir, `${id}.md`), join(root, dir, 'archived', `${id}.md`)].find(existsSync) ?? null
+  }
+  const phase = plan.phases.find((each) => each.number === Number(id.split('.')[0]))
+  if (!phase?.file) return null
+  const path = join(root, dirname(phase.file), `${id}.md`)
+  return existsSync(path) ? path : null
+}
+
+/** What the command reads of a repository: the flow, its map file, and the context of the waves. */
+export function readRepository(root, number) {
+  const profile = loadProfile(root)
+  const read = readFlowsOf(root, profile)
+  const flow = read?.flows.find((each) => each.number === number)
+  if (!flow) throw new Error(`There is no flow ${number}.`)
+  const plan = planFacts({ root, profile })
+  const facts = gatherFacts({ root, profile, plan })
+  const logPath = join(root, read.dir, flow.file.replace(/\.md$/, '.log.md'))
+  const entries = logEntries(existsSync(logPath) ? readFileSync(logPath, 'utf8') : '')
+  const truth = flowTruth(flow, facts, entries)
+  const tasks = new Map()
+  const ctx = waveContext({ flow, facts, truth, tasks, entries })
+  for (const id of [...ctx.builds.values()].flat()) {
+    const path = taskFilePath(root, plan, id)
+    if (path) tasks.set(id, readTaskFile(readFileSync(path, 'utf8')))
+  }
+  return { root, profile, flow, ctx, mapPath: join(root, read.dir, mapFileOf(flow.file)) }
+}
+
+async function formatted(path, text) {
+  const prettier = await import('prettier')
+  const options = (await prettier.resolveConfig(path)) ?? {}
+  return prettier.format(text, { ...options, filepath: path })
+}
+
+// The estimate of each unit that can start now, as `harness flow gate` estimates a step, with the unit's SP
+function gateLines(repo, status, flags) {
+  const { flow, profile, root, ctx } = repo
+  const { usage } = runtimeUsage(profile, ADAPTER_RUNTIMES)
+  const subscription = resolveSubscription({
+    flow,
+    local: localProfile(root),
+    plan: typeof flags.subscription === 'string' ? flags.subscription : null,
+    usage
+  })
+  const settings = flow.settings.usage ?? {}
+  const entries = status.startNow.map((each) => {
+    const unit = resolveUnit(each.id, ctx)
+    const sp = unitSp(unit, ctx)
+    return {
+      id: each.id,
+      sp,
+      estimate: estimateStep({ step: { ...unit.step, sp }, profile, usage, subscription: subscription.id })
+    }
+  })
+  const reading = readingFromFlags(flags)
+  const gate = (estimate) =>
+    gateStep({
+      estimate,
+      reading,
+      stopAt: settings.stopAt ?? {},
+      factor: settings.safetyFactor ?? SAFETY_FACTOR,
+      now: flags.at ?? new Date(),
+      maxWaitMinutes: settings.maxWaitMinutes ?? MAX_WAIT_MINUTES
+    })
+  if (!entries.length) return { lines: ['No unit of the current wave can start now.'], code: 0 }
+  const result = waveGate(entries, gate)
+  return {
+    lines: [
+      ...entries.map((entry) => `  ${entry.id}: ${entry.sp} SP, ${estimateText(entry.estimate)}`),
+      `The wave's units that can start now: ${estimateText(result.sum)} in all.`,
+      gateHeadline(result.whole),
+      ...result.whole.reasons.map((reason) => `  - ${reason}`),
+      `Fit now: ${result.fit} of ${entries.length}${
+        result.fit
+          ? ` (${entries
+              .slice(0, result.fit)
+              .map((entry) => entry.id)
+              .join(', ')})`
+          : ''
+      }; the rest waits for the next window.`
+    ],
+    code: 0
+  }
+}
+
+/** Runs the command; returns `{ lines, code }`. */
+export async function run(argv, root = process.cwd()) {
+  const { words, flags } = parseArgs(argv)
+  const number = Number(words[0])
+  if (!Number.isInteger(number) || words.length > 2 || (words[1] && words[1] !== 'status'))
+    return { lines: [USAGE], code: 2 }
+  const repo = readRepository(root, number)
+  const text = existsSync(repo.mapPath) ? readFileSync(repo.mapPath, 'utf8') : null
+  const parsed = text === null ? null : parseMap(text, number)
+  if (flags.plan) {
+    const stated = parsed?.map?.areas ?? {}
+    const { map, alone } = proposeMap(repo.ctx, { stated, waves: parsed?.map?.waves ?? 'off' })
+    const json = await formatted(
+      repo.mapPath,
+      `${JSON.stringify({ ...(parsed?.map?.about ? { about: parsed.map.about } : {}), ...map })}\n`
+    )
+    const notes = alone.length
+      ? [`Alone for want of their areas (state them in "areas" to let them share a row): ${alone.join(', ')}.`]
+      : []
+    if (flags.write) writeFileSync(repo.mapPath, json)
+    return { lines: [json.trimEnd(), ...notes, ...(flags.write ? [`Written to ${repo.mapPath}.`] : [])], code: 0 }
+  }
+  if (text === null)
+    return {
+      lines: [`Flow ${number} has no wave map (${repo.mapPath}); it runs by steps. --plan proposes one.`],
+      code: 0
+    }
+  if (!parsed.map) return { lines: parsed.problems.map((problem) => `${repo.mapPath}: ${problem}`), code: 1 }
+  if (typeof flags.switch === 'string') {
+    const map = withSwitch(parsed.map, flags.switch)
+    writeFileSync(repo.mapPath, await formatted(repo.mapPath, `${JSON.stringify(map)}\n`))
+    return {
+      lines: [
+        `Flow ${number}: waves ${map.waves}. Nothing else changed: the flow goes on from the repository's state.`
+      ],
+      code: 0
+    }
+  }
+  const problems = checkMap(parsed.map, repo.ctx)
+  if (problems.length)
+    return {
+      lines: [`The map of flow ${number} breaks the rule of a row:`, ...problems.map((problem) => `  - ${problem}`)],
+      code: 1
+    }
+  if (flags.check)
+    return { lines: [`The map of flow ${number} keeps the rule of a row (${parsed.map.rows.length} rows).`], code: 0 }
+  const status = waveStatus(parsed.map, repo.ctx)
+  if (flags.gate) return gateLines(repo, status, flags)
+  const rows = parsed.map.rows.map((row, index) => `  ${index + 1}. ${row.join(', ')}`)
+  return { lines: [...statusLines(status, repo.flow), 'Rows:', ...rows], code: 0 }
+}
+
+if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
+  try {
+    const { lines, code } = await run(process.argv.slice(2))
+    process.stdout.write(`${lines.join('\n')}\n`)
+    process.exitCode = code
+  } catch (error) {
+    process.stderr.write(`${error.message}\n`)
+    process.exitCode = 1
+  }
+}

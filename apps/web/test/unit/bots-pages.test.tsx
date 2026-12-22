@@ -66,7 +66,14 @@ const ann = {
 } as Account
 const usage: Usage = {
   plan: 'free',
-  limits: { bots: 1, topicsPerBot: 2, runsPer24Hours: 2, fixedItemsPerBot: 0, retentionDays: 14 },
+  limits: {
+    bots: 1,
+    topicsPerBot: 2,
+    runsPer24Hours: 2,
+    fixedItemsPerBot: 0,
+    retentionDays: 14,
+    dataRequestTestsPerDay: 20
+  },
   botsUsed: 1,
   runsUsed: 0,
   runsLeft: 2
@@ -100,7 +107,8 @@ beforeEach(() => {
   mockSources.mockResolvedValue([])
   mockBot.mockResolvedValue({
     bot: { ...active, configuration: richBot.configuration, tokens: [], createdAt: active.updatedAt },
-    lastRun: run
+    lastRun: run,
+    runs: [run]
   })
 })
 
@@ -125,6 +133,13 @@ describe('the bots page', () => {
       expect(screen.getByRole('region', { name: form })).toBeInTheDocument()
     }
   )
+
+  it('says how many bots there are and no limit where the bots are unlimited', async () => {
+    mockLimits.mockResolvedValue({ ...usage, limits: { ...usage.limits, bots: 'unlimited' } })
+    renderIn('en', await BotsPage({ params: Promise.resolve({ locale: 'en' }) }))
+
+    expect(screen.getByText('Bots used: 1, no limit')).toBeInTheDocument()
+  })
 
   it('says there are no bots, and shows a paused bot with who paused it and no next run', async () => {
     mockBots.mockResolvedValue([])
@@ -163,7 +178,8 @@ describe("a bot's page", () => {
         tokens: [],
         createdAt: active.updatedAt
       },
-      lastRun: run
+      lastRun: run,
+      runs: [run]
     })
     renderIn('en', await BotPage({ params: params('en') }))
 
@@ -195,7 +211,7 @@ describe("a bot's page", () => {
   })
 
   it('says no run yet, and asks for the error page when the visitor has no such bot', async () => {
-    mockBot.mockResolvedValue({ bot: { ...active, configuration: richBot.configuration }, lastRun: null })
+    mockBot.mockResolvedValue({ bot: { ...active, configuration: richBot.configuration }, lastRun: null, runs: [] })
     renderIn('en', await BotPage({ params: params('en') }))
     expect(screen.getByText('No runs yet')).toBeInTheDocument()
 
@@ -206,18 +222,18 @@ describe("a bot's page", () => {
 
 describe("the editors of a bot's configuration", () => {
   it.each([
-    ['en', ChannelsPage, 'channels', 'Its channels', 'Back to News'],
-    ['uk', ChannelsPage, 'channels', 'Його канали', 'Назад до «News»'],
-    ['en', SearchCriteriaPage, 'search', 'What it looks for', 'Back to News'],
-    ['en', FixedItemsPage, 'items', 'Its fixed items', 'Back to News'],
-    ['en', SourcesPage, 'sources', 'Its sources', 'Back to News'],
-    ['uk', SourcesPage, 'sources', 'Його джерела', 'Назад до «News»'],
-    ['uk', FixedItemsPage, 'items', 'Його сталі рядки', 'Назад до «News»'],
-    ['uk', SearchCriteriaPage, 'search', 'Що він шукає', 'Назад до «News»'],
-    ['en', PostTemplatePage, 'post', 'How its posts look', 'Back to News'],
-    ['uk', PostTemplatePage, 'post', 'Який вигляд мають дописи', 'Назад до «News»'],
-    ['en', SchedulePage, 'schedule', 'When it runs', 'Back to News'],
-    ['uk', SchedulePage, 'schedule', 'Коли він працює', 'Назад до «News»']
+    ['en', ChannelsPage, 'channels', 'Publishing channels', 'Back to News'],
+    ['uk', ChannelsPage, 'channels', 'Канали публікації', 'Назад до «News»'],
+    ['en', SearchCriteriaPage, 'search', 'Search criteria', 'Back to News'],
+    ['en', FixedItemsPage, 'items', 'Fixed items', 'Back to News'],
+    ['en', SourcesPage, 'sources', 'Sources', 'Back to News'],
+    ['uk', SourcesPage, 'sources', 'Джерела', 'Назад до «News»'],
+    ['uk', FixedItemsPage, 'items', 'Сталі рядки', 'Назад до «News»'],
+    ['uk', SearchCriteriaPage, 'search', 'Критерії пошуку', 'Назад до «News»'],
+    ['en', PostTemplatePage, 'post', 'Post design', 'Back to News'],
+    ['uk', PostTemplatePage, 'post', 'Дизайн дописів', 'Назад до «News»'],
+    ['en', SchedulePage, 'schedule', 'Search schedule', 'Back to News'],
+    ['uk', SchedulePage, 'schedule', 'Розклад пошуку', 'Назад до «News»']
   ] as const)(
     "are reached from the bot's page, and lead back to it, in %s",
     async (locale, Page, path, title, back) => {

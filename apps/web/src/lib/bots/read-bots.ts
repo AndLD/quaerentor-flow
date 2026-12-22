@@ -30,8 +30,8 @@ export async function hasKeyOf(provider: ApiKeyProvider): Promise<boolean> {
   return keys.some((key) => key.provider === provider)
 }
 
-/** A bot of the visitor and its newest run, or nothing when the visitor has no such bot (or it is another user's). */
-export async function readBot(botId: string): Promise<{ bot: Bot; lastRun: Run | null } | null> {
+/** A bot of the visitor with its newest runs, the first of them its newest run, or nothing when the visitor has no such bot (or it is another user's). */
+export async function readBot(botId: string): Promise<{ bot: Bot; lastRun: Run | null; runs: Run[] } | null> {
   const api = await createServerApi()
   const params = { path: { botId } }
   const [bot, runs] = await Promise.all([
@@ -40,5 +40,5 @@ export async function readBot(botId: string): Promise<{ bot: Bot; lastRun: Run |
   ])
   if (bot.response.status === 404) return null
   const [botData, runsData] = [await answerOf(bot, 'a bot'), await answerOf(runs, 'the runs of a bot')]
-  return { bot: botData, lastRun: runsData.runs[0] ?? null }
+  return { bot: botData, lastRun: runsData.runs[0] ?? null, runs: runsData.runs }
 }

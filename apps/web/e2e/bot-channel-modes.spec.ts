@@ -4,9 +4,10 @@ import { makePublishingBot, noOverflow, sentBy } from './support/bots'
 
 const WORDS = {
   uk: {
-    channels: 'Його канали',
+    channels: 'Канали публікації',
     channel: 'Адреса каналу',
     token: 'Токен бота',
+    open: 'Додати канал',
     add: 'Перевірити й додати',
     live: 'Робочий',
     test: 'Тестовий',
@@ -19,9 +20,10 @@ const WORDS = {
     title: 'Нова електростанція запрацювала'
   },
   en: {
-    channels: 'Its channels',
+    channels: 'Publishing channels',
     channel: 'Channel address',
     token: 'Bot token',
+    open: 'Add a channel',
     add: 'Check and add',
     live: 'Live',
     test: 'Test',
@@ -48,6 +50,7 @@ for (const language of ['uk', 'en'] as const) {
     const TEST_TOKEN = tokenOfTest()
     await page.goto(`/${language}/app/bots/${id}`)
     await page.getByRole('link', { name: text.channels }).click()
+    await page.getByRole('button', { name: text.open }).click()
     await page.getByLabel(text.channel).fill('@test_channel')
     await page.getByLabel(text.token).fill(TEST_TOKEN)
     await page.getByRole('button', { name: text.add }).click()

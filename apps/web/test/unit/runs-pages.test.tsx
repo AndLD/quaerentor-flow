@@ -152,18 +152,92 @@ describe("a bot's runs", () => {
   })
 })
 
+describe('the page of a run that waits for review', () => {
+  it('shows its post for editing in place of the posts of a run, and no resend', async () => {
+    const waiting = {
+      ...detail,
+      run: {
+        ...run,
+        state: 'awaiting_review',
+        review: { state: 'waiting', expiresAt: '2026-12-13T09:00:00.000Z', edited: false }
+      },
+      posts: [{ ...post, state: 'pending', blocks: [{ kind: 'lines', lines: ['Hello'] }] }]
+    } as RunDetail
+    mockRun.mockResolvedValue(waiting)
+
+    renderIn('en', await RunPage({ params }))
+
+    expect(screen.getByRole('heading', { name: 'A post waits for your review' })).toBeVisible()
+    expect(screen.getByLabelText('Part 1, line 1')).toHaveValue('Hello')
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Send again' })).toBeNull()
+  })
+})
+
 describe('the page of a run', () => {
-  it('shows how it went, its breakdown by topic and the news that passed, the most important first', async () => {
+  it('shows how it went, its breakdown with the total of the topics, and the news that passed, the most important first', async () => {
+    mockRun.mockResolvedValue({
+      ...detail,
+      topics: [
+        ...detail.topics,
+        {
+          topicId: 'energy',
+          partId: 'nuclear',
+          name: 'Energy, nuclear',
+          found: 4,
+          sameLinks: 1,
+          outOfScope: 0,
+          excluded: 1,
+          unjudged: 0,
+          kept: 2,
+          sameEvents: 1,
+          taken: 1,
+          byGroup: [{ group: 'war', count: 1 }],
+          bySource: [
+            { source: 'tavily', count: 2 },
+            { source: 'rss', count: 2 }
+          ]
+        }
+      ]
+    })
     renderIn('en', await RunPage({ params }))
 
     expect(screen.getByText('Publishing: no channel')).toBeVisible()
+    // The total is always open: the sum of the rows, the groups and the sources added by name
+    const total = screen.getByRole('region', { name: 'All topics' })
+    expect(total).toBeVisible()
+    expect(within(total).getByText('Found').nextSibling).toHaveTextContent('7')
+    expect(within(total).getByText('Left out').nextSibling).toHaveTextContent('3')
+    expect(total).toHaveTextContent('Left out by: war 2, shown by fixed items 1')
+    expect(total).toHaveTextContent('Found by: tavily 5, rss 2')
+    // The counts of each topic are behind a button
+    expect(screen.queryByRole('region', { name: 'Energy' })).not.toBeInTheDocument()
+    const show = screen.getByRole('button', { name: 'Show the counts of each topic (2)' })
+    expect(show).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(show)
     const topic = screen.getByRole('region', { name: 'Energy' })
     expect(topic).toHaveTextContent('Left out by: war 1, shown by fixed items 1')
     expect(topic).toHaveTextContent('Found by: tavily 3')
-    const [first, second] = within(screen.getByRole('region', { name: 'Items that passed' })).getAllByRole('listitem')
+    expect(screen.getByRole('region', { name: 'Energy, nuclear' })).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Hide the counts of each topic' }))
+    expect(screen.queryByRole('region', { name: 'Energy' })).not.toBeInTheDocument()
+  })
+
+  it('folds the items that passed under a heading that counts them, and opens them by it', async () => {
+    renderIn('en', await RunPage({ params }))
+
+    const fold = screen.getByRole('button', { name: 'Items that passed · 3 items' })
+    expect(fold).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('region', { name: /Items that passed/ })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'High' })).not.toBeInTheDocument()
+    fireEvent.click(fold)
+    expect(fold).toHaveAttribute('aria-expanded', 'true')
+    const [first, second] = within(screen.getByRole('region', { name: /Items that passed/ })).getAllByRole('listitem')
     expect(first).toHaveTextContent('High')
     expect(first).toHaveTextContent('a.example · Energy · importance 5 · taken')
     expect(second).toHaveTextContent('a.example · same event')
+    fireEvent.click(fold)
+    expect(screen.queryByRole('link', { name: 'High' })).not.toBeInTheDocument()
   })
 
   it('names what the run went without, each with why (I-112)', async () => {
@@ -231,6 +305,7 @@ describe('the page of a run', () => {
     renderIn('en', await RunPage({ params }))
 
     expect(screen.getByText('Nothing was recorded for this run.')).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Items that passed · 0 items' }))
     expect(screen.getByText('No item passed the selection.')).toBeVisible()
     expect(screen.getByText('This run wrote no post.')).toBeVisible()
     expect(screen.getByText('The bot was paused')).toBeVisible()

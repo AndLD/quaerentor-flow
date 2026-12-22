@@ -95,10 +95,13 @@ export const STAGE_RETRY: Readonly<Record<RunStage, RetryPolicy>> = {
   [STAGE.Publishing]: { attempts: 4, backoffMs: 5_000 }
 }
 
-/** The states a stage may end a run in: the writing may find nothing to publish or end a preview, the publishing may reach no destination. */
+/**
+ * The states a stage may end a run in: the writing may find nothing to publish, end a preview or leave its post waiting for review, the
+ * publishing may reach no destination.
+ */
 export const FINAL_STATES: Readonly<Record<RunStage, readonly RunState[]>> = {
   [STAGE.Search]: [],
-  [STAGE.Writing]: [RUN_STATE.Rejected, RUN_STATE.Previewed],
+  [STAGE.Writing]: [RUN_STATE.Rejected, RUN_STATE.Previewed, RUN_STATE.AwaitingReview],
   [STAGE.Publishing]: [RUN_STATE.Published, RUN_STATE.NotDelivered, RUN_STATE.Rejected]
 }
 

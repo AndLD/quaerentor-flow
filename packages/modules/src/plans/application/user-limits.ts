@@ -1,4 +1,5 @@
 import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
+import { type Limit, UNLIMITED } from '../domain/limit.js'
 import { DEFAULT_PLAN, effectiveLimits, type LimitOverride, type Limits, planOf } from '../domain/plan.js'
 import { rollingWindowStart, type Usage, usageOf } from '../domain/usage.js'
 import type { LimitStore } from './limit-store.js'
@@ -31,7 +32,7 @@ export class UserLimits {
   }
 
   /** The most runs of the user's bots in the rolling 24 hours (the runs module's port). */
-  async runsPer24Hours(userId: string): Promise<number> {
+  async runsPer24Hours(userId: string): Promise<Limit> {
     return (await this.limitsOf(userId)).runsPer24Hours
   }
 
@@ -54,7 +55,7 @@ export class UserLimits {
    * area's pages (phase 13), which guard the call by permission.
    */
   async setOverride(userId: string, override: LimitOverride): Promise<Result<Limits, OverrideFailure>> {
-    if (Object.values(override).some((value) => !Number.isSafeInteger(value) || value < 0)) {
+    if (Object.values(override).some((value) => value !== UNLIMITED && !(Number.isSafeInteger(value) && value >= 0))) {
       return failed(OVERRIDE_FAILURE.Invalid)
     }
     if (!(await this.store.saveOverride(userId, override, this.clock.now()))) return failed(OVERRIDE_FAILURE.NotFound)

@@ -1,16 +1,22 @@
+import { UNLIMITED } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
 
 // What a user's plan lets them do, and how much of it they have used (task 12.4, product specification "Plans and limits").
 
 const count = z.number().int().nonnegative()
 
+/** A limit: how many, or `unlimited` (task 13.18), which the domain and the contracts say the one way. */
+export const limitSchema = z.union([count, z.literal(UNLIMITED)])
+
 /** The limits that hold for a user: their plan's, each raised where an admin raised it for them. */
 export const limitsSchema = z.strictObject({
-  bots: count,
-  topicsPerBot: count,
-  runsPer24Hours: count,
-  fixedItemsPerBot: count,
-  retentionDays: count
+  bots: limitSchema,
+  topicsPerBot: limitSchema,
+  runsPer24Hours: limitSchema,
+  fixedItemsPerBot: limitSchema,
+  retentionDays: limitSchema,
+  /** The tests of the editor of the data requests in 24 hours. */
+  dataRequestTestsPerDay: limitSchema
 })
 
 export type Limits = z.infer<typeof limitsSchema>
@@ -23,7 +29,7 @@ export const usageSchema = z.strictObject({
   botsUsed: count,
   runsUsed: count,
   /** The runs the user may still start now; never below zero. */
-  runsLeft: count
+  runsLeft: limitSchema
 })
 
 export type Usage = z.infer<typeof usageSchema>

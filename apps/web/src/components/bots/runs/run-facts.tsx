@@ -8,7 +8,16 @@ import { useRunTime } from './use-run-time'
 const STAGES = ['search', 'writing', 'publishing'] as const
 
 /** How a run went: what started it, the times it looked at and each of its stages, with why it failed. */
-export function RunFacts({ run, timeZone }: { run: Run; timeZone: string }): JSX.Element {
+export function RunFacts({
+  run,
+  timeZone,
+  reviewer = 'you'
+}: {
+  run: Run
+  timeZone: string
+  /** Who decided a post that waited for review, as the page says it: the viewer, or the bot's user, when an admin looks. */
+  reviewer?: 'you' | 'user'
+}): JSX.Element {
   const t = useTranslations('Runs')
   const bots = useTranslations('Bots')
   const askedBy = useAskedBy()
@@ -22,6 +31,7 @@ export function RunFacts({ run, timeZone }: { run: Run; timeZone: string }): JSX
       <dl className="grid gap-4 sm:grid-cols-2">
         <Fact label={t('facts.result')} value={bots(`runState.${run.state}`)} />
         <Fact label={t('facts.started')} value={askedBy(run)} />
+        {run.review !== undefined && <ReviewFacts review={run.review} reviewer={reviewer} when={when} />}
         {run.skipReason !== undefined && <Fact label={t('facts.skipped')} value={t(`skipped.${run.skipReason}`)} />}
         {run.timeWindow !== undefined && (
           <Fact
@@ -39,6 +49,26 @@ export function RunFacts({ run, timeZone }: { run: Run; timeZone: string }): JSX
         </p>
       ))}
     </SettingsCard>
+  )
+}
+
+/** What became of a post that waited for review: who published or discarded it and when, and whether its text was changed. */
+function ReviewFacts({
+  review,
+  reviewer,
+  when
+}: {
+  review: NonNullable<Run['review']>
+  reviewer: 'you' | 'user'
+  when: (iso: string) => string
+}): JSX.Element {
+  const t = useTranslations('Runs.facts.review')
+  const at = review.decidedAt === undefined ? '' : when(review.decidedAt)
+  return (
+    <>
+      <Fact label={t('title')} value={t(review.state, { who: reviewer, when: at, until: when(review.expiresAt) })} />
+      {review.state === 'published' && <Fact label={t('text')} value={t(review.edited ? 'edited' : 'unchanged')} />}
+    </>
   )
 }
 

@@ -11,7 +11,12 @@ import { Dashboard, DASHBOARD, DATABASE_STORAGE_LIMIT_BYTES } from '../../src/ad
 import type { DashboardStore } from '../../src/admin-dashboard/application/dashboard-store.js'
 import { NodeMachine } from '../../src/admin-dashboard/infrastructure/node-machine.js'
 import { DashboardController } from '../../src/admin-dashboard/interfaces/dashboard.controller.js'
-import { InMemoryJobQueue } from '../../src/queue/index.js'
+import { RESOURCE_SAMPLER, ResourceSampler } from '../../src/admin-dashboard/application/resource-sampler.js'
+import { USAGE_HISTORY, UsageHistory } from '../../src/admin-dashboard/application/usage-history.js'
+import { InMemoryJobQueue, InMemoryResourceSamples } from '../../src/queue/index.js'
+
+const historyOf = (queue: InMemoryJobQueue): UsageHistory =>
+  new UsageHistory(new InMemoryResourceSamples(), queue, new NodeMachine(), { now: () => new Date() })
 
 const now = new Date('2026-12-19T10:00:00Z')
 const failure = {
@@ -105,7 +110,8 @@ describe('the dashboard of the service', () => {
       'setup-reminders',
       'bot-ideas',
       'notify',
-      'emails'
+      'emails',
+      'chat-notices'
     ])
     expect(read.queues.find(({ name }) => name === 'default.search')).toMatchObject({ failed: 1, waiting: 0 })
     expect(read.deadLetters).toEqual([
@@ -144,7 +150,7 @@ describe('the dashboard of the service', () => {
 
   it('retries and drops a dead letter of a queue of the service alone, and answers 404 else', async () => {
     const { dashboard, queue } = setUp()
-    const controller = new DashboardController(dashboard)
+    const controller = new DashboardController(dashboard, historyOf(queue))
     await deadJob(queue, 'job-1', 'anything')
     await deadJob(queue, 'job-2', null)
     // A payload that names nothing is shown with no bot and no run
@@ -169,7 +175,10 @@ describe('the dashboard of the service', () => {
   it('names the users of the reported refusals to an admin who may see the users alone', async () => {
     const report = { userId: 'ann', kind: 'sales', reportedAt: '2026-12-19T11:00:00.000Z' }
     const read = { topicRefusals: { counts: [], reports: [report] } } as unknown as contracts.AdminDashboard
-    const controller = new DashboardController({ read: () => Promise.resolve(read) } as unknown as Dashboard)
+    const controller = new DashboardController(
+      { read: () => Promise.resolve(read) } as unknown as Dashboard,
+      historyOf(new InMemoryJobQueue())
+    )
 
     expect((await controller.read([contracts.PERMISSION.DashboardView])).topicRefusals.reports[0]?.userId).toBeNull()
     expect((await controller.read([contracts.PERMISSION.UsersView])).topicRefusals.reports[0]?.userId).toBe('ann')
@@ -201,6 +210,12 @@ describe('the dashboard of the service', () => {
 
     expect(provider?.useFactory?.({}, {}, {})).toBeInstanceOf(Dashboard)
     expect(providers.find((each) => each.provide === ADMIN_WATCH)?.useFactory?.({}, {}, {})).toBeInstanceOf(AdminWatch)
+    expect(
+      providers.find((each) => each.provide === RESOURCE_SAMPLER)?.useFactory?.({}, {}, {}, {}, {})
+    ).toBeInstanceOf(ResourceSampler)
+    expect(providers.find((each) => each.provide === USAGE_HISTORY)?.useFactory?.({}, {}, {})).toBeInstanceOf(
+      UsageHistory
+    )
   })
 })
 

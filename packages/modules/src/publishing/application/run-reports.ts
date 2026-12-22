@@ -2,13 +2,24 @@ import {
   type BotConfiguration,
   DESTINATION_MODE,
   type KeptCandidate,
+  NETWORK,
   SOURCE_KIND,
   type RunPost,
+  type ReviewBlock,
   type RunProblems,
   type TopicBreakdown,
   WIDER_SOURCE_ID
 } from '@quaerentor/contracts'
-import { publishes, RUN_TRIGGER, secretCleaner, STAGE, STAGE_STATE } from '@quaerentor/kernel'
+import {
+  type PostBlock,
+  PostBlockKind,
+  publishes,
+  REVIEW_STATE,
+  RUN_TRIGGER,
+  secretCleaner,
+  STAGE,
+  STAGE_STATE
+} from '@quaerentor/kernel'
 import type { BotOwner, Bots } from '../../bots/index.js'
 import {
   breakdownOf,
@@ -20,7 +31,8 @@ import {
   type TopicCounts
 } from '../../runs/index.js'
 import { isFixedItemGroup, type WrittenPost, type Writings } from '../../writing/index.js'
-import { DELIVERY_STATE, type DeliveryMessage, messagesOf } from '../domain/delivery.js'
+import { DELIVERY_STATE, type DeliveryMessage } from '../domain/delivery.js'
+import { reviewMessages } from './post-reviews.js'
 import type { Delivery, DeliveryRepository } from './delivery-repository.js'
 
 /** The token of `RunReports` among the providers. */
@@ -44,8 +56,11 @@ export class RunReports {
     private readonly deliveries: DeliveryRepository
   ) {}
 
-  /** A run of the user's bot; nothing when the bot or the run is not theirs. */
-  async of(owner: BotOwner, botId: string, runId: string): Promise<RunReport | null> {
+  /**
+   * A run of the user's bot; nothing when the bot or the run is not theirs. A post that waits for review comes with its blocks, which only its
+   * user may change: an admin's report asks `forUser` false and gets none (task 24.1).
+   */
+  async of(owner: BotOwner, botId: string, runId: string, forUser = true): Promise<RunReport | null> {
     const run = await this.runs.ofBot(owner, botId, runId)
     if (run === null) return null
     const [configuration, candidates, written, delivered, leftOut] = await Promise.all([
@@ -61,9 +76,22 @@ export class RunReports {
       run,
       topics: breakdownOf(candidates).map((topic) => shownTopic(topic, names)),
       kept: candidates.filter(({ fate }) => KEPT_FATES.includes(fate)).map((candidate) => shownKept(candidate, names)),
-      posts: postsOf(configuration, written, delivered),
+      posts: postsOf(
+        configuration,
+        written,
+        delivered,
+        forUser && run.review?.state === REVIEW_STATE.Waiting,
+        await this.digestName(run, configuration)
+      ),
       problems: problemsOf(run, configuration, leftOut)
     }
+  }
+
+  /** The name of the run's bot, which a digest's post starts with, when it has a digest and its post has not been sent yet. */
+  private async digestName(run: StoredRun, configuration: BotConfiguration | null): Promise<string | undefined> {
+    if (!configuration?.destinations.some(({ network }) => network === NETWORK.Digest)) return undefined
+    // A name that cannot be read leaves the post without it
+    return this.bots.nameOf(run.userId, run.botId).catch(() => undefined)
   }
 }
 
@@ -158,7 +186,9 @@ function shownKept(candidate: JudgedCandidateRecord, names: TopicNames): KeptCan
 function postsOf(
   configuration: BotConfiguration | null,
   written: readonly WrittenPost[],
-  delivered: readonly Delivery[]
+  delivered: readonly Delivery[],
+  waiting: boolean,
+  digestName?: string
 ): RunPost[] {
   return written.map((post) => {
     const delivery = delivered.find(({ destinationId }) => destinationId === post.destinationId)
@@ -168,12 +198,25 @@ function postsOf(
       channel: delivery?.chat ?? channel ?? post.destinationId,
       state: delivery?.state ?? DELIVERY_STATE.Pending,
       ...(delivery?.error !== undefined && { error: delivery.error }),
-      messages: (delivery?.messages ?? messagesOf(post.blocks, post.media)).map(shownMessage),
+      messages: (
+        delivery?.messages ??
+        reviewMessages(post.blocks, post.media, isDigest(configuration, post.destinationId) ? digestName : undefined)
+      ).map(shownMessage),
       ...(delivery?.deliveredAt !== undefined && { deliveredAt: delivery.deliveredAt.toISOString() }),
-      ...(delivery?.deletedAt !== undefined && { deletedAt: delivery.deletedAt.toISOString() })
+      ...(delivery?.deletedAt !== undefined && { deletedAt: delivery.deletedAt.toISOString() }),
+      // A post that waits for review is shown with its blocks, which its user may change
+      ...(waiting && { blocks: post.blocks.map(shownBlock) })
     }
   })
 }
+
+const isDigest = (configuration: BotConfiguration | null, destinationId: string): boolean =>
+  configuration?.destinations.some(({ id, network }) => id === destinationId && network === NETWORK.Digest) ?? false
+
+const shownBlock = (block: PostBlock): ReviewBlock =>
+  block.kind === PostBlockKind.Lines
+    ? { kind: 'lines', lines: [...block.lines] }
+    : { kind: 'quote', heading: block.heading, lines: [...block.lines] }
 
 const shownMessage = ({ kind, body, id, unknown }: DeliveryMessage): RunPost['messages'][number] => ({
   kind,

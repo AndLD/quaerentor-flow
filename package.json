@@ -1,6 +1,6 @@
 {
   "name": "quaerentor-flow",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "private": true,
   "scripts": {
     "prepare": "git config core.hooksPath harness/tools/git-hooks",
@@ -12,7 +12,7 @@
     "check:boundaries": "npm run --silent check:boundaries -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present && depcruise apps/api apps/runner packages/kernel packages/contracts packages/modules --config dependency-cruiser.service.cjs --output-type err && depcruise apps/web/src apps/web/test apps/web/e2e --config dependency-cruiser.service.cjs --ts-config apps/web/tsconfig.json --output-type err",
     "lint": "npm run --silent typegen -w apps/web >/dev/null && eslint . && prettier --check . --log-level warn",
     "format": "prettier --write . --log-level warn",
-    "test": "npm run test -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present && npm run test:deploy && npm run test:lint-rules",
+    "test": "npm run test -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present && npm run test:deploy && npm run test:lint-rules && npm run test:tools",
     "test:deploy": "node --test \"deploy/*.test.mjs\" \"deploy/service/**/*.test.mjs\" \"deploy/terraform/**/*.test.mjs\"",
     "test:coverage": "npm run test:coverage -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present",
     "e2e": "npm run e2e -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present",
@@ -20,7 +20,10 @@
     "migrate:0.1.0": "npm run migrate:0.1.0 -w @quaerentor/api --",
     "stack:up": "docker compose -f deploy/service/compose.yaml up -d --build --wait",
     "stack:down": "docker compose -f deploy/service/compose.yaml down",
-    "test:lint-rules": "node --test \"eslint/*.test.mjs\""
+    "test:lint-rules": "node --test \"eslint/*.test.mjs\"",
+    "test:tools": "node --test \"tools/**/*.test.mjs\"",
+    "flow-waves": "node tools/flow-waves/cli.mjs",
+    "worktrees-clear": "node tools/worktrees/clear.mjs"
   },
   "workspaces": [
     "packages/kernel",

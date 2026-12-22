@@ -15,6 +15,7 @@ import type {
   RunList,
   ServiceResources,
   SignUpSettings,
+  UsageSeries,
   WaitingList
 } from '@quaerentor/contracts'
 import { answerOf } from '@/lib/api/answer-of'
@@ -113,6 +114,15 @@ export async function readPosts(): Promise<AdminPostList> {
 export async function readPostStatistics(): Promise<AdminPostStatistics> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/posts/statistics'), 'the statistics of the posts')
+}
+
+/** The use of resources over the last hour, asked of the API on the server; the page then takes the newer samples itself. */
+export async function readUsageSeries(): Promise<UsageSeries> {
+  const api = await createServerApi()
+  return answerOf(
+    await api.GET('/admin/dashboard/usage/{span}', { params: { path: { span: 'hour' } } }),
+    'the use of resources'
+  )
 }
 
 /** The dashboard of the service, asked of the API on the server. */

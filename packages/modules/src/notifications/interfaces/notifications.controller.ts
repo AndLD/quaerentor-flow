@@ -81,7 +81,8 @@ export class NotificationsController {
     @Body(new ZodValidationPipe(chooseNotificationSchema)) choice: ChooseNotification
   ): Promise<NotificationSettings> {
     const refused = await this.choices.choose(user.id, choice)
-    if (refused === CHOICE_REFUSAL.NotYours) throw new NotFoundException('No such notification')
+    if (refused === CHOICE_REFUSAL.NotYours || refused === CHOICE_REFUSAL.NotCarried)
+      throw new NotFoundException('No such notification')
     if (refused === CHOICE_REFUSAL.Locked)
       throw new UnprocessableEntityException({
         code: API_ERROR_CODE.NotificationLocked,

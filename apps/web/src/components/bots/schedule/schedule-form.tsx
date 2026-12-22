@@ -1,6 +1,7 @@
 'use client'
 
 import { API_ERROR_CODE, type Bot, MAX_LOOK_BACK_HOURS, MIN_MINUTES_BETWEEN_RUNS } from '@quaerentor/contracts'
+import { type Limit, UNLIMITED } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { CheckField } from '@/components/account/check-field'
@@ -30,8 +31,8 @@ export function ScheduleForm({
   bot: Bot
   timeZones: readonly string[]
   /** The runs of the user's bots in 24 hours, and the longest retention period, that the plan allows. */
-  runLimit: number
-  dayLimit: number
+  runLimit: Limit
+  dayLimit: Limit
 }): JSX.Element {
   const t = useTranslations('Bots.schedule')
   const [draft, setDraft] = useState<ScheduleDraft>(() => scheduleDraftOf(bot.configuration))
@@ -112,7 +113,9 @@ export function ScheduleForm({
           >
             {t('addTime')}
           </Button>
-          {draft.times.length > runLimit && <p className="text-sm">{t('runLimit', { limit: runLimit })}</p>}
+          {runLimit !== UNLIMITED && draft.times.length > runLimit && (
+            <p className="text-sm">{t('runLimit', { limit: runLimit })}</p>
+          )}
         </div>
         <SelectField
           name="timeZone"
@@ -154,7 +157,7 @@ export function ScheduleForm({
           <TextField
             name="days"
             label={t('days')}
-            hint={t('daysHint', { limit: dayLimit })}
+            hint={dayLimit === UNLIMITED ? t('daysHintUnlimited') : t('daysHint', { limit: dayLimit })}
             inputMode="numeric"
             value={draft.days}
             error={errorOf('days')}
@@ -163,6 +166,16 @@ export function ScheduleForm({
             }}
           />
         )}
+      </SettingsCard>
+      <SettingsCard title={t('review')} lead={t('reviewLead')}>
+        <CheckField
+          label={t('reviews')}
+          checked={draft.review}
+          onChange={(review) => {
+            change({ review })
+          }}
+        />
+        <p className="text-sm text-muted-foreground">{draft.review ? t('reviewOn') : t('reviewOff')}</p>
       </SettingsCard>
       <SaveBar save={save} refused={Object.keys(problems).length > 0} />
     </form>

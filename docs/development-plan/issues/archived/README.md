@@ -111,6 +111,18 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-129](./I-129.md) | Two worktrees that run the end-to-end tests at once test each other's code | Unclassified | 1 | — |
 | [I-130](./I-130.md) | The test "passes a WebSocket" of `deploy/service/edge.test.mjs` fails now and then | Unclassified | 1 | — |
 | [I-131](./I-131.md) | The lists of runs say "Skipped" without saying which press or schedule it was | Unclassified | 1 | — |
+| [I-133](./I-133.md) | The dashboard's list of failed jobs grows without end and pushes the rest of the page away | Unclassified | 1 | — |
+| [I-134](./I-134.md) | The dashboard says the state of each service in a word, which the eye does not catch in a list | Unclassified | 1 | — |
+| [I-135](./I-135.md) | A run's breakdown has no totals, and its two long sections cannot be folded | Unclassified | 2 | — |
+| [I-136](./I-136.md) | Nothing on the pages says what "Its fixed items" are or how they work | Unclassified | 1 | — |
+| [I-137](./I-137.md) | Links in the lists (a bot's name, a run's date) are not underlined, so it is not seen that they can be pressed | Unclassified | 2 | — |
+| [I-138](./I-138.md) | The forms that add a channel and a source of one's own stand open on their pages | Unclassified | 2 | — |
+| [I-139](./I-139.md) | The editor of the fixed items opens every nested form at once, and names them only "Value 1" and "Request 1" | Unclassified | 3 | — |
+| [I-140](./I-140.md) | The names of a bot's setup pages are conversational ("Its channels", "When it runs") where plain names are wanted | Unclassified | 1 | — |
 | [I-141](./I-141.md) | A test run whose bot has Tavily among its own sources spends the service's key outside the limits of the wider runs | Unclassified | 1 | — |
 | [I-142](./I-142.md) | The integration test "connects a channel … by the link" of `telegram-bots.test.ts` fails when the whole suite runs | Unclassified | 1 | — |
+| [I-143](./I-143.md) | The notification settings have no Telegram column, so the website's switch rules the setup reminder sent by Telegram | Unclassified | 1 | — |
+| [I-144](./I-144.md) | A bot set up from a sentence in Russian comes back ready, in Ukrainian, without asking the language of its posts | Unclassified | 1 | — |
+| [I-145](./I-145.md) | Run a flow by waves: its independent steps and tasks at once, row by row, until the framework has it | Unclassified | 5 | — |
+| [I-146](./I-146.md) | Clear a wave's worktrees when the wave ends, so the disk does not fill after several waves | Unclassified | 2 | — |
 <!-- issue-queue:end -->

@@ -1,6 +1,26 @@
-import type { RunState, RunTrigger, SkipReason } from '@quaerentor/kernel'
+import type { PostBlock, ReviewState, RunState, RunTrigger, SkipReason } from '@quaerentor/kernel'
 import type { Stages } from '../domain/run-flow.js'
 import type { TimeWindow } from '../domain/time-window.js'
+
+/** What a user left of one destination's waiting post: its blocks, to be sent in place of the ones the run wrote. */
+export interface ReviewEdit {
+  readonly destinationId: string
+  readonly blocks: readonly PostBlock[]
+}
+
+/** Where a run's post stands in its review (task 24.1). */
+export interface StoredReview {
+  readonly state: ReviewState
+  /** When the post expires: 24 hours after it was written. */
+  readonly expiresAt: Date
+  /** Whether the user changed the text before publishing it. */
+  readonly edited: boolean
+  /** The user who published or discarded it. */
+  readonly decidedBy?: string
+  readonly decidedAt?: Date
+  /** What the user left of each post, which the publishing stage applies before it sends. */
+  readonly edits?: readonly ReviewEdit[]
+}
 
 /** A run as the store keeps it. */
 export interface StoredRun {
@@ -21,6 +41,8 @@ export interface StoredRun {
   readonly skipReason?: SkipReason
   readonly timeWindow?: TimeWindow
   readonly stages: Stages
+  /** Where the post stands in its review, for a run whose bot asked for one. */
+  readonly review?: StoredReview
   readonly createdAt: Date
   readonly updatedAt: Date
 }

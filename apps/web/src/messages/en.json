@@ -11,7 +11,12 @@
     "cabinet": "Cabinet",
     "adminArea": "Admin area",
     "settings": "Settings",
-    "security": "Security"
+    "security": "Security",
+    "leave": {
+      "message": "Throw away what you typed?",
+      "discard": "Throw it away",
+      "keep": "Keep editing"
+    }
   },
   "Site": {
     "cabinet": "Cabinet",
@@ -38,7 +43,9 @@
     "of": "{value} of {limit}",
     "plans": {
       "free": "Free"
-    }
+    },
+    "unlimited": "No limit",
+    "ofUnlimited": "{value}, no limit"
   },
   "Admin": {
     "title": "Admin area",
@@ -155,7 +162,8 @@
       "topicsPerBot": "Topics in a bot",
       "runsPer24Hours": "Runs in 24 hours",
       "fixedItemsPerBot": "Fixed items in a bot",
-      "retentionDays": "Retention, days"
+      "retentionDays": "Retention, days",
+      "dataRequestTestsPerDay": "Tests of data requests in 24 hours"
     },
     "limitHint": "The limit now: {value}",
     "limitError": "Enter a whole number from 0 to 1,000,000, or leave it empty.",
@@ -183,6 +191,40 @@
       "close": "Close the test mode",
       "reopen": "Open the test mode",
       "working": "Working…"
+    },
+    "botsUsedUnlimited": "Bots: {used}, unlimited",
+    "runsUsedUnlimited": "Runs in the last 24 hours: {used}, unlimited",
+    "limitHintUnlimited": "The limit now: unlimited",
+    "unlimited": "Unlimited",
+    "unlimitedOf": "{limit}: unlimited",
+    "presets": {
+      "title": "Presets of limits",
+      "lead": "Named sets of limits. Applying one copies what it names to this user's raised limits; the limits it leaves out stay as they were. Changing or deleting a preset changes no user.",
+      "none": "No preset yet.",
+      "list": "The presets of limits",
+      "names": "{limit}: {value}",
+      "new": "New preset",
+      "newForm": "New preset of limits",
+      "editForm": "Edit the preset of limits",
+      "name": "Name of the preset",
+      "nameError": "Enter a name of up to 60 characters.",
+      "limitsError": "Name at least one limit.",
+      "make": "Make the preset",
+      "save": "Save the preset",
+      "apply": "Apply to this user",
+      "confirmApply": "Confirm",
+      "applyOf": "Apply {name} to this user",
+      "confirmApplyOf": "Confirm applying {name}",
+      "edit": "Edit",
+      "editOf": "Edit {name}",
+      "delete": "Delete",
+      "deleteOf": "Delete {name}",
+      "confirmDelete": "Confirm deletion",
+      "confirmDeleteOf": "Confirm deleting {name}",
+      "willChange": "Applying {name} changes:",
+      "change": "{limit}: {now} now, {next} with the preset",
+      "noLower": "A number below the plan's changes nothing.",
+      "applied": "{name} is applied. The user is told."
     }
   },
   "AdminBots": {
@@ -262,7 +304,8 @@
       "state": "State",
       "created": "Made",
       "actions": "Actions"
-    }
+    },
+    "fixedItems": "Fixed items: {count}"
   },
   "AdminRoles": {
     "holders": "{count, plural, =0 {Nobody holds it} one {# holder} other {# holders}}",
@@ -437,7 +480,11 @@
     "ideasUsed": "Too many bots were set up from a sentence today. Fill in the form with a name and a topic, or try again tomorrow.",
     "telegramBotLimit": "The service keeps no more Telegram bots for you. Use one of those you have here.",
     "channelOff": "This channel is off. Switch it on or to test first.",
-    "noLiveChannel": "None of this bot’s channels is live, so a run would work for nobody. Switch a channel to live first."
+    "noLiveChannel": "None of this bot’s channels is live, so a run would work for nobody. Switch a channel to live first.",
+    "reviewDecided": "This post was published, discarded or has expired already, so nothing was changed.",
+    "reviewNoLiveChannel": "None of the channels this post was made for is live now, so it cannot be published. Switch a channel to live first, or discard the post.",
+    "reviewEditRefused": "The text of this post cannot be sent as it is: the network would read it differently from the preview, or it is empty. Check the formatting and try again.",
+    "limitPresetNameTaken": "Another preset has this name. Choose another one."
   },
   "SignIn": {
     "title": "Sign in",
@@ -585,6 +632,9 @@
       "writing": "Writing the post",
       "publishing": "Publishing",
       "published": "Published",
+      "awaiting_review": "Waits for your review",
+      "discarded": "Discarded",
+      "expired": "Not reviewed in time",
       "previewed": "Preview ready",
       "rejected": "Nothing worth a post was found",
       "not_delivered": "The post reached no channel",
@@ -642,12 +692,12 @@
       "title": "Setup",
       "back": "Back to {name}",
       "editor": {
-        "search": "What it looks for",
-        "post": "How its posts look",
-        "schedule": "When it runs",
-        "channels": "Its channels",
-        "items": "Its fixed items",
-        "sources": "Its sources"
+        "search": "Search criteria",
+        "post": "Post design",
+        "schedule": "Search schedule",
+        "channels": "Publishing channels",
+        "items": "Fixed items",
+        "sources": "Sources"
       },
       "about": {
         "search": "The topics with their queries, what is left out, and the sources.",
@@ -717,7 +767,8 @@
         "domain": "Line {line} is not a domain such as example.com.",
         "noSource": "Switch on at least one source."
       },
-      "library": "Choose feeds and sites from the library"
+      "library": "Choose feeds and sites from the library",
+      "topicsUsedUnlimited": "Topics used: {used}, no limit"
     },
     "post": {
       "look": "Language and topics",
@@ -852,11 +903,17 @@
       "window": "Time window",
       "windowLead": "A run takes what appeared since the end of the last one, at most this far back.",
       "lookBack": "Look back at most, hours",
-      "lookBackHint": "From 1 to {limit} hours."
+      "lookBackHint": "From 1 to {limit} hours.",
+      "daysHintUnlimited": "From 1 day; your plan sets no upper limit.",
+      "review": "Review before publishing",
+      "reviewLead": "By default the bot publishes each post on its own. Switch this on to see each post first: it waits for you, you may change its text, and you publish or discard it.",
+      "reviews": "Wait for my review before publishing",
+      "reviewOn": "A post waits for you for 24 hours from when it was written. Then it expires and is never published by itself. A later run does not wait for it, and its items are not taken again.",
+      "reviewOff": "The bot publishes each post as soon as it is written."
     },
     "channels": {
       "title": "Channels",
-      "none": "No channel yet. Add one below.",
+      "none": "No channel yet.",
       "hasToken": "Token set, ending {hint}",
       "noToken": "No token yet: the bot cannot post here.",
       "steps": {
@@ -877,7 +934,9 @@
         "tokenError": "This is not a Telegram bot token. Copy it whole from @BotFather.",
         "submit": "Check and add",
         "checking": "Checking with Telegram…",
-        "added": "{channel} is added. Change its look in “How its posts look”."
+        "added": "{channel} is added. Change its look in “Post design”.",
+        "close": "Close",
+        "cancel": "Cancel"
       },
       "token": {
         "label": "New token for {channel}",
@@ -935,7 +994,7 @@
           "anyway": "Connect it anyway",
           "another": "Choose another",
           "working": "One moment…",
-          "connected": "“{channel}” is connected. Change the look of its posts in “How its posts look”.",
+          "connected": "“{channel}” is connected. Change the look of its posts in “Post design”.",
           "problem": {
             "no-post-right": "The bot may not post messages there. Give it the right “Post messages” as an administrator of the channel.",
             "no-delete-right": "The bot may not delete messages there. Give it the right “Delete messages” as an administrator of the channel.",
@@ -1098,7 +1157,19 @@
         "decimals": "Enter a number from 0 to 6.",
         "maxLength": "Enter a whole number above 0.",
         "format": "Use yyyy, yy, MM or dd."
-      }
+      },
+      "fieldLine": "Value {number}: {name} ({type})",
+      "fieldUnnamed": "no name yet",
+      "requestLine": "Request {number}: {method} {address}",
+      "requestNoAddress": "no address yet",
+      "editField": "Edit value {number}",
+      "editRequest": "Edit request {number}",
+      "done": "Done",
+      "removeFieldAsk": "Remove value {number}?",
+      "removeRequestAsk": "Remove request {number}?",
+      "removeYes": "Yes, remove",
+      "removeNo": "Keep it",
+      "lineProblem": "Needs fixing"
     },
     "sources": {
       "kind": {
@@ -1156,7 +1227,9 @@
         "privateHint": "Only your bots use it, and nobody else sees it.",
         "submit": "Add source",
         "adding": "Adding…",
-        "added": "{name} is added."
+        "added": "{name} is added.",
+        "close": "Close",
+        "cancel": "Cancel"
       },
       "off": "switched off"
     },
@@ -1166,7 +1239,19 @@
     },
     "noLive": "None of this bot’s channels is live, so its scheduled runs do not start and “Run now” is refused.",
     "toChannels": "Change that on the channels page",
-    "noNextRunNoLive": "None while no channel is live"
+    "noNextRunNoLive": "None while no channel is live",
+    "fixedItemsHelp": {
+      "button": "What are fixed items?",
+      "title": "Fixed items",
+      "what": "A fixed item is a line that every post of a topic has, filled with data of its own, such as the day’s exchange rate or a price, and not with a news item. You say where each value comes from, and the line is written from your text with the values in it.",
+      "ways": "It is filled in one of two ways:",
+      "api": "By a request of your own to an outside API. You give the address and the way to ask, and where in its answer each value is. Only HTTPS addresses are asked.",
+      "search": "By a search. The bot looks for the data in its sources, and the model reads the values from the best result.",
+      "days": "It is filled on the days you choose, every day when you choose none. On the other days it is not in the post.",
+      "left": "When the filling fails, the item is left out and the post still goes out. The run says what failed.",
+      "cost": "A bot may have as many fixed items as its plan allows. A request of your own costs the service nothing, but each test of it counts against your daily limit of tests. A search adds one search of each source and one request to the model to every run."
+    },
+    "usedUnlimited": "Bots used: {used}, no limit"
   },
   "Waiting": {
     "title": "You are on the waiting list",
@@ -1333,7 +1418,18 @@
       "window": "Published between",
       "between": "{from} to {to}",
       "failed": "{stage}: {error}",
-      "inProgress": "The run is still going. This page updates itself."
+      "inProgress": "The run is still going. This page updates itself.",
+      "review": {
+        "title": "Review",
+        "text": "Its text",
+        "waiting": "Waits for review until {until}",
+        "waitsUntil": "Waits for your review until {until}",
+        "published": "{who, select, you {You} other {The bot’s user}} published it, {when}",
+        "discarded": "{who, select, you {You} other {The bot’s user}} discarded it, {when}",
+        "expired": "Not reviewed in 24 hours: it was never published",
+        "edited": "Changed before it was published",
+        "unchanged": "Published as it was written"
+      }
     },
     "stage": {
       "search": "Search",
@@ -1381,11 +1477,18 @@
       "previewedTest": "Not sent to any channel: a test run",
       "testPost": "Test post",
       "digest": "Your private chat",
-      "digestHours": "This post can be taken down for 48 hours after it was sent: Telegram lets a bot delete a message in a private chat for no longer."
+      "digestHours": "This post can be taken down for 48 hours after it was sent: Telegram lets a bot delete a message in a private chat for no longer.",
+      "inNoChannel": {
+        "discarded": "Discarded: it is in no channel",
+        "expired": "Expired: it is in no channel"
+      }
     },
     "breakdown": {
       "title": "What became of the items",
       "lead": "By the topic whose search found each item.",
+      "total": "All topics",
+      "showTopics": "Show the counts of each topic ({count})",
+      "hideTopics": "Hide the counts of each topic",
       "none": "Nothing was recorded for this run.",
       "help": "What the numbers mean",
       "count": {
@@ -1415,6 +1518,7 @@
     "kept": {
       "title": "Items that passed",
       "lead": "The most important first; 5 is the highest importance.",
+      "size": "{count, plural, one {# item} other {# items}}",
       "none": "No item passed the selection.",
       "importance": "importance {importance}",
       "fate": {
@@ -1453,6 +1557,50 @@
         "test": "{channel} is a test channel and got no post of this run.",
         "off": "{channel} was off and got no post of this run."
       }
+    },
+    "waiting": {
+      "title": "{count, plural, one {A post waits for your review} other {# posts wait for your review}}",
+      "lead": "Open a post to read it, change its text and publish or discard it.",
+      "post": "The post of {when}",
+      "until": "Waits until {until}, then it expires"
+    },
+    "review": {
+      "title": "A post waits for your review",
+      "lead": "Each channel’s post is shown as the channel will show it. Change its text if you wish, then publish it or discard it. It waits until {until}; then it expires and is never published by itself.",
+      "count": "{count, plural, one {# message} other {# messages}}",
+      "edit": "Change the text of {channel}",
+      "editHint": "Each line is Telegram’s text with its formatting. Select a part of a line and press a button to format it. Write & as &amp;, < as &lt; and > as &gt;. The preview above shows what the channel will get.",
+      "block": "Part {number}",
+      "topic": "Topic {number}",
+      "heading": "Heading of topic {number}",
+      "line": "Part {number}, line {line}",
+      "tools": "Formatting of part {number}, line {line}",
+      "tool": {
+        "bold": "Bold",
+        "italic": "Italic",
+        "underline": "Underline",
+        "spoiler": "Spoiler",
+        "code": "Code",
+        "link": "Link"
+      },
+      "linkAsk": "The address of the link",
+      "addLine": "Add a line",
+      "removeLine": "Remove line {line}",
+      "publish": {
+        "confirm": "Publish this post now to the channels that are live? It is sent once.",
+        "yes": "Yes, publish it",
+        "done": "Asked to publish it. This page updates itself for a while."
+      },
+      "discard": {
+        "confirm": "Discard this post? It is sent to no channel, and its items are not taken again.",
+        "yes": "Yes, discard it",
+        "done": "The post was discarded."
+      },
+      "back": "Not yet",
+      "working": "Working…",
+      "leave": "You changed the text and did not publish it. Leave this page and lose the change?",
+      "publishButton": "Publish",
+      "discardButton": "Discard"
     }
   },
   "Guide": {
@@ -1614,7 +1762,7 @@
       },
       "schedule": {
         "name": "Schedule",
-        "title": "When it runs",
+        "title": "Search schedule",
         "what": "Choose when the bot runs. When everything before is done, the bot is on and its first run has a time.",
         "picture": "A clock",
         "reasons": {
@@ -1720,7 +1868,11 @@
       "service_key_withdraw": "Key of the service taken out of use",
       "service_key_restore": "Key of the service put back into use",
       "test_mode_limits": "Limits of the test mode changed",
-      "user_test_mode": "Test mode closed or opened for a user"
+      "user_test_mode": "Test mode closed or opened for a user",
+      "user_apply_limit_preset": "Preset of limits applied to a user",
+      "limit_preset_create": "Preset of limits made",
+      "limit_preset_update": "Preset of limits changed",
+      "limit_preset_delete": "Preset of limits deleted"
     }
   },
   "AdminPosts": {
@@ -1819,13 +1971,22 @@
     },
     "usage": {
       "title": "Use of resources",
-      "table": "The resources of the service",
-      "resource": "Resource",
-      "used": "Used",
-      "limit": "In all",
-      "share": "Share",
-      "noLimit": "no limit",
+      "lead": "How much of each resource is used, against its limit, as the service samples it every 10 seconds. A stretch with no line is a time with no sample.",
+      "spans": "Period of the charts",
+      "span": {
+        "hour": "Hour",
+        "day": "Day",
+        "week": "7 days",
+        "month": "30 days"
+      },
+      "now": "Now: {used} of {limit} ({share})",
+      "nowNoLimit": "Now: {used}, no limit",
+      "none": "No sample yet.",
+      "chart": "{name} over {span}: {now}",
+      "limitLine": "Limit",
       "megabytes": "{value} MB",
+      "noLimit": "no limit",
+      "refreshing": "The charts refresh every 10 seconds while this page is open.",
       "names": {
         "databaseStorage": "Database storage (free plan)",
         "queueMemory": "Memory of the queue server",
@@ -1841,6 +2002,9 @@
       "reason": "Reason",
       "actions": "Actions",
       "none": "No failed job.",
+      "count": "Showing {shown} of {total}.",
+      "showAll": "Show all {total}",
+      "showFewer": "Show only the newest {shown}",
       "retry": "Retry",
       "retryOf": "Retry the job {id}",
       "drop": "Drop",
@@ -1988,7 +2152,8 @@
         "published": "A post is published",
         "rejected": "A post was left out by the language check",
         "not_delivered": "A post reached no destination",
-        "partly_delivered": "A post reached a channel only in part"
+        "partly_delivered": "A post reached a channel only in part",
+        "awaits_review": "A post waits for your review"
       },
       "run": {
         "failed": "A run failed"
@@ -2071,15 +2236,18 @@
       }
     },
     "settingsLink": "Notification settings",
-    "openChannels": "Open the bot’s channels"
+    "openChannels": "Open the bot’s channels",
+    "waitsUntil": "Waits until {until}",
+    "openToReview": "Open the post to review it"
   },
   "NotificationSettings": {
     "title": "Notification settings",
-    "lead": "Switch a whole group or one event, in the website and by email apart. What is marked “always on” cannot be switched off.",
+    "lead": "Switch a whole group or one event, in the website, by email and in Telegram apart; a dash means that the channel does not carry the event. What is marked “always on” cannot be switched off.",
     "back": "Back to settings",
     "channels": "Where",
     "website": "Website",
     "email": "Email",
+    "telegram": "Telegram",
     "groupOn": "{group}: {channel}",
     "eventOn": "{event}: {channel}",
     "always": "Always on",

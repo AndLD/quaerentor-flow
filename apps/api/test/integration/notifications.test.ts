@@ -100,7 +100,8 @@ describe('the notifications of the API', () => {
       topicsPerBot: null,
       runsPer24Hours: null,
       fixedItemsPerBot: null,
-      retentionDays: null
+      retentionDays: null,
+      dataRequestTestsPerDay: null
     })
 
   beforeAll(async () => {
@@ -142,7 +143,8 @@ describe('the notifications of the API', () => {
       topicsPerBot: null,
       runsPer24Hours: null,
       fixedItemsPerBot: null,
-      retentionDays: null
+      retentionDays: null,
+      dataRequestTestsPerDay: null
     })
     const [told] = (await listOf(BOB)).items
 
@@ -183,7 +185,8 @@ describe('the notifications of the API', () => {
       topicsPerBot: null,
       runsPer24Hours: null,
       fixedItemsPerBot: null,
-      retentionDays: null
+      retentionDays: null,
+      dataRequestTestsPerDay: null
     })
     expect((await listOf(ANN)).items).toEqual([])
     expect(
@@ -196,6 +199,67 @@ describe('the notifications of the API', () => {
       scope: 'event',
       kind: 'account.limits_changed',
       channel: 'app',
+      enabled: true
+    })
+  })
+
+  it('keeps Telegram’s choice of the setup reminder apart from the website’s, and has none for what Telegram does not carry', async () => {
+    const reminder = (settings: NotificationSettings): NotificationEventSetting | undefined =>
+      settings.groups.flatMap((g) => g.events).find(({ kind }) => kind === 'account.setup_reminder')
+    const base = { scope: 'event', kind: 'account.setup_reminder', enabled: false }
+    expect(reminder(notificationSettingsSchema.parse(await call(BOB, 'GET', '/notifications/settings')))).toMatchObject(
+      {
+        app: true,
+        telegram: true
+      }
+    )
+
+    const chosen = notificationSettingsSchema.parse(
+      await call(BOB, 'PUT', '/notifications/settings', { ...base, channel: 'telegram' })
+    )
+    expect(reminder(chosen)).toMatchObject({ app: true, email: true, telegram: false })
+    // The other events have no Telegram, in the settings or as a choice
+    expect(chosen.groups.flatMap((g) => g.events).find(({ kind }) => kind === 'run.failed')?.telegram).toBeNull()
+    await call(
+      BOB,
+      'PUT',
+      '/notifications/settings',
+      { scope: 'event', kind: 'run.failed', channel: 'telegram', enabled: false },
+      404
+    )
+    await call(
+      BOB,
+      'PUT',
+      '/notifications/settings',
+      { scope: 'group', group: 'keys_and_sources', channel: 'telegram', enabled: false },
+      404
+    )
+    await call(BOB, 'PUT', '/notifications/settings', { ...base, channel: 'telegram', enabled: true })
+  })
+
+  it('has a choice of Telegram for the post that waits for review, on by default, and for the group that holds it (task 24.3)', async () => {
+    const waits = (settings: NotificationSettings): NotificationEventSetting | undefined =>
+      settings.groups.flatMap((g) => g.events).find(({ kind }) => kind === 'post.awaits_review')
+    expect(waits(notificationSettingsSchema.parse(await call(BOB, 'GET', '/notifications/settings')))).toMatchObject({
+      app: true,
+      email: true,
+      telegram: true
+    })
+
+    const off = notificationSettingsSchema.parse(
+      await call(BOB, 'PUT', '/notifications/settings', {
+        scope: 'event',
+        kind: 'post.awaits_review',
+        channel: 'telegram',
+        enabled: false
+      })
+    )
+
+    expect(waits(off)).toMatchObject({ app: true, email: true, telegram: false })
+    await call(BOB, 'PUT', '/notifications/settings', {
+      scope: 'event',
+      kind: 'post.awaits_review',
+      channel: 'telegram',
       enabled: true
     })
   })

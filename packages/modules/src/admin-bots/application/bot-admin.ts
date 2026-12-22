@@ -92,7 +92,7 @@ export class BotAdmin {
   /** A run with its breakdown and its posts; nothing when the bot or the run is not there. */
   async report(botId: string, runId: string): Promise<RunReport | null> {
     const record = await this.store.find(botId)
-    return record === null ? null : this.reports.of(ownerOf(record), botId, runId)
+    return record === null ? null : this.reports.of(ownerOf(record), botId, runId, false)
   }
 
   /** Shows what clearing a run takes, or, asked again by the same admin within 10 minutes, begins to clear it. */

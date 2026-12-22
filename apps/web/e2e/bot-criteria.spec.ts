@@ -5,7 +5,7 @@ import { makeBot, noOverflow } from './support/bots'
 
 const CRITERIA = {
   uk: {
-    title: 'Що він шукає',
+    title: 'Критерії пошуку',
     back: 'Назад до «Energy news»',
     topic: (number: number): string => `Тема ${String(number)}`,
     topicName: 'Назва теми',
@@ -27,7 +27,7 @@ const CRITERIA = {
     changedMeanwhile: 'Бота тим часом змінили'
   },
   en: {
-    title: 'What it looks for',
+    title: 'Search criteria',
     back: 'Back to Energy news',
     topic: (number: number): string => `Topic ${String(number)}`,
     topicName: 'Topic name',

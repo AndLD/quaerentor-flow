@@ -17,6 +17,8 @@ import {
   type AdminUserDetail,
   type AdminUserLimits,
   type AdminUserList,
+  applyLimitPresetSchema,
+  type ApplyLimitPreset,
   limitOverrideSchema,
   type LimitOverride,
   PERMISSION,
@@ -30,6 +32,7 @@ import {
 import type { Result } from '@quaerentor/kernel'
 import { Requires, Audited, type AuditedCall, type AuditedTarget } from '../../access/index.js'
 import { ChangeNote, type ChangeNoter, TELL_TO, Tells, type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { LIMIT_PRESETS, type LimitPresets } from '../application/limit-presets.js'
 import { USER_ADMIN, USER_ADMIN_REFUSAL, type UserAdmin, type UserAdminRefusal } from '../application/user-admin.js'
 import { z } from 'zod'
 
@@ -81,7 +84,10 @@ const userChangeAudited = ({ params, body }: AuditedCall): AuditedTarget => ({
 @Controller('admin/users')
 @Requires(PERMISSION.UsersView)
 export class AdminUsersController {
-  constructor(@Inject(USER_ADMIN) private readonly users: UserAdmin) {}
+  constructor(
+    @Inject(USER_ADMIN) private readonly users: UserAdmin,
+    @Inject(LIMIT_PRESETS) private readonly presets: LimitPresets
+  ) {}
 
   /** By a body, so that a search by an email is in no address and no log of one. */
   @Post('search')
@@ -123,6 +129,27 @@ export class AdminUsersController {
     @ChangeNote() changed?: ChangeNoter
   ): Answer<AdminUserDetail> {
     return this.users.setTestClosed(idOf(userId), body.closed, changed).then(detailOf)
+  }
+
+  /** Copies the limits that a preset names to the user's raised limits (task 13.19); the user is told as of any change of limits. */
+  @Post(':userId/limits/apply-preset')
+  @HttpCode(200)
+  @Tells(NOTIFICATION_KIND.LimitsChanged, TELL_TO.Subject)
+  @Requires(PERMISSION.UsersLimits)
+  @Audited(AUDIT_ACTION.UserApplyLimitPreset, ({ params, body, answer }) => ({
+    type: AUDIT_TARGET.User,
+    id: params['userId'] ?? null,
+    change: { presetId: (body as ApplyLimitPreset).presetId, override: (answer as AdminUserLimits).override }
+  }))
+  applyPreset(
+    @Param('userId') userId: string,
+    @Body(new ZodValidationPipe(applyLimitPresetSchema)) body: ApplyLimitPreset
+  ): Answer<AdminUserLimits> {
+    const id = idOf(userId)
+    return this.presets.find(body.presetId).then(async (preset) => {
+      if (preset === null) throw new NotFoundException('No such preset')
+      return detailOf(await this.users.applyPreset(id, preset.limits))
+    })
   }
 
   @Put(':userId/limits')

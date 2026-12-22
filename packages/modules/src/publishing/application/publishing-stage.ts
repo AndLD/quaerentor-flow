@@ -16,6 +16,7 @@ import {
   type Notifier,
   describeError,
   PassingFailure,
+  REVIEW_STATE,
   RUN_STATE,
   type RunState,
   secretCleaner,
@@ -134,6 +135,8 @@ export class PublishingStage {
     if (run === null) return
     const rest = action === PUBLISHING_ACTION.SendRest
     try {
+      // The text its user left of a reviewed post goes in place of the written one, once; a try again sets the same text
+      await this.applyReview(run)
       const { deliveries, waits } = await this.deliver(run, { lastTry, byUser: false })
       const delivered = deliveries.some((delivery) => wentOut(delivery.state))
       if (await this.queueRest(run, deliveries, waits, rest ? (job.later ?? 0) + 1 : 0)) return
@@ -148,6 +151,19 @@ export class PublishingStage {
       await this.tellPartly(run)
       await this.runs.complete(runId, STAGE.Publishing, RUN_STATE.Published)
     }
+  }
+
+  /** Ends the waiting of the posts whose 24 hours are up (a job of the maintenance queue): they are never published; how many. */
+  async expireReviews(): Promise<number> {
+    const expired = await this.runs.expireReviews()
+    if (expired > 0) this.log.info({ expired }, 'posts that waited for review expired')
+    return expired
+  }
+
+  /** Sets the written posts of a run that waited for review to the text its user left of them. */
+  private async applyReview({ id, review }: StoredRun): Promise<void> {
+    if (review?.state === REVIEW_STATE.Published && review.edits !== undefined && review.edits.length > 0)
+      await this.writings.editPosts(id, review.edits)
   }
 
   /** Ends or takes on the runs that broke off (I-107), a job of the maintenance queue. */
@@ -231,6 +247,8 @@ export class PublishingStage {
     const record = run.stages[STAGE.Publishing]
     const version = record.postVersion ?? run.botVersion
     if (record.rewritten === true) return { version, rewritten: true }
+    // The text that its user approved is sent again as it is, and never written again (task 24.1)
+    if (run.review?.state === REVIEW_STATE.Published) return { version, rewritten: false }
     const deliveries = await this.deliveries.ofRun(run.id)
     const untouched = deliveries.every(
       ({ state, messages }) => state !== DELIVERY_STATE.Deleted && reachedNothing(messages)
@@ -297,11 +315,11 @@ export class PublishingStage {
     const deliveries: Delivery[] = []
     let waits: readonly number[] | undefined
     const channels = configuration.destinations.some(({ network }) => network !== NETWORK.Digest)
-    const off = await this.switchedOff(run)
+    const sendsTo = await this.sentTo(run)
     for (const post of await this.writings.postsOf(run.id)) {
       const destination = configuration.destinations.find((candidate) => candidate.id === post.destinationId)
       // A run goes by the settings it started with, but nothing goes to a channel that is off now: not its post, nor the rest, nor a resend
-      if (destination === undefined || off.has(destination.id)) continue
+      if (destination === undefined || !sendsTo(destination.id)) continue
       const delivery = await this.open(run, destination, post)
       if (destination.network !== NETWORK.Digest) {
         deliveries.push(await this.chatsAtWork.run(delivery.chat, () => this.send(delivery, run, sending)))
@@ -317,11 +335,22 @@ export class PublishingStage {
     return { deliveries, ...(waits && { waits }) }
   }
 
-  /** The destinations that the bot's settings of now have off (task 21.14). */
-  private async switchedOff(run: Pick<StoredRun, 'userId' | 'botId'>): Promise<ReadonlySet<string>> {
+  /**
+   * Whether the bot's settings of now send a run's post to a destination: not to one that is off (task 21.14); and for a post that waited for
+   * review (task 24.1), which a user publishes later than it was written, only to one that is live now, so not to one that was switched to
+   * test or off, or taken from the bot, meanwhile.
+   */
+  private async sentTo(
+    run: Pick<StoredRun, 'userId' | 'botId' | 'review'>
+  ): Promise<(destinationId: string) => boolean> {
     const newest = await this.bots.newestOf(run.userId, run.botId)
-    const off = newest?.configuration.destinations.filter(({ mode }) => mode === DESTINATION_MODE.Off) ?? []
-    return new Set(off.map(({ id }) => id))
+    const destinations = newest?.configuration.destinations ?? []
+    if (run.review?.state === REVIEW_STATE.Published) {
+      const live = new Set(destinations.filter(({ mode }) => mode === DESTINATION_MODE.Live).map(({ id }) => id))
+      return (id) => live.has(id)
+    }
+    const off = new Set(destinations.filter(({ mode }) => mode === DESTINATION_MODE.Off).map(({ id }) => id))
+    return (id) => !off.has(id)
   }
 
   /** The delivery of a post to a destination; a digest's post names its bot, as several write to one chat. */

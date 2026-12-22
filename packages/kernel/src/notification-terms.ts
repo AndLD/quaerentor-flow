@@ -8,6 +8,8 @@ export const NOTIFICATION_KIND = {
   PostRejected: 'post.rejected',
   PostNotDelivered: 'post.not_delivered',
   PostPartlyDelivered: 'post.partly_delivered',
+  /** A post waits for its user's review before it is published (task 24.3). */
+  PostAwaitsReview: 'post.awaits_review',
   BotPaused: 'bot.paused',
   /** A bot whose only destination is the digest, paused because its user left the private chat (task 21.13). */
   BotPausedNoChat: 'bot.paused_no_chat',
@@ -86,8 +88,8 @@ export const NOTIFICATION_GROUP = {
 
 export type NotificationGroup = (typeof NOTIFICATION_GROUP)[keyof typeof NOTIFICATION_GROUP]
 
-/** Where a notification reaches a person: the website, or their email. Each is chosen apart. */
-export const NOTIFICATION_CHANNEL = { App: 'app', Email: 'email' } as const
+/** Where a notification reaches a person: the website, their email, or their private chat of Telegram. Each is chosen apart. */
+export const NOTIFICATION_CHANNEL = { App: 'app', Email: 'email', Telegram: 'telegram' } as const
 
 export type NotificationChannel = (typeof NOTIFICATION_CHANNEL)[keyof typeof NOTIFICATION_CHANNEL]
 
@@ -101,6 +103,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.PostRejected]: G.BotsAndRuns,
   [K.PostNotDelivered]: G.BotsAndRuns,
   [K.PostPartlyDelivered]: G.BotsAndRuns,
+  [K.PostAwaitsReview]: G.BotsAndRuns,
   [K.BotPaused]: G.BotsAndRuns,
   [K.BotPausedNoChat]: G.BotsAndRuns,
   [K.RunsUsedUp]: G.BotsAndRuns,
@@ -195,7 +198,23 @@ export interface ChannelChoices {
   readonly events: Readonly<Partial<Record<NotificationKind, boolean>>>
 }
 
-/** Without a choice: every notice reaches the website, and the email too, but for a post published and the admins' events, which are many. */
+/**
+ * The kinds that the service sends to a person's private chat of Telegram, which only these kinds have a switch for. Their choices are kept apart
+ * from the website's (I-143): the setup reminder is sent by Telegram alone, so the website's switch must not rule it.
+ */
+const TELEGRAM_KINDS: ReadonlySet<NotificationKind> = new Set<NotificationKind>([K.SetupReminder, K.PostAwaitsReview])
+
+/**
+ * The kinds that are told in the private chat as they happen, beside the website and the email (task 24.3); the setup reminder is carried by
+ * Telegram too, but by its own look and not by an event.
+ */
+const CHAT_NOTICE_KINDS: ReadonlySet<NotificationKind> = new Set<NotificationKind>([K.PostAwaitsReview])
+
+export const isToldInChat = (kind: NotificationKind): boolean => CHAT_NOTICE_KINDS.has(kind)
+
+export const isCarriedByTelegram = (kind: NotificationKind): boolean => TELEGRAM_KINDS.has(kind)
+
+/** Without a choice: every notice reaches the website, and the email too, but for a post published and the admins' events, which are many; Telegram carries its few kinds. */
 export const isNotificationOnByDefault = (kind: NotificationKind, channel: NotificationChannel): boolean =>
   channel === NOTIFICATION_CHANNEL.App || (kind !== K.PostPublished && GROUP_OF[kind] !== G.Admin)
 

@@ -18,6 +18,8 @@ export interface WrittenPostRepository {
   save(post: WrittenPost): Promise<void>
   /** Replaces every post of a run by these, at once. */
   replace(runId: string, posts: readonly WrittenPost[]): Promise<void>
+  /** Sets the blocks of a run's post for a destination to what its user left (task 24.1); the media stay. */
+  editBlocks(runId: string, destinationId: string, blocks: readonly PostBlock[]): Promise<void>
   ofRun(runId: string): Promise<WrittenPost[]>
   /** The texts of the footer's line in a destination's latest posts, newest first. */
   lastGeneratedTexts(botId: string, destinationId: string, count: number): Promise<string[]>

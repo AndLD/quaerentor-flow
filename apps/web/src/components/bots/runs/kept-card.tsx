@@ -1,14 +1,14 @@
 import type { KeptCandidate } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
-import { SettingsCard } from '@/components/settings/settings-card'
+import { FoldedCard } from '@/components/settings/folded-card'
 
-/** The items that the selection kept, the most important first, with what the grouping by event did to each. */
+/** The items that the selection kept, the most important first, with what the grouping by event did to each; folded, under a heading that counts them. */
 export function KeptCard({ kept }: { kept: KeptCandidate[] }): JSX.Element {
   const t = useTranslations('Runs.kept')
   const byImportance = [...kept].sort((a, b) => (b.importance ?? 0) - (a.importance ?? 0))
   return (
-    <SettingsCard title={t('title')} lead={t('lead')}>
+    <FoldedCard title={t('title')} size={t('size', { count: kept.length })} lead={t('lead')}>
       {kept.length === 0 ? (
         <p>{t('none')}</p>
       ) : (
@@ -33,6 +33,6 @@ export function KeptCard({ kept }: { kept: KeptCandidate[] }): JSX.Element {
           ))}
         </ul>
       )}
-    </SettingsCard>
+    </FoldedCard>
   )
 }

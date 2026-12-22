@@ -90,6 +90,8 @@ jobs:
         run: npm run test:lint-rules
       - name: Test the deployment scripts and the compose file (deploy/**/*.test.mjs)
         run: npm run test:deploy
+      - name: Test the project's own tools (tools/**/*.test.mjs)
+        run: npm run test:tools
       - run: npm run docs:check
 
   infrastructure:

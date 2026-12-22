@@ -7,6 +7,7 @@ import {
   type CreateBotIdea,
   IDEA_STATE
 } from '@quaerentor/contracts'
+import { type Limit, UNLIMITED } from '@quaerentor/contracts'
 import { type Clock, failed, type JobQueue, type Result, succeeded } from '@quaerentor/kernel'
 import type { TestFailure, TestMode } from '../../test-mode/index.js'
 import { type BotIdeaRepository, IDEA_FULL, type IdeaLimits } from './bot-idea-repository.js'
@@ -23,13 +24,16 @@ export type IdeaFailure = (typeof IDEA_FAILURE)[keyof typeof IDEA_FAILURE] | Tes
 /** The token of `BotIdeas` among the providers. */
 export const BOT_IDEAS = Symbol('BotIdeas')
 
+/** The topics of a proposal for a user whose topics are unlimited: the most that a plan of the service gives. */
+const MAX_IDEA_TOPICS = 12
+
 /** The API's side of a bot set up from a sentence (task 21.9): the request is kept and queued, and its answer read. */
 export class BotIdeas {
   constructor(
     private readonly repository: BotIdeaRepository,
     private readonly keys: { list(userId: string): Promise<readonly { readonly provider: ApiKeyProvider }[]> },
     private readonly testMode: Pick<TestMode, 'refusalOfServiceKey'>,
-    private readonly plans: { limitsOf(userId: string): Promise<{ readonly topicsPerBot: number }> },
+    private readonly plans: { limitsOf(userId: string): Promise<{ readonly topicsPerBot: Limit }> },
     private readonly queue: Pick<JobQueue, 'send'>,
     private readonly limits: () => Promise<IdeaLimits>,
     private readonly clock: Clock
@@ -47,7 +51,14 @@ export class BotIdeas {
     }
     const id = randomUUID()
     const { topicsPerBot } = await this.plans.limitsOf(user.id)
-    const idea = { id, userId: user.id, sentence, language, ownKey, maxTopics: topicsPerBot }
+    const idea = {
+      id,
+      userId: user.id,
+      sentence,
+      language,
+      ownKey,
+      maxTopics: topicsPerBot === UNLIMITED ? MAX_IDEA_TOPICS : topicsPerBot
+    }
     const full = await this.repository.add(idea, this.clock.now(), await this.limits())
     if (full !== null) return failed(full === IDEA_FULL.User ? IDEA_FAILURE.Used : IDEA_FAILURE.Busy)
     await this.queue.send(botIdeaQueue, { ideaId: id }, { id })

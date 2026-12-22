@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common'
-import type { Clock, JobQueue, Notifier } from '@quaerentor/kernel'
+import type { Clock, JobQueue, Logger, Notifier, ResourceSamples } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE, JOB_QUEUE, NOTIFIER, RUN_SETTINGS } from '../nest/index.js'
+import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, NOTIFIER, RESOURCE_SAMPLES, RUN_SETTINGS } from '../nest/index.js'
 import { type RunSettings, saveTestLimits, testLimitsOf, withStoredTestLimits } from '../runs/index.js'
 import { createServiceKeyRepository } from '../service-keys/index.js'
 import { SERVICE_RESOURCES, ServiceResourcesOfAdmin } from './application/service-resources.js'
@@ -10,6 +10,8 @@ import { PrismaServiceResourcesStore } from './infrastructure/prisma-service-res
 import { ServiceResourcesController } from './interfaces/service-resources.controller.js'
 import { ADMIN_WATCH, AdminWatch } from './application/admin-watch.js'
 import { DASHBOARD, Dashboard } from './application/dashboard.js'
+import { RESOURCE_SAMPLER, ResourceSampler } from './application/resource-sampler.js'
+import { USAGE_HISTORY, UsageHistory } from './application/usage-history.js'
 import { NodeMachine } from './infrastructure/node-machine.js'
 import { PrismaTopicJudgements } from '../test-mode/index.js'
 import { PrismaDashboardStore } from './infrastructure/prisma-dashboard-store.js'
@@ -40,6 +42,18 @@ import { DashboardController } from './interfaces/dashboard.controller.js'
       inject: [DASHBOARD, NOTIFIER, JOB_QUEUE, DATABASE, CLOCK]
     },
     AdminWatchConsumer,
+    {
+      provide: RESOURCE_SAMPLER,
+      useFactory: (samples: ResourceSamples, database: Database, queue: JobQueue, clock: Clock, log: Logger) =>
+        new ResourceSampler(samples, new PrismaDashboardStore(database), queue, new NodeMachine(), clock, log),
+      inject: [RESOURCE_SAMPLES, DATABASE, JOB_QUEUE, CLOCK, LOGGER]
+    },
+    {
+      provide: USAGE_HISTORY,
+      useFactory: (samples: ResourceSamples, queue: JobQueue, clock: Clock) =>
+        new UsageHistory(samples, queue, new NodeMachine(), clock),
+      inject: [RESOURCE_SAMPLES, JOB_QUEUE, CLOCK]
+    },
     {
       provide: SERVICE_RESOURCES,
       useFactory: (database: Database, settings: RunSettings, clock: Clock) =>
