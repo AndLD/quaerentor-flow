@@ -40,6 +40,6 @@ the `Reported:` line of the issue that holds it.
 | [I-148](./I-148.md) | White text on the primary colour fails contrast, so every primary button is hard to read | Unclassified | C1 | 1 | ⬜ | — |
 | [I-150](./I-150.md) | One lost answer from Telegram raises a red alarm about the service's bot, and the bell never says that it passed again | Unclassified | C1 | 3 | ⬜ | — |
 | [I-154](./I-154.md) | A new version of the legal texts redirects users to accept it, but nobody is told that it changed | Unclassified | C1 | 2 | ⬜ | — |
-| [I-156](./I-156.md) | The CI's "static checks" run out of memory in `eslint` now and then, so a green change needs reruns | Unclassified | C1 | 1 | ⬜ | — |
+| [I-156](./I-156.md) | The CI's "static checks" run out of memory in `eslint` now and then, so a green change needs reruns | Unclassified | C1 | 1 | 🟡 | — |
 | [I-157](./I-157.md) | `flow-waves --plan` proposes narrow rows by whole apps, against the procedure's wide rows | Unclassified | C1 | 2 | ⬜ | — |
 <!-- issue-queue:end -->
