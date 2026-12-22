@@ -34,6 +34,7 @@ describe('a legal page', () => {
     expect(screen.getByText(who)).toBeInTheDocument()
     expect(screen.getByText('Test Owner')).toBeInTheDocument()
     expect(screen.getByText('1 Test Street, Test City')).toBeInTheDocument()
+    expect(screen.getByText(locale === 'en' ? 'Address' : 'Адреса')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'owner@example.test' })).toHaveAttribute(
       'href',
       'mailto:owner@example.test'
