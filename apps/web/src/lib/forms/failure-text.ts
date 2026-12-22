@@ -74,6 +74,7 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.RoleBuiltIn]: 'roleBuiltIn',
   [API_ERROR_CODE.NotificationLocked]: 'notificationLocked',
   [API_ERROR_CODE.RoleNameTaken]: 'roleNameTaken',
+  [API_ERROR_CODE.LimitPresetNameTaken]: 'limitPresetNameTaken',
   [API_ERROR_CODE.LastSuperAdmin]: 'lastSuperAdmin',
   [API_ERROR_CODE.SecondFactorRequired]: 'secondFactorRequired',
   [API_ERROR_CODE.Internal]: 'general',

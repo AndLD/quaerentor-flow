@@ -143,6 +143,19 @@ export class UserAdmin {
     return succeeded(await this.limitsOf(userId))
   }
 
+  /**
+   * Copies what a preset names to the user's raised limits (task 13.19): the limits it leaves out stay as they were, and what it names
+   * replaces what was raised. As any raised limit, a number below the plan's changes nothing.
+   */
+  async applyPreset(userId: string, preset: LimitOverride): Promise<Result<AdminUserLimits, UserAdminRefusal>> {
+    const merged = { ...overrideOf(await this.limits.overrideOf(userId)) }
+    for (const name of LIMITS) {
+      const named = preset[name]
+      if (named !== null) merged[name] = named
+    }
+    return this.setLimits(userId, merged)
+  }
+
   /** Closes the test mode, and what the service's Telegram bot sends for them, for a user; or opens it again. */
   async setTestClosed(
     userId: string,

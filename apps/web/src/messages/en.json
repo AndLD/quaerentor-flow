@@ -196,7 +196,36 @@
     "runsUsedUnlimited": "Runs in the last 24 hours: {used}, unlimited",
     "limitHintUnlimited": "The limit now: unlimited",
     "unlimited": "Unlimited",
-    "unlimitedOf": "{limit}: unlimited"
+    "unlimitedOf": "{limit}: unlimited",
+    "presets": {
+      "title": "Presets of limits",
+      "lead": "Named sets of limits. Applying one copies what it names to this user's raised limits; the limits it leaves out stay as they were. Changing or deleting a preset changes no user.",
+      "none": "No preset yet.",
+      "list": "The presets of limits",
+      "names": "{limit}: {value}",
+      "new": "New preset",
+      "newForm": "New preset of limits",
+      "editForm": "Edit the preset of limits",
+      "name": "Name of the preset",
+      "nameError": "Enter a name of up to 60 characters.",
+      "limitsError": "Name at least one limit.",
+      "make": "Make the preset",
+      "save": "Save the preset",
+      "apply": "Apply to this user",
+      "confirmApply": "Confirm",
+      "applyOf": "Apply {name} to this user",
+      "confirmApplyOf": "Confirm applying {name}",
+      "edit": "Edit",
+      "editOf": "Edit {name}",
+      "delete": "Delete",
+      "deleteOf": "Delete {name}",
+      "confirmDelete": "Confirm deletion",
+      "confirmDeleteOf": "Confirm deleting {name}",
+      "willChange": "Applying {name} changes:",
+      "change": "{limit}: {now} now, {next} with the preset",
+      "noLower": "A number below the plan's changes nothing.",
+      "applied": "{name} is applied. The user is told."
+    }
   },
   "AdminBots": {
     "search": "Search",
@@ -451,7 +480,8 @@
     "ideasUsed": "Too many bots were set up from a sentence today. Fill in the form with a name and a topic, or try again tomorrow.",
     "telegramBotLimit": "The service keeps no more Telegram bots for you. Use one of those you have here.",
     "channelOff": "This channel is off. Switch it on or to test first.",
-    "noLiveChannel": "None of this bot’s channels is live, so a run would work for nobody. Switch a channel to live first."
+    "noLiveChannel": "None of this bot’s channels is live, so a run would work for nobody. Switch a channel to live first.",
+    "limitPresetNameTaken": "Another preset has this name. Choose another one."
   },
   "SignIn": {
     "title": "Sign in",
@@ -1768,7 +1798,11 @@
       "service_key_withdraw": "Key of the service taken out of use",
       "service_key_restore": "Key of the service put back into use",
       "test_mode_limits": "Limits of the test mode changed",
-      "user_test_mode": "Test mode closed or opened for a user"
+      "user_test_mode": "Test mode closed or opened for a user",
+      "user_apply_limit_preset": "Preset of limits applied to a user",
+      "limit_preset_create": "Preset of limits made",
+      "limit_preset_update": "Preset of limits changed",
+      "limit_preset_delete": "Preset of limits deleted"
     }
   },
   "AdminPosts": {

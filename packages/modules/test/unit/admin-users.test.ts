@@ -1,6 +1,14 @@
+import { jest } from '@jest/globals'
 import { ConflictException, NotFoundException } from '@nestjs/common'
-import { ADMIN_USERS_PAGE_SIZE, API_ERROR_CODE, limitOverrideSchema, PERMISSION } from '@quaerentor/contracts'
+import {
+  ADMIN_USERS_PAGE_SIZE,
+  API_ERROR_CODE,
+  limitOverrideSchema,
+  PERMISSION,
+  type SaveLimitPreset
+} from '@quaerentor/contracts'
 import { requiredOf } from '../../src/access/index.js'
+import { auditedOf } from '../../src/access/interfaces/audited.js'
 import { UserAdmin, USER_ADMIN_REFUSAL } from '../../src/admin-users/application/user-admin.js'
 import type { AdminUserRecord } from '../../src/admin-users/application/user-admin-store.js'
 import { AdminUsersModule } from '../../src/admin-users/admin-users.module.js'
@@ -9,6 +17,9 @@ import { AdminUsersController } from '../../src/admin-users/interfaces/admin-use
 import type { LimitStore, PlanRecord } from '../../src/plans/application/limit-store.js'
 import { UserLimits } from '../../src/plans/application/user-limits.js'
 import type { LimitOverride } from '../../src/plans/domain/plan.js'
+import { LIMIT_PRESETS, LimitPresets, PRESET_REFUSAL } from '../../src/admin-users/application/limit-presets.js'
+import { LimitPresetsController } from '../../src/admin-users/interfaces/limit-presets.controller.js'
+import { MemoryLimitPresets } from '../support/memory-limit-presets.js'
 import { MemoryUserAdmin } from '../support/memory-user-admin.js'
 
 const NOW = new Date('2026-12-17T10:00:00Z')
@@ -51,7 +62,9 @@ function setUp(count = 3): {
   store: MemoryUserAdmin
   ended: string[]
   synced: string[]
+  presets: LimitPresets
   controller: AdminUsersController
+  presetsController: LimitPresetsController
 } {
   const store = new MemoryUserAdmin()
   for (let n = 1; n <= count; n += 1) store.users.set(idOf(n), recordOf(n))
@@ -75,7 +88,18 @@ function setUp(count = 3): {
     },
     { now: () => NOW }
   )
-  return { admin, store, ended, synced, controller: new AdminUsersController(admin) }
+  const presetStore = new MemoryLimitPresets()
+  let made = 0
+  const presets = new LimitPresets(presetStore, { now: () => NOW }, () => idOf(7000 + ++made))
+  return {
+    admin,
+    store,
+    ended,
+    synced,
+    presets,
+    controller: new AdminUsersController(admin, presets),
+    presetsController: new LimitPresetsController(presets)
+  }
 }
 
 describe('the users of the admin area', () => {
@@ -279,6 +303,8 @@ describe('the controller of the users of the admin area', () => {
     expect(provider?.useFactory?.({}, limits, { endAll: () => undefined }, { now: () => NOW })).toBeInstanceOf(
       UserAdmin
     )
+    const presets = providers.find((each) => each.provide === LIMIT_PRESETS)
+    expect(presets?.useFactory?.({}, { now: () => NOW })).toBeInstanceOf(LimitPresets)
   })
 
   it('names the permission of each route: view for the list and the page, manage for the block, limits for the limits', () => {
@@ -291,5 +317,147 @@ describe('the controller of the users of the admin area', () => {
     expect(permission('unblock')).toEqual([PERMISSION.UsersManage])
     expect(permission('limits')).toEqual([PERMISSION.UsersLimits])
     expect(permission('testMode')).toEqual([PERMISSION.UsersLimits])
+  })
+})
+
+describe('the presets of limits', () => {
+  const save = (name: string, limits: Partial<SaveLimitPreset['limits']>): SaveLimitPreset => ({
+    name,
+    limits: {
+      bots: null,
+      topicsPerBot: null,
+      runsPer24Hours: null,
+      fixedItemsPerBot: null,
+      retentionDays: null,
+      dataRequestTestsPerDay: null,
+      ...limits
+    }
+  })
+
+  it('are made, listed by name, changed and deleted, no two with one name', async () => {
+    const { presets } = setUp()
+
+    const beta = await presets.create(save('Beta', { bots: 5 }))
+    const alpha = await presets.create(save('Alpha', { runsPer24Hours: 'unlimited' }))
+    expect([beta.ok, alpha.ok]).toEqual([true, true])
+    expect((await presets.list()).map(({ name }) => name)).toEqual(['Alpha', 'Beta'])
+    expect(await presets.create(save('Beta', { bots: 9 }))).toEqual({ ok: false, error: PRESET_REFUSAL.NameTaken })
+
+    const id = beta.ok ? beta.value.id : ''
+    expect(await presets.update(id, save('Beta', { bots: 6 }))).toMatchObject({
+      ok: true,
+      value: { limits: { bots: 6 } }
+    })
+    expect(await presets.update(id, save('Alpha', { bots: 6 }))).toEqual({ ok: false, error: PRESET_REFUSAL.NameTaken })
+    expect(await presets.update(idOf(1), save('Gone', { bots: 1 }))).toEqual({
+      ok: false,
+      error: PRESET_REFUSAL.NotFound
+    })
+    expect((await presets.find(id))?.limits.bots).toBe(6)
+    expect(await presets.find(idOf(1))).toBeNull()
+    expect(await presets.delete(id)).toBe(true)
+    expect(await presets.delete(id)).toBe(false)
+  })
+
+  it('are applied to a user by copying what they name over what was raised, the other limits staying as they were', async () => {
+    const { admin, presets } = setUp()
+    const preset = await presets.create(save('Pilot', { bots: 3, retentionDays: 'unlimited' }))
+    if (!preset.ok) throw new Error('the preset is kept')
+    await admin.setLimits(idOf(1), { ...save('x', {}).limits, topicsPerBot: 8, bots: 2 })
+
+    const applied = await admin.applyPreset(idOf(1), preset.value.limits)
+
+    expect(applied.ok && applied.value.override).toEqual({
+      ...save('x', {}).limits,
+      topicsPerBot: 8,
+      bots: 3,
+      retentionDays: 'unlimited'
+    })
+    expect(applied.ok && applied.value.usage.limits).toMatchObject({
+      bots: 3,
+      topicsPerBot: 8,
+      retentionDays: 'unlimited'
+    })
+    // A later change of the preset changes no user
+    await presets.update(preset.value.id, save('Pilot', { bots: 50 }))
+    expect((await admin.detail(idOf(1)))?.limits.override.bots).toBe(3)
+  })
+
+  it('never lower what the plan gives, and are refused for a user who is not there', async () => {
+    const { admin, presets } = setUp()
+    const low = await presets.create(save('Low', { bots: 0, runsPer24Hours: 1 }))
+    if (!low.ok) throw new Error('the preset is kept')
+
+    const applied = await admin.applyPreset(idOf(1), low.value.limits)
+
+    expect(applied.ok && applied.value.usage.limits).toMatchObject({ bots: 1, runsPer24Hours: 2 })
+    expect(await admin.applyPreset(NONE, low.value.limits)).toEqual({ ok: false, error: USER_ADMIN_REFUSAL.NotFound })
+  })
+
+  it('are served by the controllers: 404 for a preset or an id that is none, 409 for a name taken', async () => {
+    const { controller, presetsController } = setUp()
+
+    const made = await presetsController.create(save('Pilot', { bots: 3 }))
+    await expect(presetsController.create(save('Pilot', { bots: 4 }))).rejects.toBeInstanceOf(ConflictException)
+    await expect(presetsController.list()).resolves.toMatchObject({ presets: [{ name: 'Pilot' }] })
+    expect(() => presetsController.delete('nope', jest.fn())).toThrow(NotFoundException)
+    expect(() => presetsController.update('nope', save('X', { bots: 1 }))).toThrow(NotFoundException)
+    await expect(presetsController.update(idOf(1), save('X', { bots: 1 }))).rejects.toBeInstanceOf(NotFoundException)
+    await expect(controller.applyPreset(idOf(1), { presetId: idOf(1) })).rejects.toBeInstanceOf(NotFoundException)
+    expect(() => controller.applyPreset('nope', { presetId: made.id })).toThrow(NotFoundException)
+    await expect(controller.applyPreset(idOf(1), { presetId: made.id })).resolves.toMatchObject({
+      override: { bots: 3 }
+    })
+    const note = jest.fn()
+    await expect(presetsController.delete(made.id, note)).resolves.toEqual({ deleted: true })
+    expect(note).toHaveBeenCalledWith({ name: 'Pilot' })
+    await expect(presetsController.delete(made.id, note)).rejects.toBeInstanceOf(NotFoundException)
+  })
+
+  it('tell the log what was done: the preset with its limits, the name of one deleted, the user and what was applied', () => {
+    const call = (rest: Record<string, unknown>): never =>
+      ({ params: {}, body: undefined, answer: undefined, note: {}, ...rest }) as never
+    const preset = { id: idOf(7001), name: 'Pilot', limits: save('Pilot', { bots: 3 }).limits }
+    const target = (controller: object, handler: string, rest: Record<string, unknown>): unknown =>
+      auditedOf(Reflect.get(controller, handler) as object)?.of(call(rest))
+
+    expect(target(LimitPresetsController.prototype, 'create', { answer: preset })).toEqual({
+      type: 'limit_preset',
+      id: preset.id,
+      change: { name: 'Pilot', limits: preset.limits }
+    })
+    expect(target(LimitPresetsController.prototype, 'update', { answer: preset })).toMatchObject({ id: preset.id })
+    expect(
+      target(LimitPresetsController.prototype, 'delete', { params: { presetId: preset.id }, note: { name: 'Pilot' } })
+    ).toEqual({
+      type: 'limit_preset',
+      id: preset.id,
+      change: { name: 'Pilot' }
+    })
+    expect(target(LimitPresetsController.prototype, 'delete', {})).toMatchObject({ id: null })
+    expect(
+      target(AdminUsersController.prototype, 'applyPreset', {
+        params: { userId: idOf(1) },
+        body: { presetId: preset.id },
+        answer: { override: preset.limits }
+      })
+    ).toEqual({ type: 'user', id: idOf(1), change: { presetId: preset.id, override: preset.limits } })
+    expect(
+      target(AdminUsersController.prototype, 'applyPreset', { body: { presetId: preset.id }, answer: { override: {} } })
+    ).toMatchObject({ id: null })
+  })
+
+  it('name an action of the log and need users.limits', () => {
+    for (const handler of ['list', 'create', 'update', 'delete'] as const) {
+      expect(requiredOf(LimitPresetsController, Reflect.get(LimitPresetsController.prototype, handler))).toEqual([
+        PERMISSION.UsersLimits
+      ])
+    }
+    expect(auditedOf(Reflect.get(LimitPresetsController.prototype, 'create') as object)?.action).toBe(
+      'limit_preset.create'
+    )
+    expect(auditedOf(Reflect.get(AdminUsersController.prototype, 'applyPreset') as object)?.action).toBe(
+      'user.apply_limit_preset'
+    )
   })
 })

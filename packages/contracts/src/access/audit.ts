@@ -14,6 +14,10 @@ export const AUDIT_ACTION = {
   UserUnblock: 'user.unblock',
   UserLimits: 'user.limits',
   UserTestMode: 'user.test_mode',
+  UserApplyLimitPreset: 'user.apply_limit_preset',
+  LimitPresetCreate: 'limit_preset.create',
+  LimitPresetUpdate: 'limit_preset.update',
+  LimitPresetDelete: 'limit_preset.delete',
   SignupSwitches: 'signup.switches',
   WaitlistApprove: 'waitlist.approve',
   WaitlistRemove: 'waitlist.remove',
@@ -46,7 +50,8 @@ export const AUDIT_TARGET = {
   Job: 'job',
   Notice: 'notice',
   ServiceKey: 'service_key',
-  TestMode: 'test_mode'
+  TestMode: 'test_mode',
+  LimitPreset: 'limit_preset'
 } as const
 
 export type AuditTarget = (typeof AUDIT_TARGET)[keyof typeof AUDIT_TARGET]

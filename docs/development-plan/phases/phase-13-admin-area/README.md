@@ -28,7 +28,7 @@ product specification's answer to Q19 and the permissions its answer to Q20. Whe
 | [13.16](./13.16.md) | Let in the next people of the waiting list by a number that the admin types, those who have waited longest first | C1 | 1 | ⬜ |
 | [13.17](./13.17.md) | Keep the use of resources for 30 days and show it on the dashboard as charts that refresh every 10 seconds | C2 | 5 | ✅ |
 | [13.18](./13.18.md) | Let an admin set any limit of a user to unlimited | C2 | 3 | ✅ |
-| [13.19](./13.19.md) | Let the admins keep presets of limits and apply one to a user | C2 | 3 | ⬜ |
+| [13.19](./13.19.md) | Let the admins keep presets of limits and apply one to a user | C2 | 3 | ✅ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).

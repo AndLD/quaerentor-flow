@@ -11,7 +11,7 @@ import { PERMISSION } from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import UsersPage from '../../src/app/[locale]/admin/users/page'
 import UserPage from '../../src/app/[locale]/admin/users/[userId]/page'
-import { json, refusal, stubApi } from './api-stub'
+import { type Asked, json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
 
 const mockSession = jest.fn<Promise<Account | null>, []>()
@@ -96,6 +96,9 @@ beforeEach(() => {
   })
   mockGet.mockResolvedValue({ data: detail(), response: { status: 200 } })
 })
+
+/** What a page wrote, not what it read: a page with the limits reads the presets of limits at once. */
+const writes = (asked: readonly Asked[]): Asked[] => asked.filter(({ method }) => method !== 'GET')
 
 const press = (name: string | RegExp): void => {
   fireEvent.click(screen.getByRole('button', { name }))
@@ -249,13 +252,39 @@ describe("a user's page", () => {
     fireEvent.change(screen.getByLabelText('Number of bots'), { target: { value: 'many' } })
     press('Save the limits')
     expect(await screen.findByText(/Enter a whole number from 0 to 1,000,000/)).toBeInTheDocument()
-    expect(asked).toEqual([])
+    expect(writes(asked)).toEqual([])
 
     fireEvent.change(screen.getByLabelText('Number of bots'), { target: { value: ' 5 ' } })
     press('Save the limits')
     await screen.findByText('The limits are saved.')
-    expect(asked[0]).toMatchObject({ method: 'PUT', body: { ...NONE, bots: 5, topicsPerBot: 6 } })
+    expect(writes(asked)[0]).toMatchObject({ method: 'PUT', body: { ...NONE, bots: 5, topicsPerBot: 6 } })
     expect(screen.getByText('The limit now: 5')).toBeInTheDocument()
+  })
+})
+
+describe('the presets of limits on the page of a user', () => {
+  it('apply one, and the fields of the limits start again from what it set', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.UsersLimits]))
+    const PRESET = '00000000-0000-4000-8000-0000000000c1'
+    const applied = {
+      usage: { ...usage, limits: { ...usage.limits, bots: 7 } },
+      override: { ...NONE, bots: 7 }
+    }
+    stubApi({
+      'GET /api/admin/limit-presets': () =>
+        json({
+          presets: [{ id: PRESET, name: 'Pilot', limits: { ...NONE, bots: 7 }, updatedAt: '2026-12-22T10:00:00.000Z' }]
+        }),
+      [`POST /api/admin/users/${OTHER}/limits/apply-preset`]: () => json(applied)
+    })
+    renderIn('en', await UserPage({ params: params() }))
+    expect(screen.getByLabelText('Number of bots')).toHaveValue('')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Apply Pilot to this user' }))
+    press('Confirm applying Pilot')
+    await screen.findByText('Pilot is applied. The user is told.')
+    expect(screen.getByText('The limit now: 7')).toBeInTheDocument()
+    expect(screen.getAllByLabelText('Number of bots')[0]).toHaveValue('7')
   })
 })
 
@@ -281,7 +310,10 @@ describe('the unlimited limits of a user', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'Runs in 24 hours: unlimited' }))
     press('Save the limits')
     await screen.findByText('The limits are saved.')
-    expect(asked[0]).toMatchObject({ method: 'PUT', body: { ...NONE, bots: 'unlimited', runsPer24Hours: 'unlimited' } })
+    expect(writes(asked)[0]).toMatchObject({
+      method: 'PUT',
+      body: { ...NONE, bots: 'unlimited', runsPer24Hours: 'unlimited' }
+    })
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Number of bots: unlimited' }))
     expect(screen.getByLabelText('Number of bots')).toBeEnabled()
@@ -305,7 +337,7 @@ describe("a user's test mode", () => {
     expect(await screen.findByText('Closed to this user.')).toBeInTheDocument()
     press('Open the test mode')
     expect(await screen.findByText('Open to this user.')).toBeInTheDocument()
-    expect(asked.map(({ body }) => body)).toEqual([{ closed: true }, { closed: false }])
+    expect(writes(asked).map(({ body }) => body)).toEqual([{ closed: true }, { closed: false }])
   })
 
   it('is only shown to an admin without users.limits', async () => {
