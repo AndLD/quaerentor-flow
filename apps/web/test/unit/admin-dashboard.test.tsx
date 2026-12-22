@@ -1,4 +1,4 @@
-import type { Account, AdminDashboard, OwnAccess, Permission } from '@quaerentor/contracts'
+import type { Account, AdminDashboard, OwnAccess, Permission, UsageSeries } from '@quaerentor/contracts'
 import { PERMISSION } from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import DashboardPage from '../../src/app/[locale]/admin/dashboard/page'
@@ -116,10 +116,24 @@ const resources = {
     widerADay: 5
   }
 }
+const MEGABYTE = 1024 * 1024
+const series: UsageSeries = {
+  span: 'hour',
+  pointSeconds: 10,
+  until: 1_797_854_400,
+  times: [1_797_854_380, 1_797_854_390, 1_797_854_400],
+  figures: [
+    { resource: 'databaseStorage', limit: 1024 * MEGABYTE, values: [510 * MEGABYTE, 511 * MEGABYTE, 512 * MEGABYTE] },
+    { resource: 'queueMemory', limit: null, values: [MEGABYTE, null, 2 * MEGABYTE] },
+    { resource: 'memory', limit: 1000 * MEGABYTE, values: [null, null, null] },
+    { resource: 'disk', limit: 100 * MEGABYTE, values: [10 * MEGABYTE, 10 * MEGABYTE, 10 * MEGABYTE] }
+  ]
+}
 const reads = (read: AdminDashboard): void => {
-  mockGet.mockImplementation((path: string) =>
-    Promise.resolve({ data: path === '/admin/service' ? resources : read, response: { status: 200 } })
-  )
+  mockGet.mockImplementation((path: string) => {
+    const data = path === '/admin/service' ? resources : path.startsWith('/admin/dashboard/usage') ? series : read
+    return Promise.resolve({ data, response: { status: 200 } })
+  })
 }
 const press = (name: string): void => {
   fireEvent.click(screen.getByRole('button', { name }))
@@ -158,8 +172,37 @@ describe('the dashboard of the admin area', () => {
     )
     expect(screen.getByText('the model is down')).toBeInTheDocument()
     expect(screen.getByText('broken')).toBeInTheDocument()
-    expect(screen.getByText('50%')).toBeInTheDocument()
-    expect(screen.getByText('no limit')).toBeInTheDocument()
+    // Each figure against its limit, with the value of now in words
+    expect(screen.getByText('Now: 512 MB of 1,024 MB (50%)')).toBeInTheDocument()
+    expect(screen.getByText('Now: 2 MB, no limit')).toBeInTheDocument()
+    expect(screen.getByText('No sample yet.')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /^Database storage .* over Hour: Now: 512 MB/ })).toBeInTheDocument()
+  })
+
+  it('shows a run that reached no channel with no error text, and a reported refusal with no user', async () => {
+    const [failed] = dashboard.runs.failures
+    const undelivered = failed && {
+      ...failed,
+      state: 'not_delivered' as const,
+      error: null,
+      runId: '00000000-0000-4000-8000-0000000000c1'
+    }
+    reads({
+      ...dashboard,
+      runs: { ...dashboard.runs, failures: undelivered ? [undelivered] : [] },
+      topicRefusals: {
+        ...dashboard.topicRefusals,
+        reports: dashboard.topicRefusals.reports.map((report) => ({ ...report, userId: null }))
+      }
+    })
+    mockAccess.mockResolvedValue(access([PERMISSION.DashboardView, PERMISSION.UsersView]))
+    renderIn('en', await DashboardPage({ params: page() }))
+
+    const runs = screen.getByRole('table', { name: 'Failed runs' })
+    expect(within(runs).getByText('Not delivered')).toBeInTheDocument()
+    expect(within(runs).getAllByText('—').length).toBeGreaterThan(0)
+    const reports = screen.getByRole('table', { name: 'Refusals reported as wrong' })
+    expect(within(reports).queryByRole('link')).not.toBeInTheDocument()
   })
 
   it('counts the refused topics by kind and leads from a reported refusal to its user', async () => {
@@ -180,7 +223,8 @@ describe('the dashboard of the admin area', () => {
     mockAccess.mockResolvedValue(access([PERMISSION.DashboardView]))
     renderIn('en', await DashboardPage({ params: page() }))
     expect(screen.queryByRole('link', { name: /Dec 19, 2026/ })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    // The buttons of the charts' spans are for any viewer; a job has none
+    expect(screen.queryByRole('button', { name: /job/i })).not.toBeInTheDocument()
 
     reads(quiet)
     renderIn('en', await DashboardPage({ params: page() }))

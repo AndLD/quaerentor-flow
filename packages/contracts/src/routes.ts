@@ -98,7 +98,12 @@ import {
   clearRunRequestSchema
 } from './admin/bots.js'
 import { adminPostListSchema, adminPostSearchSchema, adminPostStatisticsSchema } from './admin/posts.js'
-import { adminDashboardSchema, deadLetterActionSchema, deadLetterHandledSchema } from './admin/dashboard.js'
+import {
+  adminDashboardSchema,
+  deadLetterActionSchema,
+  deadLetterHandledSchema,
+  usageSeriesSchema
+} from './admin/dashboard.js'
 import {
   applyLimitPresetSchema,
   limitPresetDeletedSchema,
@@ -1209,6 +1214,14 @@ export const API_ROUTES = {
     summary:
       "The health of the services, today's runs and failures, the queues with their dead letters, and the use of the resources; dashboard.view",
     response: adminDashboardSchema
+  },
+  readUsageSeries: {
+    method: 'get',
+    path: '/admin/dashboard/usage/{span}',
+    operationId: 'readUsageSeries',
+    summary:
+      "The use of the database's storage, of the queue's memory and of the server's memory and disk over the last hour, day, 7 days or 30 days (span: hour, day, week or month), each with its limit, as sampled every 10 seconds; dashboard.view; 404 for another span",
+    response: usageSeriesSchema
   },
   readServiceResources: {
     method: 'get',

@@ -3,3 +3,4 @@ export { DASHBOARD, Dashboard, DATABASE_STORAGE_LIMIT_BYTES } from './applicatio
 export type { DashboardStore, FailedRunRecord, RunsSince } from './application/dashboard-store.js'
 export type { Machine } from './application/machine.js'
 export { ADMIN_WATCH, AdminWatch, NEAR_LIMIT, PILING_UP } from './application/admin-watch.js'
+export { RESOURCE_SAMPLER, ResourceSampler } from './application/resource-sampler.js'

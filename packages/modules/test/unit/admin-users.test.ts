@@ -1,6 +1,12 @@
 import { jest } from '@jest/globals'
 import { ConflictException, NotFoundException } from '@nestjs/common'
-import { ADMIN_USERS_PAGE_SIZE, API_ERROR_CODE, limitOverrideSchema, PERMISSION } from '@quaerentor/contracts'
+import {
+  ADMIN_USERS_PAGE_SIZE,
+  API_ERROR_CODE,
+  limitOverrideSchema,
+  PERMISSION,
+  type SaveLimitPreset
+} from '@quaerentor/contracts'
 import { requiredOf } from '../../src/access/index.js'
 import { auditedOf } from '../../src/access/interfaces/audited.js'
 import { UserAdmin, USER_ADMIN_REFUSAL } from '../../src/admin-users/application/user-admin.js'
@@ -313,10 +319,7 @@ describe('the controller of the users of the admin area', () => {
 })
 
 describe('the presets of limits', () => {
-  const save = (
-    name: string,
-    limits: Partial<Record<string, number | 'unlimited'>>
-  ): { name: string; limits: Record<string, number | 'unlimited' | null> } => ({
+  const save = (name: string, limits: Partial<SaveLimitPreset['limits']>): SaveLimitPreset => ({
     name,
     limits: {
       bots: null,
@@ -414,7 +417,9 @@ describe('the presets of limits', () => {
         PERMISSION.UsersLimits
       ])
     }
-    expect(auditedOf(LimitPresetsController.prototype.create)?.action).toBe('limit_preset.create')
+    expect(auditedOf(Reflect.get(LimitPresetsController.prototype, 'create') as object)?.action).toBe(
+      'limit_preset.create'
+    )
     expect(auditedOf(Reflect.get(AdminUsersController.prototype, 'applyPreset') as object)?.action).toBe(
       'user.apply_limit_preset'
     )
