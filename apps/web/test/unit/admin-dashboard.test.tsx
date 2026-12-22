@@ -246,4 +246,15 @@ describe('the dashboard of the admin area', () => {
     expect(screen.queryByRole('button', { name: /Show/ })).not.toBeInTheDocument()
     expect(screen.queryByText(/Showing/)).not.toBeInTheDocument()
   })
+
+  it('puts a failed job with no time of failure last, behind the button', async () => {
+    reads({ ...dashboard, deadLetters: [{ ...letters(1)[0]!, id: 'job-undated', failedAt: null }, ...letters(5)] })
+    renderIn('en', await DashboardPage({ params: page() }))
+
+    expect(screen.queryByText('job-undated')).not.toBeInTheDocument()
+    press('Show all 6')
+    const rows = within(screen.getByRole('table', { name: 'The failed jobs of the queues' })).getAllByRole('row')
+    expect(rows.at(-1)).toHaveTextContent('job-undated')
+    expect(rows.at(-1)).toHaveTextContent('—')
+  })
 })
