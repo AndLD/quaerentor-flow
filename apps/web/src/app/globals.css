@@ -104,6 +104,12 @@
     -webkit-user-select: none;
     user-select: none;
   }
+  /* A link inside a list, a table or a description list is underlined at rest, so that it is seen it can be pressed (I-137). A button, the navigation and a
+     link marked `data-bare-link` (a row of steps) stay as they are; a utility class on a link still wins over this rule. */
+  :where(li, td, th, dd) a:not([data-slot='button'], [data-bare-link], nav a, [role='menu'] a) {
+    text-decoration-line: underline;
+    text-underline-offset: 4px;
+  }
   /* The headings take Inter's display cut through its optical size (the font-optical-sizing of the browser) */
   h1,
   h2,

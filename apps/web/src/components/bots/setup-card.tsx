@@ -14,7 +14,7 @@ export function SetupCard({ botId }: { botId: string }): JSX.Element {
         {BOT_EDITORS.map((editor) => (
           <li key={editor} className="grid gap-1">
             <div className="flex items-center gap-1">
-              <Link href={editorPath(botId, editor)} className="font-medium underline-offset-4 hover:underline">
+              <Link href={editorPath(botId, editor)} className="font-medium">
                 {t(`editor.${editor}`)}
               </Link>
               {editor === 'items' && <FixedItemsHelp />}
