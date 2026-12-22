@@ -1,4 +1,5 @@
 import { type Bot, RUN_TRIGGER, SETUP_STEP } from '@quaerentor/contracts'
+import { redirect } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { JSX, ReactNode } from 'react'
 import { ChannelSteps } from '@/components/bots/channels/channel-steps'
@@ -6,7 +7,14 @@ import { Channels } from '@/components/bots/channels/channels'
 import { PostForm } from '@/components/bots/post/post-form'
 import { FirstBotStep } from '@/components/guide/first-bot-step'
 import { OnboardingNav } from '@/components/guide/onboarding-nav'
-import { ReadyStep } from '@/components/guide/ready-step'
+import { DigestStep } from '@/components/guide/digest-step'
+import { GuideProgress } from '@/components/guide/guide-progress'
+import { NoKeyHelp } from '@/components/guide/no-key-help'
+import { SendTestPost } from '@/components/guide/send-test-post'
+import { StepHelp } from '@/components/guide/step-help'
+import { SwitchOn } from '@/components/guide/switch-on'
+import { WhereStep } from '@/components/guide/where-step'
+import { ScheduleForm } from '@/components/bots/schedule/schedule-form'
 import { SetupMarks } from '@/components/guide/setup-mark'
 import { TestCard } from '@/components/bots/test/test-card'
 import { KeyCard } from '@/components/keys/key-card'
@@ -16,35 +24,24 @@ import { nearestExample } from '@/lib/bots/nearest-example'
 import { readBots, readBotSetup } from '@/lib/bots/read-bots'
 import { readRuns } from '@/lib/bots/read-runs'
 import { hasOwnGeminiKey, readTestMode, readTestRefusal } from '@/lib/bots/read-test'
-import { ONBOARDING_STEPS, onboardingPath, type OnboardingStep, onboardingStepOf } from '@/lib/guide/steps'
+import { channelsOf } from '@/lib/bots/digest'
+import { readGuideFacts } from '@/lib/guide/read-facts'
+import {
+  type GuideFacts,
+  type GuideGoal,
+  goalOf,
+  goalOfFacts,
+  guidePath,
+  guideStepOf,
+  stepsOf,
+  WHERE_STEP
+} from '@/lib/guide/steps'
 import { KEY_PROVIDERS } from '@/lib/keys/providers'
 import { readKeys } from '@/lib/keys/read-keys'
 import { readLimits } from '@/lib/limits/read-limits'
 import { AREA_PATH, WELCOME_PATH } from '@/lib/session/areas'
 import { requireAccount } from '@/lib/session/guards'
-import { timeZoneName } from '@/lib/settings/time-zones'
-
-/** The title of the steps to real work and where the user is in them: an async page cannot use `useTranslations`. */
-function Progress({ step }: { step: OnboardingStep }): JSX.Element {
-  const t = useTranslations('Guide')
-  return (
-    <header className="grid gap-2">
-      <h1 className="text-2xl font-semibold">{t('title')}</h1>
-      <p className="text-muted-foreground">{t('lead')}</p>
-      <ol aria-label={t('stepsLabel')} className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        {ONBOARDING_STEPS.map((each, index) => (
-          <li
-            key={each}
-            aria-current={each === step ? 'step' : undefined}
-            className={each === step ? 'font-semibold' : 'text-muted-foreground'}
-          >
-            {index + 1}. {t(`steps.${each}`)}
-          </li>
-        ))}
-      </ol>
-    </header>
-  )
-}
+import { timeZoneChoices, timeZoneName } from '@/lib/settings/time-zones'
 
 /** The title of the first setup: the bot, then its test run. */
 function SetupTitle(): JSX.Element {
@@ -64,18 +61,6 @@ function NoBot(): JSX.Element {
     <SettingsCard title={t('title')}>
       <Link href={WELCOME_PATH} className="w-fit font-medium underline underline-offset-4">
         {t('make')}
-      </Link>
-    </SettingsCard>
-  )
-}
-
-/** The post step before the bot has a channel, whose template it would edit. */
-function NoChannel({ botId }: { botId: string }): JSX.Element {
-  const t = useTranslations('Guide.noChannel')
-  return (
-    <SettingsCard title={t('title')} lead={t('lead')}>
-      <Link href={onboardingPath('channel', botId)} className="w-fit font-medium underline underline-offset-4">
-        {t('add')}
       </Link>
     </SettingsCard>
   )
@@ -116,20 +101,49 @@ async function setupContent(bot: Bot | null, language: string, timeZone: string)
   )
 }
 
-/** The editors of the steps to real work: the same ones as on the pages of the cabinet. */
-async function stepContent(step: OnboardingStep, bot: Bot | null): Promise<ReactNode> {
-  if (step === 'keys') {
+/** The title of the guide to real work, with its question or its steps, and where the user is in them. */
+function GuideTitle({
+  goal,
+  step,
+  facts,
+  botId
+}: {
+  goal?: GuideGoal
+  step: string
+  facts?: GuideFacts
+  botId?: string
+}): JSX.Element {
+  const t = useTranslations('Guide.real')
+  return (
+    <header className="grid gap-2">
+      <h1 className="text-2xl font-semibold">{t('title')}</h1>
+      <p className="text-muted-foreground">{t('lead')}</p>
+      {goal !== undefined && facts !== undefined && botId !== undefined && (
+        <GuideProgress goal={goal} step={step} facts={facts} botId={botId} />
+      )}
+    </header>
+  )
+}
+
+/** The editor or the action of a step: the same ones as on the pages of the cabinet. */
+async function stepContent(step: string, bot: Bot, account: { timeZone: string }): Promise<ReactNode> {
+  if (step === 'key') {
     const keys = await readKeys()
-    return KEY_PROVIDERS.map((provider) => (
-      <KeyCard
-        key={provider.provider}
-        {...provider}
-        status={keys.find((status) => status.provider === provider.provider) ?? null}
-      />
-    ))
+    return (
+      <>
+        {KEY_PROVIDERS.map((provider) => (
+          <KeyCard
+            key={provider.provider}
+            {...provider}
+            status={keys.find((status) => status.provider === provider.provider) ?? null}
+          />
+        ))}
+        <NoKeyHelp />
+      </>
+    )
   }
-  if (bot === null) return <NoBot />
-  if (step === 'channel') {
+  if (step === 'digest') return <DigestStep key={bot.id} bot={bot} />
+  if (step === 'telegram-bot' || step === 'channel') {
     return (
       <>
         <ChannelSteps />
@@ -138,30 +152,44 @@ async function stepContent(step: OnboardingStep, bot: Bot | null): Promise<React
     )
   }
   if (step === 'post') {
-    return bot.configuration.destinations.length === 0 ? (
-      <NoChannel botId={bot.id} />
+    return channelsOf(bot.configuration.destinations).length > 0 ? (
+      <>
+        <PostForm key={bot.id} bot={bot} />
+        <SendTestPost bot={bot} />
+      </>
     ) : (
-      <PostForm key={bot.id} bot={bot} />
+      <SendTestPost bot={bot} />
     )
   }
-  return <ReadyStep bot={bot} keys={await readKeys()} />
+  const { limits } = await readLimits()
+  return (
+    <>
+      <ScheduleForm
+        bot={bot}
+        timeZones={timeZoneChoices(Intl.supportedValuesOf('timeZone'), bot.configuration.timeZone)}
+        runLimit={limits.runsPer24Hours}
+        dayLimit={limits.retentionDays}
+      />
+      <SwitchOn bot={bot} timeZone={timeZoneName(account.timeZone)} />
+    </>
+  )
 }
 
 /**
- * The first setup (task 21.5) and, with `?step=`, the steps to real work (12.10, until the guide of 21.6). Where the user stopped is read
- * from what they made, so they go on there on any device.
+ * The first setup (task 21.5) and, with `?step=`, the guide to real work (task 21.6): where the posts go, then the steps of that way, each done
+ * when the service has checked it. Where the user stopped is read from what they made, so they go on there on any device.
  */
 export default async function WelcomePage({
   params,
   searchParams
 }: {
   params: Promise<{ locale: string }>
-  searchParams: Promise<{ step?: string; bot?: string }>
+  searchParams: Promise<{ step?: string; bot?: string; goal?: string }>
 }): Promise<JSX.Element> {
   const { locale } = await params
   const account = await requireAccount(locale, AREA_PATH.Cabinet)
   const query = await searchParams
-  const step = onboardingStepOf(query.step)
+  const step = guideStepOf(query.step)
   const bots = await readBots()
   const chosen = bots.find(({ id }) => id === query.bot) ?? bots[0]
   const bot = chosen === undefined ? null : await readBotSetup(chosen.id)
@@ -176,21 +204,46 @@ export default async function WelcomePage({
       </div>
     )
   }
+  if (bot === null)
+    return (
+      <div className="mx-auto grid max-w-2xl gap-6">
+        <GuideTitle step={step} />
+        <NoBot />
+        <OnboardingNav key={step} />
+      </div>
+    )
 
-  const index = ONBOARDING_STEPS.indexOf(step)
-  const at = (other: OnboardingStep | undefined): string | undefined =>
-    other === undefined ? undefined : onboardingPath(other, bot?.id)
-  const last = step === 'ready'
-
+  const facts = await readGuideFacts(bot)
+  const goal = goalOf(query.goal) ?? goalOfFacts(facts)
+  if (step === WHERE_STEP || goal === undefined) {
+    return (
+      <div className="mx-auto grid max-w-2xl gap-6">
+        <GuideTitle step={WHERE_STEP} />
+        <WhereStep botId={bot.id} />
+        <OnboardingNav key={WHERE_STEP} next={guidePath('key', bot.id, goal)} />
+      </div>
+    )
+  }
+  const steps = stepsOf(goal)
+  const index = steps.findIndex(({ id }) => id === step)
+  // A step of the other goal leads to the first of this one
+  if (index === -1) redirect(`/${locale}${guidePath(steps[0]?.id ?? WHERE_STEP, bot.id, goal)}`)
+  const current = steps[index]
+  const at = (other: string | undefined): string | undefined =>
+    other === undefined ? undefined : guidePath(other, bot.id, goal)
+  const last = index === steps.length - 1
+  const reached = steps.filter(({ done }) => done(facts)).flatMap(({ marks }) => (marks === undefined ? [] : [marks]))
   return (
     <div className={`mx-auto grid gap-6 ${step === 'post' ? 'max-w-6xl' : 'max-w-2xl'}`}>
-      <Progress step={step} />
-      {await stepContent(step, bot)}
+      <GuideTitle goal={goal} step={step} facts={facts} botId={bot.id} />
+      <SetupMarks steps={[SETUP_STEP.RealWorkChosen, ...reached]} />
+      {current !== undefined && <StepHelp step={current} />}
+      {await stepContent(step, bot, account)}
       <OnboardingNav
         key={step}
-        back={index === 0 ? undefined : at(ONBOARDING_STEPS[index - 1])}
-        next={at(ONBOARDING_STEPS[index + 1])}
-        finishTo={last ? (bot === null ? AREA_PATH.Cabinet : `${AREA_PATH.Cabinet}/bots/${bot.id}`) : undefined}
+        back={index === 0 ? at(WHERE_STEP) : at(steps[index - 1]?.id)}
+        next={at(steps[index + 1]?.id)}
+        finishTo={last && current?.done(facts) === true ? `${AREA_PATH.Cabinet}/bots/${bot.id}` : undefined}
       />
     </div>
   )

@@ -1456,15 +1456,6 @@
     }
   },
   "Guide": {
-    "title": "Prepare it for real work",
-    "lead": "Your own keys, your channel and the look of the post: then the bot publishes on its schedule.",
-    "stepsLabel": "Steps of the setup",
-    "steps": {
-      "keys": "Keys",
-      "channel": "Channel",
-      "post": "Post template",
-      "ready": "Ready"
-    },
     "nav": {
       "back": "Back",
       "next": "Continue",
@@ -1498,22 +1489,6 @@
       "title": "There is no bot yet",
       "make": "Make a bot"
     },
-    "noChannel": {
-      "title": "Add a channel first",
-      "lead": "The template says how a post looks in a channel.",
-      "add": "Go to the channel step"
-    },
-    "ready": {
-      "title": "Your bot is ready to run",
-      "almost": "Almost ready",
-      "lead": "“{name}” writes and publishes on its schedule: every day at {times}.",
-      "missing": "Before “{name}” can publish:",
-      "need": {
-        "keys": "Save your Google Gemini key: it writes the posts.",
-        "channel": "Add a channel to publish to."
-      },
-      "try": "Preview the post or run it now on the bot’s page."
-    },
     "tour": {
       "progress": "Tour: {n} of {total}",
       "back": "Back",
@@ -1541,6 +1516,124 @@
           "title": "Settings",
           "text": "Your profile, language and time zone, and your data. Here you can also start the setup and this tour again. To open them, press your picture at the top right."
         }
+      }
+    },
+    "real": {
+      "title": "Prepare it for real work",
+      "lead": "Each step is done when the service has checked it, not when you say so. You can leave and come back: the bot’s page says which steps are left.",
+      "stepsLabel": "Steps to real work",
+      "done": "done",
+      "left": "not done yet",
+      "whyFails": "Why the check usually fails",
+      "where": {
+        "title": "Where should the posts go?",
+        "lead": "You can change this later.",
+        "digest": {
+          "title": "To me in Telegram",
+          "text": "The posts come to your private chat with the service’s Telegram bot: no channel and no bot of your own. {steps} steps.",
+          "choose": "Send them to me"
+        },
+        "channel": {
+          "title": "To my channel",
+          "text": "The posts go to a Telegram channel of yours, by a bot of yours. {steps} steps.",
+          "choose": "Send them to my channel"
+        }
+      },
+      "key": {
+        "name": "Gemini key",
+        "title": "Your key of Google Gemini",
+        "what": "The key writes the posts, with your own limits. The service checks it when you save it.",
+        "picture": "A key",
+        "linkLabel": "Make a key at Google AI Studio",
+        "reasons": {
+          "copied": "The key was copied with a space or only in part: copy it whole.",
+          "quota": "The key is of a project with no quota: make it in a new project.",
+          "restricted": "The key is limited to other addresses or services in Google’s settings: take the limits off."
+        },
+        "noKey": {
+          "title": "No way to a key?",
+          "lead": "Say which of these is yours.",
+          "verify": "Google asks to <verify>verify the account</verify> with a phone: do it, then make the key.",
+          "region": "Your country is not among the <regions>available regions</regions>: the key cannot be made there.",
+          "age": "You are under 18, which Google’s terms do not allow: the key must be made by an adult.",
+          "quota": "The project has no quota left: make a new project and a new key in it.",
+          "none": "Where there is no way, nothing is lost: your bot and its settings are kept, and you can come back when a way opens."
+        }
+      },
+      "digest": {
+        "name": "Private chat",
+        "title": "Your private chat",
+        "what": "Join your Telegram account to the service’s bot and switch the digest on. The service checks that the digest is on.",
+        "picture": "A chat bubble",
+        "reasons": {
+          "notJoined": "The chat is not joined: press the button and then Start in Telegram.",
+          "stopped": "You stopped the bot in Telegram: join again."
+        }
+      },
+      "telegram-bot": {
+        "name": "Telegram bot",
+        "title": "Your Telegram bot",
+        "what": "A bot of yours posts to your channel. Telegram makes it for you, or you give the token of one you have.",
+        "picture": "A robot",
+        "linkLabel": "Open @BotFather",
+        "reasons": {
+          "limit": "Telegram lets one person own about 20 bots: use one you have.",
+          "oldApp": "An old Telegram app does nothing with the link: update it.",
+          "token": "The token was copied in part: copy it whole from @BotFather."
+        }
+      },
+      "channel": {
+        "name": "Channel",
+        "title": "Your channel",
+        "what": "The bot must be an administrator of the channel with the rights to post and delete messages. The service checks both with Telegram.",
+        "picture": "A megaphone",
+        "linkLabel": "Open Telegram",
+        "reasons": {
+          "rights": "The bot may not post or delete there: give it “Post messages” and “Delete messages”.",
+          "admin": "The bot is not an administrator of the channel: add it as one.",
+          "taken": "Another account of the service posts to this channel: choose another."
+        }
+      },
+      "post": {
+        "name": "Post",
+        "title": "How the post looks",
+        "what": "Change the look of the post, then send one to your channel to see it there. The service sees that it went out.",
+        "picture": "A post",
+        "reasons": {
+          "key": "The key of Gemini is not saved: the post cannot be written.",
+          "busy": "The bot is running: wait for the run to end.",
+          "refused": "Telegram refused the post: read the reason on the run’s page."
+        },
+        "send": "Send a post to your channel",
+        "sendLead": "A test post to {channel}. It takes no news, so the next scheduled run still publishes them.",
+        "noChannel": "Add a channel first.",
+        "button": "Post a test here",
+        "sending": "Sending…",
+        "sent": "A test post is on its way.",
+        "seeRun": "See the run"
+      },
+      "schedule": {
+        "name": "Schedule",
+        "title": "When it runs",
+        "what": "Choose when the bot runs. When everything before is done, the bot is on and its first run has a time.",
+        "picture": "A clock",
+        "reasons": {
+          "paused": "The bot is paused: switch it on.",
+          "noneLive": "No channel is live: switch one to live on the channels page."
+        },
+        "on": "The bot is on",
+        "nextRun": "Its first scheduled run: {time}.",
+        "paused": "The bot is paused, so no scheduled run is next.",
+        "switchOn": "Switch the bot on",
+        "working": "Switching…",
+        "noneLive": "None of its channels is live, so no scheduled run is next.",
+        "toChannels": "Change that on the channels page"
+      },
+      "leftOnBot": {
+        "title": "Steps to real work left",
+        "lead": "The service has not checked these yet:",
+        "go": "Go on with the guide",
+        "all": "Every step is done."
       }
     }
   },
@@ -1840,7 +1933,13 @@
           "post-seen": "Saw the post",
           "sent-to-telegram": "Sent it to Telegram",
           "changed-and-retried": "Changed and tried again",
-          "real-work-chosen": "Chose real work"
+          "real-work-chosen": "Chose real work",
+          "guide-key": "Saved the key in the guide",
+          "guide-telegram-bot": "Had a Telegram bot in the guide",
+          "guide-channel": "Connected a channel in the guide",
+          "guide-digest": "Switched the digest on in the guide",
+          "guide-post": "Sent a post to the channel in the guide",
+          "guide-switched-on": "Switched the bot on in the guide"
         }
       },
       "limits": {

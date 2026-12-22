@@ -130,3 +130,13 @@ The signed-in part of the website, where a user runs their bots. Every page work
   that change. A **tour** of the cabinet's parts follows. Each can be skipped, and started again from the settings. Where a user stopped is read
   from what they made, so they go on there on another device; a user whose bot has run already is not asked again. Each step of the first setup
   reached is kept with its time, once, and nothing the user wrote, for the admins' figures.
+- **The second guide** starts when the user chooses real work, and not before. It asks first where the posts go: **to the user in Telegram**
+  (the personal digest: the key, the private chat joined and the digest on, and the schedule) or **to their channel** (the key, their Telegram
+  bot, the channel with the bot's rights in it, the look of the post sent once to the channel, and the schedule). The steps are one list in
+  the code, each with its check, so a step may be added; a step is **done when the service has checked it** (the key saved, a Telegram bot or a
+  channel with a token, the digest on, a post gone out, the bot on with a scheduled run next), not when the user says so. Each step has a
+  picture, a link to the very page of the other service, and the reasons why its check usually fails; the key step also names the cases of a
+  user who cannot get a key of Gemini (the account to verify with a phone, a country outside the available regions, the age, a project with no
+  quota) and says plainly that the bot is kept where there is no way. The guide can be left and continued on any device, and the bot's page
+  says which steps are left. It ends with the bot switched on and the time of its first scheduled run. Each step done is kept for the admins'
+  figures like those of the first setup.

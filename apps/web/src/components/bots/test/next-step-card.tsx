@@ -11,7 +11,7 @@ import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { editorPath } from '@/lib/bots/bot-editors'
-import { onboardingPath } from '@/lib/guide/steps'
+import { guidePath, WHERE_STEP } from '@/lib/guide/steps'
 import { markSetup } from '@/lib/setup/mark'
 import { QuickChangeForm } from './quick-change-form'
 
@@ -30,7 +30,7 @@ export function NextStepCard({ bot, mode, empty }: { bot: Bot; mode: TestMode; e
     schema: updateAccountSchema,
     send: (body) => api.PATCH('/account', { body }),
     onSuccess: () => {
-      router.push(onboardingPath('keys', bot.id))
+      router.push(guidePath(WHERE_STEP, bot.id))
       router.refresh()
     }
   })
