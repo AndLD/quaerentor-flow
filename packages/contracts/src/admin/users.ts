@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { botSchema } from '../bots/bot.js'
+import { acceptedLegalSchema } from '../legal/legal.js'
 import { UNLIMITED } from '@quaerentor/kernel/terms'
 import { usageSchema } from '../plans/limits.js'
 
@@ -79,7 +80,9 @@ export const adminUserDetailSchema = z.object({
   testMode: z.object({
     /** An admin closed the test mode, and what the service's Telegram bot sends for the user, for this user. */
     closed: z.boolean()
-  })
+  }),
+  /** The versions of the legal pages the user accepted, the oldest first; none for a user who has accepted nothing. */
+  legalAcceptances: z.array(acceptedLegalSchema)
 })
 
 export type UserCursor = z.infer<typeof userCursorSchema>

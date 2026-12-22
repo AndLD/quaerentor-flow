@@ -132,5 +132,6 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-147](./I-147.md) | The waves command's `--gate` never reads the usage that it is given, so it always answers ASK | Unclassified | 1 | — |
 | [I-151](./I-151.md) | The post written for a channel's test outlives the bot's retention: only its delivery is deleted | Unclassified | 1 | — |
 | [I-153](./I-153.md) | `POST /sign-up` has no limit of its own beyond Cognito's | Unclassified | 1 | — |
+| [I-152](./I-152.md) | Users' acceptances of the legal texts are neither in their data export nor seen by the admins | Unclassified | 2 | — |
 | [I-155](./I-155.md) | The legal pages read new settings (`LEGAL_OWNER_*`, with a postal address) instead of the two the owner prepared | Unclassified | 1 | — |
 <!-- issue-queue:end -->

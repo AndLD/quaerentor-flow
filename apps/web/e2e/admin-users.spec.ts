@@ -34,6 +34,9 @@ const TEXT = {
     presetDelete: (name: string) => `Видалити ${name}`,
     presetConfirmDelete: (name: string) => `Підтвердити видалення ${name}`,
     presetNone: 'Наборів ще немає.',
+    legalTitle: 'Прийняті юридичні тексти',
+    terms: /Умови користування, версія \d{4}-\d{2}-\d{2}/,
+    privacy: /Політика конфіденційності, версія \d{4}-\d{2}-\d{2}/,
     cabinetBots: 'Боти',
     cabinetNoLimit: 'без обмеження',
     notFound: 'Сторінку не знайдено'
@@ -64,6 +67,9 @@ const TEXT = {
     presetDelete: (name: string) => `Delete ${name}`,
     presetConfirmDelete: (name: string) => `Confirm deleting ${name}`,
     presetNone: 'No preset yet.',
+    legalTitle: 'Accepted legal texts',
+    terms: /Terms of use, version \d{4}-\d{2}-\d{2}/,
+    privacy: /Privacy policy, version \d{4}-\d{2}-\d{2}/,
     cabinetBots: 'Bots',
     cabinetNoLimit: 'no limit',
     notFound: 'Page not found'
@@ -112,6 +118,22 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       // A page of a user that is not there is not found, and a viewer has no button to block or to raise
       await page.goto(`/${language}/admin/users/00000000-0000-4000-8000-00000000ffff`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.notFound)
+    })
+
+    test('shows the versions of the legal texts the user accepted at the sign-up, with the time, to a viewer (I-152)', async ({
+      browser,
+      page
+    }) => {
+      await adminOf(page, language, ['users.view'])
+      const { page: user, person } = await personWithBot(browser, language)
+
+      await openUser(page, language, person.email)
+      const card = page.getByRole('region', { name: text.legalTitle })
+      await expect(card.getByText(text.terms)).toBeVisible()
+      await expect(card.getByText(text.privacy)).toBeVisible()
+      await expect(card.locator('time')).toHaveCount(2)
+      await noOverflow(page)
+      await user.context().close()
     })
 
     test('blocks a user: their next request and sign-in are refused and their bot is paused, until it is undone', async ({

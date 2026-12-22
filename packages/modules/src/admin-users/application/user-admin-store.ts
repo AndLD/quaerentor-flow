@@ -1,4 +1,4 @@
-import type { BotState, PauseReason } from '@quaerentor/contracts'
+import type { AcceptedLegal, BotState, PauseReason } from '@quaerentor/contracts'
 import type { UserAccess } from '../../accounts/index.js'
 
 /** A user as the admin area reads them. */
@@ -38,6 +38,8 @@ export interface UserAdminStore {
     readonly bots: readonly AdminBotRecord[]
     /** An admin closed the test mode for the user. */
     readonly testClosed: boolean
+    /** The versions of the legal pages the user accepted, the oldest first. */
+    readonly legalAcceptances: readonly AcceptedLegal[]
   } | null>
   /**
    * Blocks an active user and pauses their active bots, as one change; false when the user is not active (or is not there), which changes nothing.

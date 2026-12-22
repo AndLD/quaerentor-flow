@@ -1,3 +1,4 @@
+import type { AcceptedLegal } from '@quaerentor/contracts'
 import type { AdminBotRecord, AdminUserRecord, UserAdminStore, UserPosition } from '../../src/admin-users/index.js'
 
 /** The users of the admin area in memory: the search is a plain `includes`, the order and the position those of the store. */
@@ -25,11 +26,16 @@ export class MemoryUserAdmin implements UserAdminStore {
   }
 
   readonly testClosed = new Set<string>()
+  readonly acceptances = new Map<string, AcceptedLegal[]>()
 
   find(userId: string): ReturnType<UserAdminStore['find']> {
     const user = this.users.get(userId)
     const testClosed = this.testClosed.has(userId)
-    return Promise.resolve(user ? { user, bots: this.bots.get(userId) ?? [], testClosed } : null)
+    return Promise.resolve(
+      user
+        ? { user, bots: this.bots.get(userId) ?? [], testClosed, legalAcceptances: this.acceptances.get(userId) ?? [] }
+        : null
+    )
   }
 
   setTestClosed(userId: string, closed: boolean): Promise<boolean> {
