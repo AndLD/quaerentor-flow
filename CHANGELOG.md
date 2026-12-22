@@ -6,6 +6,55 @@ a release moves the fragments under its version.
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-22
+
+Migration note: [docs/migrations/0.2.3.md](docs/migrations/0.2.3.md)
+
+### Added
+
+- On a bot's page of channels, Telegram can make your own Telegram bot and add it to your channel (an existing one, or one made on the way), with no token copied and no address typed. You can still use a token from @BotFather.
+- if you joined the service's Telegram bot and stopped half way, the bot writes to you once for each stop, a day after your last step: once if you stopped in the first setup before you saw a post, and once if you stopped after it with the bot not yet prepared for real work. The message says what is left and links to that very step, and never comes between 22:00 and 08:00 where you are. To stop it, send /stop in the chat (which leaves the chat) or switch off "A reminder in Telegram to finish your setup" in the settings of notifications.
+- a bot can publish for good to your private chat with the service's Telegram bot, a digest on its schedule with your own key and with no channel and no Telegram bot of your own. Switch it on in the bot's channels once the chat is joined, or after a test post; each post starts with the name of its bot, so several bots can write to one chat. Telegram lets a bot delete a message of a private chat for 48 hours only, so the retention period does not apply to a digest and a post can be taken down for 48 hours. If you stop the bot in Telegram, a bot with no other destination is paused until you join again; while Telegram does not take the service's bot the digests wait and you are told.
+- each channel of a bot, the digest to your private chat too, is live, a test or off. A live channel gets the posts of the scheduled runs and of "Run now" as before. A test channel gets a post only when you press "Post a test here": that post takes no news, so the next run still publishes it in the live channels, and it counts among your runs of the day as a preview does. An off channel gets nothing, and keeps its token, its template and its posts. A bot with no live channel starts no scheduled run and shows no next run, so no key is spent for nobody; its page says so, and a run's page names the channels it went without.
+- The test mode is guarded: beside the limits of a user and of the service, one network address has a limit of its own, part of the day's runs is kept for those who have seen no test post, and topics that are not served (sexual content, sale of drugs or weapons, hatred, violence, following a person, fraud) are refused before a test run searches, with the reason and a way to report a mistake. An admin can close the test mode for one user and sees the refusals counted by kind.
+- The service can hold keys of its own of the model and the search, which the test runs alone will spend, each with a cap of its period; the server's operator adds them with the command `service-key`.
+- In the settings a user can join their private Telegram chat with the service's own Telegram bot by one press of Start, and leave it there or with /stop.
+- A new user can test a bot with no key, channel or Telegram bot of their own: a test run searches, selects and writes on the service's keys, shows the post on the page and sends it to their private chat with the service's Telegram bot. It has limits of its own and is not one of the plan's runs.
+- a guide from the test mode to real work. It asks first where the posts go, to you in Telegram or to your channel, then lists the steps of that way: your key of Gemini, your Telegram bot, the channel, the look of the post, the schedule. Each step is done when the service has checked it, and has a picture, a link to the page of the other service and the reasons why it usually fails; the key step helps a person who cannot get a key. You can leave and come back on any device, the bot's page says which steps are left, and the guide ends with the bot switched on and the time of its first run.
+- The admin area's dashboard shows the service's own keys and Telegram bot: whether each answers, what of its cap is used and left with a 30-day chart, the test runs and the way of new users, and lets an admin with the permission take a key out of use and change the test mode's limits; the alarm chat is told of a failed check and of a key near or at its cap.
+- Where the news rarely answer what a user wants to follow, the free test also searches the web, on the service's key; after a test post from the news the same bot can be tried with that wider search, and the items it alone found are marked.
+- A bot can be set up from one sentence of what the user wants to follow: its name, topics, searches, what to leave out, language and period are proposed, shown to be changed, and made by one press, in the first setup also run as a free test. A user with a Gemini key of their own spends it; anyone else spends the service's, within a daily limit.
+- A run's page names the sources of the search that failed, the fixed items left out and why a footer line shows its spare text.
+
+### Changed
+
+- The first setup now asks only for a bot (one sentence or an example) and shows its test post right away, with no key or channel; under the post you can send it to your Telegram in one press, change the few settings that matter most and try again, or go on to prepare it for real work.
+- a bot's post may list up to 300 items instead of 100. The move and the copy of a bot of `0.1.x` no longer refuse an item limit above
+  that: the bot gets 300, and the dry run and the run say so.
+- the audit log of the admin area also keeps an admin's "Run now" that was refused but stayed among the bot's runs as skipped, with the
+  reason. The server's log has a line for every request: the method, the route, the status and the user's id.
+
+### Fixed
+
+- A post that reached no channel is written again when it is sent again: its fixed items are filled for that moment, the text and the
+  language check are done anew, and the bot's current settings apply, instead of sending the messages of the run.
+- The article that a fixed item was filled from by a search is no longer listed again as news in the same post.
+- The deletion of posts after a period now follows the bot's period in force: turned on or shortened, it reaches the posts already
+  sent too, and a period longer than the plan now allows is cut to what it allows.
+- A long post is sent to Telegram no faster than Telegram allows (about a message a second, and twenty a minute to a group or a
+  channel), and a message that Telegram asks to send later is sent again after the wait it names, so that the last messages of a long post are
+  no longer refused.
+- "Run now" or a preview pressed while a preview of the bot is still being written is now refused by name ("A preview of this bot
+  is still being written"), in the cabinet and in the admin area (API code `preview_in_progress`), and the buttons of a bot answer the last
+  press alone.
+- The admin area shows the times of runs, posts and failed jobs in the admin's own time zone, where it showed UTC.
+- The lists of a bot's runs, in the cabinet and in the admin area, say beside how each run ended what asked for it (the schedule, "Run
+  now", a preview, a test run, or an admin's "Run now"), a skipped run too, so that one press is told from another.
+- A free test run of a bot that lists Tavily among its sources now counts as one of the few test runs that search the web; once they are used up, it searches without Tavily and says so.
+- one failed connection to the store during a deployment no longer takes the whole release back. A failed job, a failed run and the
+  operator's commands now name the cause of an error whose message was empty, such as `ECONNREFUSED`, and never the store's address. A run's reason
+  no longer starts with `Error:`.
+
 ## [0.2.2] - 2026-12-21
 
 Migration note: [docs/migrations/0.2.2.md](docs/migrations/0.2.2.md)
@@ -217,7 +266,8 @@ Migration note: [docs/migrations/0.1.0.md](docs/migrations/0.1.0.md)
 
 - no bot token, MongoDB password or API key is written to the log, stored with a run or sent to the admin chat: a network error of Telegram used to write the bot's token into the log.
 
-[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/AndLD/quaerentor-flow/compare/v0.1.1...v0.2.0
