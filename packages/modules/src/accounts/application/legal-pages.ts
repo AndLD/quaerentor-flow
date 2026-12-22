@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import {
+  type AcceptedLegal,
   LEGAL_DOCUMENTS,
   LEGAL_VERSIONS,
   type LegalAcceptance,
@@ -25,6 +26,18 @@ export interface NewAcceptance {
   readonly version: string
   readonly acceptedAt: Date
 }
+
+/** The columns of an acceptance that a user's export and their page in the admin area read. */
+export const ACCEPTED_LEGAL_COLUMNS = { document: true, version: true, acceptedAt: true } as const
+
+/** What the acceptances of a user read from the store say, as the contract has them: the rows of a page that is no longer known are left out. */
+export const acceptedLegalOf = (
+  rows: readonly { readonly document: string; readonly version: string; readonly acceptedAt: Date }[]
+): AcceptedLegal[] =>
+  rows.flatMap(({ document, version, acceptedAt }) => {
+    const known = LEGAL_DOCUMENTS.find((page) => page === document)
+    return known === undefined ? [] : [{ document: known, version, acceptedAt: acceptedAt.toISOString() }]
+  })
 
 /** Where the acceptances are kept. */
 export interface LegalAcceptanceRepository {

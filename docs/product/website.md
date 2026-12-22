@@ -52,7 +52,7 @@ The public pages of the service, its look, its languages, its maintenance mode a
 - They are written under Ukrainian law by an AI agent and checked by a lawyer before payments start; they name the
   owner as a private person, with an email.
 - Each legal page has **versions**. A user accepts the current versions at sign-up, and is told when a new one takes effect; the admins see
-  who accepted which version.
+  who accepted which version, on the user's page of the admin area (`users.view`), and the user has it in their data export.
 - **Who answers.** The pages name the operator's name and contact email, and the postal address when there is one, which are settings of the
   deployment and never in the repository (`LEGAL_OPERATOR_NAME` and `LEGAL_CONTACT_EMAIL`, both needed; `LEGAL_OPERATOR_ADDRESS`, optional and
   shown only when set). Without the name or the email the pages say that the service is not open yet,

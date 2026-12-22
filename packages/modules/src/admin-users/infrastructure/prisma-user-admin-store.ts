@@ -1,6 +1,6 @@
 import { BOT_STATE, PAUSE_REASON, type BotState, type PauseReason } from '@quaerentor/contracts'
 import { z } from 'zod'
-import { USER_ACCESS, type UserAccess } from '../../accounts/index.js'
+import { ACCEPTED_LEGAL_COLUMNS, acceptedLegalOf, USER_ACCESS, type UserAccess } from '../../accounts/index.js'
 import type { Database } from '../../database/index.js'
 import type { AdminUserRecord, UserAdminStore, UserPosition } from '../application/user-admin-store.js'
 
@@ -83,6 +83,10 @@ export class PrismaUserAdminStore implements UserAdminStore {
       select: {
         ...USER_FIELDS,
         testClosure: { select: { userId: true } },
+        legalAcceptances: {
+          orderBy: [{ acceptedAt: 'asc' }, { document: 'asc' }, { id: 'asc' }],
+          select: ACCEPTED_LEGAL_COLUMNS
+        },
         bots: {
           where: { deletedAt: null },
           select: { id: true, name: true, state: true, pauseReason: true, updatedAt: true },
@@ -94,6 +98,7 @@ export class PrismaUserAdminStore implements UserAdminStore {
     return {
       user: userOf(row),
       testClosed: row.testClosure !== null,
+      legalAcceptances: acceptedLegalOf(row.legalAcceptances),
       bots: row.bots.map(({ id, name, state, pauseReason, updatedAt }) => {
         const reason = reasonOf(pauseReason)
         return { id, name, state: stateOf(state), ...(reason && { pauseReason: reason }), updatedAt }

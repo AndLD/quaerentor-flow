@@ -35,7 +35,7 @@ export function UserPanel({
   const zoned = useZonedTime(timeZone)
   const [detail, setDetail] = useState(read)
   const [presetsApplied, setPresetsApplied] = useState(0)
-  const { user, bots, limits } = detail
+  const { user, bots, limits, legalAcceptances } = detail
   const { usage } = limits
   return (
     <div className="grid gap-6">
@@ -65,6 +65,27 @@ export function UserPanel({
                   {t(`botState.${bot.state}`)}
                   {bot.pauseReason !== undefined && `, ${t(`pausedBy.${bot.pauseReason}`)}`}
                 </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </SettingsCard>
+      <SettingsCard title={t('legalTitle')} lead={t('legalLead')}>
+        {legalAcceptances.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t('legalNone')}</p>
+        ) : (
+          <ul className="grid gap-2">
+            {legalAcceptances.map(({ document, version, acceptedAt }) => (
+              <li
+                key={`${document}-${version}-${acceptedAt}`}
+                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
+              >
+                <span className="break-words">
+                  {t(`legalDocument.${document}`)}, {t('legalVersion', { version })}
+                </span>
+                <time dateTime={acceptedAt} className="text-sm text-muted-foreground">
+                  {zoned.time(acceptedAt)}
+                </time>
               </li>
             ))}
           </ul>
