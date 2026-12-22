@@ -41,5 +41,4 @@ the `Reported:` line of the issue that holds it.
 | [I-148](./I-148.md) | White text on the primary colour fails contrast, so every primary button is hard to read | Unclassified | C1 | 1 | ⬜ | — |
 | [I-149](./I-149.md) | The e2e test "discard a post" of `post-review` fails now and then in the full run | Unclassified | C1 | 1 | ⬜ | — |
 | [I-150](./I-150.md) | One lost answer from Telegram raises a red alarm about the service's bot, and the bell never says that it passed again | Unclassified | C1 | 2 | ⬜ | — |
-| [I-151](./I-151.md) | The post written for a channel's test outlives the bot's retention: only its delivery is deleted | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->

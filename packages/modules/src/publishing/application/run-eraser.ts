@@ -50,7 +50,7 @@ export interface RunEraser {
   busy(runId: string): Promise<boolean>
   erase(runId: string, minKeptRuns: number): Promise<EraseOutcome>
   /**
-   * Empties what the previews and the test runs created before `before` left of their posts (I-128): the text of each post, and the
+   * Empties what the previews, the test runs and the channel tests created before `before` left of their posts (I-128): the text of each post, and the
    * candidates and fixed items of the run, which hold the news it took. The run and the empty post stay, marked with `at`, since the
    * limits count the runs. How many posts it emptied.
    */

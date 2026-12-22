@@ -1026,6 +1026,21 @@ describe('the report of a preview whose post the retention emptied (I-128)', () 
   })
 })
 
+describe('the report of a channel test whose post the retention emptied (I-151)', () => {
+  it('shows the post as deleted with no text, though its delivery still records the messages', async () => {
+    const { stage, runId, reports, posts } = await setUp()
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    expect((await reports.of(ANN, BOT_ID, runId))?.posts[0]).toMatchObject({ state: 'delivered' })
+    const [written] = posts.posts
+    if (written === undefined) throw new Error('no post')
+    posts.posts.splice(0, posts.posts.length, { ...written, blocks: [], deletedAt: now })
+
+    const [post] = (await reports.of(ANN, BOT_ID, runId))?.posts ?? []
+
+    expect(post).toMatchObject({ state: 'delivered', messages: [], deletedAt: now.toISOString() })
+  })
+})
+
 describe('a send that is tried again', () => {
   it('is logged with its reason, the token left out (I-57)', async () => {
     const { stage, runId, network } = await setUp()

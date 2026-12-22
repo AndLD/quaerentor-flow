@@ -494,6 +494,23 @@ describe('the publishing stage against the stub of Telegram', () => {
       expect(await stage.deleteExpired()).toBe(0)
     })
 
+    it('empties the post of a channel test past 7 days by the rule of a preview, and keeps a younger one (I-151)', async () => {
+      const old = await leftBy('channel_test', 'published', 8)
+      const young = await leftBy('channel_test', 'published', 6)
+
+      expect(await stage.deleteExpired()).toBe(1)
+
+      expect(await leftOf(old)).toEqual({ posts: 1, emptied: 1, candidates: 0, fixedItems: 0, run: 1 })
+      expect(await leftOf(young)).toEqual({ posts: 1, emptied: 0, candidates: 1, fixedItems: 1, run: 1 })
+      expect(await database.writtenPost.findFirst({ where: { runId: old } })).toMatchObject({
+        media: null,
+        generatedText: null,
+        deletedAt: now
+      })
+      expect(await new PrismaRunPostSource(database).postOfRun(old)).toBeUndefined()
+      expect(await stage.deleteExpired()).toBe(0)
+    })
+
     it('empties the post of a preview whose bot keeps no retention,', async () => {
       const keep = async (enabled: boolean): Promise<void> => {
         const bot = await bots.read(ANN, BOT_ID)
