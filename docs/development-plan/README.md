@@ -43,7 +43,7 @@ is updated in the change that starts or finishes it.
 | 21 | The first result: a new user sees a real post of their bot, on the page and in a private chat of Telegram, before they bring any key or channel, and only then prepares the bot for real work | 50 | C1–C3 | 🟡 In progress |
 | 22 | Shared bots: a user gives another user access to a bot of theirs, to see it or to edit it, by an invitation, while the bot, its keys and its costs stay the owner's, or hands the bot over | 23 | C2–C3 | ⬜ Not started |
 | 23 | Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account | 26 | C2–C3 | ⬜ Not started |
-| 24 | Review before publishing: a user who switches it on sees each post as built, edits its text and publishes or discards it | 12 | C2–C3 | ⬜ Not started |
+| 24 | Review before publishing: a user who switches it on sees each post as built, edits its text and publishes or discards it | 12 | C2–C3 | ✅ Done |
 |  | **Total of Phases 1–24** | **686** | | |
 <!-- plan-summary:end -->
 
