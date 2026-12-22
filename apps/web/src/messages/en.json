@@ -1419,6 +1419,9 @@
     "breakdown": {
       "title": "What became of the items",
       "lead": "By the topic whose search found each item.",
+      "total": "All topics",
+      "showTopics": "Show the counts of each topic ({count})",
+      "hideTopics": "Hide the counts of each topic",
       "none": "Nothing was recorded for this run.",
       "help": "What the numbers mean",
       "count": {
@@ -1448,6 +1451,7 @@
     "kept": {
       "title": "Items that passed",
       "lead": "The most important first; 5 is the highest importance.",
+      "size": "{count, plural, one {# item} other {# items}}",
       "none": "No item passed the selection.",
       "importance": "importance {importance}",
       "fate": {
