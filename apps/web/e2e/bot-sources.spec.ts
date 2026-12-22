@@ -5,7 +5,7 @@ import { ADMIN_URL } from './support/ports'
 
 const TEXTS = {
   uk: {
-    title: 'Його джерела',
+    title: 'Джерела',
     kind: 'Що це',
     address: 'Адреса стрічки',
     name: 'Назва',
@@ -20,7 +20,7 @@ const TEXTS = {
     empty: 'Бібліотеці ще нічого запропонувати. Додайте власне джерело.'
   },
   en: {
-    title: 'Its sources',
+    title: 'Sources',
     kind: 'What it is',
     address: 'Feed address',
     name: 'Name',

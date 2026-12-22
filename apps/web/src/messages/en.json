@@ -642,12 +642,12 @@
       "title": "Setup",
       "back": "Back to {name}",
       "editor": {
-        "search": "What it looks for",
-        "post": "How its posts look",
-        "schedule": "When it runs",
-        "channels": "Its channels",
-        "items": "Its fixed items",
-        "sources": "Its sources"
+        "search": "Search criteria",
+        "post": "Post design",
+        "schedule": "Search schedule",
+        "channels": "Publishing channels",
+        "items": "Fixed items",
+        "sources": "Sources"
       },
       "about": {
         "search": "The topics with their queries, what is left out, and the sources.",
@@ -877,7 +877,7 @@
         "tokenError": "This is not a Telegram bot token. Copy it whole from @BotFather.",
         "submit": "Check and add",
         "checking": "Checking with Telegram…",
-        "added": "{channel} is added. Change its look in “How its posts look”."
+        "added": "{channel} is added. Change its look in “Post design”."
       },
       "token": {
         "label": "New token for {channel}",
@@ -935,7 +935,7 @@
           "anyway": "Connect it anyway",
           "another": "Choose another",
           "working": "One moment…",
-          "connected": "“{channel}” is connected. Change the look of its posts in “How its posts look”.",
+          "connected": "“{channel}” is connected. Change the look of its posts in “Post design”.",
           "problem": {
             "no-post-right": "The bot may not post messages there. Give it the right “Post messages” as an administrator of the channel.",
             "no-delete-right": "The bot may not delete messages there. Give it the right “Delete messages” as an administrator of the channel.",
@@ -1614,7 +1614,7 @@
       },
       "schedule": {
         "name": "Schedule",
-        "title": "When it runs",
+        "title": "Search schedule",
         "what": "Choose when the bot runs. When everything before is done, the bot is on and its first run has a time.",
         "picture": "A clock",
         "reasons": {
