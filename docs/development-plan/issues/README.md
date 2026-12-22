@@ -41,7 +41,6 @@ the `Reported:` line of the issue that holds it.
 | [I-124](./I-124.md) | No job re-encrypts the stored secrets to a new key pair, which record 0008 promises | Unclassified | C2 | 3 | ⬜ | — |
 | [I-128](./I-128.md) | The retention never deletes the posts of previews and of test runs | Unclassified | C2 | 2 | ⬜ | — |
 | [I-132](./I-132.md) | One rule for the time zone of every time shown, and the refused admin run named in its audit entry | Unclassified | C1 | 1 | ⬜ | — |
-| [I-133](./I-133.md) | The dashboard's list of failed jobs grows without end and pushes the rest of the page away | Unclassified | C1 | 1 | ⬜ | — |
 | [I-134](./I-134.md) | The dashboard says the state of each service in a word, which the eye does not catch in a list | Unclassified | C1 | 1 | ⬜ | — |
 | [I-135](./I-135.md) | A run's breakdown has no totals, and its two long sections cannot be folded | Unclassified | C2 | 2 | ⬜ | — |
 | [I-136](./I-136.md) | Nothing on the pages says what "Its fixed items" are or how they work | Unclassified | C1 | 1 | ⬜ | — |
