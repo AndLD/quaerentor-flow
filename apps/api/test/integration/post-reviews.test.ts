@@ -60,7 +60,7 @@ describe("the API's review of a post before it is published (task 24.1)", () => 
   /** A bot that asks for a review, and a run of it whose post waits, as its writing stage leaves it. */
   async function waitingRun(bot: Bot): Promise<string> {
     const runs = app.get<Runs>(RUNS)
-    const started = await runs.runNow(ANN, bot.id)
+    const started = await runs.runNow({ id: ANN.id, language: 'en', timeZone: 'UTC' }, bot.id)
     if (!started.ok) throw new Error(`the run did not start: ${started.error}`)
     const runId = started.value.id
     await runs.begin(runId, STAGE.Search)
