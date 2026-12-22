@@ -4,10 +4,12 @@ import type { JSX } from 'react'
 import { Card, CardDescription, CardHeader } from '@/components/ui/card'
 import { Link } from '@/i18n/navigation'
 import { EXAMPLE_SUBJECTS, FEATURES, HOW_STEPS, LANDING_PLANS, QUESTIONS, SITE_PATH } from '@/lib/site/pages'
+import { TESTIMONIALS } from '@/lib/site/testimonials'
 import { Intro } from './intro'
 import { ExamplePost } from './example-post'
 import { JoinButton } from './join-button'
 import { Section } from './section'
+import { Testimonials } from './testimonials'
 
 /** A titled card with a text: a step, an example, a feature or a plan. */
 function Tile({ title, text }: { title: string; text: string }): JSX.Element {
@@ -23,8 +25,8 @@ function Tile({ title, text }: { title: string; text: string }): JSX.Element {
 
 /**
  * The landing page (task 14.1, Q17), in the order of the product's website: the promise with the place of the intro video, how it works,
- * the examples, the features, the plans, the questions and the links to the documentation and the social project. The testimonials (14.3),
- * "Support us" (14.8) and the legal links (14.5) come with their tasks.
+ * the examples, the features, the testimonials (14.3; hidden while their file is empty), the plans, the questions and the links to the
+ * documentation and the social project. "Support us" (14.8) and the legal links (14.5) come with their tasks.
  */
 export function Landing({ status }: { status: SignUpStatus }): JSX.Element {
   const site = useTranslations('Site')
@@ -68,6 +70,8 @@ export function Landing({ status }: { status: SignUpStatus }): JSX.Element {
           ))}
         </ul>
       </Section>
+
+      <Testimonials entries={TESTIMONIALS} />
 
       <Section id="plans" title={t('plans.title')} lead={t('plans.lead')}>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

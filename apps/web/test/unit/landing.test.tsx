@@ -4,9 +4,18 @@ import { renderToString } from 'react-dom/server'
 import { ExamplePost } from '../../src/components/landing/example-post'
 import LandingPage, { generateMetadata } from '../../src/app/[locale]/(site)/page'
 import { messages } from '../../src/i18n/messages'
+import type { Testimonial } from '../../src/lib/site/testimonials'
 import { renderIn } from './render'
 
 const mockStatus = jest.fn<Promise<{ open: boolean; waitingList: boolean }>, []>()
+let mockTestimonials: readonly Testimonial[] = []
+
+// The page is held at the content file's empty state; the filled state is a test of its own
+jest.mock('../../src/lib/site/testimonials', () => ({
+  get TESTIMONIALS() {
+    return mockTestimonials
+  }
+}))
 
 jest.mock('../../src/lib/session/sign-up-status', () => ({ readSignUpStatus: () => mockStatus() }))
 jest.mock('next-intl/server', () => ({
@@ -18,6 +27,7 @@ jest.mock('next/navigation', () => ({
 }))
 
 beforeEach(() => {
+  mockTestimonials = []
   mockStatus.mockResolvedValue({ open: true, waitingList: false })
 })
 
@@ -40,6 +50,22 @@ describe('the landing page', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual(sections)
     expect(screen.getByTestId('intro-video')).toBeInTheDocument()
     expect(screen.getAllByRole('listitem').length).toBeGreaterThan(10)
+  })
+
+  it('adds the testimonials between the features and the plans once the content file has an entry', async () => {
+    mockTestimonials = [{ name: { uk: 'Олена', en: 'Olena' }, text: { uk: 'Чудово', en: 'Lovely' } }]
+    renderIn('en', await LandingPage())
+
+    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
+      'How it works',
+      'One service, any subject',
+      'What you get',
+      'What people say',
+      'Plans',
+      'Questions and answers',
+      'Read more'
+    ])
+    expect(screen.getByText('Lovely')).toBeInTheDocument()
   })
 
   it('gives search engines the promise’s lead as its description', async () => {
