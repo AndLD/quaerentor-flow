@@ -2152,7 +2152,8 @@
         "published": "A post is published",
         "rejected": "A post was left out by the language check",
         "not_delivered": "A post reached no destination",
-        "partly_delivered": "A post reached a channel only in part"
+        "partly_delivered": "A post reached a channel only in part",
+        "awaits_review": "A post waits for your review"
       },
       "run": {
         "failed": "A run failed"
@@ -2235,7 +2236,9 @@
       }
     },
     "settingsLink": "Notification settings",
-    "openChannels": "Open the bot’s channels"
+    "openChannels": "Open the bot’s channels",
+    "waitsUntil": "Waits until {until}",
+    "openToReview": "Open the post to review it"
   },
   "NotificationSettings": {
     "title": "Notification settings",

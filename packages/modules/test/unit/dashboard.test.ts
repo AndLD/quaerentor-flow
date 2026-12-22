@@ -110,7 +110,8 @@ describe('the dashboard of the service', () => {
       'setup-reminders',
       'bot-ideas',
       'notify',
-      'emails'
+      'emails',
+      'chat-notices'
     ])
     expect(read.queues.find(({ name }) => name === 'default.search')).toMatchObject({ failed: 1, waiting: 0 })
     expect(read.deadLetters).toEqual([

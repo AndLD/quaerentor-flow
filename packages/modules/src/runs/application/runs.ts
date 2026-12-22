@@ -222,6 +222,12 @@ export class Runs {
     // What a channel test sends tells no one: its user pressed it and sees the run's page
     const kind = ending === null || run?.trigger === RUN_TRIGGER.ChannelTest ? undefined : KIND_OF_END[ending]
     if (run !== null && kind !== undefined) await this.tellOf(run, kind)
+    // A post that waits for review is told to its user, with until when and the way to it; the post's text is in none of the messages
+    if (run !== null && ending === RUN_STATE.AwaitingReview && run.review !== undefined) {
+      await this.tellOf(run, NOTIFICATION_KIND.PostAwaitsReview, undefined, {
+        until: run.review.expiresAt.toISOString()
+      })
+    }
     return run !== null
   }
 

@@ -1,0 +1,87 @@
+import { type ChatNoticeJob, chatNoticeQueue } from '@quaerentor/contracts'
+import { describeError, type JobQueue, type Logger, NOTIFICATION_KIND } from '@quaerentor/kernel'
+import type { ReplyLanguage } from '../domain/incoming.js'
+import type { BotApi } from './bot-api.js'
+import type { ChatRepository } from './chat-repository.js'
+
+/** The token of `TellInChat` among the providers. */
+export const TELL_IN_CHAT = Symbol('TellInChat')
+
+/** What the notice needs to know of its user: the language and the time zone of their account. */
+export interface ChatUser {
+  readonly language: ReplyLanguage
+  readonly timeZone: string
+}
+
+/** Telegram answers a chat that blocked the bot with this status. */
+const BLOCKED = /: 403\b/
+
+const WORDS = {
+  en: {
+    awaits: (bot: string, until: string, link: string): string =>
+      `A post of “${bot}” waits for your review until ${until}. Open it to read it, change it, publish it or discard it: ${link}`
+  },
+  uk: {
+    awaits: (bot: string, until: string, link: string): string =>
+      `Допис бота «${bot}» чекає на вашу перевірку до ${until}. Відкрийте його, щоб прочитати, змінити, опублікувати чи відхилити: ${link}`
+  }
+} as const
+
+/** The moment as a person reads it in their own time zone; the time zone of an account is a name that the platform knows. */
+const timeOf = (iso: string, language: ReplyLanguage, timeZone: string): string =>
+  new Intl.DateTimeFormat(language === 'uk' ? 'uk-UA' : 'en-GB', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone
+  }).format(new Date(iso))
+
+/**
+ * Tells a user, in their private chat with the service's bot, of an event that the notifications carry to Telegram (task 24.3): that a post
+ * waits for their review, with the way to it. It holds no text of the post. Nothing is sent to a user who switched it off, who has not joined
+ * the chat or who left it; a failure of Telegram that passes is the queue's to try again.
+ */
+export class TellInChat {
+  constructor(
+    private readonly chats: Pick<ChatRepository, 'chatOfUser' | 'leaveOfTelegram'>,
+    private readonly api: BotApi,
+    /** Which of the users chose to be told of the kind in the chat. */
+    private readonly wanting: (userIds: readonly string[], kind: ChatNoticeJob['kind']) => Promise<readonly string[]>,
+    private readonly userOf: (userId: string) => Promise<ChatUser | null>,
+    private readonly siteUrl: string,
+    private readonly log: Logger
+  ) {}
+
+  /** The job of the chat-notice queue, consumed by every runner that holds the service bot's token. */
+  async handle({ userId, kind, params }: ChatNoticeJob): Promise<void> {
+    if (kind !== NOTIFICATION_KIND.PostAwaitsReview) return
+    const { botId, runId, botName, until } = params
+    if (typeof botId !== 'string' || typeof runId !== 'string' || typeof until !== 'string') return
+    if ((await this.wanting([userId], kind)).length === 0) return
+    const chat = await this.chats.chatOfUser(userId)
+    const user = await this.userOf(userId)
+    if (chat === null || user === null) return
+    const link = `${this.siteUrl}/${user.language}/app/bots/${botId}/runs/${runId}`
+    const text = WORDS[user.language].awaits(
+      typeof botName === 'string' ? botName : '',
+      timeOf(until, user.language, user.timeZone),
+      link
+    )
+    try {
+      await this.api.send(chat.chatId, text)
+    } catch (error) {
+      const reason = describeError(error)
+      // A person who blocked the bot has left, and is not written to again; any other failure may pass, and the queue tries again
+      if (BLOCKED.test(reason)) {
+        await this.chats.leaveOfTelegram(chat.chatId)
+        this.log.warn({ kind }, 'a notice was not sent: the chat blocked the bot')
+        return
+      }
+      throw error
+    }
+  }
+
+  /** Takes the jobs of the queue. */
+  consume(queue: JobQueue): Promise<void> {
+    return queue.consume(chatNoticeQueue, ({ payload }) => this.handle(payload))
+  }
+}

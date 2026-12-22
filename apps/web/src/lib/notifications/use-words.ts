@@ -1,7 +1,7 @@
 'use client'
 
 import type { Notification } from '@quaerentor/contracts'
-import { useLocale, useTranslations } from 'next-intl'
+import { useFormatter, useLocale, useTranslations } from 'next-intl'
 
 /** The names of the free tiers as the service's look at itself writes them, and the key of each name's text. */
 const RESOURCE_TEXT: Readonly<Record<string, 'databaseStorage' | 'queueMemory'>> = {
@@ -24,9 +24,24 @@ export interface NotificationWords {
 export function useNotificationWords(): (notification: Notification) => NotificationWords {
   const t = useTranslations('Notifications')
   const locale = useLocale()
+  const format = useFormatter()
   return ({ kind, params }) => {
-    const { botName, group, resource, percent, failed, source, service, channel, sent, total, reason, botId, runId } =
-      params
+    const {
+      botName,
+      group,
+      resource,
+      percent,
+      failed,
+      source,
+      service,
+      channel,
+      sent,
+      total,
+      reason,
+      botId,
+      runId,
+      until
+    } = params
     const resourceText = typeof resource === 'string' ? RESOURCE_TEXT[resource] : undefined
     // The notice of an admin is its text in the person's language; every other event names what it is about
     const notice = kind === 'service.notice' ? params[locale === 'uk' ? 'uk' : 'en'] : undefined
@@ -41,16 +56,21 @@ export function useNotificationWords(): (notification: Notification) => Notifica
       resourceText === undefined ? resource : t(`resources.${resourceText}`),
       percent !== undefined && `${String(percent)}%`,
       failed !== undefined && t('failedJobs', { count: Number(failed) }),
+      kind === 'post.awaits_review' &&
+        typeof until === 'string' &&
+        t('waitsUntil', { until: format.dateTime(new Date(until), { dateStyle: 'medium', timeStyle: 'short' }) }),
       reason
     ]
       .filter(Boolean)
       .join(' · ')
     const toChannels = kind === 'bot.paused_no_chat' && typeof botId === 'string'
     const resendable = kind === 'post.partly_delivered' && typeof botId === 'string' && typeof runId === 'string'
+    const toReview = kind === 'post.awaits_review' && typeof botId === 'string' && typeof runId === 'string'
     return {
       title: t(`kinds.${kind}`),
       detail,
       ...(resendable && { link: { href: `/app/bots/${botId}/runs/${runId}`, label: t('openToResend') } }),
+      ...(toReview && { link: { href: `/app/bots/${botId}/runs/${runId}`, label: t('openToReview') } }),
       ...(toChannels && { link: { href: `/app/bots/${botId}/channels`, label: t('openChannels') } })
     }
   }

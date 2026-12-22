@@ -94,6 +94,7 @@ export {
   type NotificationSearch,
   type NotificationsRead
 } from './notifications/notifications.js'
+export { chatNoticeJobSchema, chatNoticeQueue, type ChatNoticeJob } from './notifications/chat-notices.js'
 export {
   EMAIL_STATUS,
   EMAIL_TEMPLATE,
