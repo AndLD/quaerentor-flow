@@ -21,14 +21,24 @@ const put = async (page: Page, path: string, data: object): Promise<void> => {
   if (!response.ok()) throw new Error(`The setting of ${path} failed: ${String(response.status())}`)
 }
 
-/** A bot with a channel, searching the stub of Tavily with its user's keys, that the specs' runner takes; and its token. */
+/** A bot with a channel (and a second topic when `secondTopic` names one), searching the stub of Tavily with its user's keys, that the specs' runner takes; and its token. */
 export async function makePublishingBot(
   page: Page,
   language: Language,
   topic = 'Energy',
-  photo?: string
+  photo?: string,
+  secondTopic?: string
 ): Promise<{ id: string; token: string }> {
-  const { name, configuration } = newBotOf({ name: 'Energy news', topic }, language)
+  const made = newBotOf({ name: 'Energy news', topic }, language)
+  const { name } = made
+  const configuration =
+    secondTopic === undefined
+      ? made.configuration
+      : {
+          ...made.configuration,
+          topics: [...made.configuration.topics, { id: 'second', name: secondTopic, parts: [], fixedItems: [] }],
+          include: [...made.configuration.include, { topicId: 'second', words: [secondTopic], queries: [secondTopic] }]
+        }
   const plain = { text: '{name}', style: 'plain' }
   const destination = {
     id: 'main',
@@ -43,7 +53,14 @@ export async function makePublishingBot(
       ...(photo !== undefined && { media: { kind: 'photo', url: photo } })
     }
   }
-  const tavily = { id: 'tavily', kind: 'tavily', enabled: true, maxCandidates: 30, searchesPerRun: 1, domains: [] }
+  const tavily = {
+    id: 'tavily',
+    kind: 'tavily',
+    enabled: true,
+    maxCandidates: 30,
+    searchesPerRun: secondTopic === undefined ? 1 : 2,
+    domains: []
+  }
   const response = await page.request.post('/api/bots', {
     data: {
       name,

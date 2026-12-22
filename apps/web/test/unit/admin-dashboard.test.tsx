@@ -87,6 +87,15 @@ const quiet: AdminDashboard = {
   usage: [],
   topicRefusals: { counts: [], reports: [] }
 }
+const letters = (count: number): AdminDashboard['deadLetters'] =>
+  Array.from({ length: count }, (_, index) => ({
+    queue: 'default.search',
+    id: `job-${String(index + 1)}`,
+    botId: null,
+    runId: null,
+    reason: `broken ${String(index + 1)}`,
+    failedAt: `2026-12-19T10:0${String(index)}:00.000Z`
+  }))
 const page = (): Promise<{ locale: string }> => Promise.resolve({ locale: 'en' })
 const resources = {
   keys: [],
@@ -135,7 +144,11 @@ describe('the dashboard of the admin area', () => {
     renderIn('en', await DashboardPage({ params: page() }))
 
     expect(screen.getByText('Runner of the group default')).toBeInTheDocument()
-    expect(screen.getByText('does not answer')).toBeInTheDocument()
+    // The state of a service is a circle, named by its word
+    expect(screen.getByRole('img', { name: 'does not answer' })).toHaveTextContent('🔴')
+    expect(screen.getByRole('img', { name: 'does not answer' })).toHaveAttribute('title', 'does not answer')
+    expect(screen.getByRole('img', { name: 'works' })).toHaveTextContent('🟢')
+    expect(screen.queryByText('works')).not.toBeInTheDocument()
     expect(screen.getByText('Runs today: 4, failed: 1.')).toBeInTheDocument()
     // The times in the admin's zone, two hours ahead of UTC: the failed job's is already the next day
     expect(screen.getByText('Dec 20, 2026, 1:30 AM')).toBeInTheDocument()
@@ -197,5 +210,60 @@ describe('the dashboard of the admin area', () => {
       { queue: 'default.search', id: 'job-1' },
       { queue: 'default.search', id: 'job-1' }
     ])
+  })
+
+  it('shows the newest five failed jobs with how many there are, opens the rest and closes them again', async () => {
+    const requests = stubApi({ 'POST /api/admin/queues/retry-job': () => json({ done: true }) })
+    reads({ ...dashboard, deadLetters: letters(7) })
+    renderIn('en', await DashboardPage({ params: page() }))
+
+    const table = (): HTMLElement => screen.getByRole('table', { name: 'The failed jobs of the queues' })
+    // The newest first: job-7 failed last, job-1 and job-2 are behind the button
+    expect(within(table()).getAllByRole('row')).toHaveLength(6)
+    expect(within(table()).getByText('job-7')).toBeInTheDocument()
+    expect(within(table()).queryByText('job-2')).not.toBeInTheDocument()
+    expect(screen.getByText('Showing 5 of 7.')).toBeInTheDocument()
+
+    press('Show all 7')
+    expect(within(table()).getAllByRole('row')).toHaveLength(8)
+    expect(screen.getByText('Showing 7 of 7.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Show only the newest 5' })).toHaveAttribute('aria-expanded', 'true')
+    // A job that the button opened is retried like the others
+    press('Retry the job job-1')
+    await waitFor(() => {
+      expect(mockRefresh).toHaveBeenCalledTimes(1)
+    })
+    expect(requests.map((request) => request.body)).toEqual([{ queue: 'default.search', id: 'job-1' }])
+
+    press('Show only the newest 5')
+    expect(within(table()).getAllByRole('row')).toHaveLength(6)
+    expect(screen.queryByRole('button', { name: 'Retry the job job-1' })).not.toBeInTheDocument()
+  })
+
+  it('has no button for five failed jobs or fewer', async () => {
+    reads({ ...dashboard, deadLetters: letters(5) })
+    renderIn('en', await DashboardPage({ params: page() }))
+
+    expect(
+      within(screen.getByRole('table', { name: 'The failed jobs of the queues' })).getAllByRole('row')
+    ).toHaveLength(6)
+    expect(screen.queryByRole('button', { name: /Show/ })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Showing/)).not.toBeInTheDocument()
+  })
+
+  it('puts a failed job with no time of failure last, behind the button', async () => {
+    reads({
+      ...dashboard,
+      deadLetters: letters(6).map((letter, index) =>
+        index === 0 ? { ...letter, id: 'job-undated', failedAt: null } : letter
+      )
+    })
+    renderIn('en', await DashboardPage({ params: page() }))
+
+    expect(screen.queryByText('job-undated')).not.toBeInTheDocument()
+    press('Show all 6')
+    const rows = within(screen.getByRole('table', { name: 'The failed jobs of the queues' })).getAllByRole('row')
+    expect(rows.at(-1)).toHaveTextContent('job-undated')
+    expect(rows.at(-1)).toHaveTextContent('—')
   })
 })

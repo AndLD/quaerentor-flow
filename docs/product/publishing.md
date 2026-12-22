@@ -64,6 +64,9 @@ How the items of a bot's search run become one post on the social networks, and 
   shows (the NBU set the dollar's rate) is dropped; an item left out of the run excludes nothing. The model neither writes nor checks a
   fixed item: its text is the user's and the values of its API or of its search, as the template's own text.
 - A topic shown in parts has no fixed items.
+- An "i" button beside the fixed items of a bot, in the cabinet's setup and in the editor, and where the admin area shows a bot's configuration, opens an
+  explanation of what a fixed item is, its two ways to be filled, its days, that it is left out when it fails, and what it costs. It opens by a press
+  and by the keyboard, in both languages.
 
 ## Writing the post
 
