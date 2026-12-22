@@ -991,3 +991,12 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-151
 - **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave9-i-151`, Sonnet 5.5 at high effort.
 - **Usage before:** 5-hour 38% (resets 2026-12-22T18:30Z) · weekly 81% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 20:37 — decision D2: the legal pages read the values the owner prepared (I-155), and the D2 entry on `LEGAL_OWNER_*` above is withdrawn
+- **What the owner said:** `.env.flow-6` already holds `LEGAL_OPERATOR_NAME` and `LEGAL_CONTACT_EMAIL`, the two that the owner's preparation list (row 7) asked for. 14.5 invented `LEGAL_OWNER_NAME`, `LEGAL_OWNER_ADDRESS` and `LEGAL_OWNER_EMAIL`, all three needed, so the sign-up of 0.2.5 would stay closed. I missed it when I read 14.5's report.
+- **Decision:** I-155 (1 SP, 0.2.5) renames them to the prepared two, both needed; a postal address is optional (`LEGAL_OPERATOR_ADDRESS`), shown only when set. The owner is asked for nothing more. It joins row 9 (its areas are the API, the deployment and the documents; 14.8's is the web).
+
+### 2026-12-22 20:37 — step 5 started
+- **Unit:** I-155
+- **Executor:** session `local_20a7fbed-b890-4d00-8ac3-be936dcb6c3e` (`flow-6-wave9-i-155`), Sonnet 5.5 at high effort, on the owner's turn.
+- **Usage before:** 5-hour 38% (resets 2026-12-22T18:30Z) · weekly 81% (resets 2026-12-27T21:00Z)
