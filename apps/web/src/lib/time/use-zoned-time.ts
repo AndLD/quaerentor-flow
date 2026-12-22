@@ -23,7 +23,9 @@ export function useZonedTime(timeZone: string): ZonedTime {
   const offsetAt = (iso: string): string =>
     new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: 'shortOffset' })
       .formatToParts(new Date(iso))
-      .find((part) => part.type === 'timeZoneName')?.value ?? timeZone
+      .filter((part) => part.type === 'timeZoneName')
+      .map((part) => part.value)
+      .join('')
   return {
     time: (iso) => `${format(iso, { dateStyle: 'medium', timeStyle: 'short' })} ${offsetAt(iso)}`,
     timeToSecond: (iso) => `${format(iso, { dateStyle: 'medium', timeStyle: 'medium' })} ${offsetAt(iso)}`,
