@@ -4,6 +4,7 @@ import { createAccessControl } from '@quaerentor/modules/access'
 import { createServerAdmission } from '@quaerentor/modules/accounts'
 import { createDatabase } from '@quaerentor/modules/database'
 import { createUserLimits } from '@quaerentor/modules/plans'
+import { createRunSamples } from '@quaerentor/modules/publishing'
 import { HybridSecretEncrypter } from '@quaerentor/modules/secrets'
 import { createServiceKeys } from '@quaerentor/modules/service-keys'
 import { z } from 'zod'
@@ -37,6 +38,7 @@ try {
       keyCheckOf({ tavilyApiUrl: environment.TAVILY_API_URL, geminiApiUrl: environment.GEMINI_API_URL }),
       systemClock
     ),
+    samples: createRunSamples(database),
     readKey: () => text(process.stdin)
   })
   process.stdout.write(`${told}\n`)

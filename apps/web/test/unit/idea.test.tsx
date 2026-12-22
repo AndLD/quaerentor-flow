@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { IdeaCard } from '../../src/components/bots/idea/idea-card'
 import { KeptCard } from '../../src/components/bots/runs/kept-card'
 import { WiderRunCard } from '../../src/components/bots/test/wider-run-card'
+import { messages } from '../../src/i18n/messages'
 import { botOfProposal } from '../../src/lib/bots/new-bot'
 import { draftOf, proposalOfDraft } from '../../src/lib/bots/proposal-draft'
 import { IDEA_POLL_MS } from '../../src/lib/bots/use-idea'
@@ -160,6 +161,41 @@ describe('a bot from a sentence', () => {
     stubApi({ 'POST /api/bot-ideas': () => refusal('ideas_used', 429) })
     renderIn('en', <IdeaCard mode={mode} ownKey={false} botLimit={1} />)
     await ask(/Too many bots were set up/)
+  })
+
+  describe('after "Make one like this" on the landing page (task 21.11)', () => {
+    afterEach(() => {
+      document.cookie = 'example=; Path=/; Max-Age=0'
+    })
+
+    it('starts with the sentence of the kept example, which the person may change', () => {
+      document.cookie = 'example=prices; Path=/'
+      renderIn('en', <IdeaCard mode={mode} ownKey={false} botLimit={1} />)
+
+      expect(screen.getByLabelText('What do you want to follow?')).toHaveValue(messages.en.Landing.examples.prices.idea)
+      type('What do you want to follow?', 'Cheap flights')
+      expect(screen.getByLabelText('What do you want to follow?')).toHaveValue('Cheap flights')
+    })
+
+    it('says the sentence in the language of the page, and lets the example go once it is sent', async () => {
+      document.cookie = 'example=news; Path=/'
+      stubApi({ 'POST /api/bot-ideas': answered({ state: 'thinking' }) })
+      renderIn('uk', <IdeaCard mode={mode} ownKey={false} botLimit={1} />)
+
+      expect(screen.getByLabelText('За чим ви хочете стежити?')).toHaveValue(messages.uk.Landing.examples.news.idea)
+      fireEvent.click(screen.getByRole('button', { name: 'Запропонувати бота' }))
+      await waitFor(() => {
+        expect(document.cookie).not.toContain('example=')
+      })
+      expect(screen.getByLabelText('За чим ви хочете стежити?')).toHaveValue(messages.uk.Landing.examples.news.idea)
+    })
+
+    it('starts empty where the cookie holds no example of the page', () => {
+      document.cookie = 'example=other; Path=/'
+      renderIn('en', <IdeaCard mode={mode} ownKey={false} botLimit={1} />)
+
+      expect(screen.getByLabelText('What do you want to follow?')).toHaveValue('')
+    })
   })
 
   it('asks first where the user lives, where the key of the service would be spent', () => {

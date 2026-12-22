@@ -10,7 +10,7 @@ import {
   type Limit
 } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
-import { type JSX, useState } from 'react'
+import { type JSX, useState, useSyncExternalStore } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { PendingLabel } from '@/components/account/pending-label'
 import { TextAreaField } from '@/components/account/text-area-field'
@@ -18,6 +18,7 @@ import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { useIdea } from '@/lib/bots/use-idea'
 import { markSetup } from '@/lib/setup/mark'
+import { forgetExample, keptExample } from '@/lib/site/kept-example'
 import { ResidenceQuestion } from '../test/residence-question'
 import { ProposalForm } from './proposal-form'
 
@@ -31,6 +32,9 @@ interface IdeaCardProps {
   offersTest?: boolean
   onCreated?: (botId: string) => void
 }
+
+/** The kept example changes only by a press on another page, which loads this one anew. */
+const neverChanges = (): (() => void) => () => undefined
 
 /** Whether a key of the service may be spent for the user now, once they said where they live. */
 const serviceServes = (mode: TestMode): boolean =>
@@ -47,7 +51,11 @@ const testOpen = (mode: TestMode): boolean =>
 export function IdeaCard({ mode, ownKey, botLimit, offersTest = false, onCreated }: IdeaCardProps): JSX.Element | null {
   const t = useTranslations('Idea')
   const refusals = useTranslations('Test.refused.kind')
-  const [sentence, setSentence] = useState('')
+  const examples = useTranslations('Landing.examples')
+  // What the person typed, else the sentence of the example they pressed "Make one like this" on over the landing page (task 21.11)
+  const [typed, setSentence] = useState<string>()
+  const kept = useSyncExternalStore(neverChanges, keptExample, () => undefined)
+  const sentence = typed ?? (kept === undefined ? '' : examples(`${kept}.idea`))
   const { idea, pending, failure, ask } = useIdea()
 
   if (!ownKey && !serviceServes(mode)) return null
@@ -69,6 +77,8 @@ export function IdeaCard({ mode, ownKey, botLimit, offersTest = false, onCreated
           event.preventDefault()
           if (short) return
           markSetup(SETUP_STEP.SentenceWritten)
+          setSentence(sentence)
+          forgetExample()
           void ask(sentence.trim())
         }}
       >

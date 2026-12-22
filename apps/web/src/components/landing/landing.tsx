@@ -5,6 +5,7 @@ import { Card, CardDescription, CardHeader } from '@/components/ui/card'
 import { Link } from '@/i18n/navigation'
 import { EXAMPLE_SUBJECTS, FEATURES, HOW_STEPS, LANDING_PLANS, QUESTIONS, SITE_PATH } from '@/lib/site/pages'
 import { Intro } from './intro'
+import { ExamplePost } from './example-post'
 import { JoinButton } from './join-button'
 import { Section } from './section'
 
@@ -48,10 +49,11 @@ export function Landing({ status }: { status: SignUpStatus }): JSX.Element {
       </Section>
 
       <Section id="examples" title={t('examples.title')} lead={t('examples.lead')}>
-        <ul className="grid gap-4 sm:grid-cols-3">
+        <ul className="grid gap-4 lg:grid-cols-3">
           {EXAMPLE_SUBJECTS.map((subject) => (
-            <li key={subject}>
+            <li key={subject} className="flex min-w-0 flex-col gap-3">
               <Tile title={t(`examples.${subject}.title`)} text={t(`examples.${subject}.text`)} />
+              <ExamplePost subject={subject} signUpOpen={status.open} />
             </li>
           ))}
         </ul>

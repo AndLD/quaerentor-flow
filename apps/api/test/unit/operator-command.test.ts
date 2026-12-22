@@ -1,5 +1,6 @@
 import { jest } from '@jest/globals'
 import { FIRST_SUPER_ADMIN_REFUSAL, type FirstSuperAdminRefusal } from '@quaerentor/modules/access'
+import { RunSampleRefused } from '@quaerentor/modules/publishing'
 import { SERVICE_KEY_FAILURE } from '@quaerentor/modules/service-keys'
 import { parseOperatorCommand, runOperatorCommand, type Operator, USAGE } from '../../src/operator-command.js'
 
@@ -37,6 +38,7 @@ const operator = (
         putBack: () => Promise.resolve(false),
         remove: () => Promise.resolve(false)
       },
+      samples: { of: () => Promise.reject(new RunSampleRefused('No run with this id wrote a post.')) },
       readKey: () => Promise.resolve('')
     }
   }
@@ -62,7 +64,9 @@ describe('the operator command', () => {
     [['admit', 'a@example.com', '--unknown', '1']],
     [['first-super-admin']],
     [['first-super-admin', 'ann']],
-    [['first-super-admin', 'a@example.com', 'b@example.com']]
+    [['first-super-admin', 'a@example.com', 'b@example.com']],
+    [['landing-sample']],
+    [['landing-sample', 'not-a-run']]
   ])('refuses %j with the usage', (args) => {
     expect(() => parseOperatorCommand(args)).toThrow(USAGE)
   })
@@ -106,6 +110,44 @@ describe('the operator command', () => {
     const command = parseOperatorCommand(['admit', 'a@example.com', '--bots', '3'])
 
     await expect(runOperatorCommand(command, of)).rejects.toThrow('not-found')
+  })
+
+  describe('landing-sample', () => {
+    const runId = '5f0a2c4e-8d1b-4c3a-9e6f-0123456789ab'
+    const sample = { language: 'en', madeAt: '2026-12-22', body: '<b>📰 News</b>' }
+
+    it('reads the id of the run', () => {
+      expect(parseOperatorCommand(['landing-sample', runId])).toEqual({ name: 'landing-sample', runId })
+    })
+
+    it('prints the sample of the run as the entry of the landing page’s content', async () => {
+      const of = jest.fn(() => Promise.resolve(sample))
+      const told = await runOperatorCommand(parseOperatorCommand(['landing-sample', runId]), {
+        ...operator({ refusal: 'no-account' }).operator,
+        samples: { of }
+      })
+
+      expect(of).toHaveBeenCalledWith(runId)
+      expect(JSON.parse(told)).toEqual(sample)
+    })
+
+    it('says why a run is no sample', async () => {
+      await expect(
+        runOperatorCommand(
+          parseOperatorCommand(['landing-sample', runId]),
+          operator({ refusal: 'no-account' }).operator
+        )
+      ).rejects.toThrow('No run with this id wrote a post.')
+    })
+
+    it('lets a failure of the store through', async () => {
+      await expect(
+        runOperatorCommand(parseOperatorCommand(['landing-sample', runId]), {
+          ...operator({ refusal: 'no-account' }).operator,
+          samples: { of: () => Promise.reject(new Error('down')) }
+        })
+      ).rejects.toThrow('down')
+    })
   })
 
   describe('first-super-admin', () => {
