@@ -14,8 +14,6 @@ model Delivery {
   /// pending, delivered, partly, failed or deleted
   state         String
   error         String?
-  /// Unused since the retention reads the bot's period in force (I-113); a later release drops it
-  retentionDays Int?      @map("retention_days")
   deliveredAt   DateTime? @map("delivered_at") @db.Timestamptz(3)
   deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(3)
   createdAt     DateTime  @map("created_at") @db.Timestamptz(3)
