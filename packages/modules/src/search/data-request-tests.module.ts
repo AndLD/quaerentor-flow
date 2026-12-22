@@ -5,7 +5,7 @@ import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, LOGGER } from '../nest/index.js'
 import { DATA_REQUEST_TESTS, DataRequestTests } from './application/data-request-tests.js'
 import { DATA_REQUESTS, DataRequests } from './application/data-requests.js'
-import { DATA_REQUEST_LIMITS } from './domain/data-request.js'
+import { createUserLimits } from '../plans/index.js'
 import { HtmlPageReader } from './infrastructure/data-requests/html-page-reader.js'
 import { HttpsGuardedFetcher } from './infrastructure/data-requests/https-guarded-fetcher.js'
 import { PrismaBlockedDomains } from './infrastructure/data-requests/prisma-blocked-domains.js'
@@ -26,7 +26,7 @@ import { PrismaDataRequestTestRepository } from './infrastructure/data-requests/
         new DataRequestTests(
           requests,
           new PrismaDataRequestTestRepository(database, randomUUID),
-          DATA_REQUEST_LIMITS.testsPerDay,
+          async (userId) => (await createUserLimits(database, clock).limitsOf(userId)).dataRequestTestsPerDay,
           clock
         ),
       inject: [DATA_REQUESTS, DATABASE, CLOCK]

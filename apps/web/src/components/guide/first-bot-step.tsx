@@ -1,6 +1,6 @@
 'use client'
 
-import { SETUP_STEP, TEST_RESIDENCE, type TestMode } from '@quaerentor/contracts'
+import { SETUP_STEP, TEST_RESIDENCE, type TestMode, type Limit } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { IdeaCard } from '@/components/bots/idea/idea-card'
@@ -15,7 +15,7 @@ import { markSetup } from '@/lib/setup/mark'
 
 interface FirstBotStepProps {
   language: string
-  botLimit: number
+  botLimit: Limit
   mode: TestMode
   ownKey: boolean
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { API_ERROR_CODE } from '@quaerentor/contracts'
+import { API_ERROR_CODE, type Limit } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { z } from 'zod'
@@ -15,7 +15,7 @@ import { LimitNotice } from './limit-notice'
 import { PendingLabel } from '@/components/account/pending-label'
 
 /** A copy of a bot: a new bot with the same setup, which the plan's limit counts. */
-export function CopyCard({ botId, name, botLimit }: { botId: string; name: string; botLimit: number }): JSX.Element {
+export function CopyCard({ botId, name, botLimit }: { botId: string; name: string; botLimit: Limit }): JSX.Element {
   const t = useTranslations('Bots')
   const router = useRouter()
   const [api] = useState(() => createApiClient())

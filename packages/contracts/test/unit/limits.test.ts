@@ -1,6 +1,13 @@
 import { API_ERROR_CODE, API_ROUTES, limitsSchema, usageSchema } from '../../src/index.js'
 
-const limits = { bots: 1, topicsPerBot: 2, runsPer24Hours: 2, fixedItemsPerBot: 0, retentionDays: 14 }
+const limits = {
+  bots: 1,
+  topicsPerBot: 2,
+  runsPer24Hours: 2,
+  fixedItemsPerBot: 0,
+  retentionDays: 14,
+  dataRequestTestsPerDay: 20
+}
 
 describe("a user's limits and usage", () => {
   it('are five whole numbers from zero', () => {

@@ -11,8 +11,13 @@ import type { LimitStore, PlanRecord } from '../../src/plans/application/limit-s
 import { OVERRIDE_FAILURE, UserLimits } from '../../src/plans/application/user-limits.js'
 import { PlansController } from '../../src/plans/interfaces/plans.controller.js'
 import {
+  atMost,
   breachedLimit,
   DEFAULT_PLAN,
+  exceeds,
+  larger,
+  leftOf,
+  reached,
   LIMIT,
   type LimitOverride,
   PLANS,
@@ -58,7 +63,14 @@ const shaped = (topics: number, fixed: number, retention = { enabled: false, day
 
 describe("a plan's limits", () => {
   it('are the Free plan’s for a user who pays nothing, and the plan of an id no plan has', () => {
-    expect(FREE).toEqual({ bots: 1, topicsPerBot: 2, runsPer24Hours: 2, fixedItemsPerBot: 0, retentionDays: 14 })
+    expect(FREE).toEqual({
+      bots: 1,
+      topicsPerBot: 2,
+      runsPer24Hours: 2,
+      fixedItemsPerBot: 0,
+      retentionDays: 14,
+      dataRequestTestsPerDay: 20
+    })
     expect(DEFAULT_PLAN).toBe('free')
     expect(planOf('free')).toBe('free')
     expect(planOf('gone')).toBe(DEFAULT_PLAN)
@@ -68,6 +80,38 @@ describe("a plan's limits", () => {
   it('are raised by an override, each limit by itself, and never lowered by one', () => {
     expect(effectiveLimits('free', { bots: 3, runsPer24Hours: 10 })).toEqual({ ...FREE, bots: 3, runsPer24Hours: 10 })
     expect(effectiveLimits('free', { bots: 0, retentionDays: 1 })).toEqual(FREE)
+  })
+
+  it('are unlimited where an override says so, which no number or plan lowers, and one limit by itself', () => {
+    expect(effectiveLimits('free', { bots: 'unlimited', runsPer24Hours: 4 })).toEqual({
+      ...FREE,
+      bots: 'unlimited',
+      runsPer24Hours: 4
+    })
+    expect(effectiveLimits('free', { retentionDays: 'unlimited', dataRequestTestsPerDay: 'unlimited' })).toMatchObject({
+      retentionDays: 'unlimited',
+      dataRequestTestsPerDay: 'unlimited'
+    })
+    // The plan itself is not made unlimited by a user's override
+    expect(PLANS.free.bots).toBe(1)
+  })
+
+  it('have no runs counted against an unlimited limit, whatever the user used', () => {
+    const limits = { ...FREE, runsPer24Hours: 'unlimited' } as const
+    expect(usageOf(limits, 7, 500)).toEqual({ limits, botsUsed: 7, runsUsed: 500, runsLeft: 'unlimited' })
+  })
+
+  it('are compared as numbers, but never reached or passed when they are unlimited', () => {
+    expect([exceeds(3, 2), exceeds(2, 2), exceeds(1e9, 'unlimited')]).toEqual([true, false, false])
+    expect([reached(2, 2), reached(1, 2), reached(1e9, 'unlimited')]).toEqual([true, false, false])
+    expect([leftOf(5, 7), leftOf(5, 2), leftOf('unlimited', 9)]).toEqual([0, 3, 'unlimited'])
+    expect([atMost(30, 14), atMost(10, 14), atMost(400, 'unlimited')]).toEqual([14, 10, 400])
+    expect([larger(3, 5), larger(5, 3), larger('unlimited', 3), larger(3, 'unlimited')]).toEqual([
+      5,
+      5,
+      'unlimited',
+      'unlimited'
+    ])
   })
 
   it('leave the runs left of a user as the limit less the runs of the 24 hours, down to none', () => {
@@ -159,11 +203,21 @@ describe("a user's limits", () => {
     expect(await limits.setOverride(ANN.id, {})).toEqual(succeeded(FREE))
   })
 
+  it('are made unlimited by an admin and taken back by the next override', async () => {
+    const limits = limitsOf()
+
+    expect(await limits.setOverride(ANN.id, { bots: 'unlimited' })).toEqual(succeeded({ ...FREE, bots: 'unlimited' }))
+    expect(await limits.overrideOf(ANN.id)).toEqual({ bots: 'unlimited' })
+    expect(await limits.runsPer24Hours(ANN.id)).toBe(FREE.runsPer24Hours)
+    expect(await limits.setOverride(ANN.id, { bots: 4 })).toEqual(succeeded({ ...FREE, bots: 4 }))
+  })
+
   it('refuse an override that is not a whole number from zero, and one for a user who is not there', async () => {
     const limits = limitsOf()
 
     expect(await limits.setOverride(ANN.id, { bots: -1 })).toEqual(failed(OVERRIDE_FAILURE.Invalid))
     expect(await limits.setOverride(ANN.id, { bots: 1.5 })).toEqual(failed(OVERRIDE_FAILURE.Invalid))
+    expect(await limits.setOverride(ANN.id, { bots: 'many' as 'unlimited' })).toEqual(failed(OVERRIDE_FAILURE.Invalid))
     expect(await limits.setOverride('00000000-0000-4000-8000-0000000000ff', { bots: 2 })).toEqual(
       failed(OVERRIDE_FAILURE.NotFound)
     )
@@ -202,6 +256,24 @@ describe('the bots under the limits of a plan', () => {
     expect(await bots.create(ANN, { name: 'Two', configuration: small })).toEqual(failed({ limit: LIMIT.Bots }))
     await bots.delete(ANN, first.value.id)
     expect((await bots.create(ANN, { name: 'Two', configuration: small })).ok).toBe(true)
+  })
+
+  it('let a user whose bots are unlimited make as many as they like, and keep every kind of limit off a bot', async () => {
+    const bots = botsOf(
+      new MemoryBots(),
+      limitsWith({
+        bots: 'unlimited',
+        topicsPerBot: 'unlimited',
+        retentionDays: 'unlimited',
+        fixedItemsPerBot: 'unlimited'
+      })
+    )
+    const wide = shaped(3, 4, { enabled: true, days: 3650 })
+
+    for (const name of ['One', 'Two', 'Three', 'Four']) {
+      expect((await bots.create(ANN, { name, configuration: wide })).ok).toBe(true)
+    }
+    expect((await bots.retentions()).every(({ days }) => days === 3650 || days === 3)).toBe(true)
   })
 
   it('allow a second bot to a user whose limit an admin raised', async () => {

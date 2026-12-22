@@ -1,3 +1,4 @@
+import type { Limit } from '@quaerentor/contracts'
 import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
 import type { DataRequests, DataRequestSpec } from './data-requests.js'
 import type { DataRequestAnswer } from './guarded-fetcher.js'
@@ -12,7 +13,7 @@ export type DataRequestTestFailure = (typeof DATA_REQUEST_TEST_FAILURE)[keyof ty
 /** The tests a user sent, counted over a day. */
 export interface DataRequestTestRepository {
   /** Records a test of `userId` at `at` when fewer than `limit` were sent since `since`, in one step that locks the user's row; whether it did. */
-  take(userId: string, at: Date, since: Date, limit: number): Promise<boolean>
+  take(userId: string, at: Date, since: Date, limit: Limit): Promise<boolean>
 }
 
 /** The token of `DataRequestTests` among the providers. */
@@ -28,13 +29,13 @@ export class DataRequestTests {
   constructor(
     private readonly requests: DataRequests,
     private readonly repository: DataRequestTestRepository,
-    private readonly perDay: number,
+    private readonly perDay: (userId: string) => Promise<Limit>,
     private readonly clock: Clock
   ) {}
 
   async test(userId: string, spec: DataRequestSpec): Promise<Result<DataRequestAnswer, DataRequestTestFailure>> {
     const now = this.clock.now()
-    if (!(await this.repository.take(userId, now, new Date(now.getTime() - DAY_MS), this.perDay))) {
+    if (!(await this.repository.take(userId, now, new Date(now.getTime() - DAY_MS), await this.perDay(userId)))) {
       return failed(DATA_REQUEST_TEST_FAILURE.LimitReached)
     }
     return succeeded(await this.requests.fetch(spec))

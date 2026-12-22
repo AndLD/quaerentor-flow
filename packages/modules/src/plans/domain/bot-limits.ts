@@ -1,3 +1,4 @@
+import { exceeds } from './limit.js'
 import { type BotShapeLimit, LIMIT, type Limits } from './plan.js'
 
 /** The parts of a bot's configuration that a plan limits. */
@@ -29,7 +30,7 @@ export function breachedLimit(
 ): BotShapeLimit | null {
   const before = saved === null ? [] : measures(saved)
   const breach = measures(configuration).find(
-    ({ limit, size }) => size > limits[limit] && size > (before.find((old) => old.limit === limit)?.size ?? 0)
+    ({ limit, size }) => exceeds(size, limits[limit]) && size > (before.find((old) => old.limit === limit)?.size ?? 0)
   )
   return breach?.limit ?? null
 }

@@ -106,7 +106,14 @@ describe('the users of the admin area', () => {
       bots: [{ id: idOf(100), name: 'News', state: 'active' }],
       limits: {
         usage: { plan: 'free', botsUsed: 1, runsUsed: 1, limits: { bots: 1, runsPer24Hours: 2 } },
-        override: { bots: null, topicsPerBot: null, runsPer24Hours: null, fixedItemsPerBot: null, retentionDays: null }
+        override: {
+          bots: null,
+          topicsPerBot: null,
+          runsPer24Hours: null,
+          fixedItemsPerBot: null,
+          retentionDays: null,
+          dataRequestTestsPerDay: null
+        }
       }
     })
   })
@@ -190,7 +197,14 @@ describe('the users of the admin area', () => {
 
   it('raises limits for a user, and the limits left empty are the plan again', async () => {
     const { admin } = setUp()
-    const none = { bots: null, topicsPerBot: null, runsPer24Hours: null, fixedItemsPerBot: null, retentionDays: null }
+    const none = {
+      bots: null,
+      topicsPerBot: null,
+      runsPer24Hours: null,
+      fixedItemsPerBot: null,
+      retentionDays: null,
+      dataRequestTestsPerDay: null
+    }
 
     const raised = await admin.setLimits(idOf(1), { ...none, bots: 5, runsPer24Hours: 50 })
     expect(raised.ok && raised.value.usage.limits).toMatchObject({ bots: 5, runsPer24Hours: 50, topicsPerBot: 2 })
@@ -202,7 +216,14 @@ describe('the users of the admin area', () => {
   })
 
   it('refuses a number that is not a whole number from 0 to a million in the contract', () => {
-    const none = { bots: null, topicsPerBot: null, runsPer24Hours: null, fixedItemsPerBot: null, retentionDays: null }
+    const none = {
+      bots: null,
+      topicsPerBot: null,
+      runsPer24Hours: null,
+      fixedItemsPerBot: null,
+      retentionDays: null,
+      dataRequestTestsPerDay: null
+    }
 
     expect(limitOverrideSchema.safeParse({ ...none, bots: 1_000_000 }).success).toBe(true)
     for (const bad of [-1, 1.5, 1_000_001, '5']) {
@@ -217,7 +238,14 @@ describe('the controller of the users of the admin area', () => {
     const { controller, store } = setUp()
     store.users.set(idOf(2), recordOf(2, { admin: true }))
     store.users.set(idOf(3), recordOf(3, { access: 'waiting' }))
-    const none = { bots: null, topicsPerBot: null, runsPer24Hours: null, fixedItemsPerBot: null, retentionDays: null }
+    const none = {
+      bots: null,
+      topicsPerBot: null,
+      runsPer24Hours: null,
+      fixedItemsPerBot: null,
+      retentionDays: null,
+      dataRequestTestsPerDay: null
+    }
 
     expect((await controller.search({})).users).toHaveLength(3)
     expect((await controller.read(idOf(1))).user.id).toBe(idOf(1))

@@ -64,7 +64,14 @@ describe("the API's users of the admin area", () => {
   }
 
   const code = (answer: { body: unknown }): string => apiErrorSchema.parse(answer.body).code
-  const none = { bots: null, topicsPerBot: null, runsPer24Hours: null, fixedItemsPerBot: null, retentionDays: null }
+  const none = {
+    bots: null,
+    topicsPerBot: null,
+    runsPer24Hours: null,
+    fixedItemsPerBot: null,
+    retentionDays: null,
+    dataRequestTestsPerDay: null
+  }
   const search = async (as: SignedInUser, body: unknown): ReturnType<typeof call> =>
     call(as, 'POST', '/admin/users/search', body)
 
@@ -148,6 +155,38 @@ describe("the API's users of the admin area", () => {
     expect((await call(OWNER, 'PUT', `/admin/users/${ANN.id}/limits`, none)).status).toBe(200)
     expect(usageSchema.parse((await call(ANN, 'GET', '/account/limits')).body).limits.bots).toBe(1)
     expect((await call(OWNER, 'PUT', `/admin/users/${NONE}/limits`, none)).status).toBe(404)
+  })
+
+  it('makes any limit unlimited, which the user sees in their cabinet, keeps in the audit log and has taken back by the next save', async () => {
+    const path = `/admin/users/${ANN.id}/limits`
+    const unlimited = adminUserLimitsSchema.parse(
+      (
+        await call(OWNER, 'PUT', path, {
+          ...none,
+          bots: 'unlimited',
+          runsPer24Hours: 'unlimited',
+          dataRequestTestsPerDay: 'unlimited'
+        })
+      ).body
+    )
+
+    expect(unlimited.override).toMatchObject({ bots: 'unlimited', runsPer24Hours: 'unlimited', topicsPerBot: null })
+    expect(unlimited.usage).toMatchObject({ runsLeft: 'unlimited', limits: { bots: 'unlimited', topicsPerBot: 2 } })
+    expect(usageSchema.parse((await call(ANN, 'GET', '/account/limits')).body)).toMatchObject({
+      runsLeft: 'unlimited',
+      limits: { bots: 'unlimited', runsPer24Hours: 'unlimited', dataRequestTestsPerDay: 'unlimited' }
+    })
+    const entry = await database.auditEntry.findFirstOrThrow({
+      where: { targetId: ANN.id, action: 'user.limits' },
+      orderBy: { at: 'desc' }
+    })
+    expect(entry.change).toMatchObject({ bots: 'unlimited', dataRequestTestsPerDay: 'unlimited' })
+
+    // Any other word is refused, and the next save takes the unlimited back
+    expect((await call(OWNER, 'PUT', path, { ...none, bots: 'plenty' })).status).toBe(400)
+    expect((await call(OWNER, 'PUT', path, { ...none, bots: 2 })).status).toBe(200)
+    expect(usageSchema.parse((await call(ANN, 'GET', '/account/limits')).body).limits.bots).toBe(2)
+    expect((await call(OWNER, 'PUT', path, none)).status).toBe(200)
   })
 
   it('closes the test mode for a user with users.limits, and opens it again', async () => {

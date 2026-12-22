@@ -1,4 +1,5 @@
 import type { BotLanguage } from '@quaerentor/contracts'
+import { type Limit, UNLIMITED } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { LanguageHint } from '@/components/bots/language-caution'
@@ -7,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { newTopicDraft, type TopicDraft } from '@/lib/bots/criteria-draft'
 import { TopicFields } from './topic-fields'
 import type { ErrorOf } from './use-problem-text'
+import { reached } from '@/lib/limits'
 
 /** The topics of a bot, as many as its user's plan allows. */
 export function TopicsCard({
@@ -17,13 +19,13 @@ export function TopicsCard({
   onChange
 }: {
   topics: readonly TopicDraft[]
-  limit: number
+  limit: Limit
   language: BotLanguage
   errorOf: ErrorOf
   onChange: (topics: readonly TopicDraft[]) => void
 }): JSX.Element {
   const t = useTranslations('Bots.criteria')
-  const full = topics.length >= limit
+  const full = reached(topics.length, limit)
   return (
     <SettingsCard title={t('topics')} lead={t('topicsLead')}>
       <LanguageHint language={language} />
@@ -55,7 +57,11 @@ export function TopicsCard({
           {t('addTopic')}
         </Button>
         <p className="text-sm text-muted-foreground">
-          {full ? t('topicLimit', { limit }) : t('topicsUsed', { used: topics.length, limit })}
+          {full
+            ? t('topicLimit', { limit })
+            : limit === UNLIMITED
+              ? t('topicsUsedUnlimited', { used: topics.length })
+              : t('topicsUsed', { used: topics.length, limit })}
         </p>
       </div>
     </SettingsCard>

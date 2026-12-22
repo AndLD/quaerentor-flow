@@ -185,6 +185,26 @@ describe('the routes of the test mode', () => {
     expect((await call('GET', '/bots/unknown/runs')).status).toBe(404)
   })
 
+  it('keeps the limits of the test mode for a user whose every limit is unlimited: they guard the service’s own keys', async () => {
+    await database.userLimitOverride.update({
+      where: { userId: ann.id },
+      data: { unlimited: ['bots', 'topicsPerBot', 'runsPer24Hours', 'fixedItemsPerBot', 'retentionDays'] }
+    })
+    try {
+      const botId = await createBot()
+      await serviceKey()
+      await call('PUT', '/test-mode/residence', { outside: true })
+      for (let count = 0; count < 3; count += 1) {
+        expect((await startTest(botId)).status).toBe(200)
+        await database.run.updateMany({ where: { state: 'queued' }, data: { state: 'previewed' } })
+      }
+
+      expect(await startTest(botId)).toMatchObject({ status: 429, body: { code: 'test_runs_today' } })
+    } finally {
+      await database.userLimitOverride.update({ where: { userId: ann.id }, data: { unlimited: [] } })
+    }
+  })
+
   it('gives no test run to a user an admin closed the test mode for', async () => {
     const botId = await createBot()
     await serviceKey()

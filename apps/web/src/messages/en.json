@@ -43,7 +43,9 @@
     "of": "{value} of {limit}",
     "plans": {
       "free": "Free"
-    }
+    },
+    "unlimited": "No limit",
+    "ofUnlimited": "{value}, no limit"
   },
   "Admin": {
     "title": "Admin area",
@@ -160,7 +162,8 @@
       "topicsPerBot": "Topics in a bot",
       "runsPer24Hours": "Runs in 24 hours",
       "fixedItemsPerBot": "Fixed items in a bot",
-      "retentionDays": "Retention, days"
+      "retentionDays": "Retention, days",
+      "dataRequestTestsPerDay": "Tests of data requests in 24 hours"
     },
     "limitHint": "The limit now: {value}",
     "limitError": "Enter a whole number from 0 to 1,000,000, or leave it empty.",
@@ -188,7 +191,12 @@
       "close": "Close the test mode",
       "reopen": "Open the test mode",
       "working": "Working…"
-    }
+    },
+    "botsUsedUnlimited": "Bots: {used}, unlimited",
+    "runsUsedUnlimited": "Runs in the last 24 hours: {used}, unlimited",
+    "limitHintUnlimited": "The limit now: unlimited",
+    "unlimited": "Unlimited",
+    "unlimitedOf": "{limit}: unlimited"
   },
   "AdminBots": {
     "search": "Search",
@@ -723,7 +731,8 @@
         "domain": "Line {line} is not a domain such as example.com.",
         "noSource": "Switch on at least one source."
       },
-      "library": "Choose feeds and sites from the library"
+      "library": "Choose feeds and sites from the library",
+      "topicsUsedUnlimited": "Topics used: {used}, no limit"
     },
     "post": {
       "look": "Language and topics",
@@ -858,7 +867,8 @@
       "window": "Time window",
       "windowLead": "A run takes what appeared since the end of the last one, at most this far back.",
       "lookBack": "Look back at most, hours",
-      "lookBackHint": "From 1 to {limit} hours."
+      "lookBackHint": "From 1 to {limit} hours.",
+      "daysHintUnlimited": "From 1 day; your plan sets no upper limit."
     },
     "channels": {
       "title": "Channels",
@@ -1199,7 +1209,8 @@
       "days": "It is filled on the days you choose, every day when you choose none. On the other days it is not in the post.",
       "left": "When the filling fails, the item is left out and the post still goes out. The run says what failed.",
       "cost": "A bot may have as many fixed items as its plan allows. A request of your own costs the service nothing, but each test of it counts against your daily limit of tests. A search adds one search of each source and one request to the model to every run."
-    }
+    },
+    "usedUnlimited": "Bots used: {used}, no limit"
   },
   "Waiting": {
     "title": "You are on the waiting list",

@@ -1,6 +1,6 @@
 'use client'
 
-import type { Bot } from '@quaerentor/contracts'
+import type { Bot, Limit } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { TextAreaField } from '@/components/account/text-area-field'
@@ -23,7 +23,7 @@ export function CriteriaForm({
   hasTavilyKey
 }: {
   bot: Bot
-  topicLimit: number
+  topicLimit: Limit
   hasTavilyKey: boolean
 }): JSX.Element {
   const t = useTranslations('Bots.criteria')

@@ -21,7 +21,14 @@ jest.mock('next/navigation', () => ({
 
 const usage: Usage = {
   plan: 'free',
-  limits: { bots: 1, topicsPerBot: 2, runsPer24Hours: 2, fixedItemsPerBot: 0, retentionDays: 14 },
+  limits: {
+    bots: 1,
+    topicsPerBot: 2,
+    runsPer24Hours: 2,
+    fixedItemsPerBot: 0,
+    retentionDays: 14,
+    dataRequestTestsPerDay: 20
+  },
   botsUsed: 0,
   runsUsed: 0,
   runsLeft: 2

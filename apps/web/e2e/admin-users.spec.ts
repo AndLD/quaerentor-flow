@@ -1,7 +1,7 @@
 import { type Browser, expect, type Page, test } from '@playwright/test'
 import { type Account, type Language, signedInAccount } from './support/account'
 import { adminOf } from './support/admin'
-import { makeBot } from './support/bots'
+import { makeBot, noOverflow } from './support/bots'
 import { expectTable } from './support/table'
 
 // The users of the admin area (task 13.3): the search and the page of a user, the block with its effect on the user's requests and bots, and a
@@ -23,6 +23,9 @@ const TEXT = {
     save: 'Зберегти ліміти',
     saved: 'Ліміти збережено.',
     limitError: 'Введіть ціле число від 0 до 1 000 000 або залиште порожнім.',
+    unlimitedBots: 'Кількість ботів: без обмеження',
+    cabinetBots: 'Боти',
+    cabinetNoLimit: 'без обмеження',
     notFound: 'Сторінку не знайдено'
   },
   en: {
@@ -40,6 +43,9 @@ const TEXT = {
     save: 'Save the limits',
     saved: 'The limits are saved.',
     limitError: 'Enter a whole number from 0 to 1,000,000, or leave it empty.',
+    unlimitedBots: 'Number of bots: unlimited',
+    cabinetBots: 'Bots',
+    cabinetNoLimit: 'no limit',
     notFound: 'Page not found'
   }
 } as const satisfies Record<Language, object>
@@ -146,6 +152,36 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.getByRole('button', { name: text.save }).click()
       await expect(page.getByText(text.saved)).toBeVisible()
       expect(await limits()).toBe(1)
+      await user.context().close()
+    })
+
+    test('makes a limit unlimited, which the user finds in their cabinet in words, and takes it back', async ({
+      browser,
+      page
+    }) => {
+      await adminOf(page, language, ['users.view', 'users.limits'])
+      const { page: user, person } = await personWithBot(browser, language)
+      const bots = async (): Promise<unknown> =>
+        ((await (await user.request.get('/api/account/limits')).json()) as { limits: { bots: unknown } }).limits.bots
+
+      await openUser(page, language, person.email)
+      await page.getByRole('checkbox', { name: text.unlimitedBots }).click()
+      await expect(page.getByLabel(text.limitBots, { exact: true })).toBeDisabled()
+      await page.getByRole('button', { name: text.save }).click()
+      await expect(page.getByText(text.saved)).toBeVisible()
+      expect(await bots()).toBe('unlimited')
+      await noOverflow(page)
+
+      // The cabinet says it in words, where it showed a number
+      await user.goto(`/${language}/app`)
+      await expect(user.getByText(text.cabinetNoLimit).first()).toBeVisible()
+      await noOverflow(user)
+
+      await page.getByRole('checkbox', { name: text.unlimitedBots }).click()
+      await expect(page.getByLabel(text.limitBots, { exact: true })).toBeEnabled()
+      await page.getByRole('button', { name: text.save }).click()
+      await expect(page.getByText(text.saved)).toBeVisible()
+      expect(await bots()).toBe(1)
       await user.context().close()
     })
 

@@ -219,7 +219,15 @@ export {
   type PostPreview,
   type PostPreviewRequest
 } from './bots/post-preview.js'
-export { limitsSchema, usageSchema, type Limits, type Usage } from './plans/limits.js'
+export {
+  limitSchema,
+  limitsSchema,
+  UNLIMITED,
+  usageSchema,
+  type Limit,
+  type Limits,
+  type Usage
+} from './plans/limits.js'
 export {
   ADMIN_USERS_PAGE_SIZE,
   adminUserBotSchema,

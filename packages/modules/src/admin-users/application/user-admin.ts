@@ -12,6 +12,7 @@ import {
 import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
 import type { Sessions } from '../../accounts/index.js'
 import type { Bots } from '../../bots/index.js'
+import type { Limit } from '@quaerentor/contracts'
 import { LIMIT, type LimitName, type LimitOverride as Raised, type UserLimits } from '../../plans/index.js'
 import type { AdminUserRecord, UserAdminStore } from './user-admin-store.js'
 
@@ -40,12 +41,13 @@ const overrideOf = (raised: Raised): LimitOverride => ({
   topicsPerBot: raised.topicsPerBot ?? null,
   runsPer24Hours: raised.runsPer24Hours ?? null,
   fixedItemsPerBot: raised.fixedItemsPerBot ?? null,
-  retentionDays: raised.retentionDays ?? null
+  retentionDays: raised.retentionDays ?? null,
+  dataRequestTestsPerDay: raised.dataRequestTestsPerDay ?? null
 })
 
 /** The raised limits of the contract as the plans module takes them: the ones left out are the plan's again. */
 const raisedOf = (override: LimitOverride): Raised => {
-  const raised: Partial<Record<LimitName, number>> = {}
+  const raised: Partial<Record<LimitName, Limit>> = {}
   for (const name of LIMITS) {
     const value = override[name]
     if (value !== null) raised[name] = value

@@ -17,7 +17,7 @@ const type = (field: HTMLElement, value: string): void => {
 const press = (name: string): void => {
   fireEvent.click(screen.getByRole('button', { name }))
 }
-const form = (props: { topicLimit?: number; hasTavilyKey?: boolean } = {}): JSX.Element => (
+const form = (props: { topicLimit?: number | 'unlimited'; hasTavilyKey?: boolean } = {}): JSX.Element => (
   <CriteriaForm bot={richBot} topicLimit={10} hasTavilyKey {...props} />
 )
 
@@ -147,6 +147,14 @@ describe('the form of the search criteria', () => {
 
     expect(screen.getByRole('button', { name: 'Add a topic' })).toBeDisabled()
     expect(screen.getByText('Your plan allows at most 3 topics in a bot.')).toBeInTheDocument()
+  })
+
+  it('adds a topic and names no limit where the plan has none for the topics', () => {
+    renderIn('en', form({ topicLimit: 'unlimited' }))
+
+    expect(screen.getByRole('button', { name: 'Add a topic' })).toBeEnabled()
+    expect(screen.queryByText(/Your plan allows at most/)).not.toBeInTheDocument()
+    expect(screen.getByText(/Topics used: \d+, no limit/)).toBeInTheDocument()
   })
 
   it('does not switch on the web search with no key, nor save a bot with no source on', () => {
