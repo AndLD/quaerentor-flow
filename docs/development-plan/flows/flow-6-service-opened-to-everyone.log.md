@@ -703,3 +703,20 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-22 07:33 — decision D2: the manual tests of `0.2.3` against the real model, and I-144 into `0.2.4`
 - **Run** at the owner's allowance, with the service's Gemini key, no key printed: `topic-judgement` passed whole; `bot-idea` 33 of 34: a Russian sentence came back ready as a bot in Ukrainian instead of the question of the language. Results in `21.16.log.md` and `21.9.log.md`.
 - **Pick:** keep `0.2.3` as it is (a Russian speaker gets a working bot in Ukrainian, and can change its language) and file I-144 in `0.2.4`, first in step 4g: the language of a sentence decided in code, not by the model alone. Step 4g grows to 12 SP.
+
+### 2026-12-22 09:21 — step 4f ended: done
+- **Merged:** #526 (I-140), #527 (I-137), #529 (I-138), #530 (I-133), #531 (I-139), #532 (I-134), #533 (I-135), #534 (I-136), #535 (I-143); all nine issues archived.
+- **Usage after:** 5-hour 22% (resets 2026-12-22T08:30:00Z) · weekly 67% (resets 2026-12-27T21:00:00Z)
+- **Against the estimate:** 5-hour +20% against 25.2%, weekly +3% against 3.5%; within it.
+- **Deviations:** none.
+- **For the release note of 0.2.4:** migration `20261231030000_telegram_notification_choices` (REQUIRED_MIGRATION) copies the website's choices of the setup reminder to Telegram; a plain insert, no production setup.
+
+### 2026-12-22 09:21 — decision D2: how the nested forms of "Its fixed items" are wrapped (I-139)
+- **Question:** the owner's finding 9 asks the add forms of channels and sources in a window, and the nested forms of the fixed items wrapped so they are not all open at once.
+- **Options:** (a) a window per value or request; (b) each line folds open in place, one at a time.
+- **My pick, before reading the worker's:** (b): the finding asks windows only for the channels and sources; for the fixed items it asks that the forms not be open all at once, and editing a draft in place keeps the page's single save.
+- **Worker's pick:** (b), the same. Decided (b); review later.
+
+### 2026-12-22 09:21 — decision D0: the recommendations of step 4f
+- `schema.gen.d.ts` is already in the root `.prettierignore`; prettier run from `apps/web` misses it. Workers' briefs will say to run prettier from the root; no issue.
+- Plan pages conflicting after each merge, and stacked pull requests waiting on each other: noted for the calibration at the flow's end; no change now.
