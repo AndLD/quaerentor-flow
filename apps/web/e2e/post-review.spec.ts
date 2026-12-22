@@ -15,7 +15,6 @@ const WORDS = {
     yesPublish: 'Так, опублікувати',
     discard: 'Відхилити',
     yesDiscard: 'Так, відхилити',
-    discarded: 'Допис відхилено.',
     youPublished: /Ви опублікували його/,
     youDiscarded: /Ви відхилили його/,
     edited: 'Змінений перед публікацією',
@@ -37,7 +36,6 @@ const WORDS = {
     yesPublish: 'Yes, publish it',
     discard: 'Discard',
     yesDiscard: 'Yes, discard it',
-    discarded: 'The post was discarded.',
     youPublished: /You published it/,
     youDiscarded: /You discarded it/,
     edited: 'Changed before it was published',
@@ -129,7 +127,9 @@ for (const language of ['uk', 'en'] as const) {
       await page.getByRole('button', { name: text.discard, exact: true }).click()
       await page.getByRole('button', { name: text.yesDiscard }).click()
 
-      await expect(page.getByText(text.discarded)).toBeVisible()
+      // The card's own "discarded" notice is not waited for: the page refreshes at once and swaps the card for the run's posts, so the notice
+      // is on screen for a moment that a poll can miss (I-149). The state the swap shows is what stays, and it is what is waited for
+      await expect(page.getByText(text.youDiscarded)).toBeVisible()
       await page.reload()
       await expect(page.getByText(text.youDiscarded)).toBeVisible()
       await expect(page.getByRole('button', { name: text.publish, exact: true })).toHaveCount(0)
