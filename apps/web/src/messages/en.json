@@ -96,6 +96,12 @@
         "text": "The search and the language model work with keys that you bring and keep."
       }
     },
+    "testimonials": {
+      "title": "What people say",
+      "previous": "Previous testimonial",
+      "next": "Next testimonial",
+      "slider": "Testimonials"
+    },
     "plans": {
       "title": "Plans",
       "lead": "Start free; more bots and topics come with the other plans, when payments open.",

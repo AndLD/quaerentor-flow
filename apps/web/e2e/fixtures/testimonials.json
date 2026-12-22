@@ -1,0 +1,24 @@
+[
+  {
+    "name": { "uk": "Олена з Харкова", "en": "Olena from Kharkiv" },
+    "text": {
+      "uk": "Бот щоранку приносить мені добірку про нові тури улюблених гуртів. Більше нічого не шукаю сама.",
+      "en": "Every morning the bot brings me a digest of new tours of my favourite bands. I search for nothing myself any more."
+    },
+    "photo": "/logo.png"
+  },
+  {
+    "name": { "uk": "Тарас", "en": "Taras" },
+    "text": {
+      "uk": "Ціни на залізо стежать за мене: пост у каналі з’являється, щойно щось дешевшає.",
+      "en": "The hardware prices are watched for me: a post appears in the channel as soon as something gets cheaper."
+    }
+  },
+  {
+    "name": { "uk": "Марта", "en": "Marta" },
+    "text": {
+      "uk": "Налаштувала за десять хвилин, а читаю щодня.",
+      "en": "I set it up in ten minutes, and I read it every day."
+    }
+  }
+]

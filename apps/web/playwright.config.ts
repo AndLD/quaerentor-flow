@@ -59,7 +59,11 @@ export default defineConfig({
     {
       // The server's output goes to a file as well, which the specs that look for errors in its log read
       command: `mkdir -p test-results && npm run build && npm run start -- --port ${String(PORTS.web)} 2>&1 | tee ${WEB_LOG}`,
-      env: { API_URL: `http://127.0.0.1:${String(PORTS.api)}/api` },
+      env: {
+        API_URL: `http://127.0.0.1:${String(PORTS.api)}/api`,
+        // The landing page's testimonials come from a fixture at build, since the content file is empty until a pull request fills it
+        TESTIMONIALS_FILE: './e2e/fixtures/testimonials.json'
+      },
       ...server(PORTS.web, '/uk')
     },
     {
