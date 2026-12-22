@@ -1,6 +1,7 @@
 import { SETUP_STEP, type SetupStep } from '@quaerentor/contracts'
-import { reminderText } from '../../src/service-bot/domain/reminder-text.js'
-import { isNight, LEFT, REMINDER_KIND, stopOf } from '../../src/service-bot/domain/setup-stop.js'
+import { reminderText } from '../../src/service-bot/application/reminder-text.js'
+import { LEFT, REMINDER_KIND, stopOf } from '../../src/service-bot/application/setup-stop.js'
+import { isNight } from '../../src/service-bot/domain/night.js'
 
 const S = SETUP_STEP
 const marks = (...steps: SetupStep[]): ReadonlySet<SetupStep> => new Set(steps)

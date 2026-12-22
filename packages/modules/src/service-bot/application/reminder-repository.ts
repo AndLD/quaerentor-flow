@@ -1,6 +1,6 @@
 import type { SetupStep } from '@quaerentor/contracts'
 import type { ReplyLanguage } from '../domain/incoming.js'
-import type { ReminderKind } from '../domain/setup-stop.js'
+import type { ReminderKind } from './setup-stop.js'
 
 /** A user with a private chat whose first setup or second guide stopped, as the marks they left say. */
 export interface StoppedUser {

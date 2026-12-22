@@ -1,5 +1,5 @@
 import { LEFT, type Stop } from './setup-stop.js'
-import type { ReplyLanguage } from './incoming.js'
+import type { ReplyLanguage } from '../domain/incoming.js'
 
 /** What is left, in the words of the reminder: the guide's steps are named as the guide names them. */
 const LEFT_TEXT: Readonly<Record<ReplyLanguage, Readonly<Record<string, string>>>> = {

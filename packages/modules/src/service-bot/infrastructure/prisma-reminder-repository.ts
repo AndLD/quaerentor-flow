@@ -3,7 +3,7 @@ import { RUN_STATE, RUN_TRIGGER } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
 import type { ReminderRepository, StoppedUser } from '../application/reminder-repository.js'
 import type { ReplyLanguage } from '../domain/incoming.js'
-import type { ReminderKind } from '../domain/setup-stop.js'
+import type { ReminderKind } from '../application/setup-stop.js'
 
 const STEPS: ReadonlySet<string> = new Set(Object.values(SETUP_STEP))
 
