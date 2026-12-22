@@ -1,5 +1,8 @@
 {
-  "description": "The areas `harness release` writes into a migration note of news-bot. The tool derives them from the files that changed in the folders core/, tools/, adapters/ and profile/ at the root since the previous release; news-bot has none of these folders (the framework is under harness/), so a note lists no area, and the note's own sections say what changed for the deployment.",
-  "ignore": [],
+  "description": "The areas `harness release` writes into a migration note of news-bot. The tool derives them from the files that changed in the folders core/, tools/, adapters/ and profile/ at the root since the previous release; news-bot has no framework folder among these (the framework is under harness/), and its own tools in `tools/` are ignored, so a note lists no area, and the note's own sections say what changed for the deployment.",
+  "ignore": [
+    "tools/flow-waves/**",
+    "tools/worktrees/**"
+  ],
   "areas": {}
 }
