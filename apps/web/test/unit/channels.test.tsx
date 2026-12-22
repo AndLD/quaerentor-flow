@@ -1,5 +1,5 @@
 import { destinationSchema } from '@quaerentor/contracts'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { JSX } from 'react'
 import { Channels } from '../../src/components/bots/channels/channels'
 import { newDestinationOf } from '../../src/lib/bots/new-destination'
@@ -30,6 +30,11 @@ const type = (label: string, value: string): void => {
 const press = (name: string): void => {
   fireEvent.click(screen.getByRole('button', { name }))
 }
+/** The button that opens the form of a new channel in its window, in the language of the page. */
+const openForm = (name = 'Add a channel'): void => {
+  press(name)
+}
+const dialog = (): HTMLElement => screen.getByRole('dialog', { name: /Add a channel|Додати канал/ })
 
 describe('the first template of a new channel', () => {
   it.each([
@@ -49,6 +54,8 @@ describe("a bot's channels", () => {
     const asked = stubApi({ [ADD]: () => json(added) })
     renderIn('en', channels())
 
+    openForm()
+    expect(within(dialog()).getByText(/@BotFather, send \/newbot/)).toBeInTheDocument()
     type('Channel address', ' @second_news ')
     type('Bot token', TOKEN)
     press('Check and add')
@@ -57,14 +64,46 @@ describe("a bot's channels", () => {
     expect(asked[0]).toMatchObject({
       body: { version: 3, token: TOKEN, destination: { channel: '@second_news', network: 'telegram' } }
     })
-    expect(screen.getByLabelText('Bot token')).toHaveValue('')
+    // The window closes, the focus is back on the button, and the next window is empty
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Add a channel' })).toHaveFocus()
+    })
     expect(mockRouter.refresh).toHaveBeenCalled()
+    openForm()
+    expect(screen.getByLabelText('Bot token')).toHaveValue('')
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('are added in a window that asks before it throws away what was typed', async () => {
+    const asked = stubApi({})
+    renderIn('en', channels())
+
+    openForm()
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    openForm()
+    type('Channel address', '@second_news')
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Throw away what you typed?')
+    press('Keep editing')
+    expect(screen.getByLabelText('Channel address')).toHaveValue('@second_news')
+    press('Cancel')
+    press('Throw it away')
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Add a channel' })).toHaveFocus()
+    })
+    expect(asked).toEqual([])
   })
 
   it('sends nothing for a wrong address, a wrong token, or a channel the bot has', () => {
     const asked = stubApi({})
     renderIn('en', channels())
 
+    openForm()
     type('Channel address', 'nope')
     type('Bot token', 'nonsense')
     press('Check and add')
@@ -90,12 +129,16 @@ describe("a bot's channels", () => {
     stubApi({ [ADD]: () => refusal(code) })
     renderIn(locale, channels())
 
+    openForm(locale === 'en' ? 'Add a channel' : 'Додати канал')
     type(channel, '@second_news')
     type(token, TOKEN)
     press(submit)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(text)
+    // The window stays open with what was typed
+    expect(dialog()).toBeInTheDocument()
     expect(screen.getByLabelText(channel)).toHaveValue('@second_news')
+    expect(screen.getByLabelText(token)).toHaveValue(TOKEN)
   })
 
   it('show the hint of a token, or that there is none, and save a new one', async () => {
@@ -128,7 +171,7 @@ describe("a bot's channels", () => {
     press('Yes, remove')
 
     await waitFor(() => {
-      expect(screen.getByText('No channel yet. Add one below.')).toBeInTheDocument()
+      expect(screen.getByText('No channel yet.')).toBeInTheDocument()
     })
     expect(asked[0]).toMatchObject({ body: { version: 3, configuration: { destinations: [] } } })
   })

@@ -202,7 +202,7 @@ describe('the guide to real work', () => {
     await show({ step: 'channel', goal: 'channel', bot: BOT_ID })
 
     expect(screen.getByRole('region', { name: 'Before you add a channel' })).toBeInTheDocument()
-    expect(screen.getByText('No channel yet. Add one below.')).toBeInTheDocument()
+    expect(screen.getByText('No channel yet.')).toBeInTheDocument()
     expect(links()).toContain(step('post'))
   })
 

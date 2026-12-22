@@ -11,7 +11,12 @@
     "cabinet": "Cabinet",
     "adminArea": "Admin area",
     "settings": "Settings",
-    "security": "Security"
+    "security": "Security",
+    "leave": {
+      "message": "Throw away what you typed?",
+      "discard": "Throw it away",
+      "keep": "Keep editing"
+    }
   },
   "Site": {
     "cabinet": "Cabinet",
@@ -856,7 +861,7 @@
     },
     "channels": {
       "title": "Channels",
-      "none": "No channel yet. Add one below.",
+      "none": "No channel yet.",
       "hasToken": "Token set, ending {hint}",
       "noToken": "No token yet: the bot cannot post here.",
       "steps": {
@@ -877,7 +882,9 @@
         "tokenError": "This is not a Telegram bot token. Copy it whole from @BotFather.",
         "submit": "Check and add",
         "checking": "Checking with Telegram…",
-        "added": "{channel} is added. Change its look in “Post design”."
+        "added": "{channel} is added. Change its look in “Post design”.",
+        "close": "Close",
+        "cancel": "Cancel"
       },
       "token": {
         "label": "New token for {channel}",
@@ -1156,7 +1163,9 @@
         "privateHint": "Only your bots use it, and nobody else sees it.",
         "submit": "Add source",
         "adding": "Adding…",
-        "added": "{name} is added."
+        "added": "{name} is added.",
+        "close": "Close",
+        "cancel": "Cancel"
       },
       "off": "switched off"
     },
