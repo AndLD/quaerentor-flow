@@ -106,6 +106,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-119](./I-119.md) | The cap of a post's items is 100, below the 333 of the owner's bot, whose copy is refused | Unclassified | 2 | — |
 | [I-120](./I-120.md) | A long post is sent to Telegram without pacing, so Telegram may refuse its last messages | Unclassified | 2 | — |
 | [I-122](./I-122.md) | Drop the column `deliveries.retention_days`, which nothing reads or writes since I-113 | Unclassified | 1 | — |
+| [I-123](./I-123.md) | The push gate does not run `check:boundaries`, so a pull request that passed it locally fails on it in CI | Unclassified | 1 | — |
 | [I-125](./I-125.md) | "Run now" pressed while a preview is still writing is skipped, while the cabinet says the run started | Unclassified | 2 | — |
 | [I-126](./I-126.md) | The list of a bot's runs shows the times in UTC, not in the account's time zone | Unclassified | 1 | — |
 | [I-127](./I-127.md) | The audit log of production is empty, and nothing tells who started two previews of a bot | Unclassified | 2 | — |
