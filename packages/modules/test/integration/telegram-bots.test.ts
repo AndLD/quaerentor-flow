@@ -241,8 +241,12 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
     telegram.chat(id, { title: 'Ann channel', ...more }).rights.set(botId, { post: true, delete: true })
   }
 
-  /** A watch serves while the wait goes on; a test ends it by changing the wait, so a poll returns after what it was given. */
-  const serveUntil = async (done: () => Promise<boolean>): Promise<void> => {
+  /**
+   * A watch serves while the wait goes on; a test ends it by changing the wait, so a poll returns after what it was given.
+   * With `ended`, the test's condition is that the wait is over: the watch is let to end on its own, and to confirm the updates it
+   * answered, which an abort before it does skips.
+   */
+  const serveUntil = async (done: () => Promise<boolean>, ended = false): Promise<void> => {
     const stop = new AbortController()
     const running = watch.look(stop.signal)
     for (let tried = 0; tried < 200; tried += 1) {
@@ -250,6 +254,7 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
       await new Promise((resolve) => setTimeout(resolve, 10))
     }
     await running
+    if (ended) await watch.served()
     stop.abort()
     await watch.served()
   }
@@ -265,7 +270,7 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
     await start(BOT, userBotId)
     added(OWN)
 
-    await serveUntil(untilState(BOT, CONNECTION_STATE.Connected))
+    await serveUntil(untilState(BOT, CONNECTION_STATE.Connected), true)
 
     const connection = await stateOf(BOT)
     expect(connection).toMatchObject({
