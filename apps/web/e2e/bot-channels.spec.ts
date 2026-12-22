@@ -4,11 +4,11 @@ import { makeBot, noOverflow } from './support/bots'
 
 const CHANNELS = {
   uk: {
-    title: 'Його канали',
+    title: 'Канали публікації',
     channel: 'Адреса каналу',
     token: 'Токен бота',
     add: 'Перевірити й додати',
-    added: '@energy_channel додано. Вигляд дописів змінюється в «Який вигляд мають дописи».',
+    added: '@energy_channel додано. Вигляд дописів змінюється в «Дизайн дописів».',
     cannotDelete: /не може видаляти повідомлення/,
     hasToken: 'Токен збережено, закінчується на …cccc',
     remove: 'Прибрати @energy_channel',
@@ -16,11 +16,11 @@ const CHANNELS = {
     none: 'Каналів ще немає. Додайте канал нижче.'
   },
   en: {
-    title: 'Its channels',
+    title: 'Publishing channels',
     channel: 'Channel address',
     token: 'Bot token',
     add: 'Check and add',
-    added: '@energy_channel is added. Change its look in “How its posts look”.',
+    added: '@energy_channel is added. Change its look in “Post design”.',
     cannotDelete: /may not delete messages/,
     hasToken: 'Token set, ending …cccc',
     remove: 'Remove @energy_channel',

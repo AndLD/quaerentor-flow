@@ -47,6 +47,5 @@ the `Reported:` line of the issue that holds it.
 | [I-136](./I-136.md) | Nothing on the pages says what "Its fixed items" are or how they work | Unclassified | C1 | 1 | ⬜ | — |
 | [I-138](./I-138.md) | The forms that add a channel and a source of one's own stand open on their pages | Unclassified | C2 | 2 | ⬜ | — |
 | [I-139](./I-139.md) | The editor of the fixed items opens every nested form at once, and names them only "Value 1" and "Request 1" | Unclassified | C2 | 3 | ⬜ | — |
-| [I-140](./I-140.md) | The names of a bot's setup pages are conversational ("Its channels", "When it runs") where plain names are wanted | Unclassified | C1 | 1 | ⬜ | — |
 | [I-143](./I-143.md) | The notification settings have no Telegram column, so the website's switch rules the setup reminder sent by Telegram | Unclassified | C2 | 1 | ⬜ | — |
 <!-- issue-queue:end -->

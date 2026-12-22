@@ -5,7 +5,7 @@ import { makeBot, noOverflow } from './support/bots'
 
 const SCHEDULE = {
   uk: {
-    title: 'Коли він працює',
+    title: 'Розклад пошуку',
     time: (number: number): string => `Час ${String(number)}`,
     addTime: 'Додати час',
     timeZone: 'Часовий пояс',
@@ -18,7 +18,7 @@ const SCHEDULE = {
     saved: 'Збережено. Діє з наступного запуску.'
   },
   en: {
-    title: 'When it runs',
+    title: 'Search schedule',
     time: (number: number): string => `Time ${String(number)}`,
     addTime: 'Add a time',
     timeZone: 'Time zone',

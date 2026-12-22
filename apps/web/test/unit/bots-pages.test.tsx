@@ -206,18 +206,18 @@ describe("a bot's page", () => {
 
 describe("the editors of a bot's configuration", () => {
   it.each([
-    ['en', ChannelsPage, 'channels', 'Its channels', 'Back to News'],
-    ['uk', ChannelsPage, 'channels', 'Його канали', 'Назад до «News»'],
-    ['en', SearchCriteriaPage, 'search', 'What it looks for', 'Back to News'],
-    ['en', FixedItemsPage, 'items', 'Its fixed items', 'Back to News'],
-    ['en', SourcesPage, 'sources', 'Its sources', 'Back to News'],
-    ['uk', SourcesPage, 'sources', 'Його джерела', 'Назад до «News»'],
-    ['uk', FixedItemsPage, 'items', 'Його сталі рядки', 'Назад до «News»'],
-    ['uk', SearchCriteriaPage, 'search', 'Що він шукає', 'Назад до «News»'],
-    ['en', PostTemplatePage, 'post', 'How its posts look', 'Back to News'],
-    ['uk', PostTemplatePage, 'post', 'Який вигляд мають дописи', 'Назад до «News»'],
-    ['en', SchedulePage, 'schedule', 'When it runs', 'Back to News'],
-    ['uk', SchedulePage, 'schedule', 'Коли він працює', 'Назад до «News»']
+    ['en', ChannelsPage, 'channels', 'Publishing channels', 'Back to News'],
+    ['uk', ChannelsPage, 'channels', 'Канали публікації', 'Назад до «News»'],
+    ['en', SearchCriteriaPage, 'search', 'Search criteria', 'Back to News'],
+    ['en', FixedItemsPage, 'items', 'Fixed items', 'Back to News'],
+    ['en', SourcesPage, 'sources', 'Sources', 'Back to News'],
+    ['uk', SourcesPage, 'sources', 'Джерела', 'Назад до «News»'],
+    ['uk', FixedItemsPage, 'items', 'Сталі рядки', 'Назад до «News»'],
+    ['uk', SearchCriteriaPage, 'search', 'Критерії пошуку', 'Назад до «News»'],
+    ['en', PostTemplatePage, 'post', 'Post design', 'Back to News'],
+    ['uk', PostTemplatePage, 'post', 'Дизайн дописів', 'Назад до «News»'],
+    ['en', SchedulePage, 'schedule', 'Search schedule', 'Back to News'],
+    ['uk', SchedulePage, 'schedule', 'Розклад пошуку', 'Назад до «News»']
   ] as const)(
     "are reached from the bot's page, and lead back to it, in %s",
     async (locale, Page, path, title, back) => {

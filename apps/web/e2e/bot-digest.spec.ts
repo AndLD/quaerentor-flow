@@ -8,7 +8,7 @@ const SERVICE_TOKEN = '555:service-bot-of-the-specs'
 
 const WORDS = {
   uk: {
-    channels: 'Його канали',
+    channels: 'Канали публікації',
     card: 'Дайджест у ваш приватний чат',
     join: 'Приєднати чат у Telegram',
     open: 'Відкрити Telegram',
@@ -22,7 +22,7 @@ const WORDS = {
     name: 'Energy news'
   },
   en: {
-    channels: 'Its channels',
+    channels: 'Publishing channels',
     card: 'Digest to your private chat',
     join: 'Join the chat in Telegram',
     open: 'Open Telegram',

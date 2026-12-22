@@ -112,6 +112,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-130](./I-130.md) | The test "passes a WebSocket" of `deploy/service/edge.test.mjs` fails now and then | Unclassified | 1 | — |
 | [I-131](./I-131.md) | The lists of runs say "Skipped" without saying which press or schedule it was | Unclassified | 1 | — |
 | [I-137](./I-137.md) | Links in the lists (a bot's name, a run's date) are not underlined, so it is not seen that they can be pressed | Unclassified | 2 | — |
+| [I-140](./I-140.md) | The names of a bot's setup pages are conversational ("Its channels", "When it runs") where plain names are wanted | Unclassified | 1 | — |
 | [I-141](./I-141.md) | A test run whose bot has Tavily among its own sources spends the service's key outside the limits of the wider runs | Unclassified | 1 | — |
 | [I-142](./I-142.md) | The integration test "connects a channel … by the link" of `telegram-bots.test.ts` fails when the whole suite runs | Unclassified | 1 | — |
 <!-- issue-queue:end -->
