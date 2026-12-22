@@ -1051,3 +1051,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Changed:** areas are named by feature (`web: theme`, `api: sign-up`), no longer whole apps; steps 5b and 5c need 4i, steps 7b to 7d need 6 (their tasks' own `Needs` stay); the rows from 10 hold up to six units: row 10 I-132, I-149, I-153, I-150, I-152, I-156; row 11 I-148, 14.4, 14.7, 14.12, 14.13, 13.16; 14.2 alone (step 5c waits for the owner's texts); 14.9; the cut 6; then 0.2.6 in three rows.
 - **A quirk of the command:** it counts I-150 as started because a record commit's body names it (`Plan: I-150`); I-150 has no worker.
 - **On hold:** the owner asked to start no new unit until told.
+
+### 2026-12-22 22:26 — decision D2: wide waves become the rule for every flow, by the owner's word
+- **The owner:** maps for the next and new flows are made the same way as flow 6's widened one.
+- **Changed:** the procedure `run-flow-waves` names areas by feature, leaves shared files to Git (the later unit resolves the conflict), fills a row up to six units, relaxes a step's `Needs` to its tasks' prerequisites when the map is made, and keeps a release's cut as the one hard boundary.
+- **Filed:** I-157 (2 SP, 0.2.5, row 11): `flow-waves --plan` proposes maps that way, so a new flow's map comes out wide without hand work.
