@@ -900,3 +900,37 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **What the owner saw:** "A key or the bot of the service failed its check", 15:15 UTC.
 - **What production holds (read only):** the check of the service's Telegram bot failed once as `unavailable` (`getMe` got no answer); the runner's long poll lost Telegram 16 times between 14:56 and 16:00 UTC and none after; the check passed at 15:45 UTC; both service keys passed every check. Nothing to change on the server.
 - **Decision:** I-150 in 0.2.5 (2 SP), a row of its own after I-149: an `unavailable` look raises the alarm only when it fails again, and the bell says when the alarm ends.
+
+### 2026-12-22 18:20 — step 5 ended: partial
+- **Unit:** I-147
+- **Status:** done. #555: `--gate` reads the usage and takes `--plan <subscription>`; the status prints "Running now:" from the log's `**Unit:**` fields, and a running unit is never listed as one that can start.
+- **Usage:** Measured use of step 5: 5-hour +7%, weekly +1%; estimated 5-hour 34.2%, weekly 4.8%. A step over twice its estimate is an escalation (the procedure run-flow, step 7). (both units of wave 6, one sample).
+
+### 2026-12-22 18:20 — step 5 ended: partial
+- **Unit:** 21.11
+- **Status:** done. #556, a sample post under each example of the landing page, in both languages, and `service.sh account landing-sample <run id>` to make one from a run.
+- **Deviation:** the six samples were not made by a run of the service (the worker has no key): they were written by hand from a web search of 2026-12-22, under the label "made by a run of a bot".
+
+### 2026-12-22 18:20 — decision D1: 21.11 keeps the chosen example in a cookie
+- **My pick, before the worker's:** a cookie of 30 days; the waiting list is small and the same browser is the common case. The worker suggested the same. A stored field needs a migration for a gain that only a move to another device shows.
+
+### 2026-12-22 18:20 — decision D2: the hand-written samples are remade before the cut of 0.2.5
+- **Why:** a public page may not show a hand-written post under "made by a run of a bot". The cut of 0.2.5 (step 6) waits for six test runs on production (3 examples × 2 languages), `landing-sample` from each, and a reading of each post before they replace `apps/web/src/lib/site/sample-posts.json`; until then 0.2.5 is not cut.
+- **Declined:** I-147's recommendation that the gate exit 1 for WAIT, STOP and ASK: nothing waits on it by script. Taken: the procedure `run-flow-waves` names `--plan <subscription>` and "Running now:" (this record).
+
+### 2026-12-22 18:20 — decision D0: wave 6 done; wave 7 next
+- **Worktrees:** wave 6's two are cleared after this entry.
+
+### 2026-12-22 18:20 — decision D0: wave 7 started: 14.3, I-128
+- **Units:** 14.3, I-128.
+- **Gate:** `flow-waves --gate`, now fixed: GO, 5-hour 22% + 6.5% within 85%, weekly 79% + 1% within 90%.
+
+### 2026-12-22 18:20 — step 5 started
+- **Unit:** 14.3
+- **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave7-14-3`, Sonnet 5.5 at high effort.
+- **Usage before:** 5-hour 22% (resets 2026-12-22T18:30Z) · weekly 79% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 18:20 — step 5 started
+- **Unit:** I-128
+- **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave7-i-128`, Sonnet 5.5 at high effort.
+- **Usage before:** 5-hour 22% (resets 2026-12-22T18:30Z) · weekly 79% (resets 2026-12-27T21:00Z)
