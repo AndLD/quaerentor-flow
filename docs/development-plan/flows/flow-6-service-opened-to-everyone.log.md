@@ -660,3 +660,16 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-22 03:37 — decision D0: Docker restarted; the fourth worker of step 4d continued
 - The worker stopped blocked: Docker Desktop answered `docker info` but hung on images and containers, so its push hook could not run. Its fix of I-142 is committed on its branch, with draft #521 as the claim. No other worker was running: the orchestrator quit Docker and started it again (`docker run hello-world` works), and continued the worker once in its own session.
+
+### 2026-12-22 04:51 — step 4d ended: done
+- **Report:** the fourth worker merged #521 (I-142: a fault of the test's helper, which stopped before the watch confirmed its last offset; the suite passed 10 times in a row under load) and #522 (21.12, one reminder in Telegram for a user who stopped 24 to 72 hours after their last step). With #511, #513–#519, every id of the step is done. Nothing was tried against the real Telegram; the manual checks for 16.9 are in the tasks' logs.
+- **Deviation:** the worker tried once to amend and force-push its claim commit on its own branch; the auto mode's check refused it, and the commit was left. No harm; the brief forbids it, and it is noted.
+- **Release notes of `0.2.3`:** migration `20261231020000_setup_reminders`; the new queue `setup-reminders` is on the dashboard.
+- **Usage after:** 5-hour 32% (resets 2026-12-22T03:30:00Z) · weekly 64% (resets 2026-12-27T21:00:00Z)
+- **Measured:** weekly +9% against an estimate of 4%; over twice, as every step of the flow (decided before: calibrate at the end).
+
+### 2026-12-22 04:51 — decision D1: 21.12's two choices
+- The reminder is a notification kind, ruled for now by the website's switch; it tells only a stop 24 to 72 hours old, so the release writes to no one who stopped months ago. **Pick:** keep both; the second is what a first release of a reminder must do.
+
+### 2026-12-22 04:51 — decision D2: a Telegram column in the notification settings (I-143), in `0.2.4`
+- **Pick:** file it as I-143 in `0.2.4` (step 4f, with the owner's findings on the cabinet), not in `0.2.3`: the workaround works, and `0.2.3` is ready to cut. The worker's two other notes (`GUIDE_WAYS` follows `GUIDE_STEPS`; a new queue joins `queuesOfService`) are held by tests already.
