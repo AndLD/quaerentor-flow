@@ -1100,3 +1100,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-158
 - **Executor:** session `local_275e507e-b814-487f-b434-9458444a0f59` (`flow-6-wave10-i-158`), Sonnet 5.5 at high effort, on the owner's turn.
 - **Usage before:** 5-hour 21% (resets 2026-12-22T23:30Z) · weekly 84% (resets 2026-12-27T21:00Z)
+
+### 2026-12-23 00:22 — decision D2: 24.4 in 0.2.5, the choices of a post that waits for review, by the owner's word
+- **The owner asked for:** a waiting time set per bot, no expiry at all, publishing at the end of the wait instead of dropping, and freeing the items of a dropped post.
+- **Decided for the task:** 1 hour to 7 days, 24 hours by default; dropping and keeping the items taken stay the defaults; the combinations that do not fit are refused; a post keeps the rules it was written under; with no expiry, one reminder. Phase 24 is open again (17 SP).
+- **Map:** a row of its own after row 11, with I-157 moved there, so row 11 keeps six units.
