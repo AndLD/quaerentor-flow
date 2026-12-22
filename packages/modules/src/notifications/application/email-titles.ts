@@ -43,6 +43,10 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
     uk: 'Змінилися умови користування або політика приватності'
   },
   [K.ProblemReplied]: { en: 'There is a reply to your problem', uk: 'Є відповідь на ваше повідомлення про проблему' },
+  [K.SetupReminder]: {
+    en: 'A reminder in Telegram to finish your setup',
+    uk: 'Нагадування в Telegram завершити налаштування'
+  },
   [K.NewDeviceSignIn]: { en: 'A sign-in from a new device', uk: 'Вхід із нового пристрою' },
   [K.PasswordChanged]: { en: 'Your password is changed', uk: 'Ваш пароль змінено' },
   [K.EmailChanged]: { en: 'Your email is changed', uk: 'Вашу електронну пошту змінено' },

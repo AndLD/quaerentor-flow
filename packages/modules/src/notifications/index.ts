@@ -1,4 +1,9 @@
-export { createNotifications, NotificationsModule, NotificationsRunnerModule } from './notifications.module.js'
+export {
+  createNotificationChoices,
+  createNotifications,
+  NotificationsModule,
+  NotificationsRunnerModule
+} from './notifications.module.js'
 export {
   NOTIFICATION_AGE_DAYS,
   NOTIFICATION_PAGE_SIZE,

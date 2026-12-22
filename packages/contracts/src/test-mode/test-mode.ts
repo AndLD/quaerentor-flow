@@ -115,3 +115,15 @@ export const testWaitQueue: QueueDefinition<TestWaitJob> = {
   name: 'test-waits',
   parse: (value) => testWaitJobSchema.parse(value)
 }
+
+/** The look at who stopped half way in the first setup or in the second guide, to remind them in Telegram (task 21.12). */
+export const SETUP_REMINDER_TASK = { Look: 'look' } as const
+
+export const setupReminderJobSchema = z.object({ task: z.enum(SETUP_REMINDER_TASK) })
+export type SetupReminderJob = z.infer<typeof setupReminderJobSchema>
+
+/** The queue of that look, which every runner consumes. */
+export const setupReminderQueue: QueueDefinition<SetupReminderJob> = {
+  name: 'setup-reminders',
+  parse: (value) => setupReminderJobSchema.parse(value)
+}

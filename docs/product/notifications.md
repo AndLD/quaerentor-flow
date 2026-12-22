@@ -17,7 +17,8 @@ Grouped as the settings group them:
 - **Keys and sources:** the bot's token, or its rights in a channel, lost; the user's own API key failing (invalid, or its free quota spent);
   a source of the bot that stopped working; a source the user added approved or rejected for the [library](./source-library.md).
 - **Account:** the limits changed by an admin; the account blocked or unblocked; a deletion scheduled, and a reminder before the erasure; a
-  data export ready; the terms of use or the privacy policy changed; a reply or a new status of a problem the user reported.
+  data export ready; the terms of use or the privacy policy changed; a reply or a new status of a problem the user reported; and, in Telegram
+  only, a [reminder](./accounts.md#the-cabinet) to go on with a first setup or a guide that stopped half way.
 - **Security:** a sign-in from a new device; the password or the email changed; multi-factor sign-in turned on or off; Google linked or
   unlinked; signed out everywhere.
 - **Shared bots:** an invitation to a [shared bot](./bots.md#sharing-a-bot), and its answer; an access changed or ended; a bot
@@ -40,7 +41,7 @@ Grouped as the settings group them:
 - a service down.
 
 The service's alarms also go to the **alarm chat**, the admins' private chat in Telegram ([administration](./administration.md#the-alarm-chat)).
-Users have the cabinet only, and no chat in Telegram. The events that cannot wait, with the severity of each:
+Users have the cabinet and their email, and in Telegram only the post of a digest, the test post and that one reminder, in the private chat they joined. The events that cannot wait, with the severity of each:
 
 - **red:** a runner group with no runner; a key or the Telegram bot of the service fails its check; a key of the service has used its cap;
 - **yellow:** the scheduled runs of a bot fail in a row; ten or more failed jobs wait in the queues; a free tier at 80% of its limit or more

@@ -140,3 +140,11 @@ The signed-in part of the website, where a user runs their bots. Every page work
   quota) and says plainly that the bot is kept where there is no way. The guide can be left and continued on any device, and the bot's page
   says which steps are left. It ends with the bot switched on and the time of its first scheduled run. Each step done is kept for the admins'
   figures like those of the first setup.
+- **Reminders in Telegram.** A user who joined the service's Telegram bot and then stopped half way is written to once for each of the two
+  stops: in the first setup before the user saw a post, and after it, with the bot not switched on for real work. The message comes
+  a day after the user's last step (and no later than three days, so that an old stop is not woken), never between 22:00 and 08:00 where
+  the user is, and says what is left, gives the link to that very step, and the two ways to stop: `/stop` in the chat, or the event "A reminder
+  in Telegram to finish your setup" switched off among the notifications (its switch of the website's column rules it; it is never sent by
+  email or shown in the cabinet). Nothing is sent to a user who left the chat, whose account is blocked, for whom the test mode is closed, or
+  whose bot has posted for real. Which reminder was sent, and when, is kept and goes in the data export, and nothing of its text. The admins'
+  figures show where people stop, and so which reminder is worth its message.

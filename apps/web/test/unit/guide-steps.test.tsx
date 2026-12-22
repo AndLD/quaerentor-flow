@@ -1,3 +1,4 @@
+import { GUIDE_WAYS } from '@quaerentor/contracts'
 import { screen } from '@testing-library/react'
 import { GuideProgress } from '../../src/components/guide/guide-progress'
 import {
@@ -76,4 +77,13 @@ describe('the steps of the guide to real work', () => {
       '/en/app/welcome?step=later&goal=digest&bot=b1'
     )
   })
+})
+
+describe('the ways of the guide that the reminders of Telegram lead to', () => {
+  it.each(Object.values(GUIDE_GOAL))(
+    'are the steps of the %s way, each with the mark it leaves: a step added to the list is added to the contracts',
+    (goal) => {
+      expect(GUIDE_WAYS[goal]).toEqual(stepsOf(goal).map(({ id, marks }) => ({ step: id, mark: marks })))
+    }
+  )
 })

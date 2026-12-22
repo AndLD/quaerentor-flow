@@ -26,6 +26,8 @@ export const NOTIFICATION_KIND = {
   DataExportReady: 'account.export_ready',
   TermsChanged: 'account.terms_changed',
   ProblemReplied: 'account.problem_replied',
+  /** A reminder in the user's private chat of Telegram, not in the cabinet or by email, to go on with the first setup or the guide (task 21.12). */
+  SetupReminder: 'account.setup_reminder',
   NewDeviceSignIn: 'security.new_device',
   PasswordChanged: 'security.password_changed',
   EmailChanged: 'security.email_changed',
@@ -116,6 +118,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.DataExportReady]: G.Account,
   [K.TermsChanged]: G.Account,
   [K.ProblemReplied]: G.Account,
+  [K.SetupReminder]: G.Account,
   [K.NewDeviceSignIn]: G.Security,
   [K.PasswordChanged]: G.Security,
   [K.EmailChanged]: G.Security,

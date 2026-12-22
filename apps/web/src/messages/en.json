@@ -2018,7 +2018,8 @@
         "deletion_reminder": "Your account will be erased soon",
         "export_ready": "Your data export is ready",
         "terms_changed": "The terms or the privacy policy changed",
-        "problem_replied": "There is a reply to your problem"
+        "problem_replied": "There is a reply to your problem",
+        "setup_reminder": "A reminder in Telegram to finish your setup"
       },
       "security": {
         "new_device": "A sign-in from a new device",

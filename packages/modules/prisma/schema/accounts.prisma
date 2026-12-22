@@ -41,6 +41,7 @@ model User {
   botIdeas            BotIdea[]
   testClosure         TestClosure?
   setupMarks          SetupMark[]
+  setupReminders      SetupReminder[]
   telegramLinkCode    TelegramLinkCode?
   runs                Run[]
   limitOverride       UserLimitOverride?
