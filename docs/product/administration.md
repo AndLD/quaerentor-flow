@@ -185,7 +185,8 @@ them starts while it does. A scheduled run or a pass of the retention whose time
 
 The **alarm chat** is the admins' private chat in Telegram, in which the service posts its alarms: the admin events that cannot wait
 ([notifications](./notifications.md#for-the-admins)). Messages that fail on the network, on an error of Telegram's server or on a limit of
-requests are tried again with a growing wait; one that still cannot be sent is logged and fails nothing. Users have no such chat.
+requests are tried again with a growing wait; one that still cannot be sent is logged and fails nothing. Users have no such chat. What the chat says of an
+alarm that ends, the bell of the admins says too ([notifications](./notifications.md#for-the-admins)).
 
 Each message starts with a circle in the colour of its severity, then an emoji of its subject. **Red:** something does not work or is about to
 stop; **yellow:** something needs the admins' care while the service works; **green:** all is well again, or a thing succeeded; **blue:** news that

@@ -92,5 +92,6 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
     uk: 'Ключ або бот сервісу не пройшов перевірку'
   },
   [K.ServiceKeyNearCap]: { en: 'A key of the service is near its cap', uk: 'Ключ сервісу близький до ліміту' },
-  [K.ServiceKeySpent]: { en: 'A key of the service has used its cap', uk: 'Ключ сервісу вичерпав ліміт' }
+  [K.ServiceKeySpent]: { en: 'A key of the service has used its cap', uk: 'Ключ сервісу вичерпав ліміт' },
+  [K.AlarmEnded]: { en: 'An alarm of the service has ended', uk: 'Тривога сервісу минула' }
 }

@@ -70,7 +70,9 @@ export const NOTIFICATION_KIND = {
   ServiceDown: 'admin.service_down',
   ServiceCheckFailed: 'admin.service_check_failed',
   ServiceKeyNearCap: 'admin.service_key_near_cap',
-  ServiceKeySpent: 'admin.service_key_spent'
+  ServiceKeySpent: 'admin.service_key_spent',
+  /** What the admins were told of as going on has ended: its `of` param names the kind, and the rest are the params it had (I-150). */
+  AlarmEnded: 'admin.alarm_ended'
 } as const
 
 export type NotificationKind = (typeof NOTIFICATION_KIND)[keyof typeof NOTIFICATION_KIND]
@@ -161,7 +163,8 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.ServiceDown]: G.Admin,
   [K.ServiceCheckFailed]: G.Admin,
   [K.ServiceKeyNearCap]: G.Admin,
-  [K.ServiceKeySpent]: G.Admin
+  [K.ServiceKeySpent]: G.Admin,
+  [K.AlarmEnded]: G.Admin
 }
 
 const kindsOf = (group: NotificationGroup): readonly NotificationKind[] =>

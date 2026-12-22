@@ -1,5 +1,6 @@
 import { SERVICE_CHECK_REASON, type ServiceCheckReason } from '@quaerentor/contracts'
 import { z } from 'zod'
+import { networkFailureOf } from '../../http/index.js'
 import type { BotApi } from '../application/bot-api.js'
 
 const answer = z.object({ ok: z.boolean(), result: z.unknown().optional(), description: z.string().optional() })
@@ -7,6 +8,12 @@ const answer = z.object({ ok: z.boolean(), result: z.unknown().optional(), descr
 const SEND_TIMEOUT_MS = 30_000
 /** The wait over the long poll's own, for the answer to arrive. */
 const POLL_MARGIN_MS = 10_000
+
+/**
+ * The calls that may be made again when the first got no answer at all: they change nothing at Telegram. `sendMessage` is not among them, as
+ * a message whose answer was lost may have been delivered.
+ */
+const ASKED_AGAIN = new Set(['getMe', 'getUpdates'])
 
 /** Telegram's Bot API with the service's own token, which no error names. */
 export class HttpBotApi implements BotApi {
@@ -46,23 +53,35 @@ export class HttpBotApi implements BotApi {
   }
 
   private async call(method: string, body: object, signal: AbortSignal): Promise<unknown> {
-    let response: Response
-    try {
-      response = await fetch(`${this.apiUrl}/bot${this.token}/${method}`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-        signal
-      })
-    } catch {
-      // The error of `fetch` can hold the address, and the address the token
-      throw new Error(`Telegram could not be reached for ${method}`)
-    }
+    const response = await this.fetched(method, body, signal)
     const parsed = answer.safeParse(await response.json().catch(() => null))
     if (!parsed.success || !parsed.data.ok) {
       const why = parsed.success ? (parsed.data.description ?? '') : ''
       throw new Error(`Telegram refused ${method}: ${String(response.status)} ${why}`.trim())
     }
     return parsed.data.result
+  }
+
+  /**
+   * The request, made again at once when it failed before any answer came, and no wait ran out: a connection that Telegram closed while it
+   * idled in the pool fails the first request over it, and the next one opens a new connection (I-150).
+   */
+  private async fetched(method: string, body: object, signal: AbortSignal): Promise<Response> {
+    let failure = ''
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      try {
+        return await fetch(`${this.apiUrl}/bot${this.token}/${method}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+          signal
+        })
+      } catch (error) {
+        failure = networkFailureOf(error)
+        if (!ASKED_AGAIN.has(method) || signal.aborted) break
+      }
+    }
+    // The error of `fetch` can hold the address, and the address the token: only its name and code are told, and it is no cause
+    throw new Error(`Telegram could not be reached for ${method}: ${failure}`)
   }
 }

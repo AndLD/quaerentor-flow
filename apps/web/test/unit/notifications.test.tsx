@@ -363,13 +363,55 @@ describe('the words of a notification', () => {
     ['admin.free_tier_near_limit', { resource: "queue's memory", percent: 81 }, 'пам’ять черги · 81%'],
     ['admin.resource_near_limit', { resource: 'disk' }, 'disk'],
     ['admin.jobs_piling_up', { failed: 12 }, '12 невдалих завдань'],
-    ['admin.runner_down', { group: 'default' }, 'default']
+    ['admin.runner_down', { group: 'default' }, 'default'],
+    ['admin.service_check_failed', { name: 'Telegram bot' }, 'Telegram bot']
   ] as const)('names what %s is about', async (kind, params, detail) => {
     stubApi({ [SEARCH]: listOf([notification({ kind, params })]) })
     renderIn('uk', <NotificationBell timeZone="UTC" />)
     fireEvent.click(bell(/Сповіщення/))
 
     expect(await screen.findByText(detail)).toBeInTheDocument()
+  })
+
+  it.each([
+    ['en', 'A key or the bot of the service passes its check again'],
+    ['uk', 'Ключ або бот сервісу знову проходить перевірку']
+  ] as const)('says in %s which alarm has ended, with what it named', async (locale, title) => {
+    stubApi({
+      [SEARCH]: listOf([
+        notification({ kind: 'admin.alarm_ended', params: { of: 'admin.service_check_failed', name: 'Telegram bot' } })
+      ])
+    })
+    renderIn(locale, <NotificationBell timeZone="UTC" />)
+    fireEvent.click(bell(locale === 'en' ? /Notifications/ : /Сповіщення/))
+
+    expect(await screen.findByText(title)).toBeInTheDocument()
+    expect(screen.getByText('Telegram bot')).toBeInTheDocument()
+  })
+
+  it('has the words for the end of each alarm, in both languages', () => {
+    for (const locale of ['en', 'uk'] as const) {
+      const ended = messages[locale].Notifications.ended.admin as Record<string, string>
+      expect(Object.keys(ended).sort()).toEqual(
+        [
+          'free_tier_near_limit',
+          'jobs_piling_up',
+          'runner_down',
+          'service_check_failed',
+          'service_key_near_cap',
+          'service_key_spent',
+          'user_cap_reached'
+        ].sort()
+      )
+    }
+  })
+
+  it('titles the end of an alarm that it has no words for as an alarm that ended', async () => {
+    stubApi({ [SEARCH]: listOf([notification({ kind: 'admin.alarm_ended', params: { of: 'admin.unknown' } })]) })
+    renderIn('en', <NotificationBell timeZone="UTC" />)
+    fireEvent.click(bell(/Notifications/))
+
+    expect(await screen.findByText('An alarm of the service has ended')).toBeInTheDocument()
   })
 })
 

@@ -130,6 +130,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-145](./I-145.md) | Run a flow by waves: its independent steps and tasks at once, row by row, until the framework has it | Unclassified | 5 | — |
 | [I-146](./I-146.md) | Clear a wave's worktrees when the wave ends, so the disk does not fill after several waves | Unclassified | 2 | — |
 | [I-147](./I-147.md) | The waves command's `--gate` never reads the usage that it is given, so it always answers ASK | Unclassified | 1 | — |
+| [I-150](./I-150.md) | One lost answer from Telegram raises a red alarm about the service's bot, and the bell never says that it passed again | Unclassified | 3 | — |
 | [I-151](./I-151.md) | The post written for a channel's test outlives the bot's retention: only its delivery is deleted | Unclassified | 1 | — |
 | [I-155](./I-155.md) | The legal pages read new settings (`LEGAL_OWNER_*`, with a postal address) instead of the two the owner prepared | Unclassified | 1 | — |
 <!-- issue-queue:end -->

@@ -5,6 +5,7 @@ import {
   NOTIFICATION_CHANNEL,
   type Notice,
   type Notifier,
+  NOTIFICATION_KIND,
   isToldInChat,
   ongoingOfUser
 } from '@quaerentor/kernel'
@@ -21,6 +22,9 @@ export const NOTIFICATION_PAGE_SIZE = 20
 export const NOTIFICATION_AGE_DAYS = 90
 
 const DAY_MS = 86_400_000
+
+/** The params of an alarm that count something while it goes on. */
+const COUNTED: ReadonlySet<string> = new Set(['percent', 'failed'])
 
 /** How long the work that raised an event waits for its notification: a slow store must not hold a sign-in or a password change. */
 export const NOTIFICATION_WAIT_MS = 2000
@@ -88,12 +92,18 @@ export class Notifications implements Notifier {
         if (!(await this.repository.endAlarm(name))) return
         const text = endedAlarmOf(notice)
         if (text === undefined) return
-        try {
-          await this.post(this.newId(), text)
-        } catch (error) {
+        const at = this.clock.now()
+        // The chat and the list of the admins are told apart, as for an alarm that is raised: the admins whose bell holds the red notice read the end in it
+        // What it counted (a share, a number of jobs) is not carried over: it was true while the alarm went on
+        const named = Object.entries(notice.params ?? {}).filter(([param]) => !COUNTED.has(param))
+        const ended: Notice = {
+          kind: NOTIFICATION_KIND.AlarmEnded,
+          params: { of: notice.kind, ...Object.fromEntries(named) },
+          key: `${name}:ended:${at.toISOString()}`
+        }
+        if (!(await this.toAdmins(ended, text, permissionFor(notice.kind)))) {
           // Not said yet: it stays recorded, so that the next look says it
-          await this.repository.beginAlarm(name, this.clock.now())
-          throw error
+          await this.repository.beginAlarm(name, at)
         }
       })
     )
@@ -155,11 +165,14 @@ export class Notifications implements Notifier {
   }
 
   // The list and the chat are tried apart: a failure of one keeps nothing from the other
-  private async toAdmins(notice: Notice): Promise<boolean> {
-    const text = alarmOf(notice)
+  private async toAdmins(
+    notice: Notice,
+    text = alarmOf(notice),
+    permission = permissionFor(notice.kind)
+  ): Promise<boolean> {
     const id = notice.key ?? this.newId()
     const done = await Promise.all([
-      this.attempt(notice, async () => this.store(await this.adminsOf(permissionFor(notice.kind)), notice)),
+      this.attempt(notice, async () => this.store(await this.adminsOf(permission), notice)),
       this.attempt(notice, async () => {
         if (text !== undefined) await this.post(id, text)
       })

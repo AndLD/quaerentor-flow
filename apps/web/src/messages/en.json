@@ -2365,7 +2365,19 @@
         "service_down": "A service is down",
         "service_check_failed": "A key or the bot of the service failed its check",
         "service_key_near_cap": "A key of the service is near its cap",
-        "service_key_spent": "A key of the service has used its cap"
+        "service_key_spent": "A key of the service has used its cap",
+        "alarm_ended": "An alarm of the service has ended"
+      }
+    },
+    "ended": {
+      "admin": {
+        "user_cap_reached": "The cap of users has room again",
+        "free_tier_near_limit": "A free tier has room again",
+        "jobs_piling_up": "The failed jobs of the queues are few again",
+        "runner_down": "A runner group has a runner again",
+        "service_check_failed": "A key or the bot of the service passes its check again",
+        "service_key_near_cap": "A key of the service is below its cap’s warning again",
+        "service_key_spent": "A key of the service has room again"
       }
     },
     "settingsLink": "Notification settings",

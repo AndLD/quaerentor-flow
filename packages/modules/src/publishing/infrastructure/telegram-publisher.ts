@@ -1,5 +1,6 @@
 import { telegramTargetOf } from '@quaerentor/contracts'
 import { z } from 'zod'
+import { networkCodeOf } from '../../http/index.js'
 import { MessageNotSent, type NetworkPublisher, SEND_FAILURE } from '../application/network-publisher.js'
 import { MESSAGE_KIND, type DeliveryMessage } from '../domain/delivery.js'
 
@@ -38,22 +39,6 @@ const METHOD: Readonly<Record<DeliveryMessage['kind'], string>> = {
   [MESSAGE_KIND.Photo]: 'sendPhoto',
   [MESSAGE_KIND.Video]: 'sendVideo',
   [MESSAGE_KIND.Text]: 'sendMessage'
-}
-
-/** How deep the causes of a failed `fetch` are looked into for the code of its network error. */
-const CAUSE_DEPTH = 3
-/** A code of a network error, as `ECONNRESET` or `UND_ERR_SOCKET`: nothing else of an error may be told, as its text can hold the address. */
-const NETWORK_CODE = /^[A-Z][A-Z0-9_]+$/
-
-/** The code of the network error under a failed `fetch`, if it names one. */
-function codeOf(error: unknown): string | undefined {
-  let current = error
-  for (let depth = 0; depth < CAUSE_DEPTH && typeof current === 'object' && current !== null; depth += 1) {
-    const { code, cause } = current as { readonly code?: unknown; readonly cause?: unknown }
-    if (typeof code === 'string' && NETWORK_CODE.test(code)) return code
-    current = cause
-  }
-  return undefined
 }
 
 /** The body of a message: the media with no caption, or the text in HTML without the links' previews (0.1.0's publisher). */
@@ -104,7 +89,7 @@ export class TelegramPublisher implements NetworkPublisher {
       if (error instanceof DOMException && error.name === 'TimeoutError') {
         throw new MessageNotSent(SEND_FAILURE.Unanswered, `Telegram did not answer ${method} in time`)
       }
-      const code = codeOf(error)
+      const code = networkCodeOf(error)
       throw new MessageNotSent(
         SEND_FAILURE.Passing,
         `Telegram could not be reached for ${method}${code === undefined ? '' : `: ${code}`}`

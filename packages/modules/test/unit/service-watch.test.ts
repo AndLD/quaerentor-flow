@@ -36,6 +36,8 @@ interface SetUp {
   queue: InMemoryJobQueue
   watch: (withBot?: boolean) => ServiceWatch
   failBot: (reason: ServiceCheckReason | null) => void
+  /** Lets the minutes pass, to the next look. */
+  later: (minutes: number) => void
   /** What the watch told of the digests: the service bot down or well, and the sweeps. */
   digested: (boolean | 'sweep')[]
   failSweep: () => void
@@ -45,6 +47,9 @@ const setUp = (verdicts: Record<string, ApiKeyVerdict> = {}): SetUp => {
   const keys = new MemoryServiceKeys()
   const notifier = new RecordingNotifier()
   const checked: [string, string | null][] = []
+  let now = NOW
+  // What the store keeps of each target: when it last passed and last failed
+  const seen = new Map<string, { okAt?: Date; badAt?: Date }>()
   let botReason: ServiceCheckReason | null = null
   const bot = { check: () => Promise.resolve(botReason) }
   const queue = new InMemoryJobQueue()
@@ -64,10 +69,20 @@ const setUp = (verdicts: Record<string, ApiKeyVerdict> = {}): SetUp => {
       cipher,
       { verdictOf: (_provider, key) => Promise.resolve(verdicts[key] ?? API_KEY_VERDICT.Valid) },
       withBot ? bot : null,
-      { record: (target, _at, reason) => Promise.resolve(void checked.push([target, reason])) },
+      {
+        lastFailure: (target) => {
+          const { okAt, badAt } = seen.get(target) ?? {}
+          return Promise.resolve(badAt !== undefined && (okAt === undefined || badAt > okAt) ? badAt : null)
+        },
+        record: (target, at, reason) => {
+          checked.push([target, reason])
+          seen.set(target, { ...seen.get(target), ...(reason === null ? { okAt: at } : { badAt: at }) })
+          return Promise.resolve()
+        }
+      },
       notifier,
       queue,
-      { now: () => NOW },
+      { now: () => now },
       createLogger({ service: 'runner', level: 'silent' }),
       digests
     )
@@ -83,6 +98,9 @@ const setUp = (verdicts: Record<string, ApiKeyVerdict> = {}): SetUp => {
     },
     failBot: (reason) => {
       botReason = reason
+    },
+    later: (minutes) => {
+      now = new Date(now.getTime() + minutes * 60_000)
     }
   }
 }
@@ -123,7 +141,7 @@ describe('the watch over the digests', () => {
 describe('the watch over the service’s keys and bot', () => {
   it('checks each key and the bot, and tells the admins of a check that fails, until it passes again', async () => {
     const verdicts: Record<string, ApiKeyVerdict> = { 'tvly-a': API_KEY_VERDICT.Refused }
-    const { keys, notifier, checked, watch, failBot } = setUp(verdicts)
+    const { keys, notifier, checked, watch, failBot, later } = setUp(verdicts)
     await keys.add(keyOf('a'))
     await keys.add(keyOf('b', { record: 'broken' }))
     failBot(SERVICE_CHECK_REASON.Unavailable)
@@ -135,6 +153,10 @@ describe('the watch over the service’s keys and bot', () => {
       ['b', 'unavailable'],
       ['telegram-bot', 'unavailable']
     ])
+    // A refused key is told at once, and what is unavailable when the next look finds it so too
+    expect([...notifier.raised.keys()]).toEqual(['service-check:a'])
+    later(15)
+    await watch().look()
     expect([...notifier.raised.keys()]).toEqual(['service-check:a', 'service-check:b', 'service-check:telegram-bot'])
     expect(notifier.raised.get('service-check:a')).toMatchObject({
       kind: NOTIFICATION_KIND.ServiceCheckFailed,
@@ -143,8 +165,81 @@ describe('the watch over the service’s keys and bot', () => {
 
     verdicts['tvly-a'] = API_KEY_VERDICT.QuotaUsedUp
     failBot(null)
+    later(15)
     await watch().look()
     expect(notifier.ended).toEqual(expect.arrayContaining(['service-check:a', 'service-check:telegram-bot']))
+  })
+
+  it('raises nothing for one look that finds a check unavailable, and raises it when the next look finds it so too', async () => {
+    const { notifier, checked, watch, failBot, later } = setUp()
+    failBot(SERVICE_CHECK_REASON.Unavailable)
+
+    await watch().look()
+    // The look is kept, as a fact, but nobody is told
+    expect(checked).toEqual([['telegram-bot', 'unavailable']])
+    expect(notifier.raised.size).toBe(0)
+
+    later(15)
+    await watch().look()
+    expect([...notifier.raised.keys()]).toEqual(['service-check:telegram-bot'])
+    expect(notifier.ended).toEqual([])
+
+    // It goes on as one alarm, and a passed look ends it
+    later(15)
+    await watch().look()
+    expect(notifier.raised.size).toBe(1)
+    failBot(null)
+    later(15)
+    await watch().look()
+    expect(notifier.ended).toEqual(['service-check:telegram-bot'])
+  })
+
+  it('forgets a single failed look that a passed one follows, and one that is too old to be the look before', async () => {
+    const { notifier, watch, failBot, later } = setUp()
+
+    failBot(SERVICE_CHECK_REASON.Unavailable)
+    await watch().look()
+    failBot(null)
+    later(15)
+    await watch().look()
+    failBot(SERVICE_CHECK_REASON.Unavailable)
+    later(15)
+    await watch().look()
+    expect(notifier.raised.size).toBe(0)
+
+    // The runner was away for hours: the look before is not the one before this
+    later(300)
+    await watch().look()
+    expect(notifier.raised.size).toBe(0)
+  })
+
+  it('tells the digests only of a bot that fails for good, and a bot that is refused is raised at once', async () => {
+    const { notifier, watch, failBot, later, digested } = setUp()
+    failBot(SERVICE_CHECK_REASON.Unavailable)
+
+    await watch().look()
+    expect(digested).toEqual([])
+    later(15)
+    await watch().look()
+    expect(digested).toEqual([true])
+
+    failBot(null)
+    later(15)
+    await watch().look()
+    failBot(SERVICE_CHECK_REASON.Refused)
+    later(15)
+    await watch().look()
+    expect(notifier.raised.has('service-check:telegram-bot')).toBe(true)
+    expect(digested).toEqual([true, false, true])
+  })
+
+  it('raises a key that is refused at the first look', async () => {
+    const { keys, notifier, watch } = setUp({ 'tvly-a': API_KEY_VERDICT.Refused })
+    await keys.add(keyOf('a'))
+
+    await watch(false).look()
+
+    expect([...notifier.raised.keys()]).toEqual(['service-check:a'])
   })
 
   it('tells of a key at four fifths of its cap, and at its end, and ends both with the period', async () => {
@@ -234,5 +329,84 @@ describe('the check of the service’s bot', () => {
     ['cannot be reached', () => Promise.reject(new Error('down')), 'unavailable']
   ])('says what to make of Telegram that %s', async (_of, response, reason) => {
     expect(await answers(response).check()).toBe(reason)
+  })
+})
+
+describe('the requests of the service’s bot that get no answer', () => {
+  const TOKEN = '123:secret-token'
+  const real = globalThis.fetch
+  const stale = (): Error =>
+    Object.assign(new TypeError('fetch failed'), {
+      cause: Object.assign(new Error(`other side closed http://localhost:1/bot${TOKEN}/getMe`), {
+        name: 'SocketError',
+        code: 'UND_ERR_SOCKET'
+      })
+    })
+  const ok = (result: unknown = {}): Promise<Response> => Promise.resolve(Response.json({ ok: true, result }))
+  /** A fetch that fails as many times as it is told to, with the error, and then answers. */
+  const failing = (times: number, error: Error = stale()): { calls: string[] } => {
+    const calls: string[] = []
+    globalThis.fetch = (input) => {
+      calls.push(typeof input === 'string' ? input.replace(TOKEN, '<token>') : '')
+      return calls.length <= times ? Promise.reject(error) : ok([])
+    }
+    return { calls }
+  }
+  const api = (): HttpBotApi => new HttpBotApi('http://localhost:1', TOKEN)
+  afterEach(() => {
+    globalThis.fetch = real
+  })
+
+  it('asks getMe again at once when the first got no answer, as over a connection that Telegram closed', async () => {
+    const { calls } = failing(1)
+
+    await expect(api().check()).resolves.toBeNull()
+    expect(calls).toEqual(['http://localhost:1/bot<token>/getMe', 'http://localhost:1/bot<token>/getMe'])
+  })
+
+  it('finds the bot unavailable when both asks get no answer', async () => {
+    const { calls } = failing(2)
+
+    await expect(api().check()).resolves.toBe('unavailable')
+    expect(calls).toHaveLength(2)
+  })
+
+  it('asks the long poll again once too, and reads its updates', async () => {
+    const { calls } = failing(1)
+
+    await expect(api().updates(0, 30, new AbortController().signal)).resolves.toEqual([])
+    expect(calls).toHaveLength(2)
+  })
+
+  it('never asks sendMessage again, as the message may have been delivered', async () => {
+    const { calls } = failing(1)
+
+    await expect(api().send('1', 'hi')).rejects.toThrow('Telegram could not be reached for sendMessage')
+    expect(calls).toHaveLength(1)
+  })
+
+  it('does not ask again when a wait ran out or the poll was stopped', async () => {
+    const { calls } = failing(1, new DOMException('timed out', 'TimeoutError'))
+    const stopped = new AbortController()
+    stopped.abort()
+
+    await expect(api().updates(0, 30, stopped.signal)).rejects.toThrow('TimeoutError')
+    expect(calls).toHaveLength(1)
+  })
+
+  it('says why in its error with the name and the code of the cause, and never with the address or the token', async () => {
+    const messageOf = (call: () => Promise<unknown>): Promise<string> =>
+      call().then(
+        () => 'answered',
+        (caught: unknown) => (caught as Error).message
+      )
+    failing(2)
+    const sent = await messageOf(() => api().send('1', 'hi'))
+    failing(2)
+    const polled = await messageOf(() => api().updates(0, 30, new AbortController().signal))
+
+    expect(sent).toBe('Telegram could not be reached for sendMessage: SocketError UND_ERR_SOCKET')
+    expect(polled).toBe('Telegram could not be reached for getUpdates: SocketError UND_ERR_SOCKET')
+    expect(sent + polled).not.toMatch(/secret|localhost/)
   })
 })
