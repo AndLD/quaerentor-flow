@@ -9,7 +9,7 @@ import { expectTable } from './support/table'
 const TEXT = {
   uk: {
     table: 'Дії адміністраторів',
-    columns: ['Коли (UTC)', 'Адмін', 'Дія', 'Об’єкт', 'Що змінено'],
+    columns: ['Коли', 'Адмін', 'Дія', 'Об’єкт', 'Що змінено'],
     action: 'Дія',
     admin: 'Адмін: пошта або id',
     filter: 'Відфільтрувати',
@@ -20,7 +20,7 @@ const TEXT = {
   },
   en: {
     table: 'The actions of the admins',
-    columns: ['When (UTC)', 'Admin', 'Action', 'Object', 'What changed'],
+    columns: ['When', 'Admin', 'Action', 'Object', 'What changed'],
     action: 'Action',
     admin: 'Admin: email or id',
     filter: 'Filter',

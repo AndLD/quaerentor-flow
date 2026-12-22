@@ -28,7 +28,14 @@ jest.mock('next/navigation', () => ({
 }))
 
 const USER = '00000000-0000-4000-8000-0000000000b1'
-const ann = { id: USER, email: 'admin@example.com', access: 'active', eraseAt: null } as Account
+const ann = {
+  id: USER,
+  email: 'admin@example.com',
+  access: 'active',
+  eraseAt: null,
+  // A zone that is not UTC, by the old name a browser may still give: every time and date is written in it (I-132)
+  timeZone: 'Europe/Kiev'
+} as Account
 const access = (permissions: string[]): OwnAccess =>
   ({ roles: [{ id: USER, name: 'keepers' }], permissions, secondFactor: true }) as OwnAccess
 const entry = (id: number, rest: Partial<EmailLogEntry> = {}): EmailLogEntry => ({
@@ -49,6 +56,16 @@ beforeEach(() => {
 })
 
 describe('the emails of the admin area', () => {
+  it('writes the time of an entry in the admin’s zone, to the second, and names the zone (I-132)', async () => {
+    mockPost.mockResolvedValue({
+      data: { entries: [entry(1, { at: '2026-12-21T22:30:15.000Z' })], next: null },
+      response: { status: 200 }
+    })
+    renderIn('en', await EmailsPage({ params: page() }))
+
+    expect(screen.getByText('Dec 22, 2026, 12:30:15 AM GMT+2')).toBeInTheDocument()
+  })
+
   const first: EmailLogList = {
     entries: [entry(1), entry(2, { status: 'bounced', detail: 'Permanent General', userId: null })],
     next: { at: '2026-12-21T09:00:00.000Z', id: entry(2).id }

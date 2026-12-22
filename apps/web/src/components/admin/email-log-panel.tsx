@@ -8,7 +8,7 @@ import {
   emailLogSearchSchema,
   emailStatusSchema
 } from '@quaerentor/contracts'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { PendingLabel } from '@/components/account/pending-label'
@@ -19,11 +19,12 @@ import { Button } from '@/components/ui/button'
 import { Link } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 /** The log of the emails the service sent, and what became of them: a filter by status, the newest first, a page at a time. */
-export function EmailLogPanel({ first }: { first: EmailLogList }): JSX.Element {
+export function EmailLogPanel({ first, timeZone }: { first: EmailLogList; timeZone: string }): JSX.Element {
   const t = useTranslations('AdminEmails')
-  const format = useFormatter()
+  const zoned = useZonedTime(timeZone)
   const [api] = useState(() => createApiClient())
   const [status, setStatus] = useState('')
   // The filter that the list answers: "show more" asks for the next page of it, not of what is chosen now
@@ -48,8 +49,7 @@ export function EmailLogPanel({ first }: { first: EmailLogList }): JSX.Element {
     {
       key: 'at',
       heading: t('columns.at'),
-      cell: (entry) =>
-        format.dateTime(new Date(entry.at), { dateStyle: 'medium', timeStyle: 'medium', timeZone: 'UTC' })
+      cell: (entry) => zoned.timeToSecond(entry.at)
     },
     {
       key: 'user',

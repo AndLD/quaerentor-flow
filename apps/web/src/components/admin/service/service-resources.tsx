@@ -1,7 +1,7 @@
 import type { FunnelWeek, ServiceCheck, ServiceKeyResource, ServiceResources, TestDay } from '@quaerentor/contracts'
 import { useFormatter, useTranslations } from 'next-intl'
 import type { JSX } from 'react'
-import { useRunTime } from '@/components/bots/runs/use-run-time'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 import { type Column, DataTable } from '@/components/data/data-table'
 import { DayChart } from './day-chart'
 import { KeyActions } from './key-actions'
@@ -14,7 +14,7 @@ type Columns<Row> = [Column<Row>, ...Column<Row>[]]
 /** Whether a key or the bot passed its last check, with its last good answer and the reason of its last bad one. */
 function Check({ check, timeZone }: { check: ServiceCheck; timeZone: string }): JSX.Element {
   const t = useTranslations('AdminDashboard.service.check')
-  const when = useRunTime(timeZone)
+  const { time: when } = useZonedTime(timeZone)
   const { okAt, badAt, reason } = check
   if (okAt === null && badAt === null) return <p className="text-muted-foreground">{t('never')}</p>
   // The later of the two says how it is now

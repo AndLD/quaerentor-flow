@@ -63,8 +63,16 @@ describe('the notice of a post that waits, in the private chat', () => {
     expect(sent).toHaveLength(1)
     expect(sent[0]?.chatId).toBe('77')
     expect(sent[0]?.text).toBe(
-      `A post of “Energy” waits for your review until 23 Dec 2026, 12:00. Open it to read it, change it, publish it or discard it: https://flow.example/en/app/bots/${BOT}/runs/${RUN}`
+      `A post of “Energy” waits for your review until 23 Dec 2026, 12:00 GMT+2. Open it to read it, change it, publish it or discard it: https://flow.example/en/app/bots/${BOT}/runs/${RUN}`
     )
+  })
+
+  it('names the time zone of the user beside the time, whatever the zone is (I-132)', async () => {
+    const { tell, sent } = setUp({ user: { language: 'en', timeZone: 'America/New_York' } })
+
+    await tell.handle(job())
+
+    expect(sent[0]?.text).toContain('until 23 Dec 2026, 05:00 GMT-5.')
   })
 
   it('speaks the language of the user', async () => {

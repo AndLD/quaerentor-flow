@@ -54,11 +54,11 @@ function setUp(count = 3): { admin: BotAdmin; seen: string[]; controller: AdminB
     configurationOf: (botId: string) => Promise.resolve(botId === idOf(1) ? { topics: [] } : null)
   } as unknown as Bots
   const runs = {
-    runNow: (owner: { id: string }, botId: string, byAdmin?: true) => {
-      seen.push(`run ${owner.id}${byAdmin ? ' for an admin' : ''}`)
+    runNowByAdmin: (owner: { id: string }, botId: string) => {
+      seen.push(`run ${owner.id} for an admin`)
       return Promise.resolve(
         RUN_REFUSED[botId]
-          ? failed(RUN_REFUSED[botId])
+          ? failed({ failure: RUN_REFUSED[botId], skippedRunId: `skipped-${botId}` })
           : succeeded({
               id: 'run',
               botId,
@@ -133,9 +133,12 @@ describe('the bots of the admin area', () => {
     expect(await admin.resume(idOf(3))).toMatchObject({ id: idOf(3) })
     expect(await admin.pause(idOf(2))).toBeNull()
     expect(await admin.pause(idOf(99))).toBeNull()
-    expect(await admin.run(idOf(1))).toEqual({ ok: false, error: RUN_FAILURE.Running })
+    expect(await admin.run(idOf(1))).toEqual({
+      ok: false,
+      error: { failure: RUN_FAILURE.Running, skippedRunId: `skipped-${idOf(1)}` }
+    })
     expect(await admin.run(idOf(3))).toMatchObject({ ok: true })
-    expect(await admin.run(idOf(99))).toEqual({ ok: false, error: RUN_FAILURE.NotFound })
+    expect(await admin.run(idOf(99))).toEqual({ ok: false, error: { failure: RUN_FAILURE.NotFound } })
     expect(seen).toContain(`run ${idOf(900)} for an admin`)
     expect(await admin.runsOf(idOf(1))).toEqual([])
     expect(await admin.runsOf(idOf(99))).toBeNull()
@@ -162,11 +165,11 @@ describe('the bots of the admin area', () => {
     await expect(controller.run(idOf(7), refused)).rejects.toMatchObject({ response: { code: 'preview_in_progress' } })
     await expect(controller.run(idOf(8), refused)).rejects.toMatchObject({ response: { code: 'no_live_channel' } })
     await expect(controller.run(idOf(9), refused)).rejects.toMatchObject({ response: { code: 'channel_off' } })
-    // Only the refusals that leave a skipped run among the bot's are noted for the audit log
+    // Only the refusals that leave a skipped run among the bot's are noted for the audit log, each with the id of that run (I-132)
     expect(kept).toEqual([
-      { type: 'bot', id: idOf(1), change: { refused: 'running' } },
-      { type: 'bot', id: idOf(4), change: { refused: 'limit' } },
-      { type: 'bot', id: idOf(7), change: { refused: 'previewing' } }
+      { type: 'bot', id: idOf(1), change: { refused: 'running', runId: `skipped-${idOf(1)}` } },
+      { type: 'bot', id: idOf(4), change: { refused: 'limit', runId: `skipped-${idOf(4)}` } },
+      { type: 'bot', id: idOf(7), change: { refused: 'previewing', runId: `skipped-${idOf(7)}` } }
     ])
     await expect(controller.runs(idOf(99))).rejects.toMatchObject({ status: 404 })
     await expect(controller.report(idOf(1), idOf(5))).rejects.toMatchObject({ status: 404 })

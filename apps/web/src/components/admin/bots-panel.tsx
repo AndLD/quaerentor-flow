@@ -1,7 +1,7 @@
 'use client'
 
 import { type AdminBot, type AdminBotList, adminBotSearchSchema } from '@quaerentor/contracts'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { SearchButton } from '@/components/account/search-button'
@@ -12,11 +12,12 @@ import { Link } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { PendingLabel } from '@/components/account/pending-label'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 /** The bots of every user: a search by the bot's name, its owner's email or an id, and the list the newest first, a page at a time. */
-export function BotsPanel({ first }: { first: AdminBotList }): JSX.Element {
+export function BotsPanel({ first, timeZone }: { first: AdminBotList; timeZone: string }): JSX.Element {
   const t = useTranslations('AdminBots')
-  const format = useFormatter()
+  const zoned = useZonedTime(timeZone)
   const [api] = useState(() => createApiClient())
   const [search, setSearch] = useState('')
   // The search that the list below answers: "show more" asks for the next page of it, not of what is being typed
@@ -53,7 +54,7 @@ export function BotsPanel({ first }: { first: AdminBotList }): JSX.Element {
     {
       key: 'created',
       heading: t('columns.created'),
-      cell: (bot) => format.dateTime(new Date(bot.createdAt), { dateStyle: 'medium', timeZone: 'UTC' })
+      cell: (bot) => zoned.day(bot.createdAt)
     },
     {
       key: 'actions',

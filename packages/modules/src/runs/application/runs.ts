@@ -79,6 +79,15 @@ export interface TestRefusal {
   readonly opensAt?: Date
 }
 
+/** Why a run did not start, and the skipped run that the refusal left among the bot's runs, where it left one. */
+export interface RunRefusal {
+  readonly failure: RunFailure
+  readonly skippedRunId?: string
+}
+
+const failureOf = (result: Result<StoredRun, RunRefusal>): Result<StoredRun, RunFailure> =>
+  result.ok ? result : failed(result.error.failure)
+
 /** The token of `Runs` among the providers. */
 export const RUNS = Symbol('Runs')
 
@@ -99,17 +108,20 @@ export class Runs {
   ) {}
 
   /** A user's "run now": refused with its reason when the bot is paused, running, or its user's runs are used up. */
-  async runNow(owner: BotOwner, botId: string, byAdmin?: true): Promise<Result<StoredRun, RunFailure>> {
-    const bot = await this.bots.read(owner, botId)
-    if (!bot.ok) return failed(RUN_FAILURE.NotFound)
-    return this.start(botId, RUN_TRIGGER.Manual, byAdmin)
+  async runNow(owner: BotOwner, botId: string): Promise<Result<StoredRun, RunFailure>> {
+    return failureOf(await this.manualStart(owner, botId))
+  }
+
+  /** An admin's "run now": refused as the owner's is, and a refusal that kept a skipped run among the bot's runs names it (I-132). */
+  runNowByAdmin(owner: BotOwner, botId: string): Promise<Result<StoredRun, RunRefusal>> {
+    return this.manualStart(owner, botId, true)
   }
 
   /** A user's preview: a run that stops before the publishing stage, and is refused as "run now" is. */
   async preview(owner: BotOwner, botId: string): Promise<Result<StoredRun, RunFailure>> {
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return failed(RUN_FAILURE.NotFound)
-    return this.start(botId, RUN_TRIGGER.Preview)
+    return failureOf(await this.start(botId, RUN_TRIGGER.Preview))
   }
 
   /**
@@ -119,7 +131,7 @@ export class Runs {
   async testChannel(owner: BotOwner, botId: string, destinationId: string): Promise<Result<StoredRun, RunFailure>> {
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return failed(RUN_FAILURE.NotFound)
-    return this.start(botId, RUN_TRIGGER.ChannelTest, undefined, destinationId)
+    return failureOf(await this.start(botId, RUN_TRIGGER.ChannelTest, undefined, destinationId))
   }
 
   /**
@@ -437,18 +449,24 @@ export class Runs {
     })
   }
 
+  private async manualStart(owner: BotOwner, botId: string, byAdmin?: true): Promise<Result<StoredRun, RunRefusal>> {
+    const bot = await this.bots.read(owner, botId)
+    if (!bot.ok) return failed({ failure: RUN_FAILURE.NotFound })
+    return this.start(botId, RUN_TRIGGER.Manual, byAdmin)
+  }
+
   private async start(
     botId: string,
     trigger: RunTrigger,
     byAdmin?: true,
     destinationId?: string
-  ): Promise<Result<StoredRun, RunFailure>> {
+  ): Promise<Result<StoredRun, RunRefusal>> {
     const outcome = await this.startOf(botId, trigger, { byAdmin, destinationId })
     if ('refused' in outcome) {
       if (outcome.refused === RUN_FAILURE.Limit && outcome.run !== undefined) {
         await this.notifier.tellOngoing(outcome.run.userId, RUNS_USED_UP, { kind: NOTIFICATION_KIND.RunsUsedUp })
       }
-      return failed(outcome.refused)
+      return failed({ failure: outcome.refused, ...(outcome.run && { skippedRunId: outcome.run.id }) })
     }
     await this.notifier.settle(outcome.run.userId, RUNS_USED_UP)
     await this.sendStage(outcome.run, STAGE.Search)

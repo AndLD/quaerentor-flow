@@ -114,8 +114,8 @@ beforeEach(() => {
 
 describe('the bots page', () => {
   it.each([
-    ['en', 'Bots', 'Your bots', 'Bots used: 1 of 1', 'Active', 'Dec 13, 2026, 9:00 AM', 'New bot'],
-    ['uk', 'Боти', 'Ваші боти', 'Використано ботів: 1 із 1', 'Працює', '13 груд. 2026 р., 09:00', 'Новий бот']
+    ['en', 'Bots', 'Your bots', 'Bots used: 1 of 1', 'Active', 'Dec 13, 2026, 9:00 AM GMT+0', 'New bot'],
+    ['uk', 'Боти', 'Ваші боти', 'Використано ботів: 1 із 1', 'Працює', '13 груд. 2026 р., 09:00 GMT+0', 'Новий бот']
   ] as const)(
     'lists the bots with their state and next run, and the form of a new one in %s',
     async (locale, title, list, used, state, next, form) => {

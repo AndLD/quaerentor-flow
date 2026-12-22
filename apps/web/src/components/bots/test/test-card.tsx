@@ -12,7 +12,7 @@ import { Link, useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import type { TOPIC_EXAMPLES } from '@/lib/guide/steps'
-import { useRunTime } from '../runs/use-run-time'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 import { RefusedTopic } from './refused-topic'
 import { ResidenceQuestion } from './residence-question'
 import { SamplePost } from './sample-post'
@@ -49,7 +49,7 @@ function blocked(mode: TestMode): 'closed' | 'region' | 'used' | 'today' | 'busy
 export function TestCard({ botId, mode, example, lastRunId, timeZone, refusal }: TestCardProps): JSX.Element {
   const t = useTranslations('Test')
   const router = useRouter()
-  const when = useRunTime(timeZone)
+  const { time: when } = useZonedTime(timeZone)
   const [api] = useState(() => createApiClient())
   const start = useApiForm({
     schema: NOTHING,

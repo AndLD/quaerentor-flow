@@ -273,7 +273,7 @@ describe('the sessions', () => {
 
     expect(own).toHaveTextContent('Firefox, Windows')
     expect(own).toHaveTextContent('This device')
-    expect(own).toHaveTextContent('Last used Dec 15, 2026, 12:00')
+    expect(own).toHaveTextContent('Last used Dec 15, 2026, 12:00 PM GMT+2')
     expect(other).toHaveTextContent('Unknown device')
     expect(other).not.toHaveTextContent('This device')
   })

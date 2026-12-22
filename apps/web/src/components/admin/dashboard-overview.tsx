@@ -4,7 +4,7 @@ import type { AdminDashboard, FailedRun, QueueHealth, ServiceHealth, UsageSeries
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { type Column, DataTable } from '@/components/data/data-table'
-import { useRunTime } from '@/components/bots/runs/use-run-time'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 import { Link } from '@/i18n/navigation'
 import { UsageCharts } from './usage-charts'
 
@@ -49,7 +49,7 @@ function Failures({
   timeZone: string
 }): JSX.Element {
   const t = useTranslations('AdminDashboard.runs')
-  const when = useRunTime(timeZone)
+  const { time: when } = useZonedTime(timeZone)
   const columns: Columns<FailedRun> = [
     {
       key: 'at',
@@ -106,7 +106,7 @@ function Refusals({
   timeZone: string
 }): JSX.Element {
   const t = useTranslations('AdminDashboard.topics')
-  const when = useRunTime(timeZone)
+  const { time: when } = useZonedTime(timeZone)
   const counts: Columns<RefusalCount> = [
     { key: 'kind', heading: t('kind'), cell: ({ kind }) => t(`kinds.${kind}`) },
     { key: 'refused', heading: t('refused'), cell: ({ refused }) => refused },

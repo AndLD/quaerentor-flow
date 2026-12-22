@@ -72,6 +72,10 @@ describe('the audit log of the admin area', () => {
     expect(await latest()).toMatchObject({ actor: { id: OWNER.id, email: 'owner@example.com' }, ...entry })
   }
 
+  /** The id of the skipped run that the latest refused press left on the bot, which its entry names (I-132). */
+  const skippedRunOf = async (botId: string): Promise<string> =>
+    (await database.run.findFirstOrThrow({ where: { botId, state: 'skipped' }, orderBy: { createdAt: 'desc' } })).id
+
   beforeAll(async () => {
     const test = await createTestDatabase('api_audit')
     database = test.database
@@ -169,13 +173,21 @@ describe('the audit log of the admin area', () => {
     // The case found on production (I-127): the press refused while a preview is being written left a skipped run and no entry
     await call(BOB, 'POST', `/bots/${bot.id}/runs/preview`)
     await call(OWNER, 'POST', `/admin/bots/${bot.id}/runs`, undefined, 409)
-    await wrote({ action: AUDIT_ACTION.BotRun, target: { id: bot.id }, change: { refused: 'previewing' } })
+    await wrote({
+      action: AUDIT_ACTION.BotRun,
+      target: { id: bot.id },
+      change: { refused: 'previewing', runId: await skippedRunOf(bot.id) }
+    })
     await database.run.updateMany({ where: { botId: bot.id, trigger: 'preview' }, data: { state: 'previewed' } })
     const run = runSchema.parse(await call(OWNER, 'POST', `/admin/bots/${bot.id}/runs`, undefined, 201))
     await wrote({ action: AUDIT_ACTION.BotRun, target: { id: bot.id }, change: { runId: run.id } })
     // A press refused because a run is going is kept as a skipped run of the bot, so the log keeps it too (I-127)
     await call(OWNER, 'POST', `/admin/bots/${bot.id}/runs`, undefined, 409)
-    await wrote({ action: AUDIT_ACTION.BotRun, target: { id: bot.id }, change: { refused: 'running' } })
+    await wrote({
+      action: AUDIT_ACTION.BotRun,
+      target: { id: bot.id },
+      change: { refused: 'running', runId: await skippedRunOf(bot.id) }
+    })
 
     await database.run.updateMany({ where: { botId: bot.id }, data: { state: 'published' } })
     const before = (await log()).length
@@ -194,7 +206,11 @@ describe('the audit log of the admin area', () => {
       dataRequestTestsPerDay: null
     })
     await call(OWNER, 'POST', `/admin/bots/${bot.id}/runs`, undefined, 429)
-    await wrote({ action: AUDIT_ACTION.BotRun, target: { id: bot.id }, change: { refused: 'limit' } })
+    await wrote({
+      action: AUDIT_ACTION.BotRun,
+      target: { id: bot.id },
+      change: { refused: 'limit', runId: await skippedRunOf(bot.id) }
+    })
     const kept = (await log()).length
     await call(OWNER, 'POST', `/admin/bots/${OWNER.id}/runs`, undefined, 404)
     expect(await log()).toHaveLength(kept)

@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
-import { useRunTime } from './use-run-time'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 import { PendingLabel } from '@/components/account/pending-label'
 
 const NOTHING = z.object({})
@@ -177,7 +177,7 @@ interface PostProps {
 
 function Post({ post, runState, preview, test, timeZone }: PostProps): JSX.Element {
   const t = useTranslations('Runs.posts')
-  const when = useRunTime(timeZone)
+  const { time: when } = useZonedTime(timeZone)
   const { channel, state, error, messages, deliveredAt, deletedAt } = post
   const note = restNote(post, runState)
   const digest = channel === DIGEST_CHANNEL
