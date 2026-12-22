@@ -228,8 +228,10 @@ publishing. A preview, a [test run](./accounts.md#the-test-mode) and "Post a tes
   now. Turning deletion on, a shorter period or a smaller plan reaches the posts already sent, and those already past the period go at the
   next pass. A longer period, or turning deletion off, keeps the posts that are still in the channels; a deleted post does not come back.
 - Deleting a post from the networks never deletes it from the store; the post is marked as deleted there, with the time.
-- **The post of a preview and of a test run** reaches no channel, so the bot's retention period does not apply to it: its own period is **7 days**
-  from the run, whether the bot deletes its posts or not, and the same hourly pass applies it. The pass empties the text and the picture of the post
-  and the news the run took (its candidates and its fixed items), and marks the post as deleted with the time; the run itself and its counts
-  stay, since the limits count it. A channel test's post went to a channel and is a published post: the bot's period reaches it.
+- **The written post of a preview, of a test run and of a channel test:** a preview and a test run reach no channel, so the bot's retention period
+  does not apply to them; their own period is **7 days** from the run, whether the bot deletes its posts or not, and the same hourly pass applies
+  it. A channel test sends its post to one test channel, so the bot's period still takes its message from the channel, but the written post that
+  the test leaves in the store is emptied by the same 7 days. The pass empties the text and the picture of the post and the news the run took
+  (its candidates and its fixed items), and marks the post as deleted with the time; the run itself and its counts stay, since the limits count
+  it. The run's page shows such a post as taken down, with no text, whether its channel message was taken down earlier (then the time of that) or not.
 - Its user or an admin can also take a single post down by hand ([administration](./administration.md#what-the-admins-do-with-runs-and-posts)).

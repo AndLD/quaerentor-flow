@@ -1,0 +1,1 @@
+Changed: the post that a channel's test leaves in the store is emptied after 7 days, as a preview's is: the hourly pass of the retention empties its text and picture, and the run's page shows it as taken down. The message in the test channel is still taken down by the bot's retention period. No migration.
