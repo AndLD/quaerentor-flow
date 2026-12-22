@@ -155,6 +155,10 @@ export class PrismaUserRepository implements UserRepository {
     return rows.map(userOfRow)
   }
 
+  activeCount(): Promise<number> {
+    return this.database.user.count({ where: { access: USER_ACCESS.Active } })
+  }
+
   async waiting(): Promise<User[]> {
     const rows = await this.database.user.findMany({
       where: { access: USER_ACCESS.Waiting },

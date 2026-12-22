@@ -1,0 +1,112 @@
+import type { SignUpStatus } from '@quaerentor/contracts'
+import { useTranslations } from 'next-intl'
+import type { JSX } from 'react'
+import { Card, CardDescription, CardHeader } from '@/components/ui/card'
+import { Link } from '@/i18n/navigation'
+import { EXAMPLE_SUBJECTS, FEATURES, HOW_STEPS, LANDING_PLANS, QUESTIONS, SITE_PATH } from '@/lib/site/pages'
+import { Intro } from './intro'
+import { JoinButton } from './join-button'
+import { Section } from './section'
+
+/** A titled card with a text: a step, an example, a feature or a plan. */
+function Tile({ title, text }: { title: string; text: string }): JSX.Element {
+  return (
+    <Card className="h-full gap-2 py-5">
+      <CardHeader>
+        <h3 className="text-lg font-semibold">{title}</h3>
+        <CardDescription>{text}</CardDescription>
+      </CardHeader>
+    </Card>
+  )
+}
+
+/**
+ * The landing page (task 14.1, Q17), in the order of the product's website: the promise with the place of the intro video, how it works,
+ * the examples, the features, the plans, the questions and the links to the documentation and the social project. The testimonials (14.3),
+ * "Support us" (14.8) and the legal links (14.5) come with their tasks.
+ */
+export function Landing({ status }: { status: SignUpStatus }): JSX.Element {
+  const site = useTranslations('Site')
+  const t = useTranslations('Landing')
+  return (
+    <div className="flex flex-col gap-16">
+      <section className="flex flex-col items-center gap-6 text-center">
+        <h1 className="text-brand text-4xl sm:text-5xl">{site('title')}</h1>
+        <p className="max-w-2xl text-lg text-muted-foreground">{site('lead')}</p>
+        <JoinButton status={status} />
+        <Intro />
+      </section>
+
+      <Section id="how" title={t('how.title')}>
+        <ol className="grid gap-4 sm:grid-cols-3">
+          {HOW_STEPS.map((step, index) => (
+            <li key={step}>
+              <Tile title={`${String(index + 1)}. ${t(`how.${step}.title`)}`} text={t(`how.${step}.text`)} />
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <Section id="examples" title={t('examples.title')} lead={t('examples.lead')}>
+        <ul className="grid gap-4 sm:grid-cols-3">
+          {EXAMPLE_SUBJECTS.map((subject) => (
+            <li key={subject}>
+              <Tile title={t(`examples.${subject}.title`)} text={t(`examples.${subject}.text`)} />
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="features" title={t('features.title')}>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((feature) => (
+            <li key={feature}>
+              <Tile title={t(`features.${feature}.title`)} text={t(`features.${feature}.text`)} />
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="plans" title={t('plans.title')} lead={t('plans.lead')}>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {LANDING_PLANS.map((plan) => (
+            <li key={plan}>
+              <Tile title={t(`plans.${plan}.title`)} text={t(`plans.${plan}.text`)} />
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="questions" title={t('questions.title')}>
+        <div className="flex flex-col gap-2">
+          {QUESTIONS.map((question) => (
+            <details key={question} className="rounded-lg border px-4 py-3">
+              <summary className="cursor-pointer font-medium">{t(`questions.${question}.question`)}</summary>
+              <p className="pt-2 text-muted-foreground">{t(`questions.${question}.answer`)}</p>
+            </details>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="more" title={t('more.title')}>
+        <ul className="grid gap-4 sm:grid-cols-2">
+          <li>
+            <Link href={SITE_PATH.Docs} className="block rounded-lg border p-5 underline-offset-4 hover:underline">
+              <span className="block text-lg font-semibold">{t('more.docs.title')}</span>
+              <span className="block text-sm text-muted-foreground">{t('more.docs.text')}</span>
+            </Link>
+          </li>
+          <li>
+            <Link
+              href={SITE_PATH.SocialProject}
+              className="block rounded-lg border p-5 underline-offset-4 hover:underline"
+            >
+              <span className="block text-lg font-semibold">{t('more.social.title')}</span>
+              <span className="block text-sm text-muted-foreground">{t('more.social.text')}</span>
+            </Link>
+          </li>
+        </ul>
+      </Section>
+    </div>
+  )
+}

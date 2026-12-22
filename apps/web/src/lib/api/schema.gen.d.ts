@@ -2109,6 +2109,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         open: boolean;
+                        waitingList: boolean;
                     };
                 };
             };

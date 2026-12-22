@@ -31,7 +31,7 @@ export class CredentialsController {
 
   @Get('sign-up/status')
   signUpStatus(): Answer<SignUpStatus> {
-    return this.credentials.isSignUpOpen().then((open) => ({ open }))
+    return this.credentials.signUpStatus()
   }
 
   // Only the acceptance of the terms is asked here; storing its version and linking the texts is task 14.5

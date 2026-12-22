@@ -11,6 +11,9 @@ const CI = Boolean(process.env['CI'])
 const channel = CI ? {} : { channel: 'chrome' }
 // A notice to every user reaches the users of the other specs, which count their notifications: its spec runs alone, after all of them
 const NOTICES = /notices\.spec\.ts/
+// The landing page at each state of the sign-up's switches closes the sign-up to every spec that signs up: it runs last, alone
+const SWITCHES = /landing-switches\.spec\.ts/
+const BY_THEMSELVES = /notices\.spec\.ts|landing-switches\.spec\.ts/
 const DESKTOP = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }
 const PHONE = { ...devices['Pixel 7'], viewport: { width: 360, height: 800 } }
 
@@ -30,10 +33,12 @@ export default defineConfig({
   reporter: CI ? 'github' : 'list',
   use: { baseURL: SITE_URL, trace: 'retain-on-failure', ...channel },
   projects: [
-    { name: 'desktop', testIgnore: NOTICES, use: DESKTOP },
-    { name: 'phone', testIgnore: NOTICES, use: PHONE },
+    { name: 'desktop', testIgnore: BY_THEMSELVES, use: DESKTOP },
+    { name: 'phone', testIgnore: BY_THEMSELVES, use: PHONE },
     { name: 'notices-desktop', testMatch: NOTICES, dependencies: ['desktop', 'phone'], use: DESKTOP },
-    { name: 'notices-phone', testMatch: NOTICES, dependencies: ['notices-desktop'], use: PHONE }
+    { name: 'notices-phone', testMatch: NOTICES, dependencies: ['notices-desktop'], use: PHONE },
+    { name: 'switches-desktop', testMatch: SWITCHES, dependencies: ['notices-phone'], use: DESKTOP },
+    { name: 'switches-phone', testMatch: SWITCHES, dependencies: ['switches-desktop'], use: PHONE }
   ],
   webServer: [
     {

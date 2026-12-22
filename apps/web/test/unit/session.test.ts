@@ -5,7 +5,7 @@ import type { Account } from '@quaerentor/contracts'
 import { leaveIfSignedIn, requireAccount } from '../../src/lib/session/guards'
 import { readSession } from '../../src/lib/session/read-session'
 import { readSignInMethods } from '../../src/lib/session/sign-in-methods'
-import { isSignUpOpen } from '../../src/lib/session/sign-up-status'
+import { readSignUpStatus } from '../../src/lib/session/sign-up-status'
 
 let mockCookies: Record<string, string> = {}
 
@@ -118,17 +118,17 @@ describe('the ways of signing in, asked of the API on the server', () => {
 
 describe('whether a new person may sign up, asked of the API on the server', () => {
   it('gives what the API says', async () => {
-    reply = () => Promise.resolve(answer(200, { open: false }))
+    reply = () => Promise.resolve(answer(200, { open: false, waitingList: false }))
 
-    expect(await isSignUpOpen()).toBe(false)
+    expect(await readSignUpStatus()).toEqual({ open: false, waitingList: false })
     expect(asked[0]?.url).toBe('http://localhost:3001/api/sign-up/status')
   })
 
   it('leaves the form when the API does not say, as the API refuses a closed sign-up itself', async () => {
     reply = () => Promise.resolve(answer(503, { code: 'internal', message: 'Down' }))
-    expect(await isSignUpOpen()).toBe(true)
+    expect(await readSignUpStatus()).toEqual({ open: true, waitingList: false })
     reply = () => Promise.reject(new TypeError('fetch failed'))
-    expect(await isSignUpOpen()).toBe(true)
+    expect(await readSignUpStatus()).toEqual({ open: true, waitingList: false })
   })
 })
 

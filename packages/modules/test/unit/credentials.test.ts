@@ -53,7 +53,7 @@ describe('the routes of the account and of its password', () => {
   const controller = new CredentialsController(
     new AccountCredentials(
       identities,
-      { isOpen: () => Promise.resolve(true) },
+      { isOpen: () => Promise.resolve(true), status: () => Promise.resolve({ open: true, waitingList: false }) },
       { endOfEmail: () => Promise.resolve({ ended: 0, unrevoked: 0 }) },
       { findByEmail: () => Promise.resolve([]) },
       new RecordingNotifier()
@@ -66,7 +66,7 @@ describe('the routes of the account and of its password', () => {
   })
 
   it('tell whether a new person may sign up', async () => {
-    expect(await controller.signUpStatus()).toEqual({ open: true })
+    expect(await controller.signUpStatus()).toEqual({ open: true, waitingList: false })
   })
 
   it('answer each call as the contract says, and hand the provider what the person gave', async () => {
@@ -129,7 +129,7 @@ describe('a new password by the code of the reset', () => {
     const notifier = new RecordingNotifier()
     const credentials = new AccountCredentials(
       new FakeAccounts(),
-      { isOpen: () => Promise.resolve(true) },
+      { isOpen: () => Promise.resolve(true), status: () => Promise.resolve({ open: true, waitingList: false }) },
       { endOfEmail: () => Promise.resolve({ ended: 1, unrevoked: 0 }) },
       { findByEmail: () => Promise.resolve([{ id: 'u1' } as User]) },
       notifier
