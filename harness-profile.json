@@ -154,7 +154,8 @@
   "checks": {
     "documentationPaths": [
       "**/*.md",
-      "docs/product/archived/**"
+      "docs/product/archived/**",
+      "docs/development-plan/**"
     ]
   }
 }
