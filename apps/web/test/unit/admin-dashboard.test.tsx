@@ -248,7 +248,12 @@ describe('the dashboard of the admin area', () => {
   })
 
   it('puts a failed job with no time of failure last, behind the button', async () => {
-    reads({ ...dashboard, deadLetters: [{ ...letters(1)[0]!, id: 'job-undated', failedAt: null }, ...letters(5)] })
+    reads({
+      ...dashboard,
+      deadLetters: letters(6).map((letter, index) =>
+        index === 0 ? { ...letter, id: 'job-undated', failedAt: null } : letter
+      )
+    })
     renderIn('en', await DashboardPage({ params: page() }))
 
     expect(screen.queryByText('job-undated')).not.toBeInTheDocument()
