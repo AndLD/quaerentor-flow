@@ -1062,3 +1062,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Decided:** `harness-custom.json` at the root holds the project's own harness settings (`waves.default`, `waves.rowLimit`); "Continue flow N" keeps the mode the log names; the push hook and CI run `flow-waves --check` on every map that is on, so a change of a flow's scope without its map is refused (the gap the owner asked about).
 - **Filed:** I-158 (2 SP, 0.2.5, row 10). Upstream: [AndLD/harness-framework#279](https://github.com/AndLD/harness-framework/issues/279), a place for project-defined settings, beside #278.
 - **Flow 6** keeps running by waves, as the owner asked for it by name.
+
+### 2026-12-22 23:51 — decision D2: I-150 grows by the cause of the alarms (3 SP)
+- **The owner saw a second pair** in the alarm chat (the bot failed its check at 21:30 UTC, passed at 21:45). The runner's log shows the long poll failing about 55 times from 14:34 to 21:35 UTC, every 5 to 10 minutes, while the server reaches Telegram at once: a stale pooled connection is the likely cause, not the network.
+- **Added to I-150:** log a failed request's cause without its address, retry `getMe` and `getUpdates` once on a connection error (never `sendMessage`), and check the alarm sender and the publisher for the same fault. It stays in row 10.
