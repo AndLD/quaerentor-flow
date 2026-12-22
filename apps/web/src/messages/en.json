@@ -24,6 +24,128 @@
     "lead": "Quaerentor Flow searches for what your topics ask for, writes the posts and publishes them in your channels.",
     "footer": "Quaerentor Flow"
   },
+  "Landing": {
+    "join": {
+      "open": "Sign up",
+      "waiting": "Join the waiting list",
+      "waitingNote": "Make your account now. People are let in in turn, longest wait first, and you see where you stand each time you sign in."
+    },
+    "intro": {
+      "caption": "The intro video is on its way."
+    },
+    "how": {
+      "title": "How it works",
+      "describe": {
+        "title": "Say what you follow",
+        "text": "Write the topics and the questions you want covered, and where to look: the feeds and sites you trust."
+      },
+      "search": {
+        "title": "The bot searches on a schedule",
+        "text": "At the times you choose, it finds fresh items, reads them and keeps only what matches."
+      },
+      "publish": {
+        "title": "A post goes to your channel",
+        "text": "It writes a digest grouped by topic, in your template and language, and publishes it to your Telegram channel."
+      }
+    },
+    "examples": {
+      "title": "One service, any subject",
+      "lead": "A bot gathers whatever its topics describe.",
+      "news": {
+        "title": "News",
+        "text": "What happened in your field this morning, with a link to each source."
+      },
+      "prices": {
+        "title": "Prices",
+        "text": "A change in what you buy, rent or watch, found and listed as it appears."
+      },
+      "tickets": {
+        "title": "Tickets",
+        "text": "Events and seats that open for the places and dates you care about."
+      }
+    },
+    "features": {
+      "title": "What you get",
+      "topics": {
+        "title": "Topics and queries",
+        "text": "Describe each topic and what it asks for; the bot searches for exactly that."
+      },
+      "sources": {
+        "title": "Sources you choose",
+        "text": "Add your own feeds and sites, or take them from the library the service shares."
+      },
+      "schedule": {
+        "title": "Your schedule",
+        "text": "Pick the days and the hours; a run never takes an item twice."
+      },
+      "channels": {
+        "title": "Your channels",
+        "text": "Posts go to your own Telegram channel, in the template you write."
+      },
+      "review": {
+        "title": "A look before it goes out",
+        "text": "Have a post wait for your approval before it is published."
+      },
+      "keys": {
+        "title": "Your own keys",
+        "text": "The search and the language model work with keys that you bring and keep."
+      }
+    },
+    "plans": {
+      "title": "Plans",
+      "lead": "Start free; more bots and topics come with the other plans, when payments open.",
+      "free": {
+        "title": "Free",
+        "text": "A bot of your own, to see what the service does for you."
+      },
+      "plus": {
+        "title": "Plus",
+        "text": "More bots, more topics and fixed items, and posts that stay longer."
+      },
+      "pro": {
+        "title": "Pro",
+        "text": "The largest limits of the paid plans."
+      },
+      "custom": {
+        "title": "Contact sales",
+        "text": "A plan agreed for your needs."
+      }
+    },
+    "questions": {
+      "title": "Questions and answers",
+      "what": {
+        "question": "What is Quaerentor Flow?",
+        "answer": "A service that searches for what your topics ask for, writes a digest of it and publishes it in your channels on a schedule."
+      },
+      "cost": {
+        "question": "What does it cost?",
+        "answer": "You can start on the free plan. The paid plans come when payments open."
+      },
+      "keys": {
+        "question": "Do I need my own keys?",
+        "answer": "Yes: the search and the language model work with keys that you bring. The guide in the cabinet shows how to get them."
+      },
+      "channels": {
+        "question": "Where are the posts published?",
+        "answer": "In your Telegram channels, which you connect to a bot."
+      },
+      "control": {
+        "question": "Can I check a post before it is published?",
+        "answer": "Yes. A bot may hold each post for your approval, and you can send a test post first."
+      }
+    },
+    "more": {
+      "title": "Read more",
+      "docs": {
+        "title": "Documentation",
+        "text": "How to set up a bot, its criteria, its template and its channels."
+      },
+      "social": {
+        "title": "The social project",
+        "text": "How the service helps a social project, and how its members can join."
+      }
+    }
+  },
   "Cabinet": {
     "title": "Cabinet",
     "overview": "Overview",

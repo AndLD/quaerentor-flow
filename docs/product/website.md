@@ -26,6 +26,8 @@ The public pages of the service, its look, its languages, its maintenance mode a
   three steps; examples of real posts of several subjects (news, prices, tickets); the features; the plans; the testimonials (hidden while
   there are none); questions and answers; links to the documentation and to the page of the social project; "Support us"; and the footer with
   the legal pages.
+  Its main button follows the switches of the [sign-up](./accounts.md#signing-up): "Join the waiting list" while the list is on or the cap is reached, with a line on
+  what happens then; "Sign up" when accounts open by themselves; and no button when the sign-up is off. It changes with the switches, with no deployment.
 - **The page of the social project:** how the service helps one social project, sent to its members (Q18).
 - **The documentation:** how to set up a bot, configure it and connect its destinations.
 - **The pricing page** ([plans](./plans-and-limits.md#the-plans)).

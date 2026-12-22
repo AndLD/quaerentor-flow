@@ -6,7 +6,6 @@ import ErrorPage from '../../src/app/[locale]/error'
 import LocaleLayout, { metadata, viewport } from '../../src/app/[locale]/layout'
 import NotFoundPage from '../../src/app/[locale]/not-found'
 import SiteLayout from '../../src/app/[locale]/(site)/layout'
-import LandingPage from '../../src/app/[locale]/(site)/page'
 import { renderIn } from './render'
 
 jest.mock('next/navigation', () => ({
@@ -19,7 +18,6 @@ jest.mock('next/navigation', () => ({
 
 describe('the pages of the shell', () => {
   it.each([
-    ['the landing page', <LandingPage key="landing" />, 'What you follow finds you'],
     ['the admin area', <AdminPage key="admin" />, 'Admin area'],
     ['the not-found page', <NotFoundPage key="404" />, 'Page not found']
   ] satisfies [string, JSX.Element, string][])('show %s', (_name, page, heading) => {

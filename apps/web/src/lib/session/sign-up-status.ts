@@ -1,13 +1,20 @@
+import type { SignUpStatus } from '@quaerentor/contracts'
 import { readWebEnvironment } from '@/environment'
 import { createApiClient } from '@/lib/api/client'
 
-/** Whether a new person may sign up now, asked of the API on the server; an API that does not say leaves the form, which it refuses itself. */
-export async function isSignUpOpen(): Promise<boolean> {
+/** What a visitor gets when the API does not say: the form, which the API refuses itself while the sign-up is closed. */
+const OPEN: SignUpStatus = { open: true, waitingList: false }
+
+/**
+ * Whether a new person may sign up now, and whether they would wait for an approval, asked of the API on the server at every request: the
+ * sign-up page and the landing page's button follow the admins' switches with no deployment.
+ */
+export async function readSignUpStatus(): Promise<SignUpStatus> {
   try {
     const api = createApiClient({ baseUrl: readWebEnvironment().API_URL, cache: 'no-store' })
     const { data } = await api.GET('/sign-up/status')
-    return data?.open ?? true
+    return data ?? OPEN
   } catch {
-    return true
+    return OPEN
   }
 }
