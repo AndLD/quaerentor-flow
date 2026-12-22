@@ -66,7 +66,14 @@ const ann = {
 } as Account
 const usage: Usage = {
   plan: 'free',
-  limits: { bots: 1, topicsPerBot: 2, runsPer24Hours: 2, fixedItemsPerBot: 0, retentionDays: 14 },
+  limits: {
+    bots: 1,
+    topicsPerBot: 2,
+    runsPer24Hours: 2,
+    fixedItemsPerBot: 0,
+    retentionDays: 14,
+    dataRequestTestsPerDay: 20
+  },
   botsUsed: 1,
   runsUsed: 0,
   runsLeft: 2
@@ -125,6 +132,13 @@ describe('the bots page', () => {
       expect(screen.getByRole('region', { name: form })).toBeInTheDocument()
     }
   )
+
+  it('says how many bots there are and no limit where the bots are unlimited', async () => {
+    mockLimits.mockResolvedValue({ ...usage, limits: { ...usage.limits, bots: 'unlimited' } })
+    renderIn('en', await BotsPage({ params: Promise.resolve({ locale: 'en' }) }))
+
+    expect(screen.getByText('Bots used: 1, no limit')).toBeInTheDocument()
+  })
 
   it('says there are no bots, and shows a paused bot with who paused it and no next run', async () => {
     mockBots.mockResolvedValue([])

@@ -62,14 +62,22 @@ const NONE: LimitOverride = {
   topicsPerBot: null,
   runsPer24Hours: null,
   fixedItemsPerBot: null,
-  retentionDays: null
+  retentionDays: null,
+  dataRequestTestsPerDay: null
 }
 const usage = {
   plan: 'free',
   botsUsed: 1,
   runsUsed: 1,
   runsLeft: 1,
-  limits: { bots: 1, topicsPerBot: 2, runsPer24Hours: 2, fixedItemsPerBot: 0, retentionDays: 14 }
+  limits: {
+    bots: 1,
+    topicsPerBot: 2,
+    runsPer24Hours: 2,
+    fixedItemsPerBot: 0,
+    retentionDays: 14,
+    dataRequestTestsPerDay: 20
+  }
 }
 const detail = (rest: Partial<AdminUser> = {}, override = NONE): AdminUserDetail => ({
   user: user(OTHER, 'bob@example.com', rest),
@@ -248,6 +256,35 @@ describe("a user's page", () => {
     await screen.findByText('The limits are saved.')
     expect(asked[0]).toMatchObject({ method: 'PUT', body: { ...NONE, bots: 5, topicsPerBot: 6 } })
     expect(screen.getByText('The limit now: 5')).toBeInTheDocument()
+  })
+})
+
+describe('the unlimited limits of a user', () => {
+  it('are set by a box beside the field, shown on the page, and taken back by clearing the box', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.UsersLimits]))
+    const unlimited = {
+      usage: { ...usage, runsLeft: 'unlimited' as const, limits: { ...usage.limits, bots: 'unlimited' as const } },
+      override: { ...NONE, bots: 'unlimited' as const }
+    }
+    mockGet.mockResolvedValue({
+      data: { ...detail({}, unlimited.override), limits: unlimited },
+      response: { status: 200 }
+    })
+    const asked = stubApi({ [`PUT /api/admin/users/${OTHER}/limits`]: () => json(unlimited) })
+    renderIn('en', await UserPage({ params: params() }))
+    // Raised to unlimited already: the box is ticked and the field is not for typing
+    expect(screen.getByRole('checkbox', { name: 'Number of bots: unlimited' })).toBeChecked()
+    expect(screen.getByLabelText('Number of bots')).toBeDisabled()
+    expect(screen.getByText('The limit now: unlimited')).toBeInTheDocument()
+    expect(screen.getByText('Bots: 1, unlimited')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Runs in 24 hours: unlimited' }))
+    press('Save the limits')
+    await screen.findByText('The limits are saved.')
+    expect(asked[0]).toMatchObject({ method: 'PUT', body: { ...NONE, bots: 'unlimited', runsPer24Hours: 'unlimited' } })
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Number of bots: unlimited' }))
+    expect(screen.getByLabelText('Number of bots')).toBeEnabled()
   })
 })
 

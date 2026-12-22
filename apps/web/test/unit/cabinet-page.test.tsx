@@ -31,7 +31,14 @@ const params = Promise.resolve({ locale: 'en' })
 
 const free: Usage = {
   plan: 'free',
-  limits: { bots: 1, topicsPerBot: 2, runsPer24Hours: 2, fixedItemsPerBot: 0, retentionDays: 14 },
+  limits: {
+    bots: 1,
+    topicsPerBot: 2,
+    runsPer24Hours: 2,
+    fixedItemsPerBot: 0,
+    retentionDays: 14,
+    dataRequestTestsPerDay: 20
+  },
   botsUsed: 1,
   runsUsed: 1,
   runsLeft: 1
@@ -79,6 +86,22 @@ describe('the home page of the cabinet', () => {
         .getAllByRole('definition')
         .map((value) => value.textContent)
     ).toEqual(figures.map(([, value]) => value))
+  })
+
+  it('says no limit where a limit is unlimited, instead of a number', () => {
+    renderIn(
+      'en',
+      <LimitsCard
+        usage={{
+          ...free,
+          runsLeft: 'unlimited',
+          limits: { ...free.limits, bots: 'unlimited', runsPer24Hours: 'unlimited' }
+        }}
+      />
+    )
+
+    expect(screen.getByRole('region', { name: 'Your plan: Free' })).toHaveTextContent('Runs leftNo limit')
+    expect(screen.getByRole('region', { name: 'Your plan: Free' })).toHaveTextContent('Bots1, no limit')
   })
 
   it('shows no runs left when they are used up, and the id of a plan the website has no name for', () => {

@@ -87,7 +87,14 @@ describe("the API's limits of a plan", () => {
 
     expect(free).toEqual({
       plan: 'free',
-      limits: { bots: 1, topicsPerBot: 2, runsPer24Hours: 2, fixedItemsPerBot: 0, retentionDays: 14 },
+      limits: {
+        bots: 1,
+        topicsPerBot: 2,
+        runsPer24Hours: 2,
+        fixedItemsPerBot: 0,
+        retentionDays: 14,
+        dataRequestTestsPerDay: 20
+      },
       botsUsed: 0,
       runsUsed: 0,
       runsLeft: 2
@@ -120,7 +127,7 @@ describe("the API's limits of a plan", () => {
   })
 
   it('refuses a bot of more topics, fixed items or retention than the plan, and saves one the plan allows', async () => {
-    const topics = await createBot(BOB, shaped(['armed-forces', 'mobilisation', 'energy']))
+    const topics = await createBot(BOB, shaped(['economy', 'armed-forces', 'mobilisation']))
     const fixed = await createBot(BOB, shaped(['economy', 'energy'], true))
     const retention = await createBot(BOB, shaped(['energy'], false, { enabled: true, days: 15 }))
 
@@ -131,7 +138,7 @@ describe("the API's limits of a plan", () => {
     const grown = await call(BOB, 'PUT', `/bots/${bot.id}`, {
       name: 'News',
       version: bot.version,
-      configuration: shaped(['armed-forces', 'mobilisation', 'energy'])
+      configuration: shaped(['economy', 'armed-forces', 'mobilisation'])
     })
     expect([grown.status, code(grown)]).toEqual([403, 'topic_limit'])
     expect(
@@ -173,5 +180,52 @@ describe("the API's limits of a plan", () => {
       runsUsed: 1,
       runsLeft: 2
     })
+  })
+  it('lets a user with every limit unlimited have more bots, topics, fixed items, retention and runs than the plan, and holds the bounds of the service', async () => {
+    const dan = await signedIn(url, cognito, 'dan@example.com')
+    const limits = app.get<UserLimits>(USER_LIMITS)
+    expect(
+      (
+        await limits.setOverride(dan.id, {
+          bots: 'unlimited',
+          topicsPerBot: 'unlimited',
+          fixedItemsPerBot: 'unlimited',
+          retentionDays: 'unlimited',
+          runsPer24Hours: 'unlimited'
+        })
+      ).ok
+    ).toBe(true)
+    const wide = shaped(['economy', 'armed-forces', 'mobilisation'], true, { enabled: true, days: 365 })
+
+    const made = [await createBot(dan, wide), await createBot(dan, wide), await createBot(dan, wide)]
+    expect(made.map(({ status }) => status)).toEqual([200, 200, 200])
+    const bot = botSchema.parse(made[0]?.body)
+    for (let run = 0; run < 4; run += 1) {
+      expect((await call(dan, 'POST', `/bots/${bot.id}/runs`)).status).toBe(200)
+      await database.run.updateMany({ where: { state: 'queued' }, data: { state: 'published' } })
+    }
+    expect(usageSchema.parse((await call(dan, 'GET', '/account/limits')).body)).toMatchObject({
+      botsUsed: 3,
+      runsUsed: 4,
+      runsLeft: 'unlimited',
+      limits: { bots: 'unlimited', runsPer24Hours: 'unlimited' }
+    })
+
+    // The two hours between the scheduled runs of a bot is the service's own bound, which no unlimited limit lifts
+    const closeTimes = { ...wide, schedule: { ...(owner['schedule'] as object), times: ['07:00', '08:00'] } }
+    expect(
+      (await call(dan, 'PUT', `/bots/${bot.id}`, { version: bot.version, configuration: closeTimes })).status
+    ).toBe(400)
+
+    // Taken back, the user over the plan keeps what they have and adds nothing
+    expect((await limits.setOverride(dan.id, {})).ok).toBe(true)
+    expect(code(await createBot(dan))).toBe('bot_limit')
+    // A new bot as wide as the old ones is refused for its topics, and the old ones keep theirs
+    expect(code(await createBot(dan, wide))).toBe('topic_limit')
+    expect(usageSchema.parse((await call(dan, 'GET', '/account/limits')).body)).toMatchObject({
+      botsUsed: 3,
+      limits: { bots: 1 }
+    })
+    expect(code(await call(dan, 'POST', `/bots/${bot.id}/runs`))).toBe('run_limit')
   })
 })

@@ -38,6 +38,7 @@ export {
   type ResourceSamples,
   type SampleResolution
 } from './resource-samples.js'
+export { UNLIMITED, type Limit } from './limit-terms.js'
 export { currentContext, runInContext, type LogContext } from './log-context.js'
 export type { Logger } from './logger.js'
 export { REDACTED, secretCleaner, type CleanSecrets } from './secrets.js'

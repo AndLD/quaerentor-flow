@@ -1,9 +1,14 @@
-import { DATA_EXPORT_FORMAT, type DataExport } from '@quaerentor/contracts'
+import { DATA_EXPORT_FORMAT, type DataExport, UNLIMITED } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { DataExportReader } from '../application/data-export-reader.js'
 import { LONG_TRANSACTION } from './long-transaction.js'
 
 const iso = (at: Date): string => at.toISOString()
+/** A limit an admin raised for the user: its number, `unlimited`, or none where the plan's own stands. */
+const raised = <Name extends string>(
+  row: { readonly unlimited: readonly string[] } & Record<Name, number | null>,
+  name: Name
+): number | typeof UNLIMITED | null => (row.unlimited.includes(name) ? UNLIMITED : row[name])
 const isoOrNull = (at: Date | null): string | null => (at === null ? null : iso(at))
 
 /** What a secret's row tells of it: the hint and the dates, never its record or the key that sealed it. */
@@ -153,11 +158,12 @@ export class PrismaDataExportReader implements DataExportReader {
               limitOverride === null
                 ? null
                 : {
-                    bots: limitOverride.bots,
-                    topicsPerBot: limitOverride.topicsPerBot,
-                    runsPer24Hours: limitOverride.runsPer24Hours,
-                    fixedItemsPerBot: limitOverride.fixedItemsPerBot,
-                    retentionDays: limitOverride.retentionDays
+                    bots: raised(limitOverride, 'bots'),
+                    topicsPerBot: raised(limitOverride, 'topicsPerBot'),
+                    runsPer24Hours: raised(limitOverride, 'runsPer24Hours'),
+                    fixedItemsPerBot: raised(limitOverride, 'fixedItemsPerBot'),
+                    retentionDays: raised(limitOverride, 'retentionDays'),
+                    dataRequestTestsPerDay: raised(limitOverride, 'dataRequestTestsPerDay')
                   }
           },
           apiKeys: user.apiKeys.map(({ createdAt, updatedAt, ...key }) => ({

@@ -1,3 +1,4 @@
+import type { Limit } from '@quaerentor/contracts'
 import type { RunStage, RunState, RunTrigger, SkipReason } from '@quaerentor/kernel'
 import type { StageRecord } from '../domain/run-flow.js'
 import type { TestRunLimits, TestUsage } from '../domain/test-runs.js'
@@ -11,7 +12,7 @@ export interface StartRequest {
   readonly trigger: RunTrigger
   readonly at: Date
   /** The most runs the bot's user may have in the rolling 24 hours, read once the user's row is locked. */
-  readonly limitOf: (userId: string) => Promise<number>
+  readonly limitOf: (userId: string) => Promise<Limit>
   /** The run's window, from the end of the last finished run's window and the bot's look-back limit. */
   readonly windowOf: (lastEnd: Date | null, lookBackHours: number) => TimeWindow
   /** The limits of a test run, which counts against these and not against `limitOf`. */

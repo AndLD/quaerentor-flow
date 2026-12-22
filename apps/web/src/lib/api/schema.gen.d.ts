@@ -3498,15 +3498,16 @@ export interface operations {
                     "application/json": {
                         plan: string;
                         limits: {
-                            bots: number;
-                            topicsPerBot: number;
-                            runsPer24Hours: number;
-                            fixedItemsPerBot: number;
-                            retentionDays: number;
+                            bots: number | "unlimited";
+                            topicsPerBot: number | "unlimited";
+                            runsPer24Hours: number | "unlimited";
+                            fixedItemsPerBot: number | "unlimited";
+                            retentionDays: number | "unlimited";
+                            dataRequestTestsPerDay: number | "unlimited";
                         };
                         botsUsed: number;
                         runsUsed: number;
-                        runsLeft: number;
+                        runsLeft: number | "unlimited";
                     };
                 };
             };
@@ -11078,22 +11079,24 @@ export interface operations {
                             usage: {
                                 plan: string;
                                 limits: {
-                                    bots: number;
-                                    topicsPerBot: number;
-                                    runsPer24Hours: number;
-                                    fixedItemsPerBot: number;
-                                    retentionDays: number;
+                                    bots: number | "unlimited";
+                                    topicsPerBot: number | "unlimited";
+                                    runsPer24Hours: number | "unlimited";
+                                    fixedItemsPerBot: number | "unlimited";
+                                    retentionDays: number | "unlimited";
+                                    dataRequestTestsPerDay: number | "unlimited";
                                 };
                                 botsUsed: number;
                                 runsUsed: number;
-                                runsLeft: number;
+                                runsLeft: number | "unlimited";
                             };
                             override: {
-                                bots: number | null;
-                                topicsPerBot: number | null;
-                                runsPer24Hours: number | null;
-                                fixedItemsPerBot: number | null;
-                                retentionDays: number | null;
+                                bots: (number | "unlimited") | null;
+                                topicsPerBot: (number | "unlimited") | null;
+                                runsPer24Hours: (number | "unlimited") | null;
+                                fixedItemsPerBot: (number | "unlimited") | null;
+                                retentionDays: (number | "unlimited") | null;
+                                dataRequestTestsPerDay: (number | "unlimited") | null;
                             };
                         };
                         testMode: {
@@ -11166,22 +11169,24 @@ export interface operations {
                             usage: {
                                 plan: string;
                                 limits: {
-                                    bots: number;
-                                    topicsPerBot: number;
-                                    runsPer24Hours: number;
-                                    fixedItemsPerBot: number;
-                                    retentionDays: number;
+                                    bots: number | "unlimited";
+                                    topicsPerBot: number | "unlimited";
+                                    runsPer24Hours: number | "unlimited";
+                                    fixedItemsPerBot: number | "unlimited";
+                                    retentionDays: number | "unlimited";
+                                    dataRequestTestsPerDay: number | "unlimited";
                                 };
                                 botsUsed: number;
                                 runsUsed: number;
-                                runsLeft: number;
+                                runsLeft: number | "unlimited";
                             };
                             override: {
-                                bots: number | null;
-                                topicsPerBot: number | null;
-                                runsPer24Hours: number | null;
-                                fixedItemsPerBot: number | null;
-                                retentionDays: number | null;
+                                bots: (number | "unlimited") | null;
+                                topicsPerBot: (number | "unlimited") | null;
+                                runsPer24Hours: (number | "unlimited") | null;
+                                fixedItemsPerBot: (number | "unlimited") | null;
+                                retentionDays: (number | "unlimited") | null;
+                                dataRequestTestsPerDay: (number | "unlimited") | null;
                             };
                         };
                         testMode: {
@@ -11254,22 +11259,24 @@ export interface operations {
                             usage: {
                                 plan: string;
                                 limits: {
-                                    bots: number;
-                                    topicsPerBot: number;
-                                    runsPer24Hours: number;
-                                    fixedItemsPerBot: number;
-                                    retentionDays: number;
+                                    bots: number | "unlimited";
+                                    topicsPerBot: number | "unlimited";
+                                    runsPer24Hours: number | "unlimited";
+                                    fixedItemsPerBot: number | "unlimited";
+                                    retentionDays: number | "unlimited";
+                                    dataRequestTestsPerDay: number | "unlimited";
                                 };
                                 botsUsed: number;
                                 runsUsed: number;
-                                runsLeft: number;
+                                runsLeft: number | "unlimited";
                             };
                             override: {
-                                bots: number | null;
-                                topicsPerBot: number | null;
-                                runsPer24Hours: number | null;
-                                fixedItemsPerBot: number | null;
-                                retentionDays: number | null;
+                                bots: (number | "unlimited") | null;
+                                topicsPerBot: (number | "unlimited") | null;
+                                runsPer24Hours: (number | "unlimited") | null;
+                                fixedItemsPerBot: (number | "unlimited") | null;
+                                retentionDays: (number | "unlimited") | null;
+                                dataRequestTestsPerDay: (number | "unlimited") | null;
                             };
                         };
                         testMode: {
@@ -11309,11 +11316,12 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    bots: number | null;
-                    topicsPerBot: number | null;
-                    runsPer24Hours: number | null;
-                    fixedItemsPerBot: number | null;
-                    retentionDays: number | null;
+                    bots: (number | "unlimited") | null;
+                    topicsPerBot: (number | "unlimited") | null;
+                    runsPer24Hours: (number | "unlimited") | null;
+                    fixedItemsPerBot: (number | "unlimited") | null;
+                    retentionDays: (number | "unlimited") | null;
+                    dataRequestTestsPerDay: (number | "unlimited") | null;
                 };
             };
         };
@@ -11328,22 +11336,24 @@ export interface operations {
                         usage: {
                             plan: string;
                             limits: {
-                                bots: number;
-                                topicsPerBot: number;
-                                runsPer24Hours: number;
-                                fixedItemsPerBot: number;
-                                retentionDays: number;
+                                bots: number | "unlimited";
+                                topicsPerBot: number | "unlimited";
+                                runsPer24Hours: number | "unlimited";
+                                fixedItemsPerBot: number | "unlimited";
+                                retentionDays: number | "unlimited";
+                                dataRequestTestsPerDay: number | "unlimited";
                             };
                             botsUsed: number;
                             runsUsed: number;
-                            runsLeft: number;
+                            runsLeft: number | "unlimited";
                         };
                         override: {
-                            bots: number | null;
-                            topicsPerBot: number | null;
-                            runsPer24Hours: number | null;
-                            fixedItemsPerBot: number | null;
-                            retentionDays: number | null;
+                            bots: (number | "unlimited") | null;
+                            topicsPerBot: (number | "unlimited") | null;
+                            runsPer24Hours: (number | "unlimited") | null;
+                            fixedItemsPerBot: (number | "unlimited") | null;
+                            retentionDays: (number | "unlimited") | null;
+                            dataRequestTestsPerDay: (number | "unlimited") | null;
                         };
                     };
                 };
@@ -11418,22 +11428,24 @@ export interface operations {
                             usage: {
                                 plan: string;
                                 limits: {
-                                    bots: number;
-                                    topicsPerBot: number;
-                                    runsPer24Hours: number;
-                                    fixedItemsPerBot: number;
-                                    retentionDays: number;
+                                    bots: number | "unlimited";
+                                    topicsPerBot: number | "unlimited";
+                                    runsPer24Hours: number | "unlimited";
+                                    fixedItemsPerBot: number | "unlimited";
+                                    retentionDays: number | "unlimited";
+                                    dataRequestTestsPerDay: number | "unlimited";
                                 };
                                 botsUsed: number;
                                 runsUsed: number;
-                                runsLeft: number;
+                                runsLeft: number | "unlimited";
                             };
                             override: {
-                                bots: number | null;
-                                topicsPerBot: number | null;
-                                runsPer24Hours: number | null;
-                                fixedItemsPerBot: number | null;
-                                retentionDays: number | null;
+                                bots: (number | "unlimited") | null;
+                                topicsPerBot: (number | "unlimited") | null;
+                                runsPer24Hours: (number | "unlimited") | null;
+                                fixedItemsPerBot: (number | "unlimited") | null;
+                                retentionDays: (number | "unlimited") | null;
+                                dataRequestTestsPerDay: (number | "unlimited") | null;
                             };
                         };
                         testMode: {

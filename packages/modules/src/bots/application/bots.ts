@@ -9,7 +9,8 @@ import {
   type UpdateBot
 } from '@quaerentor/contracts'
 import { type Clock, DEFAULT_RUNNER_GROUP, failed, type Result, succeeded } from '@quaerentor/kernel'
-import { LIMIT, breachedLimit, type Limits } from '../../plans/index.js'
+import type { Limit } from '@quaerentor/contracts'
+import { atMost, LIMIT, breachedLimit, type Limits } from '../../plans/index.js'
 import { nextRunOf } from '../domain/next-run.js'
 import { FIRST_VERSION, type OwnerDefaults, withOwnerDefaults } from '../domain/bot-version.js'
 import type { BotRetention } from './bot-retention.js'
@@ -95,15 +96,15 @@ export class Bots {
    * allows now. A deleted bot keeps deleting its posts by the period it had.
    */
   async retentions(): Promise<BotRetention[]> {
-    const allowed = new Map<string, Promise<number>>()
-    const allowedTo = (userId: string): Promise<number> => {
+    const allowed = new Map<string, Promise<Limit>>()
+    const allowedTo = (userId: string): Promise<Limit> => {
       const days = allowed.get(userId) ?? this.limits.limitsOf(userId).then((limits) => limits.retentionDays)
       allowed.set(userId, days)
       return days
     }
     const kept = await this.repository.keptBots()
     return Promise.all(
-      kept.map(async ({ botId, userId, days }) => ({ botId, days: Math.min(days, await allowedTo(userId)) }))
+      kept.map(async ({ botId, userId, days }) => ({ botId, days: atMost(days, await allowedTo(userId)) }))
     )
   }
 

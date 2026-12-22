@@ -1,6 +1,6 @@
 'use client'
 
-import { type AdminUserDetail, limitOverrideSchema, userTestModeSchema } from '@quaerentor/contracts'
+import { type AdminUserDetail, limitOverrideSchema, UNLIMITED, userTestModeSchema } from '@quaerentor/contracts'
 import { useFormatter, useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
@@ -8,6 +8,8 @@ import { SubmitButton } from '@/components/account/submit-button'
 import { TextField } from '@/components/account/text-field'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { z } from 'zod'
@@ -19,7 +21,14 @@ export interface UserRights {
   readonly limits: boolean
 }
 
-const LIMIT_NAMES = ['bots', 'topicsPerBot', 'runsPer24Hours', 'fixedItemsPerBot', 'retentionDays'] as const
+const LIMIT_NAMES = [
+  'bots',
+  'topicsPerBot',
+  'runsPer24Hours',
+  'fixedItemsPerBot',
+  'retentionDays',
+  'dataRequestTestsPerDay'
+] as const
 
 /** A user's page: who they are, their bots and usage, the block, and the limits an admin raised for them. */
 export function UserPanel({ detail: read, rights }: { detail: AdminUserDetail; rights: UserRights }): JSX.Element {
@@ -63,8 +72,16 @@ export function UserPanel({ detail: read, rights }: { detail: AdminUserDetail; r
       </SettingsCard>
       <SettingsCard title={t('usage')}>
         <ul className="grid gap-1 text-sm">
-          <li>{t('botsUsed', { used: usage.botsUsed, limit: usage.limits.bots })}</li>
-          <li>{t('runsUsed', { used: usage.runsUsed, limit: usage.limits.runsPer24Hours })}</li>
+          <li>
+            {usage.limits.bots === UNLIMITED
+              ? t('botsUsedUnlimited', { used: usage.botsUsed })
+              : t('botsUsed', { used: usage.botsUsed, limit: usage.limits.bots })}
+          </li>
+          <li>
+            {usage.limits.runsPer24Hours === UNLIMITED
+              ? t('runsUsedUnlimited', { used: usage.runsUsed })
+              : t('runsUsed', { used: usage.runsUsed, limit: usage.limits.runsPer24Hours })}
+          </li>
         </ul>
       </SettingsCard>
       <AccessCard detail={detail} canManage={rights.manage} onChanged={setDetail} />
@@ -221,8 +238,12 @@ function TestModeCard({
   )
 }
 
-/** The text of a field of the limits form as the contract has it: empty is none, digits are a number, anything else is left for the schema to refuse. */
-const raised = (text: string): number | null | string => {
+/**
+ * The text of a field of the limits form as the contract has it: unlimited where its box is ticked, empty is none, digits are a number,
+ * anything else is left for the schema to refuse.
+ */
+const raised = (text: string, unlimited: boolean): number | null | string => {
+  if (unlimited) return UNLIMITED
   const trimmed = text.trim()
   if (trimmed === '') return null
   return /^\d+$/.test(trimmed) ? Number(trimmed) : trimmed
@@ -240,7 +261,12 @@ function LimitsCard({
   const [api] = useState(() => createApiClient())
   const { override, usage } = detail.limits
   const [fields, setFields] = useState(() =>
-    Object.fromEntries(LIMIT_NAMES.map((name) => [name, override[name]?.toString() ?? '']))
+    Object.fromEntries(
+      LIMIT_NAMES.map((name) => [name, override[name] === UNLIMITED ? '' : (override[name]?.toString() ?? '')])
+    )
+  )
+  const [unlimited, setUnlimited] = useState(() =>
+    Object.fromEntries(LIMIT_NAMES.map((name) => [name, override[name] === UNLIMITED]))
   )
   const [saved, setSaved] = useState(false)
   const form = useApiForm({
@@ -259,22 +285,41 @@ function LimitsCard({
         onSubmit={(event) => {
           event.preventDefault()
           setSaved(false)
-          void form.run(Object.fromEntries(LIMIT_NAMES.map((name) => [name, raised(fields[name] ?? '')])))
+          void form.run(
+            Object.fromEntries(LIMIT_NAMES.map((name) => [name, raised(fields[name] ?? '', unlimited[name] === true)]))
+          )
         }}
       >
         {LIMIT_NAMES.map((name) => (
-          <TextField
-            key={name}
-            name={name}
-            inputMode="numeric"
-            label={t(`limit.${name}`)}
-            hint={t('limitHint', { value: usage.limits[name] })}
-            value={fields[name] ?? ''}
-            error={form.invalid.includes(name) ? t('limitError') : undefined}
-            onChange={(event) => {
-              setFields((current) => ({ ...current, [name]: event.target.value }))
-            }}
-          />
+          <div key={name} className="grid gap-2">
+            <TextField
+              name={name}
+              inputMode="numeric"
+              label={t(`limit.${name}`)}
+              hint={
+                usage.limits[name] === UNLIMITED
+                  ? t('limitHintUnlimited')
+                  : t('limitHint', { value: usage.limits[name] })
+              }
+              value={fields[name] ?? ''}
+              disabled={unlimited[name] === true}
+              error={form.invalid.includes(name) ? t('limitError') : undefined}
+              onChange={(event) => {
+                setFields((current) => ({ ...current, [name]: event.target.value }))
+              }}
+            />
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id={`unlimited-${name}`}
+                checked={unlimited[name] === true}
+                aria-label={t('unlimitedOf', { limit: t(`limit.${name}`) })}
+                onCheckedChange={(checked) => {
+                  setUnlimited((current) => ({ ...current, [name]: checked === true }))
+                }}
+              />
+              <Label htmlFor={`unlimited-${name}`}>{t('unlimited')}</Label>
+            </div>
+          </div>
         ))}
         <SubmitButton pending={form.pending} label={t('saveLimits')} pendingLabel={t('saving')} />
         <FormFailure failure={form.failure} />

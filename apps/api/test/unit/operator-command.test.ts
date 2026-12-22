@@ -3,7 +3,14 @@ import { FIRST_SUPER_ADMIN_REFUSAL, type FirstSuperAdminRefusal } from '@quaeren
 import { SERVICE_KEY_FAILURE } from '@quaerentor/modules/service-keys'
 import { parseOperatorCommand, runOperatorCommand, type Operator, USAGE } from '../../src/operator-command.js'
 
-const limitsNow = { bots: 1, topicsPerBot: 2, runsPer24Hours: 24, fixedItemsPerBot: 5, retentionDays: 14 }
+const limitsNow = {
+  bots: 1,
+  topicsPerBot: 2,
+  runsPer24Hours: 24,
+  fixedItemsPerBot: 5,
+  retentionDays: 14,
+  dataRequestTestsPerDay: 20
+}
 
 type Admitted = Awaited<ReturnType<Operator['admission']['admit']>>
 
