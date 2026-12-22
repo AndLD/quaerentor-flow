@@ -38,7 +38,6 @@ the `Reported:` line of the issue that holds it.
 | [I-121](./I-121.md) | The generated pages of the plan conflict whenever two pull requests change the plan at once | Unclassified | C1 | 1 | 🟡 | — |
 | [I-124](./I-124.md) | No job re-encrypts the stored secrets to a new key pair, which record 0008 promises | Unclassified | C2 | 3 | ⬜ | — |
 | [I-148](./I-148.md) | White text on the primary colour fails contrast, so every primary button is hard to read | Unclassified | C1 | 1 | ⬜ | — |
-| [I-149](./I-149.md) | The e2e test "discard a post" of `post-review` fails now and then in the full run | Unclassified | C1 | 1 | ⬜ | — |
 | [I-150](./I-150.md) | One lost answer from Telegram raises a red alarm about the service's bot, and the bell never says that it passed again | Unclassified | C1 | 3 | ⬜ | — |
 | [I-152](./I-152.md) | Users' acceptances of the legal texts are neither in their data export nor seen by the admins | Unclassified | C1 | 2 | ⬜ | — |
 | [I-153](./I-153.md) | `POST /sign-up` has no limit of its own beyond Cognito's | Unclassified | C1 | 1 | ⬜ | — |
