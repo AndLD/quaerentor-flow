@@ -1,6 +1,6 @@
 import type { BotSource } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
-import type { JSX } from 'react'
+import type { JSX, ReactNode } from 'react'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { SourceFacts } from './source-facts'
@@ -9,10 +9,13 @@ import { SourceFacts } from './source-facts'
 export function ChosenCard({
   sources,
   pending,
+  action,
   onRemove
 }: {
   sources: readonly BotSource[]
   pending: boolean
+  /** What stands below the list, empty or not: the button that adds a source of one's own. */
+  action: ReactNode
   onRemove: (source: BotSource) => void
 }): JSX.Element {
   const t = useTranslations('Bots.sources')
@@ -48,6 +51,7 @@ export function ChosenCard({
           ))}
         </ul>
       )}
+      {action}
     </SettingsCard>
   )
 }

@@ -151,6 +151,13 @@ describe("the choice of a bot's sources", () => {
     expect(screen.getByText('No feeds or sites yet. Add them from the library or add your own.')).toBeInTheDocument()
     expect(screen.getByText(/nothing to suggest yet/)).toBeInTheDocument()
 
+    // Where the list is empty, the button stands in its card
+    const chosen = screen.getByRole('region', { name: 'This bot’s sources' })
+    expect(within(chosen).getByRole('button', { name: 'Add your own source' })).toBeInTheDocument()
+    press('Add your own source')
+    expect(
+      within(screen.getByRole('dialog', { name: 'Add your own source' })).getByText(/without your name/)
+    ).toBeInTheDocument()
     type('What it is', 'outlet')
     expect(screen.getByText(/needs that search switched on/)).toBeInTheDocument()
     type('Site', ' grid.example ')
@@ -160,14 +167,44 @@ describe("the choice of a bot's sources", () => {
 
     expect(await screen.findByRole('status')).toHaveTextContent('Grid is added.')
     expect(asked[0]?.body).toEqual({ kind: 'outlet', address: 'grid.example', name: 'Grid', private: true })
-    expect(screen.getByLabelText('Site')).toHaveValue('')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Add your own source' })).toHaveFocus()
+    })
+    press('Add your own source')
+    expect(screen.getByLabelText('Feed address')).toHaveValue('')
     expect(screen.getByLabelText('Name')).toHaveValue('')
+  })
+
+  it("asks before it throws away what was typed of a source of one's own, and keeps it when the save fails", async () => {
+    stubApi({ [ADD]: () => refusal('source_address') })
+    renderIn('en', editor())
+
+    press('Add your own source')
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    press('Add your own source')
+    type('Feed address', 'http://grid.example/rss')
+    type('Name', 'Grid')
+    press('Add source')
+    expect(await screen.findByRole('alert')).toHaveTextContent('This address cannot be used')
+    expect(screen.getByLabelText('Name')).toHaveValue('Grid')
+
+    press('Cancel')
+    expect(screen.getByText('Throw away what you typed?')).toBeInTheDocument()
+    press('Keep editing')
+    expect(screen.getByLabelText('Feed address')).toHaveValue('http://grid.example/rss')
+    press('Cancel')
+    press('Throw it away')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('sends no source without an address and a name, and tells what the API refused', async () => {
     const asked = stubApi({ [ADD]: () => refusal('source_address') })
     renderIn('uk', editor([], []))
 
+    press('Додати власне джерело')
     press('Додати джерело')
     expect(screen.getByLabelText('Адреса стрічки')).toHaveAccessibleDescription('Напишіть адресу стрічки.')
     expect(asked).toEqual([])

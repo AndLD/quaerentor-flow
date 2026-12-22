@@ -43,9 +43,5 @@ the `Reported:` line of the issue that holds it.
 | [I-132](./I-132.md) | One rule for the time zone of every time shown, and the refused admin run named in its audit entry | Unclassified | C1 | 1 | ⬜ | — |
 | [I-134](./I-134.md) | The dashboard says the state of each service in a word, which the eye does not catch in a list | Unclassified | C1 | 1 | ⬜ | — |
 | [I-135](./I-135.md) | A run's breakdown has no totals, and its two long sections cannot be folded | Unclassified | C2 | 2 | ⬜ | — |
-| [I-136](./I-136.md) | Nothing on the pages says what "Its fixed items" are or how they work | Unclassified | C1 | 1 | ⬜ | — |
-| [I-137](./I-137.md) | Links in the lists (a bot's name, a run's date) are not underlined, so it is not seen that they can be pressed | Unclassified | C1 | 2 | ⬜ | — |
-| [I-138](./I-138.md) | The forms that add a channel and a source of one's own stand open on their pages | Unclassified | C2 | 2 | ⬜ | — |
-| [I-139](./I-139.md) | The editor of the fixed items opens every nested form at once, and names them only "Value 1" and "Request 1" | Unclassified | C2 | 3 | ⬜ | — |
 | [I-143](./I-143.md) | The notification settings have no Telegram column, so the website's switch rules the setup reminder sent by Telegram | Unclassified | C2 | 1 | ⬜ | — |
 <!-- issue-queue:end -->

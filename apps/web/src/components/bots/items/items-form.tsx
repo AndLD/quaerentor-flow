@@ -18,6 +18,7 @@ import {
   type SecretValues,
   withItems
 } from '@/lib/bots/items-draft'
+import { lineIdsOf, linesWithProblems } from '@/lib/bots/item-lines'
 import { useBotSave, useProblemFocus } from '@/lib/bots/use-bot-save'
 import { type Failure, failureOf, NETWORK_FAILURE } from '@/lib/forms/failure'
 import { ItemFields } from './item-fields'
@@ -40,6 +41,8 @@ export function ItemsForm({
   const [api] = useState(() => createApiClient())
   const [items, setItems] = useState<readonly ItemDraft[]>(() => itemDraftsOf(bot.configuration))
   const [problems, setProblems] = useState<ItemProblems>({})
+  // The line of each item whose form is open: one at a time in an item
+  const [opened, setOpened] = useState<Readonly<Record<string, string | undefined>>>({})
   const [secrets, setSecrets] = useState(savedSecrets)
   const [typed, setTyped] = useState<SecretValues>({})
   const [secretFailure, setSecretFailure] = useState<Failure | null>(null)
@@ -91,6 +94,13 @@ export function ItemsForm({
         setSecretFailure(null)
         const found = itemProblemsOf(items)
         setProblems(found)
+        // The form of the first line that a save refused is opened in each item, so that no error is hidden in a closed form
+        setOpened((current) => ({
+          ...current,
+          ...Object.fromEntries(
+            items.flatMap((item) => [...linesWithProblems(item, found)].slice(0, 1).map((line) => [item.key, line]))
+          )
+        }))
         if (Object.keys(found).length === 0) save.save(withItems(save.configuration, items))
       }}
     >
@@ -113,6 +123,11 @@ export function ItemsForm({
                       secrets={secrets}
                       typed={typed}
                       errorsOf={errorsOf}
+                      opened={opened[item.key]}
+                      invalid={linesWithProblems(item, problems)}
+                      onOpen={(line) => {
+                        setOpened((current) => ({ ...current, [item.key]: line }))
+                      }}
                       onType={(name, value) => {
                         save.touch()
                         setTyped((current) => ({ ...current, [name]: value }))
@@ -143,7 +158,10 @@ export function ItemsForm({
                     size="sm"
                     disabled={full}
                     onClick={() => {
-                      change([...items, newItem(topic.id, kind)])
+                      const added = newItem(topic.id, kind)
+                      change([...items, added])
+                      // A new item opens its first line, where it is filled
+                      setOpened((current) => ({ ...current, [added.key]: lineIdsOf(added)[0] }))
                     }}
                   >
                     {t(`add.${kind}`)}

@@ -34,6 +34,7 @@ const TEXTS = {
     tourNext: 'Далі',
     channel: 'Адреса каналу',
     token: 'Токен бота',
+    addChannel: 'Додати канал',
     add: 'Перевірити й додати',
     added: /@energy_channel додано/,
     template: /@energy_channel/,
@@ -79,6 +80,7 @@ const TEXTS = {
     tourNext: 'Next',
     channel: 'Channel address',
     token: 'Bot token',
+    addChannel: 'Add a channel',
     add: 'Check and add',
     added: /@energy_channel is added/,
     template: /@energy_channel/,
@@ -196,6 +198,8 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await noOverflow(page)
       await page.getByRole('link', { name: text.continue }).click()
 
+      await page.getByRole('button', { name: text.addChannel }).click()
+      await noOverflow(page)
       await page.getByLabel(text.channel).fill('@energy_channel')
       await page.getByLabel(text.token).fill(TOKEN)
       await page.getByRole('button', { name: text.add }).click()
