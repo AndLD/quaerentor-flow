@@ -17,7 +17,7 @@ import { AdminUsersController } from '../../src/admin-users/interfaces/admin-use
 import type { LimitStore, PlanRecord } from '../../src/plans/application/limit-store.js'
 import { UserLimits } from '../../src/plans/application/user-limits.js'
 import type { LimitOverride } from '../../src/plans/domain/plan.js'
-import { LimitPresets, PRESET_REFUSAL } from '../../src/admin-users/application/limit-presets.js'
+import { LIMIT_PRESETS, LimitPresets, PRESET_REFUSAL } from '../../src/admin-users/application/limit-presets.js'
 import { LimitPresetsController } from '../../src/admin-users/interfaces/limit-presets.controller.js'
 import { MemoryLimitPresets } from '../support/memory-limit-presets.js'
 import { MemoryUserAdmin } from '../support/memory-user-admin.js'
@@ -303,6 +303,8 @@ describe('the controller of the users of the admin area', () => {
     expect(provider?.useFactory?.({}, limits, { endAll: () => undefined }, { now: () => NOW })).toBeInstanceOf(
       UserAdmin
     )
+    const presets = providers.find((each) => each.provide === LIMIT_PRESETS)
+    expect(presets?.useFactory?.({}, { now: () => NOW })).toBeInstanceOf(LimitPresets)
   })
 
   it('names the permission of each route: view for the list and the page, manage for the block, limits for the limits', () => {
@@ -398,6 +400,7 @@ describe('the presets of limits', () => {
     const made = await presetsController.create(save('Pilot', { bots: 3 }))
     await expect(presetsController.create(save('Pilot', { bots: 4 }))).rejects.toBeInstanceOf(ConflictException)
     await expect(presetsController.list()).resolves.toMatchObject({ presets: [{ name: 'Pilot' }] })
+    await expect(presetsController.delete('nope', jest.fn())).rejects.toBeInstanceOf(NotFoundException)
     await expect(presetsController.update('nope', save('X', { bots: 1 }))).rejects.toBeInstanceOf(NotFoundException)
     await expect(presetsController.update(idOf(1), save('X', { bots: 1 }))).rejects.toBeInstanceOf(NotFoundException)
     await expect(controller.applyPreset(idOf(1), { presetId: idOf(1) })).rejects.toBeInstanceOf(NotFoundException)

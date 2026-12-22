@@ -55,6 +55,16 @@ describe('the store of the presets of limits', () => {
     expect((await store.find(preset(2, '').id))?.limits.retentionDays).toBeNull()
   })
 
+  it('fails as it is where the store fails for another reason than a name taken or a preset that is not there', async () => {
+    const broken = new Error('the store is away')
+    const failing = new PrismaLimitPresetStore({
+      limitPreset: { create: () => Promise.reject(broken), update: () => Promise.reject(broken) }
+    } as unknown as Database)
+
+    await expect(failing.create(preset(5, 'Gamma'))).rejects.toBe(broken)
+    await expect(failing.update(preset(5, 'Gamma'))).rejects.toBe(broken)
+  })
+
   it('deletes a preset once, and no user holds a reference to it', async () => {
     expect(await store.delete(preset(1, '').id)).toBe(true)
     expect(await store.delete(preset(1, '').id)).toBe(false)
