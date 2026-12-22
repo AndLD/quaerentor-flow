@@ -313,7 +313,10 @@ describe('the controller of the users of the admin area', () => {
 })
 
 describe('the presets of limits', () => {
-  const save = (name: string, limits: Partial<Record<string, number | 'unlimited'>>) => ({
+  const save = (
+    name: string,
+    limits: Partial<Record<string, number | 'unlimited'>>
+  ): { name: string; limits: Record<string, number | 'unlimited' | null> } => ({
     name,
     limits: {
       bots: null,
@@ -412,6 +415,8 @@ describe('the presets of limits', () => {
       ])
     }
     expect(auditedOf(LimitPresetsController.prototype.create)?.action).toBe('limit_preset.create')
-    expect(auditedOf(AdminUsersController.prototype.applyPreset)?.action).toBe('user.apply_limit_preset')
+    expect(auditedOf(Reflect.get(AdminUsersController.prototype, 'applyPreset') as object)?.action).toBe(
+      'user.apply_limit_preset'
+    )
   })
 })
