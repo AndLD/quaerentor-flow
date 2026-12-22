@@ -17,6 +17,7 @@ const WORDS = {
     language: 'Якою мовою мають бути дописи?',
     ukrainian: 'Українська',
     request: 'Новини про нові електростанції',
+    kept: 'Знахідки, що пройшли відбір',
     widerOnly: 'знайдено лише ширшим пошуком'
   },
   en: {
@@ -32,6 +33,7 @@ const WORDS = {
     language: 'In which language should the posts be?',
     ukrainian: 'Ukrainian',
     request: 'News about new power stations',
+    kept: 'Items that passed',
     widerOnly: 'found by the wider search only'
   }
 } as const
@@ -92,6 +94,8 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
     await page.waitForURL(/\/runs\//)
 
     await expect(page.getByRole('region', { name: text.post })).toContainText(/\S/, { timeout: 30_000 })
+    // What passed is folded under its heading
+    await page.getByRole('button', { name: text.kept }).click()
     await expect(page.getByText(text.widerOnly).first()).toBeVisible()
     await noOverflow(page)
   })
