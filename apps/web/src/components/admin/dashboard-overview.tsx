@@ -52,7 +52,7 @@ function Failures({
       heading: t('at'),
       cell: (run) =>
         opensRuns ? (
-          <Link className="underline" href={`/admin/bots/${run.botId}/runs/${run.runId}`}>
+          <Link href={`/admin/bots/${run.botId}/runs/${run.runId}`}>
             {when(run.at)}
           </Link>
         ) : (
@@ -142,7 +142,7 @@ function Refusals({
       heading: t('at'),
       cell: ({ userId, reportedAt }) =>
         opensUsers && userId !== null ? (
-          <Link className="underline" href={`/admin/users/${userId}`}>
+          <Link href={`/admin/users/${userId}`}>
             {when(reportedAt)}
           </Link>
         ) : (

@@ -29,7 +29,7 @@ export function BotList({
               <Link
                 href={`/app/bots/${bot.id}`}
                 data-selectable
-                className="text-lg font-medium underline-offset-4 hover:underline"
+                className="text-lg font-medium"
               >
                 {bot.name}
               </Link>

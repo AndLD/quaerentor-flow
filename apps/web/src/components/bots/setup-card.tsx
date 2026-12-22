@@ -12,7 +12,7 @@ export function SetupCard({ botId }: { botId: string }): JSX.Element {
       <ul className="grid gap-4">
         {BOT_EDITORS.map((editor) => (
           <li key={editor} className="grid gap-1">
-            <Link href={editorPath(botId, editor)} className="font-medium underline-offset-4 hover:underline">
+            <Link href={editorPath(botId, editor)} className="font-medium">
               {t(`editor.${editor}`)}
             </Link>
             <p className="text-sm text-muted-foreground">{t(`about.${editor}`)}</p>

@@ -73,7 +73,7 @@ export function BotPanel({
                   <Link
                     href={`/admin/bots/${bot.id}/runs/${run.id}`}
                     data-selectable
-                    className="font-medium underline-offset-4 hover:underline"
+                    className="font-medium"
                   >
                     {when(run.createdAt)}
                   </Link>
