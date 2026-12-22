@@ -3,7 +3,7 @@
 import type { Bot } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useCallback, useState } from 'react'
-import { AddChannelCard } from '@/components/bots/channels/add-channel-card'
+import { AddChannel } from '@/components/bots/channels/add-channel'
 import { DigestCard } from '@/components/bots/channels/digest-card'
 import { ChannelItem } from '@/components/bots/channels/channel-item'
 import { ConnectChannelCard } from '@/components/bots/channels/connect-channel-card'
@@ -11,7 +11,7 @@ import { channelsOf } from '@/lib/bots/digest'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { useRouter } from '@/i18n/navigation'
 
-/** The bot's channels, each with its token, and the form that adds one. */
+/** The bot's channels, each with its token, and the button that opens the form that adds one. */
 export function Channels({ bot: read }: { bot: Bot }): JSX.Element {
   const t = useTranslations('Bots.channels')
   const router = useRouter()
@@ -38,10 +38,10 @@ export function Channels({ bot: read }: { bot: Bot }): JSX.Element {
             ))}
           </ul>
         )}
+        <AddChannel bot={bot} onAdded={changed} />
       </SettingsCard>
       <DigestCard bot={bot} onChanged={changed} />
       <ConnectChannelCard bot={bot} onChanged={changed} />
-      <AddChannelCard bot={bot} onAdded={changed} />
     </>
   )
 }
