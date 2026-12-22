@@ -25,7 +25,8 @@ const TEXTS = {
     topic: 'Назва теми',
     retry: 'Зберегти й спробувати ще',
     real: 'Підготувати до роботи',
-    title: 'Підготуйте бота до роботи',
+    title: 'Підготуйте його до справжньої роботи',
+    chooseChannel: 'Надсилати в мій канал',
     newKey: 'Ключ Google Gemini',
     saveKey: 'Перевірити й зберегти ключ Google Gemini',
     keyKept: /Ключ збережено, закінчується на …gggg/,
@@ -36,7 +37,7 @@ const TEXTS = {
     add: 'Перевірити й додати',
     added: /@energy_channel додано/,
     template: /@energy_channel/,
-    ready: 'Бот готовий до запуску',
+    ready: 'Бот увімкнений',
     finish: 'Завершити й відкрити бота',
     tour: 'Короткий тур кабінетом',
     stops: ['Огляд', 'Боти', 'Ключі', 'Налаштування'],
@@ -81,7 +82,8 @@ const TEXTS = {
     add: 'Check and add',
     added: /@energy_channel is added/,
     template: /@energy_channel/,
-    ready: 'Your bot is ready to run',
+    ready: 'The bot is on',
+    chooseChannel: 'Send them to my channel',
     finish: 'Finish and open the bot',
     tour: 'A short tour of the cabinet',
     stops: ['Overview', 'Bots', 'Keys', 'Settings'],
@@ -185,8 +187,9 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
 
       // Real work: the keys, the channel, the look of the post
       await next.getByRole('button', { name: text.real }).click()
-      await expect(page).toHaveURL(`/${language}/app/welcome?step=keys&bot=${id}`)
+      await expect(page).toHaveURL(`/${language}/app/welcome?step=where&bot=${id}`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.title)
+      await page.getByRole('link', { name: text.chooseChannel }).click()
       await page.getByLabel(text.newKey, { exact: true }).fill(KEY)
       await page.getByRole('button', { name: text.saveKey }).click()
       await expect(page.getByText(text.keyKept)).toBeVisible()
@@ -200,12 +203,15 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await noOverflow(page)
       await page.getByRole('link', { name: text.continue }).click()
 
+      // The channel is checked, so the next step shows it too; then the look of the post, and the schedule
+      await expect(page).toHaveURL(new RegExp('step=channel'))
+      await page.getByRole('link', { name: text.continue }).click()
       await expect(page).toHaveURL(new RegExp(`step=post`))
       await expect(page.getByRole('region', { name: text.template }).first()).toBeVisible()
       await noOverflow(page)
       await page.getByRole('link', { name: text.continue }).click()
 
-      await expect(page.getByRole('region', { name: text.ready })).toContainText('09:00')
+      await expect(page.getByRole('region', { name: text.ready })).toContainText(/0?9:00/)
       await noOverflow(page)
       await page.getByRole('button', { name: text.finish }).click()
       await expect(page).toHaveURL(`/${language}/app/bots/${id}`)

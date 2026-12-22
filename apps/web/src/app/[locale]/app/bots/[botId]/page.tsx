@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { BotControls } from '@/components/bots/bot-controls'
 import { BotFacts } from '@/components/bots/bot-facts'
+import { StepsLeftCard } from '@/components/guide/steps-left'
 import { CopyCard } from '@/components/bots/copy-card'
 import { DeleteCard } from '@/components/bots/delete-card'
 import { RenameCard } from '@/components/bots/rename-card'
@@ -16,6 +17,8 @@ import { nearestExample } from '@/lib/bots/nearest-example'
 import { readBot } from '@/lib/bots/read-bots'
 import { readRuns } from '@/lib/bots/read-runs'
 import { hasOwnGeminiKey, readTestMode, readTestRefusal } from '@/lib/bots/read-test'
+import { readGuideFacts } from '@/lib/guide/read-facts'
+import { goalOfFacts } from '@/lib/guide/steps'
 import { readLimits } from '@/lib/limits/read-limits'
 import { AREA_PATH } from '@/lib/session/areas'
 import { requireAccount } from '@/lib/session/guards'
@@ -49,10 +52,14 @@ export default async function BotPage({
   // The test mode is for a bot that cannot run at work yet: no channel of its own, or no key of its user's
   const offered = bot.configuration.destinations.length === 0 || !(await hasOwnGeminiKey())
   const test = offered ? await Promise.all([readTestMode(), readRuns(botId), readTestRefusal(botId)]) : null
+  // A bot on its way to real work says which steps are left; one with no channel and no digest is not on it yet
+  const facts = await readGuideFacts(bot)
+  const goal = goalOfFacts(facts)
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <BotTitle bot={bot} />
       <StateCard bot={bot} lastRun={lastRun} timeZone={timeZoneName(account.timeZone)} />
+      {goal !== undefined && <StepsLeftCard botId={bot.id} goal={goal} facts={facts} />}
       {test !== null && (
         <TestCard
           botId={bot.id}

@@ -18,6 +18,8 @@ const mockSetup = jest.fn()
 const mockLimits = jest.fn<Promise<Usage>, []>()
 const mockSources = jest.fn()
 
+const mockFacts = jest.fn<Promise<unknown>, []>()
+jest.mock('../../src/lib/guide/read-facts', () => ({ readGuideFacts: () => mockFacts() }))
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
 jest.mock('../../src/lib/bots/read-bots', () => ({
   readBots: () => mockBots() as unknown,
@@ -84,6 +86,14 @@ const params = (locale: string, botId = BOT_ID): Promise<{ locale: string; botId
   Promise.resolve({ locale, botId })
 
 beforeEach(() => {
+  mockFacts.mockResolvedValue({
+    geminiKey: false,
+    telegramBot: false,
+    channel: false,
+    digest: false,
+    postSent: false,
+    switchedOn: false
+  })
   mockSession.mockResolvedValue(ann)
   mockLimits.mockResolvedValue(usage)
   mockBots.mockResolvedValue([active])
@@ -163,6 +173,25 @@ describe("a bot's page", () => {
       'href',
       `/en/app/bots/${BOT_ID}/channels`
     )
+  })
+
+  it('says which steps to real work are left on a bot that is on its way there (task 21.6)', async () => {
+    mockFacts.mockResolvedValue({
+      geminiKey: true,
+      telegramBot: true,
+      channel: true,
+      digest: false,
+      postSent: false,
+      switchedOn: true
+    })
+    renderIn('en', await BotPage({ params: params('en') }))
+
+    const left = screen.getByRole('region', { name: 'Steps to real work left' })
+    expect(
+      within(left)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent)
+    ).toEqual(['Post'])
   })
 
   it('says no run yet, and asks for the error page when the visitor has no such bot', async () => {

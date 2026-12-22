@@ -18,6 +18,17 @@ const mockRun = jest.fn()
 const mockRuns = jest.fn()
 const mockServer = jest.fn()
 
+jest.mock('../../src/lib/guide/read-facts', () => ({
+  readGuideFacts: () =>
+    Promise.resolve({
+      geminiKey: false,
+      telegramBot: false,
+      channel: false,
+      digest: false,
+      postSent: false,
+      switchedOn: false
+    })
+}))
 jest.mock('../../src/lib/session/read-session', () => ({
   readSession: () => Promise.resolve({ access: 'active', eraseAt: null, timeZone: 'UTC' })
 }))

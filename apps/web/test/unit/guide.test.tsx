@@ -6,6 +6,7 @@ import WelcomePage from '../../src/app/[locale]/app/welcome/page'
 import { CabinetTour } from '../../src/components/guide/cabinet-tour'
 import { FirstBotStep } from '../../src/components/guide/first-bot-step'
 import { OnboardingNav } from '../../src/components/guide/onboarding-nav'
+import { StepsLeftCard } from '../../src/components/guide/steps-left'
 import { GuideCard } from '../../src/components/settings/guide-card'
 import { json, refusal, stubApi } from './api-stub'
 import { BOT_ID, richBot } from './bot-fixture'
@@ -44,6 +45,9 @@ jest.mock('../../src/lib/bots/read-test', () => ({
   hasOwnGeminiKey: () => Promise.resolve(false)
 }))
 jest.mock('../../src/lib/keys/read-keys', () => ({ readKeys: () => mockKeys() }))
+jest.mock('../../src/lib/telegram/read-telegram-bots', () => ({
+  readTelegramBots: () => Promise.resolve({ bots: [], joined: false })
+}))
 jest.mock('../../src/lib/limits/read-limits', () => ({
   readLimits: () => Promise.resolve({ limits: { bots: 1 } })
 }))
@@ -81,99 +85,190 @@ const closedMode = {
   closed: true
 } as const
 
-describe('the onboarding', () => {
-  const show = async (query: { step?: string; bot?: string }): Promise<void> => {
+describe('the guide to real work', () => {
+  const show = async (query: { step?: string; bot?: string; goal?: string }): Promise<void> => {
     renderIn(
       'en',
       await WelcomePage({ params: Promise.resolve({ locale: 'en' }), searchParams: Promise.resolve(query) })
     )
   }
-  const step = (name: string): string => `/en/app/welcome?step=${name}&bot=${BOT_ID}`
+  const step = (name: string, goal = 'channel'): string => `/en/app/welcome?step=${name}&goal=${goal}&bot=${BOT_ID}`
+  const list = (): HTMLElement[] =>
+    within(screen.getByRole('list', { name: 'Steps to real work' })).getAllByRole('listitem')
 
-  it('starts with the keys, says where the user is, and offers the next step and the way out', async () => {
-    await show({ step: 'keys' })
+  it('asks first where the posts go, with the number of steps of each way', async () => {
+    mockSetup.mockResolvedValue(withoutChannel)
+    await show({ step: 'where', bot: BOT_ID })
 
-    const steps = within(screen.getByRole('list', { name: 'Steps of the setup' })).getAllByRole('listitem')
-    expect(steps.map((each) => each.textContent)).toEqual(['1. Keys', '2. Channel', '3. Post template', '4. Ready'])
-    expect(steps[0]).toHaveAttribute('aria-current', 'step')
+    expect(screen.getByRole('region', { name: 'Where should the posts go?' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Send them to me' })).toHaveAttribute('href', step('key', 'digest'))
+    expect(screen.getByRole('link', { name: 'Send them to my channel' })).toHaveAttribute('href', step('key'))
+    expect(screen.getByText(/3 steps\./)).toBeInTheDocument()
+    expect(screen.getByText(/5 steps\./)).toBeInTheDocument()
+  })
+
+  it('lists the steps of a channel, says which are done, and names the key with its help', async () => {
+    mockSetup.mockResolvedValue(withoutChannel)
+    mockKeys.mockResolvedValue([])
+    await show({ step: 'key', goal: 'channel', bot: BOT_ID })
+
+    expect(list().map((each) => each.textContent)).toEqual([
+      '1. Gemini key not done yet',
+      '2. Telegram bot not done yet',
+      '3. Channel not done yet',
+      '4. Post not done yet',
+      '5. Schedule not done yet'
+    ])
+    expect(list()[0]).toHaveAttribute('aria-current', 'step')
     expect(screen.getByRole('region', { name: 'Google Gemini' })).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Tavily' })).toBeInTheDocument()
-    expect(links()).toContain(step('channel'))
-    expect(links()).not.toContain('/en/app/welcome')
+    expect(screen.getByRole('link', { name: 'Make a key at Google AI Studio' })).toHaveAttribute(
+      'href',
+      'https://aistudio.google.com/apikey'
+    )
+    expect(screen.getByRole('img', { name: 'A key' })).toBeInTheDocument()
+    expect(screen.getByText(/The key is of a project with no quota/, { selector: 'li' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'verify the account' })).toHaveAttribute(
+      'href',
+      'https://ai.google.dev/gemini-api/docs/verification'
+    )
+    expect(screen.getByRole('link', { name: 'available regions' })).toHaveAttribute(
+      'href',
+      'https://ai.google.dev/gemini-api/docs/available-regions'
+    )
+    expect(screen.getByText(/You are under 18/)).toBeInTheDocument()
+    expect(screen.getByText(/your bot and its settings are kept/)).toBeInTheDocument()
+    expect(links()).toContain(step('telegram-bot'))
     expect(screen.getByRole('button', { name: 'Skip the setup' })).toBeInTheDocument()
   })
 
-  it('begins with a bot from a sentence or an example, and marks the setup opened', async () => {
-    mockBots.mockResolvedValue([])
-    const asked = stubApi({ 'POST /api/test-mode/setup-marks': () => json({ marked: true }) })
-    await show({})
+  it('marks the steps that the service has checked as done, and the digest way has fewer steps', async () => {
+    const [main] = richBot.configuration.destinations
+    if (main === undefined) throw new Error('the fixture has a destination')
+    const withDigest: Bot = {
+      ...richBot,
+      configuration: {
+        ...richBot.configuration,
+        destinations: [{ ...main, network: 'telegram-digest', channel: 'private-chat' }]
+      }
+    }
+    mockSetup.mockResolvedValue(withDigest)
+    await show({ step: 'digest', bot: BOT_ID })
 
-    expect(screen.getByRole('heading', { name: 'Your first post' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Technology' })).toBeInTheDocument()
-    expect(screen.queryByRole('list', { name: 'Steps of the setup' })).not.toBeInTheDocument()
-    await waitFor(() => {
-      expect(asked).toContainEqual(expect.objectContaining({ body: { step: 'opened' } }))
-    })
+    expect(list().map((each) => each.textContent)).toEqual([
+      '1. Gemini key done',
+      '2. Private chat done',
+      '3. Schedule not done yet'
+    ])
+    expect(screen.getByRole('region', { name: 'Your private chat' })).toBeInTheDocument()
   })
 
-  it('goes on with the bot that is there, offering its test run', async () => {
-    await show({ step: 'bot' })
+  it.each(['key', 'telegram-bot', 'schedule', 'where'])(
+    'leads from the step “%s” to making a bot when there is none',
+    async (name) => {
+      mockBots.mockResolvedValue([])
+      await show({ step: name })
 
-    expect(screen.getByRole('region', { name: 'Your bot' })).toHaveTextContent(richBot.name)
-    expect(screen.getByRole('region', { name: 'Test your bot for free' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'See your last test post' })).toHaveAttribute(
-      'href',
-      `/en/app/bots/${BOT_ID}/runs/r9`
-    )
-    expect(screen.queryByRole('button', { name: 'Technology' })).not.toBeInTheDocument()
-  })
+      expect(screen.getByRole('link', { name: 'Make a bot' })).toHaveAttribute('href', '/en/app/welcome')
+    }
+  )
 
-  it.each(['channel', 'post', 'ready'])('leads from the step “%s” to making a bot when there is none', async (name) => {
-    mockBots.mockResolvedValue([])
-    await show({ step: name })
-
-    expect(screen.getByRole('link', { name: 'Make a bot' })).toHaveAttribute('href', '/en/app/welcome')
-  })
-
-  it('adds a channel with the editor of the channels', async () => {
+  it('adds a channel with the editors of the channels', async () => {
     mockSetup.mockResolvedValue(withoutChannel)
-    await show({ step: 'channel', bot: BOT_ID })
+    await show({ step: 'channel', goal: 'channel', bot: BOT_ID })
 
     expect(screen.getByRole('region', { name: 'Before you add a channel' })).toBeInTheDocument()
     expect(screen.getByText('No channel yet. Add one below.')).toBeInTheDocument()
+    expect(links()).toContain(step('post'))
   })
 
-  it('edits the look of the post only once there is a channel', async () => {
-    mockSetup.mockResolvedValue(withoutChannel)
-    await show({ step: 'post' })
-
-    expect(screen.getByRole('link', { name: 'Go to the channel step' })).toHaveAttribute('href', step('channel'))
-  })
-
-  it('edits the look of the post with the editor of the template', async () => {
-    await show({ step: 'post' })
+  it('edits the look of the post and sends one to the channel to see it there', async () => {
+    await show({ step: 'post', goal: 'channel', bot: BOT_ID })
 
     expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Send a post to your channel' })).toHaveTextContent('@news_channel')
   })
 
-  it('says that a bot with its key and channel is ready, and finishes at its page', async () => {
-    stubApi({ 'PATCH /api/account': () => json({}) })
-    await show({ step: 'ready' })
+  it('sends a test post to the first channel and links to its run', async () => {
+    const asked = stubApi({ [`POST /api/bots/${BOT_ID}/destinations/main/test-post`]: () => json({ id: 'run-7' }) })
+    await show({ step: 'post', goal: 'channel', bot: BOT_ID })
 
-    expect(screen.getByRole('region', { name: 'Your bot is ready to run' })).toHaveTextContent('07:00, 16:00')
+    press('Post a test here')
+
+    expect(await screen.findByText('A test post is on its way.')).toBeInTheDocument()
+    expect(asked.filter(({ path }) => path.endsWith('/test-post'))).toHaveLength(1)
+    expect(screen.getByRole('link', { name: 'See the run' })).toHaveAttribute(
+      'href',
+      `/en/app/bots/${BOT_ID}/runs/run-7`
+    )
+  })
+
+  it('ends with the bot switched on and the time of its first run, and finishes at its page', async () => {
+    stubApi({ 'PATCH /api/account': () => json({}) })
+    mockSetup.mockResolvedValue({ ...richBot, state: 'active', nextRunAt: '2026-12-13T09:00:00.000Z' })
+    await show({ step: 'schedule', goal: 'channel', bot: BOT_ID })
+
+    expect(screen.getByRole('region', { name: 'The bot is on' })).toHaveTextContent('Its first scheduled run:')
     press('Finish and open the bot')
     await waitFor(() => {
       expect(mockRouter.push).toHaveBeenCalledWith(`/en/app/bots/${BOT_ID}`)
     })
   })
 
-  it('says what the bot still needs, with the way to each', async () => {
-    mockSetup.mockResolvedValue(withoutChannel)
-    mockKeys.mockResolvedValue([])
-    await show({ step: 'ready' })
+  it('offers to switch on a bot that is paused, and says so when no channel is live', async () => {
+    const asked = stubApi({ [`POST /api/bots/${BOT_ID}/resume`]: () => json({}) })
+    mockSetup.mockResolvedValue({ ...richBot, state: 'paused' })
+    await show({ step: 'schedule', goal: 'channel', bot: BOT_ID })
 
-    expect(screen.getByRole('region', { name: 'Almost ready' })).toBeInTheDocument()
-    expect(links()).toEqual(expect.arrayContaining([step('keys'), step('channel')]))
+    expect(screen.queryByRole('button', { name: 'Finish and open the bot' })).not.toBeInTheDocument()
+    press('Switch the bot on')
+    await waitFor(() => {
+      expect(asked.filter(({ path }) => path.endsWith('/resume'))).toHaveLength(1)
+    })
+  })
+
+  it('marks the steps the service has checked for the admins’ figures', async () => {
+    const asked = stubApi({ 'POST /api/test-mode/setup-marks': () => json({ marked: true }) })
+    await show({ step: 'key', goal: 'channel', bot: BOT_ID })
+
+    await waitFor(() => {
+      expect(asked).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ body: { step: 'real-work-chosen' } }),
+          expect.objectContaining({ body: { step: 'guide-key' } })
+        ])
+      )
+    })
+  })
+
+  it('leads a step of the other way to the first step of the chosen one', async () => {
+    await expect(show({ step: 'digest', goal: 'channel', bot: BOT_ID })).rejects.toThrow(
+      `redirect /en/app/welcome?step=key&goal=channel&bot=${BOT_ID}`
+    )
+  })
+
+  it('says on the bot’s page which steps are left, with the way to go on', () => {
+    renderIn(
+      'en',
+      <StepsLeftCard
+        botId={BOT_ID}
+        goal="channel"
+        facts={{
+          geminiKey: true,
+          telegramBot: false,
+          channel: false,
+          digest: false,
+          postSent: false,
+          switchedOn: false
+        }}
+      />
+    )
+
+    const card = screen.getByRole('region', { name: 'Steps to real work left' })
+    expect(within(card).getAllByRole('listitem')).toHaveLength(4)
+    expect(within(card).getByRole('link', { name: 'Go on with the guide' })).toHaveAttribute(
+      'href',
+      step('telegram-bot')
+    )
   })
 
   it('is kept as done on the service when skipped, and a failure of that is told', async () => {

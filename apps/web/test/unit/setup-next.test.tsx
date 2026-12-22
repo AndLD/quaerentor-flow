@@ -289,7 +289,7 @@ describe('what is next after a test post', () => {
     })
 
     await waitFor(() => {
-      expect(mockRouter.push).toHaveBeenCalledWith(`/en/app/welcome?step=keys&bot=${BOT_ID}`)
+      expect(mockRouter.push).toHaveBeenCalledWith(`/en/app/welcome?step=where&bot=${BOT_ID}`)
     })
     expect(asked).toContainEqual(expect.objectContaining({ body: { onboardingDone: true } }))
     expect(asked).toContainEqual(expect.objectContaining({ body: { step: 'real-work-chosen' } }))

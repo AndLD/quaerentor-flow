@@ -8037,7 +8037,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    step: "opened" | "sentence-written" | "settings-accepted" | "test-started" | "post-seen" | "sent-to-telegram" | "changed-and-retried" | "real-work-chosen";
+                    step: "opened" | "sentence-written" | "settings-accepted" | "test-started" | "post-seen" | "sent-to-telegram" | "changed-and-retried" | "real-work-chosen" | "guide-key" | "guide-telegram-bot" | "guide-channel" | "guide-digest" | "guide-post" | "guide-switched-on";
                 };
             };
         };
@@ -13083,7 +13083,7 @@ export interface operations {
                             signedUp: number;
                             steps: {
                                 /** @enum {string} */
-                                step: "opened" | "sentence-written" | "settings-accepted" | "test-started" | "post-seen" | "sent-to-telegram" | "changed-and-retried" | "real-work-chosen";
+                                step: "opened" | "sentence-written" | "settings-accepted" | "test-started" | "post-seen" | "sent-to-telegram" | "changed-and-retried" | "real-work-chosen" | "guide-key" | "guide-telegram-bot" | "guide-channel" | "guide-digest" | "guide-post" | "guide-switched-on";
                                 reached: number;
                                 stopped: number;
                                 medianMinutes: number | null;
