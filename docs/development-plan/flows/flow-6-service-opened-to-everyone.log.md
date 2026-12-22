@@ -778,3 +778,20 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Executor:** session
 - **Worker:** flow-6-step-4h, local_10fe80bd-98db-46e4-a4bb-3b979517ea86 (fresh, Sonnet 5.5 at high effort)
 - **Usage before:** 5-hour 32% (resets 2026-12-22T13:30Z) · weekly 72% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 13:57 — step 4j ended: done
+- **Unit:** 4j
+- **Merged:** #542 (I-145), #543 (I-146); done: I-145, I-146.
+- **Not verified:** a real wave run, a real clearing of worktrees, `--gate` against a real reading of usage; the next waves of this flow are the first real run.
+- **Deviation:** CI's static checks run `npm run test:tools`, the tests of both commands: a change of the CI that I-145 names, kept.
+- **Usage after:** 5-hour 47% (resets 2026-12-22T13:30Z) · weekly 74% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 13:57 — decision D2: the areas of a wave map are apps and packages, and a task unit keeps its step's `Needs`
+- **Question:** how fine is an area, and do task units of a step need their step's `Needs`?
+- **Options:** (a) apps and packages, `Needs` kept; (b) modules or groups of routes, fewer `Needs` across steps.
+- **My pick:** (a): finer areas widen waves but bring merge conflicts in the shared files of `apps/web` and `packages/modules`; the worker picked (a) too. Revisit after a few waves if rows stay narrow.
+
+### 2026-12-22 13:57 — decision D0: the recommendations of step 4j
+- The clearing of a wave's worktrees runs from the orchestrator's worktree, which the command keeps, since the app's sessions do not show as processes using theirs.
+- A pull request that changes flow 6's steps changes its map with them and runs `--check`.
+- A step whose ids cannot share a row stays one unit with one worker.
