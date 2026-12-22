@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Inject, Post } from '@nestjs/common'
+import { Body, Controller, Get, HttpCode, Inject, Post, Req } from '@nestjs/common'
 import {
   type Changed,
   type ConfirmSignUp,
@@ -15,6 +15,7 @@ import {
   signUpSchema,
   type SignUpStatus
 } from '@quaerentor/contracts'
+import { addressOf, type AddressedRequest } from '../../http/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { ACCOUNT_CREDENTIALS, type AccountCredentials } from '../application/account-credentials.js'
 import { rethrowAsHttp } from './identity-error.js'
@@ -37,8 +38,11 @@ export class CredentialsController {
   // Only the acceptance of the terms is asked here; storing its version and linking the texts is task 14.5
   @Post('sign-up')
   @HttpCode(200)
-  signUp(@Body(new ZodValidationPipe(signUpSchema)) { email, password, language }: SignUp): Answer<Sent> {
-    return this.credentials.signUp({ email, password, language }).then(() => SENT, rethrowAsHttp)
+  signUp(
+    @Body(new ZodValidationPipe(signUpSchema)) { email, password, language }: SignUp,
+    @Req() request: AddressedRequest
+  ): Answer<Sent> {
+    return this.credentials.signUp({ email, password, language }, addressOf(request)).then(() => SENT, rethrowAsHttp)
   }
 
   @Post('sign-up/confirm')

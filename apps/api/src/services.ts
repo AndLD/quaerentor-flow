@@ -1,7 +1,7 @@
 import type { LegalOwner } from '@quaerentor/contracts'
 import type { Clock, EmailSender, JobQueue, Logger, ResourceSamples, SecretEncrypter } from '@quaerentor/kernel'
 import type { RunSettings } from '@quaerentor/modules/runs'
-import type { ApiKeyCheck, FileStorage, Identity } from '@quaerentor/modules/accounts'
+import type { ApiKeyCheck, FileStorage, Identity, SignUpLimitSettings } from '@quaerentor/modules/accounts'
 import type { Database } from '@quaerentor/modules/database'
 import type { AlarmChannel } from '@quaerentor/modules/notifications'
 import type { Readiness } from './readiness.js'
@@ -30,6 +30,8 @@ export interface ApiServices {
   readonly serviceBotName: string
   /** The owner the legal pages name (task 14.5), or none where the deployment has not set the details. */
   readonly legalOwner: LegalOwner | null
+  /** How many sign-ups a window lets through for an address and for an email (I-153). */
+  readonly signUpLimits: SignUpLimitSettings
   /** The admins' alarm chat (task 15.7). */
   readonly alarms: AlarmChannel
   /** Amazon SES where it is set, else a sender that only logs (task 15.5). */

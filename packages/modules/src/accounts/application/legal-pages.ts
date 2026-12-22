@@ -39,6 +39,11 @@ export interface LegalAcceptanceRepository {
 export const UNCLAIMED_DAYS = 30
 const DAY_MS = 86_400_000
 
+/** The moment before which an acceptance that no user took is deleted, when it is `now`. */
+export function unclaimedBefore(now: Date): Date {
+  return new Date(now.getTime() - UNCLAIMED_DAYS * DAY_MS)
+}
+
 /** The person who accepts: a signed-in user. */
 export interface Acceptor {
   readonly id: string
@@ -82,7 +87,7 @@ export class LegalPages {
   /** Keeps what a person accepted at the sign-up, under their email until their first sign-in gives it a user. */
   async recordSignUp(email: string): Promise<void> {
     const at = this.clock.now()
-    await this.acceptances.prune(new Date(at.getTime() - UNCLAIMED_DAYS * DAY_MS))
+    await this.acceptances.prune(unclaimedBefore(at))
     await this.acceptances.add(rowsOf(email, null, at))
   }
 

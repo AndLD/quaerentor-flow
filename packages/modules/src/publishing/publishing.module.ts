@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
 import type { Clock, JobQueue, Logger, Notifier } from '@quaerentor/kernel'
-import { AccountsModule } from '../accounts/index.js'
+import { AccountsModule, SignUpPruningModule } from '../accounts/index.js'
 import { BOT_SECRETS, BOTS, type BotSecrets, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import {
@@ -75,7 +75,7 @@ export class PublishingModule {}
 
 /** The runner's publishing stage (record 0002): the consumer of its group's `publishing` queue and of the maintenance. */
 @Module({
-  imports: [RunsRunnerModule, BotsRunnerModule, WritingModule],
+  imports: [RunsRunnerModule, BotsRunnerModule, WritingModule, SignUpPruningModule],
   providers: [
     {
       provide: PUBLISHING_STAGE,

@@ -578,12 +578,14 @@ describe('the review of a post before it is published', () => {
     const botId = await botOf(true)
     const runId = await writtenRun(botId)
     const noOldNotifications = { deleteOld: () => Promise.resolve(0) } as never
+    const noSignUps = { run: () => Promise.resolve() }
     await new PublishingStageConsumer(
       queue,
       stage,
       'default',
       ONE_JOB_A_STAGE,
-      noOldNotifications
+      noOldNotifications,
+      noSignUps
     ).onApplicationBootstrap()
     later(25 * HOUR)
 

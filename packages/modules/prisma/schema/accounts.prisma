@@ -131,3 +131,15 @@ model LegalAcceptance {
   @@index([userId])
   @@map("legal_acceptances")
 }
+
+/// How many times one thing was asked in one window of time, to limit a route (I-153): `key` is the keyed hash of the address or of the email,
+/// with the name of the limit, so that no address or email is kept. A window is deleted a day after it ends.
+model RequestCount {
+  key         String
+  windowStart DateTime @map("window_start") @db.Timestamptz(3)
+  count       Int
+
+  @@id([key, windowStart])
+  @@index([windowStart])
+  @@map("request_counts")
+}

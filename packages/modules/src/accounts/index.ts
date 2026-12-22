@@ -1,4 +1,4 @@
-export { AccountsModule, IDENTITY, UserKeysModule } from './accounts.module.js'
+export { AccountsModule, IDENTITY, SignUpPruningModule, UserKeysModule } from './accounts.module.js'
 export { SessionEnded, tokenOf } from './application/access-tokens.js'
 export { API_KEY_VERDICT, type ApiKeyCheck, type ApiKeyVerdict } from './application/api-key-check.js'
 export {
@@ -17,8 +17,15 @@ export { ADMISSION_REFUSAL, type Admission, type ServerAdmission } from './appli
 export { LEGAL_OPERATOR, LEGAL_PAGES, LegalPages, ownerOf } from './application/legal-pages.js'
 export { SESSIONS, type Identity, type Sessions } from './application/sessions.js'
 export { SIGN_UP_GATE, SignUpGate, SwitchesRefused } from './application/sign-up-gate.js'
+export {
+  DEFAULT_SIGN_UP_LIMITS,
+  SIGN_UP_LIMIT_SETTINGS,
+  type SignUpLimitSettings
+} from './application/sign-up-limits.js'
+export { SIGN_UP_PRUNING, type SignUpPruning } from './application/sign-up-pruning.js'
 export { SIGN_UP_DEFAULTS, type SignUpSwitches } from './domain/sign-up.js'
 export { USER_ACCESS, type User, type UserAccess } from './domain/user.js'
+export { signUpLimitEnvironment, signUpLimitsOf } from './infrastructure/sign-up-limit-settings.js'
 export { identityEnvironment } from './infrastructure/cognito-settings.js'
 export { createFileStorage } from './infrastructure/create-file-storage.js'
 export { createServerAdmission } from './infrastructure/create-server-admission.js'
