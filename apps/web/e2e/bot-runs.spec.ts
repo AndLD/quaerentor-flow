@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Locator, test } from '@playwright/test'
 import { signedInAccount } from './support/account'
 import { deletedBy, makeBot, makePublishingBot, noOverflow, sentBy, withFailures } from './support/bots'
 
@@ -20,6 +20,9 @@ const RUNS = {
     reached: 'До каналу дійшло повідомлень: 0 з 2.',
     rest: 'Надіслати решту',
     breakdown: 'Що сталося зі знахідками',
+    total: 'Усі теми',
+    showTopics: /^Показати підрахунки кожної теми/,
+    hideTopics: 'Сховати підрахунки кожної теми',
     found: 'Знайдено',
     kept: 'Знахідки, що пройшли відбір',
     importance: 'важливість 4',
@@ -49,6 +52,9 @@ const RUNS = {
     reached: 'Messages that reached the channel: 0 of 2.',
     rest: 'Send the rest',
     breakdown: 'What became of the items',
+    total: 'All topics',
+    showTopics: /^Show the counts of each topic/,
+    hideTopics: 'Hide the counts of each topic',
     found: 'Found',
     kept: 'Items that passed',
     importance: 'importance 4',
@@ -115,8 +121,10 @@ for (const language of ['uk', 'en'] as const) {
       await page.getByRole('listitem').getByRole('link').click()
 
       const breakdown = page.getByRole('region', { name: text.breakdown })
+      await breakdown.getByRole('button', { name: text.showTopics }).click()
       const topic = breakdown.getByRole('region', { name: 'Energy' })
       await expect(topic.locator('dl > div', { hasText: text.found })).toContainText('1')
+      await page.getByRole('button', { name: text.kept }).click()
       await expect(page.getByRole('region', { name: text.kept })).toContainText(text.importance)
       const post = page.getByRole('region', { name: '@energy_channel' })
       await expect(post.getByText(text.sent, { exact: true })).toBeVisible()
@@ -129,6 +137,47 @@ for (const language of ['uk', 'en'] as const) {
       await expect.poll(() => deletedBy(page, token), { timeout: 20_000 }).toHaveLength(1)
       await expect(post.getByText(text.deleted, { exact: true })).toBeVisible({ timeout: 20_000 })
       await expect(page.getByRole('button', { name: text.takeDown })).toHaveCount(0)
+    })
+
+    test('add up the topics of a run in a total that is always open, and fold what passed', async ({ page }) => {
+      const { id } = await makePublishingBot(page, language, 'Energy', undefined, 'Climate')
+      await page.goto(`/${language}/app/bots/${id}`)
+      await page.getByRole('button', { name: text.run }).click()
+      // The run is in the list once it has started, and its breakdown once the search is done
+      const breakdown = page.getByRole('region', { name: text.breakdown })
+      await expect(async () => {
+        await page.goto(`/${language}/app/bots/${id}/runs`)
+        await page.getByRole('listitem').getByRole('link').first().click({ timeout: 2_000 })
+        await expect(breakdown.getByRole('region', { name: text.total })).toBeVisible({ timeout: 2_000 })
+      }).toPass({ timeout: 30_000 })
+
+      const found = (area: Locator): Promise<number> =>
+        area
+          .locator('dl > div', { hasText: text.found })
+          .first()
+          .innerText()
+          .then((words) => Number(/\d+/.exec(words)?.[0]))
+      const total = breakdown.getByRole('region', { name: text.total })
+      await expect(total).toBeVisible()
+      // The topics are behind a button; the total is the sum of their counts
+      await expect(breakdown.getByRole('region', { name: 'Energy' })).toHaveCount(0)
+      await breakdown.getByRole('button', { name: text.showTopics }).click()
+      const [energy, climate] = [
+        await found(breakdown.getByRole('region', { name: 'Energy' })),
+        await found(breakdown.getByRole('region', { name: 'Climate' }))
+      ]
+      expect(await found(total)).toBe(energy + climate)
+      await noOverflow(page)
+      await breakdown.getByRole('button', { name: text.hideTopics }).click()
+      await expect(breakdown.getByRole('region', { name: 'Energy' })).toHaveCount(0)
+
+      // What passed is folded under its heading, which counts it
+      const kept = page.getByRole('button', { name: text.kept })
+      await expect(kept).toHaveAttribute('aria-expanded', 'false')
+      await expect(page.getByRole('region', { name: text.kept }).getByRole('listitem')).toHaveCount(0)
+      await kept.click()
+      await expect(page.getByRole('region', { name: text.kept }).getByRole('listitem').first()).toBeVisible()
+      await noOverflow(page)
     })
 
     test('send the rest of a post that went out in part, but never the message that got no answer', async ({
