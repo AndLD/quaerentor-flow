@@ -33,6 +33,7 @@ import {
   setupMarkSchema
 } from '@quaerentor/contracts'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
+import { addressOf, type AddressedRequest } from '../../http/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { RUN_FAILURE, runAnswerOf } from '../../runs/index.js'
 import { TEST_FAILURE, TEST_MODE, type TestMode, type TestStartRefusal } from '../application/test-mode.js'
@@ -96,22 +97,6 @@ function postRefusal(failure: TestPostFailure): HttpException {
   return failure === TEST_POST_FAILURE.NoChat
     ? new ConflictException({ code: API_ERROR_CODE.TelegramNotJoined, message: 'No Telegram chat is joined' })
     : new NotFoundException('No such test run')
-}
-
-/** What a request says of where it comes from. */
-interface AddressedRequest {
-  readonly headers: Readonly<Record<string, string | string[] | undefined>>
-  readonly socket: { readonly remoteAddress?: string | undefined }
-}
-
-/**
- * The network address of a request. The edge's proxy sets `X-Forwarded-For` to the address it took the request from, so its last entry is
- * that one, whatever a client sent before it; without a proxy the connection's own is taken.
- */
-export function addressOf({ headers, socket }: AddressedRequest): string | undefined {
-  const forwarded = [headers['x-forwarded-for']].flat().join(',')
-  const last = forwarded.split(',').at(-1)?.trim()
-  return last === undefined || last === '' ? socket.remoteAddress : last
 }
 
 /** The test mode (the routes `getTestMode` to `sendTestPost`). */

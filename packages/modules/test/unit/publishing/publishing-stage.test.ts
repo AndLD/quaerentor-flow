@@ -3,7 +3,7 @@ import { MemoryFixedItemRecords } from '../../support/writing/fakes/memory-fixed
 import type { Notifications } from '../../../src/notifications/index.js'
 import { jest } from '@jest/globals'
 import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
-import { maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@quaerentor/contracts'
+import { MAINTENANCE_TASK, maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@quaerentor/contracts'
 import {
   PassingFailure,
   type PostBlock,
@@ -329,6 +329,7 @@ const restsOf = (queue: RecordingQueue): RecordingQueue['sent'] =>
   queue.sent.filter(({ id }) => id.includes(PUBLISHING_ACTION.SendRest))
 
 const noOldNotifications = { deleteOld: () => Promise.resolve(0) } as unknown as Notifications
+const noSignUps = { run: () => Promise.resolve() }
 
 describe('the publishing stage', () => {
   it("publishes the media, then the text, to the destination's channel with the bot's own token, and posts once for a job delivered twice", async () => {
@@ -778,7 +779,8 @@ describe('the publishing stage', () => {
       stage,
       'default',
       ONE_JOB_A_STAGE,
-      noOldNotifications
+      noOldNotifications,
+      noSignUps
     ).onApplicationBootstrap()
     await queue.send(maintenanceQueue, { task: 'retention' }, { id: 'retention-1' })
 
@@ -786,6 +788,26 @@ describe('the publishing stage', () => {
 
     expect(stateOf(memory, runId)).toBe(RUN_STATE.Published)
     expect(network.sent).toHaveLength(2)
+  })
+
+  it('hands the pruning of the sign-up to its own job, and does not run the retention for it (I-153)', async () => {
+    const { stage, queue } = await setUp()
+    const run = jest.fn(() => Promise.resolve())
+    const deleteOld = jest.fn(() => Promise.resolve(0))
+    await new PublishingStageConsumer(
+      queue,
+      stage,
+      'default',
+      ONE_JOB_A_STAGE,
+      { deleteOld } as unknown as Notifications,
+      { run }
+    ).onApplicationBootstrap()
+
+    await queue.send(maintenanceQueue, { task: MAINTENANCE_TASK.PruneSignUps }, { id: 'prune-sign-ups-1' })
+    await queue.runPending()
+
+    expect(run).toHaveBeenCalledTimes(1)
+    expect(deleteOld).not.toHaveBeenCalled()
   })
 })
 
@@ -798,7 +820,8 @@ describe("the runner's consumer of a clearing", () => {
       stage,
       'default',
       ONE_JOB_A_STAGE,
-      noOldNotifications
+      noOldNotifications,
+      noSignUps
     ).onApplicationBootstrap()
     await queue.send(
       stageQueue(STAGE.Publishing),
@@ -829,6 +852,11 @@ describe("a user's resend and take-down", () => {
       queue: 'maintenance',
       schedule: { cron: '0 * * * *', timeZone: 'UTC' },
       payload: { task: 'retention' }
+    })
+    expect(queue.schedules.get('prune-sign-ups')).toEqual({
+      queue: 'maintenance',
+      schedule: { cron: '17 * * * *', timeZone: 'UTC' },
+      payload: { task: 'prune-sign-ups' }
     })
   })
 })

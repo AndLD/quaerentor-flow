@@ -1,6 +1,6 @@
 import { readEnvironment, systemClock } from '@quaerentor/kernel'
 import { ACCOUNT_ERASURE, type AccountErasure } from '@quaerentor/modules/account-data'
-import { createFileStorage, createIdentity, ownerOf } from '@quaerentor/modules/accounts'
+import { createFileStorage, createIdentity, ownerOf, signUpLimitsOf } from '@quaerentor/modules/accounts'
 import { createDatabase, migrateDatabase } from '@quaerentor/modules/database'
 import { createLogger, NestLogger } from '@quaerentor/modules/logging'
 import { createAlarmChannel, createEmailSender } from '@quaerentor/modules/notifications'
@@ -46,6 +46,7 @@ try {
         environment.LEGAL_CONTACT_EMAIL,
         environment.LEGAL_OPERATOR_ADDRESS
       ),
+      signUpLimits: signUpLimitsOf(environment),
       keyCheck: keyCheckOf({
         tavilyApiUrl: environment.TAVILY_API_URL,
         geminiApiUrl: environment.GEMINI_API_URL

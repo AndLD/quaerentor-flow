@@ -216,8 +216,12 @@ export const stageQueue = (stage: RunStage, group: string = DEFAULT_RUNNER_GROUP
   parse: (value) => stageJobSchema.parse(value)
 })
 
-/** The service's own repeated work (record 0004): the retention's pass. */
-export const MAINTENANCE_TASK = { Retention: 'retention', ExpireReviews: 'expire-reviews' } as const
+/** The service's own repeated work (record 0004): the retention's pass, the end of the waiting posts, and the pruning of what the sign-up leaves (I-153). */
+export const MAINTENANCE_TASK = {
+  Retention: 'retention',
+  ExpireReviews: 'expire-reviews',
+  PruneSignUps: 'prune-sign-ups'
+} as const
 
 export const maintenanceJobSchema = z.object({ task: z.enum(MAINTENANCE_TASK) })
 export type MaintenanceJob = z.infer<typeof maintenanceJobSchema>
