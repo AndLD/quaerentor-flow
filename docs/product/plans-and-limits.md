@@ -75,7 +75,9 @@ service 5 in a day, within the credits of the month. A test run of a bot that ha
 none is left, it searches without Tavily, and its page says so.
 
 A user may also write one sentence of what they want to follow and get a **bot proposed** from it (name, topics, searches, what to leave out,
-language and period), to look at and change before it is made. A user with a key of Gemini of their own spends it; every other request spends
+language and period), to look at and change before it is made. The language of the sentence is read from its letters, not by the model alone (it takes Russian for Ukrainian): a sentence in
+Ukrainian or English gives a bot in that language, and one in any other (Russian, Polish) makes the page ask in which of the languages of a bot the
+posts are to be. A user with a key of Gemini of their own spends it; every other request spends
 the service's key, under the test mode's rules of who may run a test. A user has 10 such proposals in a day, and the service 60 on its own
 keys.
 

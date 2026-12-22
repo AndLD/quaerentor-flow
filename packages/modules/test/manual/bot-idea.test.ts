@@ -60,7 +60,7 @@ describeWithKey(`bots proposed by ${model}`, () => {
       input: JSON.stringify({ sentence }),
       answer: ideaAnswerSchema
     })
-    const outcome = outcomeOf(answer, { language: undefined, maxTopics: MAX_TOPICS })
+    const outcome = outcomeOf(answer, { language: undefined, maxTopics: MAX_TOPICS, sentence })
     process.stdout.write(`${JSON.stringify({ sentence, outcome })}\n`)
     expect(outcome.state).toBe(state)
   })

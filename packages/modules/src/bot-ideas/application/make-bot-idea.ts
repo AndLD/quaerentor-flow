@@ -5,6 +5,7 @@ import { LanguageModelContentBlocked, type LanguageModels } from '../../writing/
 import { proposalOf } from './proposal.js'
 import type { BotIdeaRepository, IdeaOutcome, StoredIdea } from './bot-idea-repository.js'
 import { ANSWER_KIND, type IdeaAnswer, ideaAnswerSchema, ideaRules, OTHER_LANGUAGE } from './idea-rules.js'
+import { sentenceLanguageOf } from './sentence-language.js'
 
 /** The longest question back and the most examples of it that are shown. */
 const QUESTION_MAX = 500
@@ -16,7 +17,10 @@ export const MAKE_BOT_IDEA = Symbol('MakeBotIdea')
 const FAILED: IdeaOutcome = { state: IDEA_STATE.Failed }
 
 /** What the model's answer comes to for a request. */
-export function outcomeOf(answer: IdeaAnswer, idea: Pick<StoredIdea, 'language' | 'maxTopics'>): IdeaOutcome {
+export function outcomeOf(
+  answer: IdeaAnswer,
+  idea: Pick<StoredIdea, 'language' | 'maxTopics' | 'sentence'>
+): IdeaOutcome {
   if (answer.kind === ANSWER_KIND.Refused) {
     if (answer.refusal === null) return FAILED
     const { kind, topic } = answer.refusal
@@ -29,7 +33,9 @@ export function outcomeOf(answer: IdeaAnswer, idea: Pick<StoredIdea, 'language' 
       ? FAILED
       : { state: IDEA_STATE.Question, question: { text, examples: examples.slice(0, EXAMPLES_MAX) } }
   }
-  const spoken = answer.sentenceLanguage === OTHER_LANGUAGE ? undefined : answer.sentenceLanguage
+  // The letters of the sentence decide where they can: the model takes Russian for Ukrainian (I-144)
+  const sentenceLanguage = sentenceLanguageOf(idea.sentence) ?? answer.sentenceLanguage
+  const spoken = sentenceLanguage === OTHER_LANGUAGE ? undefined : sentenceLanguage
   const language = idea.language ?? spoken
   // No bot writes in the sentence's language: the user says which of the bot's languages the posts are in
   if (language === undefined) return { state: IDEA_STATE.Language }
