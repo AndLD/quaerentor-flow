@@ -52,15 +52,15 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 4h | tasks | `24.1`, `24.2`, `24.3` | 4g | — | 12 | 3% | Sonnet 5.5 at high effort | ✅ |
 | 4i | cut | `0.2.4` | 4h | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 4j | tasks | `I-145`, `I-146` | 4f | — | 7 | 1.7% | Opus 5.5 at high effort | ✅ |
-| 5 | tasks | `14.1`, `21.11`, `14.3`, `14.5`, `14.8`, `I-122`, `I-123`, `I-128`, `I-132`, `I-147`, `I-148`, `I-149`, `I-150`, `I-151` | 4i | — | 20 | 4% | Sonnet 5.5 at high effort | 🟡 |
-| 5b | tasks | `14.4`, `14.7`, `14.12`, `14.13`, `13.16`, `14.9` | 5 | — | 12 | 3% | Sonnet 5.5 at high effort | ⬜ |
-| 5c | tasks | `14.2` | 5 | the owner's texts and pictures of the social project | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
+| 5 | tasks | `14.1`, `21.11`, `14.3`, `14.5`, `14.8`, `I-122`, `I-123`, `I-128`, `I-132`, `I-147`, `I-148`, `I-149`, `I-150`, `I-151`, `I-152`, `I-153`, `I-155`, `I-156`, `I-157` | 4i | — | 27 | 4% | Sonnet 5.5 at high effort | 🟡 |
+| 5b | tasks | `14.4`, `14.7`, `14.12`, `14.13`, `13.16`, `14.9` | 4i | — | 12 | 3% | Sonnet 5.5 at high effort | ⬜ |
+| 5c | tasks | `14.2` | 4i | the owner's texts and pictures of the social project | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
 | 6 | cut | `0.2.5` | 5b, 5c | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 7 | tasks | `13.6`, `13.13`, `13.14` | 6 | — | 10 | 2.5% | Sonnet 5.5 at high effort | ⬜ |
-| 7b | tasks | `13.10`, `13.11`, `13.12`, `21.15` | 7 | — | 14 | 3.5% | Sonnet 5.5 at high effort | ⬜ |
-| 7c | tasks | `14.6`, `14.10`, `14.11` | 7b | — | 13 | 3.3% | Sonnet 5.5 at high effort | ⬜ |
-| 7d | tasks | `I-114`, `I-115`, `I-116`, `I-105`, `I-124` | 7c | — | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
-| 8 | cut | `0.2.6` | 7d | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
+| 7 | tasks | `13.6`, `13.13`, `13.14`, `I-154` | 6 | — | 12 | 2.5% | Sonnet 5.5 at high effort | ⬜ |
+| 7b | tasks | `13.10`, `13.11`, `13.12`, `21.15` | 6 | — | 14 | 3.5% | Sonnet 5.5 at high effort | ⬜ |
+| 7c | tasks | `14.6`, `14.10`, `14.11` | 6 | — | 13 | 3.3% | Sonnet 5.5 at high effort | ⬜ |
+| 7d | tasks | `I-114`, `I-115`, `I-116`, `I-105`, `I-124` | 6 | — | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
+| 8 | cut | `0.2.6` | 7, 7b, 7c, 7d | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 9 | tasks | `I-92`, `I-94`, `I-91`, `I-118`, `I-121` | 8 | — | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
 | 10 | cut | `0.2.7` | 9 | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 11 | tasks | `16.7` | 10 | one sitting of the owner in AWS | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |

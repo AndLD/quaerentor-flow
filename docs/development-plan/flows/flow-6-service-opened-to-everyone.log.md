@@ -961,3 +961,98 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 14.5
 - **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave8-14-5`, Sonnet 5.5 at high effort.
 - **Usage before:** 5-hour 28% (resets 2026-12-22T18:30Z) · weekly 79% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 20:23 — step 5 ended: partial
+- **Unit:** 14.5
+- **Status:** done. #560: the privacy policy and the terms of use as drafts in both languages, linked from every page's footer and accepted at sign-up; migration `20261231090000_legal_acceptances`. An Opus review found one medium issue (a stranger's sign-up could attach acceptances to a victim's email), fixed before the merge.
+- **Deviation:** `.github/workflows/deploy.yml` and `deploy/sync-github-env.mjs` pass three new secrets, `LEGAL_OWNER_NAME`, `LEGAL_OWNER_ADDRESS`, `LEGAL_OWNER_EMAIL`; the task cannot reach production without them, nothing is loosened: kept.
+- **Usage:** Measured use of step 5: 5-hour +10%, weekly +2%; estimated 5-hour 41.4%, weekly 5.8%. A step over twice its estimate is an escalation (the procedure run-flow, step 7).
+
+### 2026-12-22 20:23 — decision D2: the sign-up opens only with the owner named in the legal texts
+- **My pick, before the worker's:** the legal pages must name the operator; without the three `LEGAL_OWNER_*` values the sign-up stays closed, as built. They are the owner's personal data and are not in `.env.flow-6`: the owner adds them there before the cut of 0.2.5, which waits for them (the sync of `sync-github-env.mjs` sends them as secrets).
+- **D1, taken as built:** every existing user accepts once at their next visit; a failing API reads as accepted, because the acceptance is a consent record, not a permission.
+
+### 2026-12-22 20:23 — decision D2: wave 8's recommendations
+- **Filed in 0.2.5:** I-152 (2 SP, a row of its own): the acceptances go into the data export and the admin's page of a user, as the specification promises. I-153 (1 SP, beside I-148): a limit of its own on `POST /sign-up`, and the pruning of unclaimed acceptance rows on the maintenance schedule.
+- **Filed in 0.2.6:** I-154 (2 SP, in step 7): the "terms changed" notification, needed before the first new version of the texts.
+- **For the owner at 16.9:** read both drafts, above all data kept after erasure (backups, up to 30 days) and liability.
+
+### 2026-12-22 20:23 — decision D0: wave 8 done; wave 9 next
+
+### 2026-12-22 20:23 — decision D0: wave 9 started: 14.8, I-151
+- **Gate:** `flow-waves --gate`: GO, 5-hour 38% + 4.3% within 85%, weekly 81% + 0.7% within 90%.
+
+### 2026-12-22 20:23 — step 5 started
+- **Unit:** 14.8
+- **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave9-14-8`, Sonnet 5.5 at high effort.
+- **Usage before:** 5-hour 38% (resets 2026-12-22T18:30Z) · weekly 81% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 20:23 — step 5 started
+- **Unit:** I-151
+- **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave9-i-151`, Sonnet 5.5 at high effort.
+- **Usage before:** 5-hour 38% (resets 2026-12-22T18:30Z) · weekly 81% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 20:37 — decision D2: the legal pages read the values the owner prepared (I-155), and the D2 entry on `LEGAL_OWNER_*` above is withdrawn
+- **What the owner said:** `.env.flow-6` already holds `LEGAL_OPERATOR_NAME` and `LEGAL_CONTACT_EMAIL`, the two that the owner's preparation list (row 7) asked for. 14.5 invented `LEGAL_OWNER_NAME`, `LEGAL_OWNER_ADDRESS` and `LEGAL_OWNER_EMAIL`, all three needed, so the sign-up of 0.2.5 would stay closed. I missed it when I read 14.5's report.
+- **Decision:** I-155 (1 SP, 0.2.5) renames them to the prepared two, both needed; a postal address is optional (`LEGAL_OPERATOR_ADDRESS`), shown only when set. The owner is asked for nothing more. It joins row 9 (its areas are the API, the deployment and the documents; 14.8's is the web).
+
+### 2026-12-22 20:37 — step 5 started
+- **Unit:** I-155
+- **Executor:** session `local_20a7fbed-b890-4d00-8ac3-be936dcb6c3e` (`flow-6-wave9-i-155`), Sonnet 5.5 at high effort, on the owner's turn.
+- **Usage before:** 5-hour 38% (resets 2026-12-22T18:30Z) · weekly 81% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 21:03 — step 5 ended: partial
+- **Unit:** 14.8
+- **Status:** done. #563: "Support us" in the public header, every footer and a closing section of the landing page, from the optional `SUPPORT_URL` (a variable of `production`, https only); empty, the link shows nowhere.
+- **Usage:** Measured use of step 5: weekly +1%; the fiveHour window reset in between, so that part is cut and counts for nothing; estimated 5-hour 43.2%, weekly 6%. A step over twice its estimate is an escalation (the procedure run-flow, step 7). (both command-line units of wave 9 together; the 5-hour window reset between the two samples, so this one counts for nothing).
+
+### 2026-12-22 21:03 — step 5 ended: partial
+- **Unit:** I-151
+- **Status:** done. #562: a channel test's written post is emptied after 7 days, as a preview's.
+- **Release note of 0.2.5:** count first with `select count(*) from runs where trigger = 'channel_test' and created_at < now() - interval '7 days'`.
+
+### 2026-12-22 21:03 — decision D1: wave 9's choices
+- **My pick, before the workers':** one `SUPPORT_URL`, off until Q23 is answered; checked against the owner's preparation list, which has no row for it, so nothing is asked of the owner. A second link (a monobank jar's for abroad) waits for Q23. The link stays out of the cabinet's and admin's headers: the footer covers them.
+- **Declined:** blanking a channel test's message text in its delivery; it is kept as every published post's is, until the run is erased.
+- **Noted:** I-151's worker saw 27 lint errors `outside-sdk-only-in-its-adapter` in untouched files that the hook still passed, likely a path artifact of its worktree; CI was green. Watched for at the next wave, not filed.
+
+### 2026-12-22 21:29 — step 5 ended: partial
+- **Unit:** I-155
+- **Status:** done. #565: the legal pages read `LEGAL_OPERATOR_NAME` and `LEGAL_CONTACT_EMAIL` (both open the sign-up) and an optional `LEGAL_OPERATOR_ADDRESS`; no `LEGAL_OWNER_*` is read. An Opus review found nothing blocking.
+- **Deviation:** the issue's file had not reached the remote when the worker read it; it worked from the brief, and this record archives I-155 as done.
+
+### 2026-12-22 21:29 — decision D1: I-155's recommendations
+- **My pick:** nothing more for 0.2.5. Declined: quotes in `env.mjs` (the address is optional and unset), a warning when only one of the two is set (both are prepared), an API e2e for a missing address (unit tests cover it).
+
+### 2026-12-22 21:29 — decision D0: wave 9 done; wave 10 next
+- **Worktrees:** wave 9's are cleared after this entry.
+
+### 2026-12-22 21:29 — decision D0: wave 10 started: I-132
+- **Gate:** `flow-waves --gate`: GO, 5-hour 5% + 2.2% within 85%, weekly 82% + 0.4% within 90%.
+
+### 2026-12-22 21:29 — step 5 started
+- **Unit:** I-132
+- **Executor:** cli, the fallback of session: the app refuses a session on a turn that it began itself. Worker `flow-6-wave10-i-132`, Sonnet 5.5 at high effort.
+- **Usage before:** 5-hour 5% (resets 2026-12-22T23:30Z) · weekly 82% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 22:21 — step 5 ended: partial
+- **Unit:** I-132
+- **Status:** done. #566: every time shown is in the account's zone and a time of day names it (`GMT+2`); the rule is in `docs/product/accounts.md`; an admin's refused run names the skipped run in its audit entry (`change.runId`). No setting or migration.
+- **Not verified:** e2e only in CI (it includes the 360 px phone); no page checked by hand.
+- **Usage:** Measured use of step 5: 5-hour +0%, weekly +0%; estimated 5-hour 45%, weekly 6.3%. A step over twice its estimate is an escalation (the procedure run-flow, step 7).
+
+### 2026-12-22 22:21 — decision D1: I-132's choices
+- **My pick, before the worker's:** the zone written as an offset (`GMT+2`), which reads the same in both languages; taken. The audit entry's new `change.runId` adds a field and changes no meaning: D1.
+- **Filed:** I-156 (1 SP, 0.2.5, in row 10): "static checks" ran out of memory in `eslint` twice on #566 and once on #564; with wide waves every rerun holds up a merge.
+- **Declined for now:** a lint rule against a shown time in UTC; the rule is written and every list has a test.
+
+### 2026-12-22 22:21 — decision D2: the waves are widened, by the owner's word
+- **The owner:** the weekly limit is no problem (a reset by hand is the owner's); waves may be less strict; conflicts of shared files are accepted and solved by the later unit.
+- **Changed:** areas are named by feature (`web: theme`, `api: sign-up`), no longer whole apps; steps 5b and 5c need 4i, steps 7b to 7d need 6 (their tasks' own `Needs` stay); the rows from 10 hold up to six units: row 10 I-132, I-149, I-153, I-150, I-152, I-156; row 11 I-148, 14.4, 14.7, 14.12, 14.13, 13.16; 14.2 alone (step 5c waits for the owner's texts); 14.9; the cut 6; then 0.2.6 in three rows.
+- **A quirk of the command:** it counts I-150 as started because a record commit's body names it (`Plan: I-150`); I-150 has no worker.
+- **On hold:** the owner asked to start no new unit until told.
+
+### 2026-12-22 22:26 — decision D2: wide waves become the rule for every flow, by the owner's word
+- **The owner:** maps for the next and new flows are made the same way as flow 6's widened one.
+- **Changed:** the procedure `run-flow-waves` names areas by feature, leaves shared files to Git (the later unit resolves the conflict), fills a row up to six units, relaxes a step's `Needs` to its tasks' prerequisites when the map is made, and keeps a release's cut as the one hard boundary.
+- **Filed:** I-157 (2 SP, 0.2.5, row 11): `flow-waves --plan` proposes maps that way, so a new flow's map comes out wide without hand work.
