@@ -13,6 +13,9 @@
     ["14.5"],
     ["14.8"],
     ["I-132"],
+    ["I-148"],
+    ["I-149"],
+    ["I-150"],
     ["5c"],
     ["5b"],
     ["6"],
@@ -66,6 +69,9 @@
     "I-91": ["apps/web", "apps/api", "packages/modules", "deploy"],
     "I-118": ["plan pages"],
     "I-121": ["plan pages", "tooling"],
-    "I-147": ["tooling"]
+    "I-147": ["tooling"],
+    "I-148": ["apps/web"],
+    "I-149": ["apps/web"],
+    "I-150": ["packages/modules", "apps/web", "docs/product/administration.md"]
   }
 }
