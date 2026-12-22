@@ -22,7 +22,8 @@
     "stack:down": "docker compose -f deploy/service/compose.yaml down",
     "test:lint-rules": "node --test \"eslint/*.test.mjs\"",
     "test:tools": "node --test \"tools/**/*.test.mjs\"",
-    "flow-waves": "node tools/flow-waves/cli.mjs"
+    "flow-waves": "node tools/flow-waves/cli.mjs",
+    "worktrees-clear": "node tools/worktrees/clear.mjs"
   },
   "workspaces": [
     "packages/kernel",
