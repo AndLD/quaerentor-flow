@@ -265,3 +265,19 @@ Once, in order. `<address>` is the server's; the commands of Terraform run in `d
    The script refuses a target on the host of the store that runs, but it knows that store only on the server (on your machine it checks nothing): never aim it at the real database. A restore into the real store is by hand, after your decision. Check a table (`psql … -c 'select count(*) from "User"'`), then remove the scratch database. Write the date in the log of 16.4.
 
 **The logs.** Every container of the release keeps up to 50 MB of its own log, newest lines last (`compose.server.yaml`); a service's last lines are `service.sh logs <service>`, the backup's and the watch's are `journalctl --user -u quaerentor-backup` and `-u quaerentor-monitor`. Nothing leaves the server.
+
+## 8. The samples of the landing page
+
+Task 21.11. The landing page shows a post of a run for each of its three examples (news, prices, tickets), in both languages, kept as content in [`apps/web/src/lib/site/sample-posts.json`](../../apps/web/src/lib/site/sample-posts.json) with the day of the run, and its texts name their sources with links, as a post does. Nothing is run when a visitor looks: a sample is made anew by hand, when its news is stale or its words change:
+
+1. In the cabinet of an account of yours, make a bot for the example (the sentence of each is the message `Landing.examples.<subject>.idea`, in the bot's language), and make a **test run** whose post is **one text message with no picture** (a few items); do it once for each language.
+2. Take the id of the run from the address of its page, and on the server print its post:
+
+   ```bash
+   ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/server/service.sh account landing-sample <run id>
+   ```
+
+   It prints `{ "language", "madeAt", "body" }`, the bot's language, the day of the run and the post in Telegram's HTML; it refuses a run with no post, a post with a picture and a post of more than one message.
+3. Put `madeAt` and `body` under the example and the language in `sample-posts.json` (`news`, `prices` or `tickets`, then `uk` or `en`), read the texts and their links once, and open a pull request.
+
+Until this is done after a change of the service's posts, the samples show the post as it was.

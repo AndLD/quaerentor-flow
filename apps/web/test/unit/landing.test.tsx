@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import LandingPage, { generateMetadata } from '../../src/app/[locale]/(site)/page'
 import { messages } from '../../src/i18n/messages'
 import { renderIn } from './render'
@@ -75,5 +75,52 @@ describe('the landing page', () => {
     expect(screen.queryByRole('link', { name: 'Зареєструватися' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Долучитися до списку очікування' })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
+  })
+
+  describe('the examples (task 21.11)', () => {
+    afterEach(() => {
+      document.cookie = 'example=; Path=/; Max-Age=0'
+    })
+
+    it.each([
+      ['en', 'Technology news: 22 December', 'Make one like this', 'TechRepublic'],
+      ['uk', 'Новини технологій: 22 грудня', 'Зробити такого самого', 'TechRepublic']
+    ] as const)(
+      'shows a post of a run for each example with its date and its sources linked, in %s',
+      async (locale, header, make, source) => {
+        renderIn(locale, await LandingPage())
+
+        const post = screen.getByTestId('example-post-news')
+        expect(post).toHaveTextContent(header)
+        expect(post).toHaveTextContent(source)
+        expect(
+          within(post)
+            .getAllByRole('link')
+            .filter((link) => link.getAttribute('href')?.startsWith('https://'))
+        ).toHaveLength(3)
+        expect(within(post).getByRole('link', { name: make })).toHaveAttribute('href', `/${locale}/sign-up`)
+        expect(post).toHaveTextContent(locale === 'en' ? /22 December 2026/ : /22 грудня 2026/)
+        expect(screen.getByTestId('example-post-prices')).toBeInTheDocument()
+        expect(screen.getByTestId('example-post-tickets')).toBeInTheDocument()
+      }
+    )
+
+    it('keeps the example that is pressed, for the first setup', async () => {
+      renderIn('en', await LandingPage())
+
+      fireEvent.click(
+        within(screen.getByTestId('example-post-tickets')).getByRole('link', { name: 'Make one like this' })
+      )
+
+      expect(document.cookie).toContain('example=tickets')
+    })
+
+    it('shows the posts and no press while the sign-up is off', async () => {
+      mockStatus.mockResolvedValue({ open: false, waitingList: false })
+      renderIn('en', await LandingPage())
+
+      expect(screen.getByTestId('example-post-news')).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: 'Make one like this' })).not.toBeInTheDocument()
+    })
   })
 })

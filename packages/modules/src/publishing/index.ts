@@ -12,3 +12,5 @@ export {
   type RunEraser,
   type RunToErase
 } from './application/run-eraser.js'
+export { RunSampleRefused, RunSamples, type RunSample } from './application/run-samples.js'
+export { createRunSamples } from './infrastructure/create-run-samples.js'

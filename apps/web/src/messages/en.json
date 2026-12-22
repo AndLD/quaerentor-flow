@@ -53,16 +53,21 @@
       "lead": "A bot gathers whatever its topics describe.",
       "news": {
         "title": "News",
-        "text": "What happened in your field this morning, with a link to each source."
+        "text": "What happened in your field this morning, with a link to each source.",
+        "idea": "Technology news: what happened in AI, devices and security, with a link to each source"
       },
       "prices": {
         "title": "Prices",
-        "text": "A change in what you buy, rent or watch, found and listed as it appears."
+        "text": "A change in what you buy, rent or watch, found and listed as it appears.",
+        "idea": "Prices of computer hardware: graphics cards, memory and laptops, as they change"
       },
       "tickets": {
         "title": "Tickets",
-        "text": "Events and seats that open for the places and dates you care about."
-      }
+        "text": "Events and seats that open for the places and dates you care about.",
+        "idea": "Concert tickets: new tours, presales and dates when tickets go on sale"
+      },
+      "madeAt": "A post made by a run of a bot on {date}, as Telegram shows it. The sources are linked.",
+      "make": "Make one like this"
     },
     "features": {
       "title": "What you get",
