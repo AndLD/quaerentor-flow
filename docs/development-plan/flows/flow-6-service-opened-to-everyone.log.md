@@ -688,3 +688,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the auto mode's check refused, twice, every reading of `deploy/service/.env.flow-6` by the orchestrator, the names-only dry run of `deploy/sync-github-env.mjs` included. The orchestrator does not work around it.
 - **What waits:** the variable `SERVICE_TELEGRAM_BOT_NAME` and the secret `SERVICE_TELEGRAM_BOT_TOKEN` of the environment `production`, then one more Deploy between two runs of `0.1.1`; the service's Gemini and Tavily keys by `service-key add` (Tavily capped at about 70); the manual tests `topic-judgement` and `bot-idea`; Bot Management Mode in BotFather (the owner's, in Telegram). Until then `0.2.3` runs whole and its test mode stays closed.
 - **Next:** step 4f (the new `0.2.4`) goes on meanwhile; step 2b (16.10) waits for the owner's Run now of the copy.
+
+### 2026-12-22 05:55 — decision D0: step 4f goes to two workers at once, on the command line
+- **Why:** 14 SP is more than one worker's context holds; the bot's setup pages (I-140, I-138, I-139, I-136) and the lists, the admin area and the notification settings (I-137, I-133, I-134, I-135, I-143) touch different files. The app starts no session on an automated turn, so both start on `cli`, the fallback of `session`.
+
+### 2026-12-22 05:55 — step 4f started
+- **Executor:** cli, the fallback of session: the app starts no session on an automated turn · **Workers:** `flow-6-step-4f-a` and `flow-6-step-4f-b`, fresh · **Model:** Sonnet 5.5 at high effort · **Estimate:** 14 SP; cold start
+- **Usage before:** 5-hour 2% (resets 2026-12-22T08:30:00Z) · weekly 64% (resets 2026-12-27T21:00:00Z)
