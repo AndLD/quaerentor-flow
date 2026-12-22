@@ -56,7 +56,9 @@ export type Joined = (user: User) => Promise<void>
 export class PrismaUserRepository implements UserRepository {
   constructor(
     private readonly database: Database,
-    private readonly joined: Joined = () => Promise.resolve()
+    private readonly joined: Joined = () => Promise.resolve(),
+    /** Whether a person new here may be made a user: not while the legal pages are unpublished (task 14.5). */
+    private readonly opensNewAccounts: () => boolean = () => true
   ) {}
 
   async ensure(person: IdentifiedPerson, at: Date): Promise<User | null> {
@@ -72,6 +74,7 @@ export class PrismaUserRepository implements UserRepository {
       if (made !== null) return userOfRow(made)
       const moved = await this.moveToPassword(transaction, person)
       if (moved !== null) return moved
+      if (!this.opensNewAccounts()) return null
       const switches = await new PrismaSignUpSettings(transaction).switches()
       const access = admissionOf(switches, await transaction.user.count({ where: { access: USER_ACCESS.Active } }))
       if (access === null) return null
@@ -87,6 +90,11 @@ export class PrismaUserRepository implements UserRepository {
           createdAt: at
         },
         include: WITH_ERASURE
+      })
+      // What they accepted at the sign-up is theirs from now on
+      await transaction.legalAcceptance.updateMany({
+        where: { email: email.toLowerCase(), userId: null },
+        data: { userId: row.id }
       })
       const created = userOfRow(row)
       added.push(created)

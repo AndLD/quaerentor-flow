@@ -6,6 +6,9 @@ import { NO_FILES } from '../../../../packages/modules/test/support/accounts/no-
 import { NO_IDENTITY } from '../../../../packages/modules/test/support/accounts/no-identity.js'
 import type { ApiServices } from '../../src/services.js'
 
+/** The owner that the legal pages name in the tests: made up, like every value here. */
+export const TEST_OWNER = { name: 'Test Owner', address: '1 Test Street, Test City', email: 'owner@example.test' }
+
 /** The services of an API under test: a store that is never reached unless a test gives its own, and no user. */
 export const testServices = (overrides: Partial<ApiServices> = {}): ApiServices => ({
   isReady: () => Promise.resolve(true),
@@ -17,6 +20,7 @@ export const testServices = (overrides: Partial<ApiServices> = {}): ApiServices 
   encrypter: null,
   telegramApiUrl: 'http://localhost:9',
   serviceBotName: '',
+  legalOwner: TEST_OWNER,
   alarms: { send: () => Promise.resolve() },
   emails: { delivers: false, send: () => Promise.resolve({ messageId: null }) },
   siteUrl: 'http://localhost',

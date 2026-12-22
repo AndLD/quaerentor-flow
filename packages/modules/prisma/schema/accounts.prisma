@@ -52,6 +52,7 @@ model User {
   notifications       Notification[]
   notificationChoices NotificationChoice[]
   emails              EmailLog[]
+  legalAcceptances    LegalAcceptance[]
 
   @@map("users")
 }
@@ -110,4 +111,23 @@ model SignUpSettings {
   updatedAt   DateTime @map("updated_at") @db.Timestamptz(3)
 
   @@map("sign_up_settings")
+}
+
+/// A person's acceptance of one legal page at a version (task 14.5). It is made at the sign-up under the email, before the account has a
+/// record, and the first sign-in gives it its user; the email of one that no user took is deleted after a month.
+model LegalAcceptance {
+  id         String   @id @db.Uuid
+  /// The email as it was signed up with, in lower case
+  email      String
+  userId     String?  @map("user_id") @db.Uuid
+  user       User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// terms or privacy
+  document   String
+  /// The version accepted: the day it took effect
+  version    String
+  acceptedAt DateTime @map("accepted_at") @db.Timestamptz(3)
+
+  @@index([email])
+  @@index([userId])
+  @@map("legal_acceptances")
 }

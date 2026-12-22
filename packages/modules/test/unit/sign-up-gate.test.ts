@@ -21,6 +21,9 @@ import { LoggedApprovalNotice } from '../../src/accounts/infrastructure/logged-a
 import { DeletingAllowed, SignedIn, WaitingAllowed } from '../../src/accounts/interfaces/signed-in.guard.js'
 import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 
+/** The legal pages as a deployment with an owner has them: published, and keeping what is accepted nowhere. */
+const PUBLISHED = { published: true, recordSignUp: () => Promise.resolve() }
+
 const ann: User = {
   id: 'u1',
   email: 'ann@example.com',
@@ -139,7 +142,8 @@ describe('the gate of the sign-up', () => {
       { isOpen: () => Promise.resolve(false), status: () => Promise.resolve({ open: false, waitingList: false }) },
       { endOfEmail: () => Promise.resolve({ ended: 0, unrevoked: 0 }) },
       { findByEmail: () => Promise.resolve([]) },
-      new RecordingNotifier()
+      new RecordingNotifier(),
+      PUBLISHED
     )
 
     await expect(closed.signUp({ email: 'a@example.com', password: 'p', language: 'en' })).rejects.toMatchObject({
@@ -151,7 +155,8 @@ describe('the gate of the sign-up', () => {
       { isOpen: () => Promise.resolve(true), status: () => Promise.resolve({ open: true, waitingList: false }) },
       { endOfEmail: () => Promise.resolve({ ended: 0, unrevoked: 0 }) },
       { findByEmail: () => Promise.resolve([]) },
-      new RecordingNotifier()
+      new RecordingNotifier(),
+      PUBLISHED
     ).signUp({
       email: 'a@example.com',
       password: 'p',

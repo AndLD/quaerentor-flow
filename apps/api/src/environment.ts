@@ -22,6 +22,13 @@ export const environmentSchema = z.object({
     .string()
     .regex(/^[A-Za-z0-9_]{5,32}$|^$/)
     .default(''),
+  /**
+   * The owner of the service as a private person (task 14.5), who answers in the terms of use and the privacy policy: all three or none.
+   * With none the pages say that the service is not open yet, and no new person can sign up. Never in the repository.
+   */
+  LEGAL_OWNER_NAME: z.string().default(''),
+  LEGAL_OWNER_ADDRESS: z.string().default(''),
+  LEGAL_OWNER_EMAIL: z.string().default(''),
   /** The providers of the search and of the model, which check a user's key when it is saved. */
   TAVILY_API_URL: z.url().default('https://api.tavily.com'),
   GEMINI_API_URL: z.url().default('https://generativelanguage.googleapis.com'),

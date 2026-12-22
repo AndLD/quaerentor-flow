@@ -1,4 +1,18 @@
 export {
+  acceptLegalSchema,
+  LEGAL_DOCUMENT,
+  LEGAL_DOCUMENTS,
+  LEGAL_VERSIONS,
+  legalAcceptanceSchema,
+  legalNoticeSchema,
+  legalOwnerSchema,
+  type AcceptLegal,
+  type LegalAcceptance,
+  type LegalDocument,
+  type LegalNotice,
+  type LegalOwner
+} from './legal/legal.js'
+export {
   ACCOUNT_ACCESS,
   accountSchema,
   SESSION_COOKIE,

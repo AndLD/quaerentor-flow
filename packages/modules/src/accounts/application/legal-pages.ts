@@ -1,0 +1,114 @@
+import { randomUUID } from 'node:crypto'
+import {
+  LEGAL_DOCUMENTS,
+  LEGAL_VERSIONS,
+  type LegalAcceptance,
+  type LegalDocument,
+  type LegalNotice,
+  type LegalOwner
+} from '@quaerentor/contracts'
+import type { Clock } from '@quaerentor/kernel'
+
+/** The token of `LegalPages` among the providers. */
+export const LEGAL_PAGES = Symbol('LegalPages')
+
+/** The token of the owner's details among the providers: the deployment's, or none. */
+export const LEGAL_OWNER = Symbol('LegalOwner')
+
+/** An acceptance as the store keeps it. */
+export interface NewAcceptance {
+  readonly id: string
+  /** In lower case. */
+  readonly email: string
+  readonly userId: string | null
+  readonly document: LegalDocument
+  readonly version: string
+  readonly acceptedAt: Date
+}
+
+/** Where the acceptances are kept. */
+export interface LegalAcceptanceRepository {
+  add(rows: readonly NewAcceptance[]): Promise<void>
+  /** The versions a user accepted, the latest of each page. */
+  versionsOf(userId: string): Promise<ReadonlyMap<string, string>>
+  /** Deletes the acceptances of an email that no user took since `before`. */
+  prune(before: Date): Promise<void>
+}
+
+/** How long the acceptance of a sign-up that no one signed in to is kept. */
+export const UNCLAIMED_DAYS = 30
+const DAY_MS = 86_400_000
+
+/** The person who accepts: a signed-in user. */
+export interface Acceptor {
+  readonly id: string
+  readonly email: string | null
+}
+
+/** The owner's details were not set: nothing can be accepted. */
+export class LegalNotPublished extends Error {
+  constructor() {
+    super('The terms of use and the privacy policy are not published: the owner is not named')
+    this.name = 'LegalNotPublished'
+  }
+}
+
+/** Trims the owner's details; none unless all three are given. */
+export function ownerOf(name: string, address: string, email: string): LegalOwner | null {
+  const owner = { name: name.trim(), address: address.trim(), email: email.trim() }
+  return owner.name === '' || owner.address === '' || owner.email === '' ? null : owner
+}
+
+/**
+ * The legal pages (task 14.5): who answers for the service, the versions in force, and which version each person accepted. While the
+ * deployment names no owner the pages are not published, nobody new signs up, and nobody is asked to accept.
+ */
+export class LegalPages {
+  constructor(
+    private readonly owner: LegalOwner | null,
+    private readonly acceptances: LegalAcceptanceRepository,
+    private readonly clock: Clock
+  ) {}
+
+  get published(): boolean {
+    return this.owner !== null
+  }
+
+  notice(): LegalNotice {
+    return { owner: this.owner, versions: { ...LEGAL_VERSIONS } }
+  }
+
+  /** Keeps what a person accepted at the sign-up, under their email until their first sign-in gives it a user. */
+  async recordSignUp(email: string): Promise<void> {
+    const at = this.clock.now()
+    await this.acceptances.prune(new Date(at.getTime() - UNCLAIMED_DAYS * DAY_MS))
+    await this.acceptances.add(rowsOf(email, null, at))
+  }
+
+  async acceptanceOf(user: Acceptor): Promise<LegalAcceptance> {
+    const accepted = await this.acceptances.versionsOf(user.id)
+    return {
+      accepted: LEGAL_DOCUMENTS.every((document) => accepted.get(document) === LEGAL_VERSIONS[document]),
+      published: this.published,
+      versions: { ...LEGAL_VERSIONS }
+    }
+  }
+
+  /** The user accepts the versions in force, as the page showed them; throws a `LegalNotPublished`. */
+  async accept(user: Acceptor): Promise<LegalAcceptance> {
+    if (!this.published) throw new LegalNotPublished()
+    await this.acceptances.add(rowsOf(user.email ?? '', user.id, this.clock.now()))
+    return this.acceptanceOf(user)
+  }
+}
+
+function rowsOf(email: string, userId: string | null, acceptedAt: Date): NewAcceptance[] {
+  return LEGAL_DOCUMENTS.map((document) => ({
+    id: randomUUID(),
+    email: email.toLowerCase(),
+    userId,
+    document,
+    version: LEGAL_VERSIONS[document],
+    acceptedAt
+  }))
+}

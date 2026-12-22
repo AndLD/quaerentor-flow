@@ -3,6 +3,7 @@ import type { SignUpStatus } from '@quaerentor/contracts'
 import type { EndedSessions, SessionEnding } from './access-tokens.js'
 import type { AccountIdentities, NewAccount } from './account-identities.js'
 import { IDENTITY_REFUSAL, IdentityRefused } from './identity-provider.js'
+import type { LegalPages } from './legal-pages.js'
 import type { SignUpGate } from './sign-up-gate.js'
 import type { AccountsByEmail } from './server-admission.js'
 
@@ -19,18 +20,27 @@ export class AccountCredentials {
     private readonly gate: Pick<SignUpGate, 'isOpen' | 'status'>,
     private readonly sessions: Pick<SessionEnding, 'endOfEmail'>,
     private readonly users: Pick<AccountsByEmail, 'findByEmail'>,
-    private readonly notifier: Pick<Notifier, 'tell'>
+    private readonly notifier: Pick<Notifier, 'tell'>,
+    private readonly legal: Pick<LegalPages, 'published' | 'recordSignUp'>
   ) {}
 
-  /** Whether a new person may sign up now, and whether they would wait for an approval. */
-  signUpStatus(): Promise<SignUpStatus> {
+  /**
+   * Whether a new person may sign up now, and whether they would wait for an approval. Not while the owner is not named: there are no
+   * legal pages to accept then (task 14.5).
+   */
+  async signUpStatus(): Promise<SignUpStatus> {
+    if (!this.legal.published) return { open: false, waitingList: false }
     return this.gate.status()
   }
 
-  /** Makes an account at the provider, unless the admins have closed the sign-up; its record waits for the first sign-in. */
+  /**
+   * Makes an account at the provider, unless the admins have closed the sign-up or the legal pages are not published; its record waits
+   * for the first sign-in. The versions of the legal pages the person accepted are kept with their email.
+   */
   async signUp(account: NewAccount): Promise<void> {
-    if (!(await this.gate.isOpen())) throw new IdentityRefused(IDENTITY_REFUSAL.SignUpClosed)
+    if (!this.legal.published || !(await this.gate.isOpen())) throw new IdentityRefused(IDENTITY_REFUSAL.SignUpClosed)
     await this.identities.signUp(account)
+    await this.legal.recordSignUp(account.email)
   }
 
   confirmSignUp(email: string, code: string): Promise<void> {

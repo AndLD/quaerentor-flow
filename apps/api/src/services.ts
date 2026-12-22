@@ -1,3 +1,4 @@
+import type { LegalOwner } from '@quaerentor/contracts'
 import type { Clock, EmailSender, JobQueue, Logger, ResourceSamples, SecretEncrypter } from '@quaerentor/kernel'
 import type { RunSettings } from '@quaerentor/modules/runs'
 import type { ApiKeyCheck, FileStorage, Identity } from '@quaerentor/modules/accounts'
@@ -27,6 +28,8 @@ export interface ApiServices {
   readonly runSettings: RunSettings
   /** The public name of the service's Telegram bot (record 0013), empty where there is none. */
   readonly serviceBotName: string
+  /** The owner the legal pages name (task 14.5), or none where the deployment has not set the details. */
+  readonly legalOwner: LegalOwner | null
   /** The admins' alarm chat (task 15.7). */
   readonly alarms: AlarmChannel
   /** Amazon SES where it is set, else a sender that only logs (task 15.5). */
