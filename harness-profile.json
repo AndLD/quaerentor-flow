@@ -152,6 +152,9 @@
     ]
   },
   "checks": {
+    "project": [
+      "node tools/flow-waves/maps-in-step.mjs"
+    ],
     "documentationPaths": [
       "**/*.md",
       "docs/product/archived/**",
