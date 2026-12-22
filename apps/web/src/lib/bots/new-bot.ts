@@ -14,14 +14,14 @@ export const botLanguageOf = (language: string): BotLanguage => (isLanguage(lang
 
 /**
  * What a new bot gets beside its subject: a setup that the owner changes in the bot's own pages and that the Free plan allows (no fixed item,
- * no retention, a run a day, the keyless source of Google News in the posts' language, no destination). The time zone is the user's, which the
+ * no retention, no review before publishing, a run a day, the keyless source of Google News in the posts' language, no destination). The time zone is the user's, which the
  * API gives a bot that names none.
  */
 const setupOf = (
   language: BotLanguage
 ): Pick<
   CreateBot['configuration'],
-  'languageNotes' | 'sources' | 'schedule' | 'itemLimit' | 'retention' | 'destinations'
+  'languageNotes' | 'sources' | 'schedule' | 'itemLimit' | 'retention' | 'reviewBeforePublishing' | 'destinations'
 > => ({
   languageNotes: [],
   sources: {
@@ -32,6 +32,7 @@ const setupOf = (
   schedule: { times: [FIRST_TIME] },
   itemLimit: 30,
   retention: { enabled: false, days: RETENTION_DAYS },
+  reviewBeforePublishing: false,
   destinations: []
 })
 

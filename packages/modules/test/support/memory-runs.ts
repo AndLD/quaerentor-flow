@@ -8,6 +8,7 @@ import {
   type QueueCounts,
   type QueueMemory,
   type QueueDefinition,
+  REVIEW_STATE,
   RUN_STATE,
   RUN_TRIGGER,
   SKIP_REASON,
@@ -25,7 +26,12 @@ import {
   type KeptHost,
   type StoredRun
 } from '../../src/runs/index.js'
-import type { RunRepository, StartOutcome, StartRequest } from '../../src/runs/application/run-repository.js'
+import type {
+  ReviewDecision,
+  RunRepository,
+  StartOutcome,
+  StartRequest
+} from '../../src/runs/application/run-repository.js'
 import { WAITING_STAGES, type StageRecord } from '../../src/runs/domain/run-flow.js'
 
 /** The user of the runs in memory. */
@@ -168,6 +174,7 @@ export class MemoryRuns implements RunRepository {
       at: Date
       attempts?: number
       skipReason?: SkipReason
+      reviewExpiresAt?: Date
     }
   ): Promise<StoredRun | null> {
     const run = this.runs.get(runId)
@@ -178,10 +185,49 @@ export class MemoryRuns implements RunRepository {
       state: change.to,
       stages: { ...run.stages, [change.stage]: change.record },
       updatedAt: change.at,
-      ...(change.skipReason && { skipReason: change.skipReason })
+      ...(change.skipReason && { skipReason: change.skipReason }),
+      ...(change.reviewExpiresAt && {
+        review: { state: REVIEW_STATE.Waiting, expiresAt: change.reviewExpiresAt, edited: false }
+      })
     }
     this.runs.set(runId, moved)
     return Promise.resolve(moved)
+  }
+
+  decideReview(runId: string, decision: ReviewDecision): Promise<StoredRun | null> {
+    const run = this.runs.get(runId)
+    const { review } = run ?? {}
+    if (!run || review?.state !== REVIEW_STATE.Waiting || review.expiresAt <= decision.at) return Promise.resolve(null)
+    const published = decision.outcome === 'publish'
+    const decided = {
+      ...run,
+      state: published ? RUN_STATE.Writing : RUN_STATE.Discarded,
+      updatedAt: decision.at,
+      review: {
+        ...review,
+        state: published ? REVIEW_STATE.Published : REVIEW_STATE.Discarded,
+        decidedBy: decision.by,
+        decidedAt: decision.at,
+        ...(published && { edited: decision.edited, edits: decision.edits })
+      }
+    }
+    this.runs.set(runId, decided)
+    return Promise.resolve(decided)
+  }
+
+  expireReviews(at: Date): Promise<number> {
+    let expired = 0
+    for (const run of this.runs.values()) {
+      if (run.review?.state !== REVIEW_STATE.Waiting || run.review.expiresAt > at) continue
+      this.runs.set(run.id, {
+        ...run,
+        state: RUN_STATE.Expired,
+        updatedAt: at,
+        review: { ...run.review, state: REVIEW_STATE.Expired, decidedAt: at }
+      })
+      expired += 1
+    }
+    return Promise.resolve(expired)
   }
 
   /** The users a test blocked. */

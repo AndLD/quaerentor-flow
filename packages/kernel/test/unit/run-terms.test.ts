@@ -1,6 +1,8 @@
 import {
   FINISHED_RUN_STATES,
   publishes,
+  REVIEW_STATE,
+  REVIEW_WAITS_MS,
   RUN_STAGES,
   RUN_STATE,
   RUN_TRIGGER,
@@ -17,6 +19,13 @@ describe('the words of a run', () => {
       'writing',
       'publishing'
     ])
+  })
+
+  it('ends a run whose post waits for review, was discarded or expired, and holds its post for 24 hours', () => {
+    for (const state of [RUN_STATE.AwaitingReview, RUN_STATE.Discarded, RUN_STATE.Expired])
+      expect(FINISHED_RUN_STATES).toContain(state)
+    expect(Object.values(REVIEW_STATE)).toEqual(['waiting', 'published', 'discarded', 'expired'])
+    expect(REVIEW_WAITS_MS).toBe(24 * 60 * 60 * 1000)
   })
 
   it('publishes no preview and no test run', () => {

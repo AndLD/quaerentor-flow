@@ -118,6 +118,12 @@ export const API_ERROR_CODE = {
   ChannelOff: 'channel_off',
   /** No run starts for a bot none of whose channels is live (task 21.14). */
   NoLiveChannel: 'no_live_channel',
+  /** A post that waited for review was published, discarded or expired already: nothing changes (task 24.1). */
+  ReviewDecided: 'review_decided',
+  /** None of the channels that a waiting post was built for is live now, so it cannot be published (task 24.1). */
+  ReviewNoLiveChannel: 'review_no_live_channel',
+  /** The text a user left of a waiting post cannot be sent as it is: the network would read it differently, or it is empty (task 24.1). */
+  ReviewEditRefused: 'review_edit_refused',
   /** No run starts for the bot of a blocked user. */
   BotOwnerBlocked: 'bot_owner_blocked',
   /** No run starts for a bot of an account that waits for its erasure. */

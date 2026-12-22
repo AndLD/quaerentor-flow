@@ -113,7 +113,7 @@ import {
 } from './admin/limit-presets.js'
 import { serviceActionSchema, serviceResourcesSchema, testLimitsSchema } from './admin/service-resources.js'
 import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
-import { queuedSchema, runDetailSchema, runListSchema, runSchema } from './runs/run.js'
+import { publishReviewSchema, queuedSchema, runDetailSchema, runListSchema, runSchema } from './runs/run.js'
 import {
   notificationListSchema,
   notificationSearchSchema,
@@ -753,6 +753,23 @@ export const API_ROUTES = {
     operationId: 'resendRun',
     summary: "Sends again the messages of a run's posts that reached no destination; the runner does it",
     response: queuedSchema
+  },
+  publishReview: {
+    method: 'post',
+    path: '/bots/{botId}/runs/{runId}/review/publish',
+    operationId: 'publishReview',
+    summary:
+      "Publishes the post that waits for review, with the text the user left, once; the runner sends it to the channels that are live now; 404 for another user's bot or run, 409 review_decided (published, discarded or expired already) or review_no_live_channel, 422 review_edit_refused",
+    body: publishReviewSchema,
+    response: queuedSchema
+  },
+  discardReview: {
+    method: 'post',
+    path: '/bots/{botId}/runs/{runId}/review/discard',
+    operationId: 'discardReview',
+    summary:
+      "Discards the post that waits for review: it is in no channel, and its items stay taken; 404 for another user's bot or run, 409 review_decided",
+    response: runSchema
   },
   takeDownRun: {
     method: 'post',

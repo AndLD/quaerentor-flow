@@ -14,6 +14,7 @@ import {
   RUN_STATE,
   RUN_TRIGGER,
   SKIP_REASON,
+  type RunState,
   type RunTrigger,
   secretCleaner,
   ServiceKeysExhausted,
@@ -70,6 +71,19 @@ function destinationsOf(
   return destinations.length > 0
     ? destinations.slice(0, 1)
     : [{ id: TEST_POST_DESTINATION, template: newChannelTemplate(language) }]
+}
+
+/**
+ * The state the writing ends a run in, when it ends it: a preview and a test run show their posts, and a run that publishes for good waits
+ * for its user when the bot it took asks for a review before publishing (task 24.1); any other run goes on to the publishing.
+ */
+function endOfWriting(
+  run: Pick<StoredRun, 'trigger'>,
+  configuration: BotConfiguration,
+  preview: boolean
+): RunState | undefined {
+  if (preview) return RUN_STATE.Previewed
+  return publishes(run.trigger) && configuration.reviewBeforePublishing ? RUN_STATE.AwaitingReview : undefined
 }
 
 /** The token of `WritingStage` among the providers. */
@@ -144,7 +158,7 @@ export class WritingStage {
           footerFallbacks.push({ destinationId: destination.id, reason: secretCleaner([opened.key])(reason) })
       }
       if (footerFallbacks.length > 0) await this.runs.mark(run, STAGE.Writing, { footerFallbacks })
-      await this.runs.complete(runId, STAGE.Writing, preview ? RUN_STATE.Previewed : undefined)
+      await this.runs.complete(runId, STAGE.Writing, endOfWriting(run, configuration, preview))
     } catch (error) {
       // What the model's provider refuses of a test run is refused as a topic is, and not a failure (record 0013)
       if (run.trigger === RUN_TRIGGER.Test && error instanceof LanguageModelContentBlocked && configuration !== null) {

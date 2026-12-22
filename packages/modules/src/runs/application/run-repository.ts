@@ -4,7 +4,7 @@ import type { StageRecord } from '../domain/run-flow.js'
 import type { TestRunLimits, TestUsage } from '../domain/test-runs.js'
 import type { TimeWindow } from '../domain/time-window.js'
 import type { CandidateRecord, JudgedCandidate, JudgedCandidateRecord, KeptHost } from './candidate-record.js'
-import type { RunFailure, StoredRun } from './stored-run.js'
+import type { ReviewEdit, RunFailure, StoredRun } from './stored-run.js'
 
 export interface StartRequest {
   readonly runId: string
@@ -59,8 +59,17 @@ export interface RunRepository {
       readonly attempts?: number
       /** Why a run that never began its work ends skipped (a queued run of a blocked user's bot). */
       readonly skipReason?: SkipReason
+      /** A run that ends waiting for review: when its post expires, kept with the move in one transaction. */
+      readonly reviewExpiresAt?: Date
     }
   ): Promise<StoredRun | null>
+  /**
+   * Decides the review of a run that waits, in one transaction with the move of the run: published (the run goes on to its publishing,
+   * between the writing and the publishing stage) or discarded. Nothing when the review was decided first or its time is up: a post is decided once.
+   */
+  decideReview(runId: string, decision: ReviewDecision): Promise<StoredRun | null>
+  /** Expires the reviews whose time is up, with their runs; how many. */
+  expireReviews(at: Date): Promise<number>
   /** Whether the user is blocked: none of their runs goes on. */
   isBlocked(userId: string): Promise<boolean>
   /** The states of a bot's newest scheduled runs that started, newest first. */
@@ -73,3 +82,14 @@ export interface RunRepository {
   /** The hosts whose items the selection kept in the recorded runs of a bot. */
   keptHosts(botId: string): Promise<KeptHost[]>
 }
+
+/** What decides a waiting post (task 24.1). */
+export type ReviewDecision =
+  | {
+      readonly outcome: 'publish'
+      readonly at: Date
+      readonly by: string
+      readonly edited: boolean
+      readonly edits: readonly ReviewEdit[]
+    }
+  | { readonly outcome: 'discard'; readonly at: Date; readonly by: string }

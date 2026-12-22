@@ -1,9 +1,11 @@
 import {
   FINISHED_RUN_STATES,
+  REVIEW_STATE,
   RUN_STATE,
   RUN_TRIGGER,
   SKIP_REASON,
   UNPUBLISHED_TRIGGERS,
+  type ReviewState,
   type RunStage,
   type RunState,
   type RunTrigger,
@@ -14,8 +16,14 @@ import type { Database } from '../../database/index.js'
 import { USER_ACCESS } from '../../accounts/index.js'
 import { reached, rollingWindowStart } from '../../plans/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
-import type { RunRepository, StartOutcome, StartRequest } from '../application/run-repository.js'
-import { RUN_FAILURE, type RunFailure, type StoredRun } from '../application/stored-run.js'
+import type { ReviewDecision, RunRepository, StartOutcome, StartRequest } from '../application/run-repository.js'
+import {
+  type ReviewEdit,
+  RUN_FAILURE,
+  type RunFailure,
+  type StoredReview,
+  type StoredRun
+} from '../application/stored-run.js'
 import {
   type CandidateFate,
   type CandidateRecord,
@@ -28,7 +36,15 @@ import { WAITING_STAGES, type StageRecord, type Stages } from '../domain/run-flo
 import type { TestRunLimits, TestUsage } from '../domain/test-runs.js'
 
 /** The finished states after which a run's window is covered: the next run starts where it ended. */
-const COVERED: RunState[] = [RUN_STATE.Published, RUN_STATE.Rejected, RUN_STATE.NotDelivered]
+const COVERED: RunState[] = [
+  RUN_STATE.Published,
+  RUN_STATE.Rejected,
+  RUN_STATE.NotDelivered,
+  // A post that waits for review, was discarded or expired took its items: the next run starts where it ended (task 24.1)
+  RUN_STATE.AwaitingReview,
+  RUN_STATE.Discarded,
+  RUN_STATE.Expired
+]
 const UNFINISHED: RunState[] = Object.values(RUN_STATE).filter((state) => !FINISHED_RUN_STATES.includes(state))
 
 /** The triggers of the runs that publish to the live destinations of a bot. */
@@ -61,12 +77,36 @@ interface RunRow {
   readonly windowFrom: Date | null
   readonly windowTo: Date | null
   readonly stages: unknown
+  readonly review?: ReviewRow | null
   readonly createdAt: Date
   readonly updatedAt: Date
 }
 
-/** The stages as the JSON column takes them. */
-const json = (stages: Stages): Prisma.InputJsonObject => stages as unknown as Prisma.InputJsonObject
+interface ReviewRow {
+  readonly state: string
+  readonly expiresAt: Date
+  readonly edited: boolean
+  readonly edits: unknown
+  readonly decidedBy: string | null
+  readonly decidedAt: Date | null
+}
+
+/** The relation every read of a run takes with it. */
+const WITH_REVIEW = { review: true } as const
+
+function reviewOf(row: ReviewRow): StoredReview {
+  return {
+    state: row.state as ReviewState,
+    expiresAt: row.expiresAt,
+    edited: row.edited,
+    ...(row.decidedBy !== null && { decidedBy: row.decidedBy }),
+    ...(row.decidedAt !== null && { decidedAt: row.decidedAt }),
+    ...(row.edits !== null && { edits: row.edits as ReviewEdit[] })
+  }
+}
+
+/** A value as the JSON column takes it. */
+const json = (value: unknown): Prisma.InputJsonObject => value as Prisma.InputJsonObject
 
 const known = <Value extends string>(values: Record<string, Value>, value: string | null): Value | undefined =>
   Object.values(values).find((candidate) => candidate === value)
@@ -110,6 +150,7 @@ function storedRunOf(row: RunRow): StoredRun {
     ...(skipReason && { skipReason }),
     ...(row.windowFrom && row.windowTo && { timeWindow: { from: row.windowFrom, to: row.windowTo } }),
     stages: row.stages as Stages,
+    ...(row.review && { review: reviewOf(row.review) }),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt
   }
@@ -329,20 +370,26 @@ export class PrismaRunRepository implements RunRepository {
   }
 
   async find(runId: string): Promise<StoredRun | null> {
-    const row = await this.database.run.findUnique({ where: { id: runId } })
+    const row = await this.database.run.findUnique({ where: { id: runId }, include: WITH_REVIEW })
     return row && storedRunOf(row)
   }
 
   async unfinishedBefore(before: Date): Promise<StoredRun[]> {
     const rows = await this.database.run.findMany({
       where: { state: { in: UNFINISHED }, updatedAt: { lt: before } },
-      orderBy: { createdAt: 'asc' }
+      orderBy: { createdAt: 'asc' },
+      include: WITH_REVIEW
     })
     return rows.map(storedRunOf)
   }
 
   async list(botId: string, limit: number): Promise<StoredRun[]> {
-    const rows = await this.database.run.findMany({ where: { botId }, orderBy: { createdAt: 'desc' }, take: limit })
+    const rows = await this.database.run.findMany({
+      where: { botId },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+      include: WITH_REVIEW
+    })
     return rows.map(storedRunOf)
   }
 
@@ -356,6 +403,7 @@ export class PrismaRunRepository implements RunRepository {
       at: Date
       attempts?: number
       skipReason?: SkipReason
+      reviewExpiresAt?: Date
     }
   ): Promise<StoredRun | null> {
     return this.database.$transaction(async (transaction) => {
@@ -376,7 +424,63 @@ export class PrismaRunRepository implements RunRepository {
           ...(change.skipReason && { skipReason: change.skipReason })
         }
       })
-      return count === 0 ? null : storedRunOf(await transaction.run.findUniqueOrThrow({ where: { id: runId } }))
+      if (count === 0) return null
+      if (change.reviewExpiresAt !== undefined) {
+        const row = await transaction.run.findUniqueOrThrow({ where: { id: runId }, select: { userId: true } })
+        await transaction.runReview.create({
+          data: {
+            runId,
+            userId: row.userId,
+            state: REVIEW_STATE.Waiting,
+            expiresAt: change.reviewExpiresAt,
+            createdAt: change.at
+          }
+        })
+      }
+      return storedRunOf(await transaction.run.findUniqueOrThrow({ where: { id: runId }, include: WITH_REVIEW }))
+    })
+  }
+
+  decideReview(runId: string, decision: ReviewDecision): Promise<StoredRun | null> {
+    const { at } = decision
+    const published = decision.outcome === 'publish'
+    return this.database.$transaction(async (transaction) => {
+      const { count } = await transaction.runReview.updateMany({
+        where: { runId, state: REVIEW_STATE.Waiting, expiresAt: { gt: at } },
+        data: {
+          state: published ? REVIEW_STATE.Published : REVIEW_STATE.Discarded,
+          decidedBy: decision.by,
+          decidedAt: at,
+          ...(published && { edited: decision.edited, edits: json(decision.edits) })
+        }
+      })
+      if (count === 0) return null
+      // A published post goes on as a run does between its writing and its publishing; a discarded one ends here
+      await transaction.run.updateMany({
+        where: { id: runId, state: RUN_STATE.AwaitingReview },
+        data: { state: published ? RUN_STATE.Writing : RUN_STATE.Discarded, updatedAt: at }
+      })
+      return storedRunOf(await transaction.run.findUniqueOrThrow({ where: { id: runId }, include: WITH_REVIEW }))
+    })
+  }
+
+  expireReviews(at: Date): Promise<number> {
+    return this.database.$transaction(async (transaction) => {
+      const due = await transaction.runReview.findMany({
+        where: { state: REVIEW_STATE.Waiting, expiresAt: { lte: at } },
+        select: { runId: true }
+      })
+      const runIds = due.map(({ runId }) => runId)
+      if (runIds.length === 0) return 0
+      const { count } = await transaction.runReview.updateMany({
+        where: { runId: { in: runIds }, state: REVIEW_STATE.Waiting },
+        data: { state: REVIEW_STATE.Expired, decidedAt: at }
+      })
+      await transaction.run.updateMany({
+        where: { id: { in: runIds }, state: RUN_STATE.AwaitingReview },
+        data: { state: RUN_STATE.Expired, updatedAt: at }
+      })
+      return count
     })
   }
 

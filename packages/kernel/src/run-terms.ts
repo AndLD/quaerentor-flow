@@ -9,6 +9,12 @@ export const RUN_STATE = {
   Writing: 'writing',
   Publishing: 'publishing',
   Published: 'published',
+  /** The post is written and checked, and waits for its user to publish or discard it (task 24.1); the run has ended. */
+  AwaitingReview: 'awaiting_review',
+  /** The post that waited for review was discarded by its user: it is in no channel. */
+  Discarded: 'discarded',
+  /** The post that waited for review was not touched for 24 hours: it is never published. */
+  Expired: 'expired',
   /** A preview whose posts are written; none is sent. */
   Previewed: 'previewed',
   /** The writing found nothing worth a post. */
@@ -25,6 +31,9 @@ export type RunState = (typeof RUN_STATE)[keyof typeof RUN_STATE]
 /** The states a run ends in. */
 export const FINISHED_RUN_STATES: readonly RunState[] = [
   RUN_STATE.Published,
+  RUN_STATE.AwaitingReview,
+  RUN_STATE.Discarded,
+  RUN_STATE.Expired,
   RUN_STATE.Previewed,
   RUN_STATE.Rejected,
   RUN_STATE.NotDelivered,
@@ -32,6 +41,18 @@ export const FINISHED_RUN_STATES: readonly RunState[] = [
   RUN_STATE.Cleared,
   RUN_STATE.Skipped
 ]
+
+/** Where a run's post stands in its review (task 24.1): it waits, then is published, discarded or expires; only a waiting one changes. */
+export const REVIEW_STATE = {
+  Waiting: 'waiting',
+  Published: 'published',
+  Discarded: 'discarded',
+  Expired: 'expired'
+} as const
+export type ReviewState = (typeof REVIEW_STATE)[keyof typeof REVIEW_STATE]
+
+/** How long a post waits for review from when it was written: then it expires and is never published by itself. */
+export const REVIEW_WAITS_MS = 24 * 60 * 60_000
 
 /**
  * What started a run. All but a test run count against the plan's limit of runs in 24 hours; a test run is made on the service's keys and has

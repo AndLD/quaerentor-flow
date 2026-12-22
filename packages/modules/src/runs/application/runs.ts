@@ -4,6 +4,7 @@ import {
   failed,
   type JobQueue,
   type Result,
+  REVIEW_WAITS_MS,
   RUN_STATE,
   RUN_TRIGGER,
   type RunStage,
@@ -31,7 +32,7 @@ import {
 import { DEFAULT_TEST_RUN_LIMITS, type TestRunLimits, type TestUsage, testWindow } from '../domain/test-runs.js'
 import { nextTimeWindow } from '../domain/time-window.js'
 import type { CandidateRecord, JudgedCandidate, JudgedCandidateRecord, KeptHost } from './candidate-record.js'
-import type { RunRepository, StartOutcome } from './run-repository.js'
+import type { ReviewDecision, RunRepository, StartOutcome } from './run-repository.js'
 import { RUN_FAILURE, type RunFailure, type StoredRun } from './stored-run.js'
 
 /** The limits of the test mode as they are now: those an admin set, else the configuration's, else the service's. */
@@ -207,7 +208,10 @@ export class Runs {
     if (ending === null && next === null)
       throw new Error(`The ${stage} stage ends a run in ${FINAL_STATES[stage].join(' or ')}`)
     const to = ending ?? STAGE_FLOW[stage].during
-    const run = await this.finishStage(runId, stage, to, STAGE_STATE.Done, undefined, attempts)
+    // A post that waits for review expires 24 hours after it was written
+    const reviewExpiresAt =
+      ending === RUN_STATE.AwaitingReview ? new Date(this.clock.now().getTime() + REVIEW_WAITS_MS) : undefined
+    const run = await this.finishStage(runId, stage, to, STAGE_STATE.Done, undefined, attempts, reviewExpiresAt)
     if (run !== null && ending === null && next !== null) await this.sendStage(run, next)
     // The items of a preview or a test run are not the bot's: they count in nothing, so no outlet is looked for in them
     if (run !== null && stage === STAGE.Writing && publishes(run.trigger)) {
@@ -256,6 +260,19 @@ export class Runs {
   async sendTestPost({ id, runnerGroup }: Pick<StoredRun, 'id' | 'runnerGroup'>): Promise<void> {
     const jobId = `${id}-test-post-${String(this.clock.now().getTime())}`
     await this.queue.send(testPostQueue(runnerGroup), { runId: id }, { id: jobId })
+  }
+
+  /**
+   * Publishes or discards the post of a run that waits for review, once: the run, or nothing when the post was decided or expired first. A
+   * published post's run goes on to its publishing stage, which the caller sends.
+   */
+  decideReview(runId: string, decision: ReviewDecision): Promise<StoredRun | null> {
+    return this.repository.decideReview(runId, decision)
+  }
+
+  /** Ends the waiting of the posts whose 24 hours are up: they are never published; how many. */
+  expireReviews(): Promise<number> {
+    return this.repository.expireReviews(this.clock.now())
   }
 
   /** The runs that are not finished and have not moved since `before`. */
@@ -438,7 +455,8 @@ export class Runs {
     to: RunState,
     state: typeof STAGE_STATE.Done | typeof STAGE_STATE.Failed,
     error?: string,
-    attempts?: number
+    attempts?: number,
+    reviewExpiresAt?: Date
   ): Promise<StoredRun | null> {
     const run = await this.repository.find(runId)
     if (run === null) return null
@@ -449,7 +467,8 @@ export class Runs {
       stage,
       record: { ...run.stages[stage], state, ...(error !== undefined && { error }), finishedAt: at.toISOString() },
       at,
-      ...(attempts !== undefined && { attempts })
+      ...(attempts !== undefined && { attempts }),
+      ...(reviewExpiresAt !== undefined && { reviewExpiresAt })
     })
   }
 }

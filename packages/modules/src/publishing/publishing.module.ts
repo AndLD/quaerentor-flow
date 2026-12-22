@@ -24,6 +24,7 @@ import {
   WritingPostsModule
 } from '../writing/index.js'
 import { POST_PREVIEWS, PostPreviews } from './application/post-previews.js'
+import { POST_REVIEWS, PostReviews } from './application/post-reviews.js'
 import { PUBLICATIONS, Publications } from './application/publications.js'
 import { PacedPublisher, sleepFor } from './application/paced-publisher.js'
 import { PUBLISHING_STAGE, PublishingStage } from './application/publishing-stage.js'
@@ -34,6 +35,7 @@ import { PrismaDeliveryRepository } from './infrastructure/prisma-delivery-repos
 import { PrismaRunEraser } from './infrastructure/prisma-run-eraser.js'
 import { TelegramPublisher } from './infrastructure/telegram-publisher.js'
 import { PostPreviewsController } from './interfaces/post-previews.controller.js'
+import { PostReviewsController } from './interfaces/post-reviews.controller.js'
 import { PublicationsController } from './interfaces/publications.controller.js'
 import { PublishingStageConsumer } from './interfaces/publishing-stage.consumer.js'
 import { RunReportsController } from './interfaces/run-reports.controller.js'
@@ -41,13 +43,19 @@ import { RunReportsController } from './interfaces/run-reports.controller.js'
 /** The API's part of the publishing: a run's report, a user's resend and take-down, and the schedule of the retention. */
 @Module({
   imports: [AccountsModule, RunsModule, BotsModule, WritingPostsModule],
-  controllers: [RunReportsController, PublicationsController, PostPreviewsController],
+  controllers: [RunReportsController, PublicationsController, PostPreviewsController, PostReviewsController],
   providers: [
     { provide: POST_PREVIEWS, useFactory: (clock: Clock) => new PostPreviews(clock), inject: [CLOCK] },
     {
       provide: PUBLICATIONS,
       useFactory: (runs: Runs, queue: JobQueue, clock: Clock) => new Publications(runs, queue, clock),
       inject: [RUNS, JOB_QUEUE, CLOCK]
+    },
+    {
+      provide: POST_REVIEWS,
+      useFactory: (runs: Runs, bots: Bots, writings: Writings, clock: Clock) =>
+        new PostReviews(runs, bots, writings, clock),
+      inject: [RUNS, BOTS, WRITINGS, CLOCK]
     },
     {
       provide: RUN_REPORTS,

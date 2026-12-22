@@ -31,6 +31,8 @@ model Run {
   runCandidates RunCandidate[]
   testPostSend  TestPostSend?
   testAddress   TestRunAddress?
+  /// Where the post stands in its review, for a run whose bot asked for one (task 24.1)
+  review        RunReview?
 
   @@index([userId, createdAt])
   @@index([botId, createdAt])
@@ -66,4 +68,28 @@ model RunCandidate {
 
   @@id([runId, position])
   @@map("run_candidates")
+}
+
+/// The review of a run's post before it is published (task 24.1): the post waits, and its user publishes or discards it, or it expires.
+model RunReview {
+  runId     String    @id @map("run_id") @db.Uuid
+  run       Run       @relation(fields: [runId], references: [id], onDelete: Cascade)
+  /// The bot's user, who alone may decide it
+  userId    String    @map("user_id") @db.Uuid
+  /// waiting, published, discarded or expired
+  state     String
+  /// When the post expires: 24 hours after it was written
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  /// Whether the user changed the text before publishing it
+  edited    Boolean   @default(false)
+  /// What the user left of each destination's post (an array of `{ destinationId, blocks }`), applied to the written posts when the run publishes
+  edits     Json?
+  /// The user who published or discarded it; none while it waits or when it expired
+  decidedBy String?   @map("decided_by") @db.Uuid
+  decidedAt DateTime? @map("decided_at") @db.Timestamptz(3)
+  createdAt DateTime  @map("created_at") @db.Timestamptz(3)
+
+  @@index([state, expiresAt])
+  @@index([userId, state])
+  @@map("run_reviews")
 }
