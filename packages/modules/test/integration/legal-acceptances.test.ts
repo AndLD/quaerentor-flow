@@ -57,6 +57,22 @@ describe('the acceptance of the legal pages in the store', () => {
     })
   })
 
+  it('gives nothing to a person whose first sign-in is with Google, or whose email is not confirmed, so that no one accepts for another', async () => {
+    await legal().recordSignUp('eve@example.com')
+    const google = await new PrismaUserRepository(database).ensure({ ...person('eve'), googleOnly: true }, now)
+
+    expect(await database.legalAcceptance.count({ where: { userId: google?.id } })).toBe(0)
+    expect(await database.legalAcceptance.count({ where: { userId: null } })).toBe(2)
+    expect((await legal().acceptanceOf({ id: google?.id ?? '', email: null })).accepted).toBe(false)
+
+    await legal().recordSignUp('fay@example.com')
+    const unconfirmed = await new PrismaUserRepository(database).ensure(
+      { ...person('fay'), emailConfirmed: false },
+      now
+    )
+    expect(await database.legalAcceptance.count({ where: { userId: unconfirmed?.id } })).toBe(0)
+  })
+
   it('takes nothing for a user who signed up with Google: they are asked, and accepting keeps the versions', async () => {
     const bob = await new PrismaUserRepository(database).ensure(person('bob'), now)
     const bobId = { id: bob?.id ?? '', email: bob?.email ?? null }

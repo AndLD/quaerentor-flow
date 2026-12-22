@@ -62,7 +62,7 @@ export class PrismaUserRepository implements UserRepository {
   ) {}
 
   async ensure(person: IdentifiedPerson, at: Date): Promise<User | null> {
-    const { subject, email, language, googleOnly } = person
+    const { subject, email, language, googleOnly, emailConfirmed } = person
     const known = await this.database.user.findUnique({ where: { subject } })
     if (known !== null) {
       return userOfRow(await this.database.user.update({ where: { subject }, data: { email }, include: WITH_ERASURE }))
@@ -91,11 +91,14 @@ export class PrismaUserRepository implements UserRepository {
         },
         include: WITH_ERASURE
       })
-      // What they accepted at the sign-up is theirs from now on
-      await transaction.legalAcceptance.updateMany({
-        where: { email: email.toLowerCase(), userId: null },
-        data: { userId: row.id }
-      })
+      // What they accepted at the sign-up is theirs from now on, but only for the person who signed up with that email and a password: a sign-up
+      // proves nothing until the email is confirmed, and a Google sign-in is not the one the box was ticked in
+      if (emailConfirmed && !googleOnly) {
+        await transaction.legalAcceptance.updateMany({
+          where: { email: email.toLowerCase(), userId: null },
+          data: { userId: row.id }
+        })
+      }
       const created = userOfRow(row)
       added.push(created)
       return created

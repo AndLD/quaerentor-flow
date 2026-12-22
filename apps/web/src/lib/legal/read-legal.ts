@@ -19,7 +19,7 @@ export async function readLegalNotice(): Promise<LegalNotice> {
 
 /**
  * Whether the signed-in user accepted the versions in force, asked with the visitor's cookie. An API that does not answer reads as
- * accepted, so that a failure never locks a person out of their cabinet: the API decides every request again.
+ * accepted, so that a failure never locks a person out of their cabinet. The acceptance is a record of consent that the pages ask for, not a permission: no route of the API checks it.
  */
 export async function readLegalAcceptance(): Promise<LegalAcceptance | null> {
   try {
