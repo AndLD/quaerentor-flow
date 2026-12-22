@@ -1,3 +1,4 @@
+import { isIPv6 } from 'node:net'
 import type { Clock } from '@quaerentor/kernel'
 
 /** The token of `SignUpLimits` among the providers. */
@@ -35,6 +36,28 @@ export interface RequestCounts {
 /** The keyed hash of a value: no address and no email is kept. */
 export type HashValue = (value: string) => string
 
+const MAPPED_IPV4 = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i
+
+/**
+ * The address that is counted: an IPv4 address as it is (also when it comes mapped in an IPv6 one, as a socket gives it), and an IPv6 one by its
+ * /64 network, the smallest block that one subscriber holds, so that a client does not get a new address by changing the end of its own.
+ */
+export function limitedAddress(address: string): string {
+  const trimmed = address.trim().toLowerCase()
+  const mapped = MAPPED_IPV4.exec(trimmed)
+  if (mapped?.[1] !== undefined) return mapped[1]
+  if (!isIPv6(trimmed)) return trimmed
+  const [head = '', tail] = trimmed.split('::')
+  const first = head === '' ? [] : head.split(':')
+  const last = tail === undefined || tail === '' ? [] : tail.split(':')
+  const groups =
+    tail === undefined ? first : [...first, ...Array<string>(8 - first.length - last.length).fill('0'), ...last]
+  return `${groups
+    .slice(0, 4)
+    .map((group) => group.replace(/^0+(?=.)/, ''))
+    .join(':')}::/64`
+}
+
 /**
  * The limit of its own on the sign-up (I-153), beside the identity provider's: a count per address and per email in windows of an hour. A
  * request that is refused for its address is not counted for its email.
@@ -53,7 +76,8 @@ export class SignUpLimits {
     const windowStart = new Date(at - (at % SIGN_UP_WINDOW_MS))
     if (
       address !== undefined &&
-      (await this.counts.add(this.hash(`sign-up-address:${address}`), windowStart)) > this.settings.perAddress
+      (await this.counts.add(this.hash(`sign-up-address:${limitedAddress(address)}`), windowStart)) >
+        this.settings.perAddress
     ) {
       return false
     }

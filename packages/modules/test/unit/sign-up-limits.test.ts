@@ -5,6 +5,7 @@ import {
   REQUEST_COUNTS_KEPT_MS,
   type RequestCounts,
   DEFAULT_SIGN_UP_LIMITS,
+  limitedAddress,
   SIGN_UP_WINDOW_MS,
   SignUpLimits
 } from '../../src/accounts/application/sign-up-limits.js'
@@ -79,7 +80,7 @@ describe('the limit of the sign-up (I-153)', () => {
     const strict = new SignUpLimits(counts, hash, { now: () => now }, { perAddress: 2, perEmail: 1 })
 
     expect(await strict.allows('203.0.113.1', 'ann@example.com')).toBe(true)
-    expect(await strict.allows('203.0.113.1', 'ann@example.com')).toBe(false)
+    expect(await strict.allows('203.0.113.2', 'ann@example.com')).toBe(false)
     expect(await strict.allows('203.0.113.1', 'bob@example.com')).toBe(true)
     expect(await strict.allows('203.0.113.1', 'cid@example.com')).toBe(false)
   })
@@ -159,5 +160,20 @@ describe('the pruning of what the sign-up leaves', () => {
 
     expect(pruned).toEqual([new Date('2026-11-22T10:30:00Z')])
     expect(counts.deleted).toEqual(new Date(now.getTime() - REQUEST_COUNTS_KEPT_MS))
+  })
+})
+
+describe('the address that the limit counts', () => {
+  it.each([
+    ['203.0.113.7', '203.0.113.7'],
+    ['::ffff:203.0.113.7', '203.0.113.7'],
+    ['2001:db8:1:2:aaaa:bbbb:cccc:dddd', '2001:db8:1:2::/64'],
+    ['2001:DB8:1:2::1', '2001:db8:1:2::/64'],
+    ['2001:db8:1:2:ffff::', '2001:db8:1:2::/64'],
+    ['2001:db8::5', '2001:db8:0:0::/64'],
+    ['::1', '0:0:0:0::/64'],
+    ['not an address', 'not an address']
+  ])('is %s counted as %s', (address, counted) => {
+    expect(limitedAddress(address)).toBe(counted)
   })
 })
