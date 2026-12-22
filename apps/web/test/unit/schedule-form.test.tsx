@@ -66,6 +66,22 @@ describe('the form of the schedule and the retention', () => {
     })
   })
 
+  it('switches the review before publishing on and off, off for a bot that has not asked, and says what each does', async () => {
+    const asked = stubApi({ [SAVE]: () => json(richBot) })
+    renderIn('en', form())
+    const box = screen.getByLabelText('Wait for my review before publishing')
+
+    expect(box).not.toBeChecked()
+    expect(screen.getByText('The bot publishes each post as soon as it is written.')).toBeVisible()
+    fireEvent.click(box)
+    expect(screen.getByText(/waits for you for 24 hours/)).toBeVisible()
+    press('Save')
+
+    await waitFor(() => {
+      expect(asked[0]).toMatchObject({ body: { configuration: { reviewBeforePublishing: true } } })
+    })
+  })
+
   it('switches the deletion off, with no period shown', async () => {
     const asked = stubApi({ [SAVE]: () => json(richBot) })
     renderIn('en', form())

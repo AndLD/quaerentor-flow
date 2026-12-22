@@ -33,7 +33,7 @@ export default async function AdminRunPage({
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
       <RunsTitle href={`/admin/bots/${botId}`} back={t('backToBot')} title={t('run')} />
-      <RunFacts run={run} timeZone={timeZone} />
+      <RunFacts run={run} timeZone={timeZone} reviewer="user" />
       <RunProblemsCard problems={problems} />
       {unfinished && (
         <>

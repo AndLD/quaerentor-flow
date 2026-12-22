@@ -113,7 +113,14 @@ import {
 } from './admin/limit-presets.js'
 import { serviceActionSchema, serviceResourcesSchema, testLimitsSchema } from './admin/service-resources.js'
 import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
-import { publishReviewSchema, queuedSchema, runDetailSchema, runListSchema, runSchema } from './runs/run.js'
+import {
+  publishReviewSchema,
+  queuedSchema,
+  reviewPreviewSchema,
+  runDetailSchema,
+  runListSchema,
+  runSchema
+} from './runs/run.js'
 import {
   notificationListSchema,
   notificationSearchSchema,
@@ -762,6 +769,15 @@ export const API_ROUTES = {
       "Publishes the post that waits for review, with the text the user left, once; the runner sends it to the channels that are live now; 404 for another user's bot or run, 409 review_decided (published, discarded or expired already) or review_no_live_channel, 422 review_edit_refused",
     body: publishReviewSchema,
     response: queuedSchema
+  },
+  previewReview: {
+    method: 'post',
+    path: '/bots/{botId}/runs/{runId}/review/preview',
+    operationId: 'previewReview',
+    summary:
+      'The messages each channel would get of the post that waits for review with the text the user has left so far, checked as a publish checks it; changes nothing; 404, 409 review_decided, 422 review_edit_refused',
+    body: publishReviewSchema,
+    response: reviewPreviewSchema
   },
   discardReview: {
     method: 'post',

@@ -187,7 +187,15 @@ function Post({ post, runState, preview, test, timeZone }: PostProps): JSX.Eleme
       <h3 data-selectable className="font-semibold break-all">
         {name}
       </h3>
-      <p>{test ? t('previewedTest') : preview ? t('previewed') : t(`state.${state}`)}</p>
+      <p>
+        {test
+          ? t('previewedTest')
+          : preview
+            ? t('previewed')
+            : runState === RUN_STATE.Discarded || runState === RUN_STATE.Expired
+              ? t(`inNoChannel.${runState}`)
+              : t(`state.${state}`)}
+      </p>
       {deliveredAt !== undefined && (
         <p data-selectable className="text-sm text-muted-foreground">
           {t('sentAt', { when: when(deliveredAt) })}

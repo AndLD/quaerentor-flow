@@ -152,6 +152,28 @@ describe("a bot's runs", () => {
   })
 })
 
+describe('the page of a run that waits for review', () => {
+  it('shows its post for editing in place of the posts of a run, and no resend', async () => {
+    const waiting = {
+      ...detail,
+      run: {
+        ...run,
+        state: 'awaiting_review',
+        review: { state: 'waiting', expiresAt: '2026-12-13T09:00:00.000Z', edited: false }
+      },
+      posts: [{ ...post, state: 'pending', blocks: [{ kind: 'lines', lines: ['Hello'] }] }]
+    } as RunDetail
+    mockRun.mockResolvedValue(waiting)
+
+    renderIn('en', await RunPage({ params }))
+
+    expect(screen.getByRole('heading', { name: 'A post waits for your review' })).toBeVisible()
+    expect(screen.getByLabelText('Part 1, line 1')).toHaveValue('Hello')
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Send again' })).toBeNull()
+  })
+})
+
 describe('the page of a run', () => {
   it('shows how it went, its breakdown with the total of the topics, and the news that passed, the most important first', async () => {
     mockRun.mockResolvedValue({

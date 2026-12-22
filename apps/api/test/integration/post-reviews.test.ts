@@ -4,6 +4,7 @@ import {
   apiErrorSchema,
   botSchema,
   queuedSchema,
+  reviewPreviewSchema,
   runDetailSchema,
   runSchema,
   stageQueue,
@@ -247,6 +248,31 @@ describe("the API's review of a post before it is published (task 24.1)", () => 
     const refused = await call('POST', `/bots/${bot.id}/runs/${runId}/review/publish`, { edits: [] })
 
     expect([refused.status, code(refused)]).toEqual([409, 'review_no_live_channel'])
+    expect(await database.runReview.findUniqueOrThrow({ where: { runId } })).toMatchObject({ state: 'waiting' })
+  })
+
+  it('previews the messages of a post with the text left so far, for its user alone, and changes nothing', async () => {
+    const bot = await botOf()
+    const runId = await waitingRun(bot)
+    const path = `/bots/${bot.id}/runs/${runId}/review/preview`
+    const edit = (...lines: string[]): unknown => ({
+      edits: [
+        {
+          destinationId: 'main',
+          blocks: [
+            { kind: 'lines', lines },
+            { kind: 'quote', heading: '<b>Economy</b>', lines: ['First'] }
+          ]
+        }
+      ]
+    })
+
+    const shown = reviewPreviewSchema.parse((await call('POST', path, edit('<b>Mine</b>'))).body)
+    const refused = await call('POST', path, edit('a < b'))
+
+    expect(shown.posts[0]?.messages[0]?.body).toContain('<b>Mine</b>')
+    expect([refused.status, code(refused)]).toEqual([422, 'review_edit_refused'])
+    for (const user of [BOB, ADMIN]) expect((await call('POST', path, { edits: [] }, user)).status).toBe(404)
     expect(await database.runReview.findUniqueOrThrow({ where: { runId } })).toMatchObject({ state: 'waiting' })
   })
 })
