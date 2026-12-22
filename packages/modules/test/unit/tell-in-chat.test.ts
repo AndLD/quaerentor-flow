@@ -115,7 +115,7 @@ describe('the notice of a post that waits, in the private chat', () => {
     expect(sent).toHaveLength(1)
   })
 
-  it('is wired where the runner has the service bot token', async () => {
+  it('is wired where the runner has the service bot token', () => {
     const providers = Reflect.getMetadata('providers', ServiceBotRunnerModule) as {
       provide: symbol
       useFactory: (...args: unknown[]) => unknown
