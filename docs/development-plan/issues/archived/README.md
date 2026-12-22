@@ -133,4 +133,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-151](./I-151.md) | The post written for a channel's test outlives the bot's retention: only its delivery is deleted | Unclassified | 1 | — |
 | [I-152](./I-152.md) | Users' acceptances of the legal texts are neither in their data export nor seen by the admins | Unclassified | 2 | — |
 | [I-155](./I-155.md) | The legal pages read new settings (`LEGAL_OWNER_*`, with a postal address) instead of the two the owner prepared | Unclassified | 1 | — |
+| [I-158](./I-158.md) | No project-wide switch says whether flows run by waves, and nothing keeps a flow's wave map in step with its scope | Unclassified | 2 | — |
 <!-- issue-queue:end -->

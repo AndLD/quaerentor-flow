@@ -60,6 +60,12 @@ jobs:
         id: changes
         run: node harness/tools/harness.mjs ci changes "${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}" "${{ github.sha }}"
 
+      # A change that only documents skips the static job, whose docs:check runs the project's checks, so the one about the wave maps runs here for it
+      # (I-158): a flow's scope changed without its map is refused. To back it out, remove this step and `checks.project` of the profile file.
+      - name: Wave maps in step with their flows
+        if: steps.changes.outputs.code != 'true'
+        run: node tools/flow-waves/maps-in-step.mjs
+
       # The service's workspaces are the coverage packages of the profile file other than packages/bot, which has its own job: a workspace
       # added there gets its job here
       - name: List the service's workspaces

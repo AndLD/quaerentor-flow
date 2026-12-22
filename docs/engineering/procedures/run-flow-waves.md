@@ -1,6 +1,6 @@
 ---
 name: run-flow-waves
-description: Use when the owner asks to run or continue a flow by waves ("Run flow N by waves"), or when the flow you orchestrate has its wave map switched on, to start its independent steps and tasks at once, row by row.
+description: Use when the owner asks to run or continue a flow by waves ("Run flow N by waves"), when they ask to run or continue one ("Run flow N", "Continue flow N") and the project's default (`waves.default` in `harness-custom.json`) or the flow's own switch says waves, to start its independent steps and tasks at once, row by row.
 invocation: auto
 ---
 
@@ -15,7 +15,21 @@ A stand-in of this project (I-145) for the framework's request harness-framework
 - **The areas** are named by feature, not by app: the part of an app or a package that a unit changes (`web: theme`, `api: sign-up`, `modules: notifications`), a specification file (`docs/product/<file>.md`) only when the unit rewrites a section of it, `deploy`, and `tooling: <tool>` (the hooks, the CI, the project's tools). Two units of a row may still touch the same shared file (the message files, the generated API client, `REQUIRED_MIGRATION` and the migration chain, the landing page, a specification file, the plan's generated pages): that is a Git conflict the later unit resolves by merging the integration branch, never a reason for another row. The map states the areas of every unit that shares a row; the command reads them from a task's file only when the file names paths.
 - **Wide rows** (the owner's decision of 2026-12-22, flow 6): a map puts as many units in a row as their real prerequisites allow, up to six at once, the number of workers this machine runs side by side (Docker and the push hook's tests). A step's `Needs` names only what its tasks truly need: a step written for the steps mode that needs the whole step before it is relaxed to its tasks' prerequisites when the map is made (a D2 decision of `run-flow`, logged), and a release's cut stays the one hard boundary between the units of two releases. The weekly window is not a reason for narrow rows: the gate still stops a wave that does not fit, and a reset of the window is the owner's.
 - **The steps stay the flow's record.** The flow file, its State column, `harness flow status` and the log work as they do without waves. The map is a view over them: switching it converts nothing, and the flow goes on from where the other mode left it. Without a map, or with its map off, `run-flow` runs the flow as it always does.
-- **The command:** `npm run --silent flow-waves -- <n>` prints the current wave, the units running now (a `**Unit:**` of a "step started" entry that no "step ended" entry of the same unit follows), the units that can start now and the held ones (a unit whose step is ⏸ or ⛔ holds up only what needs it, as in the steps mode); `--check` holds the rule; `--plan` proposes a map of what the flow has left (`--write` saves it, keeping the switch and the stated areas); `--switch on|off`; `--gate` sums the wave against the usage windows.
+- **The command:** `npm run --silent flow-waves -- <n>` (its status names the mode the flow runs in, the project's default and the row limit) prints the current wave, the units running now (a `**Unit:**` of a "step started" entry that no "step ended" entry of the same unit follows), the units that can start now and the held ones (a unit whose step is ⏸ or ⛔ holds up only what needs it, as in the steps mode); `--check` holds the rule; `--plan` proposes a map of what the flow has left (`--write` saves it, keeping the switch and the stated areas); `--switch on|off`; `--gate` sums the wave against the usage windows; `npm run --silent flow-waves -- --default on|off` sets the project's default (below).
+- **The map is kept in step.** The documentation checks of the push gate and of the CI (the project check `wave maps in step with their flows`, `tools/flow-waves/maps-in-step.mjs`) run `--check` on every flow whose map is on, whenever a flow file, a map, a phase file, an issue file or the releases file changes: a change of a flow's scope without its map is refused, naming the flow, the unit and the fix. A map that is off, and a flow without a map, are not held.
+
+## The mode of a run
+
+The project's own settings are in `harness-custom.json` at the root (`waves.default`, `off` or `on`, and `waves.rowLimit`, 6; the tools read them through `tools/harness-custom/custom.mjs`). The owner's words choose the mode of a run:
+
+| The owner says | The flow runs | Before row 1 or step 1 |
+| -------------- | ------------- | ---------------------- |
+| "Run flow N" | by the project's default, `waves.default` | by waves: as for "by waves" below; by steps: as for "by steps" below |
+| "Run flow N by steps" | by steps, whatever the default | the flow's map is switched off if it is on (`--switch off`), a D0 decision in the log |
+| "Run flow N by waves" | by waves, whatever the default | a flow with no map gets one made the wide way (`--plan --write`, the rule of wide rows above), checked (`--check`), switched on (`--switch on`) and logged as a D2 decision; a map that is off is checked and switched on, a D0 decision |
+| "Continue flow N" | in the mode the flow's log says it runs in (the running entry's `**Steps:**` field, "by waves, from row <r>" or by steps) | nothing changes |
+
+A flow's own switch (`waves` in its map) records the mode the flow runs in now; the default decides only the run that starts a flow. `--default on|off` changes the default and nothing else: a flow that runs goes on in its mode.
 
 ## Steps
 
