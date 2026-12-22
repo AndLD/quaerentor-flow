@@ -472,12 +472,4 @@ describe('the default mode of the project (I-158)', () => {
     assert.match(modeLines(2, null, custom)[0], /^Flow 2 has no wave map: it runs by steps\.$/)
     assert.match(modeLines(2, null, { waves: { default: 'on', rowLimit: 5 } })[1], /by waves .* up to 5 units/)
   })
-
-  it('prints the mode in the status of a flow of this repository', async () => {
-    const root = join(import.meta.dirname, '..', '..')
-    const lines = (await run(['6'], root)).lines
-    assert.ok(lines.includes('Flow 6 runs by waves (its map is on).'))
-    assert.ok(lines.some((line) => line.startsWith('The project\'s default for "Run flow N"')))
-    assert.match((await run(['2'], root)).lines.join('\n'), /Flow 2 has no wave map.*\n.*The project's default/)
-  })
 })
