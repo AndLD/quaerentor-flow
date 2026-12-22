@@ -41,6 +41,21 @@ describe('a legal page', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).length).toBeGreaterThan(5)
   })
 
+  it('leaves out the postal address when the deployment sets none', () => {
+    renderIn(
+      'en',
+      <LegalPage
+        document={LEGAL_DOCUMENT.Terms}
+        content={legalContent(LEGAL_DOCUMENT.Terms, 'en')}
+        owner={{ ...OWNER, address: null }}
+      />
+    )
+
+    expect(screen.getByText('Test Owner')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'owner@example.test' })).toBeInTheDocument()
+    expect(screen.queryByText('Address')).not.toBeInTheDocument()
+  })
+
   it('says that the service is not open yet, and names no one, while the owner is not named', () => {
     renderIn(
       'en',

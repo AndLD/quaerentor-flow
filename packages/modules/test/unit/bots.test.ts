@@ -12,7 +12,7 @@ import { Global, Module } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import type { NestApplicationContextOptions } from '@nestjs/common/interfaces/nest-application-context-options.interface.js'
 import type { BotConfiguration } from '@quaerentor/contracts'
-import { createFileStorage, createIdentity, FILE_STORAGE, IDENTITY, LEGAL_OWNER } from '../../src/accounts/index.js'
+import { createFileStorage, createIdentity, FILE_STORAGE, IDENTITY, LEGAL_OPERATOR } from '../../src/accounts/index.js'
 import { SESSIONS, Sessions } from '../../src/accounts/application/sessions.js'
 import { NO_FILES } from '../support/accounts/no-files.js'
 import { NO_IDENTITY } from '../support/accounts/no-identity.js'
@@ -343,7 +343,7 @@ describe('the Nest modules of the bots and the accounts', () => {
         { provide: DATABASE, useValue: createDatabase('postgresql://nobody@localhost:9/none') },
         { provide: CLOCK, useValue: { now: () => at } },
         { provide: IDENTITY, useValue: createIdentity(NO_IDENTITY) },
-        { provide: LEGAL_OWNER, useValue: null },
+        { provide: LEGAL_OPERATOR, useValue: null },
         { provide: FILE_STORAGE, useValue: createFileStorage(NO_FILES) },
         { provide: SECRET_ENCRYPTER, useValue: new FakeCipher() },
         { provide: SECRET_CIPHER, useValue: new FakeCipher() },
@@ -366,7 +366,7 @@ describe('the Nest modules of the bots and the accounts', () => {
         DATABASE,
         CLOCK,
         IDENTITY,
-        LEGAL_OWNER,
+        LEGAL_OPERATOR,
         FILE_STORAGE,
         SECRET_ENCRYPTER,
         SECRET_CIPHER,

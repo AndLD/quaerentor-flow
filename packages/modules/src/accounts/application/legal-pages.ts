@@ -12,8 +12,8 @@ import type { Clock } from '@quaerentor/kernel'
 /** The token of `LegalPages` among the providers. */
 export const LEGAL_PAGES = Symbol('LegalPages')
 
-/** The token of the owner's details among the providers: the deployment's, or none. */
-export const LEGAL_OWNER = Symbol('LegalOwner')
+/** The token of the operator's details among the providers: the deployment's, or none. */
+export const LEGAL_OPERATOR = Symbol('LegalOperator')
 
 /** An acceptance as the store keeps it. */
 export interface NewAcceptance {
@@ -53,10 +53,11 @@ export class LegalNotPublished extends Error {
   }
 }
 
-/** Trims the owner's details; none unless all three are given. */
-export function ownerOf(name: string, address: string, email: string): LegalOwner | null {
-  const owner = { name: name.trim(), address: address.trim(), email: email.trim() }
-  return owner.name === '' || owner.address === '' || owner.email === '' ? null : owner
+/** Trims the operator's details; none unless the name and the email are given. The postal address is optional: none when it is empty. */
+export function ownerOf(name: string, email: string, address: string): LegalOwner | null {
+  const operator = { name: name.trim(), email: email.trim(), address: address.trim() }
+  if (operator.name === '' || operator.email === '') return null
+  return { name: operator.name, address: operator.address === '' ? null : operator.address, email: operator.email }
 }
 
 /**

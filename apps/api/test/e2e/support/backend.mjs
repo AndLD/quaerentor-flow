@@ -256,9 +256,9 @@ try {
       SECRETS_PUBLIC_KEY: secrets.publicKey,
       SERVICE_TELEGRAM_BOT_NAME: SERVICE_BOT.name,
       // The owner the legal pages name, made up for the tests (task 14.5)
-      LEGAL_OWNER_NAME: 'Test Owner',
-      LEGAL_OWNER_ADDRESS: '1 Test Street, Test City',
-      LEGAL_OWNER_EMAIL: 'owner@example.test',
+      LEGAL_OPERATOR_NAME: 'Test Owner',
+      LEGAL_CONTACT_EMAIL: 'owner@example.test',
+      LEGAL_OPERATOR_ADDRESS: '1 Test Street, Test City',
       TELEGRAM_API_URL: services.url,
       TAVILY_API_URL: services.url,
       GEMINI_API_URL: services.url,

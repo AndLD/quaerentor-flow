@@ -53,8 +53,9 @@ The public pages of the service, its look, its languages, its maintenance mode a
   owner as a private person, with an email.
 - Each legal page has **versions**. A user accepts the current versions at sign-up, and is told when a new one takes effect; the admins see
   who accepted which version.
-- **Who answers.** The pages name the owner's name, postal address and email, which are settings of the deployment and never in the repository
-  (`LEGAL_OWNER_NAME`, `LEGAL_OWNER_ADDRESS`, `LEGAL_OWNER_EMAIL`, all three or none). With none the pages say that the service is not open yet,
+- **Who answers.** The pages name the operator's name and contact email, and the postal address when there is one, which are settings of the
+  deployment and never in the repository (`LEGAL_OPERATOR_NAME` and `LEGAL_CONTACT_EMAIL`, both needed; `LEGAL_OPERATOR_ADDRESS`, optional and
+  shown only when set). Without the name or the email the pages say that the service is not open yet,
   no new person can sign up (the form, the waiting list and a first sign-in with Google are closed), and no one is asked to accept.
 - **Where.** The terms of use and the privacy policy are at `/terms` and `/privacy` in each language, linked from the footer of every page and, in
   its words, from the box that accepts them at the sign-up. The texts are content files (`apps/web/src/content/legal`), their versions are in the

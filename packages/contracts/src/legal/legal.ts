@@ -21,8 +21,8 @@ export const LEGAL_VERSIONS: Readonly<Record<LegalDocument, string>> = {
 
 const versionsSchema = z.object({ terms: z.string(), privacy: z.string() })
 
-/** The owner of the service as a private person: set by the deployment, never in the repository. */
-export const legalOwnerSchema = z.object({ name: z.string(), address: z.string(), email: z.string() })
+/** Who answers for the service: set by the deployment, never in the repository. The postal `address` is optional: none when the deployment sets none. */
+export const legalOwnerSchema = z.object({ name: z.string(), address: z.string().nullable(), email: z.string() })
 
 /**
  * What the legal pages say of who answers for the service, and the versions in force. `owner` is none while the deployment has not set the

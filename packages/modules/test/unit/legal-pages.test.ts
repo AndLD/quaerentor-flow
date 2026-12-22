@@ -49,13 +49,15 @@ describe('the legal pages', () => {
     expect(closed.notice().owner).toBeNull()
   })
 
-  it('take the owner only when all three details are given, trimmed', () => {
-    expect(ownerOf(' Ann ', ' 1 Street ', ' a@example.test ')).toEqual({
+  it('take the operator when the name and the email are given, trimmed, and the postal address only when it is set', () => {
+    expect(ownerOf(' Ann ', ' a@example.test ', ' 1 Street ')).toEqual({
       name: 'Ann',
       address: '1 Street',
       email: 'a@example.test'
     })
-    expect(ownerOf('Ann', '', 'a@example.test')).toBeNull()
+    expect(ownerOf('Ann', 'a@example.test', '  ')).toEqual({ name: 'Ann', address: null, email: 'a@example.test' })
+    expect(ownerOf('Ann', '', '1 Street')).toBeNull()
+    expect(ownerOf('', 'a@example.test', '1 Street')).toBeNull()
     expect(ownerOf('', '', '')).toBeNull()
   })
 
