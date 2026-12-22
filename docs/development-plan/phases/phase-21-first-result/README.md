@@ -26,7 +26,7 @@ before the public pages are written (`0.2.5`), and long before people with no he
 | [21.8](./21.8.md) | Let a test run search with Tavily on the service's key, so that a user sees what it adds before they make a key of their own | C2 | 2 | ✅ |
 | [21.9](./21.9.md) | Set up a bot from one sentence of the user: the model turns it into a name, topics, queries, what to leave out and a language, which the user sees before the run | C2 | 3 | ✅ |
 | [21.10](./21.10.md) | Make the user's Telegram bot for them by Telegram's managed bots, and connect it to their channel, an old one or one made on the way, in the second guide and wherever a bot gets a channel | C3 | 5 | ✅ |
-| [21.11](./21.11.md) | Show sample posts on the landing page: a real post for each example of a bot, in both languages, with a way to make one like it | C2 | 2 | ⬜ |
+| [21.11](./21.11.md) | Show sample posts on the landing page: a real post for each example of a bot, in both languages, with a way to make one like it | C2 | 2 | ✅ |
 | [21.12](./21.12.md) | Remind a user in Telegram who stopped half way in the first setup or in the second guide, once each, with the way to go on and the way to stop | C1 | 1 | ✅ |
 | [21.13](./21.13.md) | Let a bot publish to its user's private chat for good, a personal digest on a schedule, with the user's own key and with no channel and no Telegram bot of their own | C2 | 3 | ✅ |
 | [21.14](./21.14.md) | Let a user set each channel of a bot to live, test or off, so that a test channel stands beside the real one and takes nothing from it | C2 | 3 | ✅ |

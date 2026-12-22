@@ -9,7 +9,7 @@
 #   service.sh rollback                      the release before the current one again (the database's migrations are not undone)
 #   service.sh up | stop | status            starts the current release (a boot does), stops it (the watch stays quiet until up), shows it
 #   service.sh logs [service]                the last lines
-#   service.sh account <command …>           the operator's commands in the API's container (start-waiting-list, admit, first-super-admin,
+#   service.sh account <command …>           the operator's commands in the API's container (start-waiting-list, admit, first-super-admin, landing-sample <run id>,
 #                                            service-key add|list|put-back|remove; a key is added from standard input)
 # A release is a folder of $SERVICE_ROOT (/opt/quaerentor) with its compose file, Caddyfiles and environment files; the current one and the
 # one before are kept. One change at a time (a lock).
