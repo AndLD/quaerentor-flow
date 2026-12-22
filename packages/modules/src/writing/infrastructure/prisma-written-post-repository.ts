@@ -55,6 +55,7 @@ export class PrismaWrittenPostRepository implements WrittenPostRepository {
       blocks: row.blocks as unknown as PostBlock[],
       ...(row.media !== null && { media: row.media as unknown as PostMedia }),
       ...(row.generatedText !== null && { generatedText: row.generatedText }),
+      ...(row.deletedAt !== null && { deletedAt: row.deletedAt }),
       createdAt: row.createdAt
     }))
   }

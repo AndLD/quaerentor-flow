@@ -49,4 +49,10 @@ export interface RunEraser {
   /** Whether a run of the run's bot works: the clearing then takes no message down, since the store would refuse it after. */
   busy(runId: string): Promise<boolean>
   erase(runId: string, minKeptRuns: number): Promise<EraseOutcome>
+  /**
+   * Empties what the previews and the test runs created before `before` left of their posts (I-128): the text of each post, and the
+   * candidates and fixed items of the run, which hold the news it took. The run and the empty post stay, marked with `at`, since the
+   * limits count the runs. How many posts it emptied.
+   */
+  emptyUnpublishedBefore(before: Date, at: Date): Promise<number>
 }

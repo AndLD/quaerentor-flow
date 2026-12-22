@@ -35,7 +35,8 @@ export class RunSamples {
 
   async of(runId: string): Promise<RunSample> {
     const post = await this.posts.postOfRun(runId)
-    if (post === undefined) throw new RunSampleRefused('No run with this id wrote a post.')
+    if (post === undefined)
+      throw new RunSampleRefused('No run with this id wrote a post, or the retention has emptied it.')
     const messages = messagesOf(post.blocks, post.media)
     const [first, ...rest] = messages
     // A sample is one text message: a post of several, or with media, does not fit the landing page's card

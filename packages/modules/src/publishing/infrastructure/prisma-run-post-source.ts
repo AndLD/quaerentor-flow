@@ -7,7 +7,10 @@ export class PrismaRunPostSource implements RunPostSource {
   constructor(private readonly database: Database) {}
 
   async postOfRun(runId: string): Promise<StoredRunPost | undefined> {
-    const post = await this.database.writtenPost.findFirst({ where: { runId }, orderBy: { createdAt: 'asc' } })
+    const post = await this.database.writtenPost.findFirst({
+      where: { runId, deletedAt: null },
+      orderBy: { createdAt: 'asc' }
+    })
     const run = await this.database.run.findUnique({ where: { id: runId }, select: { botId: true, botVersion: true } })
     if (post === null || run === null) return undefined
     const version = await this.database.botVersion.findUnique({
