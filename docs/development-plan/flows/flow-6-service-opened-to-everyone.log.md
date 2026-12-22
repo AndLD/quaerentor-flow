@@ -895,3 +895,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-147
 - **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave6-i-147`, Sonnet 5.5 at high effort.
 - **Usage before:** 5-hour 15% (resets 2026-12-22T18:30Z) · weekly 78% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 17:48 — decision D2: the owner's alarm about the service's bot becomes I-150
+- **What the owner saw:** "A key or the bot of the service failed its check", 15:15 UTC.
+- **What production holds (read only):** the check of the service's Telegram bot failed once as `unavailable` (`getMe` got no answer); the runner's long poll lost Telegram 16 times between 14:56 and 16:00 UTC and none after; the check passed at 15:45 UTC; both service keys passed every check. Nothing to change on the server.
+- **Decision:** I-150 in 0.2.5 (2 SP), a row of its own after I-149: an `unavailable` look raises the alarm only when it fails again, and the bell says when the alarm ends.
