@@ -795,3 +795,22 @@ session that continues the flow reads the flow file, the tail of this log and th
 - The clearing of a wave's worktrees runs from the orchestrator's worktree, which the command keeps, since the app's sessions do not show as processes using theirs.
 - A pull request that changes flow 6's steps changes its map with them and runs `--check`.
 - A step whose ids cannot share a row stays one unit with one worker.
+
+### 2026-12-22 15:34 — step 4h ended: done
+- **Unit:** 4h
+- **Merged:** #544 (24.1), #546 (24.2), #548 (24.3); done: 24.1, 24.2, 24.3.
+- **Not verified:** a separate security review of 24.2 and 24.3 (24.1's Opus review changed four things); the whole of phase 24 at the owner's acceptance (16.9).
+- **Usage after:** 5-hour 0% (resets 2026-12-22T18:30Z) · weekly 76% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 15:34 — decision D1: the choices of step 4h's worker stand
+- A post waits 24 hours; the settings the run took at its start decide the hold; an edit is each channel's blocks as allowlisted Telegram HTML; a `previewReview` route shows what is sent; only the bot's user decides; only the channels live at publishing get the post (none live: refused); `post.awaits_review` is carried by Telegram, on by default; the email names no text of the post. All for review at 16.9.
+- Phase 24 closes with the cut of `0.2.4` (finish-phase), as phase 15 did with `0.2.2`.
+
+### 2026-12-22 15:34 — decision D0: step 4i goes to the command line
+- The app refused the session's start on a turn that another session's end began; the fallback for this step only.
+
+### 2026-12-22 15:34 — step 4i started
+- **Unit:** 4i
+- **Executor:** cli, the fallback of session: the app refuses a start on a turn that an automated event began
+- **Worker:** flow-6-step-4i (fresh, Sonnet 5.5 at high effort)
+- **Usage before:** 5-hour 0% (resets 2026-12-22T18:30Z) · weekly 76% (resets 2026-12-27T21:00Z)
