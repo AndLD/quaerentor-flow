@@ -6,6 +6,13 @@ import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-re
 import { PrismaDestinationTokenRepository } from '../../src/bots/infrastructure/prisma-destination-token-repository.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import { createLogger } from '../../src/logging/index.js'
+import type { User } from '../../src/accounts/index.js'
+import { PostReviewsController } from '../../src/publishing/interfaces/post-reviews.controller.js'
+import { PublishingStageConsumer } from '../../src/publishing/interfaces/publishing-stage.consumer.js'
+import { RunReports } from '../../src/publishing/application/run-reports.js'
+import { runAnswerOf } from '../../src/runs/index.js'
+import { ONE_JOB_A_STAGE } from '../support/stage-concurrency.js'
+import { MAINTENANCE_TASK, maintenanceQueue } from '@quaerentor/contracts'
 import { PostReviews, REVIEW_FAILURE } from '../../src/publishing/application/post-reviews.js'
 import { PublishingStage } from '../../src/publishing/application/publishing-stage.js'
 import { digestOutletOf } from '../../src/publishing/infrastructure/digest-outlet.js'
@@ -35,6 +42,8 @@ const ANN = {
   timeZone: 'Europe/Kyiv',
   createdAt: new Date(0)
 }
+/** The signed-in user as the controller takes it: it reads the id alone. */
+const ANN_USER = ANN as unknown as User
 const BEN = '00000000-0000-4000-8000-00000000000e'
 const SERVICE_TOKEN = '999999999:AAserviceBotToken0000000000000000000'
 const LIVE_TOKEN = '123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw'
@@ -149,7 +158,7 @@ describe('the review of a post before it is published', () => {
     database = createDatabase(test.url)
     await createUser(database, ANN.id, now)
     await createUser(database, BEN, now)
-    botIds = Array.from({ length: 20 }, (_, n) => `00000000-0000-4000-8000-${String(900 + n).padStart(12, '0')}`)
+    botIds = Array.from({ length: 40 }, (_, n) => `00000000-0000-4000-8000-${String(900 + n).padStart(12, '0')}`)
     queue = new RecordingQueue()
     let created = 0
     bots = new Bots(
@@ -501,5 +510,104 @@ describe('the review of a post before it is published', () => {
     const found = await runs.ofBot(ANN, botId, runId)
     expect(found?.review).toMatchObject({ state: REVIEW_STATE.Waiting })
     expect(found?.review?.expiresAt).toEqual(new Date(now.getTime() + 24 * HOUR))
+  })
+
+  it('answers its user through the controller, and each refusal by its code', async () => {
+    const botId = await botOf(true)
+    const controller = new PostReviewsController(reviews)
+    const edit = (...texts: string[]): { destinationId: string; blocks: ReturnType<typeof lines> } => ({
+      destinationId: 'live',
+      blocks: lines(...texts)
+    })
+    const first = await writtenRun(botId)
+    const second = await writtenRun(botId)
+
+    await expect(controller.publish(ANN_USER, botId, 'not-a-run', { edits: [] })).rejects.toMatchObject({ status: 404 })
+    await expect(controller.publish(ANN_USER, botId, first, { edits: [edit('<b>x')] })).rejects.toMatchObject({
+      status: 422,
+      response: { code: 'review_edit_refused', destinationId: 'live' }
+    })
+    expect(await controller.publish(ANN_USER, botId, first, { edits: [] })).toEqual({ queued: true })
+    await expect(controller.publish(ANN_USER, botId, first, { edits: [] })).rejects.toMatchObject({
+      status: 409,
+      response: { code: 'review_decided' }
+    })
+    const discarded = await controller.discard(ANN_USER, botId, second)
+    expect(discarded).toMatchObject({
+      state: 'discarded',
+      review: { state: 'discarded', decidedBy: ANN.id, edited: false }
+    })
+    expect(discarded.review?.decidedAt).toEqual(now.toISOString())
+  })
+
+  it('answers 409 when no channel is live, from the controller too', async () => {
+    const botId = await botOf(true, [channel('live', '@news_one', 'live'), channel('test', '@news_two', 'test')])
+    const runId = await writtenRun(botId, ['test'])
+
+    await expect(
+      new PostReviewsController(reviews).publish(ANN_USER, botId, runId, { edits: [] })
+    ).rejects.toMatchObject({
+      status: 409,
+      response: { code: 'review_no_live_channel' }
+    })
+  })
+
+  it('gives an admin’s report no blocks, and the user’s the blocks of a waiting post only', async () => {
+    const botId = await botOf(true)
+    const runId = await writtenRun(botId)
+    const reports = new RunReports(
+      runs,
+      bots,
+      new Writings(posts, new MemoryFixedItemRecords()),
+      new PrismaDeliveryRepository(database)
+    )
+
+    expect((await reports.of(ANN, botId, runId))?.posts.map(({ blocks }) => blocks?.length)).toEqual([1, 1])
+    expect((await reports.of(ANN, botId, runId, false))?.posts.map(({ blocks }) => blocks)).toEqual([
+      undefined,
+      undefined
+    ])
+    await reviews.discard(ANN, botId, runId)
+    expect((await reports.of(ANN, botId, runId))?.posts.map(({ blocks }) => blocks)).toEqual([undefined, undefined])
+  })
+
+  it('has the maintenance job expire the posts whose time is up, and only that job', async () => {
+    const botId = await botOf(true)
+    const runId = await writtenRun(botId)
+    const noOldNotifications = { deleteOld: () => Promise.resolve(0) } as never
+    await new PublishingStageConsumer(
+      queue,
+      stage,
+      'default',
+      ONE_JOB_A_STAGE,
+      noOldNotifications
+    ).onApplicationBootstrap()
+    later(25 * HOUR)
+
+    await queue.send(
+      maintenanceQueue,
+      { task: MAINTENANCE_TASK.ExpireReviews },
+      { id: `expire-${String(now.getTime())}` }
+    )
+    await queue.runPending()
+
+    expect(await run(runId)).toMatchObject({ state: RUN_STATE.Expired })
+    expect(await stage.expireReviews()).toBe(0)
+  })
+
+  it('tells a run’s answer who decided and when, once decided by a press', async () => {
+    const botId = await botOf(true)
+    const runId = await writtenRun(botId)
+    await reviews.publish(ANN, botId, runId, { edits: [] })
+
+    const found = await runs.find(runId)
+
+    expect(found && runAnswerOf(found).review).toEqual({
+      state: 'published',
+      expiresAt: new Date(now.getTime() + 24 * HOUR).toISOString(),
+      edited: false,
+      decidedAt: now.toISOString(),
+      decidedBy: ANN.id
+    })
   })
 })
