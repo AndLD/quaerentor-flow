@@ -853,3 +853,45 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Executor:** cli, the fallback of session: the app refuses a start on a turn that an automated event began
 - **Worker:** flow-6-wave5-i-123 (fresh, Sonnet 5.5 at high effort)
 - **Usage before:** 5-hour 6% (resets 2026-12-22T18:30Z) · weekly 77% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 17:37 — step 5 ended: partial
+- **Unit:** I-122
+- **Status:** done. #552 drops `deliveries.retention_days`; `REQUIRED_MIGRATION` is now `20261231070000_drop_delivery_retention_days`.
+- **Release note of 0.2.5:** the deploy drops one unused column before the new code runs; no user data is lost; 0.2.3 and 0.2.4 still run on the migrated store, a version before 0.2.3 does not (wording in `issues/archived/I-122.log.md`).
+- **Usage:** Measured use of step 5: 5-hour +9%, weekly +1%; estimated 5-hour 27%, weekly 3.8%. A step over twice its estimate is an escalation (the procedure run-flow, step 7). (the three units of wave 5 together, one sample).
+
+### 2026-12-22 17:37 — step 5 ended: partial
+- **Unit:** 14.1
+- **Status:** done. #554, the landing page with a main button that follows the sign-up switches; Lighthouse 92–93/96/100/91 in both languages.
+- **Not verified:** the links to `/docs` and `/social-project` lead to not-found until 14.4 and 14.2; Lighthouse not re-run after the meta description was added.
+- **Deviations:** no Opus review (a read-only field of the public sign-up status; nothing of sign-in, sessions or permissions); `landing-switches` runs alone in its own Playwright projects; the `post-review` e2e test "discard a post" failed once and passed on a rerun.
+
+### 2026-12-22 17:37 — step 5 ended: partial
+- **Unit:** I-123
+- **Status:** done. #553, the push gate runs `check:boundaries` as a project step of `harness-profile.json`; the vendored framework is untouched.
+
+### 2026-12-22 17:37 — decision D2: wave 5's recommendations
+- **My pick, before reading them:** none of wave 5's units left an open decision.
+- **The primary colour fails contrast** (white on #0284c7 is 4.09:1, AA needs 4.5:1): filed as I-148 in 0.2.5, darken `--primary` to #0369a1 or the nearest shade that passes. It is the owner's palette: review later.
+- **The flaky `post-review` "discard a post" test:** filed as I-149 in 0.2.5, beside I-130.
+- **Project steps run after the stack's tests** (a boundary failure shows only after 3–5 minutes): declined for now; reporting it upstream is the owner's (D4).
+- **14.3, 14.5 and 14.8 change `landing.tsx`:** they already sit in rows of their own (7, 8, 9), so no change to the map.
+- **Migration timestamps stay increasing:** taken as a standing note of the briefs.
+
+### 2026-12-22 17:37 — decision D0: wave 5 done; wave 6 next
+- **Worktrees:** wave 5's three and step 4i's are cleared by `worktrees-clear` after this entry.
+
+### 2026-12-22 17:37 — decision D0: wave 6 started: 21.11, I-147
+- **Units:** 21.11 (2 SP), I-147 (1 SP).
+- **Gate:** by hand, because of I-147: estimates 5-hour 5.4%, weekly 0.8%, against 15% and 78% used (stops 85% and 90%): GO.
+- **I-147 widened:** the waves command also names the units already running (a "step started" entry with no "step ended" for its unit), as promised to the owner on 2026-12-22.
+
+### 2026-12-22 17:37 — step 5 started
+- **Unit:** 21.11
+- **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave6-21-11`, Sonnet 5.5 at high effort.
+- **Usage before:** 5-hour 15% (resets 2026-12-22T18:30Z) · weekly 78% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 17:37 — step 5 started
+- **Unit:** I-147
+- **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave6-i-147`, Sonnet 5.5 at high effort.
+- **Usage before:** 5-hour 15% (resets 2026-12-22T18:30Z) · weekly 78% (resets 2026-12-27T21:00Z)
