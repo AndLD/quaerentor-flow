@@ -28,6 +28,16 @@ export {
   runnerGroupSchema,
   type LogLevel
 } from './environment.js'
+export {
+  MINUTE_MS,
+  MINUTE_SAMPLES_KEPT_MS,
+  minuteOf,
+  RAW_SAMPLES_KEPT_MS,
+  SAMPLE_RESOLUTION,
+  type ResourceSample,
+  type ResourceSamples,
+  type SampleResolution
+} from './resource-samples.js'
 export { currentContext, runInContext, type LogContext } from './log-context.js'
 export type { Logger } from './logger.js'
 export { REDACTED, secretCleaner, type CleanSecrets } from './secrets.js'

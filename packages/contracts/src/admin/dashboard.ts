@@ -16,6 +16,33 @@ export const USAGE_RESOURCE = {
   Disk: 'disk'
 } as const
 
+/** The figures in the order that a sample keeps them. */
+export const USAGE_RESOURCES = [
+  USAGE_RESOURCE.DatabaseStorage,
+  USAGE_RESOURCE.QueueMemory,
+  USAGE_RESOURCE.Memory,
+  USAGE_RESOURCE.Disk
+] as const
+
+/** The spans of the charts of the use of resources over time (task 13.17), and how many seconds each point of one covers. */
+export const USAGE_SPAN = { Hour: 'hour', Day: 'day', Week: 'week', Month: 'month' } as const
+export type UsageSpan = (typeof USAGE_SPAN)[keyof typeof USAGE_SPAN]
+export const USAGE_SPAN_SECONDS: Readonly<Record<UsageSpan, number>> = {
+  [USAGE_SPAN.Hour]: 60 * 60,
+  [USAGE_SPAN.Day]: 24 * 60 * 60,
+  [USAGE_SPAN.Week]: 7 * 24 * 60 * 60,
+  [USAGE_SPAN.Month]: 30 * 24 * 60 * 60
+}
+/** Every span has at most 720 points: a sample every 10 seconds for the hour, then the highest of the samples of each point. */
+export const USAGE_POINT_SECONDS: Readonly<Record<UsageSpan, number>> = {
+  [USAGE_SPAN.Hour]: 10,
+  [USAGE_SPAN.Day]: 120,
+  [USAGE_SPAN.Week]: 840,
+  [USAGE_SPAN.Month]: 3600
+}
+/** How often the sampler takes the figures, and how often the page asks for them. */
+export const USAGE_SAMPLE_SECONDS = 10
+
 const count = z.number().int().nonnegative()
 
 export const serviceHealthSchema = z.object({
@@ -89,6 +116,26 @@ export const adminDashboardSchema = z.object({
   topicRefusals: topicRefusalsSchema
 })
 
+/**
+ * The use of the resources over a span (task 13.17), by columns to keep it small: the time of each point in seconds, oldest first, and for each
+ * figure its limit now and its value at each point, null where it was not read. A time with no sample has no point: the chart draws a gap.
+ */
+export const usageSeriesSchema = z.object({
+  span: z.enum(USAGE_SPAN),
+  /** How many seconds each point covers. */
+  pointSeconds: count,
+  /** The moment the span ends at, in seconds: when it was read. */
+  until: count,
+  times: z.array(count),
+  figures: z.array(
+    z.object({
+      resource: z.enum(USAGE_RESOURCE),
+      limit: count.nullable(),
+      values: z.array(count.nullable())
+    })
+  )
+})
+
 /** Which job of the dead letters an action is about. */
 export const deadLetterActionSchema = z.strictObject({
   queue: z.string().min(1).max(200),
@@ -104,6 +151,7 @@ export type FailedRun = z.infer<typeof failedRunSchema>
 export type QueueHealth = z.infer<typeof queueHealthSchema>
 export type DeadLetterEntry = z.infer<typeof deadLetterSchema>
 export type ResourceUsage = z.infer<typeof resourceUsageSchema>
+export type UsageSeries = z.infer<typeof usageSeriesSchema>
 export type AdminDashboard = z.infer<typeof adminDashboardSchema>
 export type TopicRefusals = z.infer<typeof topicRefusalsSchema>
 export type DeadLetterAction = z.infer<typeof deadLetterActionSchema>

@@ -4,8 +4,13 @@ import { createFileStorage, createIdentity } from '@quaerentor/modules/accounts'
 import { createDatabase, migrateDatabase } from '@quaerentor/modules/database'
 import { createLogger, NestLogger } from '@quaerentor/modules/logging'
 import { createAlarmChannel, createEmailSender } from '@quaerentor/modules/notifications'
-import { ADMIN_WATCH, type AdminWatch } from '@quaerentor/modules/admin-dashboard'
-import { BullMqJobQueue } from '@quaerentor/modules/queue'
+import {
+  ADMIN_WATCH,
+  type AdminWatch,
+  RESOURCE_SAMPLER,
+  type ResourceSampler
+} from '@quaerentor/modules/admin-dashboard'
+import { BullMqJobQueue, RedisResourceSamples } from '@quaerentor/modules/queue'
 import { BOTS, type Bots } from '@quaerentor/modules/bots'
 import { LIBRARY, type Library } from '@quaerentor/modules/library'
 import { PUBLICATIONS, type Publications } from '@quaerentor/modules/publishing'
@@ -41,6 +46,7 @@ try {
         geminiApiUrl: environment.GEMINI_API_URL
       }),
       queue,
+      samples: new RedisResourceSamples(environment.REDIS_URL),
       runSettings: runSettingsOf(environment),
       alarms: createAlarmChannel(
         {
@@ -66,6 +72,7 @@ try {
   await app.get<Library>(LIBRARY).scheduleChecks()
   await app.get<AccountErasure>(ACCOUNT_ERASURE).scheduleErasure()
   await app.get<AdminWatch>(ADMIN_WATCH).schedule()
+  app.get<ResourceSampler>(RESOURCE_SAMPLER).start()
   await app.listen(environment.API_PORT)
 } catch (error) {
   logger.error({ err: error }, 'The API could not start')
