@@ -3,7 +3,7 @@ import type { JSX } from 'react'
 import { BotsPanel } from '@/components/admin/bots-panel'
 import { adminPageAt } from '@/lib/admin/pages'
 import { readBots } from '@/lib/admin/read-admin'
-import { requireAdminPage } from '@/lib/session/guards'
+import { adminTimeZone, requireAdminPage } from '@/lib/session/guards'
 
 /** The title of the page: an async page cannot use `useTranslations`. */
 function BotsTitle(): JSX.Element {
@@ -20,11 +20,12 @@ function BotsTitle(): JSX.Element {
 export default async function BotsPage({ params }: { params: Promise<{ locale: string }> }): Promise<JSX.Element> {
   const { locale } = await params
   await requireAdminPage(locale, adminPageAt('/bots'))
+  const timeZone = await adminTimeZone(locale)
   const first = await readBots()
   return (
     <div className="mx-auto grid max-w-5xl gap-6">
       <BotsTitle />
-      <BotsPanel first={first} />
+      <BotsPanel first={first} timeZone={timeZone} />
     </div>
   )
 }

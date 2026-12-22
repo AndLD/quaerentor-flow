@@ -13,7 +13,7 @@ import { useApiForm } from '@/lib/forms/use-api-form'
 import { PendingLabel } from '@/components/account/pending-label'
 import { FixedItemsHelp } from '@/components/bots/fixed-items-help'
 import { RunSummary } from '@/components/bots/runs/run-summary'
-import { useRunTime } from '@/components/bots/runs/use-run-time'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 const NOTHING = z.object({})
 
@@ -33,7 +33,7 @@ export function BotPanel({
 }): JSX.Element {
   const t = useTranslations('AdminBots')
   const { bot, configuration } = detail
-  const when = useRunTime(timeZone)
+  const { time: when } = useZonedTime(timeZone)
   return (
     <div className="grid gap-6">
       <SettingsCard selectable title={bot.name} lead={t('ownerLine')}>
@@ -78,7 +78,7 @@ export function BotPanel({
                   <Link href={`/admin/bots/${bot.id}/runs/${run.id}`} data-selectable className="font-medium">
                     {when(run.createdAt)}
                   </Link>
-                  <RunSummary run={run} />
+                  <RunSummary run={run} timeZone={timeZone} />
                 </li>
               ))}
             </ul>

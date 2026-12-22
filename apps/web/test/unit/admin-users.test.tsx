@@ -39,7 +39,14 @@ jest.mock('next/navigation', () => ({
   }
 }))
 
-const ann = { id: 'a', email: 'admin@example.com', access: 'active', eraseAt: null } as Account
+const ann = {
+  id: 'a',
+  email: 'admin@example.com',
+  access: 'active',
+  eraseAt: null,
+  // A zone that is not UTC, by the old name a browser may still give: every time and date is written in it (I-132)
+  timeZone: 'Europe/Kiev'
+} as Account
 const ID = '00000000-0000-4000-8000-000000000001'
 const OTHER = '00000000-0000-4000-8000-000000000002'
 const access = (permissions: readonly Permission[]): OwnAccess => ({
@@ -105,6 +112,17 @@ const press = (name: string | RegExp): void => {
 }
 
 describe('the users page', () => {
+  it('writes the day a user signed up in the admin’s zone: 23:30 UTC is already the next day in Kyiv (I-132)', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    mockPost.mockResolvedValue({
+      data: { users: [user(ID, 'ann@example.com', { createdAt: '2026-12-17T23:30:00.000Z' })], next: null },
+      response: { status: 200 }
+    })
+    renderIn('en', await UsersPage({ params: Promise.resolve({ locale: 'en' }) }))
+
+    expect(screen.getByText('Dec 18, 2026')).toBeInTheDocument()
+  })
+
   it('does not exist without users.view, and lists the users with a link to each', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.RolesManage]))
     await expect(UsersPage({ params: Promise.resolve({ locale: 'en' }) })).rejects.toThrow('NOT_FOUND')
@@ -163,6 +181,14 @@ describe('the users page', () => {
 })
 
 describe("a user's page", () => {
+  it('writes the day the user signed up in the admin’s zone (I-132)', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    mockGet.mockResolvedValue({ data: detail({ createdAt: '2026-12-17T23:30:00.000Z' }), response: { status: 200 } })
+    renderIn('en', await UserPage({ params: params() }))
+
+    expect(screen.getByText(/Dec 18, 2026/)).toBeInTheDocument()
+  })
+
   it('is not found for a user who is not there, or for an admin without users.view', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
     mockGet.mockResolvedValue({ response: { status: 404 } })

@@ -3,7 +3,7 @@ import type { JSX } from 'react'
 import { AuditPanel } from '@/components/admin/audit-panel'
 import { adminPageAt } from '@/lib/admin/pages'
 import { readAudit } from '@/lib/admin/read-admin'
-import { requireAdminPage } from '@/lib/session/guards'
+import { adminTimeZone, requireAdminPage } from '@/lib/session/guards'
 
 /** The title of the page: an async page cannot use `useTranslations`. */
 function AuditTitle(): JSX.Element {
@@ -20,11 +20,12 @@ function AuditTitle(): JSX.Element {
 export default async function AuditPage({ params }: { params: Promise<{ locale: string }> }): Promise<JSX.Element> {
   const { locale } = await params
   await requireAdminPage(locale, adminPageAt('/audit'))
+  const timeZone = await adminTimeZone(locale)
   const first = await readAudit()
   return (
     <div className="mx-auto grid max-w-5xl gap-6">
       <AuditTitle />
-      <AuditPanel first={first} />
+      <AuditPanel first={first} timeZone={timeZone} />
     </div>
   )
 }

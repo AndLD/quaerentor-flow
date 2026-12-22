@@ -145,9 +145,11 @@ export class AdminBotsController {
   run(@Param('botId') botId: string, @AuditRefusal() refused: AuditRefuser): Answer<Run> {
     return this.bots.run(idOf(botId, 'bot')).then((result) => {
       if (!result.ok) {
-        if (REFUSALS_KEPT_AS_SKIPPED.has(result.error))
-          refused({ type: AUDIT_TARGET.Bot, id: botId, change: { refused: result.error } })
-        throw refusal(result.error)
+        const { failure, skippedRunId } = result.error
+        // The skipped run's id is what ties the entry to the run it left (I-132), not the time of the two
+        if (REFUSALS_KEPT_AS_SKIPPED.has(failure) && skippedRunId !== undefined)
+          refused({ type: AUDIT_TARGET.Bot, id: botId, change: { refused: failure, runId: skippedRunId } })
+        throw refusal(failure)
       }
       return runAnswerOf(result.value)
     })

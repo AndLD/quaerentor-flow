@@ -106,7 +106,7 @@ describe('the posts page of the admin area', () => {
     expect(screen.getAllByText('published 2, deleted 1')).toHaveLength(3)
     expect(screen.getByText('no right to post')).toBeInTheDocument()
     // 10:00 UTC, in the admin's zone
-    expect(screen.getAllByText('Dec 19, 2026, 12:00 PM').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Dec 19, 2026, 12:00 PM GMT+2').length).toBeGreaterThan(0)
     expect(screen.queryByRole('button', { name: /Take down|Send again/ })).not.toBeInTheDocument()
   })
 

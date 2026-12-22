@@ -7,7 +7,7 @@ import {
   type WaitingList,
   type WaitingPerson
 } from '@quaerentor/contracts'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { z } from 'zod'
 import { CheckField } from '@/components/account/check-field'
@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { PendingLabel } from '@/components/account/pending-label'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 /** What the admin who reads the page may do: set the switches and remove a person, or approve a person. */
 export interface SignUpRights {
@@ -37,11 +38,13 @@ const capOf = (text: string): number | string => {
 export function SignUpPanel({
   settings: read,
   waiting: readWaiting,
-  rights
+  rights,
+  timeZone
 }: {
   settings: SignUpSettings
   waiting: WaitingList
   rights: SignUpRights
+  timeZone: string
 }): JSX.Element {
   const [settings, setSettings] = useState(read)
   const [waiting, setWaiting] = useState(readWaiting)
@@ -57,6 +60,7 @@ export function SignUpPanel({
       <WaitingCard
         waiting={waiting}
         rights={rights}
+        timeZone={timeZone}
         onChanged={(changed, approved) => {
           setWaiting(changed)
           setSettings((current) => ({
@@ -150,21 +154,23 @@ function SwitchesCard({
 function WaitingCard({
   waiting,
   rights,
+  timeZone,
   onChanged
 }: {
   waiting: WaitingList
   rights: SignUpRights
+  timeZone: string
   onChanged: (waiting: WaitingList, approved?: boolean) => void
 }): JSX.Element {
   const t = useTranslations('AdminSignUp')
-  const format = useFormatter()
+  const zoned = useZonedTime(timeZone)
   const columns: [Column<WaitingPerson>, ...Column<WaitingPerson>[]] = [
     { key: 'email', heading: t('columns.email'), cell: (person) => person.email ?? person.id },
     { key: 'name', heading: t('columns.name'), cell: (person) => person.name ?? '—' },
     {
       key: 'since',
       heading: t('columns.since'),
-      cell: (person) => format.dateTime(new Date(person.waitingSince), { dateStyle: 'medium', timeZone: 'UTC' })
+      cell: (person) => zoned.day(person.waitingSince)
     },
     {
       key: 'actions',
