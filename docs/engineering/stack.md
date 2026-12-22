@@ -208,6 +208,7 @@ waits for every one of them and holds each changed file to the gate, so a new jo
 ## 5. Definition of done: stack items
 
 - `npm run typecheck`, `npm run lint` and the project's `check:boundaries` pass.
+  The push gate runs `check:boundaries` after its other steps for a change of the service's workspaces (`gate.steps` of `harness-profile.json`), so a boundary that CI holds is held before the push.
 - `npm run test:coverage` holds the coverage gate, with the integration tests run against the MongoDB container.
 - A change of a user flow updates its end-to-end spec and the end-to-end coverage matrix, and `npm run e2e` passes.
 - A new environment value is in `.env.example` with an example value and in the configuration schema; a new owner-edited setting is
