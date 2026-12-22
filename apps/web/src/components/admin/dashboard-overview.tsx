@@ -22,7 +22,12 @@ function Services({ services }: { services: ServiceHealth[] }): JSX.Element {
     {
       key: 'state',
       heading: t('state'),
-      cell: ({ up }) => <span className={up ? undefined : 'text-destructive'}>{t(up ? 'up' : 'down')}</span>
+      // A circle, which the eye catches in a list; its word is its name and its hint, for a screen reader and for who tells no colours apart (I-134)
+      cell: ({ up }) => (
+        <span role="img" aria-label={t(up ? 'up' : 'down')} title={t(up ? 'up' : 'down')}>
+          {up ? '🟢' : '🔴'}
+        </span>
+      )
     }
   ]
   return (

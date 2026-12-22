@@ -144,7 +144,11 @@ describe('the dashboard of the admin area', () => {
     renderIn('en', await DashboardPage({ params: page() }))
 
     expect(screen.getByText('Runner of the group default')).toBeInTheDocument()
-    expect(screen.getByText('does not answer')).toBeInTheDocument()
+    // The state of a service is a circle, named by its word
+    expect(screen.getByRole('img', { name: 'does not answer' })).toHaveTextContent('🔴')
+    expect(screen.getByRole('img', { name: 'does not answer' })).toHaveAttribute('title', 'does not answer')
+    expect(screen.getByRole('img', { name: 'works' })).toHaveTextContent('🟢')
+    expect(screen.queryByText('works')).not.toBeInTheDocument()
     expect(screen.getByText('Runs today: 4, failed: 1.')).toBeInTheDocument()
     // The times in the admin's zone, two hours ahead of UTC: the failed job's is already the next day
     expect(screen.getByText('Dec 20, 2026, 1:30 AM')).toBeInTheDocument()

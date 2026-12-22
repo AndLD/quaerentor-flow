@@ -11,6 +11,7 @@ const TEXT = {
   uk: {
     title: 'Стан сервісу',
     services: 'Служби сервісу',
+    up: 'працює',
     columns: ['Служба', 'Стан'],
     failures: 'Невдалі запуски',
     jobs: 'Невдалі завдання черг',
@@ -33,6 +34,7 @@ const TEXT = {
   en: {
     title: 'Dashboard',
     services: 'The services',
+    up: 'works',
     columns: ['Service', 'State'],
     failures: 'Failed runs',
     jobs: 'The failed jobs of the queues',
@@ -82,6 +84,10 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await opensJob(`${text.retry} ${job}`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.title)
       await expectTable(page, text.services, text.columns)
+      // A service's state is a circle named by its word
+      await expect(
+        page.getByRole('table', { name: text.services }).getByRole('img', { name: text.up }).first()
+      ).toHaveText('🟢')
       await expect(page.getByRole('table', { name: text.failures }).getByText(reason)).toBeVisible()
       await noOverflow(page)
 
