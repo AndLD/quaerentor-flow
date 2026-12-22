@@ -1,9 +1,16 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { type JSX, useState } from 'react'
-import { Modal } from '../../src/components/ui/modal'
+import { Modal, ModalCancel } from '../../src/components/ui/modal'
 
 /** A button that opens the window, which may leave the page while it is open. */
-function Opener({ vanishes = false, ...window }: { dirty?: boolean; vanishes?: boolean }): JSX.Element {
+function Opener({
+  vanishes = false,
+  ...window
+}: {
+  dirty?: boolean
+  vanishes?: boolean
+  leave?: { message: string; discard: string; keep: string }
+}): JSX.Element {
   const [open, setOpen] = useState(false)
   return (
     <div>
@@ -27,6 +34,7 @@ function Opener({ vanishes = false, ...window }: { dirty?: boolean; vanishes?: b
           }}
         >
           <input aria-label="Field" />
+          <ModalCancel>Cancel</ModalCancel>
         </Modal>
       )}
     </div>
@@ -80,6 +88,40 @@ describe('the window over a page', () => {
     await open()
     fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'Escape' })
     await act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it.each(['cross', 'cancel', 'escape', 'outside'] as const)(
+    'asks before it throws away what was typed, whether it is closed by the %s, and keeps it on a refusal',
+    async (way) => {
+      const leave = { message: 'Throw it away?', discard: 'Yes', keep: 'No' }
+      render(<Opener dirty leave={leave} />)
+      await open()
+      fireEvent.change(screen.getByLabelText('Field'), { target: { value: 'typed' } })
+
+      if (way === 'cross') fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+      if (way === 'cancel') fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+      if (way === 'escape') fireEvent.keyDown(screen.getByLabelText('Field'), { key: 'Escape' })
+      if (way === 'outside') act(pressOutside)
+
+      expect(screen.getByRole('alert')).toHaveTextContent('Throw it away?')
+      expect(screen.getByRole('dialog')).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'No' }))
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.getByLabelText('Field')).toHaveValue('typed')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Yes' }))
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    }
+  )
+
+  it('closes at once with nothing typed, even where it would ask', async () => {
+    render(<Opener leave={{ message: 'Throw it away?', discard: 'Yes', keep: 'No' }} />)
+    await open()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

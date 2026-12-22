@@ -26,6 +26,7 @@ export function GuideProgress({
         return (
           <li key={each.id} aria-current={each.id === step ? 'step' : undefined}>
             <Link
+              data-bare-link
               href={guidePath(each.id, botId, goal)}
               className={`underline-offset-4 hover:underline ${each.id === step ? 'font-semibold' : ''}`}
             >

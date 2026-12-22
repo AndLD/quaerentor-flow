@@ -4,7 +4,6 @@ import type { JSX } from 'react'
 import { SelectField } from '@/components/account/select-field'
 import { TextAreaField } from '@/components/account/text-area-field'
 import { TextField } from '@/components/account/text-field'
-import { Button } from '@/components/ui/button'
 import { type RequestDraft, secretNameOf, type SecretValues } from '@/lib/bots/items-draft'
 import { linesOf } from '@/lib/forms/lines'
 import type { PartError } from './use-item-errors'
@@ -48,29 +47,23 @@ function SecretInputs({
   )
 }
 
-/** One request of an item to an outside API. */
+/** The form of one request of an item to an outside API. */
 export function RequestFields({
   itemKey,
   request,
-  number,
-  removable,
   saved,
   typed,
   errorOf,
   onType,
-  onChange,
-  onRemove
+  onChange
 }: {
   itemKey: string
   request: RequestDraft
-  number: number
-  removable: boolean
   saved: readonly RequestSecretStatus[]
   typed: SecretValues
   errorOf: PartError
   onType: (name: string, value: string) => void
   onChange: (request: RequestDraft) => void
-  onRemove: () => void
 }): JSX.Element {
   const t = useTranslations('Bots.items')
   const area = (name: 'query' | 'body' | 'headers' | 'secretHeaders'): JSX.Element => (
@@ -86,8 +79,7 @@ export function RequestFields({
     />
   )
   return (
-    <fieldset className="grid min-w-0 gap-4 border-l-2 pl-4">
-      <legend className="mb-2 text-sm font-medium">{t('request', { number })}</legend>
+    <div className="grid min-w-0 gap-4">
       <SelectField
         name="method"
         label={t('method')}
@@ -118,11 +110,6 @@ export function RequestFields({
       {area('headers')}
       {area('secretHeaders')}
       <SecretInputs itemKey={itemKey} request={request} saved={saved} typed={typed} onType={onType} />
-      {removable && (
-        <Button type="button" variant="ghost" size="sm" className="justify-self-start" onClick={onRemove}>
-          {t('removeRequest', { number })}
-        </Button>
-      )}
-    </fieldset>
+    </div>
   )
 }

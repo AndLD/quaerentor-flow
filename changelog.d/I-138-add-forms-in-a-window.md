@@ -1,0 +1,1 @@
+Changed: a bot's channels and sources pages show a button that opens the form of a new channel or of a source of one's own in a window, with the steps of the channel guide in it. The window closes when the item is added, keeps what was typed when a save fails, asks before it throws away what was typed, and gives the focus back to the button.

@@ -19,11 +19,7 @@ export function RunList({ botId, runs, timeZone }: { botId: string; runs: Run[];
         <ul className="grid gap-4">
           {runs.map((run) => (
             <li key={run.id} className="grid gap-1">
-              <Link
-                href={`/app/bots/${botId}/runs/${run.id}`}
-                data-selectable
-                className="font-medium underline-offset-4 hover:underline"
-              >
+              <Link href={`/app/bots/${botId}/runs/${run.id}`} data-selectable className="font-medium">
                 {when(run.createdAt)}
               </Link>
               <RunSummary run={run} />

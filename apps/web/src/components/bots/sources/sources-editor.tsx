@@ -14,7 +14,7 @@ import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { ChosenCard } from './chosen-card'
 import { LibraryCard } from './library-card'
-import { OwnSourceCard } from './own-source-card'
+import { AddOwnSource } from './add-own-source'
 
 /** The choice of a bot's sources from the shared library: what it takes, what the library has, and a source of one's own. */
 export function SourcesEditor({
@@ -55,6 +55,7 @@ export function SourcesEditor({
       <ChosenCard
         sources={sources}
         pending={pending}
+        action={<AddOwnSource botId={botId} api={api} onAdded={changed} />}
         onRemove={({ kind, address }) => {
           void removing.run({ kind, address })
         }}
@@ -68,7 +69,6 @@ export function SourcesEditor({
           void adding.run({ sourceId: id })
         }}
       />
-      <OwnSourceCard botId={botId} api={api} onAdded={changed} />
     </>
   )
 }
