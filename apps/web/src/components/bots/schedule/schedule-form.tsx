@@ -167,6 +167,16 @@ export function ScheduleForm({
           />
         )}
       </SettingsCard>
+      <SettingsCard title={t('review')} lead={t('reviewLead')}>
+        <CheckField
+          label={t('reviews')}
+          checked={draft.review}
+          onChange={(review) => {
+            change({ review })
+          }}
+        />
+        <p className="text-sm text-muted-foreground">{draft.review ? t('reviewOn') : t('reviewOff')}</p>
+      </SettingsCard>
       <SaveBar save={save} refused={Object.keys(problems).length > 0} />
     </form>
   )

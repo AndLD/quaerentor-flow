@@ -22,7 +22,7 @@ export function RunList({ botId, runs, timeZone }: { botId: string; runs: Run[];
               <Link href={`/app/bots/${botId}/runs/${run.id}`} data-selectable className="font-medium">
                 {when(run.createdAt)}
               </Link>
-              <RunSummary run={run} />
+              <RunSummary run={run} timeZone={timeZone} />
             </li>
           ))}
         </ul>

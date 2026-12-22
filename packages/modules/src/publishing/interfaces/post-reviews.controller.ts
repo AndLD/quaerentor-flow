@@ -10,7 +10,13 @@ import {
   Body,
   UseGuards
 } from '@nestjs/common'
-import { API_ERROR_CODE, type PublishReview, publishReviewSchema, type Run } from '@quaerentor/contracts'
+import {
+  API_ERROR_CODE,
+  type PublishReview,
+  publishReviewSchema,
+  type ReviewPreview,
+  type Run
+} from '@quaerentor/contracts'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { runAnswerOf } from '../../runs/index.js'
@@ -57,6 +63,20 @@ export class PostReviewsController {
     return this.reviews.publish(user, botId, runId, body).then((result) => {
       if (!result.ok) throw refusal(result.error)
       return { queued: true as const }
+    })
+  }
+
+  @Post('preview')
+  @HttpCode(200)
+  preview(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Param('runId') runId: string,
+    @Body(new ZodValidationPipe(publishReviewSchema)) body: PublishReview
+  ): Answer<ReviewPreview> {
+    return this.reviews.preview(user, botId, runId, body).then((result) => {
+      if (!result.ok) throw refusal(result.error)
+      return result.value
     })
   }
 

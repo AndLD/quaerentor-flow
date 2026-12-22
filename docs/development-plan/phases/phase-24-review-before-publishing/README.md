@@ -12,7 +12,7 @@ out when its user says so. It comes after the channels' modes (21.14) and the se
 | # | Task | Agent | SP | Status |
 | - | ---- | ----- | -- | ------ |
 | [24.1](./24.1.md) | Hold a bot's post for review when its user asks: the switch, the waiting post of each channel, its expiry and what the run records | C3 | 5 | ✅ |
-| [24.2](./24.2.md) | Show the posts that wait in the cabinet, where their user edits the text of each channel, publishes or discards them | C2 | 5 | ⬜ |
+| [24.2](./24.2.md) | Show the posts that wait in the cabinet, where their user edits the text of each channel, publishes or discards them | C2 | 5 | ✅ |
 | [24.3](./24.3.md) | Tell a bot's user that a post waits for review, in the website, by email and in their private chat of Telegram | C2 | 2 | ✅ |
 <!-- phase-tasks:end -->
 

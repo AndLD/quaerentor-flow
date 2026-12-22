@@ -9,6 +9,8 @@ export interface ScheduleDraft {
   readonly days: string
   /** The longest time window of a run, in hours. */
   readonly lookBackHours: string
+  /** Whether each post waits for its user to publish it (task 24.2). */
+  readonly review: boolean
 }
 
 /** What can be wrong with the schedule and the retention; the page has a text for each. */
@@ -27,13 +29,20 @@ export type ScheduleProblemKind = (typeof SCHEDULE_PROBLEM)[keyof typeof SCHEDUL
 export type ScheduleProblems = Readonly<Record<string, ScheduleProblemKind>>
 
 /** What the editor shows of a bot's configuration. */
-export function scheduleDraftOf({ schedule, timeZone, retention, lookBackHours }: BotConfiguration): ScheduleDraft {
+export function scheduleDraftOf({
+  schedule,
+  timeZone,
+  retention,
+  lookBackHours,
+  reviewBeforePublishing
+}: BotConfiguration): ScheduleDraft {
   return {
     times: schedule.times,
     timeZone,
     deletes: retention.enabled,
     days: String(retention.days),
-    lookBackHours: String(lookBackHours)
+    lookBackHours: String(lookBackHours),
+    review: reviewBeforePublishing
   }
 }
 
@@ -43,6 +52,7 @@ export function withSchedule(configuration: BotConfiguration, draft: ScheduleDra
     ...configuration,
     timeZone: draft.timeZone,
     lookBackHours: Number(draft.lookBackHours),
+    reviewBeforePublishing: draft.review,
     schedule: { times: [...draft.times].sort() },
     // A period that is off is not shown: the saved one stays for the day it is on again
     retention: draft.deletes

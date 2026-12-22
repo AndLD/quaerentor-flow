@@ -904,7 +904,12 @@
       "windowLead": "A run takes what appeared since the end of the last one, at most this far back.",
       "lookBack": "Look back at most, hours",
       "lookBackHint": "From 1 to {limit} hours.",
-      "daysHintUnlimited": "From 1 day; your plan sets no upper limit."
+      "daysHintUnlimited": "From 1 day; your plan sets no upper limit.",
+      "review": "Review before publishing",
+      "reviewLead": "By default the bot publishes each post on its own. Switch this on to see each post first: it waits for you, you may change its text, and you publish or discard it.",
+      "reviews": "Wait for my review before publishing",
+      "reviewOn": "A post waits for you for 24 hours from when it was written. Then it expires and is never published by itself. A later run does not wait for it, and its items are not taken again.",
+      "reviewOff": "The bot publishes each post as soon as it is written."
     },
     "channels": {
       "title": "Channels",
@@ -1413,7 +1418,18 @@
       "window": "Published between",
       "between": "{from} to {to}",
       "failed": "{stage}: {error}",
-      "inProgress": "The run is still going. This page updates itself."
+      "inProgress": "The run is still going. This page updates itself.",
+      "review": {
+        "title": "Review",
+        "text": "Its text",
+        "waiting": "Waits for review until {until}",
+        "waitsUntil": "Waits for your review until {until}",
+        "published": "{who, select, you {You} other {The bot’s user}} published it, {when}",
+        "discarded": "{who, select, you {You} other {The bot’s user}} discarded it, {when}",
+        "expired": "Not reviewed in 24 hours: it was never published",
+        "edited": "Changed before it was published",
+        "unchanged": "Published as it was written"
+      }
     },
     "stage": {
       "search": "Search",
@@ -1461,7 +1477,11 @@
       "previewedTest": "Not sent to any channel: a test run",
       "testPost": "Test post",
       "digest": "Your private chat",
-      "digestHours": "This post can be taken down for 48 hours after it was sent: Telegram lets a bot delete a message in a private chat for no longer."
+      "digestHours": "This post can be taken down for 48 hours after it was sent: Telegram lets a bot delete a message in a private chat for no longer.",
+      "inNoChannel": {
+        "discarded": "Discarded: it is in no channel",
+        "expired": "Expired: it is in no channel"
+      }
     },
     "breakdown": {
       "title": "What became of the items",
@@ -1537,6 +1557,50 @@
         "test": "{channel} is a test channel and got no post of this run.",
         "off": "{channel} was off and got no post of this run."
       }
+    },
+    "waiting": {
+      "title": "{count, plural, one {A post waits for your review} other {# posts wait for your review}}",
+      "lead": "Open a post to read it, change its text and publish or discard it.",
+      "post": "The post of {when}",
+      "until": "Waits until {until}, then it expires"
+    },
+    "review": {
+      "title": "A post waits for your review",
+      "lead": "Each channel’s post is shown as the channel will show it. Change its text if you wish, then publish it or discard it. It waits until {until}; then it expires and is never published by itself.",
+      "count": "{count, plural, one {# message} other {# messages}}",
+      "edit": "Change the text of {channel}",
+      "editHint": "Each line is Telegram’s text with its formatting. Select a part of a line and press a button to format it. Write & as &amp;, < as &lt; and > as &gt;. The preview above shows what the channel will get.",
+      "block": "Part {number}",
+      "topic": "Topic {number}",
+      "heading": "Heading of topic {number}",
+      "line": "Part {number}, line {line}",
+      "tools": "Formatting of part {number}, line {line}",
+      "tool": {
+        "bold": "Bold",
+        "italic": "Italic",
+        "underline": "Underline",
+        "spoiler": "Spoiler",
+        "code": "Code",
+        "link": "Link"
+      },
+      "linkAsk": "The address of the link",
+      "addLine": "Add a line",
+      "removeLine": "Remove line {line}",
+      "publish": {
+        "confirm": "Publish this post now to the channels that are live? It is sent once.",
+        "yes": "Yes, publish it",
+        "done": "Asked to publish it. This page updates itself for a while."
+      },
+      "discard": {
+        "confirm": "Discard this post? It is sent to no channel, and its items are not taken again.",
+        "yes": "Yes, discard it",
+        "done": "The post was discarded."
+      },
+      "back": "Not yet",
+      "working": "Working…",
+      "leave": "You changed the text and did not publish it. Leave this page and lose the change?",
+      "publishButton": "Publish",
+      "discardButton": "Discard"
     }
   },
   "Guide": {

@@ -8,6 +8,7 @@ import { StepsLeftCard } from '@/components/guide/steps-left'
 import { CopyCard } from '@/components/bots/copy-card'
 import { DeleteCard } from '@/components/bots/delete-card'
 import { RenameCard } from '@/components/bots/rename-card'
+import { WaitingCard } from '@/components/bots/runs/waiting-card'
 import { SetupCard } from '@/components/bots/setup-card'
 import { TestCard } from '@/components/bots/test/test-card'
 import { SettingsCard } from '@/components/settings/settings-card'
@@ -48,7 +49,7 @@ export default async function BotPage({
   const account = await requireAccount(locale, AREA_PATH.Cabinet)
   const [found, usage] = await Promise.all([readBot(botId), readLimits()])
   if (found === null) notFound()
-  const { bot, lastRun } = found
+  const { bot, lastRun, runs } = found
   // The test mode is for a bot that cannot run at work yet: no channel of its own, or no key of its user's
   const offered = bot.configuration.destinations.length === 0 || !(await hasOwnGeminiKey())
   const test = offered ? await Promise.all([readTestMode(), readRuns(botId), readTestRefusal(botId)]) : null
@@ -59,6 +60,7 @@ export default async function BotPage({
     <div className="mx-auto grid max-w-2xl gap-6">
       <BotTitle bot={bot} />
       <StateCard bot={bot} lastRun={lastRun} timeZone={timeZoneName(account.timeZone)} />
+      <WaitingCard botId={bot.id} runs={runs} timeZone={timeZoneName(account.timeZone)} />
       {goal !== undefined && <StepsLeftCard botId={bot.id} goal={goal} facts={facts} />}
       {test !== null && (
         <TestCard

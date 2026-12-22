@@ -140,3 +140,31 @@ export const sentBy = async (page: Page, token: string): Promise<string[]> =>
 
 export const deletedBy = async (page: Page, token: string): Promise<number[]> =>
   (await (await page.request.get(`${ADMIN_URL}/?deletedBy=${encodeURIComponent(token)}`)).json()) as number[]
+
+/** Switches the review before publishing of a bot on, as its user does on the schedule page. */
+export async function askForReview(page: Page, botId: string): Promise<void> {
+  const bot = (await (await page.request.get(`/api/bots/${botId}`)).json()) as {
+    version: number
+    configuration: object
+  }
+  await put(page, `/bots/${botId}`, {
+    version: bot.version,
+    configuration: { ...bot.configuration, reviewBeforePublishing: true }
+  })
+}
+
+/** The id of the newest run of a bot. */
+export async function newestRun(page: Page, botId: string): Promise<{ id: string; state: string }> {
+  const { runs } = (await (await page.request.get(`/api/bots/${botId}/runs`)).json()) as {
+    runs: { id: string; state: string }[]
+  }
+  const [newest] = runs
+  if (newest === undefined) throw new Error('The bot has no run')
+  return newest
+}
+
+/** Gives a post that waits for review the 24 hours that it has been waiting for, and lets the runners end its waiting. */
+export async function lapseReview(page: Page, runId: string): Promise<void> {
+  const lapsed = await page.request.post(`${ADMIN_URL}/?lapseReview=${runId}`)
+  if (!lapsed.ok()) throw new Error(`The lapse of a review failed: ${String(lapsed.status())}`)
+}

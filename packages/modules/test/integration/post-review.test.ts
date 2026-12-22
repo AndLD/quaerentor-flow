@@ -12,7 +12,7 @@ import { PublishingStageConsumer } from '../../src/publishing/interfaces/publish
 import { RunReports } from '../../src/publishing/application/run-reports.js'
 import { runAnswerOf } from '../../src/runs/index.js'
 import { ONE_JOB_A_STAGE } from '../support/stage-concurrency.js'
-import { MAINTENANCE_TASK, maintenanceQueue } from '@quaerentor/contracts'
+import { DIGEST_CHANNEL, MAINTENANCE_TASK, maintenanceQueue } from '@quaerentor/contracts'
 import { PostReviews, REVIEW_FAILURE } from '../../src/publishing/application/post-reviews.js'
 import { PublishingStage } from '../../src/publishing/application/publishing-stage.js'
 import { digestOutletOf } from '../../src/publishing/infrastructure/digest-outlet.js'
@@ -701,5 +701,62 @@ describe('the review of a post before it is published', () => {
     await writtenRun(botId, ['live', 'test'], null)
 
     expect(notifier.told.map(({ kind }) => kind)).not.toContain('post.awaits_review')
+  })
+
+  it('previews the messages of each channel with the text left so far, changing nothing, and refuses what a publish refuses', async () => {
+    const botId = await botOf(true)
+    const runId = await writtenRun(botId)
+
+    const shown = await reviews.preview(ANN, botId, runId, {
+      edits: [{ destinationId: 'live', blocks: lines('<b>Мої новини</b>', 'Перша') }]
+    })
+
+    expect(shown).toEqual({
+      ok: true,
+      value: {
+        posts: [
+          { destinationId: 'live', messages: [{ kind: 'text', body: '<b>Мої новини</b>\nПерша' }] },
+          { destinationId: 'test', messages: [{ kind: 'text', body: '<b>Новини test</b>\nПерша' }] }
+        ]
+      }
+    })
+    expect(
+      await reviews.preview(ANN, botId, runId, { edits: [{ destinationId: 'live', blocks: lines('a < b') }] })
+    ).toMatchObject({
+      ok: false,
+      error: { kind: REVIEW_FAILURE.EditRefused, destinationId: 'live' }
+    })
+    expect(await reviews.preview({ ...ANN, id: BEN }, botId, runId, { edits: [] })).toEqual({
+      ok: false,
+      error: { kind: REVIEW_FAILURE.NotFound }
+    })
+    expect(await review(runId)).toMatchObject({ state: REVIEW_STATE.Waiting })
+    expect(telegram.calls).toEqual([])
+    await reviews.discard(ANN, botId, runId)
+    expect(await reviews.preview(ANN, botId, runId, { edits: [] })).toMatchObject({ ok: false })
+    await expect(
+      new PostReviewsController(reviews).preview(ANN_USER, botId, runId, { edits: [] })
+    ).rejects.toMatchObject({
+      status: 409
+    })
+  })
+
+  it('names the bot at the head of a digest post, in the preview and in the report', async () => {
+    const digest = { ...main, id: 'digest', network: NETWORK.Digest, channel: DIGEST_CHANNEL, mode: 'live' as const }
+    const botId = await botOf(true, [digest])
+    const runId = await writtenRun(botId, ['digest'])
+    const reports = new RunReports(
+      runs,
+      bots,
+      new Writings(posts, new MemoryFixedItemRecords()),
+      new PrismaDeliveryRepository(database)
+    )
+
+    const shown = await reviews.preview(ANN, botId, runId, { edits: [] })
+    const report = await reports.of(ANN, botId, runId)
+
+    const body = (await bots.nameOf(ANN.id, botId)) ?? ''
+    expect(shown.ok && shown.value.posts[0]?.messages[0]?.body).toBe(`<b>${body}</b>\n\n<b>Новини digest</b>\nПерша`)
+    expect(report?.posts[0]?.messages[0]?.body).toBe(`<b>${body}</b>\n\n<b>Новини digest</b>\nПерша`)
   })
 })

@@ -107,7 +107,8 @@ beforeEach(() => {
   mockSources.mockResolvedValue([])
   mockBot.mockResolvedValue({
     bot: { ...active, configuration: richBot.configuration, tokens: [], createdAt: active.updatedAt },
-    lastRun: run
+    lastRun: run,
+    runs: [run]
   })
 })
 
@@ -177,7 +178,8 @@ describe("a bot's page", () => {
         tokens: [],
         createdAt: active.updatedAt
       },
-      lastRun: run
+      lastRun: run,
+      runs: [run]
     })
     renderIn('en', await BotPage({ params: params('en') }))
 
@@ -209,7 +211,7 @@ describe("a bot's page", () => {
   })
 
   it('says no run yet, and asks for the error page when the visitor has no such bot', async () => {
-    mockBot.mockResolvedValue({ bot: { ...active, configuration: richBot.configuration }, lastRun: null })
+    mockBot.mockResolvedValue({ bot: { ...active, configuration: richBot.configuration }, lastRun: null, runs: [] })
     renderIn('en', await BotPage({ params: params('en') }))
     expect(screen.getByText('No runs yet')).toBeInTheDocument()
 
