@@ -1,0 +1,86 @@
+{
+  "version": "2026-12-22",
+  "title": "Terms of use",
+  "lead": "These terms are between you and the owner of Quaerentor Flow, a private person named at the top of this page. By signing up you accept them.",
+  "sections": [
+    {
+      "heading": "1. What the service is",
+      "paragraphs": [
+        "Quaerentor Flow searches the web for what the topics of your bot ask for, picks what is worth a post, has a language model write the post and publishes it in your own Telegram channels through your own Telegram bots. It is an early service: it changes, it may stop for maintenance, and nothing is charged now."
+      ]
+    },
+    {
+      "heading": "2. Your account",
+      "items": [
+        "You sign up with an email and a password, or with Google. Keep your sign-in to yourself; you answer for what is done through your account.",
+        "The service is meant for adults. The key of Google’s model that you bring must be made by an adult, as Google’s terms require.",
+        "You may end your account at any time in its settings; its data is erased after 30 days (see the privacy policy).",
+        "We may block an account, pause its bots or take a post down when that is needed to stop abuse, to keep the service safe or to follow the law."
+      ]
+    },
+    {
+      "heading": "3. What you publish",
+      "paragraphs": [
+        "A bot publishes in your channels, in your name, by your settings. You are the publisher of every post, and you answer for it."
+      ],
+      "items": [
+        "Publish nothing illegal, nothing that harms or harasses a person, and nothing that breaks another’s rights, including copyright.",
+        "Keep to the terms of Telegram and of the other services you connect.",
+        "Posts are written by a language model from what the search found: they may be wrong, incomplete or badly put. Read them, or switch on the review before publishing, as often as the topic needs.",
+        "A post that is already published stays in your channel until you remove it, or until the bot’s retention period removes it."
+      ]
+    },
+    {
+      "heading": "4. The sites your bots gather from",
+      "paragraphs": [
+        "Your bot reads the sources you chose. You answer for the terms of those sites. The service does not work around a page that a site refuses to serve, and it keeps no more of a page than a post needs: titles, short extracts and links."
+      ]
+    },
+    {
+      "heading": "5. Your own keys",
+      "items": [
+        "A bot at work runs on your own keys: of the model (Google’s Gemini), of the search where you use one, and of your Telegram bot. You pay those services yourself, and you keep to their terms.",
+        "The service keeps your keys encrypted, shows only their last four characters and opens them only to make your bot’s calls. If you lose a key, make a new one at its provider and enter it again."
+      ]
+    },
+    {
+      "heading": "6. The test mode",
+      "paragraphs": [
+        "So that you can see a real post before you bring any key, the service lets a new account make a few test runs on the service’s own keys. The post is shown on the page and, if you join it, in your private chat with the service’s Telegram bot."
+      ],
+      "items": [
+        "Test runs are limited, by account, by day and for the whole service; the page tells you which limit you reached. A test run is not a run of your plan.",
+        "What you write in the topics of a test run goes to Google’s model on the service’s key. In the unpaid service of Google people may read what is sent, so put no personal data in the topics.",
+        "The test mode is not offered in the European Economic Area, Switzerland and the United Kingdom. You say once that you do not live there before your first test run.",
+        "Google’s Gemini terms ask users in the European Economic Area, Switzerland and the United Kingdom for a key of a paid project, even for their own bot. If you live there and bring your own key, use a key of a paid project. The service cannot tell a free key from a paid one and blocks none, so keeping to Google’s terms is yours.",
+        "The service may close the test mode at any time, for everyone or for one account."
+      ]
+    },
+    {
+      "heading": "7. Plans and payment",
+      "paragraphs": [
+        "The service has plans with limits of bots, topics and runs. Today no payment is taken. When paid plans start, the prices and the terms of payment and of refunds will be published and told to you beforehand, and nothing is charged without your action."
+      ]
+    },
+    {
+      "heading": "8. What the service does not promise",
+      "items": [
+        "The service is offered as it is. It depends on services of others (Telegram, Google, a search service, a host) that may fail, change or refuse a call; then a run or a post may be late, wrong or missing.",
+        "We do not promise that a post is true, complete or fit for your purpose.",
+        "As far as the law allows, the owner is not liable for losses from the use of the service or from its stopping, except for what the law does not let be excluded. These terms take away none of the rights that the mandatory law of your country gives you as a consumer."
+      ]
+    },
+    {
+      "heading": "9. Changes of these terms",
+      "paragraphs": [
+        "A new version of these terms or of the privacy policy gets a new date. You are told when it takes effect, and you are asked to accept it before you go on. We keep which version you accepted, and when."
+      ]
+    },
+    {
+      "heading": "10. Law and contact",
+      "paragraphs": [
+        "The law of Ukraine applies to these terms. Write to the owner, at the email at the top of this page, for any question about them."
+      ]
+    }
+  ]
+}

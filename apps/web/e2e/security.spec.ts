@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import {
+  acceptTerms,
   chooseAtGoogle,
   type Language,
   PASSWORD,
@@ -69,6 +70,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.goto(`/${language}/sign-in`)
       await page.getByRole('link', { name: GOOGLE[language] }).click()
       await chooseAtGoogle(page, email)
+      await acceptTerms(page, language)
       await expect(page).toHaveURL(`/${language}/app/welcome`)
 
       await openSecurity(page)

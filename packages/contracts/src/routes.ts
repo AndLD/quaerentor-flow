@@ -37,6 +37,7 @@ import {
   sentSchema,
   signUpSchema
 } from './accounts/registration.js'
+import { legalAcceptanceSchema, legalNoticeSchema } from './legal/legal.js'
 import { botIdeaSchema, createBotIdeaSchema } from './bots/bot-idea.js'
 import { postPreviewRequestSchema, postPreviewSchema } from './bots/post-preview.js'
 import {
@@ -178,6 +179,14 @@ export const API_ROUTES = {
     summary: 'Whether a new person may sign up now, by the switches of the sign-up',
     response: signUpStatusSchema
   },
+  getLegalNotice: {
+    method: 'get',
+    path: '/legal',
+    operationId: 'getLegalNotice',
+    summary:
+      'Who answers for the service, as the deployment sets it, and the versions of the terms of use and of the privacy policy in force; no owner while the details are not set',
+    response: legalNoticeSchema
+  },
   signUp: {
     method: 'post',
     path: '/sign-up',
@@ -278,6 +287,21 @@ export const API_ROUTES = {
     operationId: 'getAccount',
     summary: "The signed-in user's record",
     response: accountSchema
+  },
+  getLegalAcceptance: {
+    method: 'get',
+    path: '/account/legal',
+    operationId: 'getLegalAcceptance',
+    summary: 'Whether the signed-in user accepted the versions in force of the terms of use and of the privacy policy',
+    response: legalAcceptanceSchema
+  },
+  acceptLegal: {
+    method: 'post',
+    path: '/account/legal',
+    operationId: 'acceptLegal',
+    summary:
+      'Accepts the versions in force of the terms of use and of the privacy policy, which the user was shown, with no body; 403 legal_not_published while the owner is not named',
+    response: legalAcceptanceSchema
   },
   updateAccount: {
     method: 'patch',

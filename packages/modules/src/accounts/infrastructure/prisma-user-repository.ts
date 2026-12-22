@@ -56,11 +56,13 @@ export type Joined = (user: User) => Promise<void>
 export class PrismaUserRepository implements UserRepository {
   constructor(
     private readonly database: Database,
-    private readonly joined: Joined = () => Promise.resolve()
+    private readonly joined: Joined = () => Promise.resolve(),
+    /** Whether a person new here may be made a user: not while the legal pages are unpublished (task 14.5). */
+    private readonly opensNewAccounts: () => boolean = () => true
   ) {}
 
   async ensure(person: IdentifiedPerson, at: Date): Promise<User | null> {
-    const { subject, email, language, googleOnly } = person
+    const { subject, email, language, googleOnly, emailConfirmed } = person
     const known = await this.database.user.findUnique({ where: { subject } })
     if (known !== null) {
       return userOfRow(await this.database.user.update({ where: { subject }, data: { email }, include: WITH_ERASURE }))
@@ -72,6 +74,7 @@ export class PrismaUserRepository implements UserRepository {
       if (made !== null) return userOfRow(made)
       const moved = await this.moveToPassword(transaction, person)
       if (moved !== null) return moved
+      if (!this.opensNewAccounts()) return null
       const switches = await new PrismaSignUpSettings(transaction).switches()
       const access = admissionOf(switches, await transaction.user.count({ where: { access: USER_ACCESS.Active } }))
       if (access === null) return null
@@ -88,6 +91,14 @@ export class PrismaUserRepository implements UserRepository {
         },
         include: WITH_ERASURE
       })
+      // What they accepted at the sign-up is theirs from now on, but only for the person who signed up with that email and a password: a sign-up
+      // proves nothing until the email is confirmed, and a Google sign-in is not the one the box was ticked in
+      if (emailConfirmed && !googleOnly) {
+        await transaction.legalAcceptance.updateMany({
+          where: { email: email.toLowerCase(), userId: null },
+          data: { userId: row.id }
+        })
+      }
       const created = userOfRow(row)
       added.push(created)
       return created

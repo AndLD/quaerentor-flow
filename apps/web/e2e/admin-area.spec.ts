@@ -1,5 +1,6 @@
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test'
 import {
+  acceptTerms,
   chooseAtGoogle,
   createAccount,
   type Language,
@@ -206,6 +207,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.getByRole('link', { name: text.google }).click()
       const email = uniqueEmail('google-admin')
       await chooseAtGoogle(page, email)
+      await acceptTerms(page, language)
       await grant(page, { email, password: '', language }, ['dashboard.view'])
 
       await page.goto(`/${language}/admin`)

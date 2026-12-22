@@ -1,0 +1,85 @@
+{
+  "version": "2026-12-22",
+  "title": "Privacy policy",
+  "lead": "This is what Quaerentor Flow keeps about you, why, with whom it is shared and for how long. The owner named at the top of this page, a private person, is the one who answers for it.",
+  "sections": [
+    {
+      "heading": "1. What is kept about you",
+      "items": [
+        "Your account: the email, the language, the time zone, the name and the picture if you set them, and when you signed up. Your password and the codes of the second factor are kept by Amazon Cognito, not by the service. If you sign in with Google, Google tells the service your email.",
+        "Your sessions: which browsers are signed in, when they were last used, and the tokens of the sign-in, encrypted.",
+        "Your bots: every version of their settings, their destinations and templates, their runs, the items the runs found, the posts written and what was sent to your channels.",
+        "Your keys and tokens: of the model, of the search and of your Telegram bots, encrypted. They are shown only by their last four characters and are never in the export.",
+        "Telegram: if you join your private chat to the service’s bot, the id and the name of the chat.",
+        "What you accepted: which version of the terms of use and of the privacy policy, and when.",
+        "Your reports to support and the answers to them, your choices of notifications, and which steps of the first setup you reached.",
+        "Admin actions on your account are written to an audit log. The server’s log has a line for each request with the route, the answer and your account’s id, and no body, no address and no email."
+      ]
+    },
+    {
+      "heading": "2. Why, and on what ground",
+      "paragraphs": [
+        "To make the service work for you: to sign you in, to run your bots, to publish in your channels, to tell you what happens to them, and to keep the service safe. The ground is your consent, which you give when you sign up, and the agreement of the terms of use. Nothing is sold, and nothing is used for advertising."
+      ]
+    },
+    {
+      "heading": "3. Who else gets it",
+      "items": [
+        "Amazon Web Services: the sign-in (Cognito) and the emails of the service (SES).",
+        "The database and the servers: Neon (PostgreSQL in Frankfurt), and Oracle Cloud for the servers, the files and the encrypted backups.",
+        "Google: the text that a bot’s language model reads, which is your topics and what the search found, and what it writes back. With your own key this is under your agreement with Google.",
+        "A search service, where you use one: the search words, with your key.",
+        "Telegram: the posts, to your channels, and the messages to your private chat.",
+        "The website’s use is measured by a service that sets no cookies. A payment service will be added when paid plans start, and this policy will say so first.",
+        "Nobody else gets your data, except when the law requires it."
+      ]
+    },
+    {
+      "heading": "4. The test mode",
+      "items": [
+        "A test run uses the service’s own keys. The topics and what the search found go to Google’s model on the service’s key; in the unpaid service of Google people may read what is sent, so put no personal data in the topics. The same holds for the sentence from which a bot is set up.",
+        "The sentence of a setup and the proposal made from it are deleted after one day.",
+        "The answer that you do not live in the European Economic Area, Switzerland or the United Kingdom is kept with its day. The test mode is not offered there.",
+        "The network address of a test run is kept only as a keyed hash, for that day, to limit the runs from one address.",
+        "Users of those countries who bring their own key: Google’s Gemini terms ask them for a key of a paid project, even for their own bot."
+      ]
+    },
+    {
+      "heading": "5. How long it is kept",
+      "items": [
+        "Your account and its data: until you delete the account. The data is erased 30 days after you ask; in these 30 days you may sign in and keep it. A deleted account’s data stays in the encrypted backups for up to 30 days more.",
+        "The posts in your channels: removed after your plan’s retention period (14, 30 or 60 days for the plans of today).",
+        "The posts of previews and of test runs: emptied 7 days after the run.",
+        "The acceptance of the legal pages made at a sign-up that no one signed in to: deleted after 30 days.",
+        "The service’s samples of its own resource use: 30 days."
+      ]
+    },
+    {
+      "heading": "6. Your rights",
+      "items": [
+        "Export: in the settings you get a file of your data, at once.",
+        "Deletion: in the settings you delete the account, with its bots, keys, runs, posts and the rest. The posts already in your channels stay there until you remove them.",
+        "Correction: you edit your profile and your bots yourself.",
+        "For anything else, such as a question about your data or a complaint, write to the email at the top of this page. You may also complain to the Ukrainian Parliament Commissioner for Human Rights or, if you live in the European Economic Area, the United Kingdom or Switzerland, to the authority of your country; the rights that your country’s law gives you apply too."
+      ]
+    },
+    {
+      "heading": "7. Cookies",
+      "paragraphs": [
+        "The service sets the cookies it needs and no more: the one of your session, which no script can read, and the one that remembers the language you chose. The measuring of the website sets no cookies. If a tool that does set cookies is added, you will be asked first."
+      ]
+    },
+    {
+      "heading": "8. The waiting list and the age",
+      "paragraphs": [
+        "A person on the waiting list has an account, and the email is kept until an admin lets them in or removes them; they accept these texts like everyone. The service is meant for adults."
+      ]
+    },
+    {
+      "heading": "9. Changes",
+      "paragraphs": [
+        "A new version of this policy gets a new date. You are told when it takes effect, and you are asked to accept it before you go on."
+      ]
+    }
+  ]
+}

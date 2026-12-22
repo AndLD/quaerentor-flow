@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import type { JSX, ReactNode } from 'react'
+import { LegalFooter } from '@/components/legal/legal-footer'
 import { routing } from '@/i18n/routing'
 import '../globals.css'
 
@@ -28,7 +29,10 @@ export default async function LocaleLayout({
   return (
     <html lang={locale}>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          {children}
+          <LegalFooter />
+        </NextIntlClientProvider>
       </body>
     </html>
   )

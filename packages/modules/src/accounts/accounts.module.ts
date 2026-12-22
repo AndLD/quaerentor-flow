@@ -1,4 +1,5 @@
 import { Logger, Module } from '@nestjs/common'
+import type { LegalOwner } from '@quaerentor/contracts'
 import type { Notifier, Clock, JobQueue, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
 import type { Database } from '../database/index.js'
 import { NOTIFIER, API_KEY_CHECK, CLOCK, DATABASE, JOB_QUEUE, SECRET_CIPHER, SECRET_ENCRYPTER } from '../nest/index.js'
@@ -11,10 +12,12 @@ import { API_KEYS, ApiKeys, USER_KEYS, UserKeys } from './application/api-keys.j
 import { GOOGLE_SIGN_IN, GoogleSignIn } from './application/federated-sign-in.js'
 import { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
 import { type Identity, SESSIONS, Sessions } from './application/sessions.js'
+import { LEGAL_OWNER, LEGAL_PAGES, LegalPages } from './application/legal-pages.js'
 import { SIGN_IN_DEVICES, SignInDevices } from './application/sign-in-devices.js'
 import { SIGN_UP_GATE, SignUpGate } from './application/sign-up-gate.js'
 import { QueuedApprovalNotice } from './infrastructure/queued-approval-notice.js'
 import { PrismaSignUpSettings } from './infrastructure/prisma-sign-up-settings.js'
+import { PrismaLegalAcceptanceRepository } from './infrastructure/prisma-legal-acceptance-repository.js'
 import { PrismaApiKeyRepository } from './infrastructure/prisma-api-key-repository.js'
 import { PrismaSessionRepository } from './infrastructure/prisma-session-repository.js'
 import { PrismaUserRepository } from './infrastructure/prisma-user-repository.js'
@@ -23,6 +26,7 @@ import { ApiKeysController } from './interfaces/api-keys.controller.js'
 import { CredentialsController } from './interfaces/credentials.controller.js'
 import { FilesController } from './interfaces/files.controller.js'
 import { GoogleSignInController } from './interfaces/google-sign-in.controller.js'
+import { LegalAcceptanceController, LegalNoticeController } from './interfaces/legal.controller.js'
 import { SecurityController } from './interfaces/security.controller.js'
 import { SessionController } from './interfaces/session.controller.js'
 import { SignedIn } from './interfaces/signed-in.guard.js'
@@ -36,6 +40,8 @@ export const IDENTITY = Symbol('Identity')
     SessionController,
     GoogleSignInController,
     CredentialsController,
+    LegalNoticeController,
+    LegalAcceptanceController,
     AccountController,
     SecurityController,
     FilesController,
@@ -44,14 +50,20 @@ export const IDENTITY = Symbol('Identity')
   providers: [
     {
       provide: SESSIONS,
-      useFactory: (identity: Identity, database: Database, clock: Clock, notifier: Notifier) =>
+      useFactory: (identity: Identity, database: Database, clock: Clock, notifier: Notifier, legal: LegalPages) =>
         new Sessions(
           identity,
-          new PrismaUserRepository(database, announceJoined(notifier)),
+          new PrismaUserRepository(database, announceJoined(notifier), () => legal.published),
           new PrismaSessionRepository(database),
           clock
         ),
-      inject: [IDENTITY, DATABASE, CLOCK, NOTIFIER]
+      inject: [IDENTITY, DATABASE, CLOCK, NOTIFIER, LEGAL_PAGES]
+    },
+    {
+      provide: LEGAL_PAGES,
+      useFactory: (owner: LegalOwner | null, database: Database, clock: Clock) =>
+        new LegalPages(owner, new PrismaLegalAcceptanceRepository(database), clock),
+      inject: [LEGAL_OWNER, DATABASE, CLOCK]
     },
     {
       provide: GOOGLE_SIGN_IN,
@@ -83,9 +95,16 @@ export const IDENTITY = Symbol('Identity')
     },
     {
       provide: ACCOUNT_CREDENTIALS,
-      useFactory: (identity: Identity, gate: SignUpGate, sessions: Sessions, database: Database, notifier: Notifier) =>
-        new AccountCredentials(identity.accounts, gate, sessions, new PrismaUserRepository(database), notifier),
-      inject: [IDENTITY, SIGN_UP_GATE, SESSIONS, DATABASE, NOTIFIER]
+      useFactory: (
+        identity: Identity,
+        gate: SignUpGate,
+        sessions: Sessions,
+        database: Database,
+        notifier: Notifier,
+        legal: LegalPages
+      ) =>
+        new AccountCredentials(identity.accounts, gate, sessions, new PrismaUserRepository(database), notifier, legal),
+      inject: [IDENTITY, SIGN_UP_GATE, SESSIONS, DATABASE, NOTIFIER, LEGAL_PAGES]
     },
     {
       provide: ACCOUNT_SETTINGS,
@@ -119,7 +138,7 @@ export const IDENTITY = Symbol('Identity')
     },
     SignedIn
   ],
-  exports: [API_KEYS, SESSIONS, SIGN_UP_GATE, SignedIn]
+  exports: [API_KEYS, SESSIONS, SIGN_UP_GATE, LEGAL_PAGES, SignedIn]
 })
 export class AccountsModule {}
 

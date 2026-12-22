@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { chooseAtGoogle, createAccount, type Language, PASSWORD, uniqueEmail } from './support/account'
+import { acceptTerms, chooseAtGoogle, createAccount, type Language, PASSWORD, uniqueEmail } from './support/account'
 import { TEXTS } from './support/texts'
 
 // The sign-in with Google (task 12.12), through the stub of the user pool's own pages and its stub of Google, with the pool's real
@@ -43,6 +43,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.goto(`/${language}/sign-up`)
       await page.getByRole('link', { name: GOOGLE[language] }).click()
       await chooseAtGoogle(page, uniqueEmail('google-new'))
+      await acceptTerms(page, language)
 
       // The account has not been through the onboarding, which the cabinet's home leads to
       await expect(page).toHaveURL(`/${language}/app/welcome`)
@@ -57,6 +58,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.goto(`/${language}/sign-up`)
       await page.getByRole('link', { name: GOOGLE[language] }).click()
       await chooseAtGoogle(page, email)
+      await acceptTerms(page, language)
       await expect(page).toHaveURL(`/${language}/app/welcome`)
 
       await page.goto(`/${language}/app/settings`)

@@ -14,6 +14,7 @@ import { AccountCard } from './account-card'
 import { FormFailure } from './form-failure'
 import { GoogleButton } from './google-button'
 import { SubmitButton } from './submit-button'
+import { TermsLabel } from './terms-label'
 import { TextField } from './text-field'
 
 /** Making an account; the code that confirms its email goes to the address, and the next page asks for it. */
@@ -83,7 +84,9 @@ export function SignUpForm({ google = false }: { google?: boolean }): JSX.Elemen
               aria-invalid={form.invalid.includes('acceptsTerms') ? true : undefined}
               aria-describedby={form.invalid.includes('acceptsTerms') ? `${termsId}-error` : undefined}
             />
-            <Label htmlFor={termsId}>{fields('terms.label')}</Label>
+            <Label htmlFor={termsId}>
+              <TermsLabel />
+            </Label>
           </div>
           {form.invalid.includes('acceptsTerms') && (
             <p id={`${termsId}-error`} className="text-sm text-destructive">

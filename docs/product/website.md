@@ -53,6 +53,18 @@ The public pages of the service, its look, its languages, its maintenance mode a
   owner as a private person, with an email.
 - Each legal page has **versions**. A user accepts the current versions at sign-up, and is told when a new one takes effect; the admins see
   who accepted which version.
+- **Who answers.** The pages name the owner's name, postal address and email, which are settings of the deployment and never in the repository
+  (`LEGAL_OWNER_NAME`, `LEGAL_OWNER_ADDRESS`, `LEGAL_OWNER_EMAIL`, all three or none). With none the pages say that the service is not open yet,
+  no new person can sign up (the form, the waiting list and a first sign-in with Google are closed), and no one is asked to accept.
+- **Where.** The terms of use and the privacy policy are at `/terms` and `/privacy` in each language, linked from the footer of every page and, in
+  its words, from the box that accepts them at the sign-up. The texts are content files (`apps/web/src/content/legal`), their versions are in the
+  contracts, and a test holds the two together: a new text is a new version.
+- **Acceptance.** The sign-up keeps the versions accepted under the email; the first sign-in gives them to the user. A person who signs up with
+  Google, and every user when a version changes, is led to a page that asks for the acceptance before the cabinet or the admin area. Who joins the
+  waiting list accepts them too. The acceptance of a sign-up that no one signed in to is deleted after 30 days, and the rest goes with the account.
+- **Drafts.** Until the owner has read them at the acceptance of the release and a lawyer has checked them (before payments start), each page says that it is a draft.
+  The texts cover the test mode: what goes to Google on the service's key, the private chat's id, and that Google's Gemini terms ask users in the
+  European Economic Area, Switzerland and the United Kingdom for a key of a paid project, even for their own bot ([record 0013](../development-plan/cross-cutting/decisions/0013-the-test-mode.md)).
 
 ## The maintenance mode
 
