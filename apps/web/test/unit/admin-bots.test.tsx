@@ -245,6 +245,8 @@ describe("a bot's page", () => {
     expect(screen.getByText('Topics: Energy')).toBeInTheDocument()
     expect(screen.getByText('Channels: @energy_channel')).toBeInTheDocument()
     expect(screen.getByText(/09:00, 18:00/)).toBeInTheDocument()
+    expect(screen.getByText('Fixed items: 0')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'What are fixed items?' })).toBeInTheDocument()
     expect(screen.getByText('Failed · Run now')).toBeInTheDocument()
     // 10:00 UTC, in Kyiv
     expect(screen.getAllByRole('link', { name: 'Dec 17, 2026, 12:00 PM' })).not.toHaveLength(0)

@@ -56,13 +56,7 @@ function Failures({
       key: 'at',
       heading: t('at'),
       cell: (run) =>
-        opensRuns ? (
-          <Link className="underline" href={`/admin/bots/${run.botId}/runs/${run.runId}`}>
-            {when(run.at)}
-          </Link>
-        ) : (
-          when(run.at)
-        )
+        opensRuns ? <Link href={`/admin/bots/${run.botId}/runs/${run.runId}`}>{when(run.at)}</Link> : when(run.at)
     },
     { key: 'bot', heading: t('bot'), cell: (run) => run.botName },
     { key: 'owner', heading: t('owner'), cell: (run) => run.ownerEmail ?? '—' },
@@ -147,9 +141,7 @@ function Refusals({
       heading: t('at'),
       cell: ({ userId, reportedAt }) =>
         opensUsers && userId !== null ? (
-          <Link className="underline" href={`/admin/users/${userId}`}>
-            {when(reportedAt)}
-          </Link>
+          <Link href={`/admin/users/${userId}`}>{when(reportedAt)}</Link>
         ) : (
           when(reportedAt)
         )

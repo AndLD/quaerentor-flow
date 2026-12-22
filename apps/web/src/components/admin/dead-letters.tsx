@@ -14,6 +14,12 @@ import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 
 const NOTHING = z.object({})
+/** How many of the newest failed jobs the section shows until its button opens the rest. */
+const NEWEST_SHOWN = 5
+
+/** The newest first; a job with no time of failure last. */
+const newestFirst = (letters: readonly DeadLetterEntry[]): DeadLetterEntry[] =>
+  [...letters].sort((a, b) => (b.failedAt ?? '').localeCompare(a.failedAt ?? ''))
 
 /** The retry and the drop of one dead letter; the drop asks once more. */
 function LetterActions({ letter }: { letter: DeadLetterEntry }): JSX.Element {
@@ -68,7 +74,7 @@ function LetterActions({ letter }: { letter: DeadLetterEntry }): JSX.Element {
   )
 }
 
-/** The jobs that failed for good, the newest of each queue; with `queues.manage` each may be tried again or dropped. */
+/** The jobs that failed for good, the newest few first and the rest behind a button; with `queues.manage` each may be tried again or dropped. */
 export function DeadLetters({
   letters,
   manages,
@@ -80,6 +86,10 @@ export function DeadLetters({
 }): JSX.Element {
   const t = useTranslations('AdminDashboard.dead')
   const when = useRunTime(timeZone)
+  const [opened, setOpened] = useState(false)
+  const newest = newestFirst(letters)
+  const folds = newest.length > NEWEST_SHOWN
+  const shown = folds && !opened ? newest.slice(0, NEWEST_SHOWN) : newest
   const columns: [Column<DeadLetterEntry>, ...Column<DeadLetterEntry>[]] = [
     {
       key: 'job',
@@ -116,12 +126,31 @@ export function DeadLetters({
       {letters.length === 0 ? (
         <p className="text-muted-foreground">{t('none')}</p>
       ) : (
-        <DataTable
-          label={t('table')}
-          columns={columns}
-          rows={letters}
-          rowKey={(letter) => `${letter.queue}:${letter.id}`}
-        />
+        <>
+          <DataTable
+            label={t('table')}
+            columns={columns}
+            rows={shown}
+            rowKey={(letter) => `${letter.queue}:${letter.id}`}
+          />
+          {folds && (
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-sm text-muted-foreground">
+                {t('count', { shown: shown.length, total: newest.length })}
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                aria-expanded={opened}
+                onClick={() => {
+                  setOpened(!opened)
+                }}
+              >
+                {opened ? t('showFewer', { shown: NEWEST_SHOWN }) : t('showAll', { total: newest.length })}
+              </Button>
+            </div>
+          )}
+        </>
       )}
     </section>
   )
