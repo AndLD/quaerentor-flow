@@ -1066,3 +1066,37 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-22 23:51 — decision D2: I-150 grows by the cause of the alarms (3 SP)
 - **The owner saw a second pair** in the alarm chat (the bot failed its check at 21:30 UTC, passed at 21:45). The runner's log shows the long poll failing about 55 times from 14:34 to 21:35 UTC, every 5 to 10 minutes, while the server reaches Telegram at once: a stale pooled connection is the likely cause, not the network.
 - **Added to I-150:** log a failed request's cause without its address, retry `getMe` and `getUpdates` once on a connection error (never `sendMessage`), and check the alarm sender and the publisher for the same fault. It stays in row 10.
+
+### 2026-12-22 23:55 — decision D0: row 10 goes on: I-149, I-153, I-150, I-152, I-156, I-158, by the owner's word
+- **Gate:** `flow-waves --gate`: GO for the four it counts (5-hour 21% + 10.8%, weekly 84% + 1.7%); with I-150 and I-158, which it counts as started because a record's commit names them, about 5-hour +20% and weekly +3%, within 85% and 90%. The weekly window reaches about 87%: the owner's reset by hand comes before row 11.
+- **I-158's guard** missed #567 (it merged just before the push of the guard); this record restores it, and its worker's brief repeats it.
+
+### 2026-12-22 23:55 — step 5 started
+- **Unit:** I-149
+- **Executor:** session `local_d4b302b5-9d3d-41f8-986d-d0eb77f0da7e` (`flow-6-wave10-i-149`), Sonnet 5.5 at high effort, on the owner's turn.
+- **Usage before:** 5-hour 21% (resets 2026-12-22T23:30Z) · weekly 84% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 23:55 — step 5 started
+- **Unit:** I-153
+- **Executor:** session `local_33ff2ebc-809c-4675-aacf-3b020bbab7bb` (`flow-6-wave10-i-153`), Sonnet 5.5 at high effort, on the owner's turn.
+- **Usage before:** 5-hour 21% (resets 2026-12-22T23:30Z) · weekly 84% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 23:55 — step 5 started
+- **Unit:** I-150
+- **Executor:** session `local_79cccfc2-aec2-4b23-bd49-6fa04ba2f179` (`flow-6-wave10-i-150`), Sonnet 5.5 at high effort, on the owner's turn.
+- **Usage before:** 5-hour 21% (resets 2026-12-22T23:30Z) · weekly 84% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 23:55 — step 5 started
+- **Unit:** I-152
+- **Executor:** session `local_511deb46-af45-43ff-bc72-4ee025088bd1` (`flow-6-wave10-i-152`), Sonnet 5.5 at high effort, on the owner's turn.
+- **Usage before:** 5-hour 21% (resets 2026-12-22T23:30Z) · weekly 84% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 23:55 — step 5 started
+- **Unit:** I-156
+- **Executor:** session `local_3aea25b6-160f-4293-ade3-b2487bf70b15` (`flow-6-wave10-i-156`), Sonnet 5.5 at high effort, on the owner's turn.
+- **Usage before:** 5-hour 21% (resets 2026-12-22T23:30Z) · weekly 84% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 23:55 — step 5 started
+- **Unit:** I-158
+- **Executor:** session `local_275e507e-b814-487f-b434-9458444a0f59` (`flow-6-wave10-i-158`), Sonnet 5.5 at high effort, on the owner's turn.
+- **Usage before:** 5-hour 21% (resets 2026-12-22T23:30Z) · weekly 84% (resets 2026-12-27T21:00Z)
