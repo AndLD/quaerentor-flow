@@ -14,7 +14,7 @@ export {
 export { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
 export { IDENTITY_REFUSAL, IdentityRefused, IdentityUnavailable } from './application/identity-provider.js'
 export { ADMISSION_REFUSAL, type Admission, type ServerAdmission } from './application/server-admission.js'
-export { LEGAL_OWNER, LEGAL_PAGES, LegalPages, ownerOf } from './application/legal-pages.js'
+export { LEGAL_OPERATOR, LEGAL_PAGES, LegalPages, ownerOf } from './application/legal-pages.js'
 export { SESSIONS, type Identity, type Sessions } from './application/sessions.js'
 export { SIGN_UP_GATE, SignUpGate, SwitchesRefused } from './application/sign-up-gate.js'
 export { SIGN_UP_DEFAULTS, type SignUpSwitches } from './domain/sign-up.js'

@@ -13,6 +13,26 @@ describe("the API's environment", () => {
       })
     ).toMatchObject({ API_PORT: 3001, LOG_LEVEL: 'info' })
   })
+
+  it('reads the operator of the legal pages from LEGAL_OPERATOR_NAME, LEGAL_CONTACT_EMAIL and the optional LEGAL_OPERATOR_ADDRESS (I-155)', () => {
+    const needed = {
+      DATABASE_URL: 'postgresql://a:b@c/d',
+      DIRECT_DATABASE_URL: 'postgresql://a:b@c/d',
+      REDIS_URL: 'redis://c'
+    }
+    expect(readEnvironment(environmentSchema, needed)).toMatchObject({
+      LEGAL_OPERATOR_NAME: '',
+      LEGAL_CONTACT_EMAIL: '',
+      LEGAL_OPERATOR_ADDRESS: ''
+    })
+    expect(
+      readEnvironment(environmentSchema, {
+        ...needed,
+        LEGAL_OPERATOR_NAME: 'Ann',
+        LEGAL_CONTACT_EMAIL: 'a@example.test'
+      })
+    ).toMatchObject({ LEGAL_OPERATOR_NAME: 'Ann', LEGAL_CONTACT_EMAIL: 'a@example.test', LEGAL_OPERATOR_ADDRESS: '' })
+  })
 })
 
 describe("the API's sign-in", () => {
