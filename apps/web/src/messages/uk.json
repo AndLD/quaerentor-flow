@@ -1105,7 +1105,19 @@
         "decimals": "Введіть число від 0 до 6.",
         "maxLength": "Введіть ціле число, більше за 0.",
         "format": "Використайте yyyy, yy, MM або dd."
-      }
+      },
+      "fieldLine": "Значення {number}: {name} ({type})",
+      "fieldUnnamed": "ще без назви",
+      "requestLine": "Запит {number}: {method} {address}",
+      "requestNoAddress": "ще без адреси",
+      "editField": "Змінити значення {number}",
+      "editRequest": "Змінити запит {number}",
+      "done": "Готово",
+      "removeFieldAsk": "Вилучити значення {number}?",
+      "removeRequestAsk": "Вилучити запит {number}?",
+      "removeYes": "Так, вилучити",
+      "removeNo": "Залишити",
+      "lineProblem": "Потребує виправлення"
     },
     "sources": {
       "kind": {

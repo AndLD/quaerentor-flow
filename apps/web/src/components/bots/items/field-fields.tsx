@@ -4,25 +4,20 @@ import type { JSX } from 'react'
 import { CheckField } from '@/components/account/check-field'
 import { SelectField } from '@/components/account/select-field'
 import { TextField } from '@/components/account/text-field'
-import { Button } from '@/components/ui/button'
 import { FIELD_SOURCE, type FieldDraft, type FieldSource, type ItemDraft } from '@/lib/bots/items-draft'
 import type { PartError } from './use-item-errors'
 
-/** One value of an item: its name in the text, where it is read from, its type and its checks. */
+/** The form of one value of an item: its name in the text, where it is read from, its type and its checks. */
 export function FieldFields({
   field,
-  number,
   item,
   errorOf,
-  onChange,
-  onRemove
+  onChange
 }: {
   field: FieldDraft
-  number: number
   item: ItemDraft
   errorOf: PartError
   onChange: (field: FieldDraft) => void
-  onRemove: () => void
 }): JSX.Element {
   const t = useTranslations('Bots.items')
   const change = (part: Partial<FieldDraft>): void => {
@@ -44,8 +39,7 @@ export function FieldFields({
     />
   )
   return (
-    <fieldset className="grid min-w-0 gap-4 border-l-2 pl-4">
-      <legend className="mb-2 text-sm font-medium">{t('field', { number })}</legend>
+    <div className="grid min-w-0 gap-4">
       {input('name', t('fieldNameHint'))}
       <SelectField
         name="type"
@@ -129,9 +123,6 @@ export function FieldFields({
           change({ highlight })
         }}
       />
-      <Button type="button" variant="ghost" size="sm" className="justify-self-start" onClick={onRemove}>
-        {t('removeField', { number })}
-      </Button>
-    </fieldset>
+    </div>
   )
 }

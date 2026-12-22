@@ -23,6 +23,14 @@ const ITEMS = {
     saved: 'Збережено. Діє з наступного запуску.',
     savedKey: 'Збережено: …-123.',
     badUrl: 'Введіть адресу HTTPS.',
+    editValue: 'Змінити значення 1',
+    editRequest: 'Змінити запит 1',
+    addValue: 'Додати значення',
+    removeValue: 'Вилучити значення 2',
+    yes: 'Так, вилучити',
+    done: 'Готово',
+    valueLine: 'Значення 1: USD (число)',
+    requestLine: 'Запит 1: GET https://data.e2e.test/rates',
     blocked: 'Запит заблоковано (forbidden-address)'
   },
   en: {
@@ -44,6 +52,14 @@ const ITEMS = {
     saved: 'Saved. The next run uses it.',
     savedKey: 'Saved: …-123.',
     badUrl: 'Enter an HTTPS address.',
+    editValue: 'Edit value 1',
+    editRequest: 'Edit request 1',
+    addValue: 'Add a value',
+    removeValue: 'Remove value 2',
+    yes: 'Yes, remove',
+    done: 'Done',
+    valueLine: 'Value 1: USD (number)',
+    requestLine: 'Request 1: GET https://data.e2e.test/rates',
     blocked: 'The request was blocked (forbidden-address)'
   }
 } as const
@@ -76,11 +92,15 @@ for (const language of ['uk', 'en'] as const) {
       await page.getByLabel(text.subject).fill('dollar rate')
       await page.getByLabel(text.link).fill('https://data.e2e.test/')
       await page.getByLabel(text.label).fill('Rates')
+      // The first value of a new item is open, and its request opens in its place
+      await page.getByLabel(text.name).fill('USD')
+      await page.getByRole('textbox', { name: text.place }).fill('$.rate')
+      await expect(page.getByText(text.valueLine)).toBeVisible()
+      await page.getByRole('button', { name: text.editRequest }).click()
+      await expect(page.getByLabel(text.name)).toBeHidden()
       await page.getByLabel(text.url, { exact: true }).fill('https://127.0.0.1/rates')
       await page.getByLabel(text.secretHeaders).fill('X-API-Key')
       await page.getByLabel(text.secret).fill('a-key-of-the-user-123')
-      await page.getByLabel(text.name).fill('USD')
-      await page.getByRole('textbox', { name: text.place }).fill('$.rate')
       await noOverflow(page)
 
       // A private address is never asked
@@ -94,10 +114,24 @@ for (const language of ['uk', 'en'] as const) {
       await expect(page.locator('pre')).not.toContainText('a-key-of-the-user-123')
       await noOverflow(page)
 
+      // A long address is cut to the width of the line, and a removal asks first
+      await page.getByLabel(text.url, { exact: true }).fill(`https://data.e2e.test/rates/${'a'.repeat(150)}`)
+      await page.getByRole('button', { name: text.done }).click()
+      await noOverflow(page)
+      await page.getByRole('button', { name: text.editRequest }).click()
+      await page.getByLabel(text.url, { exact: true }).fill('https://data.e2e.test/rates')
+      await page.getByRole('button', { name: text.addValue }).click()
+      await page.getByRole('button', { name: text.removeValue }).click()
+      await page.getByRole('button', { name: text.yes }).click()
+      await expect(page.getByRole('button', { name: text.removeValue })).toBeHidden()
+
       await page.getByRole('button', { name: text.save, exact: true }).click()
       await expect(page.getByText(text.saved)).toBeVisible()
-      await expect(page.getByText(text.savedKey)).toBeVisible()
       await page.reload()
+      // Every line is shut at first, and says what it holds
+      await expect(page.getByLabel(text.url, { exact: true })).toBeHidden()
+      await expect(page.getByText(text.requestLine)).toBeVisible()
+      await page.getByRole('button', { name: text.editRequest }).click()
       await expect(page.getByLabel(text.url, { exact: true })).toHaveValue('https://data.e2e.test/rates')
       await expect(page.getByText(text.savedKey)).toBeVisible()
       await expect(page.getByLabel(text.secret)).toHaveValue('')
@@ -118,8 +152,12 @@ for (const language of ['uk', 'en'] as const) {
       expect([refused.status(), ((await refused.json()) as { code: string }).code]).toEqual([403, 'fixed_item_limit'])
 
       await page.getByLabel(text.url, { exact: true }).fill('http://data.e2e.test/rates')
+      await page.getByRole('button', { name: text.done }).click()
       await page.getByRole('button', { name: text.save, exact: true }).click()
+      // The line that has the error opens by itself
       await expect(page.getByText(text.badUrl)).toBeVisible()
+      await expect(page.getByRole('button', { name: text.editRequest })).toHaveAttribute('aria-expanded', 'true')
+      await noOverflow(page)
     })
   })
 }
