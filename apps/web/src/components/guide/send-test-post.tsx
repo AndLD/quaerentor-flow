@@ -1,6 +1,6 @@
 'use client'
 
-import type { Bot } from '@quaerentor/contracts'
+import type { Bot, Destination } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { z } from 'zod'
@@ -18,25 +18,30 @@ const NOTHING = z.object({})
 /** A post sent to the bot's first channel, so that the look of its posts is seen where they will stand (tasks 21.6 and 21.14). */
 export function SendTestPost({ bot }: { bot: Bot }): JSX.Element {
   const t = useTranslations('Guide.real.post')
-  const [api] = useState(() => createApiClient())
-  const [runId, setRunId] = useState<string | null>(null)
   const [first] = channelsOf(bot.configuration.destinations)
-  const post = useApiForm({
-    schema: NOTHING,
-    send: () =>
-      api.POST('/bots/{botId}/destinations/{destinationId}/test-post', {
-        params: { path: { botId: bot.id, destinationId: first?.id ?? '' } }
-      }),
-    onSuccess: (_body, run) => {
-      setRunId(run.id)
-    }
-  })
   if (first === undefined)
     return (
       <SettingsCard title={t('send')}>
         <p>{t('noChannel')}</p>
       </SettingsCard>
     )
+  return <SendToChannel bot={bot} channel={first} />
+}
+
+function SendToChannel({ bot, channel: first }: { bot: Bot; channel: Destination }): JSX.Element {
+  const t = useTranslations('Guide.real.post')
+  const [api] = useState(() => createApiClient())
+  const [runId, setRunId] = useState<string | null>(null)
+  const post = useApiForm({
+    schema: NOTHING,
+    send: () =>
+      api.POST('/bots/{botId}/destinations/{destinationId}/test-post', {
+        params: { path: { botId: bot.id, destinationId: first.id } }
+      }),
+    onSuccess: (_body, run) => {
+      setRunId(run.id)
+    }
+  })
   return (
     <SettingsCard title={t('send')} lead={t('sendLead', { channel: first.channel })}>
       <div className="flex flex-wrap items-center gap-3">

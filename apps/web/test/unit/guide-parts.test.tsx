@@ -82,8 +82,15 @@ describe('the parts of the guide to real work', () => {
       ...richBot,
       configuration: { ...richBot.configuration, destinations: [{ ...main, mode: 'off' as const }] }
     }
-    renderIn('en', <SwitchOn bot={off as Bot} timeZone="UTC" />)
+    const third = renderIn('en', <SwitchOn bot={off as Bot} timeZone="UTC" />)
     expect(screen.getByRole('link', { name: 'Change that on the channels page' })).toBeInTheDocument()
+    third.unmount()
+
+    // An active bot with a live channel and no run to come says nothing more
+    const quiet = renderIn('en', <SwitchOn bot={richBot} timeZone="UTC" />)
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    quiet.unmount()
   })
 
   it('reads the Telegram bots of the visitor on the server', async () => {

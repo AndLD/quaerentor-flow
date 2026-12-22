@@ -96,6 +96,31 @@ describe('the guide to real work', () => {
   const list = (): HTMLElement[] =>
     within(screen.getByRole('list', { name: 'Steps to real work' })).getAllByRole('listitem')
 
+  it('begins with a bot from a sentence or an example, and marks the setup opened', async () => {
+    mockBots.mockResolvedValue([])
+    const asked = stubApi({ 'POST /api/test-mode/setup-marks': () => json({ marked: true }) })
+    await show({})
+
+    expect(screen.getByRole('heading', { name: 'Your first post' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Technology' })).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Steps of the setup' })).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(asked).toContainEqual(expect.objectContaining({ body: { step: 'opened' } }))
+    })
+  })
+
+  it('goes on with the bot that is there, offering its test run', async () => {
+    await show({ step: 'bot' })
+
+    expect(screen.getByRole('region', { name: 'Your bot' })).toHaveTextContent(richBot.name)
+    expect(screen.getByRole('region', { name: 'Test your bot for free' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'See your last test post' })).toHaveAttribute(
+      'href',
+      `/en/app/bots/${BOT_ID}/runs/r9`
+    )
+    expect(screen.queryByRole('button', { name: 'Technology' })).not.toBeInTheDocument()
+  })
+
   it('asks first where the posts go, with the number of steps of each way', async () => {
     mockSetup.mockResolvedValue(withoutChannel)
     await show({ step: 'where', bot: BOT_ID })
