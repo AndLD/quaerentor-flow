@@ -9,6 +9,8 @@ import {
 } from '../../src/accounts/application/legal-pages.js'
 import { AccountCredentials } from '../../src/accounts/application/account-credentials.js'
 import type { AccountIdentities } from '../../src/accounts/application/account-identities.js'
+import type { User } from '../../src/accounts/domain/user.js'
+import { LegalAcceptanceController, LegalNoticeController } from '../../src/accounts/interfaces/legal.controller.js'
 import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 
 const OWNER = { name: 'Test Owner', address: '1 Test Street', email: 'owner@example.test' }
@@ -132,5 +134,33 @@ describe('the sign-up while the legal pages are not published', () => {
     expect(await open.signUpStatus()).toEqual({ open: true, waitingList: false })
     await open.signUp({ email: 'a@example.com', password: 'p', language: 'en' })
     expect(recorded).toEqual(['a@example.com'])
+  })
+})
+
+describe('the routes of the legal pages', () => {
+  const acceptances = new MemoryAcceptances()
+  const pages = (owner: typeof OWNER | null): LegalPages => new LegalPages(owner, acceptances, { now: () => NOW })
+
+  it('give the notice to anyone', () => {
+    expect(new LegalNoticeController(pages(OWNER)).read()).toEqual({ owner: OWNER, versions: LEGAL_VERSIONS })
+  })
+
+  it('tell what a user accepted, and take the acceptance of the versions in force', async () => {
+    const controller = new LegalAcceptanceController(pages(OWNER))
+    const user = { id: 'u9', email: null } as User
+
+    expect(await controller.read(user)).toMatchObject({ accepted: false })
+    expect(await controller.accept(user)).toMatchObject({ accepted: true })
+  })
+
+  it('refuse the acceptance with 403 and its code while the owner is not named, and let any other failure through', async () => {
+    const user = { id: 'u9', email: 'a@example.com' } as User
+    await expect(new LegalAcceptanceController(pages(null)).accept(user)).rejects.toMatchObject({
+      status: 403,
+      response: { code: 'legal_not_published' }
+    })
+
+    const broken: LegalPages = Object.assign(pages(OWNER), { accept: () => Promise.reject(new Error('store down')) })
+    await expect(new LegalAcceptanceController(broken).accept(user)).rejects.toThrow('store down')
   })
 })
