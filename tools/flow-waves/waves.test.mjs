@@ -146,12 +146,26 @@ describe('a map', () => {
 })
 
 describe('a proposed map', () => {
-  it('keeps the rule of a row, and puts apart the units whose areas are not known', () => {
+  it('keeps the rule of a row, keeps a running step whole, and puts back whole a step none of whose ids shares a row', () => {
     const ctx = context()
     const { map, alone } = proposeMap(ctx)
     assert.deepEqual(checkMap(map, ctx), [])
-    assert.deepEqual(map.rows, [['1.1', '1.3'], ['2b'], ['1.2'], ['2'], ['2.1'], ['2.2']])
-    assert.deepEqual(alone, ['2.2'])
+    assert.deepEqual(map.rows, [['1.1', '1.3'], ['1.2'], ['2'], ['2b'], ['3']])
+    assert.deepEqual(alone, [])
+    const running = context({ running: ['1.1'], marks: { 1: '🟡' } })
+    const started = { ...context({ running: ['1.1'] }) }
+    const byLog = waveContext({
+      flow: started.flow,
+      facts: started.facts,
+      truth: started.truth,
+      tasks: TASKS,
+      entries: [{ kind: 'started', step: '1' }]
+    })
+    assert.deepEqual(proposeMap(byLog).map.rows[0], ['1'])
+    assert.deepEqual(proposeMap(context({ running: ['1.1'] })).map.rows[0], ['1.1', '1.3'])
+    const whole = proposeMap(running).map
+    assert.deepEqual(whole.rows, [['1'], ['2'], ['2b'], ['3']])
+    assert.deepEqual(checkMap(whole, running), [])
   })
 
   it('shares a row once the areas are stated, and leaves out what is done', () => {
@@ -160,7 +174,7 @@ describe('a proposed map', () => {
     assert.deepEqual(map, {
       flow: 9,
       waves: 'on',
-      rows: [['2.1', '2.2'], ['2b']],
+      rows: [['2b'], ['2.1', '2.2']],
       areas: { 2.2: ['packages/modules'] }
     })
     assert.deepEqual(alone, [])
@@ -212,6 +226,9 @@ describe('the current wave', () => {
       context({ done: [...all, 'I-7'], marks: { 1: '✅', '2b': '✅', 3: '✅' }, tags: ['1.0.0'] })
     )
     assert.equal(status.finished, true)
+    status = waveStatus(VALID, context({ running: ['I-7'] }))
+    assert.equal(status.rows[0].units[0].state, 'held')
+    assert.equal(status.current.index, 1)
   })
 
   it('starts with a unit whose step stops for the owner once the owner has answered', () => {

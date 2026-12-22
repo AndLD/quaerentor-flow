@@ -86,9 +86,10 @@ export function readRepository(root, number) {
   const plan = planFacts({ root, profile })
   const facts = gatherFacts({ root, profile, plan })
   const logPath = join(root, read.dir, flow.file.replace(/\.md$/, '.log.md'))
-  const truth = flowTruth(flow, facts, logEntries(existsSync(logPath) ? readFileSync(logPath, 'utf8') : ''))
+  const entries = logEntries(existsSync(logPath) ? readFileSync(logPath, 'utf8') : '')
+  const truth = flowTruth(flow, facts, entries)
   const tasks = new Map()
-  const ctx = waveContext({ flow, facts, truth, tasks })
+  const ctx = waveContext({ flow, facts, truth, tasks, entries })
   for (const id of [...ctx.builds.values()].flat()) {
     const path = taskFilePath(root, plan, id)
     if (path) tasks.set(id, readTaskFile(readFileSync(path, 'utf8')))

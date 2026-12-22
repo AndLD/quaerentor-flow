@@ -61,15 +61,24 @@ export function parseMap(text, flowNumber) {
 }
 
 /**
- * The context the other functions read: the flow, the facts of `gatherFacts`, the truth of `flowTruth` (its steps carry the state to go by) and `tasks`,
- * a map of an id to what its file says (`{ needs: string[], sp: number | null, areas: string[] }`), absent for an id without a file.
+ * The context the other functions read: the flow, the facts of `gatherFacts`, the truth of `flowTruth` (its steps carry the state to go by), `tasks`, a map
+ * of an id to what its file says (`{ needs: string[], sp: number | null, areas: string[] }`), absent for an id without a file, and the entries of the log
+ * (`logEntries`), whose "step started" entries without an end name the steps that workers build now.
  */
-export function waveContext({ flow, facts, truth, tasks = new Map() }) {
+export function waveContext({ flow, facts, truth, tasks = new Map(), entries = [] }) {
   const builds = new Map(flow.steps.map((step) => [step.id, BUILDS.includes(step.kind) ? stepIds(step, facts) : []]))
   const owner = new Map()
   for (const step of flow.steps) for (const id of builds.get(step.id)) if (!owner.has(id)) owner.set(id, step)
   const stateOf = new Map(truth.steps.map((each) => [each.id, each.state]))
-  return { flow, facts, truth, tasks, builds, owner, stateOf }
+  const open = new Set()
+  for (const entry of entries) {
+    if (entry.kind === 'started') open.add(entry.step)
+    if (entry.kind === 'ended') open.delete(entry.step)
+  }
+  const worked = new Set(
+    flow.steps.filter((step) => step.state === RUNNING || open.has(step.id)).map((step) => step.id)
+  )
+  return { flow, facts, truth, tasks, builds, owner, stateOf, worked }
 }
 
 /** The unit an id of a map names: a step (`{ kind: 'step' }`) or an id that a step builds (`{ kind: 'task' }`); null when the flow has neither. */
@@ -236,11 +245,11 @@ export function checkMap(map, ctx) {
   return problems
 }
 
-/** The state of a unit: done, running, held (its step waits for the owner or is blocked), ready (it can start) or waiting (for what it needs). */
+/** The state of a unit: done, running, held (its step is marked ⏸ or ⛔, whatever its ids show), ready (it can start) or waiting (for what it needs). */
 export function unitState(unit, ctx) {
   if (unitDone(unit, ctx)) return { state: UNIT.done, waitingFor: [] }
   const stepState = ctx.stateOf.get(unit.step.id)
-  if (HELD.includes(stepState)) return { state: UNIT.held, waitingFor: [] }
+  if (HELD.includes(stepState) || HELD.includes(unit.step.state)) return { state: UNIT.held, waitingFor: [] }
   const started = unit.kind === 'step' ? stepState === RUNNING : idStarted(unit.id, ctx.facts)
   if (started) return { state: UNIT.running, waitingFor: [] }
   const waitingFor = requirementsOf(unit, ctx)
@@ -312,56 +321,73 @@ export function statusLines(status, flow) {
 }
 
 /**
- * A proposed map of what the flow has left: each step that is not done, as its ids when it builds them and does not stop for the owner, else whole;
- * layered by what each unit needs (a unit comes one row after the last thing it needs), and in each layer, units that share an area, or whose areas are
- * not known, put apart. Returns `{ map, alone }`, `alone` the units put alone because their areas are not known.
+ * A proposed map of what the flow has left. Each step that is not done is split into its ids when it builds them, does not stop for the owner and has no
+ * worker yet (a step marked 🟡, or started in the log and not ended, stays whole: its worker builds it); else it stays whole. The units are placed by what they need (a unit before what needs it,
+ * in the order of the flow), each in the first row after its needs where it shares no area and that no lone unit holds, else in a new row at the end; a
+ * cut, a unit of a step that stops for the owner, and a unit whose areas are not known get a row of their own. A step none of whose ids shares a row is put
+ * back whole, at the row of its first or its last id where the rule still holds, so that one worker builds it. Returns `{ map, alone }`, `alone` the units alone for want of their areas.
  */
 export function proposeMap(ctx, { stated = {}, waves = 'off' } = {}) {
   const units = []
   for (const step of ctx.flow.steps) {
     if (stepDone(step.id, ctx)) continue
     const left = ctx.builds.get(step.id).filter((id) => !idDone(id, ctx.facts))
-    if (BUILDS.includes(step.kind) && step.stopsFor === null && left.length)
-      units.push(...left.map((id) => ({ id, kind: 'task', step, ids: [id] })))
+    const split = BUILDS.includes(step.kind) && step.stopsFor === null && !ctx.worked.has(step.id)
+    if (split && left.length) units.push(...left.map((id) => ({ id, kind: 'task', step, ids: [id] })))
     else units.push({ id: step.id, kind: 'step', step, ids: ctx.builds.get(step.id) })
   }
-  const level = new Map()
-  const levelOf = (unit, path = new Set()) => {
-    if (level.has(unit.id)) return level.get(unit.id)
-    if (path.has(unit.id)) throw new Error(`the flow's needs go round in a circle through ${unit.id}`)
-    const below = requirementsOf(unit, ctx)
+  const needed = (unit) =>
+    requirementsOf(unit, ctx)
       .filter((requirement) => !requirementDone(requirement, ctx))
       .flatMap((requirement) => carriersOf(requirement, units))
       .filter((carrier) => carrier.id !== unit.id)
-      .map((carrier) => levelOf(carrier, new Set([...path, unit.id])))
-    const value = below.length ? Math.max(...below) + 1 : 0
-    level.set(unit.id, value)
-    return value
+  const order = []
+  const visit = (unit, path = new Set()) => {
+    if (order.includes(unit)) return
+    if (path.has(unit.id)) throw new Error(`the flow's needs go round in a circle through ${unit.id}`)
+    needed(unit).forEach((carrier) => visit(carrier, new Set([...path, unit.id])))
+    order.push(unit)
   }
-  units.forEach((unit) => levelOf(unit))
+  units.forEach((unit) => visit(unit))
   const rows = []
+  const rowOf = new Map()
   const alone = []
-  for (const value of [...new Set(level.values())].sort((a, b) => a - b)) {
-    const shared = []
-    const single = []
-    for (const unit of units.filter((each) => level.get(each.id) === value)) {
-      const areas = areasOf(unit, ctx, stated)
-      if (standsAlone(unit) || !areas) {
-        if (!standsAlone(unit)) alone.push(unit.id)
-        single.push([unit.id])
-        continue
-      }
-      const row = shared.find((each) => each.areas.every((area) => !areas.includes(area)))
-      if (row) {
-        row.ids.push(unit.id)
-        row.areas.push(...areas)
-      } else shared.push({ ids: [unit.id], areas: [...areas] })
+  for (const unit of order) {
+    const areas = areasOf(unit, ctx, stated)
+    const lone = standsAlone(unit) || !areas
+    if (!standsAlone(unit) && !areas) alone.push(unit.id)
+    const from = Math.max(0, ...needed(unit).map((carrier) => rowOf.get(carrier.id) + 1))
+    const fits = (row) => !row.lone && !lone && row.areas.every((area) => !areas.includes(area))
+    let index = rows.findIndex((row, at) => at >= from && fits(row))
+    if (index < 0) {
+      index = rows.length
+      rows.push({ ids: [], areas: [], lone })
     }
-    rows.push(...shared.map((row) => row.ids), ...single)
+    rows[index].ids.push(unit.id)
+    rows[index].areas.push(...(areas ?? []))
+    rowOf.set(unit.id, index)
   }
-  const used = new Set(units.map((unit) => unit.id))
-  const areas = Object.fromEntries(Object.entries(stated).filter(([id]) => used.has(id)))
-  return { map: { flow: ctx.flow.number, waves, rows, areas }, alone }
+  let list = rows.map((row) => row.ids)
+  for (const step of ctx.flow.steps) {
+    const own = list
+      .map((row, at) => ({ row, at }))
+      .filter(({ row }) => row.some((id) => ctx.owner.get(id) === step && id !== step.id))
+    if (own.length < 2 || own.some(({ row }) => row.length > 1)) continue
+    const rest = list.filter((_, at) => !own.some((each) => each.at === at))
+    const candidates = [own[0].at, own.at(-1).at - own.length + 1].map((at) => [
+      ...rest.slice(0, at),
+      [step.id],
+      ...rest.slice(at)
+    ])
+    const fit = candidates.find((rowsOf) => !checkMap({ rows: rowsOf, areas: stated }, ctx).length)
+    if (fit) list = fit
+  }
+  const kept = new Set(list.flat().flatMap((id) => [id, ...(resolveUnit(id, ctx)?.ids ?? [])]))
+  const areas = Object.fromEntries(Object.entries(stated).filter(([id]) => kept.has(id)))
+  return {
+    map: { flow: ctx.flow.number, waves, rows: list, areas },
+    alone: alone.filter((id) => list.flat().includes(id))
+  }
 }
 
 /** The map with its switch set: the same map, nothing else changed (the steps keep the record, so a switch converts nothing). */
