@@ -17,3 +17,14 @@ model UserLimitOverride {
 
   @@map("user_limit_overrides")
 }
+
+/// A set of limits that the admins keep under a name (task 13.19); applying one copies what it names to a user's override.
+model LimitPreset {
+  id        String   @id @db.Uuid
+  name      String   @unique
+  /// The limits it names, as the contract has them: a number, `unlimited`, or null where it names none
+  limits    Json
+  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@map("limit_presets")
+}

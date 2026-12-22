@@ -135,6 +135,7 @@ describe('the notifications of the routes', () => {
       'request: account.deletion_scheduled to self',
       'block: account.blocked to subject',
       'unblock: account.unblocked to subject',
+      'applyPreset: account.limits_changed to subject',
       'limits: account.limits_changed to subject',
       'grant: admin.roles_changed to admins',
       'revoke: admin.roles_changed to admins'

@@ -5,11 +5,10 @@ import { useFormatter, useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { SubmitButton } from '@/components/account/submit-button'
-import { TextField } from '@/components/account/text-field'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Label } from '@/components/ui/label'
+import { bodyOf, fieldsOf, LimitFields } from '@/components/admin/limit-fields'
+import { LimitPresetsCard } from '@/components/admin/limit-presets-card'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { z } from 'zod'
@@ -21,20 +20,12 @@ export interface UserRights {
   readonly limits: boolean
 }
 
-const LIMIT_NAMES = [
-  'bots',
-  'topicsPerBot',
-  'runsPer24Hours',
-  'fixedItemsPerBot',
-  'retentionDays',
-  'dataRequestTestsPerDay'
-] as const
-
 /** A user's page: who they are, their bots and usage, the block, and the limits an admin raised for them. */
 export function UserPanel({ detail: read, rights }: { detail: AdminUserDetail; rights: UserRights }): JSX.Element {
   const t = useTranslations('AdminUsers')
   const format = useFormatter()
   const [detail, setDetail] = useState(read)
+  const [presetsApplied, setPresetsApplied] = useState(0)
   const { user, bots, limits } = detail
   const { usage } = limits
   return (
@@ -88,8 +79,19 @@ export function UserPanel({ detail: read, rights }: { detail: AdminUserDetail; r
       <TestModeCard detail={detail} canChange={rights.limits} onChanged={setDetail} />
       {rights.limits && (
         <LimitsCard
+          // What a preset sets shows in the fields: they start again from the limits that were raised
+          key={presetsApplied}
           detail={detail}
           onChanged={(changed) => {
+            setDetail((current) => ({ ...current, limits: changed }))
+          }}
+        />
+      )}
+      {rights.limits && (
+        <LimitPresetsCard
+          detail={detail}
+          onApplied={(changed) => {
+            setPresetsApplied((count) => count + 1)
             setDetail((current) => ({ ...current, limits: changed }))
           }}
         />
@@ -238,17 +240,6 @@ function TestModeCard({
   )
 }
 
-/**
- * The text of a field of the limits form as the contract has it: unlimited where its box is ticked, empty is none, digits are a number,
- * anything else is left for the schema to refuse.
- */
-const raised = (text: string, unlimited: boolean): number | null | string => {
-  if (unlimited) return UNLIMITED
-  const trimmed = text.trim()
-  if (trimmed === '') return null
-  return /^\d+$/.test(trimmed) ? Number(trimmed) : trimmed
-}
-
 /** What an admin raised for the user, one field to a limit, with the limit that holds now beside it. */
 function LimitsCard({
   detail,
@@ -260,14 +251,7 @@ function LimitsCard({
   const t = useTranslations('AdminUsers')
   const [api] = useState(() => createApiClient())
   const { override, usage } = detail.limits
-  const [fields, setFields] = useState(() =>
-    Object.fromEntries(
-      LIMIT_NAMES.map((name) => [name, override[name] === UNLIMITED ? '' : (override[name]?.toString() ?? '')])
-    )
-  )
-  const [unlimited, setUnlimited] = useState(() =>
-    Object.fromEntries(LIMIT_NAMES.map((name) => [name, override[name] === UNLIMITED]))
-  )
+  const [fields, setFields] = useState(() => fieldsOf(override))
   const [saved, setSaved] = useState(false)
   const form = useApiForm({
     schema: limitOverrideSchema,
@@ -285,42 +269,10 @@ function LimitsCard({
         onSubmit={(event) => {
           event.preventDefault()
           setSaved(false)
-          void form.run(
-            Object.fromEntries(LIMIT_NAMES.map((name) => [name, raised(fields[name] ?? '', unlimited[name] === true)]))
-          )
+          void form.run(bodyOf(fields))
         }}
       >
-        {LIMIT_NAMES.map((name) => (
-          <div key={name} className="grid gap-2">
-            <TextField
-              name={name}
-              inputMode="numeric"
-              label={t(`limit.${name}`)}
-              hint={
-                usage.limits[name] === UNLIMITED
-                  ? t('limitHintUnlimited')
-                  : t('limitHint', { value: usage.limits[name] })
-              }
-              value={fields[name] ?? ''}
-              disabled={unlimited[name] === true}
-              error={form.invalid.includes(name) ? t('limitError') : undefined}
-              onChange={(event) => {
-                setFields((current) => ({ ...current, [name]: event.target.value }))
-              }}
-            />
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id={`unlimited-${name}`}
-                checked={unlimited[name] === true}
-                aria-label={t('unlimitedOf', { limit: t(`limit.${name}`) })}
-                onCheckedChange={(checked) => {
-                  setUnlimited((current) => ({ ...current, [name]: checked === true }))
-                }}
-              />
-              <Label htmlFor={`unlimited-${name}`}>{t('unlimited')}</Label>
-            </div>
-          </div>
-        ))}
+        <LimitFields value={fields} onChange={setFields} invalid={form.invalid} now={usage.limits} idPrefix="" />
         <SubmitButton pending={form.pending} label={t('saveLimits')} pendingLabel={t('saving')} />
         <FormFailure failure={form.failure} />
         {saved && form.failure === null && (

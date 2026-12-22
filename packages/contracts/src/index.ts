@@ -219,6 +219,18 @@ export {
   type PostPreview,
   type PostPreviewRequest
 } from './bots/post-preview.js'
+export {
+  applyLimitPresetSchema,
+  LIMIT_PRESET_NAME_MAX,
+  limitPresetDeletedSchema,
+  limitPresetListSchema,
+  limitPresetSchema,
+  saveLimitPresetSchema,
+  type ApplyLimitPreset,
+  type LimitPreset,
+  type LimitPresetList,
+  type SaveLimitPreset
+} from './admin/limit-presets.js'
 export { UNLIMITED, type Limit } from '@quaerentor/kernel/terms'
 export { limitSchema, limitsSchema, usageSchema, type Limits, type Usage } from './plans/limits.js'
 export {
