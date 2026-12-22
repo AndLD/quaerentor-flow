@@ -29,7 +29,10 @@ const TEXT = {
     limits: 'Ліміти тестового режиму',
     save: 'Зберегти ліміти',
     saved: 'Збережено.',
-    notFound: 'Сторінку не знайдено'
+    notFound: 'Сторінку не знайдено',
+    usage: 'Використання ресурсів',
+    spans: ['Година', 'Доба', '7 днів', '30 днів'],
+    memory: /^Пам’ять сервера за /
   },
   en: {
     title: 'Dashboard',
@@ -52,7 +55,10 @@ const TEXT = {
     limits: 'Limits of the test mode',
     save: 'Save the limits',
     saved: 'Saved.',
-    notFound: 'Page not found'
+    notFound: 'Page not found',
+    usage: 'Use of resources',
+    spans: ['Hour', 'Day', '7 days', '30 days'],
+    memory: /^Memory of the server over /
   }
 } as const satisfies Record<Language, object>
 
@@ -151,6 +157,41 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await expect(limits.getByRole('status')).toHaveText(text.saved)
     })
 
+    test('charts the use of resources, takes new samples with no reload and shows each span', async ({ page }) => {
+      test.setTimeout(90_000)
+      await adminOf(page, language, ['dashboard.view'])
+      await page.goto(`/${language}/admin/dashboard`)
+
+      await expect(page.getByRole('heading', { name: text.usage })).toBeVisible()
+      const charts = page.locator('[data-points]')
+      const points = async (): Promise<number> => Number(await charts.getAttribute('data-points'))
+      // The sampler of the API has taken a sample at its start, and takes one every 10 seconds
+      await expect.poll(points, { timeout: 15_000 }).toBeGreaterThan(0)
+      const chart = page.getByRole('img', { name: text.memory })
+      await expect(chart).toBeVisible()
+      await expect(chart).toHaveAccessibleName(/(Now|Зараз): /)
+      await expect(page.locator('section[aria-label]').filter({ has: chart })).toContainText(/\d+ (MB|МБ) (of|із) /)
+      await noOverflow(page)
+
+      // A new sample arrives within 10 seconds, on the page that was not reloaded
+      await page.evaluate(() => {
+        Reflect.set(window, 'notReloaded', true)
+      })
+      const before = await points()
+      await expect.poll(points, { timeout: 40_000 }).toBeGreaterThan(before)
+      expect(await page.evaluate(() => Reflect.get(window, 'notReloaded') as unknown)).toBe(true)
+
+      const spans = ['hour', 'day', 'week', 'month']
+      for (const [index, name] of text.spans.entries()) {
+        await page.getByRole('button', { name, exact: true }).click()
+        await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true')
+        await expect(charts).toHaveAttribute('data-span', spans[index] ?? '')
+        await expect.poll(points, { timeout: 15_000 }).toBeGreaterThan(0)
+        await expect(chart).toBeVisible()
+        await noOverflow(page)
+      }
+    })
+
     test('is not there for an admin without the permission', async ({ page }) => {
       await adminOf(page, language, ['users.view'])
 
@@ -159,6 +200,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await expect(page.getByRole('heading', { name: text.notFound })).toBeVisible()
       expect((await page.request.get('/api/admin/dashboard')).status()).toBe(403)
       expect((await page.request.get('/api/admin/service')).status()).toBe(403)
+      expect((await page.request.get('/api/admin/dashboard/usage/hour')).status()).toBe(403)
     })
   })
 }

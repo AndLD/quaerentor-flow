@@ -1867,13 +1867,22 @@
     },
     "usage": {
       "title": "Use of resources",
-      "table": "The resources of the service",
-      "resource": "Resource",
-      "used": "Used",
-      "limit": "In all",
-      "share": "Share",
-      "noLimit": "no limit",
+      "lead": "How much of each resource is used, against its limit, as the service samples it every 10 seconds. A stretch with no line is a time with no sample.",
+      "spans": "Period of the charts",
+      "span": {
+        "hour": "Hour",
+        "day": "Day",
+        "week": "7 days",
+        "month": "30 days"
+      },
+      "now": "Now: {used} of {limit} ({share})",
+      "nowNoLimit": "Now: {used}, no limit",
+      "none": "No sample yet.",
+      "chart": "{name} over {span}: {now}",
+      "limitLine": "Limit",
       "megabytes": "{value} MB",
+      "noLimit": "no limit",
+      "refreshing": "The charts refresh every 10 seconds while this page is open.",
       "names": {
         "databaseStorage": "Database storage (free plan)",
         "queueMemory": "Memory of the queue server",
