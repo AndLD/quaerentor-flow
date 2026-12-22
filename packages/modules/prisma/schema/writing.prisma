@@ -34,6 +34,8 @@ model WrittenPost {
   media         Json?
   /// The text the model wrote for the footer's line, which the next posts must not repeat
   generatedText String?  @map("generated_text")
+  /// When the retention emptied the post of a preview or a test run (I-128); its blocks and media are gone, the row stays
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(3)
   createdAt     DateTime @map("created_at") @db.Timestamptz(3)
 
   @@id([runId, destinationId])

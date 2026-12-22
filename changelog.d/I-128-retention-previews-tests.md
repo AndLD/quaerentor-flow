@@ -1,0 +1,1 @@
+Changed: the post of a preview and of a test run is kept 7 days: the hourly pass of the retention then empties its text and picture and the news the run took, and the run's page shows the post as deleted. The run and its counts stay. A migration adds `written_posts.deleted_at`.

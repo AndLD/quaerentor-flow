@@ -3,12 +3,13 @@ import {
   LIBRARY_KIND,
   outletDomainOf,
   RUN_STATE,
+  RUN_TRIGGER,
   UNPUBLISHED_TRIGGERS,
   type RunState,
   type RunTrigger
 } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
-import type { Prisma } from '../../generated/prisma/client.js'
+import { Prisma } from '../../generated/prisma/client.js'
 import { KEPT_FATES } from '../../runs/index.js'
 import type { EraseOutcome, RunEraser, RunToErase } from '../application/run-eraser.js'
 
@@ -19,6 +20,9 @@ interface OutletsOfRun {
   readonly goes: readonly { readonly entryId: string; readonly domain: string }[]
   readonly stays: readonly { readonly entryId: string; readonly domain: string }[]
 }
+
+/** The runs whose posts nobody published: a preview and a test run. */
+const PREVIEW_TRIGGERS: RunTrigger[] = [RUN_TRIGGER.Preview, RUN_TRIGGER.Test]
 
 const UNFINISHED: RunState[] = Object.values(RUN_STATE).filter((state) => !FINISHED_RUN_STATES.includes(state))
 
@@ -160,6 +164,21 @@ export class PrismaRunEraser implements RunEraser {
       },
       left: []
     }
+  }
+
+  async emptyUnpublishedBefore(before: Date, at: Date): Promise<number> {
+    // A channel test's post went to a channel, so the bot's retention reaches it; a run that works keeps what it writes. The runs are
+    // chosen by the database, not by a list of ids, which a store of many test runs would make longer than a statement may be.
+    const old = Prisma.sql`select id from runs where trigger in (${Prisma.join(PREVIEW_TRIGGERS)})
+      and created_at < ${before} and state not in (${Prisma.join(UNFINISHED)})`
+    const [posts] = await this.database.$transaction([
+      this.database
+        .$executeRaw`update written_posts set blocks = '[]'::jsonb, media = null, generated_text = null, deleted_at = ${at}
+        where deleted_at is null and run_id in (${old})`,
+      this.database.$executeRaw`delete from run_candidates where run_id in (${old})`,
+      this.database.$executeRaw`delete from run_fixed_items where run_id in (${old})`
+    ])
+    return posts
   }
 
   /** How often each outlet of the bot was kept, and in which topics, counted again from the records of the runs that are left. */
