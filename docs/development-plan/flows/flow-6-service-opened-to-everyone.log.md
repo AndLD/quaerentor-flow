@@ -733,3 +733,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Question:** the owner asked (2026-12-22) for flows to run by waves, rows of independent units, to use the double usage until 2027-01-03; the framework has no such feature.
 - **Options:** (a) wait for the framework; (b) a stand-in of the project outside `harness/`, as an issue in this flow, built now.
 - **My pick:** (b), the owner's request: filed upstream as harness-framework#278, planned as I-145 (5 SP, C3), step 4j after 4i with `Needs` 4f, so that it runs now beside 4g (it touches tooling and documents, not the files of 4g). Opus 5.5 at high effort: it designs how the orchestrator works. In no release: it ships no product change.
+
+### 2026-12-22 11:57 — step 4j started
+- **Executor:** session
+- **Worker:** flow-6-step-4j, local_bf97c2fd-7dfb-467c-9a7f-8a138d81c87a (fresh, Opus 5.5 at high effort)
+- **Note:** the owner's word (2026-12-22): waves do not replace steps; a flow switches between the two modes either way at any point.
+- **Usage before:** 5-hour 17% (resets 2026-12-22T13:30:00Z) · weekly 70% (resets 2026-12-27T21:00:00Z)
