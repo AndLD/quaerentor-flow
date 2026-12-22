@@ -10,7 +10,7 @@ import { BOT_ID, richBot } from './bot-fixture'
 import { renderIn } from './render'
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
-const mockGet = jest.fn()
+const mockGet = jest.fn<Promise<unknown>, [string]>()
 
 jest.mock('next/navigation', () => ({ usePathname: () => '/en/app/welcome', useRouter: () => mockRouter }))
 // The card of the digest asks the API by itself; its own tests are in digest-card.test.tsx
