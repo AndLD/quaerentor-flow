@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { botSchema } from '../bots/bot.js'
-import { UNLIMITED, usageSchema } from '../plans/limits.js'
+import { UNLIMITED } from '@quaerentor/kernel/terms'
+import { usageSchema } from '../plans/limits.js'
 
 // The users in the admin area (task 13.3): the list with a search, a user's page with their bots and usage, the block, and the raised limits.
 

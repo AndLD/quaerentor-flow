@@ -1,4 +1,4 @@
-import { type Limit, UNLIMITED } from '@quaerentor/contracts'
+import { type Limit, UNLIMITED } from '@quaerentor/kernel'
 
 export { type Limit, UNLIMITED }
 

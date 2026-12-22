@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { UNLIMITED } from '../plans/limits.js'
+import { UNLIMITED } from '@quaerentor/kernel/terms'
 
 // The export of a user's data (task 12.18): one JSON file, made when it is asked for and kept nowhere. It holds what the user made and
 // what the service made for them; the ways to sign in are the identity provider's and are left out, and a key or a token is never in it,
