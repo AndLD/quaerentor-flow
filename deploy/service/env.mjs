@@ -26,7 +26,8 @@ export const OPTIONAL = Object.freeze([
   'LEGAL_OPERATOR_NAME',
   'LOG_LEVEL',
   'SERVICE_TELEGRAM_BOT_NAME',
-  'SERVICE_TELEGRAM_BOT_TOKEN'
+  'SERVICE_TELEGRAM_BOT_TOKEN',
+  'SUPPORT_URL'
 ])
 
 // A name the site is reached by: no scheme, path or port, which the Caddyfile and the guides add themselves
@@ -51,6 +52,9 @@ export function serviceValues(exampleText, env) {
   if (env.COGNITO_DOMAIN && !POOL_ADDRESS.test(env.COGNITO_DOMAIN))
     throw new Error("COGNITO_DOMAIN is the pool's address: https:// and a host name")
   if (env.CERTIFICATE_TRIAL && env.CERTIFICATE_TRIAL !== 'on') throw new Error('CERTIFICATE_TRIAL is on or not set')
+  // The web server refuses to start with an address that is not https, so the deployment refuses it first
+  if (env.SUPPORT_URL && !/^https:\/\/[^\s/]+\S*$/.test(env.SUPPORT_URL))
+    throw new Error('SUPPORT_URL is an https address, such as https://example.com/donate')
   const values = names.filter((name) => env[name]).map((name) => `${name}=${env[name]}\n`)
   // With the pool's address the API turns the sign-in with Google on, and needs the site's own address, which the pool sends it back to:
   // derived from the domain, so that no second value can disagree with it

@@ -2636,5 +2636,10 @@
     "lead": "Accept the terms of use and the privacy policy in force to go on.",
     "submit": "Accept and go on",
     "pending": "Saving…"
+  },
+  "Support": {
+    "link": "Support us",
+    "title": "Support the project",
+    "lead": "If the service is useful to you, a donation helps to keep it running and to make it better."
   }
 }

@@ -1,5 +1,5 @@
 import { LEGAL_DOCUMENT, LEGAL_VERSIONS } from '@quaerentor/contracts'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { AcceptTermsForm } from '../../src/components/account/accept-terms-form'
 import { SignUpForm } from '../../src/components/account/sign-up-form'
 import { LegalFooter } from '../../src/components/legal/legal-footer'
@@ -74,10 +74,30 @@ describe('the footer of every page', () => {
     ['en', 'Terms of use', 'Privacy policy', '/en'],
     ['uk', 'Умови користування', 'Політика конфіденційності', '/uk']
   ] as const)('links in %s the terms of use and the privacy policy', (locale, terms, privacy, prefix) => {
-    renderIn(locale, <LegalFooter />)
+    renderIn(locale, <LegalFooter supportUrl={null} />)
 
     expect(screen.getByRole('link', { name: terms })).toHaveAttribute('href', `${prefix}/terms`)
     expect(screen.getByRole('link', { name: privacy })).toHaveAttribute('href', `${prefix}/privacy`)
+  })
+})
+
+describe('the "Support us" link of the footer (task 14.8)', () => {
+  it.each([
+    ['en', 'Support us'],
+    ['uk', 'Підтримати нас']
+  ] as const)('is the last link of the footer in %s once its address is set', (locale, name) => {
+    renderIn(locale, <LegalFooter supportUrl="https://donate.example.test/flow" />)
+
+    const links = within(screen.getByRole('contentinfo')).getAllByRole('link')
+    expect(links.at(-1)).toHaveAccessibleName(name)
+    expect(links.at(-1)).toHaveAttribute('href', 'https://donate.example.test/flow')
+    expect(links.at(-1)).toHaveAttribute('target', '_blank')
+  })
+
+  it('is not there while the address is not set', () => {
+    renderIn('en', <LegalFooter supportUrl={null} />)
+
+    expect(screen.queryByRole('link', { name: 'Support us' })).not.toBeInTheDocument()
   })
 })
 
