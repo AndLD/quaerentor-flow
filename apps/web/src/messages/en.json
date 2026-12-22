@@ -267,7 +267,8 @@
       "state": "State",
       "created": "Made",
       "actions": "Actions"
-    }
+    },
+    "fixedItems": "Fixed items: {count}"
   },
   "AdminRoles": {
     "holders": "{count, plural, =0 {Nobody holds it} one {# holder} other {# holders}}",
@@ -1187,7 +1188,18 @@
     },
     "noLive": "None of this bot’s channels is live, so its scheduled runs do not start and “Run now” is refused.",
     "toChannels": "Change that on the channels page",
-    "noNextRunNoLive": "None while no channel is live"
+    "noNextRunNoLive": "None while no channel is live",
+    "fixedItemsHelp": {
+      "button": "What are fixed items?",
+      "title": "Fixed items",
+      "what": "A fixed item is a line that every post of a topic has, filled with data of its own, such as the day’s exchange rate or a price, and not with a news item. You say where each value comes from, and the line is written from your text with the values in it.",
+      "ways": "It is filled in one of two ways:",
+      "api": "By a request of your own to an outside API. You give the address and the way to ask, and where in its answer each value is. Only HTTPS addresses are asked.",
+      "search": "By a search. The bot looks for the data in its sources, and the model reads the values from the best result.",
+      "days": "It is filled on the days you choose, every day when you choose none. On the other days it is not in the post.",
+      "left": "When the filling fails, the item is left out and the post still goes out. The run says what failed.",
+      "cost": "A bot may have as many fixed items as its plan allows. A request of your own costs the service nothing, but each test of it counts against your daily limit of tests. A search adds one search of each source and one request to the model to every run."
+    }
   },
   "Waiting": {
     "title": "You are on the waiting list",

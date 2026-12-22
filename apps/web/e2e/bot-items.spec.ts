@@ -23,6 +23,8 @@ const ITEMS = {
     saved: 'Збережено. Діє з наступного запуску.',
     savedKey: 'Збережено: …-123.',
     badUrl: 'Введіть адресу HTTPS.',
+    help: 'Що таке сталі рядки?',
+    helpText: /рядок пропускається, а допис усе одно виходить/,
     editValue: 'Змінити значення 1',
     editRequest: 'Змінити запит 1',
     addValue: 'Додати значення',
@@ -52,6 +54,8 @@ const ITEMS = {
     saved: 'Saved. The next run uses it.',
     savedKey: 'Saved: …-123.',
     badUrl: 'Enter an HTTPS address.',
+    help: 'What are fixed items?',
+    helpText: /left out and the post still goes out/,
     editValue: 'Edit value 1',
     editRequest: 'Edit request 1',
     addValue: 'Add a value',
@@ -73,7 +77,25 @@ for (const language of ['uk', 'en'] as const) {
       const id = await makeBot(page, language)
 
       await page.goto(`/${language}/app/bots/${id}`)
+      // The explanation opens by a press, from the setup of the bot and from the editor, and gives the focus back
+      await page.getByRole('button', { name: text.help }).click()
+      await expect(page.getByRole('dialog')).toContainText(text.helpText)
+      await noOverflow(page)
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('dialog')).toBeHidden()
+      await expect(page.getByRole('button', { name: text.help })).toBeFocused()
       await page.getByRole('link', { name: text.title }).click()
+
+      const help = page.getByRole('button', { name: text.help })
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.title)
+      await page.waitForLoadState('networkidle')
+      await help.focus()
+      await page.keyboard.press('Enter')
+      await expect(page.getByRole('dialog')).toContainText(text.helpText)
+      const panel = await page.getByRole('dialog').boundingBox()
+      expect((panel?.x ?? 0) + (panel?.width ?? 0)).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0)
+      await page.keyboard.press('Escape')
+      await expect(help).toBeFocused()
 
       await expect(page.getByText(text.none)).toBeVisible()
       await expect(page.getByRole('button', { name: text.add })).toBeDisabled()
