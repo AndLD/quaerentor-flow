@@ -544,6 +544,10 @@ export {
   TEST_WAIT_TASK,
   testWaitJobSchema,
   testWaitQueue,
+  SETUP_REMINDER_TASK,
+  setupReminderJobSchema,
+  setupReminderQueue,
+  type SetupReminderJob,
   type TestWaitJob,
   testPostQueue,
   testPostStatusSchema,
@@ -568,6 +572,7 @@ export {
   type TestResidenceAnswer
 } from './test-mode/test-mode.js'
 export {
+  GUIDE_WAYS,
   SETUP_STEP,
   type SetupMark,
   setupMarkedSchema,
