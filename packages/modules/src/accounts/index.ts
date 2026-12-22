@@ -22,7 +22,7 @@ export {
   SIGN_UP_LIMIT_SETTINGS,
   type SignUpLimitSettings
 } from './application/sign-up-limits.js'
-export { SIGN_UP_PRUNING, type SignUpPruning } from './application/sign-up-pruning.js'
+export { SIGN_UP_PRUNING, type SignUpLeavings } from './application/sign-up-pruning.js'
 export { SIGN_UP_DEFAULTS, type SignUpSwitches } from './domain/sign-up.js'
 export { USER_ACCESS, type User, type UserAccess } from './domain/user.js'
 export { signUpLimitEnvironment, signUpLimitsOf } from './infrastructure/sign-up-limit-settings.js'

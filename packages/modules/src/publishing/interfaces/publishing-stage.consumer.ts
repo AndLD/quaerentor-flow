@@ -2,7 +2,7 @@ import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common'
 import { MAINTENANCE_TASK, maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@quaerentor/contracts'
 import { type JobQueue, STAGE, type StageConcurrency } from '@quaerentor/kernel'
 import { JOB_QUEUE, RUNNER_GROUP, STAGE_CONCURRENCY } from '../../nest/index.js'
-import { SIGN_UP_PRUNING, type SignUpPruning } from '../../accounts/index.js'
+import { SIGN_UP_PRUNING, type SignUpLeavings } from '../../accounts/index.js'
 import { NOTIFICATIONS, type Notifications } from '../../notifications/index.js'
 import { STAGE_RETRY } from '../../runs/index.js'
 import { PUBLISHING_STAGE, type PublishingStage } from '../application/publishing-stage.js'
@@ -16,7 +16,7 @@ export class PublishingStageConsumer implements OnApplicationBootstrap {
     @Inject(RUNNER_GROUP) private readonly group: string,
     @Inject(STAGE_CONCURRENCY) private readonly concurrency: StageConcurrency,
     @Inject(NOTIFICATIONS) private readonly notifications: Notifications,
-    @Inject(SIGN_UP_PRUNING) private readonly signUps: Pick<SignUpPruning, 'run'>
+    @Inject(SIGN_UP_PRUNING) private readonly signUps: SignUpLeavings
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
