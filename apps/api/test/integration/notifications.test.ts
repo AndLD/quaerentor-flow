@@ -231,10 +231,37 @@ describe('the notifications of the API', () => {
       BOB,
       'PUT',
       '/notifications/settings',
-      { scope: 'group', group: 'bots_and_runs', channel: 'telegram', enabled: false },
+      { scope: 'group', group: 'keys_and_sources', channel: 'telegram', enabled: false },
       404
     )
     await call(BOB, 'PUT', '/notifications/settings', { ...base, channel: 'telegram', enabled: true })
+  })
+
+  it('has a choice of Telegram for the post that waits for review, on by default, and for the group that holds it (task 24.3)', async () => {
+    const waits = (settings: NotificationSettings): NotificationEventSetting | undefined =>
+      settings.groups.flatMap((g) => g.events).find(({ kind }) => kind === 'post.awaits_review')
+    expect(waits(notificationSettingsSchema.parse(await call(BOB, 'GET', '/notifications/settings')))).toMatchObject({
+      app: true,
+      email: true,
+      telegram: true
+    })
+
+    const off = notificationSettingsSchema.parse(
+      await call(BOB, 'PUT', '/notifications/settings', {
+        scope: 'event',
+        kind: 'post.awaits_review',
+        channel: 'telegram',
+        enabled: false
+      })
+    )
+
+    expect(waits(off)).toMatchObject({ app: true, email: true, telegram: false })
+    await call(BOB, 'PUT', '/notifications/settings', {
+      scope: 'event',
+      kind: 'post.awaits_review',
+      channel: 'telegram',
+      enabled: true
+    })
   })
 
   it('refuses to switch off what cannot be switched off, and the admins’ events to one who is not an admin', async () => {

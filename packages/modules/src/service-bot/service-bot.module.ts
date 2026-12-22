@@ -18,10 +18,12 @@ import { AnswerUpdates } from './application/answer-updates.js'
 import type { ManagedBotListener } from './application/managed-bot-listener.js'
 import { PollUpdates } from './application/poll-updates.js'
 import { REMIND_SETUP, RemindSetup } from './application/remind-setup.js'
+import { TELL_IN_CHAT, TellInChat } from './application/tell-in-chat.js'
 import { TELEGRAM_CHATS, TelegramChats } from './application/telegram-chats.js'
 import { HttpBotApi } from './infrastructure/http-bot-api.js'
 import { PrismaChatRepository } from './infrastructure/prisma-chat-repository.js'
 import { PrismaReminderRepository } from './infrastructure/prisma-reminder-repository.js'
+import { ChatNoticesConsumer } from './interfaces/chat-notices.consumer.js'
 import { RemindersConsumer } from './interfaces/reminders.consumer.js'
 import { TelegramChatController } from './interfaces/telegram-chat.controller.js'
 import { UPDATES, UpdatesPoller } from './interfaces/updates.poller.js'
@@ -90,7 +92,30 @@ const pause = (ms: number, signal: AbortSignal): Promise<void> =>
       },
       inject: [DATABASE, SERVICE_BOT_SETTINGS, JOB_QUEUE, CLOCK, LOGGER]
     },
-    RemindersConsumer
+    {
+      provide: TELL_IN_CHAT,
+      useFactory: (database: Database, settings: ServiceBotSettings, clock: Clock, log: Logger): TellInChat | null => {
+        if (settings.token === '') return null
+        const choices = createNotificationChoices(database, clock)
+        return new TellInChat(
+          new PrismaChatRepository(database),
+          new HttpBotApi(settings.apiUrl, settings.token),
+          (userIds, kind) => choices.whoWants(userIds, kind, NOTIFICATION_CHANNEL.Telegram),
+          async (userId) => {
+            const user = await database.user.findUnique({
+              where: { id: userId },
+              select: { language: true, timeZone: true }
+            })
+            return user && { language: user.language === 'uk' ? 'uk' : 'en', timeZone: user.timeZone }
+          },
+          settings.siteUrl,
+          log
+        )
+      },
+      inject: [DATABASE, SERVICE_BOT_SETTINGS, CLOCK, LOGGER]
+    },
+    RemindersConsumer,
+    ChatNoticesConsumer
   ]
 })
 export class ServiceBotRunnerModule {}

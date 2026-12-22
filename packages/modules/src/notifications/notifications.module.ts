@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Global, Module } from '@nestjs/common'
 import { APP_INTERCEPTOR } from '@nestjs/core'
 import type { Clock, EmailSender, JobQueue, Logger } from '@quaerentor/kernel'
-import { alarmQueue, emailQueue, notifyQueue } from '@quaerentor/contracts'
+import { alarmQueue, chatNoticeQueue, emailQueue, notifyQueue } from '@quaerentor/contracts'
 import { createAccessControl } from '../access/index.js'
 import { AccountsModule, IDENTITY } from '../accounts/index.js'
 import type { Database } from '../database/index.js'
@@ -71,6 +71,12 @@ export const createNotifications = (database: Database, clock: Clock, log: Logge
         { userId, template: kind, params: { ...params } },
         { id: `email-${userId}-${key}`.replaceAll(':', '-') }
       ),
+    (userId, { kind, params, key }) =>
+      queue.send(
+        chatNoticeQueue,
+        { userId, kind, params: { ...params } },
+        { id: `chat-${userId}-${key}`.replaceAll(':', '-'), retry: CHAT_NOTICE_RETRY }
+      ),
     clock,
     randomUUID,
     log
@@ -79,6 +85,9 @@ export const createNotifications = (database: Database, clock: Clock, log: Logge
 
 /** The tries of a message of the alarm chat on a passing failure, and the first wait, which doubles. */
 const ALARM_RETRY = { attempts: 6, backoffMs: 30_000 }
+
+/** The tries of a notice to a private chat: a failure of Telegram that passes is tried again within minutes. */
+const CHAT_NOTICE_RETRY = { attempts: 4, backoffMs: 5_000 }
 
 const emailProviders = [
   { provide: EMAIL_LOG, useFactory: createEmailLog, inject: [DATABASE, CLOCK] },

@@ -112,6 +112,26 @@ describe('the bell', () => {
     }
   )
 
+  it.each([
+    ['en', 'A post waits for your review', 'Open the post to review it'],
+    ['uk', 'Допис чекає на вашу перевірку', 'Відкрити допис для перевірки']
+  ] as const)(
+    'tells in %s that a post waits, until when, and links to its page, with no text of it (task 24.3)',
+    async (locale, title, open) => {
+      const params = { botName: 'Energy news', botId: 'b1', runId: 'r1', until: '2026-12-23T10:00:00.000Z' }
+      stubApi({ [SEARCH]: listOf([notification({ kind: 'post.awaits_review', params })]) })
+      renderIn(locale, <NotificationBell />)
+      await screen.findByRole('button', { name: /1/ })
+      fireEvent.click(screen.getAllByRole('button')[0] as HTMLElement)
+
+      const item = within(panel()).getByRole('listitem')
+      expect(item).toHaveTextContent(title)
+      expect(item).toHaveTextContent('Energy news')
+      expect(item).toHaveTextContent(/2026/)
+      expect(within(item).getByRole('link', { name: open })).toHaveAttribute('href', `/${locale}/app/bots/b1/runs/r1`)
+    }
+  )
+
   it('links a bot paused for want of a chat to its channels', async () => {
     const params = { botName: 'Energy news', botId: 'b1' }
     stubApi({ [SEARCH]: listOf([notification({ kind: 'bot.paused_no_chat', params })]) })

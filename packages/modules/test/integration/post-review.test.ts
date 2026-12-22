@@ -89,6 +89,7 @@ describe('the review of a post before it is published', () => {
   let queue: RecordingQueue
   let botIds: string[]
   let nextBot = 0
+  let notifier: RecordingNotifier
 
   const botOf = async (review: boolean, destinations = TWO_CHANNELS): Promise<string> => {
     const id = botIds[nextBot++] ?? ''
@@ -117,7 +118,7 @@ describe('the review of a post before it is published', () => {
   async function writtenRun(
     botId: string,
     destinationIds: readonly string[] = ['live', 'test'],
-    ending: typeof RUN_STATE.AwaitingReview | undefined = RUN_STATE.AwaitingReview
+    ending: typeof RUN_STATE.AwaitingReview | null = RUN_STATE.AwaitingReview
   ): Promise<string> {
     const started = await runs.runNow(ANN, botId)
     if (!started.ok) throw new Error(`the run did not start: ${started.error}`)
@@ -135,7 +136,7 @@ describe('the review of a post before it is published', () => {
           })
         }
       }
-      await runs.complete(runId, step, step === STAGE.Writing ? ending : undefined)
+      await runs.complete(runId, step, step === STAGE.Writing ? (ending ?? undefined) : undefined)
     }
     return runId
   }
@@ -160,6 +161,7 @@ describe('the review of a post before it is published', () => {
     await createUser(database, BEN, now)
     botIds = Array.from({ length: 40 }, (_, n) => `00000000-0000-4000-8000-${String(900 + n).padStart(12, '0')}`)
     queue = new RecordingQueue()
+    notifier = new RecordingNotifier()
     let created = 0
     bots = new Bots(
       new PrismaBotRepository(database),
@@ -176,7 +178,7 @@ describe('the review of a post before it is published', () => {
       newId,
       { pauseAfterFailures: 3 },
       { runsPer24Hours: () => Promise.resolve(50) },
-      new RecordingNotifier()
+      notifier
     )
     posts = new PrismaWrittenPostRepository(database)
     const writings = new Writings(posts, new MemoryFixedItemRecords())
@@ -295,7 +297,8 @@ describe('the review of a post before it is published', () => {
   it('refuses a user who is not the bot’s, and a run that never waited', async () => {
     const botId = await botOf(true)
     const runId = await writtenRun(botId)
-    const plain = await writtenRun(await botOf(false), ['live', 'test'], undefined)
+    const plainBot = await botOf(false)
+    const plain = await writtenRun(plainBot, ['live', 'test'], null)
 
     const other = { ...ANN, id: BEN }
     expect(await reviews.publish(other, botId, runId, { edits: [] })).toEqual({
@@ -303,7 +306,7 @@ describe('the review of a post before it is published', () => {
       error: { kind: REVIEW_FAILURE.NotFound }
     })
     expect(await reviews.discard(other, botId, runId)).toEqual({ ok: false, error: { kind: REVIEW_FAILURE.NotFound } })
-    expect(await reviews.discard(ANN, botId, plain)).toEqual({ ok: false, error: { kind: REVIEW_FAILURE.NotFound } })
+    expect(await reviews.discard(ANN, plainBot, plain)).toEqual({ ok: false, error: { kind: REVIEW_FAILURE.NotFound } })
     expect(await review(runId)).toMatchObject({ state: REVIEW_STATE.Waiting })
   })
 
@@ -667,5 +670,36 @@ describe('the review of a post before it is published', () => {
     await expect(new PostReviewsController(reviews).discard(ANN_USER, botId, runId)).rejects.toMatchObject({
       status: 409
     })
+  })
+
+  it('tells the user that the post waits, once, with until when and the way to it, and none of its text', async () => {
+    const botId = await botOf(true)
+    notifier.told.length = 0
+
+    const runId = await writtenRun(botId)
+
+    expect(notifier.told).toEqual([
+      {
+        userId: ANN.id,
+        kind: 'post.awaits_review',
+        params: {
+          botId,
+          runId,
+          botName: expect.any(String) as unknown,
+          until: new Date(now.getTime() + 24 * HOUR).toISOString()
+        },
+        key: `post.awaits_review:${runId}`
+      }
+    ])
+    expect(JSON.stringify(notifier.told)).not.toContain('Новини')
+  })
+
+  it('tells nothing of a post that is published as it is written', async () => {
+    const botId = await botOf(false)
+    notifier.told.length = 0
+
+    await writtenRun(botId, ['live', 'test'], null)
+
+    expect(notifier.told.map(({ kind }) => kind)).not.toContain('post.awaits_review')
   })
 })

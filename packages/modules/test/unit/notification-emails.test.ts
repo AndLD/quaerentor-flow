@@ -477,6 +477,66 @@ describe('the parts of the emails over a store', () => {
   })
 })
 
+describe('the notification that a post waits for review (task 24.3)', () => {
+  const waits = {
+    template: NOTIFICATION_KIND.PostAwaitsReview,
+    params: { botName: 'Energy', botId: 'b1', runId: 'r1', until: '2026-12-23T10:00:00.000Z' },
+    siteUrl: SITE
+  } as const
+
+  it('says that the post waits 24 hours and opens the page of the post, in both languages, with no text of the post', () => {
+    const en = renderEmail({ ...waits, language: 'en' })
+    const uk = renderEmail({ ...waits, language: 'uk' })
+
+    expect(en.subject).toBe('Quaerentor Flow: A post waits for your review')
+    expect(en.text).toContain('Energy')
+    expect(en.text).toContain('waits for 24 hours')
+    expect(en.text).toContain(`Open the post: ${SITE}/en/app/bots/b1/runs/r1`)
+    expect(uk.subject).toBe('Quaerentor Flow: Допис чекає на вашу перевірку')
+    expect(uk.text).toContain(`Відкрити допис: ${SITE}/uk/app/bots/b1/runs/r1`)
+  })
+
+  it('opens the cabinet when the event names no run', () => {
+    const email = renderEmail({ ...waits, params: { botName: 'Energy' }, language: 'en' })
+
+    expect(email.text).toContain(`Open the service: ${SITE}/en/app`)
+  })
+
+  it('is handed to the queue of the emails and to the queue of the private chat, once for the same event of a person', async () => {
+    const queue = new InMemoryJobQueue()
+    const sent = jest.spyOn(queue, 'send')
+    const database = {
+      notification: { createManyAndReturn: () => Promise.resolve([]) },
+      notificationChoice: { findMany: () => Promise.resolve([]) }
+    } as never
+    const notifications = createNotifications(database, { now: () => new Date() }, spyLogger().logger, queue)
+
+    await notifications.tell(ann, {
+      kind: NOTIFICATION_KIND.PostAwaitsReview,
+      params: waits.params,
+      key: 'post.awaits_review:r1'
+    })
+
+    expect(sent).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'emails' }),
+      { userId: ann, template: 'post.awaits_review', params: waits.params },
+      { id: `email-${ann}-post.awaits_review-r1` }
+    )
+    expect(sent).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'chat-notices' }),
+      { userId: ann, kind: 'post.awaits_review', params: waits.params },
+      { id: `chat-${ann}-post.awaits_review-r1`, retry: { attempts: 4, backoffMs: 5000 } }
+    )
+  })
+
+  it('is the one kind that the private chat carries as it happens, with a switch of its own there', async () => {
+    const { isCarriedByTelegram, isToldInChat } = await import('@quaerentor/kernel')
+
+    expect(Object.values(NOTIFICATION_KIND).filter(isToldInChat)).toEqual([NOTIFICATION_KIND.PostAwaitsReview])
+    expect(isCarriedByTelegram(NOTIFICATION_KIND.PostAwaitsReview)).toBe(true)
+  })
+})
+
 describe('the confirmation of a subscription of SNS', () => {
   afterEach(() => {
     jest.restoreAllMocks()

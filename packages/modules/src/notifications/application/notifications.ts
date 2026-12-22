@@ -5,6 +5,7 @@ import {
   NOTIFICATION_CHANNEL,
   type Notice,
   type Notifier,
+  isToldInChat,
   ongoingOfUser
 } from '@quaerentor/kernel'
 import { alarmOf, endedAlarmOf } from './alarms.js'
@@ -33,6 +34,9 @@ export type LivePush = (notification: StoredNotification) => Promise<void>
 /** Hands the email of a notification that was kept on to the one that sends it. */
 export type MailOut = (userId: string, notice: Notice & { readonly key: string }) => Promise<void>
 
+/** Hands a notice that is told in the user's private chat to the one that sends it (task 24.3). */
+export type ChatOut = (userId: string, notice: Notice & { readonly key: string }) => Promise<void>
+
 /** Who the admins of a permission are. */
 export type AdminsOf = (permission: Permission) => Promise<readonly string[]>
 
@@ -51,6 +55,7 @@ export class Notifications implements Notifier {
     private readonly post: PostAlarm,
     private readonly push: LivePush,
     private readonly mail: MailOut,
+    private readonly chat: ChatOut,
     private readonly clock: Clock,
     private readonly newId: () => string,
     private readonly log: Logger,
@@ -211,5 +216,15 @@ export class Notifications implements Notifier {
         })
       )
     )
+    // The private chat is told by the runner that holds the service bot's token, which checks the person's choice and whether they joined it
+    if (isToldInChat(kind)) {
+      await Promise.all(
+        everyone.map((userId) =>
+          this.chat(userId, { kind, ...(params && { params }), key: key ?? this.newId() }).catch((error: unknown) => {
+            this.log.warn({ error, kind }, 'a notice of the private chat was not handed on')
+          })
+        )
+      )
+    }
   }
 }

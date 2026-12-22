@@ -8,6 +8,8 @@ export const NOTIFICATION_KIND = {
   PostRejected: 'post.rejected',
   PostNotDelivered: 'post.not_delivered',
   PostPartlyDelivered: 'post.partly_delivered',
+  /** A post waits for its user's review before it is published (task 24.3). */
+  PostAwaitsReview: 'post.awaits_review',
   BotPaused: 'bot.paused',
   /** A bot whose only destination is the digest, paused because its user left the private chat (task 21.13). */
   BotPausedNoChat: 'bot.paused_no_chat',
@@ -101,6 +103,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.PostRejected]: G.BotsAndRuns,
   [K.PostNotDelivered]: G.BotsAndRuns,
   [K.PostPartlyDelivered]: G.BotsAndRuns,
+  [K.PostAwaitsReview]: G.BotsAndRuns,
   [K.BotPaused]: G.BotsAndRuns,
   [K.BotPausedNoChat]: G.BotsAndRuns,
   [K.RunsUsedUp]: G.BotsAndRuns,
@@ -199,7 +202,15 @@ export interface ChannelChoices {
  * The kinds that the service sends to a person's private chat of Telegram, which only these kinds have a switch for. Their choices are kept apart
  * from the website's (I-143): the setup reminder is sent by Telegram alone, so the website's switch must not rule it.
  */
-const TELEGRAM_KINDS: ReadonlySet<NotificationKind> = new Set<NotificationKind>([K.SetupReminder])
+const TELEGRAM_KINDS: ReadonlySet<NotificationKind> = new Set<NotificationKind>([K.SetupReminder, K.PostAwaitsReview])
+
+/**
+ * The kinds that are told in the private chat as they happen, beside the website and the email (task 24.3); the setup reminder is carried by
+ * Telegram too, but by its own look and not by an event.
+ */
+const CHAT_NOTICE_KINDS: ReadonlySet<NotificationKind> = new Set<NotificationKind>([K.PostAwaitsReview])
+
+export const isToldInChat = (kind: NotificationKind): boolean => CHAT_NOTICE_KINDS.has(kind)
 
 export const isCarriedByTelegram = (kind: NotificationKind): boolean => TELEGRAM_KINDS.has(kind)
 
