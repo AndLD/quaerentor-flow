@@ -1,0 +1,318 @@
+// The tests of the waves of a flow (I-145): the rule of a row, the proposed map, the current wave from the repository's state, and the switch both ways.
+import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, it } from 'node:test'
+import { flowTruth } from '../../harness/tools/lib/flow-status.mjs'
+import { parseFlow } from '../../harness/tools/lib/flows.mjs'
+import { parseArgs } from './cli.mjs'
+import {
+  areaOfPath,
+  checkMap,
+  parseMap,
+  proposeMap,
+  readTaskFile,
+  statusLines,
+  sumEstimates,
+  unitSp,
+  resolveUnit,
+  waveContext,
+  waveGate,
+  waveStatus,
+  withSwitch
+} from './waves.mjs'
+
+const FLOW = `[← Flows](./README.md)
+
+# Flow 9 — A test flow
+
+**Releases:** \`1.0.0\` · **Needs:** — · **Log:** [\`flow-9-test.log.md\`](./flow-9-test.log.md)
+
+## Steps
+
+| # | Kind | Scope | Needs | Stops for | SP | Est. usage | Model | State |
+| - | ---- | ----- | ----- | --------- | -- | ---------- | ----- | ----- |
+| 1 | tasks | \`1.1\`, \`1.2\`, \`1.3\` | — | — | 6 | — | Sonnet 5.5 | {1} |
+| 2 | cut | \`1.0.0\` | 1 | — | 1 | — | Sonnet 5.5 | {2} |
+| 2b | tasks | \`I-7\` | — | the owner's texts | 2 | — | Sonnet 5.5 | {2b} |
+| 3 | tasks | \`2.1\`, \`2.2\` | 2 | — | 4 | — | Sonnet 5.5 | {3} |
+`
+
+const TASKS = new Map([
+  ['1.1', { needs: [], sp: 3, areas: ['apps/web'] }],
+  ['1.2', { needs: ['1.1'], sp: 2, areas: ['apps/web'] }],
+  ['1.3', { needs: [], sp: 1, areas: ['apps/api'] }],
+  ['I-7', { needs: [], sp: 2, areas: ['deploy'] }],
+  ['2.1', { needs: [], sp: 2, areas: ['apps/web'] }],
+  ['2.2', { needs: [], sp: null, areas: [] }]
+])
+
+const VALID = {
+  flow: 9,
+  waves: 'on',
+  rows: [['2b'], ['1.1', '1.3'], ['1.2'], ['2'], ['2.1', '2.2']],
+  areas: { 2.2: ['packages/modules'] }
+}
+
+/** The context of the test flow: `marks` are the State column, `done` and `running` the ids marked ✅ (merged) and 🟡, `tags` the versions cut. */
+function context({ marks = {}, done = [], running = [], tags = [] } = {}) {
+  const text = FLOW.replace(/\{(\w+)\}/g, (_, id) => marks[id] ?? (id === '2b' ? '⏸' : '⬜'))
+  const flow = parseFlow('flow-9-test.md', text)
+  const statuses = new Map([...TASKS.keys()].map((id) => [id, '⬜']))
+  for (const id of running) statuses.set(id, '🟡')
+  for (const id of done) statuses.set(id, '✅')
+  const facts = {
+    statuses,
+    titles: new Map(),
+    merged: new Set(done),
+    tags: new Set(tags.map((version) => `v${version}`)),
+    lockOf: () => null,
+    releaseRows: [],
+    phases: []
+  }
+  return waveContext({ flow, facts, truth: flowTruth(flow, facts, []), tasks: TASKS })
+}
+
+const clone = (map) => JSON.parse(JSON.stringify(map))
+
+describe('a map', () => {
+  it('reads a map and refuses one of the wrong shape', () => {
+    assert.deepEqual(parseMap(JSON.stringify(VALID), 9).problems, [])
+    const bad = parseMap(JSON.stringify({ ...VALID, waves: 'yes', extra: 1, rows: [[]] }), 8).problems
+    assert.equal(bad.length, 4)
+    assert.match(bad.join('\n'), /keys it does not know: extra/)
+    assert.match(bad.join('\n'), /flow 9, but it lies beside flow 8/)
+    assert.match(parseMap('{', 9).problems[0], /not JSON/)
+  })
+
+  it('keeps the rule of a row when its units are independent', () => {
+    assert.deepEqual(checkMap(VALID, context()), [])
+  })
+
+  it('refuses a row whose units need each other, or share an area', () => {
+    const map = clone(VALID)
+    map.rows = [['2b'], ['1.1', '1.2', '1.3'], ['2'], ['2.1', '2.2']]
+    const problems = checkMap(map, context())
+    assert.ok(problems.some((problem) => /1\.2 needs 1\.1 of the same row/.test(problem)))
+    assert.ok(problems.some((problem) => /1\.1 and 1\.2 both change apps\/web/.test(problem)))
+  })
+
+  it('refuses a unit before what it needs, and a step needed but not held', () => {
+    const map = clone(VALID)
+    map.rows = [['2b'], ['1.1', '1.3'], ['2'], ['1.2'], ['2.1', '2.2']]
+    assert.ok(checkMap(map, context()).some((problem) => /2 needs 1\.2, which comes later, in row 4/.test(problem)))
+  })
+
+  it('refuses a cut or a step that stops for the owner beside another unit', () => {
+    const map = clone(VALID)
+    map.rows = [['1.1', '1.3', '2b'], ['1.2'], ['2', '2.1'], ['2.2']]
+    const problems = checkMap(map, context())
+    assert.ok(problems.some((problem) => /2b stands alone .*stops for the owner/.test(problem)))
+    assert.ok(problems.some((problem) => /2 stands alone .*a cut step/.test(problem)))
+  })
+
+  it('refuses a map that leaves out a step, holds a unit twice or names what the flow lacks', () => {
+    const map = clone(VALID)
+    map.rows = [['2b'], ['1.1', '1.3'], ['1.2', '9.9'], ['2'], ['2.1'], ['1.1']]
+    const problems = checkMap(map, context())
+    assert.ok(problems.some((problem) => /"9\.9" is neither a step/.test(problem)))
+    assert.ok(problems.some((problem) => /1\.1 is already in row 2/.test(problem)))
+    assert.ok(
+      problems.some((problem) => /step 3 is not done, and the map holds neither it nor its ids 2\.2/.test(problem))
+    )
+  })
+
+  it('refuses a step held whole and by its ids, and a shared row whose areas are not known', () => {
+    const map = clone(VALID)
+    map.rows = [['2b'], ['1', '1.3'], ['2'], ['2.1', '2.2']]
+    map.areas = {}
+    const problems = checkMap(map, context())
+    assert.ok(problems.some((problem) => /holds step 1 and its id 1\.3 both/.test(problem)))
+    assert.ok(problems.some((problem) => /the areas of 2\.2 are not known/.test(problem)))
+  })
+
+  it('takes the areas the map states over those of the files', () => {
+    const map = clone(VALID)
+    map.areas['2.1'] = ['packages/modules']
+    assert.ok(checkMap(map, context()).some((problem) => /2\.1 and 2\.2 both change packages\/modules/.test(problem)))
+  })
+
+  it('does not hold a unit that is done to the order', () => {
+    const map = clone(VALID)
+    map.rows = [['2b'], ['1.2'], ['1.1', '1.3'], ['2'], ['2.1', '2.2']]
+    const ctx = context({ done: ['1.1', '1.2'], marks: { 1: '🟡' } })
+    assert.deepEqual(checkMap(map, ctx), [])
+  })
+})
+
+describe('a proposed map', () => {
+  it('keeps the rule of a row, and puts apart the units whose areas are not known', () => {
+    const ctx = context()
+    const { map, alone } = proposeMap(ctx)
+    assert.deepEqual(checkMap(map, ctx), [])
+    assert.deepEqual(map.rows, [['1.1', '1.3'], ['2b'], ['1.2'], ['2'], ['2.1'], ['2.2']])
+    assert.deepEqual(alone, ['2.2'])
+  })
+
+  it('shares a row once the areas are stated, and leaves out what is done', () => {
+    const ctx = context({ done: ['1.1', '1.2', '1.3'], marks: { 1: '✅' }, tags: ['1.0.0'] })
+    const { map, alone } = proposeMap(ctx, { stated: { 2.2: ['packages/modules'], 9.9: ['x'] }, waves: 'on' })
+    assert.deepEqual(map, {
+      flow: 9,
+      waves: 'on',
+      rows: [['2.1', '2.2'], ['2b']],
+      areas: { 2.2: ['packages/modules'] }
+    })
+    assert.deepEqual(alone, [])
+    assert.deepEqual(checkMap(map, ctx), [])
+  })
+})
+
+describe('the current wave', () => {
+  it('follows the repository: the first row with work left, and what can start in it', () => {
+    let status = waveStatus(VALID, context())
+    assert.equal(status.current.index, 1)
+    assert.deepEqual(
+      status.startNow.map((unit) => unit.id),
+      ['1.1', '1.3']
+    )
+    assert.deepEqual(
+      status.held.map((unit) => unit.id),
+      ['2b']
+    )
+    status = waveStatus(VALID, context({ done: ['1.1'], running: ['1.3'], marks: { 1: '🟡' } }))
+    assert.equal(status.current.index, 1)
+    assert.deepEqual(
+      status.running.map((unit) => unit.id),
+      ['1.3']
+    )
+    assert.deepEqual(status.startNow, [])
+    status = waveStatus(VALID, context({ done: ['1.1', '1.3'], marks: { 1: '🟡' } }))
+    assert.equal(status.current.index, 2)
+    assert.deepEqual(
+      status.startNow.map((unit) => unit.id),
+      ['1.2']
+    )
+    status = waveStatus(VALID, context({ done: ['1.1', '1.2', '1.3'], marks: { 1: '✅' }, tags: ['1.0.0'] }))
+    assert.equal(status.current.index, 4)
+    assert.deepEqual(
+      status.startNow.map((unit) => unit.id),
+      ['2.1', '2.2']
+    )
+  })
+
+  it('lets a held unit hold up only what needs it, and finishes when every unit is done', () => {
+    const all = ['1.1', '1.2', '1.3', '2.1', '2.2']
+    let status = waveStatus(VALID, context({ done: all, marks: { 1: '✅', 3: '✅' }, tags: ['1.0.0'] }))
+    assert.equal(status.current, null)
+    assert.equal(status.finished, false)
+    assert.match(statusLines(status, { number: 9 }).join('\n'), /what is left waits for the owner/)
+    status = waveStatus(
+      VALID,
+      context({ done: [...all, 'I-7'], marks: { 1: '✅', '2b': '✅', 3: '✅' }, tags: ['1.0.0'] })
+    )
+    assert.equal(status.finished, true)
+  })
+
+  it('starts with a unit whose step stops for the owner once the owner has answered', () => {
+    const map = { ...VALID, rows: [['2b'], ['1.1', '1.3'], ['1.2'], ['2'], ['2.1', '2.2']] }
+    const ctx = context({ marks: { '2b': '⬜' } })
+    const status = waveStatus(map, ctx)
+    assert.equal(status.current.index, 0)
+    assert.deepEqual(
+      status.startNow.map((unit) => unit.id),
+      ['2b']
+    )
+    assert.equal(waveStatus(map, context()).current.units.find((unit) => unit.id === '1.1').state, 'ready')
+  })
+})
+
+describe('the switch', () => {
+  it('goes from steps to waves where the steps left the flow, with nothing to convert', () => {
+    const steps = withSwitch(VALID, 'off')
+    const ctx = context({ done: ['1.1'], running: ['1.3'], marks: { 1: '🟡' } })
+    const before = waveStatus(steps, ctx)
+    assert.equal(before.nextStep, '1')
+    assert.match(statusLines(before, { number: 9 })[1], /runs by steps: next step 1/)
+    const waves = withSwitch(steps, 'on')
+    assert.deepEqual(waves, VALID)
+    const after = waveStatus(waves, ctx)
+    assert.equal(after.current.index, 1)
+    assert.deepEqual(
+      after.current.units.map((unit) => [unit.id, unit.state]),
+      [
+        ['1.1', 'done'],
+        ['1.3', 'running']
+      ]
+    )
+  })
+
+  it('goes from waves back to steps where the waves left the flow, its State column and its next step unchanged', () => {
+    const ctx = context({ done: ['1.1', '1.3', '1.2'], marks: { 1: '🟡' }, tags: ['1.0.0'] })
+    const waves = waveStatus(VALID, ctx)
+    assert.equal(waves.current.index, 4)
+    const steps = waveStatus(withSwitch(VALID, 'off'), ctx)
+    assert.equal(steps.nextStep, '2b')
+    assert.equal(ctx.truth.steps.find((step) => step.id === '1').state, '✅')
+    assert.equal(ctx.truth.steps.find((step) => step.id === '2').state, '✅')
+    assert.deepEqual(withSwitch(withSwitch(VALID, 'off'), 'on'), VALID)
+    assert.throws(() => withSwitch(VALID, 'maybe'), /"on" or "off"/)
+  })
+})
+
+describe('the gate of a wave', () => {
+  const estimate = (weekly) => ({ known: true, unit: 'percent', fiveHour: weekly * 4, weekly })
+
+  it('sums the estimates and says how many units fit now', () => {
+    const entries = [
+      { id: 'a', estimate: estimate(1) },
+      { id: 'b', estimate: estimate(2) },
+      { id: 'c', estimate: estimate(3) }
+    ]
+    const gate = (sum) => ({ decision: sum.weekly <= 3 ? 'go' : 'wait', reasons: [] })
+    const result = waveGate(entries, gate)
+    assert.equal(result.sum.weekly, 6)
+    assert.equal(result.whole.decision, 'wait')
+    assert.equal(result.fit, 2)
+    assert.equal(sumEstimates([estimate(1), { known: false, why: 'no SP' }]).known, false)
+  })
+
+  it("takes a unit's SP from its file, else its share of its step", () => {
+    const ctx = context()
+    assert.equal(unitSp(resolveUnit('1.1', ctx), ctx), 3)
+    assert.equal(unitSp(resolveUnit('2.2', ctx), ctx), 2)
+    assert.equal(unitSp(resolveUnit('2', ctx), ctx), 1)
+  })
+})
+
+describe('the files', () => {
+  it('reads the needs, the size and the areas of a task file', () => {
+    const text =
+      '# 3.1 — x\n\n**Status:** ⬜ · **Size:** 3 SP · **Needs:** 2.1, I-4\n\nIt changes `apps/web/src/app/page.tsx`, `packages/modules/src/store/migrations/0042.sql` and `docs/product/website.md`.\n'
+    assert.deepEqual(readTaskFile(text), {
+      needs: ['2.1', 'I-4'],
+      sp: 3,
+      areas: ['apps/web', 'migrations', 'docs/product/website.md']
+    })
+    assert.equal(areaOfPath('deploy/service/compose.yaml'), 'deploy')
+    assert.equal(areaOfPath('docs/engineering/stack.md'), null)
+  })
+
+  it('parses the words and flags of the command line', () => {
+    assert.deepEqual(parseArgs(['6', '--switch', 'on']), { words: ['6'], flags: { switch: 'on' } })
+    assert.deepEqual(parseArgs(['6', '--plan', '--write']), { words: ['6'], flags: { plan: true, write: true } })
+    assert.deepEqual(parseArgs(['6', '--gate', '--weekly', '70@2026-12-27T21:00:00Z']), {
+      words: ['6'],
+      flags: { gate: true, weekly: '70@2026-12-27T21:00:00Z' }
+    })
+  })
+
+  it('keeps every wave map of the plan in its shape', () => {
+    const dir = join(import.meta.dirname, '..', '..', 'docs', 'development-plan', 'flows')
+    const maps = readdirSync(dir).filter((name) => name.endsWith('.waves.json'))
+    for (const name of maps) {
+      const number = Number(name.match(/^flow-(\d+)-/)[1])
+      assert.deepEqual(parseMap(readFileSync(join(dir, name), 'utf8'), number).problems, [], name)
+    }
+  })
+})
