@@ -1,4 +1,5 @@
 import { NOTIFICATION_KIND, type Notifier } from '@quaerentor/kernel'
+import type { SignUpStatus } from '@quaerentor/contracts'
 import type { EndedSessions, SessionEnding } from './access-tokens.js'
 import type { AccountIdentities, NewAccount } from './account-identities.js'
 import { IDENTITY_REFUSAL, IdentityRefused } from './identity-provider.js'
@@ -15,15 +16,15 @@ export const ACCOUNT_CREDENTIALS = Symbol('AccountCredentials')
 export class AccountCredentials {
   constructor(
     private readonly identities: AccountIdentities,
-    private readonly gate: Pick<SignUpGate, 'isOpen'>,
+    private readonly gate: Pick<SignUpGate, 'isOpen' | 'status'>,
     private readonly sessions: Pick<SessionEnding, 'endOfEmail'>,
     private readonly users: Pick<AccountsByEmail, 'findByEmail'>,
     private readonly notifier: Pick<Notifier, 'tell'>
   ) {}
 
-  /** Whether a new person may sign up now. */
-  isSignUpOpen(): Promise<boolean> {
-    return this.gate.isOpen()
+  /** Whether a new person may sign up now, and whether they would wait for an approval. */
+  signUpStatus(): Promise<SignUpStatus> {
+    return this.gate.status()
   }
 
   /** Makes an account at the provider, unless the admins have closed the sign-up; its record waits for the first sign-in. */

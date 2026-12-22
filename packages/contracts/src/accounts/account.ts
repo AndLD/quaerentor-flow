@@ -43,8 +43,12 @@ export const accountSchema = z.object({
   createdAt: z.iso.datetime()
 })
 
-/** Whether a new person may sign up now: the sign-up page shows its form or says that it is closed. */
-export const signUpStatusSchema = z.object({ open: z.boolean() })
+/**
+ * Whether a new person may sign up now: the sign-up page shows its form or says that it is closed. `waitingList` says that a person who
+ * signs up now waits for an admin's approval, by the switch of the waiting list or because the cap is reached; the landing page's button
+ * follows it (task 14.1).
+ */
+export const signUpStatusSchema = z.object({ open: z.boolean(), waitingList: z.boolean() })
 
 export const signedOutSchema = z.object({ signedOut: z.literal(true) })
 

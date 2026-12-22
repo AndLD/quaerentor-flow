@@ -8,7 +8,7 @@
     ["4h"],
     ["4i"],
     ["14.1", "I-122", "I-123"],
-    ["21.11"],
+    ["21.11", "I-147"],
     ["14.3", "I-128"],
     ["14.5"],
     ["14.8"],
@@ -65,6 +65,7 @@
     "I-94": ["packages/modules", "apps/web", "docs/product/search.md"],
     "I-91": ["apps/web", "apps/api", "packages/modules", "deploy"],
     "I-118": ["plan pages"],
-    "I-121": ["plan pages", "tooling"]
+    "I-121": ["plan pages", "tooling"],
+    "I-147": ["tooling"]
   }
 }

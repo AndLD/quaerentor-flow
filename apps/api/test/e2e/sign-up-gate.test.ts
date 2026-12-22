@@ -62,7 +62,7 @@ describe("the sign-up's gate through the API", () => {
   })
 
   it('takes a sign-up while no admin has set the switches', async () => {
-    expect(await (await call('GET', '/sign-up/status')).json()).toEqual({ open: true })
+    expect(await (await call('GET', '/sign-up/status')).json()).toEqual({ open: true, waitingList: false })
     const signedIn = await firstSignIn('ann@example.com')
     expect(accountSchema.parse(await signedIn.json()).access).toBe('active')
   })
@@ -70,7 +70,7 @@ describe("the sign-up's gate through the API", () => {
   it('refuses a sign-up, and the first sign-in of a new person, while the sign-up is closed', async () => {
     await gate.setSwitches({ open: false, waitingList: false, cap: null })
 
-    expect(await (await call('GET', '/sign-up/status')).json()).toEqual({ open: false })
+    expect(await (await call('GET', '/sign-up/status')).json()).toEqual({ open: false, waitingList: false })
     expect(
       await codeOf(
         await call('POST', '/sign-up', {
@@ -88,6 +88,7 @@ describe("the sign-up's gate through the API", () => {
 
   it('puts a person on the waiting list, gives them their waiting page only, and lets them in when approved', async () => {
     await gate.setSwitches({ open: true, waitingList: true, cap: null })
+    expect(await (await call('GET', '/sign-up/status')).json()).toEqual({ open: true, waitingList: true })
     const signedIn = await firstSignIn('cid@example.com')
     const account = accountSchema.parse(await signedIn.json())
     const cookie = (signedIn.headers.get('set-cookie') ?? '').split(';')[0]

@@ -10,7 +10,7 @@ the donation service Q23 and the maintenance mode Q24. Payments come in `0.3.0` 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
 | - | ---- | ----- | -- | ------ |
-| [14.1](./14.1.md) | Build the landing page by Q17: its sections, the place of the intro video, links to the documentation and the social project's page, in both languages | C2 | 3 | ⬜ |
+| [14.1](./14.1.md) | Build the landing page by Q17: its sections, the place of the intro video, links to the documentation and the social project's page, in both languages | C2 | 3 | ✅ |
 | [14.2](./14.2.md) | Build the social project's page by Q18: its goal, names, logos and photos, how the service helps it, and the call to its members | C2 | 2 | ⬜ |
 | [14.3](./14.3.md) | Show testimonials in a horizontal slider from a static content file, hidden while it is empty | C1 | 1 | ⬜ |
 | [14.4](./14.4.md) | Write the documentation pages: how to set up a bot, its criteria, its template and its channels, in both languages, from content files | C2 | 3 | ⬜ |
