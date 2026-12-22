@@ -109,6 +109,10 @@ describe('what the in-memory samples keep', () => {
     expect((await samples.read(start, 'minute')).map(({ values }) => values[0])).toEqual([2, 3])
   })
 
+  it('closes with nothing to let go', async () => {
+    await expect(new InMemoryResourceSamples().close()).resolves.toBeUndefined()
+  })
+
   it('folds the samples of a minute into their highest, a figure not read yielding to one that was', async () => {
     const samples = new InMemoryResourceSamples()
     await samples.record(sample(0, [5, null, 1, null]))
@@ -185,6 +189,20 @@ describe('the sampler', () => {
       log
     )
     await expect(failing.take()).resolves.toBeUndefined()
+    const asleep = {
+      memory: () => Promise.reject(new Error('no memory')),
+      disk: () => Promise.reject(new Error('no disk'))
+    }
+    const unread: ResourceSample[] = []
+    await new ResourceSampler(
+      { record: (sampled) => Promise.resolve(void unread.push(sampled)) },
+      { databaseBytes: () => Promise.resolve(7) },
+      queue,
+      asleep,
+      { now: () => start },
+      log
+    ).take()
+    expect(unread[0]?.values).toEqual([7, null, null, null])
     expect(log.warn).toHaveBeenCalledWith(expect.anything(), 'A sample of the use of resources was lost')
   })
 

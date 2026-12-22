@@ -11,7 +11,8 @@ import { Dashboard, DASHBOARD, DATABASE_STORAGE_LIMIT_BYTES } from '../../src/ad
 import type { DashboardStore } from '../../src/admin-dashboard/application/dashboard-store.js'
 import { NodeMachine } from '../../src/admin-dashboard/infrastructure/node-machine.js'
 import { DashboardController } from '../../src/admin-dashboard/interfaces/dashboard.controller.js'
-import { UsageHistory } from '../../src/admin-dashboard/application/usage-history.js'
+import { RESOURCE_SAMPLER, ResourceSampler } from '../../src/admin-dashboard/application/resource-sampler.js'
+import { USAGE_HISTORY, UsageHistory } from '../../src/admin-dashboard/application/usage-history.js'
 import { InMemoryJobQueue, InMemoryResourceSamples } from '../../src/queue/index.js'
 
 const historyOf = (queue: InMemoryJobQueue): UsageHistory =>
@@ -208,6 +209,12 @@ describe('the dashboard of the service', () => {
 
     expect(provider?.useFactory?.({}, {}, {})).toBeInstanceOf(Dashboard)
     expect(providers.find((each) => each.provide === ADMIN_WATCH)?.useFactory?.({}, {}, {})).toBeInstanceOf(AdminWatch)
+    expect(
+      providers.find((each) => each.provide === RESOURCE_SAMPLER)?.useFactory?.({}, {}, {}, {}, {})
+    ).toBeInstanceOf(ResourceSampler)
+    expect(providers.find((each) => each.provide === USAGE_HISTORY)?.useFactory?.({}, {}, {})).toBeInstanceOf(
+      UsageHistory
+    )
   })
 })
 
