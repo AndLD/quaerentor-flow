@@ -4,7 +4,12 @@ export const SITE_PATH = {
   /** The documentation (task 14.4). */
   Docs: '/docs',
   /** The page of the social project (task 14.2). */
-  SocialProject: '/social-project'
+  SocialProject: '/social-project',
+  /** The terms of use and the privacy policy (task 14.5), which every page links to. */
+  Terms: '/terms',
+  Privacy: '/privacy',
+  /** Where a signed-in user accepts a new version of them. */
+  AcceptTerms: '/accept-terms'
 } as const
 
 /** The three steps of how the service works, in order; each has a title and a text in the messages. */

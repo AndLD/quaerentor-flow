@@ -1,10 +1,5 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, HttpException, Inject, Post, UseGuards } from '@nestjs/common'
-import {
-  acceptLegalSchema,
-  API_ERROR_CODE,
-  type LegalAcceptance,
-  type LegalNotice
-} from '@quaerentor/contracts'
+import { acceptLegalSchema, API_ERROR_CODE, type LegalAcceptance, type LegalNotice } from '@quaerentor/contracts'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { LEGAL_PAGES, LegalNotPublished, type LegalPages } from '../application/legal-pages.js'
 import type { User } from '../domain/user.js'

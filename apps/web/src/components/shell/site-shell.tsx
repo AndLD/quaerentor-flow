@@ -27,7 +27,6 @@ export function SiteShell({ children }: { children: ReactNode }): JSX.Element {
       <main id={CONTENT_ID} className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
         {children}
       </main>
-      <footer className="border-t px-4 py-4 text-sm text-muted-foreground">{site('footer')}</footer>
     </div>
   )
 }

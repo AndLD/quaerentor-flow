@@ -533,7 +533,7 @@
       "error": "The code is six digits"
     },
     "terms": {
-      "label": "I accept the terms of use and the privacy policy",
+      "label": "I accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>",
       "error": "Accept the terms and the policy to continue"
     },
     "name": {
@@ -2614,5 +2614,27 @@
       "title": "Your bot",
       "lead": "“{name}” is ready for a test run."
     }
+  },
+  "Legal": {
+    "version": "Version of {version}",
+    "draft": "This text is a draft written for the owner of the service to read. It has not been checked by a lawyer.",
+    "owner": {
+      "title": "Who answers for the service",
+      "name": "Name",
+      "address": "Address",
+      "email": "Email",
+      "notOpen": "The service is not open yet: its owner has not been named, so these texts cannot be accepted and no one new can sign up."
+    },
+    "links": {
+      "label": "Legal pages",
+      "terms": "Terms of use",
+      "privacy": "Privacy policy"
+    }
+  },
+  "AcceptTerms": {
+    "title": "Terms of use and privacy policy",
+    "lead": "Accept the terms of use and the privacy policy in force to go on.",
+    "submit": "Accept and go on",
+    "pending": "Saving…"
   }
 }

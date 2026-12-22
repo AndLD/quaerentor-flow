@@ -1,0 +1,58 @@
+import { LEGAL_DOCUMENT, LEGAL_DOCUMENTS, LEGAL_VERSIONS } from '@quaerentor/contracts'
+import { LOCALES } from '../../src/i18n/locales'
+import { legalContent, parseLegalContent } from '../../src/lib/legal/legal-content'
+
+const textOf = (document: (typeof LEGAL_DOCUMENTS)[number], locale: (typeof LOCALES)[number]): string =>
+  JSON.stringify(legalContent(document, locale))
+
+describe('the texts of the legal pages', () => {
+  it.each(LEGAL_DOCUMENTS.flatMap((document) => LOCALES.map((locale) => [document, locale] as const)))(
+    'the %s in %s has the version that the contracts name, so that a new text asks for a new acceptance',
+    (document, locale) => {
+      expect(legalContent(document, locale).version).toBe(LEGAL_VERSIONS[document])
+    }
+  )
+
+  it.each(LEGAL_DOCUMENTS)(
+    'the %s says the same in both languages: as many sections, paragraphs and items',
+    (document) => {
+      const shape = (locale: (typeof LOCALES)[number]): number[][] =>
+        legalContent(document, locale).sections.map(({ paragraphs = [], items = [] }) => [
+          paragraphs.length,
+          items.length
+        ])
+      expect(shape('uk')).toEqual(shape('en'))
+    }
+  )
+
+  it('refuses a text with no section or an empty word', () => {
+    expect(() => parseLegalContent({ version: 'v', title: 't', lead: 'l', sections: [] })).toThrow()
+    expect(() => parseLegalContent({ version: ' ', title: 't', lead: 'l', sections: [{ heading: 'h' }] })).toThrow()
+  })
+
+  it.each(LOCALES)(
+    'say, in %s, what the specification and the records hold: the 7 days, the test mode and the paid key',
+    (locale) => {
+      const terms = textOf(LEGAL_DOCUMENT.Terms, locale)
+      const privacy = textOf(LEGAL_DOCUMENT.Privacy, locale)
+      expect(privacy).toContain('7')
+      expect(privacy).toContain('30')
+      expect(terms).toMatch(/Gemini/)
+      expect(terms).toMatch(locale === 'en' ? /Switzerland/ : /Швейцарії/)
+      expect(terms).toMatch(locale === 'en' ? /paid project/ : /платного проєкту/)
+      expect(privacy).toMatch(locale === 'en' ? /Switzerland/ : /Швейцарії/)
+    }
+  )
+
+  it.each(LOCALES)('never call themselves checked by a lawyer, in %s', (locale) => {
+    for (const document of LEGAL_DOCUMENTS) {
+      expect(textOf(document, locale)).not.toMatch(/reviewed by a lawyer|checked by a lawyer|перевірен\S* юрист/i)
+    }
+  })
+
+  it.each(LOCALES)('hold no email, address or name of a person, in %s: those are the deployment’s', (locale) => {
+    for (const document of LEGAL_DOCUMENTS) {
+      expect(textOf(document, locale)).not.toMatch(/@\w|\bstreet\b|вул\./i)
+    }
+  })
+})

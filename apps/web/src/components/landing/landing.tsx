@@ -26,7 +26,7 @@ function Tile({ title, text }: { title: string; text: string }): JSX.Element {
 /**
  * The landing page (task 14.1, Q17), in the order of the product's website: the promise with the place of the intro video, how it works,
  * the examples, the features, the testimonials (14.3; hidden while their file is empty), the plans, the questions and the links to the
- * documentation and the social project. "Support us" (14.8) and the legal links (14.5) come with their tasks.
+ * documentation and the social project. "Support us" (14.8) comes with its task. The links to the legal pages are the footer of every page (14.5).
  */
 export function Landing({ status }: { status: SignUpStatus }): JSX.Element {
   const site = useTranslations('Site')
