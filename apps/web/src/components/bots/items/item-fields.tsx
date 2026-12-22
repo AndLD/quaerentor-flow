@@ -11,8 +11,10 @@ import { CheckField } from '@/components/account/check-field'
 import { TextAreaField } from '@/components/account/text-area-field'
 import { TextField } from '@/components/account/text-field'
 import { Button } from '@/components/ui/button'
+import { addressOf, lineOfField, lineOfRequest } from '@/lib/bots/item-lines'
 import { type ItemDraft, newField, newRequest, type SecretValues } from '@/lib/bots/items-draft'
 import { FieldFields } from './field-fields'
+import { ItemLine } from './item-line'
 import { RequestFields } from './request-fields'
 import { RequestTest } from './request-test'
 import type { PartError } from './use-item-errors'
@@ -33,10 +35,25 @@ interface ItemProps {
   readonly errorsOf: (place: string) => PartError
   readonly onType: (name: string, value: string) => void
   readonly onChange: (item: ItemDraft) => void
+  /** The line of the item whose form is open (one at a time), the lines that hold a problem, and the way to open one or close it. */
+  readonly opened: string | undefined
+  readonly invalid: ReadonlySet<string>
+  readonly onOpen: (line: string | undefined) => void
 }
 
 /** How an item filled by requests is read: its link and its requests, with their test. */
-function ApiFields({ botId, item, secrets, typed, errorsOf, onType, onChange }: ItemProps): JSX.Element {
+function ApiFields({
+  botId,
+  item,
+  secrets,
+  typed,
+  errorsOf,
+  onType,
+  onChange,
+  opened,
+  invalid,
+  onOpen
+}: ItemProps): JSX.Element {
   const t = useTranslations('Bots.items')
   const errorOf = errorsOf(item.key)
   return (
@@ -62,25 +79,44 @@ function ApiFields({ botId, item, secrets, typed, errorsOf, onType, onChange }: 
           onChange({ ...item, label: event.target.value })
         }}
       />
-      {item.requests.map((request, index) => (
-        <RequestFields
-          key={request.id}
-          itemKey={item.key}
-          request={request}
-          number={index + 1}
-          removable={item.requests.length > 1}
-          saved={secrets}
-          typed={typed}
-          errorOf={errorsOf(`${item.key}.requests.${String(index)}`)}
-          onType={onType}
-          onChange={(changed) => {
-            onChange({ ...item, requests: item.requests.map((one) => (one.id === changed.id ? changed : one)) })
-          }}
-          onRemove={() => {
-            onChange({ ...item, requests: item.requests.filter((one) => one.id !== request.id) })
-          }}
-        />
-      ))}
+      {item.requests.map((request, index) => {
+        const line = lineOfRequest(request)
+        const number = index + 1
+        return (
+          <ItemLine
+            key={request.id}
+            label={t('requestLine', {
+              number,
+              method: request.method,
+              address: addressOf(request.url) || t('requestNoAddress')
+            })}
+            editLabel={t('editRequest', { number })}
+            removeLabel={t('removeRequest', { number })}
+            removeAsk={t('removeRequestAsk', { number })}
+            removable={item.requests.length > 1}
+            invalid={invalid.has(line)}
+            open={opened === line}
+            onToggle={() => {
+              onOpen(opened === line ? undefined : line)
+            }}
+            onRemove={() => {
+              onChange({ ...item, requests: item.requests.filter((one) => one.id !== request.id) })
+            }}
+          >
+            <RequestFields
+              itemKey={item.key}
+              request={request}
+              saved={secrets}
+              typed={typed}
+              errorOf={errorsOf(`${item.key}.requests.${String(index)}`)}
+              onType={onType}
+              onChange={(changed) => {
+                onChange({ ...item, requests: item.requests.map((one) => (one.id === changed.id ? changed : one)) })
+              }}
+            />
+          </ItemLine>
+        )
+      })}
       {item.requests.length < MAX_TESTED_REQUESTS && (
         <Button
           type="button"
@@ -88,7 +124,9 @@ function ApiFields({ botId, item, secrets, typed, errorsOf, onType, onChange }: 
           size="sm"
           className="justify-self-start"
           onClick={() => {
-            onChange({ ...item, requests: [...item.requests, newRequest()] })
+            const request = newRequest()
+            onChange({ ...item, requests: [...item.requests, request] })
+            onOpen(lineOfRequest(request))
           }}
         >
           {t('addRequest')}
@@ -140,7 +178,7 @@ function SearchFields({ item, sources, errorsOf, onChange }: ItemProps): JSX.Ele
 
 /** One fixed item: what it shows, where it stands, and how it is filled. */
 export function ItemFields(props: ItemProps): JSX.Element {
-  const { item, errorsOf, onChange } = props
+  const { item, errorsOf, onChange, opened, invalid, onOpen } = props
   const t = useTranslations('Bots.items')
   const locale = useLocale()
   const dayName = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' })
@@ -202,21 +240,40 @@ export function ItemFields(props: ItemProps): JSX.Element {
           ))}
         </div>
       </fieldset>
-      {item.fields.map((field, index) => (
-        <FieldFields
-          key={field.key}
-          field={field}
-          number={index + 1}
-          item={item}
-          errorOf={errorsOf(`${item.key}.fields.${String(index)}`)}
-          onChange={(changed) => {
-            onChange({ ...item, fields: item.fields.map((one) => (one.key === changed.key ? changed : one)) })
-          }}
-          onRemove={() => {
-            onChange({ ...item, fields: item.fields.filter((one) => one.key !== field.key) })
-          }}
-        />
-      ))}
+      {item.fields.map((field, index) => {
+        const line = lineOfField(field)
+        const number = index + 1
+        return (
+          <ItemLine
+            key={field.key}
+            label={t('fieldLine', {
+              number,
+              name: field.name.trim() || t('fieldUnnamed'),
+              type: t(`fieldType.${field.type}`).toLocaleLowerCase(locale)
+            })}
+            editLabel={t('editField', { number })}
+            removeLabel={t('removeField', { number })}
+            removeAsk={t('removeFieldAsk', { number })}
+            invalid={invalid.has(line)}
+            open={opened === line}
+            onToggle={() => {
+              onOpen(opened === line ? undefined : line)
+            }}
+            onRemove={() => {
+              onChange({ ...item, fields: item.fields.filter((one) => one.key !== field.key) })
+            }}
+          >
+            <FieldFields
+              field={field}
+              item={item}
+              errorOf={errorsOf(`${item.key}.fields.${String(index)}`)}
+              onChange={(changed) => {
+                onChange({ ...item, fields: item.fields.map((one) => (one.key === changed.key ? changed : one)) })
+              }}
+            />
+          </ItemLine>
+        )
+      })}
       {errorOf('fields') && (
         <p role="alert" className="text-sm text-destructive">
           {errorOf('fields')}
@@ -228,7 +285,9 @@ export function ItemFields(props: ItemProps): JSX.Element {
         size="sm"
         className="justify-self-start"
         onClick={() => {
-          onChange({ ...item, fields: [...item.fields, newField()] })
+          const field = newField()
+          onChange({ ...item, fields: [...item.fields, field] })
+          onOpen(lineOfField(field))
         }}
       >
         {t('addField')}

@@ -1105,7 +1105,19 @@
         "decimals": "Enter a number from 0 to 6.",
         "maxLength": "Enter a whole number above 0.",
         "format": "Use yyyy, yy, MM or dd."
-      }
+      },
+      "fieldLine": "Value {number}: {name} ({type})",
+      "fieldUnnamed": "no name yet",
+      "requestLine": "Request {number}: {method} {address}",
+      "requestNoAddress": "no address yet",
+      "editField": "Edit value {number}",
+      "editRequest": "Edit request {number}",
+      "done": "Done",
+      "removeFieldAsk": "Remove value {number}?",
+      "removeRequestAsk": "Remove request {number}?",
+      "removeYes": "Yes, remove",
+      "removeNo": "Keep it",
+      "lineProblem": "Needs fixing"
     },
     "sources": {
       "kind": {
