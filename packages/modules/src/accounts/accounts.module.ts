@@ -12,7 +12,7 @@ import { API_KEYS, ApiKeys, USER_KEYS, UserKeys } from './application/api-keys.j
 import { GOOGLE_SIGN_IN, GoogleSignIn } from './application/federated-sign-in.js'
 import { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
 import { type Identity, SESSIONS, Sessions } from './application/sessions.js'
-import { LEGAL_OWNER, LEGAL_PAGES, LegalPages } from './application/legal-pages.js'
+import { LEGAL_OPERATOR, LEGAL_PAGES, LegalPages } from './application/legal-pages.js'
 import { SIGN_IN_DEVICES, SignInDevices } from './application/sign-in-devices.js'
 import { SIGN_UP_GATE, SignUpGate } from './application/sign-up-gate.js'
 import { QueuedApprovalNotice } from './infrastructure/queued-approval-notice.js'
@@ -63,7 +63,7 @@ export const IDENTITY = Symbol('Identity')
       provide: LEGAL_PAGES,
       useFactory: (owner: LegalOwner | null, database: Database, clock: Clock) =>
         new LegalPages(owner, new PrismaLegalAcceptanceRepository(database), clock),
-      inject: [LEGAL_OWNER, DATABASE, CLOCK]
+      inject: [LEGAL_OPERATOR, DATABASE, CLOCK]
     },
     {
       provide: GOOGLE_SIGN_IN,

@@ -2185,7 +2185,7 @@ export interface operations {
                     "application/json": {
                         owner: {
                             name: string;
-                            address: string;
+                            address: string | null;
                             email: string;
                         } | null;
                         versions: {

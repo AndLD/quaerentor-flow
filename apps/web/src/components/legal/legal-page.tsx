@@ -4,7 +4,7 @@ import type { JSX } from 'react'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import type { LegalContent } from '@/lib/legal/legal-content'
 
-/** Who answers for the service, as the deployment names them; or the line that the service is not open yet. */
+/** Who answers for the service, as the deployment names them (the postal address only when it sets one); or the line that the service is not open yet. */
 function Owner({ owner }: { owner: LegalOwner | null }): JSX.Element {
   const t = useTranslations('Legal.owner')
   if (owner === null) {
@@ -23,8 +23,12 @@ function Owner({ owner }: { owner: LegalOwner | null }): JSX.Element {
         <dl className="grid gap-1 text-sm sm:grid-cols-[max-content_1fr] sm:gap-x-4">
           <dt className="text-muted-foreground">{t('name')}</dt>
           <dd className="break-words">{owner.name}</dd>
-          <dt className="text-muted-foreground">{t('address')}</dt>
-          <dd className="break-words">{owner.address}</dd>
+          {owner.address === null ? null : (
+            <>
+              <dt className="text-muted-foreground">{t('address')}</dt>
+              <dd className="break-words">{owner.address}</dd>
+            </>
+          )}
           <dt className="text-muted-foreground">{t('email')}</dt>
           <dd className="break-words">
             <a href={`mailto:${owner.email}`} className="underline underline-offset-4">
