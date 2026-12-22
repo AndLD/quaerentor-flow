@@ -11,7 +11,7 @@
     ["21.11", "I-147"],
     ["14.3", "I-128"],
     ["14.5"],
-    ["14.8"],
+    ["14.8", "I-151"],
     ["I-132"],
     ["I-148"],
     ["I-149"],
@@ -72,6 +72,7 @@
     "I-147": ["tooling"],
     "I-148": ["apps/web"],
     "I-149": ["apps/web"],
-    "I-150": ["packages/modules", "apps/web", "docs/product/administration.md"]
+    "I-150": ["packages/modules", "apps/web", "docs/product/administration.md"],
+    "I-151": ["packages/modules", "docs/product/runs-and-posts.md"]
   }
 }
