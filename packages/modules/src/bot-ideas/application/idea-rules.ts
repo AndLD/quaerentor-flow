@@ -82,5 +82,6 @@ ${
     ? `Write every name, description, query and word in the language of the sentence when it is Ukrainian or English, and in English otherwise.`
     : `Write every name, description, query and word in ${LANGUAGE_NAMES[language]}, whatever the language of the sentence.`
 }
-sentenceLanguage is the language of the sentence itself: "${BOT_LANGUAGE.Ukrainian}", "${BOT_LANGUAGE.English}" or "${OTHER_LANGUAGE}".
+sentenceLanguage is the language of the sentence itself: "${BOT_LANGUAGE.Ukrainian}", "${BOT_LANGUAGE.English}" or "${OTHER_LANGUAGE}"
+(Russian, Polish and every other language is "${OTHER_LANGUAGE}"; Russian is not Ukrainian).
 Leave the fields that the kind does not use empty, and refusal null where nothing is refused.`
