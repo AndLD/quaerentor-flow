@@ -610,4 +610,62 @@ describe('the review of a post before it is published', () => {
       decidedBy: ANN.id
     })
   })
+
+  it('answers a post decided in the instant between its check and its decision as one that was decided', async () => {
+    const botId = await botOf(true)
+    const runId = await writtenRun(botId)
+    const lost = Object.assign(Object.create(runs) as Runs, { decideReview: () => Promise.resolve(null) })
+    const racing = new PostReviews(lost, bots, new Writings(posts, new MemoryFixedItemRecords()), clock)
+
+    expect(
+      await racing.publish(ANN, botId, runId, {
+        edits: [{ destinationId: 'live', blocks: lines('<b>Новини live</b>', 'Перша') }]
+      })
+    ).toEqual({
+      ok: false,
+      error: { kind: REVIEW_FAILURE.Decided }
+    })
+    expect(await racing.discard(ANN, botId, runId)).toEqual({ ok: false, error: { kind: REVIEW_FAILURE.Decided } })
+    expect(await review(runId)).toMatchObject({ state: REVIEW_STATE.Waiting })
+  })
+
+  it('finds no live channel when the bot’s settings cannot be read', async () => {
+    const botId = await botOf(true)
+    const runId = await writtenRun(botId)
+    const unread = Object.assign(Object.create(bots) as Bots, { newestOf: () => Promise.resolve(null) })
+    const reading = new PostReviews(runs, unread, new Writings(posts, new MemoryFixedItemRecords()), clock)
+
+    expect(await reading.publish(ANN, botId, runId, { edits: [] })).toEqual({
+      ok: false,
+      error: { kind: REVIEW_FAILURE.NoLiveChannel }
+    })
+  })
+
+  it('answers a discard of a decided post through the controller as a conflict, and shows a quote block of a waiting post', async () => {
+    const botId = await botOf(true)
+    const runId = await writtenRun(botId)
+    await posts.save({
+      runId,
+      destinationId: 'live',
+      botId,
+      blocks: [{ kind: PostBlockKind.Quote, heading: '<b>Економіка</b>', lines: ['Перша'] }],
+      createdAt: now
+    })
+    const reports = new RunReports(
+      runs,
+      bots,
+      new Writings(posts, new MemoryFixedItemRecords()),
+      new PrismaDeliveryRepository(database)
+    )
+
+    expect((await reports.of(ANN, botId, runId))?.posts.flatMap(({ blocks }) => blocks ?? [])).toContainEqual({
+      kind: 'quote',
+      heading: '<b>Економіка</b>',
+      lines: ['Перша']
+    })
+    await reviews.discard(ANN, botId, runId)
+    await expect(new PostReviewsController(reviews).discard(ANN_USER, botId, runId)).rejects.toMatchObject({
+      status: 409
+    })
+  })
 })
