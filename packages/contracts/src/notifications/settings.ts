@@ -4,13 +4,15 @@ import { z } from 'zod'
 export const notificationChannelSchema = z.enum(NOTIFICATION_CHANNEL)
 export const notificationGroupSchema = z.enum(NOTIFICATION_GROUP)
 
-/** One event of a group, as a person has it now, for the website and for the email. */
+/** One event of a group, as a person has it now, for the website, for the email and for Telegram. */
 export const notificationEventSettingSchema = z.object({
   kind: z.enum(NOTIFICATION_KIND),
   /** Cannot be switched off: a security event, an account blocked, the terms changed, a planned maintenance, a service down. */
   locked: z.boolean(),
   app: z.boolean(),
-  email: z.boolean()
+  email: z.boolean(),
+  /** Whether the event reaches the private chat of Telegram; null where Telegram does not carry the event, so that it has no switch there (I-143). */
+  telegram: z.boolean().nullable()
 })
 export type NotificationEventSetting = z.infer<typeof notificationEventSettingSchema>
 
@@ -21,6 +23,8 @@ export const notificationGroupSettingSchema = z.object({
   /** On when any event of the group that can be switched is on. */
   app: z.boolean(),
   email: z.boolean(),
+  /** On when any event of the group that Telegram carries and that can be switched is on; null when it carries none of the group. */
+  telegram: z.boolean().nullable(),
   events: z.array(notificationEventSettingSchema)
 })
 export type NotificationGroupSetting = z.infer<typeof notificationGroupSettingSchema>

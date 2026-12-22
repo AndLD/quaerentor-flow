@@ -81,7 +81,7 @@ const pause = (ms: number, signal: AbortSignal): Promise<void> =>
           new PrismaReminderRepository(database),
           new PrismaChatRepository(database),
           new HttpBotApi(settings.apiUrl, settings.token),
-          (userIds) => choices.whoWants(userIds, NOTIFICATION_KIND.SetupReminder, NOTIFICATION_CHANNEL.App),
+          (userIds) => choices.whoWants(userIds, NOTIFICATION_KIND.SetupReminder, NOTIFICATION_CHANNEL.Telegram),
           queue,
           clock,
           settings.siteUrl,

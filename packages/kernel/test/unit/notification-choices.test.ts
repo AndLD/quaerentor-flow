@@ -1,5 +1,6 @@
 import {
   GROUP_OF,
+  isCarriedByTelegram,
   isLockedNotification,
   isNotificationOn,
   NOTIFICATION_CHANNEL,
@@ -9,7 +10,7 @@ import {
   type NotificationKind
 } from '../../src/index.js'
 
-const { App, Email } = NOTIFICATION_CHANNEL
+const { App, Email, Telegram } = NOTIFICATION_CHANNEL
 const none = { groups: {}, events: {} }
 
 describe('the groups of the notifications', () => {
@@ -89,5 +90,23 @@ describe('the rules of delivery', () => {
     const eventOff = { groups: { [NOTIFICATION_GROUP.BotsAndRuns]: true }, events: { [run]: false } }
     expect(isNotificationOn(run, App, eventOff)).toBe(false)
     expect(isNotificationOn(published, Email, { groups: {}, events: { [published]: true } })).toBe(true)
+  })
+})
+
+describe('Telegram', () => {
+  const reminder = NOTIFICATION_KIND.SetupReminder
+
+  it('carries the setup reminder alone', () => {
+    expect(Object.values(NOTIFICATION_KIND).filter(isCarriedByTelegram)).toEqual([reminder])
+  })
+
+  it('has choices of its own: the website’s do not rule the reminder, and its own do', () => {
+    const websiteOff = { groups: { [NOTIFICATION_GROUP.Account]: false }, events: { [reminder]: false } }
+    expect(isNotificationOn(reminder, App, websiteOff)).toBe(false)
+    expect(isNotificationOn(reminder, Telegram, none)).toBe(true)
+    expect(isNotificationOn(reminder, Telegram, { groups: {}, events: { [reminder]: false } })).toBe(false)
+    expect(isNotificationOn(reminder, Telegram, { groups: { [NOTIFICATION_GROUP.Account]: false }, events: {} })).toBe(
+      false
+    )
   })
 })

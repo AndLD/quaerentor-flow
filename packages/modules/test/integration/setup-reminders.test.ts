@@ -1,5 +1,6 @@
+import { readFile } from 'node:fs/promises'
 import { SETUP_STEP, type SetupStep } from '@quaerentor/contracts'
-import { NOTIFICATION_CHANNEL, NOTIFICATION_KIND } from '@quaerentor/kernel'
+import { NOTIFICATION_CHANNEL, NOTIFICATION_KIND, type NotificationChannel } from '@quaerentor/kernel'
 import { PrismaDataExportReader } from '../../src/account-data/infrastructure/prisma-data-export-reader.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
@@ -57,7 +58,7 @@ describe('the reminders of a setup that stopped half way', () => {
       new PrismaReminderRepository(database),
       chats,
       api,
-      (userIds) => choices.whoWants(userIds, NOTIFICATION_KIND.SetupReminder, NOTIFICATION_CHANNEL.App),
+      (userIds) => choices.whoWants(userIds, NOTIFICATION_KIND.SetupReminder, NOTIFICATION_CHANNEL.Telegram),
       new InMemoryJobQueue(),
       { now: () => now },
       SITE,
@@ -226,28 +227,52 @@ describe('the reminders of a setup that stopped half way', () => {
     expect(sent).toEqual([])
   })
 
-  it('follows the setting of the notifications: off sends nothing, on again sends it', async () => {
+  it('follows the Telegram setting of the notifications: off sends nothing, on again sends it, and the website’s says nothing', async () => {
     const choices = createNotificationChoices(database, { now: () => now })
+    const reminder = (channel: NotificationChannel, enabled: boolean): Promise<unknown> =>
+      choices.choose(ANN, { scope: 'event', kind: NOTIFICATION_KIND.SetupReminder, channel, enabled })
     await reach(ANN, stopped, S.Opened)
     after(25)
-    await choices.choose(ANN, {
-      scope: 'event',
-      kind: NOTIFICATION_KIND.SetupReminder,
-      channel: NOTIFICATION_CHANNEL.App,
-      enabled: false
-    })
+    await reminder(NOTIFICATION_CHANNEL.App, false)
+    await reminder(NOTIFICATION_CHANNEL.Telegram, false)
     await remind.look()
     expect(sent).toEqual([])
     expect(await database.setupReminder.count()).toBe(0)
 
-    await choices.choose(ANN, {
-      scope: 'event',
-      kind: NOTIFICATION_KIND.SetupReminder,
-      channel: NOTIFICATION_CHANNEL.App,
-      enabled: true
-    })
+    await reminder(NOTIFICATION_CHANNEL.Telegram, true)
     await remind.look()
     expect(sent).toHaveLength(1)
+    await reminder(NOTIFICATION_CHANNEL.App, true)
+  })
+
+  it('keeps off, in Telegram, a reminder that a person switched off on the website before Telegram had a column', async () => {
+    const migration = await readFile(
+      new URL('../../prisma/migrations/20261231030000_telegram_notification_choices/migration.sql', import.meta.url),
+      'utf8'
+    )
+    await createUser(database, BOB, stopped)
+    await database.notificationChoice.createMany({
+      data: [
+        { userId: BOB, channel: 'app', scope: 'event', target: NOTIFICATION_KIND.SetupReminder, enabled: false },
+        { userId: BOB, channel: 'app', scope: 'group', target: 'account', enabled: false },
+        { userId: BOB, channel: 'app', scope: 'event', target: NOTIFICATION_KIND.RunFailed, enabled: false },
+        { userId: BOB, channel: 'email', scope: 'event', target: NOTIFICATION_KIND.SetupReminder, enabled: false }
+      ]
+    })
+
+    await database.$executeRawUnsafe(migration)
+    await database.$executeRawUnsafe(migration)
+
+    const copied = await database.notificationChoice.findMany({
+      where: { userId: BOB, channel: 'telegram' },
+      orderBy: { target: 'asc' }
+    })
+    expect(copied.map(({ scope, target, enabled }) => ({ scope, target, enabled }))).toEqual([
+      { scope: 'group', target: 'account', enabled: false },
+      { scope: 'event', target: NOTIFICATION_KIND.SetupReminder, enabled: false }
+    ])
+    await database.notificationChoice.deleteMany({ where: { userId: BOB } })
+    await database.user.delete({ where: { id: BOB } })
   })
 
   it('does not write at night where the user is, and does in the morning', async () => {
