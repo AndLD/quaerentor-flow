@@ -115,7 +115,7 @@ describe('the notice of a post that waits, in the private chat', () => {
     expect(sent).toHaveLength(1)
   })
 
-  it('is wired where the runner has the service bot token', () => {
+  it('is wired where the runner has the service bot token', async () => {
     const providers = Reflect.getMetadata('providers', ServiceBotRunnerModule) as {
       provide: symbol
       useFactory: (...args: unknown[]) => unknown
@@ -125,7 +125,11 @@ describe('the notice of a post that waits, in the private chat', () => {
     const clock = { now: (): Date => new Date('2026-12-22T12:00:00Z') }
     const user = { language: 'uk', timeZone: 'UTC' }
     const database = {
-      telegramChat: { findUnique: () => Promise.resolve(null), findFirst: () => Promise.resolve(null) },
+      telegramChat: {
+        findUnique: () =>
+          Promise.resolve({ userId: ANN, chatId: 77n, name: 'Ann', joinedAt: new Date(0), createdAt: new Date(0) }),
+        findFirst: () => Promise.resolve(null)
+      },
       user: { findUnique: ({ where }: { where: { id: string } }) => Promise.resolve(where.id === ANN ? user : null) },
       notificationChoice: { findMany: () => Promise.resolve([]) }
     }
@@ -134,5 +138,10 @@ describe('the notice of a post that waits, in the private chat', () => {
 
     expect(wired).toBeInstanceOf(TellInChat)
     expect(factory?.({}, { ...settings, token: '' }, clock, log)).toBeNull()
+    // The choice and the user are read from the store: a user it does not know is told nothing, and one it knows reaches Telegram, which is not here
+    await expect(
+      (wired as TellInChat).handle({ ...job(), userId: '00000000-0000-4000-8000-0000000000ff' })
+    ).resolves.toBeUndefined()
+    await expect((wired as TellInChat).handle(job())).rejects.toThrow()
   })
 })
