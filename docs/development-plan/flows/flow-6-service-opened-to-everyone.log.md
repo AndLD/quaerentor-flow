@@ -748,3 +748,50 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-22 12:06 — decision D2: an env file never keeps a wave's worktree (I-146)
 - **Question:** the owner (2026-12-22): an env file in a wave's worktree, such as `.env.manual`, must not block its removal, since the main checkout holds every env file.
 - **My pick:** as the owner said: I-146 now removes such a worktree with its env files; the command never opens one, and its report notes any env file whose name the main checkout lacks. A worktree in use or with unsaved work is still kept.
+
+### 2026-12-22 13:15 — step 4g ended: done
+- **Merged:** #537 (I-144), #538 (13.17), #539 (13.18), #540 (13.19); done: I-144, 13.17, 13.18, 13.19.
+- **Not run:** I-144's manual test against the real model (no key in the worker's worktree); the orchestrator runs it at the cut of `0.2.4`.
+- **For the release note:** migrations `20261231040000_unlimited_limits` and `20261231050000_limit_presets`, plain; nothing to set on production.
+- **Usage after:** 5-hour 32% (resets 2026-12-22T13:30Z) · weekly 72% (resets 2026-12-27T21:00Z)
+- **Measured:** weekly +5% against 3% estimated; the 5-hour window reset in between, so that part counts for nothing. Under twice the estimate.
+
+### 2026-12-22 13:15 — decision D2: "unlimited" is a value of its own in the contract of a user's limits (13.18)
+- **Question:** the override of a limit already used `null` for "the plan's own"; how is "unlimited" said?
+- **Options:** (a) a string `unlimited`, kept in a column of its own; (b) a large number; (c) `null` re-meant as unlimited.
+- **My pick:** (a): (b) lies on the page and in sums, (c) changes what every stored override means. The worker chose (a) too; the meaning of the contract changes, and this entry is its approval.
+- **Review later:** unlimited never lifts the test mode's limits, the daily limits of proposals and judgements, or the caps of the service's keys (`plans-and-limits.md`).
+
+### 2026-12-22 13:15 — decision D1: the choices of step 4g's worker stand
+- I-144: the language read from the letters in code, the model where letters do not say. 13.17: polling every 10 s, not WebSocket or SSE (the reply is at most 720 points). 13.18: the data requests' tests became a raisable limit of a user (20 a day). 13.19: no preview route; the page shows what changes.
+
+### 2026-12-22 13:15 — decision D0: the recommendations of step 4g
+- Check the charts on the VM after the API restarts: at the cut of `0.2.4`.
+- Samples share Redis's 128 MB with the queues: the queue memory alarm already covers it; no issue.
+- A runner test failed once under load and passed on a rerun: watched; filed if it fails again.
+
+### 2026-12-22 13:16 — decision D0: the owner's order (2026-12-22): steps 4h and 4i, then waves once 4j is done
+- The owner asked for 4h and the cut of `0.2.4` with its deploy, then to go on by waves if step 4j has ended by then. Row 3 of the wave map is 4h alone, so the two modes agree until the cut.
+
+### 2026-12-22 13:16 — step 4h started
+- **Unit:** 4h
+- **Executor:** session
+- **Worker:** flow-6-step-4h, local_10fe80bd-98db-46e4-a4bb-3b979517ea86 (fresh, Sonnet 5.5 at high effort)
+- **Usage before:** 5-hour 32% (resets 2026-12-22T13:30Z) · weekly 72% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 13:57 — step 4j ended: done
+- **Unit:** 4j
+- **Merged:** #542 (I-145), #543 (I-146); done: I-145, I-146.
+- **Not verified:** a real wave run, a real clearing of worktrees, `--gate` against a real reading of usage; the next waves of this flow are the first real run.
+- **Deviation:** CI's static checks run `npm run test:tools`, the tests of both commands: a change of the CI that I-145 names, kept.
+- **Usage after:** 5-hour 47% (resets 2026-12-22T13:30Z) · weekly 74% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 13:57 — decision D2: the areas of a wave map are apps and packages, and a task unit keeps its step's `Needs`
+- **Question:** how fine is an area, and do task units of a step need their step's `Needs`?
+- **Options:** (a) apps and packages, `Needs` kept; (b) modules or groups of routes, fewer `Needs` across steps.
+- **My pick:** (a): finer areas widen waves but bring merge conflicts in the shared files of `apps/web` and `packages/modules`; the worker picked (a) too. Revisit after a few waves if rows stay narrow.
+
+### 2026-12-22 13:57 — decision D0: the recommendations of step 4j
+- The clearing of a wave's worktrees runs from the orchestrator's worktree, which the command keeps, since the app's sessions do not show as processes using theirs.
+- A pull request that changes flow 6's steps changes its map with them and runs `--check`.
+- A step whose ids cannot share a row stays one unit with one worker.
