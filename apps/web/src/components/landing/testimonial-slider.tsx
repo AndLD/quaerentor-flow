@@ -22,8 +22,8 @@ export function TestimonialSlider({ quotes }: { quotes: readonly Quote[] }): JSX
   const track = useRef<HTMLUListElement>(null)
 
   function step(direction: 1 | -1): void {
-    const element = track.current
-    if (element === null) return
+    // The buttons exist only while the row is mounted, so the ref is set whenever they are pressed
+    const element = track.current as HTMLUListElement
     // The language's direction flips the scroll's sign by itself, so the buttons follow the page's reading order
     element.scrollBy({ left: direction * element.clientWidth, behavior: 'smooth' })
   }
