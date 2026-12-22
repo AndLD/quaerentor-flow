@@ -5,7 +5,7 @@ import { makePublishingBot, noOverflow, sentBy } from './support/bots'
 
 const POST = {
   uk: {
-    title: 'Який вигляд мають дописи',
+    title: 'Дизайн дописів',
     preview: 'Попередній перегляд',
     footer: 'Рядок 1 у кінці',
     header: 'Заголовок',
@@ -23,7 +23,7 @@ const POST = {
     noChannel: 'Каналу ще немає'
   },
   en: {
-    title: 'How its posts look',
+    title: 'Post design',
     preview: 'Preview',
     footer: 'Footer line 1',
     header: 'Header',

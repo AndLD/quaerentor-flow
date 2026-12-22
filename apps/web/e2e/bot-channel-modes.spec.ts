@@ -4,7 +4,7 @@ import { makePublishingBot, noOverflow, sentBy } from './support/bots'
 
 const WORDS = {
   uk: {
-    channels: 'Його канали',
+    channels: 'Канали публікації',
     channel: 'Адреса каналу',
     token: 'Токен бота',
     add: 'Перевірити й додати',
@@ -19,7 +19,7 @@ const WORDS = {
     title: 'Нова електростанція запрацювала'
   },
   en: {
-    channels: 'Its channels',
+    channels: 'Publishing channels',
     channel: 'Channel address',
     token: 'Bot token',
     add: 'Check and add',
