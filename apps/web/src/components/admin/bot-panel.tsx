@@ -70,11 +70,7 @@ export function BotPanel({
             <ul className="grid gap-3">
               {runs.map((run) => (
                 <li key={run.id} className="grid gap-1">
-                  <Link
-                    href={`/admin/bots/${bot.id}/runs/${run.id}`}
-                    data-selectable
-                    className="font-medium"
-                  >
+                  <Link href={`/admin/bots/${bot.id}/runs/${run.id}`} data-selectable className="font-medium">
                     {when(run.createdAt)}
                   </Link>
                   <RunSummary run={run} />

@@ -26,11 +26,7 @@ export function BotList({
         <ul className="grid gap-4">
           {bots.map((bot) => (
             <li key={bot.id} className="grid gap-3 rounded-md border p-4">
-              <Link
-                href={`/app/bots/${bot.id}`}
-                data-selectable
-                className="text-lg font-medium"
-              >
+              <Link href={`/app/bots/${bot.id}`} data-selectable className="text-lg font-medium">
                 {bot.name}
               </Link>
               <BotFacts bot={bot} timeZone={timeZone} />
