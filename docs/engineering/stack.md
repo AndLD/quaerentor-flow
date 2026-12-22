@@ -209,6 +209,7 @@ waits for every one of them and holds each changed file to the gate, so a new jo
 
 - `npm run typecheck`, `npm run lint` and the project's `check:boundaries` pass.
   The push gate runs `check:boundaries` after its other steps for a change of the service's workspaces (`gate.steps` of `harness-profile.json`), so a boundary that CI holds is held before the push.
+- The project's own harness settings, which the framework's profile file does not define yet, are in `harness-custom.json` at the root, read by the project's tools through `tools/harness-custom/custom.mjs` ([harness-framework#279](https://github.com/AndLD/harness-framework/issues/279)); a setting that the framework adopts moves to the profile and leaves that file. The documentation checks (`checks.project` of `harness-profile.json`, run by the push gate and by CI) hold the step `wave maps in step with their flows`: `flow-waves --check` on every flow whose map is on. To back it out, remove its command from `checks.project` and its step from the `changes` job of `ci.yml`.
 - `npm run test:coverage` holds the coverage gate, with the integration tests run against the MongoDB container.
 - A change of a user flow updates its end-to-end spec and the end-to-end coverage matrix, and `npm run e2e` passes.
 - A new environment value is in `.env.example` with an example value and in the configuration schema; a new owner-edited setting is

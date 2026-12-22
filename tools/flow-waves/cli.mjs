@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// `npm run --silent flow-waves -- --default on|off` sets the project's default mode (`waves.default` of harness-custom.json, I-158).
 // `npm run --silent flow-waves -- <n> [status | --check | --plan [--write] | --switch on|off | --gate --five-hour <p>@<reset> --weekly <p>@<reset> [--plan <subscription>]]`
 // (I-145): the waves of flow <n>, read from the repository as `harness flow status` reads it. The names follow the framework's request
 // (harness-framework#278: `harness flow waves <n> --plan | --check | status`), so that dropping this stand-in for the framework's command is a rename.
@@ -23,6 +24,7 @@ import {
 import { readFlowsOf } from '../../harness/tools/lib/flows.mjs'
 import { loadProfile } from '../../harness/tools/lib/profile.mjs'
 import { ADAPTER_RUNTIMES } from '../../harness/tools/lib/runtimes.mjs'
+import { CUSTOM_FILE, readCustom, withWavesDefault } from '../harness-custom/custom.mjs'
 import {
   checkMap,
   mapFileOf,
@@ -45,6 +47,7 @@ const USAGE = [
   '  --check                the map against the rule of a row (exit 1 on a problem)',
   '  --plan [--write]       a proposed map of what the flow has left (--write saves it beside the flow, keeping its switch and its areas)',
   '  --switch on|off        run the flow by waves or by steps; nothing else changes',
+  '       (no flow) --default on|off   the project\'s default mode of "Run flow N" (waves.default of harness-custom.json)',
   '  --gate --five-hour <percent>@<reset> --weekly <percent>@<reset> [--plan <subscription>]   the sum of the current wave against the usage windows (with --gate, --plan names the subscription, as in `harness flow gate`)'
 ].join('\n')
 
@@ -166,9 +169,39 @@ function gateLines(repo, status, flags) {
   return gateReport({ entries, flags, settings: flow.settings.usage ?? {} })
 }
 
+/**
+ * The lines that name the mode of a flow's run: the flow's own switch (what it runs in now, `null` without a map) and the project's default, which
+ * the next "Run flow N" follows (`waves.default` of harness-custom.json).
+ */
+export function modeLines(number, waves, custom) {
+  const own =
+    waves === null
+      ? `Flow ${number} has no wave map: it runs by steps.`
+      : `Flow ${number} runs by ${waves === 'on' ? 'waves' : 'steps'} (its map is ${waves}).`
+  return [
+    own,
+    `The project's default for "Run flow N": by ${custom.waves.default === 'on' ? 'waves' : 'steps'} (waves.default of ${CUSTOM_FILE}); a row holds up to ${custom.waves.rowLimit} units (waves.rowLimit).`
+  ]
+}
+
+// `--default on|off`: sets the project's default and says what the next "Run flow N" does
+async function setDefault(root, mode) {
+  if (!['on', 'off'].includes(mode)) return { lines: ['--default takes "on" or "off".', USAGE], code: 2 }
+  const custom = withWavesDefault(readCustom(root), mode)
+  const path = join(root, CUSTOM_FILE)
+  writeFileSync(path, await formatted(path, `${JSON.stringify(custom)}\n`))
+  return {
+    lines: [
+      `The project's default: waves ${mode}. "Run flow N" runs by ${mode === 'on' ? 'waves' : 'steps'}; "Run flow N by steps" and "Run flow N by waves" run as they say.`
+    ],
+    code: 0
+  }
+}
+
 /** Runs the command; returns `{ lines, code }`. */
 export async function run(argv, root = process.cwd()) {
   const { words, flags } = parseArgs(argv)
+  if (flags.default !== undefined) return words.length ? { lines: [USAGE], code: 2 } : setDefault(root, flags.default)
   const number = Number(words[0])
   if (!Number.isInteger(number) || words.length > 2 || (words[1] && words[1] !== 'status'))
     return { lines: [USAGE], code: 2 }
@@ -190,7 +223,10 @@ export async function run(argv, root = process.cwd()) {
   }
   if (text === null)
     return {
-      lines: [`Flow ${number} has no wave map (${repo.mapPath}); it runs by steps. --plan proposes one.`],
+      lines: [
+        `Flow ${number} has no wave map (${repo.mapPath}); it runs by steps. --plan proposes one.`,
+        ...modeLines(number, null, readCustom(root)).slice(1)
+      ],
       code: 0
     }
   if (!parsed.map) return { lines: parsed.problems.map((problem) => `${repo.mapPath}: ${problem}`), code: 1 }
@@ -215,7 +251,15 @@ export async function run(argv, root = process.cwd()) {
   const status = waveStatus(parsed.map, repo.ctx)
   if (flags.gate) return gateLines(repo, status, flags)
   const rows = parsed.map.rows.map((row, index) => `  ${index + 1}. ${row.join(', ')}`)
-  return { lines: [...statusLines(status, repo.flow), 'Rows:', ...rows], code: 0 }
+  return {
+    lines: [
+      ...statusLines(status, repo.flow),
+      ...modeLines(number, parsed.map.waves, readCustom(root)),
+      'Rows:',
+      ...rows
+    ],
+    code: 0
+  }
 }
 
 if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
