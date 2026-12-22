@@ -11,6 +11,8 @@ const TEXT = {
     runs: 'Боти й запуски',
     account: 'Обліковий запис',
     security: 'Безпека',
+    keys: 'Ключі й джерела',
+    waits: 'Допис чекає на вашу перевірку',
     admin: 'Для адмінів',
     website: 'Сайт',
     email: 'Пошта',
@@ -36,6 +38,8 @@ const TEXT = {
     runs: 'Bots and runs',
     account: 'Account',
     security: 'Security',
+    keys: 'Keys and sources',
+    waits: 'A post waits for your review',
     admin: 'For the admins',
     website: 'Website',
     email: 'Email',
@@ -96,7 +100,11 @@ for (const language of ['uk', 'en'] as const) {
       const group = page.getByRole('checkbox', { name: text.group(text.account, text.telegram) })
       await expect(group).toBeChecked()
       // Only the groups and the events that Telegram carries have a box in its column
-      await expect(page.getByRole('checkbox', { name: text.group(text.runs, text.telegram) })).toHaveCount(0)
+      await expect(page.getByRole('checkbox', { name: text.group(text.keys, text.telegram) })).toHaveCount(0)
+      // The group of the runs has one for the post that waits for review, on by default, beside the website's and the email's
+      await page.getByRole('region', { name: text.runs }).locator('summary').click()
+      await expect(page.getByRole('checkbox', { name: text.group(text.waits, text.telegram) })).toBeChecked()
+      await expect(page.getByRole('checkbox', { name: text.group(text.failed, text.telegram) })).toHaveCount(0)
 
       await page.getByRole('region', { name: text.account }).locator('summary').click()
       const reminder = page.getByRole('checkbox', { name: text.group(text.reminder, text.telegram) })
