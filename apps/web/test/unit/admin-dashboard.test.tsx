@@ -179,6 +179,32 @@ describe('the dashboard of the admin area', () => {
     expect(screen.getByRole('img', { name: /^Database storage .* over Hour: Now: 512 MB/ })).toBeInTheDocument()
   })
 
+  it('shows a run that reached no channel with no error text, and a reported refusal with no user', async () => {
+    const [failed] = dashboard.runs.failures
+    const undelivered = failed && {
+      ...failed,
+      state: 'not_delivered' as const,
+      error: null,
+      runId: '00000000-0000-4000-8000-0000000000c1'
+    }
+    reads({
+      ...dashboard,
+      runs: { ...dashboard.runs, failures: undelivered ? [undelivered] : [] },
+      topicRefusals: {
+        ...dashboard.topicRefusals,
+        reports: dashboard.topicRefusals.reports.map((report) => ({ ...report, userId: null }))
+      }
+    })
+    mockAccess.mockResolvedValue(access([PERMISSION.DashboardView, PERMISSION.UsersView]))
+    renderIn('en', await DashboardPage({ params: page() }))
+
+    const runs = screen.getByRole('table', { name: 'Failed runs' })
+    expect(within(runs).getByText('Not delivered')).toBeInTheDocument()
+    expect(within(runs).getAllByText('—').length).toBeGreaterThan(0)
+    const reports = screen.getByRole('table', { name: 'Refusals reported as wrong' })
+    expect(within(reports).queryByRole('link')).not.toBeInTheDocument()
+  })
+
   it('counts the refused topics by kind and leads from a reported refusal to its user', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.DashboardView, PERMISSION.UsersView]))
     reads(dashboard)

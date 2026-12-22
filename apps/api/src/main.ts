@@ -10,7 +10,7 @@ import {
   RESOURCE_SAMPLER,
   type ResourceSampler
 } from '@quaerentor/modules/admin-dashboard'
-import { BullMqJobQueue, RedisResourceSamples } from '@quaerentor/modules/queue'
+import { BullMqJobQueue, KEY_PREFIX, RedisResourceSamples } from '@quaerentor/modules/queue'
 import { BOTS, type Bots } from '@quaerentor/modules/bots'
 import { LIBRARY, type Library } from '@quaerentor/modules/library'
 import { PUBLICATIONS, type Publications } from '@quaerentor/modules/publishing'
@@ -46,7 +46,7 @@ try {
         geminiApiUrl: environment.GEMINI_API_URL
       }),
       queue,
-      samples: new RedisResourceSamples(environment.REDIS_URL),
+      samples: new RedisResourceSamples(environment.REDIS_URL, KEY_PREFIX),
       runSettings: runSettingsOf(environment),
       alarms: createAlarmChannel(
         {

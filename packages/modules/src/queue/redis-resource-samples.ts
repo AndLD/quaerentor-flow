@@ -52,7 +52,7 @@ return 1
 
 /** The member of a sample: `time|figure,figure,…`. */
 function parse(member: string): ResourceSample {
-  const [time = '', figures = ''] = member.split('|')
+  const [time, figures] = member.split('|') as [string, string]
   return { at: new Date(Number(time)), values: figures.split(',').map((text) => (text === '' ? null : Number(text))) }
 }
 
@@ -65,7 +65,7 @@ export class RedisResourceSamples implements ResourceSamples {
   private readonly keys: { readonly raw: string; readonly minute: string }
 
   /** `prefix` separates the keys of one service, or of one test worker, on a shared Redis. */
-  constructor(url: string, prefix = 'quaerentor') {
+  constructor(url: string, prefix: string) {
     this.connection = new Redis(url, {
       maxRetriesPerRequest: 1,
       commandTimeout: COMMAND_TIMEOUT_MS
@@ -101,7 +101,7 @@ export class RedisResourceSamples implements ResourceSamples {
     const sizes = await Promise.all(
       [this.keys.raw, this.keys.minute].map((key) => this.connection.call('MEMORY', 'USAGE', key))
     )
-    return sizes.reduce<number>((sum, size) => sum + Number(size ?? 0), 0)
+    return sizes.reduce<number>((sum, size) => sum + Number(size), 0)
   }
 
   async close(): Promise<void> {

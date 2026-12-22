@@ -65,7 +65,7 @@ describe('the samples on Redis', () => {
   }, 120_000)
 
   it('fails within seconds while the server does not answer', async () => {
-    const offline = new RedisResourceSamples('redis://127.0.0.1:1')
+    const offline = new RedisResourceSamples('redis://127.0.0.1:1', 'offline')
     await expect(offline.record({ at: start, values: [1, 1, 1, 1] })).rejects.toThrow()
     await offline.close()
   }, 20_000)
