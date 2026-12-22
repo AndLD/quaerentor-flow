@@ -103,8 +103,13 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const asked = await page.request.post(`/api/bots/${botId}/runs/preview`)
       const { createdAt } = (await asked.json()) as { createdAt: string }
       const local = new Intl.DateTimeFormat(language, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        // The zone is named beside the time (I-132)
+        timeZoneName: 'short',
         timeZone: 'Europe/Kyiv'
       }).format(new Date(createdAt))
 

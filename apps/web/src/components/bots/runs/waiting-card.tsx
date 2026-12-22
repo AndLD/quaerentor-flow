@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Link } from '@/i18n/navigation'
-import { useRunTime } from './use-run-time'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 /** The posts of a bot that wait for their user's review, each with until when and the way to its page; nothing when none waits. */
 export function WaitingCard({
@@ -16,7 +16,7 @@ export function WaitingCard({
   timeZone: string
 }): JSX.Element | null {
   const t = useTranslations('Runs.waiting')
-  const when = useRunTime(timeZone)
+  const { time: when } = useZonedTime(timeZone)
   const waiting = runs.flatMap((run) =>
     run.review?.state === REVIEW_STATE.Waiting ? [{ run, until: run.review.expiresAt }] : []
   )

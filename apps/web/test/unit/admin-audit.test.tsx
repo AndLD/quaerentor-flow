@@ -27,7 +27,14 @@ jest.mock('next/navigation', () => ({
 
 const ID = '00000000-0000-4000-8000-000000000001'
 const OTHER = '00000000-0000-4000-8000-000000000002'
-const ann = { id: ID, email: 'admin@example.com', access: 'active', eraseAt: null } as Account
+const ann = {
+  id: ID,
+  email: 'admin@example.com',
+  access: 'active',
+  eraseAt: null,
+  // A zone that is not UTC, by the old name a browser may still give: every time and date is written in it (I-132)
+  timeZone: 'Europe/Kiev'
+} as Account
 const access = (permissions: readonly Permission[]): OwnAccess => ({
   roles: [{ id: ID, name: 'keepers' }],
   permissions: [...permissions],
@@ -56,6 +63,14 @@ beforeEach(() => {
 })
 
 describe('the audit log page', () => {
+  it('writes the time of an entry in the admin’s zone, to the second, and names the zone (I-132)', async () => {
+    reads(list([entry(ID, { at: '2026-12-19T22:30:15.000Z' })]))
+    renderIn('en', await AuditPage({ params: page() }))
+
+    expect(screen.getByText('Dec 20, 2026, 12:30:15 AM GMT+2')).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'When' })).toBeInTheDocument()
+  })
+
   it('does not exist without audit.view', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
     await expect(AuditPage({ params: page() })).rejects.toThrow('NOT_FOUND')

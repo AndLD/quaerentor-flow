@@ -25,7 +25,14 @@ jest.mock('next/navigation', () => ({
   }
 }))
 
-const ann = { id: 'a', email: 'admin@example.com', access: 'active', eraseAt: null } as Account
+const ann = {
+  id: 'a',
+  email: 'admin@example.com',
+  access: 'active',
+  eraseAt: null,
+  // A zone that is not UTC, by the old name a browser may still give: every time and date is written in it (I-132)
+  timeZone: 'Europe/Kiev'
+} as Account
 const ID = '00000000-0000-4000-8000-000000000001'
 const OTHER = '00000000-0000-4000-8000-000000000002'
 const access = (permissions: readonly Permission[]): OwnAccess => ({
@@ -63,6 +70,14 @@ beforeEach(() => {
 })
 
 describe('the sign-up page', () => {
+  it('writes the day a person began to wait in the admin’s zone: 23:30 UTC is the next day in Kyiv (I-132)', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.WaitlistApprove]))
+    readsAre(settings(), list([{ ...person(ID, 'ann@example.com'), waitingSince: '2026-12-01T23:30:00.000Z' }]))
+    renderIn('en', await SignUpPage({ params: page() }))
+
+    expect(screen.getByText('Dec 2, 2026')).toBeInTheDocument()
+  })
+
   it('does not exist without signup.manage or waitlist.approve', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
     await expect(SignUpPage({ params: page() })).rejects.toThrow('NOT_FOUND')

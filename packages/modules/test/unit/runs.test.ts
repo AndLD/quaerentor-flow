@@ -381,6 +381,20 @@ describe('the runs', () => {
     expect(told()).toBe(2)
   })
 
+  it("name the skipped run that an admin's refused press left, and none for a refusal that leaves nothing (I-132)", async () => {
+    const { runs, repository } = await setUp()
+    repository.outcome = 'limit'
+
+    const refused = await runs.runNowByAdmin(ANN, BOT_ID)
+    expect(refused).toEqual({ ok: false, error: { failure: 'limit', skippedRunId: expect.any(String) as string } })
+    const skippedRunId = refused.ok ? undefined : refused.error.skippedRunId
+    expect(repository.runs.get(skippedRunId ?? '')).toMatchObject({ state: 'skipped', skipReason: 'limit' })
+    expect(await runs.runNowByAdmin({ ...ANN, id: 'bob' }, BOT_ID)).toEqual({
+      ok: false,
+      error: { failure: 'not-found' }
+    })
+  })
+
   it('send nothing for a run refused at its start', async () => {
     const { runs, repository, queue } = await setUp()
     repository.outcome = 'limit'

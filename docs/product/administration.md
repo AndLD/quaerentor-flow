@@ -19,7 +19,8 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
   permissions only, so one added to a section later is given to no existing role.
 - The **super-admin** role holds every permission and cannot be deleted or emptied. The first super-admin is the owner.
 - Every action of an admin is written to the **audit log**: who did what to which object, and when. A refused action that changed nothing is
-  not in it; a run now that is refused but stays among the bot's runs as skipped is, with the reason.
+  not in it; a run now that is refused but stays among the bot's runs as skipped is, with the reason and the **id of that skipped run**, so that
+  the entry is tied to its run and not guessed from the time of the two. Its times are written by the [rule of the time zone](./accounts.md#the-profile-and-the-settings).
 - The server's log keeps a line for every request: the method, the route, the status and the signed-in user's id, with no body, address or
   email, so that who asked for an action of a user's own can be told as well.
 - An admin never acts as a user (no impersonation).

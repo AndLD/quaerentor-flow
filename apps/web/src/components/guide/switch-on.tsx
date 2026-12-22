@@ -1,7 +1,7 @@
 'use client'
 
 import { type Bot, BOT_STATE } from '@quaerentor/contracts'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { z } from 'zod'
 import { FormFailure } from '@/components/account/form-failure'
@@ -12,13 +12,14 @@ import { Link, useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { hasNoLiveDestination } from '@/lib/bots/channel-mode'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 const NOTHING = z.object({})
 
 /** The end of the guide (task 21.6): the bot switched on, and the time of its first scheduled run, or what keeps it from running. */
 export function SwitchOn({ bot, timeZone }: { bot: Bot; timeZone: string }): JSX.Element {
   const t = useTranslations('Guide.real.schedule')
-  const format = useFormatter()
+  const { time } = useZonedTime(timeZone)
   const router = useRouter()
   const [api] = useState(() => createApiClient())
   const resume = useApiForm({
@@ -34,7 +35,7 @@ export function SwitchOn({ bot, timeZone }: { bot: Bot; timeZone: string }): JSX
       {bot.nextRunAt !== undefined ? (
         <p role="status">
           {t('nextRun', {
-            time: format.dateTime(new Date(bot.nextRunAt), { dateStyle: 'medium', timeStyle: 'short', timeZone })
+            time: time(bot.nextRunAt)
           })}
         </p>
       ) : paused ? (

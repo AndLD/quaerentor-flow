@@ -3,7 +3,7 @@ import type { JSX } from 'react'
 import { UsersPanel } from '@/components/admin/users-panel'
 import { adminPageAt } from '@/lib/admin/pages'
 import { readUsers } from '@/lib/admin/read-admin'
-import { requireAdminPage } from '@/lib/session/guards'
+import { adminTimeZone, requireAdminPage } from '@/lib/session/guards'
 
 /** The title of the page: an async page cannot use `useTranslations`. */
 function UsersTitle(): JSX.Element {
@@ -20,11 +20,12 @@ function UsersTitle(): JSX.Element {
 export default async function UsersPage({ params }: { params: Promise<{ locale: string }> }): Promise<JSX.Element> {
   const { locale } = await params
   await requireAdminPage(locale, adminPageAt('/users'))
+  const timeZone = await adminTimeZone(locale)
   const first = await readUsers()
   return (
     <div className="mx-auto grid max-w-5xl gap-6">
       <UsersTitle />
-      <UsersPanel first={first} />
+      <UsersPanel first={first} timeZone={timeZone} />
     </div>
   )
 }

@@ -127,7 +127,7 @@ describe('a notice in the bell', () => {
     ['uk', 'Повідомлення від сервісу', 'Завтра технічні роботи']
   ] as const)('says its text in the language of the person, in %s', async (locale, title, text) => {
     stubApi({ 'POST /api/notifications/search': () => json({ items: [notice], unread: 1, next: null }) })
-    renderIn(locale, <NotificationBell />)
+    renderIn(locale, <NotificationBell timeZone="UTC" />)
     await waitFor(() => {
       expect(screen.getAllByRole('button')[0]).toHaveTextContent('1')
     })

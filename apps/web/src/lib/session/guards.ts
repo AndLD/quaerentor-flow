@@ -6,6 +6,7 @@ import { AREA_PATH, type AreaPath, DELETION_PATH, WAITING_PATH } from './areas'
 import { type AdminPage, isOpenTo } from '@/lib/admin/pages'
 import { readOwnAccess } from '@/lib/admin/read-access'
 import { readLegalAcceptance } from '@/lib/legal/read-legal'
+import { timeZoneName } from '@/lib/settings/time-zones'
 import { readSession } from './read-session'
 
 /**
@@ -58,4 +59,9 @@ export async function requireAdminPage(locale: string, page: AdminPage): Promise
   const { access } = await requireAdmin(locale)
   if (!access.secondFactor || !isOpenTo(page, access.permissions)) notFound()
   return access
+}
+
+/** The time zone that a page of the admin area writes its times in: the admin's own account's, under its current name (task I-132). */
+export async function adminTimeZone(locale: string): Promise<string> {
+  return timeZoneName((await requireAccount(locale, AREA_PATH.Admin)).timeZone)
 }

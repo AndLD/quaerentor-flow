@@ -13,7 +13,7 @@ import { NotificationToasts } from './notification-toasts'
 const MAX_BADGE = 99
 
 /** The header's bell: how many are unread, under it the list, and a toast for each new one. */
-export function NotificationBell(): JSX.Element {
+export function NotificationBell({ timeZone }: { timeZone: string }): JSX.Element {
   const t = useTranslations('Notifications')
   const centre = useNotifications()
   const { unread, toasts, dismiss } = centre
@@ -35,10 +35,10 @@ export function NotificationBell(): JSX.Element {
           </Button>
         </PopoverTrigger>
         <PopoverContent aria-label={t('title')}>
-          <NotificationList centre={centre} />
+          <NotificationList centre={centre} timeZone={timeZone} />
         </PopoverContent>
       </Popover>
-      <NotificationToasts toasts={toasts} onDismiss={dismiss} />
+      <NotificationToasts toasts={toasts} onDismiss={dismiss} timeZone={timeZone} />
     </>
   )
 }
