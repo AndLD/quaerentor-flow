@@ -5,6 +5,7 @@ import type { AccountIdentities, NewAccount } from './account-identities.js'
 import { IDENTITY_REFUSAL, IdentityRefused } from './identity-provider.js'
 import type { LegalPages } from './legal-pages.js'
 import type { SignUpGate } from './sign-up-gate.js'
+import type { SignUpLimits } from './sign-up-limits.js'
 import type { AccountsByEmail } from './server-admission.js'
 
 /** The token of `AccountCredentials` among the providers. */
@@ -21,7 +22,8 @@ export class AccountCredentials {
     private readonly sessions: Pick<SessionEnding, 'endOfEmail'>,
     private readonly users: Pick<AccountsByEmail, 'findByEmail'>,
     private readonly notifier: Pick<Notifier, 'tell'>,
-    private readonly legal: Pick<LegalPages, 'published' | 'recordSignUp'>
+    private readonly legal: Pick<LegalPages, 'published' | 'recordSignUp'>,
+    private readonly limits: Pick<SignUpLimits, 'allows'>
   ) {}
 
   /**
@@ -35,10 +37,12 @@ export class AccountCredentials {
 
   /**
    * Makes an account at the provider, unless the admins have closed the sign-up or the legal pages are not published; its record waits
-   * for the first sign-in. The versions of the legal pages the person accepted are kept with their email.
+   * for the first sign-in. The versions of the legal pages the person accepted are kept with their email. Past the limit of its own
+   * (I-153) the request is refused as one of too many attempts, before the provider is asked; `address` is the request's network address.
    */
-  async signUp(account: NewAccount): Promise<void> {
+  async signUp(account: NewAccount, address: string | undefined): Promise<void> {
     if (!this.legal.published || !(await this.gate.isOpen())) throw new IdentityRefused(IDENTITY_REFUSAL.SignUpClosed)
+    if (!(await this.limits.allows(address, account.email))) throw new IdentityRefused(IDENTITY_REFUSAL.TooManyAttempts)
     await this.identities.signUp(account)
     await this.legal.recordSignUp(account.email)
   }

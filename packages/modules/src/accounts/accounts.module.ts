@@ -15,9 +15,17 @@ import { type Identity, SESSIONS, Sessions } from './application/sessions.js'
 import { LEGAL_OPERATOR, LEGAL_PAGES, LegalPages } from './application/legal-pages.js'
 import { SIGN_IN_DEVICES, SignInDevices } from './application/sign-in-devices.js'
 import { SIGN_UP_GATE, SignUpGate } from './application/sign-up-gate.js'
+import {
+  SIGN_UP_LIMIT_SETTINGS,
+  SIGN_UP_LIMITS,
+  SignUpLimits,
+  type SignUpLimitSettings
+} from './application/sign-up-limits.js'
+import { SIGN_UP_PRUNING, SignUpPruning } from './application/sign-up-pruning.js'
 import { QueuedApprovalNotice } from './infrastructure/queued-approval-notice.js'
 import { PrismaSignUpSettings } from './infrastructure/prisma-sign-up-settings.js'
 import { PrismaLegalAcceptanceRepository } from './infrastructure/prisma-legal-acceptance-repository.js'
+import { PrismaRequestCounts } from './infrastructure/prisma-request-counts.js'
 import { PrismaApiKeyRepository } from './infrastructure/prisma-api-key-repository.js'
 import { PrismaSessionRepository } from './infrastructure/prisma-session-repository.js'
 import { PrismaUserRepository } from './infrastructure/prisma-user-repository.js'
@@ -94,6 +102,12 @@ export const IDENTITY = Symbol('Identity')
       inject: [DATABASE, CLOCK, JOB_QUEUE]
     },
     {
+      provide: SIGN_UP_LIMITS,
+      useFactory: (identity: Identity, database: Database, clock: Clock, settings: SignUpLimitSettings) =>
+        new SignUpLimits(new PrismaRequestCounts(database), identity.hashAddress, clock, settings),
+      inject: [IDENTITY, DATABASE, CLOCK, SIGN_UP_LIMIT_SETTINGS]
+    },
+    {
       provide: ACCOUNT_CREDENTIALS,
       useFactory: (
         identity: Identity,
@@ -101,10 +115,19 @@ export const IDENTITY = Symbol('Identity')
         sessions: Sessions,
         database: Database,
         notifier: Notifier,
-        legal: LegalPages
+        legal: LegalPages,
+        limits: SignUpLimits
       ) =>
-        new AccountCredentials(identity.accounts, gate, sessions, new PrismaUserRepository(database), notifier, legal),
-      inject: [IDENTITY, SIGN_UP_GATE, SESSIONS, DATABASE, NOTIFIER, LEGAL_PAGES]
+        new AccountCredentials(
+          identity.accounts,
+          gate,
+          sessions,
+          new PrismaUserRepository(database),
+          notifier,
+          legal,
+          limits
+        ),
+      inject: [IDENTITY, SIGN_UP_GATE, SESSIONS, DATABASE, NOTIFIER, LEGAL_PAGES, SIGN_UP_LIMITS]
     },
     {
       provide: ACCOUNT_SETTINGS,
@@ -155,3 +178,17 @@ export class AccountsModule {}
   exports: [USER_KEYS]
 })
 export class UserKeysModule {}
+
+/** The runner's part of the sign-up (I-153): the pruning of what it leaves behind, which the maintenance schedule runs. */
+@Module({
+  providers: [
+    {
+      provide: SIGN_UP_PRUNING,
+      useFactory: (database: Database, clock: Clock) =>
+        new SignUpPruning(new PrismaLegalAcceptanceRepository(database), new PrismaRequestCounts(database), clock),
+      inject: [DATABASE, CLOCK]
+    }
+  ],
+  exports: [SIGN_UP_PRUNING]
+})
+export class SignUpPruningModule {}

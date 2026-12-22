@@ -39,9 +39,7 @@ the `Reported:` line of the issue that holds it.
 | [I-124](./I-124.md) | No job re-encrypts the stored secrets to a new key pair, which record 0008 promises | Unclassified | C2 | 3 | ⬜ | — |
 | [I-148](./I-148.md) | White text on the primary colour fails contrast, so every primary button is hard to read | Unclassified | C1 | 1 | ⬜ | — |
 | [I-149](./I-149.md) | The e2e test "discard a post" of `post-review` fails now and then in the full run | Unclassified | C1 | 1 | ⬜ | — |
-| [I-153](./I-153.md) | `POST /sign-up` has no limit of its own beyond Cognito's | Unclassified | C1 | 1 | ⬜ | — |
 | [I-154](./I-154.md) | A new version of the legal texts redirects users to accept it, but nobody is told that it changed | Unclassified | C1 | 2 | ⬜ | — |
-| [I-156](./I-156.md) | The CI's "static checks" run out of memory in `eslint` now and then, so a green change needs reruns | Unclassified | C1 | 1 | ⬜ | — |
+| [I-156](./I-156.md) | The CI's "static checks" run out of memory in `eslint` now and then, so a green change needs reruns | Unclassified | C1 | 1 | 🟡 | — |
 | [I-157](./I-157.md) | `flow-waves --plan` proposes narrow rows by whole apps, against the procedure's wide rows | Unclassified | C1 | 2 | ⬜ | — |
-| [I-158](./I-158.md) | No project-wide switch says whether flows run by waves, and nothing keeps a flow's wave map in step with its scope | Unclassified | C1 | 2 | ⬜ | — |
 <!-- issue-queue:end -->
