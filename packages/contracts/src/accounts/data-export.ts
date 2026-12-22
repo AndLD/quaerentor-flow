@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { UNLIMITED } from '@quaerentor/kernel/terms'
+import { acceptedLegalSchema } from '../legal/legal.js'
 
 // The export of a user's data (task 12.18): one JSON file, made when it is asked for and kept nowhere. It holds what the user made and
 // what the service made for them; the ways to sign in are the identity provider's and are left out, and a key or a token is never in it,
@@ -203,7 +204,9 @@ export const dataExportSchema = earlierExportSchema.extend({
   /** The steps of the first setup that the user reached, each with the time it was first reached. */
   setupSteps: z.array(z.object({ step: z.string(), reachedAt: z.iso.datetime() })).optional(),
   /** The reminders the service sent to the user's private chat of Telegram (task 21.12): which, and when. */
-  setupReminders: z.array(z.object({ kind: z.string(), sentAt: z.iso.datetime() })).optional()
+  setupReminders: z.array(z.object({ kind: z.string(), sentAt: z.iso.datetime() })).optional(),
+  /** The versions of the terms of use and the privacy policy the user accepted (task 14.5), the oldest first. */
+  legalAcceptances: z.array(acceptedLegalSchema).optional()
 })
 
 /** Reads a file of this version or of the earlier one, which had no notifications. */

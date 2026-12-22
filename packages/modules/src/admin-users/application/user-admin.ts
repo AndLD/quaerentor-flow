@@ -96,7 +96,8 @@ export class UserAdmin {
         updatedAt: updatedAt.toISOString()
       })),
       limits: await this.limitsOf(userId),
-      testMode: { closed: found.testClosed }
+      testMode: { closed: found.testClosed },
+      legalAcceptances: [...found.legalAcceptances]
     }
   }
 
