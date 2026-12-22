@@ -5,7 +5,7 @@ import { ADMIN_URL } from './support/ports'
 
 const ITEMS = {
   uk: {
-    title: 'Його сталі рядки',
+    title: 'Сталі рядки',
     none: 'Ваш тариф не має сталих рядків.',
     limit: 'Ваш тариф дозволяє не більше ніж 1 сталий рядок в одному боті.',
     add: 'Додати рядок із запитом',
@@ -26,7 +26,7 @@ const ITEMS = {
     blocked: 'Запит заблоковано (forbidden-address)'
   },
   en: {
-    title: 'Its fixed items',
+    title: 'Fixed items',
     none: 'Your plan has no fixed items.',
     limit: 'Your plan allows no more than 1 fixed item in a bot.',
     add: 'Add an item filled by a request',
