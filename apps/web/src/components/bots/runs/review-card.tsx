@@ -9,7 +9,7 @@ import {
   type ReviewPreview
 } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
-import { type JSX, useEffect, useRef, useState } from 'react'
+import { type JSX, useEffect, useState } from 'react'
 import { z } from 'zod'
 import { FormFailure } from '@/components/account/form-failure'
 import { FormStatus } from '@/components/account/form-status'
@@ -20,7 +20,7 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
-import { type Failure, NETWORK_FAILURE } from '@/lib/forms/failure'
+import { type Failure, failureOf, NETWORK_FAILURE } from '@/lib/forms/failure'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import {
   changedDrafts,
@@ -103,7 +103,7 @@ export function ReviewCard({
             setShown(data.posts)
             setRefused(null)
           } else {
-            setRefused((error as { code?: Failure } | undefined)?.code ?? NETWORK_FAILURE)
+            setRefused(failureOf(error))
           }
         })
         .catch(() => {
@@ -144,10 +144,14 @@ export function ReviewCard({
   const working = publish.pending || discard.pending
 
   const setBlock = (destinationId: string, index: number, block: ReviewBlock): void => {
-    setDrafts((current) => ({
-      ...current,
-      [destinationId]: (current[destinationId] ?? []).map((other, at) => (at === index ? block : other))
-    }))
+    setDrafts((current) =>
+      Object.fromEntries(
+        Object.entries(current).map(([id, blocks]) => [
+          id,
+          id === destinationId ? blocks.map((other, at) => (at === index ? block : other)) : blocks
+        ])
+      )
+    )
   }
 
   return (
@@ -277,22 +281,6 @@ function BlockEditor({
   onChange: (block: ReviewBlock) => void
 }): JSX.Element {
   const t = useTranslations('Runs.review')
-  const fields = useRef(new Map<number, HTMLTextAreaElement>())
-  const around = (index: number, open: string, close: string): void => {
-    const field = fields.current.get(index)
-    if (field === undefined) return
-    const { text, caret } = wrapped(block.lines[index] ?? '', field.selectionStart, field.selectionEnd, open, close)
-    onChange(withLine(block, index, text))
-    requestAnimationFrame(() => {
-      field.focus()
-      field.setSelectionRange(caret, caret)
-    })
-  }
-  const link = (index: number): void => {
-    const address = window.prompt(t('linkAsk'), 'https://')
-    if (address === null || address.trim() === '') return
-    around(index, `<a href="${address.trim().replaceAll('&', '&amp;').replaceAll('"', '&quot;')}">`, '</a>')
-  }
   return (
     <fieldset className="grid min-w-0 gap-2 border-0 p-0">
       <legend className="text-sm font-medium">
@@ -310,78 +298,22 @@ function BlockEditor({
         />
       )}
       {block.lines.map((line, index) => (
-        <div key={index} className="grid gap-1">
-          <div role="toolbar" aria-label={t('tools', { number, line: index + 1 })} className="flex flex-wrap gap-1">
-            {TOOLS.map(({ tag, label }) => (
-              <Button
-                key={tag}
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={disabled}
-                onMouseDown={(event) => {
-                  event.preventDefault()
-                }}
-                onClick={() => {
-                  around(index, `<${tag}>`, `</${tag}>`)
-                }}
-              >
-                {t(`tool.${label}`)}
-              </Button>
-            ))}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={disabled}
-              onMouseDown={(event) => {
-                event.preventDefault()
-              }}
-              onClick={() => {
-                link(index)
-              }}
-            >
-              {t('tool.link')}
-            </Button>
-          </div>
-          <Textarea
-            aria-label={t('line', { number, line: index + 1 })}
-            rows={2}
-            value={line}
-            disabled={disabled}
-            ref={(element) => {
-              if (element === null) fields.current.delete(index)
-              else fields.current.set(index, element)
-            }}
-            onChange={(event) => {
-              onChange(withLine(block, index, event.target.value.replaceAll(/[\n\r]/g, ' ')))
-            }}
-          />
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled={disabled}
-              onClick={() => {
-                onChange(withLineAfter(block, index))
-              }}
-            >
-              {t('addLine')}
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled={disabled}
-              onClick={() => {
-                onChange(withoutLine(block, index))
-              }}
-            >
-              {t('removeLine', { line: index + 1 })}
-            </Button>
-          </div>
-        </div>
+        <LineEditor
+          key={index}
+          number={number}
+          index={index}
+          text={line}
+          disabled={disabled}
+          onText={(text) => {
+            onChange(withLine(block, index, text))
+          }}
+          onAddAfter={() => {
+            onChange(withLineAfter(block, index))
+          }}
+          onRemove={() => {
+            onChange(withoutLine(block, index))
+          }}
+        />
       ))}
       {block.lines.length === 0 && (
         <Button
@@ -398,6 +330,86 @@ function BlockEditor({
         </Button>
       )}
     </fieldset>
+  )
+}
+
+/** One line of a post as Telegram's HTML, with the buttons that put a tag around the part of it that is selected. */
+function LineEditor({
+  number,
+  index,
+  text,
+  disabled,
+  onText,
+  onAddAfter,
+  onRemove
+}: {
+  number: number
+  index: number
+  text: string
+  disabled: boolean
+  onText: (text: string) => void
+  onAddAfter: () => void
+  onRemove: () => void
+}): JSX.Element {
+  const t = useTranslations('Runs.review')
+  // What is selected in the line, as the field last said: the buttons act on it even after they took the focus
+  const [selection, setSelection] = useState({ from: 0, to: 0 })
+  const around = (open: string, close: string): void => {
+    const { text: changed, caret } = wrapped(text, selection.from, selection.to, open, close)
+    onText(changed)
+    setSelection({ from: caret, to: caret })
+  }
+  const link = (): void => {
+    const address = window.prompt(t('linkAsk'), 'https://')
+    if (address === null || address.trim() === '') return
+    around(`<a href="${address.trim().replaceAll('&', '&amp;').replaceAll('"', '&quot;')}">`, '</a>')
+  }
+  const tool = (label: string, press: () => void): JSX.Element => (
+    <Button
+      key={label}
+      type="button"
+      variant="outline"
+      size="sm"
+      disabled={disabled}
+      onMouseDown={(event) => {
+        event.preventDefault()
+      }}
+      onClick={press}
+    >
+      {label}
+    </Button>
+  )
+  return (
+    <div className="grid gap-1">
+      <div role="toolbar" aria-label={t('tools', { number, line: index + 1 })} className="flex flex-wrap gap-1">
+        {TOOLS.map(({ tag, label }) =>
+          tool(t(`tool.${label}`), () => {
+            around(`<${tag}>`, `</${tag}>`)
+          })
+        )}
+        {tool(t('tool.link'), link)}
+      </div>
+      <Textarea
+        aria-label={t('line', { number, line: index + 1 })}
+        rows={2}
+        value={text}
+        disabled={disabled}
+        onSelect={(event) => {
+          setSelection({ from: event.currentTarget.selectionStart, to: event.currentTarget.selectionEnd })
+        }}
+        onChange={(event) => {
+          onText(event.target.value.replaceAll(/[\n\r]/g, ' '))
+        }}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="ghost" size="sm" disabled={disabled} onClick={onAddAfter}>
+          {t('addLine')}
+        </Button>
+        <Button type="button" variant="ghost" size="sm" disabled={disabled} onClick={onRemove}>
+          {t('removeLine', { line: index + 1 })}
+        </Button>
+      </div>
+    </div>
   )
 }
 

@@ -17,17 +17,19 @@ export function WaitingCard({
 }): JSX.Element | null {
   const t = useTranslations('Runs.waiting')
   const when = useRunTime(timeZone)
-  const waiting = runs.filter(({ review }) => review?.state === REVIEW_STATE.Waiting)
+  const waiting = runs.flatMap((run) =>
+    run.review?.state === REVIEW_STATE.Waiting ? [{ run, until: run.review.expiresAt }] : []
+  )
   if (waiting.length === 0) return null
   return (
     <SettingsCard title={t('title', { count: waiting.length })} lead={t('lead')}>
       <ul className="grid gap-3">
-        {waiting.map((run) => (
+        {waiting.map(({ run, until }) => (
           <li key={run.id} className="grid gap-1">
             <Link href={`/app/bots/${botId}/runs/${run.id}`} data-selectable className="font-medium">
               {t('post', { when: when(run.createdAt) })}
             </Link>
-            <p className="text-sm">{t('until', { until: when(run.review?.expiresAt ?? run.createdAt) })}</p>
+            <p className="text-sm">{t('until', { until: when(until) })}</p>
           </li>
         ))}
       </ul>

@@ -1,6 +1,8 @@
-import type { ReviewBlock, Run, RunDetail } from '@quaerentor/contracts'
+import { DIGEST_CHANNEL, type ReviewBlock, type Run, type RunDetail } from '@quaerentor/contracts'
 import type { ReactElement } from 'react'
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { NextIntlClientProvider } from 'next-intl'
+import { messages } from '../../src/i18n/messages'
 import { ReviewCard } from '../../src/components/bots/runs/review-card'
 import { RunFacts } from '../../src/components/bots/runs/run-facts'
 import { RunPosts } from '../../src/components/bots/runs/run-posts'
@@ -89,6 +91,7 @@ describe('the review of a post that waits', () => {
     renderIn('en', card())
     const line = screen.getByLabelText<HTMLTextAreaElement>('Part 1, line 1')
     line.setSelectionRange(3, 7)
+    fireEvent.select(line)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Italic' })[0] as HTMLElement)
     expect(line.value).toBe('<b><i>News</i></b>')
@@ -97,9 +100,22 @@ describe('the review of a post that waits', () => {
       await new Promise((resolve) => requestAnimationFrame(resolve))
     })
     line.setSelectionRange(0, 0)
+    fireEvent.select(line)
     jest.spyOn(window, 'prompt').mockReturnValue('https://a.example/?x=1&y="2"')
     fireEvent.click(screen.getAllByRole('button', { name: 'Link' })[0] as HTMLElement)
     expect(line.value).toBe('<a href="https://a.example/?x=1&amp;y=&quot;2&quot;"></a><b><i>News</i></b>')
+  })
+
+  it('puts a link in only when the user gives an address', () => {
+    renderIn('en', card())
+    const line = screen.getByLabelText<HTMLTextAreaElement>('Part 1, line 1')
+    const ask = jest.spyOn(window, 'prompt')
+
+    ask.mockReturnValueOnce(null).mockReturnValueOnce('  ')
+    fireEvent.click(screen.getAllByRole('button', { name: 'Link' })[0] as HTMLElement)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Link' })[0] as HTMLElement)
+
+    expect(line.value).toBe('<b>News</b>')
   })
 
   it('adds a line after another and takes one out, and keeps a line a line', () => {
@@ -149,6 +165,51 @@ describe('the review of a post that waits', () => {
       expect(asked.map(({ path }) => path)).toEqual([`${PATH}/discard`])
     })
     expect(await screen.findByText('The post was discarded.')).toBeVisible()
+  })
+
+  it('keeps the card and says why when the post cannot go out for another reason, such as no live channel', async () => {
+    stubApi({ [`POST ${PATH}/publish`]: () => refusal('review_no_live_channel', 409) })
+    renderIn('en', card())
+
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, publish it' }))
+
+    expect(await screen.findByText(/is live now/)).toBeVisible()
+    expect(mockRouter.refresh).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeVisible()
+  })
+
+  it('shows the private chat by its name, a channel that the preview left out as written, and a post that came later', () => {
+    const digest = { ...post, destinationId: 'digest', channel: DIGEST_CHANNEL }
+    const { rerender } = renderIn(
+      'en',
+      <ReviewCard botId={BOT_ID} runId={RUN_ID} posts={[post]} expiresAt={UNTIL} timeZone="UTC" />
+    )
+    expect(screen.getByRole('heading', { name: '@news' })).toBeVisible()
+
+    rerender(
+      <NextIntlClientProvider locale="en" messages={messages.en}>
+        <ReviewCard botId={BOT_ID} runId={RUN_ID} posts={[post, digest]} expiresAt={UNTIL} timeZone="UTC" />
+      </NextIntlClientProvider>
+    )
+
+    expect(screen.getByRole('heading', { name: 'Your private chat' })).toBeVisible()
+    expect(screen.getAllByText('1 message')).toHaveLength(2)
+  })
+
+  it('shows what was written of a post that the preview does not answer for', async () => {
+    stubApi({
+      [`POST ${PATH}/preview`]: () =>
+        json({ posts: [{ destinationId: 'other', messages: [{ kind: 'text', body: 'x' }] }] })
+    })
+    renderIn('en', card())
+
+    fireEvent.change(screen.getByLabelText('Part 1, line 1'), { target: { value: 'Changed' } })
+
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).toBeNull()
+    })
+    expect(screen.getByText('1 message')).toBeVisible()
   })
 
   it('says that the post was decided meanwhile, changing nothing, and refreshes to show what became of it', async () => {
