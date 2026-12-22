@@ -3,7 +3,6 @@ import {
   LIBRARY_KIND,
   outletDomainOf,
   RUN_STATE,
-  RUN_TRIGGER,
   UNPUBLISHED_TRIGGERS,
   type RunState,
   type RunTrigger
@@ -20,9 +19,6 @@ interface OutletsOfRun {
   readonly goes: readonly { readonly entryId: string; readonly domain: string }[]
   readonly stays: readonly { readonly entryId: string; readonly domain: string }[]
 }
-
-/** The runs whose posts nobody published: a preview and a test run. */
-const PREVIEW_TRIGGERS: RunTrigger[] = [RUN_TRIGGER.Preview, RUN_TRIGGER.Test]
 
 const UNFINISHED: RunState[] = Object.values(RUN_STATE).filter((state) => !FINISHED_RUN_STATES.includes(state))
 
@@ -167,9 +163,10 @@ export class PrismaRunEraser implements RunEraser {
   }
 
   async emptyUnpublishedBefore(before: Date, at: Date): Promise<number> {
-    // A channel test's post went to a channel, so the bot's retention reaches it; a run that works keeps what it writes. The runs are
-    // chosen by the database, not by a list of ids, which a store of many test runs would make longer than a statement may be.
-    const old = Prisma.sql`select id from runs where trigger in (${Prisma.join(PREVIEW_TRIGGERS)})
+    // A channel test is one of them (I-151): its post is emptied by the same rule, and the bot's retention still takes its message from the
+    // channel; a run that works keeps what it writes. The runs are chosen by the database, not by a list of ids, which a store of many test
+    // runs would make longer than a statement may be.
+    const old = Prisma.sql`select id from runs where trigger in (${Prisma.join([...UNPUBLISHED_TRIGGERS])})
       and created_at < ${before} and state not in (${Prisma.join(UNFINISHED)})`
     const [posts] = await this.database.$transaction([
       this.database
