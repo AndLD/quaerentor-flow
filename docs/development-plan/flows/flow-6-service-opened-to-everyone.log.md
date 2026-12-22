@@ -626,3 +626,34 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Executor:** cli, the fallback of session: the app starts no session on an automated turn. Worker: `flow-6-step-4d-1`, fresh. Account: the orchestrator's.
 - **Share:** 21.10 and 21.13 (8 SP); 21.14, 21.6 and 21.12 go to a second worker after the 5-hour reset (22:30 UTC), by the measured use of about 4% of that window per SP.
 - **Usage before:** 5-hour 44% (resets 2026-12-21T22:30:00Z) · weekly 55% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 22:27 — decision D2: the first share of step 4d
+- **Merged:** #511 (21.10), #513 (design notes of 21.13); 21.13 was not started, the worker being at its context limit for a new task. Usage: 5-hour 67%, weekly 58%; 21.10 (5 SP) used about 23% of the 5-hour window.
+- **Whose adding of the bot to a channel counts:** the joined Telegram account only, or anyone, confirmed on the page. **My pick, before the worker's:** the joined account only: a channel is connected by the person who owns it in Telegram, and a page confirm does not prove that. The worker built the same. For review at 16.9.
+- **D1, kept:** a channel that another bot of the user posts to is connected after a confirm; `getUpdates` on a user's bot names no `allowed_updates`; a pasted token is refused where the service has no Telegram bot.
+- **Deviations:** 21.10's trial of "new channel" with a real bot is a manual check for 16.9 (`21.10.log.md`); two narrow cases of an old token from the Opus review are left in the log.
+- **Release note of `0.2.3`:** Bot Management Mode on for the service's bot in BotFather, or the link that makes a user's bot does nothing.
+- **Recommendations:** 21.13 to a fresh worker (taken: the second worker has it alone); a real-bot trial of 21.10 before users reach it: at the cut, step 4e; 21.6 reuses `ConnectChannelCard`: given to its worker.
+
+### 2026-12-21 22:27 — decision D0: the second worker of step 4d starts on the command line
+- **Executor:** cli, the fallback of session: the app starts no session on an automated turn. Worker: `flow-6-step-4d-2`, fresh. Share: 21.13 alone; 21.14, 21.6 and 21.12 need it.
+
+### 2026-12-22 00:58 — decision D1: the second share of step 4d
+- **Merged:** #514, #515, #516, #517; 21.13 is done (the digest to the user's private chat, sent by the service's bot). CI green on all four, its end-to-end spec included. Usage after: 5-hour 4% (reset in between), weekly 60%.
+- **Deviation, kept:** a digest waits in its run as the rest of a post does, so a bot with only a digest skips its next run as "running" while the service's bot is down; with channels as well, the waits are short and hold no channel back.
+- **Release note of `0.2.3`:** migration `20261231000000_digest_deliveries`; the runner schedules the digests' watch task itself, nothing is set on production.
+- **Recommendations:** the manual check of `21.13.log.md` at 16.9 (taken); 21.6 links the digest card and reuses its parts (given to its worker); a flaky test, `telegram-bots.test.ts` "connects a channel … by the link", failed once in a push hook: filed as an issue with the step's record if it fails again.
+
+### 2026-12-22 00:58 — decision D0: the third worker of step 4d starts on the command line
+- **Executor:** cli, the fallback of session: the app starts no session on an automated turn. Worker: `flow-6-step-4d-3`, fresh. Share: 21.14, 21.6 and 21.12 (7 SP).
+
+### 2026-12-22 02:41 — decision D1: the third share of step 4d
+- **Merged:** #518 (21.14), #519 (21.6); 21.12 not started, the worker past its budget for a new task. CI green; the new end-to-end specs passed at 360 px and on the desktop in both languages. Usage after: 5-hour 23%, weekly 63%.
+- **Deviations, kept:** 21.14 refuses runs only for a bot that has destinations and none live, so a bot with none runs as before; 21.6 leaves "tell me when runs need no key of my own" to 17.1, as the task says; its step pictures are drawings with a text alternative; its post step is done when a post has gone out, a test post too.
+- **Release note of `0.2.3`:** migration `20261231010000_channel_test_runs` (`runs.destination_id`). Manual checks for 16.9: `21.14.log.md`, and the guide's texts in both languages.
+
+### 2026-12-22 02:41 — decision D2: I-142, the flaky test of `telegram-bots.test.ts`, into step 4d
+- The test "connects a channel … by the link" failed in the push hook 5 times of 8 for the third worker, only in the whole suite. **Pick:** file it as I-142 in `0.2.3` and put it in step 4d before 21.12: every push of every later worker pays for it, and a cut on a suite that fails half the time is a cut on luck. Step 4d grows to 16 SP.
+
+### 2026-12-22 02:41 — decision D0: the fourth worker of step 4d starts on the command line
+- **Executor:** cli, the fallback of session: the app starts no session on an automated turn. Worker: `flow-6-step-4d-4`, fresh. Share: I-142, then 21.12.
