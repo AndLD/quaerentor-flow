@@ -411,6 +411,39 @@ describe('the presets of limits', () => {
     await expect(presetsController.delete(made.id, note)).rejects.toBeInstanceOf(NotFoundException)
   })
 
+  it('tell the log what was done: the preset with its limits, the name of one deleted, the user and what was applied', () => {
+    const call = (rest: Record<string, unknown>): never =>
+      ({ params: {}, body: undefined, answer: undefined, note: {}, ...rest }) as never
+    const preset = { id: idOf(7001), name: 'Pilot', limits: save('Pilot', { bots: 3 }).limits }
+    const target = (controller: object, handler: string, rest: Record<string, unknown>): unknown =>
+      auditedOf(Reflect.get(controller, handler) as object)?.of(call(rest))
+
+    expect(target(LimitPresetsController.prototype, 'create', { answer: preset })).toEqual({
+      type: 'limit_preset',
+      id: preset.id,
+      change: { name: 'Pilot', limits: preset.limits }
+    })
+    expect(target(LimitPresetsController.prototype, 'update', { answer: preset })).toMatchObject({ id: preset.id })
+    expect(
+      target(LimitPresetsController.prototype, 'delete', { params: { presetId: preset.id }, note: { name: 'Pilot' } })
+    ).toEqual({
+      type: 'limit_preset',
+      id: preset.id,
+      change: { name: 'Pilot' }
+    })
+    expect(target(LimitPresetsController.prototype, 'delete', {})).toMatchObject({ id: null })
+    expect(
+      target(AdminUsersController.prototype, 'applyPreset', {
+        params: { userId: idOf(1) },
+        body: { presetId: preset.id },
+        answer: { override: preset.limits }
+      })
+    ).toEqual({ type: 'user', id: idOf(1), change: { presetId: preset.id, override: preset.limits } })
+    expect(
+      target(AdminUsersController.prototype, 'applyPreset', { body: { presetId: preset.id }, answer: { override: {} } })
+    ).toMatchObject({ id: null })
+  })
+
   it('name an action of the log and need users.limits', () => {
     for (const handler of ['list', 'create', 'update', 'delete'] as const) {
       expect(requiredOf(LimitPresetsController, Reflect.get(LimitPresetsController.prototype, handler))).toEqual([

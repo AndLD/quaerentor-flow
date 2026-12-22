@@ -262,6 +262,32 @@ describe("a user's page", () => {
   })
 })
 
+describe('the presets of limits on the page of a user', () => {
+  it('apply one, and the fields of the limits start again from what it set', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.UsersLimits]))
+    const PRESET = '00000000-0000-4000-8000-0000000000c1'
+    const applied = {
+      usage: { ...usage, limits: { ...usage.limits, bots: 7 } },
+      override: { ...NONE, bots: 7 }
+    }
+    stubApi({
+      'GET /api/admin/limit-presets': () =>
+        json({
+          presets: [{ id: PRESET, name: 'Pilot', limits: { ...NONE, bots: 7 }, updatedAt: '2026-12-22T10:00:00.000Z' }]
+        }),
+      [`POST /api/admin/users/${OTHER}/limits/apply-preset`]: () => json(applied)
+    })
+    renderIn('en', await UserPage({ params: params() }))
+    expect(screen.getByLabelText('Number of bots')).toHaveValue('')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Apply Pilot to this user' }))
+    press('Confirm applying Pilot')
+    await screen.findByText('Pilot is applied. The user is told.')
+    expect(screen.getByText('The limit now: 7')).toBeInTheDocument()
+    expect(screen.getAllByLabelText('Number of bots')[0]).toHaveValue('7')
+  })
+})
+
 describe('the unlimited limits of a user', () => {
   it('are set by a box beside the field, shown on the page, and taken back by clearing the box', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.UsersLimits]))
