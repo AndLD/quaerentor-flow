@@ -25,7 +25,8 @@ describe('the queues of the service', () => {
       'setup-reminders',
       'bot-ideas',
       'notify',
-      'emails'
+      'emails',
+      'chat-notices'
     ])
   })
 
