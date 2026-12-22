@@ -195,6 +195,20 @@ describe('the notifications', () => {
     expect(new Set(ended.map(({ key }) => key)).size).toBe(2)
   })
 
+  it('does not say the end again in the chat when only the bell could not be told', async () => {
+    const { notifications, repository, logged } = setUp()
+    const down = { kind: NOTIFICATION_KIND.RunnerDown, params: { group: 'web' } }
+    await notifications.raise('runner-down:web', down)
+    jest.spyOn(repository, 'add').mockRejectedValueOnce(new Error('the store is down'))
+
+    await notifications.end('runner-down:web', down)
+    await notifications.end('runner-down:web', down)
+
+    expect(logged).toHaveBeenCalledTimes(1)
+    expect(repository.kept.filter(({ kind }) => kind === NOTIFICATION_KIND.AlarmEnded)).toEqual([])
+    expect(repository.ongoing.has('runner-down:web')).toBe(false)
+  })
+
   it('says nothing in the bell of the end of an alarm that has no words for it', async () => {
     const { notifications, repository } = setUp()
     const roles = { kind: NOTIFICATION_KIND.RolesChanged }

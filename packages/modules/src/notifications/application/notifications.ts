@@ -93,7 +93,14 @@ export class Notifications implements Notifier {
         const text = endedAlarmOf(notice)
         if (text === undefined) return
         const at = this.clock.now()
-        // The chat and the list of the admins are told apart, as for an alarm that is raised: the admins whose bell holds the red notice read the end in it
+        try {
+          await this.post(this.newId(), text)
+        } catch (error) {
+          // Not said yet: it stays recorded, so that the next look says it, in the chat and in the bell alike
+          await this.repository.beginAlarm(name, at)
+          throw error
+        }
+        // The bell of the admins who were told of the alarm says it too, once the chat has: a bell that fails does not say it again
         // What it counted (a share, a number of jobs) is not carried over: it was true while the alarm went on
         const named = Object.entries(notice.params ?? {}).filter(([param]) => !COUNTED.has(param))
         const ended: Notice = {
@@ -101,10 +108,7 @@ export class Notifications implements Notifier {
           params: { of: notice.kind, ...Object.fromEntries(named) },
           key: `${name}:ended:${at.toISOString()}`
         }
-        if (!(await this.toAdmins(ended, text, permissionFor(notice.kind)))) {
-          // Not said yet: it stays recorded, so that the next look says it
-          await this.repository.beginAlarm(name, at)
-        }
+        await this.store(await this.adminsOf(permissionFor(notice.kind)), ended)
       })
     )
   }
@@ -165,14 +169,11 @@ export class Notifications implements Notifier {
   }
 
   // The list and the chat are tried apart: a failure of one keeps nothing from the other
-  private async toAdmins(
-    notice: Notice,
-    text = alarmOf(notice),
-    permission = permissionFor(notice.kind)
-  ): Promise<boolean> {
+  private async toAdmins(notice: Notice): Promise<boolean> {
+    const text = alarmOf(notice)
     const id = notice.key ?? this.newId()
     const done = await Promise.all([
-      this.attempt(notice, async () => this.store(await this.adminsOf(permission), notice)),
+      this.attempt(notice, async () => this.store(await this.adminsOf(permissionFor(notice.kind)), notice)),
       this.attempt(notice, async () => {
         if (text !== undefined) await this.post(id, text)
       })
