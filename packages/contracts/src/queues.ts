@@ -7,7 +7,7 @@ import { adminWatchQueue, alarmQueue } from './notifications/alarms.js'
 import { emailQueue } from './notifications/emails.js'
 import { notifyQueue } from './notifications/live.js'
 import { maintenanceQueue, runsQueue, stageQueue } from './runs/run.js'
-import { testPostQueue, testWaitQueue } from './test-mode/test-mode.js'
+import { setupReminderQueue, testPostQueue, testWaitQueue } from './test-mode/test-mode.js'
 
 /** The queues of a runner group: the starts of its runs and each stage. */
 const queuesOfGroup = (group: string): QueueDefinition<unknown>[] => [
@@ -31,6 +31,7 @@ export const queuesOfService = (groups: readonly string[]): QueueDefinition<unkn
   adminWatchQueue,
   serviceWatchQueue,
   testWaitQueue,
+  setupReminderQueue,
   botIdeaQueue,
   notifyQueue,
   emailQueue
