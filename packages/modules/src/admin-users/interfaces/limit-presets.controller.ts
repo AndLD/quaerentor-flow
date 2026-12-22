@@ -20,6 +20,7 @@ import {
   type SaveLimitPreset,
   saveLimitPresetSchema
 } from '@quaerentor/contracts'
+import type { Result } from '@quaerentor/kernel'
 import { z } from 'zod'
 import {
   Audited,
@@ -29,7 +30,7 @@ import {
   type AuditedTarget,
   Requires
 } from '../../access/index.js'
-import { ZodValidationPipe } from '../../nest/index.js'
+import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { LIMIT_PRESETS, type LimitPresets, PRESET_REFUSAL, type PresetRefusal } from '../application/limit-presets.js'
 
 const uuid = z.uuid()
@@ -56,6 +57,12 @@ const presetAudited = ({ answer }: AuditedCall): AuditedTarget => {
   return { type: AUDIT_TARGET.LimitPreset, id, change: { name, limits } }
 }
 
+/** What a preset that was kept answers, or the HTTP error of its refusal. */
+function kept(result: Result<LimitPreset, PresetRefusal>): LimitPreset {
+  if (!result.ok) throw refusal(result.error)
+  return result.value
+}
+
 /** The presets of limits (task 13.19): every route needs `users.limits`. */
 @Controller('admin/limit-presets')
 @Requires(PERMISSION.UsersLimits)
@@ -63,27 +70,23 @@ export class LimitPresetsController {
   constructor(@Inject(LIMIT_PRESETS) private readonly presets: LimitPresets) {}
 
   @Get()
-  async list(): Promise<LimitPresetList> {
-    return { presets: await this.presets.list() }
+  list(): Answer<LimitPresetList> {
+    return this.presets.list().then((presets) => ({ presets }))
   }
 
   @Post()
   @Audited(AUDIT_ACTION.LimitPresetCreate, presetAudited)
-  async create(@Body(new ZodValidationPipe(saveLimitPresetSchema)) body: SaveLimitPreset): Promise<LimitPreset> {
-    const made = await this.presets.create(body)
-    if (!made.ok) throw refusal(made.error)
-    return made.value
+  create(@Body(new ZodValidationPipe(saveLimitPresetSchema)) body: SaveLimitPreset): Answer<LimitPreset> {
+    return this.presets.create(body).then(kept)
   }
 
   @Put(':presetId')
   @Audited(AUDIT_ACTION.LimitPresetUpdate, presetAudited)
-  async update(
+  update(
     @Param('presetId') presetId: string,
     @Body(new ZodValidationPipe(saveLimitPresetSchema)) body: SaveLimitPreset
-  ): Promise<LimitPreset> {
-    const changed = await this.presets.update(idOf(presetId), body)
-    if (!changed.ok) throw refusal(changed.error)
-    return changed.value
+  ): Answer<LimitPreset> {
+    return this.presets.update(idOf(presetId), body).then(kept)
   }
 
   @Delete(':presetId')
@@ -92,11 +95,13 @@ export class LimitPresetsController {
     id: params['presetId'] ?? null,
     change: note
   }))
-  async delete(@Param('presetId') presetId: string, @AuditNote() note: AuditNoter): Promise<{ deleted: true }> {
+  delete(@Param('presetId') presetId: string, @AuditNote() note: AuditNoter): Answer<{ deleted: true }> {
     const id = idOf(presetId)
-    // Once it is gone, nothing says what it was called
-    note({ name: (await this.presets.find(id))?.name })
-    if (!(await this.presets.delete(id))) throw refusal(PRESET_REFUSAL.NotFound)
-    return { deleted: true as const }
+    return this.presets.find(id).then(async (found) => {
+      // Once it is gone, nothing says what it was called
+      note({ name: found?.name })
+      if (!(await this.presets.delete(id))) throw refusal(PRESET_REFUSAL.NotFound)
+      return { deleted: true as const }
+    })
   }
 }

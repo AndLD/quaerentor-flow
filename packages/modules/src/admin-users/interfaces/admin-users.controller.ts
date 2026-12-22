@@ -141,13 +141,15 @@ export class AdminUsersController {
     id: params['userId'] ?? null,
     change: { presetId: (body as ApplyLimitPreset).presetId, override: (answer as AdminUserLimits).override }
   }))
-  async applyPreset(
+  applyPreset(
     @Param('userId') userId: string,
     @Body(new ZodValidationPipe(applyLimitPresetSchema)) body: ApplyLimitPreset
-  ): Promise<AdminUserLimits> {
-    const preset = await this.presets.find(body.presetId)
-    if (preset === null) throw new NotFoundException('No such preset')
-    return detailOf(await this.users.applyPreset(idOf(userId), preset.limits))
+  ): Answer<AdminUserLimits> {
+    const id = idOf(userId)
+    return this.presets.find(body.presetId).then(async (preset) => {
+      if (preset === null) throw new NotFoundException('No such preset')
+      return detailOf(await this.users.applyPreset(id, preset.limits))
+    })
   }
 
   @Put(':userId/limits')

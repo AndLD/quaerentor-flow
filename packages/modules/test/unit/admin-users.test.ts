@@ -400,11 +400,11 @@ describe('the presets of limits', () => {
     const made = await presetsController.create(save('Pilot', { bots: 3 }))
     await expect(presetsController.create(save('Pilot', { bots: 4 }))).rejects.toBeInstanceOf(ConflictException)
     await expect(presetsController.list()).resolves.toMatchObject({ presets: [{ name: 'Pilot' }] })
-    await expect(presetsController.delete('nope', jest.fn())).rejects.toBeInstanceOf(NotFoundException)
-    await expect(presetsController.update('nope', save('X', { bots: 1 }))).rejects.toBeInstanceOf(NotFoundException)
+    expect(() => presetsController.delete('nope', jest.fn())).toThrow(NotFoundException)
+    expect(() => presetsController.update('nope', save('X', { bots: 1 }))).toThrow(NotFoundException)
     await expect(presetsController.update(idOf(1), save('X', { bots: 1 }))).rejects.toBeInstanceOf(NotFoundException)
     await expect(controller.applyPreset(idOf(1), { presetId: idOf(1) })).rejects.toBeInstanceOf(NotFoundException)
-    await expect(controller.applyPreset('nope', { presetId: made.id })).rejects.toBeInstanceOf(NotFoundException)
+    expect(() => controller.applyPreset('nope', { presetId: made.id })).toThrow(NotFoundException)
     await expect(controller.applyPreset(idOf(1), { presetId: made.id })).resolves.toMatchObject({
       override: { bots: 3 }
     })
