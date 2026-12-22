@@ -1,6 +1,12 @@
 import { type DynamicModule, Module } from '@nestjs/common'
 import { AccountDataModule } from '@quaerentor/modules/account-data'
-import { AccountsModule, FILE_STORAGE, IDENTITY, LEGAL_OPERATOR } from '@quaerentor/modules/accounts'
+import {
+  AccountsModule,
+  FILE_STORAGE,
+  IDENTITY,
+  LEGAL_OPERATOR,
+  SIGN_UP_LIMIT_SETTINGS
+} from '@quaerentor/modules/accounts'
 import { AccessModule } from '@quaerentor/modules/access'
 import { AdminSignUpModule } from '@quaerentor/modules/admin-signup'
 import { AdminBotsModule } from '@quaerentor/modules/admin-bots'
@@ -82,6 +88,7 @@ export class AppModule {
       telegramApiUrl,
       serviceBotName,
       legalOwner,
+      signUpLimits,
       keyCheck,
       queue,
       samples,
@@ -102,6 +109,7 @@ export class AppModule {
       { provide: TELEGRAM_API_URL, useValue: telegramApiUrl },
       { provide: SERVICE_BOT_NAME, useValue: serviceBotName },
       { provide: LEGAL_OPERATOR, useValue: legalOwner },
+      { provide: SIGN_UP_LIMIT_SETTINGS, useValue: signUpLimits },
       { provide: API_KEY_CHECK, useValue: keyCheck },
       { provide: JOB_QUEUE, useValue: queue },
       { provide: RESOURCE_SAMPLES, useValue: samples },

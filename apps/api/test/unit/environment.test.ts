@@ -1,5 +1,5 @@
 import { readEnvironment } from '@quaerentor/kernel'
-import { createFileStorage, createIdentity } from '@quaerentor/modules/accounts'
+import { createFileStorage, createIdentity, signUpLimitsOf } from '@quaerentor/modules/accounts'
 import { environmentSchema } from '../../src/environment.js'
 
 describe("the API's environment", () => {
@@ -12,6 +12,28 @@ describe("the API's environment", () => {
         REDIS_URL: 'redis://c'
       })
     ).toMatchObject({ API_PORT: 3001, LOG_LEVEL: 'info' })
+  })
+
+  it('reads the limits of the sign-up, 20 an address and 5 an email an hour unless the deployment sets others (I-153)', () => {
+    const needed = {
+      DATABASE_URL: 'postgresql://a:b@c/d',
+      DIRECT_DATABASE_URL: 'postgresql://a:b@c/d',
+      REDIS_URL: 'redis://c'
+    }
+
+    expect(signUpLimitsOf(readEnvironment(environmentSchema, needed))).toEqual({ perAddress: 20, perEmail: 5 })
+    expect(
+      signUpLimitsOf(
+        readEnvironment(environmentSchema, {
+          ...needed,
+          SIGN_UP_LIMIT_PER_ADDRESS_AN_HOUR: '50',
+          SIGN_UP_LIMIT_PER_EMAIL_AN_HOUR: '2'
+        })
+      )
+    ).toEqual({ perAddress: 50, perEmail: 2 })
+    expect(() => readEnvironment(environmentSchema, { ...needed, SIGN_UP_LIMIT_PER_EMAIL_AN_HOUR: '0' })).toThrow(
+      /SIGN_UP_LIMIT_PER_EMAIL_AN_HOUR/
+    )
   })
 
   it('reads the operator of the legal pages from LEGAL_OPERATOR_NAME, LEGAL_CONTACT_EMAIL and the optional LEGAL_OPERATOR_ADDRESS (I-155)', () => {

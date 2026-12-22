@@ -1,5 +1,5 @@
 import { systemClock } from '@quaerentor/kernel'
-import { createFileStorage, createIdentity } from '@quaerentor/modules/accounts'
+import { createFileStorage, createIdentity, DEFAULT_SIGN_UP_LIMITS } from '@quaerentor/modules/accounts'
 import { createDatabase } from '@quaerentor/modules/database'
 import { InMemoryJobQueue, InMemoryResourceSamples } from '@quaerentor/modules/queue'
 import { NO_FILES } from '../../../../packages/modules/test/support/accounts/no-files.js'
@@ -21,6 +21,7 @@ export const testServices = (overrides: Partial<ApiServices> = {}): ApiServices 
   telegramApiUrl: 'http://localhost:9',
   serviceBotName: '',
   legalOwner: TEST_OWNER,
+  signUpLimits: DEFAULT_SIGN_UP_LIMITS,
   alarms: { send: () => Promise.resolve() },
   emails: { delivers: false, send: () => Promise.resolve({ messageId: null }) },
   siteUrl: 'http://localhost',

@@ -262,6 +262,9 @@ try {
       TELEGRAM_API_URL: services.url,
       TAVILY_API_URL: services.url,
       GEMINI_API_URL: services.url,
+      // Every spec's browser comes from one address and signs up many accounts, whose limit would stop the later ones
+      SIGN_UP_LIMIT_PER_ADDRESS_AN_HOUR: '10000',
+      SIGN_UP_LIMIT_PER_EMAIL_AN_HOUR: '10000',
       // Every spec's browser comes from one address, whose limit of test runs would stop the later ones
       TEST_RUNS_PER_ADDRESS_A_DAY: '100',
       // Every spec of a wider search is one of the service's day

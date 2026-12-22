@@ -12,7 +12,9 @@ import { NO_IDENTITY } from '../support/accounts/no-identity.js'
 import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 
 /** The legal pages as a deployment with an owner has them: published, and keeping what is accepted nowhere. */
+const REQUEST = { headers: {}, socket: {} }
 const PUBLISHED = { published: true, recordSignUp: () => Promise.resolve() }
+const NO_LIMIT = { allows: () => Promise.resolve(true) }
 
 /** The calls the fake took, as lines; the next call fails with what the test sets. */
 class FakeAccounts implements AccountIdentities {
@@ -60,7 +62,8 @@ describe('the routes of the account and of its password', () => {
       { endOfEmail: () => Promise.resolve({ ended: 0, unrevoked: 0 }) },
       { findByEmail: () => Promise.resolve([]) },
       new RecordingNotifier(),
-      PUBLISHED
+      PUBLISHED,
+      NO_LIMIT
     )
   )
   const email = 'ann@example.com'
@@ -74,7 +77,9 @@ describe('the routes of the account and of its password', () => {
   })
 
   it('answer each call as the contract says, and hand the provider what the person gave', async () => {
-    expect(await controller.signUp({ email, password: 'secret-pass', language: 'en', acceptsTerms: true })).toEqual({
+    expect(
+      await controller.signUp({ email, password: 'secret-pass', language: 'en', acceptsTerms: true }, REQUEST)
+    ).toEqual({
       sent: true
     })
     expect(await controller.confirmSignUp({ email, code: '123456' })).toEqual({ confirmed: true })
@@ -137,7 +142,8 @@ describe('a new password by the code of the reset', () => {
       { endOfEmail: () => Promise.resolve({ ended: 1, unrevoked: 0 }) },
       { findByEmail: () => Promise.resolve([{ id: 'u1' } as User]) },
       notifier,
-      PUBLISHED
+      PUBLISHED,
+      NO_LIMIT
     )
 
     await credentials.resetPassword('ann@example.com', '123456', 'new-secret')
