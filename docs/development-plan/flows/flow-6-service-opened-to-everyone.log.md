@@ -934,3 +934,30 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-128
 - **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave7-i-128`, Sonnet 5.5 at high effort.
 - **Usage before:** 5-hour 22% (resets 2026-12-22T18:30Z) · weekly 79% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 19:15 — step 5 ended: partial
+- **Unit:** I-128
+- **Status:** done. #559: the retention empties the posts of previews and test runs after 7 days, with their candidates and fixed items; published posts, deliveries and the run rows stay.
+- **Release note of 0.2.5:** the first pass after the deploy empties every such post older than 7 days; count first with `select count(*) from runs where trigger in ('preview','test') and created_at < now() - interval '7 days'` (wording in `issues/archived/I-128.log.md`).
+- **Usage:** Measured use of step 5: 5-hour +6%, weekly +0%; estimated 5-hour 36%, weekly 5%. A step over twice its estimate is an escalation (the procedure run-flow, step 7). (both units of wave 7, one sample).
+
+### 2026-12-22 19:15 — step 5 ended: partial
+- **Unit:** 14.3
+- **Status:** done. #558: testimonials in a slider from `apps/web/src/content/testimonials.json`, hidden while it is empty, as it is now.
+
+### 2026-12-22 19:15 — decision D1: wave 7's choices
+- **My pick, before the workers':** 7 days for a preview's or a test run's post, a period of its own; the worker chose the same. A testimonial's name per language (a Cyrillic name reads wrong on the English page): kept.
+- **Filed:** I-151 in 0.2.5 (1 SP, row 9 beside 14.8): a channel's test keeps its written post past the retention.
+- **Declined for now:** a page text of its own for an emptied preview ("Taken down" stays): small gain for web and e2e work in both languages.
+- **For the owner at the release:** the testimonials section shows nothing until a pull request adds an entry.
+
+### 2026-12-22 19:15 — decision D0: wave 7 done; wave 8 next
+- **Worktrees:** wave 7's two are cleared after this entry.
+
+### 2026-12-22 19:15 — decision D0: wave 8 started: 14.5
+- **Gate:** `flow-waves --gate`: GO, 5-hour 28% + 4.3% within 85%, weekly 79% + 0.6% within 90%.
+
+### 2026-12-22 19:15 — step 5 started
+- **Unit:** 14.5
+- **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave8-14-5`, Sonnet 5.5 at high effort.
+- **Usage before:** 5-hour 28% (resets 2026-12-22T18:30Z) · weekly 79% (resets 2026-12-27T21:00Z)
