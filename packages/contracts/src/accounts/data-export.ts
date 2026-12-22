@@ -6,7 +6,7 @@ import { UNLIMITED } from '../plans/limits.js'
 // only whose it is, its hint and its date.
 
 /** The version of the file's shape; a new one when a field changes its meaning or is added. */
-export const DATA_EXPORT_FORMAT = 4
+export const DATA_EXPORT_FORMAT = 3
 
 const time = z.iso.datetime()
 
@@ -115,7 +115,8 @@ const limitOverridesSchema = z.object({
   runsPer24Hours: raisedSchema,
   fixedItemsPerBot: raisedSchema,
   retentionDays: raisedSchema,
-  dataRequestTestsPerDay: raisedSchema
+  /** Absent in the files made before task 13.18, which made it a limit of the user. */
+  dataRequestTestsPerDay: raisedSchema.optional()
 })
 
 /** A notification the user has, as it is kept: its kind, what its event named, and when. */
