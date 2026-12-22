@@ -12,6 +12,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import UsersPage from '../../src/app/[locale]/admin/users/page'
 import UserPage from '../../src/app/[locale]/admin/users/[userId]/page'
 import { type Asked, json, refusal, stubApi } from './api-stub'
+import type { Locale } from '../../src/i18n/locales'
 import { renderIn } from './render'
 
 const mockSession = jest.fn<Promise<Account | null>, []>()
@@ -90,7 +91,8 @@ const detail = (rest: Partial<AdminUser> = {}, override = NONE): AdminUserDetail
   user: user(OTHER, 'bob@example.com', rest),
   bots: [{ id: ID, name: 'Energy news', state: 'active', updatedAt: '2026-12-17T10:00:00.000Z' }],
   limits: { usage, override },
-  testMode: { closed: false }
+  testMode: { closed: false },
+  legalAcceptances: []
 })
 const params = (userId = OTHER): Promise<{ locale: string; userId: string }> =>
   Promise.resolve({ locale: 'en', userId })
@@ -181,6 +183,53 @@ describe('the users page', () => {
 })
 
 describe("a user's page", () => {
+  it.each<[Locale, string, string, string, string]>([
+    [
+      'en',
+      'Accepted legal texts',
+      'Terms of use, version 2026-11-01',
+      'Privacy policy, version 2026-12-22',
+      'Nothing accepted yet.'
+    ],
+    [
+      'uk',
+      'Прийняті юридичні тексти',
+      'Умови користування, версія 2026-11-01',
+      'Політика конфіденційності, версія 2026-12-22',
+      'Ще нічого не прийнято.'
+    ]
+  ])(
+    'lists in %s the versions of the legal texts the user accepted, with the time, and tells when there are none (I-152)',
+    async (locale, title, terms, privacy, none) => {
+      mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+      mockGet.mockResolvedValue({
+        data: {
+          ...detail(),
+          legalAcceptances: [
+            { document: 'terms', version: '2026-11-01', acceptedAt: '2026-12-17T23:30:00.000Z' },
+            { document: 'privacy', version: '2026-12-22', acceptedAt: '2026-12-22T09:00:00.000Z' }
+          ]
+        },
+        response: { status: 200 }
+      })
+      renderIn(locale, await UserPage({ params: Promise.resolve({ locale, userId: OTHER }) }))
+
+      expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
+      expect(screen.getByText(terms)).toBeInTheDocument()
+      expect(screen.getByText(privacy)).toBeInTheDocument()
+      // The time is the admin's zone's, with its offset
+      expect(document.querySelectorAll('time[datetime="2026-12-17T23:30:00.000Z"]')).toHaveLength(1)
+      expect(screen.queryByText(none)).not.toBeInTheDocument()
+    }
+  )
+
+  it('tells that a user accepted nothing yet (I-152)', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    renderIn('en', await UserPage({ params: params() }))
+
+    expect(screen.getByText('Nothing accepted yet.')).toBeInTheDocument()
+  })
+
   it('writes the day the user signed up in the admin’s zone (I-132)', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
     mockGet.mockResolvedValue({ data: detail({ createdAt: '2026-12-17T23:30:00.000Z' }), response: { status: 200 } })

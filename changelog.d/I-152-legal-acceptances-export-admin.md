@@ -1,0 +1,1 @@
+Added: a user's data export carries the versions of the terms of use and the privacy policy they accepted, with the time, and an admin with `users.view` sees the same list on the user's page of the admin area.
