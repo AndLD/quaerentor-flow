@@ -1034,3 +1034,20 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-132
 - **Executor:** cli, the fallback of session: the app refuses a session on a turn that it began itself. Worker `flow-6-wave10-i-132`, Sonnet 5.5 at high effort.
 - **Usage before:** 5-hour 5% (resets 2026-12-22T23:30Z) · weekly 82% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 22:21 — step 5 ended: partial
+- **Unit:** I-132
+- **Status:** done. #566: every time shown is in the account's zone and a time of day names it (`GMT+2`); the rule is in `docs/product/accounts.md`; an admin's refused run names the skipped run in its audit entry (`change.runId`). No setting or migration.
+- **Not verified:** e2e only in CI (it includes the 360 px phone); no page checked by hand.
+- **Usage:** Measured use of step 5: 5-hour +0%, weekly +0%; estimated 5-hour 45%, weekly 6.3%. A step over twice its estimate is an escalation (the procedure run-flow, step 7).
+
+### 2026-12-22 22:21 — decision D1: I-132's choices
+- **My pick, before the worker's:** the zone written as an offset (`GMT+2`), which reads the same in both languages; taken. The audit entry's new `change.runId` adds a field and changes no meaning: D1.
+- **Filed:** I-156 (1 SP, 0.2.5, in row 10): "static checks" ran out of memory in `eslint` twice on #566 and once on #564; with wide waves every rerun holds up a merge.
+- **Declined for now:** a lint rule against a shown time in UTC; the rule is written and every list has a test.
+
+### 2026-12-22 22:21 — decision D2: the waves are widened, by the owner's word
+- **The owner:** the weekly limit is no problem (a reset by hand is the owner's); waves may be less strict; conflicts of shared files are accepted and solved by the later unit.
+- **Changed:** areas are named by feature (`web: theme`, `api: sign-up`), no longer whole apps; steps 5b and 5c need 4i, steps 7b to 7d need 6 (their tasks' own `Needs` stay); the rows from 10 hold up to six units: row 10 I-132, I-149, I-153, I-150, I-152, I-156; row 11 I-148, 14.4, 14.7, 14.12, 14.13, 13.16; 14.2 alone (step 5c waits for the owner's texts); 14.9; the cut 6; then 0.2.6 in three rows.
+- **A quirk of the command:** it counts I-150 as started because a record commit's body names it (`Plan: I-150`); I-150 has no worker.
+- **On hold:** the owner asked to start no new unit until told.

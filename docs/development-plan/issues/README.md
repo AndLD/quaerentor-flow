@@ -44,4 +44,5 @@ the `Reported:` line of the issue that holds it.
 | [I-152](./I-152.md) | Users' acceptances of the legal texts are neither in their data export nor seen by the admins | Unclassified | C1 | 2 | ⬜ | — |
 | [I-153](./I-153.md) | `POST /sign-up` has no limit of its own beyond Cognito's | Unclassified | C1 | 1 | ⬜ | — |
 | [I-154](./I-154.md) | A new version of the legal texts redirects users to accept it, but nobody is told that it changed | Unclassified | C1 | 2 | ⬜ | — |
+| [I-156](./I-156.md) | The CI's "static checks" run out of memory in `eslint` now and then, so a green change needs reruns | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->

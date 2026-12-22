@@ -52,7 +52,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 4h | tasks | `24.1`, `24.2`, `24.3` | 4g | — | 12 | 3% | Sonnet 5.5 at high effort | ✅ |
 | 4i | cut | `0.2.4` | 4h | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 4j | tasks | `I-145`, `I-146` | 4f | — | 7 | 1.7% | Opus 5.5 at high effort | ✅ |
-| 5 | tasks | `14.1`, `21.11`, `14.3`, `14.5`, `14.8`, `I-122`, `I-123`, `I-128`, `I-132`, `I-147`, `I-148`, `I-149`, `I-150`, `I-151`, `I-152`, `I-153`, `I-155` | 4i | — | 24 | 4% | Sonnet 5.5 at high effort | 🟡 |
+| 5 | tasks | `14.1`, `21.11`, `14.3`, `14.5`, `14.8`, `I-122`, `I-123`, `I-128`, `I-132`, `I-147`, `I-148`, `I-149`, `I-150`, `I-151`, `I-152`, `I-153`, `I-155`, `I-156` | 4i | — | 25 | 4% | Sonnet 5.5 at high effort | 🟡 |
 | 5b | tasks | `14.4`, `14.7`, `14.12`, `14.13`, `13.16`, `14.9` | 4i | — | 12 | 3% | Sonnet 5.5 at high effort | ⬜ |
 | 5c | tasks | `14.2` | 4i | the owner's texts and pictures of the social project | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
 | 6 | cut | `0.2.5` | 5b, 5c | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
