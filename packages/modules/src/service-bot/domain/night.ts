@@ -1,10 +1,7 @@
 /** The hour of day, 0 to 23, where the time zone is. */
 export function localHour(at: Date, timeZone: string): number {
   try {
-    const hour = new Intl.DateTimeFormat('en-GB', { timeZone, hour: 'numeric', hourCycle: 'h23' })
-      .formatToParts(at)
-      .find(({ type }) => type === 'hour')?.value
-    return Number(hour ?? at.getUTCHours())
+    return Number(new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', hourCycle: 'h23' }).format(at))
   } catch {
     // A zone that the runtime does not know is read as UTC
     return at.getUTCHours()
