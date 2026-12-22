@@ -35,6 +35,12 @@ const LEFT_TEXT: Readonly<Record<ReplyLanguage, Readonly<Record<string, string>>
   }
 }
 
+/** What a step says that this list does not know: a step added to the guide, before its line is written. */
+const ANY_STEP: Readonly<Record<ReplyLanguage, string>> = {
+  en: 'Your bot is almost ready for real work: a step of the setup is waiting for you.',
+  uk: 'Бот майже готовий до справжньої роботи: на вас чекає крок налаштування.'
+}
+
 const GO_ON: Readonly<Record<ReplyLanguage, string>> = { en: 'Go on here:', uk: 'Продовжити тут:' }
 
 const STOP: Readonly<Record<ReplyLanguage, string>> = {
@@ -46,7 +52,7 @@ export const NOTIFICATION_SETTINGS_PATH = '/app/settings/notifications'
 
 /** The reminder: what is left, the way to go on at that very step, and the way to stop. */
 export function reminderText(stop: Stop, language: ReplyLanguage, siteUrl: string): string {
-  const left = LEFT_TEXT[language][stop.step ?? stop.left] ?? ''
+  const left = LEFT_TEXT[language][stop.step ?? stop.left] ?? ANY_STEP[language]
   const at = (path: string): string => `${siteUrl}/${language}${path}`
   return [left, `${GO_ON[language]} ${at(stop.path)}`, `${STOP[language]} ${at(NOTIFICATION_SETTINGS_PATH)}`].join(
     '\n\n'

@@ -11,37 +11,30 @@ export class PrismaReminderRepository implements ReminderRepository {
   constructor(private readonly database: Database) {}
 
   async stopped(from: Date, to: Date, limit: number): Promise<readonly StoppedUser[]> {
-    const users = await this.database.user.findMany({
+    const chats = await this.database.telegramChat.findMany({
       where: {
-        access: ACCOUNT_ACCESS.Active,
-        telegramChat: { isNot: null },
-        testClosure: null,
-        setupMarks: { some: { at: { gte: from, lte: to } }, none: { at: { gt: to } } },
-        // A bot that has posted for real is past the setup, whatever the guide's marks say
-        runs: { none: { trigger: { in: [RUN_TRIGGER.Scheduled, RUN_TRIGGER.Manual] }, state: RUN_STATE.Published } }
+        user: {
+          access: ACCOUNT_ACCESS.Active,
+          testClosure: null,
+          setupMarks: { some: { at: { gte: from, lte: to } }, none: { at: { gt: to } } },
+          // A bot that has posted for real is past the setup, whatever the guide's marks say
+          runs: { none: { trigger: { in: [RUN_TRIGGER.Scheduled, RUN_TRIGGER.Manual] }, state: RUN_STATE.Published } }
+        }
       },
       select: {
-        id: true,
-        language: true,
-        timeZone: true,
-        telegramChat: { select: { chatId: true } },
-        setupMarks: { select: { step: true } }
+        userId: true,
+        chatId: true,
+        user: { select: { language: true, timeZone: true, setupMarks: { select: { step: true } } } }
       },
       take: limit
     })
-    return users.flatMap(({ id, language, timeZone, telegramChat, setupMarks }) =>
-      telegramChat === null
-        ? []
-        : [
-            {
-              userId: id,
-              chatId: String(telegramChat.chatId),
-              language: (language === 'uk' ? 'uk' : 'en') satisfies ReplyLanguage,
-              timeZone,
-              marks: new Set(setupMarks.map(({ step }) => step).filter((step): step is SetupStep => STEPS.has(step)))
-            }
-          ]
-    )
+    return chats.map(({ userId, chatId, user }) => ({
+      userId,
+      chatId: String(chatId),
+      language: (user.language === 'uk' ? 'uk' : 'en') satisfies ReplyLanguage,
+      timeZone: user.timeZone,
+      marks: new Set(user.setupMarks.map(({ step }) => step).filter((step): step is SetupStep => STEPS.has(step)))
+    }))
   }
 
   async claim(userId: string, kind: ReminderKind, at: Date): Promise<boolean> {

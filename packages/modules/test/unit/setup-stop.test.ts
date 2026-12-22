@@ -78,6 +78,12 @@ describe('the text of a reminder', () => {
     expect(text.split('\n\n')).toHaveLength(3)
   })
 
+  it('has a line for a step that the list does not know yet', () => {
+    const stop = { kind: REMINDER_KIND.Guide, left: LEFT.Step, step: 'later', path: '/app/welcome?step=later' }
+    expect(reminderText(stop, 'en', 'https://x').split('\n\n')[0]).toContain('a step of the setup is waiting')
+    expect(reminderText(stop, 'uk', 'https://x').split('\n\n')[0]).toContain('крок налаштування')
+  })
+
   it('has a line of what is left for every stop', () => {
     const every = [
       marks(S.Opened),

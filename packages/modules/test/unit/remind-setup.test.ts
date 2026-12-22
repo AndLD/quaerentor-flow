@@ -75,9 +75,11 @@ describe('the reminders of the setup', () => {
       }
     } as unknown as RemindSetup
     const consumed: string[] = []
+    let handle: () => Promise<void> = () => Promise.resolve()
     const spy = {
-      consume: (definition: { name: string }) => {
+      consume: (definition: { name: string }, handler: () => Promise<void>) => {
         consumed.push(definition.name)
+        handle = handler
         return Promise.resolve()
       }
     } as unknown as JobQueue
@@ -89,9 +91,29 @@ describe('the reminders of the setup', () => {
     await new RemindersConsumer(spy, remind).onApplicationBootstrap()
     expect(calls).toEqual(['schedule'])
     expect(consumed).toEqual([setupReminderQueue.name])
+    await handle()
+    expect(calls).toEqual(['schedule', 'look'])
   })
 
-  it('is wired where the runner has the service bot token', () => {
+  it('schedules its look', async () => {
+    const queue = new InMemoryJobQueue()
+    const remind = new RemindSetup(
+      repository([]),
+      { leaveOfTelegram: () => Promise.resolve(true) },
+      { updates: () => Promise.resolve([]), send: () => Promise.resolve() },
+      (ids) => Promise.resolve(ids),
+      queue,
+      clock,
+      'https://flow.example',
+      log
+    )
+
+    await remind.schedule()
+
+    expect(await queue.scheduleIds(setupReminderQueue)).toEqual(['look'])
+  })
+
+  it('is wired where the runner has the service bot token', async () => {
     const providers = Reflect.getMetadata('providers', ServiceBotRunnerModule) as {
       provide: symbol
       useFactory: (...args: unknown[]) => unknown
@@ -99,7 +121,12 @@ describe('the reminders of the setup', () => {
     const factory = providers.find(({ provide }) => provide === REMIND_SETUP)?.useFactory
     const settings = { apiUrl: 'http://localhost:9', token: 't', polls: false, siteUrl: 'https://flow.example' }
 
-    expect(factory?.({}, settings, new InMemoryJobQueue(), clock, log)).toBeInstanceOf(RemindSetup)
+    const database = { telegramChat: { findMany: () => Promise.resolve([]) } }
+    const wired = factory?.(database, settings, new InMemoryJobQueue(), clock, log)
+
+    expect(wired).toBeInstanceOf(RemindSetup)
+    // A look with no one stopped asks the choices of no one, and sends nothing
+    await expect((wired as RemindSetup).look()).resolves.toBeUndefined()
     expect(factory?.({}, { ...settings, token: '' }, new InMemoryJobQueue(), clock, log)).toBeNull()
   })
 })
