@@ -165,8 +165,8 @@ describe('the dashboard of the admin area', () => {
     expect(screen.queryByText('works')).not.toBeInTheDocument()
     expect(screen.getByText('Runs today: 4, failed: 1.')).toBeInTheDocument()
     // The times in the admin's zone, two hours ahead of UTC: the failed job's is already the next day
-    expect(screen.getByText('Dec 20, 2026, 1:30 AM')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Dec 19, 2026, 12:00 PM' })).toHaveAttribute(
+    expect(screen.getByText('Dec 20, 2026, 1:30 AM GMT+2')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Dec 19, 2026, 12:00 PM GMT+2' })).toHaveAttribute(
       'href',
       `/en/admin/bots/${ID}/runs/${ID}`
     )

@@ -1,7 +1,8 @@
 'use client'
 
 import type { Notification } from '@quaerentor/contracts'
-import { useFormatter, useLocale, useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 /** The names of the free tiers as the service's look at itself writes them, and the key of each name's text. */
 const RESOURCE_TEXT: Readonly<Record<string, 'databaseStorage' | 'queueMemory'>> = {
@@ -21,10 +22,10 @@ export interface NotificationWords {
 }
 
 /** The words of a notification: its kind's text, and under it what its parameters name. */
-export function useNotificationWords(): (notification: Notification) => NotificationWords {
+export function useNotificationWords(timeZone: string): (notification: Notification) => NotificationWords {
   const t = useTranslations('Notifications')
   const locale = useLocale()
-  const format = useFormatter()
+  const { time } = useZonedTime(timeZone)
   return ({ kind, params }) => {
     const {
       botName,
@@ -56,9 +57,7 @@ export function useNotificationWords(): (notification: Notification) => Notifica
       resourceText === undefined ? resource : t(`resources.${resourceText}`),
       percent !== undefined && `${String(percent)}%`,
       failed !== undefined && t('failedJobs', { count: Number(failed) }),
-      kind === 'post.awaits_review' &&
-        typeof until === 'string' &&
-        t('waitsUntil', { until: format.dateTime(new Date(until), { dateStyle: 'medium', timeStyle: 'short' }) }),
+      kind === 'post.awaits_review' && typeof until === 'string' && t('waitsUntil', { until: time(until) }),
       reason
     ]
       .filter(Boolean)

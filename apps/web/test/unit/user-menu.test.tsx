@@ -18,7 +18,7 @@ jest.mock('../../src/lib/session/read-session', () => ({
 }))
 const mockAccount = { email: 'ann@example.com', name: 'Ann Lee', avatarUrl: null }
 
-const account = { email: 'ann@example.com', name: 'Ann Lee', avatarUrl: null }
+const account = { email: 'ann@example.com', name: 'Ann Lee', avatarUrl: null, timeZone: 'UTC' }
 const trigger = (name = 'Account'): HTMLElement => screen.getByRole('button', { name })
 const items = (): HTMLElement[] => screen.getAllByRole('menuitem')
 

@@ -27,11 +27,18 @@ const WORDS = {
   }
 } as const
 
-/** The moment as a person reads it in their own time zone; the time zone of an account is a name that the platform knows. */
+/**
+ * The moment as a person reads it in their own time zone, which is named after it (the rule of the website's times, I-132); the time zone of
+ * an account is a name that the platform knows.
+ */
 const timeOf = (iso: string, language: ReplyLanguage, timeZone: string): string =>
   new Intl.DateTimeFormat(language === 'uk' ? 'uk-UA' : 'en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZoneName: 'shortOffset',
     timeZone
   }).format(new Date(iso))
 

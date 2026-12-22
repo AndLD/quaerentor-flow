@@ -66,7 +66,7 @@ describe('the parts of the guide to real work', () => {
     const asked = stubApi({ [`POST /api/bots/${BOT_ID}/resume`]: () => json({}) })
     const on = { ...richBot, nextRunAt: '2026-12-13T09:00:00.000Z' }
     const { unmount } = renderIn('en', <SwitchOn bot={on} timeZone="UTC" />)
-    expect(screen.getByRole('status')).toHaveTextContent('Its first scheduled run: Dec 13, 2026, 9:00 AM.')
+    expect(screen.getByRole('status')).toHaveTextContent('Its first scheduled run: Dec 13, 2026, 9:00 AM GMT+0.')
     unmount()
 
     const paused = { ...richBot, state: 'paused' as const }

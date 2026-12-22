@@ -18,7 +18,7 @@ import { SearchButton } from '@/components/account/search-button'
 import { TextField } from '@/components/account/text-field'
 import { type Column, DataTable } from '@/components/data/data-table'
 import { Button } from '@/components/ui/button'
-import { useRunTime } from '@/components/bots/runs/use-run-time'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 
@@ -148,7 +148,7 @@ export function PostsPanel({
   timeZone: string
 }): JSX.Element {
   const t = useTranslations('AdminPosts')
-  const when = useRunTime(timeZone)
+  const { time: when } = useZonedTime(timeZone)
   const [api] = useState(() => createApiClient())
   const [search, setSearch] = useState('')
   // The search that the list below answers: "show more" asks for the next page of it, not of what is being typed

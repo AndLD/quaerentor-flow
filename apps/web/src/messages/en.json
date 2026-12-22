@@ -1970,7 +1970,7 @@
     "more": "Show more",
     "loading": "Loading…",
     "columns": {
-      "at": "When (UTC)",
+      "at": "When",
       "admin": "Admin",
       "action": "Action",
       "target": "Object",
@@ -2417,7 +2417,7 @@
   },
   "AdminEmails": {
     "columns": {
-      "at": "When (UTC)",
+      "at": "When",
       "user": "User",
       "template": "Kind",
       "status": "Status",

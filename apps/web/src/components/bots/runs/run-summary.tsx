@@ -1,7 +1,7 @@
 import type { Run } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
-import { useRunTime } from './use-run-time'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 /** What asked for a run: its trigger, or an admin's press of "Run now". */
 export function useAskedBy(): (run: Pick<Run, 'trigger' | 'byAdmin'>) => string {
@@ -10,17 +10,17 @@ export function useAskedBy(): (run: Pick<Run, 'trigger' | 'byAdmin'>) => string 
 }
 
 /** A run's line in a list: how it ended beside what asked for it, so that presses are told apart, and why it did not start. */
-export function RunSummary({ run, timeZone }: { run: Run; timeZone?: string }): JSX.Element {
+export function RunSummary({ run, timeZone }: { run: Run; timeZone: string }): JSX.Element {
   const t = useTranslations('Runs')
   const bots = useTranslations('Bots')
   const askedBy = useAskedBy()
-  const when = useRunTime(timeZone ?? 'UTC')
+  const { time: when } = useZonedTime(timeZone)
   return (
     <>
       <p className="text-sm">
         {bots(`runState.${run.state}`)} · {askedBy(run)}
       </p>
-      {run.review?.state === 'waiting' && timeZone !== undefined && (
+      {run.review?.state === 'waiting' && (
         <p className="text-sm">{t('facts.review.waitsUntil', { until: when(run.review.expiresAt) })}</p>
       )}
       {run.skipReason !== undefined && (

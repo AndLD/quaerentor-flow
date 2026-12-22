@@ -1,10 +1,9 @@
 import { BOT_STATE, type Bot, type BotList, type Run } from '@quaerentor/contracts'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 type Summary = BotList['bots'][number]
-
-const DATE_TIME = { dateStyle: 'medium', timeStyle: 'short' } as const
 
 /** What a bot's state is told by: its state, who paused it, its next run and, when a run is given, its last result. */
 export function BotFacts({
@@ -18,8 +17,7 @@ export function BotFacts({
   lastRun?: Run | null
 }): JSX.Element {
   const t = useTranslations('Bots')
-  const format = useFormatter()
-  const when = (iso: string): string => format.dateTime(new Date(iso), { ...DATE_TIME, timeZone })
+  const { time: when } = useZonedTime(timeZone)
   return (
     <dl className="grid gap-4 sm:grid-cols-2">
       <div className="grid gap-1">

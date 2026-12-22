@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { useAskedBy } from './run-summary'
-import { useRunTime } from './use-run-time'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 const STAGES = ['search', 'writing', 'publishing'] as const
 
@@ -21,7 +21,7 @@ export function RunFacts({
   const t = useTranslations('Runs')
   const bots = useTranslations('Bots')
   const askedBy = useAskedBy()
-  const when = useRunTime(timeZone)
+  const { time: when } = useZonedTime(timeZone)
   const errors = STAGES.flatMap((stage) => {
     const { error, state } = run.stages[stage]
     return error === undefined || state !== STAGE_STATE.Failed ? [] : [{ stage, error }]

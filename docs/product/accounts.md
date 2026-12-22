@@ -53,8 +53,12 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
   the profile, which shows the email and leads to the security page, the language and time zone, the [notification settings](./notifications.md#settings),
   the [API keys](#the-api-keys), the export of the user's data and the deletion of the account.
 
-- The cabinet and the admin area show the times of runs, posts and deliveries, and of the jobs behind them, in the **account's time zone**: in the
-  admin area the admin's own, never the zone of the bot or of its owner.
+- **One rule for every time shown.** The cabinet, the admin area and the notifications write every date and time in the **account's time zone**,
+  the one chosen in the settings: in the admin area the admin's own, never the zone of the bot, of its owner or of the browser, and never a
+  fixed UTC. This holds for the runs, the posts, the deliveries and the jobs behind them, the sessions, the notifications, the audit log, the
+  email log and the dates of creation and of waiting. A **time of day carries its zone** after it (`Dec 20, 2026, 12:30 AM GMT+2`, and `GMT+0` for
+  UTC); a date shown alone is the date in that zone, and a log's time goes to the second. A message of the service's Telegram bot gives a time in the same way, in the zone of
+  the account it is for.
 
 ## The API keys
 

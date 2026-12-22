@@ -3,7 +3,7 @@ import type { JSX } from 'react'
 import { EmailLogPanel } from '@/components/admin/email-log-panel'
 import { adminPageAt } from '@/lib/admin/pages'
 import { readEmails } from '@/lib/admin/read-admin'
-import { requireAdminPage } from '@/lib/session/guards'
+import { adminTimeZone, requireAdminPage } from '@/lib/session/guards'
 
 /** The title of the page: an async page cannot use `useTranslations`. */
 function EmailsTitle(): JSX.Element {
@@ -20,11 +20,12 @@ function EmailsTitle(): JSX.Element {
 export default async function EmailsPage({ params }: { params: Promise<{ locale: string }> }): Promise<JSX.Element> {
   const { locale } = await params
   await requireAdminPage(locale, adminPageAt('/emails'))
+  const timeZone = await adminTimeZone(locale)
   const first = await readEmails()
   return (
     <div className="mx-auto grid max-w-5xl gap-6">
       <EmailsTitle />
-      <EmailLogPanel first={first} />
+      <EmailLogPanel first={first} timeZone={timeZone} />
     </div>
   )
 }

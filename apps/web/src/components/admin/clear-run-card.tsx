@@ -10,7 +10,7 @@ import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { PendingLabel } from '@/components/account/pending-label'
-import { useRunTime } from '@/components/bots/runs/use-run-time'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 /** How often and how many times the page asks whether the run is gone, which the runner does in its next seconds. */
 const CHECK_EVERY_MS = 2000
@@ -163,7 +163,7 @@ function Shown({
   const t = useTranslations('AdminBots.clear')
   const bots = useTranslations('Bots')
   const posts = useTranslations('Runs.posts.state')
-  const when = useRunTime(timeZone)
+  const { time: when } = useZonedTime(timeZone)
   return (
     <div className="grid gap-3">
       {again && (

@@ -1,7 +1,7 @@
 'use client'
 
 import { type AdminUserDetail, limitOverrideSchema, UNLIMITED, userTestModeSchema } from '@quaerentor/contracts'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { SubmitButton } from '@/components/account/submit-button'
@@ -13,6 +13,7 @@ import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { z } from 'zod'
 import { PendingLabel } from '@/components/account/pending-label'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 /** What the admin who reads the page may change of the user: their permissions. */
 export interface UserRights {
@@ -21,9 +22,17 @@ export interface UserRights {
 }
 
 /** A user's page: who they are, their bots and usage, the block, and the limits an admin raised for them. */
-export function UserPanel({ detail: read, rights }: { detail: AdminUserDetail; rights: UserRights }): JSX.Element {
+export function UserPanel({
+  detail: read,
+  rights,
+  timeZone
+}: {
+  detail: AdminUserDetail
+  rights: UserRights
+  timeZone: string
+}): JSX.Element {
   const t = useTranslations('AdminUsers')
-  const format = useFormatter()
+  const zoned = useZonedTime(timeZone)
   const [detail, setDetail] = useState(read)
   const [presetsApplied, setPresetsApplied] = useState(0)
   const { user, bots, limits } = detail
@@ -36,7 +45,7 @@ export function UserPanel({ detail: read, rights }: { detail: AdminUserDetail; r
           <span>{t('plan', { plan: user.plan })}</span>
           <span>
             {t('registered', {
-              date: format.dateTime(new Date(user.createdAt), { dateStyle: 'medium', timeZone: 'UTC' })
+              date: zoned.day(user.createdAt)
             })}
           </span>
           {user.admin && <span>{t('admin')}</span>}

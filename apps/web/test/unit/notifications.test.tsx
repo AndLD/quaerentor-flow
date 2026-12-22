@@ -62,7 +62,7 @@ describe('the bell', () => {
           return json({ unread: 0 })
         }
       })
-      renderIn(locale, <NotificationBell />)
+      renderIn(locale, <NotificationBell timeZone="UTC" />)
 
       expect(await screen.findByRole('button', { name: counted })).toHaveTextContent('2')
       fireEvent.click(bell(counted))
@@ -102,7 +102,7 @@ describe('the bell', () => {
         reason: 'Forbidden: bot is not a member'
       }
       stubApi({ [SEARCH]: listOf([notification({ kind: 'post.partly_delivered', params })]) })
-      renderIn(locale, <NotificationBell />)
+      renderIn(locale, <NotificationBell timeZone="UTC" />)
       await screen.findByRole('button', { name: /1/ })
       fireEvent.click(screen.getAllByRole('button')[0] as HTMLElement)
 
@@ -120,22 +120,39 @@ describe('the bell', () => {
     async (locale, title, open) => {
       const params = { botName: 'Energy news', botId: 'b1', runId: 'r1', until: '2026-12-23T10:00:00.000Z' }
       stubApi({ [SEARCH]: listOf([notification({ kind: 'post.awaits_review', params })]) })
-      renderIn(locale, <NotificationBell />)
+      renderIn(locale, <NotificationBell timeZone="Europe/Kyiv" />)
       await screen.findByRole('button', { name: /1/ })
       fireEvent.click(screen.getAllByRole('button')[0] as HTMLElement)
 
       const item = within(panel()).getByRole('listitem')
       expect(item).toHaveTextContent(title)
       expect(item).toHaveTextContent('Energy news')
-      expect(item).toHaveTextContent(/2026/)
+      // The time it waits until, in the account's zone and named: 10:00 UTC is 12:00 in Kyiv (I-132)
+      expect(item).toHaveTextContent(/2026.*12:00.*GMT\+2/)
       expect(within(item).getByRole('link', { name: open })).toHaveAttribute('href', `/${locale}/app/bots/b1/runs/r1`)
+    }
+  )
+
+  it.each([
+    ['en', 'Europe/Kyiv', /Dec 20, 2026, 12:00 PM GMT\+2/],
+    ['en', 'Asia/Tokyo', /Dec 20, 2026, 7:00 PM GMT\+9/],
+    ['uk', 'Europe/Kyiv', /20 груд\. 2026 р\., 12:00 GMT\+2/]
+  ] as const)(
+    "writes the time of a notification in the zone of the account, never the browser's, and names it, in %s for %s (I-132)",
+    async (locale, timeZone, written) => {
+      stubApi({ [SEARCH]: listOf([notification()]) })
+      renderIn(locale, <NotificationBell timeZone={timeZone} />)
+      await screen.findByRole('button', { name: /1/ })
+      fireEvent.click(screen.getAllByRole('button')[0] as HTMLElement)
+
+      expect(within(within(panel()).getByRole('listitem')).getByText(written)).toBeInTheDocument()
     }
   )
 
   it('links a bot paused for want of a chat to its channels', async () => {
     const params = { botName: 'Energy news', botId: 'b1' }
     stubApi({ [SEARCH]: listOf([notification({ kind: 'bot.paused_no_chat', params })]) })
-    renderIn('en', <NotificationBell />)
+    renderIn('en', <NotificationBell timeZone="UTC" />)
     await screen.findByRole('button', { name: /1/ })
     fireEvent.click(screen.getAllByRole('button')[0] as HTMLElement)
 
@@ -149,14 +166,14 @@ describe('the bell', () => {
 
   it('shows at most 99 and says so', async () => {
     stubApi({ [SEARCH]: listOf([notification()], 150) })
-    renderIn('en', <NotificationBell />)
+    renderIn('en', <NotificationBell timeZone="UTC" />)
 
     expect(await screen.findByRole('button', { name: 'Notifications, 150 unread' })).toHaveTextContent('99+')
   })
 
   it('says that there are none', async () => {
     stubApi({ [SEARCH]: listOf([]) })
-    renderIn('en', <NotificationBell />)
+    renderIn('en', <NotificationBell timeZone="UTC" />)
     fireEvent.click(bell())
 
     expect(await within(panel()).findByText('No notifications yet.')).toBeInTheDocument()
@@ -171,7 +188,7 @@ describe('the bell', () => {
     const asked = stubApi({
       [SEARCH]: () => (page++ === 0 ? listOf([newest], 2, cursor)() : listOf([older], 2)())
     })
-    renderIn('en', <NotificationBell />)
+    renderIn('en', <NotificationBell timeZone="UTC" />)
     fireEvent.click(bell())
 
     fireEvent.click(await within(panel()).findByRole('button', { name: 'Show older' }))
@@ -186,7 +203,7 @@ describe('the bell', () => {
   it('says that the list could not be read, and reads it again when asked', async () => {
     let working = false
     stubApi({ [SEARCH]: () => (working ? listOf([notification()])() : json({}, 500)) })
-    renderIn('en', <NotificationBell />)
+    renderIn('en', <NotificationBell timeZone="UTC" />)
     fireEvent.click(bell())
     expect(await within(panel()).findByRole('alert')).toHaveTextContent('The notifications could not be read.')
 
@@ -202,7 +219,7 @@ describe('the bell', () => {
     ['lost', () => Promise.reject(new TypeError('Failed to fetch'))]
   ])('keeps the unread when the marking is %s', async (_, answer) => {
     stubApi({ [SEARCH]: listOf([notification()]), [READ_ALL]: answer })
-    renderIn('en', <NotificationBell />)
+    renderIn('en', <NotificationBell timeZone="UTC" />)
     fireEvent.click(bell())
 
     fireEvent.click(await within(panel()).findByRole('button', { name: 'Mark all read' }))
@@ -213,7 +230,7 @@ describe('the bell', () => {
 
   it('says that the service does not answer', async () => {
     stubApi({})
-    renderIn('en', <NotificationBell />)
+    renderIn('en', <NotificationBell timeZone="UTC" />)
     fireEvent.click(bell())
 
     expect(await within(panel()).findByRole('alert')).toBeInTheDocument()
@@ -230,7 +247,7 @@ describe('the bell', () => {
             })
           : listOf([notification()], 1)()
     })
-    renderIn('en', <NotificationBell />)
+    renderIn('en', <NotificationBell timeZone="UTC" />)
     await waitFor(() => {
       expect(question).toBe(1)
     })
@@ -258,7 +275,7 @@ describe('the answers that come late', () => {
             })
           : listOf([notification()])()
     })
-    renderIn('en', <NotificationBell />)
+    renderIn('en', <NotificationBell timeZone="UTC" />)
     await waitFor(() => {
       expect(question).toBe(1)
     })
@@ -277,7 +294,7 @@ describe('the answers that come late', () => {
 describe('the live connection', () => {
   it('reads the list again when it connects, and closes with the page', async () => {
     const asked = stubApi({ [SEARCH]: listOf([]) })
-    const { unmount } = renderIn('en', <NotificationBell />)
+    const { unmount } = renderIn('en', <NotificationBell timeZone="UTC" />)
     await waitFor(() => {
       expect(asked).toHaveLength(1)
     })
@@ -294,7 +311,7 @@ describe('the live connection', () => {
   it('shows a toast for a new one and counts it, until it is dismissed or its time passes', async () => {
     const items: Notification[] = []
     stubApi({ [SEARCH]: () => listOf(items)() })
-    renderIn('en', <NotificationBell />)
+    renderIn('en', <NotificationBell timeZone="UTC" />)
     await waitFor(() => {
       expect(bell('Notifications')).toBeInTheDocument()
     })
@@ -321,7 +338,7 @@ describe('the live connection', () => {
 
   it('keeps the newest toasts only', () => {
     stubApi({ [SEARCH]: listOf([]) })
-    renderIn('en', <NotificationBell />)
+    renderIn('en', <NotificationBell timeZone="UTC" />)
 
     for (let count = 0; count <= MAX_TOASTS; count++) {
       receive(NOTIFICATION_EVENT.New, notification({ params: { botName: `Bot ${String(count)}` } }))
@@ -349,7 +366,7 @@ describe('the words of a notification', () => {
     ['admin.runner_down', { group: 'default' }, 'default']
   ] as const)('names what %s is about', async (kind, params, detail) => {
     stubApi({ [SEARCH]: listOf([notification({ kind, params })]) })
-    renderIn('uk', <NotificationBell />)
+    renderIn('uk', <NotificationBell timeZone="UTC" />)
     fireEvent.click(bell(/Сповіщення/))
 
     expect(await screen.findByText(detail)).toBeInTheDocument()
@@ -361,7 +378,7 @@ describe('the header of an area', () => {
     stubApi({ [SEARCH]: listOf([]) })
     renderIn(
       'en',
-      <AreaShell area={area} account={{ email: 'ann@example.com', name: 'Ann Lee', avatarUrl: null }}>
+      <AreaShell area={area} account={{ email: 'ann@example.com', name: 'Ann Lee', avatarUrl: null, timeZone: 'UTC' }}>
         page
       </AreaShell>
     )

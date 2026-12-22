@@ -33,7 +33,7 @@ import {
   withoutLine,
   wrapped
 } from '@/lib/bots/review-draft'
-import { useRunTime } from './use-run-time'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 /** How long after the last key the preview of the text is asked for. */
 const PREVIEW_AFTER_MS = 400
@@ -72,7 +72,7 @@ export function ReviewCard({
 }): JSX.Element {
   const t = useTranslations('Runs.review')
   const router = useRouter()
-  const when = useRunTime(timeZone)
+  const { time: when } = useZonedTime(timeZone)
   const [api] = useState(() => createApiClient())
   const initial: ReviewDrafts = Object.fromEntries(posts.map((post) => [post.destinationId, post.blocks ?? []]))
   const [initialDrafts] = useState(initial)
