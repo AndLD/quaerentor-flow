@@ -1015,3 +1015,22 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **My pick, before the workers':** one `SUPPORT_URL`, off until Q23 is answered; checked against the owner's preparation list, which has no row for it, so nothing is asked of the owner. A second link (a monobank jar's for abroad) waits for Q23. The link stays out of the cabinet's and admin's headers: the footer covers them.
 - **Declined:** blanking a channel test's message text in its delivery; it is kept as every published post's is, until the run is erased.
 - **Noted:** I-151's worker saw 27 lint errors `outside-sdk-only-in-its-adapter` in untouched files that the hook still passed, likely a path artifact of its worktree; CI was green. Watched for at the next wave, not filed.
+
+### 2026-12-22 21:29 — step 5 ended: partial
+- **Unit:** I-155
+- **Status:** done. #565: the legal pages read `LEGAL_OPERATOR_NAME` and `LEGAL_CONTACT_EMAIL` (both open the sign-up) and an optional `LEGAL_OPERATOR_ADDRESS`; no `LEGAL_OWNER_*` is read. An Opus review found nothing blocking.
+- **Deviation:** the issue's file had not reached the remote when the worker read it; it worked from the brief, and this record archives I-155 as done.
+
+### 2026-12-22 21:29 — decision D1: I-155's recommendations
+- **My pick:** nothing more for 0.2.5. Declined: quotes in `env.mjs` (the address is optional and unset), a warning when only one of the two is set (both are prepared), an API e2e for a missing address (unit tests cover it).
+
+### 2026-12-22 21:29 — decision D0: wave 9 done; wave 10 next
+- **Worktrees:** wave 9's are cleared after this entry.
+
+### 2026-12-22 21:29 — decision D0: wave 10 started: I-132
+- **Gate:** `flow-waves --gate`: GO, 5-hour 5% + 2.2% within 85%, weekly 82% + 0.4% within 90%.
+
+### 2026-12-22 21:29 — step 5 started
+- **Unit:** I-132
+- **Executor:** cli, the fallback of session: the app refuses a session on a turn that it began itself. Worker `flow-6-wave10-i-132`, Sonnet 5.5 at high effort.
+- **Usage before:** 5-hour 5% (resets 2026-12-22T23:30Z) · weekly 82% (resets 2026-12-27T21:00Z)
