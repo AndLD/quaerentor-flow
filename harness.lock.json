@@ -314,7 +314,7 @@
   "managed": {
     "docs/profile.md": "6bf95aa79c5d41f427d850756a63957ad10fbaa2059311656820ebaa4beb5289",
     "docs/engineering/rule-checks.md#rule-map": "573c9583abbeba12b6a7f820fbb97ae4a4ae93f5fc47f31634741135258daad8",
-    "AGENTS.md#procedures": "b017a8f78ae5f006111e40cc58ec4cef2c6b26d4a0b94bcc79664a03eefe1151",
+    "AGENTS.md#procedures": "650bbc5b69915465c68d3e57a16201db13da06c0f2650879a1cdb01666a9840c",
     "AGENTS.md#non-negotiables": "a01f593b8f46d6bd9d2b4bf66e2126d57471507cf00e19e6f7af961b99e0fb9c",
     "AGENTS.md#git-rules": "e07a109ef86de27c860ef6867f1ae3fa87e0a6afbd0514975859044c3ad101df",
     ".claude/skills/change-plan/SKILL.md": "3d768f6e1abeb357416fb3d4d26152ae4920acd17679e34df333f6a9b8c5729b",
@@ -329,9 +329,9 @@
     ".claude/skills/security-review/SKILL.md": "90aa84272685c195f6a03115dc8af075de4f692adb09b91be09077de1982182e",
     ".claude/skills/start-task/SKILL.md": "d9f2384cffcad786bd8b54ae36b814bf9b513da13c0a80e089f4dc23d83e83bc",
     ".claude/skills/update-framework/SKILL.md": "d575f6c73092a2b3374118661cfe38704218f3b89b656386765b627da88e5653",
-    ".claude/skills/run-flow-waves/SKILL.md": "b7ad7c4a966f597921d0f58f673f298fe3abb337a86945f377cd17676083ef29"
+    ".claude/skills/run-flow-waves/SKILL.md": "5fbe31de9ddcbe21bb180b31c1bc467ff87f7d017b1f453d7c0a39ff707b706e"
   },
-  "profile": "f40f96bc5796ce6f538b3f79c481bb35e95d1e14970b97544ae77279aa39c5e4",
+  "profile": "82683d8fbf39310ec93da641809a18aa88a054a1e87f14b9dd4dd3a6aba1021c",
   "overrides": [],
   "seen": {
     "0.6.0": "d5ccb49a71e34846d4fae5e521a7d805819a3697"

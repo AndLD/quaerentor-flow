@@ -1,11 +1,13 @@
 // The tests of the waves of a flow (I-145): the rule of a row, the proposed map, the current wave from the repository's state, and the switch both ways.
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, it } from 'node:test'
+import { after, before, describe, it } from 'node:test'
 import { flowTruth } from '../../harness/tools/lib/flow-status.mjs'
 import { parseFlow } from '../../harness/tools/lib/flows.mjs'
-import { gateReport, parseArgs } from './cli.mjs'
+import { readCustom } from '../harness-custom/custom.mjs'
+import { gateReport, modeLines, parseArgs, run } from './cli.mjs'
 import {
   areaOfPath,
   checkMap,
@@ -429,5 +431,45 @@ describe('the files', () => {
       const number = Number(name.match(/^flow-(\d+)-/)[1])
       assert.deepEqual(parseMap(readFileSync(join(dir, name), 'utf8'), number).problems, [], name)
     }
+  })
+})
+
+describe('the default mode of the project (I-158)', () => {
+  let dir
+  before(() => {
+    dir = mkdtempSync(join(tmpdir(), 'flow-waves-default-'))
+  })
+  after(() => rmSync(dir, { recursive: true, force: true }))
+
+  it('sets the default in harness-custom.json and says what "Run flow N" does', async () => {
+    const result = await run(['--default', 'on'], dir)
+    assert.equal(result.code, 0)
+    assert.match(result.lines[0], /waves on\. "Run flow N" runs by waves/)
+    assert.deepEqual(readCustom(dir), { waves: { default: 'on', rowLimit: 6 } })
+    assert.match((await run(['--default', 'off'], dir)).lines[0], /waves off\. "Run flow N" runs by steps/)
+    assert.equal(readCustom(dir).waves.default, 'off')
+  })
+
+  it('keeps the file\'s "about" line and the row limit when it sets the default', async () => {
+    writeFileSync(join(dir, 'harness-custom.json'), '{"about":"x","waves":{"default":"off","rowLimit":4}}')
+    await run(['--default', 'on'], dir)
+    assert.deepEqual(readCustom(dir), { about: 'x', waves: { default: 'on', rowLimit: 4 } })
+  })
+
+  it('refuses a default that is not on or off, and a flow with it', async () => {
+    assert.equal((await run(['--default', 'maybe'], dir)).code, 2)
+    assert.equal((await run(['--default'], dir)).code, 2)
+    assert.equal((await run(['6', '--default', 'on'], dir)).code, 2)
+  })
+
+  it("names the mode a flow runs in and the project's default", () => {
+    const custom = { waves: { default: 'off', rowLimit: 6 } }
+    assert.deepEqual(modeLines(6, 'on', custom), [
+      'Flow 6 runs by waves (its map is on).',
+      'The project\'s default for "Run flow N": by steps (waves.default of harness-custom.json); a row holds up to 6 units (waves.rowLimit).'
+    ])
+    assert.match(modeLines(6, 'off', custom)[0], /^Flow 6 runs by steps \(its map is off\)\.$/)
+    assert.match(modeLines(2, null, custom)[0], /^Flow 2 has no wave map: it runs by steps\.$/)
+    assert.match(modeLines(2, null, { waves: { default: 'on', rowLimit: 5 } })[1], /by waves .* up to 5 units/)
   })
 })
