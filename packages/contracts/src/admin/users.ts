@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { botSchema } from '../bots/bot.js'
+import { UNLIMITED } from '@quaerentor/kernel/terms'
 import { usageSchema } from '../plans/limits.js'
 
 // The users in the admin area (task 13.3): the list with a search, a user's page with their bots and usage, the block, and the raised limits.
@@ -41,15 +42,19 @@ export const adminUserListSchema = z.object({
   next: userCursorSchema.nullable()
 })
 
-const raise = z.number().int().nonnegative().max(1_000_000).nullable()
+const raise = z.union([z.number().int().nonnegative().max(1_000_000), z.literal(UNLIMITED)]).nullable()
 
-/** The limits an admin raises for one user, each a number or none (the plan's own again); a number below the plan's changes nothing. */
+/**
+ * The limits an admin raises for one user, each a number, `unlimited`, or none (the plan's own again); a number below the plan's changes
+ * nothing.
+ */
 export const limitOverrideSchema = z.strictObject({
   bots: raise,
   topicsPerBot: raise,
   runsPer24Hours: raise,
   fixedItemsPerBot: raise,
-  retentionDays: raise
+  retentionDays: raise,
+  dataRequestTestsPerDay: raise
 })
 
 /** What holds for a user: their usage with the limits that apply, and what an admin raised for them. */

@@ -1,4 +1,5 @@
 import {
+  type Limit,
   BOT_STATE,
   botConfigurationSchema,
   noneLive,
@@ -8,6 +9,7 @@ import {
   type PauseReason
 } from '@quaerentor/contracts'
 import { DEFAULT_RUNNER_GROUP } from '@quaerentor/kernel'
+import { reached } from '../../plans/index.js'
 import type { Database } from '../../database/index.js'
 import type { BotRepository } from '../application/bot-repository.js'
 import type { KeptBot } from '../application/bot-retention.js'
@@ -65,13 +67,13 @@ const storedBotOf = (row: BotRow, configuration: unknown, secrets: readonly Secr
 export class PrismaBotRepository implements BotRepository {
   constructor(private readonly database: Database) {}
 
-  async create(bot: StoredBot, allowed: number): Promise<boolean> {
+  async create(bot: StoredBot, allowed: Limit): Promise<boolean> {
     // A new bot is active: a pause comes later, by `setState`
     const { id, userId, name, state, runnerGroup, version, configuration, createdAt, updatedAt } = bot
     return this.database.$transaction(async (transaction) => {
       // Record 0002, rule 1: the user's row first; it is held for the count and the save
       await transaction.$queryRaw`select id from users where id = ${userId}::uuid for update`
-      if ((await transaction.bot.count({ where: { userId, deletedAt: null } })) >= allowed) return false
+      if (reached(await transaction.bot.count({ where: { userId, deletedAt: null } }), allowed)) return false
       await transaction.bot.create({ data: { id, userId, name, state, runnerGroup, version, createdAt, updatedAt } })
       await transaction.botVersion.create({ data: { botId: id, version, configuration, createdAt } })
       return true

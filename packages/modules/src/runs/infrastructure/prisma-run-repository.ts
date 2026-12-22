@@ -12,7 +12,7 @@ import {
 import { BOT_STATE, DESTINATION_MODE } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import { USER_ACCESS } from '../../accounts/index.js'
-import { rollingWindowStart } from '../../plans/index.js'
+import { reached, rollingWindowStart } from '../../plans/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
 import type { RunRepository, StartOutcome, StartRequest } from '../application/run-repository.js'
 import { RUN_FAILURE, type RunFailure, type StoredRun } from '../application/stored-run.js'
@@ -298,7 +298,7 @@ export class PrismaRunRepository implements RunRepository {
                 createdAt: { gt: rollingWindowStart(at) }
               }
             })
-      if (trigger !== RUN_TRIGGER.Test && counted >= (await limitOf(bot.userId)))
+      if (trigger !== RUN_TRIGGER.Test && reached(counted, await limitOf(bot.userId)))
         return skip(SKIP_REASON.Limit, RUN_FAILURE.Limit)
       const last = await transaction.run.findFirst({
         // A preview covers no window: the next run looks at the same items again

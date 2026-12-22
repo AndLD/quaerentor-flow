@@ -1,4 +1,4 @@
-import type { Usage } from '@quaerentor/contracts'
+import { UNLIMITED, type Usage } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
@@ -32,9 +32,20 @@ export function LimitsCard({ usage }: { usage: Usage }): JSX.Element {
           <dl className="grid gap-4 sm:grid-cols-2">
             <Figure
               label={t('runsLeft')}
-              value={t('of', { value: usage.runsLeft, limit: usage.limits.runsPer24Hours })}
+              value={
+                usage.runsLeft === UNLIMITED || usage.limits.runsPer24Hours === UNLIMITED
+                  ? t('unlimited')
+                  : t('of', { value: usage.runsLeft, limit: usage.limits.runsPer24Hours })
+              }
             />
-            <Figure label={t('bots')} value={t('of', { value: usage.botsUsed, limit: usage.limits.bots })} />
+            <Figure
+              label={t('bots')}
+              value={
+                usage.limits.bots === UNLIMITED
+                  ? t('ofUnlimited', { value: usage.botsUsed })
+                  : t('of', { value: usage.botsUsed, limit: usage.limits.bots })
+              }
+            />
           </dl>
         </CardContent>
       </Card>

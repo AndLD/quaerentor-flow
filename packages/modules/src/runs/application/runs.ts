@@ -1,4 +1,4 @@
-import { LIBRARY_TASK, libraryQueue, stageQueue, testPostQueue } from '@quaerentor/contracts'
+import { LIBRARY_TASK, type Limit, libraryQueue, stageQueue, testPostQueue } from '@quaerentor/contracts'
 import {
   type Clock,
   failed,
@@ -51,7 +51,7 @@ export interface RunSettings {
 /** The limit of a user's runs, as the runs read it (the plans module's `UserLimits`). */
 export interface RunLimits {
   /** The most runs of a user's bots in the rolling 24 hours, the scheduled, the manual and the previews together. */
-  runsPer24Hours(userId: string): Promise<number>
+  runsPer24Hours(userId: string): Promise<Limit>
 }
 
 /** The name of the runs of 24 hours being used up, which goes on until a run starts again. */

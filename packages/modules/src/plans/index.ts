@@ -19,4 +19,5 @@ export {
   type PlanId
 } from './domain/plan.js'
 export { rollingWindowStart, type Usage } from './domain/usage.js'
+export { atMost, exceeds, larger, leftOf, reached } from './domain/limit.js'
 export { createUserLimits } from './infrastructure/create-user-limits.js'

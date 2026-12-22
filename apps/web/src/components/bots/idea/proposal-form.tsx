@@ -1,6 +1,13 @@
 'use client'
 
-import { API_ERROR_CODE, BOT_LANGUAGE, type BotLanguage, type BotProposal, SETUP_STEP } from '@quaerentor/contracts'
+import {
+  API_ERROR_CODE,
+  BOT_LANGUAGE,
+  type BotLanguage,
+  type BotProposal,
+  SETUP_STEP,
+  type Limit
+} from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { z } from 'zod'
@@ -24,7 +31,7 @@ const anyBody = z.custom<ReturnType<typeof botOfProposal>>()
 
 interface ProposalFormProps {
   proposal: BotProposal
-  botLimit: number
+  botLimit: Limit
   /** A test run can be made now, so the press that makes the bot runs it too. */
   runsTest: boolean
   /** A wider search can be made now, which a test run of a bot that the news rarely answer takes. */

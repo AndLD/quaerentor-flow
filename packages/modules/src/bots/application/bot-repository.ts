@@ -1,4 +1,4 @@
-import type { BotConfiguration, BotState, PauseReason } from '@quaerentor/contracts'
+import type { BotConfiguration, BotState, Limit, PauseReason } from '@quaerentor/contracts'
 import type { ScheduledBot } from './bot-schedules.js'
 import type { KeptBot } from './bot-retention.js'
 import type { BotFailure, ListedBot, StoredBot } from './stored-bot.js'
@@ -6,10 +6,10 @@ import type { BotFailure, ListedBot, StoredBot } from './stored-bot.js'
 /** The store of the bots; every query is of one user's bots that are not deleted. */
 export interface BotRepository {
   /**
-   * Saves a new bot and its first version together, unless the user has `allowed` bots already (the count and the save are one transaction
+   * Saves a new bot and its first version together, unless the user has `allowed` bots already (any number of them where it is unlimited) (the count and the save are one transaction
    * that holds the user's row, so that two requests at once cannot both pass); false when it was not saved.
    */
-  create(bot: StoredBot, allowed: number): Promise<boolean>
+  create(bot: StoredBot, allowed: Limit): Promise<boolean>
   list(userId: string): Promise<ListedBot[]>
   find(userId: string, botId: string): Promise<StoredBot | null>
   /** Saves the next version over `version` only if it is still the newest; the bot keeps its name when none is given. */

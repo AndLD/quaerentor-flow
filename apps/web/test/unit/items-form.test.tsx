@@ -20,7 +20,9 @@ const type = (label: string | RegExp, value: string, index = 0): void => {
 const press = (name: string | RegExp, index = 0): void => {
   fireEvent.click(screen.getAllByRole('button', { name })[index] as HTMLElement)
 }
-const form = (itemLimit = 5): JSX.Element => <ItemsForm bot={richBot} itemLimit={itemLimit} savedSecrets={[]} />
+const form = (itemLimit: number | 'unlimited' = 5): JSX.Element => (
+  <ItemsForm bot={richBot} itemLimit={itemLimit} savedSecrets={[]} />
+)
 
 const secret = { name: 'x/main/x-key', hint: '…1234', updatedAt: '2026-12-16T10:00:00.000Z' }
 
@@ -134,6 +136,14 @@ describe('the form of the fixed items', () => {
     press('Remove item 1')
     expect(screen.getAllByLabelText('Text of the line')).toHaveLength(1)
     expect(asked).toHaveLength(0)
+  })
+
+  it('adds items with no stop at a limit where the plan has none', () => {
+    renderIn('en', form('unlimited'))
+
+    for (let count = 0; count < 4; count += 1) press('Add an item filled by a request')
+    expect(screen.getAllByRole('button', { name: 'Add an item filled by a request' })[0]).toBeEnabled()
+    expect(screen.queryByText(/Your plan allows no more than/)).not.toBeInTheDocument()
   })
 
   it('edits every part of an item of either kind', () => {

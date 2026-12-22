@@ -1,6 +1,7 @@
 'use client'
 
 import { type Bot, FIXED_ITEM_KIND, type RequestSecret, type RequestSecretStatus } from '@quaerentor/contracts'
+import type { Limit } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
@@ -23,6 +24,7 @@ import { useBotSave, useProblemFocus } from '@/lib/bots/use-bot-save'
 import { type Failure, failureOf, NETWORK_FAILURE } from '@/lib/forms/failure'
 import { ItemFields } from './item-fields'
 import { useItemErrors } from './use-item-errors'
+import { reached } from '@/lib/limits'
 
 /**
  * The fixed items of a bot, saved together with its configuration; the keys typed for their secret headers are saved after it, since the
@@ -34,7 +36,7 @@ export function ItemsForm({
   savedSecrets
 }: {
   bot: Bot
-  itemLimit: number
+  itemLimit: Limit
   savedSecrets: readonly RequestSecretStatus[]
 }): JSX.Element {
   const t = useTranslations('Bots.items')
@@ -81,7 +83,7 @@ export function ItemsForm({
     setSecretFailure(null)
     setItems(changed)
   }
-  const full = items.length >= itemLimit
+  const full = reached(items.length, itemLimit)
 
   return (
     <form
