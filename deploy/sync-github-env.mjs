@@ -21,7 +21,7 @@ export const Kind = { Secret: 'secret', Variable: 'variable' }
 
 /** The names whose values are secret: tokens, keys, passwords and connection strings, which carry credentials. */
 const SECRET_NAME =
-  /(TOKEN|KEYS?|SECRET|PASSWORD|URI|DATABASE_URL|KEY_ID|ENDPOINT|BUCKET|POOL_ID|CLIENT_ID|ALARM_TELEGRAM_CHAT)$/
+  /(TOKEN|KEYS?|SECRET|PASSWORD|URI|DATABASE_URL|KEY_ID|ENDPOINT|BUCKET|POOL_ID|CLIENT_ID|ALARM_TELEGRAM_CHAT|LEGAL_OWNER_(NAME|ADDRESS|EMAIL))$/
 const NAME = /^[A-Z_][A-Z0-9_]*$/
 const ENVIRONMENT = /^[\w.-]+$/
 const EXAMPLE_FILE = '.env.example'
