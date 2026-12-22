@@ -3,6 +3,7 @@
 // being a whole step or one task or issue id of a `tasks` step. The steps stay the flow's record (its State column, `harness flow status`, its log):
 // the map adds nothing to them, so a flow switches between waves and steps at any point and goes on from where the other mode left it.
 // Pure functions on a flow that the framework's parser read, the facts of `harness flow status` and what the files of the tasks say; `cli.mjs` reads them.
+import { ENTRY_HEADING } from '../../harness/tools/lib/flow-check.mjs'
 import { stepIds } from '../../harness/tools/lib/flow-status.mjs'
 
 /** The two values of a map's switch, named as in the request (`waves: on|off`). */
@@ -61,11 +62,50 @@ export function parseMap(text, flowNumber) {
 }
 
 /**
+ * The units that workers build now, from the flow's log: the `**Unit:**` of each "step started" entry that no "step ended" entry of the same unit follows.
+ * An entry without the field stands for its step's id; a field may list several units, separated by commas.
+ */
+export function runningUnits(logText) {
+  const from = (logText ?? '').search(/^## Entries\b/m)
+  const running = new Set()
+  if (from < 0) return running
+  let fenced = false
+  let current = null
+  const close = () => {
+    if (!current) return
+    const units = current.units.length ? current.units : [current.step]
+    for (const unit of units) {
+      if (current.started) running.add(unit)
+      else running.delete(unit)
+    }
+  }
+  for (const line of logText.slice(from).split('\n')) {
+    if (/^```/.test(line)) fenced = !fenced
+    if (fenced) continue
+    if (line.startsWith('### ')) {
+      close()
+      const found = line.match(ENTRY_HEADING)
+      const step = found?.[4] ?? found?.[5] ?? null
+      current = step ? { step, started: found[4] !== undefined, units: [] } : null
+    } else if (current) {
+      const unit = line.match(/^\s*-\s*\*\*Unit:\*\*\s*([^·\n]+)/)?.[1]
+      if (unit)
+        current.units = unit
+          .split(',')
+          .map((each) => each.trim())
+          .filter(Boolean)
+    }
+  }
+  close()
+  return running
+}
+
+/**
  * The context the other functions read: the flow, the facts of `gatherFacts`, the truth of `flowTruth` (its steps carry the state to go by), `tasks`, a map
  * of an id to what its file says (`{ needs: string[], sp: number | null, areas: string[] }`), absent for an id without a file, and the entries of the log
- * (`logEntries`), whose "step started" entries without an end name the steps that workers build now.
+ * (`logEntries`), whose "step started" entries without an end name the steps that workers build now, and `running`, the units that they build (`runningUnits`).
  */
-export function waveContext({ flow, facts, truth, tasks = new Map(), entries = [] }) {
+export function waveContext({ flow, facts, truth, tasks = new Map(), entries = [], running = new Set() }) {
   const builds = new Map(flow.steps.map((step) => [step.id, BUILDS.includes(step.kind) ? stepIds(step, facts) : []]))
   const owner = new Map()
   for (const step of flow.steps) for (const id of builds.get(step.id)) if (!owner.has(id)) owner.set(id, step)
@@ -78,7 +118,7 @@ export function waveContext({ flow, facts, truth, tasks = new Map(), entries = [
   const worked = new Set(
     flow.steps.filter((step) => step.state === RUNNING || open.has(step.id)).map((step) => step.id)
   )
-  return { flow, facts, truth, tasks, builds, owner, stateOf, worked }
+  return { flow, facts, truth, tasks, builds, owner, stateOf, worked, running }
 }
 
 /** The unit an id of a map names: a step (`{ kind: 'step' }`) or an id that a step builds (`{ kind: 'task' }`); null when the flow has neither. */
@@ -251,7 +291,7 @@ export function unitState(unit, ctx) {
   const stepState = ctx.stateOf.get(unit.step.id)
   if (HELD.includes(stepState) || HELD.includes(unit.step.state)) return { state: UNIT.held, waitingFor: [] }
   const started = unit.kind === 'step' ? stepState === RUNNING : idStarted(unit.id, ctx.facts)
-  if (started) return { state: UNIT.running, waitingFor: [] }
+  if (started || ctx.running.has(unit.id)) return { state: UNIT.running, waitingFor: [] }
   const waitingFor = requirementsOf(unit, ctx)
     .filter((requirement) => !requirementDone(requirement, ctx))
     .map((requirement) => requirement.id)
@@ -302,6 +342,7 @@ export function statusLines(status, flow) {
     lines.push(
       `Current wave: row ${status.current.index + 1} of ${status.rows.length}: ${status.current.units.map(describe).join('; ')}.`
     )
+    lines.push(`Running now: ${status.running.map((unit) => unit.id).join(', ') || 'none'}.`)
     lines.push(`Can start now: ${status.startNow.map((unit) => unit.id).join(', ') || 'none'}.`)
     const next = status.rows[status.current.index + 1]
     if (next) lines.push(`Next wave: row ${next.index + 1}: ${next.units.map((unit) => unit.id).join(', ')}.`)
