@@ -42,4 +42,5 @@ the `Reported:` line of the issue that holds it.
 | [I-128](./I-128.md) | The retention never deletes the posts of previews and of test runs | Unclassified | C2 | 2 | ⬜ | — |
 | [I-132](./I-132.md) | One rule for the time zone of every time shown, and the refused admin run named in its audit entry | Unclassified | C1 | 1 | ⬜ | — |
 | [I-145](./I-145.md) | Run a flow by waves: its independent steps and tasks at once, row by row, until the framework has it | Unclassified | C3 | 5 | ⬜ | — |
+| [I-146](./I-146.md) | Clear a wave's worktrees when the wave ends, so the disk does not fill after several waves | Unclassified | C2 | 2 | ⬜ | — |
 <!-- issue-queue:end -->

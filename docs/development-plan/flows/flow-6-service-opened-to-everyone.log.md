@@ -739,3 +739,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Worker:** flow-6-step-4j, local_bf97c2fd-7dfb-467c-9a7f-8a138d81c87a (fresh, Opus 5.5 at high effort)
 - **Note:** the owner's word (2026-12-22): waves do not replace steps; a flow switches between the two modes either way at any point.
 - **Usage before:** 5-hour 17% (resets 2026-12-22T13:30:00Z) · weekly 70% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-22 12:04 — decision D2: clear each wave's worktrees (I-146), added to step 4j
+- **Question:** the owner asked (2026-12-22) that an agent clear a wave's worktrees after each wave, so that several waves in a row do not fill the disk.
+- **Options:** (a) a task of its own in a later step; (b) a second issue of step 4j, built by its worker with I-145.
+- **My pick:** (b), as the owner asked: I-146 (2 SP, C2) joins step 4j, which grows to 7 SP. The cleanup keeps a worktree in use, one with unsaved work, and one whose env file the main checkout lacks.
