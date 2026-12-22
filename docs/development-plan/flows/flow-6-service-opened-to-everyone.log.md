@@ -720,3 +720,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-22 09:21 — decision D0: the recommendations of step 4f
 - `schema.gen.d.ts` is already in the root `.prettierignore`; prettier run from `apps/web` misses it. Workers' briefs will say to run prettier from the root; no issue.
 - Plan pages conflicting after each merge, and stacked pull requests waiting on each other: noted for the calibration at the flow's end; no change now.
+
+### 2026-12-22 09:27 — decision D0: step 4g goes to the command line
+- The app refused the session's start on a turn that a background task began; the fallback for this step only.
+
+### 2026-12-22 09:27 — step 4g started
+- **Executor:** cli, the fallback of session: the app refuses a start on a turn that an automated event began
+- **Worker:** flow-6-step-4g (fresh, Sonnet 5.5 at high effort)
+- **Usage before:** 5-hour 23% (resets 2026-12-22T08:30:00Z) · weekly 67% (resets 2026-12-27T21:00:00Z)
