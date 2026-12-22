@@ -795,3 +795,61 @@ session that continues the flow reads the flow file, the tail of this log and th
 - The clearing of a wave's worktrees runs from the orchestrator's worktree, which the command keeps, since the app's sessions do not show as processes using theirs.
 - A pull request that changes flow 6's steps changes its map with them and runs `--check`.
 - A step whose ids cannot share a row stays one unit with one worker.
+
+### 2026-12-22 15:34 — step 4h ended: done
+- **Unit:** 4h
+- **Merged:** #544 (24.1), #546 (24.2), #548 (24.3); done: 24.1, 24.2, 24.3.
+- **Not verified:** a separate security review of 24.2 and 24.3 (24.1's Opus review changed four things); the whole of phase 24 at the owner's acceptance (16.9).
+- **Usage after:** 5-hour 0% (resets 2026-12-22T18:30Z) · weekly 76% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 15:34 — decision D1: the choices of step 4h's worker stand
+- A post waits 24 hours; the settings the run took at its start decide the hold; an edit is each channel's blocks as allowlisted Telegram HTML; a `previewReview` route shows what is sent; only the bot's user decides; only the channels live at publishing get the post (none live: refused); `post.awaits_review` is carried by Telegram, on by default; the email names no text of the post. All for review at 16.9.
+- Phase 24 closes with the cut of `0.2.4` (finish-phase), as phase 15 did with `0.2.2`.
+
+### 2026-12-22 15:34 — decision D0: step 4i goes to the command line
+- The app refused the session's start on a turn that another session's end began; the fallback for this step only.
+
+### 2026-12-22 15:34 — step 4i started
+- **Unit:** 4i
+- **Executor:** cli, the fallback of session: the app refuses a start on a turn that an automated event began
+- **Worker:** flow-6-step-4i (fresh, Sonnet 5.5 at high effort)
+- **Usage before:** 5-hour 0% (resets 2026-12-22T18:30Z) · weekly 76% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 16:25 — step 4i ended: done
+- **Unit:** 4i
+- **Report:** `release/0.2.4` cut and #550 into `main` green (20 of 20); no development version. The migration note was read in full against the orchestrator's list: it holds every item, and adds the way back and the check of a review. The worker added the repository's `tools/` folders to the ignored paths of `docs/migrations/areas.json`, which `harness release` needed: kept.
+- **Usage after:** 5-hour 6% (resets 2026-12-22T18:30Z) · weekly 77% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 16:25 — decision D3: `0.2.4` merged into `main` between two runs of `0.1.1`
+- **Why:** the VM was idle (nothing in its log for four hours), three hours before its 19:00 run; its log was kept as `~/news-bot-0.2.3.log` · **Choice:** #550 merged by merge commit (77a5fb10); Deploy 51076677588 green in all jobs; tag `v0.2.4` pushed at the merge commit; #551 merged `release/0.2.4` back into `develop` (6ac3eac3).
+- **Checked after:** the VM runs `0.2.4` with both start lines; the service's clone is at 77a5fb10, `/api/ready` answers 200 (so the four migrations are in), and the resource samples fill in Redis (94 samples, 16 minutes).
+- **Not checked yet:** a review of a real post, and I-144's manual test against the real model; both at the owner's acceptance (16.9). Phase 24 is closed by the procedure finish-phase in the next record.
+
+### 2026-12-22 16:26 — decision D0: the flow runs by waves from row 5, as the owner asked
+- Step 4j has ended, so the flow goes on by its wave map (`flow-6-service-opened-to-everyone.waves.json`), which `--check` passes. Rows 1 to 4 are done but step 2b, held for the owner (16.10).
+
+### 2026-12-22 16:26 — decision D0: wave 5 gated by hand, the waves command's gate being broken (I-147)
+- `--gate` answers ASK whatever usage it is given (I-147). Its own estimate of the wave is 5-hour 9%, weekly 1.4% (14.1 3 SP, I-122 1 SP, I-123 1 SP); with 6% and 77% used, all three fit under 85% and 90%.
+- I-147 (1 SP, tooling) is filed for a later row: it shares the area `tooling` with I-123, which runs now.
+
+### 2026-12-22 16:26 — decision D0: wave 5 started: 14.1, I-122, I-123
+- **Units:** 14.1, I-122, I-123
+- **Gate:** 5-hour 9%, weekly 1.4% in all; 3 of 3 fit.
+
+### 2026-12-22 16:26 — step 5 started
+- **Unit:** 14.1
+- **Executor:** cli, the fallback of session: the app refuses a start on a turn that an automated event began
+- **Worker:** flow-6-wave5-14-1 (fresh, Sonnet 5.5 at high effort)
+- **Usage before:** 5-hour 6% (resets 2026-12-22T18:30Z) · weekly 77% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 16:26 — step 5 started
+- **Unit:** I-122
+- **Executor:** cli, the fallback of session: the app refuses a start on a turn that an automated event began
+- **Worker:** flow-6-wave5-i-122 (fresh, Sonnet 5.5 at high effort)
+- **Usage before:** 5-hour 6% (resets 2026-12-22T18:30Z) · weekly 77% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 16:26 — step 5 started
+- **Unit:** I-123
+- **Executor:** cli, the fallback of session: the app refuses a start on a turn that an automated event began
+- **Worker:** flow-6-wave5-i-123 (fresh, Sonnet 5.5 at high effort)
+- **Usage before:** 5-hour 6% (resets 2026-12-22T18:30Z) · weekly 77% (resets 2026-12-27T21:00Z)
