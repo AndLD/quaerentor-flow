@@ -1056,3 +1056,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **The owner:** maps for the next and new flows are made the same way as flow 6's widened one.
 - **Changed:** the procedure `run-flow-waves` names areas by feature, leaves shared files to Git (the later unit resolves the conflict), fills a row up to six units, relaxes a step's `Needs` to its tasks' prerequisites when the map is made, and keeps a release's cut as the one hard boundary.
 - **Filed:** I-157 (2 SP, 0.2.5, row 11): `flow-waves --plan` proposes maps that way, so a new flow's map comes out wide without hand work.
+
+### 2026-12-22 22:58 — decision D2: the mode of a run is the project's default unless the owner names it (I-158)
+- **The owner:** a project-wide switch says whether flows run by waves, `off` at first; "Run flow N" follows it, "by steps" and "by waves" override it, and "by waves" makes a wide map when the flow has none. The switch lives in a stable place for the project's own harness settings, until the framework supports it.
+- **Decided:** `harness-custom.json` at the root holds the project's own harness settings (`waves.default`, `waves.rowLimit`); "Continue flow N" keeps the mode the log names; the push hook and CI run `flow-waves --check` on every map that is on, so a change of a flow's scope without its map is refused (the gap the owner asked about).
+- **Filed:** I-158 (2 SP, 0.2.5, row 10). Upstream: [AndLD/harness-framework#279](https://github.com/AndLD/harness-framework/issues/279), a place for project-defined settings, beside #278.
+- **Flow 6** keeps running by waves, as the owner asked for it by name.
