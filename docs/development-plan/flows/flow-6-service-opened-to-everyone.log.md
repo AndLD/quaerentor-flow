@@ -657,3 +657,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-22 02:41 — decision D0: the fourth worker of step 4d starts on the command line
 - **Executor:** cli, the fallback of session: the app starts no session on an automated turn. Worker: `flow-6-step-4d-4`, fresh. Share: I-142, then 21.12.
+
+### 2026-12-22 03:37 — decision D0: Docker restarted; the fourth worker of step 4d continued
+- The worker stopped blocked: Docker Desktop answered `docker info` but hung on images and containers, so its push hook could not run. Its fix of I-142 is committed on its branch, with draft #521 as the claim. No other worker was running: the orchestrator quit Docker and started it again (`docker run hello-world` works), and continued the worker once in its own session.
