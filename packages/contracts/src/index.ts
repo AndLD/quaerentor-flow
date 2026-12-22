@@ -1,4 +1,5 @@
 export {
+  acceptedLegalSchema,
   acceptLegalSchema,
   LEGAL_DOCUMENT,
   LEGAL_DOCUMENTS,
@@ -6,6 +7,7 @@ export {
   legalAcceptanceSchema,
   legalNoticeSchema,
   legalOwnerSchema,
+  type AcceptedLegal,
   type AcceptLegal,
   type LegalAcceptance,
   type LegalDocument,

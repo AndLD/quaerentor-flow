@@ -274,6 +274,14 @@
       "blocked": "paused by the block",
       "no_chat": "paused: its private chat was left"
     },
+    "legalTitle": "Accepted legal texts",
+    "legalLead": "The version of each page the user accepted, and when.",
+    "legalNone": "Nothing accepted yet.",
+    "legalDocument": {
+      "terms": "Terms of use",
+      "privacy": "Privacy policy"
+    },
+    "legalVersion": "version {version}",
     "usage": "Usage",
     "botsUsed": "Bots: {used} of {limit}",
     "runsUsed": "Runs in the last 24 hours: {used} of {limit}",
