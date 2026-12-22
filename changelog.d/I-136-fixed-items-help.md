@@ -1,1 +1,0 @@
-Added: an "i" button beside the fixed items of a bot, in its setup, in the editor of the fixed items and in the admin area's view of a bot, explains what a fixed item is, the two ways it is filled, its days, that it is left out when it fails while the post still goes out, and what it costs.

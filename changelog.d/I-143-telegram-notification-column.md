@@ -1,1 +1,0 @@
-Changed: the notification settings have a Telegram column, for the one event that Telegram carries (the reminder to finish the setup), so the website's switch no longer rules it; what a person switched off on the website about the reminder is kept off in Telegram.
