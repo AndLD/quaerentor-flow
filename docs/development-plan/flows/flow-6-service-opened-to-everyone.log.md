@@ -720,3 +720,31 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-22 09:21 — decision D0: the recommendations of step 4f
 - `schema.gen.d.ts` is already in the root `.prettierignore`; prettier run from `apps/web` misses it. Workers' briefs will say to run prettier from the root; no issue.
 - Plan pages conflicting after each merge, and stacked pull requests waiting on each other: noted for the calibration at the flow's end; no change now.
+
+### 2026-12-22 09:27 — decision D0: step 4g goes to the command line
+- The app refused the session's start on a turn that a background task began; the fallback for this step only.
+
+### 2026-12-22 09:27 — step 4g started
+- **Executor:** cli, the fallback of session: the app refuses a start on a turn that an automated event began
+- **Worker:** flow-6-step-4g (fresh, Sonnet 5.5 at high effort)
+- **Usage before:** 5-hour 23% (resets 2026-12-22T08:30:00Z) · weekly 67% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-22 11:55 — decision D2: a stand-in for waves (I-145) as step 4j, run beside 4g
+- **Question:** the owner asked (2026-12-22) for flows to run by waves, rows of independent units, to use the double usage until 2027-01-03; the framework has no such feature.
+- **Options:** (a) wait for the framework; (b) a stand-in of the project outside `harness/`, as an issue in this flow, built now.
+- **My pick:** (b), the owner's request: filed upstream as harness-framework#278, planned as I-145 (5 SP, C3), step 4j after 4i with `Needs` 4f, so that it runs now beside 4g (it touches tooling and documents, not the files of 4g). Opus 5.5 at high effort: it designs how the orchestrator works. In no release: it ships no product change.
+
+### 2026-12-22 11:57 — step 4j started
+- **Executor:** session
+- **Worker:** flow-6-step-4j, local_bf97c2fd-7dfb-467c-9a7f-8a138d81c87a (fresh, Opus 5.5 at high effort)
+- **Note:** the owner's word (2026-12-22): waves do not replace steps; a flow switches between the two modes either way at any point.
+- **Usage before:** 5-hour 17% (resets 2026-12-22T13:30:00Z) · weekly 70% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-22 12:04 — decision D2: clear each wave's worktrees (I-146), added to step 4j
+- **Question:** the owner asked (2026-12-22) that an agent clear a wave's worktrees after each wave, so that several waves in a row do not fill the disk.
+- **Options:** (a) a task of its own in a later step; (b) a second issue of step 4j, built by its worker with I-145.
+- **My pick:** (b), as the owner asked: I-146 (2 SP, C2) joins step 4j, which grows to 7 SP. The cleanup keeps a worktree in use, one with unsaved work, and one whose env file the main checkout lacks.
+
+### 2026-12-22 12:06 — decision D2: an env file never keeps a wave's worktree (I-146)
+- **Question:** the owner (2026-12-22): an env file in a wave's worktree, such as `.env.manual`, must not block its removal, since the main checkout holds every env file.
+- **My pick:** as the owner said: I-146 now removes such a worktree with its env files; the command never opens one, and its report notes any env file whose name the main checkout lacks. A worktree in use or with unsaved work is still kept.

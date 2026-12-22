@@ -1,15 +1,12 @@
+import { UNLIMITED } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
 
 // What a user's plan lets them do, and how much of it they have used (task 12.4, product specification "Plans and limits").
 
 const count = z.number().int().nonnegative()
 
-/** The one way to say that a limit of a user has no number (task 13.18): never a very large one. */
-export const UNLIMITED = 'unlimited'
-
-/** A limit: how many, or none that is counted. */
+/** A limit: how many, or `unlimited` (task 13.18), which the domain and the contracts say the one way. */
 export const limitSchema = z.union([count, z.literal(UNLIMITED)])
-export type Limit = z.infer<typeof limitSchema>
 
 /** The limits that hold for a user: their plan's, each raised where an admin raised it for them. */
 export const limitsSchema = z.strictObject({
