@@ -1,6 +1,8 @@
 import type { SignUpStatus } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
+import { SupportLink } from '@/components/support/support-link'
+import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardHeader } from '@/components/ui/card'
 import { Link } from '@/i18n/navigation'
 import { EXAMPLE_SUBJECTS, FEATURES, HOW_STEPS, LANDING_PLANS, QUESTIONS, SITE_PATH } from '@/lib/site/pages'
@@ -26,11 +28,12 @@ function Tile({ title, text }: { title: string; text: string }): JSX.Element {
 /**
  * The landing page (task 14.1, Q17), in the order of the product's website: the promise with the place of the intro video, how it works,
  * the examples, the features, the testimonials (14.3; hidden while their file is empty), the plans, the questions and the links to the
- * documentation and the social project. "Support us" (14.8) comes with its task. The links to the legal pages are the footer of every page (14.5).
+ * documentation and the social project. "Support us" (14.8) closes it while its address is set. The links to the legal pages are the footer of every page (14.5).
  */
-export function Landing({ status }: { status: SignUpStatus }): JSX.Element {
+export function Landing({ status, supportUrl }: { status: SignUpStatus; supportUrl: string | null }): JSX.Element {
   const site = useTranslations('Site')
   const t = useTranslations('Landing')
+  const support = useTranslations('Support')
   return (
     <div className="flex flex-col gap-16">
       <section className="flex flex-col items-center gap-6 text-center">
@@ -113,6 +116,14 @@ export function Landing({ status }: { status: SignUpStatus }): JSX.Element {
           </li>
         </ul>
       </Section>
+
+      {supportUrl === null ? null : (
+        <Section id="support" title={support('title')} lead={support('lead')}>
+          <Button asChild variant="outline">
+            <SupportLink url={supportUrl} />
+          </Button>
+        </Section>
+      )}
     </div>
   )
 }

@@ -69,6 +69,22 @@ describe('the values of the service', () => {
   })
 })
 
+describe('the address of the "Support us" link (14.8)', () => {
+  it('is optional and passes on as it is', () => {
+    assert.doesNotMatch(serviceValues(example, full), /SUPPORT_URL/)
+    assert.match(
+      serviceValues(example, { ...full, SUPPORT_URL: 'https://donate.example.test/flow' }),
+      /^SUPPORT_URL=https:\/\/donate\.example\.test\/flow$/m
+    )
+  })
+
+  for (const address of ['http://donate.example.test', 'donate.example.test', 'https://', 'javascript:alert(1)']) {
+    it(`refuses ${address}`, () => {
+      assert.throws(() => serviceValues(example, { ...full, SUPPORT_URL: address }), /SUPPORT_URL/)
+    })
+  }
+})
+
 describe("the alarm chat's two values (I-102)", () => {
   const chat = { ALARM_TELEGRAM_TOKEN: '123456:alarm-token', ALARM_TELEGRAM_CHAT: '-100500' }
 

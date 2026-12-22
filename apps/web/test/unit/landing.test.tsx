@@ -9,6 +9,7 @@ import { renderIn } from './render'
 
 const mockStatus = jest.fn<Promise<{ open: boolean; waitingList: boolean }>, []>()
 let mockTestimonials: readonly Testimonial[] = []
+let mockSupportUrl: string | null = null
 
 // The page is held at the content file's empty state; the filled state is a test of its own
 jest.mock('../../src/lib/site/testimonials', () => ({
@@ -17,6 +18,7 @@ jest.mock('../../src/lib/site/testimonials', () => ({
   }
 }))
 
+jest.mock('../../src/lib/site/support-link', () => ({ readSupportUrl: () => Promise.resolve(mockSupportUrl) }))
 jest.mock('../../src/lib/session/sign-up-status', () => ({ readSignUpStatus: () => mockStatus() }))
 jest.mock('next-intl/server', () => ({
   getTranslations: () => Promise.resolve((key: 'lead') => messages.en.Site[key])
@@ -28,6 +30,7 @@ jest.mock('next/navigation', () => ({
 
 beforeEach(() => {
   mockTestimonials = []
+  mockSupportUrl = null
   mockStatus.mockResolvedValue({ open: true, waitingList: false })
 })
 
@@ -79,6 +82,33 @@ describe('the landing page', () => {
     expect(within(more).getByRole('link', { name: /Documentation/ })).toHaveAttribute('href', '/en/docs')
     expect(within(more).getByRole('link', { name: /The social project/ })).toHaveAttribute('href', '/en/social-project')
     expect(screen.queryByText(/Support us/)).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['en', 'Support the project', 'Support us'],
+    ['uk', 'Підтримайте проєкт', 'Підтримати нас']
+  ] as const)(
+    'closes with a "Support us" section in %s once its address is set (task 14.8)',
+    async (locale, title, link) => {
+      mockSupportUrl = 'https://donate.example.test/flow'
+      renderIn(locale, await LandingPage())
+
+      const headings = screen.getAllByRole('heading', { level: 2 })
+      expect(headings.at(-1)).toHaveTextContent(title)
+      const section = screen.getByRole('region', { name: title })
+      expect(within(section).getByRole('link', { name: link })).toHaveAttribute(
+        'href',
+        'https://donate.example.test/flow'
+      )
+      expect(within(section).getByRole('link', { name: link })).toHaveAttribute('target', '_blank')
+      expect(within(section).getByRole('link', { name: link })).toHaveAttribute('rel', 'noopener noreferrer')
+    }
+  )
+
+  it('has no "Support us" section while its address is not set', async () => {
+    renderIn('en', await LandingPage())
+
+    expect(screen.queryByRole('region', { name: 'Support the project' })).not.toBeInTheDocument()
   })
 
   it('offers "Sign up" when the accounts open by themselves', async () => {
