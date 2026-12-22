@@ -83,11 +83,27 @@ describe('a proposal within the limits', () => {
 })
 
 describe('what an answer of the model comes to', () => {
-  const idea = { language: undefined, maxTopics: 1 }
+  const idea = { language: undefined, maxTopics: 1, sentence: 'bicycles on sale in Kyiv' }
 
   it('is a proposal in the language of the sentence, or in the one the user chose', () => {
     expect(outcomeOf(answer, idea)).toMatchObject({ state: 'ready', proposal: { language: 'en' } })
     expect(outcomeOf(answer, { ...idea, language: 'uk' })).toMatchObject({ proposal: { language: 'uk' } })
+  })
+
+  it('asks for the language where the sentence is in Russian, which the model reads as Ukrainian', () => {
+    const russian = { ...idea, sentence: 'новости о новых электростанциях' }
+    expect(outcomeOf({ ...answer, sentenceLanguage: 'uk' }, russian)).toEqual({ state: 'language' })
+    expect(outcomeOf({ ...answer, sentenceLanguage: 'uk' }, { ...russian, language: 'uk' })).toMatchObject({
+      state: 'ready'
+    })
+  })
+
+  it('takes the language of the model where the letters of the sentence do not say', () => {
+    expect(
+      outcomeOf({ ...answer, sentenceLanguage: 'uk' }, { ...idea, sentence: 'wiadomosci o rowerach' })
+    ).toMatchObject({
+      proposal: { language: 'uk' }
+    })
   })
 
   it('asks for the language where no bot writes in that of the sentence', () => {
