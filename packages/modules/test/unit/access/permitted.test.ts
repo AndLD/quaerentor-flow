@@ -1,7 +1,13 @@
 import { Controller, type ExecutionContext, ForbiddenException, Get, UnauthorizedException } from '@nestjs/common'
 import { PERMISSION, type Permission } from '@quaerentor/contracts'
 import type { AccessControl } from '../../../src/access/application/access-control.js'
-import { isAdminRoute, Permitted, Requires, requiredOf } from '../../../src/access/interfaces/permitted.guard.js'
+import {
+  heldPermissionsFrom,
+  isAdminRoute,
+  Permitted,
+  Requires,
+  requiredOf
+} from '../../../src/access/interfaces/permitted.guard.js'
 import type { Sessions, SignedIn } from '../../../src/accounts/index.js'
 
 @Controller('admin/things')
@@ -139,6 +145,15 @@ describe('the guard of the permissions', () => {
     await expect(
       guardOf([], true, false).canActivate(contextOf(AdminThings, handler(AdminThings, 'list')))
     ).rejects.toMatchObject({ response: { code: 'permission_missing' } })
+  })
+
+  it('keeps with the request what the admin holds, for a handler that answers by it', async () => {
+    const context = contextOf(AdminThings, handler(AdminThings, 'list'))
+    expect(heldPermissionsFrom(undefined, context)).toEqual([])
+
+    await guardOf([PERMISSION.UsersView, PERMISSION.DashboardView]).canActivate(context)
+
+    expect(heldPermissionsFrom(undefined, context)).toEqual([PERMISSION.UsersView, PERMISSION.DashboardView])
   })
 
   it('refuses a user who holds none of them, and asks a session first', async () => {

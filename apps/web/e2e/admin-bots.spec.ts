@@ -17,6 +17,7 @@ const TEXT = {
     pause: 'Призупинити бота',
     resume: 'Відновити бота',
     runNow: 'Запустити зараз',
+    adminRun: 'Запуск адміністратора',
     paused: 'Призупинений, призупинив користувач',
     active: 'Активний',
     runs: 'Запуски',
@@ -44,6 +45,7 @@ const TEXT = {
     pause: 'Pause the bot',
     resume: 'Resume the bot',
     runNow: 'Run now',
+    adminRun: 'An admin’s run',
     paused: 'Paused, paused by the user',
     active: 'Active',
     runs: 'Runs',
@@ -93,6 +95,26 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
   const text = TEXT[language]
 
   test.describe(`the bots of the admin area in ${language}`, () => {
+    test("shows a run's time in the account's time zone, on the bot's page and in the admin area", async ({ page }) => {
+      const { email } = await adminOf(page, language, ['bots.view', 'runs.view'])
+      expect((await page.request.patch('/api/account', { data: { timeZone: 'Europe/Kyiv' } })).ok()).toBe(true)
+      // A bot of the default group, which no runner of the specs takes: its preview stays as it was asked
+      const botId = await makeBot(page, language)
+      const asked = await page.request.post(`/api/bots/${botId}/runs/preview`)
+      const { createdAt } = (await asked.json()) as { createdAt: string }
+      const local = new Intl.DateTimeFormat(language, {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: 'Europe/Kyiv'
+      }).format(new Date(createdAt))
+
+      await page.goto(`/${language}/app/bots/${botId}/runs`)
+      await expect(page.getByRole('link', { name: local })).toBeVisible()
+
+      expect(await openBotOf(page, language, email)).toBe(botId)
+      await expect(page.getByRole('link', { name: local })).toBeVisible()
+    })
+
     test('finds a bot by its owner, opens it read-only, and gives a viewer no control and no runs', async ({
       browser,
       page
@@ -138,6 +160,8 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         await page.reload()
         await expect(page.getByText(text.published)).toBeVisible()
       }).toPass({ timeout: 20_000 })
+      // The list says that the press was an admin's, not the user's
+      await expect(page.getByText(text.adminRun)).toBeVisible()
       await page.locator('a[href*="/runs/"]').first().click()
       await expect(page.getByRole('heading', { level: 2, name: text.breakdown })).toBeVisible()
       await expect(page.getByText('@energy_channel')).toBeVisible()

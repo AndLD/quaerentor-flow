@@ -369,3 +369,307 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-21 01:31 — step 3c started
 - **Executor:** cli, the fallback of session: the app starts none on a turn that it did not see the owner begin · **Worker:** 815d4439-0b26-4953-9dfe-b73e6b2fbb44, the second of the step · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 2 SP of 9; cold start
 - **Usage before:** 5-hour 55% (resets 2026-12-21T02:20:00Z) · weekly 8% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 02:20 — step 3c ended: done
+- **Report:** 15.6 merged (#463), so I-104, 15.4, 15.5 and 15.6 are in; phase 15 has all its tasks done. A notice reaches active accounts only, up to 500 characters a language, and follows each person's choices, as the specification says. The limits its Opus review named (one request for the whole send, a repeat of the same id writes a second audit line) are in `15.6.log.md`. Not tried on a server
+- **Usage after:** 5-hour 70% (resets 2026-12-21T02:20:00Z) · weekly 10% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 02:20 — decision D0: the closing of phase 15 goes with the cut
+- **Why:** its last task merged; the release should hold the closed phase · **Choice:** the worker of step 4 runs `finish-phase` for phase 15 before the release branch · **Decided by:** orchestrator
+
+### 2026-12-21 02:21 — step 4 started
+- **Executor:** cli, the fallback of session: the app starts none on a turn that a background task began · **Worker:** b19342c8-21f0-4abe-b974-ee4f8dc2d9f1 · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 1 SP, 0.7%; cold start
+- **Usage before:** 5-hour 70% (resets 2026-12-21T02:20:00Z) · weekly 10% (resets 2026-12-27T21:00:00Z)
+- **The merge into `main`:** after the run of `0.1.1` at 07:00, which is watched first
+
+### 2026-12-21 03:05 — step 4 ended: done
+- **Report:** phase 15 closed (#465); the release pull request #466 into `main` is green (20 of 20) and not merged. The migration note of `0.2.2` (on the release branch) was read in full against the orchestrator's list: it holds the four migrations, the alarm values, the device notice, the hourly look, export format 3, emails only logged, `GEMINI_FALLBACK_MODEL`, topics and Run now. A race of the notices' end-to-end spec was fixed on the release branch (tests only)
+- **Usage after:** 5-hour about 75% (resets 2026-12-21T02:20:00Z) · weekly about 11%
+
+### 2026-12-21 03:05 — decision D1: `0.2.2` is cut with no development version
+- **Orchestrator's pick:** as `0.2.1`; the worker's agrees · **Decided by:** orchestrator
+- **From the recommendations:** `SITE_URL` for the links of the emails goes to 16.7; the stale "Current release" line of the plan index becomes I-118 in step 4a. The merge into `main` comes after the run of `0.1.1` at 07:00, and the merge back right after the tag
+
+### 2026-12-21 03:12 — decision D3: `0.2.2` merged into `main` before the run of 07:00
+- **Why:** the owner's word: "You can copy/setup the bot right after 0.2.2, do not wait 7:20". The VM was idle, four hours from its next run, so the merge stays between two runs; its first run after it, at 07:00, is watched
+- **Choice:** #466 merged by merge commit (c871677e); Deploy 50705183576 green in all jobs; the VM runs `0.2.2` and logged "started" and "admin bot polling"; the service is at c871677e with five healthy containers, `/api/ready` 200, the alarm values in the API's environment; tag `v0.2.2`; merge back #467 · **Decided by:** orchestrator, at the owner's word
+
+### 2026-12-21 03:55 — decision D3: the item limit of the service rises to 300, and the copy waits for `0.2.3`
+- **Why:** the dry run of the copy refused twice: first the test chat was a chat of `0.1.1` and the Gemini key its key (the owner made a new topic and a new key); then `NEWS_LIMIT` of `0.1.1` is 333, above the service's cap of 100. Both super-admins are the owner's: the owner named `af417441-74c5-430e-b38c-6329a86d5899` as the copy's owner
+- **Orchestrator's pick:** keep 100 and take the cap in the migration. **The owner's words:** "Make service to allow 300 max for now." and, asked whether to release it as a hotfix, "Wait for 0.2.3"
+- **Choice:** I-119 raises the cap to 300 and takes it for a value above it, in `0.2.3`; step 2b stops for `0.2.3` on production · **Decided by:** the owner
+
+### 2026-12-21 04:30 — decision D0: step 4a goes to two workers at once
+- **Why:** 13 SP is more than one worker's context holds (the first worker of step 3c stopped at 400,000 tokens after three tasks); the two halves touch different files · **Choice:** the publishing gaps (I-110 to I-113) and the operations ones (I-72, I-70, I-117, I-118), each with its own worker · **Decided by:** orchestrator
+
+### 2026-12-21 04:30 — step 4a started
+- **Executor:** cli, the fallback of session: the app starts none on a turn that a background task began · **Worker:** 96e98fe0-678c-48f4-81cb-4c60071eee9d (I-110 to I-113) and 84ea81ed-dfea-41e4-a7d4-71faefd0aa56 (I-72, I-70, I-117, I-118) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 13 SP; cold start
+- **Usage before:** 5-hour 1% (resets 2026-12-21T07:20:00Z) · weekly 13% (resets 2026-12-27T21:00:00Z)
+- **Meanwhile, in step 2b:** I-119 is split at the owner's word ("Let's copy bot now, it's okay to be 100 for now, but later we will rise it"): the clamp at 100 first, then the copy, then the cap of 300 (#469, its auto-merge held by the orchestrator until then)
+
+### 2026-12-21 05:05 — decision D1: the copy of the owner's bot is written into the service (step 2b, 16.10)
+- **What:** from develop at 2a0ce72f (the clamp of I-119, #473), the orchestrator exported the bot of `0.1.1`, ran the dry run and applied it into the owner's account `af417441-74c5-430e-b38c-6329a86d5899`: one bot "News digest (copy)", paused by the user, its own Telegram bot in a new topic of the owner's group (the topic of `0.1.1` goes on alone), its own keys of Gemini and Tavily; 73 runs, 2827 items and 54 library entries written, no delivery of `0.1.1`, so the copy never deletes or resends a post of `0.1.1`. Item limit 100 for the 333 of `0.1.1`. The export was deleted
+- **Left:** the owner's "Run now" (the owner's word: the flow does not wait for it), its post in the test topic, and three days later that no post of the channel of `0.1.1` is gone; then 16.10 is done
+
+### 2026-12-21 06:50 — step 4a ended: done
+- **Report:** worker 1 merged I-113 (#470), I-110 (#474), I-111 (#478) and I-112 (#479); worker 2 merged I-72 (#471, closed on Oracle's metric), I-70 (#472), I-117 (#476, with the same flaw fixed in two more tests) and I-118's correction of the release rows (#477, the framework's bug filed as AndLD/harness-framework#276). Deviations: worker 1 read no context of its own (estimated); its review of #474 found five faults, fixed before merge.
+- **Release notes of `0.2.3`:** the first hourly pass after the deployment deletes the posts older than a bot's current period, those sent while retention was off included; the retry of a deployment after one failed connection to the store (I-70) works only from the deployment after the one that brings it.
+- **Usage after:** 5-hour 45% (resets 2026-12-21T07:20:00Z) · weekly 19% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 06:55 — decision D2: a lowered retention period deletes the posts already past it at the next pass (I-113)
+- **Options:** delete at the next hourly pass (built) · keep them until the user confirms
+- **Orchestrator's pick:** delete at the next pass: the specification deletes by the period in force, and the cabinet says so where the period is set; written after the report was read. The worker's pick is the same.
+- **Choice:** as built · **Decided by:** orchestrator
+
+### 2026-12-21 06:55 — decision D2: a resend of an undelivered post is written with the bot's current settings (I-110)
+- **Options:** the bot's current settings (built) · the settings of the run
+- **Orchestrator's pick:** current settings: a resend follows a fix that the user made, most often in the settings; written after the report was read. The worker's pick is the same.
+- **Choice:** as built; a post that cannot be written again (no model key, the model down) stays unsent with its reason, the worker's D1, kept · **Decided by:** orchestrator
+
+### 2026-12-21 06:55 — decision D2: I-118 waits for the framework in step 9, and I-104 is closed
+- **Why:** what is left of I-118 is a version of the framework that carries AndLD/harness-framework#276; no step of `0.2.3` takes one, so I-118 moves to step 9 (`0.2.6`), the worker's D1 (the rows corrected by hand) kept. I-104: `service deployment` passed 55 times on both processors since #458 and failed none, so the check of its log is met.
+- **Choice:** I-118 in step 9 and the row of `0.2.6`; I-104 ✅, so step 3c is whole · **Decided by:** orchestrator
+
+### 2026-12-21 06:55 — decision D2: three issues from the recommendations of I-119 and step 4a
+- **What:** I-120, Telegram's pace for a long post, in step 4c of `0.2.3`, before the owner raises the copy's limit to 300 (from the worker of I-119); I-121, the plan's generated pages that conflict across pull requests (from both), and I-122, the column `deliveries.retention_days` that nothing reads after I-113 (from worker 1), both in step 5 of `0.2.4`, since a column is dropped only once no version that reads it can come back.
+- **Choice:** as above; step 4c is 15 SP, step 5 is 11 SP · **Decided by:** orchestrator
+
+### 2026-12-21 07:00 — decision D0: step 4b goes to the command line
+- **Why:** the app starts no session on a turn that a background task began while the owner works over Remote Control · **Choice:** the cli executor for this step · **Decided by:** orchestrator
+
+### 2026-12-21 07:00 — step 4b started
+- **Executor:** cli, the fallback of session: the app starts none on a turn that a background task began · **Worker:** 444216ad-33bd-474b-b322-90e83b470b54 · **Account:** the account of the orchestrator · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · **Estimate:** 14 SP, 3.5%
+- **Usage before:** 5-hour 45% (resets 2026-12-21T07:20:00Z) · weekly 19% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 07:20 — decision D0: the first run of `0.1.1` after the deployment of `0.2.2` is watched, and `0.2.2` stays
+- **What:** the run of 07:00 on the VM (image `0.2.2`, up since 01:06 UTC) succeeded: 221 news items found, 42 taken, the post published with no failed channel. Google News answered 429 once and the other sources carried the run; the log kept before the release shows the same 429 once, so it is not new.
+- **Choice:** no rollback · **Decided by:** orchestrator
+
+### 2026-12-21 08:30 — step 4b ended: partial
+- **Report:** 21.1 (#481, record 0013), 21.2 (#482, the service's own keys) and 21.3 (#483, the join to the service's Telegram bot) merged; 21.4 and 21.16 not started, the worker's context spent. 21.3 is ✅ without its check by hand on a phone and a computer, which needs the real bot of the service (16.9). Not verified against real Gemini, Tavily or Telegram. What 21.4 must do first is in the log of phase 21 (2026-12-21).
+- **Release notes of `0.2.3`:** a bot of BotFather for the service (`SERVICE_TELEGRAM_BOT_NAME` as a variable, `SERVICE_TELEGRAM_BOT_TOKEN` as a secret of the repository; empty hides the join) and the service's Gemini keys by `service.sh account service-key add`.
+- **Usage after:** 5-hour 82% (resets 2026-12-21T07:20:00Z) · weekly 24% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 08:35 — decision D2: the deployment passes the service bot's name and token (`deploy.yml`, #483)
+- **Options:** keep · revert and pass them otherwise
+- **Orchestrator's pick:** keep, written before the worker's: the two lines pass optional values the way the alarm chat's are passed, loosen no check and limit no agent, and 21.3 cannot reach production without them. The worker asked, as the rule on CI definitions asks it to.
+- **Choice:** kept · **Decided by:** orchestrator
+
+### 2026-12-21 08:35 — decision D2: record 0013's limits of the test mode, for the owner's review at 16.9
+- **What the worker picked:** the test mode refused in the EEA, Switzerland and the UK by the browser's time zone and the person's own word; 40 test runs a day in all (15 for people new that day), 5 an address; the service bot by long polling.
+- **Orchestrator's pick:** kept as written: the limits are the record's and are read at the acceptance · **Decided by:** orchestrator
+
+### 2026-12-21 08:35 — decision D3: Gemini's terms for a user of the EEA, Switzerland or the UK with their own bot
+- **Options:** say it in the legal pages only, now · block the free key there
+- **Orchestrator's pick:** the legal pages: it is the user's own key and their contract with Google, which the service does not check; written before the worker's, the same.
+- **Choice:** the legal pages (phase 14), for the owner's review · **Decided by:** orchestrator
+
+### 2026-12-21 08:35 — decision D2: two issues from the recommendations of step 4b
+- **What:** I-123, `check:boundaries` in the push gate (#482 failed on it in the CI after a green gate), in step 5 of `0.2.4`; I-124, the rotation job that record 0008 promises, in step 7d of `0.2.5`. Its third recommendation, a worker of its own for 21.4, is the next decision.
+- **Choice:** as above · **Decided by:** orchestrator
+
+### 2026-12-21 08:35 — decision D0: 21.4 goes to a fresh worker of its own, after the reset of the 5-hour window
+- **Why:** 21.4 is far larger than its 3 SP (the worker's word and the log of phase 21), and the window is at 82% of the 85% stop with 3% left; a worker started now would stop within minutes. It starts at 09:21, when the window resets, and 21.16 follows in another worker.
+- **Choice:** step 4b continues by a fresh worker for 21.4 at 09:21 · **Decided by:** orchestrator
+
+### 2026-12-21 10:20 — decision D2: two defects found by the owner with the copy of the bot go into step 4b, to a worker of their own
+- **What:** the owner pressed "Run now" once and saw three runs and no post. On production: two previews (03:35 and 03:44 UTC, the button "Preview") and the manual run at 03:36, skipped because the first preview was still writing, while the cabinet had said "started" (I-125); the list of runs shows UTC times for an account in `Europe/Kyiv` (I-126). The owner's words: "If it is an issue, register it and run a worker to analyze and fix it".
+- **Choice:** I-125 and I-126 in step 4b and the row of `0.2.3`, built by a worker of their own beside the worker of 21.4 · **Decided by:** the owner
+
+### 2026-12-21 11:15 — decision D2: the empty audit log and the previews nobody pressed (I-127), to a worker of their own
+- **What:** the owner did not press a preview and saw only "Resume the bot" and "Run now" (the admin area's page of the bot), so the two previews of 03:35 and 03:44 UTC are unexplained: no agent reached the route, the API logs no request, and `audit_entries` holds no row although an admin's "Run now" is audited. The orchestrator's first answer, that the cabinet's preview button made them, is withdrawn.
+- **Choice:** I-127 in step 4b and the row of `0.2.3`, by a worker of its own · **Decided by:** the owner ("If it is an issue, register it and run a worker to analyze and fix it")
+
+### 2026-12-21 11:35 — decision D2: the test runs of one user are capped at 6 in 24 hours, failed ones too (21.4)
+- **Report of the worker of 21.4:** #485 merged; not tried against the real Gemini, Tavily and Telegram. Left to 21.16 by its text: the limit of an address, the newcomers' share, the topics and the admins' close. Release note of `0.2.3`: the migration `20261223000000_test_mode`, and the owner adds the service's keys of Gemini and Tavily and its Telegram bot.
+- **Options:** keep 6 a user, failed runs counted (added to record 0013) · count only the runs that reached a post
+- **Orchestrator's pick:** keep, written after the report was read: a bot that keeps failing would otherwise spend the service's 40 a day for all; the same as the worker's. Its two D1 (searches 3 and 7 days back, at most 9 a source and a run; the API still gives a test run to a user with their own key and channel, inside the 6) are kept.
+- **Choice:** as built; I-128 (the retention never deletes the posts of previews and test runs, from its recommendation) in step 5 of `0.2.4` · **Decided by:** orchestrator
+
+### 2026-12-21 11:35 — decision D0: 21.16 starts at the reset of the 5-hour window
+- **Why:** the window is at 72% with the workers of I-125, I-126 and I-127 running; their use and that of 21.16 would pass the account's limit and stop all three. 21.16 starts at 14:21 on the command line.
+- **Choice:** as above · **Decided by:** orchestrator
+
+### 2026-12-21 11:50 — decision D2: the cut of `0.2.3` no longer stops for the owner's keys
+- **Why:** the owner's words: "Please record somewhere that I provided it all in .env.flow-6 file, and stop asking me about them every time, because I already provided the keys". The keys of Gemini and Tavily of the service, its Telegram bot and the values of the copy are in `deploy/service/.env.flow-6`.
+- **Choice:** step 4e stops for nothing; at the cut the orchestrator puts the values in by the scripts that read the file, after a dry run that prints names only, and asks the owner only for a name found missing. The rule is written in the flow file's notes · **Decided by:** the owner
+
+### 2026-12-21 12:10 — decision D2: a "Run now" pressed while another run is unfinished is refused at once, and a preview that holds it back is named (I-125)
+- **Report of the worker of I-125 and I-126:** #487 (I-125), #488 (I-126) and #493 (the log corrected: the press was the cabinet's) merged; not verified on production. The API already refused the press at `0.2.2` ("This bot is running already"); what changed is that the refusal names the preview and an old refusal no longer stays by the buttons. I-126 was the admin area alone; the cabinet was right.
+- **Options:** refuse at once (built, written in `docs/product/bots.md`) · keep the press and start it when the running one ends
+- **Orchestrator's pick:** refuse at once, as I-125 asked: the user is told there and then, and nothing starts later that they no longer expect; the same as the worker's. Its contract change (a press held back by a preview or a test run answers 409 `preview_in_progress`, on the run, preview, test-run and admin routes) is kept, a new reason added beside the old; its D1, the admin area's times in the admin's own zone, is kept.
+- **Choice:** as built · **Decided by:** orchestrator
+
+### 2026-12-21 12:10 — decision D2: an admin's refused "Run now" is audited when it leaves a skipped run (I-127)
+- **Report of the worker of I-127:** #490 and #494 merged; the audit was not broken (no admin action after its table reached production, 2026-12-19 20:06 UTC); the evidence points to two presses of "Preview a post" in the cabinet without proving them; every request of the API is now logged (method, route, status, user id). Release note of `0.2.3`: after the deployment, one admin action seen in the audit log and a `request` line in the API's log.
+- **Options:** keep the entry with `change.refused` (built, after the orchestrator's correction had asked to change no working code) · revert it
+- **Orchestrator's pick:** keep, written after the report was read: an admin's press that leaves a run behind is an admin action, and the log should hold it; the correction asked not to fix what was not broken, and this closes a gap instead. The run's id in that entry goes to I-132.
+- **Choice:** kept · **Decided by:** orchestrator
+
+### 2026-12-21 12:10 — decision D2: five recommendations of the workers of I-125 to I-127
+- **What:** I-129 (two worktrees' end-to-end runs test each other's code on the fixed ports), I-130 (the WebSocket test of `deploy/service/edge.test.mjs` that fails now and then) and I-131 (the lists of runs name the trigger beside "Skipped") first in step 4c of `0.2.3`; I-132 (one rule for the time zones, and the refused admin run's id in its entry) in step 5 of `0.2.4`. Docker Desktop: workers that run at the same time no longer quit it (two pushes of I-127 failed when another worker had); the orchestrator quits it when none runs.
+- **Choice:** as above; step 4c is 18 SP and is split among workers as step 4b was · **Decided by:** orchestrator
+
+### 2026-12-21 12:45 — stop: usage
+- **Why:** the owner's words: "Pause workers, limits are full almost"; the 5-hour window was above 83% (resets 2026-12-21T12:20:00Z), weekly 35%.
+- **State:** step 4b: 21.1 to 21.4 and I-125 to I-127 merged; 21.16 claimed (#496), its worker stopped with one commit not pushed on `feature/21.16-test-guards`. The plan of the new `0.2.4` (the owner's eleven findings): its worker stopped with one commit not pushed on `docs/plan-release-0.2.4` (#497, draft).
+- **Next step:** after the reset, continue both workers in their sessions, then record step 4b's end and the plan's decisions.
+
+### 2026-12-21 14:35 — running
+- **Session:** the orchestrator of the stop before, at the owner's word "Continue flow where you left of" · **Mode:** seamless · **Steps:** 4b (21.16) and the plan of the new `0.2.4`, both continued in their sessions
+- **Usage:** 5-hour 0% (reset) · weekly 37% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 14:40 — step 4b ended: done
+- **Report:** 21.16 merged (#496): the test mode's limits by address, the places kept for newcomers, the judgement of a topic before a test run, the admins' close of the test mode and the count of refusals. The check of about 30 topics by the real model is not run: `packages/modules/test/manual/topic-judgement.test.ts` skips without a Gemini key. The digest's guard waits for 21.13; a block while writing has no report button; the judgements are not counted in the service's 40 runs a day. The worker added the off-plan record of #497, whose missing plan line failed the docs check of every pull request.
+- **Release notes of `0.2.3`:** migration `20261224000000_test_guards`; optional `TEST_RUNS_PER_ADDRESS_A_DAY`, `TEST_RUNS_KEPT_FOR_NEWCOMERS`, `TEST_JUDGEMENTS_PER_USER_A_DAY`; a proxy put before Caddy would make every user one address.
+- **Usage after:** 5-hour 37% (resets 2026-12-21T17:30:00Z) · weekly 42% (resets 2026-12-27T21:00:00Z) · **Measured:** weekly +23% against 4.8% estimated; the 5-hour window reset in between · **Pull requests merged:** #481, #482, #483, #485, #487, #488, #490, #494, #496 · **Ids done:** 21.1, 21.2, 21.3, 21.4, 21.16, I-125, I-126, I-127
+
+### 2026-12-21 14:40 — decision D1: step 4b used over twice its estimate
+- **Options:** escalate the step and stop · go on and calibrate the coefficient at the end of the flow
+- **Orchestrator's pick:** go on. Every measured step of this flow used about four times the estimate per SP (step 1: 13 SP, weekly +8%; step 3: 16 SP, weekly +18%; step 4b: 19 SP, weekly +23%, the plan worker of the new `0.2.4` running in the same window), so the adapter's coefficient for Sonnet at high effort is low, not this step. The gate's estimates of the next steps are read as about four times their value; `harness flow calibrate` proposes the coefficient at the end of the flow.
+- **Choice:** go on · **Decided by:** orchestrator
+
+### 2026-12-21 14:40 — decision D1: the three choices of 21.16
+- **What:** a block by the provider while writing is cached for good (not a lapse after a day); a refused run does not count against its address, nor against any of the user's limits; the admin sees the kind of a refusal and the user, not the topic's text.
+- **Orchestrator's pick:** the same, read after the worker's report: each keeps the free runs for others and shows an admin no more of a user's text than the decision needs (record 0013).
+- **Choice:** as the worker took them · **Decided by:** orchestrator
+
+### 2026-12-21 14:40 — decision D2: the three recommendations of 21.16
+- **What:** the topic test of 21.16 runs on the real model with the service's Gemini key from `deploy/service/.env.flow-6` before the cut of `0.2.3`, as a step of 4e, its result in `21.16.log.md`; `check:boundaries` in the push gate is I-123 already (`0.2.5`); a plan pull request without a plan line or an off-plan record is not merged (#497 was fixed by its record).
+- **Choice:** as above · **Decided by:** orchestrator
+
+### 2026-12-21 14:40 — decision D2: the new release `0.2.4` of the owner's eleven findings (#497)
+- **What:** the owner's findings make a release of their own, `0.2.4`, after `0.2.3`; the releases after it move up by one (the old `0.2.7`, flow 7's Telegram channels as sources, is `0.2.8`). Flow 6's steps 4f to 4i hold it. The transfer of a bot's ownership is task 22.6, after the sharing of a bot, in flow 3.
+- **Choice:** as above · **Decided by:** owner ("add this release between 0.2.3 and 0.2.4")
+
+### 2026-12-21 14:40 — decision D2: the plan's picks for the new `0.2.4`, for the owner's review at 16.9
+- **What:** the review before publishing edits the built text of the post, not the template's fields; a post not reviewed in 24 hours expires and is not published; "unlimited" lifts a user's own limits, never the caps of the test mode or of the service's keys; handing a bot over deletes its secrets and pauses it. Taken alone as D1: the next run of a bot runs while a post waits; presets are copied into the user's limits; the history of resources lives in the queue server; the charts refresh by polling every 10 seconds; the review lives in a new phase 24; the setup's section of the look is named "Post design".
+- **Orchestrator's pick:** the same, read after the plan worker's: each keeps today's behaviour for those who do not turn the new switch on and protects the service's own costs.
+- **Choice:** as the plan worker took them · **Decided by:** orchestrator · **Review later:** whether failed runs should fold on the dashboard as failed jobs do
+
+### 2026-12-21 14:55 — step 4c started
+- **Executor:** session · **Worker:** local_3e1dac12-f35f-4bf3-b588-b1146933b02d · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Start:** cold
+- **Share:** I-129, I-130, I-131 and I-120 (5 SP) first; 21.9, 21.8, 21.5 and 21.7 go to a second worker once I-129 is merged, since end-to-end runs of two worktrees collide on fixed ports until then
+- **Usage before:** 5-hour 37% (resets 2026-12-21T17:30:00Z) · weekly 42% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 17:25 — decision D1: an admin's run is recorded by a flag, not a trigger (I-131)
+- **Options:** a `byAdmin` flag on the run · a new value of the trigger
+- **Orchestrator's pick:** the flag, read after the worker's report: the trigger keeps saying what started the run (a press, the schedule), and the flag only adds who pressed. The change of the contract is additive (`Run.byAdmin`, `byAdmin` in the data export, migration `20261225000000_run_by_admin`); a run made before it reads as the user's own.
+- **Choice:** the flag · **Decided by:** orchestrator
+
+### 2026-12-21 17:25 — decision D2: the first worker's share of step 4c is merged; I-121 joins step 4c
+- **Report:** I-129 (#499), I-130 (#500), I-131 (#501) and I-120 (#502) merged. The end-to-end tests no longer reuse a running server, so a taken port stops the run (D0). The pacing of I-120 is not tried against Telegram itself.
+- **Release notes of `0.2.3`:** migration `20261225000000_run_by_admin`.
+- **What:** I-121 (the generated pages of the plan conflict whenever two pull requests change the plan) moves from step 5 (`0.2.5`) to step 4c (`0.2.3`), before 21.9: every task of this flow waits for the one before to merge only to avoid those conflicts. The second worker is told that a new migration also raises `REQUIRED_MIGRATION` in `database/schema-version.ts`.
+- **Orchestrator's pick:** written before the recommendations: start the second worker on 21.9; after them: take I-121 first, as the worker argues, since it is 1 SP and slows every step left.
+- **Choice:** as above · **Decided by:** orchestrator
+- **Usage:** 5-hour 52% (resets 2026-12-21T17:30:00Z) · weekly 44% (resets 2026-12-27T21:00:00Z)
+- **Second worker of step 4c:** session · **Worker:** local_81111eb3-0309-42de-95c8-fa9de10ecb00 · **Share:** I-121, 21.9, 21.8, 21.5, 21.7 (14 SP) · **Start:** cold
+
+### 2026-12-21 19:00 — decision D2: the second worker's share of step 4c; I-121's rest waits for the framework
+- **Report:** partial. I-121 (#503: local merges and the count line), 21.9 (#505, a bot from one sentence) and 21.8 (#506, Tavily on the service's key in a test run) merged; 21.5 and 21.7 not started, the worker's context past 400,000 tokens. Nothing of 21.9 or 21.8 has met the real model or search. The host still conflicts on the issue tables: harness-framework#277.
+- **Release notes of `0.2.3`:** migrations `20261226000000_bot_ideas` and `20261227000000_wider_test_runs`.
+- **What:** I-121 stays 🟡 and moves to step 9 (`0.2.7`) beside I-118, until a version of the framework with #277 is taken in, so step 4c can end without it.
+- **Choice:** as above · **Decided by:** orchestrator
+
+### 2026-12-21 19:00 — decision D2: a test run's Tavily searches of a bot's own sources count as wider runs (I-141)
+- **Options:** count them against the limits of the wider runs · leave them to the key's own cap
+- **Orchestrator's pick:** count them, written before the worker's recommendations: the wider runs exist to share the service's Tavily credits among users, and a search that counts against nothing lets one user's bot take them. A run past the limit searches without Tavily and says why. Filed as I-141 (1 SP), in step 4c before 21.5.
+- **Choice:** count them · **Decided by:** orchestrator
+
+### 2026-12-21 19:00 — decision D1: the new limits of 21.9 and 21.8
+- **What:** sentences 10 a user and 60 a day in all; wider runs 2 a user in all and 5 a day, each an env value; a user with their own Gemini key spends it on a sentence, never the service's.
+- **Orchestrator's pick:** the same, read after the report: each keeps the service's keys for those who have none.
+- **Choice:** as the worker took them · **Decided by:** orchestrator
+
+### 2026-12-21 19:00 — decision D2: three recommendations of the second worker
+- **What:** at the cut of `0.2.3` (step 4e) the service's Tavily key is added with a cap of about 70, not the default 900, so test runs cannot take the credits of the owner's own bots; the manual tests `bot-idea` and `topic-judgement` run on the real model with the service's Gemini key before the cut, their results in the tasks' logs.
+- **Choice:** as above · **Decided by:** orchestrator
+- **Usage:** 5-hour 86% (resets 2026-12-21T17:30:00Z) · weekly 49% (resets 2026-12-27T21:00:00Z); the third worker (I-141, 21.5, 21.7; 9 SP) starts at the reset
+
+### 2026-12-21 19:32 — decision D0: the third worker of step 4c starts on the command line
+- **Why:** the app refused the session's start on a turn begun by the wait for the reset ("Start sessions only on the user's own words")
+- **Third worker of step 4c:** cli, the fallback of session: the app refuses a start on an automated turn · **Worker:** `claude -p` in the worktree `flow-6-step-4c-3` · **Account:** the orchestrator's · **Share:** I-141, 21.5, 21.7 (9 SP) · **Start:** cold
+- **Usage:** 5-hour 0% (reset) · weekly 49% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 21:21 — step 4c ended: done
+- **Executor:** cli, the fallback of session (third worker, I-141, 21.5, 21.7; 178 turns).
+- **Merged:** #508 (I-141), #509 (21.5), #510 (21.7); with the first two shares, every id of the step is done.
+- **Deviations:** 21.5's trial with a person who is not technical is left to the owner's acceptance (16.9, 21.17); 21.7's funnel has no steps of the second guide yet (21.6, step 4d); nothing was tried against the real Gemini, Tavily or Telegram.
+- **Release notes of `0.2.3`:** migrations `20261228000000` and `20261229000000`; an admin other than the super admin needs `defaults.manage` to act on the service's keys.
+- **Usage after:** 5-hour 44% (resets 2026-12-21T22:30:00Z) · weekly 55% (resets 2026-12-27T21:00:00Z)
+- **Measured:** weekly +13% against an estimate of 4.8%, over twice it, as every step of this flow; the 5-hour part was cut by a reset.
+
+### 2026-12-21 21:21 — decision D1: step 4c over twice its estimate
+- **Pick:** go on, as for step 4b: the gate's coefficients are about four times low for this account, and the flow's end calibrates them. Steps are split by the measured use (about 4% of the 5-hour window per SP).
+
+### 2026-12-21 21:21 — decision D1: the worker's two local choices
+- Until 21.6, real work goes through the old steps of keys, channel and post (taken over a list of links): it keeps the way working. Setup marks are sent by the browser (taken): the steps are pages of the browser. Both kept.
+
+### 2026-12-21 21:21 — decision D2: 21.7's permissions, and the limits an admin saves
+- **Question 1:** view the service's resources with `dashboard.view` and act on them with `defaults.manage`, or a new permission. **My pick, before reading the worker's:** the existing two; a new permission adds a role choice no admin needs yet. The worker took the same.
+- **Question 2:** limits that an admin saves replace the environment's, or only narrow them. **My pick:** replace; the environment gives the defaults, and 13.14 makes them editable on purpose. The worker took the same.
+- For review at 16.9.
+
+### 2026-12-21 21:21 — decision D2: changes of meaning of the contract in step 4c
+- A test run of a bot with its own Tavily counts as a wider run (I-141, decided before); a run's problems gain `webLeftOut`; a service key can be withdrawn. All three add to the contract and break no consumer. **Pick:** keep them; this entry is their approval (`contract.change`). For review at 16.9.
+
+### 2026-12-21 21:21 — decision D2: the worker's recommendations
+- 21.6 takes over the `?step=` guide and adds its steps to `SETUP_STEP`: given to the 21.6 worker in step 4d.
+- The service's Gemini and Tavily keys on production, with the first checks watched: already at the cut, step 4e.
+- End-to-end width checks wait for cards that the client loads: given to the step 4d workers.
+
+### 2026-12-21 21:22 — decision D0: the first worker of step 4d starts on the command line
+- The app refused a session on a turn that a background task began; the worker starts on `cli`, the fallback of `session`.
+
+### 2026-12-21 21:22 — step 4d started
+- **Executor:** cli, the fallback of session: the app starts no session on an automated turn. Worker: `flow-6-step-4d-1`, fresh. Account: the orchestrator's.
+- **Share:** 21.10 and 21.13 (8 SP); 21.14, 21.6 and 21.12 go to a second worker after the 5-hour reset (22:30 UTC), by the measured use of about 4% of that window per SP.
+- **Usage before:** 5-hour 44% (resets 2026-12-21T22:30:00Z) · weekly 55% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-21 22:27 — decision D2: the first share of step 4d
+- **Merged:** #511 (21.10), #513 (design notes of 21.13); 21.13 was not started, the worker being at its context limit for a new task. Usage: 5-hour 67%, weekly 58%; 21.10 (5 SP) used about 23% of the 5-hour window.
+- **Whose adding of the bot to a channel counts:** the joined Telegram account only, or anyone, confirmed on the page. **My pick, before the worker's:** the joined account only: a channel is connected by the person who owns it in Telegram, and a page confirm does not prove that. The worker built the same. For review at 16.9.
+- **D1, kept:** a channel that another bot of the user posts to is connected after a confirm; `getUpdates` on a user's bot names no `allowed_updates`; a pasted token is refused where the service has no Telegram bot.
+- **Deviations:** 21.10's trial of "new channel" with a real bot is a manual check for 16.9 (`21.10.log.md`); two narrow cases of an old token from the Opus review are left in the log.
+- **Release note of `0.2.3`:** Bot Management Mode on for the service's bot in BotFather, or the link that makes a user's bot does nothing.
+- **Recommendations:** 21.13 to a fresh worker (taken: the second worker has it alone); a real-bot trial of 21.10 before users reach it: at the cut, step 4e; 21.6 reuses `ConnectChannelCard`: given to its worker.
+
+### 2026-12-21 22:27 — decision D0: the second worker of step 4d starts on the command line
+- **Executor:** cli, the fallback of session: the app starts no session on an automated turn. Worker: `flow-6-step-4d-2`, fresh. Share: 21.13 alone; 21.14, 21.6 and 21.12 need it.
+
+### 2026-12-22 00:58 — decision D1: the second share of step 4d
+- **Merged:** #514, #515, #516, #517; 21.13 is done (the digest to the user's private chat, sent by the service's bot). CI green on all four, its end-to-end spec included. Usage after: 5-hour 4% (reset in between), weekly 60%.
+- **Deviation, kept:** a digest waits in its run as the rest of a post does, so a bot with only a digest skips its next run as "running" while the service's bot is down; with channels as well, the waits are short and hold no channel back.
+- **Release note of `0.2.3`:** migration `20261231000000_digest_deliveries`; the runner schedules the digests' watch task itself, nothing is set on production.
+- **Recommendations:** the manual check of `21.13.log.md` at 16.9 (taken); 21.6 links the digest card and reuses its parts (given to its worker); a flaky test, `telegram-bots.test.ts` "connects a channel … by the link", failed once in a push hook: filed as an issue with the step's record if it fails again.
+
+### 2026-12-22 00:58 — decision D0: the third worker of step 4d starts on the command line
+- **Executor:** cli, the fallback of session: the app starts no session on an automated turn. Worker: `flow-6-step-4d-3`, fresh. Share: 21.14, 21.6 and 21.12 (7 SP).
+
+### 2026-12-22 02:41 — decision D1: the third share of step 4d
+- **Merged:** #518 (21.14), #519 (21.6); 21.12 not started, the worker past its budget for a new task. CI green; the new end-to-end specs passed at 360 px and on the desktop in both languages. Usage after: 5-hour 23%, weekly 63%.
+- **Deviations, kept:** 21.14 refuses runs only for a bot that has destinations and none live, so a bot with none runs as before; 21.6 leaves "tell me when runs need no key of my own" to 17.1, as the task says; its step pictures are drawings with a text alternative; its post step is done when a post has gone out, a test post too.
+- **Release note of `0.2.3`:** migration `20261231010000_channel_test_runs` (`runs.destination_id`). Manual checks for 16.9: `21.14.log.md`, and the guide's texts in both languages.
+
+### 2026-12-22 02:41 — decision D2: I-142, the flaky test of `telegram-bots.test.ts`, into step 4d
+- The test "connects a channel … by the link" failed in the push hook 5 times of 8 for the third worker, only in the whole suite. **Pick:** file it as I-142 in `0.2.3` and put it in step 4d before 21.12: every push of every later worker pays for it, and a cut on a suite that fails half the time is a cut on luck. Step 4d grows to 16 SP.
+
+### 2026-12-22 02:41 — decision D0: the fourth worker of step 4d starts on the command line
+- **Executor:** cli, the fallback of session: the app starts no session on an automated turn. Worker: `flow-6-step-4d-4`, fresh. Share: I-142, then 21.12.
+
+### 2026-12-22 03:37 — decision D0: Docker restarted; the fourth worker of step 4d continued
+- The worker stopped blocked: Docker Desktop answered `docker info` but hung on images and containers, so its push hook could not run. Its fix of I-142 is committed on its branch, with draft #521 as the claim. No other worker was running: the orchestrator quit Docker and started it again (`docker run hello-world` works), and continued the worker once in its own session.
+
+### 2026-12-22 04:51 — step 4d ended: done
+- **Report:** the fourth worker merged #521 (I-142: a fault of the test's helper, which stopped before the watch confirmed its last offset; the suite passed 10 times in a row under load) and #522 (21.12, one reminder in Telegram for a user who stopped 24 to 72 hours after their last step). With #511, #513–#519, every id of the step is done. Nothing was tried against the real Telegram; the manual checks for 16.9 are in the tasks' logs.
+- **Deviation:** the worker tried once to amend and force-push its claim commit on its own branch; the auto mode's check refused it, and the commit was left. No harm; the brief forbids it, and it is noted.
+- **Release notes of `0.2.3`:** migration `20261231020000_setup_reminders`; the new queue `setup-reminders` is on the dashboard.
+- **Usage after:** 5-hour 32% (resets 2026-12-22T03:30:00Z) · weekly 64% (resets 2026-12-27T21:00:00Z)
+- **Measured:** weekly +9% against an estimate of 4%; over twice, as every step of the flow (decided before: calibrate at the end).
+
+### 2026-12-22 04:51 — decision D1: 21.12's two choices
+- The reminder is a notification kind, ruled for now by the website's switch; it tells only a stop 24 to 72 hours old, so the release writes to no one who stopped months ago. **Pick:** keep both; the second is what a first release of a reminder must do.
+
+### 2026-12-22 04:51 — decision D2: a Telegram column in the notification settings (I-143), in `0.2.4`
+- **Pick:** file it as I-143 in `0.2.4` (step 4f, with the owner's findings on the cabinet), not in `0.2.3`: the workaround works, and `0.2.3` is ready to cut. The worker's two other notes (`GUIDE_WAYS` follows `GUIDE_STEPS`; a new queue joins `queuesOfService`) are held by tests already.

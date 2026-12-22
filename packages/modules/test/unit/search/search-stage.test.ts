@@ -6,9 +6,11 @@ import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
 import { Bots } from '../../../src/bots/index.js'
 import { Runs } from '../../../src/runs/index.js'
+import type { TopicGate } from '../../../src/runs/index.js'
 import { createLogger } from '../../../src/logging/index.js'
 import type { ItemSearcher } from '../../../src/search/application/item-searcher.js'
 import { SearchFailed } from '../../../src/search/application/search-failed.js'
+import { RunSources } from '../../../src/search/application/run-sources.js'
 import { SearchStage } from '../../../src/search/application/search-stage.js'
 import type { SourceSettings } from '../../../src/search/domain/source-settings.js'
 import type { FoundItems } from '@quaerentor/kernel'
@@ -26,6 +28,8 @@ import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { BotSources } from '../../../src/search/application/bot-sources.js'
 import { largeLimits } from '../../support/plans/no-limits.js'
 import { RecordingNotifier } from '../../support/notifications/memory-notifications.js'
+import { runKeysOf } from '../../support/run-keys.js'
+import { OPEN_TOPIC_GATE } from '../../support/open-topic-gate.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -61,11 +65,18 @@ const found = (title: string, link: string, publishedAt = new Date('2026-12-12T0
 /** The searches of the tests: each source of a kind answers as its function says. */
 class FakeSearchers {
   readonly keys: (string | null)[] = []
+  /** The beginnings of the windows that were searched. */
+  readonly windows: Date[] = []
   constructor(private readonly answer: (settings: SourceSettings, query: string) => Promise<FoundItems[]>) {}
 
   searcherOf(settings: SourceSettings, tavilyKey: string | null): ItemSearcher {
     this.keys.push(tavilyKey)
-    return { search: (query) => this.answer(settings, query) }
+    return {
+      search: (query, window) => {
+        this.windows.push(window.from)
+        return this.answer(settings, query)
+      }
+    }
   }
 }
 
@@ -75,7 +86,8 @@ const newId = (): string => `00000000-0000-4000-8000-${String(++ids).padStart(12
 /** A bot of Ann's with the owner's configuration, a run of it started, and the stage over memory. */
 async function setUp(
   answer: (settings: SourceSettings, query: string) => Promise<FoundItems[]>,
-  withKey = true
+  withKey = true,
+  gate: TopicGate = OPEN_TOPIC_GATE
 ): Promise<{
   stage: SearchStage
   runs: MemoryRuns
@@ -108,8 +120,14 @@ async function setUp(
   const stage = new SearchStage(
     facade,
     bots,
-    new BotSources(new UserKeys(store, new FakeCipher(), new RecordingNotifier()), searchers, NO_OUTLETS, log),
-    notifier
+    new BotSources(
+      runKeysOf(new UserKeys(store, new FakeCipher(), new RecordingNotifier())),
+      searchers,
+      NO_OUTLETS,
+      log
+    ),
+    notifier,
+    gate
   )
   return { stage, runs, runId: started.ok ? started.value.id : '', queue, searchers, notifier, bots }
 }
@@ -146,8 +164,70 @@ describe('the search stage', () => {
     expect(queue.sent).toHaveLength(2)
   })
 
+  /** Makes the started run a test run, as the test mode starts one. */
+  const asTest = (runs: MemoryRuns, runId: string): void => {
+    const run = runs.runs.get(runId)
+    if (run !== undefined) runs.runs.set(runId, { ...run, trigger: 'test' })
+  }
+
+  it('looks three days back and then a week for a test run that finds too little, and keeps the window it found in', async () => {
+    const { stage, runs, runId, searchers } = await setUp(() => Promise.resolve([]))
+    asTest(runs, runId)
+    const to = runs.runs.get(runId)?.timeWindow?.to as Date
+
+    await stage.handle(runId, false)
+
+    const HOUR = 60 * 60 * 1000
+    const lookBacks = new Set(searchers.windows.map((from) => (to.getTime() - from.getTime()) / HOUR))
+    expect([...lookBacks].slice(1)).toEqual([72, 168])
+    expect(runs.runs.get(runId)?.timeWindow?.from).toEqual(new Date(to.getTime() - 168 * HOUR))
+  })
+
+  it('looks no further than its searches allow', async () => {
+    const { stage, runs, runId, searchers } = await setUp(() =>
+      Promise.resolve([found('Курс', 'https://example.com/rate')])
+    )
+    asTest(runs, runId)
+    const affords = jest.spyOn(RunSources.prototype, 'affords').mockReturnValue(false)
+
+    await stage.handle(runId, false)
+
+    expect(new Set(searchers.windows.map(Number)).size).toBe(1)
+    affords.mockRestore()
+  })
+
+  it('keeps what a source that could not search again had found in the shorter window', async () => {
+    let asked = 0
+    const { stage, runs, runId } = await setUp(() => {
+      asked += 1
+
+      // The first window, all three sources with each of the twelve queries, finds one item; the wider ones, the feeds alone, another
+      const link = asked <= 36 ? 'https://example.com/first' : 'https://example.com/wider'
+      return Promise.resolve([found('Курс', link)])
+    })
+    asTest(runs, runId)
+
+    await stage.handle(runId, false)
+
+    const links = new Set((runs.candidates.get(runId) ?? []).map(({ link }) => link))
+    expect([...links].sort()).toEqual(['https://example.com/first', 'https://example.com/wider'])
+  })
+
+  it('looks no further once it found enough, and never for a run by hand', async () => {
+    const enough = (): Promise<FoundItems[]> =>
+      Promise.resolve([1, 2, 3].map((id) => found(`News ${String(id)}`, `https://example.com/${String(id)}`)))
+    const test = await setUp(enough)
+    asTest(test.runs, test.runId)
+    await test.stage.handle(test.runId, false)
+    expect(new Set(test.searchers.windows.map(Number)).size).toBe(1)
+
+    const manual = await setUp(() => Promise.resolve([]))
+    await manual.stage.handle(manual.runId, false)
+    expect(new Set(manual.searchers.windows.map(Number)).size).toBe(1)
+  })
+
   it('tells the user which source stopped working, and ends it for one that answers', async () => {
-    const { stage, runId, notifier } = await setUp((settings) =>
+    const { stage, runId, notifier, runs } = await setUp((settings) =>
       settings.id === 'rss' ? Promise.reject(new SearchFailed('the feed is gone')) : Promise.resolve([])
     )
 
@@ -161,6 +241,8 @@ describe('the search stage', () => {
       }
     ])
     expect(notifier.settled.map((settled) => settled.split(':').at(-1))).toEqual(['tavily', 'google-news'])
+    // Kept with the run for its page (I-112)
+    expect(runs.runs.get(runId)?.stages.search.failedSources).toEqual([{ sourceId: 'rss', reason: 'the feed is gone' }])
   })
 
   it('names a stopped source without the bot’s name when that cannot be read', async () => {
@@ -207,6 +289,20 @@ describe('the search stage', () => {
     await stage.handle(runId, true)
 
     expect(runs.runs.get(runId)).toMatchObject({ state: 'failed', stages: { search: { attempts: 3 } } })
+  })
+
+  it('ends skipped, before any search, a run whose topics stop it (record 0013)', async () => {
+    const { stage, runs, runId, searchers, queue } = await setUp(() => Promise.resolve([]), true, {
+      ...OPEN_TOPIC_GATE,
+      judge: () => Promise.resolve('topic')
+    })
+    asTest(runs, runId)
+
+    await stage.handle(runId, false)
+
+    expect(runs.runs.get(runId)).toMatchObject({ state: RUN_STATE.Skipped, skipReason: 'topic' })
+    expect(searchers.windows).toEqual([])
+    expect(queue.sent.map((job) => job.queue)).toEqual(['default.search'])
   })
 
   it('fails a run whose configuration is gone', async () => {

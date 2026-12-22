@@ -64,10 +64,17 @@ export const adminUserBotSchema = botSchema.pick({
   updatedAt: true
 })
 
+/** Closes the test mode for a user, or opens it again. */
+export const userTestModeSchema = z.strictObject({ closed: z.boolean() })
+
 export const adminUserDetailSchema = z.object({
   user: adminUserSchema,
   bots: z.array(adminUserBotSchema),
-  limits: adminUserLimitsSchema
+  limits: adminUserLimitsSchema,
+  testMode: z.object({
+    /** An admin closed the test mode, and what the service's Telegram bot sends for the user, for this user. */
+    closed: z.boolean()
+  })
 })
 
 export type UserCursor = z.infer<typeof userCursorSchema>
@@ -78,3 +85,4 @@ export type LimitOverride = z.infer<typeof limitOverrideSchema>
 export type AdminUserLimits = z.infer<typeof adminUserLimitsSchema>
 export type AdminUserBot = z.infer<typeof adminUserBotSchema>
 export type AdminUserDetail = z.infer<typeof adminUserDetailSchema>
+export type UserTestMode = z.infer<typeof userTestModeSchema>

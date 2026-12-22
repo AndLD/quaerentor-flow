@@ -1,4 +1,4 @@
-import { LIBRARY_TASK, libraryQueue, stageQueue } from '@quaerentor/contracts'
+import { LIBRARY_TASK, libraryQueue, stageQueue, testPostQueue } from '@quaerentor/contracts'
 import {
   type Clock,
   failed,
@@ -10,24 +10,42 @@ import {
   type RunState,
   type RunTrigger,
   SKIP_REASON,
+  type SkipReason,
   STAGE,
   STAGE_STATE,
   succeeded,
   NOTIFICATION_KIND,
   type NotificationKind,
-  type Notifier
+  type Notifier,
+  publishes
 } from '@quaerentor/kernel'
 import type { BotOwner, Bots } from '../../bots/index.js'
-import { failedInARow, FINAL_STATES, NEXT_STAGE, STAGE_FLOW, STAGE_RETRY } from '../domain/run-flow.js'
+import {
+  failedInARow,
+  FINAL_STATES,
+  NEXT_STAGE,
+  STAGE_FLOW,
+  STAGE_RETRY,
+  type StageRecord
+} from '../domain/run-flow.js'
+import { DEFAULT_TEST_RUN_LIMITS, type TestRunLimits, type TestUsage, testWindow } from '../domain/test-runs.js'
 import { nextTimeWindow } from '../domain/time-window.js'
 import type { CandidateRecord, JudgedCandidate, JudgedCandidateRecord, KeptHost } from './candidate-record.js'
-import type { RunRepository } from './run-repository.js'
+import type { RunRepository, StartOutcome } from './run-repository.js'
 import { RUN_FAILURE, type RunFailure, type StoredRun } from './stored-run.js'
+
+/** The limits of the test mode as they are now: those an admin set, else the configuration's, else the service's. */
+export const testLimitsOf = async ({ testRuns, storedTestLimits }: RunSettings): Promise<TestRunLimits> =>
+  (await storedTestLimits?.()) ?? testRuns ?? DEFAULT_TEST_RUN_LIMITS
 
 /** The numbers of the runs, which are configuration; the limit of the runs of 24 hours is the user's plan's. */
 export interface RunSettings {
   /** A bot whose scheduled runs failed this many times in a row is paused. */
   readonly pauseAfterFailures: number
+  /** The limits of the test mode's runs; the service's defaults when none is set. */
+  readonly testRuns?: TestRunLimits
+  /** The limits an admin set, which take the place of the configuration's; nothing while none is set (task 21.7). */
+  readonly storedTestLimits?: () => Promise<TestRunLimits | undefined>
 }
 
 /** The limit of a user's runs, as the runs read it (the plans module's `UserLimits`). */
@@ -48,10 +66,16 @@ const REASON_SHOWN = 300
 /** The newest runs a bot's list shows. */
 const LISTED_RUNS = 50
 
-/** What a run's end tells its user; a preview ends in none of them, and a writing with nothing to publish tells nothing. */
+/** What a run's end tells its user; a preview or a test run ends in none of them, and a writing with nothing to publish tells nothing. */
 const KIND_OF_END: Partial<Record<RunState, NotificationKind>> = {
   [RUN_STATE.Published]: NOTIFICATION_KIND.PostPublished,
   [RUN_STATE.NotDelivered]: NOTIFICATION_KIND.PostNotDelivered
+}
+
+/** Why a test run did not start, and when the limit that refused it opens again. */
+export interface TestRefusal {
+  readonly failure: RunFailure
+  readonly opensAt?: Date
 }
 
 /** The token of `Runs` among the providers. */
@@ -74,10 +98,10 @@ export class Runs {
   ) {}
 
   /** A user's "run now": refused with its reason when the bot is paused, running, or its user's runs are used up. */
-  async runNow(owner: BotOwner, botId: string): Promise<Result<StoredRun, RunFailure>> {
+  async runNow(owner: BotOwner, botId: string, byAdmin?: true): Promise<Result<StoredRun, RunFailure>> {
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return failed(RUN_FAILURE.NotFound)
-    return this.start(botId, RUN_TRIGGER.Manual)
+    return this.start(botId, RUN_TRIGGER.Manual, byAdmin)
   }
 
   /** A user's preview: a run that stops before the publishing stage, and is refused as "run now" is. */
@@ -85,6 +109,52 @@ export class Runs {
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return failed(RUN_FAILURE.NotFound)
     return this.start(botId, RUN_TRIGGER.Preview)
+  }
+
+  /**
+   * A post to one channel of a bot that is not off (task 21.14): a run on the user's own key that writes the channel's post and sends it
+   * there, takes no item, and counts among the plan's runs as a preview does.
+   */
+  async testChannel(owner: BotOwner, botId: string, destinationId: string): Promise<Result<StoredRun, RunFailure>> {
+    const bot = await this.bots.read(owner, botId)
+    if (!bot.ok) return failed(RUN_FAILURE.NotFound)
+    return this.start(botId, RUN_TRIGGER.ChannelTest, undefined, destinationId)
+  }
+
+  /**
+   * A test run (record 0013): a run that stops before the publishing stage, made on the service's keys, with limits of its own. Who may have
+   * one is the test mode's to judge, before this.
+   */
+  async test(
+    owner: BotOwner,
+    botId: string,
+    addressHash?: string,
+    wider?: true
+  ): Promise<Result<StoredRun, TestRefusal>> {
+    const bot = await this.bots.read(owner, botId)
+    if (!bot.ok) return failed({ failure: RUN_FAILURE.NotFound })
+    const outcome = await this.startOf(botId, RUN_TRIGGER.Test, { addressHash, wider })
+    if ('refused' in outcome) {
+      return failed({ failure: outcome.refused, ...(outcome.opensAt && { opensAt: outcome.opensAt }) })
+    }
+    await this.sendStage(outcome.run, STAGE.Search)
+    return succeeded(outcome.run)
+  }
+
+  /** What the limits of the test runs have left for a user. */
+  testUsage(userId: string): Promise<TestUsage> {
+    return this.testLimits().then((limits) => this.repository.testUsage(userId, this.clock.now(), limits))
+  }
+
+  /** The limits of the test mode as they are now. */
+  testLimits(): Promise<TestRunLimits> {
+    return testLimitsOf(this.settings)
+  }
+
+  /** Makes a test run look `from` further back, while it searches; the run with its new window. */
+  async lookBack(run: StoredRun, from: Date): Promise<StoredRun> {
+    await this.repository.lookBackTo(run.id, from)
+    return { ...run, ...(run.timeWindow && { timeWindow: { ...run.timeWindow, from } }) }
   }
 
   /** A schedule's tick: a refusal is recorded on a skipped run, and nothing more. */
@@ -139,11 +209,14 @@ export class Runs {
     const to = ending ?? STAGE_FLOW[stage].during
     const run = await this.finishStage(runId, stage, to, STAGE_STATE.Done, undefined, attempts)
     if (run !== null && ending === null && next !== null) await this.sendStage(run, next)
-    // A preview's items are not the bot's: they count in nothing, so no outlet is looked for in it
-    if (run !== null && stage === STAGE.Writing && run.trigger !== RUN_TRIGGER.Preview) {
+    // The items of a preview or a test run are not the bot's: they count in nothing, so no outlet is looked for in them
+    if (run !== null && stage === STAGE.Writing && publishes(run.trigger)) {
       await this.queue.send(libraryQueue, { task: LIBRARY_TASK.FindOutlets, runId }, { id: `outlets-${runId}` })
     }
-    const kind = ending === null ? undefined : KIND_OF_END[ending]
+    // A test run's post goes to the private chat too, when one is joined (record 0013)
+    if (run?.trigger === RUN_TRIGGER.Test && ending === RUN_STATE.Previewed) await this.sendTestPost(run)
+    // What a channel test sends tells no one: its user pressed it and sees the run's page
+    const kind = ending === null || run?.trigger === RUN_TRIGGER.ChannelTest ? undefined : KIND_OF_END[ending]
     if (run !== null && kind !== undefined) await this.tellOf(run, kind)
     return run !== null
   }
@@ -154,7 +227,7 @@ export class Runs {
    */
   async fail(runId: string, stage: RunStage, error: string, attempts?: number): Promise<void> {
     const run = await this.finishStage(runId, stage, RUN_STATE.Failed, STAGE_STATE.Failed, error, attempts)
-    if (run === null || run.trigger === RUN_TRIGGER.Preview) return
+    if (run === null || !publishes(run.trigger)) return
     await this.tellOf(run, NOTIFICATION_KIND.RunFailed, undefined, { reason: error.slice(0, REASON_SHOWN) })
     if (run.trigger !== RUN_TRIGGER.Scheduled) return
     const newest = await this.repository.newestScheduledStates(run.botId, this.settings.pauseAfterFailures)
@@ -176,6 +249,15 @@ export class Runs {
     await this.queue.send(queue, { runId: id }, { id: jobId, retry: STAGE_RETRY[stage] })
   }
 
+  /**
+   * Sends a test run's post to its user's private chat by the queue of its group. Each sending is a job of its own, as the queue drops one
+   * with the id of a job it still holds: a press after the run's own sending, which found no chat, must send. The store takes a post once.
+   */
+  async sendTestPost({ id, runnerGroup }: Pick<StoredRun, 'id' | 'runnerGroup'>): Promise<void> {
+    const jobId = `${id}-test-post-${String(this.clock.now().getTime())}`
+    await this.queue.send(testPostQueue(runnerGroup), { runId: id }, { id: jobId })
+  }
+
   /** The runs that are not finished and have not moved since `before`. */
   unfinishedBefore(before: Date): Promise<StoredRun[]> {
     return this.repository.unfinishedBefore(before)
@@ -184,7 +266,7 @@ export class Runs {
   /** Tells the user that the language check left a destination's post out (the post rejected of Q21). */
   async rejected(runId: string, destinationId: string): Promise<void> {
     const run = await this.repository.find(runId)
-    if (run === null || run.trigger === RUN_TRIGGER.Preview) return
+    if (run === null || !publishes(run.trigger)) return
     await this.tellOf(run, NOTIFICATION_KIND.PostRejected, destinationId)
   }
 
@@ -214,8 +296,25 @@ export class Runs {
         state: STAGE_STATE.Running,
         attempts: record.attempts + 1,
         startedAt: this.clock.now().toISOString(),
-        resendJob: jobId
+        resendJob: jobId,
+        ...(record.postVersion !== undefined && { postVersion: record.postVersion }),
+        ...(again && record.rewritten === true && { rewritten: true }),
+        ...(again && record.refilled === true && { refilled: true })
       },
+      at: this.clock.now(),
+      attempts: record.attempts
+    })
+  }
+
+  /** Records on a stage's record what the run's stage has done or gone without, while the stage holds the run. */
+  async mark(run: StoredRun, stage: RunStage, done: Partial<StageRecord>): Promise<void> {
+    const record = run.stages[stage]
+    const { during } = STAGE_FLOW[stage]
+    await this.repository.move(run.id, {
+      from: [during],
+      to: during,
+      stage,
+      record: { ...record, ...done },
       at: this.clock.now(),
       attempts: record.attempts
     })
@@ -247,15 +346,23 @@ export class Runs {
 
   /** Ends a run whose user is blocked: skipped as for a paused bot, and none of its stages goes on. */
   private async skipBlocked(run: StoredRun, stage: RunStage): Promise<null> {
+    await this.skip(run, stage, SKIP_REASON.Paused)
+    return null
+  }
+
+  /**
+   * Ends a run at a stage as skipped, with the reason: none of its stages goes on, and for a test run it counts against none of the test mode's
+   * limits (record 0013). Nothing is told: the run's page says why.
+   */
+  async skip(run: StoredRun, stage: RunStage, reason: SkipReason): Promise<void> {
     await this.repository.move(run.id, {
       from: [STAGE_FLOW[stage].before, STAGE_FLOW[stage].during],
       to: RUN_STATE.Skipped,
       stage,
       record: run.stages[stage],
       at: this.clock.now(),
-      skipReason: SKIP_REASON.Paused
+      skipReason: reason
     })
-    return null
   }
 
   /** Tells the run's user of what became of it, once for each kind and `part` of a run. */
@@ -274,16 +381,46 @@ export class Runs {
     })
   }
 
-  private async start(botId: string, trigger: RunTrigger): Promise<Result<StoredRun, RunFailure>> {
+  private async startOf(
+    botId: string,
+    trigger: RunTrigger,
+    {
+      addressHash,
+      byAdmin,
+      wider,
+      destinationId
+    }: {
+      addressHash?: string | undefined
+      byAdmin?: true | undefined
+      wider?: true | undefined
+      destinationId?: string | undefined
+    } = {}
+  ): Promise<StartOutcome> {
     const at = this.clock.now()
-    const outcome = await this.repository.start({
+    const testLimits = await this.testLimits()
+    return this.repository.start({
       runId: this.newId(),
       botId,
       trigger,
       at,
       limitOf: (userId) => this.limits.runsPer24Hours(userId),
-      windowOf: (lastEnd, lookBackHours) => nextTimeWindow(lastEnd, at, lookBackHours)
+      testLimits,
+      ...(addressHash !== undefined && { addressHash }),
+      ...(byAdmin && { byAdmin }),
+      ...(wider && { wider }),
+      ...(destinationId !== undefined && { destinationId }),
+      windowOf: (lastEnd, lookBackHours) =>
+        trigger === RUN_TRIGGER.Test ? testWindow(at) : nextTimeWindow(lastEnd, at, lookBackHours)
     })
+  }
+
+  private async start(
+    botId: string,
+    trigger: RunTrigger,
+    byAdmin?: true,
+    destinationId?: string
+  ): Promise<Result<StoredRun, RunFailure>> {
+    const outcome = await this.startOf(botId, trigger, { byAdmin, destinationId })
     if ('refused' in outcome) {
       if (outcome.refused === RUN_FAILURE.Limit && outcome.run !== undefined) {
         await this.notifier.tellOngoing(outcome.run.userId, RUNS_USED_UP, { kind: NOTIFICATION_KIND.RunsUsedUp })

@@ -1,3 +1,4 @@
+import { describeError } from '@quaerentor/kernel'
 import { BOT_STATE, ERASURE_DELAY_DAYS } from '@quaerentor/contracts'
 import type { Clock } from '@quaerentor/kernel'
 import {
@@ -106,7 +107,7 @@ export class AccountDeletions {
     const token = openedToken(this.identity.cipher, userId, refreshToken)
     if (token === null) return
     await this.identity.provider.revoke(token).catch((error: unknown) => {
-      this.warnings.warn(`The kept token of a cancelled deletion was not revoked: ${String(error)}`)
+      this.warnings.warn(`The kept token of a cancelled deletion was not revoked: ${describeError(error)}`)
     })
   }
 }

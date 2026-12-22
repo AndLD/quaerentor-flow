@@ -1,17 +1,21 @@
 import { STAGE, type QueueDefinition } from '@quaerentor/kernel/terms'
+import { serviceWatchQueue } from './admin/service-resources.js'
 import { erasureQueue } from './accounts/erasure.js'
+import { botIdeaQueue } from './bots/bot-idea.js'
 import { libraryQueue } from './library/library.js'
 import { adminWatchQueue, alarmQueue } from './notifications/alarms.js'
 import { emailQueue } from './notifications/emails.js'
 import { notifyQueue } from './notifications/live.js'
 import { maintenanceQueue, runsQueue, stageQueue } from './runs/run.js'
+import { setupReminderQueue, testPostQueue, testWaitQueue } from './test-mode/test-mode.js'
 
 /** The queues of a runner group: the starts of its runs and each stage. */
 const queuesOfGroup = (group: string): QueueDefinition<unknown>[] => [
   runsQueue(group),
   stageQueue(STAGE.Search, group),
   stageQueue(STAGE.Writing, group),
-  stageQueue(STAGE.Publishing, group)
+  stageQueue(STAGE.Publishing, group),
+  testPostQueue(group)
 ]
 
 /**
@@ -25,6 +29,10 @@ export const queuesOfService = (groups: readonly string[]): QueueDefinition<unkn
   erasureQueue,
   alarmQueue,
   adminWatchQueue,
+  serviceWatchQueue,
+  testWaitQueue,
+  setupReminderQueue,
+  botIdeaQueue,
   notifyQueue,
   emailQueue
 ]

@@ -18,6 +18,8 @@ const mockSetup = jest.fn()
 const mockLimits = jest.fn<Promise<Usage>, []>()
 const mockSources = jest.fn()
 
+const mockFacts = jest.fn<Promise<unknown>, []>()
+jest.mock('../../src/lib/guide/read-facts', () => ({ readGuideFacts: () => mockFacts() }))
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
 jest.mock('../../src/lib/bots/read-bots', () => ({
   readBots: () => mockBots() as unknown,
@@ -31,6 +33,12 @@ jest.mock('../../src/lib/bots/read-library', () => ({
   readLibrary: () => Promise.resolve([])
 }))
 jest.mock('../../src/lib/limits/read-limits', () => ({ readLimits: () => mockLimits() }))
+jest.mock('../../src/lib/bots/read-test', () => ({
+  readTestMode: () => Promise.resolve(null),
+  readTestPost: () => Promise.resolve(null),
+  // The user has a key of their own, and the bot a channel: the page offers no test run
+  hasOwnGeminiKey: () => Promise.resolve(true)
+}))
 jest.mock('next/navigation', () => ({
   usePathname: () => '/en/app/bots',
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }),
@@ -78,12 +86,20 @@ const params = (locale: string, botId = BOT_ID): Promise<{ locale: string; botId
   Promise.resolve({ locale, botId })
 
 beforeEach(() => {
+  mockFacts.mockResolvedValue({
+    geminiKey: false,
+    telegramBot: false,
+    channel: false,
+    digest: false,
+    postSent: false,
+    switchedOn: false
+  })
   mockSession.mockResolvedValue(ann)
   mockLimits.mockResolvedValue(usage)
   mockBots.mockResolvedValue([active])
   mockSources.mockResolvedValue([])
   mockBot.mockResolvedValue({
-    bot: { ...active, configuration: {}, tokens: [], createdAt: active.updatedAt },
+    bot: { ...active, configuration: richBot.configuration, tokens: [], createdAt: active.updatedAt },
     lastRun: run
   })
 })
@@ -136,8 +152,50 @@ describe("a bot's page", () => {
     expect(screen.getAllByRole('region')).toHaveLength(6)
   })
 
+  it('says that no channel is live, and that no run is next, with the way to the channels (task 21.14)', async () => {
+    const [main] = richBot.configuration.destinations
+    const off = { ...main, mode: 'off' as const }
+    mockBot.mockResolvedValue({
+      bot: {
+        ...active,
+        nextRunAt: undefined,
+        configuration: { ...richBot.configuration, destinations: [off] },
+        tokens: [],
+        createdAt: active.updatedAt
+      },
+      lastRun: run
+    })
+    renderIn('en', await BotPage({ params: params('en') }))
+
+    expect(screen.getByText('None while no channel is live')).toBeInTheDocument()
+    expect(screen.getByText(/None of this bot’s channels is live/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Change that on the channels page' })).toHaveAttribute(
+      'href',
+      `/en/app/bots/${BOT_ID}/channels`
+    )
+  })
+
+  it('says which steps to real work are left on a bot that is on its way there (task 21.6)', async () => {
+    mockFacts.mockResolvedValue({
+      geminiKey: true,
+      telegramBot: true,
+      channel: true,
+      digest: false,
+      postSent: false,
+      switchedOn: true
+    })
+    renderIn('en', await BotPage({ params: params('en') }))
+
+    const left = screen.getByRole('region', { name: 'Steps to real work left' })
+    expect(
+      within(left)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent)
+    ).toEqual(['Post'])
+  })
+
   it('says no run yet, and asks for the error page when the visitor has no such bot', async () => {
-    mockBot.mockResolvedValue({ bot: { ...active }, lastRun: null })
+    mockBot.mockResolvedValue({ bot: { ...active, configuration: richBot.configuration }, lastRun: null })
     renderIn('en', await BotPage({ params: params('en') }))
     expect(screen.getByText('No runs yet')).toBeInTheDocument()
 

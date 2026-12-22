@@ -3,12 +3,13 @@ import {
   RUN_STATE,
   RUN_TRIGGER,
   SKIP_REASON,
+  UNPUBLISHED_TRIGGERS,
   type RunStage,
   type RunState,
   type RunTrigger,
   type SkipReason
 } from '@quaerentor/kernel'
-import { BOT_STATE } from '@quaerentor/contracts'
+import { BOT_STATE, DESTINATION_MODE } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import { USER_ACCESS } from '../../accounts/index.js'
 import { rollingWindowStart } from '../../plans/index.js'
@@ -24,10 +25,26 @@ import {
   type KeptHost
 } from '../application/candidate-record.js'
 import { WAITING_STAGES, type StageRecord, type Stages } from '../domain/run-flow.js'
+import type { TestRunLimits, TestUsage } from '../domain/test-runs.js'
 
 /** The finished states after which a run's window is covered: the next run starts where it ended. */
 const COVERED: RunState[] = [RUN_STATE.Published, RUN_STATE.Rejected, RUN_STATE.NotDelivered]
 const UNFINISHED: RunState[] = Object.values(RUN_STATE).filter((state) => !FINISHED_RUN_STATES.includes(state))
+
+/** The triggers of the runs that publish to the live destinations of a bot. */
+const RUNS_FOR_LIVE_CHANNELS: readonly RunTrigger[] = [RUN_TRIGGER.Scheduled, RUN_TRIGGER.Manual]
+
+/** The destinations of a stored configuration; one stored with no mode is live. */
+function destinationsOf(configuration: unknown): readonly { id: string; mode: string }[] {
+  const { destinations } = configuration as { destinations: readonly { id: string; mode?: string }[] }
+  return destinations.map(({ id, mode }) => ({ id, mode: mode ?? DESTINATION_MODE.Live }))
+}
+
+/** Whether the configuration has destinations and none is live. */
+const hasNoneLive = (configuration: unknown): boolean => {
+  const destinations = destinationsOf(configuration)
+  return destinations.length > 0 && !destinations.some(({ mode }) => mode === DESTINATION_MODE.Live)
+}
 
 interface RunRow {
   readonly id: string
@@ -36,6 +53,9 @@ interface RunRow {
   readonly botVersion: number
   readonly runnerGroup: string
   readonly trigger: string
+  readonly byAdmin: boolean
+  readonly wider: boolean
+  readonly destinationId: string | null
   readonly state: string
   readonly skipReason: string | null
   readonly windowFrom: Date | null
@@ -83,6 +103,9 @@ function storedRunOf(row: RunRow): StoredRun {
     runnerGroup: row.runnerGroup,
     // Only this repository writes the column, from the typed constants
     trigger: row.trigger as RunTrigger,
+    ...(row.byAdmin && { byAdmin: true }),
+    ...(row.wider && { wider: true }),
+    ...(row.destinationId !== null && { destinationId: row.destinationId }),
     state: row.state as RunState,
     ...(skipReason && { skipReason }),
     ...(row.windowFrom && row.windowTo && { timeWindow: { from: row.windowFrom, to: row.windowTo } }),
@@ -90,6 +113,110 @@ function storedRunOf(row: RunRow): StoredRun {
     createdAt: row.createdAt,
     updatedAt: row.updatedAt
   }
+}
+
+/**
+ * What the limits of record 0013 have left: the user's test runs in all and in 24 hours, and the service's in 24 hours. A run that the service
+ * failed, or that never started, counts against none of the user's; the service's limit keeps its keys, so a failed run counts in it.
+ */
+async function testUsageOf(
+  database: Database | Prisma.TransactionClient,
+  userId: string,
+  at: Date,
+  limits: TestRunLimits
+): Promise<TestUsage> {
+  const counted = { userId, trigger: RUN_TRIGGER.Test, state: { notIn: [RUN_STATE.Skipped, RUN_STATE.Failed] } }
+  const since = rollingWindowStart(at)
+  // The oldest run that counts in the 24 hours opens a place when it leaves them
+  const inDay = async (where: Prisma.RunWhereInput, limit: number): Promise<{ count: number; opensAt?: Date }> => {
+    // Nothing is left for them at all: all of the service's day is kept for others
+    if (limit <= 0) return { count: 0, opensAt: new Date(at.getTime() + at.getTime() - since.getTime()) }
+    const rows = await database.run.findMany({
+      where: { ...where, createdAt: { gt: since } },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+      select: { createdAt: true }
+    })
+    const oldest = rows.at(limit - 1)
+    return {
+      count: rows.length,
+      ...(oldest && { opensAt: new Date(oldest.createdAt.getTime() + at.getTime() - since.getTime()) })
+    }
+  }
+  // What spent the service's keys: every run that started, and one the model's provider blocked while it was writing
+  const spent: Prisma.RunWhereInput = {
+    trigger: RUN_TRIGGER.Test,
+    OR: [{ state: { not: RUN_STATE.Skipped } }, { skipReason: SKIP_REASON.ProviderBlocked }]
+  }
+  const used = await database.run.count({ where: counted })
+  const user = await inDay(counted, limits.perUserADay)
+  const started = await inDay({ ...spent, userId }, limits.startedPerUserADay)
+  // The later of the two, as the user waits for both
+  const userOpensAt = [user.opensAt, started.opensAt].filter((at) => at !== undefined).sort((a, b) => +b - +a)[0]
+  // What is left of the service's runs of a day, a part of which is kept for those who have seen no post yet
+  const shown = await database.run.findMany({
+    where: { userId, trigger: RUN_TRIGGER.Test, state: RUN_STATE.Previewed },
+    select: { id: true }
+  })
+  const seen =
+    shown.length === 0
+      ? null
+      : await database.writtenPost.findFirst({
+          where: { runId: { in: shown.map(({ id }) => id) } },
+          select: { runId: true }
+        })
+  const service = await inDay(spent, seen === null ? limits.serviceADay : limits.serviceADay - limits.keptForNewcomers)
+  // The wider runs are counted as their searches are paid: every one that started, failed or not, so that none passes the credits
+  const wider = { ...spent, wider: true }
+  const [widerUsed, widerToday] = await Promise.all([
+    database.run.count({ where: { ...wider, userId } }),
+    database.run.count({ where: { ...wider, createdAt: { gt: since } } })
+  ])
+  return {
+    used,
+    today: user.count,
+    ...(userOpensAt && { userOpensAt }),
+    ...(service.opensAt && { serviceOpensAt: service.opensAt }),
+    widerLeft: widerToday >= limits.widerADay ? 0 : Math.max(limits.widerPerUser - widerUsed, 0)
+  }
+}
+
+/**
+ * When the next test run of an address opens, while its runs of the rolling 24 hours are used up. Every run that was started counts, one whose
+ * topics were then refused too, so that many accounts of one address spend no more judgements than runs; an address's row is gone after its day.
+ */
+async function addressOpensAt(
+  transaction: Prisma.TransactionClient,
+  addressHash: string,
+  at: Date,
+  limit: number
+): Promise<Date | undefined> {
+  const since = rollingWindowStart(at)
+  await transaction.testRunAddress.deleteMany({ where: { at: { lte: since } } })
+  const rows = await transaction.testRunAddress.findMany({
+    where: { addressHash },
+    orderBy: { at: 'desc' },
+    take: limit,
+    select: { at: true }
+  })
+  const oldest = rows.at(limit - 1)
+  return oldest && new Date(oldest.at.getTime() + at.getTime() - since.getTime())
+}
+
+/** Why a test run does not start, or nothing: counted under the user's lock and a lock of the service's test runs, so that none passes a limit. */
+async function testRefusal(
+  transaction: Prisma.TransactionClient,
+  userId: string,
+  { at, testLimits, addressHash }: StartRequest
+): Promise<StartOutcome | null> {
+  await transaction.$executeRaw`select pg_advisory_xact_lock(hashtext('quaerentor:test-runs'))`
+  const usage = await testUsageOf(transaction, userId, at, testLimits)
+  if (usage.used >= testLimits.perUser) return { refused: RUN_FAILURE.TestRunsUsed }
+  if (usage.userOpensAt) return { refused: RUN_FAILURE.TestRunsToday, opensAt: usage.userOpensAt }
+  if (usage.serviceOpensAt) return { refused: RUN_FAILURE.TestServiceFull, opensAt: usage.serviceOpensAt }
+  if (addressHash === undefined) return null
+  const opensAt = await addressOpensAt(transaction, addressHash, at, testLimits.perAddressADay)
+  return opensAt ? { refused: RUN_FAILURE.TestAddressUsed, opensAt } : null
 }
 
 export class PrismaRunRepository implements RunRepository {
@@ -120,44 +247,85 @@ export class PrismaRunRepository implements RunRepository {
         botVersion: bot.version,
         runnerGroup: bot.runnerGroup,
         trigger,
+        byAdmin: request.byAdmin === true,
+        ...(trigger === RUN_TRIGGER.ChannelTest &&
+          request.destinationId !== undefined && { destinationId: request.destinationId }),
         stages: json(WAITING_STAGES),
         createdAt: at,
         updatedAt: at
+      }
+      const version = await transaction.botVersion.findUniqueOrThrow({
+        where: { botId_version: { botId, version: bot.version } },
+        select: { configuration: true }
+      })
+      // A run that publishes for good has a live destination to publish to, or it would spend the key and take items for nobody
+      if (RUNS_FOR_LIVE_CHANNELS.includes(trigger) && hasNoneLive(version.configuration))
+        return { refused: RUN_FAILURE.NoLiveChannel }
+      if (trigger === RUN_TRIGGER.ChannelTest) {
+        const target = destinationsOf(version.configuration).find(({ id }) => id === request.destinationId)
+        if (target === undefined) return { refused: RUN_FAILURE.NotFound }
+        if (target.mode === DESTINATION_MODE.Off) return { refused: RUN_FAILURE.ChannelOff }
       }
       const skip = async (reason: SkipReason, refused: RunFailure): Promise<StartOutcome> => {
         const row = await transaction.run.create({ data: { ...base, state: RUN_STATE.Skipped, skipReason: reason } })
         return { refused, run: storedRunOf(row) }
       }
-      if ((await transaction.run.count({ where: { botId, state: { in: UNFINISHED } } })) > 0) {
-        return skip(SKIP_REASON.Running, RUN_FAILURE.Running)
-      }
-      const counted = await transaction.run.count({
-        where: {
-          userId: bot.userId,
-          state: { not: RUN_STATE.Skipped },
-          createdAt: { gt: rollingWindowStart(at) }
-        }
+      const unfinished = await transaction.run.findFirst({
+        where: { botId, state: { in: UNFINISHED } },
+        select: { trigger: true }
       })
-      if (counted >= (await limitOf(bot.userId))) return skip(SKIP_REASON.Limit, RUN_FAILURE.Limit)
+      if (unfinished !== null) {
+        const preview = (UNPUBLISHED_TRIGGERS as readonly string[]).includes(unfinished.trigger)
+        return skip(SKIP_REASON.Running, preview ? RUN_FAILURE.Previewing : RUN_FAILURE.Running)
+      }
+      let wider = false
+      if (trigger === RUN_TRIGGER.Test) {
+        const refused = await testRefusal(transaction, bot.userId, request)
+        if (refused !== null) return refused
+        // Under the lock of the test runs that the refusal took, so that two starts never pass the wider runs' limit
+        wider =
+          request.wider === true && (await testUsageOf(transaction, bot.userId, at, request.testLimits)).widerLeft > 0
+      }
+      const counted =
+        trigger === RUN_TRIGGER.Test
+          ? 0
+          : await transaction.run.count({
+              where: {
+                userId: bot.userId,
+                // A test run is not one of the plan's runs: it has limits of its own (record 0013)
+                trigger: { not: RUN_TRIGGER.Test },
+                state: { not: RUN_STATE.Skipped },
+                createdAt: { gt: rollingWindowStart(at) }
+              }
+            })
+      if (trigger !== RUN_TRIGGER.Test && counted >= (await limitOf(bot.userId)))
+        return skip(SKIP_REASON.Limit, RUN_FAILURE.Limit)
       const last = await transaction.run.findFirst({
         // A preview covers no window: the next run looks at the same items again
-        where: { botId, state: { in: COVERED }, trigger: { not: RUN_TRIGGER.Preview } },
+        where: { botId, state: { in: COVERED }, trigger: { notIn: [...UNPUBLISHED_TRIGGERS] } },
         orderBy: { createdAt: 'desc' },
         select: { windowTo: true }
-      })
-      const version = await transaction.botVersion.findUniqueOrThrow({
-        where: { botId_version: { botId, version: bot.version } },
-        select: { configuration: true }
       })
       const window = windowOf(
         last?.windowTo ?? null,
         (version.configuration as { lookBackHours: number }).lookBackHours
       )
       const row = await transaction.run.create({
-        data: { ...base, state: RUN_STATE.Queued, windowFrom: window.from, windowTo: window.to }
+        data: { ...base, wider, state: RUN_STATE.Queued, windowFrom: window.from, windowTo: window.to }
       })
+      if (trigger === RUN_TRIGGER.Test && request.addressHash !== undefined) {
+        await transaction.testRunAddress.create({ data: { runId, addressHash: request.addressHash, at } })
+      }
       return { run: storedRunOf(row) }
     })
+  }
+
+  testUsage(userId: string, at: Date, limits: TestRunLimits): Promise<TestUsage> {
+    return testUsageOf(this.database, userId, at, limits)
+  }
+
+  async lookBackTo(runId: string, from: Date): Promise<void> {
+    await this.database.run.updateMany({ where: { id: runId, state: RUN_STATE.Searching }, data: { windowFrom: from } })
   }
 
   async find(runId: string): Promise<StoredRun | null> {
@@ -275,7 +443,7 @@ export class PrismaRunRepository implements RunRepository {
   async keptHosts(botId: string): Promise<KeptHost[]> {
     const rows = await this.database.runCandidate.groupBy({
       by: ['source', 'runId', 'keptTopicId', 'keptPartId'],
-      where: { run: { botId, trigger: { not: RUN_TRIGGER.Preview } }, fate: { in: [...KEPT_FATES] } }
+      where: { run: { botId, trigger: { notIn: [...UNPUBLISHED_TRIGGERS] } }, fate: { in: [...KEPT_FATES] } }
     })
     const byHost = new Map<string, { runIds: Set<string>; topics: Set<string> }>()
     for (const { source, runId, keptTopicId, keptPartId } of rows) {

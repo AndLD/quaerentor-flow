@@ -55,3 +55,7 @@ export function deliveryStateOf(messages: readonly DeliveryMessage[]): DeliveryS
   if (sent === messages.length) return DELIVERY_STATE.Delivered
   return sent === 0 ? DELIVERY_STATE.Failed : DELIVERY_STATE.Partly
 }
+
+/** Whether none of a post's messages may be in a channel: none has an id, and none stayed unanswered. */
+export const reachedNothing = (messages: readonly DeliveryMessage[]): boolean =>
+  messages.every((message) => message.id === undefined && message.unknown !== true)

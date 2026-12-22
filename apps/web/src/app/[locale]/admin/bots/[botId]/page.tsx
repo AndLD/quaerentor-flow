@@ -6,7 +6,9 @@ import { BotPanel } from '@/components/admin/bot-panel'
 import { Link } from '@/i18n/navigation'
 import { adminPageAt } from '@/lib/admin/pages'
 import { readBot, readBotRuns } from '@/lib/admin/read-admin'
-import { requireAdminPage } from '@/lib/session/guards'
+import { AREA_PATH } from '@/lib/session/areas'
+import { requireAccount, requireAdminPage } from '@/lib/session/guards'
+import { timeZoneName } from '@/lib/settings/time-zones'
 
 /** The way back to the list: an async page cannot use `useTranslations`. */
 function BackToBots(): JSX.Element {
@@ -26,13 +28,19 @@ export default async function BotPage({
 }): Promise<JSX.Element> {
   const { locale, botId } = await params
   const access = await requireAdminPage(locale, adminPageAt('/bots'))
+  const account = await requireAccount(locale, AREA_PATH.Admin)
   const canSeeRuns = access.permissions.includes(PERMISSION.RunsView)
   const [detail, runs] = await Promise.all([readBot(botId), canSeeRuns ? readBotRuns(botId) : Promise.resolve(null)])
   if (detail === null) notFound()
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
       <BackToBots />
-      <BotPanel detail={detail} runs={runs} canManage={access.permissions.includes(PERMISSION.BotsManage)} />
+      <BotPanel
+        detail={detail}
+        runs={runs}
+        canManage={access.permissions.includes(PERMISSION.BotsManage)}
+        timeZone={timeZoneName(account.timeZone)}
+      />
     </div>
   )
 }

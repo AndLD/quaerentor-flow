@@ -29,11 +29,13 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **editor of the requests** | – | – | the form of the cabinet that defines a fixed item's data request, with its test |
 | **excluding group** | `ExcludedGroup` | – | a named group of words of the search criteria; the selection drops a candidate about them even when it matches a topic, and so does the subject of a filled fixed item |
 | **fixed item** | `FixedItemSettings`, `FilledFixedItem` | – | a line of a topic filled only by its own kind of data (a data request, or a search of its own), never by a taken item; it belongs to its bot |
+| **handover** | – | handing a bot over | the change of a bot's owner, offered by the owner and accepted by the other user; no token or key goes with it |
 | **guest** | `BotGuest` | – | a user to whom the owner of a bot gave access to it, as a viewer, who sees it, or as an editor, who changes what it posts |
 | **incident** | `Incident` | – | a problem the service detects by itself (a server error, a failed run, stage or job, a bot that finds nothing), with a severity by rules |
 | **invitation** | `BotInvitation` | – | an owner's offer of access to a bot, sent to an email, which the person accepts or declines |
 | **item** | `Item` | – | one thing a search run found and took: a piece of news, a price, a ticket, whatever the bot gathers; the pages call it "item" in English and «знахідка» (what the bot found) in Ukrainian |
 | **language** | `PostLanguage` | – | the language a bot writes its posts in, Ukrainian or English, with its own prompt, check and formats |
+| **limit preset** | – | preset of limits | a named set of limits that the admins keep, copied to a user's limits when applied |
 | **legal page** | `LegalDocument` | – | the terms of use, the privacy policy, the cookie notice or the refund policy, each with versions a user accepts |
 | **library of sources** | `SourceLibrary` | library | the shared catalog of sources and outlets of the whole service, each with its tags, from which bots take their sources |
 | **limit** | `Limit` | – | a count a plan allows a user (bots, topics, runs, fixed items, retention), which an admin may raise for one user |
@@ -41,7 +43,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **maintenance** | `Maintenance` | maintenance mode | a time when the website shows the maintenance page, scheduled and announced or started at once; admins pass through |
 | **multi-factor sign-in** | `mfa` | – | a second step of signing in; an option of every user and required of every admin |
 | **news** | – | – | the subject of the owner's bot: news about Ukraine, international news that concerns Ukraine included |
-| **item limit** | `itemLimit` | – | the most items one post lists; 30 by default |
+| **item limit** | `itemLimit` | – | the most items one post lists; 30 by default, at most 300 |
 | **notification** | `Notification` | – | a message of the service to a user or an admin, in the website at once and in some cases by email, switched off by group or event |
 | **outlet** | `Outlet` | – | a site whose items the runs keep, known by its registrable domain, in the library of sources |
 | **owner** | `BotOwner` | – | the user a bot belongs to, whose plan and keys its runs use; "the owner" of the service is another person, who runs it |
@@ -54,17 +56,24 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **promo code** | `PromoCode` | code | a discount of the service's own (a percent, an amount or free months) for some payments of a subscription |
 | **queries** | `queries` | query | a few words about one subject that the search sends as they are, one or more per topic |
 | **retention period** | `retentionPeriod` | – | the age after which a published post is deleted from every network; set per bot within its plan |
+| **review before publishing** | – | waiting for review | a bot's switch, off by default, with which a run's post waits until its user publishes it, edited or not, or discards it |
 | **role** | `Role` | – | a named set of permissions, which the admins create and change at run time |
 | **runner group** | `RunnerGroup` | – | the runners that take a set of bots, with their own address or proxy |
 | **schedule** | `schedule` | – | when a bot's search runs start, in its time zone, at least 2 hours apart |
 | **search criteria** | `SearchCriteria` | criteria | a bot's topics to include, the words that exclude an item, and its scope |
 | **search run** | `SearchRun` | run | one search of a bot inside one time window, scheduled, manual or a preview |
 | **seller of record** | – | – | the payment gateway as the seller of a subscription: it takes the payment, the taxes, the refunds and the disputes |
+| **service's key** | `ServiceKey` | – | a key of the search or the model that the service owns, used by test runs alone, within its cap |
+| **service's Telegram bot** | – | – | the service's own Telegram bot, which writes to users' private chats; not the alarm's, and not a user's |
 | **source** | `Source` | – | a service or feed that finds items for a query: the search, a feed, or a user's data request |
 | **super-admin** | `SUPER_ADMIN` | – | the role that holds every permission and cannot be deleted or emptied; the owner holds it first |
 | **template** | `PostTemplate` | – | the description of a post's header, topics, item lines, formatting and media, one per destination |
 | **generated line** | `GeneratedLine`, `generatedText` | – | the one line of the template's footer whose text the language model writes anew for every post by the user's prompt, with a fixed fallback |
 | **topic** | `Topic` | – | one group of a bot's topic list; each item belongs to one, and the post lists the items by topic |
+| **test run** | `test` (a run's trigger) | test mode | a run on the service's keys for a user with no key yet: its post is shown and sent to the user's private chat, and takes no item |
+| **personal digest** | `telegram-digest` (a destination's network), `private-chat` (its channel) | – | the destination that is the user's private chat with the service's Telegram bot, with a template as a channel's, no token, and the name of the bot above each post; kept past the retention period, since Telegram deletes in a private chat for 48 hours only |
+| **destination mode** | `DESTINATION_MODE`, `mode` (a destination's field) | – | what a destination gets: `live` (the posts of the scheduled runs and of "Run now"), `test` (a post only by the user's press) or `off` (nothing, with its token, template and posts kept) |
+| **channel test** | `channel_test` (a run's trigger) | test post | a run on the user's own key that writes and sends a post to one test channel, takes no item, and counts among the plan's runs as a preview does |
 | **time window** | `timeWindow` | window | the span of publication times that a search run looks at |
 | **trial** | `Trial` | – | seven days of Pro for a new account, without a card, run by the service; one per account |
 | **user** | `User` | account | a person with an account of the service, signed in with an email and a password, Google, or both linked |

@@ -1,9 +1,24 @@
 import { normalizeLink } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
+import type { ItemModel } from '../../generated/prisma/models.js'
 import type { ItemRepository } from '../application/item-repository.js'
 import type { ItemStore } from '../application/item-store.js'
 import type { Item } from '../domain/item.js'
 import { ItemState } from '../domain/item-state.js'
+
+const itemOf = (row: ItemModel): Item => ({
+  id: row.id,
+  runId: row.runId,
+  title: row.title,
+  link: row.link,
+  source: row.source,
+  foundBy: row.foundBy,
+  summary: row.summary,
+  publishedAt: row.publishedAt,
+  placement: { topicId: row.topicId, ...(row.partId !== null && { partId: row.partId }) },
+  importance: row.importance,
+  state: ItemState.Taken
+})
 
 /** The stories of the bots in the store, each run seeing those of its bot's other runs. */
 export class PrismaItemStore implements ItemStore {
@@ -47,24 +62,16 @@ export class PrismaItemStore implements ItemStore {
         })
         return new Set(rows.map((row) => row.normalizedLink))
       },
+      async ofThisRun(): Promise<readonly Item[]> {
+        const rows = await database.item.findMany({ where: { botId, runId }, orderBy: { publishedAt: 'asc' } })
+        return rows.map(itemOf)
+      },
       async publishedSince(since: Date): Promise<readonly Item[]> {
         const rows = await database.item.findMany({
           where: { ...others, publishedAt: { gte: since } },
           orderBy: { publishedAt: 'asc' }
         })
-        return rows.map((row) => ({
-          id: row.id,
-          runId: row.runId,
-          title: row.title,
-          link: row.link,
-          source: row.source,
-          foundBy: row.foundBy,
-          summary: row.summary,
-          publishedAt: row.publishedAt,
-          placement: { topicId: row.topicId, ...(row.partId !== null && { partId: row.partId }) },
-          importance: row.importance,
-          state: ItemState.Taken
-        }))
+        return rows.map(itemOf)
       }
     }
   }

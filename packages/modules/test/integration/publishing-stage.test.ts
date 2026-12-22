@@ -1,3 +1,4 @@
+import { MemoryFixedItemRecords } from '../support/writing/fakes/memory-fixed-item-records.js'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { PUBLISHING_ACTION } from '@quaerentor/contracts'
@@ -19,6 +20,7 @@ import { Runs } from '../../src/runs/index.js'
 import { PrismaRunRepository } from '../../src/runs/infrastructure/prisma-run-repository.js'
 import { Writings } from '../../src/writing/application/writings.js'
 import { PrismaWrittenPostRepository } from '../../src/writing/infrastructure/prisma-written-post-repository.js'
+import { FakeRewriter } from '../support/publishing/fake-rewriter.js'
 import { FakeCipher } from '../support/fake-cipher.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { TelegramStub } from '../support/publishing/telegram-stub.js'
@@ -26,6 +28,7 @@ import { createTestDatabase } from './support/test-database.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
 import { largeLimits } from '../support/plans/no-limits.js'
 import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
+import { FakeDigestOutlet } from '../support/publishing/fake-digest-outlet.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -102,14 +105,20 @@ describe('the publishing stage against the stub of Telegram', () => {
       runs,
       bots,
       new BotSecrets(tokens, new MemoryRequestSecrets(), new FakeCipher()),
-      new Writings(posts),
+      new Writings(posts, new MemoryFixedItemRecords()),
       new PrismaDeliveryRepository(database),
       new TelegramPublisher(telegram.url),
       queue,
       clock,
       createLogger({ service: 'runner', level: 'silent' }),
       new PrismaRunEraser(database),
-      publishingNotifier
+      publishingNotifier,
+      new FakeRewriter(async () => {
+        const bot = await bots.read(ANN, BOT_ID)
+        if (!bot.ok) throw new Error('no bot')
+        return bot.value.version
+      }),
+      new FakeDigestOutlet()
     )
   })
 
@@ -135,7 +144,6 @@ describe('the publishing stage against the stub of Telegram', () => {
     expect(await database.delivery.findMany({ where: { runId } })).toEqual([
       expect.objectContaining({
         state: 'delivered',
-        retentionDays: 3,
         messages: [expect.objectContaining({ id: 101 }), expect.objectContaining({ id: 102 })]
       })
     ])
@@ -172,6 +180,31 @@ describe('the publishing stage against the stub of Telegram', () => {
     await stage.handle(shown, PUBLISHING_ACTION.Publish, false)
     await stage.handle(shown, PUBLISHING_ACTION.TakeDown, false)
     expect(await database.delivery.findMany({ where: { runId: shown } })).toEqual([
+      expect.objectContaining({ state: 'deleted' })
+    ])
+  })
+
+  it("deletes a post sent before the retention was turned on, by the period of the bot's newest version", async () => {
+    const keep = async (enabled: boolean): Promise<void> => {
+      const bot = await bots.read(ANN, BOT_ID)
+      if (!bot.ok) throw new Error('no bot')
+      const configuration = { ...bot.value.configuration, retention: { enabled, days: 3 } }
+      const saved = await bots.update(ANN, BOT_ID, { version: bot.value.version, configuration })
+      if (!saved.ok) throw new Error('the bot was not saved')
+    }
+    await keep(false)
+    const runId = await writtenRun()
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    now = new Date(now.getTime() + 4 * 24 * 3_600_000)
+    await stage.deleteExpired()
+    expect(await database.delivery.findMany({ where: { runId } })).toEqual([
+      expect.objectContaining({ state: 'delivered' })
+    ])
+
+    await keep(true)
+    await stage.deleteExpired()
+
+    expect(await database.delivery.findMany({ where: { runId } })).toEqual([
       expect.objectContaining({ state: 'deleted' })
     ])
   })
@@ -313,6 +346,11 @@ describe('the publishing stage against the stub of Telegram', () => {
       'Telegram gave no message'
     )
     await expect(publisher.delete(TOKEN, '@c', 2)).rejects.toThrow(MessageNotSent)
+    // A 403 is a receiver who put the bot out, which no other refusal is
+    telegram.queue({ status: 403, body: { ok: false, description: 'Forbidden: bot was blocked by the user' } })
+    telegram.queue({ status: 401, body: { ok: false, description: 'Unauthorized' } })
+    await expect(publisher.send(TOKEN, '@c', { kind: 'text', body: 'x' })).rejects.toMatchObject({ blocked: true })
+    await expect(publisher.send(TOKEN, '@c', { kind: 'text', body: 'x' })).rejects.toMatchObject({ blocked: false })
     await expect(
       new TelegramPublisher('http://127.0.0.1:9').send(TOKEN, '@c', { kind: 'text', body: 'x' })
     ).rejects.toMatchObject({
@@ -322,8 +360,9 @@ describe('the publishing stage against the stub of Telegram', () => {
 
   it('sends every message of a post into the topic of a group, sends the rest again and takes it down there', async () => {
     const [main] = ownerConfiguration.destinations
+    const bot = await bots.read(ANN, BOT_ID)
     await bots.update(ANN, BOT_ID, {
-      version: 1,
+      version: bot.ok ? bot.value.version : 0,
       configuration: {
         ...ownerConfiguration,
         retention: { enabled: true, days: 3 },

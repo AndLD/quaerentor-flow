@@ -50,7 +50,14 @@ jest.mock('next/navigation', () => ({
   }
 }))
 
-const ann = { id: 'a', email: 'admin@example.com', access: 'active', eraseAt: null } as Account
+const ann = {
+  id: 'a',
+  email: 'admin@example.com',
+  access: 'active',
+  eraseAt: null,
+  // A zone that is not UTC, by the old name a browser may still give: the times of the runs must be shown in it
+  timeZone: 'Europe/Kiev'
+} as Account
 const BOT = '00000000-0000-4000-8000-000000000001'
 const OWNER = '00000000-0000-4000-8000-000000000002'
 const RUN = '00000000-0000-4000-8000-000000000003'
@@ -95,6 +102,7 @@ const report = (rest: Partial<Run> = {}): RunDetail => ({
   run: run(rest),
   topics: [],
   kept: [],
+  problems: { failedSources: [], leftOutItems: [], footerFallbacks: [], channelsLeftOut: [] },
   posts: [
     {
       destinationId: 'main',
@@ -237,7 +245,9 @@ describe("a bot's page", () => {
     expect(screen.getByText('Topics: Energy')).toBeInTheDocument()
     expect(screen.getByText('Channels: @energy_channel')).toBeInTheDocument()
     expect(screen.getByText(/09:00, 18:00/)).toBeInTheDocument()
-    expect(screen.getByText('Failed')).toBeInTheDocument()
+    expect(screen.getByText('Failed · Run now')).toBeInTheDocument()
+    // 10:00 UTC, in Kyiv
+    expect(screen.getAllByRole('link', { name: 'Dec 17, 2026, 12:00 PM' })).not.toHaveLength(0)
     expect(
       screen.getAllByRole('link').some((link) => link.getAttribute('href') === `/en/admin/bots/${BOT}/runs/${RUN}`)
     ).toBe(true)
@@ -319,10 +329,13 @@ describe("a run's page", () => {
 
   it('shows the run with its post and no clearing for who may not manage runs, and the progress of one that works', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.BotsView, PERMISSION.RunsView]))
+    const timeWindow = { from: '2026-12-16T22:30:00.000Z', to: at }
+    mockGet.mockResolvedValue({ data: report({ timeWindow }), response: { status: 200 } })
     renderIn('en', await AdminRunPage({ params: runParams() }))
     expect(screen.getByText('@energy_channel')).toBeInTheDocument()
     expect(screen.getByText('Messages that reached the channel: 1 of 2.')).toBeInTheDocument()
     expect(screen.getByText('the post could not be cleared: refused')).toBeInTheDocument()
+    expect(screen.getByText(/Dec 17, 2026, 12:30 AM.*Dec 17, 2026, 12:00 PM/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Show what it takes' })).not.toBeInTheDocument()
   })
 
@@ -352,6 +365,7 @@ describe("a run's page", () => {
       press('Show what it takes')
       await screen.findByText('gone.example')
       expect(screen.getByText(/It is the newest run of the bot/)).toBeInTheDocument()
+      expect(screen.getByText(/^Dec 17, 2026, 12:00 PM, /)).toBeInTheDocument()
       press('Cancel')
       press('Show what it takes')
       await screen.findByText('gone.example')

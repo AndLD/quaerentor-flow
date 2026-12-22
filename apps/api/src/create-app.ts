@@ -5,6 +5,7 @@ import { API_PREFIX } from '@quaerentor/contracts'
 import { AppModule } from './app.module.js'
 import { ApiExceptionFilter } from './http/api-exception.filter.js'
 import { correlate } from './http/correlation.js'
+import { requestLog } from './http/request-log.js'
 import type { ApiServices } from './services.js'
 
 /** What every API app has: a correlation id per request, the prefix of its routes, the one shape of its errors, a clean stop. */
@@ -15,11 +16,13 @@ export function configureApp(app: INestApplication): void {
   app.enableShutdownHooks()
 }
 
+/** The API's app: what every app has, and a line of the log for every request. */
 export async function createApp(
   options: Pick<NestApplicationOptions, 'logger'>,
   services: ApiServices
 ): Promise<INestApplication> {
   const app = await NestFactory.create(AppModule.register(services), options)
   configureApp(app)
+  app.use(requestLog(services.log))
   return app
 }

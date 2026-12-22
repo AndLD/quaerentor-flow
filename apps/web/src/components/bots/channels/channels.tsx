@@ -2,9 +2,12 @@
 
 import type { Bot } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
-import { type JSX, useState } from 'react'
+import { type JSX, useCallback, useState } from 'react'
 import { AddChannelCard } from '@/components/bots/channels/add-channel-card'
+import { DigestCard } from '@/components/bots/channels/digest-card'
 import { ChannelItem } from '@/components/bots/channels/channel-item'
+import { ConnectChannelCard } from '@/components/bots/channels/connect-channel-card'
+import { channelsOf } from '@/lib/bots/digest'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { useRouter } from '@/i18n/navigation'
 
@@ -14,11 +17,14 @@ export function Channels({ bot: read }: { bot: Bot }): JSX.Element {
   const router = useRouter()
   const [bot, setBot] = useState(read)
   // A change is shown at once, and the pages that read the bot are read again
-  const changed = (next: Bot): void => {
-    setBot(next)
-    router.refresh()
-  }
-  const { destinations } = bot.configuration
+  const changed = useCallback(
+    (next: Bot): void => {
+      setBot(next)
+      router.refresh()
+    },
+    [router]
+  )
+  const destinations = channelsOf(bot.configuration.destinations)
 
   return (
     <>
@@ -33,6 +39,8 @@ export function Channels({ bot: read }: { bot: Bot }): JSX.Element {
           </ul>
         )}
       </SettingsCard>
+      <DigestCard bot={bot} onChanged={changed} />
+      <ConnectChannelCard bot={bot} onChanged={changed} />
       <AddChannelCard bot={bot} onAdded={changed} />
     </>
   )

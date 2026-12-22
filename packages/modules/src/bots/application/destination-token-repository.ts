@@ -6,12 +6,18 @@ export interface StoredToken {
   readonly hint: string
   readonly keyId: string
   readonly at: Date
+  /** The user's Telegram bot whose token this is a copy of (21.10); none for a token typed for this destination */
+  readonly telegramBotId?: string
 }
 
 export interface DestinationTokenRepository {
   save(token: StoredToken): Promise<void>
   /** False when there was none. */
   delete(botId: string, destinationId: string): Promise<boolean>
+  /** The destinations whose token is a copy of this Telegram bot's. */
+  copiesOf(telegramBotId: string): Promise<{ readonly botId: string; readonly destinationId: string }[]>
+  /** Deletes every copy of this Telegram bot's token. */
+  deleteCopies(telegramBotId: string): Promise<void>
   /** The record of a destination's token, or nothing when none is set. */
   recordOf(botId: string, destinationId: string): Promise<string | null>
   /** Up to `limit` tokens whose record is of another key pair than `keyId`. */

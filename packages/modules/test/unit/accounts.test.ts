@@ -624,6 +624,17 @@ describe('the identity of the environment', () => {
     ])
   })
 
+  it('hashes a network address by a key of the sessions’ key for this use alone', () => {
+    const { hashAddress } = createIdentity(pool)
+    const other = createIdentity({ ...pool, SESSIONS_KEY: 'j'.repeat(43) })
+    const none = createIdentity(NO_IDENTITY)
+
+    expect(hashAddress('203.0.113.7')).toBe(createIdentity(pool).hashAddress('203.0.113.7'))
+    expect(hashAddress('203.0.113.7')).not.toBe(hashAddress('203.0.113.8'))
+    expect(other.hashAddress('203.0.113.7')).not.toBe(hashAddress('203.0.113.7'))
+    expect(none.hashAddress('203.0.113.7')).not.toContain('203')
+  })
+
   it('names what is missing when only a part is set, and takes a whole one with AWS or a stub', () => {
     expect(() => createIdentity({ ...pool, COGNITO_CLIENT_SECRET: '', SESSIONS_KEY: '' })).toThrow(
       'COGNITO_CLIENT_SECRET: needed with the other values of the sign-in; SESSIONS_KEY: needed'

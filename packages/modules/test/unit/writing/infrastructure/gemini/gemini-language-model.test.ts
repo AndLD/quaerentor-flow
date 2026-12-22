@@ -1,6 +1,8 @@
+import { ServiceKeysExhausted } from '@quaerentor/kernel'
 import { jest } from '@jest/globals'
 import { z } from 'zod'
 
+import { LanguageModelContentBlocked } from '../../../../../src/writing/application/language-model-content-blocked.js'
 import { LanguageModelFailed } from '../../../../../src/writing/application/language-model-failed.js'
 import {
   GeminiLanguageModel,
@@ -204,5 +206,45 @@ describe('GeminiLanguageModel (what a request finds of the key, task 12.13)', ()
     await expect(model.generateStructured(request)).rejects.toThrow(LanguageModelFailed)
 
     expect(found).toEqual(['valid'])
+  })
+})
+
+describe('GeminiLanguageModel (a test run, record 0013)', () => {
+  const model = (fetch: (url: string, init: RequestInit) => Promise<Response>): GeminiLanguageModel =>
+    new GeminiLanguageModel({ apiKey: 'held', apiUrl: 'https://gemini.example', model: 'm', fetch })
+
+  it.each([
+    ['the prompt is blocked', { promptFeedback: { blockReason: 'PROHIBITED_CONTENT' } }],
+    ['the answer is ended for safety', { candidates: [{ finishReason: 'SAFETY' }] }]
+  ])('says that its rules on content refused a request when %s', async (_name, body) => {
+    let asked = 0
+    const blocked = model(() => {
+      asked += 1
+      return Promise.resolve(Response.json(body))
+    })
+
+    await expect(blocked.generateStructured(request)).rejects.toThrow(LanguageModelContentBlocked)
+    expect(asked).toBe(2)
+  })
+
+  it('takes an answer with no text for another reason as unusable, not as refused', async () => {
+    const empty = model(() => Promise.resolve(Response.json({ candidates: [{ finishReason: 'MAX_TOKENS' }] })))
+
+    const failure = await empty.generateStructured(request).catch((error: unknown) => error)
+
+    expect(failure).toBeInstanceOf(LanguageModelFailed)
+    expect(failure).not.toBeInstanceOf(LanguageModelContentBlocked)
+  })
+
+  it('sends its requests by the way it is given, and lets the exhaustion of the keys pass as it is', async () => {
+    const asked: string[] = []
+    await model((url) => {
+      asked.push(url)
+      return Promise.resolve(answer())
+    }).generateStructured(request)
+    const exhausted = new ServiceKeysExhausted('gemini')
+
+    expect(asked).toEqual(['https://gemini.example/v1beta/models/m:generateContent'])
+    await expect(model(() => Promise.reject(exhausted)).generateStructured(request)).rejects.toBe(exhausted)
   })
 })

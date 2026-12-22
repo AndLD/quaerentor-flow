@@ -3,14 +3,33 @@ import type { Clock, JobQueue, Logger, Notifier } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import { BOT_SECRETS, BOTS, type BotSecrets, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, TELEGRAM_API_URL, TELEGRAM_TIMEOUT_MS, NOTIFIER } from '../nest/index.js'
-import { RUNS, type Runs, RunsModule, RunsRunnerModule } from '../runs/index.js'
-import { WRITINGS, type Writings, WritingModule, WritingPostsModule } from '../writing/index.js'
+import {
+  CLOCK,
+  DATABASE,
+  JOB_QUEUE,
+  LOGGER,
+  NOTIFIER,
+  SERVICE_BOT_SETTINGS,
+  type ServiceBotSettings,
+  TELEGRAM_API_URL,
+  TELEGRAM_TIMEOUT_MS
+} from '../nest/index.js'
+import { RUNS, type Runs, RunsModule, RunsRunnerModule, TOPIC_GATE, type TopicGate } from '../runs/index.js'
+import {
+  POST_REWRITER,
+  type PostRewriter,
+  WRITINGS,
+  type Writings,
+  WritingModule,
+  WritingPostsModule
+} from '../writing/index.js'
 import { POST_PREVIEWS, PostPreviews } from './application/post-previews.js'
 import { PUBLICATIONS, Publications } from './application/publications.js'
+import { PacedPublisher, sleepFor } from './application/paced-publisher.js'
 import { PUBLISHING_STAGE, PublishingStage } from './application/publishing-stage.js'
 import { RUN_ERASER, type RunEraser } from './application/run-eraser.js'
 import { RUN_REPORTS, RunReports } from './application/run-reports.js'
+import { digestOutletOf } from './infrastructure/digest-outlet.js'
 import { PrismaDeliveryRepository } from './infrastructure/prisma-delivery-repository.js'
 import { PrismaRunEraser } from './infrastructure/prisma-run-eraser.js'
 import { TelegramPublisher } from './infrastructure/telegram-publisher.js'
@@ -63,6 +82,9 @@ export class PublishingModule {}
         clock: Clock,
         log: Logger,
         notifier: Notifier,
+        rewriter: PostRewriter,
+        serviceBot: ServiceBotSettings,
+        topics: TopicGate,
         telegramTimeoutMs?: number
       ) =>
         new PublishingStage(
@@ -71,12 +93,14 @@ export class PublishingModule {}
           secrets,
           writings,
           new PrismaDeliveryRepository(database),
-          new TelegramPublisher(telegram, telegramTimeoutMs),
+          new PacedPublisher(new TelegramPublisher(telegram, telegramTimeoutMs), clock, sleepFor),
           queue,
           clock,
           log,
           new PrismaRunEraser(database),
-          notifier
+          notifier,
+          rewriter,
+          digestOutletOf(database, serviceBot.token, topics)
         ),
       inject: [
         RUNS,
@@ -89,6 +113,9 @@ export class PublishingModule {}
         CLOCK,
         LOGGER,
         NOTIFIER,
+        POST_REWRITER,
+        SERVICE_BOT_SETTINGS,
+        TOPIC_GATE,
         { token: TELEGRAM_TIMEOUT_MS, optional: true }
       ]
     },

@@ -152,13 +152,33 @@ export {
   type NotifyJob
 } from './notifications/live.js'
 export { queuesOfService } from './queues.js'
+export {
+  botIdeaJobSchema,
+  botIdeaQueue,
+  botIdeaSchema,
+  BOT_IDEA_TASK,
+  botProposalSchema,
+  createBotIdeaSchema,
+  IDEA_DESCRIPTION_MAX,
+  IDEA_NAME_MAX,
+  IDEA_SENTENCE,
+  IDEA_STATE,
+  type BotIdea,
+  type BotIdeaJob,
+  type BotProposal,
+  type CreateBotIdea,
+  type IdeaState
+} from './bots/bot-idea.js'
 export { buildOpenApiDocument, type OpenApiDocument } from './openapi.js'
 export { API_PREFIX, OPENAPI_PATH } from './prefix.js'
 export { API_ROUTES, type ApiRoute, type FileAnswer, type RedirectAnswer } from './routes.js'
 export {
   botConfigurationSchema,
   destinationSchema,
+  telegramChannelSchema,
   isTimeZone,
+  liveDestinations,
+  noneLive,
   newBotConfigurationSchema,
   type BotConfiguration,
   type Destination,
@@ -205,6 +225,8 @@ export {
   adminUserBotSchema,
   adminUserDetailSchema,
   adminUserLimitsSchema,
+  userTestModeSchema,
+  type UserTestMode,
   adminUserListSchema,
   adminUserSchema,
   limitOverrideSchema,
@@ -273,6 +295,8 @@ export {
 } from './admin/posts.js'
 export {
   adminDashboardSchema,
+  topicRefusalsSchema,
+  type TopicRefusals,
   DASHBOARD_SERVICE,
   deadLetterActionSchema,
   deadLetterHandledSchema,
@@ -292,6 +316,30 @@ export {
   type ResourceUsage,
   type UsageResource
 } from './admin/dashboard.js'
+export {
+  funnelStepSchema,
+  funnelWeekSchema,
+  SERVICE_BOT_CHECK,
+  SERVICE_CHECK_REASON,
+  SERVICE_WATCH_TASK,
+  serviceActionSchema,
+  serviceCheckSchema,
+  serviceKeyResourceSchema,
+  serviceResourcesSchema,
+  serviceWatchJobSchema,
+  serviceWatchQueue,
+  testDaySchema,
+  testLimitsSchema,
+  type FunnelWeek,
+  type ServiceAction,
+  type ServiceCheck,
+  type ServiceCheckReason,
+  type ServiceKeyResource,
+  type ServiceResources,
+  type ServiceWatchJob,
+  type TestDay,
+  type TestLimits
+} from './admin/service-resources.js'
 export { fixedItemSchema, type FixedItem } from './bots/fixed-item-schema.js'
 export {
   FIXED_ITEM_TEST_PROBLEM,
@@ -322,6 +370,36 @@ export {
   PROMPT_PLACEHOLDERS,
   type PostTemplate
 } from './bots/template-schema.js'
+export {
+  newTelegramLinkSchema,
+  TELEGRAM_LINK_STATE,
+  telegramChatSchema,
+  telegramLinkSchema,
+  type NewTelegramLink,
+  type TelegramChat,
+  type TelegramLink,
+  type TelegramLinkState
+} from './telegram/chat.js'
+export {
+  addTelegramBotSchema,
+  channelConnectionAnswerSchema,
+  channelConnectionSchema,
+  CONNECTION_PROBLEM,
+  CONNECTION_STATE,
+  newChannelConnectionSchema,
+  TELEGRAM_BOT_KIND,
+  userTelegramBotSchema,
+  userTelegramBotsSchema,
+  type AddTelegramBot,
+  type ChannelConnection,
+  type ChannelConnectionAnswer,
+  type ConnectionProblem,
+  type ConnectionState,
+  type NewChannelConnection,
+  type TelegramBotKind,
+  type UserTelegramBot,
+  type UserTelegramBots
+} from './telegram/bots.js'
 export {
   API_KEY_PROVIDER,
   API_KEY_STATE,
@@ -357,6 +435,8 @@ export {
   type Run,
   type RunDetail,
   runDetailSchema,
+  runProblemsSchema,
+  type RunProblems,
   type RunJob,
   type RunList,
   type RunPost,
@@ -405,6 +485,8 @@ export {
   type RunState,
   RUN_TRIGGER,
   type RunTrigger,
+  publishes,
+  sendsPost,
   SKIP_REASON,
   STAGE_STATE
 } from '@quaerentor/kernel/terms'
@@ -453,3 +535,48 @@ export {
   type AuditSearch,
   type AuditTarget
 } from './access/audit.js'
+export { newChannelTemplate, SERVICE_LINES, SERVICE_TEXTS, type ServiceLine } from './bots/new-channel-template.js'
+export {
+  startTestRunSchema,
+  TEST_POST_DESTINATION,
+  WIDER_SOURCE_ID,
+  testPostJobSchema,
+  TEST_WAIT_TASK,
+  testWaitJobSchema,
+  testWaitQueue,
+  SETUP_REMINDER_TASK,
+  setupReminderJobSchema,
+  setupReminderQueue,
+  type SetupReminderJob,
+  type TestWaitJob,
+  testPostQueue,
+  testPostStatusSchema,
+  type TestPostJob,
+  type TestPostStatus,
+  TEST_POST_STATE,
+  TEST_RESIDENCE,
+  testModeSchema,
+  testPostSchema,
+  testResidenceSchema,
+  testRefusalSchema,
+  topicRefusalSchema,
+  TOPIC_REFUSAL_KIND,
+  type TestRefusalAnswer,
+  type TopicRefusal,
+  type TopicRefusalKind,
+  type StartTestRun,
+  type TestMode,
+  type TestPost,
+  type TestPostState,
+  type TestResidence,
+  type TestResidenceAnswer
+} from './test-mode/test-mode.js'
+export {
+  GUIDE_WAYS,
+  SETUP_STEP,
+  type SetupMark,
+  setupMarkedSchema,
+  type SetupMarked,
+  setupMarkSchema,
+  type SetupStep
+} from './test-mode/setup-marks.js'

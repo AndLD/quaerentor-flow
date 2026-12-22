@@ -14,7 +14,8 @@ import { fileURLToPath } from 'node:url'
 import { stageQueue } from '@quaerentor/contracts'
 import { createDatabase } from '@quaerentor/modules/database'
 import { BullMqJobQueue } from '@quaerentor/modules/queue'
-import { generateSecretKeyPair } from '@quaerentor/modules/secrets'
+import { generateSecretKeyPair, HybridSecretEncrypter } from '@quaerentor/modules/secrets'
+import { createServiceKeys } from '@quaerentor/modules/service-keys'
 import { PostgreSqlContainer } from '@testcontainers/postgresql'
 import { RedisContainer } from '@testcontainers/redis'
 import { CognitoIdentityProviderClient } from '@aws-sdk/client-cognito-identity-provider'
@@ -30,6 +31,8 @@ const FILES_PORT = Number(process.env.E2E_FILES_PORT ?? '3104')
 const SITE_URL = process.env.E2E_SITE_URL ?? 'http://localhost:3100'
 const ADMIN_PORT = Number(process.env.E2E_ADMIN_PORT ?? '3105')
 const RUNNER_HEALTH_PORT = process.env.E2E_RUNNER_HEALTH_PORT ?? '3106'
+/** The service's own Telegram bot of the stubs. */
+const SERVICE_BOT = { name: 'flow_e2e_bot', token: '555:service-bot-of-the-specs' }
 /** The runner group that the specs' runner takes; a bot is in the default one until a spec moves it. */
 const RUNNER_GROUP = 'web-e2e'
 const POSTGRES_IMAGE = 'docker.io/library/postgres:17-alpine'
@@ -120,6 +123,25 @@ try {
       response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(services.textsOf(token)))
       return
     }
+    const chat = query.get('startChat')
+    if (chat !== null) {
+      services.pressStart(SERVICE_BOT.token, Number(chat), query.get('username'), query.get('code'))
+      response.writeHead(200).end()
+      return
+    }
+    // A person makes a bot by the service's link, or adds a bot to their channel (21.10)
+    const owner = query.get('makeBot')
+    if (owner !== null) {
+      services.makeBot(SERVICE_BOT.token, Number(owner), Number(query.get('id')), query.get('token'))
+      response.writeHead(200).end()
+      return
+    }
+    const channel = query.get('addToChannel')
+    if (channel !== null) {
+      services.addToChannel(query.get('token'), Number(query.get('from')), Number(channel))
+      response.writeHead(200).end()
+      return
+    }
     const deleter = query.get('deletedBy')
     if (deleter !== null) {
       response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(services.deletedBy(deleter)))
@@ -150,6 +172,15 @@ try {
       if (job !== null) {
         const search = stageQueue('search', RUNNER_GROUP)
         await queue.send(search, { broken: true }, { id: job })
+        return
+      }
+      // A key of the service that has used its whole cap: it is never picked, so it takes nothing from the specs' test runs (21.7)
+      const spent = query.get('spentKey')
+      if (spent !== null) {
+        const added = await serviceKeys.add({ provider: 'tavily', label: spent, key: `stub-${spent}`, cap: 2 })
+        if (!added.ok) throw new Error(`The spent key was not added: ${added.error}`)
+        const period = new Date().toISOString().slice(0, 7)
+        await db.serviceKeyUsage.create({ data: { keyId: added.value, period, requests: 2 } })
         return
       }
       const moved = query.get('runBot')
@@ -216,9 +247,14 @@ try {
       FILES_ACCESS_KEY_ID: files.accessKeyId,
       FILES_SECRET_ACCESS_KEY: files.secretAccessKey,
       SECRETS_PUBLIC_KEY: secrets.publicKey,
+      SERVICE_TELEGRAM_BOT_NAME: SERVICE_BOT.name,
       TELEGRAM_API_URL: services.url,
       TAVILY_API_URL: services.url,
       GEMINI_API_URL: services.url,
+      // Every spec's browser comes from one address, whose limit of test runs would stop the later ones
+      TEST_RUNS_PER_ADDRESS_A_DAY: '100',
+      // Every spec of a wider search is one of the service's day
+      TEST_WIDER_RUNS_A_DAY: '100',
       // A key of this run only: the sessions of one run are never read by another
       SESSIONS_KEY: randomBytes(32).toString('base64url'),
       LOG_LEVEL: 'warn'
@@ -226,6 +262,17 @@ try {
     ['--import', LOCAL_DATA_API]
   )
   await apiIsReady()
+  // The service's own keys of the test mode, as the operator's command adds them
+  const serviceKeys = createServiceKeys(
+    db,
+    new HybridSecretEncrypter(secrets.publicKey),
+    { verdictOf: async () => 'valid' },
+    { now: () => new Date() }
+  )
+  for (const provider of ['gemini', 'tavily']) {
+    const added = await serviceKeys.add({ provider, label: 'e2e', key: `stub-service-key-of-${provider}` })
+    if (!added.ok) throw new Error(`The service's key of ${provider} was not added: ${added.error}`)
+  }
   start(RUNNER_ENTRY, {
     DATABASE_URL: database,
     REDIS_URL: redis.getConnectionUrl(),
@@ -238,6 +285,10 @@ try {
     TELEGRAM_API_URL: services.url,
     // A spec has Telegram leave a message unanswered, and the one publishing queue waits meanwhile
     TELEGRAM_TIMEOUT_MS: '2000',
+    // The specs' runner polls the service's bot, though it is not of the default group
+    SERVICE_TELEGRAM_BOT_TOKEN: SERVICE_BOT.token,
+    SERVICE_TELEGRAM_POLL: 'on',
+    SITE_URL,
     LOG_LEVEL: 'warn'
   })
 } catch (error) {

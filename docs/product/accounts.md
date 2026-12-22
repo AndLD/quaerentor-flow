@@ -53,13 +53,36 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
   the profile, which shows the email and leads to the security page, the language and time zone, the [notification settings](./notifications.md#settings),
   the [API keys](#the-api-keys), the export of the user's data and the deletion of the account.
 
+- The cabinet and the admin area show the times of runs, posts and deliveries, and of the jobs behind them, in the **account's time zone**: in the
+  admin area the admin's own, never the zone of the bot or of its owner.
+
 ## The API keys
 
 - A bot searches and writes with its **user's own keys** of the search service and of the language model, entered in the cabinet as the bot's
-  token is; the service pays for neither, and each user has the free tier of their own keys.
+  token is; the service pays for neither, and each user has the free tier of their own keys. Only a [test run](#the-test-mode) uses keys of
+  the service.
 - A key is checked when it is saved, kept encrypted, and shown afterwards only by a masked hint; it is never shown whole again.
 - When a key fails (it is invalid, or its free quota is spent), the user is told ([notifications](./notifications.md#for-a-user)), and the runs that
   need it fail with that reason.
+
+## The test mode
+
+The first runs of a new user need no key and no channel ([limits](./plans-and-limits.md#the-test-mode)): the post is made on the service's keys
+and shown on the page. Before the first of them the user says that they do not live in the European Economic Area, Switzerland or the United
+Kingdom, and is told that the provider of the language model may have people read what a test run sends. The answer is kept with its date; a
+browser or an account whose time zone is of those countries gets no test run either.
+
+- **Where it is.** On the page of a bot that cannot run at work yet: one with no channel, or whose user has no key of the model. It shows how
+  many test runs are left, and, where none can be made, why, a **sample post** (a made-up example, said to be one) and the way on with a key of
+  the user's own.
+- **A test run** writes one post: for the bot's first channel, or by the template a new channel gets. It looks at the last 24 hours, and at the
+  last 3 and then 7 days when it finds too little; the post says which period it covers. An overloaded model is tried again within minutes.
+- **Told when possible.** A user who cannot run a test now may ask to be told by email, once ([notifications](./notifications.md#for-a-user)).
+
+- **The private chat.** A user may join their Telegram chat with the service's Telegram bot, by one press of **Start** from the website (a link
+  on a phone, a QR code on a computer). The test post comes there too, and a post already made is sent with one press. A chat belongs to one
+  account; moving it to another is confirmed by a new code from that account. The page names the Telegram account that was joined. The user
+  leaves from the website, by the word to stop, or by blocking the bot. The chat is personal data: in the export, and erased with the account.
 
 ## Deleting the account and exporting the data
 
@@ -75,7 +98,9 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
   deletion.
 - The guests of a deleted account's bots lose their access at once, and have it again if the account is kept. A guest who deletes their account leaves the
   bots [shared with them](./bots.md#sharing-a-bot), which stay with their owners.
-- What is erased: the account, its bots with their versions, tokens and keys, their runs, items, posts and deliveries, the data requests' tests, and the
+- The user's Telegram bots and channels stay theirs: the service deletes its records and tokens of them, and says before the deletion that a bot
+  can be deleted in BotFather.
+- What is erased: the account, its bots with their versions, tokens and keys, the records of the user's Telegram bots, their runs, items, posts and deliveries, the data requests' tests, and the
   library entries the user kept private. A source the user shared with everyone stays in the library, with no name beside it. The sign-in itself is deleted
   too, so the same email can sign up again as a new person.
 
@@ -98,6 +123,28 @@ The signed-in part of the website, where a user runs their bots. Every page work
 - **The waiting list's page**, for a person who waits for approval.
 - "Report a problem" ([support](./support.md)).
 - **The documentation** and **"Support us"** ([the website](./website.md)).
-- A first visit is guided: the **onboarding** leads a new user, a step a page, to the keys, a first bot (its topic may be taken from examples), its first
-  destination and then the look of its post, and ends at a bot ready to run. A **tour** of the cabinet's parts follows it. Each can be skipped at any
-  step, and started again from the settings. That a user finished or skipped them is kept with the account, so no other device starts them again.
+- A first visit is guided to a **first result**: the first setup asks for a bot alone (one sentence, or an example of a topic) and runs it in the
+  test mode, so that the post is on the page before any key, channel, template or Telegram is asked. "Send it to my Telegram" joins the private
+  chat and brings the same post there. Under the post the user changes what decides most (the topics, the words that include and exclude, the
+  language, the number of items) and tries again, or goes on to real work: the keys, a channel, the look of the post. A run with no post leads to
+  that change. A **tour** of the cabinet's parts follows. Each can be skipped, and started again from the settings. Where a user stopped is read
+  from what they made, so they go on there on another device; a user whose bot has run already is not asked again. Each step of the first setup
+  reached is kept with its time, once, and nothing the user wrote, for the admins' figures.
+- **The second guide** starts when the user chooses real work, and not before. It asks first where the posts go: **to the user in Telegram**
+  (the personal digest: the key, the private chat joined and the digest on, and the schedule) or **to their channel** (the key, their Telegram
+  bot, the channel with the bot's rights in it, the look of the post sent once to the channel, and the schedule). The steps are one list in
+  the code, each with its check, so a step may be added; a step is **done when the service has checked it** (the key saved, a Telegram bot or a
+  channel with a token, the digest on, a post gone out, the bot on with a scheduled run next), not when the user says so. Each step has a
+  picture, a link to the very page of the other service, and the reasons why its check usually fails; the key step also names the cases of a
+  user who cannot get a key of Gemini (the account to verify with a phone, a country outside the available regions, the age, a project with no
+  quota) and says plainly that the bot is kept where there is no way. The guide can be left and continued on any device, and the bot's page
+  says which steps are left. It ends with the bot switched on and the time of its first scheduled run. Each step done is kept for the admins'
+  figures like those of the first setup.
+- **Reminders in Telegram.** A user who joined the service's Telegram bot and then stopped half way is written to once for each of the two
+  stops: in the first setup before the user saw a post, and after it, with the bot not switched on for real work. The message comes
+  a day after the user's last step (and no later than three days, so that an old stop is not woken), never between 22:00 and 08:00 where
+  the user is, and says what is left, gives the link to that very step, and the two ways to stop: `/stop` in the chat, or the event "A reminder
+  in Telegram to finish your setup" switched off among the notifications (its switch of the website's column rules it; it is never sent by
+  email or shown in the cabinet). Nothing is sent to a user who left the chat, whose account is blocked, for whom the test mode is closed, or
+  whose bot has posted for real. Which reminder was sent, and when, is kept and goes in the data export, and nothing of its text. The admins'
+  figures show where people stop, and so which reminder is worth its message.

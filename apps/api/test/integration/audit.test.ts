@@ -165,8 +165,16 @@ describe('the audit log of the admin area', () => {
     await wrote({ action: AUDIT_ACTION.BotPause, target: { type: 'bot', id: bot.id }, change: { name: 'News' } })
     await call(OWNER, 'PUT', `/admin/bots/${bot.id}/resume`)
     await wrote({ action: AUDIT_ACTION.BotResume })
+    // The case found on production (I-127): the press refused while a preview is being written left a skipped run and no entry
+    await call(BOB, 'POST', `/bots/${bot.id}/runs/preview`)
+    await call(OWNER, 'POST', `/admin/bots/${bot.id}/runs`, undefined, 409)
+    await wrote({ action: AUDIT_ACTION.BotRun, target: { id: bot.id }, change: { refused: 'previewing' } })
+    await database.run.updateMany({ where: { botId: bot.id, trigger: 'preview' }, data: { state: 'previewed' } })
     const run = runSchema.parse(await call(OWNER, 'POST', `/admin/bots/${bot.id}/runs`, undefined, 201))
     await wrote({ action: AUDIT_ACTION.BotRun, target: { id: bot.id }, change: { runId: run.id } })
+    // A press refused because a run is going is kept as a skipped run of the bot, so the log keeps it too (I-127)
+    await call(OWNER, 'POST', `/admin/bots/${bot.id}/runs`, undefined, 409)
+    await wrote({ action: AUDIT_ACTION.BotRun, target: { id: bot.id }, change: { refused: 'running' } })
 
     await database.run.updateMany({ where: { botId: bot.id }, data: { state: 'published' } })
     const before = (await log()).length
@@ -174,6 +182,20 @@ describe('the audit log of the admin area', () => {
     expect(await log()).toHaveLength(before)
     await call(OWNER, 'POST', `/admin/bots/${bot.id}/runs/${run.id}/clear`, { confirm: true })
     await wrote({ action: AUDIT_ACTION.RunClear, target: { type: 'run', id: run.id }, change: { botId: bot.id } })
+
+    // A used up limit keeps a skipped run as well; a refusal that keeps nothing writes nothing
+    await call(OWNER, 'PUT', `/admin/users/${BOB.id}/limits`, {
+      bots: null,
+      topicsPerBot: null,
+      runsPer24Hours: 1,
+      fixedItemsPerBot: null,
+      retentionDays: null
+    })
+    await call(OWNER, 'POST', `/admin/bots/${bot.id}/runs`, undefined, 429)
+    await wrote({ action: AUDIT_ACTION.BotRun, target: { id: bot.id }, change: { refused: 'limit' } })
+    const kept = (await log()).length
+    await call(OWNER, 'POST', `/admin/bots/${OWNER.id}/runs`, undefined, 404)
+    expect(await log()).toHaveLength(kept)
   })
 
   it('narrows to an action, an admin and an object, for audit.view alone', async () => {

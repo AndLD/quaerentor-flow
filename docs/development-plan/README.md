@@ -5,7 +5,8 @@ The phases of the first version (1–8) build from the bottom up: the quality ga
 the retention and the admin bot, and the deployment last, so that every phase ships green and each one uses only what the phases before it
 delivered. The phases of the service for many users (9–22, releases `0.2.0` to `0.4.0`) start from its design with the owner (phase 9), then
 its skeleton, the bots on the service, the accounts and the cabinet, the admin area, the website and the notifications, and its hosting; then
-the development environment, payments, shared bots and support (`0.3.0`), and the referral program (`0.4.0`).
+the development environment, payments, shared bots and support (`0.3.0`), and the referral program (`0.4.0`); review before publishing is
+phase 24, built in `0.2.4`.
 
 **Phase status legend:** ⬜ not started · 🟡 in progress · ✅ done. A phase's status is kept in the summary table and in the phase file, and
 is updated in the change that starts or finishes it.
@@ -31,7 +32,7 @@ is updated in the change that starts or finishes it.
 | 10 | Service foundation: the workspaces of the web app, the API and the runner, the store, the queue, Podman and Docker, the CI, the ports of outside services and the brand | 29 | C2 | ✅ Done |
 | 11 | Bots on the service: a user's bot configured in the store, run by the API's schedules, searched, written and published by the runner's queues, with users' data requests and the shared library of sources | 48 | C1–C3 | ✅ Done |
 | 12 | Accounts and the user cabinet: sign-up and sign-in with Amazon Cognito, settings, security, the sign-up's gate, limits, a user's keys, bots and their editors, runs and posts, data export, onboarding and the tutorial | 68 | C2–C3 | ✅ Done |
-| 13 | Admin area: roles from a catalog of permissions, users and their limits, every bot, run and post, the sources, outlets and feeds with the library's review, the sign-up, data requests, queues and runners, a dashboard and an audit log | 49 | C1–C3 | 🟡 In progress |
+| 13 | Admin area: roles from a catalog of permissions, users and their limits, every bot, run and post, the sources, outlets and feeds with the library's review, the sign-up, data requests, queues and runners, a dashboard and an audit log | 60 | C1–C3 | 🟡 In progress |
 | 14 | Website: the landing page, the social project's page, testimonials, documentation, legal pages and their versions, content edited by admins, analytics and the cookie notice, the maintenance mode, payment stubs, "Support us", and every page checked on a phone | 33 | C1–C3 | ⬜ Not started |
 | 15 | Notifications: their kinds by the product specification, stored per person, delivered live over WebSocket to the cabinet and the admin area, by email, and chosen by each person | 19 | C2–C3 | ✅ Done |
 | 16 | Hosting the service: the capacity, the reverse proxy and TLS, the deployment of every service, backups and monitoring, the email sender, the move of production from 0.1.0, and the owner's acceptance | 32 | C1–C3 | 🟡 In progress |
@@ -39,20 +40,20 @@ is updated in the change that starts or finishes it.
 | 18 | Support and incidents: users' reports and feature requests, incidents collected by the service with their severity, an admin board, the alarm in Telegram, and Sentry | 18 | C1–C3 | ⬜ Not started |
 | 19 | Environments and domains: a hosted development environment identical to production, a deployment per environment, free domains for both, and development closed to the public | 11 | C1–C3 | ⬜ Not started |
 | 20 | Referral program: partners, their links carrying a promo code, the tracking of clicks, sign-ups and payments, and the partners' rewards | 14 | C2–C3 | ⬜ Not started |
-| 21 | The first result: a new user sees a real post of their bot, on the page and in a private chat of Telegram, before they bring any key or channel, and only then prepares the bot for real work | 50 | C1–C3 | ⬜ Not started |
-| 22 | Shared bots: a user gives another user access to a bot of theirs, to see it or to edit it, by an invitation, while the bot, its keys and its costs stay the owner's | 18 | C2–C3 | ⬜ Not started |
+| 21 | The first result: a new user sees a real post of their bot, on the page and in a private chat of Telegram, before they bring any key or channel, and only then prepares the bot for real work | 50 | C1–C3 | 🟡 In progress |
+| 22 | Shared bots: a user gives another user access to a bot of theirs, to see it or to edit it, by an invitation, while the bot, its keys and its costs stay the owner's, or hands the bot over | 23 | C2–C3 | ⬜ Not started |
 | 23 | Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account | 26 | C2–C3 | ⬜ Not started |
-|  | **Total of Phases 1–23** | **658** | | |
+| 24 | Review before publishing: a user who switches it on sees each post as built, edits its text and publishes or discards it | 12 | C2–C3 | ⬜ Not started |
+|  | **Total of Phases 1–24** | **686** | | |
 <!-- plan-summary:end -->
 
-<!-- plan-issues:start -->
-**Issue queue** (not a phase; its size is not in the totals above): [29 open](./issues/README.md), 55 SP, 6 in progress; 87 archived.
-<!-- plan-issues:end -->
+**Issue queue** (not a phase; its size is not in the totals above): [the open issues](./issues/README.md) and [the archived ones](./issues/archived/README.md). No count stands here:
+every pull request that files or finishes an issue would rewrite it, and two such pull requests would conflict (I-121).
 
 **Order of development.** The [releases file](./releases.md); within a phase, the `Needs` of each task give the order.
 
 <!-- plan-releases:start -->
-Current release: `0.1.0-dev.1` (🏷 a development version cut). Next: `0.2.2` (⬜ planned). The order of the releases and of their tasks: [releases](./releases.md). The flows that run them: [flows](./flows/README.md).
+Current release: `0.2.3` (🟡 developing). Next: `0.2.4` (⬜ planned). The order of the releases and of their tasks: [releases](./releases.md). The flows that run them: [flows](./flows/README.md).
 <!-- plan-releases:end -->
 
 ---
@@ -70,8 +71,9 @@ dashboard.
 The service for many users ([product versions](../product/README.md#versions-of-the-product), the owner's draft of 2026-12-09): `0.2.0`, the
 core, hosted with TLS: accounts, a user's own bots and the first pages of the admin area, for invited testers; then `0.2.1`, the audit log, the dashboard and a copy of the owner's bot on a test channel;
 `0.2.2`, the notifications; `0.2.3`, the first result and the easy start for a new user;
-`0.2.4`, the public website with the legal pages, and people let in by small groups; `0.2.5`, the rest of
-the admin area (the owner's split of 2026-12-17); `0.2.6`, Russian as the third language; `0.2.7`, Telegram channels as sources; `0.3.0`, payments, shared bots, support and incidents, and a development environment;
+`0.2.4`, the owner's findings on the admin area and a bot's setup, the history of the use of resources,
+presets of limits and review before publishing; `0.2.5`, the public website with the legal pages, and people let in by small groups; `0.2.6`, the rest of
+the admin area (the owner's split of 2026-12-17); `0.2.7`, Russian as the third language; `0.2.8`, Telegram channels as sources; `0.3.0`, payments, shared bots, support and incidents, and a development environment;
 `0.4.0`, the referral program. Its open questions are the product register's Q9–Q35 and the
 [engineering questions](./cross-cutting/open-questions.md) T1–T17, answered in the design records of phase 9 (and 17.1, 18.1, 19.1, 20.1)
 before the work they shape. Excluded: the other networks and video (the backlog), and an agent that writes the configuration of a fixed item.
@@ -93,11 +95,11 @@ Before the service for many users takes its first invited testers (`0.2.0`):
 - The CI runs every check of every workspace (10.7).
 - Users' tokens are stored encrypted and never returned (11.2); every admin endpoint is guarded by a permission (13.1).
 - The website answers only over HTTPS (16.2); the database is backed up and a restore was tried (16.4).
-- The owner accepts the core in part (16.6); the full acceptance is 16.9, after `0.2.6`.
+- The owner accepts the core in part (16.6); the full acceptance is 16.9, after `0.2.7`.
 
 Before the owner's real channel is published by the service: the owner has said that `0.1.1` is out of support, and production moves from `packages/bot` with no run missed or doubled (16.5).
 
-Before the first group of the waiting list is let in (after `0.2.6`): the owner has accepted the whole service (16.9), the privacy policy and the terms are published and accepted at the sign-up (14.5), with the operator's name and address filled in, and the emails go out by the service's own sender or Cognito's limit is known to hold (16.7).
+Before the first group of the waiting list is let in (after `0.2.7`): the owner has accepted the whole service (16.9), the privacy policy and the terms are published and accepted at the sign-up (14.5), with the operator's name and address filled in, and the emails go out by the service's own sender or Cognito's limit is known to hold (16.7).
 
 Before each next group, whose size the owner chooses: the group before has used the service for about a week, and the owner has looked at how many got a first post, what failed, and how much of the free tiers was used (21.7, 13.7).
 
@@ -134,7 +136,7 @@ Before the service takes a payment (`0.3.0`): the gateway's record is accepted (
 - [Phase 10 — Service foundation: the workspaces of the web app, the API and the runner, the store, the queue, Podman and Docker, the CI, the ports of outside services and the brand (29 SP)](./phases/phase-10-service-foundation/README.md)
 - [Phase 11 — Bots on the service: a user's bot configured in the store, run by the API's schedules, searched, written and published by the runner's queues, with users' data requests and the shared library of sources (48 SP)](./phases/phase-11-bots-on-the-service/README.md)
 - [Phase 12 — Accounts and the user cabinet: sign-up and sign-in with Amazon Cognito, settings, security, the sign-up's gate, limits, a user's keys, bots and their editors, runs and posts, data export, onboarding and the tutorial (68 SP)](./phases/phase-12-accounts-and-cabinet/README.md)
-- [Phase 13 — Admin area: roles from a catalog of permissions, users and their limits, every bot, run and post, the sources, outlets and feeds with the library's review, the sign-up, data requests, queues and runners, a dashboard and an audit log (49 SP)](./phases/phase-13-admin-area/README.md)
+- [Phase 13 — Admin area: roles from a catalog of permissions, users and their limits, every bot, run and post, the sources, outlets and feeds with the library's review, the sign-up, data requests, queues and runners, a dashboard and an audit log (60 SP)](./phases/phase-13-admin-area/README.md)
 - [Phase 14 — Website: the landing page, the social project's page, testimonials, documentation, legal pages and their versions, content edited by admins, analytics and the cookie notice, the maintenance mode, payment stubs, "Support us", and every page checked on a phone (33 SP)](./phases/phase-14-website/README.md)
 - [Phase 15 — Notifications: their kinds by the product specification, stored per person, delivered live over WebSocket to the cabinet and the admin area, by email, and chosen by each person (19 SP)](./phases/phase-15-notifications/README.md)
 - [Phase 16 — Hosting the service: the capacity, the reverse proxy and TLS, the deployment of every service, backups and monitoring, the email sender, the move of production from 0.1.0, and the owner's acceptance (32 SP)](./phases/phase-16-service-hosting/README.md)
@@ -143,6 +145,7 @@ Before the service takes a payment (`0.3.0`): the gateway's record is accepted (
 - [Phase 19 — Environments and domains: a hosted development environment identical to production, a deployment per environment, free domains for both, and development closed to the public (11 SP)](./phases/phase-19-environments-and-domains/README.md)
 - [Phase 20 — Referral program: partners, their links carrying a promo code, the tracking of clicks, sign-ups and payments, and the partners' rewards (14 SP)](./phases/phase-20-referral-program/README.md)
 - [Phase 21 — The first result: a new user sees a real post of their bot, on the page and in a private chat of Telegram, before they bring any key or channel, and only then prepares the bot for real work (50 SP)](./phases/phase-21-first-result/README.md)
-- [Phase 22 — Shared bots: a user gives another user access to a bot of theirs, to see it or to edit it, by an invitation, while the bot, its keys and its costs stay the owner's (18 SP)](./phases/phase-22-shared-bots/README.md)
+- [Phase 22 — Shared bots: a user gives another user access to a bot of theirs, to see it or to edit it, by an invitation, while the bot, its keys and its costs stay the owner's, or hands the bot over (23 SP)](./phases/phase-22-shared-bots/README.md)
 - [Phase 23 — Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account (26 SP)](./phases/phase-23-telegram-channels/README.md)
+- [Phase 24 — Review before publishing: a user who switches it on sees each post as built, edits its text and publishes or discards it (12 SP)](./phases/phase-24-review-before-publishing/README.md)
 <!-- plan-contents:end -->

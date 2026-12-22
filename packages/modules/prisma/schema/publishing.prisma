@@ -7,12 +7,14 @@ model Delivery {
   botId         String    @map("bot_id") @db.Uuid
   /// The channel, as the destination named it when the run published
   chat          String
+  /// The private chat that the messages of a digest went to; `chat` then holds the marker of the destination
+  privateChat   String?   @map("private_chat")
   /// The messages in order: their kind, their body, their id once sent, or `unknown` for one that got no answer in time (never sent again)
   messages      Json
   /// pending, delivered, partly, failed or deleted
   state         String
   error         String?
-  /// The bot's retention period when the run published, in days; none keeps the post
+  /// Unused since the retention reads the bot's period in force (I-113); a later release drops it
   retentionDays Int?      @map("retention_days")
   deliveredAt   DateTime? @map("delivered_at") @db.Timestamptz(3)
   deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(3)

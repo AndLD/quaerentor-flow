@@ -13,7 +13,7 @@ import { runSettingsOf } from '@quaerentor/modules/runs'
 import { HybridSecretEncrypter } from '@quaerentor/modules/secrets'
 import { createApp } from './create-app.js'
 import { environmentSchema } from './environment.js'
-import { keyCheckOf } from './key-check.js'
+import { keyCheckOf } from '@quaerentor/modules/search'
 
 const environment = readEnvironment(environmentSchema, process.env)
 const logger = createLogger({ service: 'api', level: environment.LOG_LEVEL })
@@ -35,6 +35,7 @@ try {
       encrypter:
         environment.SECRETS_PUBLIC_KEY === '' ? null : new HybridSecretEncrypter(environment.SECRETS_PUBLIC_KEY),
       telegramApiUrl: environment.TELEGRAM_API_URL,
+      serviceBotName: environment.SERVICE_TELEGRAM_BOT_NAME,
       keyCheck: keyCheckOf({
         tavilyApiUrl: environment.TAVILY_API_URL,
         geminiApiUrl: environment.GEMINI_API_URL

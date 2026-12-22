@@ -20,6 +20,16 @@ export class MemoryTokens implements DestinationTokenRepository {
     return Promise.resolve(this.tokens.delete(MemoryTokens.key(botId, destinationId)))
   }
 
+  copiesOf(telegramBotId: string): Promise<{ botId: string; destinationId: string }[]> {
+    const copies = [...this.tokens.values()].filter((token) => token.telegramBotId === telegramBotId)
+    return Promise.resolve(copies.map(({ botId, destinationId }) => ({ botId, destinationId })))
+  }
+
+  deleteCopies(telegramBotId: string): Promise<void> {
+    for (const [key, token] of this.tokens) if (token.telegramBotId === telegramBotId) this.tokens.delete(key)
+    return Promise.resolve()
+  }
+
   recordOf(botId: string, destinationId: string): Promise<string | null> {
     return Promise.resolve(this.tokens.get(MemoryTokens.key(botId, destinationId))?.record ?? null)
   }

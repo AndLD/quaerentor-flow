@@ -125,7 +125,7 @@ A merge into `main` deploys by itself (the workflow [Deploy](../../.github/workf
 gh workflow run deploy.yml --ref release/0.2.0
 ```
 
-The server starts Redis and the API (which applies the migrations), turns the **waiting list** on if nobody has set the switches yet, then starts the rest. A release that does not become healthy gives way to the one before, and the run fails.
+The server starts Redis and the API (which applies the migrations), turns the **waiting list** on if nobody has set the switches yet (tried up to three times, ten seconds apart, so that one failed connection to the store takes no release back), then starts the rest. A release that does not become healthy gives way to the one before, and the run fails.
 A rollback by hand (the database's migrations are not undone; Neon can restore a moment of the database):
 
 ```bash
@@ -145,6 +145,23 @@ ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/s
 ```bash
 ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/server/service.sh account first-super-admin <email>
 ```
+
+**The service's own keys** of the test runs ([record 0013](../development-plan/cross-cutting/decisions/0013-the-test-mode.md)): the keys of Gemini and Tavily that the test mode spends, one or more of each. A key is read from standard input, so that it is in no command line and no history, checked with its provider and kept encrypted; `--cap` is the most requests of its period (a day for Gemini, read in AI Studio for the key's project; a month for Tavily), less a margin, and without it 400 and 900. A paid key is added with its prices, in millionths of a dollar (`--input-price` and `--output-price` of a million tokens, `--request-price` of a request), so that its cost is counted.
+
+```bash
+ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/server/service.sh account service-key add gemini <label> < <file with the key>
+ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/server/service.sh account service-key list
+```
+
+A spent key comes back with its next period, a refused one only by `service-key put-back <id>`; `service-key remove <id>` removes a key and its counts. A key is added once, whatever it is called. With no key that has room, no test run starts. Add a key of Tavily too: a test run of a bot that searches only Tavily finds nothing without one. The admin area's dashboard shows each key's check and use and the Telegram bot's check, takes a key out of use and puts it back, and changes the limits of the test mode below (`defaults.manage`); limits saved there take the place of the environment's.
+
+A user gets 5 test runs in all, 3 in a day, and the service 40 in a day. A run that failed is none of the user's tries, but a user starts no more than 6 in a day, the failed ones too (`TEST_RUNS_PER_USER`, `TEST_RUNS_PER_USER_A_DAY`, `TEST_RUNS_A_DAY`, `TEST_RUNS_STARTED_PER_USER_A_DAY` of the API's environment change them). One network address gets 5 test runs in a day, 15 of the service's 40 are kept for users who have seen no test post yet, and a user's topics are judged at most 10 times in a day (`TEST_RUNS_PER_ADDRESS_A_DAY`, `TEST_RUNS_KEPT_FOR_NEWCOMERS`, and `TEST_JUDGEMENTS_PER_USER_A_DAY`, which the runner reads too). The address is told by the `X-Forwarded-For` that the edge sets, so another proxy in front of the edge would make all users one address: trust it in the edge's configuration first. A bot set up from a sentence has limits of its own: 10 a day for a user and 60 a day on the service's keys for all of them (`BOT_IDEAS_PER_USER_A_DAY`, `BOT_IDEAS_A_DAY` of the API's environment). A test run that searches the web too spends the service's Tavily key: 2 of a user in all and 5 of the service in a day (`TEST_WIDER_RUNS_PER_USER`, `TEST_WIDER_RUNS_A_DAY`); the credits it may take in a month are the cap of that key, given when it is added, for example 70 while the owner's bots run on the same account.
+
+**The service's Telegram bot** ([record 0013](../development-plan/cross-cutting/decisions/0013-the-test-mode.md)): users join it to get their test posts. Make one bot for each environment with BotFather, apart from the alarm's; put its name (without the `@`) in the variable `SERVICE_TELEGRAM_BOT_NAME` of the GitHub environment and its token in the secret `SERVICE_TELEGRAM_BOT_TOKEN`, then deploy. Set no webhook for it: the runner reads its updates by long polling. Without both, the settings page offers no joining.
+
+**Making users' bots for them** (21.10): in BotFather's Mini App, open the service's bot and turn on **Bot Management Mode**; without it the link that makes a new bot does nothing for the user. The service's bot can then read the token of every bot it made, so its token is as sensitive as the runners' private key (risk [R22](../development-plan/cross-cutting/risk-register.md)). **If it leaks:** revoke it in BotFather (`/revoke`), set the new one in `SERVICE_TELEGRAM_BOT_TOKEN` and deploy, then run `node apps/runner/dist/replace-bot-tokens.js` in the runner's container with its environment: every bot the service made gets a new token, which the destinations that use it take at once, and the old ones stop working. It prints how many it replaced and the usernames it could not.
+
+**If Telegram blocks or limits the service's Telegram bot** (task 21.13, risk [R23](../development-plan/cross-cutting/risk-register.md)): the users' digests wait, no run that has the digest alone starts, no bot is made by the link, and each user of a digest is told in the cabinet and by email (the alarm chat is told by its own bot). The look at the bot runs every 15 minutes, so the users are told within that time, and told no more until it answers again. To replace it: make a new bot with BotFather as above and set `SERVICE_TELEGRAM_BOT_NAME` and `SERVICE_TELEGRAM_BOT_TOKEN`, then deploy. Users' chats are with the old bot, so each user joins the new one again from the settings page or from the card of the digest (a bot with the digest alone is paused until they do, and is resumed when they join); tell them by a notice of the admin area. A user can always go on with a channel and a Telegram bot of their own made by BotFather, which the service's bot does not touch.
 
 After the first deployment: the check of section 1, a sign-up whose code arrives, and **a photo** saved in the cabinet's settings, shown after a reload, one object more in the bucket ([hosting guide](./hosting.md#3-the-check)).
 

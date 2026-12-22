@@ -17,6 +17,11 @@ export const environmentSchema = z.object({
   SECRETS_PUBLIC_KEY: z.string().default(''),
   /** Telegram's Bot API, which checks a destination's token when it is saved. */
   TELEGRAM_API_URL: z.url().default('https://api.telegram.org'),
+  /** The public name of the service's Telegram bot, without the @ (record 0013): empty hides the joining. The API never has its token. */
+  SERVICE_TELEGRAM_BOT_NAME: z
+    .string()
+    .regex(/^[A-Za-z0-9_]{5,32}$|^$/)
+    .default(''),
   /** The providers of the search and of the model, which check a user's key when it is saved. */
   TAVILY_API_URL: z.url().default('https://api.tavily.com'),
   GEMINI_API_URL: z.url().default('https://generativelanguage.googleapis.com'),

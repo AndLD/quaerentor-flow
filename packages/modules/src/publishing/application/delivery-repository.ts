@@ -6,10 +6,11 @@ export interface Delivery {
   readonly destinationId: string
   readonly botId: string
   readonly chat: string
+  /** The private chat that a digest's messages went to; `chat` holds the digest's marker. */
+  readonly privateChat?: string
   readonly messages: readonly DeliveryMessage[]
   readonly state: DeliveryState
   readonly error?: string | undefined
-  readonly retentionDays?: number
   readonly deliveredAt?: Date
   readonly deletedAt?: Date
 }
@@ -20,6 +21,8 @@ export interface DeliveryRepository {
   /** Saves its messages and state, as soon as a message went out. */
   save(delivery: Delivery, at: Date): Promise<void>
   ofRun(runId: string): Promise<Delivery[]>
-  /** The deliveries that went out, not deleted, before `before`, of a bot that keeps its posts for a time. */
-  keptSince(before: Date): Promise<Delivery[]>
+  /** Forgets the deliveries of a run, none of whose messages went out: its post is written again. */
+  discard(runId: string): Promise<void>
+  /** The bot's deliveries that went out before `before` and are not deleted, the oldest first. */
+  outBefore(botId: string, before: Date): Promise<Delivery[]>
 }

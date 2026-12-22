@@ -9,7 +9,10 @@ export const NOTIFICATION_KIND = {
   PostNotDelivered: 'post.not_delivered',
   PostPartlyDelivered: 'post.partly_delivered',
   BotPaused: 'bot.paused',
+  /** A bot whose only destination is the digest, paused because its user left the private chat (task 21.13). */
+  BotPausedNoChat: 'bot.paused_no_chat',
   RunsUsedUp: 'runs.used_up',
+  TestPossible: 'runs.test_possible',
   BotTokenLost: 'bot.token_lost',
   ApiKeyFailing: 'api_key.failing',
   SourceStopped: 'source.stopped',
@@ -23,6 +26,8 @@ export const NOTIFICATION_KIND = {
   DataExportReady: 'account.export_ready',
   TermsChanged: 'account.terms_changed',
   ProblemReplied: 'account.problem_replied',
+  /** A reminder in the user's private chat of Telegram, not in the cabinet or by email, to go on with the first setup or the guide (task 21.12). */
+  SetupReminder: 'account.setup_reminder',
   NewDeviceSignIn: 'security.new_device',
   PasswordChanged: 'security.password_changed',
   EmailChanged: 'security.email_changed',
@@ -34,6 +39,8 @@ export const NOTIFICATION_KIND = {
   BotInvitation: 'shared.invitation',
   BotInvitationAnswered: 'shared.invitation_answered',
   BotAccessChanged: 'shared.access_changed',
+  /** The digests wait because Telegram blocks or limits the service's bot (task 21.13). */
+  DigestsWaiting: 'service.digests_waiting',
   MaintenanceAnnounced: 'service.maintenance_announced',
   MaintenanceStarted: 'service.maintenance_started',
   MaintenanceEnded: 'service.maintenance_ended',
@@ -58,7 +65,10 @@ export const NOTIFICATION_KIND = {
   DeploymentFailed: 'admin.deployment_failed',
   ServerWantsRestart: 'admin.server_wants_restart',
   RunnerDown: 'admin.runner_down',
-  ServiceDown: 'admin.service_down'
+  ServiceDown: 'admin.service_down',
+  ServiceCheckFailed: 'admin.service_check_failed',
+  ServiceKeyNearCap: 'admin.service_key_near_cap',
+  ServiceKeySpent: 'admin.service_key_spent'
 } as const
 
 export type NotificationKind = (typeof NOTIFICATION_KIND)[keyof typeof NOTIFICATION_KIND]
@@ -92,7 +102,9 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.PostNotDelivered]: G.BotsAndRuns,
   [K.PostPartlyDelivered]: G.BotsAndRuns,
   [K.BotPaused]: G.BotsAndRuns,
+  [K.BotPausedNoChat]: G.BotsAndRuns,
   [K.RunsUsedUp]: G.BotsAndRuns,
+  [K.TestPossible]: G.BotsAndRuns,
   [K.BotTokenLost]: G.KeysAndSources,
   [K.ApiKeyFailing]: G.KeysAndSources,
   [K.SourceStopped]: G.KeysAndSources,
@@ -106,6 +118,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.DataExportReady]: G.Account,
   [K.TermsChanged]: G.Account,
   [K.ProblemReplied]: G.Account,
+  [K.SetupReminder]: G.Account,
   [K.NewDeviceSignIn]: G.Security,
   [K.PasswordChanged]: G.Security,
   [K.EmailChanged]: G.Security,
@@ -117,6 +130,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.BotInvitation]: G.SharedBots,
   [K.BotInvitationAnswered]: G.SharedBots,
   [K.BotAccessChanged]: G.SharedBots,
+  [K.DigestsWaiting]: G.Service,
   [K.MaintenanceAnnounced]: G.Service,
   [K.MaintenanceStarted]: G.Service,
   [K.MaintenanceEnded]: G.Service,
@@ -141,7 +155,10 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.DeploymentFailed]: G.Admin,
   [K.ServerWantsRestart]: G.Admin,
   [K.RunnerDown]: G.Admin,
-  [K.ServiceDown]: G.Admin
+  [K.ServiceDown]: G.Admin,
+  [K.ServiceCheckFailed]: G.Admin,
+  [K.ServiceKeyNearCap]: G.Admin,
+  [K.ServiceKeySpent]: G.Admin
 }
 
 const kindsOf = (group: NotificationGroup): readonly NotificationKind[] =>

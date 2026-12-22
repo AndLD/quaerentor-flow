@@ -148,12 +148,14 @@ describe("the API's bots and runs of the admin area", () => {
 
   it("runs a bot now in its owner's name, once at a time, and shows the run with its stages and its breakdown", async () => {
     const started = runSchema.parse((await call(OWNER, 'POST', `/admin/bots/${botId}/runs`)).body)
-    expect(started).toMatchObject({ botId, trigger: 'manual', state: 'queued' })
+    // The lists say that an admin asked, so that the user can tell it from a press of their own
+    expect(started).toMatchObject({ botId, trigger: 'manual', byAdmin: true, state: 'queued' })
     expect(code(await call(OWNER, 'POST', `/admin/bots/${botId}/runs`))).toBe('run_in_progress')
 
     const listed = runListSchema.parse((await call(VIEWER, 'GET', `/admin/bots/${botId}/runs`)).body)
     // The refused second run is recorded as skipped, and is the newest
     expect(listed.runs.map(({ state }) => state)).toEqual(['skipped', 'queued'])
+    expect(listed.runs.map(({ byAdmin }) => byAdmin)).toEqual([true, true])
     expect(listed.runs.find(({ id }) => id === started.id)).toMatchObject({ stages: { search: { state: 'waiting' } } })
     const detail = runDetailSchema.parse((await call(VIEWER, 'GET', `/admin/bots/${botId}/runs/${started.id}`)).body)
     expect(detail.run.id).toBe(started.id)
@@ -161,6 +163,13 @@ describe("the API's bots and runs of the admin area", () => {
     expect((await call(VIEWER, 'GET', `/admin/bots/${NONE}/runs`)).status).toBe(404)
     expect((await call(OWNER, 'POST', `/admin/bots/${NONE}/runs`)).status).toBe(404)
     expect(await database.run.count({ where: { botId } })).toBe(2)
+  })
+
+  it("refuses an admin's run now while a preview of the bot is writing, naming the preview", async () => {
+    await call(OWNER, 'POST', `/admin/bots/${botId}/runs`)
+    await database.run.updateMany({ where: { botId }, data: { trigger: 'preview' } })
+
+    expect(code(await call(OWNER, 'POST', `/admin/bots/${botId}/runs`))).toBe('preview_in_progress')
   })
 
   it('shows what clearing a run takes, and begins it only when the same admin confirms, not while a run works', async () => {
@@ -265,6 +274,10 @@ describe("the API's bots and runs of the admin area", () => {
     )
     expect((await call(OWNER, 'POST', `/admin/bots/${botId}/runs/${NONE}/take-down`)).status).toBe(404)
     const audited = await database.auditEntry.findMany({ where: { targetId: run.id, action: { startsWith: 'post.' } } })
-    expect(audited.map(({ action }) => action).sort()).toEqual(['post.resend', 'post.take_down'])
+    const entry = { actorId: OWNER.id, targetType: 'run', targetId: run.id, change: { botId } }
+    expect(audited.sort((a, b) => a.action.localeCompare(b.action))).toMatchObject([
+      { ...entry, action: 'post.resend' },
+      { ...entry, action: 'post.take_down' }
+    ])
   })
 })

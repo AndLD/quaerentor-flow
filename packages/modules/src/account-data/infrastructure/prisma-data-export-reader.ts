@@ -32,6 +32,21 @@ export class PrismaDataExportReader implements DataExportReader {
           where: { id: userId },
           select: {
             id: true,
+            telegramChat: { select: { chatId: true, name: true, joinedAt: true } },
+            userTelegramBots: {
+              orderBy: { createdAt: 'asc' },
+              select: { username: true, name: true, kind: true, hint: true, createdAt: true }
+            },
+            testResidence: { select: { outside: true, answeredAt: true } },
+            testWait: { select: { askedAt: true } },
+            botIdeas: { orderBy: { createdAt: 'asc' }, select: { createdAt: true, sentence: true } },
+            topicJudgements: {
+              orderBy: { createdAt: 'asc' },
+              select: { createdAt: true, refused: true, kind: true, topic: true, reportedAt: true }
+            },
+            testClosure: { select: { closedAt: true } },
+            setupMarks: { orderBy: [{ at: 'asc' }, { step: 'asc' }], select: { step: true, at: true } },
+            setupReminders: { orderBy: [{ at: 'asc' }, { kind: 'asc' }], select: { kind: true, at: true } },
             email: true,
             name: true,
             avatarKey: true,
@@ -86,6 +101,42 @@ export class PrismaDataExportReader implements DataExportReader {
         return {
           format: DATA_EXPORT_FORMAT,
           exportedAt: iso(at),
+          ...(user.userTelegramBots.length > 0 && {
+            telegramBots: user.userTelegramBots.map(({ createdAt, ...bot }) => ({ ...bot, createdAt: iso(createdAt) }))
+          }),
+          ...(user.telegramChat && {
+            telegramChat: {
+              chatId: String(user.telegramChat.chatId),
+              name: user.telegramChat.name,
+              joinedAt: iso(user.telegramChat.joinedAt)
+            }
+          }),
+          ...(user.testResidence && {
+            testResidence: {
+              outside: user.testResidence.outside,
+              answeredAt: iso(user.testResidence.answeredAt)
+            }
+          }),
+          ...(user.testWait && { testWait: { askedAt: iso(user.testWait.askedAt) } }),
+          ...(user.botIdeas.length > 0 && {
+            botIdeas: user.botIdeas.map(({ createdAt, sentence }) => ({ askedAt: iso(createdAt), sentence }))
+          }),
+          ...(user.topicJudgements.length > 0 && {
+            topicJudgements: user.topicJudgements.map(({ createdAt, refused, kind, topic, reportedAt }) => ({
+              judgedAt: iso(createdAt),
+              refused,
+              kind,
+              topic,
+              reportedAt: reportedAt === null ? null : iso(reportedAt)
+            }))
+          }),
+          ...(user.testClosure && { testModeClosedAt: iso(user.testClosure.closedAt) }),
+          ...(user.setupMarks.length > 0 && {
+            setupSteps: user.setupMarks.map(({ step, at }) => ({ step, reachedAt: iso(at) }))
+          }),
+          ...(user.setupReminders.length > 0 && {
+            setupReminders: user.setupReminders.map(({ kind, at }) => ({ kind, sentAt: iso(at) }))
+          }),
           profile: {
             id: user.id,
             email: user.email,
@@ -142,6 +193,7 @@ export class PrismaDataExportReader implements DataExportReader {
               id: run.id,
               botVersion: run.botVersion,
               trigger: run.trigger,
+              byAdmin: run.byAdmin,
               state: run.state,
               skipReason: run.skipReason,
               timeWindow:

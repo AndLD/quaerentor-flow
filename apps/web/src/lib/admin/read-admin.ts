@@ -1,7 +1,7 @@
 import type {
-  AdminDashboard,
   AdminBotDetail,
   AdminBotList,
+  AdminDashboard,
   AdminList,
   AdminPostList,
   AdminPostStatistics,
@@ -11,10 +11,11 @@ import type {
   EmailLogList,
   NoticeAudience,
   RoleList,
-  SignUpSettings,
-  WaitingList,
   RunDetail,
-  RunList
+  RunList,
+  ServiceResources,
+  SignUpSettings,
+  WaitingList
 } from '@quaerentor/contracts'
 import { answerOf } from '@/lib/api/answer-of'
 import { createServerApi } from '@/lib/api/server-client'
@@ -115,6 +116,11 @@ export async function readPostStatistics(): Promise<AdminPostStatistics> {
 }
 
 /** The dashboard of the service, asked of the API on the server. */
+export async function readServiceResources(): Promise<ServiceResources> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/service'), "the service's resources")
+}
+
 export async function readDashboard(): Promise<AdminDashboard> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/dashboard'), 'the dashboard')

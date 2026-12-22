@@ -10,6 +10,11 @@ export {
   type TokenFailure
 } from './application/destination-tokens.js'
 export { CHANNEL_REFUSAL, type ChannelCheck, type ChannelRefusal } from './application/channel-check.js'
+export type { ChannelHolder, ChannelHolders } from './application/channel-holders.js'
+export { createTokenCopies } from './infrastructure/create-token-copies.js'
+export { createBotSecrets } from './infrastructure/create-bot-secrets.js'
+export { createChannelHolders } from './infrastructure/create-channel-holders.js'
+export { TelegramChannelCheck } from './infrastructure/telegram-channel-check.js'
 export {
   REQUEST_SECRETS,
   RequestSecrets,
@@ -29,3 +34,11 @@ export {
 } from './application/stored-bot.js'
 export { BOT_COPIES, type BotCopies } from './application/bot-copies.js'
 export { dayStartOf, SERVICE_TIME_ZONE } from './domain/next-run.js'
+export {
+  DigestChats,
+  DIGESTS_WAITING,
+  type DigestBot,
+  type DigestBots,
+  type DigestSweep
+} from './application/digest-chats.js'
+export { PrismaDigestBots } from './infrastructure/prisma-digest-bots.js'

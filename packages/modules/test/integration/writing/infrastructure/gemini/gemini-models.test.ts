@@ -36,4 +36,23 @@ describe('GeminiModels', () => {
     expect(waits.mock.calls.map(([ms]) => ms)).toEqual([60_000, 60_000, 180_000])
     waits.mockRestore()
   })
+
+  it("sends every request of a test run's model by the way it is given", async () => {
+    stub.queueReply(GeminiRoute.GenerateContent, geminiAnswer({ verdict: 'keep' }))
+    const sent: string[] = []
+    const models = new GeminiModels(
+      { apiUrl: stub.url, model: 'first', fallbackModel: undefined },
+      createLogger({ service: 'test', level: 'silent' }),
+      systemClock
+    )
+
+    await models
+      .modelOf('held', undefined, (url, init) => {
+        sent.push(url)
+        return fetch(url, init)
+      })
+      .generateStructured({ instruction: 'Judge.', input: 'Item c1', answer: z.object({ verdict: z.string() }) })
+
+    expect(sent).toEqual([`${stub.url}/v1beta/models/first:generateContent`])
+  })
 })

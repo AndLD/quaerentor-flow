@@ -29,7 +29,7 @@ How the items of a bot's search run become one post on the social networks, and 
      cities, large changes only), in two parts: Міста та влада; Системні зміни
 - Each item belongs to exactly one topic. In the post, the topics follow the order of the list, and a topic with no item in this
   run is left out.
-- One post lists at most the **item limit**, configurable and 30 by default. When a run takes more items than that, the most important
+- One post lists at most the **item limit**, configurable from 1 to 300 and 30 by default. When a run takes more items than that, the most important
   ones are listed, and the others are not and stay in the store as skipped.
 
 ### Fixed items
@@ -99,7 +99,7 @@ How the items of a bot's search run become one post on the social networks, and 
   and a highlight its text does not hold is not shown; when the model gives no answer at all, the post is published without them. The
   highlights are those of the text the post shows: where the language check rewrites a title or the summary, it names the numbers and dates
   of the new text with it, in the same request. The
-  summary goes through the language check like the titles: corrected, or left out. A text the check's answer skips is checked again, and left
+  summary goes through the language check like the titles: corrected, or left out; one request checks at most 100 texts. A text the check's answer skips is checked again, and left
   out if it is skipped twice; the answer is refused, and asked of the second model too, only when it skips more than a fifth of the texts. A long post is written in **parts of at most 30
   items**, the summary with the first one from all the titles; how many items got an emoji, and how many did not and why, is logged.
 - One line of the footer may be a **generated line**: the model writes its text anew for every post by a **prompt** the user sets in the
@@ -115,12 +115,63 @@ How the items of a bot's search run become one post on the social networks, and 
     words of the user, and is published all the same; the reason is logged and named in the run.
   - A template without such a line makes no request.
 
+## Review before publishing
+
+A bot has a switch **Review before publishing**, off by default: the bot publishes on its own. When its user switches it on, a run that would
+publish, scheduled or run now (by the user or by an admin), writes and checks its post as always and then **waits for review** in place of
+publishing. A preview, a [test run](./accounts.md#the-test-mode) and "Post a test here" are not changed.
+
+- **What waits** is the post as it was built for each channel that the run would publish to, the personal digest among them, each by its own
+  template.
+- **Who is told:** the bot's user ([notifications](./notifications.md#for-a-user)): in the website, by email unless they switched it off, and in
+  their private chat by the service's Telegram bot when they are joined to it, each with the way to the post. Of a shared bot, the owner; an
+  editor who asked to be told, too.
+- **The user** sees each channel's post as the channel will show it, may **edit its text** with the formatting kept (media are not added or
+  changed), and **publishes** or **discards** it. The language check is not made again over what the user wrote; the service holds only what the
+  network takes, and splits a long text into messages as it splits any post.
+- **Publishing** sends the post once, to the channels it was built for that are live at that moment; with none of them live it is refused, with
+  the reason. A channel added or switched on after the run gets nothing.
+- **It waits 24 hours** from when it was written. Then it **expires**: it is never published by itself, and stays in the store as expired.
+- **A later run does not wait for it.** The bot runs as usual and takes only new items; its post waits beside the first, each for its own 24
+  hours. A waiting run has ended: it holds no other run back, the next time window starts from it, and it counts once in the plan's runs.
+- **Its items stay taken**, whether the post is published, discarded or expires: a later run does not take them again.
+- **What is recorded:** the run keeps whether the post was published after a review, **whether it was edited** before that, by whom and when, or
+  that it was discarded and by whom, or expired. The post keeps the text as it was published.
+- A published post is like any other: its [retention period](#deletion-after-the-retention-period) counts from when it went out, it is taken
+  down and counted in the statistics as any post, and a channel that did not get it whole gets the rest as
+  [above](#a-post-that-reached-a-destination-only-in-part). A resend of it sends the text that the user approved, and **never writes it again**.
+  A post that waits, was discarded or expired is in no channel and is not counted as published.
+- Switching the review off publishes nothing: what waits is still published, discarded or left to expire.
+- An admin sees that a post waits and what became of it, and cannot edit or publish it.
+
 ## Destinations and networks
 
 - A **channel** is a group or a channel on a social network. A **destination** of a bot is one channel with its own template; a post is
   published to every destination of its bot. Where this file says a channel, it means the channel of a destination.
 - On Telegram a channel can also be one topic of a forum group: every message of the post goes into that topic. Two topics of one group are two
   channels.
+- The **personal digest** is a destination of its own kind: the user's private chat with the service's Telegram bot, instead of a channel
+  and with no Telegram bot of the user's own ([accounts](./accounts.md#the-test-mode)). It has a template as a channel has, one a bot, may
+  stand beside channels, and every post of it starts with the name of its bot, since several bots of a user write to one chat. The service's
+  bot sends it, about 30 messages a second at most and one a second to a chat, so the digests of one hour wait for each other; a limit of
+  Telegram delays a digest and never fails it. Telegram lets a bot delete a message of a private chat for **48 hours** only: the retention
+  period does not apply to a digest, and it can be taken down for 48 hours after it was sent, which its page says. After `/stop` or a block
+  of the service's bot nothing is sent, and a bot with no other destination is paused until its user joins again. While Telegram does
+  not take the service's bot the digests wait, and their users are told; a channel with a bot of the user's own is not affected.
+- Each destination has a **mode**, which its user sets on the bot's channels page, the digest too:
+  - `live` (a destination stored with no mode is live) gets the posts of the scheduled runs and of "Run now"; each live destination costs
+    requests of the user's key, since its post is written apart.
+  - `test` gets a post only when the user presses "Post a test here". That is a run of its own kind (the trigger `channel_test`) on the
+    user's own key, counted among the plan's runs as a preview is, whose post is written and sent to that destination alone. It takes no
+    item, so the next scheduled run still publishes the same news in the live destinations, and it covers no time window.
+  - `off` gets nothing, and keeps its token, its template and its posts; one press brings it back. The retention and the take-down still
+    work in a destination that is off.
+  - The destinations share the topics, the sources and the schedule and differ in the template. A change holds from the next run: a run under
+    way goes by the settings it started with, a destination that is switched on gets no old post (a post written again for a resend skips it),
+    and neither the first send, the rest of a post nor a resend goes to a destination that is **off now**.
+  - A bot with destinations and **none live** starts no scheduled run and refuses "Run now" (`no_live_channel`), since it would spend the key and take
+    items for nobody; its page says so, and it shows no next run (a bot with no destination at all is another matter: it has not been given one yet). The last live destination is switched off after a question. A run's page
+    names the channels it went without because they were a test or off.
 - The service publishes to **Telegram** only. Instagram, Facebook, Threads and X follow in later versions, each on its own (see the
   [versions](./README.md#versions-of-the-product)).
 - A post with media is published as two messages in a row: the media (a photo or a video) first, then the text of the digest. A post without
@@ -135,6 +186,9 @@ How the items of a bot's search run become one post on the social networks, and 
 - A message whose send fails at the network level (the connection refused or dropped) is sent again, up to **3 tries**, 1 and then 3 seconds
   apart, as one that Telegram limits by rate is; the log keeps the code of the network error. A message that gets no answer in **30 seconds**
   is not sent again, since it may have gone out.
+- **The messages of a post are paced** to what Telegram allows: about one a second to a chat, and no more than twenty a minute to a group or
+  a channel. A message that Telegram still refuses with a wait (`429`, `retry_after`) is sent again after it, up to 3 tries and a wait of at
+  most a minute; past that it is tried again later, or reported as the delivery's reason, as any other failure that passes.
 
 ### A post that reached a destination only in part
 
@@ -149,7 +203,7 @@ How the items of a bot's search run become one post on the social networks, and 
 
 ### A post that reached no destination
 
-- A post that no channel accepted stays stored as composed. Its items are already listed or skipped, so a later run neither takes them
+- A post that no channel accepted stays stored as composed (one that was [reviewed](#review-before-publishing) is sent again as approved, not written again). Its items are already listed or skipped, so a later run neither takes them
   again (their links are stored) nor publishes them. Of the texts the model wrote for the post, only the one of the
   [generated line](#writing-the-post) is stored.
 - Its user or an admin can send it again ([administration](./administration.md#what-the-admins-do-with-runs-and-posts)): its listed news
@@ -158,10 +212,17 @@ How the items of a bot's search run become one post on the social networks, and 
   with the post, or its fallback when the post has none, and the model is not asked for a new one. It is published to
   every channel and stored as published with its message ids, or stored as rejected when the check leaves nothing of it; when it again reaches no channel, it
   stays composed and can be sent again.
+- The post is written by the bot's settings of the moment of the resend: its template, topics, fixed items and destinations, so a correction
+  of them applies; the news and which of them are listed stay those of the run. A post that cannot be written again (no key of the model, a
+  model that stays unavailable) stays composed, with the reason on its destinations, and nothing is sent. A post that a channel may have,
+  whole or in part, is never written again.
 
 ## Deletion after the retention period
 
 - Deletion after the **retention period** is a setting of each bot, which its user turns on or off; the period is the bot's, at most what its
   [plan](./plans-and-limits.md#the-plans) allows, so every published post older than it is deleted from every network.
+- The period **in force** is the one that counts, whenever a post was sent: the bot's newest setting, cut to what its user's plan allows
+  now. Turning deletion on, a shorter period or a smaller plan reaches the posts already sent, and those already past the period go at the
+  next pass. A longer period, or turning deletion off, keeps the posts that are still in the channels; a deleted post does not come back.
 - Deleting a post from the networks never deletes it from the store; the post is marked as deleted there, with the time.
 - Its user or an admin can also take a single post down by hand ([administration](./administration.md#what-the-admins-do-with-runs-and-posts)).

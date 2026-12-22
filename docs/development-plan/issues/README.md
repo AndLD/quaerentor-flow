@@ -27,19 +27,27 @@ the `Reported:` line of the issue that holds it.
 | [I-64](./I-64.md) | The last super-admin who deletes their account takes the role with them | Unclassified | C2 | 2 | ⬜ | — |
 | [I-67](./I-67.md) | A blocked person who signs in with Google lands on the generic failure page instead of being told the account is blocked | Unclassified | C1 | 1 | ⬜ | — |
 | [I-69](./I-69.md) | A task that changes what a user or an owner sees merges without its changelog fragment, and only the cut finds it | Unclassified | C1 | 1 | ⬜ | — |
-| [I-70](./I-70.md) | One failed connection to the store during a deployment takes the whole release back, and the log does not say why | Unclassified | C2 | 1 | ⬜ | — |
-| [I-72](./I-72.md) | Oracle's table of remembered connections fills up, and the website and SSH stop taking new ones | Unclassified | C2 | 1 | 🟡 | — |
 | [I-91](./I-91.md) | The website, its emails and its sign-in are in Ukrainian and English only, while some of the invited testers rely on Russian | Unclassified | C2 | 5 | ⬜ | — |
 | [I-92](./I-92.md) | A bot cannot write its posts in Russian | Unclassified | C2 | 3 | ⬜ | — |
 | [I-94](./I-94.md) | A bot in Russian finds media of Russia among the others, and its user has no simple way to leave them out | Unclassified | C2 | 2 | ⬜ | — |
-| [I-104](./I-104.md) | The check "service deployment" fails now and then because port 443 of the runner is in use | Unclassified | C1 | 1 | 🟡 | — |
 | [I-105](./I-105.md) | Many failed sign-ins on one account are told to no one | Unclassified | C2 | 2 | ⬜ | — |
-| [I-110](./I-110.md) | A post that reached no destination is sent again as it was composed, not built anew | Unclassified | C2 | 3 | ⬜ | — |
-| [I-111](./I-111.md) | The article that a search fixed item was filled from can be listed again as news in the same post | Unclassified | C2 | 1 | ⬜ | — |
-| [I-112](./I-112.md) | A run does not name the sources that failed, the fixed items left out, or why the footer's line fell back | Unclassified | C2 | 3 | ⬜ | — |
-| [I-113](./I-113.md) | The retention never deletes a post sent while it was off, and a changed period does not reach the posts already sent | Unclassified | C2 | 2 | ⬜ | — |
 | [I-114](./I-114.md) | A bot's user has no statistics | Unclassified | C2 | 3 | ⬜ | — |
 | [I-115](./I-115.md) | A clearing, a resend and a take-down answer that they are queued and never say what happened | Unclassified | C2 | 2 | ⬜ | — |
 | [I-116](./I-116.md) | The record of a run's candidates cannot be switched off and is never cleaned up by age | Unclassified | C1 | 1 | ⬜ | — |
-| [I-117](./I-117.md) | The test `sign-in-devices.test.ts` fails now and then in the pre-push gate | Unclassified | C1 | 1 | ⬜ | — |
+| [I-118](./I-118.md) | The plan index names `0.1.0-dev.1` as the current release | Unclassified | C1 | 1 | 🟡 | — |
+| [I-121](./I-121.md) | The generated pages of the plan conflict whenever two pull requests change the plan at once | Unclassified | C1 | 1 | 🟡 | — |
+| [I-122](./I-122.md) | Drop the column `deliveries.retention_days`, which nothing reads or writes since I-113 | Unclassified | C1 | 1 | ⬜ | — |
+| [I-123](./I-123.md) | The push gate does not run `check:boundaries`, so a pull request that passed it locally fails on it in CI | Unclassified | C1 | 1 | ⬜ | — |
+| [I-124](./I-124.md) | No job re-encrypts the stored secrets to a new key pair, which record 0008 promises | Unclassified | C2 | 3 | ⬜ | — |
+| [I-128](./I-128.md) | The retention never deletes the posts of previews and of test runs | Unclassified | C2 | 2 | ⬜ | — |
+| [I-132](./I-132.md) | One rule for the time zone of every time shown, and the refused admin run named in its audit entry | Unclassified | C1 | 1 | ⬜ | — |
+| [I-133](./I-133.md) | The dashboard's list of failed jobs grows without end and pushes the rest of the page away | Unclassified | C1 | 1 | ⬜ | — |
+| [I-134](./I-134.md) | The dashboard says the state of each service in a word, which the eye does not catch in a list | Unclassified | C1 | 1 | ⬜ | — |
+| [I-135](./I-135.md) | A run's breakdown has no totals, and its two long sections cannot be folded | Unclassified | C2 | 2 | ⬜ | — |
+| [I-136](./I-136.md) | Nothing on the pages says what "Its fixed items" are or how they work | Unclassified | C1 | 1 | ⬜ | — |
+| [I-137](./I-137.md) | Links in the lists (a bot's name, a run's date) are not underlined, so it is not seen that they can be pressed | Unclassified | C1 | 2 | ⬜ | — |
+| [I-138](./I-138.md) | The forms that add a channel and a source of one's own stand open on their pages | Unclassified | C2 | 2 | ⬜ | — |
+| [I-139](./I-139.md) | The editor of the fixed items opens every nested form at once, and names them only "Value 1" and "Request 1" | Unclassified | C2 | 3 | ⬜ | — |
+| [I-140](./I-140.md) | The names of a bot's setup pages are conversational ("Its channels", "When it runs") where plain names are wanted | Unclassified | C1 | 1 | ⬜ | — |
+| [I-143](./I-143.md) | The notification settings have no Telegram column, so the website's switch rules the setup reminder sent by Telegram | Unclassified | C2 | 1 | ⬜ | — |
 <!-- issue-queue:end -->

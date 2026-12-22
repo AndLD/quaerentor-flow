@@ -24,9 +24,19 @@ export class MemoryUserAdmin implements UserAdminStore {
     return Promise.resolve(found.slice(0, size))
   }
 
-  find(userId: string): Promise<{ user: AdminUserRecord; bots: readonly AdminBotRecord[] } | null> {
+  readonly testClosed = new Set<string>()
+
+  find(userId: string): ReturnType<UserAdminStore['find']> {
     const user = this.users.get(userId)
-    return Promise.resolve(user ? { user, bots: this.bots.get(userId) ?? [] } : null)
+    const testClosed = this.testClosed.has(userId)
+    return Promise.resolve(user ? { user, bots: this.bots.get(userId) ?? [], testClosed } : null)
+  }
+
+  setTestClosed(userId: string, closed: boolean): Promise<boolean> {
+    if (this.testClosed.has(userId) === closed) return Promise.resolve(false)
+    if (closed) this.testClosed.add(userId)
+    else this.testClosed.delete(userId)
+    return Promise.resolve(true)
   }
 
   block(userId: string, at: Date): Promise<boolean> {

@@ -37,6 +37,7 @@ import {
   sentSchema,
   signUpSchema
 } from './accounts/registration.js'
+import { botIdeaSchema, createBotIdeaSchema } from './bots/bot-idea.js'
 import { postPreviewRequestSchema, postPreviewSchema } from './bots/post-preview.js'
 import {
   addDestinationSchema,
@@ -54,6 +55,22 @@ import {
   destinationTokenSchema,
   destinationTokenStatusSchema
 } from './bots/secrets.js'
+import { newTelegramLinkSchema, telegramChatSchema, telegramLinkSchema } from './telegram/chat.js'
+import {
+  addTelegramBotSchema,
+  channelConnectionAnswerSchema,
+  newChannelConnectionSchema,
+  userTelegramBotSchema,
+  userTelegramBotsSchema
+} from './telegram/bots.js'
+import {
+  startTestRunSchema,
+  testModeSchema,
+  testPostStatusSchema,
+  testRefusalSchema,
+  testResidenceSchema
+} from './test-mode/test-mode.js'
+import { setupMarkedSchema, setupMarkSchema } from './test-mode/setup-marks.js'
 import {
   fixedItemTestResultSchema,
   fixedItemTestSchema,
@@ -66,6 +83,7 @@ import { usageSchema } from './plans/limits.js'
 import {
   adminUserDetailSchema,
   adminUserLimitsSchema,
+  userTestModeSchema,
   adminUserListSchema,
   limitOverrideSchema,
   userSearchSchema
@@ -81,6 +99,7 @@ import {
 } from './admin/bots.js'
 import { adminPostListSchema, adminPostSearchSchema, adminPostStatisticsSchema } from './admin/posts.js'
 import { adminDashboardSchema, deadLetterActionSchema, deadLetterHandledSchema } from './admin/dashboard.js'
+import { serviceActionSchema, serviceResourcesSchema, testLimitsSchema } from './admin/service-resources.js'
 import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
 import { queuedSchema, runDetailSchema, runListSchema, runSchema } from './runs/run.js'
 import {
@@ -566,7 +585,7 @@ export const API_ROUTES = {
     path: '/bots/{botId}/runs',
     operationId: 'startRun',
     summary:
-      'Runs a bot now; 429 run_limit when the runs of 24 hours are used up, 409 run_in_progress; a paused bot runs too, and stays paused',
+      'Runs a bot now; 429 run_limit when the runs of 24 hours are used up, 409 run_in_progress or preview_in_progress; a paused bot runs too, and stays paused',
     response: runSchema
   },
   previewRun: {
@@ -575,6 +594,98 @@ export const API_ROUTES = {
     operationId: 'previewRun',
     summary: 'Writes the posts of a bot without publishing them; counted as a run, and refused as startRun is',
     response: runSchema
+  },
+  postTestToChannel: {
+    method: 'post',
+    path: '/bots/{botId}/destinations/{destinationId}/test-post',
+    operationId: 'postTestToChannel',
+    summary:
+      "Sends a post to one channel of a bot that is not off, as a run on the user's own key that takes no item and counts among the runs of 24 hours; 404, 409 channel_off, run_in_progress or preview_in_progress, 429 run_limit",
+    response: runSchema
+  },
+  getTestMode: {
+    method: 'get',
+    path: '/test-mode',
+    operationId: 'getTestMode',
+    summary:
+      'Whether the signed-in user may run a test, what is left of the limits, and whether the service has room now',
+    response: testModeSchema
+  },
+  answerTestResidence: {
+    method: 'put',
+    path: '/test-mode/residence',
+    operationId: 'answerTestResidence',
+    summary: 'Keeps whether the user lives outside the European Economic Area, Switzerland and the United Kingdom',
+    body: testResidenceSchema,
+    response: testModeSchema
+  },
+  waitForTest: {
+    method: 'post',
+    path: '/test-mode/wait',
+    operationId: 'waitForTest',
+    summary: 'Asks to be told by email, once, when a test is possible',
+    response: testModeSchema
+  },
+  markSetupStep: {
+    method: 'post',
+    path: '/test-mode/setup-marks',
+    operationId: 'markSetupStep',
+    summary: 'Keeps that the signed-in user reached a step of the first setup, with its time, once',
+    body: setupMarkSchema,
+    response: setupMarkedSchema
+  },
+  createBotIdea: {
+    method: 'post',
+    path: '/bot-ideas',
+    operationId: 'createBotIdea',
+    summary:
+      "Asks the model for a bot from one sentence, on the user's own key or on the service's for a test; 429 ideas_used, and where the service's key is spent 403 test_residence_needed, test_region or test_closed, 503 test_busy",
+    body: createBotIdeaSchema,
+    response: botIdeaSchema
+  },
+  getBotIdea: {
+    method: 'get',
+    path: '/bot-ideas/{ideaId}',
+    operationId: 'getBotIdea',
+    summary: 'What has become of an idea: thinking, a proposal, a question back, a refusal or a failure',
+    response: botIdeaSchema
+  },
+  startTestRun: {
+    method: 'post',
+    path: '/bots/{botId}/runs/test',
+    operationId: 'startTestRun',
+    summary:
+      "Runs a bot on the service's keys: no key or channel needed, nothing sent to a channel, limits of its own; 403 test_residence_needed or test_region, 429 test_runs_used, test_runs_today, test_address_used or test_judgements_used, 403 test_closed, 422 test_topic_refused, 503 test_busy",
+    body: startTestRunSchema,
+    response: runSchema
+  },
+  getTestRefusal: {
+    method: 'get',
+    path: '/bots/{botId}/test-refusal',
+    operationId: 'getTestRefusal',
+    summary: "Whether the bot's topics, as they are now, are refused by the test mode, and which and why",
+    response: testRefusalSchema
+  },
+  reportTestRefusal: {
+    method: 'post',
+    path: '/bots/{botId}/test-refusal/report',
+    operationId: 'reportTestRefusal',
+    summary: 'Reports the refusal of the topics of the bot as a wrong one, for the admins to see',
+    response: testRefusalSchema
+  },
+  getTestPost: {
+    method: 'get',
+    path: '/bots/{botId}/runs/{runId}/test-post',
+    operationId: 'getTestPost',
+    summary: "Whether a test run's post was sent to the user's private chat, and whether a chat is joined",
+    response: testPostStatusSchema
+  },
+  sendTestPost: {
+    method: 'post',
+    path: '/bots/{botId}/runs/{runId}/test-post',
+    operationId: 'sendTestPost',
+    summary: 'Sends the post of a test run that is ready to the joined chat; no new run; 409 telegram_not_joined',
+    response: queuedSchema
   },
   listLibrary: {
     method: 'get',
@@ -686,6 +797,76 @@ export const API_ROUTES = {
     path: '/bots/{botId}/destinations/{destinationId}/token',
     operationId: 'deleteDestinationToken',
     summary: "Deletes a destination's token",
+    response: deletedSchema
+  },
+  getTelegramChat: {
+    method: 'get',
+    path: '/account/telegram',
+    operationId: 'getTelegramChat',
+    summary: "The signed-in user's private chat with the service's Telegram bot, and the newest link to join it",
+    response: telegramChatSchema
+  },
+  createTelegramLink: {
+    method: 'post',
+    path: '/account/telegram/link',
+    operationId: 'createTelegramLink',
+    summary:
+      'A new link that joins a chat by its Start, in place of the earlier one; it is used once and ends in a few minutes; 503 where the service has no Telegram bot',
+    body: newTelegramLinkSchema,
+    response: telegramLinkSchema
+  },
+  leaveTelegramChat: {
+    method: 'delete',
+    path: '/account/telegram',
+    operationId: 'leaveTelegramChat',
+    summary: "Leaves the signed-in user's chat with the service's Telegram bot",
+    response: deletedSchema
+  },
+  listTelegramBots: {
+    method: 'get',
+    path: '/account/telegram-bots',
+    operationId: 'listTelegramBots',
+    summary:
+      "The user's own Telegram bots by their names and token hints, the service's bot that makes new ones, and whether their Telegram account is joined",
+    response: userTelegramBotsSchema
+  },
+  addTelegramBot: {
+    method: 'post',
+    path: '/account/telegram-bots',
+    operationId: 'addTelegramBot',
+    summary:
+      'Keeps the token of a Telegram bot the user has already, encrypted, once Telegram answers it; 409 telegram_bot_limit, 422 secret_refused, 503 telegram_unavailable',
+    body: addTelegramBotSchema,
+    response: userTelegramBotSchema
+  },
+  getChannelConnection: {
+    method: 'get',
+    path: '/bots/{botId}/channel-connection',
+    operationId: 'getChannelConnection',
+    summary: 'The connecting of a channel to a bot that goes on or ended last, if any',
+    response: channelConnectionAnswerSchema
+  },
+  startChannelConnection: {
+    method: 'post',
+    path: '/bots/{botId}/channel-connection',
+    operationId: 'startChannelConnection',
+    summary:
+      "Waits for the user's Telegram bot to be added to their channel, in place of an earlier wait; 409 telegram_not_joined, 503 where secrets cannot be kept",
+    body: newChannelConnectionSchema,
+    response: channelConnectionAnswerSchema
+  },
+  confirmChannelConnection: {
+    method: 'post',
+    path: '/bots/{botId}/channel-connection/confirm',
+    operationId: 'confirmChannelConnection',
+    summary: 'Connects the channel found although another bot of the user publishes to it',
+    response: channelConnectionAnswerSchema
+  },
+  cancelChannelConnection: {
+    method: 'delete',
+    path: '/bots/{botId}/channel-connection',
+    operationId: 'cancelChannelConnection',
+    summary: 'Ends the wait for a channel',
     response: deletedSchema
   },
   listApiKeys: {
@@ -833,6 +1014,14 @@ export const API_ROUTES = {
     body: limitOverrideSchema,
     response: adminUserLimitsSchema
   },
+  setUserTestMode: {
+    method: 'put',
+    path: '/admin/users/{userId}/test-mode',
+    operationId: 'setUserTestMode',
+    summary: 'Closes the test mode for a user, or opens it again; users.limits; 404',
+    body: userTestModeSchema,
+    response: adminUserDetailSchema
+  },
   getSignUp: {
     method: 'get',
     path: '/admin/signup',
@@ -906,7 +1095,7 @@ export const API_ROUTES = {
     path: '/admin/bots/{botId}/runs',
     operationId: 'runAdminBot',
     summary:
-      "Starts a run of a bot of any user now, which counts against its owner's runs of the 24 hours; bots.manage; 404, 409 run_in_progress, bot_owner_blocked or bot_owner_deleting; a paused bot runs too, and stays paused, 429 run_limit",
+      "Starts a run of a bot of any user now, which counts against its owner's runs of the 24 hours; bots.manage; 404, 409 run_in_progress, preview_in_progress, bot_owner_blocked or bot_owner_deleting; a paused bot runs too, and stays paused, 429 run_limit",
     response: runSchema
   },
   listAdminBotRuns: {
@@ -972,6 +1161,36 @@ export const API_ROUTES = {
     summary:
       "The health of the services, today's runs and failures, the queues with their dead letters, and the use of the resources; dashboard.view",
     response: adminDashboardSchema
+  },
+  readServiceResources: {
+    method: 'get',
+    path: '/admin/service',
+    operationId: 'readServiceResources',
+    summary:
+      "The service's keys and Telegram bot with their checks and use, what the test mode brings and its limits, never a key; dashboard.view",
+    response: serviceResourcesSchema
+  },
+  withdrawServiceKey: {
+    method: 'post',
+    path: '/admin/service/keys/{keyId}/withdraw',
+    operationId: 'withdrawServiceKey',
+    summary: 'Takes a key of the service out of use until it is put back; defaults.manage; 404',
+    response: serviceActionSchema
+  },
+  restoreServiceKey: {
+    method: 'post',
+    path: '/admin/service/keys/{keyId}/restore',
+    operationId: 'restoreServiceKey',
+    summary: 'Puts a key of the service back into use; defaults.manage; 404',
+    response: serviceActionSchema
+  },
+  changeTestLimits: {
+    method: 'put',
+    path: '/admin/service/test-limits',
+    operationId: 'changeTestLimits',
+    summary: 'Sets the limits of the test mode, which apply at once; defaults.manage',
+    body: testLimitsSchema,
+    response: serviceActionSchema
   },
   retryDeadLetter: {
     method: 'post',

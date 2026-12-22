@@ -17,3 +17,4 @@ export {
 } from './infrastructure/data-requests/https-guarded-fetcher.js'
 export { feedItemsOf, type RssItem } from './infrastructure/rss/rss-feed.js'
 export { DATA_REQUEST_LIMITS, DATA_REQUEST_REFUSAL, type DataRequestRefusal } from './domain/data-request.js'
+export { keyCheckOf } from './infrastructure/key-check-of.js'

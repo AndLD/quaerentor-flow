@@ -74,6 +74,8 @@ export const API_ERROR_CODE = {
   ProviderUnavailable: 'provider_unavailable',
   /** The network gives no answer: a token and its channel cannot be checked now. */
   TelegramUnavailable: 'telegram_unavailable',
+  /** The user keeps as many Telegram bots here as the service allows. */
+  TelegramBotLimit: 'telegram_bot_limit',
   /** The runs of the rolling 24 hours are used up. */
   RunLimit: 'run_limit',
   /** The user's plan allows no more bots. */
@@ -86,8 +88,36 @@ export const API_ERROR_CODE = {
   DataRequestTestLimit: 'data_request_test_limit',
   /** A bot whose retention period is longer than the user's plan allows. */
   RetentionLimit: 'retention_limit',
+  /** The test mode: the user has not said where they live. */
+  TestResidenceNeeded: 'test_residence_needed',
+  /** No test run in the European Economic Area, Switzerland or the United Kingdom (record 0013). */
+  TestRegion: 'test_region',
+  /** The service has no room for a test run now: its keys or its runs of the day are used up. */
+  TestBusy: 'test_busy',
+  /** The user's test runs in all are used up. */
+  TestRunsUsed: 'test_runs_used',
+  /** The user's test runs of the rolling 24 hours are used up. */
+  TestRunsToday: 'test_runs_today',
+  /** The test runs of the rolling 24 hours from the request's network address are used up. */
+  TestAddressUsed: 'test_address_used',
+  /** An admin closed the test mode for the user. */
+  TestClosed: 'test_closed',
+  /** A topic of the bot is not served by the test mode; `GET /bots/{botId}/test-refusal` says which. */
+  TestTopicRefused: 'test_topic_refused',
+  /** The judgements of the user's topics of the rolling 24 hours are used up. */
+  TestJudgementsUsed: 'test_judgements_used',
+  /** The user's bots set up from a sentence in the rolling 24 hours are used up (task 21.9). */
+  IdeasUsed: 'ideas_used',
+  /** No Telegram chat is joined, so nothing can be sent to it. */
+  TelegramNotJoined: 'telegram_not_joined',
   /** The bot is running a run already. */
   RunInProgress: 'run_in_progress',
+  /** A preview of the bot is not finished, and the bot runs one run at a time. */
+  PreviewInProgress: 'preview_in_progress',
+  /** A test post was asked for a channel that is off (task 21.14). */
+  ChannelOff: 'channel_off',
+  /** No run starts for a bot none of whose channels is live (task 21.14). */
+  NoLiveChannel: 'no_live_channel',
   /** No run starts for the bot of a blocked user. */
   BotOwnerBlocked: 'bot_owner_blocked',
   /** No run starts for a bot of an account that waits for its erasure. */

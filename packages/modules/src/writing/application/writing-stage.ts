@@ -1,40 +1,51 @@
-import { API_KEY_PROVIDER, type BotConfiguration } from '@quaerentor/contracts'
+import {
+  API_KEY_PROVIDER,
+  type BotConfiguration,
+  newChannelTemplate,
+  TEST_POST_DESTINATION
+} from '@quaerentor/contracts'
 import {
   type Clock,
   type Logger,
+  describeError,
   PassingFailure,
+  publishes,
+  sendsPost,
   RUN_STATE,
   RUN_TRIGGER,
+  SKIP_REASON,
+  type RunTrigger,
   secretCleaner,
+  ServiceKeysExhausted,
   STAGE,
   type TimeWindow
 } from '@quaerentor/kernel'
-import type { UserKeys } from '../../accounts/index.js'
 import type { Bots } from '../../bots/index.js'
-import { type Runs, type StoredRun, writingLaterWait } from '../../runs/index.js'
-import { composeDigest, type Digest, withItems, withoutItems } from '../domain/digest.js'
-import { LANGUAGE_PACKS, type LanguagePack } from '../domain/language-pack.js'
-import { languageRulesOf } from '../domain/language-rules.js'
-import { LanguageVerdict } from '../domain/language-verdict.js'
+import {
+  destinationsOfRun,
+  type RunTarget,
+  type Runs,
+  type StoredRun,
+  testWritingLaterWait,
+  type TopicGate,
+  writingLaterWait
+} from '../../runs/index.js'
+import type { RunKeys } from '../../service-keys/index.js'
+import { composeDigest, type Digest } from '../domain/digest.js'
+import { LANGUAGE_PACKS } from '../domain/language-pack.js'
 import { takeItem } from '../domain/item.js'
 import type { PostTemplate } from '../domain/post-template.js'
 import type { SelectedCandidate } from '../domain/selected-candidate.js'
-import { type Highlight, type ItemWriting, NO_WRITING, type PostWriting } from '../domain/post-writing.js'
-import { renderPost } from '../domain/render-post.js'
 import { withFixedItemSubjects } from '../domain/search-criteria.js'
-import { FixedItemKind } from '../domain/fixed-item.js'
-import {
-  FillFixedItems,
-  type FixedItemHeaders,
-  type FixedItemRequests,
-  type FixedItemSearch
-} from './fixed-items/fill-fixed-items.js'
+import { FixedItemKind, linkedByFixedItem } from '../domain/fixed-item.js'
+import { FillFixedItems } from './fixed-items/fill-fixed-items.js'
 import type { FixedItemRecords } from './fixed-items/fixed-item-records.js'
 import { fixedItemsOf } from './fixed-items/fixed-items-of.js'
 import { DeduplicateEvents } from './deduplication/deduplicate-events.js'
 import { DropKnownLinks } from './deduplication/drop-known-links.js'
-import { CheckPostLanguage, type LanguageCheck } from './language/check-post-language.js'
 import { CandidateFates } from './candidate-fates.js'
+import type { FixedItemSources } from './fixed-item-sources.js'
+import { LanguageModelContentBlocked } from './language-model-content-blocked.js'
 import { LanguageModelFailed } from './language-model-failed.js'
 import type { LanguageModel } from './language-model.js'
 import { LanguageModelUnavailable } from './language-model-unavailable.js'
@@ -42,24 +53,27 @@ import type { LanguageModels } from './language-models.js'
 import type { ItemStore } from './item-store.js'
 import { SelectItems } from './selection/select-items.js'
 import { WriteGeneratedText } from './writing/write-generated-text.js'
-import { WritePost } from './writing/write-post.js'
+import { composeDestinationPost } from './writing/destination-posts.js'
 import { WritingFailed } from './writing-failed.js'
 import type { WrittenPostRepository } from './written-post.js'
 
+/**
+ * The destinations a run writes for: those that are live (task 21.14), or a channel test's own. A test run writes one post: for the bot's first channel, or, where it has none, by the template that a
+ * new channel of its language gets (record 0013).
+ */
+function destinationsOf(
+  configuration: BotConfiguration,
+  run: RunTarget
+): readonly Pick<BotConfiguration['destinations'][number], 'id' | 'template'>[] {
+  if (run.trigger !== RUN_TRIGGER.Test) return destinationsOfRun(configuration, run)
+  const { destinations, language } = configuration
+  return destinations.length > 0
+    ? destinations.slice(0, 1)
+    : [{ id: TEST_POST_DESTINATION, template: newChannelTemplate(language) }]
+}
+
 /** The token of `WritingStage` among the providers. */
 export const WRITING_STAGE = Symbol('WritingStage')
-
-/** What the writing stage fills the fixed items with (11.10): the guarded data requests, their secret headers, and a bot's sources. */
-export interface FixedItemSources {
-  readonly requests: FixedItemRequests
-  readonly headers: FixedItemHeaders
-  /** The bot's sources for `searches` searches of its fixed items. */
-  searchOf(
-    bot: { readonly userId: string; readonly botId: string },
-    sources: BotConfiguration['sources'],
-    searches: number
-  ): Promise<FixedItemSearch>
-}
 
 /** The texts of the footer's line that a new one must not repeat (0.1.0's number). */
 const EARLIER_TEXTS = 30
@@ -77,7 +91,7 @@ export class WritingStage {
   constructor(
     private readonly runs: Runs,
     private readonly bots: Bots,
-    private readonly keys: UserKeys,
+    private readonly keys: Pick<RunKeys, 'open'>,
     private readonly models: LanguageModels,
     private readonly items: ItemStore,
     private readonly posts: WrittenPostRepository,
@@ -85,7 +99,8 @@ export class WritingStage {
     private readonly fixedRecords: FixedItemRecords,
     private readonly clock: Clock,
     private readonly newId: () => string,
-    private readonly log: Logger
+    private readonly log: Logger,
+    private readonly topics: Pick<TopicGate, 'refusedByProvider'>
   ) {}
 
   /** `attempt` is the try of the run's writing, the first 1: a passing failure is tried again later inside the run's slot. */
@@ -93,18 +108,23 @@ export class WritingStage {
     const run = await this.runs.begin(runId, STAGE.Writing)
     if (run === null) return
     let key: string | null = null
+    let configuration: BotConfiguration | null = null
     try {
-      const configuration = await this.bots.configurationOf(run.botId, run.botVersion)
+      configuration = await this.bots.configurationOf(run.botId, run.botVersion)
       if (configuration === null || run.timeWindow === undefined)
         throw new WritingFailed('the run has no configuration or window')
-      const opened = await this.keys.open(run.userId, API_KEY_PROVIDER.Gemini)
-      if (opened === null) throw new WritingFailed("the bot's user has no key of Gemini")
+      const opened = await this.keys.open(run, API_KEY_PROVIDER.Gemini)
+      if (opened === null) {
+        if (run.trigger === RUN_TRIGGER.Test) throw new ServiceKeysExhausted(API_KEY_PROVIDER.Gemini)
+        throw new WritingFailed("the bot's user has no key of Gemini")
+      }
       key = opened.key
-      const model = this.models.modelOf(opened.key, opened.found)
-      const preview = run.trigger === RUN_TRIGGER.Preview
+      const model = this.models.modelOf(opened.key, opened.found, opened.fetch)
+      // A preview and a test run keep their posts to be shown, and take no item
+      const preview = !sendsPost(run.trigger)
       const digest = await this.takeStories(
         model,
-        { botId: run.botId, userId: run.userId, runId, preview },
+        { botId: run.botId, userId: run.userId, runId, trigger: run.trigger, ...(run.wider && { web: true }) },
         configuration,
         run.timeWindow
       )
@@ -112,32 +132,53 @@ export class WritingStage {
         await this.runs.complete(runId, STAGE.Writing, RUN_STATE.Rejected)
         return
       }
-      for (const destination of configuration.destinations) {
-        await this.write(model, { runId, botId: run.botId, destinationId: destination.id }, digest, {
+      const footerFallbacks: { destinationId: string; reason: string }[] = []
+      for (const destination of destinationsOf(configuration, run)) {
+        const reason = await this.write(model, { runId, botId: run.botId, destinationId: destination.id }, digest, {
           template: destination.template,
           window: run.timeWindow,
           configuration,
           preview
         })
+        if (reason !== undefined)
+          footerFallbacks.push({ destinationId: destination.id, reason: secretCleaner([opened.key])(reason) })
       }
+      if (footerFallbacks.length > 0) await this.runs.mark(run, STAGE.Writing, { footerFallbacks })
       await this.runs.complete(runId, STAGE.Writing, preview ? RUN_STATE.Previewed : undefined)
     } catch (error) {
+      // What the model's provider refuses of a test run is refused as a topic is, and not a failure (record 0013)
+      if (run.trigger === RUN_TRIGGER.Test && error instanceof LanguageModelContentBlocked && configuration !== null) {
+        await this.topics.refusedByProvider(run, configuration)
+        await this.runs.skip(run, STAGE.Writing, SKIP_REASON.ProviderBlocked)
+        return
+      }
       const clean = secretCleaner(key === null ? [] : [key])
       const passing =
         error instanceof LanguageModelUnavailable ||
-        !(error instanceof WritingFailed || error instanceof LanguageModelFailed)
+        !(
+          error instanceof WritingFailed ||
+          error instanceof LanguageModelFailed ||
+          error instanceof ServiceKeysExhausted
+        )
       const made = attempt - 1
       if (passing) {
         const waitMs = await this.waitBeforeLaterTry(run, made)
-        if (waitMs !== undefined) throw new PassingFailure(clean(String(error)), waitMs)
+        if (waitMs !== undefined) {
+          // A test run's user waits at its page, which says why nothing moves
+          if (run.trigger === RUN_TRIGGER.Test && error instanceof LanguageModelUnavailable) {
+            await this.runs.mark(run, STAGE.Writing, { busy: true })
+          }
+          throw new PassingFailure(clean(describeError(error)), waitMs)
+        }
       }
-      const reason = clean(error instanceof WritingFailed ? error.reason : String(error))
+      const reason = clean(error instanceof WritingFailed ? error.reason : describeError(error))
       const later = made > 0 ? `, later tries made: ${String(made)}` : ''
       await this.runs.fail(runId, STAGE.Writing, `${reason}${later}`)
     }
   }
 
   private async waitBeforeLaterTry(run: StoredRun, made: number): Promise<number | undefined> {
+    if (run.trigger === RUN_TRIGGER.Test) return testWritingLaterWait(made)
     // A schedule that cannot be read does not stop the try: the store that fails it will fail the run's end too
     const nextRun = await this.bots.nextScheduledRunAfter(run.userId, run.botId, run.createdAt).catch(() => null)
     return writingLaterWait(made, this.clock.now(), nextRun)
@@ -150,8 +191,15 @@ export class WritingStage {
       botId,
       userId,
       runId,
-      preview
-    }: { readonly botId: string; readonly userId: string; readonly runId: string; readonly preview: boolean },
+      trigger,
+      web
+    }: {
+      readonly botId: string
+      readonly userId: string
+      readonly runId: string
+      readonly trigger: RunTrigger
+      readonly web?: boolean
+    },
     configuration: BotConfiguration,
     window: TimeWindow
   ): Promise<Digest | undefined> {
@@ -169,7 +217,7 @@ export class WritingStage {
       at: this.clock.now(),
       timeZone: configuration.timeZone,
       language: LANGUAGE_PACKS[configuration.language],
-      search: () => this.fixedSources.searchOf({ userId, botId }, configuration.sources, searches)
+      search: () => this.fixedSources.searchOf({ userId, botId, trigger, web }, configuration.sources, searches)
     })
     const stored = this.items.forRun(botId, runId)
     const candidates = (await this.runs.candidatesOf(runId)).map(
@@ -187,7 +235,8 @@ export class WritingStage {
     const fates = new CandidateFates(candidates)
     let stories: SelectedCandidate[]
     try {
-      const unknown = await new DropKnownLinks(stored).drop(candidates)
+      const isLinked = linkedByFixedItem(fixed.filled)
+      const unknown = (await new DropKnownLinks(stored).drop(candidates)).filter(({ link }) => !isLinked(link))
       fates.linksMatched(unknown)
       const selection = await new SelectItems(model, this.log).select(unknown, criteria)
       fates.selected(selection)
@@ -205,7 +254,7 @@ export class WritingStage {
         importance: story.importance
       })
     )
-    if (!preview) await stored.addRun(taken)
+    if (publishes(trigger)) await stored.addRun(taken)
     return composeDigest(taken, configuration.topics, configuration.itemLimit, fixed.filled)
   }
 
@@ -218,7 +267,7 @@ export class WritingStage {
     }
   }
 
-  /** The post of one destination: written by its template, checked for its language, rendered and kept. */
+  /** The post of one destination, composed and kept. */
   private async write(
     model: LanguageModel,
     at: { readonly runId: string; readonly botId: string; readonly destinationId: string },
@@ -229,94 +278,37 @@ export class WritingStage {
       configuration,
       preview
     }: { template: PostTemplate; window: TimeWindow; configuration: BotConfiguration; preview: boolean }
-  ): Promise<void> {
+  ): Promise<string | undefined> {
     const now = this.clock.now()
-    const writing = await this.writePost(model, digest, template, LANGUAGE_PACKS[configuration.language])
     const earlier = {
       lastGeneratedTexts: (count: number) =>
         this.posts.lastGeneratedTexts(at.botId, at.destinationId, Math.min(count, EARLIER_TEXTS))
     }
-    const generated = await new WriteGeneratedText(model, earlier).write(template, now, {
-      timeZone: configuration.timeZone,
-      language: configuration.language
-    })
-    const generatedText = generated !== undefined && 'text' in generated ? generated.text : undefined
-    const checked = await this.check(model, at.runId, digest, template, configuration, {
-      summary: writing.summary?.text,
-      generatedText
-    })
-    if (checked.verdict === LanguageVerdict.Rejected) {
-      this.log.warn(
-        { runId: at.runId, destinationId: at.destinationId, reason: checked.reason },
-        'the post of a destination was rejected'
-      )
-      await this.runs.rejected(at.runId, at.destinationId)
-      return
-    }
-    const shown = withItems(withoutItems(digest, new Set(checked.leftOut)), checked.items)
-    const rendered = renderPost(
-      shown,
-      template,
-      { at: now, window, timeZone: configuration.timeZone, language: configuration.language },
-      {
-        items: withTitleHighlights(writing.items, checked.titleHighlights),
-        ...(writing.summary !== undefined &&
-          checked.summary !== undefined && {
-            summary: {
-              text: checked.summary,
-              highlights: checked.summaryHighlights ?? writing.summary.highlights
-            }
-          }),
-        ...(checked.generatedText !== undefined && { generatedText: checked.generatedText })
+    const post = await composeDestinationPost(
+      model,
+      this.log,
+      digest,
+      { ...at, template, window, configuration, at: now },
+      async () => {
+        const generated = await new WriteGeneratedText(model, earlier).write(template, now, {
+          timeZone: configuration.timeZone,
+          language: configuration.language
+        })
+        return generated ?? {}
       }
     )
+    if ('rejected' in post) {
+      await this.runs.rejected(at.runId, at.destinationId)
+      return undefined
+    }
+    const { generatedText, footerFallback, ...rendered } = post
     await this.posts.save({
       ...at,
-      blocks: rendered.blocks,
-      ...(rendered.media && { media: rendered.media }),
+      ...rendered,
       // A preview's footer text was not published, so the next posts may still say it
-      ...(!preview && checked.generatedText !== undefined && { generatedText: checked.generatedText }),
+      ...(!preview && generatedText !== undefined && { generatedText }),
       createdAt: now
     })
+    return footerFallback
   }
-
-  /** What the model writes of a post; a model that gives no answer, or no usable one, leaves the post without it (0.1.0's rule). */
-  private async writePost(
-    model: LanguageModel,
-    digest: Digest,
-    template: PostTemplate,
-    language: LanguagePack
-  ): Promise<PostWriting> {
-    try {
-      return await new WritePost(model, this.log, language).write(digest, template)
-    } catch (error) {
-      if (!(error instanceof LanguageModelFailed)) throw error
-      this.log.warn({ reason: error.message }, 'the post is written without what the model writes')
-      return NO_WRITING
-    }
-  }
-
-  /** The language check of the bot's post, by the rules of its language. */
-  private check(
-    model: LanguageModel,
-    runId: string,
-    digest: Digest,
-    template: PostTemplate,
-    configuration: BotConfiguration,
-    written: { readonly summary?: string | undefined; readonly generatedText?: string | undefined }
-  ): Promise<LanguageCheck> {
-    const rules = languageRulesOf(configuration.language, configuration.languageNotes)
-    return new CheckPostLanguage(model, rules, this.log).check(runId, digest.listed, template, written)
-  }
-}
-
-/** The writing of the items with the highlights of the titles that the language check rewrote (I-95). */
-function withTitleHighlights(
-  items: ReadonlyMap<string, ItemWriting>,
-  rewritten: ReadonlyMap<string, readonly Highlight[]>
-): ReadonlyMap<string, ItemWriting> {
-  return new Map([
-    ...items,
-    ...[...rewritten].map(([id, highlights]) => [id, { ...items.get(id), highlights }] as const)
-  ])
 }

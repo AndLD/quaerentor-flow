@@ -1,8 +1,21 @@
 export { RunsModule, RunsRunnerModule } from './runs.module.js'
-export { RUNS, Runs, type RunSettings } from './application/runs.js'
+export { RUNS, Runs, type RunSettings, testLimitsOf, type TestRefusal } from './application/runs.js'
+export { saveTestLimits, storedTestLimits, withStoredTestLimits } from './infrastructure/stored-test-limits.js'
+export { TOPIC_GATE, type TopicGate, type TopicStop } from './application/topic-gate.js'
+export {
+  DEFAULT_TEST_RUN_LIMITS,
+  TEST_ENOUGH_CANDIDATES,
+  TEST_LOOK_BACK_HOURS,
+  TEST_SEARCHES_PER_RUN,
+  testWindow,
+  testWritingLaterWait,
+  type TestRunLimits,
+  type TestUsage
+} from './domain/test-runs.js'
 export { BrokenRuns, type BrokenPublishing } from './application/broken-runs.js'
+export { destinationsOfRun, destinationsToRewrite, type RunTarget } from './application/run-destinations.js'
 export { runAnswerOf } from './interfaces/runs.controller.js'
-export { RUN_FAILURE, type RunFailure, type StoredRun } from './application/stored-run.js'
+export { REFUSALS_KEPT_AS_SKIPPED, RUN_FAILURE, type RunFailure, type StoredRun } from './application/stored-run.js'
 export { STAGE_RETRY, writingLaterWait, type Stages, type StageRecord } from './domain/run-flow.js'
 export type { TimeWindow } from './domain/time-window.js'
 export { breakdownOf, type BreakdownCounts, type TopicCounts } from './domain/run-breakdown.js'

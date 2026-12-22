@@ -1,44 +1,66 @@
 import { OneAtATime } from './one-at-a-time.js'
-import { PUBLISHING_ACTION, type PublishingAction, stageQueue } from '@quaerentor/contracts'
+import {
+  DESTINATION_MODE,
+  DIGEST_CHANNEL,
+  type Destination,
+  NETWORK,
+  PUBLISHING_ACTION,
+  type PublishingAction,
+  stageQueue
+} from '@quaerentor/contracts'
 import {
   type Clock,
   type JobQueue,
   type Logger,
   NOTIFICATION_KIND,
   type Notifier,
+  describeError,
   PassingFailure,
   RUN_STATE,
+  type RunState,
   secretCleaner,
   STAGE
 } from '@quaerentor/kernel'
 import type { BotSecrets, Bots } from '../../bots/index.js'
 import { BrokenRuns, type Runs, STAGE_RETRY, type StoredRun } from '../../runs/index.js'
-import type { Writings } from '../../writing/index.js'
+import type { PostRewriter, WrittenPost, Writings } from '../../writing/index.js'
 import {
   DELIVERY_STATE,
   deliveryStateOf,
   type DeliveryMessage,
   isUnsent,
   messagesOf,
+  reachedNothing,
   sendsRestItself,
   stoppedUnanswered,
   wentOut
 } from '../domain/delivery.js'
 import { retentionCutoff } from '../domain/retention-cutoff.js'
 import type { Delivery, DeliveryRepository } from './delivery-repository.js'
+import {
+  DIGEST_DELETABLE_MS,
+  DIGEST_STOPPED,
+  DIGEST_WAITS_MS,
+  DigestDelivery,
+  type DigestOutlet,
+  nameBlock
+} from './digest-delivery.js'
 import { MessageNotSent, type NetworkPublisher, SEND_FAILURE } from './network-publisher.js'
 import type { RunEraser } from './run-eraser.js'
 
 /** The token of `PublishingStage` among the providers. */
 export const PUBLISHING_STAGE = Symbol('PublishingStage')
 
-/** The shortest retention period: the pass of the retention reads the deliveries at least this old. */
-const SHORTEST_RETENTION_DAYS = 1
-
 const MINUTE_MS = 60_000
 
 /** The id of the job that sends the rest of a run's post for the `later` time, from 0. */
 const restJobId = (runId: string, later: number): string => `${runId}-${PUBLISHING_ACTION.SendRest}-${String(later)}`
+
+/**
+ * The waits of a waiting digest of a bot with channels too: short, as the run stays publishing and would hold back the next one of the
+ * channels.
+ */
+const MIXED_WAITS_MS: readonly number[] = [2, 3, 10, 30].map((minutes) => minutes * MINUTE_MS)
 
 /**
  * The waits before the service sends the rest of a post that a channel got only part of: 2 minutes after the run sent it, then 3 more, so
@@ -80,6 +102,7 @@ export class PublishingStage {
   private readonly runsAtWork = new OneAtATime()
   /** The posts of one chat go out one after another, so the messages of two of them do not mix. */
   private readonly chatsAtWork = new OneAtATime()
+  private readonly digest: DigestDelivery
 
   constructor(
     private readonly runs: Runs,
@@ -92,8 +115,12 @@ export class PublishingStage {
     private readonly clock: Clock,
     private readonly log: Logger,
     private readonly eraser: RunEraser,
-    private readonly notifier: Notifier
-  ) {}
+    private readonly notifier: Notifier,
+    private readonly rewriter: PostRewriter,
+    private readonly outlet: DigestOutlet
+  ) {
+    this.digest = new DigestDelivery(outlet, network, log, (delivery) => this.save(delivery))
+  }
 
   handle(runId: string, action: PublishingAction, lastTry: boolean, job: PublishingJob = {}): Promise<void> {
     return this.runsAtWork.run(runId, () => this.act(runId, action, lastTry, job))
@@ -107,17 +134,17 @@ export class PublishingStage {
     if (run === null) return
     const rest = action === PUBLISHING_ACTION.SendRest
     try {
-      const deliveries = await this.deliver(run, { lastTry, byUser: false })
+      const { deliveries, waits } = await this.deliver(run, { lastTry, byUser: false })
       const delivered = deliveries.some((delivery) => wentOut(delivery.state))
-      if (delivered && (await this.queueRest(run, deliveries, rest ? (job.later ?? 0) + 1 : 0))) return
+      if (await this.queueRest(run, deliveries, waits, rest ? (job.later ?? 0) + 1 : 0)) return
       // Told before the run ends, so that a try again after a stop still tells it: the same channel of a run is told once
       await this.tellPartly(run)
       await this.runs.complete(runId, STAGE.Publishing, delivered ? RUN_STATE.Published : RUN_STATE.NotDelivered)
     } catch (error) {
       if (error instanceof PassingFailure) throw error
-      if (!rest) return this.runs.fail(runId, STAGE.Publishing, String(error))
+      if (!rest) return this.runs.fail(runId, STAGE.Publishing, describeError(error))
       // The post is out: the run stays published, and its user may still send the rest
-      this.log.error({ runId, error: String(error) }, 'the rest of a post was not sent')
+      this.log.error({ runId, error: describeError(error) }, 'the rest of a post was not sent')
       await this.tellPartly(run)
       await this.runs.complete(runId, STAGE.Publishing, RUN_STATE.Published)
     }
@@ -128,31 +155,33 @@ export class PublishingStage {
     return new BrokenRuns(this.runs, this.queue, this.clock, this.log, {
       tellPartly: (run) => this.tellPartly(run),
       posted: async (runId) => (await this.deliveries.ofRun(runId)).some((delivery) => wentOut(delivery.state)),
-      laterJobsOf: (runId) => REST_LATER_WAITS_MS.map((_wait, later) => restJobId(runId, later))
+      laterJobsOf: (runId) => DIGEST_WAITS_MS.map((_wait, later) => restJobId(runId, later))
     }).recover()
   }
 
   /**
-   * Deletes the posts whose bot's retention period has passed (0.1.0's retention, a job of the maintenance queue); how many it deleted. A
-   * post that cannot be deleted does not stop the others: it stays, and the next pass tries it again.
+   * Deletes the published posts older than the retention period in force (0.1.0's retention, a job of the maintenance queue); how many it
+   * deleted. The period is the bot's of today, whenever the post was sent. A post that cannot be deleted does not stop the others: it stays,
+   * and the next pass tries it again.
    */
   async deleteExpired(): Promise<number> {
     const now = this.clock.now()
-    const due = (await this.deliveries.keptSince(retentionCutoff(now, SHORTEST_RETENTION_DAYS))).filter(
-      (delivery) =>
-        delivery.deliveredAt !== undefined && delivery.deliveredAt < retentionCutoff(now, delivery.retentionDays ?? 0)
-    )
     let deleted = 0
-    for (const delivery of due) if (await this.expire(delivery)) deleted += 1
+    for (const { botId, days } of await this.bots.retentions()) {
+      for (const delivery of await this.deliveries.outBefore(botId, retentionCutoff(now, days))) {
+        // Telegram lets a message of a private chat be deleted for 48 hours only: the digest is kept
+        if (delivery.chat === DIGEST_CHANNEL) continue
+        if (await this.expire(delivery)) deleted += 1
+      }
+    }
     return deleted
   }
 
   private async expire(delivery: Delivery): Promise<boolean> {
     const of = { runId: delivery.runId, destinationId: delivery.destinationId }
     try {
-      const token = await this.secrets.tokenOf(delivery.botId, delivery.destinationId)
       const ids = delivery.messages.flatMap(({ id }) => (id === undefined ? [] : [id]))
-      const failure = await this.deleteWith(token, delivery, ids)
+      const failure = await this.deleteWith(delivery, ids)
       if (failure !== undefined) {
         this.log.warn({ ...of, reason: failure.reason }, 'a post past its retention was not deleted')
         return false
@@ -160,17 +189,29 @@ export class PublishingStage {
       await this.save({ ...delivery, state: DELIVERY_STATE.Deleted, deletedAt: this.clock.now() })
       return true
     } catch (error) {
-      this.log.error({ ...of, error: String(error) }, 'a post past its retention was not deleted')
+      this.log.error({ ...of, error: describeError(error) }, 'a post past its retention was not deleted')
       return false
     }
   }
 
-  /** A user's resend: every unsent message of the run's post, but never one that got no answer in time. */
+  /**
+   * A user's resend: every unsent message of the run's post, but never one that got no answer in time. A post that reached no destination
+   * is written again first, once for the job, and then sent by the bot's settings of now.
+   */
   private async resend(runId: string, jobId: string, lastTry: boolean): Promise<void> {
     const run = await this.runs.beginResend(runId, jobId)
     if (run === null) return
     try {
-      await this.deliver(run, { lastTry, byUser: true })
+      const post = await this.postToSend(run, lastTry)
+      if (post !== undefined) {
+        // The language check may leave nothing of a post written again, for any destination
+        if (post.rewritten && (await this.writings.postsOf(runId)).length === 0) {
+          await this.endResend(runId, RUN_STATE.Rejected)
+          return
+        }
+        // A digest that waits stays with its reason: the user sends again, as no later job may begin a resend's run
+        await this.deliver(run, { lastTry, byUser: true }, post.version)
+      }
     } catch (error) {
       if (!(error instanceof PassingFailure)) await this.endResend(runId)
       throw error
@@ -178,16 +219,61 @@ export class PublishingStage {
     await this.endResend(runId)
   }
 
-  private async endResend(runId: string): Promise<void> {
-    const delivered = (await this.deliveries.ofRun(runId)).some((delivery) => wentOut(delivery.state))
-    await this.runs.complete(runId, STAGE.Publishing, delivered ? RUN_STATE.Published : RUN_STATE.NotDelivered)
+  /**
+   * The post a resend sends: one that reached no destination is written again first, once for the job; one that a channel may have is sent
+   * on as it is. `rewritten` when this job wrote it, and the version of the bot it is sent by. Nothing when it could not be written: its
+   * deliveries say why, and it stays composed.
+   */
+  private async postToSend(
+    run: StoredRun,
+    lastTry: boolean
+  ): Promise<{ readonly version: number; readonly rewritten: boolean } | undefined> {
+    const record = run.stages[STAGE.Publishing]
+    const version = record.postVersion ?? run.botVersion
+    if (record.rewritten === true) return { version, rewritten: true }
+    const deliveries = await this.deliveries.ofRun(run.id)
+    const untouched = deliveries.every(
+      ({ state, messages }) => state !== DELIVERY_STATE.Deleted && reachedNothing(messages)
+    )
+    if (!untouched) return { version, rewritten: false }
+    const outcome = await this.rewriter.rewrite(run, record.refilled !== true)
+    if ('failed' in outcome) {
+      this.log.warn({ runId: run.id, reason: outcome.failed }, 'a post was not written again')
+      if (outcome.passing && !lastTry) {
+        await this.runs.mark(run, STAGE.Publishing, { refilled: true })
+        throw new PassingFailure(outcome.failed)
+      }
+      for (const delivery of deliveries)
+        await this.save({ ...delivery, error: `the post was not written again: ${outcome.failed}` })
+      return undefined
+    }
+    await this.deliveries.discard(run.id)
+    // Told before the mark, so that a try again after a stop still tells it: the same destination of a run is told once
+    for (const destinationId of outcome.rejected) await this.runs.rejected(run.id, destinationId)
+    await this.runs.mark(run, STAGE.Publishing, { rewritten: true, postVersion: outcome.version })
+    return { version: outcome.version, rewritten: true }
   }
 
-  /** Sends the rest of the post later, when a channel misses a part that the service sends itself; whether it queued that. */
-  private async queueRest(run: StoredRun, deliveries: readonly Delivery[], later: number): Promise<boolean> {
-    const delayMs = REST_LATER_WAITS_MS[later]
-    if (delayMs === undefined || !deliveries.some(({ state, messages }) => sendsRestItself(state, messages)))
-      return false
+  private async endResend(runId: string, undelivered: RunState = RUN_STATE.NotDelivered): Promise<void> {
+    const delivered = (await this.deliveries.ofRun(runId)).some((delivery) => wentOut(delivery.state))
+    await this.runs.complete(runId, STAGE.Publishing, delivered ? RUN_STATE.Published : undelivered)
+  }
+
+  /**
+   * Sends the rest of the post later, when a channel misses a part that the service sends itself, or a digest waits for the service's bot;
+   * whether it queued that.
+   */
+  private async queueRest(
+    run: StoredRun,
+    deliveries: readonly Delivery[],
+    digestWaits: readonly number[] | undefined,
+    later: number
+  ): Promise<boolean> {
+    const channelMisses =
+      deliveries.some((delivery) => wentOut(delivery.state)) &&
+      deliveries.some(({ chat, state, messages }) => chat !== DIGEST_CHANNEL && sendsRestItself(state, messages))
+    const delayMs = digestWaits?.[later] ?? (channelMisses ? REST_LATER_WAITS_MS[later] : undefined)
+    if (delayMs === undefined) return false
     await this.queue.send(
       stageQueue(STAGE.Publishing, run.runnerGroup),
       { runId: run.id, action: PUBLISHING_ACTION.SendRest, later },
@@ -200,27 +286,58 @@ export class PublishingStage {
     return true
   }
 
-  /** Sends what each destination's post has not sent; the deliveries as they are then. */
-  private async deliver(run: StoredRun, sending: Sending): Promise<Delivery[]> {
-    const configuration = await this.bots.configurationOf(run.botId, run.botVersion)
+  /** Sends what each destination's post has not sent; the deliveries as they are then, and the waits of a digest that waits. */
+  private async deliver(
+    run: StoredRun,
+    sending: Sending,
+    version = run.stages[STAGE.Publishing].postVersion ?? run.botVersion
+  ): Promise<{ deliveries: Delivery[]; waits?: readonly number[] }> {
+    const configuration = await this.bots.configurationOf(run.botId, version)
+    if (configuration === null) return { deliveries: [] }
     const deliveries: Delivery[] = []
+    let waits: readonly number[] | undefined
+    const channels = configuration.destinations.some(({ network }) => network !== NETWORK.Digest)
+    const off = await this.switchedOff(run)
     for (const post of await this.writings.postsOf(run.id)) {
-      const destination = configuration?.destinations.find((candidate) => candidate.id === post.destinationId)
-      if (destination === undefined) continue
-      const delivery = await this.deliveries.open(
-        {
-          runId: run.id,
-          destinationId: destination.id,
-          botId: run.botId,
-          chat: destination.channel,
-          messages: messagesOf(post.blocks, post.media),
-          ...(configuration?.retention.enabled === true && { retentionDays: configuration.retention.days })
-        },
-        this.clock.now()
+      const destination = configuration.destinations.find((candidate) => candidate.id === post.destinationId)
+      // A run goes by the settings it started with, but nothing goes to a channel that is off now: not its post, nor the rest, nor a resend
+      if (destination === undefined || off.has(destination.id)) continue
+      const delivery = await this.open(run, destination, post)
+      if (destination.network !== NETWORK.Digest) {
+        deliveries.push(await this.chatsAtWork.run(delivery.chat, () => this.send(delivery, run, sending)))
+        continue
+      }
+      // The posts of several bots of a user go out one after another; a chat of another user does not wait
+      const sent = await this.chatsAtWork.run(`${DIGEST_CHANNEL}:${run.userId}`, () =>
+        this.digest.send(run, configuration, delivery, sending.byUser)
       )
-      deliveries.push(await this.chatsAtWork.run(delivery.chat, () => this.send(delivery, run, sending)))
+      deliveries.push(sent.delivery)
+      if (sent.waiting) waits = channels ? MIXED_WAITS_MS : DIGEST_WAITS_MS
     }
-    return deliveries
+    return { deliveries, ...(waits && { waits }) }
+  }
+
+  /** The destinations that the bot's settings of now have off (task 21.14). */
+  private async switchedOff(run: Pick<StoredRun, 'userId' | 'botId'>): Promise<ReadonlySet<string>> {
+    const newest = await this.bots.newestOf(run.userId, run.botId)
+    const off = newest?.configuration.destinations.filter(({ mode }) => mode === DESTINATION_MODE.Off) ?? []
+    return new Set(off.map(({ id }) => id))
+  }
+
+  /** The delivery of a post to a destination; a digest's post names its bot, as several write to one chat. */
+  private async open(run: StoredRun, destination: Destination, post: WrittenPost): Promise<Delivery> {
+    const name = destination.network === NETWORK.Digest ? await this.bots.nameOf(run.userId, run.botId) : undefined
+    const blocks = name === undefined ? post.blocks : [nameBlock(name), ...post.blocks]
+    return this.deliveries.open(
+      {
+        runId: run.id,
+        destinationId: destination.id,
+        botId: run.botId,
+        chat: destination.channel,
+        messages: messagesOf(blocks, post.media)
+      },
+      this.clock.now()
+    )
   }
 
   /**
@@ -329,6 +446,8 @@ export class PublishingStage {
       unknown += delivery.messages.filter((message) => message.id === undefined && message.unknown === true).length
       const ids = delivery.messages.flatMap(({ id }) => (id === undefined ? [] : [id]))
       if (delivery.state === DELIVERY_STATE.Deleted || ids.length === 0) continue
+      // A digest past its 48 hours stays in its user's chat, and the run is cleared all the same
+      if (delivery.chat === DIGEST_CHANNEL && tooOldToDelete(delivery, this.clock.now())) continue
       const failure = await this.deleteAll(delivery, ids, lastTry)
       if (failure === undefined) messages += ids.length
       else refused = failure
@@ -357,13 +476,24 @@ export class PublishingStage {
     )
   }
 
+  /** The token and the chat of a delivery's messages, or why they cannot be deleted. */
+  private async placeOf(delivery: Delivery): Promise<{ token: string; chat: string } | { reason: string }> {
+    if (delivery.chat !== DIGEST_CHANNEL) {
+      const token = await this.secrets.tokenOf(delivery.botId, delivery.destinationId)
+      return token === null ? { reason: 'the destination has no token' } : { token, chat: delivery.chat }
+    }
+    if (tooOldToDelete(delivery, this.clock.now())) return { reason: DIGEST_STOPPED.TooOld }
+    const { token } = this.outlet
+    if (token === '' || delivery.privateChat === undefined) return { reason: DIGEST_STOPPED.NoServiceBot }
+    return { token, chat: delivery.privateChat }
+  }
+
   /**
    * Deletes the messages of a delivery and marks it deleted, which is true of it from here on whatever the store does next; the reason of the
    * first message that cannot be deleted, also kept on the delivery. A passing failure of the network is tried again by the queue.
    */
   private async deleteAll(delivery: Delivery, ids: readonly number[], lastTry: boolean): Promise<string | undefined> {
-    const token = await this.secrets.tokenOf(delivery.botId, delivery.destinationId)
-    const failure = await this.deleteWith(token, delivery, ids)
+    const failure = await this.deleteWith(delivery, ids)
     if (failure === undefined) {
       await this.save({ ...delivery, state: DELIVERY_STATE.Deleted, deletedAt: this.clock.now() })
       return undefined
@@ -374,15 +504,15 @@ export class PublishingStage {
   }
 
   private async deleteWith(
-    token: string | null,
     delivery: Delivery,
     ids: readonly number[]
   ): Promise<{ reason: string; passing: boolean; retryAfterMs?: number } | undefined> {
-    if (token === null) return { reason: 'the destination has no token', passing: false }
-    const clean = secretCleaner([token])
+    const place = await this.placeOf(delivery)
+    if ('reason' in place) return { reason: place.reason, passing: false }
+    const clean = secretCleaner([place.token])
     for (const id of ids) {
       try {
-        await this.network.delete(token, delivery.chat, id)
+        await this.network.delete(place.token, place.chat, id)
       } catch (error) {
         if (!(error instanceof MessageNotSent)) throw error
         return {
@@ -403,14 +533,35 @@ export class PublishingStage {
 
   /** Deletes the messages of a delivery that went out, and marks it deleted. */
   private async delete(delivery: Delivery): Promise<void> {
+    if (delivery.chat === DIGEST_CHANNEL) return this.deleteDigest(delivery)
     const token = await this.secrets.tokenOf(delivery.botId, delivery.destinationId)
     if (token === null) return
     for (const message of delivery.messages) {
       if (message.id !== undefined) await this.network.delete(token, delivery.chat, message.id)
     }
+    await this.markDeleted(delivery)
+  }
+
+  /**
+   * A take-down of a digest: one that cannot be deleted says why, as Telegram deletes a private chat's messages for 48 hours only; a
+   * failure that passes is tried again by the queue.
+   */
+  private async deleteDigest(delivery: Delivery): Promise<void> {
+    const ids = delivery.messages.flatMap(({ id }) => (id === undefined ? [] : [id]))
+    const failure = ids.length === 0 ? undefined : await this.deleteWith(delivery, ids)
+    if (failure === undefined) return this.markDeleted(delivery)
+    await this.save({ ...delivery, error: failure.reason })
+    if (failure.passing) throw new PassingFailure(failure.reason, failure.retryAfterMs)
+  }
+
+  private async markDeleted(delivery: Delivery): Promise<void> {
     await this.deliveries.save(
       { ...delivery, state: DELIVERY_STATE.Deleted, deletedAt: this.clock.now() },
       this.clock.now()
     )
   }
 }
+
+/** Whether a digest's messages are past the 48 hours that Telegram lets them be deleted for. */
+const tooOldToDelete = ({ deliveredAt }: Delivery, now: Date): boolean =>
+  deliveredAt !== undefined && now.getTime() - deliveredAt.getTime() >= DIGEST_DELETABLE_MS

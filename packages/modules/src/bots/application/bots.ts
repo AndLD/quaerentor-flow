@@ -3,6 +3,7 @@ import {
   type BotConfiguration,
   type CreateBot,
   insecureFeedsOf,
+  noneLive,
   PAUSE_REASON,
   type PauseReason,
   type UpdateBot
@@ -11,6 +12,7 @@ import { type Clock, DEFAULT_RUNNER_GROUP, failed, type Result, succeeded } from
 import { LIMIT, breachedLimit, type Limits } from '../../plans/index.js'
 import { nextRunOf } from '../domain/next-run.js'
 import { FIRST_VERSION, type OwnerDefaults, withOwnerDefaults } from '../domain/bot-version.js'
+import type { BotRetention } from './bot-retention.js'
 import type { BotRepository } from './bot-repository.js'
 import type { BotSchedules, ScheduledBot } from './bot-schedules.js'
 import { BOT_FAILURE, type BotFailure, type BotOverview, type LimitBreach, type StoredBot } from './stored-bot.js'
@@ -56,15 +58,21 @@ export class Bots {
 
   async list(owner: BotOwner): Promise<BotOverview[]> {
     const now = this.clock.now()
-    return (await this.repository.list(owner.id)).map(({ times, timeZone, ...summary }) => ({
+    return (await this.repository.list(owner.id)).map(({ times, timeZone, live, ...summary }) => ({
       ...summary,
-      nextRunAt: summary.state === BOT_STATE.Active ? nextRunOf(times, timeZone, now) : null
+      nextRunAt: summary.state === BOT_STATE.Active && live ? nextRunOf(times, timeZone, now) : null
     }))
   }
 
-  /** The time of a bot's next scheduled run; none for a paused bot. */
+  /** The newest version of a user's bot and its configuration; none for a bot that is gone. */
+  async newestOf(userId: string, botId: string): Promise<Pick<StoredBot, 'version' | 'configuration'> | null> {
+    const bot = await this.repository.find(userId, botId)
+    return bot && { version: bot.version, configuration: bot.configuration }
+  }
+
+  /** The time of a bot's next scheduled run; none for a paused bot, or one with no live destination, whose runs do not start. */
   nextRunOf(bot: StoredBot): Date | null {
-    return bot.state === BOT_STATE.Active
+    return bot.state === BOT_STATE.Active && !noneLive(bot.configuration.destinations)
       ? nextRunOf(bot.configuration.schedule.times, bot.configuration.timeZone, this.clock.now())
       : null
   }
@@ -80,6 +88,23 @@ export class Bots {
     return bot?.state === BOT_STATE.Active
       ? nextRunOf(bot.configuration.schedule.times, bot.configuration.timeZone, after)
       : null
+  }
+
+  /**
+   * The retention period in force for each bot that deletes its posts: the one its newest configuration names, at most what its user's plan
+   * allows now. A deleted bot keeps deleting its posts by the period it had.
+   */
+  async retentions(): Promise<BotRetention[]> {
+    const allowed = new Map<string, Promise<number>>()
+    const allowedTo = (userId: string): Promise<number> => {
+      const days = allowed.get(userId) ?? this.limits.limitsOf(userId).then((limits) => limits.retentionDays)
+      allowed.set(userId, days)
+      return days
+    }
+    const kept = await this.repository.keptBots()
+    return Promise.all(
+      kept.map(async ({ botId, userId, days }) => ({ botId, days: Math.min(days, await allowedTo(userId)) }))
+    )
   }
 
   /** A new bot of the user, refused with the limit it would pass when their plan allows no such bot. */
@@ -133,13 +158,13 @@ export class Bots {
     return bot === null ? failed(BOT_FAILURE.NotFound) : succeeded(bot)
   }
 
-  async read(owner: BotOwner, botId: string): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound>> {
+  async read(owner: Pick<BotOwner, 'id'>, botId: string): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound>> {
     const bot = UUID.test(botId) ? await this.repository.find(owner.id, botId) : null
     return bot === null ? failed(BOT_FAILURE.NotFound) : succeeded(bot)
   }
 
   async update(
-    owner: BotOwner,
+    owner: Pick<BotOwner, 'id'>,
     botId: string,
     request: UpdateBot
   ): Promise<Result<StoredBot, BotFailure | LimitBreach>> {
@@ -181,6 +206,16 @@ export class Bots {
   /** Pauses a bot whose scheduled runs keep failing (the product's bots, The runs); its user resumes it. */
   async pauseForFailures(botId: string): Promise<void> {
     await this.setState(null, botId, BOT_STATE.Paused, PAUSE_REASON.Failures)
+  }
+
+  /** Pauses a bot whose digest has no private chat to go to (task 21.13); its user's joining of the chat resumes it. */
+  async pauseWithoutChat(botId: string): Promise<void> {
+    await this.setState(null, botId, BOT_STATE.Paused, PAUSE_REASON.NoChat)
+  }
+
+  /** Resumes a bot that was paused for want of a chat, as the service does. */
+  async resumeWithChat(botId: string): Promise<void> {
+    await this.setState(null, botId, BOT_STATE.Active, null)
   }
 
   /**

@@ -18,11 +18,11 @@ import { BotsController } from '../../src/bots/interfaces/bots.controller.js'
 import { DestinationTokens } from '../../src/bots/application/destination-tokens.js'
 import { scheduleJobsOf } from '../../src/bots/domain/schedule.js'
 import { MissingSecretKeys } from '../../src/secrets/index.js'
-import { Runs, runSettingsOf } from '../../src/runs/index.js'
+import { DEFAULT_TEST_RUN_LIMITS, Runs, runSettingsOf } from '../../src/runs/index.js'
 import { failedInARow } from '../../src/runs/domain/run-flow.js'
 import { nextTimeWindow } from '../../src/runs/domain/time-window.js'
 import { RunStartConsumer } from '../../src/runs/interfaces/run-start.consumer.js'
-import { RunsController } from '../../src/runs/interfaces/runs.controller.js'
+import { ChannelTestController, RunsController } from '../../src/runs/interfaces/runs.controller.js'
 import { MemoryBots } from '../support/memory-bots.js'
 import { MemoryRuns, RecordingQueue } from '../support/memory-runs.js'
 import { MemoryTokens } from '../support/memory-tokens.js'
@@ -92,7 +92,37 @@ describe('the time window of a run', () => {
   })
 
   it('reads its numbers from the environment', () => {
-    expect(runSettingsOf({ PAUSE_AFTER_FAILED_RUNS: 3 })).toEqual({ pauseAfterFailures: 3 })
+    expect(
+      runSettingsOf({
+        PAUSE_AFTER_FAILED_RUNS: 3,
+        TEST_RUNS_PER_USER: 5,
+        TEST_RUNS_PER_USER_A_DAY: 3,
+        TEST_RUNS_A_DAY: 40,
+        TEST_RUNS_STARTED_PER_USER_A_DAY: 6,
+        TEST_RUNS_PER_ADDRESS_A_DAY: 5,
+        TEST_RUNS_KEPT_FOR_NEWCOMERS: 15,
+        TEST_JUDGEMENTS_PER_USER_A_DAY: 10,
+        BOT_IDEAS_PER_USER_A_DAY: 10,
+        BOT_IDEAS_A_DAY: 60,
+        TEST_WIDER_RUNS_PER_USER: 2,
+        TEST_WIDER_RUNS_A_DAY: 5
+      })
+    ).toEqual({
+      pauseAfterFailures: 3,
+      testRuns: {
+        perUser: 5,
+        perUserADay: 3,
+        serviceADay: 40,
+        startedPerUserADay: 6,
+        perAddressADay: 5,
+        keptForNewcomers: 15,
+        judgementsPerUserADay: 10,
+        ideasPerUserADay: 10,
+        ideasADay: 60,
+        widerPerUser: 2,
+        widerADay: 5
+      }
+    })
   })
 })
 
@@ -274,6 +304,28 @@ describe('the runs', () => {
     expect(notifier.admins.map(({ kind }) => kind)).toEqual(['admin.runs_failing'])
   })
 
+  it('start a test run on a day’s window, tell what its limits have left, and look further back', async () => {
+    const { runs, repository, queue } = await setUp()
+    const sent: unknown[] = []
+    await queue.consume(stageQueue(STAGE.Search), ({ payload }) => Promise.resolve(void sent.push(payload.runId)))
+    repository.usage = { used: 2, today: 1, widerLeft: 0 }
+
+    const started = await runs.test(ANN, BOT_ID)
+    if (!started.ok) throw new Error('not started')
+    const { from, to } = started.value.timeWindow ?? { from: clock.now(), to: clock.now() }
+
+    expect(started.value.trigger).toBe(RUN_TRIGGER.Test)
+    expect(to.getTime() - from.getTime()).toBe(24 * 60 * 60 * 1000)
+    expect(await runs.testUsage(ANN.id)).toEqual({ used: 2, today: 1, widerLeft: 0 })
+    expect(await runs.testLimits()).toEqual(DEFAULT_TEST_RUN_LIMITS)
+    const further = new Date(from.getTime() - 48 * 60 * 60 * 1000)
+    expect((await runs.lookBack(started.value, further)).timeWindow).toEqual({ from: further, to })
+    expect((await runs.find(started.value.id))?.timeWindow?.from).toEqual(further)
+    expect(await runs.test(ANN, 'unknown')).toEqual({ ok: false, error: { failure: 'not-found' } })
+    repository.outcome = 'limit'
+    expect((await runs.test(ANN, BOT_ID)).ok).toBe(false)
+  })
+
   it('tell nothing of a preview', async () => {
     const { runs, notifier } = await setUp()
     const started = await runs.preview(ANN, BOT_ID)
@@ -448,11 +500,31 @@ describe('the runs', () => {
       response: { code: 'run_in_progress' }
     })
     for (const [error, code] of [
+      ['previewing', 'preview_in_progress'],
       ['blocked', 'bot_owner_blocked'],
-      ['deleting', 'bot_owner_deleting']
+      ['deleting', 'bot_owner_deleting'],
+      ['no-live-channel', 'no_live_channel'],
+      ['channel-off', 'channel_off']
     ] as const) {
       const gone = new RunsController({ runNow: () => Promise.resolve({ ok: false, error }) } as unknown as Runs)
       await expect(gone.start(ANN, BOT_ID)).rejects.toMatchObject({ status: 409, response: { code } })
+    }
+  })
+
+  it('send a test post to a channel by its route, refused with the code that tells why', async () => {
+    const { runs } = await setUp()
+    const controller = new ChannelTestController(runs)
+
+    expect(await controller.send(ANN, BOT_ID, 'main')).toMatchObject({ state: 'queued', trigger: 'channel_test' })
+    await expect(controller.send(ANN, 'other', 'main')).rejects.toMatchObject({ status: 404 })
+    for (const [error, code] of [
+      ['channel-off', 'channel_off'],
+      ['running', 'run_in_progress']
+    ] as const) {
+      const refused = new ChannelTestController({
+        testChannel: () => Promise.resolve({ ok: false, error })
+      } as unknown as Runs)
+      await expect(refused.send(ANN, BOT_ID, 'main')).rejects.toMatchObject({ status: 409, response: { code } })
     }
   })
 

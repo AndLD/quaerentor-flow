@@ -1,3 +1,4 @@
+import { ServiceKeysExhausted } from '@quaerentor/kernel'
 import { API_KEY_STATE, type ApiKeyState } from '@quaerentor/contracts'
 import type { KeyFinding } from '../../../accounts/index.js'
 import { SearchFailed } from '../../application/search-failed.js'
@@ -33,6 +34,8 @@ export interface TavilySearcherOptions {
   readonly requestTimeoutMs?: number
   /** Told what a request finds of the key: that it works, that Tavily refuses it, or that its quota is used up. */
   readonly keyFound?: KeyFinding
+  /** Sends a request with a key of the service in place of `apiKey` (a test run, record 0013); `fetch` unless given. */
+  readonly fetch?: (url: string, init: RequestInit) => Promise<Response>
 }
 
 /** Tavily's answers to a request past the limit of the key, of the plan or of the pay-as-you-go. */
@@ -125,13 +128,15 @@ export class TavilySearcher implements ItemSearcher {
   private async tryOnce(body: string): Promise<unknown> {
     let response: Response
     try {
-      response = await fetch(`${this.options.apiUrl}/search`, {
+      const send = this.options.fetch ?? fetch
+      response = await send(`${this.options.apiUrl}/search`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${this.options.apiKey}` },
         body,
         signal: AbortSignal.timeout(this.requestTimeoutMs)
       })
     } catch (error) {
+      if (error instanceof ServiceKeysExhausted) throw new SearchFailed(error.message, error)
       if (error instanceof DOMException && error.name === 'TimeoutError') {
         throw new RetryableFailure('Tavily did not answer in time')
       }

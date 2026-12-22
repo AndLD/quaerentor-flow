@@ -1,0 +1,140 @@
+'use client'
+
+import {
+  BOT_LANGUAGE,
+  IDEA_SENTENCE,
+  IDEA_STATE,
+  SETUP_STEP,
+  TEST_RESIDENCE,
+  type TestMode
+} from '@quaerentor/contracts'
+import { useTranslations } from 'next-intl'
+import { type JSX, useState } from 'react'
+import { FormFailure } from '@/components/account/form-failure'
+import { PendingLabel } from '@/components/account/pending-label'
+import { TextAreaField } from '@/components/account/text-area-field'
+import { SettingsCard } from '@/components/settings/settings-card'
+import { Button } from '@/components/ui/button'
+import { useIdea } from '@/lib/bots/use-idea'
+import { markSetup } from '@/lib/setup/mark'
+import { ResidenceQuestion } from '../test/residence-question'
+import { ProposalForm } from './proposal-form'
+
+interface IdeaCardProps {
+  /** What the test mode says of the user, which decides whether the service's key may be spent and whether a test can be run. */
+  mode: TestMode
+  /** The user saved a key of Gemini of their own, which the request spends. */
+  ownKey: boolean
+  botLimit: number
+  /** The press that makes the bot runs a test of it too, where one can be run: the first setup. */
+  offersTest?: boolean
+  onCreated?: (botId: string) => void
+}
+
+/** Whether a key of the service may be spent for the user now, once they said where they live. */
+const serviceServes = (mode: TestMode): boolean =>
+  !mode.closed && !mode.regionRefused && mode.residence !== TEST_RESIDENCE.Inside && mode.ready
+
+/** Whether a test run can be made now. */
+const testOpen = (mode: TestMode): boolean =>
+  serviceServes(mode) && mode.leftToday > 0 && mode.serviceOpensAt === undefined
+
+/**
+ * A bot set up from one sentence (task 21.9). Where neither the user's key nor the service's may be spent, the card is not shown: the form of
+ * a name and a topic beside it makes the bot.
+ */
+export function IdeaCard({ mode, ownKey, botLimit, offersTest = false, onCreated }: IdeaCardProps): JSX.Element | null {
+  const t = useTranslations('Idea')
+  const refusals = useTranslations('Test.refused.kind')
+  const [sentence, setSentence] = useState('')
+  const { idea, pending, failure, ask } = useIdea()
+
+  if (!ownKey && !serviceServes(mode)) return null
+  if (!ownKey && mode.residence === TEST_RESIDENCE.Unanswered) {
+    return (
+      <SettingsCard title={t('title')} lead={t('lead')}>
+        <ResidenceQuestion />
+      </SettingsCard>
+    )
+  }
+  const short = sentence.trim().length < IDEA_SENTENCE.min
+
+  return (
+    <SettingsCard title={t('title')} lead={t('lead')}>
+      <form
+        noValidate
+        className="grid gap-4"
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (short) return
+          markSetup(SETUP_STEP.SentenceWritten)
+          void ask(sentence.trim())
+        }}
+      >
+        <TextAreaField
+          name="sentence"
+          label={t('sentence')}
+          hint={t('sentenceHint')}
+          maxLength={IDEA_SENTENCE.max}
+          value={sentence}
+          onChange={(event) => {
+            setSentence(event.target.value)
+          }}
+        />
+        <Button type="submit" className="w-fit" disabled={pending || short}>
+          <PendingLabel pending={pending} label={t('ask')} pendingLabel={t('asking')} />
+        </Button>
+      </form>
+      {idea?.state === IDEA_STATE.Question && idea.question !== undefined && (
+        <div role="group" aria-label={t('question')} className="grid gap-3">
+          <p data-selectable>{idea.question.text}</p>
+          <div className="flex flex-wrap gap-2">
+            {idea.question.examples.map((example) => (
+              <Button
+                key={example}
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-auto whitespace-normal text-left"
+                onClick={() => {
+                  setSentence(example)
+                  void ask(example)
+                }}
+              >
+                {example}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
+      {idea?.state === IDEA_STATE.Language && (
+        <div role="group" aria-label={t('whichLanguage')} className="grid gap-3">
+          <p>{t('whichLanguage')}</p>
+          <div className="flex flex-wrap gap-2">
+            {Object.values(BOT_LANGUAGE).map((language) => (
+              <Button key={language} type="button" variant="outline" onClick={() => void ask(idea.sentence, language)}>
+                {t(`languages.${language}`)}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
+      {idea?.state === IDEA_STATE.Refused && idea.refusal !== undefined && (
+        <p role="alert">{refusals(idea.refusal.kind)}</p>
+      )}
+      {idea?.state === IDEA_STATE.Failed && <p role="alert">{t('failed')}</p>}
+      {idea?.state === IDEA_STATE.Ready && idea.proposal !== undefined && (
+        <ProposalForm
+          key={idea.id}
+          proposal={idea.proposal}
+          botLimit={botLimit}
+          runsTest={offersTest && testOpen(mode)}
+          widerOpen={mode.wider}
+          onLanguage={(language) => void ask(idea.sentence, language)}
+          onCreated={onCreated}
+        />
+      )}
+      <FormFailure failure={failure} />
+    </SettingsCard>
+  )
+}

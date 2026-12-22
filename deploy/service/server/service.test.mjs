@@ -35,11 +35,17 @@ const STUBS = {
 shift 2
 [ "$1" != show ] || printf '{\\n  "name": "quaerentor-flow",\\n  "version": "9.0.0-%.1s",\\n  "engines": {\\n    "version": "1"\\n  }\\n}\\n' "$2"
 `,
-  // FAKE_MIGRATION_FAIL fails the migration's one-off container; FAKE_UNHEALTHY names the commits whose release does not become healthy
+  // FAKE_MIGRATION_FAIL fails the migration's one-off container; FAKE_UNHEALTHY names the commits whose release does not become healthy;
+  // FAKE_STORE_FAIL lists the commits whose waiting list is never started, and FAKE_STORE_FAILS_ONCE fails the first try of any
   docker: `#!/bin/sh
 case "$*" in
   *login*) cat >/dev/null ;;
   *" run --rm "*) [ -z "\${FAKE_MIGRATION_FAIL:-}" ] || exit 1 ;;
+  *" start-waiting-list")
+    commit="$(cat "$(dirname "$3")/commit")"
+    echo "start-waiting-list $commit" >>"$FAKE_LOG"
+    if [ -n "\${FAKE_STORE_FAILS_ONCE:-}" ] && [ ! -e "$FAKE_LOG.failed" ]; then touch "$FAKE_LOG.failed"; exit 1; fi
+    case " \${FAKE_STORE_FAIL:-} " in *" $commit "*) exit 1 ;; esac ;;
   *" up -d "*)
     case " \${FAKE_UNHEALTHY:-} " in *" $(cat "$(dirname "$3")/commit") "*) exit 1 ;; esac ;;
 esac
@@ -103,6 +109,7 @@ describe('what service.sh tells the alarm chat', () => {
       SERVICE_LOCKED: '1',
       SERVICE_IMAGE_PREFIX: PREFIX,
       SERVICE_ANY_COMMIT: '1',
+      SERVICE_RETRY_SECONDS: '0',
       FAKE_LOG: join(folder, 'log')
     }
   })
@@ -194,6 +201,36 @@ describe('what service.sh tells the alarm chat', () => {
     env.FAKE_UNHEALTHY = `${FIRST} ${SECOND}`
     assert.equal(service(['rollback']).status, 1)
     assert.match(told()[0], /; no release runs: the current one did not come back$/)
+  })
+
+  const tries = (commit) =>
+    readFileSync(env.FAKE_LOG, 'utf8')
+      .split('\n')
+      .filter((line) => line === `start-waiting-list ${commit}`).length
+
+  it('takes a release whose waiting list is started at the second try', () => {
+    env.FAKE_STORE_FAILS_ONCE = '1'
+
+    deployed(FIRST)
+
+    assert.equal(tries(FIRST), 2)
+    assert.deepEqual(told(), [said(`🟢 🚀 DEPLOYED @: ${FIRST_NAME}`)])
+  })
+
+  it('brings the release before back when the waiting list cannot be started in three tries', () => {
+    deployed(FIRST)
+    forget()
+    env.FAKE_STORE_FAIL = SECOND
+
+    const result = deploy(SECOND)
+
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, /the one before \(a{40}\) is back/)
+    assert.equal(tries(SECOND), 3)
+    assert.equal(tries(FIRST), 1)
+    assert.deepEqual(told(), [
+      said(`🔴 ↩️ DEPLOYMENT FAILED @: ${SECOND_NAME} did not become healthy; running now: ${FIRST_NAME}`)
+    ])
   })
 
   it('fails no deployment when the message does not go, and prints nothing of the token', () => {

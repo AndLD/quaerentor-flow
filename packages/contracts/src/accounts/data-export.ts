@@ -37,6 +37,7 @@ const exportedRunSchema = z.object({
   id: z.uuid(),
   botVersion: z.number().int(),
   trigger: z.string(),
+  byAdmin: z.boolean(),
   state: z.string(),
   skipReason: z.string().nullable(),
   timeWindow: z.object({ from: time, to: time }).nullable(),
@@ -160,7 +161,44 @@ const earlierExportSchema = z.object({
 export const dataExportSchema = earlierExportSchema.extend({
   format: z.literal(DATA_EXPORT_FORMAT),
   /** The newest last; those older than the age of a notification are deleted already. */
-  notifications: z.array(exportedNotificationSchema)
+  notifications: z.array(exportedNotificationSchema),
+  /** The private chat joined to the service's Telegram bot, when one is. */
+  telegramChat: z.object({ chatId: z.string(), name: z.string(), joinedAt: z.iso.datetime() }).optional(),
+  /** The user's own Telegram bots that the service keeps a token of, by the token's hint only. */
+  telegramBots: z
+    .array(
+      z.object({
+        username: z.string(),
+        name: z.string(),
+        kind: z.string(),
+        hint: z.string(),
+        createdAt: z.iso.datetime()
+      })
+    )
+    .optional(),
+  /** What the user answered before their first test run: whether they live outside the refused countries. */
+  testResidence: z.object({ outside: z.boolean(), answeredAt: z.iso.datetime() }).optional(),
+  /** Set while the user waits to be told by email that a test is possible. */
+  testWait: z.object({ askedAt: z.iso.datetime() }).optional(),
+  /** The sentences the user had a bot proposed from, kept for a day. */
+  botIdeas: z.array(z.object({ askedAt: z.iso.datetime(), sentence: z.string() })).optional(),
+  /** The judgements of the user's topics by the test mode, and whether an admin closed it for them. */
+  topicJudgements: z
+    .array(
+      z.object({
+        judgedAt: z.iso.datetime(),
+        refused: z.boolean().nullable(),
+        kind: z.string().nullable(),
+        topic: z.string().nullable(),
+        reportedAt: z.iso.datetime().nullable()
+      })
+    )
+    .optional(),
+  testModeClosedAt: z.iso.datetime().optional(),
+  /** The steps of the first setup that the user reached, each with the time it was first reached. */
+  setupSteps: z.array(z.object({ step: z.string(), reachedAt: z.iso.datetime() })).optional(),
+  /** The reminders the service sent to the user's private chat of Telegram (task 21.12): which, and when. */
+  setupReminders: z.array(z.object({ kind: z.string(), sentAt: z.iso.datetime() })).optional()
 })
 
 /** Reads a file of this version or of the earlier one, which had no notifications. */

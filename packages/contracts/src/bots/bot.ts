@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { NETWORK } from './configuration-terms.js'
 import { botConfigurationSchema, destinationSchema, newBotConfigurationSchema } from './bot-configuration.js'
 import { destinationTokenSchema, destinationTokenStatusSchema } from './secrets.js'
 
@@ -6,8 +7,8 @@ import { destinationTokenSchema, destinationTokenStatusSchema } from './secrets.
 export const BOT_STATE = { Active: 'active', Paused: 'paused' } as const
 export type BotState = (typeof BOT_STATE)[keyof typeof BOT_STATE]
 
-/** Who paused a bot: its user, the service after its scheduled runs kept failing (the product's bots, The runs), or an admin by blocking the user (task 13.3). */
-export const PAUSE_REASON = { User: 'user', Failures: 'failures', Blocked: 'blocked' } as const
+/** Who paused a bot: its user, the service after its scheduled runs kept failing (the product's bots, The runs), an admin by blocking the user (task 13.3), or the service when the user left the private chat that the digest of a bot with no other destination goes to (task 21.13). */
+export const PAUSE_REASON = { User: 'user', Failures: 'failures', Blocked: 'blocked', NoChat: 'no_chat' } as const
 export type PauseReason = (typeof PAUSE_REASON)[keyof typeof PAUSE_REASON]
 
 const botName = z.string().trim().min(1, 'must not be empty').max(100, 'must be at most 100 characters')
@@ -28,7 +29,11 @@ export const updateBotSchema = z.strictObject({
 export const addDestinationSchema = z.strictObject({
   version,
   token: destinationTokenSchema.shape.token,
-  destination: destinationSchema
+  // A channel alone has a token of a bot: the digest is added with the bot's settings
+  destination: destinationSchema.refine(({ network }) => network === NETWORK.Telegram, {
+    path: ['network'],
+    error: 'the digest takes no token'
+  })
 })
 
 /** A new name of a bot, or the name of its copy. */

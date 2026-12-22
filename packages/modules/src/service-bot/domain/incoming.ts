@@ -1,0 +1,99 @@
+import { z } from 'zod'
+
+// What Telegram tells the service's bot, as far as it answers it: a message of a private chat, or the chat's block of the bot.
+
+const chat = z.object({ id: z.number().int(), type: z.string() })
+
+const update = z.object({
+  update_id: z.number().int(),
+  message: z
+    .object({
+      chat,
+      from: z
+        .object({
+          first_name: z.string(),
+          last_name: z.string().optional(),
+          username: z.string().optional(),
+          language_code: z.string().optional()
+        })
+        .optional(),
+      text: z.string().optional()
+    })
+    .optional(),
+  my_chat_member: z.object({ chat, new_chat_member: z.object({ status: z.string() }) }).optional(),
+  // A bot the service's bot manages was made, or its token or owner changed (21.10); `user` owns it
+  managed_bot: z
+    .object({
+      user: z.object({ id: z.number().int(), language_code: z.string().optional() }),
+      bot: z.object({ id: z.number().int(), username: z.string(), first_name: z.string() })
+    })
+    .optional()
+})
+
+/** A Telegram bot that the service's bot manages, as Telegram tells of it. */
+export interface ManagedBot {
+  readonly id: string
+  /** Without the `@` */
+  readonly username: string
+  readonly name: string
+}
+
+/** The language of the bot's replies: Ukrainian for a person whose Telegram is in it, else English. */
+export type ReplyLanguage = 'uk' | 'en'
+
+interface FromChat {
+  readonly chatId: string
+}
+
+export type Incoming =
+  | (FromChat & {
+      readonly kind: 'start'
+      readonly code?: string
+      readonly name: string
+      readonly language: ReplyLanguage
+    })
+  | (FromChat & { readonly kind: 'stop'; readonly language: ReplyLanguage })
+  | (FromChat & { readonly kind: 'other'; readonly language: ReplyLanguage })
+  | (FromChat & { readonly kind: 'blocked' })
+  /** `chatId` is the Telegram id of the bot's owner: the id of their private chat */
+  | (FromChat & { readonly kind: 'managed'; readonly bot: ManagedBot; readonly language: ReplyLanguage })
+
+const PRIVATE = 'private'
+/** The status of a member who blocked the bot. */
+const BLOCKED = 'kicked'
+/** `/start <code>` or `/stop`, with the bot's name after the command where Telegram adds it. */
+const COMMAND = /^\/(start|stop)(?:@\w+)?(?:\s+([A-Za-z0-9_-]{1,64}))?\s*$/
+
+const languageOf = (code: string | undefined): ReplyLanguage => (code?.startsWith('uk') === true ? 'uk' : 'en')
+
+/** The update's id, to confirm it, and what it says; nothing for what the bot does not answer, such as a group's message. */
+export function incomingOf(payload: unknown): { readonly id?: number; readonly said?: Incoming } {
+  const parsed = update.safeParse(payload)
+  if (!parsed.success) {
+    const id = z.object({ update_id: z.number().int() }).safeParse(payload)
+    return id.success ? { id: id.data.update_id } : {}
+  }
+  const { update_id: id, message, my_chat_member: member, managed_bot: managed } = parsed.data
+  if (managed !== undefined) {
+    const { user, bot } = managed
+    const made = { id: String(bot.id), username: bot.username, name: bot.first_name }
+    return {
+      id,
+      said: { kind: 'managed', chatId: String(user.id), bot: made, language: languageOf(user.language_code) }
+    }
+  }
+  if (member !== undefined) {
+    const blocked = member.chat.type === PRIVATE && member.new_chat_member.status === BLOCKED
+    return blocked ? { id, said: { kind: 'blocked', chatId: String(member.chat.id) } } : { id }
+  }
+  if (message === undefined || message.chat.type !== PRIVATE) return { id }
+  const { from, text } = message
+  const chatId = String(message.chat.id)
+  const language = languageOf(from?.language_code)
+  const [, command, code] = COMMAND.exec(text ?? '') ?? []
+  if (command === 'stop') return { id, said: { kind: 'stop', chatId, language } }
+  if (command !== 'start') return { id, said: { kind: 'other', chatId, language } }
+  const name =
+    from?.username !== undefined ? `@${from.username}` : [from?.first_name, from?.last_name].filter(Boolean).join(' ')
+  return { id, said: { kind: 'start', chatId, language, name, ...(code !== undefined && { code }) } }
+}

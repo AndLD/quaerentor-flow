@@ -29,7 +29,55 @@ Four plans. The admins edit each of them: its name, its limits, its prices, whet
 - Two scheduled runs of one bot are at least **2 hours** apart, on every plan.
 - A run the limit refuses does not start, and the user is told; the home page of the cabinet shows the runs left.
 - The tests of the [data requests](./data-requests.md#defining-a-request) are counted against a small daily limit of their own.
-- An admin may raise any limit for one user, the limits of data requests included; the user is told ([notifications](./notifications.md#for-a-user)).
+- An admin may raise any limit for one user, or make it [unlimited](#presets-and-unlimited-limits), the limits of data requests included; the user is told ([notifications](./notifications.md#for-a-user)).
+
+## Presets and unlimited limits
+
+- A **preset** is a named set of limits that the admins create, change and delete. Applying one to a user sets, for each limit the preset names,
+  that user's raised limit; the limits it does not name stay as they were. The preset is **copied**: a later change or deletion of it changes no
+  user. As a limit raised by hand, one of a preset never lowers what the plan gives.
+- A limit of one user may be **unlimited**, set by hand or by a preset: its count is not checked for that user. No plan of the four is made
+  unlimited by it.
+- Unlimited lifts a user's own limits only. **What guards the service's own costs is no limit of a user and is never lifted:** the numbers of the
+  [test mode](#the-test-mode) (a user's test runs, the service's day, a network address) and the caps of the service's keys.
+- The bounds of the service itself stay too: at least 2 hours between two scheduled runs of a bot, one run of a bot at a time, at most 5 queries
+  a topic, the item limit of a post, and the [guards of the data requests](./data-requests.md#the-guards). With unlimited runs no count over 24
+  hours holds; with an unlimited retention the user keeps posts for any period, or deletes none.
+
+## The test mode
+
+A new user sees what a bot of theirs makes before they bring a key or a channel: a **test run** searches, selects and writes on the service's
+own keys, and its post is shown on the page and sent to the user's private chat by the service's Telegram bot
+([accounts](./accounts.md#the-test-mode)). It is free, is not one of the plan's runs, and has limits of its own:
+
+- A user has **5 test runs in all, 3 in a day**. The whole service has 40 of them in a day, 15 kept for those who have seen no test post
+  yet, and one network address 5 of its own. The address is kept only as a keyed hash, for that day.
+- A test run that the service failed is none of the user's tries. So that a bot that fails every time cannot use up the service's day, one
+  user starts no more than 6 test runs in 24 hours, the failed ones too. When a limit is reached, the user is told which and when it opens again;
+  their own key always goes on.
+- A person on the waiting list, and a user of the European Economic Area, Switzerland or the United Kingdom, has no test run: they see sample
+  posts, and the latter are asked for a key of their own.
+- **Topics that are not served:** sexual content; the sale of drugs or weapons; hatred of people for what they are; violence called for; the
+  following of a private person; fraud. News about such a subject is served: "news of the war" is a topic, "where to buy a weapon" is not.
+  The judgement is made before a test run searches, and again when the bot's settings change; what the model's provider refuses counts as
+  refused. The user is told which topic and why, may change it, and may report a wrong refusal. The same holds for what the service's Telegram
+  bot sends for a user; a bot that publishes by its user's own Telegram bot and key is the user's matter.
+- What is judged is every word of the settings that steers a run and its posts (topics, searches, excluded words, fixed items, sources,
+  templates and notes), not the schedule or the channels. A user's settings are judged at most 10 times in a day, and a run stopped by its
+  topics before it searches counts against none of the user's limits, only against its address. A run the provider blocks while it writes
+  also counts among the runs started and the service's, and its refusal lapses after a day.
+- An admin may close the test mode for one user (`users.limits`), and sees on the dashboard the refusals counted by kind and those reported
+  as wrong.
+
+Where the news rarely answer a sentence (where to buy something cheaper, tickets to events), its test run searches the web too, on the
+service's Tavily key; after a post from the news a user may try the same bot with that wider search. A user has 2 such runs in all and the
+service 5 in a day, within the credits of the month. A test run of a bot that has Tavily among its own sources is one of these runs; once
+none is left, it searches without Tavily, and its page says so.
+
+A user may also write one sentence of what they want to follow and get a **bot proposed** from it (name, topics, searches, what to leave out,
+language and period), to look at and change before it is made. A user with a key of Gemini of their own spends it; every other request spends
+the service's key, under the test mode's rules of who may run a test. A user has 10 such proposals in a day, and the service 60 on its own
+keys.
 
 ## A smaller plan
 

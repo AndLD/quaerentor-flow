@@ -32,6 +32,17 @@ model User {
   sessions            Session[]
   bots                Bot[]
   apiKeys             UserApiKey[]
+  telegramChat        TelegramChat?
+  userTelegramBots    UserTelegramBot[]
+  channelConnections  ChannelConnection[]
+  testResidence       TestResidenceAnswer?
+  testWait            TestWait?
+  topicJudgements     TestTopicJudgement[]
+  botIdeas            BotIdea[]
+  testClosure         TestClosure?
+  setupMarks          SetupMark[]
+  setupReminders      SetupReminder[]
+  telegramLinkCode    TelegramLinkCode?
   runs                Run[]
   limitOverride       UserLimitOverride?
   /// The deletion the user asked for, while it waits for its erasure (task 12.18)

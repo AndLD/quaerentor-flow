@@ -41,11 +41,15 @@ import {
   STAGE_CONCURRENCY,
   SECRET_CIPHER,
   SECRET_ENCRYPTER,
+  SERVICE_BOT_SETTINGS,
   TAVILY_API_URL,
   TELEGRAM_API_URL
 } from '../../src/nest/index.js'
+import { TOPIC_GATE } from '../../src/runs/index.js'
+import { OPEN_TOPIC_GATE } from '../support/open-topic-gate.js'
 import { createLogger } from '../../src/logging/index.js'
 import { SearchModule } from '../../src/search/index.js'
+import { TopicGateModule } from '../../src/test-mode/index.js'
 import { LIBRARY, Library, LibraryModule, LibraryRunnerModule } from '../../src/library/index.js'
 import { PUBLICATIONS, Publications, PublishingModule, PublishingRunnerModule } from '../../src/publishing/index.js'
 import { WRITINGS, Writings, WritingModule } from '../../src/writing/index.js'
@@ -58,7 +62,7 @@ import { InMemoryJobQueue } from '../../src/queue/index.js'
 import { NotificationsRunnerModule } from '../../src/notifications/index.js'
 import { RUNS, Runs, RunsModule, RunsRunnerModule } from '../../src/runs/index.js'
 import { MemoryTokens } from '../support/memory-tokens.js'
-import { largeLimits } from '../support/plans/no-limits.js'
+import { LARGE_LIMITS, largeLimits } from '../support/plans/no-limits.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -97,6 +101,34 @@ const idsFrom = (): (() => string) => {
 const BOB = { ...ANN, id: '00000000-0000-4000-8000-00000000000b' }
 // The owner's configuration runs at 07:00 and 16:00 Kyiv time, which is 05:00 and 14:00 UTC in December
 const NEXT_RUN = new Date('2026-12-12T14:00:00Z')
+
+describe('the retention in force (I-113)', () => {
+  it("is each bot's newest period, at most what its user's plan allows, a deleted bot's too", async () => {
+    let next = 0
+    let allowed = 60
+    const bots = new Bots(
+      new MemoryBots(),
+      new BotSchedules(new InMemoryJobQueue()),
+      { now: () => new Date(0) },
+      () => `00000000-0000-4000-8000-0000000000b${String(++next)}`,
+      { limitsOf: () => Promise.resolve({ ...LARGE_LIMITS, retentionDays: allowed }) }
+    )
+    const make = (days: number, enabled = true): ReturnType<Bots['create']> =>
+      bots.create(ANN, { name: 'News', configuration: { ...ownerConfiguration, retention: { enabled, days } } })
+    await make(3)
+    await make(30)
+    await make(3, false)
+    await bots.delete(ANN, '00000000-0000-4000-8000-0000000000b1')
+
+    // A smaller plan reaches the posts already sent
+    allowed = 14
+
+    expect(await bots.retentions()).toEqual([
+      { botId: '00000000-0000-4000-8000-0000000000b1', days: 3 },
+      { botId: '00000000-0000-4000-8000-0000000000b2', days: 14 }
+    ])
+  })
+})
 
 describe('the bots', () => {
   it("give a new bot its user's language and time zone where its configuration names none", async () => {
@@ -242,6 +274,19 @@ describe('the bots renamed, copied and listed with their next run', () => {
     expect(bots.nextRunOf(paused.value)).toBeNull()
     expect(await bots.list(ANN)).toMatchObject([{ id: BOT_ID, state: 'paused', nextRunAt: null }])
   })
+
+  it('give a bot with no live channel no next run, as none of its runs starts (task 21.14)', async () => {
+    const bots = botsOf()
+    const destinations = ownerConfiguration.destinations.map((destination) => ({
+      ...destination,
+      mode: 'test' as const
+    }))
+    const created = await bots.create(ANN, { name: 'News', configuration: { ...ownerConfiguration, destinations } })
+    if (!created.ok) throw new Error('The bot was refused')
+
+    expect(bots.nextRunOf(created.value)).toBeNull()
+    expect(await bots.list(ANN)).toMatchObject([{ id: BOT_ID, state: 'active', nextRunAt: null }])
+  })
 })
 
 describe('the controller of the bots', () => {
@@ -302,6 +347,11 @@ describe('the Nest modules of the bots and the accounts', () => {
         { provide: SECRET_ENCRYPTER, useValue: new FakeCipher() },
         { provide: SECRET_CIPHER, useValue: new FakeCipher() },
         { provide: TELEGRAM_API_URL, useValue: 'http://localhost:9' },
+        { provide: TOPIC_GATE, useValue: OPEN_TOPIC_GATE },
+        {
+          provide: SERVICE_BOT_SETTINGS,
+          useValue: { apiUrl: 'http://localhost:9', token: '', polls: false, siteUrl: '' }
+        },
         { provide: API_KEY_CHECK, useValue: keysAre() },
         { provide: JOB_QUEUE, useValue: new InMemoryJobQueue() },
         { provide: RUN_SETTINGS, useValue: { pauseAfterFailures: 3 } },
@@ -319,6 +369,8 @@ describe('the Nest modules of the bots and the accounts', () => {
         SECRET_ENCRYPTER,
         SECRET_CIPHER,
         TELEGRAM_API_URL,
+        SERVICE_BOT_SETTINGS,
+        TOPIC_GATE,
         API_KEY_CHECK,
         JOB_QUEUE,
         RUN_SETTINGS,
@@ -340,6 +392,7 @@ describe('the Nest modules of the bots and the accounts', () => {
         UserKeysModule,
         RunsModule,
         RunsRunnerModule,
+        TopicGateModule,
         SearchModule,
         WritingModule,
         PublishingModule,

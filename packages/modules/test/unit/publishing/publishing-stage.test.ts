@@ -1,3 +1,5 @@
+import { aFilledFixedItem } from '../../support/writing/builders/fixed-item.js'
+import { MemoryFixedItemRecords } from '../../support/writing/fakes/memory-fixed-item-records.js'
 import type { Notifications } from '../../../src/notifications/index.js'
 import { jest } from '@jest/globals'
 import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
@@ -24,6 +26,7 @@ import { type CandidateRecord, Runs } from '../../../src/runs/index.js'
 import { Writings } from '../../../src/writing/application/writings.js'
 import type { WrittenPost, WrittenPostRepository } from '../../../src/writing/application/written-post.js'
 import { FakeCipher } from '../../support/fake-cipher.js'
+import { FakeRewriter } from '../../support/publishing/fake-rewriter.js'
 import { MemoryBots } from '../../support/memory-bots.js'
 import { MemoryRuns, RecordingQueue } from '../../support/memory-runs.js'
 import { MemoryTokens } from '../../support/memory-tokens.js'
@@ -31,6 +34,7 @@ import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { MemoryRequestSecrets } from '../../support/memory-request-secrets.js'
 import { largeLimits } from '../../support/plans/no-limits.js'
 import { RecordingNotifier } from '../../support/notifications/memory-notifications.js'
+import { FakeDigestOutlet } from '../../support/publishing/fake-digest-outlet.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -127,16 +131,21 @@ class MemoryDeliveries implements DeliveryRepository {
     return Promise.resolve()
   }
 
+  discard(runId: string): Promise<void> {
+    for (const [key, delivery] of this.rows) if (delivery.runId === runId) this.rows.delete(key)
+    return Promise.resolve()
+  }
+
   ofRun(runId: string): Promise<Delivery[]> {
     return Promise.resolve([...this.rows.values()].filter((delivery) => delivery.runId === runId))
   }
 
-  keptSince(before: Date): Promise<Delivery[]> {
+  outBefore(botId: string, before: Date): Promise<Delivery[]> {
     return Promise.resolve(
       [...this.rows.values()].filter(
         (delivery) =>
+          delivery.botId === botId &&
           ['delivered', 'partly'].includes(delivery.state) &&
-          delivery.retentionDays !== undefined &&
           delivery.deliveredAt !== undefined &&
           delivery.deliveredAt < before
       )
@@ -146,6 +155,12 @@ class MemoryDeliveries implements DeliveryRepository {
 
 class MemoryPosts implements WrittenPostRepository {
   readonly posts: WrittenPost[] = []
+
+  replace(runId: string, posts: readonly WrittenPost[]): Promise<void> {
+    const others = this.posts.filter((post) => post.runId !== runId)
+    this.posts.splice(0, this.posts.length, ...others, ...posts)
+    return Promise.resolve()
+  }
 
   save(post: WrittenPost): Promise<void> {
     this.posts.push(post)
@@ -165,6 +180,10 @@ let ids = 0
 const newId = (): string => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`
 
 interface SetUp {
+  records: MemoryFixedItemRecords
+  posts: MemoryPosts
+  rewriter: FakeRewriter
+  bots: Bots
   stage: PublishingStage
   runs: Runs
   memory: MemoryRuns
@@ -179,7 +198,9 @@ interface SetUp {
 }
 
 /** A run of Ann's bot whose writing ended with a post with media for its destination, at the publishing stage over memory. */
-async function setUp(options: { token?: boolean; retentionDays?: number; second?: boolean } = {}): Promise<SetUp> {
+async function setUp(
+  options: { token?: boolean; retentionDays?: number; second?: boolean; secondMode?: 'test' | 'off' } = {}
+): Promise<SetUp> {
   const queue = new RecordingQueue()
   const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
   const retention = { enabled: options.retentionDays !== undefined, days: options.retentionDays ?? 3 }
@@ -188,7 +209,12 @@ async function setUp(options: { token?: boolean; retentionDays?: number; second?
   const destinations =
     main === undefined
       ? []
-      : ids.map((id) => ({ ...main, id, channel: id === 'main' ? main.channel : '@second_channel' }))
+      : ids.map((id) => ({
+          ...main,
+          id,
+          channel: id === 'main' ? main.channel : '@second_channel',
+          mode: id === 'main' ? main.mode : (options.secondMode ?? main.mode)
+        }))
   await bots.create(ANN, { name: 'News', configuration: { ...ownerConfiguration, destinations, retention } })
   const memory = new MemoryRuns()
   const runs = new Runs(
@@ -228,22 +254,46 @@ async function setUp(options: { token?: boolean; retentionDays?: number; second?
   const secrets = new BotSecrets(tokens, new MemoryRequestSecrets(), new FakeCipher())
   const eraser = new FakeEraser()
   const notifier = new RecordingNotifier()
+  const rewriter = new FakeRewriter(async () => {
+    const bot = await bots.read(ANN, BOT_ID)
+    if (!bot.ok) throw new Error('no bot')
+    return bot.value.version
+  })
   const stage = new PublishingStage(
     runs,
     bots,
     secrets,
-    new Writings(posts),
+    new Writings(posts, new MemoryFixedItemRecords()),
     deliveries,
     network,
     queue,
     clock,
     log,
     eraser,
-    notifier
+    notifier,
+    rewriter,
+    new FakeDigestOutlet()
   )
   const publications = new Publications(runs, queue, clock)
-  const reports = new RunReports(runs, bots, new Writings(posts), deliveries)
-  return { stage, runs, memory, runId, network, deliveries, eraser, queue, publications, reports, notifier }
+  const records = new MemoryFixedItemRecords()
+  const reports = new RunReports(runs, bots, new Writings(posts, records), deliveries)
+  return {
+    records,
+    posts,
+    rewriter,
+    bots,
+    stage,
+    runs,
+    memory,
+    runId,
+    network,
+    deliveries,
+    eraser,
+    queue,
+    publications,
+    reports,
+    notifier
+  }
 }
 
 const stateOf = (memory: MemoryRuns, runId: string): string | undefined => memory.runs.get(runId)?.state
@@ -462,7 +512,7 @@ describe('the publishing stage', () => {
     await broken.stage.handle(broken.runId, PUBLISHING_ACTION.Publish, false)
     expect(broken.memory.runs.get(broken.runId)).toMatchObject({
       state: 'failed',
-      stages: { publishing: { error: 'Error: the store is down' } }
+      stages: { publishing: { error: 'the store is down' } }
     })
     const resent = await setUp()
     resent.network.failures.push(SEND_FAILURE.Lasting)
@@ -502,6 +552,29 @@ describe('the publishing stage', () => {
     expect(tokenless.network.deleted).toEqual([])
   })
 
+  it("deletes a post by the bot's period in force, whenever it was sent", async () => {
+    const { stage, runId, network, bots } = await setUp()
+    const keep = async (days: number | null): Promise<void> => {
+      const bot = await bots.read(ANN, BOT_ID)
+      if (!bot.ok) throw new Error('no bot')
+      const retention = { enabled: days !== null, days: days ?? 3 }
+      const configuration = { ...bot.value.configuration, retention }
+      const saved = await bots.update(ANN, BOT_ID, { version: bot.value.version, configuration })
+      if (!saved.ok) throw new Error('the bot was not saved')
+    }
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    now = new Date(now.getTime() + 4 * DAY)
+    expect(await stage.deleteExpired()).toBe(0)
+
+    await keep(7)
+    expect(await stage.deleteExpired()).toBe(0)
+    await keep(null)
+    expect(await stage.deleteExpired()).toBe(0)
+    await keep(3)
+    expect(await stage.deleteExpired()).toBe(1)
+    expect(network.deleted).toEqual([1, 2])
+  })
+
   it('deletes the other posts past their retention when one cannot be deleted, which the next pass tries again', async () => {
     const { stage, runId, network, deliveries } = await setUp({ retentionDays: 3, second: true })
     await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
@@ -518,6 +591,83 @@ describe('the publishing stage', () => {
     network.refusesIn.clear()
     expect(await stage.deleteExpired()).toBe(1)
   })
+
+  it('writes a post that reached no destination again, once for the job, and sends that (I-110)', async () => {
+    const { stage, runId, network, memory, rewriter, deliveries } = await setUp()
+    network.failures.push(SEND_FAILURE.Lasting)
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    expect(memory.runs.get(runId)?.state).toBe(RUN_STATE.NotDelivered)
+    rewriter.outcome = { failed: 'no key', passing: false }
+
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { jobId: 'first' })
+
+    expect(memory.runs.get(runId)?.state).toBe(RUN_STATE.NotDelivered)
+    expect([...deliveries.rows.values()][0]?.error).toBe('the post was not written again: no key')
+
+    rewriter.outcome = { failed: 'overloaded', passing: true }
+    await expect(stage.handle(runId, PUBLISHING_ACTION.Resend, false, { jobId: 'second' })).rejects.toBeInstanceOf(
+      PassingFailure
+    )
+    rewriter.outcome = undefined
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { jobId: 'second' })
+
+    expect(memory.runs.get(runId)?.state).toBe(RUN_STATE.Published)
+    // The job tried again fills no fixed item a second time
+    expect(rewriter.asked).toEqual([true, true, false])
+  })
+
+  it('ends the run rejected when the post written again has nothing left (I-110)', async () => {
+    const { stage, runId, network, memory, rewriter, posts } = await setUp()
+    network.failures.push(SEND_FAILURE.Lasting)
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    rewriter.outcome = { version: 1, rejected: ['main'] }
+    await posts.replace(runId, [])
+    network.sent.length = 0
+
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { jobId: 'first' })
+
+    expect(memory.runs.get(runId)?.state).toBe(RUN_STATE.Rejected)
+    expect(network.sent).toHaveLength(0)
+  })
+
+  it('reports what the run went without, with every secret cleaned from the reasons (I-112)', async () => {
+    const { runId, memory, reports, records } = await setUp()
+    const run = memory.runs.get(runId)
+    if (run === undefined) throw new Error('no run')
+    const { search, writing, publishing } = run.stages
+    memory.runs.set(runId, {
+      ...run,
+      stages: {
+        publishing,
+        search: { ...search, failedSources: [{ sourceId: 'tavily', reason: `refused ${TOKEN}` }] },
+        writing: { ...writing, footerFallbacks: [{ destinationId: 'main', reason: 'a repeat' }] }
+      }
+    })
+    const failed = { itemId: 'nbu-rates', reason: 'api.example answered 500' }
+    await records.save({ runId }, { failed })
+    // An item that was filled is not named
+    await records.save({ runId }, { filled: aFilledFixedItem({ id: 'filled' }) })
+
+    const report = await reports.of(ANN, BOT_ID, runId)
+
+    expect(report?.problems).toEqual({
+      failedSources: [{ source: 'tavily', reason: 'refused [redacted]' }],
+      leftOutItems: [{ item: expect.any(String) as string, reason: 'api.example answered 500' }],
+      footerFallbacks: [{ channel: '@owner_channel', reason: 'a repeat' }],
+      channelsLeftOut: []
+    })
+  })
+
+  it.each(['test', 'off'] as const)(
+    'names a channel that was %s when the run started as one it went without',
+    async (mode) => {
+      const { runId, reports } = await setUp({ second: true, secondMode: mode })
+
+      const report = await reports.of(ANN, BOT_ID, runId)
+
+      expect(report?.problems.channelsLeftOut).toEqual([{ channel: '@second_channel', mode }])
+    }
+  )
 
   it('ends a run that broke off in the publishing as published when its post is out (I-107)', async () => {
     const { stage, runId, memory, queue, deliveries } = await setUp()
@@ -759,7 +909,8 @@ describe("a run's report", () => {
         topicId: 'gone',
         partId: 'gone',
         fate: 'kept',
-        keptIn: { topicId: 'gone' }
+        keptIn: { topicId: 'gone' },
+        foundBy: ['wider-search']
       } as CandidateRecord
     ])
     const controller = new RunReportsController(reports)
@@ -774,8 +925,10 @@ describe("a run's report", () => {
     expect(before.topics[1]?.bySource).toEqual([{ source: 'tavily', count: 2 }])
     expect(before.kept).toEqual([
       expect.objectContaining({ title: 'Taken', topic: name, importance: 4 }),
-      expect.objectContaining({ title: 'Gone', topic: 'gone' })
+      // What the wider search of a test run alone found is marked
+      expect.objectContaining({ title: 'Gone', topic: 'gone', widerOnly: true })
     ])
+    expect(before.kept[0]).not.toHaveProperty('widerOnly')
     expect(before.posts).toEqual([
       expect.objectContaining({ destinationId: 'main', channel: '@owner_channel', state: 'pending' })
     ])

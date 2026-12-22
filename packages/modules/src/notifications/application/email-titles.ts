@@ -11,10 +11,19 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
   [K.PostNotDelivered]: { en: 'A post reached no destination', uk: 'Допис не дійшов нікуди' },
   [K.PostPartlyDelivered]: { en: 'A post reached a channel only in part', uk: 'Пост дійшов до каналу лише частково' },
   [K.BotPaused]: { en: 'A bot is paused after repeated failures', uk: 'Бота призупинено після кількох невдач поспіль' },
+  [K.BotPausedNoChat]: {
+    en: 'A bot is paused: its private chat was left',
+    uk: 'Бота призупинено: приватний чат залишено'
+  },
   [K.RunsUsedUp]: { en: 'The runs of the last 24 hours are used up', uk: 'Запуски за останні 24 години вичерпано' },
+  [K.TestPossible]: { en: 'You can test your bot now', uk: 'Тепер можна протестувати бота' },
   [K.BotTokenLost]: {
     en: 'A bot’s token or its rights in a channel are lost',
     uk: 'Втрачено токен бота або його права в каналі'
+  },
+  [K.DigestsWaiting]: {
+    en: 'Your digests wait: Telegram does not take the service’s bot now. A channel with a bot of your own still works',
+    uk: 'Ваші дайджести чекають: Telegram зараз не приймає бота сервісу. Канал із власним ботом працює як завжди'
   },
   [K.ApiKeyFailing]: { en: 'Your API key is failing', uk: 'Ваш API-ключ не працює' },
   [K.SourceStopped]: { en: 'A source stopped working', uk: 'Джерело перестало працювати' },
@@ -34,6 +43,10 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
     uk: 'Змінилися умови користування або політика приватності'
   },
   [K.ProblemReplied]: { en: 'There is a reply to your problem', uk: 'Є відповідь на ваше повідомлення про проблему' },
+  [K.SetupReminder]: {
+    en: 'A reminder in Telegram to finish your setup',
+    uk: 'Нагадування в Telegram завершити налаштування'
+  },
   [K.NewDeviceSignIn]: { en: 'A sign-in from a new device', uk: 'Вхід із нового пристрою' },
   [K.PasswordChanged]: { en: 'Your password is changed', uk: 'Ваш пароль змінено' },
   [K.EmailChanged]: { en: 'Your email is changed', uk: 'Вашу електронну пошту змінено' },
@@ -72,5 +85,11 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
   [K.DeploymentFailed]: { en: 'A deployment failed', uk: 'Розгортання не вдалося' },
   [K.ServerWantsRestart]: { en: 'The server wants a restart', uk: 'Сервер потребує перезапуску' },
   [K.RunnerDown]: { en: 'A runner group has no runner', uk: 'У групі виконавців немає жодного виконавця' },
-  [K.ServiceDown]: { en: 'A service is down', uk: 'Сервіс не працює' }
+  [K.ServiceDown]: { en: 'A service is down', uk: 'Сервіс не працює' },
+  [K.ServiceCheckFailed]: {
+    en: 'A key or the bot of the service failed its check',
+    uk: 'Ключ або бот сервісу не пройшов перевірку'
+  },
+  [K.ServiceKeyNearCap]: { en: 'A key of the service is near its cap', uk: 'Ключ сервісу близький до ліміту' },
+  [K.ServiceKeySpent]: { en: 'A key of the service has used its cap', uk: 'Ключ сервісу вичерпав ліміт' }
 }

@@ -117,7 +117,9 @@ export class TelegramPublisher implements NetworkPublisher {
       PASSING.has(response.status) ? SEND_FAILURE.Passing : SEND_FAILURE.Lasting,
       `Telegram refused ${method}: ${String(response.status)} ${plainly(answer.description ?? '')}`.trim(),
       retryAfterMs,
-      NO_ACCESS.has(response.status) || NO_RIGHTS.test(answer.description ?? '')
+      NO_ACCESS.has(response.status) || NO_RIGHTS.test(answer.description ?? ''),
+      response.status === 403,
+      response.status === 401 || response.status === 404
     )
   }
 }

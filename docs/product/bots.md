@@ -20,7 +20,8 @@ A bot belongs to one user, and its user may create several, within the [plan](./
 
 - **What it gathers**, which belongs to the bot: its description; its **topics**, each with its **queries** and the words that include an item;
   the **excluding groups**; its **fixed items**; its **sources** (its own set, and its preferences of outlets: blocked, preferred); its
-  [language](#language); its **schedule** and its time zone; its time window and how it judges a repeat; and its **retention period**.
+  [language](#language); its **schedule** and its time zone; its time window and how it judges a repeat; its **retention period**; and whether its
+  posts wait for [review before publishing](./publishing.md#review-before-publishing).
 - **Where it publishes:** one or more **destinations**. A destination is a channel of a social network (Telegram now; Instagram, Facebook,
   X and others later), and each destination has its own **template**, which lays out the same items in its own way.
 
@@ -38,6 +39,18 @@ the template, the schedule, the retention period, the channels and the sources.
 - On Telegram a bot publishes through the user's own Telegram bot: the user creates it, adds it to their channel with the right to post and
   delete, and enters its **token** in the cabinet. The token is checked when it is saved (it calls Telegram), kept encrypted, and shown
   afterwards only by a masked hint.
+- **Or Telegram does it,** with nothing copied, where the user's Telegram account is joined to the service's Telegram bot
+  ([accounts](./accounts.md#the-test-mode)). The user makes a bot by a link of Telegram's managed bots, or gives the token of one they
+  have; then the service waits, at most 15 minutes, for that bot to be added to their channel (by a link that opens the list of their
+  channels, or by the button the bot shows in its private chat, which also offers a new channel) and adds the channel to the bot by
+  itself. Only what the joined account does counts. A missing right is named and the wait goes on; a channel that another account
+  publishes to is refused, without naming it; a channel that another bot of the same user publishes to is added only once they
+  confirm it. The service reads such a bot's messages only while it waits.
+- A bot may also have the **digest**: its posts for good in the user's private chat with the service's Telegram bot, with no channel and no
+  Telegram bot of the user's own ([publishing](./publishing.md#destinations-and-networks)). It is switched on in the bot's channels once the
+  chat is joined, and after a test post; it runs on the user's own key of Gemini and within their plan.
+- Each channel, the digest too, is `live`, `test` or `off` ([publishing](./publishing.md#destinations-and-networks)): a test channel stands
+  beside the real one and takes a post only by "Post a test here", with no news taken from the live channels.
 - When the token stops working, or the Telegram bot loses its rights in a channel, the user is told ([notifications](./notifications.md#for-a-user)).
 - The template of a destination is edited in the cabinet with a preview; its layout and formatting are those of [publishing](./publishing.md#writing-the-post).
 
@@ -52,8 +65,9 @@ A bot belongs to one user, its **owner**, who may give other users access to it.
 | Change the description, the criteria, the sources, the templates, the schedule and the language | – | yes | yes |
 | Run it now, ask for a preview, pause and resume it | – | yes | yes |
 | Take a post down, or send it again | – | yes | yes |
+| Edit and publish, or discard, a post that waits for review | – | yes | yes |
 | Add, remove and switch channels; set tokens and keys | – | – | yes |
-| Share the bot, and delete it | – | – | yes |
+| Share the bot, hand it over, and delete it | – | – | yes |
 
 - The owner invites a person by email. The person accepts the **invitation** in the cabinet, after signing up if they have no account; the owner is
   never told whether an email has an account. The owner may change or end an access at any time, and a guest may leave.
@@ -63,6 +77,23 @@ A bot belongs to one user, its **owner**, who may give other users access to it.
 - Each save keeps who made it. When two people edit at once, the second save is refused and nothing is lost: its author sees who saved, and what.
 - How many people a bot may be shared with comes from the owner's [plan](./plans-and-limits.md#the-plans). A bot shared with a user does not count in
   that user's own bots.
+
+### Handing a bot over
+
+The owner may **hand a bot over** to another user, who then owns it.
+
+- The owner gives the other person's email and says whether they themselves stay as an editor, as a viewer or not at all. The person accepts or
+  declines in the cabinet; the offer ends after 14 days or when the owner takes it back, and the owner is never told whether an email has an
+  account.
+- It can be accepted only when the bot fits the new owner's plan (the number of bots, the topics, the fixed items); they are told what does not.
+  It is not accepted while a run of the bot works. The retention period is cut to what the new plan allows.
+- **What goes with the bot:** its settings and their versions, its schedule, its channels with their templates, its sources, its runs, posts and
+  statistics, the posts that wait for review, and its guests (those over the new plan's number rest until it allows them).
+- **What does not:** no token and no key changes hands. The tokens of the channels and the keys in data requests are deleted, the runs use the
+  new owner's own keys, and the personal digest is switched off, since it goes to the former owner's chat. The bot is **paused** until the new owner
+  gives what is missing and resumes it. The posts already sent are taken down, and deleted after their period, once the new owner's Telegram bot
+  has the right to delete in their channel.
+- Both are told. The runs made before stay counted to the former owner.
 
 ## Language
 
@@ -77,9 +108,16 @@ A bot belongs to one user, its **owner**, who may give other users access to it.
 
 - A bot runs on its **schedule**, in its own time zone, with at least **2 hours** between two scheduled runs. Its user may also start a run now,
   or ask for a **preview**: a post written and shown in the cabinet but not published.
+- A **test run** is a preview on the service's keys, for a new user with no key and no destination yet ([the test mode](./accounts.md#the-test-mode)).
+  It looks at the last day, at up to the last 7 days when there is too little, and its post says which period it covers.
 - The scheduled runs, the manual runs and the previews are counted together against the plan's runs, over a rolling 24 hours
   ([limits](./plans-and-limits.md#how-the-limits-are-counted)). A run that the limit refuses does not start, and its user is told.
-- A bot runs one run at a time. A run moves through its stages (the search, the writing, the publishing), and a stage that fails for a passing
+- A bot runs one run at a time. **A run now or a preview pressed while another run of the bot is not finished is refused at once**: nothing is
+  kept to start later, and the cabinet (the admin area for an admin's run now) says why by the button, naming a preview that is still being
+  written. The refused press stays among the bot's runs as skipped, and counts in no limit; the cabinet never says that it started.
+- **The lists of runs say what asked for each run** beside how it ended, a skipped one too: the schedule, "Run now", a preview, a test run,
+  or an admin's run, so that a user tells their presses apart.
+- A run moves through its stages (the search, the writing, the publishing), and a stage that fails for a passing
   reason is tried again later; a post is never published twice to the same destination.
 - **A run that broke off does not keep its bot from running.** A run that no job of the service works any more (the end of a stage could not be
   recorded, or the job of the next one was lost) is found within about two hours. One that stopped between two stages goes on, unless more than

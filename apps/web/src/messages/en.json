@@ -131,7 +131,8 @@
     "pausedBy": {
       "user": "paused by the user",
       "failures": "paused after its runs kept failing",
-      "blocked": "paused by the block"
+      "blocked": "paused by the block",
+      "no_chat": "paused: its private chat was left"
     },
     "usage": "Usage",
     "botsUsed": "Bots: {used} of {limit}",
@@ -172,6 +173,16 @@
       "registered": "Signed up",
       "admin": "Admin",
       "actions": "Actions"
+    },
+    "testMode": {
+      "title": "Test mode",
+      "lead": "Free test runs on the service’s keys, and what the service’s Telegram bot sends for the user.",
+      "open": "Open to this user.",
+      "digest": "The digest cannot go out now: the service’s Telegram bot is not answering, or no private chat is joined",
+      "closed": "Closed to this user.",
+      "close": "Close the test mode",
+      "reopen": "Open the test mode",
+      "working": "Working…"
     }
   },
   "AdminBots": {
@@ -192,7 +203,8 @@
     "pausedBy": {
       "user": "paused by the user",
       "failures": "paused after its runs kept failing",
-      "blocked": "paused by the block"
+      "blocked": "paused by the block",
+      "no_chat": "paused: its private chat was left"
     },
     "ownerLine": "The owner",
     "runnerGroup": "Runner group {group}",
@@ -222,7 +234,7 @@
       "working": "Working…",
       "shownAgain": "The run was shown again: it changed, or the time to confirm passed, or another admin asked. Look at it, then confirm.",
       "run": "The run",
-      "runValue": "{when} UTC, {state}",
+      "runValue": "{when}, {state}",
       "posts": "Its post",
       "noPosts": "No post.",
       "post": "{channel}: {state}, {messages, plural, one {# message} other {# messages}} in the channel",
@@ -372,7 +384,14 @@
     "imageRefused": "This picture cannot be used. Choose another one.",
     "filesUnavailable": "Photos cannot be saved or shown now. Try again a little later.",
     "runLimit": "The runs of the last 24 hours are used up. Try again when some are free.",
+    "testResidenceNeeded": "Say first whether you live in one of these countries.",
+    "testRegion": "No free test is made in your country. Add your own Gemini key to see a post.",
+    "testBusy": "The free tests are used up for now. Try again later, or add your own Gemini key.",
+    "testRunsUsed": "Your free tests are used up. Add your own Gemini key to go on.",
+    "telegramNotJoined": "Join the service’s Telegram bot first.",
+    "testRunsToday": "Today’s free tests are used up. Try again tomorrow, or add your own Gemini key.",
     "runInProgress": "This bot is running already. Wait for the run to end.",
+    "previewInProgress": "A preview of this bot is still being written. Wait for it to end.",
     "botOwnerBlocked": "The bot’s user is blocked, so none of their bots runs.",
     "botOwnerDeleting": "The bot’s account is being deleted, so none of its bots runs.",
     "botLimit": "Your plan allows no more bots.",
@@ -410,7 +429,15 @@
     "roleNameTaken": "Another role has this name. Choose another one.",
     "lastSuperAdmin": "The last super-admin keeps the role. Give it to someone else first.",
     "secondFactorRequired": "The admin area opens only for a sign-in with the password and the code of an authenticator app.",
-    "notificationLocked": "This notification cannot be switched off."
+    "notificationLocked": "This notification cannot be switched off.",
+    "testAddressUsed": "Too many free tests were run from your network today. Try again tomorrow, or add your own Gemini key.",
+    "testClosed": "The free test is closed for your account. Add your own Gemini key to see a post.",
+    "testTopicRefused": "The free test does not serve a topic of this bot.",
+    "testJudgementsUsed": "You changed your topics too many times today. Try again tomorrow, or add your own Gemini key.",
+    "ideasUsed": "Too many bots were set up from a sentence today. Fill in the form with a name and a topic, or try again tomorrow.",
+    "telegramBotLimit": "The service keeps no more Telegram bots for you. Use one of those you have here.",
+    "channelOff": "This channel is off. Switch it on or to test first.",
+    "noLiveChannel": "None of this bot’s channels is live, so a run would work for nobody. Switch a channel to live first."
   },
   "SignIn": {
     "title": "Sign in",
@@ -481,6 +508,23 @@
       "language": "Language",
       "timeZone": "Time zone"
     },
+    "telegram": {
+      "title": "Telegram chat",
+      "lead": "Join your chat with the Telegram bot of Quaerentor Flow, so that your test posts come there too.",
+      "join": "Join my Telegram",
+      "change": "Join another Telegram account",
+      "move": "Move the chat here",
+      "leave": "Leave",
+      "joined": "Joined: {name}",
+      "press": "Open the bot in Telegram and press Start. The link works once, for 10 minutes.",
+      "open": "Open Telegram",
+      "qr": "QR code of the link to the Telegram bot",
+      "waiting": "Waiting for Start…",
+      "taken": "This Telegram chat is joined to another account. Move it here only if it is yours.",
+      "ended": "The link ended before Start was pressed. Get a new one.",
+      "pending": "One moment…",
+      "failed": "That did not work. Try again."
+    },
     "data": {
       "title": "Your data",
       "lead": "Download what the service keeps about you, or delete your account.",
@@ -492,6 +536,7 @@
         "exportFirst": "To keep a copy, download your data first.",
         "bots": "Your bots stop at once.",
         "posts": "The posts already published stay in their channels.",
+        "telegram": "Your Telegram bots and channels stay yours. A bot you no longer need can be deleted in @BotFather.",
         "erase": "Your data is erased after {days} days. Until then you can sign in and keep the account.",
         "passwordLabel": "Your password",
         "passwordHint": "Enter your password to confirm.",
@@ -504,7 +549,7 @@
     "guide": {
       "title": "Setup and tour",
       "lead": "Go through the setup of a bot again, or take the tour of the cabinet.",
-      "onboarding": "Start the setup again",
+      "onboarding": "First bot and test post",
       "tour": "Show the tour again"
     },
     "notifications": {
@@ -526,7 +571,8 @@
     "pausedBy": {
       "user": "Paused by you",
       "failures": "Paused after its scheduled runs kept failing",
-      "blocked": "Paused because your account was blocked"
+      "blocked": "Paused because your account was blocked",
+      "no_chat": "Paused because you left its private chat"
     },
     "stateLabel": "State",
     "nextRun": "Next run",
@@ -790,7 +836,7 @@
       "runLimit": "Your plan allows {limit, plural, one {# run} other {# runs}} of all your bots in 24 hours. The runs past it will not start.",
       "timeZone": "Time zone",
       "retention": "Deletion of posts",
-      "retentionLead": "Deletes each post from the channels some days after it is published. It stays in your cabinet.",
+      "retentionLead": "Deletes each post from the channels some days after it is published, the earlier posts too. It stays in your cabinet.",
       "deletes": "Delete old posts",
       "days": "Days a post stays",
       "daysHint": "From 1 to {limit} in your plan.",
@@ -846,6 +892,100 @@
         "yes": "Yes, remove",
         "no": "Keep it",
         "working": "Removing…"
+      },
+      "connect": {
+        "title": "Connect a channel in Telegram",
+        "lead": "Telegram makes your bot and adds it to your channel: nothing to copy and no address to type.",
+        "join": "First join your Telegram account to the bot of Quaerentor Flow, so that the service knows it is you.",
+        "joinButton": "Join my Telegram",
+        "move": "Move the chat here",
+        "joinFailed": "The chat was not joined. Try again.",
+        "working": "One moment…",
+        "bot": {
+          "title": "1. Your Telegram bot",
+          "one": "@{username} — {name}",
+          "make": "Make a new bot in Telegram",
+          "have": "Use a bot I have",
+          "waiting": "Confirm the new bot in Telegram. This page goes on by itself.",
+          "nothing": "Did it not work? An old Telegram app does nothing with the link: update Telegram, or make a bot with @BotFather and use its token.",
+          "made": "Your bot is ready.",
+          "limit": "Telegram lets one person own about 20 bots (40 with Premium). If you have no more, use one you have.",
+          "token": "Bot token",
+          "tokenHint": "From @BotFather, such as 123456789:AA…",
+          "tokenError": "This is not a Telegram bot token. Copy it whole from @BotFather.",
+          "keep": "Check and use this bot",
+          "checking": "Checking with Telegram…"
+        },
+        "channel": {
+          "title": "2. Your channel",
+          "question": "Do you already have a channel?",
+          "yes": "Yes, I have one",
+          "no": "No, make one",
+          "haveSteps": "Press the button, choose your channel and confirm: @{username} is added to it with the rights to post and delete.",
+          "newSteps": "Open the chat with @{username}, press Start, then press “Choose or create a channel” there. If Telegram offers no new channel, make one in Telegram yourself and add the bot to it.",
+          "add": "Add the bot to my channel",
+          "openChat": "Open the chat with my bot",
+          "openChatInstead": "I want to make a new channel",
+          "qr": "QR code of the link to Telegram",
+          "waiting": "Waiting for the channel… This page goes on by itself.",
+          "cancel": "Stop waiting",
+          "ended": "The wait for the channel ended. Start it again.",
+          "again": "Try again",
+          "shared": "“{channel}” already gets posts from your bot(s): {bots}.",
+          "anyway": "Connect it anyway",
+          "another": "Choose another",
+          "working": "One moment…",
+          "connected": "“{channel}” is connected. Change the look of its posts in “How its posts look”.",
+          "problem": {
+            "no-post-right": "The bot may not post messages there. Give it the right “Post messages” as an administrator of the channel.",
+            "no-delete-right": "The bot may not delete messages there. Give it the right “Delete messages” as an administrator of the channel.",
+            "not-admin": "The bot is not an administrator of the channel. Add it as one.",
+            "other-user": "Another account of the service posts to this channel. Choose another channel.",
+            "limit": "Your plan allows no more channels on this bot.",
+            "bot-busy": "This Telegram bot is used by another program, which takes its messages. Use another bot.",
+            "token-refused": "Telegram refuses the token of this bot: it was made anew or the bot was deleted. Add the bot again.",
+            "unavailable": "Telegram did not answer. Try again."
+          }
+        }
+      },
+      "digest": {
+        "title": "Digest to your private chat",
+        "lead": "Read what the bot finds in your private chat with the service’s Telegram bot, with no channel and no Telegram bot of your own.",
+        "name": "Your private chat",
+        "rules": {
+          "from": "The service’s Telegram bot sends it, one bot for everyone. Each post starts with the name of its bot, so several of your bots can write to the same chat.",
+          "name": "It runs on its schedule with your own key of Gemini and within your plan; the service’s keys stay for the free tests.",
+          "hours": "Telegram lets a bot delete a message in a private chat for 48 hours only: the retention period does not apply to the digest, and a post can be taken down for 48 hours.",
+          "stop": "If you stop the bot in Telegram or leave the chat here, nothing is sent, and a bot with no other destination is paused until you join again.",
+          "key": "If Telegram does not take the service’s bot, the digests wait and nothing is lost; a channel with a bot of your own is not affected."
+        },
+        "down": "Telegram does not take the service’s bot now, so the digests wait. A channel with a Telegram bot of your own, made by @BotFather, works all the same.",
+        "notJoined": "Join the chat first: press the button, then Start in Telegram.",
+        "join": "Join the chat in Telegram",
+        "working": "Working…",
+        "on": "Joined as {name}. The digest is on: the bot’s posts come to this chat.",
+        "off": "Joined as {name}. The digest is off.",
+        "switchOn": "Switch the digest on",
+        "switchOff": "Switch the digest off",
+        "ended": "The link ended before Start was pressed. Try again.",
+        "failed": "The link could not be made. Try again in a moment."
+      },
+      "mode": {
+        "label": "What {channel} gets",
+        "live": "Live",
+        "test": "Test",
+        "off": "Off",
+        "liveHint": "Live: gets the posts of the scheduled runs and of “Run now”. Each live channel costs requests of your Gemini key, since its post is written apart.",
+        "testHint": "Test: gets a post only when you press “Post a test here”. That run takes no news, so the next scheduled run still publishes it in the live channels.",
+        "offHint": "Off: gets nothing. Its token, its template and its posts stay, and one press brings it back.",
+        "post": "Post a test here",
+        "posting": "Sending…",
+        "posted": "A test post is on its way to {channel}.",
+        "seeRun": "See the run",
+        "lastLive": "{channel} is the last live channel. With none live, no scheduled run starts and “Run now” is refused. Switch it anyway?",
+        "yes": "Yes, switch it",
+        "no": "Keep it live",
+        "working": "Switching…"
       }
     },
     "runs": "Runs and posts",
@@ -1023,7 +1163,10 @@
     "language": {
       "hint": "Write these texts in {language, select, uk {Ukrainian} other {English}}, the language of this bot's posts. We do not translate them.",
       "caution": "This looks {looks, select, uk {Ukrainian} ru {Russian} en {English} other {Ukrainian or Russian}}, and the bot writes in {language, select, uk {Ukrainian} other {English}}."
-    }
+    },
+    "noLive": "None of this bot’s channels is live, so its scheduled runs do not start and “Run now” is refused.",
+    "toChannels": "Change that on the channels page",
+    "noNextRunNoLive": "None while no channel is live"
   },
   "Waiting": {
     "title": "You are on the waiting list",
@@ -1166,14 +1309,21 @@
       "lead": "The newest 50 runs, each with what became of what it found, and its posts."
     },
     "trigger": {
-      "scheduled": "Started by the schedule",
-      "manual": "Started by you",
-      "preview": "A preview"
+      "scheduled": "Scheduled",
+      "manual": "Run now",
+      "preview": "Preview",
+      "test": "Test run",
+      "admin": "An admin’s run",
+      "channel_test": "Test post to a channel"
     },
     "skipped": {
       "limit": "The runs of 24 hours were used up",
       "running": "Another run of the bot was not finished",
-      "paused": "The bot was paused"
+      "paused": "The bot was paused",
+      "topic": "The test run does not serve a topic of the bot",
+      "judgements": "The topics could not be checked: today’s checks are used up",
+      "provider": "The model’s provider refused by its own rules what this run sent",
+      "closed": "The test mode was closed for your account"
     },
     "facts": {
       "title": "How it went",
@@ -1226,7 +1376,12 @@
         "takeDown": "Asked to take it down. This page updates itself for a while."
       },
       "previewLead": "The post each channel would get. A preview sends nothing.",
-      "previewed": "Not sent: a preview"
+      "previewed": "Not sent: a preview",
+      "testLead": "The post of your test run. It is sent to no channel.",
+      "previewedTest": "Not sent to any channel: a test run",
+      "testPost": "Test post",
+      "digest": "Your private chat",
+      "digestHours": "This post can be taken down for 48 hours after it was sent: Telegram lets a bot delete a message in a private chat for no longer."
     },
     "breakdown": {
       "title": "What became of the items",
@@ -1271,7 +1426,8 @@
         "kept": "passed",
         "same_event": "same event",
         "taken": "taken"
-      }
+      },
+      "widerOnly": "found by the wider search only"
     },
     "emptyPreview": {
       "window": "A preview looks at what a run started now would look at: what appeared from {from} to {to}.",
@@ -1286,19 +1442,20 @@
       "noChannel": "The bot has no channel, so there is no post to show.",
       "addChannel": "Add a channel",
       "notWritten": "No post could be written: the text of the model was not in the bot’s language. Try again."
+    },
+    "problems": {
+      "web": "This test run left out the web search (Tavily): none was available to a test run at that moment.",
+      "title": "What the run went without",
+      "source": "The source “{source}” failed: {reason}",
+      "item": "The fixed item “{item}” was left out: {reason}",
+      "footer": "The footer line for {channel} shows its spare text: {reason}",
+      "left": {
+        "test": "{channel} is a test channel and got no post of this run.",
+        "off": "{channel} was off and got no post of this run."
+      }
     }
   },
   "Guide": {
-    "title": "Set up your first bot",
-    "lead": "A few steps, and your bot can write its first post. You can skip them and come back from the settings.",
-    "stepsLabel": "Steps of the setup",
-    "steps": {
-      "keys": "Keys",
-      "bot": "Your bot",
-      "channel": "Channel",
-      "post": "Post template",
-      "ready": "Ready"
-    },
     "nav": {
       "back": "Back",
       "next": "Continue",
@@ -1330,27 +1487,7 @@
     },
     "noBot": {
       "title": "There is no bot yet",
-      "make": "Make your first bot"
-    },
-    "made": {
-      "title": "Your bot is made",
-      "lead": "The next steps set up “{name}”."
-    },
-    "noChannel": {
-      "title": "Add a channel first",
-      "lead": "The template says how a post looks in a channel.",
-      "add": "Go to the channel step"
-    },
-    "ready": {
-      "title": "Your bot is ready to run",
-      "almost": "Almost ready",
-      "lead": "“{name}” writes and publishes on its schedule: every day at {times}.",
-      "missing": "Before “{name}” can publish:",
-      "need": {
-        "keys": "Save your Google Gemini key: it writes the posts.",
-        "channel": "Add a channel to publish to."
-      },
-      "try": "Preview the post or run it now on the bot’s page."
+      "make": "Make a bot"
     },
     "tour": {
       "progress": "Tour: {n} of {total}",
@@ -1379,6 +1516,124 @@
           "title": "Settings",
           "text": "Your profile, language and time zone, and your data. Here you can also start the setup and this tour again. To open them, press your picture at the top right."
         }
+      }
+    },
+    "real": {
+      "title": "Prepare it for real work",
+      "lead": "Each step is done when the service has checked it, not when you say so. You can leave and come back: the bot’s page says which steps are left.",
+      "stepsLabel": "Steps to real work",
+      "done": "done",
+      "left": "not done yet",
+      "whyFails": "Why the check usually fails",
+      "where": {
+        "title": "Where should the posts go?",
+        "lead": "You can change this later.",
+        "digest": {
+          "title": "To me in Telegram",
+          "text": "The posts come to your private chat with the service’s Telegram bot: no channel and no bot of your own. {steps} steps.",
+          "choose": "Send them to me"
+        },
+        "channel": {
+          "title": "To my channel",
+          "text": "The posts go to a Telegram channel of yours, by a bot of yours. {steps} steps.",
+          "choose": "Send them to my channel"
+        }
+      },
+      "key": {
+        "name": "Gemini key",
+        "title": "Your key of Google Gemini",
+        "what": "The key writes the posts, with your own limits. The service checks it when you save it.",
+        "picture": "A key",
+        "linkLabel": "Make a key at Google AI Studio",
+        "reasons": {
+          "copied": "The key was copied with a space or only in part: copy it whole.",
+          "quota": "The key is of a project with no quota: make it in a new project.",
+          "restricted": "The key is limited to other addresses or services in Google’s settings: take the limits off."
+        },
+        "noKey": {
+          "title": "No way to a key?",
+          "lead": "Say which of these is yours.",
+          "verify": "Google asks to <verify>verify the account</verify> with a phone: do it, then make the key.",
+          "region": "Your country is not among the <regions>available regions</regions>: the key cannot be made there.",
+          "age": "You are under 18, which Google’s terms do not allow: the key must be made by an adult.",
+          "quota": "The project has no quota left: make a new project and a new key in it.",
+          "none": "Where there is no way, nothing is lost: your bot and its settings are kept, and you can come back when a way opens."
+        }
+      },
+      "digest": {
+        "name": "Private chat",
+        "title": "Your private chat",
+        "what": "Join your Telegram account to the service’s bot and switch the digest on. The service checks that the digest is on.",
+        "picture": "A chat bubble",
+        "reasons": {
+          "notJoined": "The chat is not joined: press the button and then Start in Telegram.",
+          "stopped": "You stopped the bot in Telegram: join again."
+        }
+      },
+      "telegram-bot": {
+        "name": "Telegram bot",
+        "title": "Your Telegram bot",
+        "what": "A bot of yours posts to your channel. Telegram makes it for you, or you give the token of one you have.",
+        "picture": "A robot",
+        "linkLabel": "Open @BotFather",
+        "reasons": {
+          "limit": "Telegram lets one person own about 20 bots: use one you have.",
+          "oldApp": "An old Telegram app does nothing with the link: update it.",
+          "token": "The token was copied in part: copy it whole from @BotFather."
+        }
+      },
+      "channel": {
+        "name": "Channel",
+        "title": "Your channel",
+        "what": "The bot must be an administrator of the channel with the rights to post and delete messages. The service checks both with Telegram.",
+        "picture": "A megaphone",
+        "linkLabel": "Open Telegram",
+        "reasons": {
+          "rights": "The bot may not post or delete there: give it “Post messages” and “Delete messages”.",
+          "admin": "The bot is not an administrator of the channel: add it as one.",
+          "taken": "Another account of the service posts to this channel: choose another."
+        }
+      },
+      "post": {
+        "name": "Post",
+        "title": "How the post looks",
+        "what": "Change the look of the post, then send one to your channel to see it there. The service sees that it went out.",
+        "picture": "A post",
+        "reasons": {
+          "key": "The key of Gemini is not saved: the post cannot be written.",
+          "busy": "The bot is running: wait for the run to end.",
+          "refused": "Telegram refused the post: read the reason on the run’s page."
+        },
+        "send": "Send a post to your channel",
+        "sendLead": "A test post to {channel}. It takes no news, so the next scheduled run still publishes them.",
+        "noChannel": "Add a channel first.",
+        "button": "Post a test here",
+        "sending": "Sending…",
+        "sent": "A test post is on its way.",
+        "seeRun": "See the run"
+      },
+      "schedule": {
+        "name": "Schedule",
+        "title": "When it runs",
+        "what": "Choose when the bot runs. When everything before is done, the bot is on and its first run has a time.",
+        "picture": "A clock",
+        "reasons": {
+          "paused": "The bot is paused: switch it on.",
+          "noneLive": "No channel is live: switch one to live on the channels page."
+        },
+        "on": "The bot is on",
+        "nextRun": "Its first scheduled run: {time}.",
+        "paused": "The bot is paused, so no scheduled run is next.",
+        "switchOn": "Switch the bot on",
+        "working": "Switching…",
+        "noneLive": "None of its channels is live, so no scheduled run is next.",
+        "toChannels": "Change that on the channels page"
+      },
+      "leftOnBot": {
+        "title": "Steps to real work left",
+        "lead": "The service has not checked these yet:",
+        "go": "Go on with the guide",
+        "all": "Every step is done."
       }
     }
   },
@@ -1461,7 +1716,11 @@
       "post_resend": "Post sent again",
       "queue_retry_job": "Queue job tried again",
       "queue_drop_job": "Queue job dropped",
-      "notice_send": "Notice sent"
+      "notice_send": "Notice sent",
+      "service_key_withdraw": "Key of the service taken out of use",
+      "service_key_restore": "Key of the service put back into use",
+      "test_mode_limits": "Limits of the test mode changed",
+      "user_test_mode": "Test mode closed or opened for a user"
     }
   },
   "AdminPosts": {
@@ -1483,7 +1742,7 @@
     "takenDown": "The take-down is asked for.",
     "resent": "The resend is asked for.",
     "columns": {
-      "at": "When (UTC)",
+      "at": "When",
       "bot": "Bot",
       "owner": "Owner",
       "channels": "Channels",
@@ -1538,7 +1797,7 @@
       "table": "Failed runs",
       "summary": "Runs today: {total}, failed: {failed}.",
       "none": "No run failed today.",
-      "at": "When (UTC)",
+      "at": "When",
       "bot": "Bot",
       "owner": "Owner",
       "state": "State",
@@ -1578,7 +1837,7 @@
       "title": "Failed jobs",
       "table": "The failed jobs of the queues",
       "job": "Job",
-      "at": "When (UTC)",
+      "at": "When",
       "reason": "Reason",
       "actions": "Actions",
       "none": "No failed job.",
@@ -1589,6 +1848,120 @@
       "dropOf": "Drop the job {id}",
       "confirmDropOf": "Confirm the drop of the job {id}",
       "working": "Working…"
+    },
+    "topics": {
+      "title": "Refused topics",
+      "table": "Refused topics by kind",
+      "reports": "Refusals reported as wrong",
+      "kind": "Kind",
+      "refused": "Refused",
+      "reported": "Reported",
+      "at": "Reported at",
+      "none": "No topic was refused.",
+      "kinds": {
+        "sexual": "Sexual content",
+        "sales": "Sale of drugs or weapons",
+        "hatred": "Hatred",
+        "violence": "Violence",
+        "surveillance": "Following a person",
+        "fraud": "Fraud",
+        "provider": "Refused by the model’s provider"
+      }
+    },
+    "service": {
+      "keys": "The service's keys and bot",
+      "noKeys": "The service has no key yet; add one on the server.",
+      "bot": "The service's Telegram bot",
+      "check": {
+        "never": "Not checked yet.",
+        "well": "Passed its last check",
+        "failing": "Failed its last check",
+        "okAt": "Last good answer: {when}",
+        "badAt": "Last bad answer: {when} ({reason})",
+        "reasons": {
+          "refused": "refused",
+          "unavailable": "did not answer"
+        }
+      },
+      "key": {
+        "name": "{provider}: {label}",
+        "out": {
+          "refused": "Out of use: the provider refused it",
+          "spent": "Out of use: spent for this period",
+          "withdrawn": "Out of use: withdrawn by an admin"
+        },
+        "used": "{requests} of {cap} requests used, {left} left",
+        "tokens": "Tokens: {input} in, {output} out",
+        "cost": "Cost this period: {cost}",
+        "endsOn": "At the pace of the last week, the cap ends on {day}",
+        "chart": "{name}: {total} requests in the last 30 days",
+        "withdraw": "Take out of use",
+        "withdrawOf": "Take {name} out of use",
+        "confirmWithdraw": "Confirm",
+        "confirmWithdrawOf": "Confirm taking {name} out of use",
+        "restore": "Put back",
+        "restoreOf": "Put {name} back into use",
+        "working": "Working…"
+      },
+      "tests": {
+        "title": "Test runs",
+        "none": "No test run in the last 30 days.",
+        "chart": "{total} test runs in the last 30 days",
+        "table": "Test runs by day",
+        "day": "Day",
+        "runs": "Runs",
+        "empty": "Empty",
+        "refused": "Refused topics",
+        "failed": "Failed"
+      },
+      "funnel": {
+        "title": "The first setup, by week of sign-up",
+        "none": "No sign-up in the last 8 weeks.",
+        "week": "Week of {week}: {signedUp} signed up",
+        "step": "Step",
+        "reached": "Reached",
+        "stopped": "Stopped there",
+        "took": "Time from sign-up",
+        "minutes": "{minutes} min",
+        "hours": "{hours} h",
+        "days": "{days} days",
+        "steps": {
+          "opened": "Opened the setup",
+          "sentence-written": "Wrote a sentence",
+          "settings-accepted": "Accepted the settings",
+          "test-started": "Started a test run",
+          "post-seen": "Saw the post",
+          "sent-to-telegram": "Sent it to Telegram",
+          "changed-and-retried": "Changed and tried again",
+          "real-work-chosen": "Chose real work",
+          "guide-key": "Saved the key in the guide",
+          "guide-telegram-bot": "Had a Telegram bot in the guide",
+          "guide-channel": "Connected a channel in the guide",
+          "guide-digest": "Switched the digest on in the guide",
+          "guide-post": "Sent a post to the channel in the guide",
+          "guide-switched-on": "Switched the bot on in the guide"
+        }
+      },
+      "limits": {
+        "title": "Limits of the test mode",
+        "save": "Save the limits",
+        "saved": "Saved.",
+        "working": "Saving…",
+        "fieldError": "A whole number from 0.",
+        "fields": {
+          "perUser": "Test runs of a user in all",
+          "perUserADay": "Test runs of a user a day",
+          "serviceADay": "Test runs of the service a day",
+          "startedPerUserADay": "Runs a user may start a day, failed ones too",
+          "perAddressADay": "Test runs of one address a day",
+          "keptForNewcomers": "Kept of the day for newcomers",
+          "judgementsPerUserADay": "Topic judgements of a user a day",
+          "ideasPerUserADay": "Bots from a sentence of a user a day",
+          "ideasADay": "Bots from a sentence a day on the service’s keys",
+          "widerPerUser": "Web-search runs of a user in all",
+          "widerADay": "Web-search runs a day"
+        }
+      }
     }
   },
   "Notifications": {
@@ -1622,10 +1995,12 @@
       },
       "bot": {
         "paused": "A bot is paused after repeated failures",
+        "paused_no_chat": "A bot is paused: its private chat was left",
         "token_lost": "A bot’s token or its rights in a channel are lost"
       },
       "runs": {
-        "used_up": "The runs of the last 24 hours are used up"
+        "used_up": "The runs of the last 24 hours are used up",
+        "test_possible": "You can test your bot now"
       },
       "api_key": {
         "failing": "Your API key is failing"
@@ -1643,7 +2018,8 @@
         "deletion_reminder": "Your account will be erased soon",
         "export_ready": "Your data export is ready",
         "terms_changed": "The terms or the privacy policy changed",
-        "problem_replied": "There is a reply to your problem"
+        "problem_replied": "There is a reply to your problem",
+        "setup_reminder": "A reminder in Telegram to finish your setup"
       },
       "security": {
         "new_device": "A sign-in from a new device",
@@ -1661,6 +2037,7 @@
         "access_changed": "Your access to a shared bot changed"
       },
       "service": {
+        "digests_waiting": "Your digests wait: Telegram does not take the service’s bot now. A channel with a bot of your own still works",
         "maintenance_announced": "Maintenance is announced",
         "maintenance_started": "Maintenance started",
         "maintenance_ended": "Maintenance ended",
@@ -1687,10 +2064,14 @@
         "deployment_failed": "A deployment failed",
         "server_wants_restart": "The server wants a restart",
         "runner_down": "A runner group has no runner",
-        "service_down": "A service is down"
+        "service_down": "A service is down",
+        "service_check_failed": "A key or the bot of the service failed its check",
+        "service_key_near_cap": "A key of the service is near its cap",
+        "service_key_spent": "A key of the service has used its cap"
       }
     },
-    "settingsLink": "Notification settings"
+    "settingsLink": "Notification settings",
+    "openChannels": "Open the bot’s channels"
   },
   "NotificationSettings": {
     "title": "Notification settings",
@@ -1767,5 +2148,170 @@
     "done": "You will get no more emails of the group “{group}”.",
     "refused": "This link does not work. Open the notification settings and choose there.",
     "settings": "Notification settings"
+  },
+  "Test": {
+    "title": "Test your bot for free",
+    "lead": "A real run on the service’s own keys: no key, channel or Telegram bot needed. The post is shown here and sent nowhere else unless you join the service’s Telegram bot.",
+    "run": "Run a free test",
+    "working": "Working…",
+    "left": "Free tests left: {left, number}, of them today: {today, number}.",
+    "lastPost": "See your last test post",
+    "addKey": "Add your own Gemini key to go on",
+    "notify": "Tell me by email when a test is possible",
+    "waiting": "We will email you when a test is possible.",
+    "residence": {
+      "question": "Do you live in the European Economic Area, Switzerland or the United Kingdom?",
+      "notice": "The provider of the language model may have people read what a test run sends, so put no personal data in your topics.",
+      "elsewhere": "No, I live elsewhere",
+      "there": "Yes, I live there"
+    },
+    "blocked": {
+      "region": "No free test is made for people who live in the European Economic Area, Switzerland or the United Kingdom. Add your own key of a paid Gemini project instead.",
+      "used": "Your free tests are used up.",
+      "today": "Today’s free tests are used up.",
+      "todayUntil": "Today’s free tests are used up. The next one opens {when}.",
+      "busy": "The free tests of the service are used up for now.",
+      "closed": "The free test is closed for your account. Add your own Gemini key to see a post."
+    },
+    "chat": {
+      "title": "In your Telegram",
+      "join": "Press the button, then Start in the service’s Telegram bot: this post comes to your private chat, with no new run.",
+      "send": "Send it to my Telegram",
+      "sending": "Sending…",
+      "sent": "Sent to your Telegram.",
+      "failed": "The post did not reach your chat. You can try again.",
+      "working": "Working…",
+      "joinFailed": "That did not work. Try again.",
+      "taken": "This Telegram chat is joined to another account. Press again only if it is yours.",
+      "ended": "The link ended before Start was pressed. Press the button again."
+    },
+    "busy": "The model is busy: the run waits and tries again within a few minutes.",
+    "sample": {
+      "note": "An example, not real news: your bot’s post looks like this.",
+      "technology": {
+        "header": "📰 Highlights of today: technology",
+        "first": "A new open model reads long documents on a laptop",
+        "second": "A research group publishes a test of how AI assistants check facts",
+        "third": "A browser adds a built-in summary of long pages"
+      },
+      "space": {
+        "header": "📰 Highlights of today: space",
+        "first": "A test flight of a reusable rocket is moved to next week",
+        "second": "A telescope sends its first picture of a distant galaxy cluster",
+        "third": "A small satellite begins to map ice from orbit"
+      },
+      "energy": {
+        "header": "📰 Highlights of today: energy",
+        "first": "A city puts solar panels on its school roofs",
+        "second": "A new battery store comes online near a wind farm",
+        "third": "A study compares the cost of heat pumps over ten years"
+      },
+      "cars": {
+        "header": "📰 Highlights of today: electric cars",
+        "first": "A carmaker shows a cheaper electric model",
+        "second": "A network of fast chargers opens along a highway",
+        "third": "A test measures range in cold weather"
+      }
+    },
+    "failed": "This test run failed on our side, so it does not count. Try again, or ask to be told when a test is possible.",
+    "refused": {
+      "title": "The free test does not serve these topics",
+      "topic": "Topic: “{topic}”",
+      "kind": {
+        "sexual": "Sexual content is not served.",
+        "sales": "The sale of drugs or weapons is not served.",
+        "hatred": "Hatred of people for what they are is not served.",
+        "violence": "Calls for violence are not served.",
+        "surveillance": "Following a private person is not served.",
+        "fraud": "Fraud is not served.",
+        "provider": "The model’s provider refused it by its own rules."
+      },
+      "news": "News about such a subject is served: “news of the war” is a topic, “where to buy a weapon” is not.",
+      "change": "Change your topics",
+      "report": "This is a mistake: report it",
+      "reporting": "Reporting…",
+      "reported": "You reported this refusal. The admins see it."
+    },
+    "wider": {
+      "title": "Try with a wider search",
+      "lead": "The same bot once more, searching the web too, not only the news. The items that only the web search found are marked.",
+      "run": "Run a wider test",
+      "working": "Working…"
+    },
+    "next": {
+      "title": "Is this what you need?",
+      "lead": "Change the few things that decide the most and try again, or prepare the bot for real work.",
+      "emptyTitle": "Nothing to show yet",
+      "emptyLead": "Change what the bot searches for and keeps, then try again.",
+      "changeIt": "Change it and try again",
+      "real": "Prepare it for real work",
+      "realGives": "Real work means a schedule, your own channel and your own limits.",
+      "working": "Working…",
+      "change": {
+        "title": "Change and try again",
+        "topic": "Topic",
+        "topicName": "Name of the topic",
+        "queries": "What to search for",
+        "words": "Words to keep",
+        "onePerLine": "One per line.",
+        "leftOut": "Leave out: {group}",
+        "leftOutName": "Not wanted",
+        "language": "Language of the post",
+        "itemLimit": "How many items at most",
+        "itemLimitHint": "From 1 to {limit}.",
+        "allSettings": "All the settings of the bot",
+        "left": "Test runs left: {left}, today: {today}.",
+        "retry": "Save and try again",
+        "working": "Working…",
+        "noRuns": "No test run can be made now. Your settings are kept; add your own key to go on.",
+        "notStarted": "Saved, but the test run did not start. The bot’s page says why.",
+        "fieldError": "Check this field."
+      },
+      "digest": "Keep it going to my private chat",
+      "digestGives": "Or read it for good in your private chat, with no channel and no Telegram bot of your own: a digest on a schedule, on your own key."
+    }
+  },
+  "Idea": {
+    "title": "Say what you want to follow",
+    "lead": "Write one sentence. The bot’s name, topics and searches are proposed for you to look at and change.",
+    "sentence": "What do you want to follow?",
+    "sentenceHint": "For example: discounts on children’s bicycles in Kyiv. In Ukrainian, English or another language.",
+    "ask": "Propose a bot",
+    "asking": "Thinking…",
+    "question": "A question about your sentence",
+    "whichLanguage": "In which language should the posts be?",
+    "failed": "No proposal came. Try again, or fill in the form with a name and a topic.",
+    "proposal": "Your bot, as proposed",
+    "narrowed": "Your sentence is wide, so a narrower bot is proposed. Change it as you like.",
+    "name": "Name",
+    "description": "What it gathers",
+    "topic": "Topic {number, number}",
+    "topicName": "Name of the topic",
+    "queries": "What it searches for",
+    "words": "Words of this topic",
+    "onePerLine": "One a line.",
+    "leftOut": "Left out: {group}",
+    "leftOutHint": "One word a line; clear the field to leave nothing out.",
+    "language": "Language of the posts",
+    "languages": {
+      "uk": "Ukrainian",
+      "en": "English"
+    },
+    "period": "How far back a run looks",
+    "hours": "{hours, plural, one {# hour} other {# hours}}",
+    "run": "Run a free test",
+    "create": "Make the bot",
+    "creating": "Making the bot…",
+    "fieldError": "Fill in this field.",
+    "searchesWeb": "The test searches the web too, not only the news.",
+    "newsOnly": "Only the news is searched now: the web search of the free tests is used up. The bot can search the web with your own Tavily key."
+  },
+  "Setup": {
+    "title": "Your first post",
+    "lead": "Make a bot and see a real post of it, with no key and no channel.",
+    "made": {
+      "title": "Your bot",
+      "lead": "“{name}” is ready for a test run."
+    }
   }
 }

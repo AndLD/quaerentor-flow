@@ -46,7 +46,17 @@ function setUp({ reachable = true } = {}): {
     memory: () => Promise.resolve({ used: 1, limit: 2 }),
     disk: () => Promise.resolve({ used: 3, limit: 4 })
   }
-  return { dashboard: new Dashboard(store, queue, machine, { now: () => now }), queue, asked }
+  return {
+    dashboard: new Dashboard(
+      store,
+      queue,
+      machine,
+      { now: () => now },
+      { refusals: () => Promise.resolve({ counts: [], reports: [] }) }
+    ),
+    queue,
+    asked
+  }
 }
 
 /** A job of the search queue of the default group that fails for good. */
@@ -79,15 +89,21 @@ describe('the dashboard of the service', () => {
       'default.search',
       'default.writing',
       'default.publishing',
+      'default.test-posts',
       'web.runs',
       'web.search',
       'web.writing',
       'web.publishing',
+      'web.test-posts',
       'maintenance',
       'library',
       'account-erasure',
       'alarms',
       'admin-watch',
+      'service-watch',
+      'test-waits',
+      'setup-reminders',
+      'bot-ideas',
       'notify',
       'emails'
     ])
@@ -148,6 +164,15 @@ describe('the dashboard of the service', () => {
       await expect(controller.drop(body)).rejects.toBeInstanceOf(NotFoundException)
     }
     await expect(controller.read()).resolves.toMatchObject({ runs: { total: 3 } })
+  })
+
+  it('names the users of the reported refusals to an admin who may see the users alone', async () => {
+    const report = { userId: 'ann', kind: 'sales', reportedAt: '2026-12-19T11:00:00.000Z' }
+    const read = { topicRefusals: { counts: [], reports: [report] } } as unknown as contracts.AdminDashboard
+    const controller = new DashboardController({ read: () => Promise.resolve(read) } as unknown as Dashboard)
+
+    expect((await controller.read([contracts.PERMISSION.DashboardView])).topicRefusals.reports[0]?.userId).toBeNull()
+    expect((await controller.read([contracts.PERMISSION.UsersView])).topicRefusals.reports[0]?.userId).toBe('ann')
   })
 
   it('tells the audit log of a retry and a drop: the job and its queue', () => {
@@ -216,7 +241,8 @@ describe('the queues of the dashboard', () => {
     const factories: Record<string, () => QueueDefinition<unknown>[]> = {
       runsQueue: () => [contracts.runsQueue(group)],
       stageQueue: () =>
-        [STAGE.Search, STAGE.Writing, STAGE.Publishing].map((stage) => contracts.stageQueue(stage, group))
+        [STAGE.Search, STAGE.Writing, STAGE.Publishing].map((stage) => contracts.stageQueue(stage, group)),
+      testPostQueue: () => [contracts.testPostQueue(group)]
     }
     const declared = Object.entries(contracts)
       .filter(([exported]) => exported.endsWith('Queue'))

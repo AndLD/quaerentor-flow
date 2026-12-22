@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { newBotOf } from '../../src/lib/bots/new-bot'
 import type { Language } from './account'
+import { ADMIN_URL } from './ports'
 
 /** A bot made through the API, as the form makes it; its id. */
 export async function makeBot(page: Page, language: Language, name = 'Energy news'): Promise<string> {
@@ -14,9 +15,6 @@ export const noOverflow = async (page: Page): Promise<void> => {
   const width = await page.evaluate(() => document.documentElement.scrollWidth)
   expect(width).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0)
 }
-
-/** Where the backend of the specs gives a bot to its runner, and tells what a bot has sent and deleted (apps/api/test/e2e/support/backend.mjs). */
-const ADMIN_URL = 'http://127.0.0.1:3105'
 
 const put = async (page: Page, path: string, data: object): Promise<void> => {
   const response = await page.request.put(`/api${path}`, { data })
@@ -66,6 +64,46 @@ export async function makePublishingBot(
   const moved = await page.request.post(`${ADMIN_URL}/?runBot=${id}`)
   if (!moved.ok()) throw new Error(`The move of a test bot failed: ${String(moved.status())}`)
   return { id, token }
+}
+
+/** Gives a bot a second source that always fails, and a fixed item whose data request fails. */
+export async function withFailures(page: Page, botId: string): Promise<void> {
+  const account = (await (await page.request.get('/api/account')).json()) as { email: string }
+  // The Free plan has no fixed item
+  const raised = await page.request.post(`${ADMIN_URL}/?allowItemOf=${encodeURIComponent(account.email)}`)
+  if (!raised.ok()) throw new Error(`The raising of a limit failed: ${String(raised.status())}`)
+  const bot = (await (await page.request.get(`/api/bots/${botId}`)).json()) as {
+    version: number
+    configuration: { sources: { sources: object[] }; topics: object[] }
+  }
+  const { sources, topics } = bot.configuration
+  const broken = {
+    id: 'broken',
+    kind: 'tavily',
+    enabled: true,
+    maxCandidates: 30,
+    searchesPerRun: 1,
+    domains: ['outage.example']
+  }
+  const rate = {
+    kind: 'api',
+    id: 'rate',
+    position: 1,
+    emoji: '💵',
+    text: 'Курс: {rate}',
+    subject: ['курс'],
+    link: 'https://rates.invalid/',
+    label: 'Курс',
+    requests: [{ id: 'main', method: 'GET', url: 'https://rates.invalid/today' }],
+    fields: [{ name: 'rate', request: 'main', path: '$.rate', type: 'number', min: 1, max: 100, decimals: 2 }]
+  }
+  const configuration = {
+    ...bot.configuration,
+    sources: { ...bot.configuration.sources, sources: [...sources.sources, broken] },
+    topics: topics.map((topic, index) => (index === 0 ? { ...topic, fixedItems: [rate] } : topic))
+  }
+  const saved = await page.request.put(`/api/bots/${botId}`, { data: { version: bot.version, configuration } })
+  if (!saved.ok()) throw new Error(`The change of a test bot failed: ${String(saved.status())} ${await saved.text()}`)
 }
 
 /** A run of a bot that failed, with what its search said. */

@@ -12,6 +12,7 @@ import {
   type RunStage
 } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
+import { DESTINATION_MODE } from '../bots/configuration-terms.js'
 import { PREVIEW_MESSAGE_KIND } from '../bots/post-preview.js'
 
 const stageSchema = z.object({
@@ -20,7 +21,9 @@ const stageSchema = z.object({
   attempts: z.number().int(),
   error: z.string().optional(),
   startedAt: z.iso.datetime().optional(),
-  finishedAt: z.iso.datetime().optional()
+  finishedAt: z.iso.datetime().optional(),
+  /** A test run waits for the model to answer again. */
+  busy: z.boolean().optional()
 })
 
 /** A run as the API answers it, with each stage's state and error (the product's bots, The runs). */
@@ -28,6 +31,10 @@ export const runSchema = z.object({
   id: z.uuid(),
   botId: z.uuid(),
   trigger: z.enum(RUN_TRIGGER),
+  /** Present when an admin asked for the run in the admin area. */
+  byAdmin: z.literal(true).optional(),
+  /** A test run that searched the web too, beside the bot's own sources. */
+  wider: z.literal(true).optional(),
   state: z.enum(RUN_STATE),
   /** The version of the bot's configuration that the run took at its start. */
   botVersion: z.number().int(),
@@ -75,7 +82,9 @@ export const keptCandidateSchema = z.object({
   /** The name of the topic the model put it in. */
   topic: z.string().optional(),
   /** None for a run recorded before the importance was kept. */
-  importance: count.optional()
+  importance: count.optional(),
+  /** Found by the wider search of a test run alone, and by none of the bot's own sources. */
+  widerOnly: z.literal(true).optional()
 })
 
 /** A run's post in one destination: where it stands, and the messages of it that the channel gets. */
@@ -97,12 +106,31 @@ export const runPostSchema = z.object({
   deletedAt: z.iso.datetime().optional()
 })
 
+/** What a run went without, and why: its post has less in it than the bot names. No reason holds a secret. */
+export const runProblemsSchema = z.object({
+  /** A test run of a bot with Tavily among its sources asked it nothing: no test run that searches the web was left for it (I-141). */
+  webLeftOut: z.literal(true).optional(),
+  /** The sources of the search that failed in the run. */
+  failedSources: z.array(z.object({ source: z.string(), reason: z.string() })),
+  /** The fixed items left out of the post, each by its text as the bot names it. */
+  leftOutItems: z.array(z.object({ item: z.string(), reason: z.string() })),
+  /** The channels whose footer line shows its fallback in place of the model's text. */
+  footerFallbacks: z.array(z.object({ channel: z.string(), reason: z.string() })),
+  /** The channels of the run's bot that got no post of it because they were not live then (task 21.14): a test channel or one that was off. */
+  channelsLeftOut: z.array(
+    z.object({ channel: z.string(), mode: z.enum([DESTINATION_MODE.Test, DESTINATION_MODE.Off]) })
+  )
+})
+
+export type RunProblems = z.infer<typeof runProblemsSchema>
+
 /** A run with its breakdown and its posts. */
 export const runDetailSchema = z.object({
   run: runSchema,
   topics: z.array(topicBreakdownSchema),
   kept: z.array(keptCandidateSchema),
-  posts: z.array(runPostSchema)
+  posts: z.array(runPostSchema),
+  problems: runProblemsSchema
 })
 
 export type TopicBreakdown = z.infer<typeof topicBreakdownSchema>

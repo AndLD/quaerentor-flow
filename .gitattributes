@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# The two indexes of the issue queue are wholly generated: a local merge keeps both sides, and `harness plan summary` then rewrites the table (I-121)
+docs/development-plan/issues/README.md merge=union
+docs/development-plan/issues/archived/README.md merge=union

@@ -10,17 +10,19 @@ cannot post in its channel, a failing key, a source that stopped, the runs used 
 
 Grouped as the settings group them:
 
-- **Bots and runs:** a post published; a run failed, with its reason; a post rejected by the language check; a post that reached no
+- **Bots and runs:** a post waits for [review](./publishing.md#review-before-publishing); a post published; a run failed, with its reason; a post rejected by the language check; a post that reached no
   destination; a post that [reached a channel only in part](./publishing.md#a-post-that-reached-a-destination-only-in-part), with the channel,
   how many of how many messages it got, why, and a link to the run that sends the rest; a bot paused by the service after repeated failures;
-  the runs of the rolling 24 hours used up.
+  the runs of the rolling 24 hours used up; a [test run](./accounts.md#the-test-mode) possible again, for a user who asked to be told.
 - **Keys and sources:** the bot's token, or its rights in a channel, lost; the user's own API key failing (invalid, or its free quota spent);
   a source of the bot that stopped working; a source the user added approved or rejected for the [library](./source-library.md).
 - **Account:** the limits changed by an admin; the account blocked or unblocked; a deletion scheduled, and a reminder before the erasure; a
-  data export ready; the terms of use or the privacy policy changed; a reply or a new status of a problem the user reported.
+  data export ready; the terms of use or the privacy policy changed; a reply or a new status of a problem the user reported; and, in Telegram
+  only, a [reminder](./accounts.md#the-cabinet) to go on with a first setup or a guide that stopped half way.
 - **Security:** a sign-in from a new device; the password or the email changed; multi-factor sign-in turned on or off; Google linked or
   unlinked; signed out everywhere.
-- **Shared bots:** an invitation to a [shared bot](./bots.md#sharing-a-bot), and its answer; an access changed or ended. What goes wrong with a bot is
+- **Shared bots:** an invitation to a [shared bot](./bots.md#sharing-a-bot), and its answer; an access changed or ended; a bot
+  [offered to be handed over](./bots.md#handing-a-bot-over), and the answer. What goes wrong with a bot is
   told to its owner; an editor may switch it on for a bot shared with them.
 - **Service:** a maintenance announced, started, ended or cancelled; and a [notice](./administration.md#the-pages-of-the-admin-area) that an admin sent to every user, in the language of the person (this one a person may switch off).
 
@@ -35,14 +37,15 @@ Grouped as the settings group them:
 - a backup or a certificate renewal failed; the domain near its end;
 - a new version deployed, or a deployment that failed; a server that wants a restart;
 - a runner down, or a runner group with none;
+- a key or the Telegram bot of the service that fails its check; a key of the service near its cap, or with its cap used;
 - a service down.
 
 The service's alarms also go to the **alarm chat**, the admins' private chat in Telegram ([administration](./administration.md#the-alarm-chat)).
-Users have the cabinet only, and no chat in Telegram. The events that cannot wait, with the severity of each:
+Users have the cabinet and their email, and in Telegram only the post of a digest, the test post and that one reminder, in the private chat they joined. The events that cannot wait, with the severity of each:
 
-- **red:** a runner group with no runner;
+- **red:** a runner group with no runner; a key or the Telegram bot of the service fails its check; a key of the service has used its cap;
 - **yellow:** the scheduled runs of a bot fail in a row; ten or more failed jobs wait in the queues; a free tier at 80% of its limit or more
-  (the database's space, the queue's memory); a role given or taken;
+  (the database's space, the queue's memory); a key of the service at 80% of its cap or more; a role given or taken;
 - **blue:** a person on the waiting list; the user cap reached.
 
 What goes on is told once, and once more in green when it ends. What the server's own watch tells (a service down, the backup, the certificate,

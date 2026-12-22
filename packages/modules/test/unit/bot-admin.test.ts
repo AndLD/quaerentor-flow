@@ -28,9 +28,12 @@ const recordOf = (n: number): AdminBotRecord => ({
 /** The bots whose run is refused, and why. */
 const RUN_REFUSED: Record<string, RunFailure | undefined> = {
   [idOf(1)]: RUN_FAILURE.Running,
+  [idOf(7)]: RUN_FAILURE.Previewing,
   [idOf(4)]: RUN_FAILURE.Limit,
   [idOf(5)]: RUN_FAILURE.Blocked,
-  [idOf(6)]: RUN_FAILURE.Deleting
+  [idOf(6)]: RUN_FAILURE.Deleting,
+  [idOf(8)]: RUN_FAILURE.NoLiveChannel,
+  [idOf(9)]: RUN_FAILURE.ChannelOff
 }
 
 function setUp(count = 3): { admin: BotAdmin; seen: string[]; controller: AdminBotsController } {
@@ -51,8 +54,8 @@ function setUp(count = 3): { admin: BotAdmin; seen: string[]; controller: AdminB
     configurationOf: (botId: string) => Promise.resolve(botId === idOf(1) ? { topics: [] } : null)
   } as unknown as Bots
   const runs = {
-    runNow: (owner: { id: string }, botId: string) => {
-      seen.push(`run ${owner.id}`)
+    runNow: (owner: { id: string }, botId: string, byAdmin?: true) => {
+      seen.push(`run ${owner.id}${byAdmin ? ' for an admin' : ''}`)
       return Promise.resolve(
         RUN_REFUSED[botId]
           ? failed(RUN_REFUSED[botId])
@@ -133,6 +136,7 @@ describe('the bots of the admin area', () => {
     expect(await admin.run(idOf(1))).toEqual({ ok: false, error: RUN_FAILURE.Running })
     expect(await admin.run(idOf(3))).toMatchObject({ ok: true })
     expect(await admin.run(idOf(99))).toEqual({ ok: false, error: RUN_FAILURE.NotFound })
+    expect(seen).toContain(`run ${idOf(900)} for an admin`)
     expect(await admin.runsOf(idOf(1))).toEqual([])
     expect(await admin.runsOf(idOf(99))).toBeNull()
     expect(await admin.report(idOf(99), idOf(5))).toBeNull()
@@ -141,20 +145,33 @@ describe('the bots of the admin area', () => {
   })
 
   it('answers its routes with the HTTP error of a refusal', async () => {
-    const { controller } = setUp(6)
+    const { controller } = setUp(9)
 
     expect(() => controller.read('not-an-id')).toThrow('No such bot')
     await expect(controller.read(idOf(2))).rejects.toMatchObject({ status: 404 })
     await expect(controller.pause(idOf(2))).rejects.toMatchObject({ status: 404 })
-    await expect(controller.run(idOf(1))).rejects.toMatchObject({ status: 409 })
-    await expect(controller.run(idOf(99))).rejects.toMatchObject({ status: 404 })
-    await expect(controller.run(idOf(4))).rejects.toMatchObject({ status: 429 })
-    await expect(controller.run(idOf(5))).rejects.toMatchObject({ response: { code: 'bot_owner_blocked' } })
-    await expect(controller.run(idOf(6))).rejects.toMatchObject({ response: { code: 'bot_owner_deleting' } })
+    const kept: unknown[] = []
+    const refused = (entry: unknown): void => {
+      kept.push(entry)
+    }
+    await expect(controller.run(idOf(1), refused)).rejects.toMatchObject({ status: 409 })
+    await expect(controller.run(idOf(99), refused)).rejects.toMatchObject({ status: 404 })
+    await expect(controller.run(idOf(4), refused)).rejects.toMatchObject({ status: 429 })
+    await expect(controller.run(idOf(5), refused)).rejects.toMatchObject({ response: { code: 'bot_owner_blocked' } })
+    await expect(controller.run(idOf(6), refused)).rejects.toMatchObject({ response: { code: 'bot_owner_deleting' } })
+    await expect(controller.run(idOf(7), refused)).rejects.toMatchObject({ response: { code: 'preview_in_progress' } })
+    await expect(controller.run(idOf(8), refused)).rejects.toMatchObject({ response: { code: 'no_live_channel' } })
+    await expect(controller.run(idOf(9), refused)).rejects.toMatchObject({ response: { code: 'channel_off' } })
+    // Only the refusals that leave a skipped run among the bot's are noted for the audit log
+    expect(kept).toEqual([
+      { type: 'bot', id: idOf(1), change: { refused: 'running' } },
+      { type: 'bot', id: idOf(4), change: { refused: 'limit' } },
+      { type: 'bot', id: idOf(7), change: { refused: 'previewing' } }
+    ])
     await expect(controller.runs(idOf(99))).rejects.toMatchObject({ status: 404 })
     await expect(controller.report(idOf(1), idOf(5))).rejects.toMatchObject({ status: 404 })
     expect(await controller.runs(idOf(1))).toEqual({ runs: [] })
-    expect(await controller.run(idOf(3))).toMatchObject({ id: 'run', state: 'queued' })
+    expect(await controller.run(idOf(3), refused)).toMatchObject({ id: 'run', state: 'queued' })
   })
 
   it('answers the routes that succeed, and reports a run with its breakdown when the owner has it', async () => {

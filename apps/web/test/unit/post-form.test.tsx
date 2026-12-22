@@ -1,4 +1,5 @@
 import { act, type BoundFunctions, fireEvent, type queries, screen, waitFor, within } from '@testing-library/react'
+import { withDigest } from '../../src/lib/bots/digest'
 import { PostForm } from '../../src/components/bots/post/post-form'
 import { json, refusal, stubApi } from './api-stub'
 import { BOT_ID, richBot } from './bot-fixture'
@@ -32,6 +33,19 @@ beforeEach(() => {
 
 afterEach(() => {
   jest.useRealTimers()
+})
+
+describe('the template of a digest', () => {
+  it('is chosen and titled by the name of the private chat, and not by its marker', () => {
+    stubApi({ [PREVIEW]: textMessage('<b>NEWS</b>') })
+    const bot = { ...richBot, configuration: withDigest(richBot.configuration, 'en') }
+    renderIn('en', <PostForm bot={bot} />)
+
+    expect(screen.getByRole('option', { name: 'Your private chat' })).toBeInTheDocument()
+    expect(screen.queryByText('private-chat')).not.toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Channel'), { target: { value: bot.configuration.destinations.at(-1)?.id } })
+    expect(screen.getByRole('region', { name: 'Template of Your private chat' })).toBeInTheDocument()
+  })
 })
 
 describe('the preview of a post', () => {
@@ -206,9 +220,9 @@ describe('the form of a post', () => {
     renderIn('en', <PostForm bot={richBot} />)
     const limit = screen.getByLabelText('Items in one post, at most')
 
-    type(limit, '101')
+    type(limit, '301')
     press('Save')
-    expect(limit).toHaveAccessibleDescription('Enter a whole number from 1 to 100.')
+    expect(limit).toHaveAccessibleDescription('Enter a whole number from 1 to 300.')
 
     type(limit, '7')
     type(screen.getByLabelText('Notes on the language'), 'Plain words\nNo calques')

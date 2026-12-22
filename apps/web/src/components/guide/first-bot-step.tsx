@@ -1,29 +1,63 @@
 'use client'
 
+import { SETUP_STEP, TEST_RESIDENCE, type TestMode } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
-import type { JSX } from 'react'
+import { type JSX, useState } from 'react'
+import { IdeaCard } from '@/components/bots/idea/idea-card'
 import { NewBotForm } from '@/components/bots/new-bot-form'
+import { canTestAgain } from '@/components/bots/test/quick-change-form'
 import { useRouter } from '@/i18n/navigation'
-import { onboardingPath, TOPIC_EXAMPLES } from '@/lib/guide/steps'
+import { createApiClient } from '@/lib/api/client'
+import { startTestRun } from '@/lib/bots/start-test'
+import { TOPIC_EXAMPLES } from '@/lib/guide/steps'
+import { WELCOME_PATH } from '@/lib/session/areas'
+import { markSetup } from '@/lib/setup/mark'
 
-/** The first bot of the onboarding: the form of a new bot with topics to start from, which goes on to the bot's channel. */
-export function FirstBotStep({ language, botLimit }: { language: string; botLimit: number }): JSX.Element {
+interface FirstBotStepProps {
+  language: string
+  botLimit: number
+  mode: TestMode
+  ownKey: boolean
+}
+
+/**
+ * The bot of the first setup (task 21.5): a sentence that the model makes a bot of (21.9), or an example. Where a test run can be made now,
+ * the press that makes an example's bot runs it; otherwise the setup offers the run, which says why it cannot.
+ */
+export function FirstBotStep({ language, botLimit, mode, ownKey }: FirstBotStepProps): JSX.Element {
   const t = useTranslations('Guide.examples')
   const router = useRouter()
+  const [api] = useState(() => createApiClient())
+  const stay = (botId: string): void => {
+    router.push(`${WELCOME_PATH}?bot=${botId}`)
+    router.refresh()
+  }
+  const example = async (botId: string): Promise<void> => {
+    markSetup(SETUP_STEP.SettingsAccepted)
+    if (mode.residence === TEST_RESIDENCE.Outside && canTestAgain(mode)) {
+      const { data } = await startTestRun(api, botId)
+      if (data !== undefined) {
+        router.push(`/app/bots/${botId}/runs/${data.id}`)
+        return
+      }
+    }
+    stay(botId)
+  }
   return (
-    <NewBotForm
-      language={language}
-      botLimit={botLimit}
-      examples={TOPIC_EXAMPLES.map((id) => ({
-        id,
-        label: t(`${id}.label`),
-        name: t(`${id}.name`),
-        topic: t(`${id}.topic`)
-      }))}
-      examplesLabel={t('title')}
-      onCreated={(botId) => {
-        router.push(onboardingPath('channel', botId))
-      }}
-    />
+    <>
+      <IdeaCard mode={mode} ownKey={ownKey} botLimit={botLimit} offersTest onCreated={stay} />
+      <NewBotForm
+        language={language}
+        botLimit={botLimit}
+        examples={TOPIC_EXAMPLES.map((id) => ({
+          id,
+          label: t(`${id}.label`),
+          name: t(`${id}.name`),
+          topic: t(`${id}.topic`)
+        }))}
+        examplesLabel={t('title')}
+        onCreated={(botId) => void example(botId)}
+      />
+    </>
   )
 }

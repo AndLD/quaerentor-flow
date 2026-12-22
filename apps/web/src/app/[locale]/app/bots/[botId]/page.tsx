@@ -1,16 +1,24 @@
-import type { Bot, Run } from '@quaerentor/contracts'
+import { type Bot, type Run, RUN_TRIGGER } from '@quaerentor/contracts'
 import { notFound } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { BotControls } from '@/components/bots/bot-controls'
 import { BotFacts } from '@/components/bots/bot-facts'
+import { StepsLeftCard } from '@/components/guide/steps-left'
 import { CopyCard } from '@/components/bots/copy-card'
 import { DeleteCard } from '@/components/bots/delete-card'
 import { RenameCard } from '@/components/bots/rename-card'
 import { SetupCard } from '@/components/bots/setup-card'
+import { TestCard } from '@/components/bots/test/test-card'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Link } from '@/i18n/navigation'
+import { hasNoLiveDestination } from '@/lib/bots/channel-mode'
+import { nearestExample } from '@/lib/bots/nearest-example'
 import { readBot } from '@/lib/bots/read-bots'
+import { readRuns } from '@/lib/bots/read-runs'
+import { hasOwnGeminiKey, readTestMode, readTestRefusal } from '@/lib/bots/read-test'
+import { readGuideFacts } from '@/lib/guide/read-facts'
+import { goalOfFacts } from '@/lib/guide/steps'
 import { readLimits } from '@/lib/limits/read-limits'
 import { AREA_PATH } from '@/lib/session/areas'
 import { requireAccount } from '@/lib/session/guards'
@@ -41,10 +49,27 @@ export default async function BotPage({
   const [found, usage] = await Promise.all([readBot(botId), readLimits()])
   if (found === null) notFound()
   const { bot, lastRun } = found
+  // The test mode is for a bot that cannot run at work yet: no channel of its own, or no key of its user's
+  const offered = bot.configuration.destinations.length === 0 || !(await hasOwnGeminiKey())
+  const test = offered ? await Promise.all([readTestMode(), readRuns(botId), readTestRefusal(botId)]) : null
+  // A bot on its way to real work says which steps are left; one with no channel and no digest is not on it yet
+  const facts = await readGuideFacts(bot)
+  const goal = goalOfFacts(facts)
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <BotTitle bot={bot} />
       <StateCard bot={bot} lastRun={lastRun} timeZone={timeZoneName(account.timeZone)} />
+      {goal !== undefined && <StepsLeftCard botId={bot.id} goal={goal} facts={facts} />}
+      {test !== null && (
+        <TestCard
+          botId={bot.id}
+          mode={test[0]}
+          example={nearestExample(bot.configuration)}
+          lastRunId={test[1]?.find(({ trigger }) => trigger === RUN_TRIGGER.Test)?.id ?? null}
+          timeZone={timeZoneName(account.timeZone)}
+          refusal={test[2]}
+        />
+      )}
       <BotControls botId={bot.id} state={bot.state} />
       <SetupCard botId={bot.id} />
       <RenameCard botId={bot.id} name={bot.name} />
@@ -59,6 +84,14 @@ function StateCard({ bot, lastRun, timeZone }: { bot: Bot; lastRun: Run | null; 
   return (
     <SettingsCard title={t('stateLabel')}>
       <BotFacts bot={bot} timeZone={timeZone} lastRun={lastRun} />
+      {hasNoLiveDestination(bot.configuration) && (
+        <p role="status" className="text-sm">
+          {t('noLive')}{' '}
+          <Link href={`/app/bots/${bot.id}/channels`} className="font-medium underline underline-offset-4">
+            {t('toChannels')}
+          </Link>
+        </p>
+      )}
       <Link href={`/app/bots/${bot.id}/runs`} className="w-fit font-medium underline-offset-4 hover:underline">
         {t('runs')}
       </Link>

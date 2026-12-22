@@ -65,6 +65,7 @@ const post: RunDetail['posts'][number] = {
 const detail: RunDetail = {
   run,
   posts: [post],
+  problems: { failedSources: [], leftOutItems: [], footerFallbacks: [], channelsLeftOut: [] },
   topics: [
     {
       topicId: 'energy',
@@ -110,12 +111,30 @@ describe("a bot's runs", () => {
 
     const items = screen.getAllByRole('listitem')
     expect(items[0]).toHaveTextContent('The post reached no channel')
-    expect(items[0]).toHaveTextContent('Started by you')
+    expect(items[0]).toHaveTextContent('The post reached no channel · Run now')
     expect(items[1]).toHaveTextContent('The runs of 24 hours were used up')
     expect(screen.getAllByRole('link', { name: /2026/ })[0]).toHaveAttribute(
       'href',
       `/en/app/bots/${BOT_ID}/runs/${RUN_ID}`
     )
+  })
+
+  it('say what asked for each run, a skipped one too', async () => {
+    const skipped = { ...run, state: 'skipped', skipReason: 'running' } as const
+    mockRuns.mockResolvedValue([
+      { ...skipped, id: 'r1', trigger: 'scheduled' },
+      { ...skipped, id: 'r2', trigger: 'manual' },
+      { ...skipped, id: 'r3', trigger: 'preview' },
+      { ...skipped, id: 'r4', trigger: 'test' },
+      { ...skipped, id: 'r5', trigger: 'manual', byAdmin: true }
+    ])
+    renderIn('en', await RunsPage({ params }))
+
+    const items = screen.getAllByRole('listitem')
+    for (const [index, asked] of ['Scheduled', 'Run now', 'Preview', 'Test run', 'An admin’s run'].entries()) {
+      expect(items[index]).toHaveTextContent(`Skipped · ${asked}`)
+      expect(items[index]).toHaveTextContent('Another run of the bot was not finished')
+    }
   })
 
   it('say so while there is none', async () => {
@@ -147,6 +166,46 @@ describe('the page of a run', () => {
     expect(second).toHaveTextContent('a.example · same event')
   })
 
+  it('names what the run went without, each with why (I-112)', async () => {
+    mockRun.mockResolvedValue({
+      ...detail,
+      problems: {
+        webLeftOut: true,
+        failedSources: [{ source: 'tavily', reason: 'Tavily answered 401' }],
+        leftOutItems: [{ item: 'Rates: {USD}', reason: 'api.example answered 500' }],
+        footerFallbacks: [{ channel: '@energy', reason: 'the text repeats an earlier one' }],
+        channelsLeftOut: []
+      }
+    })
+    renderIn('en', await RunPage({ params }))
+
+    const problems = screen.getByRole('region', { name: 'What the run went without' })
+    expect(problems).toHaveTextContent('This test run left out the web search (Tavily)')
+    expect(problems).toHaveTextContent('The source “tavily” failed: Tavily answered 401')
+    expect(problems).toHaveTextContent('The fixed item “Rates: {USD}” was left out: api.example answered 500')
+    expect(problems).toHaveTextContent('The footer line for @energy shows its spare text: the text repeats')
+  })
+
+  it('names the channels the run went without because they were a test or off, the digest as the private chat (task 21.14)', async () => {
+    mockRun.mockResolvedValue({
+      ...detail,
+      problems: {
+        failedSources: [],
+        leftOutItems: [],
+        footerFallbacks: [],
+        channelsLeftOut: [
+          { channel: '@energy_test', mode: 'test' },
+          { channel: 'private-chat', mode: 'off' }
+        ]
+      }
+    })
+    renderIn('en', await RunPage({ params }))
+
+    const problems = screen.getByRole('region', { name: 'What the run went without' })
+    expect(problems).toHaveTextContent('@energy_test is a test channel and got no post of this run.')
+    expect(problems).toHaveTextContent('Your private chat was off and got no post of this run.')
+  })
+
   it('reads itself again while its run is not finished, and says so', async () => {
     mockRun.mockResolvedValue({ ...detail, run: { ...run, trigger: 'preview', state: 'writing' } })
     jest.useFakeTimers()
@@ -166,7 +225,8 @@ describe('the page of a run', () => {
       run: { ...run, state: 'skipped', skipReason: 'paused', timeWindow: undefined, stages: run.stages },
       topics: [],
       kept: [],
-      posts: []
+      posts: [],
+      problems: { failedSources: [], leftOutItems: [], footerFallbacks: [], channelsLeftOut: [] }
     })
     renderIn('en', await RunPage({ params }))
 
@@ -195,6 +255,22 @@ describe('the posts of a run', () => {
 
     expect(screen.getByRole('region', { name: '@news' })).toHaveTextContent('Not sent: a preview')
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('names the digest as the private chat, and says it can be taken down for 48 hours only', () => {
+    show('published', [
+      {
+        ...post,
+        channel: 'private-chat',
+        state: 'delivered',
+        error: undefined,
+        deliveredAt: '2026-12-12T10:00:00.000Z'
+      }
+    ])
+
+    const digest = screen.getByRole('region', { name: 'Your private chat' })
+    expect(digest).toHaveTextContent('taken down for 48 hours')
+    expect(screen.queryByText('private-chat')).not.toBeInTheDocument()
   })
 
   it('tells where each stands, with the messages that did not go out', () => {

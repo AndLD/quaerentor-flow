@@ -11,6 +11,12 @@ export interface StoredRun {
   /** The runner group the run started in: its stages' jobs go to that group's queues. */
   readonly runnerGroup: string
   readonly trigger: RunTrigger
+  /** An admin asked for the run in the admin area, not the bot's user (I-131). */
+  readonly byAdmin?: true
+  /** A test run that searches the web too, on the service's key of Tavily (task 21.8). */
+  readonly wider?: true
+  /** The destination a channel test sends its post to (task 21.14). */
+  readonly destinationId?: string
   readonly state: RunState
   readonly skipReason?: SkipReason
   readonly timeWindow?: TimeWindow
@@ -26,11 +32,32 @@ export const RUN_FAILURE = {
   Limit: 'limit',
   /** Another run of the bot is not finished; the run is recorded as skipped. */
   Running: 'running',
+  /** As `Running`, but what is not finished is a preview, which its user is told by name; the run is recorded as skipped for `running`. */
+  Previewing: 'previewing',
   /** A tick of the schedule found the bot paused: a pause stops the schedule alone. */
   Paused: 'paused',
   /** The bot's user is blocked: no run of theirs starts, by hand either. */
   Blocked: 'blocked',
   /** The bot's account waits for its erasure. */
-  Deleting: 'deleting'
+  Deleting: 'deleting',
+  /** The user's test runs in all are used up (record 0013); nothing is recorded. */
+  TestRunsUsed: 'test-runs-used',
+  /** The user's test runs of the rolling 24 hours are used up. */
+  TestRunsToday: 'test-runs-today',
+  /** The service's test runs of the rolling 24 hours are used up, or what is left of them is kept for newcomers. */
+  TestServiceFull: 'test-service-full',
+  /** The test runs of the rolling 24 hours from the request's network address are used up. */
+  TestAddressUsed: 'test-address-used',
+  /** A test post was asked for a channel that is off (task 21.14). */
+  ChannelOff: 'channel-off',
+  /** None of the bot's destinations is live, so a scheduled run or a run now would work for nobody (task 21.14); nothing is recorded. */
+  NoLiveChannel: 'no-live-channel'
 } as const
 export type RunFailure = (typeof RUN_FAILURE)[keyof typeof RUN_FAILURE]
+
+/** The refusals that leave a skipped run among the bot's runs, so that the refused press is not one that changed nothing. */
+export const REFUSALS_KEPT_AS_SKIPPED: ReadonlySet<RunFailure> = new Set([
+  RUN_FAILURE.Limit,
+  RUN_FAILURE.Running,
+  RUN_FAILURE.Previewing
+])

@@ -1,5 +1,6 @@
 import type { RunStage, RunState, RunTrigger, SkipReason } from '@quaerentor/kernel'
 import type { StageRecord } from '../domain/run-flow.js'
+import type { TestRunLimits, TestUsage } from '../domain/test-runs.js'
 import type { TimeWindow } from '../domain/time-window.js'
 import type { CandidateRecord, JudgedCandidate, JudgedCandidateRecord, KeptHost } from './candidate-record.js'
 import type { RunFailure, StoredRun } from './stored-run.js'
@@ -13,10 +14,22 @@ export interface StartRequest {
   readonly limitOf: (userId: string) => Promise<number>
   /** The run's window, from the end of the last finished run's window and the bot's look-back limit. */
   readonly windowOf: (lastEnd: Date | null, lookBackHours: number) => TimeWindow
+  /** The limits of a test run, which counts against these and not against `limitOf`. */
+  readonly testLimits: TestRunLimits
+  /** The keyed hash of the network address a test run was asked from, kept for a day to count its runs (record 0013). */
+  readonly addressHash?: string
+  readonly byAdmin?: true
+  /** A test run that asks to search the web too: it does where a wider run is left, and searches the news alone where none is. */
+  readonly wider?: true
+  /** The destination a channel test sends its post to; the start is refused where the bot has none of that id, or it is off. */
+  readonly destinationId?: string
 }
 
 /** A run started, or why not: a skipped run is recorded with its reason, a paused or missing bot records nothing. */
-export type StartOutcome = { readonly run: StoredRun } | { readonly refused: RunFailure; readonly run?: StoredRun }
+export type StartOutcome =
+  | { readonly run: StoredRun }
+  /** `opensAt` is when a test run's limit opens again, where one does */
+  | { readonly refused: RunFailure; readonly run?: StoredRun; readonly opensAt?: Date }
 
 export interface RunRepository {
   /**
@@ -25,6 +38,9 @@ export interface RunRepository {
    */
   start(request: StartRequest): Promise<StartOutcome>
   find(runId: string): Promise<StoredRun | null>
+  testUsage(userId: string, at: Date, limits: TestRunLimits): Promise<TestUsage>
+  /** Sets where the window of a run that is searching begins: a test run that found too little looks further back. */
+  lookBackTo(runId: string, from: Date): Promise<void>
   /** The unfinished runs not moved since `before`, the oldest first. */
   unfinishedBefore(before: Date): Promise<StoredRun[]>
   /** A bot's newest runs, newest first. */

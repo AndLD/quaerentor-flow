@@ -1,0 +1,25 @@
+// A bot set up from one sentence of its user (task 21.9).
+
+/// A request of the model for a proposal of a bot. Deleted after a day, hourly: the sentence may say much of its user.
+model BotIdea {
+  id        String   @id @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sentence  String
+  /// The language of the posts, where the user chose it
+  language  String?
+  /// The user's own key is spent, else the service's
+  ownKey    Boolean  @map("own_key")
+  /// The most topics the user's plan allows a bot
+  maxTopics Int      @map("max_topics")
+  state     String
+  /// A runner took the request to the model, so that a job delivered twice asks it once
+  taken     Boolean  @default(false)
+  /// The proposal, the question back or the refusal, by the state
+  answer    Json?
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("bot_ideas")
+}

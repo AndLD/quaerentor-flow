@@ -1,7 +1,10 @@
 export { PublishingModule, PublishingRunnerModule } from './publishing.module.js'
 export { PUBLICATIONS, Publications } from './application/publications.js'
 export { RUN_REPORTS, RunReports, type RunReport } from './application/run-reports.js'
-export { DELIVERY_STATE, MESSAGE_KIND } from './domain/delivery.js'
+export { DELIVERY_STATE, MESSAGE_KIND, messagesOf } from './domain/delivery.js'
+export { MessageNotSent, type NetworkPublisher, SEND_FAILURE } from './application/network-publisher.js'
+export { TelegramPublisher } from './infrastructure/telegram-publisher.js'
+export { MESSAGE_GAP_MS, type Pause, sendingAgain, sleepFor } from './application/paced-publisher.js'
 export {
   RUN_ERASER,
   type EraseOutcome,

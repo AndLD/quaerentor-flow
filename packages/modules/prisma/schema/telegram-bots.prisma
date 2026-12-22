@@ -1,0 +1,61 @@
+// The telegram-bots module (task 21.10): the user's own Telegram bots, and the connecting of a channel by one.
+
+/// A Telegram bot of the user: made for them by the service's bot, or a token they pasted.
+model UserTelegramBot {
+  id            String              @id @db.Uuid
+  userId        String              @map("user_id") @db.Uuid
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  telegramBotId BigInt              @map("telegram_bot_id")
+  /// The Telegram account that owns a managed bot, to see when the owner changes; none for a pasted one
+  ownerId       BigInt?             @map("owner_id")
+  /// Without the `@`
+  username      String
+  name          String
+  /// managed, or own
+  kind          String
+  /// The token's envelope (record 0008): only the runners open it
+  record        String
+  /// The last four characters, the only part a page shows
+  hint          String
+  keyId         String              @map("key_id")
+  createdAt     DateTime            @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime            @map("updated_at") @db.Timestamptz(3)
+  connections   ChannelConnection[]
+  /// The destinations whose token is a copy of this bot's
+  secrets       BotSecret[]
+
+  @@unique([userId, telegramBotId])
+  @@index([telegramBotId])
+  @@index([keyId])
+  @@map("user_telegram_bots")
+}
+
+/// The connecting of a channel to a bot of the service: one at a time for each bot, the newest taking the place of an earlier one.
+model ChannelConnection {
+  botId             String          @id @map("bot_id") @db.Uuid
+  bot               Bot             @relation(fields: [botId], references: [id], onDelete: Cascade)
+  userId            String          @map("user_id") @db.Uuid
+  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userTelegramBotId String          @map("user_telegram_bot_id") @db.Uuid
+  userTelegramBot   UserTelegramBot @relation(fields: [userTelegramBotId], references: [id], onDelete: Cascade)
+  /// The user's joined Telegram account: only what it does counts
+  telegramUserId    BigInt          @map("telegram_user_id")
+  /// waiting, shared, confirmed, connected or ended
+  state             String
+  problem           String?
+  /// Which button of this wait a shared chat answers
+  requestId         Int             @map("request_id")
+  chatId            BigInt?         @map("chat_id")
+  chatTitle         String?         @map("chat_title")
+  chatUsername      String?         @map("chat_username")
+  /// The channel's picture as a data URL
+  photo             String?
+  /// The names of the user's other bots that publish to the channel
+  sharedWith        String[]        @default([]) @map("shared_with")
+  createdAt         DateTime        @map("created_at") @db.Timestamptz(3)
+  expiresAt         DateTime        @map("expires_at") @db.Timestamptz(3)
+
+  @@index([state, expiresAt])
+  @@index([userId])
+  @@map("channel_connections")
+}

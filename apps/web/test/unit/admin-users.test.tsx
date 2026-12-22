@@ -74,7 +74,8 @@ const usage = {
 const detail = (rest: Partial<AdminUser> = {}, override = NONE): AdminUserDetail => ({
   user: user(OTHER, 'bob@example.com', rest),
   bots: [{ id: ID, name: 'Energy news', state: 'active', updatedAt: '2026-12-17T10:00:00.000Z' }],
-  limits: { usage, override }
+  limits: { usage, override },
+  testMode: { closed: false }
 })
 const params = (userId = OTHER): Promise<{ locale: string; userId: string }> =>
   Promise.resolve({ locale: 'en', userId })
@@ -247,6 +248,36 @@ describe("a user's page", () => {
     await screen.findByText('The limits are saved.')
     expect(asked[0]).toMatchObject({ method: 'PUT', body: { ...NONE, bots: 5, topicsPerBot: 6 } })
     expect(screen.getByText('The limit now: 5')).toBeInTheDocument()
+  })
+})
+
+describe("a user's test mode", () => {
+  it('is closed and opened again by an admin with users.limits', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.UsersLimits]))
+    mockGet.mockResolvedValue({ data: detail(), response: { status: 200 } })
+    let closed = false
+    const asked = stubApi({
+      [`PUT /api/admin/users/${OTHER}/test-mode`]: () => {
+        closed = !closed
+        return json({ ...detail(), testMode: { closed } })
+      }
+    })
+    renderIn('en', await UserPage({ params: params() }))
+
+    press('Close the test mode')
+    expect(await screen.findByText('Closed to this user.')).toBeInTheDocument()
+    press('Open the test mode')
+    expect(await screen.findByText('Open to this user.')).toBeInTheDocument()
+    expect(asked.map(({ body }) => body)).toEqual([{ closed: true }, { closed: false }])
+  })
+
+  it('is only shown to an admin without users.limits', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    mockGet.mockResolvedValue({ data: detail(), response: { status: 200 } })
+    renderIn('en', await UserPage({ params: params() }))
+
+    expect(screen.getByText('Open to this user.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Close the test mode' })).not.toBeInTheDocument()
   })
 })
 

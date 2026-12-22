@@ -100,7 +100,7 @@ export const TEXTS = {
       confirm: 'Підтвердьте пошту',
       reset: 'Скидання пароля',
       cabinet: 'Кабінет',
-      welcome: 'Налаштуйте свого першого бота',
+      welcome: 'Ваш перший пост',
       admin: 'Адмін-панель'
     }
   },
@@ -202,7 +202,7 @@ export const TEXTS = {
       confirm: 'Confirm your email',
       reset: 'Reset your password',
       cabinet: 'Cabinet',
-      welcome: 'Set up your first bot',
+      welcome: 'Your first post',
       admin: 'Admin area'
     }
   }

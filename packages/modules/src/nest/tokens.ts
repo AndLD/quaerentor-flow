@@ -48,3 +48,20 @@ export const GEMINI_SETTINGS = Symbol('GeminiSettings')
 
 /** The process's `Notifier` (packages/kernel), given by the notifications module. */
 export const NOTIFIER = Symbol('Notifier')
+
+/** The public name of the service's Telegram bot, which the API links to (record 0013); empty where the service has none. */
+export const SERVICE_BOT_NAME = Symbol('ServiceBotName')
+
+/** The service's Telegram bot in a runner: its token, whether this runner polls its updates, and the site it leads to (record 0013). */
+export const SERVICE_BOT_SETTINGS = Symbol('ServiceBotSettings')
+
+export interface ServiceBotSettings {
+  readonly apiUrl: string
+  /** Empty where the service has no Telegram bot */
+  readonly token: string
+  readonly polls: boolean
+  readonly siteUrl: string
+}
+
+/** What keeps the bots that the service's bot manages (21.10): a runner that has none keeps no token. */
+export const MANAGED_BOT_LISTENER = Symbol('ManagedBotListener')

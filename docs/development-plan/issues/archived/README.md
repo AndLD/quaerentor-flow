@@ -62,7 +62,9 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-65](./I-65.md) | The deployment of the service passes `COGNITO_DOMAIN` and `SITE_URL`, so that production shows the sign-in with Google | Unclassified | 1 | — |
 | [I-66](./I-66.md) | Blocking a user pauses their bots in the store but leaves their schedules, so a run already queued may still publish once | Unclassified | 2 | — |
 | [I-68](./I-68.md) | A server that is off cannot raise its own alarm: an outside check of the site's address | Unclassified | 1 | — |
+| [I-70](./I-70.md) | One failed connection to the store during a deployment takes the whole release back, and the log does not say why | Unclassified | 1 | — |
 | [I-71](./I-71.md) | The server installs Ubuntu's `age`, which cannot encrypt the backups to the post-quantum key that `age-keygen` makes by default | Unclassified | 1 | — |
+| [I-72](./I-72.md) | Oracle's table of remembered connections fills up, and the website and SSH stop taking new ones | Unclassified | 1 | — |
 | [I-73](./I-73.md) | The closed admin area tells a person who signed in with a password that they signed in with Google | Unclassified | 1 | — |
 | [I-74](./I-74.md) | The permissions in the form of a role are one plain list, with no sections to read or to tick as a whole | Unclassified | 2 | — |
 | [I-75](./I-75.md) | The admins, the users, the waiting list and the bots of the admin area are cards, where a table is easier to read | Unclassified | 3 | — |
@@ -91,8 +93,24 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-101](./I-101.md) | A paused bot refuses "Run now", which the specification allows and `0.1.1` does | Unclassified | 1 | — |
 | [I-102](./I-102.md) | The service's own alarms never reach the alarm chat in production, because a deployment does not give the API the chat's two values | Unclassified | 1 | — |
 | [I-103](./I-103.md) | Some notifications that the specification promises are never sent, old ones are never deleted, and a user's export leaves them out | Unclassified | 3 | — |
+| [I-104](./I-104.md) | The check "service deployment" fails now and then because port 443 of the runner is in use | Unclassified | 1 | — |
 | [I-106](./I-106.md) | One post that Telegram refuses to delete stops the retention for every later post of every bot | Unclassified | 1 | — |
 | [I-107](./I-107.md) | A run that never ends keeps its bot from running again | Unclassified | 2 | — |
 | [I-108](./I-108.md) | An overload of the model during the writing of a post fails the run instead of publishing the post without emoji and summary | Unclassified | 1 | — |
 | [I-109](./I-109.md) | A user is not told that a post reached a channel only in part, and the notice of a failed run does not say why | Unclassified | 2 | — |
+| [I-110](./I-110.md) | A post that reached no destination is sent again as it was composed, not built anew | Unclassified | 3 | — |
+| [I-111](./I-111.md) | The article that a search fixed item was filled from can be listed again as news in the same post | Unclassified | 1 | — |
+| [I-112](./I-112.md) | A run does not name the sources that failed, the fixed items left out, or why the footer's line fell back | Unclassified | 3 | — |
+| [I-113](./I-113.md) | The retention never deletes a post sent while it was off, and a changed period does not reach the posts already sent | Unclassified | 2 | — |
+| [I-117](./I-117.md) | The test `sign-in-devices.test.ts` fails now and then in the pre-push gate | Unclassified | 1 | — |
+| [I-119](./I-119.md) | The cap of a post's items is 100, below the 333 of the owner's bot, whose copy is refused | Unclassified | 2 | — |
+| [I-120](./I-120.md) | A long post is sent to Telegram without pacing, so Telegram may refuse its last messages | Unclassified | 2 | — |
+| [I-125](./I-125.md) | "Run now" pressed while a preview is still writing is skipped, while the cabinet says the run started | Unclassified | 2 | — |
+| [I-126](./I-126.md) | The list of a bot's runs shows the times in UTC, not in the account's time zone | Unclassified | 1 | — |
+| [I-127](./I-127.md) | The audit log of production is empty, and nothing tells who started two previews of a bot | Unclassified | 2 | — |
+| [I-129](./I-129.md) | Two worktrees that run the end-to-end tests at once test each other's code | Unclassified | 1 | — |
+| [I-130](./I-130.md) | The test "passes a WebSocket" of `deploy/service/edge.test.mjs` fails now and then | Unclassified | 1 | — |
+| [I-131](./I-131.md) | The lists of runs say "Skipped" without saying which press or schedule it was | Unclassified | 1 | — |
+| [I-141](./I-141.md) | A test run whose bot has Tavily among its own sources spends the service's key outside the limits of the wider runs | Unclassified | 1 | — |
+| [I-142](./I-142.md) | The integration test "connects a channel … by the link" of `telegram-bots.test.ts` fails when the whole suite runs | Unclassified | 1 | — |
 <!-- issue-queue:end -->

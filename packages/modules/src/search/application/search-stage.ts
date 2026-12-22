@@ -1,6 +1,26 @@
-import { NOTIFICATION_KIND, type Notifier, PassingFailure, RUN_TRIGGER, secretCleaner, STAGE } from '@quaerentor/kernel'
+import {
+  NOTIFICATION_KIND,
+  type Notifier,
+  PassingFailure,
+  publishes,
+  RUN_TRIGGER,
+  secretCleaner,
+  type CleanSecrets,
+  STAGE,
+  describeError
+} from '@quaerentor/kernel'
 import type { Bots } from '../../bots/index.js'
-import { CANDIDATE_FATE, type CandidateRecord, type Runs, type StoredRun } from '../../runs/index.js'
+import {
+  CANDIDATE_FATE,
+  type CandidateRecord,
+  type Runs,
+  type StoredRun,
+  TEST_ENOUGH_CANDIDATES,
+  TEST_LOOK_BACK_HOURS,
+  testWindow,
+  type TimeWindow,
+  type TopicGate
+} from '../../runs/index.js'
 import { searchQueriesOf } from '../domain/search-query.js'
 import type { BotSources } from './bot-sources.js'
 import type { RunSources } from './run-sources.js'
@@ -20,7 +40,8 @@ export class SearchStage {
     private readonly runs: Runs,
     private readonly bots: Bots,
     private readonly botSources: BotSources,
-    private readonly notifier: Notifier
+    private readonly notifier: Notifier,
+    private readonly topics: Pick<TopicGate, 'judge'>
   ) {}
 
   async handle(runId: string, lastTry: boolean): Promise<void> {
@@ -32,17 +53,57 @@ export class SearchStage {
       const configuration = await this.bots.configurationOf(run.botId, run.botVersion)
       if (configuration === null || run.timeWindow === undefined)
         throw new SearchFailed('the run has no configuration or window')
+      // Before anything is spent on a search (record 0013)
+      const stop = await this.topics.judge(run, configuration)
+      if (stop !== null) {
+        await this.runs.skip(run, STAGE.Search, stop)
+        return
+      }
       const queries = searchQueriesOf(configuration.include)
       const { sources, key: tavilyKey } = await this.botSources.forRun(
-        { userId: run.userId, botId: run.botId },
+        {
+          userId: run.userId,
+          botId: run.botId,
+          trigger: run.trigger,
+          ...(run.wider && { web: true, wider: configuration.language })
+        },
         configuration.sources,
         queries.length
       )
       key = tavilyKey
       asked = sources
+      const found = await this.searchWindow(run, run.timeWindow, queries, sources)
+      await this.runs.recordCandidates(runId, found)
+      await this.recordFailures(run, sources, secretCleaner([tavilyKey ?? '']))
+      await this.tellOfSources(run, sources)
+      await this.runs.complete(runId, STAGE.Search)
+    } catch (error) {
+      const clean = secretCleaner(key === null ? [] : [key])
+      // A search that failed is the run's failure; anything else (the store, the network of the runner) is tried again by the queue
+      if (!(error instanceof SearchFailed) && !lastTry) throw new PassingFailure(clean(describeError(error)))
+      const reason = error instanceof SearchFailed ? error.reason : describeError(error)
+      if (asked !== undefined) {
+        await this.recordFailures(run, asked, clean)
+        await this.tellOfSources(run, asked)
+      }
+      await this.runs.fail(runId, STAGE.Search, clean(reason))
+    }
+  }
+
+  /**
+   * The candidates of the run's window. A test run that finds too little looks three days back, then a week, before any request of the model
+   * (record 0013), and keeps the window it found them in, which its post names.
+   */
+  private async searchWindow(
+    run: StoredRun,
+    window: TimeWindow,
+    queries: ReturnType<typeof searchQueriesOf>,
+    sources: RunSources
+  ): Promise<CandidateRecord[]> {
+    const ask = async (within: TimeWindow): Promise<CandidateRecord[]> => {
       const found: CandidateRecord[] = []
       for (const { placement, query, terms } of queries) {
-        for (const candidate of await sources.search(query, run.timeWindow, terms)) {
+        for (const candidate of await sources.search(query, within, terms)) {
           const { topicId, partId } = placement
           found.push({
             topicId,
@@ -53,22 +114,34 @@ export class SearchStage {
           })
         }
       }
-      await this.runs.recordCandidates(runId, found)
-      await this.tellOfSources(run, sources)
-      await this.runs.complete(runId, STAGE.Search)
-    } catch (error) {
-      const clean = secretCleaner(key === null ? [] : [key])
-      // A search that failed is the run's failure; anything else (the store, the network of the runner) is tried again by the queue
-      if (!(error instanceof SearchFailed) && !lastTry) throw new PassingFailure(clean(String(error)))
-      const reason = error instanceof SearchFailed ? error.reason : String(error)
-      if (asked !== undefined) await this.tellOfSources(run, asked)
-      await this.runs.fail(runId, STAGE.Search, clean(reason))
+      return found
     }
+    let asked = window
+    let found = await ask(asked)
+    if (run.trigger !== RUN_TRIGGER.Test) return found
+    for (const hours of TEST_LOOK_BACK_HOURS.slice(1)) {
+      if (new Set(found.map(({ link }) => link)).size >= TEST_ENOUGH_CANDIDATES) break
+      // No source may search again: the service's key is not spent past the bound
+      if (!sources.affords(queries.length)) break
+      asked = testWindow(window.to, hours)
+      await this.runs.lookBack(run, asked.from)
+      const wider = await ask(asked)
+      // What a source that could not search again found stays
+      const again = new Set(wider.map(({ query, link }) => `${query} ${link}`))
+      found = [...wider, ...found.filter(({ query, link }) => !again.has(`${query} ${link}`))]
+    }
+    return found
   }
 
-  /** A source of the bot that stopped working is told once, until it answers again; a preview tells nothing. */
+  /** Keeps the sources that failed with the run, for its page: a search that succeeds without them says nothing else of them. */
+  private async recordFailures(run: StoredRun, sources: RunSources, clean: CleanSecrets): Promise<void> {
+    const failedSources = sources.failures().map(({ sourceId, reason }) => ({ sourceId, reason: clean(reason) }))
+    if (failedSources.length > 0) await this.runs.mark(run, STAGE.Search, { failedSources })
+  }
+
+  /** A source of the bot that stopped working is told once, until it answers again; a preview and a test run tell nothing. */
   private async tellOfSources(run: StoredRun, sources: RunSources): Promise<void> {
-    if (run.trigger === RUN_TRIGGER.Preview) return
+    if (!publishes(run.trigger)) return
     const { userId, botId } = run
     const nameOf = (sourceId: string): string => `source:${botId}:${sourceId}`
     for (const sourceId of sources.answered()) await this.notifier.settle(userId, nameOf(sourceId))

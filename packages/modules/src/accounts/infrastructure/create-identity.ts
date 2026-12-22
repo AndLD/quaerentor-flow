@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto'
+import { createHmac, hkdfSync, randomBytes } from 'node:crypto'
 import { ConfigurationError } from '@quaerentor/kernel'
 import { SymmetricSecretCipher } from '../../secrets/index.js'
 import type { Identity } from '../application/sessions.js'
@@ -29,6 +29,14 @@ function federationProblems({ COGNITO_DOMAIN: domain, SITE_URL: site }: Identity
   return []
 }
 
+/** What the key of the addresses' hashes is derived for, so that it is used for nothing else. */
+const ADDRESS_KEY_PURPOSE = 'quaerentor:test-run-address'
+
+function addressHasher(sessionsKey: string): (address: string) => string {
+  const key = Buffer.from(hkdfSync('sha256', Buffer.from(sessionsKey, 'base64url'), '', ADDRESS_KEY_PURPOSE, 32))
+  return (address) => createHmac('sha256', key).update(address).digest('base64url')
+}
+
 /** The identity of the environment: the user pool's, or one that signs no one in when nothing is set. Part of it set is a mistake. */
 export function createIdentity(environment: IdentityEnvironment): Identity {
   const missing = NEEDED.filter((name) => environment[name] === '')
@@ -39,13 +47,15 @@ export function createIdentity(environment: IdentityEnvironment): Identity {
       throw new ConfigurationError(['COGNITO_DOMAIN: needed with the other values of the sign-in'])
     }
     const none = new NoIdentityProvider()
+    const key = randomBytes(32).toString('base64url')
     return {
       provider: none,
       accounts: none,
       own: none,
       verifier: none,
       federation: null,
-      cipher: new SymmetricSecretCipher(randomBytes(32).toString('base64url'))
+      cipher: new SymmetricSecretCipher(key),
+      hashAddress: addressHasher(key)
     }
   }
   if (missing.length > 0) {
@@ -71,6 +81,7 @@ export function createIdentity(environment: IdentityEnvironment): Identity {
             { domain, siteUrl, clientId: settings.clientId, clientSecret: settings.clientSecret },
             verifier
           ),
-    cipher: new SymmetricSecretCipher(environment.SESSIONS_KEY)
+    cipher: new SymmetricSecretCipher(environment.SESSIONS_KEY),
+    hashAddress: addressHasher(environment.SESSIONS_KEY)
   }
 }

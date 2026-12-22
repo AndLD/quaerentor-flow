@@ -132,4 +132,21 @@ describe('the auditing of a request', () => {
     expect(auditedOf(handlers.clear)?.action).toBe('run.clear')
     expect(auditedOf(handlers.read)).toBeUndefined()
   })
+
+  it('writes a refused call that the handler noted as having kept something, and lets the refusal through', async () => {
+    const { log, added } = setUp()
+    const kept = { type: AUDIT_TARGET.Bot, id: 'b', change: { refused: 'running' } }
+
+    await expect(
+      firstValueFrom(
+        new Auditing(log).intercept(context(handlers.pause, { user, auditRefused: kept }), {
+          handle: () => throwError(() => new Error('refused'))
+        })
+      )
+    ).rejects.toThrow('refused')
+
+    expect(added).toMatchObject([
+      { actorId: 'admin', action: 'bot.pause', target: { type: 'bot', id: 'b' }, change: { refused: 'running' } }
+    ])
+  })
 })

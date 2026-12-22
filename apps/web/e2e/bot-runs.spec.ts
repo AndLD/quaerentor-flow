@@ -1,9 +1,12 @@
 import { expect, test } from '@playwright/test'
 import { signedInAccount } from './support/account'
-import { deletedBy, makeBot, makePublishingBot, noOverflow, sentBy } from './support/bots'
+import { deletedBy, makeBot, makePublishingBot, noOverflow, sentBy, withFailures } from './support/bots'
 
 const RUNS = {
   uk: {
+    without: 'Без чого пройшов запуск',
+    failedSource: 'Джерело «broken» не спрацювало',
+    leftOut: 'Постійний пункт «Курс: {rate}» пропущено',
     runs: 'Запуски й дописи',
     run: 'Запустити зараз',
     preview: 'Переглянути допис',
@@ -24,9 +27,15 @@ const RUNS = {
     none: 'Запусків ще не було',
     pause: 'Призупинити',
     resume: 'Відновити',
-    paused: /запускається лише вручну/
+    paused: /запускається лише вручну/,
+    previewing: 'Перегляд допису цього бота ще пишеться. Дочекайтеся, коли він буде готовий.',
+    skippedPress: 'Пропущено · «Запустити зараз»',
+    started: 'Запуск розпочато.'
   },
   en: {
+    without: 'What the run went without',
+    failedSource: 'The source “broken” failed',
+    leftOut: 'The fixed item “Курс: {rate}” was left out',
     runs: 'Runs and posts',
     run: 'Run now',
     preview: 'Preview a post',
@@ -47,7 +56,10 @@ const RUNS = {
     none: 'No runs yet',
     pause: 'Pause',
     resume: 'Resume',
-    paused: /runs only when you start it/
+    paused: /runs only when you start it/,
+    previewing: 'A preview of this bot is still being written. Wait for it to end.',
+    skippedPress: 'Skipped · Run now',
+    started: 'The run has started.'
   }
 } as const
 
@@ -71,6 +83,25 @@ for (const language of ['uk', 'en'] as const) {
       await page.reload()
       await expect(page.getByRole('button', { name: text.resume, exact: true })).toBeVisible()
       await expect(page.getByText(text.paused)).toBeVisible()
+    })
+
+    test('name the source that failed and the fixed item left out, each with why', async ({ page }) => {
+      const { id, token } = await makePublishingBot(page, language)
+      await withFailures(page, id)
+      await page.goto(`/${language}/app/bots/${id}`)
+      await page.getByRole('button', { name: text.run }).click()
+      await expect.poll(() => sentBy(page, token), { timeout: 20_000 }).toHaveLength(1)
+
+      await page.getByRole('link', { name: text.runs }).click()
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.runs)
+      await page.getByRole('listitem').getByRole('link').click()
+
+      const without = page.getByRole('region', { name: text.without })
+      await expect(without).toContainText(text.failedSource)
+      await expect(without).toContainText(text.leftOut)
+      await expect(without).toContainText('rates.invalid')
+      await expect(page.locator('main')).not.toContainText('stub-key-of')
+      await noOverflow(page)
     })
 
     test('show the breakdown of a run, and take its post down from the channel', async ({ page }) => {
@@ -144,6 +175,25 @@ for (const language of ['uk', 'en'] as const) {
       await page.goto(`/${language}/app/bots/${id}`)
       await page.getByRole('button', { name: text.run }).click()
       await expect.poll(() => sentBy(page, token), { timeout: 20_000 }).toHaveLength(1)
+    })
+
+    test('refuse a run now while a preview is writing, naming the preview by the button', async ({ page }) => {
+      // A bot of the default group, which no runner of the specs takes: its preview stays unfinished
+      const id = await makeBot(page, language)
+      await page.goto(`/${language}/app/bots/${id}`)
+      await page.getByRole('button', { name: text.preview }).click()
+      await page.waitForURL(`**/app/bots/${id}/runs/*`)
+
+      await page.goto(`/${language}/app/bots/${id}`)
+      await page.getByRole('button', { name: text.run }).click()
+
+      await expect(page.getByRole('alert').filter({ hasText: text.previewing })).toBeVisible()
+      await expect(page.getByText(text.started)).toHaveCount(0)
+      await noOverflow(page)
+
+      // The list says which press was skipped, so that it is told from the preview
+      await page.goto(`/${language}/app/bots/${id}/runs`)
+      await expect(page.getByRole('listitem').filter({ hasText: text.skippedPress })).toHaveCount(1)
     })
 
     test('say so while a bot has no run, and find no page for a run that is not there', async ({ page }) => {

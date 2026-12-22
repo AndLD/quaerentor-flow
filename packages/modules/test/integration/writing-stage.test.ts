@@ -1,3 +1,4 @@
+import { MemoryFixedItemRecords } from '../support/writing/fakes/memory-fixed-item-records.js'
 import { keysAre } from '../support/key-check.js'
 import { STAGE } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../src/accounts/index.js'
@@ -25,6 +26,8 @@ import { aFilledFixedItem } from '../support/writing/builders/fixed-item.js'
 import { NO_FIXED_ITEM_SOURCES } from '../support/writing/fakes/no-fixed-item-sources.js'
 import { largeLimits } from '../support/plans/no-limits.js'
 import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
+import { runKeysOf } from '../support/run-keys.js'
+import { OPEN_TOPIC_GATE } from '../support/open-topic-gate.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -36,6 +39,7 @@ const ANN = {
 const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
 const ENGLISH_BOT_ID = '00000000-0000-4000-8000-0000000000b2'
 const PREVIEW_BOT_ID = '00000000-0000-4000-8000-0000000000b3'
+const MODES_BOT_ID = '00000000-0000-4000-8000-0000000000b4'
 const KEY = `AIza${'k'.repeat(35)}`
 let now = new Date('2026-12-12T10:00:00Z')
 const clock = { now: () => now }
@@ -84,8 +88,12 @@ describe('the writing stage against the stub of the model', () => {
   let records: PrismaFixedItemRecords
 
   /** A run of the bot at the writing stage, whose search found the candidate `link`. */
-  async function searchedRun(link: string, botId = BOT_ID, preview = false): Promise<string> {
-    const started = await (preview ? runs.preview(ANN, botId) : runs.runNow(ANN, botId))
+  async function searchedRun(link: string, botId = BOT_ID, preview = false, channelTest?: string): Promise<string> {
+    const started = await (channelTest === undefined
+      ? preview
+        ? runs.preview(ANN, botId)
+        : runs.runNow(ANN, botId)
+      : runs.testChannel(ANN, botId, channelTest))
     const runId = started.ok ? started.value.id : ''
     await runs.begin(runId, STAGE.Search)
     await runs.recordCandidates(runId, [
@@ -133,7 +141,7 @@ describe('the writing stage against the stub of the model', () => {
     stage = new WritingStage(
       runs,
       bots,
-      new UserKeys(keys, new FakeCipher(), new RecordingNotifier()),
+      runKeysOf(new UserKeys(keys, new FakeCipher(), new RecordingNotifier())),
       new GeminiModels({ apiUrl: gemini.url, model: 'gemini-test', fallbackModel: undefined }, log, clock),
       new PrismaItemStore(database, clock),
       posts,
@@ -141,7 +149,8 @@ describe('the writing stage against the stub of the model', () => {
       records,
       clock,
       newId,
-      log
+      log,
+      OPEN_TOPIC_GATE
     )
   })
 
@@ -149,6 +158,54 @@ describe('the writing stage against the stub of the model', () => {
     await gemini.stop()
     await database.$disconnect()
     await drop()
+  })
+
+  it('writes a post for each live channel alone, and a channel test for the channel it was pressed for, taking no news', async () => {
+    nextBotId = MODES_BOT_ID
+    const [main] = ownerConfiguration.destinations
+    if (main === undefined) throw new Error('the configuration has a destination')
+    const channel = (id: string, address: string, mode: 'live' | 'test' | 'off'): typeof main => ({
+      ...main,
+      id,
+      channel: address,
+      mode
+    })
+    await bots.create(ANN, {
+      name: 'Modes',
+      configuration: {
+        ...ownerConfiguration,
+        destinations: [
+          channel('live', '@news_live', 'live'),
+          channel('test', '@news_test', 'test'),
+          channel('off', '@news_off', 'off')
+        ]
+      }
+    })
+    for (const answer of KEPT) gemini.queueReply(GeminiRoute.GenerateContent, geminiAnswer(answer))
+    const test = await searchedRun('https://example.com/modes', MODES_BOT_ID, false, 'test')
+
+    await stage.handle(test, 1)
+
+    const written = new Writings(posts, new MemoryFixedItemRecords())
+    expect((await written.postsOf(test)).map(({ destinationId }) => destinationId)).toEqual(['test'])
+    expect(await database.item.count({ where: { runId: test } })).toBe(0)
+    // It goes on to the publishing stage, which sends the post to the test channel, and stays a run of its own kind
+    expect(await database.run.findUnique({ where: { id: test } })).toMatchObject({
+      state: 'writing',
+      trigger: 'channel_test',
+      destinationId: 'test'
+    })
+
+    await database.run.update({ where: { id: test }, data: { state: 'published' } })
+    now = new Date(now.getTime() + 3 * 3_600_000)
+    for (const answer of KEPT) gemini.queueReply(GeminiRoute.GenerateContent, geminiAnswer(answer))
+    // The same news: the test post took none of it
+    const scheduled = await searchedRun('https://example.com/modes', MODES_BOT_ID)
+
+    await stage.handle(scheduled, 1)
+
+    expect((await written.postsOf(scheduled)).map(({ destinationId }) => destinationId)).toEqual(['live'])
+    expect(await database.item.count({ where: { runId: scheduled } })).toBe(1)
   })
 
   it('writes the date of the post in English for a bot whose language is English (I-48)', async () => {
@@ -162,7 +219,7 @@ describe('the writing stage against the stub of the model', () => {
 
     await stage.handle(runId, 1)
 
-    const [post] = await new Writings(posts).postsOf(runId)
+    const [post] = await new Writings(posts, new MemoryFixedItemRecords()).postsOf(runId)
     expect(JSON.stringify(post?.blocks)).toMatch(/12 DECEMBER|12 December/)
     expect(JSON.stringify(post?.blocks)).not.toMatch(/грудня|ГРУДНЯ/)
     expect(JSON.stringify(post?.blocks)).toContain('The bank kept its rate')
@@ -180,7 +237,7 @@ describe('the writing stage against the stub of the model', () => {
       state: 'previewed',
       trigger: 'preview'
     })
-    const [post] = await new Writings(posts).postsOf(preview)
+    const [post] = await new Writings(posts, new MemoryFixedItemRecords()).postsOf(preview)
     expect(JSON.stringify(post?.blocks)).toContain('15,5')
     expect(post?.generatedText).toBeUndefined()
     expect(await database.item.count({ where: { runId: preview } })).toBe(0)
@@ -201,7 +258,7 @@ describe('the writing stage against the stub of the model', () => {
 
     await stage.handle(first, 1)
 
-    const [post] = await new Writings(posts).postsOf(first)
+    const [post] = await new Writings(posts, new MemoryFixedItemRecords()).postsOf(first)
     expect(post).toMatchObject({ destinationId: 'main', botId: BOT_ID, generatedText: 'Гарного вам дня' })
     expect(JSON.stringify(post?.blocks)).toContain('15,5')
     expect(await database.item.count({ where: { runId: first } })).toBe(1)
@@ -214,7 +271,7 @@ describe('the writing stage against the stub of the model', () => {
     await stage.handle(second, 1)
 
     expect(await database.run.findUnique({ where: { id: second } })).toMatchObject({ state: 'rejected' })
-    expect(await new Writings(posts).postsOf(second)).toEqual([])
+    expect(await new Writings(posts, new MemoryFixedItemRecords()).postsOf(second)).toEqual([])
   })
 
   it('asks again for a malformed answer, and fails the stage when every answer is malformed', async () => {
