@@ -42,4 +42,7 @@ the `Reported:` line of the issue that holds it.
 | [I-149](./I-149.md) | The e2e test "discard a post" of `post-review` fails now and then in the full run | Unclassified | C1 | 1 | ⬜ | — |
 | [I-150](./I-150.md) | One lost answer from Telegram raises a red alarm about the service's bot, and the bell never says that it passed again | Unclassified | C1 | 2 | ⬜ | — |
 | [I-151](./I-151.md) | The post written for a channel's test outlives the bot's retention: only its delivery is deleted | Unclassified | C1 | 1 | ⬜ | — |
+| [I-152](./I-152.md) | Users' acceptances of the legal texts are neither in their data export nor seen by the admins | Unclassified | C1 | 2 | ⬜ | — |
+| [I-153](./I-153.md) | `POST /sign-up` has no limit of its own beyond Cognito's | Unclassified | C1 | 1 | ⬜ | — |
+| [I-154](./I-154.md) | A new version of the legal texts redirects users to accept it, but nobody is told that it changed | Unclassified | C1 | 2 | ⬜ | — |
 <!-- issue-queue:end -->

@@ -961,3 +961,33 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 14.5
 - **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave8-14-5`, Sonnet 5.5 at high effort.
 - **Usage before:** 5-hour 28% (resets 2026-12-22T18:30Z) · weekly 79% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 20:23 — step 5 ended: partial
+- **Unit:** 14.5
+- **Status:** done. #560: the privacy policy and the terms of use as drafts in both languages, linked from every page's footer and accepted at sign-up; migration `20261231090000_legal_acceptances`. An Opus review found one medium issue (a stranger's sign-up could attach acceptances to a victim's email), fixed before the merge.
+- **Deviation:** `.github/workflows/deploy.yml` and `deploy/sync-github-env.mjs` pass three new secrets, `LEGAL_OWNER_NAME`, `LEGAL_OWNER_ADDRESS`, `LEGAL_OWNER_EMAIL`; the task cannot reach production without them, nothing is loosened: kept.
+- **Usage:** Measured use of step 5: 5-hour +10%, weekly +2%; estimated 5-hour 41.4%, weekly 5.8%. A step over twice its estimate is an escalation (the procedure run-flow, step 7).
+
+### 2026-12-22 20:23 — decision D2: the sign-up opens only with the owner named in the legal texts
+- **My pick, before the worker's:** the legal pages must name the operator; without the three `LEGAL_OWNER_*` values the sign-up stays closed, as built. They are the owner's personal data and are not in `.env.flow-6`: the owner adds them there before the cut of 0.2.5, which waits for them (the sync of `sync-github-env.mjs` sends them as secrets).
+- **D1, taken as built:** every existing user accepts once at their next visit; a failing API reads as accepted, because the acceptance is a consent record, not a permission.
+
+### 2026-12-22 20:23 — decision D2: wave 8's recommendations
+- **Filed in 0.2.5:** I-152 (2 SP, a row of its own): the acceptances go into the data export and the admin's page of a user, as the specification promises. I-153 (1 SP, beside I-148): a limit of its own on `POST /sign-up`, and the pruning of unclaimed acceptance rows on the maintenance schedule.
+- **Filed in 0.2.6:** I-154 (2 SP, in step 7): the "terms changed" notification, needed before the first new version of the texts.
+- **For the owner at 16.9:** read both drafts, above all data kept after erasure (backups, up to 30 days) and liability.
+
+### 2026-12-22 20:23 — decision D0: wave 8 done; wave 9 next
+
+### 2026-12-22 20:23 — decision D0: wave 9 started: 14.8, I-151
+- **Gate:** `flow-waves --gate`: GO, 5-hour 38% + 4.3% within 85%, weekly 81% + 0.7% within 90%.
+
+### 2026-12-22 20:23 — step 5 started
+- **Unit:** 14.8
+- **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave9-14-8`, Sonnet 5.5 at high effort.
+- **Usage before:** 5-hour 38% (resets 2026-12-22T18:30Z) · weekly 81% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 20:23 — step 5 started
+- **Unit:** I-151
+- **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave9-i-151`, Sonnet 5.5 at high effort.
+- **Usage before:** 5-hour 38% (resets 2026-12-22T18:30Z) · weekly 81% (resets 2026-12-27T21:00Z)
