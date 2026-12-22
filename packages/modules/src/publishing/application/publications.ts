@@ -9,6 +9,9 @@ export const PUBLICATIONS = Symbol('Publications')
 /** The pass of the retention: once an hour (0.1.0's retention job). */
 const RETENTION_SCHEDULE = { cron: '0 * * * *', timeZone: 'UTC' }
 
+/** The pass that ends the waiting of the posts whose 24 hours are up (task 24.1): every 10 minutes, so that the page says so soon after. */
+const REVIEW_EXPIRY_SCHEDULE = { cron: '*/10 * * * *', timeZone: 'UTC' }
+
 /**
  * The API's side of the posts: a user's resend and take-down of a run's posts become jobs of the runner, which alone opens the bot's token
  * (record 0008), and the pass of the retention is scheduled.
@@ -31,9 +34,12 @@ export class Publications {
   }
 
   /** The repeated job of the retention, which the API keeps in the queue at its start (record 0004: a lost Redis is a restart). */
-  scheduleMaintenance(): Promise<void> {
-    return this.queue.schedule(maintenanceQueue, MAINTENANCE_TASK.Retention, RETENTION_SCHEDULE, {
+  async scheduleMaintenance(): Promise<void> {
+    await this.queue.schedule(maintenanceQueue, MAINTENANCE_TASK.Retention, RETENTION_SCHEDULE, {
       task: MAINTENANCE_TASK.Retention
+    })
+    await this.queue.schedule(maintenanceQueue, MAINTENANCE_TASK.ExpireReviews, REVIEW_EXPIRY_SCHEDULE, {
+      task: MAINTENANCE_TASK.ExpireReviews
     })
   }
 

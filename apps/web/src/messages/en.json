@@ -481,6 +481,9 @@
     "telegramBotLimit": "The service keeps no more Telegram bots for you. Use one of those you have here.",
     "channelOff": "This channel is off. Switch it on or to test first.",
     "noLiveChannel": "None of this bot’s channels is live, so a run would work for nobody. Switch a channel to live first.",
+    "reviewDecided": "This post was published, discarded or has expired already, so nothing was changed.",
+    "reviewNoLiveChannel": "None of the channels this post was made for is live now, so it cannot be published. Switch a channel to live first, or discard the post.",
+    "reviewEditRefused": "The text of this post cannot be sent as it is: the network would read it differently from the preview, or it is empty. Check the formatting and try again.",
     "limitPresetNameTaken": "Another preset has this name. Choose another one."
   },
   "SignIn": {
@@ -629,6 +632,9 @@
       "writing": "Writing the post",
       "publishing": "Publishing",
       "published": "Published",
+      "awaiting_review": "Waits for your review",
+      "discarded": "Discarded",
+      "expired": "Not reviewed in time",
       "previewed": "Preview ready",
       "rejected": "Nothing worth a post was found",
       "not_delivered": "The post reached no channel",

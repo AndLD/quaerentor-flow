@@ -132,6 +132,8 @@ const configurationShape = {
   /** The most items one post lists (0.1.0's item limit). */
   itemLimit: positiveWhole.max(MAX_ITEM_LIMIT, `must be at most ${String(MAX_ITEM_LIMIT)}`).default(30),
   retention: z.strictObject({ enabled: z.boolean(), days: positiveWhole.max(365, 'must be at most 365') }),
+  /** Whether a run that would publish waits for its user to publish or discard its post instead (task 24.1); off, the bot publishes on its own. */
+  reviewBeforePublishing: z.boolean().default(false),
   destinations: z.array(destinationSchema).default([])
 }
 

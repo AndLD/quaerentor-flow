@@ -30,6 +30,7 @@ export function runAnswerOf(run: StoredRun): Run {
     skipReason,
     timeWindow,
     stages,
+    review,
     createdAt,
     updatedAt
   } = run
@@ -44,6 +45,15 @@ export function runAnswerOf(run: StoredRun): Run {
     ...(skipReason && { skipReason }),
     ...(timeWindow && { timeWindow: { from: timeWindow.from.toISOString(), to: timeWindow.to.toISOString() } }),
     stages,
+    ...(review && {
+      review: {
+        state: review.state,
+        expiresAt: review.expiresAt.toISOString(),
+        edited: review.edited,
+        ...(review.decidedAt && { decidedAt: review.decidedAt.toISOString() }),
+        ...(review.decidedBy && { decidedBy: review.decidedBy })
+      }
+    }),
     createdAt: createdAt.toISOString(),
     updatedAt: updatedAt.toISOString()
   }

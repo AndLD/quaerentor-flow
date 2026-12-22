@@ -4,11 +4,21 @@ import {
   type KeptCandidate,
   SOURCE_KIND,
   type RunPost,
+  type ReviewBlock,
   type RunProblems,
   type TopicBreakdown,
   WIDER_SOURCE_ID
 } from '@quaerentor/contracts'
-import { publishes, RUN_TRIGGER, secretCleaner, STAGE, STAGE_STATE } from '@quaerentor/kernel'
+import {
+  type PostBlock,
+  PostBlockKind,
+  publishes,
+  REVIEW_STATE,
+  RUN_TRIGGER,
+  secretCleaner,
+  STAGE,
+  STAGE_STATE
+} from '@quaerentor/kernel'
 import type { BotOwner, Bots } from '../../bots/index.js'
 import {
   breakdownOf,
@@ -44,8 +54,11 @@ export class RunReports {
     private readonly deliveries: DeliveryRepository
   ) {}
 
-  /** A run of the user's bot; nothing when the bot or the run is not theirs. */
-  async of(owner: BotOwner, botId: string, runId: string): Promise<RunReport | null> {
+  /**
+   * A run of the user's bot; nothing when the bot or the run is not theirs. A post that waits for review comes with its blocks, which only its
+   * user may change: an admin's report asks `forUser` false and gets none (task 24.1).
+   */
+  async of(owner: BotOwner, botId: string, runId: string, forUser = true): Promise<RunReport | null> {
     const run = await this.runs.ofBot(owner, botId, runId)
     if (run === null) return null
     const [configuration, candidates, written, delivered, leftOut] = await Promise.all([
@@ -61,7 +74,7 @@ export class RunReports {
       run,
       topics: breakdownOf(candidates).map((topic) => shownTopic(topic, names)),
       kept: candidates.filter(({ fate }) => KEPT_FATES.includes(fate)).map((candidate) => shownKept(candidate, names)),
-      posts: postsOf(configuration, written, delivered),
+      posts: postsOf(configuration, written, delivered, forUser && run.review?.state === REVIEW_STATE.Waiting),
       problems: problemsOf(run, configuration, leftOut)
     }
   }
@@ -158,7 +171,8 @@ function shownKept(candidate: JudgedCandidateRecord, names: TopicNames): KeptCan
 function postsOf(
   configuration: BotConfiguration | null,
   written: readonly WrittenPost[],
-  delivered: readonly Delivery[]
+  delivered: readonly Delivery[],
+  waiting: boolean
 ): RunPost[] {
   return written.map((post) => {
     const delivery = delivered.find(({ destinationId }) => destinationId === post.destinationId)
@@ -170,10 +184,17 @@ function postsOf(
       ...(delivery?.error !== undefined && { error: delivery.error }),
       messages: (delivery?.messages ?? messagesOf(post.blocks, post.media)).map(shownMessage),
       ...(delivery?.deliveredAt !== undefined && { deliveredAt: delivery.deliveredAt.toISOString() }),
-      ...(delivery?.deletedAt !== undefined && { deletedAt: delivery.deletedAt.toISOString() })
+      ...(delivery?.deletedAt !== undefined && { deletedAt: delivery.deletedAt.toISOString() }),
+      // A post that waits for review is shown with its blocks, which its user may change
+      ...(waiting && { blocks: post.blocks.map(shownBlock) })
     }
   })
 }
+
+const shownBlock = (block: PostBlock): ReviewBlock =>
+  block.kind === PostBlockKind.Lines
+    ? { kind: 'lines', lines: [...block.lines] }
+    : { kind: 'quote', heading: block.heading, lines: [...block.lines] }
 
 const shownMessage = ({ kind, body, id, unknown }: DeliveryMessage): RunPost['messages'][number] => ({
   kind,
