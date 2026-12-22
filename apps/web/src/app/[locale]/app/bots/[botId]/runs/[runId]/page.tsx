@@ -2,6 +2,7 @@ import {
   FINISHED_RUN_STATES,
   sendsPost,
   RUN_STATE,
+  REVIEW_STATE,
   RUN_TRIGGER,
   SETUP_STEP,
   SKIP_REASON,
@@ -14,6 +15,7 @@ import { BreakdownCard } from '@/components/bots/runs/breakdown-card'
 import { EmptyPreview } from '@/components/bots/runs/empty-preview'
 import { KeptCard } from '@/components/bots/runs/kept-card'
 import { RunFacts } from '@/components/bots/runs/run-facts'
+import { ReviewCard } from '@/components/bots/runs/review-card'
 import { RunPosts } from '@/components/bots/runs/run-posts'
 import { RunProblemsCard } from '@/components/bots/runs/run-problems'
 import { RunUpdates } from '@/components/bots/runs/run-updates'
@@ -94,20 +96,24 @@ export default async function RunPage({
           <RunUpdates />
         </>
       )}
-      <RunPosts
-        botId={botId}
-        runId={run.id}
-        state={run.state}
-        preview={preview}
-        test={test}
-        posts={posts}
-        timeZone={timeZone}
-        empty={
-          emptyPreview ? (
-            <EmptyPreview botId={botId} run={run} topics={topics} hasChannel={hasChannel} timeZone={timeZone} />
-          ) : undefined
-        }
-      />
+      {run.review?.state === REVIEW_STATE.Waiting ? (
+        <ReviewCard botId={botId} runId={run.id} posts={posts} expiresAt={run.review.expiresAt} timeZone={timeZone} />
+      ) : (
+        <RunPosts
+          botId={botId}
+          runId={run.id}
+          state={run.state}
+          preview={preview}
+          test={test}
+          posts={posts}
+          timeZone={timeZone}
+          empty={
+            emptyPreview ? (
+              <EmptyPreview botId={botId} run={run} topics={topics} hasChannel={hasChannel} timeZone={timeZone} />
+            ) : undefined
+          }
+        />
+      )}
       {chat !== null && <TestPostCard botId={botId} runId={run.id} status={chat} fresh={endedLately(run)} />}
       {next !== null && next[0] !== null && (
         <NextStepCard bot={next[0].bot} mode={next[1]} empty={posts.length === 0} />

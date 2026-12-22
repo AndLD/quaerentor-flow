@@ -423,7 +423,7 @@ describe("a test run's page", () => {
 
   beforeEach(() => {
     mockSetup.mockResolvedValue({ configuration: richBot.configuration })
-    mockBot.mockResolvedValue({ bot: richBot, lastRun: null })
+    mockBot.mockResolvedValue({ bot: richBot, lastRun: null, runs: [] })
   })
 
   it('shows the post under the name of a test post, and offers it in Telegram', async () => {
@@ -465,7 +465,8 @@ describe("a bot's page in the test mode", () => {
         configuration: { ...richBot.configuration, destinations: [] },
         nextRunAt: null
       },
-      lastRun: null
+      lastRun: null,
+      runs: []
     })
     mockRuns.mockResolvedValue([
       { id: 'x', trigger: 'manual' },
@@ -483,7 +484,7 @@ describe("a bot's page in the test mode", () => {
   })
 
   it('offers it to a bot with a channel whose user has no key, and none for a bot with a channel and a key', async () => {
-    mockBot.mockResolvedValue({ bot: { ...richBot, nextRunAt: null }, lastRun: null })
+    mockBot.mockResolvedValue({ bot: { ...richBot, nextRunAt: null }, lastRun: null, runs: [] })
     mockRuns.mockResolvedValue(null)
     const answers = (provider: string): void => {
       mockServer.mockImplementation((path: string) =>

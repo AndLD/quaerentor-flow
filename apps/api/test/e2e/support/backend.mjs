@@ -11,7 +11,7 @@ import { spawn } from 'node:child_process'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
-import { stageQueue } from '@quaerentor/contracts'
+import { MAINTENANCE_TASK, maintenanceQueue, stageQueue } from '@quaerentor/contracts'
 import { createDatabase } from '@quaerentor/modules/database'
 import { BullMqJobQueue } from '@quaerentor/modules/queue'
 import { generateSecretKeyPair, HybridSecretEncrypter } from '@quaerentor/modules/secrets'
@@ -181,6 +181,13 @@ try {
         if (!added.ok) throw new Error(`The spent key was not added: ${added.error}`)
         const period = new Date().toISOString().slice(0, 7)
         await db.serviceKeyUsage.create({ data: { keyId: added.value, period, requests: 2 } })
+        return
+      }
+      // A post that waited for review longer than its 24 hours, and the sweep of the runners' maintenance that ends its waiting (24.2)
+      const lapsed = query.get('lapseReview')
+      if (lapsed !== null) {
+        await db.runReview.updateMany({ where: { runId: lapsed }, data: { expiresAt: new Date(Date.now() - 1000) } })
+        await queue.send(maintenanceQueue, { task: MAINTENANCE_TASK.ExpireReviews }, { id: `expire-${randomUUID()}` })
         return
       }
       const moved = query.get('runBot')

@@ -2,6 +2,7 @@ import {
   type BotConfiguration,
   DESTINATION_MODE,
   type KeptCandidate,
+  NETWORK,
   SOURCE_KIND,
   type RunPost,
   type ReviewBlock,
@@ -30,7 +31,8 @@ import {
   type TopicCounts
 } from '../../runs/index.js'
 import { isFixedItemGroup, type WrittenPost, type Writings } from '../../writing/index.js'
-import { DELIVERY_STATE, type DeliveryMessage, messagesOf } from '../domain/delivery.js'
+import { DELIVERY_STATE, type DeliveryMessage } from '../domain/delivery.js'
+import { reviewMessages } from './post-reviews.js'
 import type { Delivery, DeliveryRepository } from './delivery-repository.js'
 
 /** The token of `RunReports` among the providers. */
@@ -74,9 +76,22 @@ export class RunReports {
       run,
       topics: breakdownOf(candidates).map((topic) => shownTopic(topic, names)),
       kept: candidates.filter(({ fate }) => KEPT_FATES.includes(fate)).map((candidate) => shownKept(candidate, names)),
-      posts: postsOf(configuration, written, delivered, forUser && run.review?.state === REVIEW_STATE.Waiting),
+      posts: postsOf(
+        configuration,
+        written,
+        delivered,
+        forUser && run.review?.state === REVIEW_STATE.Waiting,
+        await this.digestName(run, configuration)
+      ),
       problems: problemsOf(run, configuration, leftOut)
     }
+  }
+
+  /** The name of the run's bot, which a digest's post starts with, when it has a digest and its post has not been sent yet. */
+  private async digestName(run: StoredRun, configuration: BotConfiguration | null): Promise<string | undefined> {
+    if (!configuration?.destinations.some(({ network }) => network === NETWORK.Digest)) return undefined
+    // A name that cannot be read leaves the post without it
+    return this.bots.nameOf(run.userId, run.botId).catch(() => undefined)
   }
 }
 
@@ -172,7 +187,8 @@ function postsOf(
   configuration: BotConfiguration | null,
   written: readonly WrittenPost[],
   delivered: readonly Delivery[],
-  waiting: boolean
+  waiting: boolean,
+  digestName?: string
 ): RunPost[] {
   return written.map((post) => {
     const delivery = delivered.find(({ destinationId }) => destinationId === post.destinationId)
@@ -182,7 +198,10 @@ function postsOf(
       channel: delivery?.chat ?? channel ?? post.destinationId,
       state: delivery?.state ?? DELIVERY_STATE.Pending,
       ...(delivery?.error !== undefined && { error: delivery.error }),
-      messages: (delivery?.messages ?? messagesOf(post.blocks, post.media)).map(shownMessage),
+      messages: (
+        delivery?.messages ??
+        reviewMessages(post.blocks, post.media, isDigest(configuration, post.destinationId) ? digestName : undefined)
+      ).map(shownMessage),
       ...(delivery?.deliveredAt !== undefined && { deliveredAt: delivery.deliveredAt.toISOString() }),
       ...(delivery?.deletedAt !== undefined && { deletedAt: delivery.deletedAt.toISOString() }),
       // A post that waits for review is shown with its blocks, which its user may change
@@ -190,6 +209,9 @@ function postsOf(
     }
   })
 }
+
+const isDigest = (configuration: BotConfiguration | null, destinationId: string): boolean =>
+  configuration?.destinations.some(({ id, network }) => id === destinationId && network === NETWORK.Digest) ?? false
 
 const shownBlock = (block: PostBlock): ReviewBlock =>
   block.kind === PostBlockKind.Lines

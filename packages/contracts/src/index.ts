@@ -459,6 +459,8 @@ export {
   reviewSchema,
   postBlockSchema,
   publishReviewSchema,
+  reviewPreviewSchema,
+  type ReviewPreview,
   type PublishReview,
   type Review,
   type ReviewBlock,

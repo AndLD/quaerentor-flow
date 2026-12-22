@@ -53,10 +53,10 @@ describe("the visitor's bots, asked of the API on the server", () => {
   it('gives a bot with its newest run, or none when it has had none', async () => {
     routes[`GET /api/bots/${BOT_ID}`] = () => answer(200, bot)
     routes[`GET /api/bots/${BOT_ID}/runs`] = () => answer(200, { runs: [run] })
-    expect(await readBot(BOT_ID)).toEqual({ bot, lastRun: run })
+    expect(await readBot(BOT_ID)).toEqual({ bot, lastRun: run, runs: [run] })
 
     routes[`GET /api/bots/${BOT_ID}/runs`] = () => answer(200, { runs: [] })
-    expect(await readBot(BOT_ID)).toEqual({ bot, lastRun: null })
+    expect(await readBot(BOT_ID)).toEqual({ bot, lastRun: null, runs: [] })
   })
 
   it('gives nothing for a bot the visitor has not, and throws when the API fails', async () => {

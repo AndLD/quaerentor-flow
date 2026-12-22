@@ -239,4 +239,15 @@ export const publishReviewSchema = z.strictObject({
 })
 export type PublishReview = z.infer<typeof publishReviewSchema>
 
+/** The messages that each channel would get of a waiting post with the text a user has left so far: what the preview shows and the count of messages. */
+export const reviewPreviewSchema = z.object({
+  posts: z.array(
+    z.object({
+      destinationId: z.string(),
+      messages: z.array(z.object({ kind: z.enum(PREVIEW_MESSAGE_KIND), body: z.string() }))
+    })
+  )
+})
+export type ReviewPreview = z.infer<typeof reviewPreviewSchema>
+
 export const queuedSchema = z.object({ queued: z.literal(true) })

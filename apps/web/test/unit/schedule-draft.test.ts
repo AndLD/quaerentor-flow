@@ -20,14 +20,22 @@ describe('the schedule and the retention in the editor', () => {
       timeZone: 'Europe/Kyiv',
       deletes: true,
       days: '14',
-      lookBackHours: String(rich.lookBackHours)
+      lookBackHours: String(rich.lookBackHours),
+      review: false
     })
     expect(withSchedule(rich, draft)).toEqual(rich)
     expect(problemsOf({})).toEqual({})
   })
 
   it('save the times in their order, and keep the period of a retention that is off', () => {
-    const changed = { times: ['16:00', '07:30'], timeZone: 'UTC', deletes: false, days: 'x', lookBackHours: '48' }
+    const changed = {
+      times: ['16:00', '07:30'],
+      timeZone: 'UTC',
+      deletes: false,
+      days: 'x',
+      lookBackHours: '48',
+      review: false
+    }
     const saved = withSchedule(rich, changed)
 
     expect(saved).toMatchObject({
