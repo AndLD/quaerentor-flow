@@ -123,4 +123,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-142](./I-142.md) | The integration test "connects a channel … by the link" of `telegram-bots.test.ts` fails when the whole suite runs | Unclassified | 1 | — |
 | [I-143](./I-143.md) | The notification settings have no Telegram column, so the website's switch rules the setup reminder sent by Telegram | Unclassified | 1 | — |
 | [I-144](./I-144.md) | A bot set up from a sentence in Russian comes back ready, in Ukrainian, without asking the language of its posts | Unclassified | 1 | — |
+| [I-145](./I-145.md) | Run a flow by waves: its independent steps and tasks at once, row by row, until the framework has it | Unclassified | 5 | — |
 <!-- issue-queue:end -->

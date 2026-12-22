@@ -48,7 +48,8 @@
     "changelog": "CHANGELOG.md",
     "changelogFragments": "changelog.d",
     "releases": "docs/development-plan/releases.md",
-    "flows": "docs/development-plan/flows"
+    "flows": "docs/development-plan/flows",
+    "procedures": "docs/engineering/procedures"
   },
   "plan": {
     "taskId": "`<phase>.<number>`, with an optional letter suffix (`2.1`, `2.1a`)",
