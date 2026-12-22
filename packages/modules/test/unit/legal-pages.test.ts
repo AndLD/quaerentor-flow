@@ -104,6 +104,7 @@ describe('the legal pages', () => {
 })
 
 describe('the sign-up while the legal pages are not published', () => {
+  const noLimit = { allows: () => Promise.resolve(true) }
   const credentials = (published: boolean, recorded: string[]): AccountCredentials =>
     new AccountCredentials(
       { signUp: () => Promise.resolve() } as unknown as AccountIdentities,
@@ -117,14 +118,17 @@ describe('the sign-up while the legal pages are not published', () => {
           recorded.push(email)
           return Promise.resolve()
         }
-      }
+      },
+      noLimit
     )
 
   it('is closed to a new person, who is told so and who accepts nothing', async () => {
     const recorded: string[] = []
     const closed = credentials(false, recorded)
     expect(await closed.signUpStatus()).toEqual({ open: false, waitingList: false })
-    await expect(closed.signUp({ email: 'a@example.com', password: 'p', language: 'en' })).rejects.toMatchObject({
+    await expect(
+      closed.signUp({ email: 'a@example.com', password: 'p', language: 'en' }, undefined)
+    ).rejects.toMatchObject({
       reason: 'sign_up_closed'
     })
     expect(recorded).toEqual([])
@@ -134,7 +138,7 @@ describe('the sign-up while the legal pages are not published', () => {
     const recorded: string[] = []
     const open = credentials(true, recorded)
     expect(await open.signUpStatus()).toEqual({ open: true, waitingList: false })
-    await open.signUp({ email: 'a@example.com', password: 'p', language: 'en' })
+    await open.signUp({ email: 'a@example.com', password: 'p', language: 'en' }, undefined)
     expect(recorded).toEqual(['a@example.com'])
   })
 })

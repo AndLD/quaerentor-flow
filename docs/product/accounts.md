@@ -16,6 +16,15 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
     join the waiting list; with the cap off, there is no limit.
 - An admin approves a person of the waiting list, past the cap too. A person on the waiting list signs in (with Google as well) to a page that
   says so, and is told by email when approved.
+- The service limits the sign-up by itself, beside the identity provider's limits: one network address may ask 20 sign-ups an hour and one
+  email 5, counted in windows of an hour (the hours of the clock). Past either the sign-up answers 429 `too_many_attempts`, with the page
+  text "Too many attempts. Try again a little later." in both languages, before the identity provider is asked, and the next hour lets the
+  address or the email in again (an IPv6 address counts by its /64 network, and one mapped from IPv4 as that IPv4 address; anyone can use up an
+  email's 5 for the hour, which is the price of the limit). A sign-up that the closed switch refuses first is not counted. The counts keep a keyed hash of the address or
+  the email, never the value, and are deleted a day after their window. The deployment may set other numbers (`SIGN_UP_LIMIT_PER_ADDRESS_AN_HOUR`
+  and `SIGN_UP_LIMIT_PER_EMAIL_AN_HOUR` of the API).
+- What a sign-up leaves is pruned by the service's hourly maintenance too: the acceptances of an email that no user took in 30 days, and the
+  counts of the limit.
 - In the development environment sign-up is off, and only admins and the testers they invite have accounts ([environments](./README.md#environments)).
 
 ## Signing in

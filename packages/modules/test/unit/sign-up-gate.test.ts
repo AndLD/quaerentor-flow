@@ -23,6 +23,7 @@ import { RecordingNotifier } from '../support/notifications/memory-notifications
 
 /** The legal pages as a deployment with an owner has them: published, and keeping what is accepted nowhere. */
 const PUBLISHED = { published: true, recordSignUp: () => Promise.resolve() }
+const NO_LIMIT = { allows: () => Promise.resolve(true) }
 
 const ann: User = {
   id: 'u1',
@@ -143,10 +144,13 @@ describe('the gate of the sign-up', () => {
       { endOfEmail: () => Promise.resolve({ ended: 0, unrevoked: 0 }) },
       { findByEmail: () => Promise.resolve([]) },
       new RecordingNotifier(),
-      PUBLISHED
+      PUBLISHED,
+      NO_LIMIT
     )
 
-    await expect(closed.signUp({ email: 'a@example.com', password: 'p', language: 'en' })).rejects.toMatchObject({
+    await expect(
+      closed.signUp({ email: 'a@example.com', password: 'p', language: 'en' }, undefined)
+    ).rejects.toMatchObject({
       reason: 'sign_up_closed'
     })
     expect(signUp).not.toHaveBeenCalled()
@@ -156,12 +160,9 @@ describe('the gate of the sign-up', () => {
       { endOfEmail: () => Promise.resolve({ ended: 0, unrevoked: 0 }) },
       { findByEmail: () => Promise.resolve([]) },
       new RecordingNotifier(),
-      PUBLISHED
-    ).signUp({
-      email: 'a@example.com',
-      password: 'p',
-      language: 'en'
-    })
+      PUBLISHED,
+      NO_LIMIT
+    ).signUp({ email: 'a@example.com', password: 'p', language: 'en' }, undefined)
     expect(signUp).toHaveBeenCalledTimes(1)
   })
 })
