@@ -17,6 +17,7 @@ import {
 } from '@quaerentor/kernel'
 import { Queue, UnrecoverableError, Worker, type Job, type JobsOptions, type MinimalJob } from 'bullmq'
 import { Redis } from 'ioredis'
+import { KEY_PREFIX } from './key-prefix.js'
 
 const DAY_SECONDS = 24 * 60 * 60
 /** Completed jobs stay a day (their result is in the store), failed ones 30: they are the dead letters (record 0004). */
@@ -72,7 +73,7 @@ export class BullMqJobQueue implements JobQueue {
   /** `prefix` separates the keys of one service, or of one test worker, on a shared Redis. */
   constructor(
     url: string,
-    private readonly prefix = 'quaerentor'
+    private readonly prefix = KEY_PREFIX
   ) {
     // A worker blocks on Redis until a job comes, so its requests have no limit of retries
     this.connection = new Redis(url, { maxRetriesPerRequest: null })

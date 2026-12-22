@@ -5,12 +5,13 @@ import {
   PERMISSION,
   roleSchema,
   serviceResourcesSchema,
-  stageQueue
+  stageQueue,
+  usageSeriesSchema
 } from '@quaerentor/contracts'
 import { STAGE } from '@quaerentor/kernel'
 import { ACCESS_CONTROL, type AccessControl } from '@quaerentor/modules/access'
 import type { Database } from '@quaerentor/modules/database'
-import { InMemoryJobQueue } from '@quaerentor/modules/queue'
+import { InMemoryJobQueue, InMemoryResourceSamples } from '@quaerentor/modules/queue'
 import { createApp } from '../../src/create-app.js'
 import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
 import { testServices } from '../support/services.js'
@@ -22,6 +23,7 @@ describe("the API's dashboard of the admin area", () => {
   let url: string
   let database: Database
   const queue = new InMemoryJobQueue()
+  const samples = new InMemoryResourceSamples()
   let drop: () => Promise<void>
   let OWNER: SignedInUser
   let VIEWER: SignedInUser
@@ -49,7 +51,10 @@ describe("the API's dashboard of the admin area", () => {
     database = test.database
     drop = test.drop
     await cognito.start()
-    app = await createApp({ logger: false }, testServices({ database, identity: stubIdentity(cognito), queue }))
+    app = await createApp(
+      { logger: false },
+      testServices({ database, identity: stubIdentity(cognito), queue, samples })
+    )
     await app.listen(0)
     url = await app.getUrl()
     OWNER = await signedInWithSecondFactor(url, cognito, 'owner@example.com')
@@ -98,6 +103,26 @@ describe("the API's dashboard of the admin area", () => {
       { ...entry, action: 'queue.drop_job' },
       { ...entry, action: 'queue.retry_job' }
     ])
+  })
+
+  it('shows dashboard.view the use of resources over a span from the samples, and answers 404 for another span', async () => {
+    const stranger = await signedInWithSecondFactor(url, cognito, 'stranger@example.com')
+    const taken = new Date(Date.now() - 20_000)
+    await samples.record({ at: taken, values: [1_000, 2_000, 3_000, 4_000] })
+
+    const hour = usageSeriesSchema.parse((await call(VIEWER, 'GET', '/admin/dashboard/usage/hour')).body)
+    expect(hour).toMatchObject({ span: 'hour', pointSeconds: 10, times: [Math.floor(taken.getTime() / 10_000) * 10] })
+    expect(hour.figures.map(({ resource, values }) => [resource, values])).toEqual([
+      ['databaseStorage', [1_000]],
+      ['queueMemory', [2_000]],
+      ['memory', [3_000]],
+      ['disk', [4_000]]
+    ])
+    expect(
+      usageSeriesSchema.parse((await call(VIEWER, 'GET', '/admin/dashboard/usage/month')).body).times
+    ).toHaveLength(1)
+    expect((await call(VIEWER, 'GET', '/admin/dashboard/usage/year')).status).toBe(404)
+    expect(code(await call(stranger, 'GET', '/admin/dashboard/usage/hour'))).toBe('permission_missing')
   })
 
   it('shows the service’s resources to dashboard.view, and lets only defaults.manage act on them, keeping the audit', async () => {

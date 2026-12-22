@@ -1,4 +1,4 @@
-import type { Clock, EmailSender, JobQueue, Logger, SecretEncrypter } from '@quaerentor/kernel'
+import type { Clock, EmailSender, JobQueue, Logger, ResourceSamples, SecretEncrypter } from '@quaerentor/kernel'
 import type { RunSettings } from '@quaerentor/modules/runs'
 import type { ApiKeyCheck, FileStorage, Identity } from '@quaerentor/modules/accounts'
 import type { Database } from '@quaerentor/modules/database'
@@ -22,6 +22,8 @@ export interface ApiServices {
   /** The check of a user's key with its provider when it is saved. */
   readonly keyCheck: ApiKeyCheck
   readonly queue: JobQueue
+  /** The use of resources over time, kept in the queue's server (task 13.17). */
+  readonly samples: ResourceSamples
   readonly runSettings: RunSettings
   /** The public name of the service's Telegram bot (record 0013), empty where there is none. */
   readonly serviceBotName: string

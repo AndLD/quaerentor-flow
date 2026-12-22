@@ -34,6 +34,9 @@ export const STAGE_CONCURRENCY = Symbol('StageConcurrency')
 /** The process's `JobQueue` (record 0004). */
 export const JOB_QUEUE = Symbol('JobQueue')
 
+/** The process's `ResourceSamples`: the use of resources over time, kept in the queue's server (task 13.17). */
+export const RESOURCE_SAMPLES = Symbol('ResourceSamples')
+
 /** The settings of the runs (`RunSettings` of the runs module): the pause after failures. */
 export const RUN_SETTINGS = Symbol('RunSettings')
 

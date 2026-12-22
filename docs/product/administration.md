@@ -120,6 +120,9 @@ as a chart against its limit, over the last hour, day, 7 days or 30 days, with t
   **30 days**. They are kept outside the service's database.
 - While the page is open and visible, the charts take the new samples every **10 seconds**, with no reload. A time with no sample (the service
   was down) is a gap in the chart.
+- A chart has at most 720 points, each the highest of the samples of its stretch (10 seconds for the hour, 2 minutes for the day, 14 minutes
+  for 7 days, an hour for 30 days). The charts are read from the queue's server alone, never from the database, and the permission is
+  `dashboard.view`. 30 days of the samples at one a minute, takes about 3 MB of the queue server's 128 MB.
 
 ## What the admins do with runs and posts
 
