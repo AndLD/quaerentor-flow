@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// `npm run --silent flow-waves -- <n> [status | --check | --plan [--write] | --switch on|off | --gate --five-hour <p>@<reset> --weekly <p>@<reset>]`
+// `npm run --silent flow-waves -- <n> [status | --check | --plan [--write] | --switch on|off | --gate --five-hour <p>@<reset> --weekly <p>@<reset> [--plan <subscription>]]`
 // (I-145): the waves of flow <n>, read from the repository as `harness flow status` reads it. The names follow the framework's request
 // (harness-framework#278: `harness flow waves <n> --plan | --check | status`), so that dropping this stand-in for the framework's command is a rename.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -16,6 +16,7 @@ import {
   gateHeadline,
   gateStep,
   readingFromFlags,
+  readingText,
   resolveSubscription,
   runtimeUsage
 } from '../../harness/tools/lib/flow-usage.mjs'
@@ -29,6 +30,7 @@ import {
   proposeMap,
   readTaskFile,
   resolveUnit,
+  runningUnits,
   statusLines,
   unitSp,
   waveContext,
@@ -43,7 +45,7 @@ const USAGE = [
   '  --check                the map against the rule of a row (exit 1 on a problem)',
   '  --plan [--write]       a proposed map of what the flow has left (--write saves it beside the flow, keeping its switch and its areas)',
   '  --switch on|off        run the flow by waves or by steps; nothing else changes',
-  '  --gate --five-hour <percent>@<reset> --weekly <percent>@<reset>   the sum of the current wave against the usage windows'
+  '  --gate --five-hour <percent>@<reset> --weekly <percent>@<reset> [--plan <subscription>]   the sum of the current wave against the usage windows (with --gate, --plan names the subscription, as in `harness flow gate`)'
 ].join('\n')
 
 /** The words and flags of a command line: `--name value` and `--name` alone. */
@@ -56,7 +58,7 @@ export function parseArgs(argv) {
     else if (
       index + 1 < argv.length &&
       !argv[index + 1].startsWith('--') &&
-      !['--check', '--plan', '--write', '--gate'].includes(arg)
+      (!['--check', '--plan', '--write', '--gate'].includes(arg) || (arg === '--plan' && argv.includes('--gate')))
     )
       flags[arg.slice(2)] = argv[++index]
     else flags[arg.slice(2)] = true
@@ -86,10 +88,11 @@ export function readRepository(root, number) {
   const plan = planFacts({ root, profile })
   const facts = gatherFacts({ root, profile, plan })
   const logPath = join(root, read.dir, flow.file.replace(/\.md$/, '.log.md'))
-  const entries = logEntries(existsSync(logPath) ? readFileSync(logPath, 'utf8') : '')
+  const logText = existsSync(logPath) ? readFileSync(logPath, 'utf8') : ''
+  const entries = logEntries(logText)
   const truth = flowTruth(flow, facts, entries)
   const tasks = new Map()
-  const ctx = waveContext({ flow, facts, truth, tasks, entries })
+  const ctx = waveContext({ flow, facts, truth, tasks, entries, running: runningUnits(logText) })
   for (const id of [...ctx.builds.values()].flat()) {
     const path = taskFilePath(root, plan, id)
     if (path) tasks.set(id, readTaskFile(readFileSync(path, 'utf8')))
@@ -103,43 +106,30 @@ async function formatted(path, text) {
   return prettier.format(text, { ...options, filepath: path })
 }
 
-// The estimate of each unit that can start now, as `harness flow gate` estimates a step, with the unit's SP
-function gateLines(repo, status, flags) {
-  const { flow, profile, root, ctx } = repo
-  const { usage } = runtimeUsage(profile, ADAPTER_RUNTIMES)
-  const subscription = resolveSubscription({
-    flow,
-    local: localProfile(root),
-    plan: typeof flags.subscription === 'string' ? flags.subscription : null,
-    usage
-  })
-  const settings = flow.settings.usage ?? {}
-  const entries = status.startNow.map((each) => {
-    const unit = resolveUnit(each.id, ctx)
-    const sp = unitSp(unit, ctx)
-    return {
-      id: each.id,
-      sp,
-      estimate: estimateStep({ step: { ...unit.step, sp }, profile, usage, subscription: subscription.id })
-    }
-  })
-  const reading = readingFromFlags(flags)
-  const gate = (estimate) =>
+/**
+ * The report of the gate for the units that can start now (`entries`: id, SP and estimate of each), read against the usage given by the flags
+ * (`--five-hour`, `--weekly`, `--cost`) and the flow's `settings.usage`. A flag that does not parse is an error (exit 2), as in `harness flow gate`.
+ */
+export function gateReport({ entries, flags, settings = {}, now = new Date() }) {
+  const { reading, errors } = readingFromFlags(flags)
+  if (errors.length) return { lines: errors, code: 2 }
+  if (!entries.length) return { lines: ['No unit of the current wave can start now.'], code: 0 }
+  const result = waveGate(entries, (estimate) =>
     gateStep({
       estimate,
       reading,
       stopAt: settings.stopAt ?? {},
       factor: settings.safetyFactor ?? SAFETY_FACTOR,
-      now: flags.at ?? new Date(),
+      now: flags.at ?? now,
       maxWaitMinutes: settings.maxWaitMinutes ?? MAX_WAIT_MINUTES
     })
-  if (!entries.length) return { lines: ['No unit of the current wave can start now.'], code: 0 }
-  const result = waveGate(entries, gate)
+  )
   return {
     lines: [
       ...entries.map((entry) => `  ${entry.id}: ${entry.sp} SP, ${estimateText(entry.estimate)}`),
       `The wave's units that can start now: ${estimateText(result.sum)} in all.`,
       gateHeadline(result.whole),
+      `Usage read: ${readingText(reading)}.`,
       ...result.whole.reasons.map((reason) => `  - ${reason}`),
       `Fit now: ${result.fit} of ${entries.length}${
         result.fit
@@ -154,6 +144,28 @@ function gateLines(repo, status, flags) {
   }
 }
 
+// The estimate of each unit that can start now, as `harness flow gate` estimates a step, with the unit's SP
+function gateLines(repo, status, flags) {
+  const { flow, profile, root, ctx } = repo
+  const { usage } = runtimeUsage(profile, ADAPTER_RUNTIMES)
+  const subscription = resolveSubscription({
+    flow,
+    local: localProfile(root),
+    plan: typeof flags.plan === 'string' ? flags.plan : null,
+    usage
+  })
+  const entries = status.startNow.map((each) => {
+    const unit = resolveUnit(each.id, ctx)
+    const sp = unitSp(unit, ctx)
+    return {
+      id: each.id,
+      sp,
+      estimate: estimateStep({ step: { ...unit.step, sp }, profile, usage, subscription: subscription.id })
+    }
+  })
+  return gateReport({ entries, flags, settings: flow.settings.usage ?? {} })
+}
+
 /** Runs the command; returns `{ lines, code }`. */
 export async function run(argv, root = process.cwd()) {
   const { words, flags } = parseArgs(argv)
@@ -163,7 +175,7 @@ export async function run(argv, root = process.cwd()) {
   const repo = readRepository(root, number)
   const text = existsSync(repo.mapPath) ? readFileSync(repo.mapPath, 'utf8') : null
   const parsed = text === null ? null : parseMap(text, number)
-  if (flags.plan) {
+  if (flags.plan && !flags.gate) {
     const stated = parsed?.map?.areas ?? {}
     const { map, alone } = proposeMap(repo.ctx, { stated, waves: parsed?.map?.waves ?? 'off' })
     const json = await formatted(

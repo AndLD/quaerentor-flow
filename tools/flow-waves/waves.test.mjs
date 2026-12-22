@@ -5,13 +5,14 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { flowTruth } from '../../harness/tools/lib/flow-status.mjs'
 import { parseFlow } from '../../harness/tools/lib/flows.mjs'
-import { parseArgs } from './cli.mjs'
+import { gateReport, parseArgs } from './cli.mjs'
 import {
   areaOfPath,
   checkMap,
   parseMap,
   proposeMap,
   readTaskFile,
+  runningUnits,
   statusLines,
   sumEstimates,
   unitSp,
@@ -55,7 +56,7 @@ const VALID = {
 }
 
 /** The context of the test flow: `marks` are the State column, `done` and `running` the ids marked ✅ (merged) and 🟡, `tags` the versions cut. */
-function context({ marks = {}, done = [], running = [], tags = [] } = {}) {
+function context({ marks = {}, done = [], running = [], tags = [], logged = [] } = {}) {
   const text = FLOW.replace(/\{(\w+)\}/g, (_, id) => marks[id] ?? (id === '2b' ? '⏸' : '⬜'))
   const flow = parseFlow('flow-9-test.md', text)
   const statuses = new Map([...TASKS.keys()].map((id) => [id, '⬜']))
@@ -70,7 +71,7 @@ function context({ marks = {}, done = [], running = [], tags = [] } = {}) {
     releaseRows: [],
     phases: []
   }
-  return waveContext({ flow, facts, truth: flowTruth(flow, facts, []), tasks: TASKS })
+  return waveContext({ flow, facts, truth: flowTruth(flow, facts, []), tasks: TASKS, running: new Set(logged) })
 }
 
 const clone = (map) => JSON.parse(JSON.stringify(map))
@@ -215,6 +216,21 @@ describe('the current wave', () => {
     )
   })
 
+  it('keeps a unit that the log shows running out of "can start now", and says it runs', () => {
+    const status = waveStatus(VALID, context({ logged: ['1.1'] }))
+    assert.deepEqual(
+      status.running.map((unit) => unit.id),
+      ['1.1']
+    )
+    assert.deepEqual(
+      status.startNow.map((unit) => unit.id),
+      ['1.3']
+    )
+    const text = statusLines(status, { number: 9, steps: [] }).join('\n')
+    assert.match(text, /Running now: 1\.1\./)
+    assert.match(text, /Can start now: 1\.3\./)
+  })
+
   it('lets a held unit hold up only what needs it, and finishes when every unit is done', () => {
     const all = ['1.1', '1.2', '1.3', '2.1', '2.2']
     let status = waveStatus(VALID, context({ done: all, marks: { 1: '✅', 3: '✅' }, tags: ['1.0.0'] }))
@@ -277,6 +293,33 @@ describe('the switch', () => {
   })
 })
 
+describe('the units that the log shows running', () => {
+  const entry = (time, what, unit) => `### 2026-12-22 ${time} — ${what}\n- **Unit:** ${unit}\n- **Worker:** w\n\n`
+  const log = (...entries) => `# Log\n\n## Entries\n\n${entries.join('')}`
+
+  it('lists the units of a "step started" entry that no "step ended" entry of the same unit follows', () => {
+    const text = log(
+      entry('10:00', 'step 5 started', '14.1'),
+      entry('10:00', 'step 5 started', 'I-122'),
+      entry('10:00', 'step 5 started', 'I-123'),
+      entry('11:00', 'step 5 ended: partial', 'I-122')
+    )
+    assert.deepEqual([...runningUnits(text)].sort(), ['14.1', 'I-123'])
+  })
+
+  it('counts a unit that started again after its end, and takes the step for an entry without a unit', () => {
+    const text = log(
+      entry('10:00', 'step 4h started', '4h'),
+      entry('11:00', 'step 4h ended: done', '4h'),
+      entry('12:00', 'step 4h started', '4h'),
+      '### 2026-12-22 13:00 — step 4j started\n- **Worker:** w\n\n',
+      '### 2026-12-22 14:00 — decision D0: nothing\n- **Unit:** 9\n'
+    )
+    assert.deepEqual([...runningUnits(text)].sort(), ['4h', '4j'])
+    assert.deepEqual([...runningUnits('')], [])
+  })
+})
+
 describe('the gate of a wave', () => {
   const estimate = (weekly) => ({ known: true, unit: 'percent', fiveHour: weekly * 4, weekly })
 
@@ -292,6 +335,56 @@ describe('the gate of a wave', () => {
     assert.equal(result.whole.decision, 'wait')
     assert.equal(result.fit, 2)
     assert.equal(sumEstimates([estimate(1), { known: false, why: 'no SP' }]).known, false)
+  })
+
+  describe('against the usage given by the flags', () => {
+    const entries = [
+      { id: 'a', sp: 2, estimate: estimate(2) },
+      { id: 'b', sp: 2, estimate: estimate(2) }
+    ]
+    const settings = { stopAt: { fiveHour: 85, weekly: 90 } }
+    const gate = (flags) => gateReport({ entries, flags: { at: '2026-12-22T12:00:00Z', ...flags }, settings })
+    const headline = (report) => report.lines.find((line) => line.startsWith('Gate:'))
+
+    it("goes with the orchestrator's readings (5-hour 15%, weekly 78%)", () => {
+      const report = gate({ 'five-hour': '15@2026-12-22T18:30:00Z', weekly: '78@2026-12-27T21:00:00Z' })
+      assert.match(headline(report), /^Gate: GO/)
+      assert.ok(
+        report.lines.includes(
+          'Usage read: 5-hour 15% (resets 2026-12-22T18:30:00Z) · weekly 78% (resets 2026-12-27T21:00:00Z).'
+        )
+      )
+      assert.match(report.lines.at(-1), /^Fit now: 2 of 2 \(a, b\)/)
+      assert.equal(report.code, 0)
+    })
+
+    it('waits when a window passes its threshold and resets soon, and stops when it resets late', () => {
+      const waits = gate({ 'five-hour': '15@2026-12-22T18:30:00Z', weekly: '87@2026-12-22T14:00:00Z' })
+      assert.match(headline(waits), /^Gate: WAIT until 2026-12-22T14:00:00Z/)
+      const stops = gate({ 'five-hour': '15@2026-12-22T18:30:00Z', weekly: '87@2026-12-27T21:00:00Z' })
+      assert.match(headline(stops), /^Gate: STOP/)
+      assert.match(stops.lines.at(-1), /^Fit now: 1 of 2 \(a\)/)
+    })
+
+    it("asks only when no window is given, and gates by the one given plus the other's absence", () => {
+      assert.match(headline(gate({})), /^Gate: ASK/)
+      assert.match(headline(gate({ 'five-hour': '15@2026-12-22T18:30:00Z' })), /^Gate: ASK/)
+      assert.match(headline(gate({ weekly: '95@2026-12-27T21:00:00Z' })), /^Gate: STOP/)
+    })
+
+    it('prints the error of a window that does not parse, and gates nothing', () => {
+      const report = gate({ 'five-hour': 'soon', weekly: '120@2026-12-27T21:00:00Z' })
+      assert.equal(report.code, 2)
+      assert.deepEqual(report.lines, [
+        '--five-hour: "soon" is not <percent>[@<reset time>]',
+        '--weekly: "120@2026-12-27T21:00:00Z": a window is at most 100%'
+      ])
+    })
+
+    it('says so when no unit can start', () => {
+      const report = gateReport({ entries: [], flags: { weekly: '70' }, settings })
+      assert.deepEqual(report, { lines: ['No unit of the current wave can start now.'], code: 0 })
+    })
   })
 
   it("takes a unit's SP from its file, else its share of its step", () => {
@@ -322,6 +415,11 @@ describe('the files', () => {
       words: ['6'],
       flags: { gate: true, weekly: '70@2026-12-27T21:00:00Z' }
     })
+    assert.deepEqual(parseArgs(['6', '--gate', '--plan', 'pro', '--weekly', '70']), {
+      words: ['6'],
+      flags: { gate: true, plan: 'pro', weekly: '70' }
+    })
+    assert.deepEqual(parseArgs(['6', '--plan', 'pro', '--gate']), { words: ['6'], flags: { plan: 'pro', gate: true } })
   })
 
   it('keeps every wave map of the plan in its shape', () => {
