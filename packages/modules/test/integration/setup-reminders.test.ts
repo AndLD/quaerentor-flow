@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { SETUP_STEP, type SetupStep } from '@quaerentor/contracts'
-import { NOTIFICATION_CHANNEL, NOTIFICATION_KIND } from '@quaerentor/kernel'
+import { NOTIFICATION_CHANNEL, NOTIFICATION_KIND, type NotificationChannel } from '@quaerentor/kernel'
 import { PrismaDataExportReader } from '../../src/account-data/infrastructure/prisma-data-export-reader.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
@@ -229,10 +229,8 @@ describe('the reminders of a setup that stopped half way', () => {
 
   it('follows the Telegram setting of the notifications: off sends nothing, on again sends it, and the website’s says nothing', async () => {
     const choices = createNotificationChoices(database, { now: () => now })
-    const reminder = (
-      channel: typeof NOTIFICATION_CHANNEL.App | typeof NOTIFICATION_CHANNEL.Telegram,
-      enabled: boolean
-    ) => choices.choose(ANN, { scope: 'event', kind: NOTIFICATION_KIND.SetupReminder, channel, enabled })
+    const reminder = (channel: NotificationChannel, enabled: boolean): Promise<unknown> =>
+      choices.choose(ANN, { scope: 'event', kind: NOTIFICATION_KIND.SetupReminder, channel, enabled })
     await reach(ANN, stopped, S.Opened)
     after(25)
     await reminder(NOTIFICATION_CHANNEL.App, false)
