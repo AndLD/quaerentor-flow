@@ -7,7 +7,14 @@ import { createTestDatabase } from './support/test-database.js'
 describe('the sample of a run’s post in the store', () => {
   let database: Database
   let drop: () => Promise<void>
-  const [user, bot, run, bare] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()]
+  const [user, bot, run, bare, pictured, unversioned] = [
+    randomUUID(),
+    randomUUID(),
+    randomUUID(),
+    randomUUID(),
+    randomUUID(),
+    randomUUID()
+  ]
   const at = new Date(Date.UTC(2026, 11, 22, 10))
 
   beforeAll(async () => {
@@ -24,7 +31,7 @@ describe('the sample of a run’s post in the store', () => {
     await database.botVersion.create({
       data: { botId: bot, version: 2, configuration: { language: 'uk' }, createdAt: at }
     })
-    for (const id of [run, bare]) {
+    for (const id of [run, bare, pictured]) {
       await database.run.create({
         data: {
           id,
@@ -39,6 +46,38 @@ describe('the sample of a run’s post in the store', () => {
         }
       })
     }
+    await database.run.create({
+      data: {
+        id: unversioned,
+        botId: bot,
+        userId: user,
+        botVersion: 1,
+        trigger: 'test',
+        state: 'published',
+        stages: {},
+        createdAt: at,
+        updatedAt: at
+      }
+    })
+    await database.writtenPost.create({
+      data: {
+        runId: pictured,
+        destinationId: 'main',
+        botId: bot,
+        blocks: [{ kind: PostBlockKind.Lines, lines: ['x'] }],
+        media: { kind: 'photo', url: 'https://a.example/p.png' },
+        createdAt: at
+      }
+    })
+    await database.writtenPost.create({
+      data: {
+        runId: unversioned,
+        destinationId: 'main',
+        botId: bot,
+        blocks: [{ kind: PostBlockKind.Lines, lines: ['y'] }],
+        createdAt: at
+      }
+    })
     await database.writtenPost.create({
       data: {
         runId: run,
@@ -66,5 +105,13 @@ describe('the sample of a run’s post in the store', () => {
   it('refuses a run with no post and a run that is not there', async () => {
     await expect(createRunSamples(database).of(bare)).rejects.toThrow('wrote a post')
     await expect(createRunSamples(database).of(randomUUID())).rejects.toThrow('wrote a post')
+  })
+
+  it('keeps the media of the post, which makes it no sample', async () => {
+    await expect(createRunSamples(database).of(pictured)).rejects.toThrow('one text message')
+  })
+
+  it('names no language where the version that the run took is not there', async () => {
+    await expect(createRunSamples(database).of(unversioned)).resolves.toMatchObject({ language: '' })
   })
 })

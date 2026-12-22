@@ -1,4 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react'
+import { NextIntlClientProvider } from 'next-intl'
+import { renderToString } from 'react-dom/server'
+import { ExamplePost } from '../../src/components/landing/example-post'
 import LandingPage, { generateMetadata } from '../../src/app/[locale]/(site)/page'
 import { messages } from '../../src/i18n/messages'
 import { renderIn } from './render'
@@ -113,6 +116,17 @@ describe('the landing page', () => {
       )
 
       expect(document.cookie).toContain('example=tickets')
+    })
+
+    it('leaves the text of a post to the browser: the server writes a placeholder', () => {
+      const html = renderToString(
+        <NextIntlClientProvider locale="en" messages={messages.en}>
+          <ExamplePost subject="news" signUpOpen />
+        </NextIntlClientProvider>
+      )
+
+      expect(html).not.toContain('TechRepublic')
+      expect(html).toContain('example-post-news')
     })
 
     it('shows the posts and no press while the sign-up is off', async () => {
