@@ -92,7 +92,7 @@ describe('the page where a user accepts the versions in force', () => {
     await waitFor(() => {
       expect(mockRouter.replace).toHaveBeenCalledWith('/en/app/keys')
     })
-    expect(asked).toEqual([{ method: 'POST', path: '/api/account/legal', body: { acceptsTerms: true } }])
+    expect(asked).toEqual([{ method: 'POST', path: '/api/account/legal', body: undefined }])
   })
 
   it('tells a refusal, and stays', async () => {

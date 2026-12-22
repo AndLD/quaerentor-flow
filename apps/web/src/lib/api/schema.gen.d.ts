@@ -267,7 +267,7 @@ export interface paths {
         /** Whether the signed-in user accepted the versions in force of the terms of use and of the privacy policy */
         get: operations["getLegalAcceptance"];
         put?: never;
-        /** Accepts the versions in force of the terms of use and of the privacy policy, which the user was shown; 403 legal_not_published while the owner is not named */
+        /** Accepts the versions in force of the terms of use and of the privacy policy, which the user was shown, with no body; 403 legal_not_published while the owner is not named */
         post: operations["acceptLegal"];
         delete?: never;
         options?: never;
@@ -2884,14 +2884,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @constant */
-                    acceptsTerms: true;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {

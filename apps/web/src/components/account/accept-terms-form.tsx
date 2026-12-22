@@ -28,7 +28,7 @@ export function AcceptTermsForm({ next }: { next: string | null }): JSX.Element 
 
   const form = useApiForm({
     schema: acceptLegalSchema,
-    send: (body) => api.POST('/account/legal', { body }),
+    send: () => api.POST('/account/legal'),
     onSuccess: () => {
       router.replace(next ?? AREA_PATH.Cabinet)
     }

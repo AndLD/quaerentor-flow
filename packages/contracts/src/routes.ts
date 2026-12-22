@@ -37,7 +37,7 @@ import {
   sentSchema,
   signUpSchema
 } from './accounts/registration.js'
-import { acceptLegalSchema, legalAcceptanceSchema, legalNoticeSchema } from './legal/legal.js'
+import { legalAcceptanceSchema, legalNoticeSchema } from './legal/legal.js'
 import { botIdeaSchema, createBotIdeaSchema } from './bots/bot-idea.js'
 import { postPreviewRequestSchema, postPreviewSchema } from './bots/post-preview.js'
 import {
@@ -300,8 +300,7 @@ export const API_ROUTES = {
     path: '/account/legal',
     operationId: 'acceptLegal',
     summary:
-      'Accepts the versions in force of the terms of use and of the privacy policy, which the user was shown; 403 legal_not_published while the owner is not named',
-    body: acceptLegalSchema,
+      'Accepts the versions in force of the terms of use and of the privacy policy, which the user was shown, with no body; 403 legal_not_published while the owner is not named',
     response: legalAcceptanceSchema
   },
   updateAccount: {

@@ -40,6 +40,7 @@ export const legalAcceptanceSchema = z.object({
   versions: versionsSchema
 })
 
+/** What the page that asks for the acceptance checks before it sends it: the box is ticked. The route itself takes no body. */
 export const acceptLegalSchema = z.strictObject({ acceptsTerms: z.literal(true) })
 
 export type LegalOwner = z.infer<typeof legalOwnerSchema>

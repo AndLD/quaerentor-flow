@@ -97,10 +97,9 @@ describe('the legal pages through the API', () => {
     )
     expect(before).toMatchObject({ accepted: false, published: true })
 
-    const accepted = await call(url, 'POST', '/account/legal', { acceptsTerms: true }, user.cookie)
+    const accepted = await call(url, 'POST', '/account/legal', undefined, user.cookie)
     expect(legalAcceptanceSchema.parse(await accepted.json()).accepted).toBe(true)
     expect(await database.legalAcceptance.count({ where: { userId: user.id } })).toBe(2)
-    expect((await call(url, 'POST', '/account/legal', { acceptsTerms: false }, user.cookie)).status).toBe(400)
     expect((await call(url, 'GET', '/account/legal')).status).toBe(401)
   })
 
@@ -123,7 +122,7 @@ describe('the legal pages through the API', () => {
     const user = await signedIn(url, cognito, 'invited@example.com')
     const existing = await call(urlUnnamed, 'GET', '/account/legal', undefined, user.cookie)
     expect(legalAcceptanceSchema.parse(await existing.json())).toMatchObject({ accepted: false, published: false })
-    const accept = await call(urlUnnamed, 'POST', '/account/legal', { acceptsTerms: true }, user.cookie)
+    const accept = await call(urlUnnamed, 'POST', '/account/legal', undefined, user.cookie)
     expect([accept.status, apiErrorSchema.parse(await accept.json()).code]).toEqual([403, 'legal_not_published'])
   })
 })

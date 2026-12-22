@@ -62,7 +62,7 @@ The public pages of the service, its look, its languages, its maintenance mode a
 - **Acceptance.** The sign-up keeps the versions accepted under the email; the first sign-in gives them to the user. A person who signs up with
   Google, and every user when a version changes, is led to a page that asks for the acceptance before the cabinet or the admin area. Who joins the
   waiting list accepts them too. The acceptance of a sign-up that no one signed in to is deleted after 30 days, and the rest goes with the account.
-- **Drafts.** Until the owner has read them (task 16.9) and a lawyer has checked them (before payments start), each page says that it is a draft.
+- **Drafts.** Until the owner has read them at the acceptance of the release and a lawyer has checked them (before payments start), each page says that it is a draft.
   The texts cover the test mode: what goes to Google on the service's key, the private chat's id, and that Google's Gemini terms ask users in the
   European Economic Area, Switzerland and the United Kingdom for a key of a paid project, even for their own bot ([record 0013](../development-plan/cross-cutting/decisions/0013-the-test-mode.md)).
 

@@ -1,6 +1,6 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, HttpException, Inject, Post, UseGuards } from '@nestjs/common'
-import { acceptLegalSchema, API_ERROR_CODE, type LegalAcceptance, type LegalNotice } from '@quaerentor/contracts'
-import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { Controller, Get, HttpCode, HttpStatus, HttpException, Inject, Post, UseGuards } from '@nestjs/common'
+import { API_ERROR_CODE, type LegalAcceptance, type LegalNotice } from '@quaerentor/contracts'
+import type { Answer } from '../../nest/index.js'
 import { LEGAL_PAGES, LegalNotPublished, type LegalPages } from '../application/legal-pages.js'
 import type { User } from '../domain/user.js'
 import { CurrentUser, SignedIn } from './signed-in.guard.js'
@@ -29,10 +29,7 @@ export class LegalAcceptanceController {
 
   @Post()
   @HttpCode(200)
-  accept(
-    @CurrentUser() user: User,
-    @Body(new ZodValidationPipe(acceptLegalSchema)) _body: unknown
-  ): Answer<LegalAcceptance> {
+  accept(@CurrentUser() user: User): Answer<LegalAcceptance> {
     return this.legal.accept(user).catch((error: unknown) => {
       if (error instanceof LegalNotPublished) {
         throw new HttpException(
