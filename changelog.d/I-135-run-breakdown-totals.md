@@ -1,1 +1,0 @@
-Changed: a run's page shows the total of all topics in the breakdown, with the counts of each topic behind a button, and folds the items that passed under a heading that counts them; in the cabinet and in the admin area.
