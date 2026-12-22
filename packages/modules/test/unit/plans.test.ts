@@ -9,6 +9,7 @@ import { BotsController } from '../../src/bots/interfaces/bots.controller.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
 import type { LimitStore, PlanRecord } from '../../src/plans/application/limit-store.js'
 import { OVERRIDE_FAILURE, UserLimits } from '../../src/plans/application/user-limits.js'
+import { testsPerDayOf } from '../../src/search/application/data-request-tests.js'
 import { PlansController } from '../../src/plans/interfaces/plans.controller.js'
 import {
   atMost,
@@ -336,5 +337,18 @@ describe('the bots under the limits of a plan', () => {
     expect(await refusal('Two', shaped(1, 0, { enabled: true, days: 30 }))).toMatchObject({
       response: { code: 'retention_limit' }
     })
+  })
+})
+
+describe('the tests of the editor of the data requests', () => {
+  it("are a user's own limit, the plan's 20 until an admin raises it or makes it unlimited", async () => {
+    const store = new MemoryLimits()
+    const perDay = testsPerDayOf(new UserLimits(store, { now: () => at }))
+
+    expect(await perDay(ANN.id)).toBe(20)
+    store.records.set(ANN.id, { plan: 'free', override: { dataRequestTestsPerDay: 'unlimited' } })
+    expect(await perDay(ANN.id)).toBe('unlimited')
+    store.records.set(ANN.id, { plan: 'free', override: { dataRequestTestsPerDay: 50 } })
+    expect(await perDay(ANN.id)).toBe(50)
   })
 })

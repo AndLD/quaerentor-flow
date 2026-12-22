@@ -133,6 +133,13 @@ describe('the bots page', () => {
     }
   )
 
+  it('says how many bots there are and no limit where the bots are unlimited', async () => {
+    mockLimits.mockResolvedValue({ ...usage, limits: { ...usage.limits, bots: 'unlimited' } })
+    renderIn('en', await BotsPage({ params: Promise.resolve({ locale: 'en' }) }))
+
+    expect(screen.getByText('Bots used: 1, no limit')).toBeInTheDocument()
+  })
+
   it('says there are no bots, and shows a paused bot with who paused it and no next run', async () => {
     mockBots.mockResolvedValue([])
     const { unmount } = renderIn('en', await BotsPage({ params: Promise.resolve({ locale: 'en' }) }))

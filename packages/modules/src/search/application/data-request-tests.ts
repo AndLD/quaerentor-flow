@@ -21,6 +21,12 @@ export const DATA_REQUEST_TESTS = Symbol('DataRequestTests')
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
+/** The tests of the editor that a user may send in 24 hours: their limit, which an admin may raise or make unlimited. */
+export const testsPerDayOf =
+  (limits: { limitsOf(userId: string): Promise<{ readonly dataRequestTestsPerDay: Limit }> }) =>
+  async (userId: string): Promise<Limit> =>
+    (await limits.limitsOf(userId)).dataRequestTestsPerDay
+
 /**
  * The test of the editor of the requests (product: data requests): the request sent now, under the same guards as in a run, and counted
  * against a small daily limit of the user (the last 24 hours). The editor (12.14) shows the answer and the values its paths pick.
