@@ -6,6 +6,34 @@ a release moves the fragments under its version.
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-22
+
+Migration note: [docs/migrations/0.2.4.md](docs/migrations/0.2.4.md)
+
+### Added
+
+- the admin dashboard shows the use of the database's storage, the queue's memory and the server's memory and disk as charts over an hour, a day, 7 days or 30 days, which take new samples every 10 seconds while the page is open.
+- an admin can set any limit of a user to unlimited, the limits of data requests included; the user's cabinet then says "no limit" instead of a number.
+- the admins can keep presets of limits and apply one to a user, after the page says what it will change; the user is told, and a later change of a preset changes no user.
+- a bot can ask for a review before publishing (a switch among the settings of its schedule, off by default): each post then waits for 24 hours, shown as each channel will show it, and its user changes its text, publishes it once or discards it; a post that nobody touches is never published; the run says who reviewed it, and whether the text was changed.
+- a user whose bot asks for a review before publishing is told that a post waits, in the website, by email and in their private chat with the service's Telegram bot, with until when it waits and the way to it; no message holds the post's text, and the Telegram message can be switched off with the other notifications.
+- an "i" button beside the fixed items of a bot, in its setup, in the editor of the fixed items and in the admin area's view of a bot, explains what a fixed item is, the two ways it is filled, its days, that it is left out when it fails while the post still goes out, and what it costs.
+
+### Changed
+
+- the admin dashboard's list of failed jobs shows the newest five with how many there are, and a button opens the rest and folds them again.
+- the admin dashboard shows the state of each service as a coloured circle (green, it works; red, it does not answer), with the word as its name and hint.
+- a run's page shows the total of all topics in the breakdown, with the counts of each topic behind a button, and folds the items that passed under a heading that counts them; in the cabinet and in the admin area.
+- a link inside a list or a table of the cabinet and the admin area (a bot's name, a run's date) is underlined, so that it is seen it can be pressed.
+- a bot's channels and sources pages show a button that opens the form of a new channel or of a source of one's own in a window, with the steps of the channel guide in it. The window closes when the item is added, keeps what was typed when a save fails, asks before it throws away what was typed, and gives the focus back to the button.
+- in the editor of a bot's fixed items, each value and each request is a line that says what it holds ("Value 1: rate (number)", "Request 1: GET https://bank.gov.ua/NBUStatService/v1/st…", never a header or a key) and opens its own form in place, one at a time. Edit and remove are buttons with their names, a removal asks first, and a save that finds an error opens the line that has it and marks the others.
+- the pages of a bot's setup have plain names, in both languages: Search criteria, Post design, Search schedule, Publishing channels, Fixed items and Sources.
+- the notification settings have a Telegram column, for the one event that Telegram carries (the reminder to finish the setup), so the website's switch no longer rules it; what a person switched off on the website about the reminder is kept off in Telegram.
+
+### Fixed
+
+- a bot set up from a sentence in Russian no longer comes back ready in Ukrainian; the page asks in which language the posts are to be, as it does for any language that no bot writes in.
+
 ## [0.2.3] - 2026-12-22
 
 Migration note: [docs/migrations/0.2.3.md](docs/migrations/0.2.3.md)
@@ -266,7 +294,8 @@ Migration note: [docs/migrations/0.1.0.md](docs/migrations/0.1.0.md)
 
 - no bot token, MongoDB password or API key is written to the log, stored with a run or sent to the admin chat: a network error of Telegram used to write the bot's token into the log.
 
-[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.0...v0.2.1
