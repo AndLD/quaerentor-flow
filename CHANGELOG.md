@@ -6,6 +6,51 @@ a release moves the fragments under its version.
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-23
+
+Migration note: [docs/migrations/0.2.5.md](docs/migrations/0.2.5.md)
+
+### Added
+
+- an admin with the permission to approve people types a number on the sign-up page of the admin area and lets in that many people of the waiting list at once, those who have waited longest first. The page says first how many people that is and shows their emails; a number above those who wait lets in all of them; people whose email is not confirmed stay on the list. Each person is let in as by the button for one, with an email to them and an entry of their own in the audit log, and the groups let in so far are listed with their size and how many of them saw a first post and went on to real work. The server's command `admit` now sends the same email of the approval.
+- the landing page of the website, in Ukrainian and English: the promise with the place of the intro video, how it works, examples of subjects, the features, the plans, questions and answers, and links to the documentation and the page of the social project. Its main button follows the switches of the sign-up: "Join the waiting list" (with what happens then) while the list is on or the cap is reached, "Sign up" when accounts open by themselves, and no button when the sign-up is off. `GET /sign-up/status` now also says `waitingList`.
+- a cookie notice with its categories (essential, analytics) and the measuring of the public pages and of the sign-up steps by Umami, loaded only after a visitor allows analytics, and an analytics page in the admin area (`analytics.view`) with the link to the statistics. Both are off until the owner sets `UMAMI_SCRIPT_URL` and `UMAMI_WEBSITE_ID`.
+- the website publishes a sitemap and a robots.txt for search engines once the owner turns it on (`SEARCH_INDEXING`), so that Google can find its public pages in Ukrainian and English; the cabinet, the admin area and the pages of the accounts stay out of search.
+- admins choose which public content of the website is visible. The page of the social project is the first entry: it is hidden until an admin with `content.visibility` makes it visible (after a confirmation, and it can be hidden again at once), and while it is hidden a visitor gets the not-found page and nothing names it, not the landing page's card, the sitemap or its pictures and videos. An admin with `content.preview` sees hidden content under a notice, kept from the search engines. Every change is in the audit log.
+- the page of the social project "Люди Дії" ("People of Action"), in both languages, for admins to look at and then to make visible on the page of the website's content: what the project is and who runs it, its cover and ten-second video, the two-minute video (nothing of YouTube loads until the visitor presses play, and then it comes from the host without cookies), how the service helps it with its services and not with money, that the service is independent, and the organisation's website and social media. The card on the landing page now says so. The privacy policy has a new version of 2026-12-23: it says that pressing play on a video loads it from YouTube, and every user is asked to accept it again. The not-found page of a hidden page no longer differs from an unknown address's, and the list of the website's pages in what the server answers to an unknown address no longer names it.
+- the landing page shows testimonials in a horizontal slider (a card each: name, photo if there is one, and the words, in the page's language), stepped by touch or by two buttons. The section is not on the page while the content file is empty; an entry is added by a pull request to `apps/web/src/content/testimonials.json`.
+- the documentation at `/docs`, in Ukrainian and English: how to set up a first bot, its search criteria, the template of its posts and its channels, four pages in the order to read them with a navigation between them. A page is a content file in `apps/web/src/content/docs`, edited by a pull request. No migration, no setting.
+- the terms of use and the privacy policy, in Ukrainian and English at `/terms` and `/privacy`, with the operator's name and contact email that the deployment sets (`LEGAL_OPERATOR_NAME`, `LEGAL_CONTACT_EMAIL`) and, when it sets one, a postal address (`LEGAL_OPERATOR_ADDRESS`), and a link to both in the footer of every page. They are drafts for the owner's reading, not checked by a lawyer. The sign-up keeps which version of each a person accepted; a person who signs up with Google, and everyone when a new version takes effect, is asked to accept before the cabinet. While the owner is not named the pages say that the service is not open yet, and no new person can sign up. A migration adds `legal_acceptances`.
+- a plans page on the website that lists the plans with the limits the service gives each, and a checkout page that says payments come later and takes no payment. The landing page links to the plans.
+- a "Support us" link to the donation service in the header, the footer and the landing page of the website. It shows only once the owner sets its address (`SUPPORT_URL`); until then it is nowhere.
+- the examples of the landing page show a sample post each (news, prices, tickets) in Ukrainian and English, as Telegram shows it, with its date and its sources linked; the six samples are written by hand, not made by a run of the service. "Make one like this" leads to the sign-up (or the waiting list) and keeps the example: the first setup starts with its sentence written, also when the person is let in days later in the same browser. The operator command `landing-sample <run id>` makes a sample from a run's post.
+- a bot's user chooses what happens to a post that waits for review, beside the switch of the review: how long it waits (from 1 hour to 7 days, 24 hours as before), no expiry at all (the post waits until it is published or discarded, and its user is reminded once after the bot's waiting time, by the website, email and the private chat of Telegram), whether the post is dropped (as before) or published by itself at the end of its wait to the channels that are live then, and whether the items of a dropped post are freed so that a later run may take them again. Choices that do not fit together are refused with the reason. A post keeps the rules it was written under, and its page and the admin's view of a bot say them.
+- a user's data export carries the versions of the terms of use and the privacy policy they accepted, with the time, and an admin with `users.view` sees the same list on the user's page of the admin area.
+
+### Changed
+
+- the post of a preview and of a test run is kept 7 days: the hourly pass of the retention then empties its text and picture and the news the run took, and the run's page shows the post as deleted. The run and its counts stay. A migration adds `written_posts.deleted_at`.
+- every time on the website is now written in the time zone of your account and names it after the time of day (`Dec 20, 2026, 12:30 AM GMT+2`): the notifications and the sessions, and, for an admin, the audit log, the email log and the dates of the users, the bots and the waiting list, which were in UTC or in the browser's zone. The message of the Telegram bot about a post that waits for review names the zone too. An admin's refused "Run now" that leaves a skipped run now has that run's id in its line of the audit log.
+- the post that a channel's test leaves in the store is emptied after 7 days, as a preview's is: the hourly pass of the retention empties its text and picture, and the run's page shows it as taken down. The message in the test channel is still taken down by the bot's retention period. No migration.
+- the legal pages name the operator by two settings of the deployment, `LEGAL_OPERATOR_NAME` and `LEGAL_CONTACT_EMAIL`, both needed to open the sign-up; a postal address (`LEGAL_OPERATOR_ADDRESS`) is optional and shown only when it is set.
+
+### Removed
+
+- the column `deliveries.retention_days`, which nothing has read or written since `0.2.3`; a migration of the release drops it, and the data of a user does not change.
+
+### Fixed
+
+- the pages of the site, the cabinet and the admin area now fit a phone 375 pixels wide, in both languages. A bot with a long name without spaces no longer widens the bots page, the bot's page and the admin's page of the bot beyond the screen, the page of a run with a post opens by its address instead of failing with an error, and the checkboxes, the links that stand on a line of their own and the close button of the menu are large enough to press with a thumb.
+- white text on the blue buttons, and red messages, are easier to read: the primary colour is a little darker (#0369a1 in place of #0284c7, with #075985 on hover), the red of the messages is darker in the light theme and lighter in the dark one, and links, marks and charts in the primary colour use a shade that reads on each theme.
+- the admins are no longer paged by one Telegram request that nobody answered: a check of the service's bot or keys that fails as unavailable is told when the next look fails too (a refused one is told at once), and the bot's own check and long poll are asked again once, at once, when a connection that Telegram closed fails them. The bell of the admins now says, in both languages, when an alarm has ended (a check passes again, a runner group has a runner again, the failed jobs are few again, a free tier or the user cap has room again), where it kept only the red notice.
+- a person or a script can no longer ask the sign-up again and again. One network address may ask 20 sign-ups an hour and one email 5, and past that the sign-up says "Too many attempts. Try again a little later." until the next hour; the acceptances of the terms that no one took are now deleted every hour as well. A migration adds `request_counts`; the API's optional `SIGN_UP_LIMIT_PER_ADDRESS_AN_HOUR` and `SIGN_UP_LIMIT_PER_EMAIL_AN_HOUR` change the numbers.
+- the guide "Prepare it for real work" no longer shows the step "Post" as done for a bot copied from 0.1.1 only because it brought the old published runs. The step is done once the service itself has sent a post of the bot to a channel, or a test post to a test channel.
+- the address that limits the sign-up and the test runs is now read from the proxy's header only when the request comes through a proxy of the service, and a second proxy in front (such as a CDN) no longer puts every user under one address.
+- the measuring by Umami turns on with the site's id alone (`UMAMI_WEBSITE_ID`), with the script of Umami's cloud; `UMAMI_SCRIPT_URL` is only an override for a self-hosted Umami, and the deployment no longer stops when the owner prepares the id alone.
+- the website's sitemap now lists the documentation and each of its pages in Ukrainian and English, so that search engines find them.
+- green messages (a saved setting, "done" in the guide, "This device" in the sessions) are easier to read: the text is a darker green in the light theme (#15803d in place of #10b981) and a lighter one in the dark theme (#34d399), while green fills and marks keep their colour.
+- the limit of test runs of a network address counts an IPv6 address by its /64 network, as the sign-up does, so that changing the end of an address no longer starts the count again.
+
 ## [0.2.4] - 2026-12-22
 
 Migration note: [docs/migrations/0.2.4.md](docs/migrations/0.2.4.md)
@@ -294,7 +339,8 @@ Migration note: [docs/migrations/0.1.0.md](docs/migrations/0.1.0.md)
 
 - no bot token, MongoDB password or API key is written to the log, stored with a run or sent to the admin chat: a network error of Telegram used to write the bot's token into the log.
 
-[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.4...HEAD
+[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.5...HEAD
+[0.2.5]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.1...v0.2.2

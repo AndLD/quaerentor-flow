@@ -1,1 +1,0 @@
-Fixed: the guide "Prepare it for real work" no longer shows the step "Post" as done for a bot copied from 0.1.1 only because it brought the old published runs. The step is done once the service itself has sent a post of the bot to a channel, or a test post to a test channel.
