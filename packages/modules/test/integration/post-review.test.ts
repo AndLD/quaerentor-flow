@@ -720,7 +720,8 @@ describe('the review of a post before it is published', () => {
           botId,
           runId,
           botName: expect.any(String) as unknown,
-          until: new Date(now.getTime() + 24 * HOUR).toISOString()
+          until: new Date(now.getTime() + 24 * HOUR).toISOString(),
+          waitHours: '24'
         },
         key: `post.awaits_review:${runId}`
       }
