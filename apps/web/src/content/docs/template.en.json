@@ -1,0 +1,77 @@
+{
+  "title": "The template of a post",
+  "summary": "The language and the topics’ icons, the lines of a post and what the words in braces become, with a preview.",
+  "lead": "A template lays out the lines of a post. Each channel has its own, so the same items can look one way in one channel and another way in the next. Open the bot, press “Setup”, then “Post design”.",
+  "sections": [
+    {
+      "heading": "1. Language and topics",
+      "paragraphs": [
+        "“Language and topics” is shared by every channel of the bot. “Language of the posts” is Ukrainian or English; a new bot takes your language. Each topic has an “Icon” and a “Note”, which the template can put into the topic’s heading.",
+        "When you change the language, the texts of the template that are still the service’s own are put into the new language after a question: “Change them” or “Keep them as they are”. The texts you wrote yourself stay as they are, and you translate them."
+      ]
+    },
+    {
+      "heading": "2. Choose a channel",
+      "paragraphs": [
+        "A template belongs to a channel, so “Template of” followed by the channel is what you edit. With several channels, choose one first. A bot with no channel has no template to edit: add a channel first (see [channels](/docs/channels)), or use “Add a channel” on this page."
+      ]
+    },
+    {
+      "heading": "3. The lines of a post",
+      "paragraphs": [
+        "The template is a list of lines in the order of the post. Leave a line’s text empty to have no such line. Each line has its own text and its style: plain, bold, italic, underlined, or hidden until tapped, and optionally in capital letters."
+      ],
+      "items": [
+        "Header and Line under the header: the top of the post, once.",
+        "Label of the summary: the label of the short summary of an item.",
+        "Heading of a topic, Note of a topic and Name of a part of a topic: the lines of each topic, repeated for every topic or part.",
+        "Item: the line of each item found. “What links to the item” sets whether its title, its source or nothing is a link; “Emoji of an item” shows when the language model gives none.",
+        "Footer lines: add as many as you need at the end of the post."
+      ]
+    },
+    {
+      "heading": "4. The words in braces",
+      "paragraphs": [
+        "What is in braces is filled in each post. The page “What the words in braces become” lists them, and a line takes only the words that make sense there; one it does not take is refused with a message when you save. Examples:"
+      ],
+      "items": [
+        "{date} and {weekday}: the day of the post and the day of the week.",
+        "{since}, {until}, {fromDate} and {fromTime}: where the period of the post starts and ends.",
+        "{name}, {icon} and {note}: the name, the icon and the note of the topic or of its part.",
+        "{title}, {source}, {summary}, {emoji} and {time}: the parts of an item.",
+        "{partOfDay}: morning, day, evening or night."
+      ]
+    },
+    {
+      "heading": "5. A line the model writes",
+      "paragraphs": [
+        "Put {generated} in one line, and the language model writes that line anew for each post. Only one line of the footer can be written by the model. Then fill in:"
+      ],
+      "items": [
+        "What to ask the language model: the prompt, which may use the words that the form lists.",
+        "Text when the model gives none: shown instead when it gives nothing, and in the preview.",
+        "Longest text, in characters: from 1 to 1000; it is 150 when you leave it empty."
+      ]
+    },
+    {
+      "heading": "6. Items, photo and video",
+      "items": [
+        "“Items in one post, at most” limits the items of a post, from 1 up to what your plan allows.",
+        "“Photo or video before the text” puts a picture or a video ahead of the text. Give its address, which must start with https://.",
+        "“Notes on the language” are rules, one a line, for the check of the Ukrainian text."
+      ]
+    },
+    {
+      "heading": "7. The preview",
+      "paragraphs": [
+        "The preview shows the post a channel would get, with sample items; nothing is sent. It follows your changes as you make them. When a template cannot be shown as it is, the preview keeps the last one that could and says so. The form tells what is wrong, such as an empty text or a word in braces that the line does not take. Press “Save” when it looks as you want: the next run uses it."
+      ]
+    },
+    {
+      "heading": "8. Seeing it in the channel",
+      "paragraphs": [
+        "The preview uses sample items. To see a real post, give the channel the mode “Test” and press “Post a test here”, as the [channels page](/docs/channels) says. The test post takes no news, so the next scheduled run still publishes them."
+      ]
+    }
+  ]
+}

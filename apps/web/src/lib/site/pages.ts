@@ -1,7 +1,7 @@
 /** The public pages of the site that other pages link to; the pages themselves are built by the tasks of phase 14. */
 export const SITE_PATH = {
   SignUp: '/sign-up',
-  /** The documentation (task 14.4). */
+  /** The documentation (task 14.4); its pages are `/docs/<page>`. */
   Docs: '/docs',
   /** The page of the social project (task 14.2). */
   SocialProject: '/social-project',
