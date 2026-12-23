@@ -43,5 +43,4 @@ the `Reported:` line of the issue that holds it.
 | [I-165](./I-165.md) | Green text on a light background fails contrast, at 2.54:1 against the 4.5:1 needed | Unclassified | C1 | 1 | ⬜ | — |
 | [I-166](./I-166.md) | Show the landing page's intro video in the page's language | Unclassified | C1 | 1 | ⬜ | — |
 | [I-167](./I-167.md) | The limit of test runs of an address can be passed by changing an IPv6 address | Unclassified | C1 | 1 | ⬜ | — |
-| [I-168](./I-168.md) | Two retry tests of Tavily depend on the speed of the machine | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->
