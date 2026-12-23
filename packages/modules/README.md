@@ -12,6 +12,7 @@ A context with rules of its own has the layers `domain`, `application`, `infrast
 | [`accounts`](./src/accounts) | sign-up, sign-in and sessions, settings, security, the avatar and the user's API keys |
 | [`admin-bots`](./src/admin-bots) | the admins' view and control of every bot and run |
 | [`admin-data-requests`](./src/admin-data-requests) | the admins' view of the users' data requests, and the block list of domains |
+| [`admin-operations`](./src/admin-operations) | the admins' page of the queues and their failed jobs, and the runner groups with the move of a bot between them |
 | [`admin-signup`](./src/admin-signup) | the admins' switches of the sign-up, its cap and the waiting list |
 | [`admin-users`](./src/admin-users) | the admins' list of users: block, unblock and limits |
 | [`bots`](./src/bots) | a user's bot: its configuration and versions, its channels and their tokens, its schedule |

@@ -424,6 +424,34 @@ export {
   type TestDay,
   type TestLimits
 } from './admin/service-resources.js'
+export {
+  adminQueuesSchema,
+  adminRunnersSchema,
+  failedJobsActionSchema,
+  failedJobsHandledSchema,
+  failedJobsOfQueueSchema,
+  FAILED_JOBS_LISTED,
+  FAILED_JOBS_PER_PRESS,
+  queueFigureSchema,
+  runnerBotSchema,
+  runnerBotsRequestSchema,
+  runnerBotsSchema,
+  RUNNER_BOTS_PAGE_SIZE,
+  runnerGroupChangedSchema,
+  runnerGroupChangeSchema,
+  runnerGroupSummarySchema,
+  runnerQueueSchema,
+  type AdminQueues,
+  type AdminRunners,
+  type FailedJobsAction,
+  type FailedJobsOfQueue,
+  type QueueFigure,
+  type RunnerBot,
+  type RunnerBots,
+  type RunnerBotsRequest,
+  type RunnerGroupChange,
+  type RunnerGroupSummary
+} from './admin/operations.js'
 export { fixedItemSchema, type FixedItem } from './bots/fixed-item-schema.js'
 export {
   FIXED_ITEM_TEST_PROBLEM,

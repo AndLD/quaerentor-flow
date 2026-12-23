@@ -13,6 +13,7 @@ import {
 import { type Clock, DEFAULT_RUNNER_GROUP, type JobQueue, type QueueDefinition } from '@quaerentor/kernel'
 import { dayStartOf, SERVICE_TIME_ZONE } from '../../bots/index.js'
 import type { DashboardStore } from './dashboard-store.js'
+import { deadLetterEntryOf } from './dead-letter-entry.js'
 import type { Machine } from './machine.js'
 
 export const DASHBOARD = Symbol('Dashboard')
@@ -20,17 +21,8 @@ export const DASHBOARD = Symbol('Dashboard')
 /** The newest failed runs and the newest dead letters of each queue that the dashboard shows. */
 export const DASHBOARD_LIST_SIZE = 20
 
-/** How much of a job's reason of failure the dashboard shows. */
-const REASON_LENGTH = 500
-
 /** The storage of the database's free plan (record 0003): 1 GB. */
 export const DATABASE_STORAGE_LIMIT_BYTES = 1024 * 1024 * 1024
-
-/** The ids a job names what it was about by; the payload of a job that failed may be anything. */
-function namedBy(payload: unknown, key: 'botId' | 'runId'): string | null {
-  const value: unknown = typeof payload === 'object' && payload !== null ? Reflect.get(payload, key) : undefined
-  return typeof value === 'string' ? value : null
-}
 
 interface QueueState {
   readonly health: QueueHealth[]
@@ -135,16 +127,7 @@ export class Dashboard {
         delayed,
         failed
       })),
-      deadLetters: read.flatMap(({ name, dead }) =>
-        dead.map(({ id, payload, reason, failedAt }) => ({
-          queue: name,
-          id,
-          botId: namedBy(payload, 'botId'),
-          runId: namedBy(payload, 'runId'),
-          reason: reason.slice(0, REASON_LENGTH),
-          failedAt: failedAt?.toISOString() ?? null
-        }))
-      ),
+      deadLetters: read.flatMap(({ name, dead }) => dead.map((letter) => deadLetterEntryOf(name, letter))),
       runners,
       memory: [{ resource: USAGE_RESOURCE.QueueMemory, used, limit }]
     }
