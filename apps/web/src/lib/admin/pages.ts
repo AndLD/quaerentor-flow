@@ -9,6 +9,7 @@ import {
   MailIcon,
   MegaphoneIcon,
   KeyRoundIcon,
+  LibraryIcon,
   LayoutDashboardIcon,
   ListTodoIcon,
   type LucideIcon,
@@ -66,6 +67,12 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     label: 'search',
     permissions: [PERMISSION.LibraryManage, PERMISSION.OutletsManage],
     icon: SearchIcon
+  },
+  {
+    path: '/library',
+    label: 'library',
+    permissions: [PERMISSION.LibraryManage, PERMISSION.LibraryReview],
+    icon: LibraryIcon
   },
   {
     path: '/content',

@@ -22,9 +22,11 @@ import { Bots } from '../../../src/bots/index.js'
 import { LibraryAdmin } from '../../../src/library/application/library-admin.js'
 import type { LibraryAdminStore, OutletRecord } from '../../../src/library/application/library-admin-store.js'
 import { LibraryAdminController } from '../../../src/library/interfaces/library-admin.controller.js'
+import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { InMemoryJobQueue } from '../../../src/queue/index.js'
 import { MemoryBots } from '../../support/memory-bots.js'
 import { MemoryLibrary } from '../../support/memory-library.js'
+import { RecordingNotifier } from '../../support/notifications/memory-notifications.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { largeLimits } from '../../support/plans/no-limits.js'
 
@@ -37,6 +39,7 @@ const outlet = (domain: string, extra: Partial<OutletRecord> = {}): OutletRecord
   id: `00000000-0000-4000-8000-${String((made += 1)).padStart(12, '0')}`,
   domain,
   visibility: LIBRARY_VISIBILITY.Pending,
+  addedBy: null,
   bots: 2,
   foundBy: 1,
   keptRuns: 5,
@@ -109,6 +112,7 @@ describe('the search in the admin area', () => {
   let library: MemoryLibrary
   let queue: InMemoryJobQueue
   let bots: Bots
+  let notifier: RecordingNotifier
   let admin: LibraryAdmin
   let controller: LibraryAdminController
 
@@ -117,8 +121,17 @@ describe('the search in the admin area', () => {
     library = new MemoryLibrary()
     queue = new InMemoryJobQueue()
     bots = new Bots(new MemoryBots(), new BotSchedules(queue), { now: () => at }, randomUUID, largeLimits())
+    notifier = new RecordingNotifier()
     let n = 0
-    admin = new LibraryAdmin(store, library, bots, queue, { now: () => at }, () => `entry-${String((n += 1))}`)
+    admin = new LibraryAdmin(
+      store,
+      library,
+      bots,
+      queue,
+      { now: () => at },
+      () => `entry-${String((n += 1))}`,
+      notifier
+    )
     controller = new LibraryAdminController(admin)
   })
 
@@ -168,6 +181,19 @@ describe('the search in the admin area', () => {
       expect(store.records.get(site.id)?.visibility).toBe(LIBRARY_VISIBILITY.Rejected)
       expect(await admin.switchOutlet(site.id, true)).toMatchObject({ ok: true, value: { on: true } })
       expect(store.records.get(site.id)?.visibility).toBe(LIBRARY_VISIBILITY.Pending)
+    })
+
+    it('tells the user who added an outlet when it is switched off as when the review rejects it, and tells nobody of an outlet a run found or of one switched on', async () => {
+      const added = outlet('a.example', { addedBy: OWNER.id })
+      const found = outlet('b.example')
+      store.add(added, found)
+      await admin.switchOutlet(found.id, false)
+      await admin.switchOutlet(added.id, false)
+      await admin.switchOutlet(added.id, false)
+      await admin.switchOutlet(added.id, true)
+      expect(notifier.told).toEqual([
+        { userId: OWNER.id, kind: NOTIFICATION_KIND.SourceRejected, params: { source: 'a.example' } }
+      ])
     })
 
     it('refuses an outlet that is not there', async () => {
