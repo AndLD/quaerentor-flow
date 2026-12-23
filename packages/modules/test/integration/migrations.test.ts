@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals'
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -14,6 +15,11 @@ import { createTestDatabase } from './support/test-database.js'
 
 const packageDirectory = fileURLToPath(new URL('../../', import.meta.url))
 const migrations = join(packageDirectory, 'prisma/migrations')
+
+// Each run of `migrateDatabase` starts the Prisma CLI as a process of its own: 0.7 s alone, 1.5 s with all the migrations to apply, and the longest
+// test here runs it three times. With a load of 50 to 80 on ten cores the tests took 9 to 13 s, and the failure reported at a load of 65 went past
+// the 30 s of the workspace, so this file has a limit that fits what its tests do
+jest.setTimeout(120_000)
 
 describe('the migrations', () => {
   it('need the newest migration of the folder', () => {

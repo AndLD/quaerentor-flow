@@ -5,6 +5,10 @@ import { json, refusal, stubApi } from './api-stub'
 import { BOT_ID, richBot } from './bot-fixture'
 import { renderIn } from './render'
 
+// A save with a key renders the whole form once for each of a dozen edits, 0.5 s alone and 1.6 s for the longest test here; a machine under load
+// slows that several times over, beyond the 5 s of the default, so the tests of this file have a limit that fits what they do
+jest.setTimeout(30_000)
+
 const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
 
 jest.mock('next/navigation', () => ({ usePathname: () => '/en/app/bots', useRouter: () => mockRouter }))
