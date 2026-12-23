@@ -19,7 +19,7 @@ Grouped as the settings group them:
 - **Keys and sources:** the bot's token, or its rights in a channel, lost; the user's own API key failing (invalid, or its free quota spent);
   a source of the bot that stopped working; a source the user added approved or rejected for the [library](./source-library.md) (an outlet an admin switches off is told as rejected).
 - **Account:** the limits changed by an admin; the account blocked or unblocked; a deletion scheduled, cancelled by an admin, and a reminder before the erasure; a
-  data export ready; the terms of use or the privacy policy changed; a reply or a new status of a problem the user reported; and, in Telegram
+  data export ready; a new version of the terms of use, the privacy policy or the cookie notice, or a version that was told cancelled before it took effect ([the versions](./website.md#the-legal-pages)); a reply or a new status of a problem the user reported; and, in Telegram
   only, a [reminder](./accounts.md#the-cabinet) to go on with a first setup or a guide that stopped half way.
 - **Security:** a sign-in from a new device; the password or the email changed; multi-factor sign-in turned on or off; Google linked or
   unlinked; signed out everywhere.
@@ -64,7 +64,7 @@ the disk) is not sent twice. A message names no person.
   the group of the admins' events) and by event, in the website, by email and in Telegram apart (Telegram has a column for the one event it carries, the setup reminder). The page is **Settings, Notifications**, and the bell's list leads to it.
   A group's box switches every event of it that can be switched; an event's own box beats its group's, either way.
 - Without a choice every notification reaches the website; the email too, but for a post published, the answers to a resend, a take-down or a clearing, and the admins' events, which are many; and Telegram, the setup reminder.
-- Some cannot be switched off: the security events, the account blocked, the terms changed and a planned maintenance; and for the admins, a
+- Some cannot be switched off: the security events, the account blocked, the legal texts changed (and a change cancelled) and a planned maintenance; and for the admins, a
   service down. They are shown as always on, and reach a person by every channel that carries them. An admin's notice to every user is not one of them.
 - A choice holds for what comes after it; what was kept in the list before stays. The choices go with the account when it is erased, and the alarm chat
   is the admins' own, which no one's choice changes.
