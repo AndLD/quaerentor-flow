@@ -67,6 +67,8 @@ export const runSchema = z.object({
   /** A test run that searched the web too, beside the bot's own sources. */
   wider: z.literal(true).optional(),
   state: z.enum(RUN_STATE),
+  /** A post of the run reached a channel, which the service sent: set in a bot's list of runs, never for a run imported from 0.1.1 (I-159). */
+  delivered: z.literal(true).optional(),
   /** The version of the bot's configuration that the run took at its start. */
   botVersion: z.number().int(),
   skipReason: z.enum(SKIP_REASON).optional(),

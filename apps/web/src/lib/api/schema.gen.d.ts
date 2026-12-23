@@ -8258,6 +8258,8 @@ export interface operations {
                             wider?: true;
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "awaiting_review" | "discarded" | "expired" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
+                            /** @constant */
+                            delivered?: true;
                             botVersion: number;
                             /** @enum {string} */
                             skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed" | "digest";
@@ -8378,6 +8380,8 @@ export interface operations {
                         wider?: true;
                         /** @enum {string} */
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "awaiting_review" | "discarded" | "expired" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
+                        /** @constant */
+                        delivered?: true;
                         botVersion: number;
                         /** @enum {string} */
                         skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed" | "digest";
@@ -8497,6 +8501,8 @@ export interface operations {
                         wider?: true;
                         /** @enum {string} */
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "awaiting_review" | "discarded" | "expired" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
+                        /** @constant */
+                        delivered?: true;
                         botVersion: number;
                         /** @enum {string} */
                         skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed" | "digest";
@@ -8617,6 +8623,8 @@ export interface operations {
                         wider?: true;
                         /** @enum {string} */
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "awaiting_review" | "discarded" | "expired" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
+                        /** @constant */
+                        delivered?: true;
                         botVersion: number;
                         /** @enum {string} */
                         skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed" | "digest";
@@ -9104,6 +9112,8 @@ export interface operations {
                         wider?: true;
                         /** @enum {string} */
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "awaiting_review" | "discarded" | "expired" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
+                        /** @constant */
+                        delivered?: true;
                         botVersion: number;
                         /** @enum {string} */
                         skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed" | "digest";
@@ -9637,6 +9647,8 @@ export interface operations {
                             wider?: true;
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "awaiting_review" | "discarded" | "expired" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
+                            /** @constant */
+                            delivered?: true;
                             botVersion: number;
                             /** @enum {string} */
                             skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed" | "digest";
@@ -10014,6 +10026,8 @@ export interface operations {
                         wider?: true;
                         /** @enum {string} */
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "awaiting_review" | "discarded" | "expired" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
+                        /** @constant */
+                        delivered?: true;
                         botVersion: number;
                         /** @enum {string} */
                         skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed" | "digest";
@@ -13651,6 +13665,8 @@ export interface operations {
                             wider?: true;
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "awaiting_review" | "discarded" | "expired" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
+                            /** @constant */
+                            delivered?: true;
                             botVersion: number;
                             /** @enum {string} */
                             skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed" | "digest";
@@ -13771,6 +13787,8 @@ export interface operations {
                         wider?: true;
                         /** @enum {string} */
                         state: "queued" | "searching" | "writing" | "publishing" | "published" | "awaiting_review" | "discarded" | "expired" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
+                        /** @constant */
+                        delivered?: true;
                         botVersion: number;
                         /** @enum {string} */
                         skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed" | "digest";
@@ -13892,6 +13910,8 @@ export interface operations {
                             wider?: true;
                             /** @enum {string} */
                             state: "queued" | "searching" | "writing" | "publishing" | "published" | "awaiting_review" | "discarded" | "expired" | "previewed" | "rejected" | "not_delivered" | "failed" | "cleared" | "skipped";
+                            /** @constant */
+                            delivered?: true;
                             botVersion: number;
                             /** @enum {string} */
                             skipReason?: "limit" | "running" | "paused" | "topic" | "judgements" | "provider" | "closed" | "digest";
