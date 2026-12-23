@@ -52,6 +52,10 @@ describe('the measured pages (task 14.12)', () => {
     }
   )
 
+  it.each(['', '/'])('include the address %p, which has no language', (path) => {
+    expect(isMeasuredPath(path)).toBe(true)
+  })
+
   it('does not take a public page that only starts like an area for one', () => {
     expect(isMeasuredPath('/en/application')).toBe(true)
     expect(isMeasuredPath('/en/administrators')).toBe(true)
