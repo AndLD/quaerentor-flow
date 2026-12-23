@@ -10,7 +10,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { NextIntlClientProvider } from 'next-intl'
 import { renderToString } from 'react-dom/server'
 import MaintenanceAdminPage from '../../src/app/[locale]/admin/maintenance/page'
-import MaintenancePublicPage from '../../src/app/[locale]/(account)/maintenance/page'
+import MaintenancePublicPage, { metadata } from '../../src/app/[locale]/(account)/maintenance/page'
 import { MaintenanceEnd } from '../../src/components/site/maintenance-end'
 import { messages } from '../../src/i18n/messages'
 import { MaintenancePanel } from '../../src/components/admin/maintenance-panel'
@@ -233,15 +233,19 @@ describe('the maintenance page and the admin page, as pages (task 14.6)', () => 
       startsAt: '2026-12-24T10:00:00.000Z',
       expectedEnd: '2026-12-24T12:30:00.000Z'
     })
-    renderIn('en', await MaintenancePublicPage({ params: Promise.resolve({ locale: 'en' }) }))
+    renderIn('en', await MaintenancePublicPage())
     await waitFor(() => {
       expect(screen.getByTestId('maintenance-end')).toBeInTheDocument()
     })
   })
 
+  it('keeps the page out of the search engines', () => {
+    expect(metadata.robots).toEqual({ index: false, follow: false })
+  })
+
   it('says there is none on the page of the visitors when the API says so', async () => {
     mockState.mockResolvedValue(OFF)
-    renderIn('en', await MaintenancePublicPage({ params: Promise.resolve({ locale: 'en' }) }))
+    renderIn('en', await MaintenancePublicPage())
     expect(screen.getByRole('heading', { name: 'There is no maintenance now' })).toBeInTheDocument()
   })
 

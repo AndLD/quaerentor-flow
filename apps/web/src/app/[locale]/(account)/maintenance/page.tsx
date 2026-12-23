@@ -11,12 +11,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } }
  * The page that every address of the website shows while it is under maintenance (task 14.6), with the expected end when an admin named one.
  * Asked for with no maintenance on, it says there is none, with the way to the front page.
  */
-export default async function MaintenancePage({
-  params
-}: {
-  params: Promise<{ locale: string }>
-}): Promise<JSX.Element> {
-  await params
+export default async function MaintenancePage(): Promise<JSX.Element> {
   const state = await readMaintenance()
   return <MaintenanceCard active={state.status === MAINTENANCE_STATUS.Active} expectedEnd={state.expectedEnd} />
 }

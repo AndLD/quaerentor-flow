@@ -8,8 +8,15 @@ import {
   Post,
   ServiceUnavailableException
 } from '@nestjs/common'
-import { API_ERROR_CODE, MAINTENANCE_STATUS, type MaintenanceState } from '@quaerentor/contracts'
+import {
+  API_ERROR_CODE,
+  AUDIT_ACTION,
+  AUDIT_TARGET,
+  MAINTENANCE_STATUS,
+  type MaintenanceState
+} from '@quaerentor/contracts'
 import { jest } from '@jest/globals'
+import { auditedOf } from '../../src/access/index.js'
 import { MaintenanceExempt } from '../../src/nest/index.js'
 import { MAINTENANCE_REFUSAL, type MaintenanceMode } from '../../src/site/application/maintenance-mode.js'
 import { AdminMaintenanceController, MaintenanceController } from '../../src/site/interfaces/maintenance.controller.js'
@@ -127,19 +134,32 @@ describe('the routes of the maintenance mode (task 14.6)', () => {
     }) as unknown as MaintenanceMode
 
   it('tells everyone where the maintenance is', async () => {
-    expect(await new MaintenanceController(modeOf({})).read()).toEqual(ON)
+    expect(await Promise.resolve(new MaintenanceController(modeOf({})).read())).toEqual(ON)
   })
 
   it('starts and ends, and answers with the state', async () => {
     const controller = new AdminMaintenanceController(modeOf({}))
-    expect(await controller.start({})).toEqual(ON)
-    expect(await controller.end()).toEqual(OFF)
+    expect(await Promise.resolve(controller.start({}))).toEqual(ON)
+    expect(await Promise.resolve(controller.end())).toEqual(OFF)
+  })
+
+  it('names what it records: the start with what was set, the end with nothing', () => {
+    const { prototype } = AdminMaintenanceController
+    const call = { params: {}, body: { startsAt: null, expectedEnd: null }, answer: ON, note: {} }
+
+    const start = auditedOf(prototype.start)
+    const end = auditedOf(prototype.end)
+
+    expect(start?.action).toBe(AUDIT_ACTION.MaintenanceStart)
+    expect(start?.of(call)).toEqual({ type: AUDIT_TARGET.Maintenance, id: null, change: call.body })
+    expect(end?.action).toBe(AUDIT_ACTION.MaintenanceEnd)
+    expect(end?.of(call)).toEqual({ type: AUDIT_TARGET.Maintenance, id: null })
   })
 
   it('answers a time that cannot be with 400 and its code', async () => {
-    const refusal = await new AdminMaintenanceController(modeOf({ start: MAINTENANCE_REFUSAL.Time }))
-      .start({})
-      .catch((error: unknown) => error)
+    const refusal = await Promise.resolve(
+      new AdminMaintenanceController(modeOf({ start: MAINTENANCE_REFUSAL.Time })).start({})
+    ).catch((error: unknown) => error)
     expect(refusal).toBeInstanceOf(BadRequestException)
     expect((refusal as BadRequestException).getResponse()).toMatchObject({
       code: API_ERROR_CODE.MaintenanceTimeRefused
@@ -151,7 +171,7 @@ describe('the routes of the maintenance mode (task 14.6)', () => {
     ['an end with none', 'end', MAINTENANCE_REFUSAL.None, API_ERROR_CODE.MaintenanceNone]
   ] as const)('answers %s with 409 and its code', async (_name, action, outcome, code) => {
     const controller = new AdminMaintenanceController(modeOf({ [action]: outcome }))
-    const refusal = await (action === 'start' ? controller.start({}) : controller.end()).catch(
+    const refusal = await Promise.resolve(action === 'start' ? controller.start({}) : controller.end()).catch(
       (error: unknown) => error
     )
     expect(refusal).toBeInstanceOf(ConflictException)

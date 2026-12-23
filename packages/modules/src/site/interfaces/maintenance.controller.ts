@@ -68,14 +68,14 @@ export class AdminMaintenanceController {
     id: null,
     change: body as StartMaintenance
   }))
-  async start(@Body(new ZodValidationPipe(startMaintenanceSchema)) body: StartMaintenance): Promise<MaintenanceState> {
-    return answered(await this.mode.start(body))
+  start(@Body(new ZodValidationPipe(startMaintenanceSchema)) body: StartMaintenance): Answer<MaintenanceState> {
+    return this.mode.start(body).then(answered)
   }
 
   @Delete()
   @Header('Cache-Control', 'no-store')
   @Audited(AUDIT_ACTION.MaintenanceEnd, () => ({ type: AUDIT_TARGET.Maintenance, id: null }))
-  async end(): Promise<MaintenanceState> {
-    return answered(await this.mode.end())
+  end(): Answer<MaintenanceState> {
+    return this.mode.end().then(answered)
   }
 }
