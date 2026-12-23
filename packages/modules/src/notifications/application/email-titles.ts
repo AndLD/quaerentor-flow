@@ -38,6 +38,10 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
     uk: 'Заплановано видалення вашого облікового запису'
   },
   [K.DeletionReminder]: { en: 'Your account will be erased soon', uk: 'Ваш обліковий запис скоро буде стерто' },
+  [K.DeletionCancelled]: {
+    en: 'The deletion of your account is cancelled',
+    uk: 'Видалення вашого облікового запису скасовано'
+  },
   [K.DataExportReady]: { en: 'Your data export is ready', uk: 'Експорт ваших даних готовий' },
   [K.TermsChanged]: {
     en: 'The terms or the privacy policy changed',

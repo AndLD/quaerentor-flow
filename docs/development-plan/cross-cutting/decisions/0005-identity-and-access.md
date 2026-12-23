@@ -97,7 +97,7 @@ One pool (T10, option 1), the service's own pages (T12, option 2), SES (T12, opt
 - **Google and multi-factor sign-in.** Cognito does not ask a federated sign-in for a second factor, so **the admin area accepts only a
   session that passed Cognito's multi-factor challenge**: an admin who signed in with Google uses the cabinet, and signs in with the password
   and the code to open the admin area.
-- An admin's **reset of a user's multi-factor sign-in** and **sign-out everywhere** are Cognito's admin calls; a **blocked** user is disabled
+- An admin's **reset of a user's multi-factor sign-in** is Cognito's admin call (`AdminSetUserMFAPreference`), made with an optional key of an IAM user that may call only it (task 13.11; the API holds no other key of AWS), and **sign-out everywhere** is the service's own, as the block's: every session is ended and its refresh token revoked; a **blocked** user is disabled
   in Cognito and signed out everywhere, and the API refuses their sessions.
 - Many failed sign-ins on one account are counted by the API, which carries every sign-in, and told to the admins; Cognito's own lockout after
   repeated failures stays on.
