@@ -28,10 +28,10 @@ beforeEach(() => {
   mockUpdateTag.mockClear()
   asked = []
   reply = () => json(WORDS)
-  globalThis.fetch = ((url: string | URL | Request, init?: RequestInit): Promise<Response> => {
+  globalThis.fetch = (url: string | URL | Request, init?: RequestInit): Promise<Response> => {
     asked.push({ url: url instanceof Request ? url.url : String(url), init })
     return Promise.resolve(reply())
-  })
+  }
 })
 
 describe('the words of the landing page that the server keeps (task 14.10)', () => {

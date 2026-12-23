@@ -52,7 +52,10 @@ export function Landing({
   const t = useTranslations('Landing')
   const support = useTranslations('Support')
   const hidden = useTranslations('HiddenContent')
-  const shipped = QUESTIONS.map((id) => ({ question: t(`questions.${id}.question`), answer: t(`questions.${id}.answer`) }))
+  const shipped = QUESTIONS.map((id) => ({
+    question: t(`questions.${id}.question`),
+    answer: t(`questions.${id}.answer`)
+  }))
   return (
     <div className="flex flex-col gap-16">
       <section className="flex flex-col items-center gap-6 text-center">
