@@ -11,6 +11,7 @@ import {
   LayoutDashboardIcon,
   type LucideIcon,
   NewspaperIcon,
+  SearchIcon,
   UserCogIcon,
   UserPlusIcon,
   UsersIcon
@@ -45,6 +46,12 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
   },
   { path: '/bots', label: 'bots', permissions: [PERMISSION.BotsView], icon: BotIcon },
   { path: '/posts', label: 'posts', permissions: [PERMISSION.PostsView], icon: NewspaperIcon },
+  {
+    path: '/search',
+    label: 'search',
+    permissions: [PERMISSION.LibraryManage, PERMISSION.OutletsManage],
+    icon: SearchIcon
+  },
   {
     path: '/content',
     label: 'content',
