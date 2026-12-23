@@ -1226,3 +1226,32 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **The owner's answer:** built now and seen by admins only; an admin decides when the website shows it, by a mechanism that later serves other public content, with permissions of its own. The other answers (no call to action, independence, the leader's name, the cover, one video for both languages, no Telegram link yet) are in 14.2.
 - **Choice:** the mechanism is 14.14 (3 SP), in `0.2.5`, step 5 and row 13; 14.2 needs it and stays alone in row 14. Step 5c has what it waited for, so it stops no more.
 - **Still the owner's:** the organisation's consent (Q18) holds up only making the page visible.
+
+### 2026-12-23 10:14 — step 5 ended: partial
+- **Step:** 5
+- **Unit:** I-157, 24.4, I-161, I-162, I-164
+- **Status:** all done, each pull request merged with its required checks green: I-164 #588, I-157 #589, I-161 #590, I-162 #592, 24.4 #591. Row 12 is done; I-160, of the same row, was fixed by #579. Step 5 goes on with row 13.
+- **Deviations:** none. I-162's worker left the issue open in the index; archived with this record. Phase 24 is closed again.
+- **Release note of 0.2.5:** the migration `20261231120000_review_wait_rules` adds columns and rewrites nothing; a bot without the new settings behaves as in `0.2.4`.
+- **Usage after:** 5-hour 30% (resets 10:50Z) · weekly 97% (resets 2026-12-27T21:00Z). Row 12 took the weekly window from 93% to 97%.
+
+### 2026-12-23 10:14 — decision D1: 24.4's choices
+- **Accepted as built:** a user's Discard frees the items too when the bot frees them; a post set to be published at its end with no live channel is dropped and its items kept; the reminder is the existing notice `post.awaits_review`, so the user's choices for it hold. The first one is on the owner's list for 16.9.
+- **Not taken:** changing `docs/migrations/0.2.4.md`, as the worker advised: 24.4 ships in `0.2.5`, and `0.2.4`'s note is right for what it released.
+
+### 2026-12-23 10:14 — decision D2: I-167 and I-168 are filed, both in row 13
+- **I-167:** the limit of test runs of an address is passed by changing an IPv6 address inside its own network (found by I-161). **I-168:** two retry tests of Tavily depend on the machine's speed, as Gemini's did (found by I-164).
+- **Map:** row 13 has six units: I-159, I-163, I-165, 14.14, I-167, I-168.
+
+### 2026-12-23 10:14 — decision D3: the repository stays public
+- **Question:** the social project's material is in the public repository before the organisation has been asked.
+- **The owner's answer (2026-12-23):** "Keep it public".
+
+### 2026-12-23 10:14 — handoff: the owner goes on from their other account
+- **State:** steps 1 to 4j as `harness flow status 6` shows them; step 5 is partial, rows 1 to 12 are done, no worker runs · **Decisions:** the entries of 2026-12-23 above, all of them in the plan's files; what was only in the orchestrator's notes is in [the handoff file](./flow-6-service-opened-to-everyone.handoff.md)
+- **Next step:** row 13 of the waves (I-159, I-163, I-165, 14.14, I-167, I-168): read the handoff file, run `npm run --silent flow-waves -- 6`, gate the row with the new account's usage, start its six workers · **Waiting for:** nothing
+- **Context:** 32% of 500k · **Continued by:** a session that the owner opens on their other account
+
+### 2026-12-23 10:14 — stop: waits for the owner
+- **Digest:** done rows 11 and 12 (I-148, 14.4, 14.7, 14.12, 14.13, 13.16, I-160; I-157, 24.4, I-161, I-162, I-164); decided alone I-162 to I-168, 14.14's shape and the choices of 24.4 (entries of 2026-12-23); usage 5-hour 30%, weekly 97%; next row 13, on the owner's word "Continue flow 6" or "Run flow 6 by waves" in the new session. This session starts nothing more of the flow.
+

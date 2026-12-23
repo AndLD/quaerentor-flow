@@ -17,3 +17,9 @@ Append-only log of what concerns the whole phase (decisions before the start, pa
 - **Not verified:** on a server with a real post and the real Telegram; the owner's acceptance (16.9) holds it. 24.2 and 24.3 had no separate security review (24.1's changed four things).
 - **Deferred:** a rich-text editor in place of the per-line HTML, only if users find the lines hard; the review by an editor of a shared bot, with the sharing of bots.
 - **Next step:** none in the phase.
+
+### 2026-12-23 — reopened for 24.4, and closed again
+- **Done:** 24.4 is merged (#591): a bot's user sets how long a post waits, or no end, and whether it is published or dropped then and its items freed. It ships in `0.2.5`.
+- **Exit criteria:** the new one holds by the tests that 24.4's log names (the sweep and the store, the API, the cabinet's form, and `post-review` end to end at 360 px and on the desktop, in both languages); the earlier ones hold as before, with today's behaviour as the default.
+- **Not verified:** on a server with a real post; the owner's acceptance (16.9) holds it.
+- **Next step:** none in the phase.
