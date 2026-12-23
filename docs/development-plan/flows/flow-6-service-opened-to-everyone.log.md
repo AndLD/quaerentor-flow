@@ -1642,3 +1642,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-171
 - **Executor:** session · **Worker:** local_64901f6b-de2f-4352-91e8-7d412202cf48 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
 - **Wave:** row 19
+
+### 2026-12-24 00:52 — decision D0: the cut of `0.2.6` goes by the command line
+- **Decided by the owner:** "Use the command line", asked whether to hold the cut for a session of the app. Step 8 starts once row 19 is merged and recorded, with no further word.
