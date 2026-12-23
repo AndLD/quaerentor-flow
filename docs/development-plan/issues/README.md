@@ -42,4 +42,5 @@ the `Reported:` line of the issue that holds it.
 | [I-162](./I-162.md) | The deployment refuses the one Umami value that the owner prepares | Unclassified | C1 | 1 | ⬜ | — |
 | [I-163](./I-163.md) | The sitemap leaves out the documentation pages | Unclassified | C1 | 1 | ⬜ | — |
 | [I-165](./I-165.md) | Green text on a light background fails contrast, at 2.54:1 against the 4.5:1 needed | Unclassified | C1 | 1 | ⬜ | — |
+| [I-166](./I-166.md) | Show the landing page's intro video in the page's language | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->

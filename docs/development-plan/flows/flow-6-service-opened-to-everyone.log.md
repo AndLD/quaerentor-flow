@@ -1214,3 +1214,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-164
 - **Executor:** session (local_56c9e49b-b056-45ee-9bf5-32758ee8a808), Sonnet 5.5 at high effort, fresh, its own worktree from develop
 - **Wave:** row 12
+
+### 2026-12-23 09:25 — decision D2: the owner's answers on the website
+- **Question:** what 14.2 and the landing page still need from the owner, asked today.
+- **Answers:** the material of the social project is in `docs/product/archived/social_project_page_content`; the text on how the service helps it is a daily digest of the main Ukrainian news for its Telegram, for now; the landing's video comes later, one per language; no testimonials yet; the "Support us" link and the review of the landing's texts come later.
+- **Choice:** the material is committed and 14.2 says how to use it. The two videos are I-166, in `0.2.6` (step 7c), because they are not ready and must not hold `0.2.5`; until then the picture stays.
+- **Open:** 14.2 still waits for the owner: the consent, the main action, the project's Telegram link and the wording on the organisation.
