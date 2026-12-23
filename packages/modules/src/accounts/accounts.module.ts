@@ -14,6 +14,7 @@ import { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
 import { type Identity, SESSIONS, Sessions } from './application/sessions.js'
 import { LEGAL_OPERATOR, LEGAL_PAGES, LegalPages } from './application/legal-pages.js'
 import { LEGAL_VERSION_BOOK, LegalVersionBook } from './application/legal-versions.js'
+import { FAILED_SIGN_INS, FailedSignIns } from './application/failed-sign-ins.js'
 import { SIGN_IN_DEVICES, SignInDevices } from './application/sign-in-devices.js'
 import { SIGN_UP_GATE, SignUpGate } from './application/sign-up-gate.js'
 import {
@@ -27,6 +28,7 @@ import { QueuedApprovalNotice } from './infrastructure/queued-approval-notice.js
 import { PrismaSignUpSettings } from './infrastructure/prisma-sign-up-settings.js'
 import { PrismaLegalAcceptanceRepository } from './infrastructure/prisma-legal-acceptance-repository.js'
 import { PrismaLegalVersionStore } from './infrastructure/prisma-legal-version-store.js'
+import { PrismaAccountLookup } from './infrastructure/prisma-account-lookup.js'
 import { PrismaRequestCounts } from './infrastructure/prisma-request-counts.js'
 import { PrismaApiKeyRepository } from './infrastructure/prisma-api-key-repository.js'
 import { PrismaSessionRepository } from './infrastructure/prisma-session-repository.js'
@@ -160,6 +162,19 @@ export const IDENTITY = Symbol('Identity')
         notifier: Notifier
       ) => new ApiKeys(new PrismaApiKeyRepository(database), encrypter, check, clock, notifier),
       inject: [DATABASE, SECRET_ENCRYPTER, API_KEY_CHECK, CLOCK, NOTIFIER]
+    },
+    {
+      provide: FAILED_SIGN_INS,
+      useFactory: (identity: Identity, database: Database, notifier: Notifier, clock: Clock) =>
+        new FailedSignIns(
+          new PrismaRequestCounts(database),
+          identity.hashAddress,
+          new PrismaAccountLookup(database),
+          notifier,
+          clock,
+          new Logger(FailedSignIns.name)
+        ),
+      inject: [IDENTITY, DATABASE, NOTIFIER, CLOCK]
     },
     {
       provide: SIGN_IN_DEVICES,

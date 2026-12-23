@@ -9,6 +9,8 @@ import {
   type SignIn
 } from '@quaerentor/contracts'
 import { type Answer, MaintenanceExempt, ZodValidationPipe } from '../../nest/index.js'
+import { FAILED_SIGN_INS, type FailedSignIns, isGuessRefusal } from '../application/failed-sign-ins.js'
+import { IdentityRefused } from '../application/identity-provider.js'
 import { SESSIONS, type Sessions, SignInPending } from '../application/sessions.js'
 import { SIGN_IN_DEVICES, type SignInDevices } from '../application/sign-in-devices.js'
 import { accountAnswerOf } from './account-answer.js'
@@ -38,7 +40,8 @@ export class SessionController {
 
   constructor(
     @Inject(SESSIONS) private readonly sessions: Sessions,
-    @Inject(SIGN_IN_DEVICES) private readonly devices: SignInDevices
+    @Inject(SIGN_IN_DEVICES) private readonly devices: SignInDevices,
+    @Inject(FAILED_SIGN_INS) private readonly failures: FailedSignIns
   ) {}
 
   @Post()
@@ -56,6 +59,8 @@ export class SessionController {
         return accountAnswerOf(user)
       })
       .catch((error: unknown) => {
+        // Not awaited: the answer is the same, and as quick, for an email with an account and for one with none (I-105)
+        if (error instanceof IdentityRefused && isGuessRefusal(error.reason)) void this.failures.refused(body.email)
         if (!(error instanceof SignInPending)) return rethrowAsHttp(error)
         response.setHeader('set-cookie', pendingSignInCookieOf(error.sealed))
         throw new ForbiddenException({
