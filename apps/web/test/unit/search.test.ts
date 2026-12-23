@@ -2,6 +2,7 @@
 import robots from '../../src/app/robots'
 import sitemap from '../../src/app/sitemap'
 import { LOCALES } from '../../src/i18n/locales'
+import { DOC_PAGES } from '../../src/lib/site/docs'
 import { SITEMAP_PATHS } from '../../src/lib/site/pages'
 import { readSearchSettings, robotsOf, sitemapOf } from '../../src/lib/site/search'
 
@@ -72,6 +73,16 @@ describe('the search engines (task 14.13)', () => {
   describe('the sitemap', () => {
     it('is empty while the site has no address', () => {
       expect(sitemapOf(null)).toEqual([])
+    })
+
+    it('holds the documentation and each of its pages in both languages, from the list of the pages', () => {
+      const urls = sitemapOf({ origin: ORIGIN, token: null }).map((entry) => entry.url)
+
+      expect(DOC_PAGES.length).toBeGreaterThan(0)
+      for (const locale of LOCALES) {
+        expect(urls).toContain(`${ORIGIN}/${locale}/docs`)
+        for (const page of DOC_PAGES) expect(urls).toContain(`${ORIGIN}/${locale}/docs/${page}`)
+      }
     })
 
     it('holds each public page in both languages, each naming the other', () => {
