@@ -129,9 +129,9 @@ export async function failedRun(page: Page, botId: string, reason: string): Prom
   if (!made.ok()) throw new Error(`The making of a failed run failed: ${String(made.status())}`)
 }
 
-/** A job of the specs' runner group that fails for good. */
-export async function deadJob(page: Page, id: string): Promise<void> {
-  const sent = await page.request.post(`${ADMIN_URL}/?deadJob=${id}`)
+/** A job of the specs' runner group that fails for good, in its search queue or in the stage's. */
+export async function deadJob(page: Page, id: string, stage = 'search'): Promise<void> {
+  const sent = await page.request.post(`${ADMIN_URL}/?deadJob=${id}&stage=${stage}`)
   if (!sent.ok()) throw new Error(`The sending of a broken job failed: ${String(sent.status())}`)
 }
 

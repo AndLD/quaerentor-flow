@@ -238,6 +238,16 @@
       "title": "Dashboard",
       "lead": "Whether the service is well: its services, today’s runs and failures, the queues with their failed jobs, and the use of its resources."
     },
+    "queues": "Queues",
+    "queuesPage": {
+      "title": "Queues",
+      "lead": "Every queue of the service with what it holds and how many runners take it, and all the jobs that failed for good, to try again or to drop. The dashboard shows only the newest few."
+    },
+    "runners": "Runner groups",
+    "runnersPage": {
+      "title": "Runner groups",
+      "lead": "Which runner group takes which bots, whether a runner is taking its runs, and what its queues hold. Move a bot to another group to have other runners take its runs from then on."
+    },
     "notices": "Notice",
     "noticesPage": {
       "title": "Notice",
@@ -2171,6 +2181,9 @@
       "post_resend": "Post sent again",
       "queue_retry_job": "Queue job tried again",
       "queue_drop_job": "Queue job dropped",
+      "queue_retry_all": "All failed jobs of a queue tried again",
+      "queue_drop_all": "All failed jobs of a queue dropped",
+      "bot_runner_group": "Bot moved to another runner group",
       "notice_send": "Notice sent",
       "service_key_withdraw": "Key of the service taken out of use",
       "service_key_restore": "Key of the service put back into use",
@@ -2440,6 +2453,70 @@
         }
       }
     }
+  },
+  "AdminQueues": {
+    "unreachable": "The queue server does not answer: nothing can be read of the queues now.",
+    "table": "The queues of the service",
+    "name": "Queue",
+    "waiting": "Waiting",
+    "active": "Active",
+    "delayed": "Delayed",
+    "failed": "Failed",
+    "runners": "Runners",
+    "failedTitle": "Failed jobs",
+    "failedLead": "A queue lists its {listed} newest failed jobs. A press of “Retry all” or “Drop all” takes at most 500 of them, the newest first; press again for the rest. A job that is tried again and fails again comes back here.",
+    "none": "No queue holds a failed job.",
+    "listed": "{failed, plural, one {# failed job} other {# failed jobs}}.",
+    "listedOf": "The newest {shown} of {failed} failed jobs.",
+    "jobsOf": "The failed jobs of {name}",
+    "retryAll": "Retry all",
+    "confirmRetryAll": "Confirm: retry all",
+    "retryAllOf": "Retry all the failed jobs of {name}",
+    "confirmRetryAllOf": "Confirm retrying all the failed jobs of {name}",
+    "dropAll": "Drop all",
+    "confirmDropAll": "Confirm: drop all for good",
+    "dropAllOf": "Drop all the failed jobs of {name}",
+    "confirmDropAllOf": "Confirm dropping all the failed jobs of {name}",
+    "cancel": "Cancel",
+    "working": "Working…",
+    "retried": "{count, plural, =0 {No job to try again.} one {# job tried again.} other {# jobs tried again.}}",
+    "dropped": "{count, plural, =0 {No job to drop.} one {# job dropped.} other {# jobs dropped.}}"
+  },
+  "AdminRunners": {
+    "unreachable": "The queue server does not answer: no runner can be told to work, and no queue is read.",
+    "up": "A runner takes its runs",
+    "down": "No runner takes its runs",
+    "upLine": "A runner is taking the starts of this group’s runs.",
+    "downLine": "No runner is taking the starts of this group’s runs.",
+    "bots": "{active, plural, one {# active bot} other {# active bots}}, {paused} paused.",
+    "waiting": "The runs of the active bots of {group} wait until a runner of this group starts.",
+    "queue": "Queue",
+    "counts": {
+      "waiting": "Waiting",
+      "active": "Active",
+      "failed": "Failed",
+      "runners": "Runners"
+    },
+    "queuesOf": "The queues of the group {group}",
+    "showBots": "Show the bots of {group}",
+    "hideBots": "Hide the bots of {group}",
+    "botsOf": "The bots of the group {group}",
+    "noBots": "No bot is in this group.",
+    "loading": "Loading…",
+    "more": "Show more",
+    "bot": "Bot",
+    "owner": "Owner",
+    "state": "State",
+    "botState": {
+      "active": "Active",
+      "paused": "Paused"
+    },
+    "moveHeading": "Move to a group",
+    "moveTo": "The group to move {name} to",
+    "groupPlaceholder": "Group",
+    "move": "Move",
+    "moving": "Moving…",
+    "groupInvalid": "A group’s name has lower-case letters, digits and hyphens, at most 32, and does not start with a hyphen."
   },
   "Notifications": {
     "title": "Notifications",

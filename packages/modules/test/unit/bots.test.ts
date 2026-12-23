@@ -11,7 +11,7 @@ import { DATA_EXPORTS, DataExports } from '../../src/account-data/application/da
 import { Global, Module } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import type { NestApplicationContextOptions } from '@nestjs/common/interfaces/nest-application-context-options.interface.js'
-import type { BotConfiguration } from '@quaerentor/contracts'
+import { type BotConfiguration, runsQueue } from '@quaerentor/contracts'
 import {
   createFileStorage,
   createIdentity,
@@ -294,6 +294,39 @@ describe('the bots renamed, copied and listed with their next run', () => {
 
     expect(bots.nextRunOf(created.value)).toBeNull()
     expect(await bots.list(ANN)).toMatchObject([{ id: BOT_ID, state: 'active', nextRunAt: null }])
+  })
+})
+
+describe('the bots moved to another runner group (task 13.12)', () => {
+  it("move a bot of any user, and its schedule with it: out of the old group's queue and into the new one's", async () => {
+    const queue = new InMemoryJobQueue()
+    const bots = new Bots(new MemoryBots(), new BotSchedules(queue), { now: () => at }, () => BOT_ID, largeLimits())
+    await bots.create(ANN, { name: 'News', configuration: ownerConfiguration })
+    expect((await queue.scheduleIds(runsQueue('default'))).length).toBeGreaterThan(0)
+
+    const moved = await bots.moveToGroup(BOT_ID, 'web')
+
+    expect(moved).toMatchObject({ ok: true, value: { before: 'default', bot: { id: BOT_ID, runnerGroup: 'web' } } })
+    expect(await queue.scheduleIds(runsQueue('default'))).toEqual([])
+    expect((await queue.scheduleIds(runsQueue('web'))).length).toBeGreaterThan(0)
+    // The same group again changes nothing
+    expect(await bots.moveToGroup(BOT_ID, 'web')).toMatchObject({ ok: true, value: { before: 'web' } })
+    expect((await queue.scheduleIds(runsQueue('web'))).length).toBeGreaterThan(0)
+  })
+
+  it('leave a paused bot with no schedule in the new group, and tell a bot that is not there or not an id', async () => {
+    const queue = new InMemoryJobQueue()
+    const bots = new Bots(new MemoryBots(), new BotSchedules(queue), { now: () => at }, () => BOT_ID, largeLimits())
+    await bots.create(ANN, { name: 'News', configuration: ownerConfiguration })
+    await bots.pause(ANN, BOT_ID)
+
+    expect(await bots.moveToGroup(BOT_ID, 'web')).toMatchObject({ ok: true, value: { bot: { state: 'paused' } } })
+    expect(await queue.scheduleIds(runsQueue('web'))).toEqual([])
+    expect(await bots.moveToGroup('00000000-0000-4000-8000-0000000000ff', 'web')).toEqual({
+      ok: false,
+      error: 'not-found'
+    })
+    expect(await bots.moveToGroup('not-a-uuid', 'web')).toEqual({ ok: false, error: 'not-found' })
   })
 })
 
