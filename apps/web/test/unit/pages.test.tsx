@@ -8,6 +8,7 @@ import ErrorPage from '../../src/app/[locale]/error'
 import LocaleLayout, { generateMetadata, viewport } from '../../src/app/[locale]/layout'
 import NotFoundPage from '../../src/app/[locale]/not-found'
 import SiteLayout from '../../src/app/[locale]/(site)/layout'
+import { messages } from '../../src/i18n/messages'
 import { renderIn } from './render'
 
 let mockSupportUrl: string | null = null
@@ -31,6 +32,8 @@ let mockSearchSettings: { origin: string; token: string | null } | null = null
 jest.mock('../../src/lib/site/search', () => ({ readSearchSettings: () => Promise.resolve(mockSearchSettings) }))
 jest.mock('../../src/lib/site/support-link', () => ({ readSupportUrl: () => Promise.resolve(mockSupportUrl) }))
 jest.mock('../../src/lib/analytics/umami', () => ({ readUmami: () => Promise.resolve(mockUmami) }))
+// The messages of the request are the shipped ones until an admin sets a text (task 14.10)
+jest.mock('next-intl/server', () => ({ getMessages: () => Promise.resolve(messages.uk) }))
 jest.mock('next/headers', () => ({
   cookies: () =>
     Promise.resolve({ get: () => (mockConsentCookie === undefined ? undefined : { value: mockConsentCookie }) })
