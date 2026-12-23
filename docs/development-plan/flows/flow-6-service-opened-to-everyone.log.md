@@ -1413,3 +1413,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Executor:** session · **Worker:** local_f8571a03-ec0a-4a62-8808-c6b51e33ac64 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
 - **Usage before:** 5-hour 4% (resets 2026-12-23T18:10Z) · weekly 7% (resets 2026-12-29T07:00Z)
 - **Wave:** row 16
+
+### 2026-12-23 16:43 — decision D2: the three values of 0.2.5 are set in the environment production
+- **What:** `LEGAL_OPERATOR_NAME`, `LEGAL_CONTACT_EMAIL` (secrets) and `UMAMI_WEBSITE_ID` (a variable), by `sync-github-env.mjs` limited to these names, after its dry run, by the owner's allowance of the command; no value printed. `SEARCH_INDEXING` stays unset, so the search engines stay blocked, until the owner says otherwise.
