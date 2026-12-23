@@ -1402,3 +1402,81 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-23 16:35 — decision D3: the hand-written samples of the landing page stay in 0.2.5
 - **Decided by the owner:** "keep written by hand, no need for real posts for now. We will change it later probably, but not now. Keep a note on it, but make it not to block the release."
 - **Replaces:** the decision D2 of 2026-12-22 18:20, by which the cut of 0.2.5 waited for six real test runs. The note is in the handoff file, in the owner's list, and in the log of 21.11.
+
+### 2026-12-23 16:38 — decision D0: wave 16 started: 6
+- **Units:** 6
+- **Gate:** 4% and 7% used; it fits
+- **Worktrees of rows 13 to 15:** ten removed by the fixed command, none kept; 32.9 GB free before, 45.3 GB after
+
+### 2026-12-23 16:38 — step 6 started
+- **Unit:** 6
+- **Executor:** session · **Worker:** local_f8571a03-ec0a-4a62-8808-c6b51e33ac64 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Usage before:** 5-hour 4% (resets 2026-12-23T18:10Z) · weekly 7% (resets 2026-12-29T07:00Z)
+- **Wave:** row 16
+
+### 2026-12-23 16:43 — decision D2: the three values of 0.2.5 are set in the environment production
+- **What:** `LEGAL_OPERATOR_NAME`, `LEGAL_CONTACT_EMAIL` (secrets) and `UMAMI_WEBSITE_ID` (a variable), by `sync-github-env.mjs` limited to these names, after its dry run, by the owner's allowance of the command; no value printed. `SEARCH_INDEXING` stays unset, so the search engines stay blocked, until the owner says otherwise.
+
+### 2026-12-23 16:47 — decision D0: the flow goes on by itself after 0.2.5
+- **Decided by the owner:** "After 0.2.5 cut of fully done and deployed, continue flow 6". Row 17 starts once the release is deployed and checked, with no further word; on a turn that a worker's end began, by the command line, the fallback of session.
+
+### 2026-12-23 16:47 — decision D0: the first pass of the clean-up of 0.2.5 deletes nothing
+- **Counted on production** (select statements only): 11 posts of channel tests, 4 of previews and 2 of test runs, none older than 7 days; the oldest such run is of 2026-12-18, so the first post is emptied from 2026-12-25 on.
+- **From the orchestrator's own list of the version, written before the note is read:** seven migrations (070000 to 130000); two changelog entries out of date, sent to the worker (21.11 "a real post each"; 14.12 names `UMAMI_SCRIPT_URL`).
+
+### 2026-12-23 17:23 — decision D3: `0.2.5` merged into `main` between two runs of `0.1.1`
+- **Why:** the VM was idle since its run of 07:01, 97 minutes before the one of 19:00; its log was kept as `~/news-bot-0.2.4.log`. The note [0.2.5](../../migrations/0.2.5.md) was read whole against the orchestrator's own list, written before it, and is complete; the 20 checks of #610 were green on the branch's last commit.
+- **Choice:** #610 merged by merge commit (b4389abc); tag `v0.2.5` pushed at it, from a worktree of the same tree, with the hook's twelve steps passed; `main` back into `develop` by #611 · **Decided by:** orchestrator (seamless)
+- **The deployment took two tries** (51367852964): the VM's job passed; the push of an arm64 image to GitHub's registry failed with "unknown blob", before the service's server was touched. The failed jobs alone were run again, and passed.
+- **Checked after:** the VM runs `0.2.5` with both start lines. The service's clone is at b4389abc, its five containers are healthy with no error in their logs, `/api/ready` 200 (so the seven migrations are in); the landing page, `/terms`, `/privacy`, `/docs` and `/plans` answer, and the legal pages do not say "not open yet"; `/social-project` is not found and named nowhere; `robots.txt` disallows everything.
+- **Settled from the worker's report:** `0.2.4` cannot take a review with no expiry (its column was never empty), so the note's advice holds: publish or discard the waiting posts before going back.
+- **Not checked yet:** the run of `0.1.1` at 19:00; the first hourly pass of the retention; Umami's script after a visitor's yes; the guide of the copied bot (I-159); the acceptance asked of an existing user, and the admin pages (they need a sign-in: the owner's, at 16.9).
+
+### 2026-12-23 17:36 — step 6 ended: done
+- **Unit:** 6
+- **Status:** done, `0.2.5` is on both servers.
+- **Deviation:** the worker merged `main` into the release branch, since `develop` lacked the merge commits of `0.2.3` and `0.2.4`; so `main`, and not the release branch, goes back into `develop` from now on.
+- **Usage after:** 5-hour 10% (resets 2026-12-23T18:10Z) · weekly 8% (resets 2026-12-29T07:00Z). The cut took 6% and 1% against 3.4% and 0.7% estimated, the orchestrator's own turns included
+
+### 2026-12-23 18:00 — decision D0: wave 16 done; wave 17 started: 13.6, 13.14, 13.10, 13.11, 13.12, 21.15
+- **Units:** 13.6, 13.14, 13.10, 13.11, 13.12, 21.15
+- **Gate:** 11% and 8% used; all six fit (45.4% and 6.6% with the safety factor)
+- **Executor:** cli, the fallback of session: the app starts no session on a turn that an automated event began; the owner's word was given before ("After 0.2.5 cut of fully done and deployed, continue flow 6")
+- **Worktrees:** `flow-6-<id>` in the worktrees folder, from 7ab38bc2; one background command waits for all six
+
+### 2026-12-23 18:00 — step 7 started
+- **Unit:** 13.6
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-17-13.6` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 17
+
+### 2026-12-23 18:00 — step 7 started
+- **Unit:** 13.14
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-17-13.14` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 17
+
+### 2026-12-23 18:00 — step 7b started
+- **Unit:** 13.10
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-17-13.10` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 17
+
+### 2026-12-23 18:00 — step 7b started
+- **Unit:** 13.11
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-17-13.11` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 17
+
+### 2026-12-23 18:00 — step 7b started
+- **Unit:** 13.12
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-17-13.12` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 17
+
+### 2026-12-23 18:00 — step 7b started
+- **Unit:** 21.15
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-17-21.15` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 17
+
+### 2026-12-23 18:02 — handoff: the orchestrator's context is at 49% of its window
+- **State:** steps 1 to 6 done, `0.2.5` on production; row 17 runs, six workers on the command line.
+- **Reports:** the field `result` of `/private/tmp/claude-501/s/514443673865/scratchpad/r17/<id>.json`; `ends.txt` there has a line for each worker that ended. A worker that ended with no report is continued from its branch and its log.
+- **Next step:** when all have ended: check each merge by the files of its commit, log the ends, run `worktrees-clear` on the six worktrees and `elastic-cray-9e7999`, record the row by one pull request, then row 18 (13.13, 14.6, 14.10, 14.11, I-114, I-115).
+- **Decisions:** those of 2026-12-23 above: the hand-written samples stay (D3), `0.2.5` cut (D3), the flow goes on by itself (D0)
+- **Waiting for:** the six workers; and the first run of `0.1.1` on `0.2.5`, at 19:00: its log on the VM says "a post was published".
