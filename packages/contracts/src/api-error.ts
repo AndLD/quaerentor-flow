@@ -26,6 +26,12 @@ export const API_ERROR_CODE = {
   SignUpClosed: 'sign_up_closed',
   /** The terms of use and the privacy policy cannot be accepted yet: the deployment has not named the owner (task 14.5). */
   LegalNotPublished: 'legal_not_published',
+  /** A new version of a legal page must take effect after the newest version of that page (task 14.11). */
+  LegalVersionNotNewer: 'legal_version_not_newer',
+  /** A new version of a legal page may be scheduled 90 days ahead at most (task 14.11). */
+  LegalVersionTooFar: 'legal_version_too_far',
+  /** A version of a legal page that took effect is kept: it is not cancelled (task 14.11). */
+  LegalVersionTookEffect: 'legal_version_took_effect',
   /** The account waits on the waiting list for an admin's approval, and has only its waiting page. */
   AwaitingApproval: 'awaiting_approval',
   /** The account is being deleted: it has only its page of the deletion, the export and the way to keep it (task 12.18). */

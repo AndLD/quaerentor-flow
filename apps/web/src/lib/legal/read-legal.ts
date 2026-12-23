@@ -1,7 +1,15 @@
-import { type LegalAcceptance, type LegalNotice, LEGAL_VERSIONS, SESSION_COOKIE } from '@quaerentor/contracts'
+import {
+  type LegalAcceptance,
+  type LegalDocument,
+  type LegalNotice,
+  LEGAL_VERSIONS,
+  SESSION_COOKIE
+} from '@quaerentor/contracts'
 import { cookies } from 'next/headers'
 import { readWebEnvironment } from '@/environment'
+import type { Locale } from '@/i18n/locales'
 import { createApiClient } from '@/lib/api/client'
+import { firstLegalView, type LegalView } from './legal-content'
 
 /** What the page says when the API does not answer: no owner, so that it says the service is not open yet. */
 const UNKNOWN: LegalNotice = { owner: null, versions: LEGAL_VERSIONS }
@@ -35,4 +43,19 @@ export async function readLegalAcceptance(): Promise<LegalAcceptance | null> {
   } catch {
     return null
   }
+}
+
+/**
+ * The version in force of a legal page in a language, asked of the API at every request: the text an admin published, or the first
+ * version's content file while none was. An API that does not answer shows the first version.
+ */
+export async function readLegalPage(document: LegalDocument, locale: Locale): Promise<LegalView> {
+  try {
+    const api = createApiClient({ baseUrl: readWebEnvironment().API_URL, cache: 'no-store' })
+    const { data } = await api.GET('/legal/{document}', { params: { path: { document } } })
+    if (data?.texts) return { text: data.texts[locale], version: data.version, effectiveAt: data.effectiveAt }
+  } catch {
+    // The first version stands in
+  }
+  return firstLegalView(document, locale)
 }

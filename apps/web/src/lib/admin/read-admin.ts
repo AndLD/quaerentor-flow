@@ -20,6 +20,7 @@ import type {
   NoticeAudience,
   PendingDeletionList,
   RoleList,
+  LegalAdmin,
   RunDetail,
   RunList,
   ServiceDefaults,
@@ -219,4 +220,10 @@ export async function readQueues(): Promise<AdminQueues> {
 export async function readRunners(): Promise<AdminRunners> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/runners'), 'the runner groups')
+}
+
+/** Every version of the legal pages, asked of the API on the server (task 14.11). */
+export async function readLegalAdmin(): Promise<LegalAdmin> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/legal'), 'the legal pages')
 }

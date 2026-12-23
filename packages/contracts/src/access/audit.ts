@@ -47,6 +47,8 @@ export const AUDIT_ACTION = {
   DomainUnblock: 'domain.unblock',
   DefaultsSchedule: 'defaults.schedule',
   DefaultsPlanLimits: 'defaults.plan_limits',
+  LegalPublish: 'legal.publish',
+  LegalCancel: 'legal.cancel',
   BotSourceSwitch: 'bot.source_switch',
   OutletSwitch: 'outlet.switch',
   OutletFeedSet: 'outlet.feed_set',
@@ -77,6 +79,7 @@ export const AUDIT_TARGET = {
   Maintenance: 'maintenance',
   Domain: 'domain',
   Defaults: 'defaults',
+  Legal: 'legal',
   Outlet: 'outlet',
   LibraryEntry: 'library_entry'
 } as const

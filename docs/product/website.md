@@ -68,8 +68,20 @@ The public pages of the service, its look, its languages, its maintenance mode a
 - **The refund policy** ([billing](./billing.md#payments)).
 - They are written under Ukrainian law by an AI agent and checked by a lawyer before payments start; they name the
   owner as a private person, with an email.
-- Each legal page has **versions**. A user accepts the current versions at sign-up, and is told when a new one takes effect; the admins see
-  who accepted which version, on the user's page of the admin area (`users.view`), and the user has it in their data export.
+- Each legal page has **versions**. A user accepts the current versions of the terms and the privacy policy at sign-up, and is told when a new one takes effect; the admins see
+  who accepted which version, on the user's page of the admin area (`users.view`), and the user has it in their data export. The cookie notice has versions too,
+  but it is only told: a user's choice of cookies is made in the notice itself.
+- **The cookie notice page** (`/cookies`, linked from the footer) says which cookies the service sets (the session, the language and the visitor's choice), that the analytics sets none and loads only after
+  the visitor allows it, what a video of YouTube loads after the press, and how the choice is changed.
+- **Versions.** The first version of each page is its content file, whose version is its day. An admin with `legal.manage` publishes the next ones in
+  the admin area ([the legal pages](./administration.md#the-pages-of-the-admin-area)): the text in both languages, a short summary of what changed in
+  both languages (up to 500 characters each), and the time it takes effect (now when none; after the newest version of the page and at most 90 days
+  ahead). A version is named by the day it takes effect, with a counter after it when a page has two the same day. The page shows the version in force, whose time has come; a version that waits
+  can be cancelled, and one that took effect is kept for good and never changed. Each publication and cancellation is in the audit log.
+- **A new version of the terms or the privacy policy** asks every user to accept it at their next visit once it takes effect, on the page that asks
+  for the acceptance before the cabinet or the admin area; the acceptances of the earlier versions stay as they were. The admin area shows, for each
+  version, how many of the active users accepted it. The notification that the legal texts changed (15.1) takes the version, the summary of the
+  changes and the time it takes effect from the versions.
 - **Who answers.** The pages name the operator's name and contact email, and the postal address when there is one, which are settings of the
   deployment and never in the repository (`LEGAL_OPERATOR_NAME` and `LEGAL_CONTACT_EMAIL`, both needed; `LEGAL_OPERATOR_ADDRESS`, optional and
   shown only when set). Without the name or the email the pages say that the service is not open yet,
@@ -77,7 +89,7 @@ The public pages of the service, its look, its languages, its maintenance mode a
 - **Where.** The terms of use and the privacy policy are at `/terms` and `/privacy` in each language, linked from the footer of every page and, in
   its words, from the box that accepts them at the sign-up. The texts are content files (`apps/web/src/content/legal`), their versions are in the
   contracts, and a test holds the two together: a new text is a new version.
-- **Acceptance.** The sign-up keeps the versions accepted under the email; the first sign-in gives them to the user. A person who signs up with
+- **Acceptance.** The sign-up keeps the versions in force accepted under the email; the first sign-in gives them to the user. A person who signs up with
   Google, and every user when a version changes, is led to a page that asks for the acceptance before the cabinet or the admin area. Who joins the
   waiting list accepts them too. The acceptance of a sign-up that no one signed in to is deleted after 30 days, and the rest goes with the account.
 - **Drafts.** Until the owner has read them at the acceptance of the release and a lawyer has checked them (before payments start), each page says that it is a draft.
