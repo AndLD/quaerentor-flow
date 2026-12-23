@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { SignUpForm } from '../../src/components/account/sign-up-form'
+import { consentCookie } from '../../src/lib/analytics/consent'
 import { setMeasuring } from '../../src/lib/analytics/events'
 import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
@@ -7,6 +8,13 @@ import { renderIn } from './render'
 const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
 
 jest.mock('next/navigation', () => ({ usePathname: () => '/en/sign-up', useRouter: () => mockRouter }))
+
+/** The names of the events that the stub of Umami's script was asked to send. */
+const sentNames = (track: jest.Mock): (string | undefined)[] =>
+  track.mock.calls.map(
+    ([payload]: [(own: { url: string; referrer: string }) => { name?: string }]) =>
+      payload({ url: '/', referrer: '' }).name
+  )
 
 const fill = (label: string, value: string): void => {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
@@ -108,6 +116,7 @@ describe('the sign-up form', () => {
   it('sends the funnel’s event once the account is made, only while measuring is allowed (task 14.12)', async () => {
     const track = jest.fn()
     window.umami = { track }
+    document.cookie = consentCookie({ analytics: true }, false)
     stubApi({ 'POST /api/sign-up': () => json({ sent: true }) })
     const submit = async (): Promise<void> => {
       mockRouter.push.mockClear()
@@ -128,8 +137,9 @@ describe('the sign-up form', () => {
     setMeasuring(true)
     await submit()
     expect(track).toHaveBeenCalledTimes(1)
-    expect(track).toHaveBeenCalledWith('sign-up-submitted')
+    expect(sentNames(track)).toEqual(['sign-up-submitted'])
     setMeasuring(false)
     delete window.umami
+    document.cookie = 'consent=; Max-Age=0; Path=/'
   })
 })

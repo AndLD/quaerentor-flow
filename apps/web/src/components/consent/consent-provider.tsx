@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation'
 import Script from 'next/script'
 import { createContext, type JSX, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { type Consent, consentCookie } from '@/lib/analytics/consent'
+import { type Consent, consentCookie, readStoredConsent } from '@/lib/analytics/consent'
 import { isMeasuredPath, setMeasuring, trackPageView } from '@/lib/analytics/events'
 import type { UmamiSettings } from '@/lib/analytics/umami'
 import { CookieNotice } from './cookie-notice'
@@ -55,6 +55,17 @@ export function ConsentProvider({
     setOpen(true)
   }, [])
 
+  // The cookie may have changed since the server made this page (another tab, a page kept by the browser's history): it decides. The browser's
+  // cookies are outside React, and they are read once, when the page is shown
+  useEffect(() => {
+    const stored = readStoredConsent(document.cookie)
+    if ((stored?.analytics ?? null) === (initial?.analytics ?? null)) return
+    /* eslint-disable react-hooks/set-state-in-effect -- the cookie is an external system, read once after the first render */
+    setConsent(stored)
+    setOpen(stored === null)
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [initial])
+
   useEffect(() => {
     setMeasuring(measuring)
     if (measuring) trackPageView()
@@ -68,7 +79,7 @@ export function ConsentProvider({
     <ConsentContext.Provider value={state}>
       {children}
       {available && open && <CookieNotice consent={consent} focus={reopened} onChoose={choose} />}
-      {umami !== null && consent?.analytics === true && (
+      {umami !== null && consent?.analytics === true && isMeasuredPath(pathname) && (
         <Script
           id="umami"
           src={umami.scriptUrl}

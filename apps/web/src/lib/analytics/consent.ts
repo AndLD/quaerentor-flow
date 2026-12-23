@@ -31,6 +31,15 @@ export function parseConsent(raw: string | undefined): Consent | null {
   }
 }
 
+/** The choice kept in the browser now, read from its cookies: another tab may have changed it since this page was made. */
+export function readStoredConsent(cookies: string): Consent | null {
+  const found = cookies
+    .split('; ')
+    .find((part) => part.startsWith(`${CONSENT_COOKIE}=`))
+    ?.slice(CONSENT_COOKIE.length + 1)
+  return parseConsent(found)
+}
+
 /** The whole cookie that keeps a choice, as `document.cookie` takes it: for the whole site, for the browser's session no longer than six months. */
 export function consentCookie(consent: Consent, secure: boolean): string {
   const value = encodeURIComponent(JSON.stringify({ v: CONSENT_VERSION, analytics: consent.analytics }))

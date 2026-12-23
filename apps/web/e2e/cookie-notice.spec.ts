@@ -10,15 +10,19 @@ import { TEXTS } from './support/texts'
 // real one would, to an endpoint that the spec reads. The API's sign-up is answered here as well, since this server has no edge to it.
 
 const ENDPOINT = 'https://analytics.example.test/api/send'
+// Like the real script with its own page views off, it keeps the address of the page it was loaded on and sends that, unless the caller
+// replaces it: a page the visitor reaches without a new load is named by the caller or not at all
 const STUB_SCRIPT = `
 const tag = document.currentScript
+const loadedAt = location.pathname
 window.umami = {
-  track(name) {
-    const payload = { website: tag.getAttribute('data-website-id'), url: location.pathname }
-    if (name) payload.name = name
+  track(change) {
+    const payload = change({ website: tag.getAttribute('data-website-id'), url: loadedAt, referrer: '' })
     fetch('${ENDPOINT}', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'event', payload }) })
   }
 }`
+
+const TERMS_LINK = { uk: 'Умови користування', en: 'Terms of use' } as const satisfies Record<Language, string>
 
 const NOTICE = {
   uk: {
@@ -68,7 +72,7 @@ const names = (sent: readonly Sent[]): (string | undefined)[] => sent.map((one) 
 
 for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
   const text = NOTICE[language]
-  const common = TEXTS[language]
+  const common = { ...TEXTS[language], termsLink: TERMS_LINK[language] }
 
   test.describe(`the cookie notice in ${language}`, () => {
     test('asks first, with its categories, and loads nothing until the visitor allows analytics', async ({ page }) => {
@@ -103,6 +107,10 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await expect.poll(() => seen.sent.map((one) => one.url)).toContain(`/${language}`)
       expect(seen.sent[0]).toMatchObject({ website: UMAMI_WEBSITE_ID, url: `/${language}` })
       await expect(page.locator('script[data-website-id]')).toHaveAttribute('data-auto-track', 'false')
+
+      // A page the visitor reaches with no new load is named by its own address, not by the one the script was loaded on
+      await page.getByRole('contentinfo').getByRole('link', { name: common.termsLink }).click()
+      await expect.poll(() => seen.sent.map((one) => one.url)).toContain(`/${language}/terms`)
 
       // The choice is kept: no notice after a reload, and the script is there again
       await page.reload()

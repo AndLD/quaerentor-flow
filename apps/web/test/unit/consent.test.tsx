@@ -2,7 +2,7 @@ import { fireEvent, screen } from '@testing-library/react'
 import type { JSX } from 'react'
 import { CookieSettingsButton } from '../../src/components/consent/cookie-settings-button'
 import { ConsentProvider } from '../../src/components/consent/consent-provider'
-import { CONSENT_COOKIE, parseConsent } from '../../src/lib/analytics/consent'
+import { CONSENT_COOKIE, consentCookie, readStoredConsent } from '../../src/lib/analytics/consent'
 import { ANALYTICS_EVENT, setMeasuring, trackEvent } from '../../src/lib/analytics/events'
 import { renderIn } from './render'
 
@@ -28,14 +28,16 @@ const UMAMI = {
   scriptUrl: 'https://analytics.example.test/script.js',
   websiteId: '0b7c2f4e-2f3a-4a49-9f4c-6f1d0c1a2b3c'
 }
-const track = jest.fn<undefined, [string?]>()
+/** What the stub of Umami's script was asked to send: the script's own payload is the address of the page it was loaded on, not the one of now. */
+const sent: { url: string; name?: string }[] = []
+const STALE = { url: '/en', referrer: '' }
 
-function storedChoice(): unknown {
-  const value = document.cookie
-    .split('; ')
-    .find((part) => part.startsWith(`${CONSENT_COOKIE}=`))
-    ?.slice(CONSENT_COOKIE.length + 1)
-  return parseConsent(value)
+const storedChoice = (): unknown => readStoredConsent(document.cookie)
+
+/** The cookie of a visitor who chose before: the page the server made and the browser agree on it. */
+function chose(analytics: boolean): { analytics: boolean } {
+  document.cookie = consentCookie({ analytics }, false)
+  return { analytics }
 }
 
 function page(initial: { analytics: boolean } | null, umami: typeof UMAMI | null = UMAMI): JSX.Element {
@@ -49,9 +51,13 @@ function page(initial: { analytics: boolean } | null, umami: typeof UMAMI | null
 
 beforeEach(() => {
   mockPath = '/en'
-  track.mockClear()
+  sent.length = 0
   setMeasuring(false)
-  window.umami = { track }
+  window.umami = {
+    track: (payload) => {
+      sent.push(payload(STALE))
+    }
+  }
   document.cookie = `${CONSENT_COOKIE}=; Max-Age=0; Path=/`
 })
 
@@ -116,7 +122,7 @@ describe('the cookie notice (task 14.12)', () => {
   })
 
   it('does not ask again a visitor who chose, loads the script for one who allowed analytics, and leads back to the choice from the footer', () => {
-    renderIn('en', page({ analytics: true }))
+    renderIn('en', page(chose(true)))
 
     expect(screen.queryByRole('region')).not.toBeInTheDocument()
     expect(screen.getByTestId('umami')).toBeInTheDocument()
@@ -129,31 +135,52 @@ describe('the cookie notice (task 14.12)', () => {
   })
 
   it('measures the public pages once the script has loaded, and sends no page view before', () => {
-    renderIn('en', page({ analytics: true }))
-    expect(track).not.toHaveBeenCalled()
+    window.history.pushState({}, '', '/en/sign-up?next=%2Fapp')
+    renderIn('en', page(chose(true)))
+    expect(sent).toEqual([])
 
     fireEvent.click(screen.getByTestId('umami'))
 
-    expect(track).toHaveBeenCalledTimes(1)
-    expect(track).toHaveBeenCalledWith()
+    // The address is the one of the page now, without its query, and not the one the script was loaded on
+    expect(sent).toEqual([{ ...STALE, url: '/en/sign-up' }])
     trackEvent(ANALYTICS_EVENT.SignUpSubmitted)
-    expect(track).toHaveBeenLastCalledWith('sign-up-submitted')
+    expect(sent.at(-1)).toEqual({ ...STALE, url: '/en/sign-up', name: 'sign-up-submitted' })
   })
 
-  it('sends nothing from the cabinet or the admin area, although the script is loaded', () => {
-    mockPath = '/en/app/bots'
+  it.each(['/en/app/bots', '/uk/admin/users'])(
+    'loads nothing and sends nothing on %s, the cabinet and the admin area',
+    (path) => {
+      mockPath = path
+      renderIn('en', page(chose(true)))
+
+      expect(screen.queryByTestId('umami')).not.toBeInTheDocument()
+      trackEvent(ANALYTICS_EVENT.SignedIn)
+      expect(sent).toEqual([])
+    }
+  )
+
+  it('stops sending when a page the browser kept shows a choice that another tab has taken back', () => {
+    renderIn('en', page(chose(true)))
+    fireEvent.click(screen.getByTestId('umami'))
+    sent.length = 0
+    document.cookie = consentCookie({ analytics: false }, false)
+
+    trackEvent(ANALYTICS_EVENT.EmailConfirmed)
+    expect(sent).toEqual([])
+  })
+
+  it('asks again when the page was made with a choice that the cookie no longer holds', () => {
+    document.cookie = `${CONSENT_COOKIE}=; Max-Age=0; Path=/`
     renderIn('en', page({ analytics: true }))
 
-    fireEvent.click(screen.getByTestId('umami'))
-    trackEvent(ANALYTICS_EVENT.SignedIn)
-
-    expect(track).not.toHaveBeenCalled()
+    expect(screen.getByRole('region', { name: 'Cookies and measuring' })).toBeInTheDocument()
+    expect(screen.queryByTestId('umami')).not.toBeInTheDocument()
   })
 
   it('stops sending when the visitor withdraws analytics', () => {
-    renderIn('en', page({ analytics: true }))
+    renderIn('en', page(chose(true)))
     fireEvent.click(screen.getByTestId('umami'))
-    track.mockClear()
+    sent.length = 0
 
     fireEvent.click(screen.getByRole('button', { name: 'Cookie settings' }))
     fireEvent.click(screen.getByRole('checkbox', { name: 'Analytics' }))
@@ -161,14 +188,15 @@ describe('the cookie notice (task 14.12)', () => {
     trackEvent(ANALYTICS_EVENT.EmailConfirmed)
 
     expect(storedChoice()).toEqual({ analytics: false })
-    expect(track).not.toHaveBeenCalled()
+    expect(sent).toEqual([])
   })
 
   it('sends no event without consent, and none when no script has defined Umami', () => {
     trackEvent(ANALYTICS_EVENT.SignUpSubmitted)
-    expect(track).not.toHaveBeenCalled()
+    expect(sent).toEqual([])
 
     setMeasuring(true)
+    document.cookie = consentCookie({ analytics: true }, false)
     delete window.umami
     expect(() => {
       trackEvent(ANALYTICS_EVENT.SignUpSubmitted)

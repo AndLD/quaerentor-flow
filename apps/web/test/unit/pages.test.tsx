@@ -132,9 +132,11 @@ describe('the root layout', () => {
     cleanup()
 
     mockConsentCookie = encodeURIComponent(JSON.stringify({ v: 1, analytics: false }))
+    document.cookie = `consent=${mockConsentCookie}; Path=/`
     render(await page())
     expect(screen.queryByRole('region', { name: 'Cookies and measuring' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Cookie settings' })).toBeInTheDocument()
+    document.cookie = 'consent=; Max-Age=0; Path=/'
   })
 
   it('answers not found for a language the site does not have', async () => {

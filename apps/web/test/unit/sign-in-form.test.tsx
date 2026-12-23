@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { SignInForm } from '../../src/components/account/sign-in-form'
+import { consentCookie } from '../../src/lib/analytics/consent'
 import { setMeasuring } from '../../src/lib/analytics/events'
 import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
@@ -15,6 +16,13 @@ const account = {
   timeZone: 'Europe/Kyiv',
   createdAt: '2026-12-12T10:00:00.000Z'
 }
+
+/** The names of the events that the stub of Umami's script was asked to send. */
+const sentNames = (track: jest.Mock): (string | undefined)[] =>
+  track.mock.calls.map(
+    ([payload]: [(own: { url: string; referrer: string }) => { name?: string }]) =>
+      payload({ url: '/', referrer: '' }).name
+  )
 
 const fill = (label: string, value: string): void => {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
@@ -232,9 +240,10 @@ describe('the sign-in form', () => {
     expect(screen.getByLabelText('Email')).toHaveValue('ann@example.com')
   })
 
-  it('sends the funnel’s event once the person is in, only while measuring is allowed (task 14.12)', async () => {
+  it('sends the funnel’s event once the person is in, the visitor having allowed analytics (task 14.12)', async () => {
     const track = jest.fn()
     window.umami = { track }
+    document.cookie = consentCookie({ analytics: true }, false)
     setMeasuring(true)
     stubApi({ 'POST /api/session': () => json(account) })
     renderIn('en', <SignInForm next={null} notice={null} />)
@@ -244,9 +253,10 @@ describe('the sign-in form', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
 
     await waitFor(() => {
-      expect(track).toHaveBeenCalledWith('signed-in')
+      expect(sentNames(track)).toEqual(['signed-in'])
     })
     setMeasuring(false)
     delete window.umami
+    document.cookie = 'consent=; Max-Age=0; Path=/'
   })
 })
