@@ -1,4 +1,6 @@
 /** @jest-environment node */
+import robots from '../../src/app/robots'
+import sitemap from '../../src/app/sitemap'
 import { LOCALES } from '../../src/i18n/locales'
 import { SITEMAP_PATHS } from '../../src/lib/site/pages'
 import { readSearchSettings, robotsOf, sitemapOf } from '../../src/lib/site/search'
@@ -84,5 +86,24 @@ describe('the search engines (task 14.13)', () => {
         en: `${ORIGIN}/en/terms`
       })
     })
+  })
+})
+
+describe('the routes of the sitemap and of robots.txt', () => {
+  const saved = process.env['SITE_ORIGIN']
+
+  afterEach(() => {
+    restore('SITE_ORIGIN', saved)
+  })
+
+  it('answer from the settings of the request', async () => {
+    process.env['SITE_ORIGIN'] = ORIGIN
+
+    await expect(robots()).resolves.toMatchObject({ sitemap: `${ORIGIN}/sitemap.xml` })
+    await expect(sitemap()).resolves.toContainEqual(expect.objectContaining({ url: `${ORIGIN}/en` }))
+
+    restore('SITE_ORIGIN', undefined)
+    await expect(robots()).resolves.toEqual({ rules: { userAgent: '*', disallow: '/' } })
+    await expect(sitemap()).resolves.toEqual([])
   })
 })
