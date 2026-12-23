@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { DEFAULT_RUNNER_GROUP } from './job-queue.js'
+import { DEFAULT_RUNNER_GROUP, RUNNER_GROUP_NAME } from './job-queue.js'
 
 export const LOG_LEVEL = {
   Fatal: 'fatal',
@@ -17,10 +17,10 @@ export const logLevelSchema = z.enum(LOG_LEVEL).default(LOG_LEVEL.Info)
 
 export const portSchema = z.coerce.number().int().min(0).max(65535)
 
-/** The name of a runner group: it prefixes the names of the group's queues, so it holds no `.` or `:` (record 0002). */
+/** The name of a runner group, `default` where none is given (the pattern is `RUNNER_GROUP_NAME`). */
 export const runnerGroupSchema = z
   .string()
-  .regex(/^[a-z0-9][a-z0-9-]{0,31}$/, 'lower-case letters, digits and hyphens, at most 32')
+  .regex(RUNNER_GROUP_NAME, 'lower-case letters, digits and hyphens, at most 32')
   .default(DEFAULT_RUNNER_GROUP)
 
 export class ConfigurationError extends Error {
