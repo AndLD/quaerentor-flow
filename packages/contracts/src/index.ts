@@ -261,6 +261,20 @@ export {
   type Usage
 } from './plans/limits.js'
 export {
+  authenticatorResetSchema,
+  deletionCancelledSchema,
+  deletionErasedSchema,
+  pendingDeletionListSchema,
+  pendingDeletionSchema,
+  userSignedOutSchema,
+  type AuthenticatorReset,
+  type DeletionCancelled,
+  type DeletionErased,
+  type PendingDeletion,
+  type PendingDeletionList,
+  type UserSignedOut
+} from './admin/user-security.js'
+export {
   ADMIN_USERS_PAGE_SIZE,
   adminUserBotSchema,
   adminUserDetailSchema,

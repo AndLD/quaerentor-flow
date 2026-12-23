@@ -25,6 +25,8 @@ export class MemoryUserAdmin implements UserAdminStore {
     return Promise.resolve(found.slice(0, size))
   }
 
+  /** How the identity provider knows each user; a user who is not here has no subject and is not Google-only. */
+  readonly identities = new Map<string, { subject: string | null; googleOnly: boolean }>()
   readonly testClosed = new Set<string>()
   readonly acceptances = new Map<string, AcceptedLegal[]>()
 
@@ -36,6 +38,11 @@ export class MemoryUserAdmin implements UserAdminStore {
         ? { user, bots: this.bots.get(userId) ?? [], testClosed, legalAcceptances: this.acceptances.get(userId) ?? [] }
         : null
     )
+  }
+
+  identityOf(userId: string): ReturnType<UserAdminStore['identityOf']> {
+    if (!this.users.has(userId)) return Promise.resolve(null)
+    return Promise.resolve(this.identities.get(userId) ?? { subject: `subject-${userId}`, googleOnly: false })
   }
 
   setTestClosed(userId: string, closed: boolean): Promise<boolean> {

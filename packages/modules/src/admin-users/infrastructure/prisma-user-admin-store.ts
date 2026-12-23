@@ -122,6 +122,10 @@ export class PrismaUserAdminStore implements UserAdminStore {
     })
   }
 
+  identityOf(userId: string): Promise<{ readonly subject: string | null; readonly googleOnly: boolean } | null> {
+    return this.database.user.findUnique({ where: { id: userId }, select: { subject: true, googleOnly: true } })
+  }
+
   async setTestClosed(userId: string, closed: boolean, at: Date): Promise<boolean> {
     if (!closed) return (await this.database.testClosure.deleteMany({ where: { userId } })).count > 0
     const made = await this.database.testClosure.createMany({ data: { userId, closedAt: at }, skipDuplicates: true })

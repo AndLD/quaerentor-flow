@@ -1,5 +1,6 @@
 export { AccountsModule, IDENTITY, SignUpPruningModule, UserKeysModule } from './accounts.module.js'
 export { SessionEnded, tokenOf } from './application/access-tokens.js'
+export type { AdminIdentity } from './application/admin-identity.js'
 export { API_KEY_VERDICT, type ApiKeyCheck, type ApiKeyVerdict } from './application/api-key-check.js'
 export {
   API_KEYS,

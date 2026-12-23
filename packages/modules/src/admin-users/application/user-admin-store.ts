@@ -47,6 +47,11 @@ export interface UserAdminStore {
   block(userId: string, at: Date): Promise<boolean>
   /** Lets a blocked user in again, leaving their bots paused; false when the user is not blocked. */
   unblock(userId: string): Promise<boolean>
+  /**
+   * How the identity provider knows a user: by their subject (none until the first sign-in), and whether only Google signs them in, so that
+   * the provider keeps no password and no authenticator app for them. Nothing when there is no such user.
+   */
+  identityOf(userId: string): Promise<{ readonly subject: string | null; readonly googleOnly: boolean } | null>
   /** Closes the test mode for a user who is there, or opens it again; true when it changed. */
   setTestClosed(userId: string, closed: boolean, at: Date): Promise<boolean>
 }

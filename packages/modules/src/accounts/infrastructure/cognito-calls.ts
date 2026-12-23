@@ -29,6 +29,7 @@ export class CognitoCalls {
     this.client = new CognitoIdentityProviderClient({
       region: regionOf(settings.userPoolId),
       ...(settings.endpoint !== undefined && { endpoint: settings.endpoint }),
+      ...(settings.credentials !== undefined && { credentials: settings.credentials }),
       requestHandler: { requestTimeout: COGNITO_TIMEOUT_MS, connectionTimeout: COGNITO_TIMEOUT_MS }
     })
   }
