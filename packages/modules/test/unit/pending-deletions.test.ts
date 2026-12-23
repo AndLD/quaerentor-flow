@@ -6,11 +6,14 @@ import { IdentityUnavailable } from '../../src/accounts/index.js'
 import { requiredOf } from '../../src/access/index.js'
 import { auditedOf } from '../../src/access/interfaces/audited.js'
 import {
+  PENDING_DELETIONS,
   PendingDeletions,
   type PendingDeletionRecord,
   type PendingDeletionStore
 } from '../../src/admin-users/application/pending-deletions.js'
 import { PendingDeletionsController } from '../../src/admin-users/interfaces/pending-deletions.controller.js'
+import { AdminUsersModule } from '../../src/admin-users/admin-users.module.js'
+import { USER_SECURITY, UserSecurity } from '../../src/admin-users/application/user-security.js'
 import { TELL_TO, tellingOf } from '../../src/nest/index.js'
 
 const idOf = (n: number): string => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
@@ -61,6 +64,39 @@ function setUp(records: PendingDeletionRecord[]): {
 }
 
 describe('the pending deletions of the admin area', () => {
+  it('is made over the stores by the providers of the module', () => {
+    const providers = Reflect.getMetadata('providers', AdminUsersModule) as {
+      provide: unknown
+      useFactory?: (...services: unknown[]) => unknown
+    }[]
+    const made = (token: unknown, ...services: unknown[]): unknown =>
+      providers.find((each) => each.provide === token)?.useFactory?.(...services)
+
+    expect(made(PENDING_DELETIONS, {}, {}, {})).toBeInstanceOf(PendingDeletions)
+    expect(made(USER_SECURITY, {}, {}, { admin: {} })).toBeInstanceOf(UserSecurity)
+  })
+
+  it('says not found when the erasure finds nothing to erase', async () => {
+    const { waiting } = setUp([recordOf(1)])
+    const sneaky = new PendingDeletions(
+      { list: () => Promise.resolve([...waiting.values()]), find: () => Promise.resolve(recordOf(1)) },
+      { cancel: () => Promise.resolve(false) },
+      { eraseNow: () => Promise.resolve(false) }
+    )
+
+    expect(await sneaky.eraseNow(idOf(1))).toEqual({ ok: false, error: 'not-found' })
+  })
+
+  it('writes the audit target of each action by the id of its path', () => {
+    const call = { params: { userId: idOf(1) }, body: undefined, answer: undefined, note: {} }
+    const empty = { ...call, params: {} }
+    for (const handler of ['erase', 'cancel']) {
+      const audit = auditedOf(Reflect.get(PendingDeletionsController.prototype, handler))
+      expect(audit?.of(call)).toEqual({ type: 'user', id: idOf(1) })
+      expect(audit?.of(empty)).toEqual({ type: 'user', id: null })
+    }
+  })
+
   it('lists the deletions that wait with their users and their times', async () => {
     const { deletions } = setUp([recordOf(1), recordOf(2, { email: null, name: 'Ann' })])
 

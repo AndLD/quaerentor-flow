@@ -156,6 +156,16 @@ describe('what an admin does to a user’s sign-in', () => {
     expect(audit?.of({ ...call, note: { asked: true } })).toEqual({ type: 'user', id: USER })
   })
 
+  it('writes the audit target of a sign-out by the id of its path', () => {
+    const audit = auditedOf(Reflect.get(UserSecurityController.prototype, 'signOut'))
+    const call = { params: { userId: USER }, body: undefined, answer: undefined, note: {} }
+
+    expect(audit?.of(call)).toEqual({ type: 'user', id: USER })
+    expect(audit?.of({ ...call, params: {} })).toEqual({ type: 'user', id: null })
+    const reset = auditedOf(Reflect.get(UserSecurityController.prototype, 'resetAuthenticator'))
+    expect(reset?.of({ ...call, params: {}, note: { asked: true } })).toEqual({ type: 'user', id: null })
+  })
+
   it('needs users.security, is in the audit log and tells the user', () => {
     for (const handler of ['signOut', 'resetAuthenticator'] as const) {
       expect(requiredOf(UserSecurityController, Reflect.get(UserSecurityController.prototype, handler))).toEqual([

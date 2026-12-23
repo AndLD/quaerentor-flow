@@ -53,6 +53,14 @@ describe('the security of a user on their page in the admin area', () => {
     expect(screen.getByRole('button', { name: 'Sign out everywhere' })).toBeInTheDocument()
   })
 
+  it('names a user who has no email by their id', () => {
+    renderIn('en', <UserSecurityCard user={{ ...user, email: null }} />)
+
+    press('Sign out everywhere')
+
+    expect(screen.getByText(`Sign ${USER} out of every session?`)).toBeInTheDocument()
+  })
+
   it('lets the admin change their mind', () => {
     const asked = stubApi({})
     renderIn('uk', <UserSecurityCard user={user} />)
@@ -110,6 +118,12 @@ describe('the pending deletions in the admin area', () => {
 
     expect(await screen.findByText('No deletion waits.')).toBeInTheDocument()
     expect(asked).toEqual([expect.objectContaining({ method: 'DELETE', path: `/api/admin/deletions/${USER}` })])
+  })
+
+  it('names an account that has neither an email nor a name by its id', () => {
+    renderIn('en', <PendingDeletionsPanel first={[deletion(USER, { email: null })]} timeZone="UTC" />)
+
+    expect(screen.getByText(USER)).toBeInTheDocument()
   })
 
   it('shows a refusal and keeps the account on the list', async () => {
