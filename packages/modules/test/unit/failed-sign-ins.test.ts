@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import {
+  FAILED_SIGN_IN_NOTICES_PER_WINDOW,
   FAILED_SIGN_IN_WINDOW_MS,
   FAILED_SIGN_INS_LIMIT,
   FailedSignIns,
@@ -34,10 +35,17 @@ describe('the refused sign-ins of an account (I-105)', () => {
   let notifier: RecordingNotifier
   let warnings: unknown[]
   let failed: FailedSignIns
-  const accounts = { idOfEmail: (email: string) => Promise.resolve(email === 'ann@example.com' ? 'user-ann' : null) }
+  let lookupFails = false
+  const accounts = {
+    idOfEmail: (email: string) =>
+      lookupFails
+        ? Promise.reject(new Error('the store is down'))
+        : Promise.resolve(email.startsWith('nobody@') ? null : `user-${email.split('@')[0] ?? ''}`)
+  }
 
   beforeEach(() => {
     now = START
+    lookupFails = false
     counts = new MemoryCounts()
     notifier = new RecordingNotifier()
     warnings = []
@@ -70,7 +78,7 @@ describe('the refused sign-ins of an account (I-105)', () => {
     expect(notifier.admins).toEqual([
       {
         kind: 'admin.failed_sign_ins',
-        params: { account: 'user-ann' },
+        params: { name: 'user-ann' },
         key: 'admin.failed_sign_ins:user-ann:2026-12-24T10:00:00.000Z'
       }
     ])
@@ -86,13 +94,14 @@ describe('the refused sign-ins of an account (I-105)', () => {
     expect(JSON.stringify([keys, notifier.admins])).not.toMatch(/example/i)
   })
 
-  it('keeps telling nothing while the refusals go on from one window into the next', async () => {
+  it('keeps telling nothing while the refusals go on, one in each window at least', async () => {
     await refuse(FAILED_SIGN_INS_LIMIT)
-    await refuse(FAILED_SIGN_INS_LIMIT, 'ann@example.com', 30_000)
-    now = new Date(START.getTime() + 2 * FAILED_SIGN_IN_WINDOW_MS + 1_000)
-    await refuse(3)
-    now = new Date(START.getTime() + 3 * FAILED_SIGN_IN_WINDOW_MS + 1_000)
-    await refuse(3)
+    for (let each = 0; each < 4; each++) {
+      later(1)
+      await refuse(1)
+    }
+    later(1)
+    await refuse(FAILED_SIGN_INS_LIMIT)
 
     expect(notifier.admins).toHaveLength(1)
   })
@@ -115,7 +124,25 @@ describe('the refused sign-ins of an account (I-105)', () => {
     expect(notifier.admins).toEqual([])
 
     await refuse(1)
-    await refuse(FAILED_SIGN_INS_LIMIT, 'bob@example.com')
+    await refuse(FAILED_SIGN_INS_LIMIT - 1, 'bob@example.com')
+
+    expect(notifier.admins.map(({ params }) => params?.name)).toEqual(['user-ann'])
+  })
+
+  it('tells at most a few accounts in a window, whatever the emails a script tries', async () => {
+    for (const name of ['a', 'b', 'c', 'd', 'e', 'f', 'g']) await refuse(FAILED_SIGN_INS_LIMIT, `${name}@example.com`)
+
+    expect(notifier.admins).toHaveLength(FAILED_SIGN_IN_NOTICES_PER_WINDOW)
+  })
+
+  it('leaves a stretch to be told by the next refusal when the account could not be looked up', async () => {
+    lookupFails = true
+    await refuse(FAILED_SIGN_INS_LIMIT)
+    expect(notifier.admins).toEqual([])
+    expect(warnings).toHaveLength(1)
+
+    lookupFails = false
+    await refuse(1)
 
     expect(notifier.admins).toHaveLength(1)
   })

@@ -43,12 +43,15 @@ describe('the refused sign-ins through the API', () => {
     return answers
   }
 
-  const told = (): Promise<Array<{ params: unknown; key: string }>> =>
-    database.notification.findMany({
+  // The counting is not waited for by the answer: it is read when it has settled
+  const told = async (): Promise<Array<{ params: unknown; key: string }>> => {
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    return database.notification.findMany({
       where: { userId: adminId, kind: KIND },
       select: { params: true, key: true },
       orderBy: { at: 'asc' }
     })
+  }
 
   beforeAll(async () => {
     await cognito.start()
@@ -77,7 +80,7 @@ describe('the refused sign-ins through the API', () => {
     expect(known).toEqual(unknown)
     const notices = await told()
     expect(notices).toHaveLength(1)
-    expect(notices[0]?.params).toEqual({ account: annId })
+    expect(notices[0]?.params).toEqual({ name: annId })
     const kept = JSON.stringify([notices, await database.requestCount.findMany()])
     expect(kept).not.toMatch(/example\.com|203\.0\.113|ann@|nobody@/)
   })

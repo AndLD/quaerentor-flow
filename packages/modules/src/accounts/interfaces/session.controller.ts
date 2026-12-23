@@ -58,8 +58,9 @@ export class SessionController {
         response.setHeader('set-cookie', [sessionCookieOf(secret, expiresAt), device])
         return accountAnswerOf(user)
       })
-      .catch(async (error: unknown) => {
-        if (error instanceof IdentityRefused && isGuessRefusal(error.reason)) await this.failures.refused(body.email)
+      .catch((error: unknown) => {
+        // Not awaited: the answer is the same, and as quick, for an email with an account and for one with none (I-105)
+        if (error instanceof IdentityRefused && isGuessRefusal(error.reason)) void this.failures.refused(body.email)
         if (!(error instanceof SignInPending)) return rethrowAsHttp(error)
         response.setHeader('set-cookie', pendingSignInCookieOf(error.sealed))
         throw new ForbiddenException({
