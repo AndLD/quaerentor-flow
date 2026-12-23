@@ -4,9 +4,12 @@ import { AdminPostsController } from '../../src/admin-bots/interfaces/admin-post
 import { AdminBotsModule } from '../../src/admin-bots/admin-bots.module.js'
 import { auditedOf } from '../../src/access/interfaces/audited.js'
 import { NotFoundException } from '@nestjs/common'
+import type { User } from '../../src/accounts/index.js'
 
 const BOT = '00000000-0000-4000-8000-0000000000b1'
 const RUN = '00000000-0000-4000-8000-0000000000a1'
+/** The admin who asks: only its id is read. */
+const ADMIN = { id: '00000000-0000-4000-8000-0000000000ad' } as User
 const now = new Date('2026-12-19T10:00:00Z')
 const counts = { found: 3, taken: 2, published: 1, rejected: 0, deleted: 0 }
 const statistics = {
@@ -89,22 +92,22 @@ describe('the posts of every bot', () => {
     expect(asked).toEqual([['statistics', null]])
   })
 
-  it('asks the take-down and the resend in the owner’s name, and answers 404 for no such bot or run', async () => {
+  it('asks the take-down and the resend in the owner’s name, tells the answer to the admin, and answers 404 for no such bot or run', async () => {
     const { service, asked } = setUp()
     const controller = new AdminPostsController(service)
 
-    expect(await controller.takeDown(BOT, RUN)).toEqual({ queued: true })
-    expect(await controller.resend(BOT, RUN)).toEqual({ queued: true })
+    expect(await controller.takeDown(ADMIN, BOT, RUN)).toEqual({ queued: true })
+    expect(await controller.resend(ADMIN, BOT, RUN)).toEqual({ queued: true })
     expect(asked).toEqual([
-      ['takeDown', { id: 'ann', language: 'en', timeZone: 'UTC' }, BOT, RUN],
-      ['resend', { id: 'ann', language: 'en', timeZone: 'UTC' }, BOT, RUN]
+      ['takeDown', { id: 'ann', language: 'en', timeZone: 'UTC' }, BOT, RUN, ADMIN.id],
+      ['resend', { id: 'ann', language: 'en', timeZone: 'UTC' }, BOT, RUN, ADMIN.id]
     ])
     for (const none of [setUp({ owner: null }), setUp({ found: false })]) {
       const refused = new AdminPostsController(none.service)
-      await expect(refused.takeDown(BOT, RUN)).rejects.toBeInstanceOf(NotFoundException)
-      await expect(refused.resend(BOT, RUN)).rejects.toBeInstanceOf(NotFoundException)
+      await expect(refused.takeDown(ADMIN, BOT, RUN)).rejects.toBeInstanceOf(NotFoundException)
+      await expect(refused.resend(ADMIN, BOT, RUN)).rejects.toBeInstanceOf(NotFoundException)
     }
-    expect(() => controller.takeDown(BOT, 'x')).toThrow(NotFoundException)
+    expect(() => controller.takeDown(ADMIN, BOT, 'x')).toThrow(NotFoundException)
   })
 
   it('is made over the store by the provider of the module', () => {

@@ -179,9 +179,16 @@ describe('the publishing stage against the stub of Telegram', () => {
 
     const shown = await writtenRun()
     await stage.handle(shown, PUBLISHING_ACTION.Publish, false)
-    await stage.handle(shown, PUBLISHING_ACTION.TakeDown, false)
+    await stage.handle(shown, PUBLISHING_ACTION.TakeDown, false, { askedBy: ANN.id })
     expect(await database.delivery.findMany({ where: { runId: shown } })).toEqual([
       expect.objectContaining({ state: 'deleted' })
+    ])
+    // The person who asked is told how many messages came down (I-115)
+    expect(publishingNotifier.told.filter(({ kind }) => kind === 'post.taken_down')).toEqual([
+      expect.objectContaining({
+        userId: ANN.id,
+        params: expect.objectContaining({ outcome: 'taken_down', runId: shown, messages: 2 }) as object
+      })
     ])
   })
 

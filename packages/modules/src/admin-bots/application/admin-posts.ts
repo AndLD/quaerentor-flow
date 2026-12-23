@@ -38,13 +38,13 @@ export class AdminPosts {
   }
 
   /** False when there is no such bot or the run is not its own. */
-  async takeDown(botId: string, runId: string): Promise<boolean> {
+  async takeDown(adminId: string, botId: string, runId: string): Promise<boolean> {
     const ownerId = await this.store.ownerOf(botId)
-    return ownerId !== null && (await this.publications.takeDown(actingAs(ownerId), botId, runId))
+    return ownerId !== null && (await this.publications.takeDown(actingAs(ownerId), botId, runId, adminId))
   }
 
-  async resend(botId: string, runId: string): Promise<boolean> {
+  async resend(adminId: string, botId: string, runId: string): Promise<boolean> {
     const ownerId = await this.store.ownerOf(botId)
-    return ownerId !== null && (await this.publications.resend(actingAs(ownerId), botId, runId))
+    return ownerId !== null && (await this.publications.resend(actingAs(ownerId), botId, runId, adminId))
   }
 }

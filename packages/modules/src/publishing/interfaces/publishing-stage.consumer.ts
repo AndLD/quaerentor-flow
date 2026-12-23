@@ -30,7 +30,7 @@ export class PublishingStageConsumer implements OnApplicationBootstrap {
           {
             jobId: id,
             ...(payload.later !== undefined && { later: payload.later }),
-            ...(payload.clearedBy !== undefined && { clearedBy: payload.clearedBy })
+            ...(payload.askedBy !== undefined && { askedBy: payload.askedBy })
           }
         ),
       { concurrency: this.concurrency[STAGE.Publishing] }
