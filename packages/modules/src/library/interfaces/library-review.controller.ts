@@ -42,20 +42,14 @@ function idOf(value: string): string {
 /** The answer of a change, or the HTTP error of its refusal. */
 function answerOf<Value>(result: Result<Value, LibraryAdminRefusal>): Value {
   if (result.ok) return result.value
-  switch (result.error) {
-    case LIBRARY_ADMIN_REFUSAL.BadAddress:
-      throw new UnprocessableEntityException({
-        code: API_ERROR_CODE.SourceAddress,
-        message: 'A feed address must be an HTTPS URL, and a site a domain name'
-      })
-    case LIBRARY_ADMIN_REFUSAL.Conflict:
-    case LIBRARY_ADMIN_REFUSAL.FeedAnswers:
-      throw new ConflictException(
-        'Another entry has this address, or the entry is an outlet, whose address is its domain'
-      )
-    case LIBRARY_ADMIN_REFUSAL.NotFound:
-      throw new NotFoundException('No such entry')
+  if (result.error === LIBRARY_ADMIN_REFUSAL.NotFound) throw new NotFoundException('No such entry')
+  if (result.error === LIBRARY_ADMIN_REFUSAL.BadAddress) {
+    throw new UnprocessableEntityException({
+      code: API_ERROR_CODE.SourceAddress,
+      message: 'A feed address must be an HTTPS URL, and a site a domain name'
+    })
   }
+  throw new ConflictException('Another entry has this address, or the entry is an outlet, whose address is its domain')
 }
 
 /** The host of an address: what the log keeps of it, as the rest of an address may carry a key. */

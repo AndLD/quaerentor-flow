@@ -266,6 +266,17 @@ describe('the review of the library in the admin area', () => {
         id: 'e',
         change: { name: 'N', host: 'a.example' }
       })
+      expect(of('edit', { entryId: 'e' }, { address: 'https://a b' })).toMatchObject({ change: { host: null } })
+      expect(of('edit', { entryId: 'e' }, { address: 'news.example/rss' })).toMatchObject({
+        change: { host: 'news.example' }
+      })
+      expect(
+        of('edit', { entryId: 'e' }, { tags: { topics: [], country: null, language: null, content: null } })
+      ).toMatchObject({
+        change: { tags: { topics: [] } }
+      })
+      expect(of('edit', { entryId: 'e' })).toEqual({ type: AUDIT_TARGET.LibraryEntry, id: 'e', change: {} })
+      expect(of('decide', {})).toEqual({ type: AUDIT_TARGET.LibraryEntry, id: null, change: {} })
       expect(of('edit', {}, { name: 'N' })).toEqual({
         type: AUDIT_TARGET.LibraryEntry,
         id: null,
