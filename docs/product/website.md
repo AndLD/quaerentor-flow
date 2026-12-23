@@ -22,7 +22,7 @@ The public pages of the service, its look, its languages, its maintenance mode a
 
 ## The pages
 
-- **The landing page,** in this order: the promise in one line with the intro video (a picture until the video exists, Q17); how it works in
+- **The landing page,** in this order: the promise in one line with the intro video, one for each language of the page (a picture until the videos exist, Q17); how it works in
   three steps; examples of real posts of several subjects (news, prices, tickets); the features; the plans; the testimonials (hidden while
   there are none); questions and answers; links to the documentation and to the page of the social project; "Support us"; and the footer with
   the legal pages.
