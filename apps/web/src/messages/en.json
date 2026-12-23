@@ -463,7 +463,7 @@
       "actions": "Actions"
     },
     "fixedItems": "Fixed items: {count}",
-    "reviewOff": "Posts are published as they are written",
+    "reviewOff": "Review before publishing: off",
     "review": "{noExpiry, select, true {Review before publishing: no expiry, a reminder after {hours} h} other {Review before publishing: waits {hours} h, then {atEnd, select, publish {published by itself} other {dropped, its items {freeItems, select, true {freed} other {kept}}}}}}"
   },
   "AdminRoles": {

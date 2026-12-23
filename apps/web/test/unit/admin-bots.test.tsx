@@ -280,7 +280,7 @@ describe("a bot's page", () => {
     }
 
     await shown({ reviewBeforePublishing: false })
-    expect(screen.getByText('Posts are published as they are written')).toBeInTheDocument()
+    expect(screen.getByText('Review before publishing: off')).toBeInTheDocument()
     cleanup()
     await shown({ reviewBeforePublishing: true, reviewRules: { ...rules, freeItems: true } })
     expect(screen.getByText('Review before publishing: waits 6 h, then dropped, its items freed')).toBeInTheDocument()
