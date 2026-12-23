@@ -9,6 +9,7 @@ import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
+import { useTrySettings } from '@/lib/bots/use-try-settings'
 import { useApiForm } from '@/lib/forms/use-api-form'
 
 const NOTHING = z.object({})
@@ -18,12 +19,13 @@ export function WiderRunCard({ botId }: { botId: string }): JSX.Element {
   const t = useTranslations('Test.wider')
   const router = useRouter()
   const [api] = useState(() => createApiClient())
+  const { body: tries } = useTrySettings(botId)
   const start = useApiForm({
     schema: NOTHING,
     send: () =>
       api.POST('/bots/{botId}/runs/test', {
         params: { path: { botId } },
-        body: { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, wider: true }
+        body: { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, wider: true, ...tries }
       }),
     onSuccess: (_body, { id }) => {
       router.push(`/app/bots/${botId}/runs/${id}`)

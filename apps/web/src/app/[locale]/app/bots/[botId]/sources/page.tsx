@@ -1,26 +1,35 @@
 import { notFound } from 'next/navigation'
 import type { JSX } from 'react'
+import { DraftEditor } from '@/components/bots/draft/draft-scope'
 import { EditorTitle } from '@/components/bots/editor-title'
 import { SourcesEditor } from '@/components/bots/sources/sources-editor'
-import { readBotSetup } from '@/lib/bots/read-bots'
+import { readEditedBot } from '@/lib/bots/edited-bot'
 import { readBotSources, readLibrary } from '@/lib/bots/read-library'
 import { AREA_PATH } from '@/lib/session/areas'
 import { requireAccount } from '@/lib/session/guards'
 
-/** The choice of a bot's sources from the shared library (task 12.15). */
+/** The choice of a bot's sources from the shared library (task 12.15), in the draft where the bot has one and it is shown. */
 export default async function SourcesPage({
-  params
+  params,
+  searchParams
 }: {
   params: Promise<{ locale: string; botId: string }>
+  searchParams: Promise<{ live?: string }>
 }): Promise<JSX.Element> {
   const { locale, botId } = await params
+  const { live } = await searchParams
   await requireAccount(locale, AREA_PATH.Cabinet)
-  const [bot, sources, library] = await Promise.all([readBotSetup(botId), readBotSources(botId), readLibrary()])
-  if (bot === null || sources === null) notFound()
+  const edited = await readEditedBot(botId, live !== undefined)
+  if (edited === null) notFound()
+  const { bot, scope } = edited
+  const [sources, library] = await Promise.all([readBotSources(botId, scope.view === 'draft'), readLibrary()])
+  if (sources === null) notFound()
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <EditorTitle bot={bot} editor="sources" />
-      <SourcesEditor botId={botId} initialSources={sources} library={library} />
+      <DraftEditor botId={bot.id} scope={scope} sitesNote>
+        <SourcesEditor botId={botId} initialSources={sources} library={library} />
+      </DraftEditor>
     </div>
   )
 }

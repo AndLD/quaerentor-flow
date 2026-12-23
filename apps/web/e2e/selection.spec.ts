@@ -41,7 +41,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const shown = (await preview.locator('[data-selectable]').first().innerText()).split('\n')[0] ?? ''
       const header = page.getByRole('group', { name: text.header, exact: true }).getByLabel(text.text)
       await header.fill('{title} {date}')
-      await page.getByRole('button', { name: text.save }).click()
+      await page.getByRole('button', { name: text.save, exact: true }).click()
       await expect(header).toHaveAttribute('aria-invalid', 'true')
       const wrong = await page.locator('p[data-selectable].text-destructive').first().innerText()
 

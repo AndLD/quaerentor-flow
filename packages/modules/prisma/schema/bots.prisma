@@ -17,6 +17,7 @@ model Bot {
   /// Set when its user deleted it; its runs and posts keep naming it
   deletedAt      DateTime?       @map("deleted_at") @db.Timestamptz(3)
   versions       BotVersion[]
+  draft          BotDraft?
   secrets        BotSecret[]
   requestSecrets RequestSecret[]
   runs           Run[]
@@ -24,6 +25,22 @@ model Bot {
 
   @@index([userId])
   @@map("bots")
+}
+
+/// The draft of a bot's settings (task 21.15): at most one, kept beside the live ones, which a test run may take and its user publishes or discards.
+/// A run that took the draft keeps what it took as a version of its own with a number below 0, which no save makes.
+model BotDraft {
+  botId         String   @id @map("bot_id") @db.Uuid
+  bot           Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  /// The live version the draft was made over, which tells that the live settings were saved since
+  baseVersion   Int      @map("base_version")
+  /// Raised by each save, so that a save over an older one is refused
+  revision      Int
+  configuration Json
+  createdAt     DateTime @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@map("bot_drafts")
 }
 
 /// A saved configuration of a bot: a run takes the version it starts with.

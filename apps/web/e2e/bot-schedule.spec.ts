@@ -63,7 +63,7 @@ for (const language of ['uk', 'en'] as const) {
       await page.getByLabel(text.deletes).click()
       await page.getByLabel(text.days).fill('7')
       await noOverflow(page)
-      await page.getByRole('button', { name: text.save }).click()
+      await page.getByRole('button', { name: text.save, exact: true }).click()
 
       await expect(page.getByRole('status')).toHaveText(text.saved)
       const { configuration, nextRunAt } = await savedBot(page, id)
@@ -85,7 +85,7 @@ for (const language of ['uk', 'en'] as const) {
       await page.getByRole('button', { name: text.addTime }).click()
       await page.getByLabel(text.time(2)).fill('10:00')
 
-      await page.getByRole('button', { name: text.save }).click()
+      await page.getByRole('button', { name: text.save, exact: true }).click()
 
       await expect(page.getByLabel(text.time(1))).toHaveAccessibleDescription(text.close)
       await page.getByLabel(text.time(2)).fill('13:00')
@@ -95,7 +95,7 @@ for (const language of ['uk', 'en'] as const) {
 
       await page.getByLabel(text.deletes).click()
       await page.getByLabel(text.days).fill('30')
-      await page.getByRole('button', { name: text.save }).click()
+      await page.getByRole('button', { name: text.save, exact: true }).click()
       await expect(page.getByLabel(text.days)).toHaveAccessibleDescription(text.daysLimit)
       expect((await savedBot(page, id)).version).toBe(1)
       await noOverflow(page)

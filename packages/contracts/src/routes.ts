@@ -85,6 +85,7 @@ import {
   requestSecretSchema,
   requestSecretStatusSchema
 } from './bots/fixed-item-editor.js'
+import { botDraftSchema, publishDraftSchema, trySettingsChoiceSchema, saveDraftSchema } from './bots/bot-draft.js'
 import { healthSchema } from './health.js'
 import { plansSchema, usageSchema } from './plans/limits.js'
 import {
@@ -579,6 +580,39 @@ export const API_ROUTES = {
     body: updateBotSchema,
     response: botSchema
   },
+  getBotDraft: {
+    method: 'get',
+    path: '/bots/{botId}/draft',
+    operationId: 'getBotDraft',
+    summary:
+      "The draft of a bot's settings with the live settings and the ones the draft was made over, which what differs is told from (task 21.15); the draft is null while the bot has none; 404 for a bot of another user",
+    response: botDraftSchema
+  },
+  saveBotDraft: {
+    method: 'put',
+    path: '/bots/{botId}/draft',
+    operationId: 'saveBotDraft',
+    summary:
+      'Saves the draft of a bot: the first save over the live version given, a later one over the draft revision given, and a version or a revision that is not the newest is refused with 409 version_conflict or draft_stale; nothing of the plan is checked until it is published, and the channels with their modes are not part of it',
+    body: saveDraftSchema,
+    response: botDraftSchema
+  },
+  publishBotDraft: {
+    method: 'post',
+    path: '/bots/{botId}/draft/publish',
+    operationId: 'publishBotDraft',
+    summary:
+      "Makes the draft the next version of the bot by the check a save passes, the plan's limits too; 404 no_draft, 409 draft_stale when the draft was saved meanwhile, 409 draft_behind when the live settings were saved since the draft was made and overwrite is not true, 403 and 422 as a save",
+    body: publishDraftSchema,
+    response: botSchema
+  },
+  discardBotDraft: {
+    method: 'delete',
+    path: '/bots/{botId}/draft',
+    operationId: 'discardBotDraft',
+    summary: 'Discards the draft of a bot; the live settings stay as they are; 404 for a bot of another user',
+    response: deletedSchema
+  },
   previewPost: {
     method: 'post',
     path: '/post-previews',
@@ -711,7 +745,9 @@ export const API_ROUTES = {
     method: 'post',
     path: '/bots/{botId}/runs/preview',
     operationId: 'previewRun',
-    summary: 'Writes the posts of a bot without publishing them; counted as a run, and refused as startRun is',
+    summary:
+      'Writes the posts of a bot without publishing them; counted as a run, and refused as startRun is; it takes the draft of the bot where there is one, unless the live settings are asked for',
+    body: trySettingsChoiceSchema,
     response: runSchema
   },
   postTestToChannel: {
@@ -719,7 +755,8 @@ export const API_ROUTES = {
     path: '/bots/{botId}/destinations/{destinationId}/test-post',
     operationId: 'postTestToChannel',
     summary:
-      "Sends a post to one channel of a bot that is not off, as a run on the user's own key that takes no item and counts among the runs of 24 hours; 404, 409 channel_off, run_in_progress or preview_in_progress, 429 run_limit",
+      "Sends a post to one channel of a bot that is not off, as a run on the user's own key that takes no item and counts among the runs of 24 hours; it is written by the draft of the bot where there is one, unless the live settings are asked for; 404, 409 channel_off, run_in_progress or preview_in_progress, 429 run_limit",
+    body: trySettingsChoiceSchema,
     response: runSchema
   },
   getTestMode: {
@@ -820,6 +857,32 @@ export const API_ROUTES = {
     operationId: 'listBotSources',
     summary:
       "What a bot takes from the library: the feeds of its configuration and the sites of its set; 404 for another user's bot",
+    response: botSourceListSchema
+  },
+  listDraftSources: {
+    method: 'get',
+    path: '/bots/{botId}/draft/sources',
+    operationId: 'listDraftSources',
+    summary:
+      "What the draft of a bot takes from the library: the feeds of the draft and the sites of the bot's set; 404 for another user's bot",
+    response: botSourceListSchema
+  },
+  addDraftSource: {
+    method: 'post',
+    path: '/bots/{botId}/draft/sources',
+    operationId: 'addDraftSource',
+    summary:
+      "Adds a source of the library, or one of the user's own, to the draft of a bot, which is made when the bot has none; a feed is saved in the draft, a site in the bot's set at once; errors as addBotSource",
+    body: addBotSourceSchema,
+    response: botSourceListSchema
+  },
+  removeDraftSource: {
+    method: 'post',
+    path: '/bots/{botId}/draft/sources/removals',
+    operationId: 'removeDraftSource',
+    summary:
+      "Takes a source from the draft of a bot, which is made when the bot has none; a feed leaves in the draft, a site from the bot's set at once",
+    body: removeBotSourceSchema,
     response: botSourceListSchema
   },
   addBotSource: {

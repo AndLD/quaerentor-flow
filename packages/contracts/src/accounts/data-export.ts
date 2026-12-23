@@ -98,6 +98,16 @@ const exportedBotSchema = z.object({
   deletedAt: time.nullable(),
   /** Every version of the configuration, the first to the last. */
   versions: z.array(z.object({ version: z.number().int(), createdAt: time, configuration: stored })),
+  /** The draft of the bot's settings, when it has one (task 21.15); the settings that a test run took from it are among the versions, with a number below 0. */
+  draft: z
+    .object({
+      baseVersion: z.number().int(),
+      revision: z.number().int(),
+      createdAt: time,
+      updatedAt: time,
+      configuration: stored
+    })
+    .optional(),
   /** The destinations whose token is set. */
   destinationTokens: z.array(secretTraceSchema.extend({ destinationId: z.string() })),
   /** The secrets of the bot's data requests. */

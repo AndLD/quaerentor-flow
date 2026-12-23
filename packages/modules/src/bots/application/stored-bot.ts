@@ -15,6 +15,18 @@ export interface TokenStatus {
   readonly updatedAt: Date
 }
 
+/** The draft of a bot's settings as the store holds it: the settings with the live channels of the time it was saved (task 21.15). */
+export interface StoredDraft {
+  readonly botId: string
+  /** The live version the draft was made over. */
+  readonly baseVersion: number
+  /** Raised by each save; a save names the one it read. */
+  readonly revision: number
+  readonly configuration: BotConfiguration
+  readonly createdAt: Date
+  readonly updatedAt: Date
+}
+
 /** A user's bot as the store holds it, with the newest version of its configuration. */
 export interface StoredBot {
   readonly id: string
@@ -51,7 +63,13 @@ export const BOT_FAILURE = {
   /** The save named a version that is no longer the newest: another tab or device saved meanwhile. */
   StaleVersion: 'stale-version',
   /** The save adds a feed address that is not HTTPS, which no run reads. */
-  InsecureFeed: 'insecure-feed'
+  InsecureFeed: 'insecure-feed',
+  /** The bot has no draft of its settings (task 21.15). */
+  NoDraft: 'no-draft',
+  /** The draft was saved, published or discarded since the page read it: another window did (task 21.15). */
+  DraftStale: 'draft-stale',
+  /** The live settings were saved since the draft was made, and the user has not said to write over them (task 21.15). */
+  DraftBehind: 'draft-behind'
 } as const
 export type BotFailure = (typeof BOT_FAILURE)[keyof typeof BOT_FAILURE]
 

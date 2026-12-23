@@ -111,7 +111,7 @@ for (const language of ['uk', 'en'] as const) {
       await page.goto(`/${language}/app/bots/${id}/${text.schedule}`)
 
       await page.getByLabel(text.review).check()
-      await page.getByRole('button', { name: text.save }).click()
+      await page.getByRole('button', { name: text.save, exact: true }).click()
 
       await expect(async () => {
         await page.reload()
@@ -197,7 +197,7 @@ for (const language of ['uk', 'en'] as const) {
       await page.getByLabel(text.review).check()
 
       await page.getByLabel(text.hours).fill('200')
-      await page.getByRole('button', { name: text.save }).click()
+      await page.getByRole('button', { name: text.save, exact: true }).click()
       await expect(page.getByLabel(text.hours)).toHaveAccessibleDescription(text.bad)
       await page.getByLabel(text.hours).fill('6')
       await page.getByLabel(text.free).check()
@@ -210,7 +210,7 @@ for (const language of ['uk', 'en'] as const) {
       await page.getByLabel(text.atEnd).selectOption('drop')
       await page.getByLabel(text.free).check()
       await noOverflow(page)
-      await page.getByRole('button', { name: text.save }).click()
+      await page.getByRole('button', { name: text.save, exact: true }).click()
 
       await expect(async () => {
         await page.reload()

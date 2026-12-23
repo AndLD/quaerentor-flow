@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Global, Module } from '@nestjs/common'
 import type { Clock, JobQueue, Logger, Notifier } from '@quaerentor/kernel'
 import { AccountsModule, USER_KEYS, type UserKeys, UserKeysModule } from '../accounts/index.js'
-import { BOT_COPIES, BOTS, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
+import { BOT_COPIES, BOT_DRAFTS, BOTS, type BotDrafts, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, GEMINI_SETTINGS, JOB_QUEUE, LOGGER, NOTIFIER } from '../nest/index.js'
 import { RUNS, type Runs, RunsRunnerModule } from '../runs/index.js'
@@ -73,9 +73,9 @@ class LibraryCopiesModule {}
     },
     {
       provide: BOT_LIBRARY,
-      useFactory: (bots: Bots, library: Library, database: Database, clock: Clock) =>
-        new BotLibrary(bots, library, new PrismaLibraryRepository(database), clock),
-      inject: [BOTS, LIBRARY, DATABASE, CLOCK]
+      useFactory: (bots: Bots, drafts: BotDrafts, library: Library, database: Database, clock: Clock) =>
+        new BotLibrary(bots, drafts, library, new PrismaLibraryRepository(database), clock),
+      inject: [BOTS, BOT_DRAFTS, LIBRARY, DATABASE, CLOCK]
     }
   ],
   exports: [LIBRARY]

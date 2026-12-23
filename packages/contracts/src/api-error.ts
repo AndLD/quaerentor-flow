@@ -120,6 +120,12 @@ export const API_ERROR_CODE = {
   ChannelOff: 'channel_off',
   /** No run starts for a bot none of whose channels is live (task 21.14). */
   NoLiveChannel: 'no_live_channel',
+  /** The bot has no draft of its settings to publish, discard or test (task 21.15). */
+  NoDraft: 'no_draft',
+  /** The draft was saved meanwhile, in another window: the page read an older revision (task 21.15). */
+  DraftStale: 'draft_stale',
+  /** The live settings were saved since the draft was made: publishing writes over them only when the user has seen them and says so (task 21.15). */
+  DraftBehind: 'draft_behind',
   /** A post that waited for review was published, discarded or expired already: nothing changes (task 24.1). */
   ReviewDecided: 'review_decided',
   /** None of the channels that a waiting post was built for is live now, so it cannot be published (task 24.1). */
