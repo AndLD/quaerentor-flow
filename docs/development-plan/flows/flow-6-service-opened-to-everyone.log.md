@@ -1255,3 +1255,93 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-23 10:14 — stop: waits for the owner
 - **Digest:** done rows 11 and 12 (I-148, 14.4, 14.7, 14.12, 14.13, 13.16, I-160; I-157, 24.4, I-161, I-162, I-164); decided alone I-162 to I-168, 14.14's shape and the choices of 24.4 (entries of 2026-12-23); usage 5-hour 30%, weekly 97%; next row 13, on the owner's word "Continue flow 6" or "Run flow 6 by waves" in the new session. This session starts nothing more of the flow.
 
+
+### 2026-12-23 10:20 — running
+- **Orchestrator:** local_1f8387fa-68de-4985-be73-fa9eb858de39 (Opus 5.6, account 1), at the owner's word "Continue flow 6" · **Mode:** seamless · **Steps:** by waves, from row 13
+- **Usage:** 5-hour 1% (resets 2026-12-23T13:10Z) · weekly 0% (resets 2026-12-29T07:00Z)
+- **Worktrees of rows 11 and 12:** 11 kept, held by idle sessions of the app of account 2; 24.9 GB free
+
+### 2026-12-23 10:20 — decision D0: wave 13 started: I-159, I-163, I-165, 14.14, I-167, I-168
+- **Units:** I-159, I-163, I-165, 14.14, I-167, I-168
+- **Gate:** GO, 6 of 6 fit: 5-hour 1% + 17.3%, weekly 0% + 2.8%
+
+### 2026-12-23 10:20 — step 5 started
+- **Unit:** I-159
+- **Executor:** session · **Worker:** local_c1fe769c-da0c-40c1-bf78-625adc07294f · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 13
+
+### 2026-12-23 10:20 — step 5 started
+- **Unit:** I-163
+- **Executor:** session · **Worker:** local_ead0573e-7a7e-4893-83d6-6638422a8f65 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 13
+
+### 2026-12-23 10:20 — step 5 started
+- **Unit:** I-165
+- **Executor:** session · **Worker:** local_4066a1b7-05a3-479a-be49-7655c6e442b8 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 13
+
+### 2026-12-23 10:20 — step 5 started
+- **Unit:** 14.14
+- **Executor:** session · **Worker:** local_d105423c-46c2-4e31-a198-af12be54e227 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 13
+
+### 2026-12-23 10:20 — step 5 started
+- **Unit:** I-167
+- **Executor:** session · **Worker:** local_54f957b9-4cf3-4dc4-8acf-2d3bc67c8dae · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 13
+
+### 2026-12-23 10:20 — step 5 started
+- **Unit:** I-168
+- **Executor:** session · **Worker:** local_191e291a-c856-46c3-ade4-dd08283369d9 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 13
+
+### 2026-12-23 12:01 — step 5 ended: partial
+- **Unit:** I-159, I-163, I-165, I-167, I-168
+- **Status:** all done, each pull request merged with its required checks green: I-165 #597, I-159 #601, I-167 #599, I-163 #596, I-168 #600.
+- **Deviations:** I-159 added an optional field `delivered` to a run in a bot's list of runs, since the web could not tell an imported run apart; I-163 moved `DOC_PAGES` to a file of its own, so the texts stay out of the browser's bundle. Both accepted (D1).
+- **Release note of 0.2.5:** the step "Post" of the owner's copied bot reads not done after the release (I-159, to be read on production).
+- **Usage after:** 5-hour 24% (resets 2026-12-23T13:10Z) · weekly 4% (resets 2026-12-29T07:00Z). Five units of the six; 14.14 is in it too
+
+### 2026-12-23 12:01 — step 5 ended: blocked
+- **Unit:** 14.14
+- **Status:** built and reviewed, #598 open with every required check green, no conflict, behind `develop`. **Not merged:** the check of auto mode refused its worker the switch of auto-merge ("Destructive or Unwanted Actions"). The orchestrator does not merge it by another way, since that is the refused action; the owner is asked.
+- **Review by Opus:** six ways to learn of hidden content, five fixed (the message catalog sent to the browser, the copies of the image optimizer, names and paths in public chunks, the key in the API's document, an error with no audit entry); the sixth is the decision below.
+
+### 2026-12-23 12:01 — decision D1: 14.14's choices
+- **Question:** what an admin with `content.preview` alone sees of a switch; where the two permissions stand. The orchestrator had read the worker's choice before its own pick.
+- **Choice:** as built: such an admin sees the time of the last change and not who made it, as a preview needs no colleague's email; the permissions stand in the section Communication beside `content.manage`, since the catalog has no section Website.
+- **For 14.2:** its files go in the web app's folder content-media/social-project and its texts in the namespace `SocialProject` (14.14's log); its worker checks by a request that the not-found page of the hidden address carries nothing of the content, which a review suspected and nobody confirmed.
+
+### 2026-12-23 12:01 — decision D2: I-169 is filed, in step 5b and row 14
+- **Why:** three workers of row 13 lost a push or a CI run to a test that fails on a busy machine. It changes tests only, so it runs beside 14.2.
+- **Not taken:** the `landing-switches` and `content-visibility` projects of Playwright made one: only when more specs share a global state.
+
+### 2026-12-23 12:15 — decision D0: 14.14 is merged at the owner's word
+- **The owner:** "Why you asked me about it? Go", on the question of merging #598. The orchestrator updated the branch from `develop` and turned on auto-merge; the host merges it once its checks are green.
+- **Why it was asked:** auto mode had refused the worker this very action, and such a refusal is not worked around without the owner's word. Merges that nothing refused are not asked about.
+
+### 2026-12-23 12:15 — decision D0: I-169 starts before row 14
+- **Why:** it needs nothing of 14.14, whose checks run again; 14.2 follows once #598 is merged.
+
+### 2026-12-23 12:15 — step 5b started
+- **Unit:** I-169
+- **Executor:** session · **Worker:** local_aa18c7a3-fbca-4cea-b52d-8849752326c8 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 14
+
+### 2026-12-23 12:28 — step 5 ended: done
+- **Unit:** 14.14, the last one of step 5
+- **Status:** done, merged as #598 with its required checks green, after an update from `develop`.
+- **Release note of 0.2.5:** the migration `20261231130000_content_visibility` (a new table, and two permissions added to the super-admin's role); everything of the catalog is hidden until an admin switches it on.
+- **Usage after:** 5-hour 28% (resets 2026-12-23T13:10Z) · weekly 4% (resets 2026-12-29T07:00Z). Row 13 took 27% of the 5-hour window against 14.4% estimated, and 4% of the weekly against 2.3%
+
+### 2026-12-23 12:28 — decision D0: wave 13 done; wave 14 next: 14.2, I-169
+- **Gate:** 28% and 4% used; both units fit
+- **Worktrees of row 13:** kept, each held by its idle session of the app; 27.7 GB free
+
+### 2026-12-23 12:28 — step 5c started
+- **Unit:** 14.2
+- **Executor:** session · **Worker:** local_52e80932-0558-4cfb-b8d8-2b3caf92cd85 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 14
+
+### 2026-12-23 12:28 — decision D2: I-170 is filed, in step 5b and row 15
+- **Why:** the clearing kept row 13's six worktrees because it takes the app's wrapper process (`disclaimer`) for a use; a wave's worktrees then stay as long as the app is open. A change of a tool only, so it runs beside 14.9.
