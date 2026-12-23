@@ -597,6 +597,22 @@ export {
   type RoleList
 } from './access/access.js'
 export {
+  CONTENT_ACCESS,
+  CONTENT_KEYS,
+  CONTENT_KEY,
+  contentAccessSchema,
+  contentKeySchema,
+  contentStateListSchema,
+  contentStateSchema,
+  setContentVisibilitySchema,
+  type ContentAccess,
+  type ContentAccessKind,
+  type ContentKey,
+  type ContentState,
+  type ContentStateList,
+  type SetContentVisibility
+} from './site/content.js'
+export {
   AUDIT_ACTION,
   AUDIT_ACTIONS,
   AUDIT_TARGET,

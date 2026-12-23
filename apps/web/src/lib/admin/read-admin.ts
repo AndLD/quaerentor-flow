@@ -8,6 +8,7 @@ import type {
   AdminUserDetail,
   AdminUserList,
   AuditList,
+  ContentStateList,
   EmailLogList,
   NoticeAudience,
   RoleList,
@@ -23,6 +24,12 @@ import { answerOf } from '@/lib/api/answer-of'
 import { createServerApi } from '@/lib/api/server-client'
 
 const NOT_FOUND = 404
+
+/** The catalog of the public content with each entry's state, asked of the API on the server. */
+export async function readContent(): Promise<ContentStateList['entries']> {
+  const api = await createServerApi()
+  return (await answerOf(await api.GET('/admin/content'), 'the public content')).entries
+}
 
 /** The roles with their permissions and holders, asked of the API on the server. */
 export async function readRoles(): Promise<RoleList['roles']> {
