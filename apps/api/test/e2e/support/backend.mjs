@@ -246,6 +246,9 @@ try {
       COGNITO_CLIENT_ID: cognito.clientId,
       COGNITO_CLIENT_SECRET: cognito.clientSecret,
       COGNITO_ENDPOINT: cognito.url,
+      // The stub takes any key: the reset of a person's multi-factor sign-in is the pool administrator's call (task 13.11)
+      COGNITO_ADMIN_ACCESS_KEY_ID: 'AKIAEXAMPLE',
+      COGNITO_ADMIN_SECRET_ACCESS_KEY: 'not-a-secret',
       COGNITO_DOMAIN: cognito.url,
       SITE_URL,
       FILES_ENDPOINT: files.url,

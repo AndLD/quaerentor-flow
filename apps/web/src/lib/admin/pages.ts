@@ -12,6 +12,7 @@ import {
   type LucideIcon,
   NewspaperIcon,
   UserCogIcon,
+  UserXIcon,
   UserPlusIcon,
   UsersIcon
 } from 'lucide-react'
@@ -37,6 +38,7 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
   },
   { path: '/admins', label: 'admins', permissions: [PERMISSION.AdminsManage], icon: UserCogIcon },
   { path: '/users', label: 'users', permissions: [PERMISSION.UsersView], icon: UsersIcon },
+  { path: '/deletions', label: 'deletions', permissions: [PERMISSION.UsersDeletion], icon: UserXIcon },
   {
     path: '/signup',
     label: 'signup',

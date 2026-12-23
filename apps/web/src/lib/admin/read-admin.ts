@@ -11,6 +11,7 @@ import type {
   ContentStateList,
   EmailLogList,
   NoticeAudience,
+  PendingDeletionList,
   RoleList,
   RunDetail,
   RunList,
@@ -55,6 +56,12 @@ export async function readUser(userId: string): Promise<AdminUserDetail | null> 
   const answer = await api.GET('/admin/users/{userId}', { params: { path: { userId } } })
   if (answer.response.status === NOT_FOUND) return null
   return answerOf(answer, 'the user')
+}
+
+/** The deletions of accounts that wait for their time, the earliest erasure first, asked of the API on the server. */
+export async function readPendingDeletions(): Promise<PendingDeletionList['deletions']> {
+  const api = await createServerApi()
+  return (await answerOf(await api.GET('/admin/deletions'), 'the pending deletions')).deletions
 }
 
 /** The switches of the sign-up with their counts, the waiting list and the groups let in by a number, asked of the API on the server. */
