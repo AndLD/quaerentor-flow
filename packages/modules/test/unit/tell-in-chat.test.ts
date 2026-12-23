@@ -92,6 +92,27 @@ describe('the notice of a post that waits, in the private chat', () => {
     }
   })
 
+  it('says that a post with no expiry waits as long as it takes, and a reminder that it still waits, in both languages, with the way to it (task 24.4)', async () => {
+    const link = `https://flow.example/en/app/bots/${BOT}/runs/${RUN}`
+    const noEnd = setUp()
+    await noEnd.tell.handle({
+      userId: ANN,
+      kind: NOTIFICATION_KIND.PostAwaitsReview,
+      params: { botId: BOT, runId: RUN, botName: 'Energy' }
+    })
+    const reminder = setUp()
+    await reminder.tell.handle(job({ until: '', reminder: 'true' }))
+    const uk = setUp({ user: { language: 'uk', timeZone: 'Europe/Kyiv' } })
+    await uk.tell.handle(job({ reminder: 'true' }))
+
+    expect(noEnd.sent[0]?.text).toContain('waits for your review, as long as it takes')
+    expect(noEnd.sent[0]?.text).toContain(link)
+    expect(reminder.sent[0]?.text).toContain('still waits for your review')
+    expect(reminder.sent[0]?.text).not.toContain('until')
+    expect(reminder.sent[0]?.text).toContain(link)
+    expect(uk.sent[0]?.text).toContain('усе ще чекає на вашу перевірку')
+  })
+
   it('sends nothing for another kind, or for an event that lacks what it names', async () => {
     const { tell, sent } = setUp()
 

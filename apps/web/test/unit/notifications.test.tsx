@@ -113,6 +113,30 @@ describe('the bell', () => {
   )
 
   it.each([
+    ['en', 'Waits for you to publish or discard it', 'Still waits for your review'],
+    ['uk', 'Чекає, доки ви його не опублікуєте чи не відхилите', 'Усе ще чекає на вашу перевірку']
+  ] as const)(
+    'tells in %s that a post with no expiry has no end, and that it still waits when reminded (task 24.4)',
+    async (locale, noEnd, still) => {
+      const params = { botName: 'Energy news', botId: 'b1', runId: 'r1' }
+      stubApi({
+        [SEARCH]: listOf([
+          notification({ kind: 'post.awaits_review', params }),
+          notification({ kind: 'post.awaits_review', params: { ...params, reminder: 'true' } })
+        ])
+      })
+      renderIn(locale, <NotificationBell timeZone="Europe/Kyiv" />)
+      await screen.findByRole('button', { name: /2/ })
+      fireEvent.click(screen.getAllByRole('button')[0] as HTMLElement)
+
+      const [first, second] = within(panel()).getAllByRole('listitem')
+      expect(first).toHaveTextContent(noEnd)
+      expect(second).toHaveTextContent(still)
+      expect(first).not.toHaveTextContent(/GMT/)
+    }
+  )
+
+  it.each([
     ['en', 'A post waits for your review', 'Open the post to review it'],
     ['uk', 'Допис чекає на вашу перевірку', 'Відкрити допис для перевірки']
   ] as const)(

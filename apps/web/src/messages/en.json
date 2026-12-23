@@ -2433,6 +2433,8 @@
     "settingsLink": "Notification settings",
     "openChannels": "Open the bot’s channels",
     "waitsUntil": "Waits until {until}",
+    "stillWaits": "Still waits for your review",
+    "waitsNoEnd": "Waits for you to publish or discard it",
     "openToReview": "Open the post to review it"
   },
   "NotificationSettings": {

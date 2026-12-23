@@ -48,7 +48,9 @@ describe('the words of a run', () => {
     expect(reviewRuleProblem({ ...rules, noExpiry: true, atEnd: REVIEW_AT_END.Publish })).toBe(
       REVIEW_RULE_PROBLEM.NoExpiryHasNoEnd
     )
-    expect(reviewRuleProblem({ ...rules, noExpiry: true, freeItems: true })).toBe(REVIEW_RULE_PROBLEM.NoExpiryFreesNothing)
+    expect(reviewRuleProblem({ ...rules, noExpiry: true, freeItems: true })).toBe(
+      REVIEW_RULE_PROBLEM.NoExpiryFreesNothing
+    )
     expect(reviewRuleProblem({ ...rules, atEnd: REVIEW_AT_END.Publish, freeItems: true })).toBe(
       REVIEW_RULE_PROBLEM.PublishedIsNotFreed
     )

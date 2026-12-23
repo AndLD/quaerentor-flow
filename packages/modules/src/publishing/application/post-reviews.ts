@@ -52,7 +52,8 @@ export class PostReviews {
     const run = await this.waiting(owner, botId, runId)
     if (!run.ok) return run
     const posts = await this.writings.postsOf(runId)
-    if (!(await anyLiveChannel(this.bots, this.writings, run.value))) return failed({ kind: REVIEW_FAILURE.NoLiveChannel })
+    if (!(await anyLiveChannel(this.bots, this.writings, run.value)))
+      return failed({ kind: REVIEW_FAILURE.NoLiveChannel })
     const checked = editsOf(posts, edits)
     if (!checked.ok) return checked
     const left = checked.value.left

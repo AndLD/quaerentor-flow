@@ -19,7 +19,10 @@ const WORDS = {
     openPost: 'Відкрити допис',
     settings: 'Налаштувати сповіщення',
     unsubscribe: 'Більше не надсилати листів цієї групи',
-    waits: 'Допис чекає 24 години, потім його час виходить, і сам він не публікується.'
+    waits: (hours: string): string => `Допис чекає ${hours} год.; потім діє правило бота для кінця очікування.`,
+    waitsNoEnd: 'Допис чекає, доки ви його не опублікуєте чи не відхилите.',
+    stillWaits: 'Допис усе ще чекає на вашу перевірку: опублікуйте його чи відхиліть.',
+    stillWaitsTitle: 'Допис усе ще чекає на вашу перевірку'
   },
   en: {
     approval: 'You are let in',
@@ -28,9 +31,20 @@ const WORDS = {
     openPost: 'Open the post',
     settings: 'Choose the notifications',
     unsubscribe: 'Stop the emails of this group',
-    waits: 'The post waits for 24 hours; then it expires and is never published by itself.'
+    waits: (hours: string): string =>
+      `The post waits for ${hours} hours; then the bot’s rule for the end of the wait applies.`,
+    waitsNoEnd: 'The post waits until you publish or discard it.',
+    stillWaits: 'The post still waits for your review: publish it or discard it.',
+    stillWaitsTitle: 'A post still waits for your review'
   }
 } as const
+
+/** What a post that waits says of its wait: how long, that it has no end, or that it still waits. */
+function waitsText(words: (typeof WORDS)[EmailLanguage], params: NoticeParams, reminder: boolean): string {
+  if (reminder) return words.stillWaits
+  const hours = params['waitHours']
+  return typeof params['until'] === 'string' && hours !== undefined ? words.waits(String(hours)) : words.waitsNoEnd
+}
 
 /** What the event names, as the website's list shows it under the title. */
 const DETAIL_PARAMS = ['botName', 'channel', 'source', 'service', 'group', 'resource', 'reason'] as const
@@ -57,7 +71,8 @@ export function renderEmail({ template, params, language, siteUrl, unsubscribeUr
   const lang: EmailLanguage = language === 'uk' ? 'uk' : 'en'
   const words = WORDS[lang]
   const approval = template === EMAIL_TEMPLATE.Approval
-  const title = approval ? words.approval : TITLES[template][lang]
+  const reminder = template === NOTIFICATION_KIND.PostAwaitsReview && params['reminder'] === 'true'
+  const title = approval ? words.approval : reminder ? words.stillWaitsTitle : TITLES[template][lang]
   // The notice of an admin is its text in the person's language; every other event names what it is about
   const detail = [
     ...(template === NOTIFICATION_KIND.AdminNotice ? [params[lang]] : DETAIL_PARAMS.map((name) => params[name])),
@@ -73,7 +88,7 @@ export function renderEmail({ template, params, language, siteUrl, unsubscribeUr
   const lines = [
     { text: title, strong: true },
     ...(approval ? [{ text: words.approvalBody }] : []),
-    ...(post ? [{ text: words.waits }] : []),
+    ...(post ? [{ text: waitsText(words, params, reminder) }] : []),
     ...(detail === '' ? [] : [{ text: detail }])
   ]
   const links = [

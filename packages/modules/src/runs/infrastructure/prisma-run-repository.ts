@@ -18,7 +18,13 @@ import type { Database } from '../../database/index.js'
 import { USER_ACCESS } from '../../accounts/index.js'
 import { reached, rollingWindowStart } from '../../plans/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
-import type { NewReview, ReviewDecision, RunRepository, StartOutcome, StartRequest } from '../application/run-repository.js'
+import type {
+  NewReview,
+  ReviewDecision,
+  RunRepository,
+  StartOutcome,
+  StartRequest
+} from '../application/run-repository.js'
 import {
   type ReviewEdit,
   RUN_FAILURE,
@@ -494,7 +500,10 @@ export class PrismaRunRepository implements RunRepository {
       if (count === 0) return null
       // A published post goes on as a run does between its writing and its publishing; a post dropped ends here
       const to = published ? RUN_STATE.Writing : decision.outcome === 'expire' ? RUN_STATE.Expired : RUN_STATE.Discarded
-      await transaction.run.updateMany({ where: { id: runId, state: RUN_STATE.AwaitingReview }, data: { state: to, updatedAt: at } })
+      await transaction.run.updateMany({
+        where: { id: runId, state: RUN_STATE.AwaitingReview },
+        data: { state: to, updatedAt: at }
+      })
       if (!published) await this.freeItemsOf(transaction, runId, at)
       return storedRunOf(await transaction.run.findUniqueOrThrow({ where: { id: runId }, include: WITH_REVIEW }))
     })

@@ -169,14 +169,15 @@ export class PublishingStage {
     let ended = 0
     for (const run of await this.runs.dueReviews(SETTLED_PER_PASS)) {
       try {
-        const publish = run.review?.atEnd === REVIEW_AT_END.Publish && (await anyLiveChannel(this.bots, this.writings, run))
+        const publish =
+          run.review?.atEnd === REVIEW_AT_END.Publish && (await anyLiveChannel(this.bots, this.writings, run))
         const decided = await this.runs.decideReview(run.id, { outcome: publish ? 'publish-at-end' : 'expire', at })
         if (decided === null) continue
         ended += 1
         if (publish) await this.runs.sendStage(decided, STAGE.Publishing)
       } catch (error) {
         // One post that cannot be settled holds back no other; the next pass tries it again
-        this.log.error({ runId: run.id, error: describeError(error) }, 'the end of a post\'s wait was not settled')
+        this.log.error({ runId: run.id, error: describeError(error) }, "the end of a post's wait was not settled")
       }
     }
     if (ended > 0) this.log.info({ ended }, 'posts that waited for review ended their wait')

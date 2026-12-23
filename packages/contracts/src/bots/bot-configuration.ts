@@ -120,7 +120,9 @@ export const destinationSchema = z
 export const reviewRulesSchema = z
   .strictObject({
     /** The hours a post waits, from one to a week; with no expiry, the hours after which its user is reminded once. */
-    waitHours: positiveWhole
+    waitHours: z
+      .number()
+      .int('must be a whole number')
       .min(REVIEW_WAIT_HOURS.Min, `must be at least ${String(REVIEW_WAIT_HOURS.Min)}`)
       .max(REVIEW_WAIT_HOURS.Max, `must be at most ${String(REVIEW_WAIT_HOURS.Max)}`),
     noExpiry: z.boolean(),

@@ -2433,6 +2433,8 @@
     "settingsLink": "Налаштування сповіщень",
     "openChannels": "Відкрити канали бота",
     "waitsUntil": "Чекає до {until}",
+    "stillWaits": "Усе ще чекає на вашу перевірку",
+    "waitsNoEnd": "Чекає, доки ви його не опублікуєте чи не відхилите",
     "openToReview": "Відкрити допис для перевірки"
   },
   "NotificationSettings": {

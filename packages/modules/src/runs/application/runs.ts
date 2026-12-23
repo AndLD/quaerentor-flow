@@ -247,7 +247,9 @@ export class Runs {
         run,
         NOTIFICATION_KIND.PostAwaitsReview,
         undefined,
-        run.review.expiresAt === undefined ? {} : { until: run.review.expiresAt.toISOString() }
+        run.review.expiresAt === undefined
+          ? {}
+          : { until: run.review.expiresAt.toISOString(), waitHours: String(run.review.waitHours) }
       )
     }
     return run !== null
@@ -309,7 +311,8 @@ export class Runs {
    */
   async remindReviews(limit: number): Promise<number> {
     const claimed = await this.repository.claimReminders(this.clock.now(), limit)
-    for (const run of claimed) await this.tellOf(run, NOTIFICATION_KIND.PostAwaitsReview, 'reminder', { reminder: 'true' })
+    for (const run of claimed)
+      await this.tellOf(run, NOTIFICATION_KIND.PostAwaitsReview, 'reminder', { reminder: 'true' })
     return claimed.length
   }
 

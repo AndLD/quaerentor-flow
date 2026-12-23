@@ -4211,6 +4211,21 @@ export interface operations {
                         };
                         /** @default false */
                         reviewBeforePublishing?: boolean;
+                        /**
+                         * @default {
+                         *       "waitHours": 24,
+                         *       "noExpiry": false,
+                         *       "atEnd": "drop",
+                         *       "freeItems": false
+                         *     }
+                         */
+                        reviewRules?: {
+                            waitHours: number;
+                            noExpiry: boolean;
+                            /** @enum {string} */
+                            atEnd: "drop" | "publish";
+                            freeItems: boolean;
+                        };
                         /** @default [] */
                         destinations?: {
                             id: string;
@@ -4537,6 +4552,21 @@ export interface operations {
                             };
                             /** @default false */
                             reviewBeforePublishing: boolean;
+                            /**
+                             * @default {
+                             *       "waitHours": 24,
+                             *       "noExpiry": false,
+                             *       "atEnd": "drop",
+                             *       "freeItems": false
+                             *     }
+                             */
+                            reviewRules: {
+                                waitHours: number;
+                                noExpiry: boolean;
+                                /** @enum {string} */
+                                atEnd: "drop" | "publish";
+                                freeItems: boolean;
+                            };
                             /** @default [] */
                             destinations: {
                                 id: string;
@@ -4898,6 +4928,21 @@ export interface operations {
                             };
                             /** @default false */
                             reviewBeforePublishing: boolean;
+                            /**
+                             * @default {
+                             *       "waitHours": 24,
+                             *       "noExpiry": false,
+                             *       "atEnd": "drop",
+                             *       "freeItems": false
+                             *     }
+                             */
+                            reviewRules: {
+                                waitHours: number;
+                                noExpiry: boolean;
+                                /** @enum {string} */
+                                atEnd: "drop" | "publish";
+                                freeItems: boolean;
+                            };
                             /** @default [] */
                             destinations: {
                                 id: string;
@@ -5242,6 +5287,21 @@ export interface operations {
                         };
                         /** @default false */
                         reviewBeforePublishing?: boolean;
+                        /**
+                         * @default {
+                         *       "waitHours": 24,
+                         *       "noExpiry": false,
+                         *       "atEnd": "drop",
+                         *       "freeItems": false
+                         *     }
+                         */
+                        reviewRules?: {
+                            waitHours: number;
+                            noExpiry: boolean;
+                            /** @enum {string} */
+                            atEnd: "drop" | "publish";
+                            freeItems: boolean;
+                        };
                         /** @default [] */
                         destinations?: {
                             id: string;
@@ -5568,6 +5628,21 @@ export interface operations {
                             };
                             /** @default false */
                             reviewBeforePublishing: boolean;
+                            /**
+                             * @default {
+                             *       "waitHours": 24,
+                             *       "noExpiry": false,
+                             *       "atEnd": "drop",
+                             *       "freeItems": false
+                             *     }
+                             */
+                            reviewRules: {
+                                waitHours: number;
+                                noExpiry: boolean;
+                                /** @enum {string} */
+                                atEnd: "drop" | "publish";
+                                freeItems: boolean;
+                            };
                             /** @default [] */
                             destinations: {
                                 id: string;
@@ -5977,6 +6052,21 @@ export interface operations {
                             };
                             /** @default false */
                             reviewBeforePublishing: boolean;
+                            /**
+                             * @default {
+                             *       "waitHours": 24,
+                             *       "noExpiry": false,
+                             *       "atEnd": "drop",
+                             *       "freeItems": false
+                             *     }
+                             */
+                            reviewRules: {
+                                waitHours: number;
+                                noExpiry: boolean;
+                                /** @enum {string} */
+                                atEnd: "drop" | "publish";
+                                freeItems: boolean;
+                            };
                             /** @default [] */
                             destinations: {
                                 id: string;
@@ -6592,6 +6682,21 @@ export interface operations {
                             };
                             /** @default false */
                             reviewBeforePublishing: boolean;
+                            /**
+                             * @default {
+                             *       "waitHours": 24,
+                             *       "noExpiry": false,
+                             *       "atEnd": "drop",
+                             *       "freeItems": false
+                             *     }
+                             */
+                            reviewRules: {
+                                waitHours: number;
+                                noExpiry: boolean;
+                                /** @enum {string} */
+                                atEnd: "drop" | "publish";
+                                freeItems: boolean;
+                            };
                             /** @default [] */
                             destinations: {
                                 id: string;
@@ -6953,6 +7058,21 @@ export interface operations {
                             };
                             /** @default false */
                             reviewBeforePublishing: boolean;
+                            /**
+                             * @default {
+                             *       "waitHours": 24,
+                             *       "noExpiry": false,
+                             *       "atEnd": "drop",
+                             *       "freeItems": false
+                             *     }
+                             */
+                            reviewRules: {
+                                waitHours: number;
+                                noExpiry: boolean;
+                                /** @enum {string} */
+                                atEnd: "drop" | "publish";
+                                freeItems: boolean;
+                            };
                             /** @default [] */
                             destinations: {
                                 id: string;
@@ -7314,6 +7434,21 @@ export interface operations {
                             };
                             /** @default false */
                             reviewBeforePublishing: boolean;
+                            /**
+                             * @default {
+                             *       "waitHours": 24,
+                             *       "noExpiry": false,
+                             *       "atEnd": "drop",
+                             *       "freeItems": false
+                             *     }
+                             */
+                            reviewRules: {
+                                waitHours: number;
+                                noExpiry: boolean;
+                                /** @enum {string} */
+                                atEnd: "drop" | "publish";
+                                freeItems: boolean;
+                            };
                             /** @default [] */
                             destinations: {
                                 id: string;
@@ -7975,11 +8110,19 @@ export interface operations {
                                 /** @enum {string} */
                                 state: "waiting" | "published" | "discarded" | "expired";
                                 /** Format: date-time */
-                                expiresAt: string;
+                                expiresAt?: string;
+                                waitHours: number;
+                                /** @enum {string} */
+                                atEnd: "drop" | "publish";
+                                freeItems: boolean;
+                                itemsFreed: boolean;
+                                /** Format: date-time */
+                                remindedAt?: string;
                                 /** Format: date-time */
                                 decidedAt?: string;
                                 /** Format: uuid */
                                 decidedBy?: string;
+                                byWait: boolean;
                                 edited: boolean;
                             };
                             /** Format: date-time */
@@ -8087,11 +8230,19 @@ export interface operations {
                             /** @enum {string} */
                             state: "waiting" | "published" | "discarded" | "expired";
                             /** Format: date-time */
-                            expiresAt: string;
+                            expiresAt?: string;
+                            waitHours: number;
+                            /** @enum {string} */
+                            atEnd: "drop" | "publish";
+                            freeItems: boolean;
+                            itemsFreed: boolean;
+                            /** Format: date-time */
+                            remindedAt?: string;
                             /** Format: date-time */
                             decidedAt?: string;
                             /** Format: uuid */
                             decidedBy?: string;
+                            byWait: boolean;
                             edited: boolean;
                         };
                         /** Format: date-time */
@@ -8198,11 +8349,19 @@ export interface operations {
                             /** @enum {string} */
                             state: "waiting" | "published" | "discarded" | "expired";
                             /** Format: date-time */
-                            expiresAt: string;
+                            expiresAt?: string;
+                            waitHours: number;
+                            /** @enum {string} */
+                            atEnd: "drop" | "publish";
+                            freeItems: boolean;
+                            itemsFreed: boolean;
+                            /** Format: date-time */
+                            remindedAt?: string;
                             /** Format: date-time */
                             decidedAt?: string;
                             /** Format: uuid */
                             decidedBy?: string;
+                            byWait: boolean;
                             edited: boolean;
                         };
                         /** Format: date-time */
@@ -8310,11 +8469,19 @@ export interface operations {
                             /** @enum {string} */
                             state: "waiting" | "published" | "discarded" | "expired";
                             /** Format: date-time */
-                            expiresAt: string;
+                            expiresAt?: string;
+                            waitHours: number;
+                            /** @enum {string} */
+                            atEnd: "drop" | "publish";
+                            freeItems: boolean;
+                            itemsFreed: boolean;
+                            /** Format: date-time */
+                            remindedAt?: string;
                             /** Format: date-time */
                             decidedAt?: string;
                             /** Format: uuid */
                             decidedBy?: string;
+                            byWait: boolean;
                             edited: boolean;
                         };
                         /** Format: date-time */
@@ -8789,11 +8956,19 @@ export interface operations {
                             /** @enum {string} */
                             state: "waiting" | "published" | "discarded" | "expired";
                             /** Format: date-time */
-                            expiresAt: string;
+                            expiresAt?: string;
+                            waitHours: number;
+                            /** @enum {string} */
+                            atEnd: "drop" | "publish";
+                            freeItems: boolean;
+                            itemsFreed: boolean;
+                            /** Format: date-time */
+                            remindedAt?: string;
                             /** Format: date-time */
                             decidedAt?: string;
                             /** Format: uuid */
                             decidedBy?: string;
+                            byWait: boolean;
                             edited: boolean;
                         };
                         /** Format: date-time */
@@ -9314,11 +9489,19 @@ export interface operations {
                                 /** @enum {string} */
                                 state: "waiting" | "published" | "discarded" | "expired";
                                 /** Format: date-time */
-                                expiresAt: string;
+                                expiresAt?: string;
+                                waitHours: number;
+                                /** @enum {string} */
+                                atEnd: "drop" | "publish";
+                                freeItems: boolean;
+                                itemsFreed: boolean;
+                                /** Format: date-time */
+                                remindedAt?: string;
                                 /** Format: date-time */
                                 decidedAt?: string;
                                 /** Format: uuid */
                                 decidedBy?: string;
+                                byWait: boolean;
                                 edited: boolean;
                             };
                             /** Format: date-time */
@@ -9683,11 +9866,19 @@ export interface operations {
                             /** @enum {string} */
                             state: "waiting" | "published" | "discarded" | "expired";
                             /** Format: date-time */
-                            expiresAt: string;
+                            expiresAt?: string;
+                            waitHours: number;
+                            /** @enum {string} */
+                            atEnd: "drop" | "publish";
+                            freeItems: boolean;
+                            itemsFreed: boolean;
+                            /** Format: date-time */
+                            remindedAt?: string;
                             /** Format: date-time */
                             decidedAt?: string;
                             /** Format: uuid */
                             decidedBy?: string;
+                            byWait: boolean;
                             edited: boolean;
                         };
                         /** Format: date-time */
@@ -10097,6 +10288,21 @@ export interface operations {
                             };
                             /** @default false */
                             reviewBeforePublishing: boolean;
+                            /**
+                             * @default {
+                             *       "waitHours": 24,
+                             *       "noExpiry": false,
+                             *       "atEnd": "drop",
+                             *       "freeItems": false
+                             *     }
+                             */
+                            reviewRules: {
+                                waitHours: number;
+                                noExpiry: boolean;
+                                /** @enum {string} */
+                                atEnd: "drop" | "publish";
+                                freeItems: boolean;
+                            };
                             /** @default [] */
                             destinations: {
                                 id: string;
@@ -12989,6 +13195,21 @@ export interface operations {
                             };
                             /** @default false */
                             reviewBeforePublishing: boolean;
+                            /**
+                             * @default {
+                             *       "waitHours": 24,
+                             *       "noExpiry": false,
+                             *       "atEnd": "drop",
+                             *       "freeItems": false
+                             *     }
+                             */
+                            reviewRules: {
+                                waitHours: number;
+                                noExpiry: boolean;
+                                /** @enum {string} */
+                                atEnd: "drop" | "publish";
+                                freeItems: boolean;
+                            };
                             /** @default [] */
                             destinations: {
                                 id: string;
@@ -13282,11 +13503,19 @@ export interface operations {
                                 /** @enum {string} */
                                 state: "waiting" | "published" | "discarded" | "expired";
                                 /** Format: date-time */
-                                expiresAt: string;
+                                expiresAt?: string;
+                                waitHours: number;
+                                /** @enum {string} */
+                                atEnd: "drop" | "publish";
+                                freeItems: boolean;
+                                itemsFreed: boolean;
+                                /** Format: date-time */
+                                remindedAt?: string;
                                 /** Format: date-time */
                                 decidedAt?: string;
                                 /** Format: uuid */
                                 decidedBy?: string;
+                                byWait: boolean;
                                 edited: boolean;
                             };
                             /** Format: date-time */
@@ -13394,11 +13623,19 @@ export interface operations {
                             /** @enum {string} */
                             state: "waiting" | "published" | "discarded" | "expired";
                             /** Format: date-time */
-                            expiresAt: string;
+                            expiresAt?: string;
+                            waitHours: number;
+                            /** @enum {string} */
+                            atEnd: "drop" | "publish";
+                            freeItems: boolean;
+                            itemsFreed: boolean;
+                            /** Format: date-time */
+                            remindedAt?: string;
                             /** Format: date-time */
                             decidedAt?: string;
                             /** Format: uuid */
                             decidedBy?: string;
+                            byWait: boolean;
                             edited: boolean;
                         };
                         /** Format: date-time */
@@ -13507,11 +13744,19 @@ export interface operations {
                                 /** @enum {string} */
                                 state: "waiting" | "published" | "discarded" | "expired";
                                 /** Format: date-time */
-                                expiresAt: string;
+                                expiresAt?: string;
+                                waitHours: number;
+                                /** @enum {string} */
+                                atEnd: "drop" | "publish";
+                                freeItems: boolean;
+                                itemsFreed: boolean;
+                                /** Format: date-time */
+                                remindedAt?: string;
                                 /** Format: date-time */
                                 decidedAt?: string;
                                 /** Format: uuid */
                                 decidedBy?: string;
+                                byWait: boolean;
                                 edited: boolean;
                             };
                             /** Format: date-time */

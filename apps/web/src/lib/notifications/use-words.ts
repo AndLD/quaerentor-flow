@@ -58,7 +58,8 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       reason,
       botId,
       runId,
-      until
+      until,
+      reminder
     } = params
     const resourceText = typeof resource === 'string' ? RESOURCE_TEXT[resource] : undefined
     // The notice of an admin is its text in the person's language; every other event names what it is about
@@ -75,7 +76,12 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       resourceText === undefined ? resource : t(`resources.${resourceText}`),
       percent !== undefined && `${String(percent)}%`,
       failed !== undefined && t('failedJobs', { count: Number(failed) }),
-      kind === 'post.awaits_review' && typeof until === 'string' && t('waitsUntil', { until: time(until) }),
+      kind === 'post.awaits_review' && reminder === 'true' && t('stillWaits'),
+      kind === 'post.awaits_review' &&
+        reminder !== 'true' &&
+        typeof until === 'string' &&
+        t('waitsUntil', { until: time(until) }),
+      kind === 'post.awaits_review' && reminder !== 'true' && until === undefined && t('waitsNoEnd'),
       reason
     ]
       .filter(Boolean)
