@@ -1,6 +1,7 @@
 import type { Account, OwnAccess, Permission, SiteContent } from '@quaerentor/contracts'
 import { PERMISSION } from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { textsToSend } from '../../src/components/admin/website/texts-editor'
 import WebsitePage from '../../src/app/[locale]/admin/website/page'
 import { ADMIN_PAGES, adminPageAt, isOpenTo } from '../../src/lib/admin/pages'
 import { messages } from '../../src/i18n/messages'
@@ -19,8 +20,9 @@ jest.mock('../../src/lib/api/server-client', () => ({
   createServerApi: () => Promise.resolve({ GET: (path: string) => mockGet(path) })
 }))
 jest.mock('../../src/lib/site/refresh-site-words', () => ({ refreshSiteWords: () => mockRefresh() }))
+const mockImage = jest.fn<Promise<string>, []>()
 jest.mock('../../src/lib/avatar/avatar-image', () => ({
-  avatarImageOf: () => Promise.resolve('anBlZw=='),
+  avatarImageOf: () => mockImage(),
   NotAnImage: class NotAnImage extends Error {}
 }))
 jest.mock('next/navigation', () => ({
@@ -65,6 +67,7 @@ beforeEach(() => {
   mockSession.mockResolvedValue(admin)
   mockAccess.mockResolvedValue(access([PERMISSION.ContentManage]))
   mockRefresh.mockResolvedValue(true)
+  mockImage.mockResolvedValue('anBlZw==')
 })
 
 describe('the page of the words of the website in the admin area (task 14.10)', () => {
@@ -301,5 +304,127 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     await within(form).findByRole('status')
     expect(asked[0]).toMatchObject({ body: { entries: null } })
     expect(within(form).queryAllByRole('group')).toHaveLength(0)
+  })
+
+  it('edits both languages of a question and moves one down, and keeps a save that the server could not end the copy of', async () => {
+    mockRefresh.mockRejectedValue(new Error('no'))
+    const asked = stubApi({ 'PUT /api/admin/site-content/questions': () => json(CHANGE) })
+    await show()
+    const form = screen.getByRole('form', { name: 'Questions and answers' })
+
+    for (const name of ['question-0-uk', 'answer-0-uk', 'answer-0-en']) {
+      fireEvent.change(form.querySelector(`[name="${name}"]`) as Element, { target: { value: `New ${name}` } })
+    }
+    fireEvent.click(within(form).getByRole('button', { name: 'Move question 1 down' }))
+    fireEvent.click(within(form).getByRole('button', { name: 'Save the questions' }))
+
+    expect(await within(form).findByRole('status')).toHaveTextContent('Saved.')
+    const body = asked[0]?.body as { entries: { question: { uk: string }; answer: { uk: string; en: string } }[] }
+    expect(body.entries[1]).toMatchObject({
+      question: { uk: 'New question-0-uk' },
+      answer: { uk: 'New answer-0-uk', en: 'New answer-0-en' }
+    })
+  })
+
+  it('moves testimonials, changes a photo and tells a file that is not a picture, and a photo that could not be sent', async () => {
+    stubApi({})
+    await show({
+      ...EMPTY,
+      landing: {
+        ...EMPTY.landing,
+        testimonials: [
+          { name: { uk: 'А', en: 'A' }, text: { uk: 'Б', en: 'B' }, photo: null },
+          { name: { uk: 'В', en: 'C' }, text: { uk: 'Г', en: 'D' }, photo: null }
+        ]
+      }
+    })
+    const form = screen.getByRole('form', { name: 'Testimonials' })
+
+    fireEvent.click(within(form).getByRole('button', { name: 'Move testimonial 2 up' }))
+    expect(form.querySelector<HTMLInputElement>('[name="name-0-en"]')?.value).toBe('C')
+    fireEvent.click(within(form).getByRole('button', { name: 'Move testimonial 1 down' }))
+    expect(form.querySelector<HTMLInputElement>('[name="name-0-en"]')?.value).toBe('A')
+
+    const { NotAnImage } = jest.requireMock<{ NotAnImage: new () => Error }>('../../src/lib/avatar/avatar-image')
+    mockImage.mockRejectedValueOnce(new NotAnImage())
+    fireEvent.change(form.querySelector('[name="photo-0"]') as Element, {
+      target: { files: [new File(['x'], 'me.txt', { type: 'text/plain' })] }
+    })
+    expect(await within(form).findByRole('alert')).toHaveTextContent('The file is not a picture.')
+
+    mockImage.mockRejectedValueOnce(new Error('canvas'))
+    fireEvent.change(form.querySelector('[name="photo-0"]') as Element, {
+      target: { files: [new File(['x'], 'me.png', { type: 'image/png' })] }
+    })
+    await waitFor(() => {
+      expect(within(form).getByRole('alert')).toHaveTextContent('cannot be reached')
+    })
+
+    // Choosing nothing changes nothing
+    fireEvent.change(form.querySelector('[name="photo-0"]') as Element, { target: { files: [] } })
+    expect(within(form).queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('tells the name of the testimonial’s photo to change, and shows an unlisted file’s answer when the API is unreachable', async () => {
+    stubApi({})
+    await show({
+      ...EMPTY,
+      landing: {
+        ...EMPTY.landing,
+        testimonials: [{ name: { uk: 'А', en: 'A' }, text: { uk: 'Б', en: 'B' }, photo: KEY }]
+      }
+    })
+    const form = screen.getByRole('form', { name: 'Testimonials' })
+
+    expect(within(form).getByText('Change the photo of testimonial 1')).toBeInTheDocument()
+    fireEvent.change(form.querySelector('[name="name-0-uk"]') as Element, { target: { value: 'Інша' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Save the testimonials' }))
+
+    await waitFor(() => {
+      expect(within(form).getByRole('alert')).toBeInTheDocument()
+    })
+  })
+
+  it('keeps the questions it has when the restore is refused, and the texts after a restore of one language', async () => {
+    stubApi({ 'PUT /api/admin/site-content/questions': () => json({ code: 'internal', message: 'No' }, 500) })
+    await show({
+      ...EMPTY,
+      landing: {
+        ...EMPTY.landing,
+        questions: [{ question: { uk: 'Що?', en: 'What?' }, answer: { uk: 'Це.', en: 'This.' } }]
+      }
+    })
+    const form = screen.getByRole('form', { name: 'Questions and answers' })
+
+    fireEvent.click(within(form).getByRole('button', { name: 'Back to the shipped questions' }))
+
+    await waitFor(() => {
+      expect(within(form).getByRole('alert')).toBeInTheDocument()
+    })
+    expect(within(form).getAllByRole('group')).toHaveLength(1)
+  })
+
+  it('shows a text set in one language beside the shipped text of the other', async () => {
+    await show({
+      ...EMPTY,
+      landing: { ...EMPTY.landing, texts: { 'Landing.how.title': { uk: 'Тільки українською' } } }
+    })
+    const form = screen.getByRole('form', { name: 'Texts of the landing page' })
+
+    expect(form.querySelector<HTMLTextAreaElement>('[name="Landing.how.title.uk"]')?.value).toBe('Тільки українською')
+    expect(form.querySelector<HTMLTextAreaElement>('[name="Landing.how.title.en"]')?.value).toBe(
+      messages.en.Landing.how.title
+    )
+  })
+
+  it('sends nothing for a text whose field the editor does not hold', () => {
+    const sections = [
+      { name: 'Landing.how', entries: [{ key: 'Landing.how.title', shipped: { uk: 'Як', en: 'How' } }] }
+    ]
+
+    expect(textsToSend(sections, {})).toEqual({})
+    expect(textsToSend(sections, { 'Landing.how.title': { uk: 'Як', en: ' Mine ' } })).toEqual({
+      'Landing.how.title': { en: 'Mine' }
+    })
   })
 })

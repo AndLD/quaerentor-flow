@@ -1,6 +1,5 @@
 import { createTranslator } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
-import { LOCALES } from '@/i18n/locales'
 import { withSiteTexts } from './site-texts'
 import { readSocialProjectWords } from './site-words'
 
@@ -12,6 +11,6 @@ export async function socialProjectTranslator(): Promise<
   ReturnType<typeof createTranslator<Awaited<ReturnType<typeof getMessages>>, 'SocialProject'>>
 > {
   const [locale, messages, { texts }] = await Promise.all([getLocale(), getMessages(), readSocialProjectWords()])
-  const language = LOCALES.find((known) => known === locale) ?? LOCALES[0]
+  const language = locale === 'en' ? 'en' : 'uk'
   return createTranslator({ locale, messages: withSiteTexts(messages, texts, language), namespace: 'SocialProject' })
 }

@@ -3,7 +3,6 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import type { JSX } from 'react'
 import { CONTENT_KEY } from '@quaerentor/contracts'
 import { Landing } from '@/components/landing/landing'
-import { DEFAULT_LOCALE, LOCALES } from '@/i18n/locales'
 import { readSignUpStatus } from '@/lib/session/sign-up-status'
 import { readContentAccessOf } from '@/lib/site/content'
 import { landingListsOf } from '@/lib/site/landing-lists'
@@ -28,7 +27,7 @@ export default async function LandingPage(): Promise<JSX.Element> {
     readLandingWords(),
     getLocale()
   ])
-  const { questions, testimonials } = landingListsOf(words, LOCALES.find((known) => known === locale) ?? DEFAULT_LOCALE)
+  const { questions, testimonials } = landingListsOf(words, locale === 'en' ? 'en' : 'uk')
   return (
     <Landing
       status={status}
