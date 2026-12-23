@@ -52,7 +52,7 @@ export function CabinetTour(): JSX.Element | null {
 
   return (
     <section aria-labelledby={headingId} className="mx-auto mb-6 w-full max-w-2xl">
-      <Card className="border-primary">
+      <Card className="border-primary-accent">
         <CardHeader>
           <p className="text-sm text-muted-foreground">{t('progress', { n: index + 1, total: TOUR_STOPS.length })}</p>
           <h2 id={headingId} ref={heading} tabIndex={-1} className="text-lg leading-none font-semibold">
