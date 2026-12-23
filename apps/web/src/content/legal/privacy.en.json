@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-22",
+  "version": "2026-12-23",
   "title": "Privacy policy",
   "lead": "This is what Quaerentor Flow keeps about you, why, with whom it is shared and for how long. The owner named at the top of this page, a private person, is the one who answers for it.",
   "sections": [
@@ -30,6 +30,7 @@
         "Google: the text that a bot’s language model reads, which is your topics and what the search found, and what it writes back. With your own key this is under your agreement with Google.",
         "A search service, where you use one: the search words, with your key.",
         "Telegram: the posts, to your channels, and the messages to your private chat.",
+        "YouTube (Google), only if you press play on a video of the website: nothing of YouTube is loaded before. The video then comes from YouTube’s host for embeds that sets no cookie until a video is played (youtube-nocookie.com), which receives your address and the data of your browser, and may store data in it, under Google’s terms.",
         "The website’s use is measured by a service that sets no cookies. A payment service will be added when paid plans start, and this policy will say so first.",
         "Nobody else gets your data, except when the law requires it."
       ]
@@ -66,7 +67,7 @@
     {
       "heading": "7. Cookies",
       "paragraphs": [
-        "The service sets the cookies it needs and no more: the one of your session, which no script can read, and the one that remembers the language you chose. The measuring of the website sets no cookies. If a tool that does set cookies is added, you will be asked first."
+        "The service sets the cookies it needs and no more: the one of your session, which no script can read, and the one that remembers the language you chose. The measuring of the website sets no cookies. If a tool that does set cookies is added, you will be asked first. A video of YouTube on the website loads only after you press play on it, and the notice beside the video says so; YouTube’s player may then store data in your browser."
       ]
     },
     {

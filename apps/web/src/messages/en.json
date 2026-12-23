@@ -154,7 +154,7 @@
       },
       "social": {
         "title": "The social project",
-        "text": "How the service helps a social project, and how its members can join."
+        "text": "How the service helps a social project with its services."
       }
     }
   },
@@ -566,7 +566,52 @@
     "tag": "Hidden from visitors"
   },
   "SocialProject": {
-    "title": "The social project"
+    "title": "The social project “People of Action”",
+    "kicker": "The social project",
+    "name": "People of Action",
+    "lead": "An online platform that will show the work of the people who are helping Ukraine in the war.",
+    "coverAlt": "The cover of the project “People of Action”: its name on a green sign over golden ears of wheat.",
+    "about": {
+      "title": "About the project",
+      "run": "The project is run by the Development and Social Justice Party. According to its leader, the organisation exists and is developing, but it has changed its direction: today it helps Ukraine in the war.",
+      "peopleLead": "The platform will show the work of those who help:",
+      "people": {
+        "arms": "many like-minded people took up arms at the start of the war and went to defend Ukraine;",
+        "economy": "others work on the economy to support Ukraine financially;",
+        "volunteers": "many volunteer, the leader among them;",
+        "sport": "and some prove in sport that Ukraine is unbeatable there too."
+      },
+      "hope": "The leader is sure that, seeing this work, people will be even more motivated and sure that Ukraine will win. He calls on everyone to unite and do all they can for the victory."
+    },
+    "videos": {
+      "title": "Videos",
+      "introTitle": "The project’s intro video",
+      "introLabel": "The intro video of the project “People of Action”, 10 seconds, silent until you turn the sound on."
+    },
+    "video": {
+      "title": "A video about the project",
+      "frameTitle": "A video about the project “People of Action”, told by the leader of the organisation",
+      "play": "Play",
+      "speaker": "Told by the leader of the organisation",
+      "leaderName": "Mykola Mykolayovych Kukurika",
+      "summary": "The video is in Ukrainian and lasts about two minutes. In short, the leader says that the organisation exists and is developing, that it helps Ukraine in the war, and that it has created the platform “People of Action”, which will show the work of the people who help.",
+      "notice": "Nothing is loaded from YouTube until you press Play. After the press the video loads from YouTube (Google), which will receive your address and may store data in your browser.",
+      "privacy": "Privacy policy"
+    },
+    "help": {
+      "title": "How the service helps",
+      "lead": "Quaerentor Flow helps the project with its services, not with money.",
+      "digests": {
+        "title": "Daily digests",
+        "text": "A bot in Quaerentor Flow prepares a digest of the main Ukrainian news every day for the project’s Telegram."
+      }
+    },
+    "independence": "Quaerentor Flow is an independent project.",
+    "organisation": {
+      "title": "Where its posts and videos come out",
+      "logoAlt": "The organisation “Development and Social Justice Party”",
+      "text": "The project has no website or social media of its own: its posts and videos come out on the organisation’s website and social media."
+    }
   },
   "NotFound": {
     "title": "Page not found",
