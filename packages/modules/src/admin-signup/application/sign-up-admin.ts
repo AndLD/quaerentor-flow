@@ -120,7 +120,10 @@ export class SignUpAdmin {
     }
     const groupId = admittedIds.length > 0 ? this.newId() : null
     if (groupId !== null) {
-      await this.store.recordGroup({ id: groupId, at: this.clock.now(), requested: count, members: admittedIds })
+      // The people are in already: a group that cannot be kept must not stop the answer, and with it the entries of the audit log
+      await this.store
+        .recordGroup({ id: groupId, at: this.clock.now(), requested: count, members: admittedIds })
+        .catch(() => undefined)
     }
     const [waiting, groups] = await Promise.all([this.waiting(), this.groups()])
     return {

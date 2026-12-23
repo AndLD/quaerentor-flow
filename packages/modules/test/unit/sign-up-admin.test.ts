@@ -159,6 +159,14 @@ describe("the admin area's sign-up", () => {
       expect(recordGroup).not.toHaveBeenCalled()
     })
 
+    it('answers even when the group cannot be kept, so that the people let in are still audited', async () => {
+      const { admin } = setUp({
+        nextConfirmedWaiting: () => Promise.resolve([ann]),
+        recordGroup: () => Promise.reject(new Error('down'))
+      })
+      expect((await admin.admit(1)).admittedIds).toEqual(['a'])
+    })
+
     it('lists the groups with their day, size and what their people did', async () => {
       const { admin } = setUp({
         groups: () => Promise.resolve([{ id: GROUP, admittedAt: at, requested: 5, size: 4, firstPost: 3, realWork: 1 }])

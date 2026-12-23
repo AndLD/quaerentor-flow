@@ -45,13 +45,15 @@ export class PrismaSignUpAdminStore implements SignUpAdminStore {
   }
 
   async recordGroup({ id, at, requested, members }: Parameters<SignUpAdminStore['recordGroup']>[0]): Promise<void> {
+    // A person deleted in between (at their request) is not a member: the member's key refers to their record
+    const present = await this.database.user.findMany({ where: { id: { in: [...members] } }, select: { id: true } })
     await this.database.waitlistGroup.create({
       data: {
         id,
         admittedAt: at,
         requested,
         size: members.length,
-        members: { create: members.map((userId) => ({ userId })) }
+        members: { create: present.map(({ id: userId }) => ({ userId })) }
       }
     })
   }

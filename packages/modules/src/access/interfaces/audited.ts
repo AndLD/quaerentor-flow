@@ -96,9 +96,16 @@ export class Auditing implements NestInterceptor {
       mergeMap(async (answer: unknown) => {
         const { user, params, body, auditNote = {} } = request()
         const done = audit.of({ params, body, answer, note: auditNote })
+        // Every target is tried, so that one entry that cannot be written does not keep the others out of the log; the first failure is thrown after
+        const failures: unknown[] = []
         for (const target of Array.isArray(done) ? (done as readonly AuditedTarget[]) : [done as AuditedTarget]) {
-          await this.write(user, audit.action, target)
+          try {
+            await this.write(user, audit.action, target)
+          } catch (error) {
+            failures.push(error)
+          }
         }
+        if (failures.length > 0) throw failures[0]
         return answer
       })
     )
