@@ -47,8 +47,8 @@ describe('the draft of a bot’s settings', () => {
   let retentionDays = 365
   let made = 0
   let started = 0
-  const botId = (n: number): string => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`
-  const newRunId = (): string => `00000000-0000-4000-8000-${String(1000 + ++started).padStart(12, "0")}`
+  const botId = (n: number): string => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
+  const newRunId = (): string => `00000000-0000-4000-8000-${String(1000 + ++started).padStart(12, '0')}`
 
   beforeAll(async () => {
     const test = await createTestDatabase('bot_drafts')
