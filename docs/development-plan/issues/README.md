@@ -39,4 +39,6 @@ the `Reported:` line of the issue that holds it.
 | [I-124](./I-124.md) | No job re-encrypts the stored secrets to a new key pair, which record 0008 promises | Unclassified | C2 | 3 | ⬜ | — |
 | [I-154](./I-154.md) | A new version of the legal texts redirects users to accept it, but nobody is told that it changed | Unclassified | C1 | 2 | ⬜ | — |
 | [I-166](./I-166.md) | Show the landing page's intro video in the page's language | Unclassified | C1 | 1 | ⬜ | — |
+| [I-169](./I-169.md) | Three tests fail now and then on a busy machine: the items form, the migrations and the edge's `www` redirect | Unclassified | C1 | 1 | ⬜ | — |
+| [I-170](./I-170.md) | `worktrees-clear` never frees a finished worktree while the app is open: it takes the app's wrapper process for a use | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->
