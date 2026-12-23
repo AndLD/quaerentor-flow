@@ -20,6 +20,7 @@ describe('the sign-up in the admin area, in the store', () => {
   })
 
   beforeEach(async () => {
+    await database.waitlistGroup.deleteMany()
     await database.bot.deleteMany()
     await database.userRole.deleteMany()
     await database.user.deleteMany()
@@ -54,6 +55,55 @@ describe('the sign-up in the admin area, in the store', () => {
     expect((await store.waiting(2)).map(({ id }) => id)).toEqual([bob, cy])
     expect(await store.waiting(10)).toHaveLength(3)
     expect(await store.waiting(1)).toMatchObject([{ email: 'bob@example.com', name: null }])
+  })
+
+  describe('the groups let in by a number (task 13.16)', () => {
+    const groupId = randomUUID()
+    const later = new Date(at.getTime() + 3_600_000)
+
+    it('passes over the people whose email is not confirmed, and lists the others longest-waiting first', async () => {
+      await database.user.update({ where: { id: bob }, data: { emailConfirmed: false } })
+      expect(await store.confirmedWaitingCount()).toBe(2)
+      expect((await store.nextConfirmedWaiting(10)).map(({ id }) => id)).toEqual([cy, dee])
+      expect((await store.nextConfirmedWaiting(1)).map(({ id }) => id)).toEqual([cy])
+      expect(await store.waitingCount()).toBe(3)
+    })
+
+    it('says whether an account still waits', async () => {
+      expect(await store.isWaiting(bob)).toBe(true)
+      expect(await store.isWaiting(ann)).toBe(false)
+    })
+
+    it('keeps a group with its size, and counts those of it who saw a first post and chose real work', async () => {
+      await store.recordGroup({ id: groupId, at: later, requested: 5, members: [bob, cy, dee] })
+      await store.recordGroup({ id: randomUUID(), at, requested: 1, members: [ann] })
+      for (const [userId, step] of [
+        [bob, 'post-seen'],
+        [cy, 'post-seen'],
+        [cy, 'real-work-chosen'],
+        [dee, 'opened'],
+        [ann, 'post-seen']
+      ] as const) {
+        await database.setupMark.create({ data: { userId, step, at } })
+      }
+      const [newest, oldest] = await store.groups(10)
+      expect(newest).toEqual({ id: groupId, admittedAt: later, requested: 5, size: 3, firstPost: 2, realWork: 1 })
+      expect(oldest).toMatchObject({ size: 1, firstPost: 1, realWork: 0 })
+      expect(await store.groups(1)).toHaveLength(1)
+    })
+
+    it('keeps the size of a group when one of its people is deleted later', async () => {
+      await store.recordGroup({ id: groupId, at, requested: 3, members: [bob, cy] })
+      await database.user.delete({ where: { id: bob } })
+      expect(await store.groups(10)).toMatchObject([{ size: 2 }])
+      expect(await database.waitlistGroupMember.count()).toBe(1)
+    })
+
+    it('lets a person be in one group only', async () => {
+      await store.recordGroup({ id: groupId, at, requested: 1, members: [bob] })
+      await expect(store.recordGroup({ id: randomUUID(), at, requested: 1, members: [bob] })).rejects.toThrow()
+      expect(await database.waitlistGroup.count()).toBe(1)
+    })
   })
 
   it('says whether an account may be removed: it waits, holds no role and has no bot', async () => {

@@ -89,7 +89,15 @@ import {
   limitOverrideSchema,
   userSearchSchema
 } from './admin/users.js'
-import { signUpSettingsSchema, signUpSwitchesSchema, waitingListSchema } from './admin/signup.js'
+import {
+  admissionPreviewSchema,
+  admissionResultSchema,
+  admitNextSchema,
+  signUpSettingsSchema,
+  signUpSwitchesSchema,
+  waitingListSchema,
+  waitlistGroupsSchema
+} from './admin/signup.js'
 import {
   adminBotDetailSchema,
   adminBotListSchema,
@@ -1120,6 +1128,32 @@ export const API_ROUTES = {
     operationId: 'approveWaiting',
     summary: 'Lets a person of the waiting list in, past the cap too; waitlist.approve; 404 when they are not waiting',
     response: waitingListSchema
+  },
+  previewAdmission: {
+    method: 'post',
+    path: '/admin/signup/waiting/preview',
+    operationId: 'previewAdmission',
+    summary:
+      'What letting in the next people of the waiting list by a number would do: how many and who, the longest-waiting first, with their emails confirmed; changes nothing; waitlist.approve',
+    body: admitNextSchema,
+    response: admissionPreviewSchema
+  },
+  admitWaiting: {
+    method: 'post',
+    path: '/admin/signup/waiting/admission',
+    operationId: 'admitWaiting',
+    summary:
+      'Lets in the next people of the waiting list by a number, the longest-waiting first and past the cap, each as the approval of one is, with an entry of the audit log for each; those whose email is not confirmed stay; a person whose approval fails stays on the list and is named; waitlist.approve',
+    body: admitNextSchema,
+    response: admissionResultSchema
+  },
+  listWaitlistGroups: {
+    method: 'get',
+    path: '/admin/signup/groups',
+    operationId: 'listWaitlistGroups',
+    summary:
+      'The groups let in by a number, the newest first, each with its day, its size, and how many of it saw a first post and chose real work; signup.manage or waitlist.approve',
+    response: waitlistGroupsSchema
   },
   removeWaiting: {
     method: 'delete',

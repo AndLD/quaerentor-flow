@@ -82,6 +82,12 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
   Either permission shows the page, with the active accounts and the people who wait (the longest-waiting 100 first). A removal ends the
   person's sessions and deletes the service's record of them; the identity provider keeps its user, as the service has no key to delete it, so
   signing in again makes a new account, which waits or opens by the switches of that day. An active, blocked or admin account is never removed here.
+  **Letting in by a number** (`waitlist.approve`): the admin types a whole number from 1 and the page first says how many people that is and
+  shows their emails, the longest-waiting first; one press lets them all in. A number above those who wait lets in all of them, and the question
+  says so. A person whose email the identity provider has not confirmed is passed over and stays on the list. Each person is let in as by the
+  button for one (past the cap, told by email, with an entry of their own in the audit log); a person whose approval fails stays on the list
+  and is named, and the others are let in. Beside the button stand the groups let in so far, each with its day and size and how many of it saw a
+  first post and chose real work (the marks of the first setup, [accounts](./accounts.md)), so that the owner sees when to let in the next.
 - **Bots:** every bot, its configuration read-only; pause, resume, run now.
 - **Runs:** each run with its [breakdown](#what-the-admins-do-with-runs-and-posts); clear a run.
 - **Posts:** take a post down, send it again; statistics per destination and period.

@@ -22,13 +22,14 @@ export default async function SignUpPage({ params }: { params: Promise<{ locale:
   const { locale } = await params
   const access = await requireAdminPage(locale, adminPageAt('/signup'))
   const timeZone = await adminTimeZone(locale)
-  const { settings, waiting } = await readSignUp()
+  const { settings, waiting, groups } = await readSignUp()
   return (
     <div className="mx-auto grid max-w-5xl gap-6">
       <SignUpTitle />
       <SignUpPanel
         settings={settings}
         waiting={waiting}
+        groups={groups}
         timeZone={timeZone}
         rights={{
           manage: access.permissions.includes(PERMISSION.SignupManage),

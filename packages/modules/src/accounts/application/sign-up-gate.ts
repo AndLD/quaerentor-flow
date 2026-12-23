@@ -22,10 +22,7 @@ export interface WaitingAccounts {
   activeCount(): Promise<number>
 }
 
-/**
- * Tells a person that an admin has let them in. The service's own emails come with task 15.5; until then the approval is only logged, and
- * the person sees it at their next sign-in.
- */
+/** Tells a person that an admin has let them in: an email through the queue of the emails, for the admin area and the server's command alike (task 13.16). */
 export interface ApprovalNotice {
   approved(user: User): Promise<void>
 }

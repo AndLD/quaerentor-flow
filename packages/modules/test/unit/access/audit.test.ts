@@ -2,7 +2,7 @@ import type { CallHandler, ExecutionContext } from '@nestjs/common'
 import { AUDIT_ACTION, AUDIT_TARGET } from '@quaerentor/contracts'
 import { firstValueFrom, of, throwError } from 'rxjs'
 import { AUDIT_PAGE_SIZE, type AuditedAction, AuditLog } from '../../../src/access/application/audit-log.js'
-import type { AuditRecord, NewAuditEntry } from '../../../src/access/application/audit-repository.js'
+import type { AuditRecord, AuditRepository, NewAuditEntry } from '../../../src/access/application/audit-repository.js'
 import { AuditController } from '../../../src/access/interfaces/audit.controller.js'
 import { Audited, auditedOf, Auditing } from '../../../src/access/interfaces/audited.js'
 
@@ -77,11 +77,16 @@ class Handlers {
   @Audited(AUDIT_ACTION.BotPause, ({ note }) => ({ type: AUDIT_TARGET.Bot, id: 'b', change: note }))
   pause(): void {}
 
+  @Audited(AUDIT_ACTION.WaitlistApprove, ({ note }) =>
+    (note['ids'] as string[]).map((id) => ({ type: AUDIT_TARGET.User, id }))
+  )
+  many(): void {}
+
   read(): void {}
 }
 
 // The decorator's metadata is on the functions of the prototype
-const handlers = Handlers.prototype as unknown as Readonly<Record<'clear' | 'pause' | 'read', () => void>>
+const handlers = Handlers.prototype as unknown as Readonly<Record<'clear' | 'pause' | 'many' | 'read', () => void>>
 
 const context = (handler: () => void, request: object): ExecutionContext =>
   ({
@@ -113,6 +118,38 @@ describe('the auditing of a request', () => {
       ['admin', 'run.clear', { confirmed: true }],
       ['admin', 'bot.pause', { name: 'News' }]
     ])
+  })
+
+  it('writes an entry for each target of a call, and tries them all when one cannot be written', async () => {
+    const { log, added } = setUp()
+    const auditing = new Auditing(log)
+    const call = (): Promise<unknown> =>
+      firstValueFrom(
+        auditing.intercept(
+          context(handlers.many, { user, params: {}, auditNote: { ids: ['a', 'b', 'c'] } }),
+          answering(1)
+        )
+      )
+    await call()
+    expect(added.map(({ target }) => target.id)).toEqual(['a', 'b', 'c'])
+
+    let tried = 0
+    const failing = new AuditLog(
+      {
+        add: () => (++tried === 1 ? Promise.reject(new Error('down')) : Promise.resolve())
+      } as unknown as AuditRepository,
+      { now: () => new Date() },
+      () => 'id'
+    )
+    await expect(
+      firstValueFrom(
+        new Auditing(failing).intercept(
+          context(handlers.many, { user, params: {}, auditNote: { ids: ['a', 'b', 'c'] } }),
+          answering(1)
+        )
+      )
+    ).rejects.toThrow('down')
+    expect(tried).toBe(3)
   })
 
   it('writes nothing for a handler that names no action or that failed', async () => {
