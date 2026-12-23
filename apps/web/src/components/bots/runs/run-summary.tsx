@@ -21,7 +21,11 @@ export function RunSummary({ run, timeZone }: { run: Run; timeZone: string }): J
         {bots(`runState.${run.state}`)} · {askedBy(run)}
       </p>
       {run.review?.state === 'waiting' && (
-        <p className="text-sm">{t('facts.review.waitsUntil', { until: when(run.review.expiresAt) })}</p>
+        <p className="text-sm">
+          {run.review.expiresAt === undefined
+            ? t('facts.review.waitsNoEnd')
+            : t('facts.review.waitsUntil', { until: when(run.review.expiresAt) })}
+        </p>
       )}
       {run.skipReason !== undefined && (
         <p className="text-sm text-muted-foreground">{t(`skipped.${run.skipReason}`)}</p>

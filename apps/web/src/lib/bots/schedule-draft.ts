@@ -1,4 +1,4 @@
-import { type BotConfiguration, botConfigurationSchema } from '@quaerentor/contracts'
+import { type BotConfiguration, botConfigurationSchema, type ReviewAtEnd } from '@quaerentor/contracts'
 
 // What the editor of the schedule and the retention holds while its user types, and how it maps to the bot's configuration and back.
 
@@ -11,6 +11,14 @@ export interface ScheduleDraft {
   readonly lookBackHours: string
   /** Whether each post waits for its user to publish it (task 24.2). */
   readonly review: boolean
+  /** How long a post waits, in hours (task 24.4); with no expiry, after how many it reminds. */
+  readonly reviewHours: string
+  /** Whether a post waits with no expiry at all. */
+  readonly reviewNoExpiry: boolean
+  /** What happens to a post at the end of its wait. */
+  readonly reviewAtEnd: ReviewAtEnd
+  /** Whether the items of a dropped post are freed. */
+  readonly reviewFreesItems: boolean
 }
 
 /** What can be wrong with the schedule and the retention; the page has a text for each. */
@@ -21,7 +29,10 @@ export const SCHEDULE_PROBLEM = {
   Close: 'close',
   Days: 'days',
   DaysLimit: 'daysLimit',
-  LookBack: 'lookBack'
+  LookBack: 'lookBack',
+  ReviewHours: 'reviewHours',
+  /** The choices of the wait that do not fit together; the page does not offer them, so this is a net for a draft made another way. */
+  ReviewRules: 'reviewRules'
 } as const
 export type ScheduleProblemKind = (typeof SCHEDULE_PROBLEM)[keyof typeof SCHEDULE_PROBLEM]
 
@@ -34,7 +45,8 @@ export function scheduleDraftOf({
   timeZone,
   retention,
   lookBackHours,
-  reviewBeforePublishing
+  reviewBeforePublishing,
+  reviewRules
 }: BotConfiguration): ScheduleDraft {
   return {
     times: schedule.times,
@@ -42,7 +54,11 @@ export function scheduleDraftOf({
     deletes: retention.enabled,
     days: String(retention.days),
     lookBackHours: String(lookBackHours),
-    review: reviewBeforePublishing
+    review: reviewBeforePublishing,
+    reviewHours: String(reviewRules.waitHours),
+    reviewNoExpiry: reviewRules.noExpiry,
+    reviewAtEnd: reviewRules.atEnd,
+    reviewFreesItems: reviewRules.freeItems
   }
 }
 
@@ -53,6 +69,12 @@ export function withSchedule(configuration: BotConfiguration, draft: ScheduleDra
     timeZone: draft.timeZone,
     lookBackHours: Number(draft.lookBackHours),
     reviewBeforePublishing: draft.review,
+    reviewRules: {
+      waitHours: Number(draft.reviewHours),
+      noExpiry: draft.reviewNoExpiry,
+      atEnd: draft.reviewAtEnd,
+      freeItems: draft.reviewFreesItems
+    },
     schedule: { times: [...draft.times].sort() },
     // A period that is off is not shown: the saved one stays for the day it is on again
     retention: draft.deletes
@@ -74,6 +96,12 @@ export function scheduleProblemsOf(draft: ScheduleDraft, configuration: BotConfi
     ({ path: [area, field, index] }): [string, ScheduleProblemKind][] => {
       if (area === 'retention') return [['days', SCHEDULE_PROBLEM.Days]]
       if (area === 'lookBackHours') return [['lookBackHours', SCHEDULE_PROBLEM.LookBack]]
+      if (area === 'reviewRules')
+        return [
+          field === 'waitHours'
+            ? ['reviewHours', SCHEDULE_PROBLEM.ReviewHours]
+            : ['reviewRules', SCHEDULE_PROBLEM.ReviewRules]
+        ]
       if (area !== 'schedule' || field !== 'times' || index !== undefined) return []
       return [['times', draft.times.length === 0 ? SCHEDULE_PROBLEM.NoTime : SCHEDULE_PROBLEM.Close]]
     }

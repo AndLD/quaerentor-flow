@@ -134,18 +134,38 @@ publishing. A preview, a [test run](./accounts.md#the-test-mode) and "Post a tes
   network takes, and splits a long text into messages as it splits any post.
 - **Publishing** sends the post once, to the channels it was built for that are live at that moment; with none of them live it is refused, with
   the reason. A channel added or switched on after the run gets nothing.
-- **It waits 24 hours** from when it was written. Then it **expires**: it is never published by itself, and stays in the store as expired.
-- **A later run does not wait for it.** The bot runs as usual and takes only new items; its post waits beside the first, each for its own 24
-  hours. A waiting run has ended: it holds no other run back, the next time window starts from it, and it counts once in the plan's runs.
-- **Its items stay taken**, whether the post is published, discarded or expires: a later run does not take them again.
+- **How long it waits** is a choice of the bot, beside its switch: from **1 hour to 7 days**, **24 hours** by default, counted from when the post
+  was written. At the end of the wait the bot's choice of **what happens then** applies, as below.
+- **No expiry at all** is another choice: the post waits until its user publishes or discards it. The bot's page lists its waiting posts with
+  their age, and the user is reminded **once**, by their channels as the first notice goes, after the bot's waiting time would have ended (the
+  hours the bot has set count for the reminder). With no expiry there is no end to publish or drop at, so the choices below refuse it.
+- **What happens at the end of the wait** is one of two: the post is **dropped** (the default), kept in the store as expired and sent to no channel,
+  or it is **published by itself**, to the channels it was built for that are live at that moment, with the text as it stands, edited or not. A post
+  published so is like any other published post (counted, kept and taken down as one), and its run records that it was published at the end of its
+  wait, not by a person. When no channel it was built for is live at that moment, it is dropped.
+- **What happens to the items of a dropped post** is another choice: they **stay taken** (the default), so that a later run does not take them
+  again, or they are **freed**: the window of the dropped post is no longer covered, and a later run may take the items again if they still fall in
+  its time window. A post that its user discards is dropped too, so the choice applies to it as to one that expired. A freed item is never published
+  twice, since the post that listed it was never published, and a decision is made once. The items of a published post are never freed.
+- **The choices that do not fit together are refused with the reason:** no expiry with publishing at the end, no expiry with freeing the items, and
+  freeing the items with publishing at the end.
+- **A post keeps the rules it was written under.** A change of the bot's settings changes only the posts written after it; a post that waits goes
+  on by the rules it was written under, and the post's page says them (how long, what happens at the end, the items), with when it was
+  reminded of, where it was.
+- **A person and the end of the wait never meet:** the post is decided once. A press of Publish or Discard is refused once the post's time is
+  up, and the end of the wait finds a post that a person decided meanwhile decided already.
+- **A later run does not wait for it.** The bot runs as usual and takes only new items; its post waits beside the first, each for its own time.
+  A waiting run has ended: it holds no other run back, the next time window starts from it, and it counts once in the plan's runs.
+- **Its items stay taken** unless the bot's choice frees those of a dropped post, as above.
 - **What is recorded:** the run keeps whether the post was published after a review, **whether it was edited** before that, by whom and when, or
-  that it was discarded and by whom, or expired. The post keeps the text as it was published.
+  that it was published at the end of its wait, or discarded and by whom, or expired, and whether its items were freed. The post keeps the text as it was published.
 - A published post is like any other: its [retention period](#deletion-after-the-retention-period) counts from when it went out, it is taken
   down and counted in the statistics as any post, and a channel that did not get it whole gets the rest as
   [above](#a-post-that-reached-a-destination-only-in-part). A resend of it sends the text that the user approved, and **never writes it again**.
   A post that waits, was discarded or expired is in no channel and is not counted as published.
 - Switching the review off publishes nothing: what waits is still published, discarded or left to expire.
-- An admin sees that a post waits and what became of it, and cannot edit or publish it.
+- An admin sees that a post waits, the rules it waits under and what became of it, and cannot edit or publish it. The bot's choices are among the
+  settings the admin's view of a bot shows.
 
 ## Destinations and networks
 

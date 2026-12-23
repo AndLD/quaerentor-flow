@@ -21,7 +21,11 @@ describe('the schedule and the retention in the editor', () => {
       deletes: true,
       days: '14',
       lookBackHours: String(rich.lookBackHours),
-      review: false
+      review: false,
+      reviewHours: '24',
+      reviewNoExpiry: false,
+      reviewAtEnd: 'drop',
+      reviewFreesItems: false
     })
     expect(withSchedule(rich, draft)).toEqual(rich)
     expect(problemsOf({})).toEqual({})
@@ -34,7 +38,11 @@ describe('the schedule and the retention in the editor', () => {
       deletes: false,
       days: 'x',
       lookBackHours: '48',
-      review: false
+      review: false,
+      reviewHours: '12',
+      reviewNoExpiry: false,
+      reviewAtEnd: 'publish' as const,
+      reviewFreesItems: false
     }
     const saved = withSchedule(rich, changed)
 
@@ -42,7 +50,8 @@ describe('the schedule and the retention in the editor', () => {
       timeZone: 'UTC',
       schedule: { times: ['07:30', '16:00'] },
       lookBackHours: 48,
-      retention: { enabled: false, days: 14 }
+      retention: { enabled: false, days: 14 },
+      reviewRules: { waitHours: 12, noExpiry: false, atEnd: 'publish', freeItems: false }
     })
   })
 
@@ -56,5 +65,15 @@ describe('the schedule and the retention in the editor', () => {
       expect(problemsOf({ lookBackHours: hours })).toEqual({ lookBackHours: 'lookBack' })
     expect(problemsOf({ lookBackHours: '168' })).toEqual({})
     expect(problemsOf({ timeZone: 'Nowhere' })).toEqual({})
+  })
+
+  it('name a wrong time of the wait and the choices of the wait that do not fit together', () => {
+    for (const hours of ['', '0', '1.5', '169', 'x'])
+      expect(problemsOf({ reviewHours: hours })).toEqual({ reviewHours: 'reviewHours' })
+    expect(problemsOf({ reviewHours: '168' })).toEqual({})
+    expect(problemsOf({ reviewNoExpiry: true, reviewAtEnd: 'publish' })).toEqual({ reviewRules: 'reviewRules' })
+    expect(problemsOf({ reviewNoExpiry: true, reviewFreesItems: true })).toEqual({ reviewRules: 'reviewRules' })
+    expect(problemsOf({ reviewAtEnd: 'publish', reviewFreesItems: true })).toEqual({ reviewRules: 'reviewRules' })
+    expect(problemsOf({ reviewNoExpiry: true })).toEqual({})
   })
 })

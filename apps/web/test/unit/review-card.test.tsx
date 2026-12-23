@@ -32,6 +32,8 @@ const post: RunDetail['posts'][number] = {
     { kind: 'quote', heading: '<b>Economy</b>', lines: ['First'] }
   ]
 }
+const RULES = { waitHours: 24, atEnd: 'drop', freeItems: false, itemsFreed: false, byWait: false } as const
+const WAITING = { ...RULES, state: 'waiting', expiresAt: UNTIL, edited: false } as const
 const run: Run = {
   id: RUN_ID,
   botId: BOT_ID,
@@ -39,13 +41,13 @@ const run: Run = {
   state: 'awaiting_review',
   botVersion: 1,
   stages: { search: stage, writing: stage, publishing: { state: 'waiting', attempts: 0 } },
-  review: { state: 'waiting', expiresAt: UNTIL, edited: false },
+  review: WAITING,
   createdAt: AT,
   updatedAt: AT
 }
 
 const card = (): ReactElement => (
-  <ReviewCard botId={BOT_ID} runId={RUN_ID} posts={[post]} expiresAt={UNTIL} timeZone="UTC" />
+  <ReviewCard botId={BOT_ID} runId={RUN_ID} posts={[post]} review={WAITING} timeZone="UTC" />
 )
 const previewOf = (body: string): Response =>
   json({ posts: [{ destinationId: 'main', messages: [{ kind: 'text', body }] }] })
@@ -183,13 +185,13 @@ describe('the review of a post that waits', () => {
     const digest = { ...post, destinationId: 'digest', channel: DIGEST_CHANNEL }
     const { rerender } = renderIn(
       'en',
-      <ReviewCard botId={BOT_ID} runId={RUN_ID} posts={[post]} expiresAt={UNTIL} timeZone="UTC" />
+      <ReviewCard botId={BOT_ID} runId={RUN_ID} posts={[post]} review={WAITING} timeZone="UTC" />
     )
     expect(screen.getByRole('heading', { name: '@news' })).toBeVisible()
 
     rerender(
       <NextIntlClientProvider locale="en" messages={messages.en}>
-        <ReviewCard botId={BOT_ID} runId={RUN_ID} posts={[post, digest]} expiresAt={UNTIL} timeZone="UTC" />
+        <ReviewCard botId={BOT_ID} runId={RUN_ID} posts={[post, digest]} review={WAITING} timeZone="UTC" />
       </NextIntlClientProvider>
     )
 
@@ -267,7 +269,7 @@ describe('what a run says of its review', () => {
   it('says, for its user, that a post was published and whether it was changed, discarded or expired', () => {
     const facts = (review: NonNullable<Run['review']>): (() => void) =>
       renderIn('en', <RunFacts run={decided(review)} timeZone="UTC" />).unmount
-    const base = { expiresAt: UNTIL, decidedAt: AT, decidedBy: 'u' }
+    const base = { ...RULES, expiresAt: UNTIL, decidedAt: AT, decidedBy: 'u' }
 
     let unmount = facts({ ...base, state: 'published', edited: true })
     expect(screen.getByText(/You published it/)).toBeVisible()
@@ -279,15 +281,15 @@ describe('what a run says of its review', () => {
     unmount = facts({ ...base, state: 'discarded', edited: false })
     expect(screen.getByText(/You discarded it/)).toBeVisible()
     unmount()
-    facts({ expiresAt: UNTIL, state: 'expired', edited: false })
-    expect(screen.getByText(/never published/)).toBeVisible()
+    facts({ ...RULES, expiresAt: UNTIL, state: 'expired', edited: false })
+    expect(screen.getByText('Not reviewed in time: it was dropped and never published')).toBeVisible()
   })
 
   it('says to an admin that the bot’s user did it, and shows no button of the review', () => {
     renderIn(
       'en',
       <RunFacts
-        run={decided({ state: 'discarded', expiresAt: UNTIL, edited: false, decidedAt: AT, decidedBy: 'u' })}
+        run={decided({ ...RULES, state: 'discarded', expiresAt: UNTIL, edited: false, decidedAt: AT, decidedBy: 'u' })}
         timeZone="UTC"
         reviewer="user"
       />
@@ -353,5 +355,87 @@ describe('the drafts of a review', () => {
     expect(wrapped('hello', 2, 2, '<i>', '</i>')).toEqual({ text: 'he<i></i>llo', caret: 5 })
     expect(withLineAfter(first, 0).lines).toEqual(['a', '', 'b'])
     expect(withoutLine(first, 0).lines).toEqual(['b'])
+  })
+})
+
+describe('the rules a post waits under (task 24.4)', () => {
+  const rulesOf = (change: Partial<NonNullable<Run['review']>>): NonNullable<Run['review']> => ({
+    ...WAITING,
+    ...change
+  })
+  const noExpiry = (() => {
+    const { expiresAt: _expiresAt, ...rest } = WAITING
+    return rest
+  })()
+
+  it('says in the card how long the post waits and what happens then, for each end', () => {
+    const { unmount } = renderIn(
+      'en',
+      <ReviewCard botId={BOT_ID} runId={RUN_ID} posts={[post]} review={WAITING} timeZone="UTC" />
+    )
+    expect(screen.getByText(/then it is dropped and never published/)).toBeVisible()
+    expect(screen.getByText('It waits 24 hours from when it was written.')).toBeVisible()
+    expect(screen.getByText('The items of a dropped post stay taken.')).toBeVisible()
+    unmount()
+
+    renderIn(
+      'uk',
+      <ReviewCard
+        botId={BOT_ID}
+        runId={RUN_ID}
+        posts={[post]}
+        review={rulesOf({ atEnd: 'publish', waitHours: 3 })}
+        timeZone="UTC"
+      />
+    )
+    expect(screen.getByText(/потім його буде опубліковано само/)).toBeVisible()
+    expect(screen.getByText(/Чекає 3 години/)).toBeVisible()
+    expect(screen.queryByText(/Новини відкинутого допису/)).toBeNull()
+  })
+
+  it('says that a post with no expiry waits until its user decides, and that its items are freed when they are', () => {
+    const { unmount } = renderIn(
+      'en',
+      <ReviewCard botId={BOT_ID} runId={RUN_ID} posts={[post]} review={{ ...noExpiry, waitHours: 5 }} timeZone="UTC" />
+    )
+    expect(screen.getByText(/It has no expiry: it waits until you decide/)).toBeVisible()
+    expect(screen.getByText(/You are reminded once after 5 hours/)).toBeVisible()
+    unmount()
+
+    renderIn(
+      'en',
+      <ReviewCard botId={BOT_ID} runId={RUN_ID} posts={[post]} review={rulesOf({ freeItems: true })} timeZone="UTC" />
+    )
+    expect(screen.getByText(/The items of a dropped post are freed/)).toBeVisible()
+  })
+
+  it('tells what became of a post published at the end of its wait, a dropped one with freed items, and the reminder', () => {
+    const facts = (review: NonNullable<Run['review']>): (() => void) =>
+      renderIn('en', <RunFacts run={{ ...run, state: 'published', review }} timeZone="UTC" />).unmount
+    let unmount = facts(rulesOf({ state: 'published', atEnd: 'publish', decidedAt: AT, byWait: true }))
+    expect(screen.getByText('Published by itself at the end of its wait, not by a person')).toBeVisible()
+    expect(screen.getByText(/published by itself, as it stands/)).toBeVisible()
+    unmount()
+    unmount = facts(rulesOf({ state: 'expired', freeItems: true, itemsFreed: true, decidedAt: AT }))
+    expect(screen.getByText(/Its items were freed/)).toBeVisible()
+    unmount()
+    facts({ ...noExpiry, remindedAt: AT })
+    expect(screen.getByText(/You were reminded at Dec 12, 2026/)).toBeVisible()
+  })
+
+  it('lists a post with no expiry by its age, and the post that ends in a publishing by that end', () => {
+    const aged = { ...run, updatedAt: new Date(Date.now() - 50 * 3_600_000).toISOString(), review: noExpiry }
+    renderIn(
+      'en',
+      <WaitingCard
+        botId={BOT_ID}
+        runs={[aged, { ...run, id: 'r3', review: rulesOf({ atEnd: 'publish' }) }]}
+        timeZone="UTC"
+      />
+    )
+    expect(screen.getByText('No expiry: waiting for 2 days')).toBeVisible()
+    expect(screen.getByText(/then it is published by itself/)).toBeVisible()
+    renderIn('en', <RunSummary run={{ ...run, review: noExpiry }} timeZone="UTC" />)
+    expect(screen.getByText('Waits for your review, with no expiry')).toBeVisible()
   })
 })

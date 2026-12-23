@@ -132,7 +132,7 @@ describe('the bell', () => {
       const [first, second] = within(panel()).getAllByRole('listitem')
       expect(first).toHaveTextContent(noEnd)
       expect(second).toHaveTextContent(still)
-      expect(first).not.toHaveTextContent(/GMT/)
+      expect(first).not.toHaveTextContent(/Waits until|Чекає до/)
     }
   )
 

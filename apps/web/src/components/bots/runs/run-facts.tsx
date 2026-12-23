@@ -2,6 +2,7 @@ import { type Run, STAGE_STATE } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { SettingsCard } from '@/components/settings/settings-card'
+import { ReviewRules } from './review-rules'
 import { useAskedBy } from './run-summary'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
 
@@ -31,7 +32,9 @@ export function RunFacts({
       <dl className="grid gap-4 sm:grid-cols-2">
         <Fact label={t('facts.result')} value={bots(`runState.${run.state}`)} />
         <Fact label={t('facts.started')} value={askedBy(run)} />
-        {run.review !== undefined && <ReviewFacts review={run.review} reviewer={reviewer} when={when} />}
+        {run.review !== undefined && (
+          <ReviewFacts review={run.review} reviewer={reviewer} when={when} timeZone={timeZone} />
+        )}
         {run.skipReason !== undefined && <Fact label={t('facts.skipped')} value={t(`skipped.${run.skipReason}`)} />}
         {run.timeWindow !== undefined && (
           <Fact
@@ -56,18 +59,30 @@ export function RunFacts({
 function ReviewFacts({
   review,
   reviewer,
-  when
+  when,
+  timeZone
 }: {
   review: NonNullable<Run['review']>
   reviewer: 'you' | 'user'
   when: (iso: string) => string
+  timeZone: string
 }): JSX.Element {
   const t = useTranslations('Runs.facts.review')
   const at = review.decidedAt === undefined ? '' : when(review.decidedAt)
   return (
     <>
-      <Fact label={t('title')} value={t(review.state, { who: reviewer, when: at, until: when(review.expiresAt) })} />
+      <Fact
+        label={t('title')}
+        value={t(review.state === 'published' && review.byWait ? 'publishedAtEnd' : review.state, {
+          who: reviewer,
+          when: at,
+          until: review.expiresAt === undefined ? '' : when(review.expiresAt)
+        })}
+      />
       {review.state === 'published' && <Fact label={t('text')} value={t(review.edited ? 'edited' : 'unchanged')} />}
+      <div className="sm:col-span-2">
+        <ReviewRules review={review} timeZone={timeZone} />
+      </div>
     </>
   )
 }
