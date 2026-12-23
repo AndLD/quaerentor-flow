@@ -1,0 +1,1 @@
+Fixed: the address that limits the sign-up and the test runs is now read from the proxy's header only when the request comes through a proxy of the service, and a second proxy in front (such as a CDN) no longer puts every user under one address.

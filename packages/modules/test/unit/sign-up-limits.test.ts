@@ -11,6 +11,7 @@ import {
 } from '../../src/accounts/application/sign-up-limits.js'
 import { SignUpPruning } from '../../src/accounts/application/sign-up-pruning.js'
 import type { AccountIdentities } from '../../src/accounts/application/account-identities.js'
+import { proxyTrustOf } from '../../src/http/index.js'
 import { CredentialsController } from '../../src/accounts/interfaces/credentials.controller.js'
 import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 
@@ -145,6 +146,23 @@ describe('the sign-up past its limit', () => {
     )
 
     expect(asked).toEqual(['203.0.113.7 ann@example.com'])
+  })
+
+  it('counts the address that a CDN saw when the deployment tells of two proxies, and the connections own when the sender is no proxy', async () => {
+    const asked: string[] = []
+    const behindCdn = proxyTrustOf({ API_TRUSTED_PROXIES: ['private'], API_PROXY_HOPS: 2 })
+    const controller = new CredentialsController(credentials(true, true, asked), behindCdn)
+
+    await controller.signUp(
+      { ...account, acceptsTerms: true },
+      { headers: { 'x-forwarded-for': '203.0.113.7, 198.51.100.30' }, socket: { remoteAddress: '172.16.0.2' } }
+    )
+    await controller.signUp(
+      { ...account, acceptsTerms: true },
+      { headers: { 'x-forwarded-for': '10.1.1.1' }, socket: { remoteAddress: '192.0.2.44' } }
+    )
+
+    expect(asked).toEqual(['203.0.113.7 ann@example.com', '192.0.2.44 ann@example.com'])
   })
 })
 
