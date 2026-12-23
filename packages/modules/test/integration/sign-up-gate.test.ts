@@ -1,3 +1,6 @@
+import { jest } from '@jest/globals'
+import { EMAIL_TEMPLATE, emailQueue } from '@quaerentor/contracts'
+import type { JobQueue } from '@quaerentor/kernel'
 import { createServerAdmission } from '../../src/accounts/infrastructure/create-server-admission.js'
 import { createUserLimits } from '../../src/plans/infrastructure/create-user-limits.js'
 import { PrismaSignUpSettings } from '../../src/accounts/infrastructure/prisma-sign-up-settings.js'
@@ -21,6 +24,8 @@ describe('the gate of the sign-up in the store', () => {
   let drop: () => Promise<void>
   let users: PrismaUserRepository
   let settings: PrismaSignUpSettings
+  const send = jest.fn<JobQueue['send']>(() => Promise.resolve())
+  const queue = { send }
 
   beforeAll(async () => {
     const test = await createTestDatabase('sign_up_gate')
@@ -32,6 +37,7 @@ describe('the gate of the sign-up in the store', () => {
   })
 
   beforeEach(async () => {
+    send.mockClear()
     await database.user.deleteMany()
     await database.signUpSettings.deleteMany()
   })
@@ -44,6 +50,14 @@ describe('the gate of the sign-up in the store', () => {
   it('opens accounts by themselves while no admin has set the switches', async () => {
     expect(await settings.switches()).toEqual({ open: true, waitingList: false, cap: null })
     expect(await users.ensure(person('ann'), at)).toMatchObject({ access: 'active' })
+  })
+
+  it('keeps whether the identity provider proved the email, at the first sign-in and at each one after', async () => {
+    const unproved = { ...person('ann'), emailConfirmed: false } as unknown as ReturnType<typeof person>
+    const made = await users.ensure(unproved, at)
+    expect((await database.user.findUnique({ where: { id: made?.id } }))?.emailConfirmed).toBe(false)
+    await users.ensure(person('ann'), at)
+    expect((await database.user.findUnique({ where: { id: made?.id } }))?.emailConfirmed).toBe(true)
   })
 
   it('tells once of an account that is new, after its record is made', async () => {
@@ -102,7 +116,7 @@ describe('the gate of the sign-up in the store', () => {
   })
 
   it('starts a new store with the waiting list, and lets a person of it in by their email, whatever its case', async () => {
-    const admission = createServerAdmission(database, { now: () => at }, { log: () => undefined })
+    const admission = createServerAdmission(database, { now: () => at }, queue)
 
     expect(await admission.startWithWaitingList()).toBe(true)
     expect(await settings.switches()).toEqual({ open: true, waitingList: true, cap: null })
@@ -111,6 +125,13 @@ describe('the gate of the sign-up in the store', () => {
     expect(await admission.admit('ANN@example.com')).toEqual({ id: waiting?.id, approved: true })
     expect(await admission.admit('ann@example.com')).toEqual({ id: waiting?.id, approved: false })
     expect(await admission.admit('bob@example.com')).toEqual({ refusal: 'no-account' })
+    // The email of the approval goes to the queue once, for the person let in and not for the one who was in already
+    expect(send).toHaveBeenCalledTimes(1)
+    expect(send).toHaveBeenCalledWith(
+      emailQueue,
+      { userId: waiting?.id, template: EMAIL_TEMPLATE.Approval, params: {} },
+      { id: `email-approval-${String(waiting?.id)}` }
+    )
     const limits = createUserLimits(database, { now: () => at })
     expect(await limits.setOverride(waiting?.id ?? '', { runsPer24Hours: 24 })).toMatchObject({
       ok: true,
@@ -119,7 +140,7 @@ describe('the gate of the sign-up in the store', () => {
   })
 
   it('leaves the switches an admin has set, and lets nobody in by an email that two accounts have', async () => {
-    const admission = createServerAdmission(database, { now: () => at }, { log: () => undefined })
+    const admission = createServerAdmission(database, { now: () => at }, queue)
     await settings.save({ open: true, waitingList: false, cap: 5 }, at)
 
     expect(await admission.startWithWaitingList()).toBe(false)

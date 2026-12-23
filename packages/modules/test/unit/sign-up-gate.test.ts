@@ -17,7 +17,6 @@ import {
 } from '../../src/accounts/application/sign-up-gate.js'
 import { admissionOf, SIGN_UP_DEFAULTS, type SignUpSwitches } from '../../src/accounts/domain/sign-up.js'
 import { USER_DEFAULTS, type User } from '../../src/accounts/domain/user.js'
-import { LoggedApprovalNotice } from '../../src/accounts/infrastructure/logged-approval-notice.js'
 import { DeletingAllowed, SignedIn, WaitingAllowed } from '../../src/accounts/interfaces/signed-in.guard.js'
 import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 
@@ -126,13 +125,6 @@ describe('the gate of the sign-up', () => {
     expect(approved).toHaveBeenCalledWith(expect.objectContaining({ id: ann.id, access: 'active' }))
     expect(await gate.approve('someone')).toBe(false)
     expect(approved).toHaveBeenCalledTimes(1)
-  })
-
-  it('logs an approval by the id of the account, never its email', async () => {
-    const log = jest.fn()
-    await new LoggedApprovalNotice({ log }).approved(ann)
-    expect(log.mock.calls[0]?.[0]).toContain('u1')
-    expect(log.mock.calls[0]?.[0]).not.toContain('ann@example.com')
   })
 
   it('refuses a sign-up while the sign-up is closed, before the provider is asked', async () => {

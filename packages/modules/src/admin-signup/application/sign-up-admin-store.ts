@@ -6,6 +6,17 @@ export interface WaitingRecord {
   readonly createdAt: Date
 }
 
+/** A group of the waiting list let in at once, as it is kept. */
+export interface WaitlistGroupRecord {
+  readonly id: string
+  readonly admittedAt: Date
+  readonly requested: number
+  readonly size: number
+  /** Of its members, those who saw their first post and those who chose real work. */
+  readonly firstPost: number
+  readonly realWork: number
+}
+
 /** What the admin area reads and removes of the accounts around the sign-up. */
 export interface SignUpAdminStore {
   /** The accounts that count against a cap: the active ones. */
@@ -14,6 +25,16 @@ export interface SignUpAdminStore {
   waitingCount(): Promise<number>
   /** The longest-waiting first, at most `limit`. */
   waiting(limit: number): Promise<WaitingRecord[]>
+  /** The people who wait with an email the identity provider confirmed: the only ones a number lets in. */
+  confirmedWaitingCount(): Promise<number>
+  /** The first `limit` of those, the longest-waiting first. */
+  nextConfirmedWaiting(limit: number): Promise<WaitingRecord[]>
+  /** Whether the account still waits. */
+  isWaiting(userId: string): Promise<boolean>
+  /** Keeps a group with the people it let in. */
+  recordGroup(group: { id: string; at: Date; requested: number; members: readonly string[] }): Promise<void>
+  /** The groups, the newest first, at most `limit`. */
+  groups(limit: number): Promise<WaitlistGroupRecord[]>
   /**
    * Whether the account may be removed now: it waits, and holds no role and has no bot or run, which are the conditions of `removeWaiting`
    * too, so that a person it refuses keeps their sessions.

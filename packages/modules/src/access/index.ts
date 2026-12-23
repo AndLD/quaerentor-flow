@@ -27,5 +27,6 @@ export {
   type Audit,
   type AuditedCall,
   type AuditedTarget,
+  type AuditedTargets,
   type AuditNoter
 } from './interfaces/audited.js'
