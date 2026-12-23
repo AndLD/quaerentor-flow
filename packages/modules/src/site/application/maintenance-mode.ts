@@ -12,8 +12,9 @@ import {
   type NotificationKind
 } from '@quaerentor/kernel'
 import type { Notices } from '../../notifications/index.js'
-import { type Maintenance, statusOf } from '../domain/maintenance.js'
+import type { Maintenance } from '../domain/maintenance.js'
 import type { MaintenanceRepository } from './maintenance-repository.js'
+import { statusOf } from './maintenance-status.js'
 
 /** The token of `MaintenanceMode` among the providers. */
 export const MAINTENANCE_MODE = Symbol('MaintenanceMode')
