@@ -158,6 +158,17 @@ describe('the routes of the legal pages', () => {
     expect(await new LegalNoticeController(pages(OWNER)).read()).toEqual({ owner: OWNER, versions: LEGAL_VERSIONS })
   })
 
+  it('give the version in force of a page to anyone, and answer 404 for a page the service has not', async () => {
+    const controller = new LegalNoticeController(pages(OWNER))
+
+    expect(await controller.page('cookies')).toMatchObject({
+      document: 'cookies',
+      version: LEGAL_VERSIONS.cookies,
+      texts: null
+    })
+    expect(() => controller.page('imprint')).toThrow('No such legal page')
+  })
+
   it('tell what a user accepted, and take the acceptance of the versions in force', async () => {
     const controller = new LegalAcceptanceController(pages(OWNER))
     const user = { id: 'u9', email: null } as User

@@ -2,6 +2,7 @@ import type { Account, LegalAdmin, LegalDocument, OwnAccess, Permission } from '
 import { PERMISSION } from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import LegalPage from '../../src/app/[locale]/admin/legal/page'
+import { LegalPanel } from '../../src/components/admin/legal/legal-panel'
 import { ADMIN_PAGES, adminPageAt, isOpenTo } from '../../src/lib/admin/pages'
 import { firstLegalView } from '../../src/lib/legal/legal-content'
 import { bodyToMarkup, markupToBody } from '../../src/lib/legal/legal-markup'
@@ -224,6 +225,33 @@ describe('the page of the legal pages in the admin area (task 14.11)', () => {
 
     expect(await within(form).findByRole('alert')).toHaveTextContent('must take effect after the newest version')
     expect((asked[0]?.body as { effectiveAt: string }).effectiveAt).toBe(new Date('2027-01-01T10:00').toISOString())
+  })
+
+  it('closes the editor without sending anything, and keeps a form that is submitted by the keyboard from reloading the page', async () => {
+    const asked = stubApi({})
+    await show()
+    const privacy = card('Privacy policy')
+    fireEvent.click(within(privacy).getByRole('button', { name: 'Write a new version' }))
+    const form = within(privacy).getByRole('form', { name: 'A new version' })
+
+    expect(fireEvent.submit(form)).toBe(false)
+    fireEvent.click(within(form).getByRole('button', { name: 'Close the editor' }))
+
+    expect(within(privacy).queryByRole('form', { name: 'A new version' })).not.toBeInTheDocument()
+    expect(within(privacy).getByRole('button', { name: 'Write a new version' })).toBeInTheDocument()
+    expect(asked).toHaveLength(0)
+  })
+
+  it('opens an empty editor for a page whose text in force it was not given, and takes a lead written in it', () => {
+    renderIn('en', <LegalPanel legal={legal} inForce={[]} timeZone="Europe/Kyiv" />)
+    const terms = card('Terms of use')
+    fireEvent.click(within(terms).getByRole('button', { name: 'Write a new version' }))
+    const form = within(terms).getByRole('form', { name: 'A new version' })
+
+    expect(within(form).getAllByLabelText('Title')[0]).toHaveValue('')
+    const lead = within(form).getAllByLabelText('Lead')[0] as HTMLElement
+    fireEvent.change(lead, { target: { value: 'A lead' } })
+    expect(lead).toHaveValue('A lead')
   })
 
   it('refuses a text it cannot read and a summary left empty, with no request', async () => {
