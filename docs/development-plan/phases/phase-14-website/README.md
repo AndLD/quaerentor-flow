@@ -22,7 +22,7 @@ the donation service Q23 and the maintenance mode Q24. Payments come in `0.3.0` 
 | [14.10](./14.10.md) | Edit the website's content in the admin area: the landing's texts, the questions and answers, the testimonials and the social project's page, in both languages, without a deployment | C3 | 5 | ⬜ |
 | [14.11](./14.11.md) | Version the legal pages: each version of the privacy policy, the terms and the cookie notice kept, who accepted which and when, and a new version accepted at the next sign-in | C2 | 3 | ⬜ |
 | [14.12](./14.12.md) | Measure the website with Umami behind a cookie notice: the notice with its categories (essential, analytics), Umami's script on the public pages, the events of the sign-up funnel, and the analytics linked from the admin area | C2 | 3 | ⬜ |
-| [14.13](./14.13.md) | Publish the sitemap and `robots.txt` of the website for Google Search Console, the domain verified by the owner's DNS TXT record | C1 | 1 | ⬜ |
+| [14.13](./14.13.md) | Publish the sitemap and `robots.txt` of the website for Google Search Console, the domain verified by the owner's DNS TXT record | C1 | 1 | ✅ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).

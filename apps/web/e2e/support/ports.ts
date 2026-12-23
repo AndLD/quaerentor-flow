@@ -49,6 +49,10 @@ export const SITE_URL = `http://localhost:${String(PORTS.edge)}`
 /** The address of the "Support us" link that the second web server is given (task 14.8); the first has none, as a deployment before its setting. */
 export const SUPPORT_URL = 'https://donate.example.test/flow'
 
+/** The address and the token of Search Console that the second web server is given (task 14.13); the first has none, as a development environment. */
+export const SEARCH_ORIGIN = 'https://flow.example.test'
+export const SEARCH_CONSOLE_TOKEN = 'e2e-search-console-token-0123456789'
+
 /** The origin of the second web server, which has the address set and no edge: the specs of the link open it directly. */
 export const SUPPORT_SITE_URL = `http://127.0.0.1:${String(PORTS.supportWeb)}`
 

@@ -1,0 +1,88 @@
+/** @jest-environment node */
+import { LOCALES } from '../../src/i18n/locales'
+import { SITEMAP_PATHS } from '../../src/lib/site/pages'
+import { readSearchSettings, robotsOf, sitemapOf } from '../../src/lib/site/search'
+
+jest.mock('next/server', () => ({ connection: () => Promise.resolve() }))
+
+const ORIGIN = 'https://flow.example.test'
+const TOKEN = 'abcdefghijklmnopqrstuvwxyz0123456789_-AB'
+
+describe('the search engines (task 14.13)', () => {
+  const saved = { origin: process.env['SITE_ORIGIN'], token: process.env['SEARCH_CONSOLE_TOKEN'] }
+
+  afterEach(() => {
+    for (const [name, value] of [
+      ['SITE_ORIGIN', saved.origin],
+      ['SEARCH_CONSOLE_TOKEN', saved.token]
+    ] as const) {
+      if (value === undefined) delete process.env[name]
+      else process.env[name] = value
+    }
+  })
+
+  describe('the settings', () => {
+    it('are none without the address, whatever the token is', async () => {
+      delete process.env['SITE_ORIGIN']
+      process.env['SEARCH_CONSOLE_TOKEN'] = TOKEN
+
+      await expect(readSearchSettings()).resolves.toBeNull()
+    })
+
+    it('are the address, and the token when there is one', async () => {
+      process.env['SITE_ORIGIN'] = ORIGIN
+      delete process.env['SEARCH_CONSOLE_TOKEN']
+      await expect(readSearchSettings()).resolves.toEqual({ origin: ORIGIN, token: null })
+
+      process.env['SEARCH_CONSOLE_TOKEN'] = TOKEN
+      await expect(readSearchSettings()).resolves.toEqual({ origin: ORIGIN, token: TOKEN })
+    })
+  })
+
+  describe('robots.txt', () => {
+    it('disallows everything while the site has no address', () => {
+      expect(robotsOf(null)).toEqual({ rules: { userAgent: '*', disallow: '/' } })
+    })
+
+    it('lets the engines into the public pages, keeps them out of the private ones in each language, and names the sitemap', () => {
+      const robots = robotsOf({ origin: ORIGIN, token: null })
+
+      expect(robots.sitemap).toBe(`${ORIGIN}/sitemap.xml`)
+      const rules = robots.rules as { allow: string; disallow: string[] }
+      expect(rules.allow).toBe('/')
+      expect(rules.disallow).toContain('/api/')
+      for (const locale of LOCALES) {
+        for (const area of ['app', 'admin', 'sign-up', 'sign-in', 'waiting']) {
+          expect(rules.disallow).toContain(`/${locale}/${area}`)
+        }
+      }
+    })
+
+    it('never disallows a page of the sitemap', () => {
+      const rules = robotsOf({ origin: ORIGIN, token: null }).rules as { disallow: string[] }
+      for (const entry of sitemapOf({ origin: ORIGIN, token: null })) {
+        const path = new URL(entry.url).pathname
+        expect(rules.disallow.some((blocked) => path.startsWith(blocked))).toBe(false)
+      }
+    })
+  })
+
+  describe('the sitemap', () => {
+    it('is empty while the site has no address', () => {
+      expect(sitemapOf(null)).toEqual([])
+    })
+
+    it('holds each public page in both languages, each naming the other', () => {
+      const entries = sitemapOf({ origin: ORIGIN, token: null })
+
+      expect(entries).toHaveLength(SITEMAP_PATHS.length * LOCALES.length)
+      expect(entries.map((entry) => entry.url)).toEqual(
+        expect.arrayContaining([`${ORIGIN}/uk`, `${ORIGIN}/en`, `${ORIGIN}/uk/terms`, `${ORIGIN}/en/privacy`])
+      )
+      expect(entries.find((entry) => entry.url === `${ORIGIN}/en/terms`)?.alternates?.languages).toEqual({
+        uk: `${ORIGIN}/uk/terms`,
+        en: `${ORIGIN}/en/terms`
+      })
+    })
+  })
+})
