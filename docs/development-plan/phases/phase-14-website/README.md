@@ -15,7 +15,7 @@ the donation service Q23 and the maintenance mode Q24. Payments come in `0.3.0` 
 | [14.3](./14.3.md) | Show testimonials in a horizontal slider from a static content file, hidden while it is empty | C1 | 1 | ✅ |
 | [14.4](./14.4.md) | Write the documentation pages: how to set up a bot, its criteria, its template and its channels, in both languages, from content files | C2 | 3 | ✅ |
 | [14.5](./14.5.md) | Publish the privacy policy and the terms of use by Q22, linked from every page and accepted at sign-up | C2 | 2 | ✅ |
-| [14.6](./14.6.md) | Turn the maintenance mode on at once or schedule it from the admin area: a scheduled one announced and cancellable until it starts, an optional time of completion, every page shows the maintenance page and the API refuses changes, the admin area excepted | C2 | 5 | ⬜ |
+| [14.6](./14.6.md) | Turn the maintenance mode on at once or schedule it from the admin area: a scheduled one announced and cancellable until it starts, an optional time of completion, every page shows the maintenance page and the API refuses changes, the admin area excepted | C2 | 5 | ✅ |
 | [14.7](./14.7.md) | Add the stub pages of the plans and the checkout: the plans shown, the checkout says that payments come later | C1 | 2 | ✅ |
 | [14.8](./14.8.md) | Add the "Support us" link to the donation service of Q23 in the header, the footer and the landing page | C1 | 1 | ✅ |
 | [14.9](./14.9.md) | Check every page of the site, the cabinet and the admin area at phone width: an end-to-end pass at 375 px and the fixes it finds | C2 | 2 | ✅ |

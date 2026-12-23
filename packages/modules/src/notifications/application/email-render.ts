@@ -18,6 +18,8 @@ const WORDS = {
     open: 'Відкрити сервіс',
     openPost: 'Відкрити допис',
     settings: 'Налаштувати сповіщення',
+    from: (time: string): string => `З ${time}`,
+    expectedEnd: (time: string): string => `очікуване завершення ${time}`,
     unsubscribe: 'Більше не надсилати листів цієї групи',
     waits: (hours: string): string => `Допис чекає ${hours} год.; потім діє правило бота для кінця очікування.`,
     waitsNoEnd: 'Допис чекає, доки ви його не опублікуєте чи не відхилите.',
@@ -30,6 +32,8 @@ const WORDS = {
     open: 'Open the service',
     openPost: 'Open the post',
     settings: 'Choose the notifications',
+    from: (time: string): string => `From ${time}`,
+    expectedEnd: (time: string): string => `expected end ${time}`,
     unsubscribe: 'Stop the emails of this group',
     waits: (hours: string): string =>
       `The post waits for ${hours} hours; then the bot’s rule for the end of the wait applies.`,
@@ -44,6 +48,22 @@ function waitsText(words: (typeof WORDS)[EmailLanguage], params: NoticeParams, r
   if (reminder) return words.stillWaits
   const hours = params['waitHours']
   return typeof params['until'] === 'string' && hours !== undefined ? words.waits(String(hours)) : words.waitsNoEnd
+}
+
+/** What a maintenance's email says under its title: when it starts, and when it is expected to end when an admin named a time. */
+function maintenanceDetail(
+  template: RenderInput['template'],
+  params: NoticeParams,
+  lang: EmailLanguage,
+  words: (typeof WORDS)[EmailLanguage]
+): string[] {
+  if (typeof template !== 'string' || !template.startsWith('service.maintenance_')) return []
+  const starts = utcText(params['startsAt'], lang)
+  const ends = utcText(params['expectedEnd'], lang)
+  return [
+    ...(starts === undefined ? [] : [words.from(starts)]),
+    ...(ends === undefined ? [] : [words.expectedEnd(ends)])
+  ]
 }
 
 /** What the event names, as the website's list shows it under the title. */
@@ -64,6 +84,13 @@ export interface RenderInput {
   readonly unsubscribeUrl?: string
 }
 
+/** A moment as the emails write it: in UTC, with the zone named, since an email has no time zone of its person's to ask. */
+function utcText(value: string | number | undefined, lang: EmailLanguage): string | undefined {
+  const moment = typeof value === 'string' ? new Date(value) : undefined
+  if (moment === undefined || Number.isNaN(moment.getTime())) return undefined
+  return `${new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(moment)} UTC`
+}
+
 const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (char) => `&#${String(char.codePointAt(0))};`)
 
 /** The email of an event, in the language of its user (the website's, uk or en): a subject, a short body and the ways on from it. */
@@ -76,7 +103,9 @@ export function renderEmail({ template, params, language, siteUrl, unsubscribeUr
   // The notice of an admin is its text in the person's language; every other event names what it is about
   const detail = [
     ...(template === NOTIFICATION_KIND.AdminNotice ? [params[lang]] : DETAIL_PARAMS.map((name) => params[name])),
-    typeof params['percent'] === 'number' ? `${String(params['percent'])}%` : undefined
+    typeof params['percent'] === 'number' ? `${String(params['percent'])}%` : undefined,
+    // A maintenance says when it starts and when it is expected to end
+    ...maintenanceDetail(template, params, lang, words)
   ]
     .filter((value) => value !== undefined && value !== '')
     .join(' · ')

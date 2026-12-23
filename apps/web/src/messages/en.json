@@ -215,6 +215,11 @@
       "title": "Website content",
       "lead": "Which public pages and sections of the website are visible to everyone. What is hidden does not exist for a visitor: its page is not found and nothing names it. Only admins who may preview see it, under a notice."
     },
+    "maintenance": "Maintenance",
+    "maintenancePage": {
+      "title": "Maintenance mode",
+      "lead": "Start a maintenance at once, or announce one for a time. While it is on, every page of the website shows the maintenance page and the API refuses changes; the admin area and the sign-in stay open. The users are told when it is announced, starts, ends or is cancelled."
+    },
     "signupPage": {
       "title": "Sign-up",
       "lead": "Who may sign up: the three switches, and the people who wait. An approval lets a person in past the cap."
@@ -613,6 +618,48 @@
     "cancel": "Cancel",
     "close": "Close"
   },
+  "AdminMaintenance": {
+    "stateTitle": "State",
+    "status": "Status",
+    "statuses": {
+      "off": "No maintenance",
+      "scheduled": "Announced",
+      "active": "On"
+    },
+    "startsScheduled": "Starts",
+    "startsActive": "Started",
+    "expectedEnd": "Expected end",
+    "noEnd": "No end time is told",
+    "endsByAdmin": "It ends when an admin ends it, not at the expected time.",
+    "startTitle": "Start a maintenance",
+    "startLead": "The users are told: at once for a maintenance that starts now, and when it is announced for a later time.",
+    "modeLegend": "When",
+    "atOnce": "At once",
+    "atTime": "At a time",
+    "startsAtLabel": "Starts at",
+    "endLabel": "Expected end (optional)",
+    "zone": "Times are in your time zone: {zone}.",
+    "start": "Start now",
+    "announce": "Announce",
+    "announcing": "Announcing…",
+    "confirmTitle": "Start the maintenance now?",
+    "confirmText": "Every page of the website will show the maintenance page and every change of a user will be refused at once. The admin area stays open, and the users are told.",
+    "confirm": "Start the maintenance",
+    "starting": "Starting…",
+    "endTitle": "End the maintenance",
+    "end": "End the maintenance",
+    "ending": "Ending…",
+    "endConfirmTitle": "End the maintenance?",
+    "endConfirmText": "The website opens again at once, and the users are told that the maintenance ended.",
+    "cancelTitle": "Cancel the announcement",
+    "cancelAnnouncement": "Cancel the announcement",
+    "cancelling": "Cancelling…",
+    "cancelConfirmTitle": "Cancel the announced maintenance?",
+    "cancelConfirmText": "It will not start, and the users are told that it is cancelled.",
+    "back": "Back",
+    "close": "Close",
+    "timeError": "Enter a date and a time."
+  },
   "HiddenContent": {
     "title": "Hidden content.",
     "text": "Visitors do not see this: to them it does not exist, and search engines are told not to index it. Only admins who may preview hidden content see it.",
@@ -767,6 +814,10 @@
     "roleNameTaken": "Another role has this name. Choose another one.",
     "lastSuperAdmin": "The last super-admin keeps the role. Give it to someone else first.",
     "secondFactorRequired": "The admin area opens only for a sign-in with the password and the code of an authenticator app.",
+    "maintenanceTimeRefused": "The start must be ahead, within 60 days, and the expected end after the start.",
+    "maintenanceNone": "There is no maintenance to end or cancel.",
+    "maintenanceExists": "A maintenance is announced or on already. End or cancel it first.",
+    "maintenance": "The service is under maintenance, so changes are paused. Try again when it ends.",
     "notificationLocked": "This notification cannot be switched off.",
     "testAddressUsed": "Too many free tests were run from your network today. Try again tomorrow, or add your own Gemini key.",
     "testClosed": "The free test is closed for your account. Add your own Gemini key to see a post.",
@@ -1653,6 +1704,17 @@
     "title": "You are on the waiting list",
     "lead": "Your account is made, and waits for an admin to let it in.",
     "next": "When an admin approves it, sign in again and your cabinet opens."
+  },
+  "Maintenance": {
+    "title": "Maintenance in progress",
+    "lead": "The service is being worked on, so the website is closed for a short while. Please come back soon.",
+    "until": "Expected to end around {time}.",
+    "noEnd": "We do not know yet when it ends.",
+    "admins": "Administrators: sign in",
+    "utc": "{time} UTC",
+    "noneTitle": "There is no maintenance now",
+    "noneLead": "The website works as usual.",
+    "home": "Open the front page"
   },
   "Google": {
     "continue": "Continue with Google",
@@ -2774,7 +2836,9 @@
     "waitsUntil": "Waits until {until}",
     "stillWaits": "Still waits for your review",
     "waitsNoEnd": "Waits for you to publish or discard it",
-    "openToReview": "Open the post to review it"
+    "openToReview": "Open the post to review it",
+    "maintenanceFrom": "From {time}",
+    "maintenanceUntil": "expected end {time}"
   },
   "NotificationSettings": {
     "title": "Notification settings",

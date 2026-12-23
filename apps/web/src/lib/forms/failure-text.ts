@@ -84,6 +84,10 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.LimitPresetNameTaken]: 'limitPresetNameTaken',
   [API_ERROR_CODE.LastSuperAdmin]: 'lastSuperAdmin',
   [API_ERROR_CODE.SecondFactorRequired]: 'secondFactorRequired',
+  [API_ERROR_CODE.Maintenance]: 'maintenance',
+  [API_ERROR_CODE.MaintenanceExists]: 'maintenanceExists',
+  [API_ERROR_CODE.MaintenanceNone]: 'maintenanceNone',
+  [API_ERROR_CODE.MaintenanceTimeRefused]: 'maintenanceTimeRefused',
   [API_ERROR_CODE.Internal]: 'general',
   [NETWORK_FAILURE]: 'network'
 }
