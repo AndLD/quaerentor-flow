@@ -1398,3 +1398,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-23 15:20 — decision D0: wave 15 done; wave 16 next: the cut of 0.2.5
 - **Orchestrator:** the same session goes on; its context is at 21% after a compaction, under the limit of 50%, so no handoff is written.
+
+### 2026-12-23 16:35 — decision D3: the hand-written samples of the landing page stay in 0.2.5
+- **Decided by the owner:** "keep written by hand, no need for real posts for now. We will change it later probably, but not now. Keep a note on it, but make it not to block the release."
+- **Replaces:** the decision D2 of 2026-12-22 18:20, by which the cut of 0.2.5 waited for six real test runs. The note is in the handoff file, in the owner's list, and in the log of 21.11.
