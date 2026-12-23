@@ -40,7 +40,6 @@ the `Reported:` line of the issue that holds it.
 | [I-154](./I-154.md) | A new version of the legal texts redirects users to accept it, but nobody is told that it changed | Unclassified | C1 | 2 | ⬜ | — |
 | [I-159](./I-159.md) | The guide counts a copied bot's imported runs of 0.1.1 as its post, so "Post" reads done though the service never posted | Unclassified | C1 | 1 | ⬜ | — |
 | [I-163](./I-163.md) | The sitemap leaves out the documentation pages | Unclassified | C1 | 1 | ⬜ | — |
-| [I-165](./I-165.md) | Green text on a light background fails contrast, at 2.54:1 against the 4.5:1 needed | Unclassified | C1 | 1 | ⬜ | — |
 | [I-166](./I-166.md) | Show the landing page's intro video in the page's language | Unclassified | C1 | 1 | ⬜ | — |
 | [I-168](./I-168.md) | Two retry tests of Tavily depend on the speed of the machine | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->
