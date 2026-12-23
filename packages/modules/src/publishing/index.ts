@@ -1,5 +1,6 @@
 export { PublishingModule, PublishingRunnerModule } from './publishing.module.js'
 export { PUBLICATIONS, Publications } from './application/publications.js'
+export { POST_STATISTICS, PostStatistics } from './application/post-statistics.js'
 export { RUN_REPORTS, RunReports, type RunReport } from './application/run-reports.js'
 export { DELIVERY_STATE, MESSAGE_KIND, messagesOf } from './domain/delivery.js'
 export { MessageNotSent, type NetworkPublisher, SEND_FAILURE } from './application/network-publisher.js'

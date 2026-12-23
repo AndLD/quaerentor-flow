@@ -1,4 +1,3 @@
-import { dayStartOf } from '../../src/bots/index.js'
 import { ADMIN_POSTS, ADMIN_POSTS_PAGE_SIZE, AdminPosts } from '../../src/admin-bots/application/admin-posts.js'
 import type { AdminPostRecord, AdminPostStore } from '../../src/admin-bots/application/admin-post-store.js'
 import { AdminPostsController } from '../../src/admin-bots/interfaces/admin-posts.controller.js'
@@ -13,6 +12,17 @@ const RUN = '00000000-0000-4000-8000-0000000000a1'
 const ADMIN = { id: '00000000-0000-4000-8000-0000000000ad' } as User
 const now = new Date('2026-12-19T10:00:00Z')
 const counts = { found: 3, taken: 2, published: 1, rejected: 0, deleted: 0 }
+const statistics = {
+  periods: { today: counts, last7Days: counts, last30Days: counts },
+  channels: [
+    {
+      chat: '@old',
+      today: { published: 0, deleted: 0 },
+      last7Days: { published: 0, deleted: 0 },
+      last30Days: { published: 2, deleted: 1 }
+    }
+  ]
+}
 const post = (index: number): AdminPostRecord => ({
   runId: `run-${String(index)}`,
   botId: BOT,
@@ -38,12 +48,6 @@ function setUp({ posts = [], owner = 'ann', found = true }: Given = {}): {
       asked.push({ search, after })
       return Promise.resolve(posts.slice(0, size))
     },
-    countsSince: () => Promise.resolve(counts),
-    // The longest period has a channel that nothing reached today
-    channelsSince: (since) =>
-      Promise.resolve(
-        since.getTime() < now.getTime() - 20 * 86_400_000 ? [{ chat: '@old', published: 2, deleted: 1 }] : []
-      ),
     ownerOf: () => Promise.resolve(owner)
   }
   const publications = {
@@ -56,20 +60,16 @@ function setUp({ posts = [], owner = 'ann', found = true }: Given = {}): {
       return Promise.resolve(found)
     }
   }
-  return { service: new AdminPosts(store, publications, { now: () => now }), asked }
+  return {
+    service: new AdminPosts(store, publications, {
+      of: (botId) => {
+        asked.push(['statistics', botId])
+        return Promise.resolve(statistics)
+      }
+    }),
+    asked
+  }
 }
-
-describe('the periods of the statistics', () => {
-  it('begin at midnight of the time zone: today, and the days before', () => {
-    expect([0, 6, 29].map((daysAgo) => dayStartOf(now, 'Europe/Kyiv', daysAgo))).toEqual([
-      new Date('2026-12-18T22:00:00Z'),
-      new Date('2026-12-12T22:00:00Z'),
-      new Date('2026-11-19T22:00:00Z')
-    ])
-    // Summer time: the offset of the day itself
-    expect(dayStartOf(new Date('2026-04-01T12:00:00Z'), 'Europe/Kyiv', 6)).toEqual(new Date('2026-03-25T22:00:00Z'))
-  })
-})
 
 describe('the posts of every bot', () => {
   it('pages the list with its cursor, and passes the search and the place after it', async () => {
@@ -85,18 +85,11 @@ describe('the posts of every bot', () => {
     expect((await setUp({ posts: [post(1)] }).service.search({})).next).toBeNull()
   })
 
-  it('counts each period, and each channel of the longest one in all three', async () => {
-    const statistics = await setUp().service.statistics()
+  it('reads the statistics of every bot together', async () => {
+    const { service, asked } = setUp()
 
-    expect(statistics.periods).toEqual({ today: counts, last7Days: counts, last30Days: counts })
-    expect(statistics.channels).toEqual([
-      {
-        chat: '@old',
-        today: { published: 0, deleted: 0 },
-        last7Days: { published: 0, deleted: 0 },
-        last30Days: { published: 2, deleted: 1 }
-      }
-    ])
+    expect(await service.statistics()).toEqual(statistics)
+    expect(asked).toEqual([['statistics', null]])
   })
 
   it('asks the take-down and the resend in the owner’s name, tells the answer to the admin, and answers 404 for no such bot or run', async () => {
