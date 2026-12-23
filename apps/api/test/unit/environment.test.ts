@@ -50,6 +50,13 @@ describe("the API's environment", () => {
     expect(
       readEnvironment(environmentSchema, { ...needed, API_TRUSTED_PROXIES: '192.0.2.0/24', API_PROXY_HOPS: '2' })
     ).toMatchObject({ API_TRUSTED_PROXIES: ['192.0.2.0/24'], API_PROXY_HOPS: 2 })
+    // An empty value counts as missing, so it is the default and not "none": no proxy is told by `none`
+    expect(readEnvironment(environmentSchema, { ...needed, API_TRUSTED_PROXIES: '' })).toMatchObject({
+      API_TRUSTED_PROXIES: ['loopback', 'private']
+    })
+    expect(readEnvironment(environmentSchema, { ...needed, API_TRUSTED_PROXIES: 'none' })).toMatchObject({
+      API_TRUSTED_PROXIES: ['none']
+    })
     expect(() => readEnvironment(environmentSchema, { ...needed, API_PROXY_HOPS: '0' })).toThrow(/API_PROXY_HOPS/)
   })
 

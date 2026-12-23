@@ -11,6 +11,8 @@ export interface ProxyTrust {
 
 /** The setting `API_TRUSTED_PROXIES` names these groups of addresses. */
 const GROUPS: Readonly<Record<string, readonly string[]>> = {
+  // No proxy: every address is the connection's own. An empty value cannot say it, since the environment's reader counts an empty value as missing
+  none: [],
   loopback: ['127.0.0.0/8', '::1/128'],
   // The private networks that the proxy and the API share (a container network, a VM's own): never the public internet
   private: ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16', 'fc00::/7', 'fe80::/10']
@@ -19,16 +21,30 @@ const GROUPS: Readonly<Record<string, readonly string[]>> = {
 const DEFAULT_TRUSTED = 'loopback,private'
 const MAX_HOPS = 10
 
-function ruleOf(entry: string): { readonly address: string; readonly prefix: number | undefined } | undefined {
-  const [address = '', length, ...rest] = entry.split('/')
+interface Rule {
+  readonly address: string
+  readonly type: 'ipv4' | 'ipv6'
+  readonly prefix: number | undefined
+}
+
+const NETWORK = /^([^/]+)(?:\/(\d{1,3}))?$/
+
+/** The rule of an address or a network such as `10.0.0.0/8`, or nothing when it is neither. */
+function ruleOf(entry: string): Rule | undefined {
+  const [, address = '', length] = NETWORK.exec(entry) ?? []
   const family = isIP(address)
   const prefix = length === undefined ? undefined : Number(length)
-  const widest = family === 4 ? 32 : 128
-  const valid =
-    family !== 0 &&
-    rest.length === 0 &&
-    (prefix === undefined || (/^\d+$/.test(length ?? '') && prefix >= 0 && prefix <= widest))
-  return valid ? { address, prefix } : undefined
+  const fits = prefix === undefined || prefix <= (family === 4 ? 32 : 128)
+  return family !== 0 && fits ? { address, type: family === 4 ? 'ipv4' : 'ipv6', prefix } : undefined
+}
+
+/** The rules of a group's name, an address or a network of the setting; nothing when it is none of them. */
+function rulesOf(entry: string): readonly Rule[] | undefined {
+  if (!Object.hasOwn(GROUPS, entry)) {
+    const rule = ruleOf(entry)
+    return rule === undefined ? undefined : [rule]
+  }
+  return (GROUPS[entry] ?? []).flatMap((network) => ruleOf(network) ?? [])
 }
 
 const trustedEntriesSchema = z
@@ -41,15 +57,15 @@ const trustedEntriesSchema = z
       .filter((entry) => entry !== '')
   )
   .refine(
-    (entries) => entries.every((entry) => GROUPS[entry] !== undefined || ruleOf(entry) !== undefined),
-    'Names loopback, private, addresses or networks such as 10.0.0.0/8, separated by commas'
+    (entries) => entries.every((entry) => rulesOf(entry) !== undefined),
+    'Names none, loopback, private, addresses or networks such as 10.0.0.0/8, separated by commas'
   )
 
 /** The environment values that say which proxies stand in front of the API; both are optional, and the defaults fit one edge proxy. */
 export const proxyTrustEnvironment = {
-  /** Where the proxies connect from: `loopback`, `private`, addresses and networks (CIDR), separated by commas; empty trusts none. */
+  /** Where the proxies connect from: `loopback`, `private`, addresses and networks (CIDR), separated by commas; `none` trusts no proxy. */
   API_TRUSTED_PROXIES: trustedEntriesSchema,
-  /** How many trusted proxies are in front of the API (the edge proxy, and a CDN before it makes two). */
+  /** How many trusted proxies are in front of the API (the edge proxy, and a CDN before it makes two); never more than there are. */
   API_PROXY_HOPS: z.coerce.number().int().min(1).max(MAX_HOPS).default(1)
 }
 
@@ -59,15 +75,11 @@ export function proxyTrustOf(environment: {
   readonly API_PROXY_HOPS: number
 }): ProxyTrust {
   const proxies = new BlockList()
-  for (const entry of environment.API_TRUSTED_PROXIES) {
-    for (const rule of GROUPS[entry] ?? [entry]) {
-      const { address, prefix } = ruleOf(rule) ?? { address: rule, prefix: undefined }
-      const type = isIP(address) === 4 ? 'ipv4' : 'ipv6'
-      if (prefix === undefined) {
-        proxies.addAddress(address, type)
-      } else {
-        proxies.addSubnet(address, prefix, type)
-      }
+  for (const { address, type, prefix } of environment.API_TRUSTED_PROXIES.flatMap((entry) => rulesOf(entry) ?? [])) {
+    if (prefix === undefined) {
+      proxies.addAddress(address, type)
+    } else {
+      proxies.addSubnet(address, prefix, type)
     }
   }
   return {

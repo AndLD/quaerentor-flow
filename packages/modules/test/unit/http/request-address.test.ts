@@ -65,7 +65,9 @@ describe('the address of a request (I-161)', () => {
   })
 
   it('trusts none when the deployment names none', () => {
-    expect(addressOf(requestOf('203.0.113.7', '172.18.0.2'), trustOf({ API_TRUSTED_PROXIES: '' }))).toBe('172.18.0.2')
+    expect(addressOf(requestOf('203.0.113.7', '172.18.0.2'), trustOf({ API_TRUSTED_PROXIES: 'none' }))).toBe(
+      '172.18.0.2'
+    )
   })
 })
 
@@ -96,6 +98,7 @@ describe('the settings of the proxies in front of the API (I-161)', () => {
     ['API_PROXY_HOPS', '11'],
     ['API_PROXY_HOPS', 'two'],
     ['API_TRUSTED_PROXIES', 'edge'],
+    ['API_TRUSTED_PROXIES', 'constructor'],
     ['API_TRUSTED_PROXIES', '10.0.0.0/33'],
     ['API_TRUSTED_PROXIES', '10.0.0.0/8/8'],
     ['API_TRUSTED_PROXIES', 'private,300.1.1.1']

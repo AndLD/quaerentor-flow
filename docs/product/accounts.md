@@ -25,8 +25,8 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
   and `SIGN_UP_LIMIT_PER_EMAIL_AN_HOUR` of the API). The network address of a request (here and in the test mode's limit per address) is read
   from the header `X-Forwarded-For` only when the connection comes from a trusted proxy, and from the connection itself otherwise, so a
   request that reaches the API without the proxy cannot choose its address. The trusted proxies are those of the private networks and the
-  machine itself unless the deployment says others (`API_TRUSTED_PROXIES`: `loopback`, `private`, addresses and networks), and the client
-  is the entry that many proxies from the end of the header as `API_PROXY_HOPS` says: 1 for the edge proxy alone, 2 with a CDN before it.
+  machine itself unless the deployment says others (`API_TRUSTED_PROXIES`: `none`, `loopback`, `private`, addresses and networks), and the client
+  is the entry that many proxies from the end of the header as `API_PROXY_HOPS` says: 1 for the edge proxy alone, 2 with a CDN before it (never more than the proxies there are).
   The API's port is reachable only through the edge proxy.
 - What a sign-up leaves is pruned by the service's hourly maintenance too: the acceptances of an email that no user took in 30 days, and the
   counts of the limit.
