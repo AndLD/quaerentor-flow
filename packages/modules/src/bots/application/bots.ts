@@ -167,7 +167,9 @@ export class Bots {
   async update(
     owner: Pick<BotOwner, 'id'>,
     botId: string,
-    request: UpdateBot
+    request: UpdateBot,
+    /** The revision of the draft that this save publishes, which goes in the same transaction. */
+    draftRevision?: number
   ): Promise<Result<StoredBot, BotFailure | LimitBreach>> {
     if (!UUID.test(botId)) return failed(BOT_FAILURE.NotFound)
     const current = await this.repository.find(owner.id, botId)
@@ -179,7 +181,11 @@ export class Bots {
     }
     const limit = breachedLimit(request.configuration, await this.limits.limitsOf(owner.id), current.configuration)
     if (limit !== null) return failed({ limit })
-    const saved = await this.repository.saveVersion(owner.id, botId, { ...request, at: this.clock.now() })
+    const saved = await this.repository.saveVersion(owner.id, botId, {
+      ...request,
+      at: this.clock.now(),
+      draftRevision
+    })
     if (typeof saved === 'string') return failed(saved)
     await this.schedules.sync(saved.runnerGroup, botId, scheduleOf(saved))
     return succeeded(saved)

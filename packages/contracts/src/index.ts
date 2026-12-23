@@ -221,6 +221,24 @@ export {
   type CreateBot,
   type UpdateBot
 } from './bots/bot.js'
+export {
+  botDraftSchema,
+  CHANGE_KIND,
+  configurationChanges,
+  draftOverLive,
+  OFF as CHANGE_OFF,
+  publishDraftSchema,
+  TRY_SETTINGS,
+  trySettingsChoiceSchema,
+  saveDraftSchema,
+  type BotDraft,
+  type ChangeKind,
+  type ConfigurationChange,
+  type PublishDraft,
+  type TrySettings,
+  type TrySettingsChoice,
+  type SaveDraft
+} from './bots/bot-draft.js'
 export * from './bots/configuration-terms.js'
 export {
   foreignLanguageOf,

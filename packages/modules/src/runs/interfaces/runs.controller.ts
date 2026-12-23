@@ -1,4 +1,5 @@
 import {
+  Body,
   ConflictException,
   Controller,
   Get,
@@ -11,10 +12,16 @@ import {
   Post,
   UseGuards
 } from '@nestjs/common'
-import { API_ERROR_CODE, type Run, type RunList } from '@quaerentor/contracts'
+import {
+  API_ERROR_CODE,
+  type Run,
+  type RunList,
+  trySettingsChoiceSchema,
+  type TrySettingsChoice
+} from '@quaerentor/contracts'
 import { REVIEW_STATE } from '@quaerentor/kernel'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
-import { type Answer } from '../../nest/index.js'
+import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { RUNS, type Runs } from '../application/runs.js'
 import { RUN_FAILURE, type RunFailure, type StoredRun } from '../application/stored-run.js'
 
@@ -45,6 +52,8 @@ export function runAnswerOf(run: StoredRun): Run {
     ...(delivered && { delivered }),
     state,
     botVersion,
+    // A number below 0 is the settings that the run took from the draft, kept as it ran with them (task 21.15)
+    ...(botVersion < 0 && { draft: true as const }),
     ...(skipReason && { skipReason }),
     ...(timeWindow && { timeWindow: { from: timeWindow.from.toISOString(), to: timeWindow.to.toISOString() } }),
     stages,
@@ -120,9 +129,10 @@ export class ChannelTestController {
   send(
     @CurrentUser() user: User,
     @Param('botId') botId: string,
-    @Param('destinationId') destinationId: string
+    @Param('destinationId') destinationId: string,
+    @Body(new ZodValidationPipe(trySettingsChoiceSchema)) { settings }: TrySettingsChoice
   ): Answer<Run> {
-    return this.runs.testChannel(user, botId, destinationId).then((result) => {
+    return this.runs.testChannel(user, botId, destinationId, settings).then((result) => {
       if (!result.ok) throw refusal(result.error)
       return runAnswerOf(result.value)
     })
@@ -146,8 +156,12 @@ export class RunsController {
 
   @Post('preview')
   @HttpCode(200)
-  preview(@CurrentUser() user: User, @Param('botId') botId: string): Answer<Run> {
-    return this.runs.preview(user, botId).then((result) => {
+  preview(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Body(new ZodValidationPipe(trySettingsChoiceSchema)) { settings }: TrySettingsChoice
+  ): Answer<Run> {
+    return this.runs.preview(user, botId, settings).then((result) => {
       if (!result.ok) throw refusal(result.error)
       return runAnswerOf(result.value)
     })

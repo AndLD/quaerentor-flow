@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Link } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { channelsOf } from '@/lib/bots/digest'
+import { useTrySettings } from '@/lib/bots/use-try-settings'
 import { useApiForm } from '@/lib/forms/use-api-form'
 
 const NOTHING = z.object({})
@@ -32,11 +33,13 @@ function SendToChannel({ bot, channel: first }: { bot: Bot; channel: Destination
   const t = useTranslations('Guide.real.post')
   const [api] = useState(() => createApiClient())
   const [runId, setRunId] = useState<string | null>(null)
+  const { body: tries } = useTrySettings(bot.id)
   const post = useApiForm({
     schema: NOTHING,
     send: () =>
       api.POST('/bots/{botId}/destinations/{destinationId}/test-post', {
-        params: { path: { botId: bot.id, destinationId: first.id } }
+        params: { path: { botId: bot.id, destinationId: first.id } },
+        body: tries
       }),
     onSuccess: (_body, run) => {
       setRunId(run.id)

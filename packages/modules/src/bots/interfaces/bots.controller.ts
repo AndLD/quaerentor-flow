@@ -78,7 +78,7 @@ const tokenAnswerOf = ({ destinationId, hint, updatedAt }: TokenStatus): Destina
   updatedAt: updatedAt.toISOString()
 })
 
-const answerOf = (
+export const answerOf = (
   { id, name, state, pauseReason, version, configuration, tokens, createdAt, updatedAt }: StoredBot,
   nextRunAt: Date | null
 ): Bot => ({
@@ -173,22 +173,42 @@ function connectRefusal(failure: ConnectFailure): Error {
     })
   }
   if (typeof failure === 'object') return new ForbiddenException(LIMIT_REFUSAL[failure.limit])
-  if (failure === BOT_FAILURE.InsecureFeed) return insecureFeed()
-  if (failure === BOT_FAILURE.StaleVersion) {
-    return new ConflictException('The bot was saved meanwhile; read it again before saving')
+  if (failure === BOT_FAILURE.InsecureFeed || failure === BOT_FAILURE.StaleVersion) return botRefusal(failure)
+  if (failure === BOT_FAILURE.NoDraft || failure === BOT_FAILURE.DraftStale || failure === BOT_FAILURE.DraftBehind) {
+    return botRefusal(failure)
   }
   return tokenRefusal(failure)
+}
+
+/** The HTTP error of a change of a bot that did not happen. */
+export function botRefusal(error: BotFailure | LimitBreach): Error {
+  if (typeof error === 'object') return new ForbiddenException(LIMIT_REFUSAL[error.limit])
+  if (error === BOT_FAILURE.InsecureFeed) return insecureFeed()
+  if (error === BOT_FAILURE.StaleVersion) {
+    return new ConflictException('The bot was saved meanwhile; read it again before saving')
+  }
+  if (error === BOT_FAILURE.DraftStale) {
+    return new ConflictException({
+      code: API_ERROR_CODE.DraftStale,
+      message: 'The draft was saved, published or discarded meanwhile; read it again'
+    })
+  }
+  if (error === BOT_FAILURE.DraftBehind) {
+    return new ConflictException({
+      code: API_ERROR_CODE.DraftBehind,
+      message: 'The live settings were saved since the draft was made'
+    })
+  }
+  if (error === BOT_FAILURE.NoDraft) {
+    return new NotFoundException({ code: API_ERROR_CODE.NoDraft, message: 'The bot has no draft' })
+  }
+  return new NotFoundException('No such bot')
 }
 
 /** The bot of a result, with the time of its next run, or the HTTP error of its failure. */
 function botOf(result: Result<StoredBot, BotFailure | LimitBreach>, nextRunOf: (bot: StoredBot) => Date | null): Bot {
   if (result.ok) return answerOf(result.value, nextRunOf(result.value))
-  if (typeof result.error === 'object') throw new ForbiddenException(LIMIT_REFUSAL[result.error.limit])
-  if (result.error === BOT_FAILURE.InsecureFeed) throw insecureFeed()
-  if (result.error === BOT_FAILURE.StaleVersion) {
-    throw new ConflictException('The bot was saved meanwhile; read it again before saving')
-  }
-  throw new NotFoundException('No such bot')
+  throw botRefusal(result.error)
 }
 
 /** The signed-in user's bots (the routes `listBots` to `deleteBot` of the contracts). */

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { BotControls } from '@/components/bots/bot-controls'
 import { BotFacts } from '@/components/bots/bot-facts'
+import { DraftCard } from '@/components/bots/draft/draft-card'
 import { StepsLeftCard } from '@/components/guide/steps-left'
 import { CopyCard } from '@/components/bots/copy-card'
 import { DeleteCard } from '@/components/bots/delete-card'
@@ -16,6 +17,7 @@ import { Link } from '@/i18n/navigation'
 import { hasNoLiveDestination } from '@/lib/bots/channel-mode'
 import { nearestExample } from '@/lib/bots/nearest-example'
 import { readBot } from '@/lib/bots/read-bots'
+import { readBotDraft } from '@/lib/bots/read-draft'
 import { readRuns } from '@/lib/bots/read-runs'
 import { hasOwnGeminiKey, readTestMode, readTestRefusal } from '@/lib/bots/read-test'
 import { readGuideFacts } from '@/lib/guide/read-facts'
@@ -47,7 +49,7 @@ export default async function BotPage({
 }): Promise<JSX.Element> {
   const { locale, botId } = await params
   const account = await requireAccount(locale, AREA_PATH.Cabinet)
-  const [found, usage] = await Promise.all([readBot(botId), readLimits()])
+  const [found, usage, draft] = await Promise.all([readBot(botId), readLimits(), readBotDraft(botId)])
   if (found === null) notFound()
   const { bot, lastRun, runs } = found
   // The test mode is for a bot that cannot run at work yet: no channel of its own, or no key of its user's
@@ -60,6 +62,7 @@ export default async function BotPage({
     <div className="mx-auto grid max-w-2xl gap-6">
       <BotTitle bot={bot} />
       <StateCard bot={bot} lastRun={lastRun} timeZone={timeZoneName(account.timeZone)} />
+      {draft?.draft && <DraftCard botId={bot.id} />}
       <WaitingCard botId={bot.id} runs={runs} timeZone={timeZoneName(account.timeZone)} />
       {goal !== undefined && <StepsLeftCard botId={bot.id} goal={goal} facts={facts} />}
       {test !== null && (

@@ -28,6 +28,8 @@ jest.mock('../../src/lib/bots/read-bots', () => ({
   readRequestSecrets: () => Promise.resolve([]),
   hasKeyOf: () => Promise.resolve(false)
 }))
+const mockDraft = jest.fn()
+jest.mock('../../src/lib/bots/read-draft', () => ({ readBotDraft: () => mockDraft() as unknown }))
 jest.mock('../../src/lib/bots/read-library', () => ({
   readBotSources: () => mockSources() as unknown,
   readLibrary: () => Promise.resolve([])
@@ -50,6 +52,7 @@ jest.mock('next/navigation', () => ({
   }
 }))
 
+const NO_SEARCH = Promise.resolve({})
 const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
 const ann = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -105,6 +108,7 @@ beforeEach(() => {
   mockLimits.mockResolvedValue(usage)
   mockBots.mockResolvedValue([active])
   mockSources.mockResolvedValue([])
+  mockDraft.mockResolvedValue(null)
   mockBot.mockResolvedValue({
     bot: { ...active, configuration: richBot.configuration, tokens: [], createdAt: active.updatedAt },
     lastRun: run,
@@ -242,7 +246,7 @@ describe("the editors of a bot's configuration", () => {
       unmount()
 
       mockSetup.mockResolvedValue(richBot)
-      renderIn(locale, await Page({ params: params(locale) }))
+      renderIn(locale, await Page({ params: params(locale), searchParams: NO_SEARCH }))
 
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title)
       expect(screen.getByRole('link', { name: back })).toHaveAttribute('href', `/${locale}/app/bots/${BOT_ID}`)
@@ -254,7 +258,7 @@ describe("the editors of a bot's configuration", () => {
     async (Page) => {
       mockSetup.mockResolvedValue(null)
 
-      await expect(Page({ params: params('en') })).rejects.toThrow('NOT FOUND')
+      await expect(Page({ params: params('en'), searchParams: NO_SEARCH })).rejects.toThrow('NOT FOUND')
     }
   )
 
@@ -262,6 +266,6 @@ describe("the editors of a bot's configuration", () => {
     mockSetup.mockResolvedValue(richBot)
     mockSources.mockResolvedValue(null)
 
-    await expect(SourcesPage({ params: params('en') })).rejects.toThrow('NOT FOUND')
+    await expect(SourcesPage({ params: params('en'), searchParams: NO_SEARCH })).rejects.toThrow('NOT FOUND')
   })
 })

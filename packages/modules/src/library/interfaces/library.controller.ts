@@ -68,6 +68,12 @@ function refusalOf(failure: BotLibraryFailure): Error {
   if (failure === BOT_LIBRARY_FAILURE.StaleVersion) {
     return new ConflictException('The bot was saved meanwhile; read it again before saving')
   }
+  if (failure === BOT_LIBRARY_FAILURE.DraftStale) {
+    return new ConflictException({
+      code: API_ERROR_CODE.DraftStale,
+      message: 'The draft was saved, published or discarded meanwhile; read it again'
+    })
+  }
   if (failure === BOT_LIBRARY_FAILURE.InsecureFeed) {
     return new BadRequestException({
       code: API_ERROR_CODE.FeedNotHttps,
@@ -118,5 +124,30 @@ export class LibraryController {
     @Body(new ZodValidationPipe(removeBotSourceSchema)) body: RemoveBotSource
   ): Answer<BotSourceList> {
     return this.library.remove(user, botId, body).then(listOf)
+  }
+
+  @Get('bots/:botId/draft/sources')
+  listInDraft(@CurrentUser() user: User, @Param('botId') botId: string): Answer<BotSourceList> {
+    return this.library.sourcesOf(user, botId, true).then(listOf)
+  }
+
+  @Post('bots/:botId/draft/sources')
+  @HttpCode(200)
+  addToDraft(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Body(new ZodValidationPipe(addBotSourceSchema)) body: AddBotSource
+  ): Answer<BotSourceList> {
+    return this.library.add(user, botId, body, true).then(listOf)
+  }
+
+  @Post('bots/:botId/draft/sources/removals')
+  @HttpCode(200)
+  removeFromDraft(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Body(new ZodValidationPipe(removeBotSourceSchema)) body: RemoveBotSource
+  ): Answer<BotSourceList> {
+    return this.library.remove(user, botId, body, true).then(listOf)
   }
 }

@@ -76,6 +76,7 @@ export class PrismaDataExportReader implements DataExportReader {
           orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
           include: {
             versions: { orderBy: { version: 'asc' } },
+            draft: true,
             secrets: { select: { destinationId: true, ...SECRET_TRACE }, orderBy: { destinationId: 'asc' } },
             requestSecrets: { select: { name: true, ...SECRET_TRACE }, orderBy: { name: 'asc' } },
             runs: {
@@ -191,6 +192,15 @@ export class PrismaDataExportReader implements DataExportReader {
               createdAt: iso(createdAt),
               configuration: configuration
             })),
+            ...(bot.draft && {
+              draft: {
+                baseVersion: bot.draft.baseVersion,
+                revision: bot.draft.revision,
+                createdAt: iso(bot.draft.createdAt),
+                updatedAt: iso(bot.draft.updatedAt),
+                configuration: bot.draft.configuration
+              }
+            }),
             destinationTokens: bot.secrets.map(({ createdAt, updatedAt, ...token }) => ({
               ...token,
               createdAt: iso(createdAt),

@@ -10,11 +10,13 @@ import {
   type OwnSource,
   type RemoveBotSource,
   type Source,
-  SOURCE_KIND
+  SOURCE_KIND,
+  TRY_SETTINGS
 } from '@quaerentor/contracts'
 import { type Clock, failed, outletDomainOf, type Result, succeeded } from '@quaerentor/kernel'
 import {
   BOT_FAILURE,
+  type BotDrafts,
   type BotFailure,
   type BotOwner,
   type Bots,
@@ -65,6 +67,7 @@ const rssSourcesOf = (bot: StoredBot): RssSource[] => bot.configuration.sources.
 export class BotLibrary {
   constructor(
     private readonly bots: Pick<Bots, 'read' | 'update'>,
+    private readonly drafts: Pick<BotDrafts, 'settingsOfRun' | 'saveCurrent'>,
     private readonly library: Pick<Library, 'add' | 'visibleTo'>,
     private readonly repository: LibraryRepository,
     private readonly clock: Clock
@@ -76,46 +79,52 @@ export class BotLibrary {
   }
 
   /** The feeds of the bot's configuration and the sites of its set. */
-  async sourcesOf(owner: BotOwner, botId: string): Promise<Result<BotSource[], BotLibraryFailure>> {
-    const bot = await this.bots.read(owner, botId)
+  async sourcesOf(owner: BotOwner, botId: string, inDraft = false): Promise<Result<BotSource[], BotLibraryFailure>> {
+    const bot = await this.readBot(owner, botId, inDraft)
     if (!bot.ok) return bot
     const uses = await this.repository.usesOf(botId)
     return succeeded([...(await this.feedsOf(owner.id, bot.value, uses)), ...sitesOf(owner.id, uses)])
   }
 
   /** Adds a source of the library, or one of the user's own, to a bot. */
-  async add(owner: BotOwner, botId: string, added: AddBotSource): Promise<Result<BotSource[], BotLibraryFailure>> {
-    const bot = await this.bots.read(owner, botId)
+  async add(
+    owner: BotOwner,
+    botId: string,
+    added: AddBotSource,
+    inDraft = false
+  ): Promise<Result<BotSource[], BotLibraryFailure>> {
+    const bot = await this.readBot(owner, botId, inDraft)
     if (!bot.ok) return bot
     const entry =
       'sourceId' in added ? await this.usable(owner.id, added.sourceId) : await this.own(owner.id, bot.value, added)
     if (!entry.ok) return entry
     if (entry.value.kind === LIBRARY_KIND.Feed) {
-      const saved = await this.addFeed(owner, bot.value, entry.value.address)
+      const saved = await this.addFeed(owner, bot.value, entry.value.address, inDraft)
       if (!saved.ok) return saved
     }
     // One row of its own, never the whole set over: two additions at once both stay
     await this.repository.addUse(botId, entry.value.id, this.clock.now())
-    return this.sourcesOf(owner, botId)
+    return this.sourcesOf(owner, botId, inDraft)
   }
 
   /** Takes a source from a bot; the library keeps it. */
   async remove(
     owner: BotOwner,
     botId: string,
-    { kind, address }: RemoveBotSource
+    { kind, address }: RemoveBotSource,
+    inDraft = false
   ): Promise<Result<BotSource[], BotLibraryFailure>> {
-    const bot = await this.bots.read(owner, botId)
+    const bot = await this.readBot(owner, botId, inDraft)
     if (!bot.ok) return bot
     if (kind === LIBRARY_KIND.Feed) {
-      const saved = await this.removeFeed(owner, bot.value, feedAddressOf(address))
+      const saved = await this.removeFeed(owner, bot.value, feedAddressOf(address), inDraft)
       if (!saved.ok) return saved
     }
     const taken = (await this.repository.usesOf(botId))
       .filter(({ entry }) => entry.kind === kind && entry.address === address)
       .map(({ entry }) => entry.id)
     await this.repository.stopUsing(botId, taken)
-    return this.sourcesOf(owner, botId)
+    return this.sourcesOf(owner, botId, inDraft)
   }
 
   /** The bot's feeds, each with its entry: the one of its set, else one that the user sees. */
@@ -174,7 +183,12 @@ export class BotLibrary {
    * Saves a feed in a source of feeds that is switched on, a new one when the bot has none: one that is switched off stays so, with its
    * feeds. A feed that the bot has already is only switched on.
    */
-  private async addFeed(owner: BotOwner, bot: StoredBot, address: string): Promise<Result<true, BotLibraryFailure>> {
+  private async addFeed(
+    owner: BotOwner,
+    bot: StoredBot,
+    address: string,
+    inDraft: boolean
+  ): Promise<Result<true, BotLibraryFailure>> {
     const { sources } = bot.configuration.sources
     const holder = holderOf(bot, address)
     if (holder?.enabled === true) return succeeded(true)
@@ -195,11 +209,19 @@ export class BotLibrary {
     return this.save(
       owner,
       bot,
-      sources.includes(target) ? sources.map((source) => (source === target ? changed : source)) : [...sources, changed]
+      sources.includes(target)
+        ? sources.map((source) => (source === target ? changed : source))
+        : [...sources, changed],
+      inDraft
     )
   }
 
-  private async removeFeed(owner: BotOwner, bot: StoredBot, address: string): Promise<Result<true, BotLibraryFailure>> {
+  private async removeFeed(
+    owner: BotOwner,
+    bot: StoredBot,
+    address: string,
+    inDraft: boolean
+  ): Promise<Result<true, BotLibraryFailure>> {
     if (!rssSourcesOf(bot).some((source) => source.feeds.some((feed) => feedAddressOf(feed.url) === address))) {
       return succeeded(true)
     }
@@ -210,18 +232,40 @@ export class BotLibrary {
         isRss(source)
           ? { ...source, feeds: source.feeds.filter((feed) => feedAddressOf(feed.url) !== address) }
           : source
-      )
+      ),
+      inDraft
     )
   }
 
-  /** Saves the sources as a new version over the one read; an address that a configuration cannot name is refused. */
-  private async save(owner: BotOwner, bot: StoredBot, sources: Source[]): Promise<Result<true, BotLibraryFailure>> {
+  /** The bot a change is made to: as it is live, or with the settings of its draft where it has one (task 21.15). */
+  private async readBot(
+    owner: BotOwner,
+    botId: string,
+    inDraft: boolean
+  ): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound>> {
+    if (!inDraft) return this.bots.read(owner, botId)
+    const settings = await this.drafts.settingsOfRun(owner, botId, TRY_SETTINGS.Draft)
+    return settings.ok ? succeeded(settings.value.bot) : settings
+  }
+
+  /**
+   * Saves the sources: as a new version over the one read, or in the bot's draft, which a first change makes. An address that a
+   * configuration cannot name is refused.
+   */
+  private async save(
+    owner: BotOwner,
+    bot: StoredBot,
+    sources: Source[],
+    inDraft: boolean
+  ): Promise<Result<true, BotLibraryFailure>> {
     const configuration: BotConfiguration = {
       ...bot.configuration,
       sources: { ...bot.configuration.sources, sources }
     }
     if (!botConfigurationSchema.safeParse(configuration).success) return failed(BOT_LIBRARY_FAILURE.BadAddress)
-    const saved = await this.bots.update(owner, bot.id, { version: bot.version, configuration })
+    const saved = inDraft
+      ? await this.drafts.saveCurrent(owner, bot.id, configuration)
+      : await this.bots.update(owner, bot.id, { version: bot.version, configuration })
     return saved.ok ? succeeded(true) : saved
   }
 }

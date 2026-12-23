@@ -21,6 +21,8 @@ export interface BotRepository {
       readonly name?: string | undefined
       readonly configuration: BotConfiguration
       readonly at: Date
+      /** The draft this save publishes, by its revision: it is deleted in the same transaction, and the save is refused (`draft-stale`) when it has changed since. */
+      readonly draftRevision?: number | undefined
     }
   ): Promise<StoredBot | BotFailure>
   /** Changes a bot's name only, whatever its version; nothing when the user has no such bot. */

@@ -10,6 +10,7 @@ import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
+import { useTrySettings } from '@/lib/bots/use-try-settings'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { PendingLabel } from '@/components/account/pending-label'
 
@@ -21,6 +22,7 @@ export function BotControls({ botId, state }: { botId: string; state: BotState }
   const router = useRouter()
   const [api] = useState(() => createApiClient())
   const [started, setStarted] = useState(false)
+  const { body: tries } = useTrySettings(botId)
   const [pressed, setPressed] = useState<'toggle' | 'run' | 'preview'>('toggle')
   const params = { params: { path: { botId } } }
   const paused = state === BOT_STATE.Paused
@@ -34,7 +36,7 @@ export function BotControls({ botId, state }: { botId: string; state: BotState }
   })
   const preview = useApiForm({
     schema: NOTHING,
-    send: () => api.POST('/bots/{botId}/runs/preview', params),
+    send: () => api.POST('/bots/{botId}/runs/preview', { ...params, body: tries }),
     onSuccess: (_body, { id }) => {
       router.push(`/app/bots/${botId}/runs/${id}`)
     }

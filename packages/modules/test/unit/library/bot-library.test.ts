@@ -3,11 +3,12 @@ import { randomUUID } from 'node:crypto'
 import type { BotConfiguration, Source } from '@quaerentor/contracts'
 import type { User } from '../../../src/accounts/index.js'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
-import { Bots } from '../../../src/bots/index.js'
+import { BotDrafts, Bots } from '../../../src/bots/index.js'
 import { BotLibrary } from '../../../src/library/application/bot-library.js'
 import { Library } from '../../../src/library/application/library.js'
 import { LibraryController } from '../../../src/library/interfaces/library.controller.js'
 import { InMemoryJobQueue } from '../../../src/queue/index.js'
+import { MemoryBotDrafts } from '../../support/memory-bot-drafts.js'
 import { MemoryBots } from '../../support/memory-bots.js'
 import { MemoryLibrary } from '../../support/memory-library.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
@@ -18,6 +19,12 @@ const userOf = (letter: string): User =>
 const ANN = userOf('a')
 const BEN = userOf('b')
 const at = new Date('2026-12-16T10:00:00Z')
+
+/** Drafts that these tests of the live settings never reach. */
+const NO_DRAFTS = {
+  settingsOfRun: () => Promise.reject(new Error('the live settings take no draft')),
+  saveCurrent: () => Promise.reject(new Error('the live settings take no draft'))
+}
 
 const base: BotConfiguration = { ...ownerConfiguration, sources: { ...ownerConfiguration.sources, sources: [] } }
 
@@ -30,9 +37,11 @@ describe("the choice of a bot's sources from the library", () => {
   beforeEach(() => {
     repository = new MemoryLibrary()
     const queue = new InMemoryJobQueue()
-    bots = new Bots(new MemoryBots(), new BotSchedules(queue), { now: () => at }, randomUUID, largeLimits())
+    const store = new MemoryBots()
+    bots = new Bots(store, new BotSchedules(queue), { now: () => at }, randomUUID, largeLimits())
+    const drafts = new BotDrafts(store, new MemoryBotDrafts(store), bots, { now: () => at })
     library = new Library(repository, queue, { now: () => at }, randomUUID)
-    controller = new LibraryController(new BotLibrary(bots, library, repository, { now: () => at }))
+    controller = new LibraryController(new BotLibrary(bots, drafts, library, repository, { now: () => at }))
   })
 
   const botOf = async (user: User, configuration: BotConfiguration = base): Promise<string> => {
@@ -221,7 +230,7 @@ describe("the choice of a bot's sources from the library", () => {
       read: bots.read.bind(bots),
       update: () => Promise.resolve({ ok: false, error } as never)
     }
-    const refused = new LibraryController(new BotLibrary(failing, library, repository, { now: () => at }))
+    const refused = new LibraryController(new BotLibrary(failing, NO_DRAFTS, library, repository, { now: () => at }))
 
     await expect(refused.add(ANN, botId, feed('https://grid.example/rss'))).rejects.toMatchObject({ status })
   })
@@ -249,7 +258,7 @@ describe("the choice of a bot's sources from the library", () => {
       },
       update: bots.update.bind(bots)
     }
-    const old = new LibraryController(new BotLibrary(stored, library, repository, { now: () => at }))
+    const old = new LibraryController(new BotLibrary(stored, NO_DRAFTS, library, repository, { now: () => at }))
 
     expect((await old.list(ANN, bot.value.id)).sources).toEqual([
       { kind: 'feed', address: 'http://old.example/rss', name: 'old.example', dead: false, off: false, found: false }
@@ -284,7 +293,7 @@ describe("the choice of a bot's sources from the library", () => {
       read: bots.read.bind(bots),
       update: () => Promise.resolve({ ok: false, error: 'stale-version' } as const)
     }
-    const refused = new LibraryController(new BotLibrary(stale, library, repository, { now: () => at }))
+    const refused = new LibraryController(new BotLibrary(stale, NO_DRAFTS, library, repository, { now: () => at }))
 
     await expect(refused.add(ANN, botId, feed('https://grid.example/rss'))).rejects.toMatchObject({ status: 409 })
     expect(repository.uses).toEqual([])

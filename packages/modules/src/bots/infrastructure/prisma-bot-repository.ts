@@ -64,6 +64,9 @@ const storedBotOf = (row: BotRow, configuration: unknown, secrets: readonly Secr
   tokens: secrets.map(({ destinationId, hint, updatedAt }) => ({ destinationId, hint, updatedAt }))
 })
 
+/** Thrown inside the transaction of a publishing to undo it: the draft was saved or discarded since the page read it. */
+class DraftPassed extends Error {}
+
 export class PrismaBotRepository implements BotRepository {
   constructor(private readonly database: Database) {}
 
@@ -120,31 +123,44 @@ export class PrismaBotRepository implements BotRepository {
       readonly name?: string | undefined
       readonly configuration: BotConfiguration
       readonly at: Date
+      readonly draftRevision?: number | undefined
     }
   ): Promise<StoredBot | BotFailure> {
     const version = nextVersion(change.version)
-    return this.database.$transaction(async (transaction) => {
-      // A conditional update: a save over a version that another save has passed changes no row (record 0002, rules 2 and 4)
-      const { count } = await transaction.bot.updateMany({
-        where: { id: botId, userId, deletedAt: null, version: change.version },
-        data: { ...(change.name !== undefined && { name: change.name }), version, updatedAt: change.at }
+    return this.database
+      .$transaction(async (transaction) => {
+        // A conditional update: a save over a version that another save has passed changes no row (record 0002, rules 2 and 4)
+        const { count } = await transaction.bot.updateMany({
+          where: { id: botId, userId, deletedAt: null, version: change.version },
+          data: { ...(change.name !== undefined && { name: change.name }), version, updatedAt: change.at }
+        })
+        if (count === 0) {
+          const exists = await transaction.bot.count({ where: { id: botId, userId, deletedAt: null } })
+          return exists === 0 ? BOT_FAILURE.NotFound : BOT_FAILURE.StaleVersion
+        }
+        await transaction.botVersion.create({
+          data: { botId, version, configuration: change.configuration, createdAt: change.at }
+        })
+        if (change.draftRevision !== undefined) {
+          // Publishing a draft: it is gone with the save, and a draft that was saved or discarded meanwhile is not what was published
+          const { count: published } = await transaction.botDraft.deleteMany({
+            where: { botId, revision: change.draftRevision }
+          })
+          if (published === 0) throw new DraftPassed()
+        }
+        // The token of a destination the new version no longer has goes with it
+        const kept = change.configuration.destinations.map((destination) => destination.id)
+        await transaction.botSecret.deleteMany({ where: { botId, destinationId: { notIn: kept } } })
+        const row = await transaction.bot.findUniqueOrThrow({
+          where: { id: botId },
+          include: { secrets: { select: TOKEN_STATUS, orderBy: { destinationId: 'asc' } } }
+        })
+        return storedBotOf(row, change.configuration, row.secrets)
       })
-      if (count === 0) {
-        const exists = await transaction.bot.count({ where: { id: botId, userId, deletedAt: null } })
-        return exists === 0 ? BOT_FAILURE.NotFound : BOT_FAILURE.StaleVersion
-      }
-      await transaction.botVersion.create({
-        data: { botId, version, configuration: change.configuration, createdAt: change.at }
+      .catch((error: unknown) => {
+        if (error instanceof DraftPassed) return BOT_FAILURE.DraftStale
+        throw error
       })
-      // The token of a destination the new version no longer has goes with it
-      const kept = change.configuration.destinations.map((destination) => destination.id)
-      await transaction.botSecret.deleteMany({ where: { botId, destinationId: { notIn: kept } } })
-      const row = await transaction.bot.findUniqueOrThrow({
-        where: { id: botId },
-        include: { secrets: { select: TOKEN_STATUS, orderBy: { destinationId: 'asc' } } }
-      })
-      return storedBotOf(row, change.configuration, row.secrets)
-    })
   }
 
   async rename(userId: string, botId: string, name: string, at: Date): Promise<StoredBot | null> {
