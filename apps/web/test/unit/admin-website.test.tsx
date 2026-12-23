@@ -96,7 +96,7 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     expect(within(landing).getByLabelText('Українська', { selector: '[name="Landing.how.title.uk"]' })).toHaveValue(
       messages.uk.Landing.how.title
     )
-    expect(screen.getByRole('form', { name: 'Texts of the social project’s page' })).toBeInTheDocument()
+    expect(screen.getByRole('form', { name: 'Texts of the project’s page' })).toBeInTheDocument()
     expect(screen.getByRole('form', { name: 'Questions and answers' })).toBeInTheDocument()
     expect(screen.getByRole('form', { name: 'Testimonials' })).toBeInTheDocument()
   })
@@ -164,7 +164,7 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     expect(within(landing).getByRole('alert')).toHaveTextContent('at most 2000 characters')
     expect(asked).toHaveLength(0)
 
-    const social = screen.getByRole('form', { name: 'Texts of the social project’s page' })
+    const social = screen.getByRole('form', { name: 'Texts of the project’s page' })
     fireEvent.change(within(social).getByLabelText('English', { selector: '[name="SocialProject.kicker.en"]' }), {
       target: { value: 'A new kicker' }
     })

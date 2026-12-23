@@ -22,7 +22,7 @@ const TEXT = {
   uk: {
     title: 'Тексти сайту',
     landing: 'Тексти головної сторінки',
-    social: 'Тексти сторінки соціального проєкту',
+    social: 'Тексти сторінки проєкту',
     saveTexts: 'Зберегти тексти',
     savedTexts: /^Збережено\. Сторінки вже показують ці тексти\./,
     restoreText: 'Повернути стандартний текст',
@@ -44,7 +44,7 @@ const TEXT = {
   en: {
     title: 'Texts of the website',
     landing: 'Texts of the landing page',
-    social: 'Texts of the social project’s page',
+    social: 'Texts of the project’s page',
     saveTexts: 'Save the texts',
     savedTexts: /^Saved\. The pages show the texts now\./,
     restoreText: 'Back to the shipped text',

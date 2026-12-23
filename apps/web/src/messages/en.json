@@ -297,7 +297,7 @@
     "website": "Website texts",
     "websitePage": {
       "title": "Texts of the website",
-      "lead": "The words of the landing page, its questions and answers and its testimonials, and the texts of the social project’s page, in both languages. A change shows at once, with no deployment. What is not set shows the words the service ships with."
+      "lead": "The words of the landing page, its questions and answers and its testimonials, and the texts of the project’s page, in both languages. A change shows at once, with no deployment. What is not set shows the words the service ships with."
     }
   },
   "AdminDeletions": {
@@ -3397,8 +3397,8 @@
         "title": "Texts of the landing page",
         "lead": "The words of the landing page, section by section, and the lead under the name of the service."
       },
-      "social-project": {
-        "title": "Texts of the social project’s page",
+      "project": {
+        "title": "Texts of the project’s page",
         "lead": "The words of the page, which visitors see only while that page is visible. A change shows there at once."
       },
       "restore": "Back to the shipped text",

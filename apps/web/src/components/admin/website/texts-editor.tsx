@@ -10,6 +10,12 @@ import { Textarea } from '@/components/ui/textarea'
 import { LOCALE_NAMES, LOCALES, type Locale } from '@/i18n/locales'
 import { useSiteSave } from './use-site-save'
 
+/** The name of a group among the editor's messages: no word of the content that an admin can hide, since every page carries these messages. */
+const GROUP: Readonly<Record<SiteTextScope, 'landing' | 'project'>> = {
+  landing: 'landing',
+  'social-project': 'project'
+}
+
 /** A text of a group, with the words the web app ships with, in each language. */
 export interface ShippedText {
   readonly key: string
@@ -74,7 +80,7 @@ export function TextsEditor({
   return (
     <form
       noValidate
-      aria-label={t(`${scope}.title`)}
+      aria-label={t(`${GROUP[scope]}.title`)}
       data-testid={`texts-${scope}`}
       className="grid gap-4 rounded-xl border bg-card p-4"
       onSubmit={(event) => {
@@ -82,8 +88,8 @@ export function TextsEditor({
         void form.run({ texts: textsToSend(sections, values) })
       }}
     >
-      <h2 className="text-lg font-semibold">{t(`${scope}.title`)}</h2>
-      <p className="text-muted-foreground">{t(`${scope}.lead`)}</p>
+      <h2 className="text-lg font-semibold">{t(`${GROUP[scope]}.title`)}</h2>
+      <p className="text-muted-foreground">{t(`${GROUP[scope]}.lead`)}</p>
       <p className="text-sm text-muted-foreground">{t('hint')}</p>
       {sections.map(({ name, entries }) => (
         <details key={name} className="rounded-lg border px-4 py-3">
