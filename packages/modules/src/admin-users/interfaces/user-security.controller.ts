@@ -1,5 +1,6 @@
-import { Controller, HttpCode, Inject, NotFoundException, Param, Post } from '@nestjs/common'
+import { ConflictException, Controller, HttpCode, Inject, NotFoundException, Param, Post } from '@nestjs/common'
 import {
+  API_ERROR_CODE,
   type AuthenticatorReset,
   AUDIT_ACTION,
   AUDIT_TARGET,
@@ -8,10 +9,17 @@ import {
 } from '@quaerentor/contracts'
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import type { Result } from '@quaerentor/kernel'
-import { Audited, type AuditedCall, type AuditedTarget, Requires } from '../../access/index.js'
+import {
+  Audited,
+  AuditNote,
+  type AuditedCall,
+  type AuditedTarget,
+  type AuditNoter,
+  Requires
+} from '../../access/index.js'
 import { rethrowAccountError } from '../../accounts/index.js'
-import { type Answer, TELL_TO, Tells } from '../../nest/index.js'
-import type { UserAdminRefusal } from '../application/user-admin.js'
+import { ChangeNote, type ChangeNoter, type Answer, TELL_TO, Tells } from '../../nest/index.js'
+import { USER_ADMIN_REFUSAL, type UserAdminRefusal } from '../application/user-admin.js'
 import { USER_SECURITY, type UserSecurity } from '../application/user-security.js'
 import { z } from 'zod'
 
@@ -24,8 +32,15 @@ function idOf(value: string): string {
 }
 
 /** Nothing when the action was done, or the 404 of a user who is not there. */
-function done(result: Result<void, UserAdminRefusal>): void {
-  if (!result.ok) throw new NotFoundException('No such user')
+function done<Value>(result: Result<Value, UserAdminRefusal>): Value {
+  if (result.ok) return result.value
+  if (result.error === USER_ADMIN_REFUSAL.IsAdmin) {
+    throw new ConflictException({
+      code: API_ERROR_CODE.UserIsAdmin,
+      message: 'A user who holds a role has their multi-factor sign-in reset only after their roles are taken'
+    })
+  }
+  throw new NotFoundException('No such user')
 }
 
 const userAudited = ({ params }: AuditedCall): AuditedTarget => ({
@@ -50,13 +65,23 @@ export class UserSecurityController {
     }, rethrowAccountError)
   }
 
+  /** Tells and logs only when the provider was asked: an account with no authenticator app changes nothing. */
   @Post(':userId/reset-authenticator')
   @HttpCode(200)
-  @Tells(NOTIFICATION_KIND.MfaDisabled, TELL_TO.Subject)
-  @Audited(AUDIT_ACTION.UserResetAuthenticator, userAudited)
-  resetAuthenticator(@Param('userId') userId: string): Answer<AuthenticatorReset> {
+  @Tells(NOTIFICATION_KIND.MfaDisabled, TELL_TO.Subject, true)
+  @Audited(AUDIT_ACTION.UserResetAuthenticator, ({ params, note }) =>
+    note['asked'] === true ? { type: AUDIT_TARGET.User, id: params['userId'] ?? null } : null
+  )
+  resetAuthenticator(
+    @Param('userId') userId: string,
+    @ChangeNote() changed: ChangeNoter,
+    @AuditNote() noted: AuditNoter
+  ): Answer<AuthenticatorReset> {
     return this.security.resetAuthenticator(idOf(userId)).then((result) => {
-      done(result)
+      if (done(result)) {
+        changed()
+        noted({ asked: true })
+      }
       return { reset: true as const }
     }, rethrowAccountError)
   }

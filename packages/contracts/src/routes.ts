@@ -1149,8 +1149,7 @@ export const API_ROUTES = {
     method: 'post',
     path: '/admin/users/{userId}/sign-out',
     operationId: 'signOutUserEverywhere',
-    summary:
-      'Ends every session of a user, here and at the identity provider, and tells them; users.security; 404; 503 identity_unavailable',
+    summary: 'Ends every session of a user, here and at the identity provider, and tells them; users.security; 404',
     response: userSignedOutSchema
   },
   resetUserAuthenticator: {
@@ -1158,7 +1157,7 @@ export const API_ROUTES = {
     path: '/admin/users/{userId}/reset-authenticator',
     operationId: 'resetUserAuthenticator',
     summary:
-      "Turns off a user's multi-factor sign-in at the identity provider, so that a person who lost their phone signs in with the password, and tells them; users.security; 404; 503 identity_unavailable",
+      "Turns off a user's multi-factor sign-in at the identity provider, so that a person who lost their phone signs in with the password, and tells them (an account with no authenticator app to turn off changes nothing, tells no one and is not logged); users.security; 404; 409 user_is_admin for a user who holds a role; 429 too_many_attempts; 503 identity_unavailable",
     response: authenticatorResetSchema
   },
   listPendingDeletions: {
@@ -1173,7 +1172,7 @@ export const API_ROUTES = {
     path: '/admin/deletions/{userId}/erase',
     operationId: 'eraseDeletionNow',
     summary:
-      "Erases a user's account now, before its time; users.deletion; 404 when the user has no deletion; 409 user_is_admin for a user who holds a role; 503 identity_unavailable",
+      "Erases a user's account now, before its time; users.deletion; 404 when the user has no deletion; 409 user_is_admin for a user who holds a role; 429 too_many_attempts; 503 identity_unavailable",
     response: deletionErasedSchema
   },
   cancelPendingDeletion: {

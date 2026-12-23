@@ -1,9 +1,11 @@
-import { NotFoundException } from '@nestjs/common'
+import { jest } from '@jest/globals'
+import { ConflictException, NotFoundException } from '@nestjs/common'
 import { AUDIT_ACTION, PERMISSION } from '@quaerentor/contracts'
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { requiredOf } from '../../src/access/index.js'
 import { auditedOf } from '../../src/access/interfaces/audited.js'
 import { IdentityUnavailable } from '../../src/accounts/index.js'
+import type { AdminUserRecord } from '../../src/admin-users/application/user-admin-store.js'
 import { USER_ADMIN_REFUSAL } from '../../src/admin-users/application/user-admin.js'
 import { UserSecurity } from '../../src/admin-users/application/user-security.js'
 import { UserSecurityController } from '../../src/admin-users/interfaces/user-security.controller.js'
@@ -79,12 +81,23 @@ describe('what an admin does to a user’s sign-in', () => {
   })
 
   it('resets the multi-factor sign-in at the provider by the user’s subject, and leaves their sessions', async () => {
-    const { security, ended, reset } = setUp()
+    const { security, ended, reset, store } = setUp()
 
-    expect((await security.resetAuthenticator(USER)).ok).toBe(true)
+    expect(await security.resetAuthenticator(USER)).toEqual({ ok: true, value: true })
 
     expect(reset).toEqual([`subject-${USER}`])
+    expect(store.authenticatorOff).toEqual(new Set([USER]))
     expect(ended).toEqual([])
+  })
+
+  it('refuses a user who holds a role, whose roles are taken first', async () => {
+    const { security, store, reset } = setUp()
+    store.users.set(USER, { ...(store.users.get(USER) as AdminUserRecord), admin: true })
+
+    expect(await security.resetAuthenticator(USER)).toEqual({ ok: false, error: USER_ADMIN_REFUSAL.IsAdmin })
+
+    expect(reset).toEqual([])
+    expect(store.authenticatorOff.size).toBe(0)
   })
 
   it('asks nothing of the provider for a user who only Google signs in or who never signed in', async () => {
@@ -92,8 +105,8 @@ describe('what an admin does to a user’s sign-in', () => {
     store.identities.set(USER, { subject: 'google-1', googleOnly: true })
     store.identities.set(OTHER, { subject: null, googleOnly: false })
 
-    expect((await security.resetAuthenticator(USER)).ok).toBe(true)
-    expect((await security.resetAuthenticator(OTHER)).ok).toBe(true)
+    expect(await security.resetAuthenticator(USER)).toEqual({ ok: true, value: false })
+    expect(await security.resetAuthenticator(OTHER)).toEqual({ ok: true, value: false })
 
     expect(reset).toEqual([])
   })
@@ -107,18 +120,40 @@ describe('what an admin does to a user’s sign-in', () => {
     await expect(security.resetAuthenticator(USER)).rejects.toBeInstanceOf(IdentityUnavailable)
   })
 
-  it('answers 404 for a user who is not there or an id that is none, and 503 when the provider is down', async () => {
-    const { controller, provider } = setUp()
+  it('answers 404 for a user who is not there or an id that is none, 409 for a role holder, and 503 when the provider is down', async () => {
+    const { controller, provider, store } = setUp()
+    const changed = jest.fn()
+    const noted = jest.fn()
 
     await expect(controller.signOut(NONE)).rejects.toBeInstanceOf(NotFoundException)
     expect(() => controller.signOut('not-an-id')).toThrow(NotFoundException)
-    await expect(controller.resetAuthenticator(NONE)).rejects.toBeInstanceOf(NotFoundException)
+    await expect(controller.resetAuthenticator(NONE, changed, noted)).rejects.toBeInstanceOf(NotFoundException)
     expect(await controller.signOut(USER)).toEqual({ signedOut: true })
-    expect(await controller.resetAuthenticator(USER)).toEqual({ reset: true })
+    expect(await controller.resetAuthenticator(USER, changed, noted)).toEqual({ reset: true })
+    expect([changed.mock.calls.length, noted.mock.calls]).toEqual([1, [[{ asked: true }]]])
 
+    store.users.set(OTHER, { ...(store.users.get(OTHER) as AdminUserRecord), admin: true })
+    await expect(controller.resetAuthenticator(OTHER, changed, noted)).rejects.toBeInstanceOf(ConflictException)
     provider.down = true
-    const error = await Promise.resolve(controller.resetAuthenticator(USER)).catch((caught: unknown) => caught)
+    const error = await Promise.resolve(controller.resetAuthenticator(USER, changed, noted)).catch(
+      (caught: unknown) => caught
+    )
     expect(error).toMatchObject({ status: 503 })
+  })
+
+  it('tells and logs a reset only when the provider was asked', async () => {
+    const { controller, store } = setUp()
+    store.identities.set(USER, { subject: null, googleOnly: false })
+    const changed = jest.fn()
+    const noted = jest.fn()
+
+    expect(await controller.resetAuthenticator(USER, changed, noted)).toEqual({ reset: true })
+
+    expect([changed, noted].map((call) => call.mock.calls.length)).toEqual([0, 0])
+    const audit = auditedOf(Reflect.get(UserSecurityController.prototype, 'resetAuthenticator'))
+    const call = { params: { userId: USER }, body: undefined, answer: undefined }
+    expect(audit?.of({ ...call, note: {} })).toBeNull()
+    expect(audit?.of({ ...call, note: { asked: true } })).toEqual({ type: 'user', id: USER })
   })
 
   it('needs users.security, is in the audit log and tells the user', () => {
@@ -137,7 +172,8 @@ describe('what an admin does to a user’s sign-in', () => {
     })
     expect(tellingOf(Reflect.get(UserSecurityController.prototype, 'resetAuthenticator'))).toMatchObject({
       kind: NOTIFICATION_KIND.MfaDisabled,
-      to: TELL_TO.Subject
+      to: TELL_TO.Subject,
+      onChange: true
     })
   })
 })

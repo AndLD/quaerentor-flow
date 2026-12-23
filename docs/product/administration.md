@@ -79,7 +79,7 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
   everywhere, reset it); their limits, set by hand or by a [preset](./plans-and-limits.md#presets-and-unlimited-limits).
   - Signing a user out everywhere (`users.security`) ends every session of the user, and the user is told. **Reset multi-factor sign-in** turns off the
     code of the authenticator app at the identity provider, so that the password alone signs the person in; it is the only way back for someone
-    who lost their phone, since the provider has no recovery codes. The person is told, their sessions stay, and they set the app up again when
+    who lost their phone, since the provider has no recovery codes. A user who holds a role is not reset (their roles are taken first), as they are not blocked. The person is told, their sessions stay, and they set the app up again when
     they choose. The reset needs the key of the pool's administrator that the API may be given ([the guide](../operations/identity.md#11-the-reset-of-a-persons-multi-factor-sign-in)); without it the page says that signing in is not available now.
 - **Deletions** (`users.deletion`): the accounts whose owners asked to delete them, the earliest erasure first, each with when it was asked and
   when its data is erased. An admin **erases** an account now, with its bots, runs and settings and its user at the identity provider, or **cancels**

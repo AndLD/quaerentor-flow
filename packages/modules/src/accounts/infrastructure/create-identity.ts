@@ -56,6 +56,9 @@ export function createIdentity(environment: IdentityEnvironment): Identity {
   const problems = [...federationProblems(environment), ...adminKeyProblems(environment)]
   if (problems.length > 0) throw new ConfigurationError(problems)
   if (missing.length === NEEDED.length) {
+    if (environment.COGNITO_ADMIN_ACCESS_KEY_ID !== undefined && environment.COGNITO_ADMIN_ACCESS_KEY_ID !== '') {
+      throw new ConfigurationError(['COGNITO_ADMIN_ACCESS_KEY_ID: needed with the other values of the sign-in'])
+    }
     if (environment.COGNITO_DOMAIN !== undefined) {
       throw new ConfigurationError(['COGNITO_DOMAIN: needed with the other values of the sign-in'])
     }

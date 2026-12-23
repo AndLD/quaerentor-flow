@@ -21,7 +21,14 @@ import {
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import type { Result } from '@quaerentor/kernel'
 import { z } from 'zod'
-import { Audited, type AuditedCall, type AuditedTarget, Requires } from '../../access/index.js'
+import {
+  Audited,
+  AuditRefusal,
+  type AuditedCall,
+  type AuditedTarget,
+  type AuditRefuser,
+  Requires
+} from '../../access/index.js'
 import { rethrowAccountError } from '../../accounts/index.js'
 import { type Answer, TELL_TO, Tells } from '../../nest/index.js'
 import {
@@ -70,11 +77,19 @@ export class PendingDeletionsController {
   @Post(':userId/erase')
   @HttpCode(200)
   @Audited(AUDIT_ACTION.DeletionEraseNow, userAudited)
-  erase(@Param('userId') userId: string): Answer<DeletionErased> {
-    return this.deletions.eraseNow(idOf(userId)).then((result) => {
-      done(result)
-      return { erased: true as const }
-    }, rethrowAccountError)
+  erase(@Param('userId') userId: string, @AuditRefusal() refused: AuditRefuser): Answer<DeletionErased> {
+    const id = idOf(userId)
+    return this.deletions.eraseNow(id).then(
+      (result) => {
+        done(result)
+        return { erased: true as const }
+      },
+      (error: unknown) => {
+        // The erasure is due from the moment it began, so that the next pass finishes it: the log keeps who began it, though the pool did not answer
+        refused({ type: AUDIT_TARGET.User, id })
+        return rethrowAccountError(error)
+      }
+    )
   }
 
   @Delete(':userId')

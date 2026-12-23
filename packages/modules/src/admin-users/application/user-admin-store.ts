@@ -51,7 +51,14 @@ export interface UserAdminStore {
    * How the identity provider knows a user: by their subject (none until the first sign-in), and whether only Google signs them in, so that
    * the provider keeps no password and no authenticator app for them. Nothing when there is no such user.
    */
-  identityOf(userId: string): Promise<{ readonly subject: string | null; readonly googleOnly: boolean } | null>
+  identityOf(userId: string): Promise<{
+    readonly subject: string | null
+    readonly googleOnly: boolean
+    /** Whether the user holds a role of the admin area. */
+    readonly admin: boolean
+  } | null>
+  /** Records that the user has no authenticator app any more, as the service sees it. */
+  recordAuthenticatorOff(userId: string): Promise<void>
   /** Closes the test mode for a user who is there, or opens it again; true when it changed. */
   setTestClosed(userId: string, closed: boolean, at: Date): Promise<boolean>
 }

@@ -320,7 +320,8 @@
       "reset": "Reset multi-factor sign-in",
       "confirmReset": "Turn off the multi-factor sign-in of {name}? Their password alone will sign them in.",
       "resetNow": "Reset now",
-      "resetDone": "The multi-factor sign-in is turned off. The user can set it up again in their security settings."
+      "resetDone": "The multi-factor sign-in is turned off. The user can set it up again in their security settings.",
+      "adminNote": "This user holds a role of the admin area, so their multi-factor sign-in is not reset here. Take their roles first, on the admins page."
     },
     "legalTitle": "Accepted legal texts",
     "legalLead": "The version of each page the user accepted, and when.",

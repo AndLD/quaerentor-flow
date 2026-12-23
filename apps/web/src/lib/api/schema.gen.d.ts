@@ -1666,7 +1666,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Ends every session of a user, here and at the identity provider, and tells them; users.security; 404; 503 identity_unavailable */
+        /** Ends every session of a user, here and at the identity provider, and tells them; users.security; 404 */
         post: operations["signOutUserEverywhere"];
         delete?: never;
         options?: never;
@@ -1683,7 +1683,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Turns off a user's multi-factor sign-in at the identity provider, so that a person who lost their phone signs in with the password, and tells them; users.security; 404; 503 identity_unavailable */
+        /** Turns off a user's multi-factor sign-in at the identity provider, so that a person who lost their phone signs in with the password, and tells them (an account with no authenticator app to turn off changes nothing, tells no one and is not logged); users.security; 404; 409 user_is_admin for a user who holds a role; 429 too_many_attempts; 503 identity_unavailable */
         post: operations["resetUserAuthenticator"];
         delete?: never;
         options?: never;
@@ -1717,7 +1717,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Erases a user's account now, before its time; users.deletion; 404 when the user has no deletion; 409 user_is_admin for a user who holds a role; 503 identity_unavailable */
+        /** Erases a user's account now, before its time; users.deletion; 404 when the user has no deletion; 409 user_is_admin for a user who holds a role; 429 too_many_attempts; 503 identity_unavailable */
         post: operations["eraseDeletionNow"];
         delete?: never;
         options?: never;

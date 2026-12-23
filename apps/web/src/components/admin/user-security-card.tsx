@@ -44,18 +44,24 @@ export function UserSecurityCard({ user }: { user: AdminUserDetail['user'] }): J
           void signOut.run({})
         }}
       />
-      <ConfirmedAction
-        label={t('reset')}
-        question={t('confirmReset', { name })}
-        confirmLabel={t('resetNow')}
-        pending={resetAuthenticator.pending}
-        failure={resetAuthenticator.failure}
-        destructive
-        {...(reset && { done: t('resetDone') })}
-        onConfirm={() => {
-          void resetAuthenticator.run({})
-        }}
-      />
+      {user.admin ? (
+        <p role="note" className="text-sm">
+          {t('adminNote')}
+        </p>
+      ) : (
+        <ConfirmedAction
+          label={t('reset')}
+          question={t('confirmReset', { name })}
+          confirmLabel={t('resetNow')}
+          pending={resetAuthenticator.pending}
+          failure={resetAuthenticator.failure}
+          destructive
+          {...(reset && { done: t('resetDone') })}
+          onConfirm={() => {
+            void resetAuthenticator.run({})
+          }}
+        />
+      )}
     </SettingsCard>
   )
 }

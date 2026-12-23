@@ -136,6 +136,9 @@ describe("the API's actions on a user's security and deletion", () => {
     expect(await asksCode()).toBe(true)
     expect(code(await call(VIEWER, 'POST', path))).toBe('permission_missing')
     expect((await call(OWNER, 'POST', `/admin/users/${NONE}/reset-authenticator`)).status).toBe(404)
+    // A role holder's second factor stays: their roles are taken first
+    const refusedAdmin = await call(OWNER, 'POST', `/admin/users/${VIEWER.id}/reset-authenticator`)
+    expect([refusedAdmin.status, code(refusedAdmin)]).toEqual([409, 'user_is_admin'])
     expect(await asksCode()).toBe(true)
 
     const answer = await call(OWNER, 'POST', path)
@@ -148,6 +151,7 @@ describe("the API's actions on a user's security and deletion", () => {
   })
 
   it('answers that no one can be asked when the identity provider has no key of its administrator', async () => {
+    const plain = await signedIn(url, cognito, 'plain@example.com')
     const bare = await createApp(
       { logger: false },
       testServices({ database, identity: stubIdentity(cognito, false), queue: new InMemoryJobQueue() })
@@ -168,7 +172,7 @@ describe("the API's actions on a user's security and deletion", () => {
         body: JSON.stringify({ code: STUB_AUTHENTICATOR_CODE })
       })
       const cookie = (second.headers.get('set-cookie') ?? '').split(';')[0] ?? ''
-      const gone = await fetch(`${bareUrl}/api/admin/users/${VIEWER.id}/reset-authenticator`, {
+      const gone = await fetch(`${bareUrl}/api/admin/users/${plain.id}/reset-authenticator`, {
         method: 'POST',
         headers: { cookie }
       })
@@ -177,7 +181,7 @@ describe("the API's actions on a user's security and deletion", () => {
     } finally {
       await bare.close()
     }
-    expect(await audited(VIEWER.id, 'user.reset_authenticator')).toBe(0)
+    expect(await audited(plain.id, 'user.reset_authenticator')).toBe(0)
   })
 
   it('lists the deletions that wait for users.deletion alone, cancels one and tells the user', async () => {

@@ -45,6 +45,14 @@ describe('the security of a user on their page in the admin area', () => {
     expect(asked).toHaveLength(2)
   })
 
+  it('offers no reset for a user who holds a role, and says why', () => {
+    renderIn('en', <UserSecurityCard user={{ ...user, admin: true }} />)
+
+    expect(screen.queryByRole('button', { name: 'Reset multi-factor sign-in' })).not.toBeInTheDocument()
+    expect(screen.getByRole('note')).toHaveTextContent('holds a role of the admin area')
+    expect(screen.getByRole('button', { name: 'Sign out everywhere' })).toBeInTheDocument()
+  })
+
   it('lets the admin change their mind', () => {
     const asked = stubApi({})
     renderIn('uk', <UserSecurityCard user={user} />)

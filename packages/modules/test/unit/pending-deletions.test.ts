@@ -1,6 +1,8 @@
+import { jest } from '@jest/globals'
 import { ConflictException, NotFoundException } from '@nestjs/common'
 import { API_ERROR_CODE, AUDIT_ACTION, PERMISSION } from '@quaerentor/contracts'
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
+import { IdentityUnavailable } from '../../src/accounts/index.js'
 import { requiredOf } from '../../src/access/index.js'
 import { auditedOf } from '../../src/access/interfaces/audited.js'
 import {
@@ -29,7 +31,9 @@ function setUp(records: PendingDeletionRecord[]): {
   cancelled: string[]
   erased: string[]
   waiting: Map<string, PendingDeletionRecord>
+  pool: { down: boolean }
 } {
+  const pool = { down: false }
   const waiting = new Map(records.map((record) => [record.userId, record]))
   const store: PendingDeletionStore = {
     list: () => Promise.resolve([...waiting.values()]),
@@ -47,12 +51,13 @@ function setUp(records: PendingDeletionRecord[]): {
     },
     {
       eraseNow: (userId: string) => {
+        if (pool.down) return Promise.reject(new IdentityUnavailable('down'))
         erased.push(userId)
         return Promise.resolve(waiting.delete(userId))
       }
     }
   )
-  return { deletions, controller: new PendingDeletionsController(deletions), cancelled, erased, waiting }
+  return { deletions, controller: new PendingDeletionsController(deletions), cancelled, erased, waiting, pool }
 }
 
 describe('the pending deletions of the admin area', () => {
@@ -101,14 +106,25 @@ describe('the pending deletions of the admin area', () => {
   it('answers 409 user_is_admin, 404 for a deletion that is not there and for an id that is none', async () => {
     const { controller } = setUp([recordOf(1, { admin: true }), recordOf(2)])
 
-    const refused = await Promise.resolve(controller.erase(idOf(1))).catch((caught: unknown) => caught)
+    const refused = await Promise.resolve(controller.erase(idOf(1), jest.fn())).catch((caught: unknown) => caught)
     expect(refused).toBeInstanceOf(ConflictException)
     expect((refused as ConflictException).getResponse()).toMatchObject({ code: API_ERROR_CODE.UserIsAdmin })
-    await expect(controller.erase(idOf(9))).rejects.toBeInstanceOf(NotFoundException)
+    await expect(controller.erase(idOf(9), jest.fn())).rejects.toBeInstanceOf(NotFoundException)
     expect(() => controller.cancel('not-an-id')).toThrow(NotFoundException)
-    expect(await controller.erase(idOf(2))).toEqual({ erased: true })
+    expect(await controller.erase(idOf(2), jest.fn())).toEqual({ erased: true })
     expect((await controller.list()).deletions.map(({ userId }) => userId)).toEqual([idOf(1)])
     expect(await controller.cancel(idOf(1))).toEqual({ cancelled: true })
+  })
+
+  it('keeps in the log who began an erasure that the pool did not answer, which the next pass finishes', async () => {
+    const { controller, pool } = setUp([recordOf(1)])
+    const refused = jest.fn()
+    pool.down = true
+
+    const error = await Promise.resolve(controller.erase(idOf(1), refused)).catch((caught: unknown) => caught)
+
+    expect(error).toMatchObject({ status: 503 })
+    expect(refused).toHaveBeenCalledWith({ type: 'user', id: idOf(1) })
   })
 
   it('needs users.deletion, is in the audit log, and tells a user whose deletion was cancelled', () => {

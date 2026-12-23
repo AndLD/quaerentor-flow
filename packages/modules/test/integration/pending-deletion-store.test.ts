@@ -52,9 +52,9 @@ describe('the pending deletions and the identities of the users in the store', (
   it('tells how the provider knows a user, and nothing for a user who is not there', async () => {
     const store = new PrismaUserAdminStore(database)
 
-    expect(await store.identityOf(ann)).toEqual({ subject: 'sub-ann', googleOnly: false })
-    expect(await store.identityOf(bob)).toEqual({ subject: null, googleOnly: false })
-    expect(await store.identityOf(cy)).toEqual({ subject: 'sub-cy', googleOnly: true })
+    expect(await store.identityOf(ann)).toEqual({ subject: 'sub-ann', googleOnly: false, admin: true })
+    expect(await store.identityOf(bob)).toEqual({ subject: null, googleOnly: false, admin: false })
+    expect(await store.identityOf(cy)).toEqual({ subject: 'sub-cy', googleOnly: true, admin: false })
     expect(await store.identityOf(randomUUID())).toBeNull()
   })
 })
