@@ -39,7 +39,7 @@ function SessionRow({
       <div className="grid gap-1 text-sm">
         <p className="font-medium">
           {device}
-          {session.current && <span className="ml-2 font-normal text-success">{t('current')}</span>}
+          {session.current && <span className="ml-2 font-normal text-success-text">{t('current')}</span>}
         </p>
         <p className="text-muted-foreground">{t('lastUsed', { when: when(session.lastUsedAt) })}</p>
         <p className="text-muted-foreground">{t('signedIn', { when: when(session.createdAt) })}</p>

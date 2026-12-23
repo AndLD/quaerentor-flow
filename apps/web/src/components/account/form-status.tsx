@@ -4,7 +4,7 @@ import type { JSX } from 'react'
 export function FormStatus({ text }: { text: string | null }): JSX.Element | null {
   if (text === null) return null
   return (
-    <p role="status" className="text-sm text-success">
+    <p role="status" className="text-sm text-success-text">
       {text}
     </p>
   )
