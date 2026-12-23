@@ -46,6 +46,7 @@ const recordOf = (row: Row): OutletRecord => ({
   id: row.id,
   domain: row.address,
   visibility: row.visibility as LibraryVisibility,
+  addedBy: row.addedBy,
   bots: row.uses.length,
   foundBy: row.uses.filter((use) => use.found).length,
   keptRuns: row.uses.reduce((sum, use) => sum + use.keptRuns, 0),

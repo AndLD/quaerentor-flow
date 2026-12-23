@@ -2328,6 +2328,8 @@
       "outlet_feed_set": "Feed of an outlet chosen",
       "outlet_feed_remove": "Feed of an outlet taken away",
       "outlet_feed_search": "Feed of an outlet searched",
+      "library_review": "Entry of the library approved or rejected",
+      "library_entry_edit": "Entry of the library edited",
       "defaults_schedule": "Default schedule of a new bot set",
       "defaults_plan_limits": "Limits of a plan set"
     }
