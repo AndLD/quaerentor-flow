@@ -214,3 +214,54 @@ describe("the alarm chat's two values (I-102)", () => {
     }
   })
 })
+
+describe("the key that resets a person's multi-factor sign-in (I-171)", () => {
+  const key = { COGNITO_ADMIN_ACCESS_KEY_ID: 'AKIAEXAMPLE', COGNITO_ADMIN_SECRET_ACCESS_KEY: 'not-a-secret' }
+
+  it('passes both on as they are', () => {
+    const values = serviceValues(example, { ...full, ...key })
+
+    assert.match(values, /^COGNITO_ADMIN_ACCESS_KEY_ID=AKIAEXAMPLE$/m)
+    assert.match(values, /^COGNITO_ADMIN_SECRET_ACCESS_KEY=not-a-secret$/m)
+  })
+
+  for (const [name, env] of [
+    ['missing', full],
+    ['empty', { ...full, COGNITO_ADMIN_ACCESS_KEY_ID: '', COGNITO_ADMIN_SECRET_ACCESS_KEY: '' }]
+  ]) {
+    it(`deploys as before with neither, ${name}: the reset answers that signing in is not available`, () => {
+      assert.doesNotMatch(serviceValues(example, env), /COGNITO_ADMIN/)
+    })
+  }
+
+  it('refuses the id alone, and names the secret that is missing, with no value', () => {
+    const env = { ...full, COGNITO_ADMIN_ACCESS_KEY_ID: key.COGNITO_ADMIN_ACCESS_KEY_ID }
+    assert.throws(
+      () => serviceValues(example, env),
+      (error) => {
+        assert.match(error.message, /COGNITO_ADMIN_SECRET_ACCESS_KEY is missing/)
+        assert.doesNotMatch(error.message, /AKIAEXAMPLE/)
+        return true
+      }
+    )
+  })
+
+  it('refuses the secret alone, and names the id that is missing, with no value', () => {
+    const env = { ...full, COGNITO_ADMIN_SECRET_ACCESS_KEY: key.COGNITO_ADMIN_SECRET_ACCESS_KEY }
+    assert.throws(
+      () => serviceValues(example, env),
+      (error) => {
+        assert.match(error.message, /COGNITO_ADMIN_ACCESS_KEY_ID is missing/)
+        assert.doesNotMatch(error.message, /not-a-secret/)
+        return true
+      }
+    )
+  })
+
+  it('refuses a secret with a quote or a line end like every value', () => {
+    assert.throws(
+      () => serviceValues(example, { ...full, ...key, COGNITO_ADMIN_SECRET_ACCESS_KEY: "se'cret" }),
+      /value of COGNITO_ADMIN_SECRET_ACCESS_KEY/
+    )
+  })
+})

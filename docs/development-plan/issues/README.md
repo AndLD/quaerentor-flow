@@ -37,7 +37,6 @@ the `Reported:` line of the issue that holds it.
 | [I-124](./I-124.md) | No job re-encrypts the stored secrets to a new key pair, which record 0008 promises | Unclassified | C2 | 3 | ⬜ | — |
 | [I-154](./I-154.md) | A new version of the legal texts redirects users to accept it, but nobody is told that it changed | Unclassified | C1 | 2 | ⬜ | — |
 | [I-166](./I-166.md) | Show the landing page's intro video in the page's language | Unclassified | C1 | 1 | ⬜ | — |
-| [I-171](./I-171.md) | Production does not send the key that resets a person's multi-factor sign-in | Unclassified | C2 | 1 | ⬜ | — |
 | [I-172](./I-172.md) | The notice of a blocked data request shows its reason as an English code, and nothing caps the notices of a day | Unclassified | C2 | 2 | ⬜ | — |
 | [I-173](./I-173.md) | The admin menu is one list of more than twenty entries | Unclassified | C2 | 2 | ⬜ | — |
 | [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
