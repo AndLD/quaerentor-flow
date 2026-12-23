@@ -43,6 +43,9 @@ const TEXT = {
   }
 } as const satisfies Record<Language, object>
 
+/** What the sign-in takes of an account. */
+const credentialsOf = ({ email, password }: Account): { email: string; password: string } => ({ email, password })
+
 /** A person in a browser of their own. */
 async function person(browser: Browser, language: Language): Promise<{ page: Page; account: Account }> {
   const page = await (await browser.newContext()).newPage()
@@ -74,7 +77,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const code = { code: STUB_AUTHENTICATOR_CODE }
       expect((await user.request.post('/api/account/authenticator/confirm', { data: code })).ok()).toBe(true)
       const signIn = async (): Promise<number> =>
-        (await (await browser.newContext()).request.post('/api/session', { data: account })).status()
+        (await (await browser.newContext()).request.post('/api/session', { data: credentialsOf(account) })).status()
       expect(await signIn()).toBe(403)
 
       await page.goto(`/${language}/admin/users`)
@@ -128,7 +131,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await item.getByRole('button', { name: text.cancelNow }).click()
       await expect(item).toHaveCount(0)
 
-      const back = await user.request.post('/api/session', { data: account })
+      const back = await user.request.post('/api/session', { data: credentialsOf(account) })
       expect(back.status()).toBe(200)
       expect(((await (await user.request.get('/api/account')).json()) as { eraseAt: string | null }).eraseAt).toBeNull()
       await user.context().close()
@@ -145,7 +148,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await item.getByRole('button', { name: text.eraseNow }).click()
       await expect(item).toHaveCount(0)
 
-      expect((await user.request.post('/api/session', { data: account })).status()).toBe(401)
+      expect((await user.request.post('/api/session', { data: credentialsOf(account) })).status()).toBe(401)
       await user.context().close()
     })
   })

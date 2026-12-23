@@ -76,7 +76,15 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
   and the rest opened when asked; and [the use of resources over time](#the-use-of-resources-over-time).
   It also shows [the service's own resources](#the-services-own-resources).
 - **Users:** search; a user's page with their bots, plan and limits and the versions of the legal pages they accepted, with the time; block and unblock; their sessions and multi-factor sign-in (sign them out
-  everywhere, reset it); their limits, set by hand or by a [preset](./plans-and-limits.md#presets-and-unlimited-limits); the account deletions waiting out their 30 days (erase now, cancel).
+  everywhere, reset it); their limits, set by hand or by a [preset](./plans-and-limits.md#presets-and-unlimited-limits).
+  - Signing a user out everywhere (`users.security`) ends every session of the user, and the user is told. **Reset multi-factor sign-in** turns off the
+    code of the authenticator app at the identity provider, so that the password alone signs the person in; it is the only way back for someone
+    who lost their phone, since the provider has no recovery codes. The person is told, their sessions stay, and they set the app up again when
+    they choose. The reset needs the key of the pool's administrator that the API may be given ([the guide](../operations/identity.md#11-the-reset-of-a-persons-multi-factor-sign-in)); without it the page says that signing in is not available now.
+- **Deletions** (`users.deletion`): the accounts whose owners asked to delete them, the earliest erasure first, each with when it was asked and
+  when its data is erased. An admin **erases** an account now, with its bots, runs and settings and its user at the identity provider, or **cancels**
+  the deletion: the account works again, its bots stay paused for the user to resume, and the user is told. An account that holds a role is not
+  erased before its roles are taken (the last super-admin's too), but its deletion can be cancelled. Both actions are in the audit log.
 - **Sign-up:** the switches of sign-up, of the waiting list and of the user cap ([signing up](./accounts.md#signing-up)), and the waiting list
   to approve.
   An admin with `signup.manage` sets the three switches at once and **removes** a person of the waiting list at their request (the person can

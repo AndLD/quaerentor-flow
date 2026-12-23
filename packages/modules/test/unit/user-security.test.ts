@@ -127,15 +127,15 @@ describe('what an admin does to a user’s sign-in', () => {
         PERMISSION.UsersSecurity
       ])
     }
-    expect(auditedOf(UserSecurityController.prototype.signOut)?.action).toBe(AUDIT_ACTION.UserSignOut)
-    expect(auditedOf(UserSecurityController.prototype.resetAuthenticator)?.action).toBe(
+    expect(auditedOf(Reflect.get(UserSecurityController.prototype, 'signOut'))?.action).toBe(AUDIT_ACTION.UserSignOut)
+    expect(auditedOf(Reflect.get(UserSecurityController.prototype, 'resetAuthenticator'))?.action).toBe(
       AUDIT_ACTION.UserResetAuthenticator
     )
-    expect(tellingOf(UserSecurityController.prototype.signOut)).toMatchObject({
+    expect(tellingOf(Reflect.get(UserSecurityController.prototype, 'signOut'))).toMatchObject({
       kind: NOTIFICATION_KIND.SignedOutEverywhere,
       to: TELL_TO.Subject
     })
-    expect(tellingOf(UserSecurityController.prototype.resetAuthenticator)).toMatchObject({
+    expect(tellingOf(Reflect.get(UserSecurityController.prototype, 'resetAuthenticator'))).toMatchObject({
       kind: NOTIFICATION_KIND.MfaDisabled,
       to: TELL_TO.Subject
     })

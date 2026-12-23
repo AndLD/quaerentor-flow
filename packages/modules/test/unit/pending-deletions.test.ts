@@ -117,12 +117,16 @@ describe('the pending deletions of the admin area', () => {
         requiredOf(PendingDeletionsController, Reflect.get(PendingDeletionsController.prototype, handler))
       ).toEqual([PERMISSION.UsersDeletion])
     }
-    expect(auditedOf(PendingDeletionsController.prototype.erase)?.action).toBe(AUDIT_ACTION.DeletionEraseNow)
-    expect(auditedOf(PendingDeletionsController.prototype.cancel)?.action).toBe(AUDIT_ACTION.DeletionCancel)
-    expect(tellingOf(PendingDeletionsController.prototype.cancel)).toMatchObject({
+    expect(auditedOf(Reflect.get(PendingDeletionsController.prototype, 'erase'))?.action).toBe(
+      AUDIT_ACTION.DeletionEraseNow
+    )
+    expect(auditedOf(Reflect.get(PendingDeletionsController.prototype, 'cancel'))?.action).toBe(
+      AUDIT_ACTION.DeletionCancel
+    )
+    expect(tellingOf(Reflect.get(PendingDeletionsController.prototype, 'cancel'))).toMatchObject({
       kind: NOTIFICATION_KIND.DeletionCancelled,
       to: TELL_TO.Subject
     })
-    expect(tellingOf(PendingDeletionsController.prototype.erase)).toBeUndefined()
+    expect(tellingOf(Reflect.get(PendingDeletionsController.prototype, 'erase'))).toBeUndefined()
   })
 })
