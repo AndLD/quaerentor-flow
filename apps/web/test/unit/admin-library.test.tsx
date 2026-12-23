@@ -171,7 +171,7 @@ describe('the library page', () => {
   it('edits the name, the address and the tags, sending only what changed, and shows the saved entry', async () => {
     const saved = entry(ID, 'new.example', {
       name: 'The new news',
-      tags: { topics: ['energy', 'war'], country: null, language: 'Ukrainian', content: null }
+      tags: { topics: ['energy', 'war'], country: 'Ukraine', language: 'Ukrainian', content: 'news' }
     })
     const asked = stubApi({ [`PUT /api/admin/library/${ID}`]: () => json(saved) })
     renderIn('en', await LibraryPage({ params: page() }))
@@ -181,7 +181,9 @@ describe('the library page', () => {
     fireEvent.change(form.getByLabelText('Name'), { target: { value: 'The new news' } })
     fireEvent.change(form.getByLabelText('Address'), { target: { value: 'new.example' } })
     fireEvent.change(form.getByLabelText('Topics'), { target: { value: 'energy, war,, ' } })
+    fireEvent.change(form.getByLabelText('Country'), { target: { value: 'Ukraine' } })
     fireEvent.change(form.getByLabelText('Language'), { target: { value: 'Ukrainian' } })
+    fireEvent.change(form.getByLabelText('Kind of content'), { target: { value: 'news' } })
     fireEvent.click(form.getByRole('button', { name: 'Save' }))
 
     await screen.findByText('Topics: energy, war')
@@ -192,7 +194,7 @@ describe('the library page', () => {
         body: {
           name: 'The new news',
           address: 'new.example',
-          tags: { topics: ['energy', 'war'], country: null, language: 'Ukrainian', content: null }
+          tags: { topics: ['energy', 'war'], country: 'Ukraine', language: 'Ukrainian', content: 'news' }
         }
       }
     ])
