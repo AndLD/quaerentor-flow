@@ -4,10 +4,12 @@ import type { Clock, Logger } from '@quaerentor/kernel'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, LOGGER } from '../nest/index.js'
 import { DATA_REQUEST_TESTS, DataRequestTests, testsPerDayOf } from './application/data-request-tests.js'
+import { DataRequestLedger } from './application/data-request-ledger.js'
 import { DATA_REQUESTS, DataRequests } from './application/data-requests.js'
 import { createUserLimits } from '../plans/index.js'
 import { HtmlPageReader } from './infrastructure/data-requests/html-page-reader.js'
 import { HttpsGuardedFetcher } from './infrastructure/data-requests/https-guarded-fetcher.js'
+import { PrismaDataRequestDays } from './infrastructure/data-requests/prisma-data-request-days.js'
 import { PrismaBlockedDomains } from './infrastructure/data-requests/prisma-blocked-domains.js'
 import { PrismaDataRequestTestRepository } from './infrastructure/data-requests/prisma-data-request-test-repository.js'
 
@@ -16,9 +18,15 @@ import { PrismaDataRequestTestRepository } from './infrastructure/data-requests/
   providers: [
     {
       provide: DATA_REQUESTS,
-      useFactory: (database: Database, log: Logger) =>
-        new DataRequests(new HttpsGuardedFetcher(), new PrismaBlockedDomains(database), new HtmlPageReader(), log),
-      inject: [DATABASE, LOGGER]
+      useFactory: (database: Database, clock: Clock, log: Logger) =>
+        new DataRequests(
+          new HttpsGuardedFetcher(),
+          new PrismaBlockedDomains(database),
+          new HtmlPageReader(),
+          log,
+          new DataRequestLedger(new PrismaDataRequestDays(database), clock, log)
+        ),
+      inject: [DATABASE, CLOCK, LOGGER]
     },
     {
       provide: DATA_REQUEST_TESTS,

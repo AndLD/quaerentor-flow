@@ -33,7 +33,9 @@ export const AUDIT_ACTION = {
   ServiceKeyWithdraw: 'service_key.withdraw',
   ServiceKeyRestore: 'service_key.restore',
   TestModeLimits: 'test_mode.limits',
-  ContentVisibility: 'content.visibility'
+  ContentVisibility: 'content.visibility',
+  DomainBlock: 'domain.block',
+  DomainUnblock: 'domain.unblock'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]
@@ -53,7 +55,8 @@ export const AUDIT_TARGET = {
   ServiceKey: 'service_key',
   TestMode: 'test_mode',
   LimitPreset: 'limit_preset',
-  Content: 'content'
+  Content: 'content',
+  Domain: 'domain'
 } as const
 
 export type AuditTarget = (typeof AUDIT_TARGET)[keyof typeof AUDIT_TARGET]

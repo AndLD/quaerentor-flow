@@ -1,4 +1,5 @@
 import type { Logger } from '@quaerentor/kernel'
+import type { DataRequestCall } from '../../../../src/search/application/data-request-ledger.js'
 import {
   type DataRequestAnswer,
   DataRequestFailed,
@@ -30,12 +31,21 @@ const log: Logger = {
   error: () => undefined
 }
 
+/** What the ledger was told of each call. */
+const counted: Omit<DataRequestCall, 'at'>[] = []
+
 const requestsOf = (fetcher: GuardedFetcher, blocked: readonly string[] = []): DataRequests =>
   new DataRequests(
     fetcher,
     { anyBlocked: (domains) => Promise.resolve(domains.some((domain) => blocked.includes(domain))) },
     new HtmlPageReader(),
-    log
+    log,
+    {
+      record: (call) => {
+        counted.push(call)
+        return Promise.resolve()
+      }
+    }
   )
 
 describe('the guards of the data requests before a connection', () => {
@@ -116,6 +126,33 @@ describe('the guards of the data requests before a connection', () => {
       DataRequestFailed
     )
     expect(warnings).toEqual([])
+  })
+
+  it("counts each call of the users' requests by its domain, with how it went wrong, and no call of a feed", async () => {
+    counted.length = 0
+    const fetcher = new ScriptedFetcher({
+      'https://a.example/ok?key=secret': { status: 200 },
+      'https://a.example/down': { status: 503 },
+      'https://c.example/': { status: 302, location: 'https://x.bad.example/' },
+      'https://f.example/feed': { status: 200 }
+    })
+    const requests = requestsOf(fetcher, ['bad.example'])
+    const ask = (url: string, feed?: true): Promise<unknown> =>
+      requests.fetch({ method: 'GET', url, headers: {}, ...(feed && { feed }) }).catch((error: unknown) => error)
+
+    await ask('https://a.example/ok?key=secret')
+    await ask('https://a.example/down')
+    await ask('http://a.example/plain')
+    await ask('https://c.example/')
+    await ask('not an address')
+    await ask('https://f.example/feed', true)
+
+    expect(counted).toEqual([
+      { host: 'a.example' },
+      { host: 'a.example', problem: { kind: 'failed', reason: 'status', status: 503 } },
+      { host: 'a.example', problem: { kind: 'refused', reason: 'not-https' } },
+      { host: 'x.bad.example', problem: { kind: 'refused', reason: 'blocked-domain' } }
+    ])
   })
 
   it('reads the text of the first match of a selector, and nothing for no match or a selector it cannot read', () => {

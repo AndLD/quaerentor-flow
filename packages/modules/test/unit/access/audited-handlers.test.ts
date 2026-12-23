@@ -10,6 +10,7 @@ import {
 } from '../../../src/access/interfaces/audited.js'
 import { RolesController } from '../../../src/access/interfaces/roles.controller.js'
 import { AdminBotsController } from '../../../src/admin-bots/interfaces/admin-bots.controller.js'
+import { AdminDataRequestsController } from '../../../src/admin-data-requests/interfaces/admin-data-requests.controller.js'
 import { AdminSignUpController } from '../../../src/admin-signup/interfaces/admin-signup.controller.js'
 import { AdminUsersController } from '../../../src/admin-users/interfaces/admin-users.controller.js'
 
@@ -168,5 +169,18 @@ describe('what the handlers of the admin area tell the audit log', () => {
     given(AuditRefusal, request)({ type: 'bot', id: 'b', change: { refused: 'running' } })
 
     expect(request.auditRefused).toEqual({ type: 'bot', id: 'b', change: { refused: 'running' } })
+  })
+
+  it('of the block list: the domain as it is kept, and the domain taken off', () => {
+    expect(did(AdminDataRequestsController, 'block', { body: { domain: ' https://Bad.Example/x ' } })).toEqual({
+      action: 'domain.block',
+      type: 'domain',
+      id: 'bad.example'
+    })
+    expect(did(AdminDataRequestsController, 'unblock', { params: { domain: 'bad.example' } })).toEqual({
+      action: 'domain.unblock',
+      type: 'domain',
+      id: 'bad.example'
+    })
   })
 })

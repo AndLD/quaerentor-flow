@@ -284,6 +284,30 @@ export {
   type UserSearch
 } from './admin/users.js'
 export {
+  ADMIN_DATA_REQUEST_HOSTS,
+  DATA_REQUEST_DAYS_KEPT,
+  DATA_REQUEST_PROBLEM_KIND,
+  DATA_REQUEST_REASON,
+  LONGEST_DOMAIN_NAME,
+  blockDomainSchema,
+  blockedDomainOf,
+  blockedDomainSchema,
+  blockedDomainsSchema,
+  dataRequestHostSchema,
+  dataRequestHostsSchema,
+  dataRequestProblemKindSchema,
+  dataRequestProblemSchema,
+  dataRequestReasonSchema,
+  type BlockDomain,
+  type BlockedDomain,
+  type BlockedDomainList,
+  type DataRequestHost,
+  type DataRequestHostList,
+  type DataRequestProblem,
+  type DataRequestProblemKind,
+  type DataRequestReason
+} from './admin/data-requests.js'
+export {
   ADMIN_WAITING_PAGE_SIZE,
   LARGEST_USER_CAP,
   admissionFailureSchema,

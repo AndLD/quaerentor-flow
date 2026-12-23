@@ -8,6 +8,7 @@ export {
   DataRequestTests,
   type DataRequestTestFailure
 } from './application/data-request-tests.js'
+export { dayOf } from './application/data-request-ledger.js'
 export { DATA_REQUESTS, DataRequests, type DataRequestSpec } from './application/data-requests.js'
 export { type DataRequestAnswer, DataRequestFailed, DataRequestRefused } from './application/guarded-fetcher.js'
 export { SearchFailed } from './application/search-failed.js'
@@ -16,5 +17,5 @@ export {
   type HttpsGuardedFetcherOptions
 } from './infrastructure/data-requests/https-guarded-fetcher.js'
 export { feedItemsOf, type RssItem } from './infrastructure/rss/rss-feed.js'
-export { DATA_REQUEST_LIMITS, DATA_REQUEST_REFUSAL, type DataRequestRefusal } from './domain/data-request.js'
+export { DATA_REQUEST_LIMITS, DATA_REQUEST_REFUSAL, type DataRequestRefusal, domainsOf } from './domain/data-request.js'
 export { keyCheckOf } from './infrastructure/key-check-of.js'
