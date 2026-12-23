@@ -22,7 +22,7 @@ const newestFirst = (letters: readonly DeadLetterEntry[]): DeadLetterEntry[] =>
   [...letters].sort((a, b) => (b.failedAt ?? '').localeCompare(a.failedAt ?? ''))
 
 /** The retry and the drop of one dead letter; the drop asks once more. */
-function LetterActions({ letter }: { letter: DeadLetterEntry }): JSX.Element {
+export function LetterActions({ letter }: { letter: DeadLetterEntry }): JSX.Element {
   const t = useTranslations('AdminDashboard.dead')
   const router = useRouter()
   const [api] = useState(() => createApiClient())
@@ -74,23 +74,14 @@ function LetterActions({ letter }: { letter: DeadLetterEntry }): JSX.Element {
   )
 }
 
-/** The jobs that failed for good, the newest few first and the rest behind a button; with `queues.manage` each may be tried again or dropped. */
-export function DeadLetters({
-  letters,
-  manages,
-  timeZone
-}: {
-  letters: DeadLetterEntry[]
-  manages: boolean
+/** The columns of a table of failed jobs: which job, when, why, and with `queues.manage` what to do with it. */
+export function useDeadLetterColumns(
+  manages: boolean,
   timeZone: string
-}): JSX.Element {
+): [Column<DeadLetterEntry>, ...Column<DeadLetterEntry>[]] {
   const t = useTranslations('AdminDashboard.dead')
   const { time: when } = useZonedTime(timeZone)
-  const [opened, setOpened] = useState(false)
-  const newest = newestFirst(letters)
-  const folds = newest.length > NEWEST_SHOWN
-  const shown = folds && !opened ? newest.slice(0, NEWEST_SHOWN) : newest
-  const columns: [Column<DeadLetterEntry>, ...Column<DeadLetterEntry>[]] = [
+  return [
     {
       key: 'job',
       heading: t('job'),
@@ -118,6 +109,24 @@ export function DeadLetters({
         ]
       : [])
   ]
+}
+
+/** The jobs that failed for good, the newest few first and the rest behind a button; with `queues.manage` each may be tried again or dropped. */
+export function DeadLetters({
+  letters,
+  manages,
+  timeZone
+}: {
+  letters: DeadLetterEntry[]
+  manages: boolean
+  timeZone: string
+}): JSX.Element {
+  const t = useTranslations('AdminDashboard.dead')
+  const columns = useDeadLetterColumns(manages, timeZone)
+  const [opened, setOpened] = useState(false)
+  const newest = newestFirst(letters)
+  const folds = newest.length > NEWEST_SHOWN
+  const shown = folds && !opened ? newest.slice(0, NEWEST_SHOWN) : newest
   return (
     <section className="grid gap-4" aria-labelledby="dead-letters">
       <h2 id="dead-letters" className="text-lg font-semibold">

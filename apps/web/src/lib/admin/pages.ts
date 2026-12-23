@@ -9,9 +9,11 @@ import {
   MegaphoneIcon,
   KeyRoundIcon,
   LayoutDashboardIcon,
+  ListTodoIcon,
   type LucideIcon,
   NewspaperIcon,
   SlidersHorizontalIcon,
+  ServerIcon,
   UserCogIcon,
   UserPlusIcon,
   UsersIcon
@@ -46,6 +48,8 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
   },
   { path: '/bots', label: 'bots', permissions: [PERMISSION.BotsView], icon: BotIcon },
   { path: '/posts', label: 'posts', permissions: [PERMISSION.PostsView], icon: NewspaperIcon },
+  { path: '/queues', label: 'queues', permissions: [PERMISSION.QueuesManage], icon: ListTodoIcon },
+  { path: '/runners', label: 'runners', permissions: [PERMISSION.RunnersManage], icon: ServerIcon },
   {
     path: '/content',
     label: 'content',

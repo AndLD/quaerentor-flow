@@ -203,6 +203,23 @@ export class Bots {
     return succeeded(true)
   }
 
+  /**
+   * Moves a bot of any user to a runner group (task 13.12): the runs it will start are taken by that group's runners, and its schedule moves
+   * with it. A run already started keeps the group it began in (record 0002). Nothing when there is no such bot.
+   */
+  async moveToGroup(
+    botId: string,
+    group: string
+  ): Promise<Result<{ readonly bot: StoredBot; readonly before: string }, typeof BOT_FAILURE.NotFound>> {
+    const moved = UUID.test(botId) ? await this.repository.setRunnerGroup(botId, group, this.clock.now()) : null
+    if (moved === null) return failed(BOT_FAILURE.NotFound)
+    if (moved.before !== group) {
+      await this.schedules.sync(moved.before, botId, null)
+      await this.schedules.sync(group, botId, scheduleOf(moved.bot))
+    }
+    return succeeded(moved)
+  }
+
   /** Pauses a bot of the user: its schedule stops. */
   pause(owner: BotOwner, botId: string): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound>> {
     return this.setState(owner.id, botId, BOT_STATE.Paused, PAUSE_REASON.User)

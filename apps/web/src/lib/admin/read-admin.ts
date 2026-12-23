@@ -5,6 +5,8 @@ import type {
   AdminList,
   AdminPostList,
   AdminPostStatistics,
+  AdminQueues,
+  AdminRunners,
   AdminUserDetail,
   AdminUserList,
   AuditList,
@@ -161,4 +163,16 @@ export async function readServiceResources(): Promise<ServiceResources> {
 export async function readDashboard(): Promise<AdminDashboard> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/dashboard'), 'the dashboard')
+}
+
+/** The queues with their figures and their failed jobs, asked of the API on the server. */
+export async function readQueues(): Promise<AdminQueues> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/queues'), 'the queues')
+}
+
+/** The runner groups with their bots by state and their queues, asked of the API on the server. */
+export async function readRunners(): Promise<AdminRunners> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/runners'), 'the runner groups')
 }

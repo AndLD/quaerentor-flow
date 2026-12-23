@@ -92,6 +92,14 @@ export class MemoryBots implements BotRepository {
     return Promise.resolve(changed)
   }
 
+  setRunnerGroup(botId: string, group: string, at: Date): Promise<{ bot: StoredBot; before: string } | null> {
+    const bot = this.bots.get(botId)
+    if (!bot || bot.deleted) return Promise.resolve(null)
+    const moved = { ...bot, runnerGroup: group, updatedAt: at }
+    this.bots.set(botId, moved)
+    return Promise.resolve({ bot: moved, before: bot.runnerGroup })
+  }
+
   keptBots(): Promise<KeptBot[]> {
     return Promise.resolve(
       [...this.bots.values()].flatMap(({ id, userId, configuration: { retention } }) =>
