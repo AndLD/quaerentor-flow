@@ -8,17 +8,17 @@ jest.mock('next/server', () => ({ connection: () => Promise.resolve() }))
 const ORIGIN = 'https://flow.example.test'
 const TOKEN = 'abcdefghijklmnopqrstuvwxyz0123456789_-AB'
 
+function restore(name: string, value: string | undefined): void {
+  if (value === undefined) Reflect.deleteProperty(process.env, name)
+  else process.env[name] = value
+}
+
 describe('the search engines (task 14.13)', () => {
   const saved = { origin: process.env['SITE_ORIGIN'], token: process.env['SEARCH_CONSOLE_TOKEN'] }
 
   afterEach(() => {
-    for (const [name, value] of [
-      ['SITE_ORIGIN', saved.origin],
-      ['SEARCH_CONSOLE_TOKEN', saved.token]
-    ] as const) {
-      if (value === undefined) delete process.env[name]
-      else process.env[name] = value
-    }
+    restore('SITE_ORIGIN', saved.origin)
+    restore('SEARCH_CONSOLE_TOKEN', saved.token)
   })
 
   describe('the settings', () => {
