@@ -33,7 +33,7 @@ describe('the legal pages in the admin area', () => {
       admin
     )
 
-    const read = await pages.read()
+    const read = await controller.read()
 
     expect(read.activeUsers).toBe(6)
     expect(read.documents.map((entry) => [entry.document, entry.accepted])).toEqual([
