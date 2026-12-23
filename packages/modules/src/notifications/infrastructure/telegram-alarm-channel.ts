@@ -1,4 +1,5 @@
 import { type Logger, PassingFailure } from '@quaerentor/kernel'
+import { networkFailureOf } from '../../http/index.js'
 import type { AlarmChannel } from '../application/alarm-channel.js'
 
 export interface AlarmChatSettings {
@@ -32,8 +33,9 @@ export function createAlarmChannel(settings: AlarmChatSettings, log: Logger): Al
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ chat_id: chatId, text: `${text}${link}`, disable_web_page_preview: true }),
         signal: AbortSignal.timeout(TIMEOUT_MS)
-      }).catch(() => {
-        throw new PassingFailure('Telegram could not be reached')
+      }).catch((error: unknown) => {
+        // Not asked again here: the message may have been delivered, and the queue tries the job again
+        throw new PassingFailure(`Telegram could not be reached: ${networkFailureOf(error)}`)
       })
       // Nothing of the answer is read, and its connection is freed
       await answer.body?.cancel()

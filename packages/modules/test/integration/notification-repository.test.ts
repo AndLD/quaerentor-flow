@@ -66,6 +66,23 @@ describe('the notifications in the store', () => {
     await expect(notifications.beginAlarm('runner-down:web', at(3))).resolves.toBe(true)
   })
 
+  it('keeps the end of an alarm in the bell beside the notice of its start, with the params it names', async () => {
+    const started = { ...of(ann, 1, 'service-check:telegram-bot:start'), kind: NOTIFICATION_KIND.ServiceCheckFailed }
+    const ended: StoredNotification = {
+      ...of(ann, 2, 'service-check:telegram-bot:ended:end'),
+      kind: NOTIFICATION_KIND.AlarmEnded,
+      params: { of: NOTIFICATION_KIND.ServiceCheckFailed, name: 'Telegram bot' }
+    }
+    await database.notification.deleteMany()
+
+    await notifications.add([started, ended])
+    // The same end told again adds nothing
+    await expect(notifications.add([{ ...ended, id: randomUUID() }])).resolves.toEqual([])
+
+    await expect(notifications.page(ann, 5)).resolves.toEqual([ended, started])
+    await expect(notifications.unread(ann)).resolves.toBe(2)
+  })
+
   it('deletes the notifications older than an age, read or not', async () => {
     const [old, read, kept] = [of(ann, 1, 'old'), of(ann, 2, 'old-read'), of(ann, 4, 'kept')]
     await database.notification.deleteMany()

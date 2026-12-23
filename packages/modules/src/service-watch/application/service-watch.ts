@@ -33,6 +33,9 @@ export const KEY_NEAR_CAP = 0.8
 /** What of an error is logged: its kind alone, as a message could hold what it was asked with. */
 const nameOf = (error: unknown): string => (error instanceof Error ? error.name : 'unknown')
 
+/** A failed look is the second in a row when the look before it failed within this time: two looks, and the wait of a queue's delay. */
+export const SECOND_LOOK_WITHIN_MS = 40 * 60_000
+
 const LOOK_SCHEDULE = { cron: '*/15 * * * *', timeZone: 'UTC' }
 const DIGESTS_SCHEDULE = { cron: '* * * * *', timeZone: 'UTC' }
 
@@ -89,8 +92,9 @@ export class ServiceWatch {
     if (bot === null) return
     await this.alone(SERVICE_BOT_CHECK, async () => {
       const reason = await bot.check()
-      await this.checked(SERVICE_BOT_CHECK, 'Telegram bot', reason)
-      await this.digests.serviceBot(reason !== null)
+      const failing = await this.checked(SERVICE_BOT_CHECK, 'Telegram bot', reason)
+      // The users of the digests are told of a bot that fails for good, as the admins are, and not of a single look
+      if (failing !== undefined) await this.digests.serviceBot(failing)
     })
   }
 
@@ -133,12 +137,23 @@ export class ServiceWatch {
     }
   }
 
-  private async checked(target: string, name: string, reason: ServiceCheckReason | null): Promise<void> {
-    await this.checks.record(target, this.clock.now(), reason)
-    await this.tell(`service-check:${target}`, reason !== null, {
+  /**
+   * Records the look, and tells the admins of a check that fails for good: one that is refused at once, and one that is unavailable when
+   * the look before failed too, as a single request that nobody answers is a network that blinked (I-150). A passed look ends the alarm.
+   * Answers whether the check fails, or `undefined` when one unavailable look leaves it open.
+   */
+  private async checked(target: string, name: string, reason: ServiceCheckReason | null): Promise<boolean | undefined> {
+    const now = this.clock.now()
+    const before = await this.checks.lastFailure(target)
+    await this.checks.record(target, now, reason)
+    const failing = reason !== null
+    const again = before !== null && now.getTime() - before.getTime() <= SECOND_LOOK_WITHIN_MS
+    if (reason === SERVICE_CHECK_REASON.Unavailable && !again) return undefined
+    await this.tell(`service-check:${target}`, failing, {
       kind: NOTIFICATION_KIND.ServiceCheckFailed,
       params: { name }
     })
+    return failing
   }
 
   private tell(name: string, goingOn: boolean, notice: Notice): Promise<void> {

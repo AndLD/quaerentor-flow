@@ -37,7 +37,8 @@ Grouped as the settings group them:
 - a backup or a certificate renewal failed; the domain near its end;
 - a new version deployed, or a deployment that failed; a server that wants a restart;
 - a runner down, or a runner group with none;
-- a key or the Telegram bot of the service that fails its check; a key of the service near its cap, or with its cap used;
+- a key or the Telegram bot of the service that fails its check (not for one request that nobody answered: see below); a key of the service near its cap, or with its cap used;
+- the end of each alarm that ends: the user cap with room again, a free tier with room again, the failed jobs few again, a runner group with a runner again, a check that passes again, a key below its cap's warning or with room again. It reaches the same admins as the alarm did, and keeps the red notice company in the bell;
 - a service down.
 
 The service's alarms also go to the **alarm chat**, the admins' private chat in Telegram ([administration](./administration.md#the-alarm-chat)).
@@ -48,7 +49,11 @@ Users have the cabinet and their email, and in Telegram only the post of a diges
   (the database's space, the queue's memory); a key of the service at 80% of its cap or more; a role given or taken;
 - **blue:** a person on the waiting list; the user cap reached.
 
-What goes on is told once, and once more in green when it ends. What the server's own watch tells (a service down, the backup, the certificate,
+What goes on is told once, and once more in green when it ends: in the chat, and in the bell of the admins who were told of it, in both languages.
+A check of a key or of the Telegram bot that fails because nothing answers (the network, Telegram's servers) is told only when the look after it, 15
+minutes later, fails too; one that is refused (a key or a token that is not known) is told at once. The service's requests to Telegram that
+get no answer at all are asked again once, at once, for what changes nothing there (the bot's own check and its long poll), and never for a
+message; the log names the error's kind and code, never the address, which holds the bot's token. What the server's own watch tells (a service down, the backup, the certificate,
 the disk) is not sent twice. A message names no person.
 
 ## Settings

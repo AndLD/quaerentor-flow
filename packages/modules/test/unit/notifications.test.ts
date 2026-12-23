@@ -168,6 +168,58 @@ describe('the notifications', () => {
     expect(permissionFor(NOTIFICATION_KIND.ServiceDown)).toBe(PERMISSION.DashboardView)
   })
 
+  it('tells the admins in the bell that an alarm has ended, as those who were told of it, and only when it went on', async () => {
+    const { notifications, repository, asked } = setUp()
+    const down = { kind: NOTIFICATION_KIND.RunnerDown, params: { group: 'web' } }
+    const tier = { kind: NOTIFICATION_KIND.FreeTierNearLimit, params: { resource: 'database storage', percent: 85 } }
+
+    await notifications.end('runner-down:web', down)
+    expect(repository.kept).toEqual([])
+
+    await notifications.raise('runner-down:web', down)
+    await notifications.raise('free-tier:x', tier)
+    asked.length = 0
+    await notifications.end('runner-down:web', down)
+    await notifications.end('free-tier:x', tier)
+    await notifications.end('free-tier:x', tier)
+
+    expect(asked).toEqual([PERMISSION.RunnersManage, PERMISSION.DashboardView])
+    const ended = repository.kept.filter(({ kind }) => kind === NOTIFICATION_KIND.AlarmEnded)
+    // Each admin is told of each end once, and what the alarm counted is not carried over
+    expect(ended.map(({ userId, params }) => [userId, params])).toEqual([
+      [ann.id, { of: 'admin.runner_down', group: 'web' }],
+      [bob.id, { of: 'admin.runner_down', group: 'web' }],
+      [ann.id, { of: 'admin.free_tier_near_limit', resource: 'database storage' }],
+      [bob.id, { of: 'admin.free_tier_near_limit', resource: 'database storage' }]
+    ])
+    expect(new Set(ended.map(({ key }) => key)).size).toBe(2)
+  })
+
+  it('does not say the end again in the chat when only the bell could not be told', async () => {
+    const { notifications, repository, logged } = setUp()
+    const down = { kind: NOTIFICATION_KIND.RunnerDown, params: { group: 'web' } }
+    await notifications.raise('runner-down:web', down)
+    jest.spyOn(repository, 'add').mockRejectedValueOnce(new Error('the store is down'))
+
+    await notifications.end('runner-down:web', down)
+    await notifications.end('runner-down:web', down)
+
+    expect(logged).toHaveBeenCalledTimes(1)
+    expect(repository.kept.filter(({ kind }) => kind === NOTIFICATION_KIND.AlarmEnded)).toEqual([])
+    expect(repository.ongoing.has('runner-down:web')).toBe(false)
+  })
+
+  it('says nothing in the bell of the end of an alarm that has no words for it', async () => {
+    const { notifications, repository } = setUp()
+    const roles = { kind: NOTIFICATION_KIND.RolesChanged }
+
+    await notifications.raise('roles', roles)
+    const told = repository.kept.length
+    await notifications.end('roles', roles)
+
+    expect(repository.kept).toHaveLength(told)
+  })
+
   it('logs a notification it cannot keep, and fails nothing', async () => {
     const { notifications, adminsOf, logged } = setUp()
     adminsOf.mockRejectedValueOnce(new Error('the store is away'))
