@@ -23,7 +23,10 @@ export function useSiteSave<Body>(
   const [saved, setSaved] = useState(false)
   const form = useApiForm({
     schema,
-    send: (body) => send(api, body),
+    send: (body) => {
+      setSaved(false)
+      return send(api, body)
+    },
     onSuccess: async (body) => {
       onKept?.(body)
       // The save went through whether or not the server's copy could be ended: it ends by itself in a minute

@@ -214,7 +214,9 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await expect(slider.getByText(language === 'uk' ? 'Дуже корисно' : 'Very useful')).toBeVisible()
       const shown = slider.locator(`img[src="${source}"]`)
       await expect(shown).toBeVisible()
-      expect(await shown.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+      // The picture is loaded when it comes near the screen
+      await shown.scrollIntoViewIfNeeded()
+      await expect.poll(() => shown.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
       const file = await anonymous.request.get(source)
       expect(file.status()).toBe(200)
       expect(file.headers()['content-type']).toBe('image/jpeg')
