@@ -26,6 +26,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 - Changed pages are checked at 360 px and on the desktop, in both languages.
 - Docker is started when off and never quit by a worker; the owner's local service, its images and its volumes are not touched, and the compose file is never built. The VM of `0.1.1` is never stopped, cleared or reused.
 - Commit and push each working part, with the log's next step exact.
+- The auto-merge is turned on after the last push, when the pull request's head is the branch's last commit; never on the claim, whose empty commit is green at once (#606 merged without its fix).
 - A push with media may fail with HTTP 400: `git -c http.postBuffer=524288000 push` (14.2).
 
 ## Row 13 and row 14

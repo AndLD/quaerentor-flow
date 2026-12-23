@@ -1379,3 +1379,22 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-170
 - **Executor:** session · **Worker:** local_7b1e0b10-7034-44fd-b59a-c37601d2678b · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
 - **Wave:** row 15
+
+### 2026-12-23 15:20 — step 5b ended: partial
+- **Unit:** I-170
+- **Status:** done on the second try. #606 merged the empty claim commit alone, 9 seconds after the fix was committed: its auto-merge was on before the fix was pushed, and the checks of an empty commit are green at once. The report said "merged"; the clearing on `develop` still kept every worktree, which showed it. The fix, unchanged, came with #608. The other eight pull requests of rows 13 and 14 were compared with their branches: all merged whole.
+- **Checked on the real worktrees:** a dry run of the fixed command would remove all eight of rows 13 and 14; the command of `develop` removed none.
+
+### 2026-12-23 15:20 — step 5b ended: done
+- **Unit:** 14.9, the last one of step 5b
+- **Status:** done, merged as #607. Every page at 375 px in both languages, held by a project of its own (`phone-375`) whose list of pages comes from the page files. It found and fixed a wide bot name, a 500 on a run's page opened by its address, small targets, and 14 overflow checks that could never fail on a phone.
+- **Not reached by the pass:** the closed sign-up page and the second-factor form; both keep their own specs at 360 px.
+- **Deviation, accepted (D1):** the overflow checks of 11 other specs were changed too, since they were blind in the same way.
+- **Merge:** auto mode refused the worker the auto-merge and the CI monitoring; the orchestrator turned the auto-merge on by the owner's word of this day on #598 ("Why you asked me about it? Go").
+- **Usage after:** 5-hour 1% (resets 2026-12-23T18:10Z) · weekly 7% (resets 2026-12-29T07:00Z). Row 15 took 2% of the weekly window against 3.5% estimated; the 5-hour window was reset in between
+
+### 2026-12-23 15:20 — decision D0: the auto-merge of a task is turned on after its last push
+- **Why:** #606. A worker's brief now says: turn the auto-merge on only when the pull request's head is the last commit of the branch and its files are the change, never on the claim; and an orchestrator checks the files of a merged pull request, not its state alone.
+
+### 2026-12-23 15:20 — decision D0: wave 15 done; wave 16 next: the cut of 0.2.5
+- **Orchestrator:** the same session goes on; its context is at 21% after a compaction, under the limit of 50%, so no handoff is written.
