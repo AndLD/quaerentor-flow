@@ -16,27 +16,27 @@ function restore(name: string, value: string | undefined): void {
 }
 
 describe('the search engines (task 14.13)', () => {
-  const saved = { origin: process.env['SITE_ORIGIN'], token: process.env['SEARCH_CONSOLE_TOKEN'] }
+  const saved = { origin: process.env['SITE_ORIGIN'], token: process.env['SEARCH_CONSOLE_CODE'] }
 
   afterEach(() => {
     restore('SITE_ORIGIN', saved.origin)
-    restore('SEARCH_CONSOLE_TOKEN', saved.token)
+    restore('SEARCH_CONSOLE_CODE', saved.token)
   })
 
   describe('the settings', () => {
     it('are none without the address, whatever the token is', async () => {
       delete process.env['SITE_ORIGIN']
-      process.env['SEARCH_CONSOLE_TOKEN'] = TOKEN
+      process.env['SEARCH_CONSOLE_CODE'] = TOKEN
 
       await expect(readSearchSettings()).resolves.toBeNull()
     })
 
     it('are the address, and the token when there is one', async () => {
       process.env['SITE_ORIGIN'] = ORIGIN
-      delete process.env['SEARCH_CONSOLE_TOKEN']
+      delete process.env['SEARCH_CONSOLE_CODE']
       await expect(readSearchSettings()).resolves.toEqual({ origin: ORIGIN, token: null })
 
-      process.env['SEARCH_CONSOLE_TOKEN'] = TOKEN
+      process.env['SEARCH_CONSOLE_CODE'] = TOKEN
       await expect(readSearchSettings()).resolves.toEqual({ origin: ORIGIN, token: TOKEN })
     })
   })

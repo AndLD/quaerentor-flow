@@ -14,7 +14,7 @@ const environmentSchema = z.object({
     .refine((address) => new URL(address).origin === address, 'an origin has no path, query or trailing slash')
     .optional(),
   /** The token of Google's Search Console, the part of its DNS record after `google-site-verification=`: it is also the content of the verification tag. */
-  SEARCH_CONSOLE_TOKEN: z
+  SEARCH_CONSOLE_CODE: z
     .string()
     .regex(/^[A-Za-z0-9_-]{20,100}$/)
     .optional()

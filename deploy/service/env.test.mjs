@@ -92,9 +92,9 @@ describe('the search engines (14.13)', () => {
 
   it('get the origin from the domain when the indexing is on, and the token as it is', () => {
     const token = 'abcdefghijklmnopqrstuvwxyz0123456789_-AB'
-    const values = serviceValues(example, { ...full, SEARCH_INDEXING: 'on', SEARCH_CONSOLE_TOKEN: token })
+    const values = serviceValues(example, { ...full, SEARCH_INDEXING: 'on', SEARCH_CONSOLE_CODE: token })
     assert.match(values, new RegExp(`^SITE_ORIGIN=https://${full.SITE_DOMAIN.replaceAll('.', '\\.')}$`, 'm'))
-    assert.match(values, new RegExp(`^SEARCH_CONSOLE_TOKEN=${token}$`, 'm'))
+    assert.match(values, new RegExp(`^SEARCH_CONSOLE_CODE=${token}$`, 'm'))
   })
 
   it('refuses a switch that is not on, and a token that is the whole record', () => {
@@ -103,9 +103,9 @@ describe('the search engines (14.13)', () => {
       () =>
         serviceValues(example, {
           ...full,
-          SEARCH_CONSOLE_TOKEN: 'google-site-verification=abcdefghijklmnopqrstuvwxyz'
+          SEARCH_CONSOLE_CODE: 'google-site-verification=abcdefghijklmnopqrstuvwxyz'
         }),
-      /SEARCH_CONSOLE_TOKEN/
+      /SEARCH_CONSOLE_CODE/
     )
   })
 })

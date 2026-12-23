@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Language } from './support/account'
-import { SEARCH_CONSOLE_TOKEN, SEARCH_ORIGIN, SITE_URL, SUPPORT_SITE_URL } from './support/ports'
+import { SEARCH_CONSOLE_CODE, SEARCH_ORIGIN, SITE_URL, SUPPORT_SITE_URL } from './support/ports'
 
 // The sitemap and robots.txt (task 14.13, Q26). The site of the other specs has no address for the search engines, as a development
 // environment (19.5): it disallows everything and lists nothing. A second web server of the same build has the address and the token of
@@ -58,7 +58,7 @@ test.describe('a site with its address for the search engines', () => {
       await page.goto(`${SUPPORT_SITE_URL}/${language}`)
       await expect(page.locator('meta[name="google-site-verification"]')).toHaveAttribute(
         'content',
-        SEARCH_CONSOLE_TOKEN
+        SEARCH_CONSOLE_CODE
       )
     })
   }

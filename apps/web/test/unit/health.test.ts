@@ -49,7 +49,7 @@ describe("the web server's checks", () => {
     for (const address of ['http://flow.example.test', 'https://flow.example.test/', 'https://flow.example.test/uk']) {
       expect(() => readWebEnvironment({ SITE_ORIGIN: address })).toThrow('SITE_ORIGIN')
     }
-    expect(() => readWebEnvironment({ SEARCH_CONSOLE_TOKEN: 'short"><script>' })).toThrow('SEARCH_CONSOLE_TOKEN')
+    expect(() => readWebEnvironment({ SEARCH_CONSOLE_CODE: 'short"><script>' })).toThrow('SEARCH_CONSOLE_CODE')
     expect(() => {
       register()
     }).not.toThrow()

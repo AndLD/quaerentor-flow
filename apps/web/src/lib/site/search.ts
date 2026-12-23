@@ -13,7 +13,7 @@ export type SearchSettings = { readonly origin: string; readonly token: string |
  */
 export async function readSearchSettings(): Promise<SearchSettings | null> {
   await connection()
-  const { SITE_ORIGIN: origin, SEARCH_CONSOLE_TOKEN: token } = readWebEnvironment()
+  const { SITE_ORIGIN: origin, SEARCH_CONSOLE_CODE: token } = readWebEnvironment()
   return origin === undefined ? null : { origin, token: token ?? null }
 }
 

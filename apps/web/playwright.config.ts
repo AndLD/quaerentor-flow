@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
-import { PORTS, SEARCH_CONSOLE_TOKEN, SEARCH_ORIGIN, SITE_URL, SUPPORT_URL } from './e2e/support/ports'
+import { PORTS, SEARCH_CONSOLE_CODE, SEARCH_ORIGIN, SITE_URL, SUPPORT_URL } from './e2e/support/ports'
 
 // The end-to-end specs of the web (record 0007): the built app behind an edge like Caddy's, over the built API with a stub of Cognito, a
 // desktop and a 360-pixel phone. CI installs Playwright's Chromium; on a developer's machine the installed Chrome is used, so nothing is
@@ -84,7 +84,7 @@ export default defineConfig({
         SUPPORT_URL,
         // The same server has the site's address for the search engines (task 14.13): the first is closed to them
         SITE_ORIGIN: SEARCH_ORIGIN,
-        SEARCH_CONSOLE_TOKEN
+        SEARCH_CONSOLE_CODE
       },
       ...server(PORTS.supportWeb, '/uk')
     }

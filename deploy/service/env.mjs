@@ -25,7 +25,7 @@ export const OPTIONAL = Object.freeze([
   'LEGAL_OPERATOR_ADDRESS',
   'LEGAL_OPERATOR_NAME',
   'LOG_LEVEL',
-  'SEARCH_CONSOLE_TOKEN',
+  'SEARCH_CONSOLE_CODE',
   'SEARCH_INDEXING',
   'SERVICE_TELEGRAM_BOT_NAME',
   'SERVICE_TELEGRAM_BOT_TOKEN',
@@ -58,8 +58,8 @@ export function serviceValues(exampleText, env) {
   if (env.SUPPORT_URL && !/^https:\/\/[^\s/]+\S*$/.test(env.SUPPORT_URL))
     throw new Error('SUPPORT_URL is an https address, such as https://example.com/donate')
   if (env.SEARCH_INDEXING && env.SEARCH_INDEXING !== 'on') throw new Error('SEARCH_INDEXING is on or not set')
-  if (env.SEARCH_CONSOLE_TOKEN && !/^[A-Za-z0-9_-]{20,100}$/.test(env.SEARCH_CONSOLE_TOKEN))
-    throw new Error('SEARCH_CONSOLE_TOKEN is the token of the record, without google-site-verification=')
+  if (env.SEARCH_CONSOLE_CODE && !/^[A-Za-z0-9_-]{20,100}$/.test(env.SEARCH_CONSOLE_CODE))
+    throw new Error('SEARCH_CONSOLE_CODE is the token of the record, without google-site-verification=')
   const values = names.filter((name) => env[name]).map((name) => `${name}=${env[name]}\n`)
   // With the pool's address the API turns the sign-in with Google on, and needs the site's own address, which the pool sends it back to:
   // derived from the domain, so that no second value can disagree with it
