@@ -1,3 +1,4 @@
+import type { Notice } from '@quaerentor/kernel'
 import type { Limit } from '@quaerentor/contracts'
 import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
@@ -42,6 +43,13 @@ describe('the users data requests against a local HTTPS server and the store', (
   let database: Database
   let drop: () => Promise<void>
   let requests: DataRequests
+  const told: Notice[] = []
+  const notifier = {
+    tellAdmins: (notice: Notice): Promise<void> => {
+      told.push(notice)
+      return Promise.resolve()
+    }
+  }
 
   beforeAll(async () => {
     await server.start()
@@ -56,7 +64,7 @@ describe('the users data requests against a local HTTPS server and the store', (
       new PrismaBlockedDomains(database),
       new HtmlPageReader(),
       log,
-      new DataRequestLedger(new PrismaDataRequestDays(database), { now: () => at }, log)
+      new DataRequestLedger(new PrismaDataRequestDays(database), notifier, { now: () => at }, log)
     )
   })
 
@@ -127,6 +135,7 @@ describe('the users data requests against a local HTTPS server and the store', (
 
   it('shows an admin the domains called with their failures, and a domain they block is then refused by the runner and still listed', async () => {
     await database.dataRequestDay.deleteMany()
+    told.length = 0
     const admin = new DataRequestsAdmin(new PrismaDataRequestsAdminStore(database), { now: () => at })
     const host = `other.${TEST_HOST}`
     let status = 200
@@ -155,6 +164,9 @@ describe('the users data requests against a local HTTPS server and the store', (
     expect((await admin.block(` https://${TEST_HOST}/ `))?.domains.map(({ domain }) => domain)).toEqual([TEST_HOST])
     status = 200
     expect(await ask()).toMatchObject({ refusal: DATA_REQUEST_REFUSAL.BlockedDomain })
+    expect(told.map(({ kind, params }) => [kind, params])).toEqual([
+      ['admin.data_request_blocked', { name: host, reason: 'blocked-domain' }]
+    ])
     const [listed] = (await admin.hosts()).hosts
     expect(listed).toMatchObject({
       host,

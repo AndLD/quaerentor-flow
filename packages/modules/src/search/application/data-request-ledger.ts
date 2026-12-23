@@ -1,5 +1,10 @@
-import { DATA_REQUEST_DAYS_KEPT, type DataRequestProblemKind, type DataRequestReason } from '@quaerentor/contracts'
-import type { Clock, Logger } from '@quaerentor/kernel'
+import {
+  DATA_REQUEST_DAYS_KEPT,
+  DATA_REQUEST_PROBLEM_KIND,
+  type DataRequestProblemKind,
+  type DataRequestReason
+} from '@quaerentor/contracts'
+import { type Clock, type Logger, NOTIFICATION_KIND, type Notifier } from '@quaerentor/kernel'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -34,13 +39,15 @@ export const dayOf = (moment: Date): Date => new Date(Math.floor(moment.getTime(
 
 /**
  * The ledger of the users' data requests (task 13.10): the calls to each outside domain by day, with the failures and the refusals, kept for
- * 30 days. The first call of a day also forgets the days past. A ledger that cannot be written never fails the request it counts.
+ * 30 days. The first call of a day also forgets the days past. A call that a guard stopped tells the admins, once a day for each domain and
+ * reason. A ledger that cannot be written never fails the request it counts.
  */
 export class DataRequestLedger implements DataRequestRecorder {
   private pruned = 0
 
   constructor(
     private readonly days: DataRequestDays,
+    private readonly notifier: Pick<Notifier, 'tellAdmins'>,
     private readonly clock: Clock,
     private readonly log: Logger
   ) {}
@@ -49,6 +56,7 @@ export class DataRequestLedger implements DataRequestRecorder {
     const at = this.clock.now()
     try {
       await this.days.add({ ...call, at })
+      if (call.problem?.kind === DATA_REQUEST_PROBLEM_KIND.Refused) await this.tell(call.host, call.problem.reason, at)
       const today = dayOf(at).getTime()
       if (today > this.pruned) {
         this.pruned = today
@@ -60,5 +68,15 @@ export class DataRequestLedger implements DataRequestRecorder {
         'a data request could not be counted'
       )
     }
+  }
+
+  /** Tells the admins that a guard stopped a request to `host`; the same domain and reason is told once a day. */
+  private tell(host: string, reason: DataRequestReason, at: Date): Promise<void> {
+    const kind = NOTIFICATION_KIND.DataRequestBlocked
+    return this.notifier.tellAdmins({
+      kind,
+      params: { name: host, reason },
+      key: `${kind}:${host}:${reason}:${at.toISOString().slice(0, 10)}`
+    })
   }
 }

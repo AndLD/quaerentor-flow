@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { Module } from '@nestjs/common'
-import type { Clock, Logger } from '@quaerentor/kernel'
+import type { Clock, Logger, Notifier } from '@quaerentor/kernel'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE, LOGGER } from '../nest/index.js'
+import { CLOCK, DATABASE, LOGGER, NOTIFIER } from '../nest/index.js'
 import { DATA_REQUEST_TESTS, DataRequestTests, testsPerDayOf } from './application/data-request-tests.js'
 import { DataRequestLedger } from './application/data-request-ledger.js'
 import { DATA_REQUESTS, DataRequests } from './application/data-requests.js'
@@ -18,15 +18,15 @@ import { PrismaDataRequestTestRepository } from './infrastructure/data-requests/
   providers: [
     {
       provide: DATA_REQUESTS,
-      useFactory: (database: Database, clock: Clock, log: Logger) =>
+      useFactory: (database: Database, clock: Clock, log: Logger, notifier: Notifier) =>
         new DataRequests(
           new HttpsGuardedFetcher(),
           new PrismaBlockedDomains(database),
           new HtmlPageReader(),
           log,
-          new DataRequestLedger(new PrismaDataRequestDays(database), clock, log)
+          new DataRequestLedger(new PrismaDataRequestDays(database), notifier, clock, log)
         ),
-      inject: [DATABASE, CLOCK, LOGGER]
+      inject: [DATABASE, CLOCK, LOGGER, NOTIFIER]
     },
     {
       provide: DATA_REQUEST_TESTS,

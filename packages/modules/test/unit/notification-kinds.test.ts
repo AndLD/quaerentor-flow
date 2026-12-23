@@ -24,7 +24,6 @@ const SERVER_TELLS: readonly NotificationKind[] = [
 const SENT_BY: Partial<Record<NotificationKind, string>> = {
   [NOTIFICATION_KIND.SourceApproved]: '13.13',
   [NOTIFICATION_KIND.SourceRejected]: '13.13',
-  [NOTIFICATION_KIND.DataRequestBlocked]: '13.10',
   [NOTIFICATION_KIND.TermsChanged]: '14.10',
   [NOTIFICATION_KIND.MaintenanceAnnounced]: '14.6',
   [NOTIFICATION_KIND.MaintenanceStarted]: '14.6',

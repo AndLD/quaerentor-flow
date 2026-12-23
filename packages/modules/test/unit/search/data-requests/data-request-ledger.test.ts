@@ -1,5 +1,5 @@
 import { DATA_REQUEST_REASON } from '@quaerentor/contracts'
-import type { Logger } from '@quaerentor/kernel'
+import { type Logger, type Notice } from '@quaerentor/kernel'
 import { DATA_REQUEST_REFUSAL } from '../../../../src/search/domain/data-request.js'
 import {
   type DataRequestCall,
@@ -40,7 +40,18 @@ describe('the ledger of the users data requests', () => {
     },
     error: () => undefined
   }
-  const ledger = new DataRequestLedger(days, { now: () => now }, log)
+  const told: Notice[] = []
+  const ledger = new DataRequestLedger(
+    days,
+    {
+      tellAdmins: (notice) => {
+        told.push(notice)
+        return Promise.resolve()
+      }
+    },
+    { now: () => now },
+    log
+  )
 
   it('has a reason for every refusal of a guard', () => {
     for (const refusal of Object.values(DATA_REQUEST_REFUSAL)) {
@@ -65,6 +76,48 @@ describe('the ledger of the users data requests', () => {
     await ledger.record({ host: 'b.example' })
     expect(days.pruned).toHaveLength(2)
     expect(days.pruned[1]).toEqual(new Date(dayOf(now).getTime() - 29 * DAY_MS))
+  })
+
+  it('tells the admins of a call that a guard stopped, once a day for each domain and reason, and of no other problem', async () => {
+    told.length = 0
+    now = NOON
+    const refused = { kind: 'refused', reason: 'blocked-domain' } as const
+    await ledger.record({ host: 'bad.example', problem: refused })
+    await ledger.record({ host: 'bad.example', problem: refused })
+    await ledger.record({ host: 'bad.example', problem: { kind: 'refused', reason: 'timeout' } })
+    await ledger.record({ host: 'other.example', problem: refused })
+    await ledger.record({ host: 'down.example', problem: { kind: 'failed', reason: 'status', status: 500 } })
+    await ledger.record({ host: 'fine.example' })
+    now = new Date(NOON.getTime() + DAY_MS)
+    await ledger.record({ host: 'bad.example', problem: refused })
+
+    expect(told.map(({ kind, params, key }) => [kind, params, key])).toEqual([
+      [
+        'admin.data_request_blocked',
+        { name: 'bad.example', reason: 'blocked-domain' },
+        'admin.data_request_blocked:bad.example:blocked-domain:2026-12-20'
+      ],
+      [
+        'admin.data_request_blocked',
+        { name: 'bad.example', reason: 'blocked-domain' },
+        'admin.data_request_blocked:bad.example:blocked-domain:2026-12-20'
+      ],
+      [
+        'admin.data_request_blocked',
+        { name: 'bad.example', reason: 'timeout' },
+        'admin.data_request_blocked:bad.example:timeout:2026-12-20'
+      ],
+      [
+        'admin.data_request_blocked',
+        { name: 'other.example', reason: 'blocked-domain' },
+        'admin.data_request_blocked:other.example:blocked-domain:2026-12-20'
+      ],
+      [
+        'admin.data_request_blocked',
+        { name: 'bad.example', reason: 'blocked-domain' },
+        'admin.data_request_blocked:bad.example:blocked-domain:2026-12-21'
+      ]
+    ])
   })
 
   it('never fails the request it counts: a store that is down is logged', async () => {
