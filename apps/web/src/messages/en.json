@@ -262,6 +262,11 @@
         "email-confirmed": "A visitor confirmed their email with the code.",
         "signed-in": "A person signed in with their email and password."
       }
+    },
+    "defaults": "Defaults",
+    "defaultsPage": {
+      "title": "Defaults of the service",
+      "lead": "What a new bot starts with and what each plan gives, changed without a deployment. A change reaches the bots made and the limits counted from now on, and changes no bot that exists."
     }
   },
   "AdminUsers": {
@@ -2175,7 +2180,9 @@
       "limit_preset_create": "Preset of limits made",
       "limit_preset_update": "Preset of limits changed",
       "limit_preset_delete": "Preset of limits deleted",
-      "content_visibility": "Public content shown or hidden"
+      "content_visibility": "Public content shown or hidden",
+      "defaults_schedule": "Default schedule of a new bot set",
+      "defaults_plan_limits": "Limits of a plan set"
     }
   },
   "AdminPosts": {
@@ -2879,5 +2886,35 @@
     "free": "The Free plan needs no payment: you can start with it now.",
     "seePlans": "See the plans",
     "startFree": "Start free"
+  },
+  "AdminDefaults": {
+    "schedule": {
+      "title": "Schedule of a new bot",
+      "lead": "The times of day at which a bot made from now on runs, in its time zone, at least {hours} hours apart. A bot that exists keeps its own schedule.",
+      "time": "Time {number}",
+      "addTime": "Add a time",
+      "removeTime": "Remove time {number}",
+      "save": "Save the schedule",
+      "working": "Saving…",
+      "saved": "Saved. The next bot made starts on this schedule.",
+      "invalid": "Give at least one time of day, none twice, each at least {hours} hours from the next, midnight included."
+    },
+    "plans": {
+      "title": "Limits of the plans",
+      "lead": "What a plan gives its users, whole numbers from 0. A change holds at once for every user of the plan; a limit raised for one user never lowers what the plan gives. The plans themselves and their prices are set with the payments.",
+      "plan": "Plan {name}",
+      "save": "Save the limits of {name}",
+      "working": "Saving…",
+      "saved": "Saved. The limits of {name} hold from now.",
+      "fieldError": "A whole number from 0 to {max}.",
+      "fields": {
+        "bots": "Bots",
+        "topicsPerBot": "Topics of a bot",
+        "runsPer24Hours": "Runs in 24 hours",
+        "fixedItemsPerBot": "Fixed items of a bot",
+        "retentionDays": "Days a post is kept",
+        "dataRequestTestsPerDay": "Tests of data requests in 24 hours"
+      }
+    }
   }
 }

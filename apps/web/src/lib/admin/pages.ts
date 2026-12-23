@@ -11,6 +11,7 @@ import {
   LayoutDashboardIcon,
   type LucideIcon,
   NewspaperIcon,
+  SlidersHorizontalIcon,
   UserCogIcon,
   UserPlusIcon,
   UsersIcon
@@ -51,6 +52,7 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     permissions: [PERMISSION.ContentVisibility, PERMISSION.ContentPreview],
     icon: EyeIcon
   },
+  { path: '/defaults', label: 'defaults', permissions: [PERMISSION.DefaultsManage], icon: SlidersHorizontalIcon },
   { path: '/notices', label: 'notices', permissions: [PERMISSION.NoticesSend], icon: MegaphoneIcon },
   { path: '/emails', label: 'emails', permissions: [PERMISSION.EmailsView], icon: MailIcon },
   { path: '/analytics', label: 'analytics', permissions: [PERMISSION.AnalyticsView], icon: ChartColumnIcon },

@@ -17,12 +17,14 @@ import { testServices } from '../support/services.js'
 import { signedIn, signedInWithSecondFactor, stubIdentity, type SignedInUser } from '../support/signed-in.js'
 import { createTestDatabase } from './support/test-database.js'
 
-const { schedule: _schedule, ...owner } = JSON.parse(
+const fixture = JSON.parse(
   readFileSync(
     new URL('../../../../packages/contracts/test/fixtures/owner-configuration.json', import.meta.url),
     'utf8'
   )
 ) as { topics: { id: string; fixedItems?: unknown[] }[]; include: { topicId: string }[] } & Record<string, unknown>
+// The owner's configuration names a schedule; a new bot's here names none
+const owner = Object.fromEntries(Object.entries(fixture).filter(([key]) => key !== 'schedule')) as typeof fixture
 
 /** A configuration that names no schedule, within what the Free plan allows a bot: two topics, no fixed item, no retention. */
 const withoutSchedule = {

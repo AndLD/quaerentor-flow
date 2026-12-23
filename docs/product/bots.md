@@ -99,6 +99,7 @@ The owner may **hand a bot over** to another user, who then owns it.
 ## Language
 
 - A bot writes its post in **Ukrainian or English**. A new bot takes its user's language, and the user may switch it.
+- A new bot starts on the **default schedule** of the service: one run a day at 09:00 in its time zone, unless an admin set other times ([the defaults](./administration.md#the-pages-of-the-admin-area)). A change of the default reaches the bots made after it only; a bot that exists keeps its schedule, which its user edits.
 - The language is a setting of its own, with a pack per language: the prompt, the language check and the formats of dates and numbers. More
   languages are in the [backlog](./backlog.md).
 - The texts that the user writes into posts (the template's lines and the names and notes of the topics) are not translated: the forms say so, and

@@ -1,0 +1,170 @@
+import type { Account, OwnAccess, Permission, ServiceDefaults } from '@quaerentor/contracts'
+import { PERMISSION } from '@quaerentor/contracts'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import DefaultsPage from '../../src/app/[locale]/admin/defaults/page'
+import { ADMIN_PAGES, adminPageAt, isOpenTo } from '../../src/lib/admin/pages'
+import { json, stubApi } from './api-stub'
+import { renderIn } from './render'
+
+const mockSession = jest.fn<Promise<Account | null>, []>()
+const mockAccess = jest.fn<Promise<OwnAccess>, []>()
+const mockGet = jest.fn<Promise<unknown>, [string]>()
+const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
+
+jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
+jest.mock('../../src/lib/admin/read-access', () => ({ readOwnAccess: () => mockAccess() }))
+jest.mock('../../src/lib/api/server-client', () => ({
+  createServerApi: () => Promise.resolve({ GET: (path: string) => mockGet(path) })
+}))
+jest.mock('next/navigation', () => ({
+  usePathname: () => '/en/admin/defaults',
+  useRouter: () => mockRouter,
+  redirect: (to: string) => {
+    throw new Error(`REDIRECT ${to}`)
+  },
+  notFound: () => {
+    throw new Error('NOT_FOUND')
+  }
+}))
+
+const admin = {
+  id: 'a',
+  email: 'admin@example.com',
+  access: 'active',
+  eraseAt: null,
+  timeZone: 'Europe/Kyiv'
+} as Account
+const ROLE = '00000000-0000-4000-8000-000000000001'
+const access = (permissions: readonly Permission[]): OwnAccess => ({
+  roles: [{ id: ROLE, name: 'editors' }],
+  permissions: [...permissions],
+  secondFactor: true
+})
+const FREE = {
+  bots: 1,
+  topicsPerBot: 2,
+  runsPer24Hours: 2,
+  fixedItemsPerBot: 0,
+  retentionDays: 14,
+  dataRequestTestsPerDay: 20
+}
+const defaults: ServiceDefaults = { schedule: { times: ['09:00'] }, plans: [{ id: 'free', limits: FREE }] }
+const page = (locale: string): Promise<{ locale: string }> => Promise.resolve({ locale })
+
+const show = async (locale: 'en' | 'uk' = 'en'): Promise<void> => {
+  renderIn(locale, await DefaultsPage({ params: page(locale) }))
+}
+
+beforeEach(() => {
+  jest.clearAllMocks()
+  mockSession.mockResolvedValue(admin)
+  mockAccess.mockResolvedValue(access([PERMISSION.DefaultsManage]))
+  mockGet.mockResolvedValue({ data: defaults, response: { status: 200 } })
+})
+
+describe('the page of the defaults of the service in the admin area (task 13.14)', () => {
+  it('is in the sidebar for defaults.manage and no other permission', () => {
+    const defaultsPage = adminPageAt('/defaults')
+    expect(ADMIN_PAGES).toContain(defaultsPage)
+    expect(isOpenTo(defaultsPage, [PERMISSION.DefaultsManage])).toBe(true)
+    expect(isOpenTo(defaultsPage, [PERMISSION.DashboardView, PERMISSION.PlansManage])).toBe(false)
+  })
+
+  it('does not exist without the permission, and asks the API for nothing', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.DashboardView]))
+
+    await expect(DefaultsPage({ params: page('en') })).rejects.toThrow('NOT_FOUND')
+    expect(mockGet).not.toHaveBeenCalled()
+  })
+
+  it('shows the schedule of a new bot and the limits of each plan as they hold now, in either language', async () => {
+    await show()
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Defaults of the service')
+    expect(within(screen.getByRole('form', { name: 'Schedule of a new bot' })).getByLabelText('Time 1')).toHaveValue(
+      '09:00'
+    )
+    const plan = screen.getByRole('form', { name: 'Plan Free' })
+    expect(within(plan).getByLabelText('Bots')).toHaveValue('1')
+    expect(within(plan).getByLabelText('Tests of data requests in 24 hours')).toHaveValue('20')
+  })
+
+  it('is in Ukrainian for a Ukrainian admin', async () => {
+    await show('uk')
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Типові значення сервісу')
+    expect(screen.getByRole('form', { name: 'Тариф Безкоштовний' })).toBeInTheDocument()
+    expect(screen.getByRole('form', { name: 'Розклад нового бота' })).toBeInTheDocument()
+  })
+
+  it('saves the schedule with its times in order, and refuses times too close with no request', async () => {
+    const asked = stubApi({ 'PUT /api/admin/defaults/schedule': () => json({ changed: true }) })
+    await show()
+    const form = screen.getByRole('form', { name: 'Schedule of a new bot' })
+
+    fireEvent.click(within(form).getByRole('button', { name: 'Add a time' }))
+    fireEvent.change(within(form).getByLabelText('Time 2'), { target: { value: '09:30' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Save the schedule' }))
+    expect(within(form).getByRole('alert')).toHaveTextContent('Give at least one time of day')
+    expect(asked).toHaveLength(0)
+
+    fireEvent.change(within(form).getByLabelText('Time 2'), { target: { value: '07:00' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Save the schedule' }))
+
+    expect(await within(form).findByRole('status')).toHaveTextContent('The next bot made starts on this schedule.')
+    expect(asked[0]).toMatchObject({ method: 'PUT', body: { times: ['07:00', '09:00'] } })
+    expect(mockRouter.refresh).toHaveBeenCalled()
+  })
+
+  it('removes a time, and refuses a schedule with none', async () => {
+    const asked = stubApi({})
+    await show()
+    const form = screen.getByRole('form', { name: 'Schedule of a new bot' })
+
+    fireEvent.click(within(form).getByRole('button', { name: 'Remove time 1' }))
+    fireEvent.click(within(form).getByRole('button', { name: 'Save the schedule' }))
+
+    expect(within(form).getByRole('alert')).toBeInTheDocument()
+    expect(asked).toHaveLength(0)
+  })
+
+  it('saves the limits of a plan to that plan, and refuses an empty field, a fraction and a number too large', async () => {
+    const asked = stubApi({ 'PUT /api/admin/defaults/plans/free': () => json({ changed: true }) })
+    await show()
+    const form = screen.getByRole('form', { name: 'Plan Free' })
+    const bots = within(form).getByLabelText('Bots')
+    const save = (): void => {
+      fireEvent.click(within(form).getByRole('button', { name: 'Save the limits of Free' }))
+    }
+
+    for (const bad of ['', '1.5', '100001', 'many']) {
+      fireEvent.change(bots, { target: { value: bad } })
+      save()
+      expect(within(form).getByText('A whole number from 0 to 100000.')).toBeInTheDocument()
+    }
+    expect(asked).toHaveLength(0)
+
+    fireEvent.change(bots, { target: { value: '3' } })
+    save()
+
+    expect(await within(form).findByRole('status')).toHaveTextContent('Saved. The limits of Free hold from now.')
+    expect(asked[0]).toMatchObject({
+      method: 'PUT',
+      path: '/api/admin/defaults/plans/free',
+      body: { ...FREE, bots: 3 }
+    })
+  })
+
+  it('tells what the API refused when a change is not saved', async () => {
+    stubApi({ 'PUT /api/admin/defaults/plans/free': () => json({ code: 'not_found', message: 'No such plan' }, 404) })
+    await show()
+    const form = screen.getByRole('form', { name: 'Plan Free' })
+
+    fireEvent.click(within(form).getByRole('button', { name: 'Save the limits of Free' }))
+
+    await waitFor(() => {
+      expect(within(form).queryByRole('status')).not.toBeInTheDocument()
+      expect(within(form).getByRole('alert')).toBeInTheDocument()
+    })
+  })
+})

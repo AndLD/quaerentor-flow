@@ -15,13 +15,13 @@ describe('the setup of a new bot', () => {
       description: 'Energy',
       topics: [{ name: 'Energy', fixedItems: [] }],
       include: [{ words: ['Energy'], queries: ['Energy'] }],
-      schedule: { times: ['09:00'] },
       retention: { enabled: false },
       destinations: []
     })
     expect(parsed.configuration.sources.sources).toMatchObject([{ kind: 'google-news-rss', edition: { ceid } }])
-    // The language and the time zone are the user's, which the API gives a bot that names none
+    // The language, the time zone and the schedule are the user's and the service's, which the API gives a bot that names none
     expect(parsed.configuration.language).toBeUndefined()
+    expect(parsed.configuration.schedule).toBeUndefined()
     expect(Object.values(BOT_LANGUAGE)).toContain(language === 'de' ? 'en' : language)
   })
 })
