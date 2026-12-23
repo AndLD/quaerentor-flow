@@ -1,4 +1,10 @@
-import { CHANGE_KIND, CHANGE_OFF, type ConfigurationChange, DIGEST_CHANNEL } from '@quaerentor/contracts'
+import {
+  CHANGE_KIND,
+  CHANGE_OFF,
+  type ConfigurationChange,
+  DIGEST_CHANNEL,
+  type SourceKind
+} from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 
@@ -20,7 +26,7 @@ export function ChangeList({
   const subject = ({ kind, subject: text }: ConfigurationChange): string => {
     if (text === undefined) return ''
     if (kind === CHANGE_KIND.SourceAdded || kind === CHANGE_KIND.SourceRemoved || kind === CHANGE_KIND.SourceChanged) {
-      return t(`sourceKind.${text as 'tavily' | 'google_news_rss' | 'rss'}`)
+      return t(`sourceKind.${text as SourceKind}`)
     }
     return kind === CHANGE_KIND.TemplateChanged && text === DIGEST_CHANNEL ? t('digest') : text
   }

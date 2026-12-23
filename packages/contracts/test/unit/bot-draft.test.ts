@@ -95,6 +95,127 @@ describe('the changes between two settings of a bot', () => {
   })
 })
 
+describe('the changes of what a bot leaves out, writes by and reads', () => {
+  const excluding = { group: 'Sports', words: ['football'] }
+
+  const plain: BotConfiguration = {
+    ...live,
+    exclude: [],
+    topics: live.topics.map((topic) => ({ ...topic, fixedItems: [] }))
+  }
+
+  it('tell an excluding group added, changed and removed, and the notes on the language', () => {
+    const added: BotConfiguration = { ...plain, exclude: [excluding], languageNotes: ['No slang'] }
+
+    expect(configurationChanges(plain, added)).toEqual([
+      { kind: CHANGE_KIND.ExclusionAdded, subject: 'Sports' },
+      { kind: CHANGE_KIND.NotesChanged }
+    ])
+    expect(
+      configurationChanges(added, { ...added, exclude: [{ ...excluding, words: ['football', 'tennis'] }] })
+    ).toEqual([{ kind: CHANGE_KIND.ExclusionChanged, subject: 'Sports' }])
+    expect(configurationChanges(added, { ...added, exclude: [] })).toEqual([
+      { kind: CHANGE_KIND.ExclusionRemoved, subject: 'Sports' }
+    ])
+  })
+
+  it('tell a topic changed and its fixed items added, changed and removed', () => {
+    const item = {
+      kind: 'search' as const,
+      id: 'rates',
+      position: 1,
+      emoji: '💵',
+      text: 'Rate {rate}',
+      subject: ['the rate'],
+      query: 'rate',
+      sources: [],
+      description: 'the rate',
+      fields: [{ name: 'rate', type: 'number' as const, description: 'the rate' }]
+    }
+    const base = plain.topics[0]
+    if (base === undefined) throw new Error('the configuration has a topic')
+    const withItem = (topic: typeof base): BotConfiguration => ({
+      ...plain,
+      topics: plain.topics.map((one) => (one === base ? topic : one))
+    })
+    const added = withItem({ ...base, fixedItems: [item] })
+
+    expect(
+      configurationChanges(plain, {
+        ...plain,
+        topics: plain.topics.map((one) => (one === base ? { ...one, note: 'A note' } : one))
+      })
+    ).toEqual([{ kind: CHANGE_KIND.TopicChanged, subject: base.name }])
+    expect(configurationChanges(plain, added)).toEqual([
+      { kind: CHANGE_KIND.FixedItemAdded, subject: 'rates', to: base.name }
+    ])
+    expect(configurationChanges(added, withItem({ ...base, fixedItems: [{ ...item, query: 'other' }] }))).toEqual([
+      { kind: CHANGE_KIND.FixedItemChanged, subject: 'rates', to: base.name }
+    ])
+    expect(configurationChanges(added, plain)).toEqual([
+      { kind: CHANGE_KIND.FixedItemRemoved, subject: 'rates', to: base.name }
+    ])
+  })
+
+  it('tell a source added, removed and switched off, a blocked site lifted, the rules of outlets and of the review', () => {
+    const google = {
+      id: 'google',
+      kind: SOURCE_KIND.GoogleNewsRss,
+      enabled: true,
+      maxCandidates: 10,
+      searchesPerRun: 1,
+      edition: { hl: 'uk', gl: 'UA', ceid: 'UA:uk' },
+      url: 'https://news.google.com/rss/search',
+      requestSpacingMs: 2000
+    }
+    const before: BotConfiguration = { ...live, sources: { ...live.sources, sources: [], blocked: ['spam.example'] } }
+    const withSource: BotConfiguration = { ...before, sources: { ...before.sources, sources: [google] } }
+
+    expect(configurationChanges(before, withSource)).toEqual([
+      { kind: CHANGE_KIND.SourceAdded, subject: SOURCE_KIND.GoogleNewsRss }
+    ])
+    expect(configurationChanges(withSource, before)).toEqual([
+      { kind: CHANGE_KIND.SourceRemoved, subject: SOURCE_KIND.GoogleNewsRss }
+    ])
+    expect(
+      configurationChanges(withSource, {
+        ...withSource,
+        sources: { ...withSource.sources, sources: [{ ...google, enabled: false }], blocked: [] }
+      })
+    ).toEqual([
+      { kind: CHANGE_KIND.SourceChanged, subject: SOURCE_KIND.GoogleNewsRss },
+      { kind: CHANGE_KIND.BlockedRemoved, subject: 'spam.example' }
+    ])
+    expect(
+      configurationChanges(before, {
+        ...before,
+        sources: { ...before.sources, outlets: { ...before.sources.outlets, maxAdded: 1 } },
+        timeZone: before.timeZone === 'UTC' ? 'Europe/Kyiv' : 'UTC',
+        reviewRules: { ...before.reviewRules, waitHours: before.reviewRules.waitHours + 1 }
+      }).map(({ kind }) => kind)
+    ).toEqual([CHANGE_KIND.OutletsChanged, CHANGE_KIND.TimeZone, CHANGE_KIND.ReviewRules])
+  })
+
+  it('tell a feed taken from a source with feeds, and a description changed', () => {
+    const feeds = {
+      id: 'rss',
+      kind: SOURCE_KIND.Rss,
+      enabled: true,
+      maxCandidates: 10,
+      feeds: [{ domain: 'example.com', url: 'https://example.com/rss' }]
+    }
+    const before: BotConfiguration = { ...live, sources: { ...live.sources, sources: [feeds] } }
+
+    expect(
+      configurationChanges(before, {
+        ...before,
+        description: 'Another description',
+        sources: { ...before.sources, sources: [{ ...feeds, feeds: [] }] }
+      })
+    ).toEqual([{ kind: CHANGE_KIND.Description }, { kind: CHANGE_KIND.FeedRemoved, subject: 'example.com' }])
+  })
+})
+
 describe('the draft of a bot’s settings over its live channels', () => {
   const second = { ...main, id: 'second', channel: '@second', mode: 'test' as const }
 

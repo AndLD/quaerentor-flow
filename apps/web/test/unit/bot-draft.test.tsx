@@ -1,14 +1,16 @@
 import { type BotDraft, CHANGE_KIND, type ConfigurationChange } from '@quaerentor/contracts'
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, renderHook, screen, waitFor, within } from '@testing-library/react'
 import type { JSX } from 'react'
+import { renderToString } from 'react-dom/server'
 import { BotControls } from '../../src/components/bots/bot-controls'
 import { ChangeList } from '../../src/components/bots/draft/change-list'
 import { DraftActions } from '../../src/components/bots/draft/draft-actions'
+import { DraftChannelsNote } from '../../src/components/bots/draft/draft-card'
 import { DraftEditor } from '../../src/components/bots/draft/draft-scope'
 import { TrySettingsCard } from '../../src/components/bots/draft/try-settings-card'
 import { ScheduleForm } from '../../src/components/bots/schedule/schedule-form'
 import { type DraftScope, editedBotOf } from '../../src/lib/bots/edited-bot'
-import { forgetTrySettings } from '../../src/lib/bots/use-try-settings'
+import { forgetTrySettings, useTrySettings } from '../../src/lib/bots/use-try-settings'
 import { json, refusal, stubApi } from './api-stub'
 import { BOT_ID, richBot } from './bot-fixture'
 import { renderIn } from './render'
@@ -215,6 +217,16 @@ describe('the publishing and the discarding of a draft', () => {
     expect(asked[0]).toMatchObject({ body: { revision: 2, overwrite: true } })
   })
 
+  it('tells any other refusal and leaves the page as it is', async () => {
+    stubApi({ [PUBLISH]: () => refusal('topic_limit', 403) })
+    renderIn('en', <DraftActions botId={BOT_ID} revision={2} behind={false} />)
+
+    press('Publish the draft')
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(mockRouter.refresh).not.toHaveBeenCalled()
+  })
+
   it('tells a draft that moved on, and reads the page again', async () => {
     stubApi({ [PUBLISH]: () => refusal('draft_behind', 409) })
     renderIn('en', <DraftActions botId={BOT_ID} revision={2} behind={false} />)
@@ -272,5 +284,63 @@ describe('the settings that the tests take', () => {
       expect(asked).toHaveLength(2)
     })
     expect(asked[1]?.body).toEqual({ settings: 'live' })
+  })
+})
+
+describe('the choice of the settings for tests on a device', () => {
+  it('is told on the channels page, where a test post goes by it, and goes back to the draft by one press', () => {
+    renderIn('en', <DraftChannelsNote botId={BOT_ID} />)
+
+    expect(screen.getByRole('region', { name: 'Draft of the settings' })).toBeInTheDocument()
+    press('Test the live settings instead')
+    expect(screen.getByTestId('try-settings')).toHaveTextContent('Tests now take the live settings.')
+    press('Test the draft')
+    expect(screen.getByTestId('try-settings')).toHaveTextContent('Tests now take the draft.')
+  })
+
+  it('is kept for one bot only, and forgotten when a draft is published or made again', () => {
+    const { result } = renderHook(() => useTrySettings(BOT_ID))
+    const other = renderHook(() => useTrySettings('00000000-0000-4000-8000-0000000000b2'))
+
+    act(() => {
+      result.current.choose('live')
+    })
+    expect(result.current.body).toEqual({ settings: 'live' })
+    expect(other.result.current.body).toEqual({})
+    act(() => {
+      forgetTrySettings(BOT_ID)
+    })
+    expect(result.current.body).toEqual({})
+  })
+
+  it('is the draft’s on the server, which knows no device', () => {
+    function Choice(): JSX.Element {
+      return <p>{useTrySettings(BOT_ID).settings}</p>
+    }
+
+    expect(renderToString(<Choice />)).toContain('draft')
+  })
+
+  it('is the draft’s where the browser keeps nothing', () => {
+    const broken = (): never => {
+      throw new Error('no storage')
+    }
+    jest.spyOn(Storage.prototype, 'getItem').mockImplementation(broken)
+    jest.spyOn(Storage.prototype, 'setItem').mockImplementation(broken)
+    jest.spyOn(Storage.prototype, 'removeItem').mockImplementation(broken)
+    const { result } = renderHook(() => useTrySettings(BOT_ID))
+
+    act(() => {
+      result.current.choose('live')
+    })
+    act(() => {
+      result.current.choose('draft')
+    })
+    act(() => {
+      forgetTrySettings(BOT_ID)
+    })
+
+    expect(result.current.settings).toBe('draft')
+    jest.restoreAllMocks()
   })
 })

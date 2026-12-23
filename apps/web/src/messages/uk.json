@@ -1559,7 +1559,7 @@
       "digest": "дайджест",
       "sourceKind": {
         "tavily": "вебпошук",
-        "google_news_rss": "Google News",
+        "google-news-rss": "Google News",
         "rss": "стрічки"
       },
       "change": {

@@ -1559,7 +1559,7 @@
       "digest": "the digest",
       "sourceKind": {
         "tavily": "web search",
-        "google_news_rss": "Google News",
+        "google-news-rss": "Google News",
         "rss": "feeds"
       },
       "change": {

@@ -360,6 +360,39 @@ describe('the draft of a bot’s settings', () => {
     })
   })
 
+  it('is refused by the store as it is by the facade: a bot that is not the user’s, a version or a revision that has passed', async () => {
+    const id = await newBot()
+    const store = new PrismaBotDraftRepository(database)
+    const at = new Date('2026-12-12T10:00:00Z')
+
+    expect(await store.create(ANN.id, botId(99), { version: 1, configuration: changed, at })).toBe(BOT_FAILURE.NotFound)
+    expect(await store.create(BEN.id, id, { version: 1, configuration: changed, at })).toBe(BOT_FAILURE.NotFound)
+    expect(await store.create(ANN.id, id, { version: 7, configuration: changed, at })).toBe(BOT_FAILURE.StaleVersion)
+    expect(await store.replace(ANN.id, botId(99), { revision: 1, configuration: changed, at })).toBe(
+      BOT_FAILURE.NotFound
+    )
+    expect(await store.replace(ANN.id, id, { revision: 1, configuration: changed, at })).toBe(BOT_FAILURE.DraftStale)
+    expect(await store.create(ANN.id, id, { version: 1, configuration: changed, at })).toMatchObject({ revision: 1 })
+    expect(await store.create(ANN.id, id, { version: 1, configuration: changed, at })).toBe(BOT_FAILURE.DraftStale)
+    expect(await store.find(BEN.id, id)).toBeNull()
+    expect(await store.discard(BEN.id, id)).toBe(false)
+    expect(await store.discard(ANN.id, id)).toBe(true)
+    expect(await store.discard(ANN.id, id)).toBe(false)
+  })
+
+  it('is not published by a save that names a revision it does not have, and nothing is written', async () => {
+    const id = await newBot()
+    await saveFirst(id)
+    const live = await bots.read(ANN, id)
+    if (!live.ok) throw new Error('the bot exists')
+
+    const refused = await bots.update(ANN, id, { version: 1, configuration: changed }, 99)
+
+    expect(refused).toEqual({ ok: false, error: BOT_FAILURE.DraftStale })
+    expect(await database.botVersion.count({ where: { botId: id } })).toBe(1)
+    expect(await database.botDraft.count({ where: { botId: id } })).toBe(1)
+  })
+
   it('goes with the bot when the bot is erased', async () => {
     const id = await newBot()
     await saveFirst(id)

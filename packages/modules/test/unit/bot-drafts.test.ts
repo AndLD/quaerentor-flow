@@ -121,6 +121,21 @@ describe('the draft of a bot’s settings', () => {
     expect((await refused.read(ANN, botId)).draft).toMatchObject({ revision: 1 })
   })
 
+  it('is not found for an id that is no bot’s, by any of its routes', async () => {
+    await expect(controller.read(ANN, 'other')).rejects.toMatchObject({ status: 404 })
+    await expect(controller.publish(ANN, 'other', { revision: 1 })).rejects.toMatchObject({ status: 404 })
+    await expect(controller.discard(ANN, 'other')).rejects.toMatchObject({ status: 404 })
+    expect((await drafts.settingsOfRun(ANN, 'other')).ok).toBe(false)
+    expect((await drafts.saveCurrent(ANN, 'other', edited)).ok).toBe(false)
+  })
+
+  it('is saved without a revision of the draft that is there, over the one it has', async () => {
+    expect((await drafts.saveCurrent(ANN, botId, edited)).ok).toBe(true)
+    const again = await drafts.saveCurrent(ANN, botId, { ...edited, itemLimit: 4 })
+
+    expect(again.ok && again.value.draft).toMatchObject({ revision: 2, baseVersion: 1 })
+  })
+
   it('is discarded without a trace of it, for its user alone', async () => {
     await controller.save(ANN, botId, { version: 1, configuration: edited })
 
