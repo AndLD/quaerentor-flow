@@ -144,4 +144,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-161](./I-161.md) | `addressOf` trusts the last `X-Forwarded-For` entry from any sender, so a second proxy puts every user under one address | Unclassified | 1 | — |
 | [I-162](./I-162.md) | The deployment refuses the one Umami value that the owner prepares | Unclassified | 1 | — |
 | [I-164](./I-164.md) | The test "tries again when the service does not answer in time" of the Gemini model fails when the machine is loaded | Unclassified | 1 | — |
+| [I-165](./I-165.md) | Green text on a light background fails contrast, at 2.54:1 against the 4.5:1 needed | Unclassified | 1 | — |
 <!-- issue-queue:end -->
