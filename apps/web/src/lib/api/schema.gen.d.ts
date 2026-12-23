@@ -51,6 +51,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/site/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The public content of the website that the person who asks may open: what is visible, and for an admin with content.preview what is hidden too; a hidden entry is not named to anyone else; never cached */
+        get: operations["getContentAccess"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The catalog of the public content that can be hidden, each entry visible or hidden, with who changed it last and when; content.visibility or content.preview */
+        get: operations["listContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/content/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Makes an entry of the catalog visible to everyone or hides it, at once; content.visibility; 404 for a key that is not in the catalog */
+        put: operations["setContentVisibility"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/legal": {
         parameters: {
             query?: never;
@@ -2213,6 +2264,154 @@ export interface operations {
                     "application/json": {
                         open: boolean;
                         waitingList: boolean;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "legal_not_published" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "channel_not_forum" | "channel_topic_unavailable" | "provider_unavailable" | "telegram_unavailable" | "telegram_bot_limit" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "test_residence_needed" | "test_region" | "test_busy" | "test_runs_used" | "test_runs_today" | "test_address_used" | "test_closed" | "test_topic_refused" | "test_judgements_used" | "ideas_used" | "telegram_not_joined" | "run_in_progress" | "preview_in_progress" | "channel_off" | "no_live_channel" | "review_decided" | "review_no_live_channel" | "review_edit_refused" | "bot_owner_blocked" | "bot_owner_deleting" | "request_refused" | "notification_locked" | "permission_missing" | "permission_not_held" | "limit_preset_name_taken" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getContentAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        entries: {
+                            /** @enum {string} */
+                            key: "social-project";
+                            /** @enum {string} */
+                            access: "visible" | "preview";
+                        }[];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "legal_not_published" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "channel_not_forum" | "channel_topic_unavailable" | "provider_unavailable" | "telegram_unavailable" | "telegram_bot_limit" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "test_residence_needed" | "test_region" | "test_busy" | "test_runs_used" | "test_runs_today" | "test_address_used" | "test_closed" | "test_topic_refused" | "test_judgements_used" | "ideas_used" | "telegram_not_joined" | "run_in_progress" | "preview_in_progress" | "channel_off" | "no_live_channel" | "review_decided" | "review_no_live_channel" | "review_edit_refused" | "bot_owner_blocked" | "bot_owner_deleting" | "request_refused" | "notification_locked" | "permission_missing" | "permission_not_held" | "limit_preset_name_taken" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    listContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        entries: {
+                            /** @enum {string} */
+                            key: "social-project";
+                            visible: boolean;
+                            changedAt: string | null;
+                            changedBy: {
+                                /** Format: uuid */
+                                id: string;
+                                email: string | null;
+                            } | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "legal_not_published" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "channel_not_forum" | "channel_topic_unavailable" | "provider_unavailable" | "telegram_unavailable" | "telegram_bot_limit" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "test_residence_needed" | "test_region" | "test_busy" | "test_runs_used" | "test_runs_today" | "test_address_used" | "test_closed" | "test_topic_refused" | "test_judgements_used" | "ideas_used" | "telegram_not_joined" | "run_in_progress" | "preview_in_progress" | "channel_off" | "no_live_channel" | "review_decided" | "review_no_live_channel" | "review_edit_refused" | "bot_owner_blocked" | "bot_owner_deleting" | "request_refused" | "notification_locked" | "permission_missing" | "permission_not_held" | "limit_preset_name_taken" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    setContentVisibility: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    visible: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        key: "social-project";
+                        visible: boolean;
+                        changedAt: string | null;
+                        changedBy: {
+                            /** Format: uuid */
+                            id: string;
+                            email: string | null;
+                        } | null;
                     };
                 };
             };
@@ -11362,7 +11561,7 @@ export interface operations {
                             id: string;
                             name: string;
                         }[];
-                        permissions: ("dashboard.view" | "users.view" | "users.manage" | "users.security" | "users.limits" | "users.deletion" | "signup.manage" | "waitlist.approve" | "bots.view" | "bots.manage" | "runs.view" | "runs.manage" | "posts.view" | "posts.takedown" | "posts.resend" | "library.manage" | "library.review" | "outlets.manage" | "requests.view" | "requests.block" | "defaults.manage" | "plans.manage" | "queues.manage" | "runners.manage" | "maintenance.manage" | "content.manage" | "legal.manage" | "notices.send" | "emails.view" | "analytics.view" | "audit.view" | "roles.manage" | "admins.manage" | "promo.manage" | "support.view" | "support.manage" | "referrals.manage")[];
+                        permissions: ("dashboard.view" | "users.view" | "users.manage" | "users.security" | "users.limits" | "users.deletion" | "signup.manage" | "waitlist.approve" | "bots.view" | "bots.manage" | "runs.view" | "runs.manage" | "posts.view" | "posts.takedown" | "posts.resend" | "library.manage" | "library.review" | "outlets.manage" | "requests.view" | "requests.block" | "defaults.manage" | "plans.manage" | "queues.manage" | "runners.manage" | "maintenance.manage" | "content.manage" | "content.visibility" | "content.preview" | "legal.manage" | "notices.send" | "emails.view" | "analytics.view" | "audit.view" | "roles.manage" | "admins.manage" | "promo.manage" | "support.view" | "support.manage" | "referrals.manage")[];
                         secondFactor: boolean;
                     };
                 };
@@ -11397,7 +11596,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    action?: "role.create" | "role.update" | "role.delete" | "admin.grant_role" | "admin.revoke_role" | "admin.first_super_admin" | "user.block" | "user.unblock" | "user.limits" | "user.test_mode" | "user.apply_limit_preset" | "limit_preset.create" | "limit_preset.update" | "limit_preset.delete" | "signup.switches" | "waitlist.approve" | "waitlist.remove" | "bot.pause" | "bot.resume" | "bot.run" | "run.clear" | "post.take_down" | "post.resend" | "queue.retry_job" | "queue.drop_job" | "notice.send" | "service_key.withdraw" | "service_key.restore" | "test_mode.limits";
+                    action?: "role.create" | "role.update" | "role.delete" | "admin.grant_role" | "admin.revoke_role" | "admin.first_super_admin" | "user.block" | "user.unblock" | "user.limits" | "user.test_mode" | "user.apply_limit_preset" | "limit_preset.create" | "limit_preset.update" | "limit_preset.delete" | "signup.switches" | "waitlist.approve" | "waitlist.remove" | "bot.pause" | "bot.resume" | "bot.run" | "run.clear" | "post.take_down" | "post.resend" | "queue.retry_job" | "queue.drop_job" | "notice.send" | "service_key.withdraw" | "service_key.restore" | "test_mode.limits" | "content.visibility";
                     admin?: string;
                     target?: string;
                     after?: {
@@ -11481,7 +11680,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        permissions: ("dashboard.view" | "users.view" | "users.manage" | "users.security" | "users.limits" | "users.deletion" | "signup.manage" | "waitlist.approve" | "bots.view" | "bots.manage" | "runs.view" | "runs.manage" | "posts.view" | "posts.takedown" | "posts.resend" | "library.manage" | "library.review" | "outlets.manage" | "requests.view" | "requests.block" | "defaults.manage" | "plans.manage" | "queues.manage" | "runners.manage" | "maintenance.manage" | "content.manage" | "legal.manage" | "notices.send" | "emails.view" | "analytics.view" | "audit.view" | "roles.manage" | "admins.manage" | "promo.manage" | "support.view" | "support.manage" | "referrals.manage")[];
+                        permissions: ("dashboard.view" | "users.view" | "users.manage" | "users.security" | "users.limits" | "users.deletion" | "signup.manage" | "waitlist.approve" | "bots.view" | "bots.manage" | "runs.view" | "runs.manage" | "posts.view" | "posts.takedown" | "posts.resend" | "library.manage" | "library.review" | "outlets.manage" | "requests.view" | "requests.block" | "defaults.manage" | "plans.manage" | "queues.manage" | "runners.manage" | "maintenance.manage" | "content.manage" | "content.visibility" | "content.preview" | "legal.manage" | "notices.send" | "emails.view" | "analytics.view" | "audit.view" | "roles.manage" | "admins.manage" | "promo.manage" | "support.view" | "support.manage" | "referrals.manage")[];
                     };
                 };
             };
@@ -11524,7 +11723,7 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             name: string;
-                            permissions: ("dashboard.view" | "users.view" | "users.manage" | "users.security" | "users.limits" | "users.deletion" | "signup.manage" | "waitlist.approve" | "bots.view" | "bots.manage" | "runs.view" | "runs.manage" | "posts.view" | "posts.takedown" | "posts.resend" | "library.manage" | "library.review" | "outlets.manage" | "requests.view" | "requests.block" | "defaults.manage" | "plans.manage" | "queues.manage" | "runners.manage" | "maintenance.manage" | "content.manage" | "legal.manage" | "notices.send" | "emails.view" | "analytics.view" | "audit.view" | "roles.manage" | "admins.manage" | "promo.manage" | "support.view" | "support.manage" | "referrals.manage")[];
+                            permissions: ("dashboard.view" | "users.view" | "users.manage" | "users.security" | "users.limits" | "users.deletion" | "signup.manage" | "waitlist.approve" | "bots.view" | "bots.manage" | "runs.view" | "runs.manage" | "posts.view" | "posts.takedown" | "posts.resend" | "library.manage" | "library.review" | "outlets.manage" | "requests.view" | "requests.block" | "defaults.manage" | "plans.manage" | "queues.manage" | "runners.manage" | "maintenance.manage" | "content.manage" | "content.visibility" | "content.preview" | "legal.manage" | "notices.send" | "emails.view" | "analytics.view" | "audit.view" | "roles.manage" | "admins.manage" | "promo.manage" | "support.view" | "support.manage" | "referrals.manage")[];
                             builtIn: boolean;
                             holders: number;
                         }[];
@@ -11561,7 +11760,7 @@ export interface operations {
             content: {
                 "application/json": {
                     name: string;
-                    permissions: ("dashboard.view" | "users.view" | "users.manage" | "users.security" | "users.limits" | "users.deletion" | "signup.manage" | "waitlist.approve" | "bots.view" | "bots.manage" | "runs.view" | "runs.manage" | "posts.view" | "posts.takedown" | "posts.resend" | "library.manage" | "library.review" | "outlets.manage" | "requests.view" | "requests.block" | "defaults.manage" | "plans.manage" | "queues.manage" | "runners.manage" | "maintenance.manage" | "content.manage" | "legal.manage" | "notices.send" | "emails.view" | "analytics.view" | "audit.view" | "roles.manage" | "admins.manage" | "promo.manage" | "support.view" | "support.manage" | "referrals.manage")[];
+                    permissions: ("dashboard.view" | "users.view" | "users.manage" | "users.security" | "users.limits" | "users.deletion" | "signup.manage" | "waitlist.approve" | "bots.view" | "bots.manage" | "runs.view" | "runs.manage" | "posts.view" | "posts.takedown" | "posts.resend" | "library.manage" | "library.review" | "outlets.manage" | "requests.view" | "requests.block" | "defaults.manage" | "plans.manage" | "queues.manage" | "runners.manage" | "maintenance.manage" | "content.manage" | "content.visibility" | "content.preview" | "legal.manage" | "notices.send" | "emails.view" | "analytics.view" | "audit.view" | "roles.manage" | "admins.manage" | "promo.manage" | "support.view" | "support.manage" | "referrals.manage")[];
                 };
             };
         };
@@ -11576,7 +11775,7 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         name: string;
-                        permissions: ("dashboard.view" | "users.view" | "users.manage" | "users.security" | "users.limits" | "users.deletion" | "signup.manage" | "waitlist.approve" | "bots.view" | "bots.manage" | "runs.view" | "runs.manage" | "posts.view" | "posts.takedown" | "posts.resend" | "library.manage" | "library.review" | "outlets.manage" | "requests.view" | "requests.block" | "defaults.manage" | "plans.manage" | "queues.manage" | "runners.manage" | "maintenance.manage" | "content.manage" | "legal.manage" | "notices.send" | "emails.view" | "analytics.view" | "audit.view" | "roles.manage" | "admins.manage" | "promo.manage" | "support.view" | "support.manage" | "referrals.manage")[];
+                        permissions: ("dashboard.view" | "users.view" | "users.manage" | "users.security" | "users.limits" | "users.deletion" | "signup.manage" | "waitlist.approve" | "bots.view" | "bots.manage" | "runs.view" | "runs.manage" | "posts.view" | "posts.takedown" | "posts.resend" | "library.manage" | "library.review" | "outlets.manage" | "requests.view" | "requests.block" | "defaults.manage" | "plans.manage" | "queues.manage" | "runners.manage" | "maintenance.manage" | "content.manage" | "content.visibility" | "content.preview" | "legal.manage" | "notices.send" | "emails.view" | "analytics.view" | "audit.view" | "roles.manage" | "admins.manage" | "promo.manage" | "support.view" | "support.manage" | "referrals.manage")[];
                         builtIn: boolean;
                         holders: number;
                     };
@@ -11614,7 +11813,7 @@ export interface operations {
             content: {
                 "application/json": {
                     name: string;
-                    permissions: ("dashboard.view" | "users.view" | "users.manage" | "users.security" | "users.limits" | "users.deletion" | "signup.manage" | "waitlist.approve" | "bots.view" | "bots.manage" | "runs.view" | "runs.manage" | "posts.view" | "posts.takedown" | "posts.resend" | "library.manage" | "library.review" | "outlets.manage" | "requests.view" | "requests.block" | "defaults.manage" | "plans.manage" | "queues.manage" | "runners.manage" | "maintenance.manage" | "content.manage" | "legal.manage" | "notices.send" | "emails.view" | "analytics.view" | "audit.view" | "roles.manage" | "admins.manage" | "promo.manage" | "support.view" | "support.manage" | "referrals.manage")[];
+                    permissions: ("dashboard.view" | "users.view" | "users.manage" | "users.security" | "users.limits" | "users.deletion" | "signup.manage" | "waitlist.approve" | "bots.view" | "bots.manage" | "runs.view" | "runs.manage" | "posts.view" | "posts.takedown" | "posts.resend" | "library.manage" | "library.review" | "outlets.manage" | "requests.view" | "requests.block" | "defaults.manage" | "plans.manage" | "queues.manage" | "runners.manage" | "maintenance.manage" | "content.manage" | "content.visibility" | "content.preview" | "legal.manage" | "notices.send" | "emails.view" | "analytics.view" | "audit.view" | "roles.manage" | "admins.manage" | "promo.manage" | "support.view" | "support.manage" | "referrals.manage")[];
                 };
             };
         };
@@ -11629,7 +11828,7 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         name: string;
-                        permissions: ("dashboard.view" | "users.view" | "users.manage" | "users.security" | "users.limits" | "users.deletion" | "signup.manage" | "waitlist.approve" | "bots.view" | "bots.manage" | "runs.view" | "runs.manage" | "posts.view" | "posts.takedown" | "posts.resend" | "library.manage" | "library.review" | "outlets.manage" | "requests.view" | "requests.block" | "defaults.manage" | "plans.manage" | "queues.manage" | "runners.manage" | "maintenance.manage" | "content.manage" | "legal.manage" | "notices.send" | "emails.view" | "analytics.view" | "audit.view" | "roles.manage" | "admins.manage" | "promo.manage" | "support.view" | "support.manage" | "referrals.manage")[];
+                        permissions: ("dashboard.view" | "users.view" | "users.manage" | "users.security" | "users.limits" | "users.deletion" | "signup.manage" | "waitlist.approve" | "bots.view" | "bots.manage" | "runs.view" | "runs.manage" | "posts.view" | "posts.takedown" | "posts.resend" | "library.manage" | "library.review" | "outlets.manage" | "requests.view" | "requests.block" | "defaults.manage" | "plans.manage" | "queues.manage" | "runners.manage" | "maintenance.manage" | "content.manage" | "content.visibility" | "content.preview" | "legal.manage" | "notices.send" | "emails.view" | "analytics.view" | "audit.view" | "roles.manage" | "admins.manage" | "promo.manage" | "support.view" | "support.manage" | "referrals.manage")[];
                         builtIn: boolean;
                         holders: number;
                     };

@@ -32,7 +32,8 @@ export const AUDIT_ACTION = {
   NoticeSend: 'notice.send',
   ServiceKeyWithdraw: 'service_key.withdraw',
   ServiceKeyRestore: 'service_key.restore',
-  TestModeLimits: 'test_mode.limits'
+  TestModeLimits: 'test_mode.limits',
+  ContentVisibility: 'content.visibility'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]
@@ -51,7 +52,8 @@ export const AUDIT_TARGET = {
   Notice: 'notice',
   ServiceKey: 'service_key',
   TestMode: 'test_mode',
-  LimitPreset: 'limit_preset'
+  LimitPreset: 'limit_preset',
+  Content: 'content'
 } as const
 
 export type AuditTarget = (typeof AUDIT_TARGET)[keyof typeof AUDIT_TARGET]
