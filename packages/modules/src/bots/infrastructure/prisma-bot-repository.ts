@@ -189,6 +189,24 @@ export class PrismaBotRepository implements BotRepository {
     return this.find(owner, botId)
   }
 
+  async setRunnerGroup(
+    botId: string,
+    group: string,
+    at: Date
+  ): Promise<{ readonly bot: StoredBot; readonly before: string } | null> {
+    const current = await this.database.bot.findFirst({
+      where: { id: botId, deletedAt: null },
+      select: { userId: true, runnerGroup: true }
+    })
+    if (current === null) return null
+    const { count } = await this.database.bot.updateMany({
+      where: { id: botId, deletedAt: null },
+      data: { runnerGroup: group, updatedAt: at }
+    })
+    const bot = count === 0 ? null : await this.find(current.userId, botId)
+    return bot && { bot, before: current.runnerGroup }
+  }
+
   async keptBots(): Promise<KeptBot[]> {
     const bots = await this.database.bot.findMany({ select: { id: true, userId: true, version: true } })
     const owners = new Map(bots.map(({ id, userId }) => [id, userId]))

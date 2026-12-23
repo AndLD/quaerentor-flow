@@ -4,3 +4,4 @@ export type { DashboardStore, FailedRunRecord, RunsSince } from './application/d
 export type { Machine } from './application/machine.js'
 export { ADMIN_WATCH, AdminWatch, NEAR_LIMIT, PILING_UP } from './application/admin-watch.js'
 export { RESOURCE_SAMPLER, ResourceSampler } from './application/resource-sampler.js'
+export { deadLetterEntryOf } from './application/dead-letter-entry.js'

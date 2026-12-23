@@ -4,6 +4,7 @@ export { describeError } from './describe-error.js'
 export { type Result, succeeded, failed } from './result.js'
 export {
   DEFAULT_RUNNER_GROUP,
+  RUNNER_GROUP_NAME,
   PassingFailure,
   STAGE,
   stageQueueName,

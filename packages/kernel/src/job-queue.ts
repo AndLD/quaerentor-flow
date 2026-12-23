@@ -120,5 +120,8 @@ export type Stage = (typeof STAGE)[keyof typeof STAGE]
 
 export const DEFAULT_RUNNER_GROUP = 'default'
 
+/** What a runner group's name may be: it prefixes the names of the group's queues, so it holds no `.` or `:` (record 0002). */
+export const RUNNER_GROUP_NAME = /^[a-z0-9][a-z0-9-]{0,31}$/
+
 /** The name of a group's queue of a stage: a runner consumes only the queues of its group (record 0002). */
 export const stageQueueName = (stage: Stage, group: string = DEFAULT_RUNNER_GROUP): string => `${group}.${stage}`
