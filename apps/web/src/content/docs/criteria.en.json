@@ -1,0 +1,65 @@
+{
+  "title": "The search criteria of a bot",
+  "summary": "The description, the topics with their queries and words, what to leave out, and the sources.",
+  "lead": "The criteria say what a bot looks for and what it keeps. Open the bot, press “Setup”, then “Search criteria”. Press “Save” when you are done: the next run uses what you saved.",
+  "sections": [
+    {
+      "heading": "1. The description",
+      "paragraphs": [
+        "“What the bot gathers” tells the language model what the bot is for and what is out of its scope. Write it as you would tell a person who does the work for you, in up to 2000 characters. Nothing in it assumes news: it can be prices, tickets, events or any other subject, in any region."
+      ]
+    },
+    {
+      "heading": "2. Topics",
+      "paragraphs": [
+        "A post groups what is found by topic. Each topic has a name, queries and words. Your plan sets how many topics a bot may have, and the page shows how many are used."
+      ],
+      "items": [
+        "Topic name: it heads the topic in the post.",
+        "Search queries: one a line, up to 5, each a few words about one subject. They are sent to the search. Several short queries, one for each angle, serve better than one long one.",
+        "Words that include: one word or phrase a line. They are not searched for. They are judged by meaning, to tell whether an item found by a query belongs to the topic.",
+        "“Split into parts” divides one topic into parts with names of their own, for a long topic that reads better in pieces. A topic shown in parts has no fixed items.",
+        "“Add a topic” and “Remove topic” change how many there are."
+      ]
+    },
+    {
+      "heading": "3. What to leave out",
+      "paragraphs": [
+        "“What to leave out” holds groups of words. An item about any of them is dropped, even when it fits a topic. Give a group a name and write one word or phrase a line. Use it for what keeps coming back and is not what you want: a subject, a person, a kind of site."
+      ]
+    },
+    {
+      "heading": "4. Sources",
+      "paragraphs": [
+        "A run asks every source that is switched on, and at least one must be on. The page shows how many searches a run makes of each with your queries."
+      ],
+      "items": [
+        "Google News searches the news by titles and needs no key.",
+        "Web search (Tavily) searches the whole web and needs your own Tavily key in “API keys”. Without one, the page says that the key is needed.",
+        "Feeds of outlets reads the feeds of the bot and keeps what fits its queries."
+      ]
+    },
+    {
+      "heading": "5. Feeds, sites and the library",
+      "paragraphs": [
+        "“Choose feeds and sites from the library” opens the sources of the bot. The library holds sources that everyone shares, and your own. Search it by name or by tag and press “Add” to put a source on the bot; the list “This bot’s sources” shows what it has, and “Remove” takes one off.",
+        "To add a source that is not there, use “Add your own source”: choose a feed (RSS or Atom, which every run reads) or a site (which the web search looks in first, so it needs that search switched on), write its address and a name, and press “Add source”. It is added to this bot and to the library without your name. Switch on “Keep it private” if only your bots should use it and nobody else should see it."
+      ]
+    },
+    {
+      "heading": "6. Blocked sites",
+      "paragraphs": [
+        "“Blocked sites” lists domains, one a line, such as example.com. Nothing from them or their subdomains is used, whatever source found it."
+      ]
+    },
+    {
+      "heading": "7. Trying a change",
+      "items": [
+        "Write what the texts say in the language of the bot’s posts: the names and notes you write are not translated, and the form cautions you when a field looks to be of another language.",
+        "After a change press “Preview a post” on the bot’s page. It writes the post and sends it to no channel. A preview counts as a run, so mind the limit of your plan.",
+        "Every save is a version: a run in progress is not changed by a save, and the next run uses the new one.",
+        "If a post has too much that does not belong, add words to “What to leave out”; if it has too little, widen the queries, add a source or add a feed."
+      ]
+    }
+  ]
+}
