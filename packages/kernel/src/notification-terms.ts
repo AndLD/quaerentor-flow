@@ -25,6 +25,8 @@ export const NOTIFICATION_KIND = {
   AccountUnblocked: 'account.unblocked',
   DeletionScheduled: 'account.deletion_scheduled',
   DeletionReminder: 'account.deletion_reminder',
+  /** An admin cancelled the deletion of the account (task 13.11). */
+  DeletionCancelled: 'account.deletion_cancelled',
   DataExportReady: 'account.export_ready',
   TermsChanged: 'account.terms_changed',
   ProblemReplied: 'account.problem_replied',
@@ -120,6 +122,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.AccountUnblocked]: G.Account,
   [K.DeletionScheduled]: G.Account,
   [K.DeletionReminder]: G.Account,
+  [K.DeletionCancelled]: G.Account,
   [K.DataExportReady]: G.Account,
   [K.TermsChanged]: G.Account,
   [K.ProblemReplied]: G.Account,

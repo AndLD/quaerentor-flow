@@ -97,6 +97,13 @@ import {
   userSearchSchema
 } from './admin/users.js'
 import {
+  authenticatorResetSchema,
+  deletionCancelledSchema,
+  deletionErasedSchema,
+  pendingDeletionListSchema,
+  userSignedOutSchema
+} from './admin/user-security.js'
+import {
   admissionPreviewSchema,
   admissionResultSchema,
   admitNextSchema,
@@ -1220,6 +1227,44 @@ export const API_ROUTES = {
     summary: 'Closes the test mode for a user, or opens it again; users.limits; 404',
     body: userTestModeSchema,
     response: adminUserDetailSchema
+  },
+  signOutUserEverywhere: {
+    method: 'post',
+    path: '/admin/users/{userId}/sign-out',
+    operationId: 'signOutUserEverywhere',
+    summary: 'Ends every session of a user, here and at the identity provider, and tells them; users.security; 404',
+    response: userSignedOutSchema
+  },
+  resetUserAuthenticator: {
+    method: 'post',
+    path: '/admin/users/{userId}/reset-authenticator',
+    operationId: 'resetUserAuthenticator',
+    summary:
+      "Turns off a user's multi-factor sign-in at the identity provider, so that a person who lost their phone signs in with the password, and tells them (an account with no authenticator app to turn off changes nothing, tells no one and is not logged); users.security; 404; 409 user_is_admin for a user who holds a role; 429 too_many_attempts; 503 identity_unavailable",
+    response: authenticatorResetSchema
+  },
+  listPendingDeletions: {
+    method: 'get',
+    path: '/admin/deletions',
+    operationId: 'listPendingDeletions',
+    summary: 'The deletions of accounts that wait for their time, the earliest erasure first; users.deletion',
+    response: pendingDeletionListSchema
+  },
+  eraseDeletionNow: {
+    method: 'post',
+    path: '/admin/deletions/{userId}/erase',
+    operationId: 'eraseDeletionNow',
+    summary:
+      "Erases a user's account now, before its time; users.deletion; 404 when the user has no deletion; 409 user_is_admin for a user who holds a role; 429 too_many_attempts; 503 identity_unavailable",
+    response: deletionErasedSchema
+  },
+  cancelPendingDeletion: {
+    method: 'delete',
+    path: '/admin/deletions/{userId}',
+    operationId: 'cancelPendingDeletion',
+    summary:
+      'Cancels the deletion of a user: the account works again, the bots stay paused, and the user is told; users.deletion; 404 when the user has no deletion or its time has come',
+    response: deletionCancelledSchema
   },
   getSignUp: {
     method: 'get',

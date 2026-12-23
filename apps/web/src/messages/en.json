@@ -188,6 +188,7 @@
     "roles": "Roles",
     "admins": "Admins",
     "users": "Users",
+    "deletions": "Deletions",
     "closed": {
       "title": "The admin area is closed",
       "noAuthenticator": "Your account has no authenticator app. Turn one on in the security settings, then sign in again with your password and its code.",
@@ -279,6 +280,20 @@
       "lead": "The outlets of the library: the sites that the runs of every bot find and read. Switch one off or on, give an outlet the feed that its runs read, take it away, or ask for a search of it. A bot’s own sources are switched on its page."
     }
   },
+  "AdminDeletions": {
+    "title": "Deletions",
+    "lead": "The accounts whose owners asked to delete them, with the time their data is erased. Erase an account now, or cancel its deletion: the account then works again, and its bots stay paused for the user to resume.",
+    "none": "No deletion waits.",
+    "asked": "Asked {time}",
+    "erasedAt": "Erased {time}",
+    "adminNote": "This account holds a role of the admin area, so it is not erased before its roles are taken, on the admins page. Its deletion can be cancelled.",
+    "cancel": "Cancel the deletion",
+    "confirmCancel": "Cancel the deletion of {name}? The account works again, and the user is told.",
+    "cancelNow": "Cancel it now",
+    "erase": "Erase now",
+    "confirmErase": "Erase the account of {name} now, with its bots, runs and settings? This cannot be undone.",
+    "eraseNow": "Erase for good"
+  },
   "AdminUsers": {
     "search": "Search",
     "searchLabel": "Email, name or id",
@@ -309,6 +324,19 @@
       "failures": "paused after its runs kept failing",
       "blocked": "paused by the block",
       "no_chat": "paused: its private chat was left"
+    },
+    "security": {
+      "title": "Sign-in security",
+      "lead": "Sign the user out of every device, or turn off their multi-factor sign-in when they lost their phone: the password alone signs them in then, and they set the authenticator app up again when they choose. The user is told of both.",
+      "signOut": "Sign out everywhere",
+      "confirmSignOut": "Sign {name} out of every session?",
+      "signOutNow": "Sign out now",
+      "signedOut": "The user is signed out everywhere.",
+      "reset": "Reset multi-factor sign-in",
+      "confirmReset": "Turn off the multi-factor sign-in of {name}? Their password alone will sign them in.",
+      "resetNow": "Reset now",
+      "resetDone": "The multi-factor sign-in is turned off. The user can set it up again in their security settings.",
+      "adminNote": "This user holds a role of the admin area, so their multi-factor sign-in is not reset here. Take their roles first, on the admins page."
     },
     "legalTitle": "Accepted legal texts",
     "legalLead": "The version of each page the user accepted, and when.",
@@ -2275,6 +2303,10 @@
       "test_mode_limits": "Limits of the test mode changed",
       "user_test_mode": "Test mode closed or opened for a user",
       "user_apply_limit_preset": "Preset of limits applied to a user",
+      "user_sign_out": "User signed out everywhere",
+      "user_reset_authenticator": "User's multi-factor sign-in reset",
+      "deletion_erase_now": "Account erased before its time",
+      "deletion_cancel": "Deletion of an account cancelled",
       "limit_preset_create": "Preset of limits made",
       "limit_preset_update": "Preset of limits changed",
       "limit_preset_delete": "Preset of limits deleted",
@@ -2656,6 +2688,7 @@
         "unblocked": "Your account is unblocked",
         "deletion_scheduled": "The deletion of your account is scheduled",
         "deletion_reminder": "Your account will be erased soon",
+        "deletion_cancelled": "Deletion of your account is cancelled",
         "export_ready": "Your data export is ready",
         "terms_changed": "The terms or the privacy policy changed",
         "problem_replied": "There is a reply to your problem",

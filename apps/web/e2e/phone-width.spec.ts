@@ -121,6 +121,7 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   ],
   'admin/content': [at('admin', '/admin/content')],
   'admin/dashboard': [at('admin', '/admin/dashboard')],
+  'admin/deletions': [at('admin', '/admin/deletions')],
   'admin/emails': [at('admin', '/admin/emails')],
   'admin/notices': [at('admin', '/admin/notices')],
   'admin/posts': [at('admin', '/admin/posts')],
@@ -371,6 +372,8 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const there = await other.newPage()
       await signInThroughApi(there, long)
       const { id: user } = (await (await there.request.get('/api/account')).json()) as { id: string }
+      // The same person asks to delete the account, so that the admin's page of the pending deletions lists a long address (task 13.11)
+      expect((await there.request.post('/api/account/deletion', { data: { password: long.password } })).ok()).toBe(true)
       await other.close()
 
       // An action of an admin, for the audit log to list: the bot of the long name is paused and resumed

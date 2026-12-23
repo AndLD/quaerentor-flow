@@ -120,7 +120,7 @@ echo "SESSIONS_KEY=$(node -p "require('node:crypto').randomBytes(32).toString('b
 | `COGNITO_CLIENT_SECRET` | proves that a call comes from the API | with the client |
 | `SESSIONS_KEY` | encrypts the sessions' tokens in the store ([record 0008](../development-plan/cross-cutting/decisions/0008-secrets-and-costs-of-users-bots.md#the-inventory-of-algorithms)) | at will: everyone signs in again |
 
-The API needs all four or none; with none it serves everything but the sign-in. The calls it makes are proved by the client's secret, so it holds no key of AWS.
+The API needs all four or none; with none it serves everything but the sign-in. The calls it makes are proved by the client's secret, so it holds no key of AWS, but for the one that [section 11](#11-the-reset-of-a-persons-multi-factor-sign-in) may give it: `COGNITO_ADMIN_ACCESS_KEY_ID` and `COGNITO_ADMIN_SECRET_ACCESS_KEY`, both or none.
 
 ## 5. The service on your machine
 
@@ -291,3 +291,29 @@ node deploy/sync-github-env.mjs production --file deploy/service/.env.production
 ```
 
 Then deploy as in [the guide of the service](./service-deployment.md#5-deploy-check-roll-back). With the variable empty the API shows no Google button, and the service works as before.
+
+## 11. The reset of a person's multi-factor sign-in
+
+[Task 13.11](../development-plan/phases/phase-13-admin-area/13.11.md) lets an admin turn off a person's authenticator app, the only way back for someone who lost their phone (the
+pool has no recovery codes). That is Cognito's `AdminSetUserMFAPreference`, which only the pool's administrator may call, with a key of AWS; the
+person's own calls and the client's are not enough. The API takes the key from two optional values and uses it for this one call; without them everything works but the reset, which answers that signing in is not available.
+
+1. Make an IAM user for it, with this policy and nothing else (replace the region, the account and the pool's id with those of the pool; `terraform output` in `deploy/terraform/identity` prints the id):
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Effect": "Allow",
+         "Action": "cognito-idp:AdminSetUserMFAPreference",
+         "Resource": "arn:aws:cognito-idp:<region>:<account>:userpool/<pool id>"
+       }
+     ]
+   }
+   ```
+
+2. Make an access key for that user, and keep its two values with the other secrets of the API as `COGNITO_ADMIN_ACCESS_KEY_ID` and `COGNITO_ADMIN_SECRET_ACCESS_KEY` (never in the repository). The key can do nothing else: it cannot read a user, sign anyone in or delete anyone.
+3. Check once: turn on the authenticator app of a test account, reset it from its page in the admin area (**Users**, the account, **Reset multi-factor sign-in**), and sign in with the password alone.
+
+The production environment does not send these two values yet: the workflow Deploy and `deploy/service/.env.example` name the values of the service, and a change of them is its own task.
