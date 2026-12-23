@@ -104,7 +104,7 @@ export function SignInForm({
       title={t('title')}
       footer={
         <>
-          <Link href="/reset-password" className="underline">
+          <Link href="/reset-password" className="tap-line underline">
             {t('forgot')}
           </Link>
           <p>

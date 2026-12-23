@@ -59,7 +59,7 @@ function NoBot(): JSX.Element {
   const t = useTranslations('Guide.noBot')
   return (
     <SettingsCard title={t('title')}>
-      <Link href={WELCOME_PATH} className="w-fit font-medium underline underline-offset-4">
+      <Link href={WELCOME_PATH} className="tap-line w-fit font-medium underline underline-offset-4">
         {t('make')}
       </Link>
     </SettingsCard>

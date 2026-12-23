@@ -9,7 +9,10 @@ export function NotificationsCard(): JSX.Element {
   const t = useTranslations('Settings.notifications')
   return (
     <SettingsCard title={t('title')} lead={t('lead')}>
-      <Link href={NOTIFICATION_SETTINGS_PATH} className="w-fit text-sm font-medium underline underline-offset-4">
+      <Link
+        href={NOTIFICATION_SETTINGS_PATH}
+        className="tap-line w-fit text-sm font-medium underline underline-offset-4"
+      >
         {t('link')}
       </Link>
     </SettingsCard>

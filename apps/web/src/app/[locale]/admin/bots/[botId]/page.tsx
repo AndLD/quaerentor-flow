@@ -14,7 +14,7 @@ import { timeZoneName } from '@/lib/settings/time-zones'
 function BackToBots(): JSX.Element {
   const t = useTranslations('AdminBots')
   return (
-    <Link href="/admin/bots" className="text-sm underline-offset-4 hover:underline">
+    <Link href="/admin/bots" className="tap-line text-sm underline-offset-4 hover:underline">
       {t('back')}
     </Link>
   )

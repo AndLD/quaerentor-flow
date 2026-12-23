@@ -39,7 +39,7 @@ export function RefusedTopic({ botId, refusal }: { botId: string; refusal: Topic
       )}
       <p>{t(`kind.${refusal.kind}`)}</p>
       <p className="text-sm text-muted-foreground">{t('news')}</p>
-      <Link href={editorPath(botId, 'search')} className="w-fit font-medium underline underline-offset-4">
+      <Link href={editorPath(botId, 'search')} className="tap-line w-fit font-medium underline underline-offset-4">
         {t('change')}
       </Link>
       {reported ? (

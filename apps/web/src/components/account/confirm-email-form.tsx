@@ -48,7 +48,7 @@ export function ConfirmEmailForm(): JSX.Element {
       title={t('title')}
       lead={t('lead')}
       footer={
-        <Link href="/sign-in" className="underline">
+        <Link href="/sign-in" className="tap-line underline">
           {t('toSignIn')}
         </Link>
       }

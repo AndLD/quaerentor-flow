@@ -40,7 +40,12 @@ export function KeyCard({ provider, name, keysUrl, status: read }: KeyCardProps)
           </p>
         </div>
       )}
-      <a href={keysUrl} target="_blank" rel="noreferrer" className="w-fit text-sm underline underline-offset-4">
+      <a
+        href={keysUrl}
+        target="_blank"
+        rel="noreferrer"
+        className="tap-line w-fit text-sm underline underline-offset-4"
+      >
         {t('make', { name })}
       </a>
       <KeyForm provider={provider} name={name} replaces={status !== null} onSaved={setStatus} />

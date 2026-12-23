@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { type Language, signedInAccount } from './support/account'
 import { TEXTS } from './support/texts'
 import { ADMIN_URL } from './support/ports'
+import { fitsDevice } from './support/device-width'
 
 // The waiting page of the sign-up's gate (task 12.16). The specs share one API, so the switches stay open; the spec backend moves one
 // account onto the waiting list and approves it, as the admin area (13.9) will
@@ -18,7 +19,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
     await expect(page).toHaveURL(`/${language}/waiting`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(WAITING[language])
     expect((await page.request.get('/api/bots')).status()).toBe(403)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    expect(await fitsDevice(page)).toBe(true)
 
     expect((await page.request.post(`${ADMIN_URL}/?approve=${encodeURIComponent(email)}`)).status()).toBe(204)
     await page.goto(`/${language}/waiting`)

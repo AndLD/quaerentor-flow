@@ -24,7 +24,7 @@ const WIDEN: readonly BotEditor[] = ['search', 'sources', 'schedule']
 export function EmptyPreview({ botId, run, topics, hasChannel, timeZone }: EmptyPreviewProps): JSX.Element {
   const t = useTranslations('Runs.emptyPreview')
   const { time: when } = useZonedTime(timeZone)
-  const link = 'w-fit font-medium underline underline-offset-4'
+  const link = 'tap-line w-fit font-medium underline underline-offset-4'
 
   if (run.state === RUN_STATE.Previewed) {
     return hasChannel ? (

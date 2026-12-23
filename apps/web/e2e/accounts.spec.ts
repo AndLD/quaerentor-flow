@@ -10,6 +10,7 @@ import {
 } from './support/account'
 import { TEXTS } from './support/texts'
 import { openUserMenu, signOutByMenu } from './support/menu'
+import { scrollOverflow } from './support/device-width'
 
 const LANGUAGES: readonly Language[] = ['uk', 'en']
 const NEW_PASSWORD = 'another long password'
@@ -233,7 +234,7 @@ for (const language of LANGUAGES) {
         await page.goto(`/${language}/${path}`)
 
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+        const overflow = await scrollOverflow(page)
         expect(overflow).toBeLessThanOrEqual(0)
       })
     }
@@ -247,7 +248,7 @@ for (const language of LANGUAGES) {
       await openUserMenu(page, language)
       await expect(page.getByRole('menu')).toContainText(person.email)
       await expect(page.getByRole('menuitem', { name: text.signOut })).toBeVisible()
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+      const overflow = await scrollOverflow(page)
       expect(overflow).toBeLessThanOrEqual(0)
     })
   })
