@@ -30,7 +30,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 ## Row 13 and row 14
 
 - Before row 13: the worktrees of rows 11 and 12 that are still there are held only by their idle sessions in the app of the first account. Once those sessions are archived or that app is closed, `npm run --silent worktrees-clear -- <paths>`
-  removes them; all of their work is merged. The disk had 25 GB free with them, and a row of six takes about 12 GB.
+  removes them; all of their work is merged. The disk had 25 GB free with them, and a worktree takes about 1.2 GB.
 - 14.14 adds permissions, so it takes the Opus review. I-163 and 14.14 both change the sitemap's list: hidden content is never in it.
 - 14.2 comes after 14.14, and its page stays hidden after the release.
 
