@@ -135,7 +135,7 @@ describe('the form of the schedule and the retention', () => {
     })
   })
 
-  it('refuses a time of the wait out of range before it sends, and says so in Ukrainian', async () => {
+  it('refuses a time of the wait out of range before it sends, and says so in Ukrainian', () => {
     const asked = stubApi({ [SAVE]: () => json(richBot) })
     renderIn('uk', form())
     fireEvent.click(screen.getByLabelText('Чекати на мою перевірку перед публікацією'))

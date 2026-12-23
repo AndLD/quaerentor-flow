@@ -1,6 +1,6 @@
 import { type Review, REVIEW_AT_END, REVIEW_STATE } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
-import { type JSX, useEffect, useState } from 'react'
+import { type JSX, useSyncExternalStore } from 'react'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 const HOUR_MS = 3_600_000
@@ -8,16 +8,18 @@ const DAY_HOURS = 24
 /** From this many hours on, an age is told in days. */
 const DAYS_FROM_HOURS = 2 * DAY_HOURS
 
-/** How long a post has waited, as the page tells it: whole hours, or days from two days on. */
+const noSubscription = (): (() => void) => () => undefined
+/** The hour the browser is in: stable for an hour, so that the page reads the clock without a render for each tick, and the server reads none. */
+const hourNow = (): number => Math.floor(Date.now() / HOUR_MS)
+const noHour = (): null => null
+
+/** How long a post has waited, as the page tells it: whole hours, or days from two days on; none before the browser's clock is read. */
 export function useWaitedFor(since: string): string | null {
   const t = useTranslations('Runs.rules')
-  // The clock is read after the page is shown, so that the server and the browser never disagree on a text that depends on it
-  const [now, setNow] = useState<number | null>(null)
-  useEffect(() => {
-    setNow(Date.now())
-  }, [])
-  if (now === null) return null
-  const hours = Math.max(0, Math.floor((now - Date.parse(since)) / HOUR_MS))
+  // The clock is read in the browser only, so that the server and the browser never disagree on a text that depends on it
+  const nowHour = useSyncExternalStore(noSubscription, hourNow, noHour)
+  if (nowHour === null) return null
+  const hours = Math.max(0, nowHour - Math.floor(Date.parse(since) / HOUR_MS))
   return hours >= DAYS_FROM_HOURS
     ? t('ageDays', { count: Math.floor(hours / DAY_HOURS) })
     : t('ageHours', { count: hours })

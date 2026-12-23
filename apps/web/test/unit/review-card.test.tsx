@@ -363,10 +363,7 @@ describe('the rules a post waits under (task 24.4)', () => {
     ...WAITING,
     ...change
   })
-  const noExpiry = (() => {
-    const { expiresAt: _expiresAt, ...rest } = WAITING
-    return rest
-  })()
+  const noExpiry: NonNullable<Run['review']> = { ...WAITING, expiresAt: undefined }
 
   it('says in the card how long the post waits and what happens then, for each end', () => {
     const { unmount } = renderIn(
