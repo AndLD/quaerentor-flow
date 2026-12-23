@@ -2,6 +2,7 @@ import { DIGEST_CHANNEL, type ReviewBlock, type Run, type RunDetail } from '@qua
 import type { ReactElement } from 'react'
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { NextIntlClientProvider } from 'next-intl'
+import { renderToString } from 'react-dom/server'
 import { messages } from '../../src/i18n/messages'
 import { ReviewCard } from '../../src/components/bots/runs/review-card'
 import { RunFacts } from '../../src/components/bots/runs/run-facts'
@@ -434,5 +435,22 @@ describe('the rules a post waits under (task 24.4)', () => {
     expect(screen.getByText(/then it is published by itself/)).toBeVisible()
     renderIn('en', <RunSummary run={{ ...run, review: noExpiry }} timeZone="UTC" />)
     expect(screen.getByText('Waits for your review, with no expiry')).toBeVisible()
+  })
+
+  it('tells no age on the server, where no clock is read, and the age in hours before two days in the browser', () => {
+    const aged = {
+      ...run,
+      updatedAt: new Date(Date.now() - 5 * 3_600_000).toISOString(),
+      review: noExpiry
+    }
+    const onServer = renderToString(
+      <NextIntlClientProvider locale="en" messages={messages.en}>
+        <WaitingCard botId={BOT_ID} runs={[aged]} timeZone="UTC" />
+      </NextIntlClientProvider>
+    )
+    expect(onServer).toContain('No expiry: waiting for …')
+
+    renderIn('en', <WaitingCard botId={BOT_ID} runs={[aged]} timeZone="UTC" />)
+    expect(screen.getByText(/No expiry: waiting for [45] hours/)).toBeVisible()
   })
 })
