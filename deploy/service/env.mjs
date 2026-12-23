@@ -18,6 +18,8 @@ export const OPTIONAL = Object.freeze([
   'ALARM_TELEGRAM_TOKEN',
   'ALARM_TELEGRAM_CHAT',
   'CERTIFICATE_TRIAL',
+  'COGNITO_ADMIN_ACCESS_KEY_ID',
+  'COGNITO_ADMIN_SECRET_ACCESS_KEY',
   'COGNITO_DOMAIN',
   'GEMINI_MODEL',
   'GEMINI_FALLBACK_MODEL',
@@ -41,7 +43,13 @@ const HOST_NAME = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,
 const ALARM = Object.freeze(['ALARM_TELEGRAM_TOKEN', 'ALARM_TELEGRAM_CHAT'])
 
 /** The values of Telegram, pasted by hand the same way. */
-const PASTED = Object.freeze([...ALARM, 'SERVICE_TELEGRAM_BOT_NAME', 'SERVICE_TELEGRAM_BOT_TOKEN'])
+const PASTED = Object.freeze([
+  ...ALARM,
+  'SERVICE_TELEGRAM_BOT_NAME',
+  'SERVICE_TELEGRAM_BOT_TOKEN',
+  'COGNITO_ADMIN_ACCESS_KEY_ID',
+  'COGNITO_ADMIN_SECRET_ACCESS_KEY'
+])
 
 const tidied = (env) => ({ ...env, ...Object.fromEntries(PASTED.map((name) => [name, env[name]?.trim()])) })
 
@@ -55,6 +63,15 @@ export function serviceValues(exampleText, env) {
   if (!HOST_NAME.test(env.SITE_DOMAIN ?? '')) throw new Error('SITE_DOMAIN is a domain name, such as example.com')
   if (env.COGNITO_DOMAIN && !POOL_ADDRESS.test(env.COGNITO_DOMAIN))
     throw new Error("COGNITO_DOMAIN is the pool's address: https:// and a host name")
+  // The key that resets a person's multi-factor sign-in (I-171): both or none, as the API refuses to start with one of them
+  if (env.COGNITO_ADMIN_ACCESS_KEY_ID && !env.COGNITO_ADMIN_SECRET_ACCESS_KEY)
+    throw new Error(
+      'COGNITO_ADMIN_SECRET_ACCESS_KEY is missing: it is set with COGNITO_ADMIN_ACCESS_KEY_ID, or neither is'
+    )
+  if (env.COGNITO_ADMIN_SECRET_ACCESS_KEY && !env.COGNITO_ADMIN_ACCESS_KEY_ID)
+    throw new Error(
+      'COGNITO_ADMIN_ACCESS_KEY_ID is missing: it is set with COGNITO_ADMIN_SECRET_ACCESS_KEY, or neither is'
+    )
   if (env.CERTIFICATE_TRIAL && env.CERTIFICATE_TRIAL !== 'on') throw new Error('CERTIFICATE_TRIAL is on or not set')
   // The web server refuses to start with an address that is not https, so the deployment refuses it first
   if (env.SUPPORT_URL && !/^https:\/\/[^\s/]+\S*$/.test(env.SUPPORT_URL))
