@@ -214,3 +214,91 @@ describe("the alarm chat's two values (I-102)", () => {
     }
   })
 })
+
+describe("the key that resets a person's multi-factor sign-in (I-171)", () => {
+  const key = { COGNITO_ADMIN_ACCESS_KEY_ID: 'AKIAEXAMPLE', COGNITO_ADMIN_SECRET_ACCESS_KEY: 'not-a-secret' }
+
+  it('passes both on as they are', () => {
+    const values = serviceValues(example, { ...full, ...key })
+
+    assert.match(values, /^COGNITO_ADMIN_ACCESS_KEY_ID=AKIAEXAMPLE$/m)
+    assert.match(values, /^COGNITO_ADMIN_SECRET_ACCESS_KEY=not-a-secret$/m)
+  })
+
+  for (const [name, env] of [
+    ['missing', full],
+    ['empty', { ...full, COGNITO_ADMIN_ACCESS_KEY_ID: '', COGNITO_ADMIN_SECRET_ACCESS_KEY: '' }]
+  ]) {
+    it(`deploys as before with neither, ${name}: the reset answers that signing in is not available`, () => {
+      assert.doesNotMatch(serviceValues(example, env), /COGNITO_ADMIN/)
+    })
+  }
+
+  it('refuses the id alone, and names the secret that is missing, with no value', () => {
+    const env = { ...full, COGNITO_ADMIN_ACCESS_KEY_ID: key.COGNITO_ADMIN_ACCESS_KEY_ID }
+    assert.throws(
+      () => serviceValues(example, env),
+      (error) => {
+        assert.match(error.message, /COGNITO_ADMIN_SECRET_ACCESS_KEY is missing/)
+        assert.doesNotMatch(error.message, /AKIAEXAMPLE/)
+        return true
+      }
+    )
+  })
+
+  it('refuses the secret alone, and names the id that is missing, with no value', () => {
+    const env = { ...full, COGNITO_ADMIN_SECRET_ACCESS_KEY: key.COGNITO_ADMIN_SECRET_ACCESS_KEY }
+    assert.throws(
+      () => serviceValues(example, env),
+      (error) => {
+        assert.match(error.message, /COGNITO_ADMIN_ACCESS_KEY_ID is missing/)
+        assert.doesNotMatch(error.message, /not-a-secret/)
+        return true
+      }
+    )
+  })
+
+  for (const value of ["se'cret", 'two\nlines']) {
+    it(`refuses a secret with a quote or a line end like every value (${JSON.stringify(value)})`, () => {
+      assert.throws(
+        () => serviceValues(example, { ...full, ...key, COGNITO_ADMIN_SECRET_ACCESS_KEY: value }),
+        /value of COGNITO_ADMIN_SECRET_ACCESS_KEY/
+      )
+    })
+  }
+
+  const ran = (values) => {
+    const folder = mkdtempSync(join(tmpdir(), 'env-'))
+    const output = join(folder, 'values')
+    const script = fileURLToPath(new URL('./env.mjs', import.meta.url))
+    const run = spawnSync(process.execPath, [script, output], { env: values, encoding: 'utf8' })
+    const text = run.status === 0 ? readFileSync(output, 'utf8') : ''
+    rmSync(folder, { recursive: true, force: true })
+    return { run, text }
+  }
+
+  it('leaves out the spaces and the line end that a pasted key carries', () => {
+    const { run, text } = ran({
+      ...full,
+      COGNITO_ADMIN_ACCESS_KEY_ID: ' AKIAEXAMPLE\n',
+      COGNITO_ADMIN_SECRET_ACCESS_KEY: 'not-a-secret\r\n'
+    })
+
+    assert.equal(run.status, 0, run.stderr)
+    assert.match(text, /^COGNITO_ADMIN_ACCESS_KEY_ID=AKIAEXAMPLE$/m)
+    assert.match(text, /^COGNITO_ADMIN_SECRET_ACCESS_KEY=not-a-secret$/m)
+  })
+
+  it('takes a value of spaces alone as not set: the other one is refused by its name', () => {
+    const { run, text } = ran({
+      ...full,
+      COGNITO_ADMIN_ACCESS_KEY_ID: 'AKIAEXAMPLE',
+      COGNITO_ADMIN_SECRET_ACCESS_KEY: ' '
+    })
+
+    assert.equal(run.status, 1)
+    assert.equal(text, '')
+    assert.match(run.stderr, /COGNITO_ADMIN_SECRET_ACCESS_KEY is missing/)
+    assert.doesNotMatch(run.stdout + run.stderr, /AKIAEXAMPLE/)
+  })
+})
