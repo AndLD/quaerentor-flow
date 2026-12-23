@@ -1327,3 +1327,21 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-169
 - **Executor:** session · **Worker:** local_aa18c7a3-fbca-4cea-b52d-8849752326c8 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
 - **Wave:** row 14
+
+### 2026-12-23 12:28 — step 5 ended: done
+- **Unit:** 14.14, the last one of step 5
+- **Status:** done, merged as #598 with its required checks green, after an update from `develop`.
+- **Release note of 0.2.5:** the migration `20261231130000_content_visibility` (a new table, and two permissions added to the super-admin's role); everything of the catalog is hidden until an admin switches it on.
+- **Usage after:** 5-hour 28% (resets 2026-12-23T13:10Z) · weekly 4% (resets 2026-12-29T07:00Z). Row 13 took 27% of the 5-hour window against 14.4% estimated, and 4% of the weekly against 2.3%
+
+### 2026-12-23 12:28 — decision D0: wave 13 done; wave 14 next: 14.2, I-169
+- **Gate:** 28% and 4% used; both units fit
+- **Worktrees of row 13:** kept, each held by its idle session of the app; 27.7 GB free
+
+### 2026-12-23 12:28 — step 5c started
+- **Unit:** 14.2
+- **Executor:** session · **Worker:** local_52e80932-0558-4cfb-b8d8-2b3caf92cd85 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 14
+
+### 2026-12-23 12:28 — decision D2: I-170 is filed, in step 5b and row 15
+- **Why:** the clearing kept row 13's six worktrees because it takes the app's wrapper process (`disclaimer`) for a use; a wave's worktrees then stay as long as the app is open. A change of a tool only, so it runs beside 14.9.
