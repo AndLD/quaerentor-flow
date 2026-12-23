@@ -36,6 +36,23 @@ describe("the API's environment", () => {
     )
   })
 
+  it('reads the proxies in front of it: one edge proxy in the private network unless the deployment tells of more (I-161)', () => {
+    const needed = {
+      DATABASE_URL: 'postgresql://a:b@c/d',
+      DIRECT_DATABASE_URL: 'postgresql://a:b@c/d',
+      REDIS_URL: 'redis://c'
+    }
+
+    expect(readEnvironment(environmentSchema, needed)).toMatchObject({
+      API_TRUSTED_PROXIES: ['loopback', 'private'],
+      API_PROXY_HOPS: 1
+    })
+    expect(
+      readEnvironment(environmentSchema, { ...needed, API_TRUSTED_PROXIES: '192.0.2.0/24', API_PROXY_HOPS: '2' })
+    ).toMatchObject({ API_TRUSTED_PROXIES: ['192.0.2.0/24'], API_PROXY_HOPS: 2 })
+    expect(() => readEnvironment(environmentSchema, { ...needed, API_PROXY_HOPS: '0' })).toThrow(/API_PROXY_HOPS/)
+  })
+
   it('reads the operator of the legal pages from LEGAL_OPERATOR_NAME, LEGAL_CONTACT_EMAIL and the optional LEGAL_OPERATOR_ADDRESS (I-155)', () => {
     const needed = {
       DATABASE_URL: 'postgresql://a:b@c/d',

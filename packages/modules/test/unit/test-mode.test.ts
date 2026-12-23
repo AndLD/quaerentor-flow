@@ -278,6 +278,10 @@ describe('the routes of the test mode', () => {
     expect(addressOf({ headers: { 'x-forwarded-for': ['198.51.100.9', '203.0.113.7'] }, socket })).toBe('203.0.113.7')
     expect(addressOf({ headers: {}, socket })).toBe('10.0.0.2')
     expect(addressOf({ headers: { 'x-forwarded-for': '' }, socket: {} })).toBeUndefined()
+    // A request that reached the API without a proxy says nothing by its header
+    expect(addressOf({ headers: { 'x-forwarded-for': '203.0.113.7' }, socket: { remoteAddress: '192.0.2.44' } })).toBe(
+      '192.0.2.44'
+    )
   })
 
   it("tells and reports the refusal of a bot's topics, and 404 for a bot that is not the user's", async () => {

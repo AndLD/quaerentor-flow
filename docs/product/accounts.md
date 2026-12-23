@@ -22,7 +22,12 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
   address or the email in again (an IPv6 address counts by its /64 network, and one mapped from IPv4 as that IPv4 address; anyone can use up an
   email's 5 for the hour, which is the price of the limit). A sign-up that the closed switch refuses first is not counted. The counts keep a keyed hash of the address or
   the email, never the value, and are deleted a day after their window. The deployment may set other numbers (`SIGN_UP_LIMIT_PER_ADDRESS_AN_HOUR`
-  and `SIGN_UP_LIMIT_PER_EMAIL_AN_HOUR` of the API).
+  and `SIGN_UP_LIMIT_PER_EMAIL_AN_HOUR` of the API). The network address of a request (here and in the test mode's limit per address) is read
+  from the header `X-Forwarded-For` only when the connection comes from a trusted proxy, and from the connection itself otherwise, so a
+  request that reaches the API without the proxy cannot choose its address. The trusted proxies are those of the private networks and the
+  machine itself unless the deployment says others (`API_TRUSTED_PROXIES`: `loopback`, `private`, addresses and networks), and the client
+  is the entry that many proxies from the end of the header as `API_PROXY_HOPS` says: 1 for the edge proxy alone, 2 with a CDN before it.
+  The API's port is reachable only through the edge proxy.
 - What a sign-up leaves is pruned by the service's hourly maintenance too: the acceptances of an email that no user took in 30 days, and the
   counts of the limit.
 - In the development environment sign-up is off, and only admins and the testers they invite have accounts ([environments](./README.md#environments)).
