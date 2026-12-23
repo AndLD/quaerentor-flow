@@ -31,12 +31,16 @@ The public pages of the service, its look, its languages, its maintenance mode a
   The testimonials are a horizontal slider of cards (the name, the photo if there is one, and the words, in the page's language), read from a content
   file that a pull request edits (`apps/web/src/content/testimonials.json`); the section is not on the page while the file is empty.
 - **The page of the social project:** how the service helps one social project, sent to its members (Q18).
-- **The documentation:** how to set up a bot, configure it and connect its destinations.
+- **The documentation:** how to set up a bot, configure it and connect its destinations, at `/docs`: an index and four pages in the order to read them (setting up
+  a first bot, its search criteria, the template of its posts, its channels), each with the navigation of the pages and a link to the next. Each page is a content file per language
+  in `apps/web/src/content/docs` that a pull request edits; a unit test holds that both languages say the same and that the pages name the words the cabinet shows.
 - **The pricing page** ([plans](./plans-and-limits.md#the-plans)), at `/plans`, with the checkout at `/checkout`: until the payments of phase 17 they are stub pages. The plans page shows the plans with the limits the service defines for each; the checkout says that payments come later and takes none.
 - **"Support us":** a link to a service that takes donations (Q23), in the header, the footer and a closing section of the landing page, shown once its address is set: the web server reads the setting `SUPPORT_URL` at every request, and with it empty the link is nowhere.
 - The admins edit the content of the website: the landing's texts, the questions and answers, the testimonials and the page of the social
   project. The testimonials are gathered by the owner in person, not by the website.
-- **For search engines** the website publishes a sitemap, and its domain is verified with Google's Search Console. The development
+- **For search engines** the website publishes a sitemap (each public page in both languages, naming the other) and a `robots.txt` that keeps
+  them out of the cabinet, the admin area and the pages of the accounts; its domain is verified with Google's Search Console. Both are on only while
+  the deployment says so (`SEARCH_INDEXING`): otherwise `robots.txt` disallows everything and the sitemap is empty, which is how the development
   environment is closed to them ([environments](./README.md#environments)).
 
 ## Measuring the website

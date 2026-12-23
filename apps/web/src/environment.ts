@@ -4,7 +4,20 @@ const environmentSchema = z.object({
   /** The API's address inside the private network, with its prefix: the server's calls go there. */
   API_URL: z.url().default('http://localhost:3001/api'),
   /** The address of the donation service the "Support us" link goes to (task 14.8, Q23): an https address, and no link anywhere while it is unset. */
-  SUPPORT_URL: z.url({ protocol: /^https$/ }).optional()
+  SUPPORT_URL: z.url({ protocol: /^https$/ }).optional(),
+  /**
+   * The website's address for the search engines (task 14.13): an https origin with no path. Set, the site publishes its sitemap and lets the engines in;
+   * unset (the development environment, a trial), `robots.txt` disallows everything and there is no sitemap.
+   */
+  SITE_ORIGIN: z
+    .url({ protocol: /^https$/ })
+    .refine((address) => new URL(address).origin === address, 'an origin has no path, query or trailing slash')
+    .optional(),
+  /** The token of Google's Search Console, the part of its DNS record after `google-site-verification=`: it is also the content of the verification tag. */
+  SEARCH_CONSOLE_CODE: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{20,100}$/)
+    .optional()
 })
 
 export type WebEnvironment = z.infer<typeof environmentSchema>
