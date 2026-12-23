@@ -38,6 +38,12 @@ import {
   signUpSchema
 } from './accounts/registration.js'
 import { legalAcceptanceSchema, legalNoticeSchema } from './legal/legal.js'
+import {
+  contentAccessSchema,
+  contentStateListSchema,
+  contentStateSchema,
+  setContentVisibilitySchema
+} from './site/content.js'
 import { botIdeaSchema, createBotIdeaSchema } from './bots/bot-idea.js'
 import { postPreviewRequestSchema, postPreviewSchema } from './bots/post-preview.js'
 import {
@@ -186,6 +192,31 @@ export const API_ROUTES = {
     operationId: 'getSignUpStatus',
     summary: 'Whether a new person may sign up now, by the switches of the sign-up',
     response: signUpStatusSchema
+  },
+  getContentAccess: {
+    method: 'get',
+    path: '/site/content',
+    operationId: 'getContentAccess',
+    summary:
+      'The public content of the website that the person who asks may open: what is visible, and for an admin with content.preview what is hidden too; a hidden entry is not named to anyone else; never cached',
+    response: contentAccessSchema
+  },
+  listContent: {
+    method: 'get',
+    path: '/admin/content',
+    operationId: 'listContent',
+    summary:
+      'The catalog of the public content that can be hidden, each entry visible or hidden, with who changed it last and when; content.visibility or content.preview',
+    response: contentStateListSchema
+  },
+  setContentVisibility: {
+    method: 'put',
+    path: '/admin/content/{key}',
+    operationId: 'setContentVisibility',
+    summary:
+      'Makes an entry of the catalog visible to everyone or hides it, at once; content.visibility; 404 for a key that is not in the catalog',
+    body: setContentVisibilitySchema,
+    response: contentStateSchema
   },
   getLegalNotice: {
     method: 'get',
