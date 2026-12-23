@@ -57,31 +57,22 @@ export class ContentVisibility {
   async set(key: ContentKey, visible: boolean, adminId: string): Promise<ContentState> {
     const record = { key, visible, changedAt: this.clock.now(), changedBy: adminId }
     await this.repository.save(record)
-    const [state] = (await this.statesOf([record], true)).entries.filter((entry) => sameKey(entry.key, key))
-    return state ?? { key, visible, changedAt: record.changedAt.toISOString(), changedBy: { id: adminId, email: null } }
+    return stateOf(key, [record], await this.emailsOf([record], true))
   }
 
   private async statesOf(records: readonly ContentVisibilityRecord[], withAuthor: boolean): Promise<ContentStateList> {
-    const emails = withAuthor
-      ? await this.repository
-          .emailsOf(records.flatMap(({ changedBy }) => (changedBy === null ? [] : [changedBy])))
-          // A name that cannot be read is no reason to fail what is answered
-          .catch((): ReadonlyMap<string, string | null> => new Map())
-      : new Map<string, string | null>()
-    return {
-      entries: CONTENT_KEYS.map((key) => {
-        const record = records.find((each) => sameKey(each.key, key))
-        return {
-          key,
-          visible: record?.visible ?? false,
-          changedAt: record?.changedAt.toISOString() ?? null,
-          changedBy:
-            !withAuthor || record?.changedBy == null
-              ? null
-              : { id: record.changedBy, email: emails.get(record.changedBy) ?? null }
-        }
-      })
-    }
+    const emails = await this.emailsOf(records, withAuthor)
+    return { entries: CONTENT_KEYS.map((key) => stateOf(key, records, emails, withAuthor)) }
+  }
+
+  /** The emails of the admins who switched the entries, when they are to be told; a name that cannot be read is no reason to fail what is answered. */
+  private async emailsOf(
+    records: readonly ContentVisibilityRecord[],
+    withAuthor: boolean
+  ): Promise<ReadonlyMap<string, string | null>> {
+    if (!withAuthor) return new Map()
+    const ids = records.flatMap(({ changedBy }) => (changedBy === null ? [] : [changedBy]))
+    return this.repository.emailsOf(ids).catch((): ReadonlyMap<string, string | null> => new Map())
   }
 
   private async recordsOrNone(): Promise<ContentVisibilityRecord[]> {
@@ -107,5 +98,22 @@ export class ContentVisibility {
       // A session or a role that cannot be read previews nothing
       return false
     }
+  }
+}
+
+/** An entry's state from what was kept of it; who switched it only when the caller may be told. */
+function stateOf(
+  key: ContentKey,
+  records: readonly ContentVisibilityRecord[],
+  emails: ReadonlyMap<string, string | null>,
+  withAuthor = true
+): ContentState {
+  const record = records.find((each) => sameKey(each.key, key))
+  const author = withAuthor ? record?.changedBy : null
+  return {
+    key,
+    visible: record?.visible ?? false,
+    changedAt: record?.changedAt.toISOString() ?? null,
+    changedBy: author == null ? null : { id: author, email: emails.get(author) ?? null }
   }
 }

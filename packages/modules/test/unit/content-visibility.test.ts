@@ -118,4 +118,25 @@ describe('the visibility of the public content', () => {
       changedBy: { id: ADMIN_ID, email: null }
     })
   })
+
+  it('has no one to name for an entry that was kept with no admin', async () => {
+    const repository = new MemoryRepository()
+    repository.records = [{ key: KEY, visible: true, changedAt: AT, changedBy: null }]
+    const { content } = contentOf(repository)
+
+    expect((await content.states(true)).entries[0]).toEqual({
+      key: KEY,
+      visible: true,
+      changedAt: AT.toISOString(),
+      changedBy: null
+    })
+  })
+
+  it('lists an entry that no admin switched as hidden, with no time and no one', async () => {
+    const { content } = contentOf(new MemoryRepository())
+
+    expect((await content.states(true)).entries).toEqual([
+      { key: KEY, visible: false, changedAt: null, changedBy: null }
+    ])
+  })
 })

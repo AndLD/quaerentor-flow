@@ -33,7 +33,7 @@ export interface ContentItem {
 
 /** The public content of the website (task 14.14): each entry of the catalog, visible or hidden, who switched it last, and its switch. */
 export function ContentPanel({
-  items: read,
+  items,
   rights,
   timeZone
 }: {
@@ -41,19 +41,10 @@ export function ContentPanel({
   rights: ContentRights
   timeZone: string
 }): JSX.Element {
-  const [items, setItems] = useState(read)
   return (
     <div className="grid gap-6">
       {items.map((item) => (
-        <EntryCard
-          key={item.state.key}
-          item={item}
-          rights={rights}
-          timeZone={timeZone}
-          onChanged={(changed) => {
-            setItems((current) => current.map((each) => (each === item ? { ...item, state: changed } : each)))
-          }}
-        />
+        <EntryCard key={item.state.key} item={item} rights={rights} timeZone={timeZone} />
       ))}
     </div>
   )
@@ -62,16 +53,15 @@ export function ContentPanel({
 function EntryCard({
   item,
   rights,
-  timeZone,
-  onChanged
+  timeZone
 }: {
   item: ContentItem
   rights: ContentRights
   timeZone: string
-  onChanged: (state: ContentState) => void
 }): JSX.Element {
   const t = useTranslations('AdminContent')
-  const { state, name, description, path, kind } = item
+  const { name, description, path, kind } = item
+  const [state, setState] = useState(item.state)
   const locale = useLocale()
   const { time } = useZonedTime(timeZone)
   const [asking, setAsking] = useState(false)
@@ -81,7 +71,7 @@ function EntryCard({
     send: (body) => api.PUT('/admin/content/{key}', { params: { path: { key: state.key } }, body }),
     onSuccess: (_body, changed) => {
       setAsking(false)
-      onChanged(changed)
+      setState(changed)
     }
   })
   const where = `/${locale}${path}`

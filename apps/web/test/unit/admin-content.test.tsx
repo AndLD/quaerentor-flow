@@ -159,4 +159,35 @@ describe('the page of the public content in the admin area (task 14.14)', () => 
     expect(screen.getByText('Dec 23, 2026, 1:30 AM GMT+2')).toBeInTheDocument()
     expect(screen.queryByText(/editor@example\.com/)).not.toBeInTheDocument()
   })
+
+  it('names an admin whose account is gone as no one, and shows nothing for an entry the catalog does not know', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.ContentVisibility]))
+    mockGet.mockResolvedValue({
+      data: {
+        entries: [
+          { ...shown, changedBy: { id: ADMIN, email: null } },
+          { key: 'gone-page', visible: true, changedAt: null, changedBy: null }
+        ]
+      },
+      response: { status: 200 }
+    })
+    renderIn('en', await ContentPage({ params: page() }))
+
+    expect(screen.getByText(/an admin whose account is gone, Dec 23, 2026/)).toBeInTheDocument()
+    expect(screen.getAllByTestId('content-state')).toHaveLength(1)
+  })
+
+  it('falls back to the first language for a language it does not know, and tells a refusal inside the question', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.ContentVisibility]))
+    const asked = stubApi({
+      'PUT /api/admin/content/social-project': () => json({ code: 'permission_missing', message: 'No' }, 403)
+    })
+    renderIn('en', await ContentPage({ params: Promise.resolve({ locale: 'xx' }) }))
+    expect(screen.getByRole('region', { name: 'Сторінка соціального проєкту' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Make visible' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Make it visible' }))
+    await within(screen.getByRole('dialog')).findByRole('alert')
+    expect(asked).toHaveLength(1)
+  })
 })
