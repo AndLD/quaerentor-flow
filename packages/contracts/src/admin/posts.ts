@@ -71,6 +71,10 @@ export const adminPostStatisticsSchema = z.object({
   )
 })
 
+/** The same figures for one bot, read by its user in the cabinet (I-114). */
+export const botStatisticsSchema = adminPostStatisticsSchema
+
+export type BotStatistics = z.infer<typeof botStatisticsSchema>
 export type AdminPostSearch = z.infer<typeof adminPostSearchSchema>
 export type AdminDelivery = z.infer<typeof adminDeliverySchema>
 export type AdminPost = z.infer<typeof adminPostSchema>

@@ -131,7 +131,12 @@ import {
   setOutletFeedSchema,
   setOutletSchema
 } from './admin/search.js'
-import { adminPostListSchema, adminPostSearchSchema, adminPostStatisticsSchema } from './admin/posts.js'
+import {
+  adminPostListSchema,
+  adminPostSearchSchema,
+  adminPostStatisticsSchema,
+  botStatisticsSchema
+} from './admin/posts.js'
 import {
   adminQueuesSchema,
   adminRunnersSchema,
@@ -917,6 +922,14 @@ export const API_ROUTES = {
     operationId: 'getRun',
     summary: "A run with its breakdown and its posts; 404 for another user's bot or run",
     response: runDetailSchema
+  },
+  botStatistics: {
+    method: 'get',
+    path: '/bots/{botId}/statistics',
+    operationId: 'botStatistics',
+    summary:
+      "The news found and taken and the posts published, rejected and deleted of a bot, today and over 7 and 30 days, and by channel; 404 for another user's bot",
+    response: botStatisticsSchema
   },
   resendRun: {
     method: 'post',
