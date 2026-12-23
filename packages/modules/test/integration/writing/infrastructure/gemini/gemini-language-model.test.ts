@@ -249,21 +249,33 @@ describe('GeminiLanguageModel', () => {
     })
 
     it('tries again when the service does not answer in time', async () => {
+      // The test drives the time itself: the first call is given up the moment the server has it (the signal the
+      // product made is replaced by one that fires a `TimeoutError`), so no limit of the clock depends on the machine.
       let received = 0
+      let giveUpFirst: (() => void) | undefined
       const apiUrl = await serve((_request, response) => {
         received++
-        if (received > 1) {
-          response
-            .writeHead(200, { 'content-type': 'application/json' })
-            .end(JSON.stringify(readFixture('gemini/generate-content-verdict.json')))
+        if (received === 1) {
+          giveUpFirst?.()
+          return
         }
+        response
+          .writeHead(200, { 'content-type': 'application/json' })
+          .end(JSON.stringify(readFixture('gemini/generate-content-verdict.json')))
       })
       const impatient = new GeminiLanguageModel({
         apiKey: 'k',
         apiUrl,
         model: MODEL,
-        requestTimeoutMs: 50,
-        sleep: () => Promise.resolve()
+        sleep: () => Promise.resolve(),
+        fetch: (input, init) => {
+          if (giveUpFirst !== undefined) return fetch(input, { ...init, signal: undefined })
+          const timer = new AbortController()
+          giveUpFirst = () => {
+            timer.abort(new DOMException('The operation was aborted due to timeout', 'TimeoutError'))
+          }
+          return fetch(input, { ...init, signal: timer.signal })
+        }
       })
 
       await expect(impatient.generateStructured(request)).resolves.toEqual({ verdict: 'keep', importance: 4 })
