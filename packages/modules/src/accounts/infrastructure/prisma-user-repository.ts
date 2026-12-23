@@ -65,7 +65,9 @@ export class PrismaUserRepository implements UserRepository {
     const { subject, email, language, googleOnly, emailConfirmed } = person
     const known = await this.database.user.findUnique({ where: { subject } })
     if (known !== null) {
-      return userOfRow(await this.database.user.update({ where: { subject }, data: { email }, include: WITH_ERASURE }))
+      return userOfRow(
+        await this.database.user.update({ where: { subject }, data: { email, emailConfirmed }, include: WITH_ERASURE })
+      )
     }
     const added: User[] = []
     const user = await this.database.$transaction(async (transaction) => {
@@ -83,6 +85,7 @@ export class PrismaUserRepository implements UserRepository {
           id: randomUUID(),
           subject,
           email,
+          emailConfirmed,
           ...USER_DEFAULTS,
           ...(language !== null && { language }),
           access,

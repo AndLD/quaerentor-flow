@@ -16,7 +16,8 @@ import type {
   ServiceResources,
   SignUpSettings,
   UsageSeries,
-  WaitingList
+  WaitingList,
+  WaitlistGroup
 } from '@quaerentor/contracts'
 import { answerOf } from '@/lib/api/answer-of'
 import { createServerApi } from '@/lib/api/server-client'
@@ -49,11 +50,23 @@ export async function readUser(userId: string): Promise<AdminUserDetail | null> 
   return answerOf(answer, 'the user')
 }
 
-/** The switches of the sign-up with their counts, and the waiting list, asked of the API on the server. */
-export async function readSignUp(): Promise<{ settings: SignUpSettings; waiting: WaitingList }> {
+/** The switches of the sign-up with their counts, the waiting list and the groups let in by a number, asked of the API on the server. */
+export async function readSignUp(): Promise<{
+  settings: SignUpSettings
+  waiting: WaitingList
+  groups: WaitlistGroup[]
+}> {
   const api = await createServerApi()
-  const [settings, waiting] = await Promise.all([api.GET('/admin/signup'), api.GET('/admin/signup/waiting')])
-  return { settings: await answerOf(settings, 'the sign-up'), waiting: await answerOf(waiting, 'the waiting list') }
+  const [settings, waiting, groups] = await Promise.all([
+    api.GET('/admin/signup'),
+    api.GET('/admin/signup/waiting'),
+    api.GET('/admin/signup/groups')
+  ])
+  return {
+    settings: await answerOf(settings, 'the sign-up'),
+    waiting: await answerOf(waiting, 'the waiting list'),
+    groups: (await answerOf(groups, 'the groups let in')).groups
+  }
 }
 
 /** The first page of every user's bots, the newest first, asked of the API on the server. */

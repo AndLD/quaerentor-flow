@@ -276,14 +276,26 @@ export {
 export {
   ADMIN_WAITING_PAGE_SIZE,
   LARGEST_USER_CAP,
+  admissionFailureSchema,
+  admissionPreviewSchema,
+  admissionResultSchema,
+  admitNextSchema,
   signUpSettingsSchema,
   signUpSwitchesSchema,
   waitingListSchema,
   waitingPersonSchema,
+  waitlistGroupSchema,
+  waitlistGroupsSchema,
+  type AdmissionFailure,
+  type AdmissionPreview,
+  type AdmissionResult,
+  type AdmitNext,
   type SignUpSettings,
   type SignUpSwitches,
   type WaitingList,
-  type WaitingPerson
+  type WaitingPerson,
+  type WaitlistGroup,
+  type WaitlistGroups
 } from './admin/signup.js'
 export {
   ADMIN_BOTS_PAGE_SIZE,

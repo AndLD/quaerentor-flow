@@ -241,8 +241,9 @@ describe('the audit log of the admin area', () => {
           if (method === undefined || method === RequestMethod.GET) continue
           if (!isAdminRoute(controller, handler)) continue
           const path = `${String(Reflect.getMetadata(PATH_METADATA, controller))}/${String(Reflect.getMetadata(PATH_METADATA, handler))}`
-          // A search takes a body so that an email is in no address; it changes nothing
-          if (auditedOf(handler) === undefined && !path.endsWith('search')) routes.push(`${String(method)} ${path}`)
+          // A search takes a body so that an email is in no address, and a preview takes one for the number; neither changes anything
+          if (auditedOf(handler) === undefined && !path.endsWith('search') && !path.endsWith('preview'))
+            routes.push(`${String(method)} ${path}`)
         }
       }
     }
