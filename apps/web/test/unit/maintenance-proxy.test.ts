@@ -92,6 +92,17 @@ describe('the reading of the maintenance state', () => {
     })
   })
 
+  it('is no maintenance when the API answers with an error', async () => {
+    jest
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ code: 'internal', message: 'The request failed' }, { status: 500 }))
+    expect(await actual.readMaintenance()).toEqual({
+      status: MAINTENANCE_STATUS.Off,
+      startsAt: null,
+      expectedEnd: null
+    })
+  })
+
   it('is what the API answers', async () => {
     jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(ACTIVE))
     expect(await actual.readMaintenance()).toEqual(ACTIVE)

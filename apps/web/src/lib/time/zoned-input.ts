@@ -31,8 +31,10 @@ export function zonedInputToIso(value: string, timeZone: string): string | null 
   if (match === null) return null
   const [year, month, day, hour, minute] = match.slice(1).map(Number) as [number, number, number, number, number]
   const wall = Date.UTC(year, month - 1, day, hour, minute)
+  // A day or an hour that the calendar does not have (February 31st) is rolled over by the clock: it is not the time that was meant
+  if (new Date(wall).toISOString().slice(0, 16) !== value) return null
   // The offset at the guess may differ from the offset at the answer across a change of the clock: ask again at the answer
   const first = wall - offsetAt(wall, timeZone)
   const instant = wall - offsetAt(first, timeZone)
-  return Number.isNaN(instant) ? null : new Date(instant).toISOString()
+  return new Date(instant).toISOString()
 }

@@ -1,5 +1,18 @@
-import { API_ERROR_CODE, MAINTENANCE_STATUS, type MaintenanceState, PERMISSION } from '@quaerentor/contracts'
+import {
+  type Account,
+  API_ERROR_CODE,
+  MAINTENANCE_STATUS,
+  type MaintenanceState,
+  type OwnAccess,
+  PERMISSION
+} from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { NextIntlClientProvider } from 'next-intl'
+import { renderToString } from 'react-dom/server'
+import MaintenanceAdminPage from '../../src/app/[locale]/admin/maintenance/page'
+import MaintenancePublicPage from '../../src/app/[locale]/(account)/maintenance/page'
+import { MaintenanceEnd } from '../../src/components/site/maintenance-end'
+import { messages } from '../../src/i18n/messages'
 import { MaintenancePanel } from '../../src/components/admin/maintenance-panel'
 import { MaintenanceCard } from '../../src/components/site/maintenance-card'
 import { ADMIN_PAGES, adminPageAt, isOpenTo } from '../../src/lib/admin/pages'
@@ -7,9 +20,25 @@ import { zonedInputToIso } from '../../src/lib/time/zoned-input'
 import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
 
+const mockState = jest.fn<Promise<MaintenanceState>, []>()
+const mockSession = jest.fn<Promise<Account | null>, []>()
+const mockAccess = jest.fn<Promise<OwnAccess>, []>()
+
+jest.mock('../../src/lib/site/maintenance', () => ({
+  ...jest.requireActual<object>('../../src/lib/site/maintenance'),
+  readMaintenance: (): Promise<MaintenanceState> => mockState()
+}))
+jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
+jest.mock('../../src/lib/admin/read-access', () => ({ readOwnAccess: () => mockAccess() }))
 jest.mock('next/navigation', () => ({
   usePathname: () => '/en/admin/maintenance',
-  useRouter: () => ({ push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() })
+  useRouter: () => ({ push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }),
+  redirect: (to: string) => {
+    throw new Error(`REDIRECT ${to}`)
+  },
+  notFound: () => {
+    throw new Error('NOT_FOUND')
+  }
 }))
 
 const OFF: MaintenanceState = { status: MAINTENANCE_STATUS.Off, startsAt: null, expectedEnd: null }
@@ -194,5 +223,113 @@ describe('a time on a clock of a zone', () => {
   it('is nothing for an empty or an unreadable value', () => {
     expect(zonedInputToIso('', ZONE)).toBeNull()
     expect(zonedInputToIso('tomorrow', ZONE)).toBeNull()
+  })
+})
+
+describe('the maintenance page and the admin page, as pages (task 14.6)', () => {
+  it('shows what the API says on the page of the visitors: on with its expected end', async () => {
+    mockState.mockResolvedValue({
+      status: 'active',
+      startsAt: '2026-12-24T10:00:00.000Z',
+      expectedEnd: '2026-12-24T12:30:00.000Z'
+    })
+    renderIn('en', await MaintenancePublicPage({ params: Promise.resolve({ locale: 'en' }) }))
+    await waitFor(() => {
+      expect(screen.getByTestId('maintenance-end')).toBeInTheDocument()
+    })
+  })
+
+  it('says there is none on the page of the visitors when the API says so', async () => {
+    mockState.mockResolvedValue(OFF)
+    renderIn('en', await MaintenancePublicPage({ params: Promise.resolve({ locale: 'en' }) }))
+    expect(screen.getByRole('heading', { name: 'There is no maintenance now' })).toBeInTheDocument()
+  })
+
+  it('opens the admin page to an admin with the permission, with the state the API tells, in the zone of their account', async () => {
+    mockSession.mockResolvedValue({
+      id: 'a',
+      email: 'admin@example.com',
+      access: 'active',
+      eraseAt: null,
+      timeZone: 'Europe/Kyiv'
+    } as Account)
+    mockAccess.mockResolvedValue({
+      roles: [{ id: '00000000-0000-4000-8000-000000000001', name: 'ops' }],
+      permissions: [PERMISSION.MaintenanceManage],
+      secondFactor: true
+    })
+    mockState.mockResolvedValue({ status: 'scheduled', startsAt: '2026-12-30T07:00:00.000Z', expectedEnd: null })
+
+    renderIn('en', await MaintenanceAdminPage({ params: Promise.resolve({ locale: 'en' }) }))
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Maintenance mode' })).toBeInTheDocument()
+    expect(screen.getByTestId('maintenance-status')).toHaveTextContent('Announced')
+    expect(screen.getByTestId('maintenance-starts')).toHaveTextContent(/9:00 AM GMT\+2/)
+  })
+
+  it('does not exist for an admin without the permission', async () => {
+    mockSession.mockResolvedValue({
+      id: 'a',
+      email: 'admin@example.com',
+      access: 'active',
+      eraseAt: null,
+      timeZone: 'UTC'
+    } as Account)
+    mockAccess.mockResolvedValue({ roles: [], permissions: [PERMISSION.ContentManage], secondFactor: true })
+    await expect(MaintenanceAdminPage({ params: Promise.resolve({ locale: 'en' }) })).rejects.toThrow('NOT_FOUND')
+  })
+})
+
+describe('the expected end as the server writes it, before the browser has its zone', () => {
+  it('is in UTC, and says so', () => {
+    const html = renderToString(
+      <NextIntlClientProvider locale="en" messages={messages.en}>
+        <MaintenanceEnd iso="2026-12-24T12:30:00.000Z" />
+      </NextIntlClientProvider>
+    )
+    expect(html).toMatch(/Expected to end around .*2026.*12:30 PM UTC/)
+  })
+})
+
+describe('the forms of the panel, left without a press', () => {
+  it('goes back to the start at once, and closes the confirmations without sending anything', () => {
+    const asked = stubApi({})
+    renderIn('en', <MaintenancePanel initial={OFF} timeZone={ZONE} />)
+
+    fireEvent.click(screen.getByRole('radio', { name: 'At a time' }))
+    expect(screen.getByLabelText('Starts at')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: 'At once' }))
+    expect(screen.queryByLabelText('Starts at')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start now' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Back' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Start now' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(asked).toEqual([])
+  })
+
+  it('closes the confirmation of an end without ending, and shows a refusal of the end inside it', async () => {
+    stubApi({ [DELETE]: () => refusal(API_ERROR_CODE.MaintenanceNone, 409) })
+    renderIn(
+      'en',
+      <MaintenancePanel initial={{ ...OFF, status: 'active', startsAt: '2026-12-24T10:00:00.000Z' }} timeZone={ZONE} />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'End the maintenance' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'End the maintenance' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'End the maintenance' }))
+    expect(await screen.findByText('There is no maintenance to end or cancel.')).toBeInTheDocument()
+  })
+})
+
+describe('a time on a clock that the calendar does not have', () => {
+  it('is nothing', () => {
+    expect(zonedInputToIso('2026-02-31T10:00', ZONE)).toBeNull()
+    expect(zonedInputToIso('2026-13-01T10:00', ZONE)).toBeNull()
   })
 })
