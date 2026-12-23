@@ -1,6 +1,14 @@
 import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
 import { type Limit, UNLIMITED } from '../domain/limit.js'
-import { DEFAULT_PLAN, effectiveLimits, type LimitOverride, type Limits, planOf } from '../domain/plan.js'
+import {
+  DEFAULT_PLAN,
+  effectiveLimits,
+  type LimitOverride,
+  type Limits,
+  PLANS,
+  type PlanId,
+  planOf
+} from '../domain/plan.js'
 import { rollingWindowStart, type Usage, usageOf } from '../domain/usage.js'
 import type { LimitStore } from './limit-store.js'
 
@@ -16,6 +24,15 @@ export interface UserUsage extends Usage {
   readonly plan: string
 }
 
+/** The limits of a plan that an admin set (task 13.14), read at each use; nothing for a plan whose limits stay the code's. */
+export type StoredPlanLimits = (plan: PlanId) => Promise<Limits | undefined>
+
+/** A plan with the limits it gives. */
+export interface PlanWithLimits {
+  readonly id: PlanId
+  readonly limits: Limits
+}
+
 /**
  * The facade of the plans module: the limits that hold for a user (their plan's, raised by their override), what they have used of them, and
  * the raising of a limit for one user by an admin.
@@ -23,8 +40,21 @@ export interface UserUsage extends Usage {
 export class UserLimits {
   constructor(
     private readonly store: LimitStore,
-    private readonly clock: Clock
+    private readonly clock: Clock,
+    private readonly stored: StoredPlanLimits = () => Promise.resolve(undefined)
   ) {}
+
+  /** The limits of a plan: those an admin set, else the code's. */
+  async limitsOfPlan(plan: PlanId): Promise<Limits> {
+    return (await this.stored(plan)) ?? PLANS[plan]
+  }
+
+  /** Every plan with the limits it gives now. */
+  async plans(): Promise<PlanWithLimits[]> {
+    return Promise.all(
+      (Object.keys(PLANS) as PlanId[]).map(async (id) => ({ id, limits: await this.limitsOfPlan(id) }))
+    )
+  }
 
   /** The limits that hold for a user; the default plan's for a user with no record. */
   async limitsOf(userId: string): Promise<Limits> {
@@ -65,6 +95,6 @@ export class UserLimits {
   private async recordLimits(userId: string): Promise<{ plan: string; limits: Limits }> {
     const record = await this.store.recordOf(userId)
     const plan = record === null ? DEFAULT_PLAN : planOf(record.plan)
-    return { plan, limits: effectiveLimits(plan, record?.override ?? {}) }
+    return { plan, limits: effectiveLimits(plan, record?.override ?? {}, await this.limitsOfPlan(plan)) }
   }
 }

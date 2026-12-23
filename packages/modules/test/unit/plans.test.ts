@@ -1,10 +1,12 @@
 import { NO_COPIES } from '../support/no-copies.js'
 import { RequestSecrets } from '../../src/bots/application/request-secrets.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
+import type { CreateBot } from '@quaerentor/contracts'
 import { failed, succeeded } from '@quaerentor/kernel'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
 import { DestinationTokens } from '../../src/bots/application/destination-tokens.js'
 import { Bots } from '../../src/bots/index.js'
+import type { NewBotSchedule } from '../../src/bots/application/bots.js'
 import { BotsController } from '../../src/bots/interfaces/bots.controller.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
 import type { LimitStore, PlanRecord } from '../../src/plans/application/limit-store.js'
@@ -231,20 +233,34 @@ describe("a user's limits", () => {
     expect(await new PlansController(limitsOf(store)).read(ANN)).toMatchObject({ runsUsed: 3, runsLeft: 0 })
   })
 
-  it('are listed to everyone as the plans of the code define them', () => {
-    expect(new PublicPlansController().list()).toEqual({ plans: [{ id: 'free', limits: FREE }] })
+  it('are listed to everyone as the plans of the code define them', async () => {
+    expect(await new PublicPlansController(limitsOf()).list()).toEqual({ plans: [{ id: 'free', limits: FREE }] })
+  })
+
+  it('are those an admin set for a plan, in the list and for its users, and the plan limits of the code where none was set', async () => {
+    const set = { ...FREE, bots: 3, runsPer24Hours: 9 }
+    const stored = new UserLimits(new MemoryLimits(), { now: () => at }, () => Promise.resolve(set))
+
+    expect(await new PublicPlansController(stored).list()).toEqual({ plans: [{ id: 'free', limits: set }] })
+    expect(await stored.limitsOf(ANN.id)).toEqual(set)
+    // A limit raised for one user still never lowers what the plan gives
+    const store = new MemoryLimits()
+    await new UserLimits(store, { now: () => at }, () => Promise.resolve(set)).setOverride(ANN.id, { bots: 2 })
+    expect((await new UserLimits(store, { now: () => at }, () => Promise.resolve(set)).limitsOf(ANN.id)).bots).toBe(3)
+    expect(await limitsOf().limitsOf(ANN.id)).toEqual(FREE)
   })
 })
 
 describe('the bots under the limits of a plan', () => {
   let ids = 0
-  const botsOf = (store: MemoryBots, limits: UserLimits): Bots =>
+  const botsOf = (store: MemoryBots, limits: UserLimits, newBotSchedule?: NewBotSchedule): Bots =>
     new Bots(
       store,
       new BotSchedules(new InMemoryJobQueue()),
       { now: () => at },
       () => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`,
-      limits
+      limits,
+      newBotSchedule
     )
   const limitsWith = (override: LimitOverride): UserLimits => {
     const store = new MemoryLimits()
@@ -279,6 +295,31 @@ describe('the bots under the limits of a plan', () => {
       expect((await bots.create(ANN, { name, configuration: wide })).ok).toBe(true)
     }
     expect((await bots.retentions()).every(({ days }) => days === 3650 || days === 3)).toBe(true)
+  })
+
+  it('start a new bot on the schedule it names, else the one an admin set, else the code’s, and leave a bot that exists as it is', async () => {
+    const bare = Object.fromEntries(
+      Object.entries(small).filter(([key]) => key !== 'schedule')
+    ) as CreateBot['configuration']
+    const stored: { times?: string[] } = {}
+    const store = new MemoryBots()
+    const bots = botsOf(store, limitsWith({ bots: 'unlimited' }), () =>
+      Promise.resolve(stored.times === undefined ? undefined : { times: stored.times })
+    )
+    const timesOf = async (name: string, configuration: CreateBot['configuration']): Promise<string[]> => {
+      const made = await bots.create(ANN, { name, configuration })
+      if (!made.ok) throw new Error('the bot is allowed')
+      return made.value.configuration.schedule.times
+    }
+
+    expect(await timesOf('One', bare)).toEqual(['09:00'])
+    stored.times = ['07:30', '19:30']
+    expect(await timesOf('Two', bare)).toEqual(['07:30', '19:30'])
+    expect(await timesOf('Three', { ...bare, schedule: { times: ['12:00'] } })).toEqual(['12:00'])
+    const [first] = await bots.list(ANN)
+    // A bot that exists keeps the schedule it was made with
+    const read = await bots.read(ANN, first?.id ?? '')
+    expect(read.ok && read.value.configuration.schedule.times).toEqual(['09:00'])
   })
 
   it('allow a second bot to a user whose limit an admin raised', async () => {

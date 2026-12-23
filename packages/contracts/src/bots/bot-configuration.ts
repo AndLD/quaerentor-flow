@@ -60,7 +60,7 @@ const MINUTES_OF_A_DAY = 24 * 60
 const minutesOf = (time: string): number => Number(time.slice(0, 2)) * 60 + Number(time.slice(3))
 
 /** The times of day of a bot's scheduled runs, in its time zone, each at least two hours from the next, across midnight too. */
-const scheduleSchema = z
+export const scheduleSchema = z
   .strictObject({
     times: z.array(z.string().regex(TIME_OF_DAY, 'must be a time of day HH:MM')).min(1, 'must hold at least one time')
   })
@@ -231,12 +231,13 @@ function refuseMismatches(configuration: Shared, context: z.RefinementCtx): void
 /** A bot's whole configuration, as it is stored and as a run takes it. */
 export const botConfigurationSchema = z.strictObject(configurationShape).superRefine(refuseMismatches)
 
-/** The configuration of a new bot: its language and time zone default to its user's. */
+/** The configuration of a new bot: its language and time zone default to its user's, its schedule to the service's (task 13.14). */
 export const newBotConfigurationSchema = z
   .strictObject({
     ...configurationShape,
     language: configurationShape.language.optional(),
-    timeZone: timeZoneSchema.optional()
+    timeZone: timeZoneSchema.optional(),
+    schedule: scheduleSchema.optional()
   })
   .superRefine(refuseMismatches)
 

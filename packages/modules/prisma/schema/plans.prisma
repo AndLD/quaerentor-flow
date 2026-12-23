@@ -28,3 +28,15 @@ model LimitPreset {
 
   @@map("limit_presets")
 }
+
+/// The defaults of the service that an admin set (task 13.14), in place of the environment's: one row. A column left empty leaves that default at the environment's.
+model ServiceDefaults {
+  id         Int      @id @default(1)
+  /// The schedule a new bot starts with, as the contract has it
+  schedule   Json?
+  /// The limits of the plans that an admin set, by the plan's id, each as the contract has them; a plan left out keeps the code's limits
+  planLimits Json     @default("{}") @map("plan_limits")
+  updatedAt  DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@map("service_defaults")
+}

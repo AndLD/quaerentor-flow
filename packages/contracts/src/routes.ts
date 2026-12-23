@@ -153,6 +153,8 @@ import {
   limitPresetSchema,
   saveLimitPresetSchema
 } from './admin/limit-presets.js'
+import { defaultsChangedSchema, planLimitsSchema, serviceDefaultsSchema } from './admin/defaults.js'
+import { scheduleSchema } from './bots/bot-configuration.js'
 import { serviceActionSchema, serviceResourcesSchema, testLimitsSchema } from './admin/service-resources.js'
 import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
 import {
@@ -1506,6 +1508,29 @@ export const API_ROUTES = {
     summary: 'Sets the limits of the test mode, which apply at once; defaults.manage',
     body: testLimitsSchema,
     response: serviceActionSchema
+  },
+  readServiceDefaults: {
+    method: 'get',
+    path: '/admin/defaults',
+    operationId: 'readServiceDefaults',
+    summary: 'The schedule a new bot starts with and the limits of the plans, as they hold now; defaults.manage',
+    response: serviceDefaultsSchema
+  },
+  changeDefaultSchedule: {
+    method: 'put',
+    path: '/admin/defaults/schedule',
+    operationId: 'changeDefaultSchedule',
+    summary: 'Sets the schedule a new bot starts with; no bot that exists is changed; defaults.manage',
+    body: scheduleSchema,
+    response: defaultsChangedSchema
+  },
+  changePlanLimits: {
+    method: 'put',
+    path: '/admin/defaults/plans/{planId}',
+    operationId: 'changePlanLimits',
+    summary: 'Sets the limits of a plan, which hold for the next use of them; defaults.manage; 404',
+    body: planLimitsSchema,
+    response: defaultsChangedSchema
   },
   retryDeadLetter: {
     method: 'post',
