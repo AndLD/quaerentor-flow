@@ -55,6 +55,8 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 | | `runners.manage` | the runner groups |
 | | `maintenance.manage` | schedule, cancel and start a maintenance |
 | Website | `content.manage` | the content of the website |
+| | `content.visibility` | which public content of the website is [visible](./website.md#what-is-visible) |
+| | `content.preview` | see the hidden content of the website |
 | | `legal.manage` | the versions of the legal pages |
 | Communication | `notices.send` | a notice to every user |
 | | `emails.view` | the email log |
