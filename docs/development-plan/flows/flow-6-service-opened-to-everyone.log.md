@@ -1419,3 +1419,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-23 16:47 — decision D0: the flow goes on by itself after 0.2.5
 - **Decided by the owner:** "After 0.2.5 cut of fully done and deployed, continue flow 6". Row 17 starts once the release is deployed and checked, with no further word; on a turn that a worker's end began, by the command line, the fallback of session.
+
+### 2026-12-23 16:47 — decision D0: the first pass of the clean-up of 0.2.5 deletes nothing
+- **Counted on production** (select statements only): 11 posts of channel tests, 4 of previews and 2 of test runs, none older than 7 days; the oldest such run is of 2026-12-18, so the first post is emptied from 2026-12-25 on.
+- **From the orchestrator's own list of the version, written before the note is read:** seven migrations (070000 to 130000); two changelog entries out of date, sent to the worker (21.11 "a real post each"; 14.12 names `UMAMI_SCRIPT_URL`).
