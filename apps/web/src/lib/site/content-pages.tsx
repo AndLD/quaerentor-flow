@@ -25,9 +25,3 @@ export function contentPageAt(segments: readonly string[]): { key: ContentKey; p
   const page = entry === undefined ? undefined : PAGES[entry.key]
   return entry === undefined || page === undefined ? null : { key: entry.key, page }
 }
-
-/** The keys of the catalog's pages that have no page here, which a test holds empty. */
-export const pagesMissing = (): ContentKey[] =>
-  CONTENT_CATALOG.filter(({ kind, key }) => kind === CONTENT_KIND.Page && PAGES[key] === undefined).map(
-    ({ key }) => key
-  )

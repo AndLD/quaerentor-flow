@@ -2,7 +2,8 @@ import type { ContentAccessKind } from '@quaerentor/contracts'
 import { screen } from '@testing-library/react'
 import ContentOrUnknownPage, { generateMetadata } from '../../src/app/[locale]/(site)/[...rest]/page'
 import { messages } from '../../src/i18n/messages'
-import { contentPageAt, pagesMissing } from '../../src/lib/site/content-pages'
+import { CONTENT_CATALOG, CONTENT_KIND } from '../../src/lib/site/content-catalog'
+import { contentPageAt } from '../../src/lib/site/content-pages'
 import { renderIn } from './render'
 
 let mockAccess: ContentAccessKind | null = null
@@ -36,7 +37,9 @@ beforeEach(() => {
 
 describe('the page of the social project (tasks 14.14 and 14.2), one route with the unknown addresses', () => {
   it('has a page for every page of the catalog', () => {
-    expect(pagesMissing()).toEqual([])
+    for (const { kind, path } of CONTENT_CATALOG) {
+      if (kind === CONTENT_KIND.Page) expect(contentPageAt(path.slice(1).split('/'))).not.toBeNull()
+    }
     expect(contentPageAt(['social-project'])).not.toBeNull()
     expect(contentPageAt(['social-project', 'x'])).toBeNull()
     expect(contentPageAt(['no-such-page'])).toBeNull()

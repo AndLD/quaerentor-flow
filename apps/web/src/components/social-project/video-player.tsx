@@ -7,7 +7,7 @@ import { type JSX, type ReactNode, useState } from 'react'
  * is rendered until then); when a content security policy is added to the website, its `frame-src` names this host alone. It lives here, and not
  * with the page's other constants, because that module reads files and a client component must not import it.
  */
-export const VIDEO_EMBED_HOST = 'https://www.youtube-nocookie.com'
+const VIDEO_EMBED_HOST = 'https://www.youtube-nocookie.com'
 
 /**
  * A YouTube video that loads nothing of YouTube until the visitor presses play: a poster from our own files and a button, and only after the
