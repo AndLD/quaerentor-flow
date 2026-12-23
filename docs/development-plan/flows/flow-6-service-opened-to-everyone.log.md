@@ -1105,3 +1105,22 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **The owner asked for:** a waiting time set per bot, no expiry at all, publishing at the end of the wait instead of dropping, and freeing the items of a dropped post.
 - **Decided for the task:** 1 hour to 7 days, 24 hours by default; dropping and keeping the items taken stay the defaults; the combinations that do not fit are refused; a post keeps the rules it was written under; with no expiry, one reminder. Phase 24 is open again (17 SP).
 - **Map:** a row of its own after row 11, with I-157 moved there, so row 11 keeps six units.
+
+### 2026-12-23 02:21 — step 5 ended: partial
+- **Unit:** I-132, I-149, I-153, I-150, I-152, I-156, I-158
+- **Status:** all done. I-149 #570 (a race with the page's refresh; 400 of 400 runs), I-158 #571 (`harness-custom.json`, `--default`, the mode table, the check "wave maps in step with their flows"; its guard's runs passed before the merge), I-150 #572 (second look, a retry of `getMe` and `getUpdates` on a connection error with the cause logged, the end of an alarm in the bell), I-152 #573, I-156 #574 (lint by workspace, 4.7 GB to 2.4 GB; closed here after two clean pull requests more), I-153 #575 (20 an hour per address, 5 per email; table `request_counts`, migration `20261231100000_request_counts`).
+- **Release note of 0.2.5:** the migration `request_counts`; the API reached only through one edge proxy (`addressOf` trusts the last `X-Forwarded-For`); after the deploy, read the runner's line on the service bot's updates, which names the cause and should be rarer.
+- **Usage:** Measured use of step 5: weekly +4%; the fiveHour window reset in between, so that part is cut and counts for nothing; estimated 5-hour 66.6%, weekly 9.3%. A step over twice its estimate is an escalation (the procedure run-flow, step 7). (the 5-hour window reset during the row; the weekly window went from 84% to 88%).
+
+### 2026-12-23 02:21 — decision D2: row 10's recommendations
+- **Filed in 0.2.5, row 12:** I-160 (the `redis-resource-samples` test times out under the load of a wide row: four workers hit it), I-161 (`addressOf` trusts `X-Forwarded-For` from any sender).
+- **Added to I-157:** an id is started only by its own branch, claim, status or log entry, not by a record's `Plan:` line (I-150, I-158 and 13.16 read "running" so); `--check` holds the row limit.
+- **For the owner:** with six pull requests open, each merge makes the host update the others and restart their checks (`update-branches.yml` and the rule "up to date"); a merge queue would cut the reruns. It is a setting of the repository, the owner's.
+- **Declined for now:** the cause of a failed request of the managed bots' API (`HttpTelegramBotsApi`): seen failing nowhere.
+- **Not done by the workers:** the CI monitor with automatic fixes, which the briefs' "report once" excludes; auto-merge carried each pull request.
+
+### 2026-12-23 02:21 — decision D2: the owner's copied bot is right to show "Schedule" not done; I-159 filed
+- **The research** (read only): the copy of 0.1.1 is written paused on purpose (16.10), so it has no next run and step 5 reads "not done yet" rightly; the real channel is published by 0.1.1. Step 4 "Post" reads done only from the imported runs of 0.1.1, which have no delivery: I-159 (1 SP, 0.2.5, row 12).
+
+### 2026-12-23 02:21 — decision D0: row 10 done; row 11 next
+- **Gate:** the weekly window is at 88% and row 11 needs about 3%: past the 90% stop. Row 11 waits for the owner's reset of the weekly window.
