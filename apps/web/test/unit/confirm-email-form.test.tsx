@@ -1,11 +1,20 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { ConfirmEmailForm } from '../../src/components/account/confirm-email-form'
+import { consentCookie } from '../../src/lib/analytics/consent'
+import { setMeasuring } from '../../src/lib/analytics/events'
 import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
 
 jest.mock('next/navigation', () => ({ usePathname: () => '/en/confirm-email', useRouter: () => mockRouter }))
+
+/** The names of the events that the stub of Umami's script was asked to send. */
+const sentNames = (track: jest.Mock): (string | undefined)[] =>
+  track.mock.calls.map(
+    ([payload]: [(own: { url: string; referrer: string }) => { name?: string }]) =>
+      payload({ url: '/', referrer: '' }).name
+  )
 
 const fill = (label: string, value: string): void => {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
@@ -81,5 +90,24 @@ describe('the confirmation of an email', () => {
     fill('Email', 'ann@example.com')
     fireEvent.click(screen.getByRole('button', { name: 'Send a new code' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Too many attempts.')
+  })
+
+  it('sends the funnel’s event once the email is confirmed, the visitor having allowed analytics (task 14.12)', async () => {
+    const track = jest.fn()
+    window.umami = { track }
+    document.cookie = consentCookie({ analytics: true }, false)
+    setMeasuring(true)
+    stubApi({ 'POST /api/sign-up/confirm': () => json({ confirmed: true }) })
+    renderIn('en', <ConfirmEmailForm />)
+    fill('Code from the email', '123456')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
+
+    await waitFor(() => {
+      expect(sentNames(track)).toEqual(['email-confirmed'])
+    })
+    setMeasuring(false)
+    delete window.umami
+    document.cookie = 'consent=; Max-Age=0; Path=/'
   })
 })

@@ -6,6 +6,7 @@ import { type JSX, useId, useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Link, useRouter } from '@/i18n/navigation'
+import { ANALYTICS_EVENT, trackEvent } from '@/lib/analytics/events'
 import { createApiClient } from '@/lib/api/client'
 import { valuesOf } from '@/lib/forms/field-values'
 import { useApiForm } from '@/lib/forms/use-api-form'
@@ -32,6 +33,7 @@ export function SignUpForm({ google = false }: { google?: boolean }): JSX.Elemen
     schema: signUpSchema,
     send: (body) => api.POST('/sign-up', { body }),
     onSuccess: () => {
+      trackEvent(ANALYTICS_EVENT.SignUpSubmitted)
       router.push('/confirm-email')
     }
   })

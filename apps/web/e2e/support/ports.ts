@@ -49,6 +49,9 @@ export const SITE_URL = `http://localhost:${String(PORTS.edge)}`
 /** The address of the "Support us" link that the second web server is given (task 14.8); the first has none, as a deployment before its setting. */
 export const SUPPORT_URL = 'https://donate.example.test/flow'
 
+/** Umami's script and the site's id that the second web server is given (task 14.12): an address nobody serves, which the specs answer themselves. */
+export const UMAMI_SCRIPT_URL = 'https://analytics.example.test/script.js'
+export const UMAMI_WEBSITE_ID = '0b7c2f4e-2f3a-4a49-9f4c-6f1d0c1a2b3c'
 /** The address and the token of Search Console that the second web server is given (task 14.13); the first has none, as a development environment. */
 export const SEARCH_ORIGIN = 'https://flow.example.test'
 export const SEARCH_CONSOLE_CODE = 'e2e-search-console-token-0123456789'

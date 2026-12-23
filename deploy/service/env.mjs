@@ -29,7 +29,9 @@ export const OPTIONAL = Object.freeze([
   'SEARCH_INDEXING',
   'SERVICE_TELEGRAM_BOT_NAME',
   'SERVICE_TELEGRAM_BOT_TOKEN',
-  'SUPPORT_URL'
+  'SUPPORT_URL',
+  'UMAMI_SCRIPT_URL',
+  'UMAMI_WEBSITE_ID'
 ])
 
 // A name the site is reached by: no scheme, path or port, which the Caddyfile and the guides add themselves
@@ -57,6 +59,16 @@ export function serviceValues(exampleText, env) {
   // The web server refuses to start with an address that is not https, so the deployment refuses it first
   if (env.SUPPORT_URL && !/^https:\/\/[^\s/]+\S*$/.test(env.SUPPORT_URL))
     throw new Error('SUPPORT_URL is an https address, such as https://example.com/donate')
+  // The web server refuses to start with one of Umami's two values alone, or with a script that is not https, so the deployment refuses it first
+  if (Boolean(env.UMAMI_SCRIPT_URL) !== Boolean(env.UMAMI_WEBSITE_ID))
+    throw new Error('UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID are set together or not at all')
+  if (env.UMAMI_SCRIPT_URL && !/^https:\/\/[^\s/]+\S*$/.test(env.UMAMI_SCRIPT_URL))
+    throw new Error('UMAMI_SCRIPT_URL is an https address, such as https://cloud.umami.is/script.js')
+  if (
+    env.UMAMI_WEBSITE_ID &&
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(env.UMAMI_WEBSITE_ID)
+  )
+    throw new Error('UMAMI_WEBSITE_ID is the UUID of the site in Umami')
   if (env.SEARCH_INDEXING && env.SEARCH_INDEXING !== 'on') throw new Error('SEARCH_INDEXING is on or not set')
   if (env.SEARCH_CONSOLE_CODE && !/^[A-Za-z0-9_-]{20,100}$/.test(env.SEARCH_CONSOLE_CODE))
     throw new Error('SEARCH_CONSOLE_CODE is the token of the record, without google-site-verification=')
