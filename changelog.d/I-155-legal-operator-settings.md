@@ -1,1 +1,0 @@
-Changed: the legal pages name the operator by two settings of the deployment, `LEGAL_OPERATOR_NAME` and `LEGAL_CONTACT_EMAIL`, both needed to open the sign-up; a postal address (`LEGAL_OPERATOR_ADDRESS`) is optional and shown only when it is set.

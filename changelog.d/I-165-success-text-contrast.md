@@ -1,1 +1,0 @@
-Fixed: green messages (a saved setting, "done" in the guide, "This device" in the sessions) are easier to read: the text is a darker green in the light theme (#15803d in place of #10b981) and a lighter one in the dark theme (#34d399), while green fills and marks keep their colour.
