@@ -219,7 +219,7 @@ describe("the API's bots and runs of the admin area", () => {
     const confirmed = clearRunAnswerSchema.parse((await call(OWNER, 'POST', path, { confirm: true })).body)
     expect(confirmed).toEqual({ outcome: 'queued', runId: running })
     await queue.runPending()
-    expect(jobs).toEqual([{ runId: running, action: PUBLISHING_ACTION.Clear, clearedBy: OWNER.id }])
+    expect(jobs).toEqual([{ runId: running, action: PUBLISHING_ACTION.Clear, askedBy: OWNER.id }])
     expect((await call(OWNER, 'POST', `/admin/bots/${botId}/runs/${NONE}/clear`, {})).status).toBe(404)
     expect((await call(OWNER, 'POST', `/admin/bots/${NONE}/runs/${running}/clear`, {})).status).toBe(404)
   })
@@ -268,8 +268,8 @@ describe("the API's bots and runs of the admin area", () => {
     await queue.runPending()
     expect(jobs).toEqual(
       expect.arrayContaining([
-        { runId: run.id, action: PUBLISHING_ACTION.TakeDown },
-        { runId: run.id, action: PUBLISHING_ACTION.Resend }
+        { runId: run.id, action: PUBLISHING_ACTION.TakeDown, askedBy: OWNER.id },
+        { runId: run.id, action: PUBLISHING_ACTION.Resend, askedBy: OWNER.id }
       ])
     )
     expect((await call(OWNER, 'POST', `/admin/bots/${botId}/runs/${NONE}/take-down`)).status).toBe(404)

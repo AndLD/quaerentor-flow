@@ -38,6 +38,16 @@ import {
   wentOut
 } from '../domain/delivery.js'
 import { retentionCutoff, UNPUBLISHED_POST_DAYS } from '../domain/retention-cutoff.js'
+import {
+  ANSWER_KIND,
+  ANSWER_OUTCOME,
+  type ActionAnswer,
+  leftLine,
+  messagesOut,
+  missingIn,
+  sentMessages,
+  tellAnswer
+} from './action-answers.js'
 import type { Delivery, DeliveryRepository } from './delivery-repository.js'
 import {
   DIGEST_DELETABLE_MS,
@@ -77,8 +87,8 @@ export interface PublishingJob {
   readonly jobId?: string
   /** Which of the later sendings of the rest it is, from 0. */
   readonly later?: number
-  /** The admin who asked to clear the run. */
-  readonly clearedBy?: string
+  /** Who asked for the clearing, the resend or the take-down: the outcome is told to them. */
+  readonly askedBy?: string
 }
 
 /** How one delivery is sent: whether a passing failure may be tried again, and whether a user asked for it. */
@@ -133,9 +143,16 @@ export class PublishingStage {
   }
 
   private async act(runId: string, action: PublishingAction, lastTry: boolean, job: PublishingJob): Promise<void> {
-    if (action === PUBLISHING_ACTION.TakeDown) return this.takeDown(runId)
-    if (action === PUBLISHING_ACTION.Clear) return this.clear(runId, job.clearedBy, lastTry)
-    if (action === PUBLISHING_ACTION.Resend) return this.resend(runId, job.jobId ?? `${runId}-${action}`, lastTry)
+    if (action === PUBLISHING_ACTION.TakeDown)
+      return this.answering(runId, job.askedBy, lastTry, ANSWER_KIND.TakeDown, () => this.takeDown(runId, lastTry))
+    if (action === PUBLISHING_ACTION.Clear)
+      return this.answering(runId, job.askedBy, lastTry, ANSWER_KIND.Clear, (run) =>
+        this.clear(runId, run, job.askedBy, lastTry)
+      )
+    if (action === PUBLISHING_ACTION.Resend)
+      return this.answering(runId, job.askedBy, lastTry, ANSWER_KIND.Resend, (run) =>
+        this.resend(runId, run, job.jobId ?? `${runId}-${action}`, lastTry)
+      )
     const run = await this.runs.begin(runId, STAGE.Publishing)
     if (run === null) return
     const rest = action === PUBLISHING_ACTION.SendRest
@@ -156,6 +173,32 @@ export class PublishingStage {
       await this.tellPartly(run)
       await this.runs.complete(runId, STAGE.Publishing, RUN_STATE.Published)
     }
+  }
+
+  /**
+   * Does a job that a person asked for, and tells them its outcome (I-115). A try that will be made again tells nothing; the last one that
+   * fails tells that it failed, and a job that its admin retries from the queues' page tells its own outcome once it ends.
+   */
+  private async answering(
+    runId: string,
+    askedBy: string | undefined,
+    lastTry: boolean,
+    kind: ActionAnswer['kind'],
+    work: (run: StoredRun | null) => Promise<ActionAnswer>
+  ): Promise<void> {
+    // Before the work: a clearing deletes the run
+    const run = await this.runs.find(runId)
+    let answer: ActionAnswer
+    try {
+      answer = await work(run)
+    } catch (error) {
+      if (!(error instanceof PassingFailure) && lastTry) {
+        const failed = { kind, outcome: ANSWER_OUTCOME.Failed, params: { reason: describeError(error) } }
+        await tellAnswer(this.notifier, this.bots, askedBy, run, runId, failed)
+      }
+      throw error
+    }
+    await tellAnswer(this.notifier, this.bots, askedBy, run, runId, answer)
   }
 
   /**
@@ -248,38 +291,52 @@ export class PublishingStage {
 
   /**
    * A user's resend: every unsent message of the run's post, but never one that got no answer in time. A post that reached no destination
-   * is written again first, once for the job, and then sent by the bot's settings of now.
+   * is written again first, once for the job, and then sent by the bot's settings of now. The answer says what was sent and what is still missing.
    */
-  private async resend(runId: string, jobId: string, lastTry: boolean): Promise<void> {
+  private async resend(runId: string, found: StoredRun | null, jobId: string, lastTry: boolean): Promise<ActionAnswer> {
+    const answer = (outcome: ActionAnswer['outcome'], params?: ActionAnswer['params']): ActionAnswer => ({
+      kind: ANSWER_KIND.Resend,
+      outcome,
+      ...(params && { params })
+    })
+    const before = messagesOut(await this.deliveries.ofRun(runId))
     const run = await this.runs.beginResend(runId, jobId)
-    if (run === null) return
+    if (run === null) {
+      this.log.warn({ runId, state: found?.state }, 'a resend was refused: the run is not in a state that sends again')
+      return answer(ANSWER_OUTCOME.NotResendable, found === null ? {} : { state: found.state })
+    }
+    let rejected = false
+    let notWritten: string | undefined
     try {
       const post = await this.postToSend(run, lastTry)
-      if (post !== undefined) {
-        // The language check may leave nothing of a post written again, for any destination
-        if (post.rewritten && (await this.writings.postsOf(runId)).length === 0) {
-          await this.endResend(runId, RUN_STATE.Rejected)
-          return
-        }
-        // A digest that waits stays with its reason: the user sends again, as no later job may begin a resend's run
-        await this.deliver(run, { lastTry, byUser: true }, post.version)
-      }
+      if ('failed' in post) notWritten = post.failed
+      // The language check may leave nothing of a post written again, for any destination
+      else if (post.rewritten && (await this.writings.postsOf(runId)).length === 0) rejected = true
+      // A digest that waits stays with its reason: the user sends again, as no later job may begin a resend's run
+      else await this.deliver(run, { lastTry, byUser: true }, post.version)
     } catch (error) {
       if (!(error instanceof PassingFailure)) await this.endResend(runId)
       throw error
     }
-    await this.endResend(runId)
+    await this.endResend(runId, rejected ? RUN_STATE.Rejected : RUN_STATE.NotDelivered)
+    if (rejected) return answer(ANSWER_OUTCOME.Rejected)
+    if (notWritten !== undefined) return answer(ANSWER_OUTCOME.NotWritten, { reason: notWritten })
+    const after = await this.deliveries.ofRun(runId)
+    const sent = messagesOut(after) - before
+    const { channels, missing, reason } = missingIn(after)
+    if (missing > 0) return answer(ANSWER_OUTCOME.SentPartly, { sent, missing, channels, ...(reason && { reason }) })
+    return sent > 0 ? answer(ANSWER_OUTCOME.Sent, { sent }) : answer(ANSWER_OUTCOME.Whole)
   }
 
   /**
    * The post a resend sends: one that reached no destination is written again first, once for the job; one that a channel may have is sent
-   * on as it is. `rewritten` when this job wrote it, and the version of the bot it is sent by. Nothing when it could not be written: its
-   * deliveries say why, and it stays composed.
+   * on as it is. `rewritten` when this job wrote it, and the version of the bot it is sent by. `failed` with the reason when it could not be
+   * written: its deliveries say why too, and it stays composed.
    */
   private async postToSend(
     run: StoredRun,
     lastTry: boolean
-  ): Promise<{ readonly version: number; readonly rewritten: boolean } | undefined> {
+  ): Promise<{ readonly version: number; readonly rewritten: boolean } | { readonly failed: string }> {
     const record = run.stages[STAGE.Publishing]
     const version = record.postVersion ?? run.botVersion
     if (record.rewritten === true) return { version, rewritten: true }
@@ -299,7 +356,7 @@ export class PublishingStage {
       }
       for (const delivery of deliveries)
         await this.save({ ...delivery, error: `the post was not written again: ${outcome.failed}` })
-      return undefined
+      return { failed: outcome.failed }
     }
     await this.deliveries.discard(run.id)
     // Told before the mark, so that a try again after a stop still tells it: the same destination of a run is told once
@@ -492,15 +549,24 @@ export class PublishingStage {
   /**
    * An admin's clearing of a run: every message of its post comes down from every destination (one already gone counts as deleted), and only
    * when none is left the store deletes the run and all it left, in one transaction. A message that cannot be deleted leaves the store as it
-   * is, with the reason on its delivery, and the clearing can be asked again.
+   * is, with the reason on its delivery, and the clearing can be asked again. The answer says which of these it came to.
    */
-  private async clear(runId: string, clearedBy: string | undefined, lastTry: boolean): Promise<void> {
-    const run = await this.runs.find(runId)
-    if (run === null) return
+  private async clear(
+    runId: string,
+    run: StoredRun | null,
+    askedBy: string | undefined,
+    lastTry: boolean
+  ): Promise<ActionAnswer> {
+    const answer = (outcome: ActionAnswer['outcome'], params?: ActionAnswer['params']): ActionAnswer => ({
+      kind: ANSWER_KIND.Clear,
+      outcome,
+      ...(params && { params })
+    })
+    if (run === null) return answer(ANSWER_OUTCOME.Gone)
     // Before any message comes down: a run of the bot that works would make the store refuse after the channel's post is gone
     if (await this.eraser.busy(runId)) {
-      this.log.warn({ runId, clearedBy }, 'a run was not cleared: a run of its bot works')
-      return
+      this.log.warn({ runId, clearedBy: askedBy }, 'a run was not cleared: a run of its bot works')
+      return answer(ANSWER_OUTCOME.Running)
     }
     const rules = (await this.bots.configurationOf(run.botId, run.botVersion))?.sources.outlets
     const minKeptRuns = rules?.minKeptRuns ?? Number.POSITIVE_INFINITY
@@ -519,26 +585,30 @@ export class PublishingStage {
     }
     if (refused !== undefined) {
       this.log.warn(
-        { runId, clearedBy, reason: refused },
+        { runId, clearedBy: askedBy, reason: refused },
         'a run was not cleared: a message of its post could not be deleted'
       )
-      return
+      return answer(ANSWER_OUTCOME.MessageKept, { messages, reason: refused })
     }
     if (unknown > 0) {
       this.log.warn(
-        { runId, clearedBy, unknown },
+        { runId, clearedBy: askedBy, unknown },
         'a message that got no answer when sent is not deleted from its channel'
       )
     }
     const outcome = await this.eraser.erase(runId, minKeptRuns)
     if (!('erased' in outcome)) {
-      this.log.warn({ runId, clearedBy, refused: outcome.refused }, 'a run was not cleared')
-      return
+      this.log.warn({ runId, clearedBy: askedBy, refused: outcome.refused }, 'a run was not cleared')
+      return answer(outcome.refused === 'running' ? ANSWER_OUTCOME.Running : ANSWER_OUTCOME.Gone)
     }
     this.log.info(
-      { runId, botId: run.botId, clearedBy, messages, ...outcome.erased, left: outcome.left },
+      { runId, botId: run.botId, clearedBy: askedBy, messages, ...outcome.erased, left: outcome.left },
       'a run was cleared'
     )
+    const counts = { messages, unknown, items: outcome.erased.items, candidates: outcome.erased.candidates }
+    return outcome.left.length === 0
+      ? answer(ANSWER_OUTCOME.Cleared, counts)
+      : answer(ANSWER_OUTCOME.ClearedWithLeft, { ...counts, left: leftLine(outcome.left) })
   }
 
   /** The token and the chat of a delivery's messages, or why they cannot be deleted. */
@@ -590,33 +660,44 @@ export class PublishingStage {
     return undefined
   }
 
-  private async takeDown(runId: string): Promise<void> {
-    for (const delivery of await this.deliveries.ofRun(runId)) {
-      if (delivery.state !== DELIVERY_STATE.Deleted) await this.delete(delivery)
-    }
-  }
-
-  /** Deletes the messages of a delivery that went out, and marks it deleted. */
-  private async delete(delivery: Delivery): Promise<void> {
-    if (delivery.chat === DIGEST_CHANNEL) return this.deleteDigest(delivery)
-    const token = await this.secrets.tokenOf(delivery.botId, delivery.destinationId)
-    if (token === null) return
-    for (const message of delivery.messages) {
-      if (message.id !== undefined) await this.network.delete(token, delivery.chat, message.id)
-    }
-    await this.markDeleted(delivery)
-  }
-
   /**
-   * A take-down of a digest: one that cannot be deleted says why, as Telegram deletes a private chat's messages for 48 hours only; a
-   * failure that passes is tried again by the queue.
+   * A take-down: the messages of every delivery that is not down come down, a digest's too (Telegram deletes a private chat's messages for 48
+   * hours only, which the reason says). One that cannot be deleted keeps its reason on its delivery, and the others go on; a failure that
+   * passes is tried again by the queue. The answer says what came down and what did not.
    */
-  private async deleteDigest(delivery: Delivery): Promise<void> {
-    const ids = delivery.messages.flatMap(({ id }) => (id === undefined ? [] : [id]))
-    const failure = ids.length === 0 ? undefined : await this.deleteWith(delivery, ids)
-    if (failure === undefined) return this.markDeleted(delivery)
-    await this.save({ ...delivery, error: failure.reason })
-    if (failure.passing) throw new PassingFailure(failure.reason, failure.retryAfterMs)
+  private async takeDown(runId: string, lastTry: boolean): Promise<ActionAnswer> {
+    let messages = 0
+    const kept: Delivery[] = []
+    for (const delivery of await this.deliveries.ofRun(runId)) {
+      if (delivery.state === DELIVERY_STATE.Deleted) continue
+      const ids = delivery.messages.flatMap(({ id }) => (id === undefined ? [] : [id]))
+      const failure = ids.length === 0 ? undefined : await this.deleteWith(delivery, ids)
+      if (failure === undefined) {
+        await this.markDeleted(delivery)
+        messages += ids.length
+        continue
+      }
+      const failed = await this.save({ ...delivery, error: failure.reason })
+      if (failure.passing && !lastTry) throw new PassingFailure(failure.reason, failure.retryAfterMs)
+      this.log.warn(
+        { runId, destinationId: delivery.destinationId, reason: failure.reason },
+        'a post was not taken down'
+      )
+      kept.push(failed)
+    }
+    if (kept.length === 0)
+      return {
+        kind: ANSWER_KIND.TakeDown,
+        outcome: messages > 0 ? ANSWER_OUTCOME.TakenDown : ANSWER_OUTCOME.NothingToTakeDown,
+        params: { messages }
+      }
+    const stayed = kept.map(({ chat, messages: held }) => `${chat} (${String(sentMessages(held))})`).join(', ')
+    const reason = kept.find(({ error }) => error !== undefined)?.error
+    return {
+      kind: ANSWER_KIND.TakeDown,
+      outcome: ANSWER_OUTCOME.TakenDownPartly,
+      params: { messages, channels: stayed, ...(reason !== undefined && { reason }) }
+    }
   }
 
   private async markDeleted(delivery: Delivery): Promise<void> {

@@ -87,7 +87,7 @@ export class RunClearing {
       this.confirmations.delete(key)
       await this.queue.send(
         stageQueue(STAGE.Publishing, run.runnerGroup),
-        { runId, action: PUBLISHING_ACTION.Clear, clearedBy: adminId },
+        { runId, action: PUBLISHING_ACTION.Clear, askedBy: adminId },
         { id: `${runId}-${PUBLISHING_ACTION.Clear}-${String(now)}`, retry: STAGE_RETRY[STAGE.Publishing] }
       )
       return { answer: { outcome: 'queued', runId } }

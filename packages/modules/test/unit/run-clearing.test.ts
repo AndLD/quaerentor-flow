@@ -119,7 +119,7 @@ describe("an admin's clearing of a run", () => {
 
     expect(result).toEqual({ answer: { outcome: 'queued', runId: RUN } })
     expect(queue.sent.map(({ queue: name, payload }) => [name, payload])).toEqual([
-      [stageQueue(STAGE.Publishing, 'alpha').name, { runId: RUN, action: PUBLISHING_ACTION.Clear, clearedBy: ADMIN }]
+      [stageQueue(STAGE.Publishing, 'alpha').name, { runId: RUN, action: PUBLISHING_ACTION.Clear, askedBy: ADMIN }]
     ])
     // The confirmation is used up: asking again shows the run again
     expect(await clearing.clear(ADMIN, OWNER, BOT, RUN, true)).toMatchObject({ answer: { outcome: 'shown' } })
