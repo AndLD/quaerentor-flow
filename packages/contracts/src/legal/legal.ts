@@ -16,7 +16,7 @@ export const LEGAL_DOCUMENTS = Object.values(LEGAL_DOCUMENT)
  */
 export const LEGAL_VERSIONS: Readonly<Record<LegalDocument, string>> = {
   [LEGAL_DOCUMENT.Terms]: '2026-12-22',
-  [LEGAL_DOCUMENT.Privacy]: '2026-12-22'
+  [LEGAL_DOCUMENT.Privacy]: '2026-12-23'
 }
 
 const versionsSchema = z.object({ terms: z.string(), privacy: z.string() })
