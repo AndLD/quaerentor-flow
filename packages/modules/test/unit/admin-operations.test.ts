@@ -3,8 +3,9 @@ import { NotFoundException } from '@nestjs/common'
 import { PERMISSION, runsQueue, stageQueue } from '@quaerentor/contracts'
 import { PassingFailure, type QueueDefinition, STAGE } from '@quaerentor/kernel'
 import { auditedOf } from '../../src/access/interfaces/audited.js'
-import { FailedJobs } from '../../src/admin-operations/application/failed-jobs.js'
-import { RunnerGroups } from '../../src/admin-operations/application/runner-groups.js'
+import { AdminOperationsModule } from '../../src/admin-operations/admin-operations.module.js'
+import { FAILED_JOBS, FailedJobs } from '../../src/admin-operations/application/failed-jobs.js'
+import { RUNNER_GROUPS, RunnerGroups } from '../../src/admin-operations/application/runner-groups.js'
 import type { RunnerBotRecord, RunnerStore } from '../../src/admin-operations/application/runner-store.js'
 import { OperationsController } from '../../src/admin-operations/interfaces/operations.controller.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
@@ -90,6 +91,22 @@ describe('the page of the queues', () => {
   })
 })
 
+describe('the failed jobs that go while they are handled', () => {
+  it('counts only the jobs that were still there to take', async () => {
+    const queue = new InMemoryJobQueue()
+    const search = stageQueue(STAGE.Search, 'web')
+    await failJob(queue, search, 'job-1')
+    await failJob(queue, search, 'job-2')
+    // Another admin took the first while this press went through the list
+    queue.retryDeadLetter = (definition, id) => Promise.resolve(id !== 'job-1' && definition.name === search.name)
+    queue.dropDeadLetter = (_definition, id) => Promise.resolve(id === 'job-2')
+    const failed = new FailedJobs(storeOf(), queue)
+
+    expect(await failed.retryAll('web.search')).toBe(1)
+    expect(await failed.dropAll('web.search')).toBe(1)
+  })
+})
+
 describe('the runner groups', () => {
   it('show each group with its bots by state, its queues and whether a runner takes its runs', async () => {
     const queue = new InMemoryJobQueue()
@@ -149,6 +166,19 @@ describe('the runner groups', () => {
   })
 })
 
+describe('the module of the queues and the runner groups', () => {
+  it('makes its services over the store of the process', () => {
+    const providers = Reflect.getMetadata('providers', AdminOperationsModule) as {
+      provide: unknown
+      useFactory?: (...services: unknown[]) => unknown
+    }[]
+    const made = (token: symbol): unknown => providers.find((each) => each.provide === token)?.useFactory?.({}, {}, {})
+
+    expect(made(FAILED_JOBS)).toBeInstanceOf(FailedJobs)
+    expect(made(RUNNER_GROUPS)).toBeInstanceOf(RunnerGroups)
+  })
+})
+
 describe('the controller of the queues and the runner groups', () => {
   const controller = (failed: Partial<FailedJobs>, runners: Partial<RunnerGroups>): OperationsController =>
     new OperationsController(failed as FailedJobs, runners as RunnerGroups)
@@ -166,6 +196,26 @@ describe('the controller of the queues and the runner groups', () => {
     await expect(operations.change(BOT, { group: 'web' })).rejects.toThrow(NotFoundException)
     expect(() => operations.bots('Not A Group', {}, [])).toThrow(NotFoundException)
     await expect(operations.bots('web', {}, [PERMISSION.UsersView])).resolves.toEqual({ bots: [], next: null })
+  })
+
+  it('answers a read with what the services read, and a move with the group it left', async () => {
+    const queues = { reachable: true, queues: [] }
+    const groups = { reachable: true, groups: [] }
+    const moved = { group: 'web', before: 'default' }
+    const operations = controller(
+      { read: () => Promise.resolve(queues) },
+      {
+        read: () => Promise.resolve(groups),
+        move: () => Promise.resolve(moved),
+        botsOf: () => Promise.resolve({ bots: [], next: null })
+      }
+    )
+
+    await expect(operations.queues()).resolves.toBe(queues)
+    await expect(operations.groups()).resolves.toBe(groups)
+    await expect(operations.change(BOT, { group: 'web' })).resolves.toBe(moved)
+    // A call with no permissions held, as a test of the route's own makes it, names no owner
+    await expect(operations.bots('web', {})).resolves.toEqual({ bots: [], next: null })
   })
 
   it('tells the audit log what was done to the jobs of a queue or the group of a bot, and nothing when nothing changed', () => {
