@@ -1165,3 +1165,18 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 13.16
 - **Executor:** session (local_3b8785e7-0ae8-422e-9242-f829503d5998), Sonnet 5.5 at high effort, fresh, its own worktree from develop
 - **Wave:** row 11
+
+### 2026-12-23 08:06 — step 5 ended: partial
+- **Unit:** I-148, 14.4, 14.7, 14.12, 14.13, 13.16, I-160
+- **Status:** all done, each pull request merged with its checks green, and CI green on `develop` at 469e6097 with all six. I-148 #581, 14.4 #582, 14.13 #583, 13.16 #584, 14.12 #580, 14.7 #579 (which fixed I-160 too). The Mac slept on an empty battery until 07:46; every unit had merged by 05:13, so nothing was cut.
+- **Deviations:** #581 also darkened the red text (3.59:1 before); #579 fixed I-160 outside its scope, which the orchestrator accepts.
+- **Release note of 0.2.5:** the migration `waitlist_groups` (everyone who waits now is taken as having confirmed their email; the command `admit` needs `REDIS_URL`, which the API's container has); `SEARCH_INDEXING=on` opens the site to the search engines, `SEARCH_CONSOLE_CODE` is optional, then the owner verifies the domain and sends `/sitemap.xml`; measuring stays off until `UMAMI_WEBSITE_ID` is set (I-162 first).
+- **Usage after:** 5-hour 0% (no window open yet; the reset in `usage.jsonl` is a placeholder) · weekly 93% (resets 2026-12-27T21:00Z). Row 11 took the weekly window from 89% to 93%.
+
+### 2026-12-23 08:06 — decision D2: row 11's findings
+- **Filed in 0.2.5:** I-162 (the deployment refuses `UMAMI_WEBSITE_ID` alone, the one value the owner's preparation asks for; the brief of 14.12 named two settings and did not compare them with that list: the orchestrator's fault), I-163 (the documentation pages are missing from the sitemap), I-164 (a Gemini test that depends on the machine's speed), I-165 (green text at 2.54:1).
+- **Map:** I-162 and I-164 join row 12; I-159, I-163 and I-165 make a row before 14.2, which stands alone; no row passes six units.
+- **Accepted:** search engines are kept out until a setting lets them in; "email not confirmed" is a column kept at each sign-in, with today's rows taken as confirmed.
+- **For the owner at 16.9:** the new palette (`--primary` #0284c7 to #0369a1, the red text #ef4444 to #b91c1c in light), and the privacy policy's words on Umami.
+- **Not taken:** axe on more pages (the tokens' unit test holds the ratio for all of them); a count of people let in whose email failed to queue.
+- **Cleanup:** 11 worktrees of the finished rows removed (17.5 to 29.7 GB free); row 11's six are still held by their sessions.
