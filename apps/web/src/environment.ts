@@ -6,9 +6,9 @@ const environmentSchema = z
     API_URL: z.url().default('http://localhost:3001/api'),
     /** The address of the donation service the "Support us" link goes to (task 14.8, Q23): an https address, and no link anywhere while it is unset. */
     SUPPORT_URL: z.url({ protocol: /^https$/ }).optional(),
-    /** The address of Umami's script (task 14.12, Q26), such as `https://cloud.umami.is/script.js`: an https address, named with the site's id or not at all. */
+    /** The address of Umami's script (task 14.12, Q26) of a self-hosted Umami: an https address, only with the site's id. Unset, the script of Umami's cloud is used. */
     UMAMI_SCRIPT_URL: z.url({ protocol: /^https$/ }).optional(),
-    /** The id of the site in Umami (a UUID): named with the script's address or not at all. */
+    /** The id of the site in Umami (a UUID): alone, it turns the measuring on (I-162). */
     UMAMI_WEBSITE_ID: z.uuid().optional(),
     /**
      * The website's address for the search engines (task 14.13): an https origin with no path. Set, the site publishes its sitemap and lets the engines in;
@@ -24,8 +24,8 @@ const environmentSchema = z
       .regex(/^[A-Za-z0-9_-]{20,100}$/)
       .optional()
   })
-  .refine((values) => (values.UMAMI_SCRIPT_URL === undefined) === (values.UMAMI_WEBSITE_ID === undefined), {
-    error: 'UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID are set together or not at all',
+  .refine((values) => values.UMAMI_SCRIPT_URL === undefined || values.UMAMI_WEBSITE_ID !== undefined, {
+    error: 'UMAMI_SCRIPT_URL is set only with UMAMI_WEBSITE_ID',
     path: ['UMAMI_SCRIPT_URL']
   })
 

@@ -59,11 +59,12 @@ export function serviceValues(exampleText, env) {
   // The web server refuses to start with an address that is not https, so the deployment refuses it first
   if (env.SUPPORT_URL && !/^https:\/\/[^\s/]+\S*$/.test(env.SUPPORT_URL))
     throw new Error('SUPPORT_URL is an https address, such as https://example.com/donate')
-  // The web server refuses to start with one of Umami's two values alone, or with a script that is not https, so the deployment refuses it first
-  if (Boolean(env.UMAMI_SCRIPT_URL) !== Boolean(env.UMAMI_WEBSITE_ID))
-    throw new Error('UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID are set together or not at all')
+  // The site's id alone turns the measuring on, with the script of Umami's cloud (I-162); the web server refuses to start with the script's address
+  // and no id, or with a script that is not https, so the deployment refuses it first
+  if (env.UMAMI_SCRIPT_URL && !env.UMAMI_WEBSITE_ID)
+    throw new Error('UMAMI_SCRIPT_URL is set only with UMAMI_WEBSITE_ID')
   if (env.UMAMI_SCRIPT_URL && !/^https:\/\/[^\s/]+\S*$/.test(env.UMAMI_SCRIPT_URL))
-    throw new Error('UMAMI_SCRIPT_URL is an https address, such as https://cloud.umami.is/script.js')
+    throw new Error('UMAMI_SCRIPT_URL is an https address, such as https://umami.example.com/script.js')
   if (
     env.UMAMI_WEBSITE_ID &&
     !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(env.UMAMI_WEBSITE_ID)
