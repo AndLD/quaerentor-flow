@@ -6,6 +6,8 @@ export interface OutletRecord {
   readonly id: string
   readonly domain: string
   readonly visibility: LibraryVisibility
+  /** The user who added it, whom the admin's switch tells; none for an outlet a run found. */
+  readonly addedBy: string | null
   readonly bots: number
   readonly foundBy: number
   readonly keptRuns: number

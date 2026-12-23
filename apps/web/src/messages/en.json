@@ -289,6 +289,11 @@
       "title": "The search",
       "lead": "The outlets of the library: the sites that the runs of every bot find and read. Switch one off or on, give an outlet the feed that its runs read, take it away, or ask for a search of it. A bot’s own sources are switched on its page."
     },
+    "library": "Library",
+    "libraryPage": {
+      "title": "The library of sources",
+      "lead": "The sources, the feeds and the outlets that the bots use, each with its tags. Approve what a user added so that it is suggested to every bot, or reject it; correct a name, an address and the tags; and see the feeds that stopped answering."
+    },
     "defaults": "Defaults",
     "defaultsPage": {
       "title": "Defaults of the service",
@@ -2411,6 +2416,8 @@
       "outlet_feed_set": "Feed of an outlet chosen",
       "outlet_feed_remove": "Feed of an outlet taken away",
       "outlet_feed_search": "Feed of an outlet searched",
+      "library_review": "Entry of the library approved or rejected",
+      "library_entry_edit": "Entry of the library edited",
       "defaults_schedule": "Default schedule of a new bot set",
       "defaults_plan_limits": "Limits of a plan set"
     }
@@ -3264,6 +3271,76 @@
     "nothingBlocked": "No domain is blocked.",
     "unblock": "Take off the list",
     "unblockFor": "Take {domain} off the block list"
+  },
+  "AdminLibrary": {
+    "search": "Search",
+    "searching": "Searching…",
+    "searchLabel": "Part of an address or a name",
+    "stateLabel": "State",
+    "kindLabel": "Kind",
+    "states": {
+      "any": "Any state",
+      "waiting": "Waiting for the review",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "dead": "Feeds that do not answer"
+    },
+    "kinds": {
+      "any": "Any kind",
+      "feed": "Feed",
+      "domain": "Site",
+      "outlet": "Outlet"
+    },
+    "visibility": {
+      "pending": "Waiting for the review",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "private": "Private"
+    },
+    "none": "No entry of the library matches the search.",
+    "table": "The entries of the library",
+    "more": "Show more",
+    "loading": "Loading…",
+    "columns": {
+      "address": "Source",
+      "state": "State",
+      "tags": "Tags",
+      "bots": "Bots",
+      "actions": "Actions"
+    },
+    "suggested": "Suggested to every bot",
+    "notSuggested": "Not suggested",
+    "byUser": "Added by a user",
+    "feedAnswers": "The feed answers",
+    "feedUnchecked": "The feed is not read by the check yet",
+    "feedDead": "The feed does not answer: {checks, plural, one {# check} other {# checks}} missed in a row",
+    "checkedAt": "read {when}",
+    "noTags": "No tags yet",
+    "topics": "Topics: {names}",
+    "country": "Country: {name}",
+    "language": "Language: {name}",
+    "content": "Content: {name}",
+    "approve": "Approve",
+    "approveOf": "Approve {address}",
+    "reject": "Reject",
+    "rejectOf": "Reject {address}",
+    "edit": "Edit",
+    "editOf": "Edit {address}",
+    "editFormOf": "Edit {address}",
+    "nameLabel": "Name",
+    "addressLabel": "Address",
+    "feedAddressHint": "An HTTPS address of a feed (RSS or Atom). A feed at a new address is read by the next daily check.",
+    "domainAddressHint": "A domain such as example.com.",
+    "topicsLabel": "Topics",
+    "topicsHint": "Up to five, between commas.",
+    "countryLabel": "Country",
+    "languageLabel": "Language",
+    "contentLabel": "Kind of content",
+    "invalidField": "This value cannot be used.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "working": "Working…",
+    "suggestedNote": "An approved entry is suggested to every bot; one that waits is suggested once three bots use it. A feed that does not answer is suggested to none. The user who added an entry is told of its approval or rejection."
   },
   "AdminSearch": {
     "search": "Search",

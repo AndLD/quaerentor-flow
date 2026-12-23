@@ -22,8 +22,6 @@ const SERVER_TELLS: readonly NotificationKind[] = [
 
 /** The task or issue that will send each of the others; its entry goes when the sender is written. */
 const SENT_BY: Partial<Record<NotificationKind, string>> = {
-  [NOTIFICATION_KIND.SourceApproved]: '13.13',
-  [NOTIFICATION_KIND.SourceRejected]: '13.13',
   [NOTIFICATION_KIND.TermsChanged]: '14.10',
   [NOTIFICATION_KIND.Incident]: '18.3',
   [NOTIFICATION_KIND.ProblemReplied]: '18.6',

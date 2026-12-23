@@ -374,6 +374,26 @@ export {
   type WaitlistGroups
 } from './admin/signup.js'
 export {
+  ADMIN_LIBRARY_PAGE_SIZE,
+  adminLibraryEntrySchema,
+  adminLibraryFeedSchema,
+  adminLibraryListSchema,
+  adminLibrarySearchSchema,
+  editLibraryEntrySchema,
+  LIBRARY_STATE_FILTER,
+  LONGEST_ENTRY_ADDRESS,
+  LONGEST_ENTRY_NAME,
+  LONGEST_LIBRARY_SEARCH,
+  reviewLibraryEntrySchema,
+  type AdminLibraryEntry,
+  type AdminLibraryFeed,
+  type AdminLibraryList,
+  type AdminLibrarySearch,
+  type EditLibraryEntry,
+  type LibraryStateFilter,
+  type ReviewLibraryEntry
+} from './admin/library.js'
+export {
   ADMIN_OUTLETS_PAGE_SIZE,
   adminBotSourceSchema,
   adminBotSourcesSchema,
