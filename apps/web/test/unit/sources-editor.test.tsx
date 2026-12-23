@@ -1,6 +1,7 @@
 import type { BotSource, LibrarySource } from '@quaerentor/contracts'
 import { type BoundFunctions, fireEvent, type queries, screen, waitFor, within } from '@testing-library/react'
 import type { JSX } from 'react'
+import { DraftEditor } from '../../src/components/bots/draft/draft-scope'
 import { SourcesEditor } from '../../src/components/bots/sources/sources-editor'
 import { matchesSearch, tagsOf } from '../../src/lib/bots/library-search'
 import { json, refusal, stubApi } from './api-stub'
@@ -124,6 +125,31 @@ describe("the choice of a bot's sources", () => {
       expect(screen.queryByRole('button', { name: 'Remove Grid feed' })).not.toBeInTheDocument()
     })
     expect(asked.map(({ body }) => body)).toEqual([{ sourceId: grid.id }, { kind: 'feed', address: grid.address }])
+  })
+
+  it("adds to and takes from the bot's draft, by the draft's own routes, where the draft is what the page shows (task 21.15)", async () => {
+    const asked = stubApi({
+      [`POST /api/bots/${BOT_ID}/draft/sources`]: () => json({ sources: [chosen, added] }),
+      [`POST /api/bots/${BOT_ID}/draft/sources/removals`]: () => json({ sources: [chosen] })
+    })
+    renderIn(
+      'en',
+      <DraftEditor botId={BOT_ID} scope={{ view: 'draft', exists: true, revision: 2 }} sitesNote>
+        {editor()}
+      </DraftEditor>
+    )
+
+    expect(screen.getByText('The sites of the library are changed at once, not in the draft.')).toBeInTheDocument()
+    press('Add Grid feed')
+    expect(await screen.findByRole('button', { name: 'Remove Grid feed' })).toBeInTheDocument()
+    press('Remove Grid feed')
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Remove Grid feed' })).not.toBeInTheDocument()
+    })
+    expect(asked.map(({ path }) => path)).toEqual([
+      `/api/bots/${BOT_ID}/draft/sources`,
+      `/api/bots/${BOT_ID}/draft/sources/removals`
+    ])
   })
 
   it('tells why an entry was not taken off', async () => {

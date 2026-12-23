@@ -120,10 +120,17 @@ export class PrismaBotRepository implements BotRepository {
       readonly name?: string | undefined
       readonly configuration: BotConfiguration
       readonly at: Date
+      readonly draftRevision?: number | undefined
     }
   ): Promise<StoredBot | BotFailure> {
     const version = nextVersion(change.version)
     return this.database.$transaction(async (transaction) => {
+      if (change.draftRevision !== undefined) {
+        // Publishing a draft: its row is held first, so that a draft saved or discarded meanwhile refuses the save before anything is written
+        const [held] = await transaction.$queryRaw<{ revision: number }[]>`
+            select revision from bot_drafts where bot_id = ${botId}::uuid for update`
+        if (held?.revision !== change.draftRevision) return BOT_FAILURE.DraftStale
+      }
       // A conditional update: a save over a version that another save has passed changes no row (record 0002, rules 2 and 4)
       const { count } = await transaction.bot.updateMany({
         where: { id: botId, userId, deletedAt: null, version: change.version },
@@ -136,6 +143,8 @@ export class PrismaBotRepository implements BotRepository {
       await transaction.botVersion.create({
         data: { botId, version, configuration: change.configuration, createdAt: change.at }
       })
+      // A draft that is published is gone with the save
+      if (change.draftRevision !== undefined) await transaction.botDraft.deleteMany({ where: { botId } })
       // The token of a destination the new version no longer has goes with it
       const kept = change.configuration.destinations.map((destination) => destination.id)
       await transaction.botSecret.deleteMany({ where: { botId, destinationId: { notIn: kept } } })

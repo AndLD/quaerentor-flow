@@ -116,6 +116,10 @@ const setUp = (fakes: Partial<Fakes> = {}): SetUp => {
     { hasRoom: () => Promise.resolve(room) },
     { read: (_owner, botId) => Promise.resolve(botId === 'b' ? succeeded(bot) : failed(BOT_FAILURE.NotFound)) },
     {
+      settingsOfRun: (_owner, botId) =>
+        Promise.resolve(botId === 'b' ? succeeded({ bot, draft: false }) : failed(BOT_FAILURE.NotFound))
+    },
+    {
       find: () => Promise.resolve(judged),
       countSince: () => Promise.resolve(judgements),
       report: () => {

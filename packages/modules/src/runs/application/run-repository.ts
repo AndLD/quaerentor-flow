@@ -24,6 +24,11 @@ export interface StartRequest {
   readonly wider?: true
   /** The destination a channel test sends its post to; the start is refused where the bot has none of that id, or it is off. */
   readonly destinationId?: string
+  /**
+   * The draft of the bot's settings is what a run takes where the bot has one (task 21.15): a test run, a preview and a channel test ask for
+   * it. The run keeps what it took as a version of its own with a number below 0, so that it shows what it ran with whatever the draft becomes.
+   */
+  readonly draft?: true
 }
 
 /** A run started, or why not: a skipped run is recorded with its reason, a paused or missing bot records nothing. */

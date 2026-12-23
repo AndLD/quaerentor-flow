@@ -138,6 +138,7 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'app/bots': [at('person', '/app/bots'), at('admin', '/app/bots')],
   'app/bots/[botId]': ofBot(''),
   'app/bots/[botId]/channels': ofBot('/channels'),
+  'app/bots/[botId]/draft': ofBot('/draft'),
   'app/bots/[botId]/items': ofBot('/items'),
   'app/bots/[botId]/post': ofBot('/post'),
   'app/bots/[botId]/runs': ofBot('/runs'),
@@ -344,6 +345,18 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         language,
         `${UNBROKEN[language].repeat(4)} and a long name of a bot that goes on`
       )
+      // A draft of the settings of that bot: the page of the draft, and the editors that show it, are read with it (task 21.15)
+      const live = (await (await page.request.get(`/api/bots/${longBot}`)).json()) as {
+        version: number
+        configuration: { schedule: object }
+      }
+      const drafted = await page.request.put(`/api/bots/${longBot}/draft`, {
+        data: {
+          version: live.version,
+          configuration: { ...live.configuration, schedule: { times: ['06:00', '20:00'] }, itemLimit: 12 }
+        }
+      })
+      expect(drafted.ok()).toBe(true)
       // A bot whose search is refused (the specs' search names an outage): its run fails, as a real one does
       const failing = await makePublishingBot(page, language, 'Energy outage')
       await page.goto(`/${language}/app/bots/${failing.id}`)

@@ -93,7 +93,7 @@ for (const language of ['uk', 'en'] as const) {
       await page.getByLabel(text.blocked).fill('ads.example')
       await expect(page.getByRole('checkbox', { name: text.tavily })).toBeDisabled()
       await noOverflow(page)
-      await page.getByRole('button', { name: text.save }).click()
+      await page.getByRole('button', { name: text.save, exact: true }).click()
 
       await expect(page.getByRole('status')).toHaveText(text.saved)
       const { version, configuration } = await savedBot(page, id)
@@ -121,7 +121,7 @@ for (const language of ['uk', 'en'] as const) {
 
       await queries.fill(`short\n${'x'.repeat(401)}`)
       await page.getByRole('checkbox', { name: text.googleNews }).click()
-      await page.getByRole('button', { name: text.save }).click()
+      await page.getByRole('button', { name: text.save, exact: true }).click()
 
       await expect(queries).toHaveAttribute('aria-invalid', 'true')
       await expect(queries).toHaveAccessibleDescription(text.longQuery)
@@ -136,14 +136,14 @@ for (const language of ['uk', 'en'] as const) {
       await page.request.patch(`/api/bots/${id}`, { data: { name: 'Renamed' } })
 
       await queries.fill('power cuts')
-      await page.getByRole('button', { name: text.save }).click()
+      await page.getByRole('button', { name: text.save, exact: true }).click()
       await expect(page.getByRole('status')).toHaveText(text.saved)
       const bot = await savedBot(page, id)
       expect(bot).toMatchObject({ name: 'Renamed', version: 2 })
 
       await page.request.put(`/api/bots/${id}`, { data: { version: 2, configuration: bot.configuration } })
       await queries.fill('energy prices')
-      await page.getByRole('button', { name: text.save }).click()
+      await page.getByRole('button', { name: text.save, exact: true }).click()
       await expect(page.getByRole('alert').filter({ hasText: text.changedMeanwhile })).toBeVisible()
       expect((await savedBot(page, id)).configuration.include[0]?.queries).toEqual(['power cuts'])
     })

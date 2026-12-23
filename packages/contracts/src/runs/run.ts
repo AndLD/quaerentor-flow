@@ -71,6 +71,8 @@ export const runSchema = z.object({
   delivered: z.literal(true).optional(),
   /** The version of the bot's configuration that the run took at its start. */
   botVersion: z.number().int(),
+  /** The run took the draft of the bot's settings and not the live ones: its settings are kept as it ran with them (task 21.15). */
+  draft: z.literal(true).optional(),
   skipReason: z.enum(SKIP_REASON).optional(),
   /** The publication times the run looks at: from the end of the last finished run's window, at most the look-back limit. */
   timeWindow: z.object({ from: z.iso.datetime(), to: z.iso.datetime() }).optional(),

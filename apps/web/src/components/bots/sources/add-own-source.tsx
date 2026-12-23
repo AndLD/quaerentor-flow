@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label'
 import { Modal, ModalCancel } from '@/components/ui/modal'
 import { useLeaveTexts } from '@/components/ui/use-leave-texts'
 import type { createApiClient } from '@/lib/api/client'
+import { useDraftScope } from '@/components/bots/draft/draft-scope'
 import { useApiForm } from '@/lib/forms/use-api-form'
 
 const EMPTY: OwnSource = { kind: LIBRARY_KIND.Feed, address: '', name: '', private: false }
@@ -86,10 +87,14 @@ function OwnSourceForm({
   const leave = useLeaveTexts()
   const privateId = useId()
   const [source, setSource] = useState<OwnSource>(EMPTY)
+  const inDraft = useDraftScope().view === 'draft'
 
   const form = useApiForm({
     schema: ownSourceSchema,
-    send: (body) => api.POST('/bots/{botId}/sources', { params: { path: { botId } }, body }),
+    send: (body) =>
+      inDraft
+        ? api.POST('/bots/{botId}/draft/sources', { params: { path: { botId } }, body })
+        : api.POST('/bots/{botId}/sources', { params: { path: { botId } }, body }),
     onSuccess: (body, list) => {
       onAdded(body.name, list)
     }

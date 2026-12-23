@@ -529,8 +529,8 @@ describe('the runs', () => {
     const { runs } = await setUp()
     const controller = new ChannelTestController(runs)
 
-    expect(await controller.send(ANN, BOT_ID, 'main')).toMatchObject({ state: 'queued', trigger: 'channel_test' })
-    await expect(controller.send(ANN, 'other', 'main')).rejects.toMatchObject({ status: 404 })
+    expect(await controller.send(ANN, BOT_ID, 'main', {})).toMatchObject({ state: 'queued', trigger: 'channel_test' })
+    await expect(controller.send(ANN, 'other', 'main', {})).rejects.toMatchObject({ status: 404 })
     for (const [error, code] of [
       ['channel-off', 'channel_off'],
       ['running', 'run_in_progress']
@@ -538,7 +538,7 @@ describe('the runs', () => {
       const refused = new ChannelTestController({
         testChannel: () => Promise.resolve({ ok: false, error })
       } as unknown as Runs)
-      await expect(refused.send(ANN, BOT_ID, 'main')).rejects.toMatchObject({ status: 409, response: { code } })
+      await expect(refused.send(ANN, BOT_ID, 'main', {})).rejects.toMatchObject({ status: 409, response: { code } })
     }
   })
 
@@ -559,10 +559,10 @@ describe('the runs', () => {
     const { runs, repository } = await setUp()
     const controller = new RunsController(runs)
 
-    expect(await controller.preview(ANN, BOT_ID)).toMatchObject({ state: 'queued', trigger: 'preview' })
-    await expect(controller.preview(ANN, 'other')).rejects.toMatchObject({ status: 404 })
+    expect(await controller.preview(ANN, BOT_ID, {})).toMatchObject({ state: 'queued', trigger: 'preview' })
+    await expect(controller.preview(ANN, 'other', {})).rejects.toMatchObject({ status: 404 })
     repository.outcome = 'limit'
-    await expect(controller.preview(ANN, BOT_ID)).rejects.toMatchObject({
+    await expect(controller.preview(ANN, BOT_ID, {})).rejects.toMatchObject({
       status: 429,
       response: { code: 'run_limit' }
     })

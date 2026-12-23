@@ -10,6 +10,7 @@ import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { Link, useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
+import { useTrySettings } from '@/lib/bots/use-try-settings'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import type { TOPIC_EXAMPLES } from '@/lib/guide/steps'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
@@ -51,12 +52,13 @@ export function TestCard({ botId, mode, example, lastRunId, timeZone, refusal }:
   const router = useRouter()
   const { time: when } = useZonedTime(timeZone)
   const [api] = useState(() => createApiClient())
+  const { body: tries } = useTrySettings(botId)
   const start = useApiForm({
     schema: NOTHING,
     send: () =>
       api.POST('/bots/{botId}/runs/test', {
         params: { path: { botId } },
-        body: { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }
+        body: { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, ...tries }
       }),
     onSuccess: (_body, { id }) => {
       router.push(`/app/bots/${botId}/runs/${id}`)

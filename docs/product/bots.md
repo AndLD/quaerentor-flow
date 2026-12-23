@@ -33,7 +33,34 @@ the template, the schedule, the retention period, the channels and the sources.
 - Every save of the configuration makes a new version of it. A run uses the configuration as it was when the run started, whatever is saved
   during it.
 - A bot can be **duplicated**: the copy has the same configuration and no destination's token, runs or posts.
+- A bot may keep a **[draft](#a-draft-of-the-settings)** of its settings beside the live ones.
 - The history of a bot's settings with a restore, and presets of bots, are in the [backlog](./backlog.md).
+
+## A draft of the settings
+
+A save of a page of a bot is live at once: the next scheduled run goes by it. A **draft** gives the bot what a test environment gives, so that
+a user changes topics, sources or words and tries them before the live settings feel it. Nobody meets it who does not want it: "Save" works as
+it did, and "Save as a draft" stands beside it.
+
+- **One draft for a bot.** After the first "Save as a draft" the pages of the bot's settings show the draft, and a line at the top says that the
+  live settings are others and leads to them (and back). A bot with a draft is shown in its page, with the way to what differs.
+- **What a draft holds:** what the bot gathers and how it writes: the description, the topics, the words, the sources, the fixed items, the
+  language, the templates, the limits, the period and the schedule (and the rules of the review, which are saved with the schedule). The
+  **channels** with their tokens and modes, the name, the pause and the keys are no part of it and change at once, as they did; a template
+  belongs to its channel, so a channel added beside a draft has its own template in it, and one of a channel removed meanwhile is dropped.
+  The sites that a bot takes from the [library](./source-library.md) are changed at once too; the feeds it reads are in the draft.
+- **Trying it:** a test run ([accounts](./accounts.md#the-test-mode)), a preview and "Post a test here" take the draft where the bot has one,
+  and the user may choose the live settings instead (a switch on the draft's page, kept on the device). The page of the run says that it took
+  the draft, and keeps the settings it ran with whatever the draft becomes. **A scheduled run and "run now" never take a draft.**
+- **What differs:** the draft's page lists, in plain words, what the draft changes against the live settings it was made from ("+ topic Trains",
+  "the schedule: 07:00, 16:00 → 08:00, 18:00"), never a comparison of code.
+- Publishing makes the draft the next version of the bot, by the check that a save passes (the limits of the [plan](./plans-and-limits.md)
+  too), and it holds from the next run; the draft is gone. Discarding it asks once and leaves the live settings as they are.
+- **The live settings changed meanwhile** (in another window, or on purpose): publishing does not write over them unseen. The page shows both
+  changes, and the button says that it publishes over the live changes; a draft saved or discarded in another window is refused as a save of an
+  old version is.
+- The export and the erasure of an account hold the draft as they hold the bot's versions. The history of the versions with a restore stays in
+  the [backlog](./backlog.md), and would list the published versions only.
 
 ## A destination and its token
 

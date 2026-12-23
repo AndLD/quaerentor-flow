@@ -1,5 +1,6 @@
 import { DEFAULT_RUNNER_GROUP, type QueueDefinition } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
+import { TRY_SETTINGS } from '../bots/bot-draft.js'
 
 // The test mode (record 0013): who may run a test, what is left of the limits, and the post sent to the user's private chat.
 
@@ -70,7 +71,9 @@ export const startTestRunSchema = z.object({
   /** The time zone of the browser, such as Europe/Kyiv; checked with the account's. */
   timeZone: z.string().min(1).max(64),
   /** Search the web with Tavily too, on the service's key; where none is left, the run searches the news alone. */
-  wider: z.boolean().optional()
+  wider: z.boolean().optional(),
+  /** The draft of the bot's settings, which a bot that has one is tested by unless the live settings are asked for (task 21.15). */
+  settings: z.enum(TRY_SETTINGS).optional()
 })
 export type StartTestRun = z.infer<typeof startTestRunSchema>
 
