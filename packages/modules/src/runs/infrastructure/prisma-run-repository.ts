@@ -417,7 +417,14 @@ export class PrismaRunRepository implements RunRepository {
       take: limit,
       include: WITH_REVIEW
     })
-    return rows.map(storedRunOf)
+    // The runs that a delivery reached a channel for: a run imported from 0.1.1 has none (I-159)
+    const sent = await this.database.delivery.findMany({
+      where: { runId: { in: rows.map(({ id }) => id) }, deliveredAt: { not: null } },
+      distinct: ['runId'],
+      select: { runId: true }
+    })
+    const delivered = new Set(sent.map(({ runId }) => runId))
+    return rows.map((row) => ({ ...storedRunOf(row), ...(delivered.has(row.id) && { delivered: true as const }) }))
   }
 
   async move(
