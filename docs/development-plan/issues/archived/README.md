@@ -139,4 +139,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-155](./I-155.md) | The legal pages read new settings (`LEGAL_OWNER_*`, with a postal address) instead of the two the owner prepared | Unclassified | 1 | — |
 | [I-156](./I-156.md) | The CI's "static checks" run out of memory in `eslint` now and then, so a green change needs reruns | Unclassified | 1 | — |
 | [I-158](./I-158.md) | No project-wide switch says whether flows run by waves, and nothing keeps a flow's wave map in step with its scope | Unclassified | 2 | — |
+| [I-160](./I-160.md) | The integration test `redis-resource-samples` takes about two minutes and times out when several workers push at once | Unclassified | 1 | — |
 <!-- issue-queue:end -->

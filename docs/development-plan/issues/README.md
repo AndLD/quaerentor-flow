@@ -40,6 +40,9 @@ the `Reported:` line of the issue that holds it.
 | [I-154](./I-154.md) | A new version of the legal texts redirects users to accept it, but nobody is told that it changed | Unclassified | C1 | 2 | ⬜ | — |
 | [I-157](./I-157.md) | `flow-waves --plan` proposes narrow rows by whole apps, against the procedure's wide rows | Unclassified | C1 | 2 | ⬜ | — |
 | [I-159](./I-159.md) | The guide counts a copied bot's imported runs of 0.1.1 as its post, so "Post" reads done though the service never posted | Unclassified | C1 | 1 | ⬜ | — |
-| [I-160](./I-160.md) | The integration test `redis-resource-samples` takes about two minutes and times out when several workers push at once | Unclassified | C1 | 1 | ⬜ | — |
 | [I-161](./I-161.md) | `addressOf` trusts the last `X-Forwarded-For` entry from any sender, so a second proxy puts every user under one address | Unclassified | C1 | 1 | ⬜ | — |
+| [I-162](./I-162.md) | The deployment refuses the one Umami value that the owner prepares | Unclassified | C1 | 1 | ⬜ | — |
+| [I-163](./I-163.md) | The sitemap leaves out the documentation pages | Unclassified | C1 | 1 | ⬜ | — |
+| [I-164](./I-164.md) | The test "tries again when the service does not answer in time" of the Gemini model fails when the machine is loaded | Unclassified | C1 | 1 | ⬜ | — |
+| [I-165](./I-165.md) | Green text on a light background fails contrast, at 2.54:1 against the 4.5:1 needed | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->
