@@ -7,6 +7,9 @@ import { makeBot, noOverflow } from './support/bots'
 // page, a bot made afterwards takes the schedule, and the bot that existed keeps its own. The specs run side by side against one service, so
 // each change is put back at once, by the page and, if the spec fails halfway, by the API.
 
+// The service has one state of defaults: the two languages and their tests take turns, so that no change is read by a test of the other
+test.describe.configure({ mode: 'serial' })
+
 const TEXT = {
   uk: {
     title: 'Типові значення сервісу',
@@ -60,11 +63,14 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       page
     }) => {
       await adminOf(page, language, ['defaults.manage'])
+      // The Free plan allows a bot: the bot made before the change and the one made after it are two users'
       const user = await (await browser.newContext()).newPage()
       await signedInAccount(user, language)
-      const timesOf = async (id: string): Promise<string[]> =>
+      const later = await (await browser.newContext()).newPage()
+      await signedInAccount(later, language)
+      const timesOf = async (id: string, by = user): Promise<string[]> =>
         (
-          (await (await user.request.get(`/api/bots/${id}`)).json()) as {
+          (await (await by.request.get(`/api/bots/${id}`)).json()) as {
             configuration: { schedule: { times: string[] } }
           }
         ).configuration.schedule.times
@@ -89,11 +95,13 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         await page.reload()
         await expect(page.getByRole('form', { name: text.schedule }).getByLabel(text.time)).toHaveValue('06:15')
         await noOverflow(page)
-        const after = await makeBot(user, language, 'After')
-        expect(await timesOf(after)).toEqual(['06:15'])
+        const after = await makeBot(later, language, 'After')
+        expect(await timesOf(after, later)).toEqual(['06:15'])
         expect(await timesOf(before)).toEqual(['09:00'])
       } finally {
         await page.request.put('/api/admin/defaults/schedule', { data: { times: ['09:00'] } })
+        await user.context().close()
+        await later.context().close()
       }
     })
 
