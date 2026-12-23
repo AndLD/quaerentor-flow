@@ -150,6 +150,8 @@ describe("the API's search in the admin area", () => {
     expect(
       adminOutletSchema.parse((await call(OWNER, 'PUT', `/admin/outlets/${outletId}`, { on: true })).body).on
     ).toBe(true)
+    // Back on, it is a source that waits for its review, as it was: it is not suggested to anyone
+    expect((await database.libraryEntry.findUniqueOrThrow({ where: { id: outletId } })).visibility).toBe('pending')
     expect(await audited('outlet.switch')).toEqual([
       { targetId: outletId, change: { on: false } },
       { targetId: outletId, change: { on: true } }
@@ -167,6 +169,8 @@ describe("the API's search in the admin area", () => {
         .body
     )
     expect(chosen.feed).toMatchObject({ address: 'https://news.example/rss?key=s3cret', byHand: true, checked: false })
+    const entry = await database.libraryEntry.findUniqueOrThrow({ where: { id: chosen.feed?.id ?? NONE } })
+    expect(entry).toMatchObject({ kind: 'feed', visibility: 'pending', addedBy: null })
     expect(await audited('outlet.feed_set')).toEqual([{ targetId: outletId, change: { host: 'news.example' } }])
     expect(
       adminOutletListSchema.parse((await call(OWNER, 'POST', '/admin/outlets/search', { feed: 'with' })).body).outlets

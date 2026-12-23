@@ -159,7 +159,7 @@ describe('the search in the admin area', () => {
       expect(outlets[1]).toMatchObject({ domain: 'b.example', on: false, feed: null, missing: 'refused' })
     })
 
-    it('switches an outlet off as rejected and on as approved, and leaves one that is in the state alone', async () => {
+    it('switches an outlet off as rejected and on as pending again, and leaves one that is in the state alone', async () => {
       const site = outlet('a.example')
       store.add(site)
       expect(await admin.switchOutlet(site.id, true)).toMatchObject({ ok: true, value: { on: true } })
@@ -167,7 +167,7 @@ describe('the search in the admin area', () => {
       expect(await admin.switchOutlet(site.id, false)).toMatchObject({ ok: true, value: { on: false } })
       expect(store.records.get(site.id)?.visibility).toBe(LIBRARY_VISIBILITY.Rejected)
       expect(await admin.switchOutlet(site.id, true)).toMatchObject({ ok: true, value: { on: true } })
-      expect(store.records.get(site.id)?.visibility).toBe(LIBRARY_VISIBILITY.Approved)
+      expect(store.records.get(site.id)?.visibility).toBe(LIBRARY_VISIBILITY.Pending)
     })
 
     it('refuses an outlet that is not there', async () => {
@@ -177,7 +177,7 @@ describe('the search in the admin area', () => {
       expect(await admin.searchFeed('nope')).toEqual({ ok: false, error: 'not-found' })
     })
 
-    it("gives an outlet the feed at an HTTPS address as the library's approved entry, which an admin chose", async () => {
+    it("gives an outlet the feed at an HTTPS address as the library's pending entry with no author, which an admin chose", async () => {
       const site = outlet('a.example')
       store.add(site)
       const chosen = await admin.chooseFeed(site.id, 'https://www.A.example/rss#top')
@@ -187,7 +187,7 @@ describe('the search in the admin area', () => {
         kind: LIBRARY_KIND.Feed,
         address: 'https://a.example/rss',
         name: 'a.example',
-        visibility: LIBRARY_VISIBILITY.Approved,
+        visibility: LIBRARY_VISIBILITY.Pending,
         addedBy: null
       })
     })

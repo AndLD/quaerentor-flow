@@ -1268,7 +1268,7 @@ export const API_ROUTES = {
     path: '/admin/outlets/{outletId}',
     operationId: 'setAdminOutlet',
     summary:
-      'Switches an outlet off (no run uses it and none adds it again) or on (it is approved for the suggestions); outlets.manage; 404',
+      'Switches an outlet off (no run uses it and none adds it again) or on (it is pending again, as a source a user added); outlets.manage; 404',
     body: setOutletSchema,
     response: adminOutletSchema
   },

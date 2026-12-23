@@ -90,21 +90,21 @@ export class LibraryAdmin {
     return { outlets: page.map(outletOf), next: found.length > page.length && last ? last.domain : null }
   }
 
-  /** Switches an outlet: off is a rejected one, which no run uses and none adds again; on is an approved one, suggested to every bot. */
+  /** Switches an outlet: off is a rejected one, which no run uses and none adds again; on is a pending one again, which the review of the library (13.13) may approve. */
   async switchOutlet(id: string, on: boolean): Promise<Result<AdminOutlet, LibraryAdminRefusal>> {
     const outlet = await this.store.find(id)
     if (outlet === null) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
     if ((outlet.visibility !== LIBRARY_VISIBILITY.Rejected) !== on) {
       await this.store.setVisibility(
         id,
-        on ? LIBRARY_VISIBILITY.Approved : LIBRARY_VISIBILITY.Rejected,
+        on ? LIBRARY_VISIBILITY.Pending : LIBRARY_VISIBILITY.Rejected,
         this.clock.now()
       )
     }
     return this.read(id)
   }
 
-  /** Gives an outlet the feed at an address: an entry of the library, the one that is there already or a new one an admin vouches for. */
+  /** Gives an outlet the feed at an address: an entry of the library, the one that is there already or a new pending one with no author, as a search makes it, which the review of the library may approve. */
   async chooseFeed(id: string, address: string): Promise<Result<AdminOutlet, LibraryAdminRefusal>> {
     const outlet = await this.store.find(id)
     if (outlet === null) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
@@ -116,7 +116,7 @@ export class LibraryAdmin {
       kind: LIBRARY_KIND.Feed,
       address: normalized,
       name: outlet.domain,
-      visibility: LIBRARY_VISIBILITY.Approved,
+      visibility: LIBRARY_VISIBILITY.Pending,
       addedBy: null,
       at
     })
