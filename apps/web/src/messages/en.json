@@ -299,6 +299,11 @@
       "title": "Defaults of the service",
       "lead": "What a new bot starts with and what each plan gives, changed without a deployment. A change reaches the bots made and the limits counted from now on, and changes no bot that exists."
     },
+    "website": "Website texts",
+    "websitePage": {
+      "title": "Texts of the website",
+      "lead": "The words of the landing page, its questions and answers and its testimonials, and the texts of the project’s page, in both languages. A change shows at once, with no deployment. What is not set shows the words the service ships with."
+    },
     "legal": "Legal pages"
   },
   "AdminDeletions": {
@@ -2413,6 +2418,10 @@
       "limit_preset_update": "Preset of limits changed",
       "limit_preset_delete": "Preset of limits deleted",
       "content_visibility": "Public content shown or hidden",
+      "site_content_texts": "Texts of the website changed",
+      "site_content_questions": "Questions and answers of the landing page changed",
+      "site_content_testimonials": "Testimonials of the landing page changed",
+      "site_content_photo": "Photo of a testimonial added",
       "domain_block": "Domain blocked",
       "domain_unblock": "Domain taken off the block list",
       "bot_source_switch": "Source of a bot switched",
@@ -3448,6 +3457,62 @@
         "retentionDays": "Days a post is kept",
         "dataRequestTestsPerDay": "Tests of data requests in 24 hours"
       }
+    }
+  },
+  "AdminWebsite": {
+    "texts": {
+      "hint": "Open a section and write over a text in either language. A field left blank, or with the shipped text, shows the shipped text. Where a text holds a word in braces, such as '{date}', keep it as it is.",
+      "landing": {
+        "title": "Texts of the landing page",
+        "lead": "The words of the landing page, section by section, and the lead under the name of the service."
+      },
+      "project": {
+        "title": "Texts of the project’s page",
+        "lead": "The words of the page, which visitors see only while that page is visible. A change shows there at once."
+      },
+      "restore": "Back to the shipped text",
+      "save": "Save the texts",
+      "working": "Saving…",
+      "saved": "Saved. The pages show the texts now.",
+      "invalid": "A text must be at most 2000 characters, on one line, with no angle brackets, and with braces only for a word such as '{date}'."
+    },
+    "questions": {
+      "title": "Questions and answers",
+      "lead": "The questions of the landing page, as you saved them. Each is in both languages.",
+      "leadShipped": "The landing page shows the questions the service ships with, listed here. Save to make them your own list, then change, add, remove and move them.",
+      "number": "Question {number}",
+      "question": "Question, {language}",
+      "answer": "Answer, {language}",
+      "up": "Move question {number} up",
+      "down": "Move question {number} down",
+      "remove": "Remove question {number}",
+      "add": "Add a question",
+      "save": "Save the questions",
+      "working": "Saving…",
+      "saved": "Saved. The landing page shows these questions now.",
+      "restore": "Back to the shipped questions",
+      "invalid": "Each question and answer must be filled in, in both languages, at most 300 characters for a question and 2000 for an answer, with up to 30 questions."
+    },
+    "testimonials": {
+      "title": "Testimonials",
+      "lead": "The testimonials of the landing page, as you saved them. With none, the section is not on the page.",
+      "leadShipped": "You have saved no list, so the landing page shows the testimonials of the service’s content file, which is empty until one is added there. Add yours and save to show them in its place.",
+      "number": "Testimonial {number}",
+      "name": "Name, {language}",
+      "text": "Words, {language}",
+      "addPhoto": "Photo of testimonial {number}",
+      "changePhoto": "Change the photo of testimonial {number}",
+      "removePhoto": "Remove the photo of testimonial {number}",
+      "notAnImage": "The file is not a picture.",
+      "up": "Move testimonial {number} up",
+      "down": "Move testimonial {number} down",
+      "remove": "Remove testimonial {number}",
+      "add": "Add a testimonial",
+      "save": "Save the testimonials",
+      "working": "Saving…",
+      "saved": "Saved. The landing page shows these testimonials now.",
+      "restore": "Back to the content file",
+      "invalid": "Each testimonial needs a name and words in both languages, with up to 30 testimonials."
     }
   },
   "AdminLegal": {

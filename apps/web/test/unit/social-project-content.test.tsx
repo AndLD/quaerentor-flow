@@ -8,10 +8,13 @@ import { renderIn } from './render'
 
 let mockLocale: Locale = 'en'
 
-jest.mock('next-intl/server', () => ({
-  getLocale: () => Promise.resolve(mockLocale),
-  getTranslations: (namespace: 'SocialProject') =>
-    Promise.resolve(createTranslator({ locale: mockLocale, messages: messages[mockLocale], namespace }))
+jest.mock('next-intl/server', () => ({ getLocale: () => Promise.resolve(mockLocale) }))
+// The words an admin set are the test of the translator's own
+jest.mock('../../src/lib/site/social-project-texts', () => ({
+  socialProjectTranslator: () =>
+    Promise.resolve(
+      createTranslator({ locale: mockLocale, messages: messages[mockLocale], namespace: 'SocialProject' })
+    )
 }))
 jest.mock('next/navigation', () => ({
   usePathname: () => '/en/social-project',

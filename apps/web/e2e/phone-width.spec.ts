@@ -138,6 +138,7 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'admin/runners': [at('admin', '/admin/runners')],
   'admin/signup': [at('admin', '/admin/signup')],
   'admin/users': [at('admin', '/admin/users')],
+  'admin/website': [at('admin', '/admin/website')],
   'admin/users/[userId]': [by('admin', (f) => `/admin/users/${f.user}`)],
   app: [at('person', '/app'), at('admin', '/app')],
   'app/bots': [at('person', '/app/bots'), at('admin', '/app/bots')],

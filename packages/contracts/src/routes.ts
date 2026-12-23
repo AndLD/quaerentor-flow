@@ -53,6 +53,17 @@ import {
   contentStateSchema,
   setContentVisibilitySchema
 } from './site/content.js'
+import {
+  saveSiteTextsSchema,
+  sitePhotoSchema,
+  sitePhotoUploadSchema,
+  SITE_PHOTO_CONTENT_TYPE,
+  siteChangeSchema,
+  siteContentSchema,
+  siteQuestionsSchema,
+  siteTestimonialsSchema,
+  siteWordsSchema
+} from './site/texts.js'
 import { botIdeaSchema, createBotIdeaSchema } from './bots/bot-idea.js'
 import { postPreviewRequestSchema, postPreviewSchema } from './bots/post-preview.js'
 import {
@@ -269,6 +280,65 @@ export const API_ROUTES = {
       'Makes an entry of the catalog visible to everyone or hides it, at once; content.visibility; 404 for a key that is not in the catalog',
     body: setContentVisibilitySchema,
     response: contentStateSchema
+  },
+  readSiteWords: {
+    method: 'get',
+    path: '/site/texts/{scope}',
+    operationId: 'readSiteWords',
+    summary:
+      "The words of the website that an admin set, for a group: the texts, and for the landing page the questions and the testimonials (null: the ones the web app ships with); the social project's group is told only to those who may open that page, and is 404 to anyone else; never cached",
+    response: siteWordsSchema
+  },
+  readSiteContent: {
+    method: 'get',
+    path: '/admin/site-content',
+    operationId: 'readSiteContent',
+    summary: 'The words of the website as an admin set them, every group, with the last change of each; content.manage',
+    response: siteContentSchema
+  },
+  saveSiteTexts: {
+    method: 'put',
+    path: '/admin/site-content/texts/{scope}',
+    operationId: 'saveSiteTexts',
+    summary:
+      'Replaces the texts of a group (landing or social-project) with the ones sent, by message key, each in one or both languages; a text left out shows the shipped one, at once and with no deployment; content.manage; 404 for a group that is not one, 422 for a key that is not of the group',
+    body: saveSiteTextsSchema,
+    response: siteChangeSchema
+  },
+  saveSiteQuestions: {
+    method: 'put',
+    path: '/admin/site-content/questions',
+    operationId: 'saveSiteQuestions',
+    summary:
+      'Replaces the questions and answers of the landing page; null brings back the ones the web app ships with; content.manage',
+    body: siteQuestionsSchema,
+    response: siteChangeSchema
+  },
+  saveSiteTestimonials: {
+    method: 'put',
+    path: '/admin/site-content/testimonials',
+    operationId: 'saveSiteTestimonials',
+    summary:
+      'Replaces the testimonials of the landing page; null brings back the file the web app ships with, and a photo that no testimonial keeps any more is deleted; content.manage',
+    body: siteTestimonialsSchema,
+    response: siteChangeSchema
+  },
+  uploadSitePhoto: {
+    method: 'post',
+    path: '/admin/site-content/photos',
+    operationId: 'uploadSitePhoto',
+    summary:
+      "Keeps a JPEG of at most 64 kB, in base64, as a testimonial's photo, and answers its key, which a testimonial then names; content.manage; 422 image_refused, 503 files_unavailable",
+    body: sitePhotoUploadSchema,
+    response: sitePhotoSchema
+  },
+  getSitePhotoFile: {
+    method: 'get',
+    path: '/files/site/{name}',
+    operationId: 'getSitePhotoFile',
+    summary:
+      "A testimonial's photo, with no sign-in (its name is not guessable); 404 for a name that is not `<id>.jpg` or a file that is not there, 503 files_unavailable",
+    response: { file: SITE_PHOTO_CONTENT_TYPE }
   },
   getMaintenance: {
     method: 'get',

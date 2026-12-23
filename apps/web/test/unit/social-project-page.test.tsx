@@ -20,8 +20,8 @@ jest.mock('next/navigation', () => ({
     throw new Error('NOT_FOUND')
   }
 }))
-jest.mock('next-intl/server', () => ({
-  getTranslations: () => Promise.resolve((key: 'title') => messages.en.SocialProject[key])
+jest.mock('../../src/lib/site/social-project-texts', () => ({
+  socialProjectTranslator: () => Promise.resolve((key: 'title') => messages.en.SocialProject[key])
 }))
 // The content is the component's own test
 jest.mock('../../src/components/social-project/social-project-page', () => ({

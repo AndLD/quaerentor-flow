@@ -1,0 +1,265 @@
+import { type Browser, expect, type Page, test } from '@playwright/test'
+import { type Language } from './support/account'
+import { adminOf } from './support/admin'
+import { fitsDevice } from './support/device-width'
+
+// The words of the website in the admin area (task 14.10): the landing page's texts, its questions and answers and its testimonials, and the
+// texts of the social project's page. What an admin saves is the service's one state, which every spec that opens the landing page reads, so this
+// spec runs by itself, after the others (playwright.config.ts); each test puts back what it changed, and the API does when it fails halfway.
+
+test.describe.configure({ mode: 'serial' })
+
+const MARK = { uk: 'Змінений заголовок', en: 'Changed heading' } as const
+const ORIGINAL_HEADING = { uk: 'Як це працює', en: 'How it works' } as const
+const SHIPPED_QUESTIONS = 5
+/** A picture of one pixel, which the page redraws as a JPEG square before it sends it. */
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64'
+)
+
+const TEXT = {
+  uk: {
+    title: 'Тексти сайту',
+    landing: 'Тексти головної сторінки',
+    social: 'Тексти сторінки проєкту',
+    saveTexts: 'Зберегти тексти',
+    savedTexts: /^Збережено\. Сторінки вже показують ці тексти\./,
+    restoreText: 'Повернути стандартний текст',
+    invalidText: /^Текст має бути не довшим за 2000 символів/,
+    questions: 'Запитання й відповіді',
+    questionsSection: 'Питання й відповіді',
+    addQuestion: 'Додати запитання',
+    saveQuestions: 'Зберегти запитання',
+    savedQuestions: /^Збережено\. Головна сторінка вже показує ці запитання\./,
+    restoreQuestions: 'Повернути стандартні запитання',
+    testimonials: 'Відгуки',
+    addTestimonial: 'Додати відгук',
+    saveTestimonials: 'Зберегти відгуки',
+    savedTestimonials: /^Збережено\. Головна сторінка вже показує ці відгуки\./,
+    restoreTestimonials: 'Повернути файл вмісту',
+    people: 'Що кажуть люди',
+    notFound: 'Сторінку не знайдено'
+  },
+  en: {
+    title: 'Texts of the website',
+    landing: 'Texts of the landing page',
+    social: 'Texts of the project’s page',
+    saveTexts: 'Save the texts',
+    savedTexts: /^Saved\. The pages show the texts now\./,
+    restoreText: 'Back to the shipped text',
+    invalidText: /^A text must be at most 2000 characters/,
+    questions: 'Questions and answers',
+    questionsSection: 'Questions and answers',
+    addQuestion: 'Add a question',
+    saveQuestions: 'Save the questions',
+    savedQuestions: /^Saved\. The landing page shows these questions now\./,
+    restoreQuestions: 'Back to the shipped questions',
+    testimonials: 'Testimonials',
+    addTestimonial: 'Add a testimonial',
+    saveTestimonials: 'Save the testimonials',
+    savedTestimonials: /^Saved\. The landing page shows these testimonials now\./,
+    restoreTestimonials: 'Back to the content file',
+    people: 'What people say',
+    notFound: 'Page not found'
+  }
+} as const satisfies Record<Language, object>
+
+/** A visitor with no session, in a browser of their own. */
+async function visitor(browser: Browser): Promise<Page> {
+  return (await browser.newContext()).newPage()
+}
+
+/** Puts back everything the spec may have changed, as the admin of the page; what cannot be put back (no admin session) is left to the next run's first read. */
+async function putBack(page: Page): Promise<void> {
+  for (const [method, path, data] of [
+    ['PUT', '/api/admin/site-content/texts/landing', { texts: {} }],
+    ['PUT', '/api/admin/site-content/texts/social-project', { texts: {} }],
+    ['PUT', '/api/admin/site-content/questions', { entries: null }],
+    ['PUT', '/api/admin/site-content/testimonials', { entries: null }]
+  ] as const) {
+    await page.request.fetch(path, { method, data }).catch(() => undefined)
+  }
+}
+
+test.afterEach(async ({ page }) => {
+  await putBack(page)
+})
+
+for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
+  const text = TEXT[language]
+  const other: Language = language === 'uk' ? 'en' : 'uk'
+
+  test.describe(`the words of the website in the admin area in ${language}`, () => {
+    test('is not there for an admin who may not edit the content, nor open to a visitor', async ({ page, browser }) => {
+      await adminOf(page, language, ['content.visibility'])
+      expect((await page.goto(`/${language}/admin/website`))?.status()).toBe(404)
+      expect((await page.request.get('/api/admin/site-content')).status()).toBe(403)
+      expect((await page.request.put('/api/admin/site-content/questions', { data: { entries: null } })).status()).toBe(
+        403
+      )
+
+      const anonymous = await visitor(browser)
+      expect((await anonymous.request.get('/api/admin/site-content')).status()).toBe(401)
+    })
+
+    test('changes a text of the landing page, shown to a visitor at once and only in its language, and takes it back', async ({
+      page,
+      browser
+    }) => {
+      await adminOf(page, language, ['content.manage'])
+      await page.goto(`/${language}/admin/website`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.title)
+      const form = page.getByRole('form', { name: text.landing })
+      await form.getByText('Landing.how', { exact: true }).click()
+      await form.locator(`[name="Landing.how.title.${language}"]`).fill(MARK[language])
+      await form.getByRole('button', { name: text.saveTexts }).click()
+      await expect(form.getByRole('status')).toHaveText(text.savedTexts)
+
+      const anonymous = await visitor(browser)
+      await anonymous.goto(`/${language}`)
+      await expect(anonymous.getByRole('heading', { level: 2, name: MARK[language] })).toBeVisible()
+      await anonymous.goto(`/${other}`)
+      await expect(anonymous.getByRole('heading', { level: 2, name: ORIGINAL_HEADING[other] })).toBeVisible()
+
+      await form
+        .locator('fieldset', { has: page.locator(`[name="Landing.how.title.${language}"]`) })
+        .getByRole('button', { name: text.restoreText })
+        .click()
+      await form.getByRole('button', { name: text.saveTexts }).click()
+      await expect(form.getByRole('status')).toHaveText(text.savedTexts)
+      await anonymous.goto(`/${language}`)
+      await expect(anonymous.getByRole('heading', { level: 2, name: ORIGINAL_HEADING[language] })).toBeVisible()
+      await expect(anonymous.getByText(MARK[language])).toHaveCount(0)
+    })
+
+    test('refuses a text with a tag in it, with no request', async ({ page }) => {
+      await adminOf(page, language, ['content.manage'])
+      await page.goto(`/${language}/admin/website`)
+      const saved: string[] = []
+      page.on('request', (request) => {
+        if (request.method() === 'PUT') saved.push(request.url())
+      })
+      const form = page.getByRole('form', { name: text.landing })
+      await form.getByText('Landing.how', { exact: true }).click()
+      await form.locator(`[name="Landing.how.title.${language}"]`).fill('<img src=x onerror=alert(1)>')
+      await form.getByRole('button', { name: text.saveTexts }).click()
+
+      await expect(form.getByRole('alert')).toHaveText(text.invalidText)
+      expect(saved).toEqual([])
+    })
+
+    test('adds a question that shows as plain words, and brings the shipped questions back', async ({
+      page,
+      browser
+    }) => {
+      await adminOf(page, language, ['content.manage'])
+      await page.goto(`/${language}/admin/website`)
+      const form = page.getByRole('form', { name: text.questions })
+      await expect(form.getByRole('group')).toHaveCount(SHIPPED_QUESTIONS)
+      await form.getByRole('button', { name: text.addQuestion }).click()
+      for (const lang of ['uk', 'en'] as const) {
+        await form
+          .locator(`[name="question-${String(SHIPPED_QUESTIONS)}-${lang}"]`)
+          .fill(`Is <b>this</b> safe? ${lang}`)
+        await form
+          .locator(`[name="answer-${String(SHIPPED_QUESTIONS)}-${lang}"]`)
+          .fill(`Yes, <script>alert(1)</script> is text. ${lang}`)
+      }
+      await form.getByRole('button', { name: text.saveQuestions }).click()
+      await expect(form.getByRole('status')).toHaveText(text.savedQuestions)
+
+      const anonymous = await visitor(browser)
+      await anonymous.goto(`/${language}`)
+      const section = anonymous.getByRole('region', { name: text.questionsSection })
+      await expect(section.locator('details')).toHaveCount(SHIPPED_QUESTIONS + 1)
+      await section.locator('summary', { hasText: `Is <b>this</b> safe? ${language}` }).click()
+      await expect(section.getByText(`Yes, <script>alert(1)</script> is text. ${language}`)).toBeVisible()
+      await expect(section.locator('b, script')).toHaveCount(0)
+
+      await form.getByRole('button', { name: text.restoreQuestions }).click()
+      await expect(form.getByRole('status')).toHaveText(text.savedQuestions)
+      await anonymous.goto(`/${language}`)
+      await expect(anonymous.getByRole('region', { name: text.questionsSection }).locator('details')).toHaveCount(
+        SHIPPED_QUESTIONS
+      )
+    })
+
+    test('adds a testimonial with a photo, shown on the landing page, and deletes the photo when it is taken away', async ({
+      page,
+      browser
+    }) => {
+      await adminOf(page, language, ['content.manage'])
+      await page.goto(`/${language}/admin/website`)
+      const form = page.getByRole('form', { name: text.testimonials })
+      await form.getByRole('button', { name: text.addTestimonial }).click()
+      for (const [name, value] of [
+        ['name-0-uk', 'Ганна Тест'],
+        ['name-0-en', 'Hanna Test'],
+        ['text-0-uk', 'Дуже корисно'],
+        ['text-0-en', 'Very useful']
+      ] as const) {
+        await form.locator(`[name="${name}"]`).fill(value)
+      }
+      await form.locator('[name="photo-0"]').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: PNG })
+      const photo = form.locator('img[src^="/api/files/site/"]')
+      await expect(photo).toBeVisible()
+      const source = (await photo.getAttribute('src')) ?? ''
+      await form.getByRole('button', { name: text.saveTestimonials }).click()
+      await expect(form.getByRole('status')).toHaveText(text.savedTestimonials)
+
+      const anonymous = await visitor(browser)
+      await anonymous.goto(`/${language}`)
+      const slider = anonymous.getByRole('region', { name: text.people })
+      await expect(slider.getByText(language === 'uk' ? 'Дуже корисно' : 'Very useful')).toBeVisible()
+      const shown = slider.locator(`img[src="${source}"]`)
+      await expect(shown).toBeVisible()
+      // The picture is loaded when it comes near the screen
+      await shown.scrollIntoViewIfNeeded()
+      await expect.poll(() => shown.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+      const file = await anonymous.request.get(source)
+      expect(file.status()).toBe(200)
+      expect(file.headers()['content-type']).toBe('image/jpeg')
+
+      await form.getByRole('button', { name: text.restoreTestimonials }).click()
+      await expect(form.getByRole('status')).toHaveText(text.savedTestimonials)
+      await anonymous.goto(`/${language}`)
+      await expect(anonymous.getByText(language === 'uk' ? 'Дуже корисно' : 'Very useful')).toHaveCount(0)
+      expect((await anonymous.request.get(source)).status()).toBe(404)
+    })
+
+    test('changes a text of the social project’s page, which only an admin who previews it sees while it is hidden', async ({
+      page,
+      browser
+    }) => {
+      await adminOf(page, language, ['content.manage', 'content.preview'])
+      await page.goto(`/${language}/admin/website`)
+      const form = page.getByRole('form', { name: text.social })
+      await form.locator('summary', { hasText: /^SocialProject\.kicker$/ }).click()
+      await form.locator(`[name="SocialProject.kicker.${language}"]`).fill(MARK[language])
+      await form.getByRole('button', { name: text.saveTexts }).click()
+      await expect(form.getByRole('status')).toHaveText(text.savedTexts)
+
+      await page.goto(`/${language}/social-project`)
+      await expect(page.getByText(MARK[language])).toBeVisible()
+
+      // The page is hidden from a visitor, and so are the words an admin set for it
+      const anonymous = await visitor(browser)
+      expect((await anonymous.goto(`/${language}/social-project`))?.status()).toBe(404)
+      await expect(anonymous.getByRole('heading', { level: 1 })).toHaveText(text.notFound)
+      const words = await anonymous.request.get('/api/site/texts/social-project')
+      expect(words.status()).toBe(404)
+      expect(await words.text()).not.toContain(MARK[language])
+      const landing = await anonymous.request.get('/api/site/texts/landing')
+      expect(await landing.text()).not.toContain(MARK[language])
+    })
+
+    test('fits the screen of the device', async ({ page }) => {
+      await adminOf(page, language, ['content.manage'])
+      await page.goto(`/${language}/admin/website`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.title)
+      await page.getByRole('form', { name: text.landing }).getByText('Landing.how', { exact: true }).click()
+      expect(await fitsDevice(page)).toBe(true)
+    })
+  })
+}

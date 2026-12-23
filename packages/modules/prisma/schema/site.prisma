@@ -24,3 +24,15 @@ model ContentVisibility {
 
   @@map("site_content_visibility")
 }
+
+/// The words of the website that an admin set (task 14.10), one document each: `texts:landing`, `texts:social-project`, `questions`, `testimonials`. A document with no row shows what the web app ships with.
+model SiteDocument {
+  key       String   @id
+  /// The document as the contract has it; one that no longer parses is ignored when read
+  document  Json
+  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+  /// The admin who made the last change, with no relation to the users so that the row outlives an erased account
+  updatedBy String?  @map("updated_by") @db.Uuid
+
+  @@map("site_documents")
+}
