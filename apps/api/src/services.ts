@@ -3,6 +3,7 @@ import type { Clock, EmailSender, JobQueue, Logger, ResourceSamples, SecretEncry
 import type { RunSettings } from '@quaerentor/modules/runs'
 import type { ApiKeyCheck, FileStorage, Identity, SignUpLimitSettings } from '@quaerentor/modules/accounts'
 import type { Database } from '@quaerentor/modules/database'
+import type { ProxyTrust } from '@quaerentor/modules/http'
 import type { AlarmChannel } from '@quaerentor/modules/notifications'
 import type { Readiness } from './readiness.js'
 
@@ -32,6 +33,8 @@ export interface ApiServices {
   readonly legalOwner: LegalOwner | null
   /** How many sign-ups a window lets through for an address and for an email (I-153). */
   readonly signUpLimits: SignUpLimitSettings
+  /** The proxies in front of the API, whose `X-Forwarded-For` gives the address of a request (I-161). */
+  readonly proxies: ProxyTrust
   /** The admins' alarm chat (task 15.7). */
   readonly alarms: AlarmChannel
   /** Amazon SES where it is set, else a sender that only logs (task 15.5). */

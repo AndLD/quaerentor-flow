@@ -1,5 +1,6 @@
 import { logLevelSchema, portSchema } from '@quaerentor/kernel'
 import { fileStorageEnvironment, identityEnvironment, signUpLimitEnvironment } from '@quaerentor/modules/accounts'
+import { proxyTrustEnvironment } from '@quaerentor/modules/http'
 import { runSettingsEnvironment } from '@quaerentor/modules/runs'
 import { z } from 'zod'
 
@@ -32,6 +33,8 @@ export const environmentSchema = z.object({
   LEGAL_OPERATOR_ADDRESS: z.string().default(''),
   /** The limits of the sign-up by address and by email in an hour (I-153), beside the user pool's own. */
   ...signUpLimitEnvironment,
+  /** The proxies in front of the API, whose word about a request's address is taken (I-161); the defaults fit one edge proxy. */
+  ...proxyTrustEnvironment,
   /** The providers of the search and of the model, which check a user's key when it is saved. */
   TAVILY_API_URL: z.url().default('https://api.tavily.com'),
   GEMINI_API_URL: z.url().default('https://generativelanguage.googleapis.com'),
