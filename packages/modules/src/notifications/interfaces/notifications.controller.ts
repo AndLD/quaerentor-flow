@@ -23,7 +23,7 @@ import {
 } from '@quaerentor/contracts'
 import { z } from 'zod'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
-import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { type Answer, MaintenanceExempt, ZodValidationPipe } from '../../nest/index.js'
 import { CHOICE_REFUSAL, NOTIFICATION_CHOICES, type NotificationChoices } from '../application/notification-choices.js'
 import { notificationAnswerOf } from '../application/notification-answer.js'
 import { NOTIFICATIONS, type Notifications } from '../application/notifications.js'
@@ -32,6 +32,8 @@ const idSchema = z.uuid()
 
 /** The signed-in user's notifications (the routes `searchNotifications` and the two that mark read) and what they chose to be told. */
 @Controller('notifications')
+// What a person has read of their own notifications is no change of the service: the admin area's bell goes on during a maintenance (task 14.6)
+@MaintenanceExempt()
 @UseGuards(SignedIn)
 export class NotificationsController {
   constructor(

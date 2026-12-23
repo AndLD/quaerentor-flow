@@ -3,6 +3,7 @@ import { MAINTENANCE_TASK, maintenanceQueue, PUBLISHING_ACTION, stageQueue } fro
 import { type JobQueue, STAGE, type StageConcurrency } from '@quaerentor/kernel'
 import { JOB_QUEUE, RUNNER_GROUP, STAGE_CONCURRENCY } from '../../nest/index.js'
 import { SIGN_UP_PRUNING, type SignUpLeavings } from '../../accounts/index.js'
+import { MAINTENANCE_MODE, type MaintenanceMode } from '../../site/index.js'
 import { NOTIFICATIONS, type Notifications } from '../../notifications/index.js'
 import { STAGE_RETRY } from '../../runs/index.js'
 import { PUBLISHING_STAGE, type PublishingStage } from '../application/publishing-stage.js'
@@ -16,7 +17,8 @@ export class PublishingStageConsumer implements OnApplicationBootstrap {
     @Inject(RUNNER_GROUP) private readonly group: string,
     @Inject(STAGE_CONCURRENCY) private readonly concurrency: StageConcurrency,
     @Inject(NOTIFICATIONS) private readonly notifications: Notifications,
-    @Inject(SIGN_UP_PRUNING) private readonly signUps: SignUpLeavings
+    @Inject(SIGN_UP_PRUNING) private readonly signUps: SignUpLeavings,
+    @Inject(MAINTENANCE_MODE) private readonly maintenance: MaintenanceMode
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -40,6 +42,11 @@ export class PublishingStageConsumer implements OnApplicationBootstrap {
       // The posts whose time for review is up are ended on their own, and those with no expiry are reminded of, every few minutes
       if (payload.task === MAINTENANCE_TASK.ExpireReviews) {
         await this.stage.settleReviews()
+        return
+      }
+      // A scheduled maintenance whose time has come: the users are told that it started (14.6)
+      if (payload.task === MAINTENANCE_TASK.MaintenanceWindow) {
+        await this.maintenance.settle()
         return
       }
       // What the sign-up leaves that no one takes: old acceptances and the counts of its limit (I-153)

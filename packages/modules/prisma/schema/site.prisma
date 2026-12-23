@@ -1,9 +1,14 @@
 // The website's module (record 0002): the maintenance mode.
 model Maintenance {
   /// The table holds one row, with this id
-  id        Int      @id
-  enabled   Boolean
-  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+  id          Int       @id
+  /// When the maintenance starts (started, once it has); null when there is none
+  startsAt    DateTime? @map("starts_at") @db.Timestamptz(3)
+  /// When it is expected to end, when an admin named a time: it ends when an admin ends it
+  expectedEnd DateTime? @map("expected_end") @db.Timestamptz(3)
+  /// Whether the users were told that it started: the minute's look at a scheduled one tells once
+  startTold   Boolean   @default(false) @map("start_told")
+  updatedAt   DateTime  @map("updated_at") @db.Timestamptz(3)
 
   @@map("site_maintenance")
 }

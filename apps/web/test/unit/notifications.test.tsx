@@ -137,6 +137,24 @@ describe('the bell', () => {
   )
 
   it.each([
+    ['en', 'Maintenance is announced', /From.*2026.*12:00 PM GMT\+2 · expected end.*2026.*2:30 PM GMT\+2/],
+    ['uk', 'Оголошено технічні роботи', /З .*2026.*12:00.*GMT\+2 · очікуване завершення .*2026.*14:30.*GMT\+2/]
+  ] as const)(
+    'tells in %s when an announced maintenance starts and is expected to end, in the account’s zone (task 14.6)',
+    async (locale, title, detail) => {
+      const params = { startsAt: '2026-12-24T10:00:00.000Z', expectedEnd: '2026-12-24T12:30:00.000Z' }
+      stubApi({ [SEARCH]: listOf([notification({ kind: 'service.maintenance_announced', params })]) })
+      renderIn(locale, <NotificationBell timeZone="Europe/Kyiv" />)
+      await screen.findByRole('button', { name: /1/ })
+      fireEvent.click(screen.getAllByRole('button')[0] as HTMLElement)
+
+      const item = within(panel()).getByRole('listitem')
+      expect(item).toHaveTextContent(title)
+      expect(item).toHaveTextContent(detail)
+    }
+  )
+
+  it.each([
     ['en', 'A post waits for your review', 'Open the post to review it'],
     ['uk', 'Допис чекає на вашу перевірку', 'Відкрити допис для перевірки']
   ] as const)(

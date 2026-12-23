@@ -96,6 +96,7 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   '(account)/accept-terms': [at('terms', '/accept-terms')],
   '(account)/confirm-email': [at('visitor', '/confirm-email')],
   '(account)/deletion': [at('deleting', '/deletion')],
+  '(account)/maintenance': [at('visitor', '/maintenance')],
   '(account)/reset-password': [at('visitor', '/reset-password')],
   '(account)/sign-in': [
     at('visitor', '/sign-in'),
@@ -126,6 +127,7 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'admin/defaults': [at('admin', '/admin/defaults')],
   'admin/deletions': [at('admin', '/admin/deletions')],
   'admin/emails': [at('admin', '/admin/emails')],
+  'admin/maintenance': [at('admin', '/admin/maintenance')],
   'admin/legal': [at('admin', '/admin/legal')],
   'admin/library': [at('admin', '/admin/library')],
   'admin/notices': [at('admin', '/admin/notices')],
