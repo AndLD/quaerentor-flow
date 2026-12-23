@@ -29,9 +29,12 @@ export interface ContentEntry {
   readonly description: ContentText
 }
 
-/** The catalog, in the order the admin area lists it. An entry that no admin switched on is hidden, so a deployment never publishes anything by itself. */
-export const CONTENT_CATALOG: readonly ContentEntry[] = [
-  {
+/**
+ * The entries by key: one each, and a key without its entry does not compile. An entry that no admin switched on is hidden, so a deployment
+ * never publishes anything by itself.
+ */
+const CONTENT_ENTRIES: Readonly<Record<ContentKey, ContentEntry>> = {
+  [CONTENT_KEY.SocialProject]: {
     key: CONTENT_KEY.SocialProject,
     kind: CONTENT_KIND.Page,
     path: '/social-project',
@@ -41,16 +44,15 @@ export const CONTENT_CATALOG: readonly ContentEntry[] = [
       en: 'The page of the social project that the service helps, and the card of the landing page that leads to it.'
     }
   }
-]
+}
+
+/** The catalog, in the order the admin area lists it. */
+export const CONTENT_CATALOG: readonly ContentEntry[] = Object.values(CONTENT_ENTRIES)
 
 export const contentKeySchema = z.enum(CONTENT_KEY)
 
 /** The entry of a key. */
-export const contentEntryOf = (key: ContentKey): ContentEntry => {
-  const entry = CONTENT_CATALOG.find((known) => known.key === key)
-  if (entry === undefined) throw new Error(`No content has the key ${key}`)
-  return entry
-}
+export const contentEntryOf = (key: ContentKey): ContentEntry => CONTENT_ENTRIES[key]
 
 /** How the person who asks may see an entry: as everyone does, or only as an admin who holds `content.preview` does. */
 export const CONTENT_ACCESS = { Visible: 'visible', Preview: 'preview' } as const

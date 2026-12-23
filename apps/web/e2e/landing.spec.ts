@@ -72,14 +72,14 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await noOverflow(page)
     })
 
-    test('links to the documentation and the social project, and opens an answer', async ({ page }) => {
+    test('links to the documentation, has no card of the social project while it is hidden, and opens an answer', async ({
+      page
+    }) => {
       await page.goto(`/${language}`)
 
       await expect(page.getByRole('link', { name: new RegExp(text.docs) })).toHaveAttribute('href', `/${language}/docs`)
-      await expect(page.getByRole('link', { name: new RegExp(text.social) })).toHaveAttribute(
-        'href',
-        `/${language}/social-project`
-      )
+      // The social project's page is content that an admin makes visible (task 14.14); its own spec switches it on
+      await expect(page.getByRole('link', { name: new RegExp(text.social) })).toHaveCount(0)
       await page.getByText(text.question).click()
       await expect(page.getByText(new RegExp(`^${text.answer}`))).toBeVisible()
       await noOverflow(page)

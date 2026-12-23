@@ -1,5 +1,5 @@
 import type { ContentKey } from '@quaerentor/contracts'
-import type { ContentVisibilityRecord } from '../domain/content-visibility.js'
+import type { ContentVisibilityRecord } from './content-access.js'
 
 export interface ContentVisibilityRepository {
   /** Every entry an admin switched; an entry of the catalog that is not among them is hidden. */

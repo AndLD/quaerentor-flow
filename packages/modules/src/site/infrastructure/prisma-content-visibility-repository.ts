@@ -1,7 +1,7 @@
 import { contentKeySchema } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { ContentVisibilityRepository } from '../application/content-visibility-repository.js'
-import type { ContentVisibilityRecord } from '../domain/content-visibility.js'
+import type { ContentVisibilityRecord } from '../application/content-access.js'
 
 export class PrismaContentVisibilityRepository implements ContentVisibilityRepository {
   constructor(private readonly database: Database) {}

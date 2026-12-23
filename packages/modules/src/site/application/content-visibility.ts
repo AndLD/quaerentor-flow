@@ -10,7 +10,7 @@ import type { Clock, Logger } from '@quaerentor/kernel'
 import type { User } from '../../accounts/index.js'
 import { USER_ACCESS } from '../../accounts/index.js'
 import type { AccessControl } from '../../access/index.js'
-import { accessOf, type ContentVisibilityRecord } from '../domain/content-visibility.js'
+import { accessOf, sameKey, type ContentVisibilityRecord } from './content-access.js'
 import type { ContentVisibilityRepository } from './content-visibility-repository.js'
 
 /** The token of `ContentVisibility` among the providers. */
@@ -53,7 +53,7 @@ export class ContentVisibility {
   /** Makes an entry visible or hides it, at once, and says who and when. */
   async set(key: ContentKey, visible: boolean, adminId: string): Promise<ContentState> {
     await this.repository.save({ key, visible, changedAt: this.clock.now(), changedBy: adminId })
-    const [state] = (await this.statesOf(await this.repository.all())).entries.filter((entry) => entry.key === key)
+    const state = (await this.statesOf(await this.repository.all())).entries.find((entry) => sameKey(entry.key, key))
     if (state === undefined) throw new Error(`The entry ${key} is not in the catalog`)
     return state
   }
@@ -64,7 +64,7 @@ export class ContentVisibility {
     )
     return {
       entries: CONTENT_CATALOG.map(({ key }) => {
-        const record = records.find((each) => each.key === key)
+        const record = records.find((each) => sameKey(each.key, key))
         return {
           key,
           visible: record?.visible ?? false,

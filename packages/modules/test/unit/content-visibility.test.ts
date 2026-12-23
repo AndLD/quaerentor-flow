@@ -4,7 +4,7 @@ import type { Logger } from '@quaerentor/kernel'
 import { USER_ACCESS, type User } from '../../src/accounts/index.js'
 import type { ContentVisibilityRepository } from '../../src/site/application/content-visibility-repository.js'
 import { ContentVisibility, type SessionLookup } from '../../src/site/application/content-visibility.js'
-import type { ContentVisibilityRecord } from '../../src/site/domain/content-visibility.js'
+import { sameKey, type ContentVisibilityRecord } from '../../src/site/application/content-access.js'
 
 const KEY = CONTENT_KEY.SocialProject
 const ADMIN_ID = '00000000-0000-4000-8000-0000000000a1'
@@ -17,7 +17,7 @@ class MemoryRepository implements ContentVisibilityRepository {
     return this.failing ? Promise.reject(new Error('the store is down')) : Promise.resolve([...this.records])
   }
   save(record: ContentVisibilityRecord): Promise<void> {
-    this.records = [...this.records.filter(({ key }) => key !== record.key), record]
+    this.records = [...this.records.filter(({ key }) => !sameKey(key, record.key)), record]
     return Promise.resolve()
   }
   emailsOf(ids: readonly string[]): Promise<ReadonlyMap<string, string | null>> {
@@ -30,7 +30,12 @@ const userOf = (overrides: Partial<User> = {}): User =>
 
 function contentOf(
   repository: MemoryRepository,
-  { user = userOf(), permissions = [PERMISSION.ContentPreview], secondFactor = true, lookupFails = false } = {}
+  {
+    user = userOf(),
+    permissions = [PERMISSION.ContentPreview],
+    secondFactor = true,
+    lookupFails = false
+  }: { user?: User; permissions?: readonly Permission[]; secondFactor?: boolean; lookupFails?: boolean } = {}
 ): { content: ContentVisibility; logged: jest.Mock<Logger['error']> } {
   const sessions: SessionLookup = {
     userOf: (secret) =>

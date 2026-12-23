@@ -20,3 +20,6 @@ export function accessOf(records: readonly ContentVisibilityRecord[], canPreview
   })
   return { entries }
 }
+
+/** Whether two keys are the same: they are compared as text, so that the catalog may grow past its one entry with no change here. */
+export const sameKey = (first: string, second: string): boolean => first === second
