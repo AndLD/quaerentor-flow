@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { INestApplication } from '@nestjs/common'
-import { apiErrorSchema, botSchema, usageSchema } from '@quaerentor/contracts'
+import { apiErrorSchema, botSchema, plansSchema, usageSchema } from '@quaerentor/contracts'
 import type { Clock } from '@quaerentor/kernel'
 import type { Database } from '@quaerentor/modules/database'
 import { USER_LIMITS, type UserLimits } from '@quaerentor/modules/plans'
@@ -100,6 +100,16 @@ describe("the API's limits of a plan", () => {
       runsLeft: 2
     })
     expect((await call(null, 'GET', '/account/limits')).status).toBe(401)
+  })
+
+  it('lists the plans with their limits to a visitor who is not signed in', async () => {
+    const { status, body } = await call(null, 'GET', '/plans')
+
+    expect(status).toBe(200)
+    expect(plansSchema.parse(body).plans.map((plan) => plan.id)).toEqual(['free'])
+    expect(plansSchema.parse(body).plans[0]?.limits).toEqual(
+      usageSchema.parse((await call(ANN, 'GET', '/account/limits')).body).limits
+    )
   })
 
   it('refuses a second bot with 403 bot_limit, and allows it once an admin raised the limit for that user only', async () => {

@@ -80,7 +80,7 @@ import {
   requestSecretStatusSchema
 } from './bots/fixed-item-editor.js'
 import { healthSchema } from './health.js'
-import { usageSchema } from './plans/limits.js'
+import { plansSchema, usageSchema } from './plans/limits.js'
 import {
   adminUserDetailSchema,
   adminUserLimitsSchema,
@@ -462,6 +462,14 @@ export const API_ROUTES = {
     summary:
       "A user's avatar, with no sign-in (its name is not guessable); 404 for a name that is not `<id>.jpg` or a file that is not there, 503 files_unavailable",
     response: { file: AVATAR_CONTENT_TYPE }
+  },
+  listPlans: {
+    method: 'get',
+    path: '/plans',
+    operationId: 'listPlans',
+    summary:
+      'The plans the service defines with the limits each gives, in the order the website shows them; open to everyone (task 14.7)',
+    response: plansSchema
   },
   getLimits: {
     method: 'get',

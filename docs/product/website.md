@@ -32,7 +32,7 @@ The public pages of the service, its look, its languages, its maintenance mode a
   file that a pull request edits (`apps/web/src/content/testimonials.json`); the section is not on the page while the file is empty.
 - **The page of the social project:** how the service helps one social project, sent to its members (Q18).
 - **The documentation:** how to set up a bot, configure it and connect its destinations.
-- **The pricing page** ([plans](./plans-and-limits.md#the-plans)).
+- **The pricing page** ([plans](./plans-and-limits.md#the-plans)), at `/plans`, with the checkout at `/checkout`: until the payments of phase 17 they are stub pages. The plans page shows the plans with the limits the service defines for each; the checkout says that payments come later and takes none.
 - **"Support us":** a link to a service that takes donations (Q23), in the header, the footer and a closing section of the landing page, shown once its address is set: the web server reads the setting `SUPPORT_URL` at every request, and with it empty the link is nowhere.
 - The admins edit the content of the website: the landing's texts, the questions and answers, the testimonials and the page of the social
   project. The testimonials are gathered by the owner in person, not by the website.

@@ -71,6 +71,16 @@ describe('the landing page', () => {
     expect(screen.getByText('Lovely')).toBeInTheDocument()
   })
 
+  it('links its plans to the page of the plans (task 14.7)', async () => {
+    renderIn('en', await LandingPage())
+
+    expect(
+      within(screen.getByRole('region', { name: 'Plans' })).getByRole('link', {
+        name: 'See the plans and their limits'
+      })
+    ).toHaveAttribute('href', '/en/plans')
+  })
+
   it('gives search engines the promise’s lead as its description', async () => {
     expect(await generateMetadata()).toEqual({ description: messages.en.Site.lead })
   })

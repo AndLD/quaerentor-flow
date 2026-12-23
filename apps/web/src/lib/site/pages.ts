@@ -8,6 +8,9 @@ export const SITE_PATH = {
   /** The terms of use and the privacy policy (task 14.5), which every page links to. */
   Terms: '/terms',
   Privacy: '/privacy',
+  /** The plans with their limits and the checkout that takes no payment yet (task 14.7). */
+  Plans: '/plans',
+  Checkout: '/checkout',
   /** Where a signed-in user accepts a new version of them. */
   AcceptTerms: '/accept-terms'
 } as const
@@ -24,3 +27,9 @@ export const FEATURES = ['topics', 'sources', 'schedule', 'channels', 'review', 
 export const LANDING_PLANS = ['free', 'plus', 'pro', 'custom'] as const
 
 export const QUESTIONS = ['what', 'cost', 'keys', 'channels', 'control'] as const
+
+/** The paid plans of the landing page: the ones the checkout names; the free plan needs none. */
+export const CHECKOUT_PLANS = ['plus', 'pro'] as const
+
+/** The limits the plans page shows for a plan, in order; each is a field of the limits the API gives (the data requests' tests are not a plan's offer). */
+export const PLAN_LIMIT_ROWS = ['bots', 'topicsPerBot', 'runsPer24Hours', 'fixedItemsPerBot', 'retentionDays'] as const

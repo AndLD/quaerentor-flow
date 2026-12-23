@@ -84,6 +84,9 @@ export function Landing({ status, supportUrl }: { status: SignUpStatus; supportU
             </li>
           ))}
         </ul>
+        <Link href={SITE_PATH.Plans} className="w-fit underline underline-offset-4">
+          {t('plans.seeAll')}
+        </Link>
       </Section>
 
       <Section id="questions" title={t('questions.title')}>
