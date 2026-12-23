@@ -308,6 +308,33 @@ export {
   type WaitlistGroups
 } from './admin/signup.js'
 export {
+  ADMIN_OUTLETS_PAGE_SIZE,
+  adminBotSourceSchema,
+  adminBotSourcesSchema,
+  adminOutletFeedSchema,
+  adminOutletListSchema,
+  adminOutletSchema,
+  adminOutletSearchSchema,
+  feedSearchQueuedSchema,
+  LONGEST_FEED_ADDRESS,
+  LONGEST_OUTLET_SEARCH,
+  OUTLET_FEED_FILTER,
+  setBotSourceSchema,
+  setOutletFeedSchema,
+  setOutletSchema,
+  type AdminBotSource,
+  type AdminBotSources,
+  type AdminOutlet,
+  type AdminOutletFeed,
+  type AdminOutletList,
+  type AdminOutletSearch,
+  type FeedSearchQueued,
+  type OutletFeedFilter,
+  type SetBotSource,
+  type SetOutlet,
+  type SetOutletFeed
+} from './admin/search.js'
+export {
   ADMIN_BOTS_PAGE_SIZE,
   adminBotCursorSchema,
   adminBotDetailSchema,
@@ -542,7 +569,9 @@ export {
   topicBreakdownSchema
 } from './runs/run.js'
 export {
+  FEED_MISSING,
   FEED_STATE,
+  type FeedMissing,
   type FeedState,
   LIBRARY_KIND,
   LIBRARY_TASK,

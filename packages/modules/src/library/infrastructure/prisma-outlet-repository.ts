@@ -1,4 +1,4 @@
-import type { BotLanguage } from '@quaerentor/contracts'
+import { BOT_LANGUAGE, type BotLanguage } from '@quaerentor/contracts'
 import {
   FEED_STATE,
   type FeedMissing,
@@ -85,6 +85,26 @@ export class PrismaOutletRepository implements OutletRepository {
     )
   }
 
+  async toSearch(entryId: string): Promise<OutletToSearch | null> {
+    const row = await this.database.libraryEntry.findFirst({
+      where: { id: entryId, kind: LIBRARY_KIND.Outlet, visibility: { not: LIBRARY_VISIBILITY.Private } },
+      include: { feed: true, uses: { where: { feedLanguage: { not: null } }, orderBy: { createdAt: 'asc' }, take: 1 } }
+    })
+    if (row === null) return null
+    return {
+      entryId: row.id,
+      domain: row.address,
+      addedBy: row.addedBy,
+      language: (row.uses[0]?.feedLanguage as BotLanguage | undefined) ?? BOT_LANGUAGE.Ukrainian,
+      feed: {
+        failedChecks: row.feed === null ? null : row.feed.failedChecks,
+        missing: row.feedMissing as FeedMissing | null,
+        byHand: row.feedByHand,
+        searchedAt: row.feedSearchedAt
+      }
+    }
+  }
+
   async claimSearch(entryId: string, before: Date, at: Date): Promise<boolean> {
     const { count } = await this.database.libraryEntry.updateMany({
       where: { id: entryId, OR: [{ feedSearchedAt: null }, { feedSearchedAt: { lte: before } }] },
@@ -102,7 +122,7 @@ export class PrismaOutletRepository implements OutletRepository {
       where: { id: entryId },
       data: {
         ...('feedId' in feed
-          ? { feedId: feed.feedId, feedMissing: null }
+          ? { feedId: feed.feedId, feedMissing: null, feedByHand: false }
           : { feedId: null, feedMissing: feed.missing }),
         updatedAt: at
       }

@@ -9,6 +9,7 @@ import { RUNS, type Runs, RunsRunnerModule } from '../runs/index.js'
 import { DATA_REQUESTS, type DataRequests, OUTLETS_OF_BOTS, SearchSourcesModule } from '../search/index.js'
 import { GeminiModels, type GeminiSettings } from '../writing/index.js'
 import { BOT_LIBRARY, BotLibrary } from './application/bot-library.js'
+import { LIBRARY_ADMIN, LibraryAdmin } from './application/library-admin.js'
 import { CheckFeeds } from './application/check-feeds.js'
 import { FindFeeds } from './application/find-feeds.js'
 import { FindOutlets } from './application/find-outlets.js'
@@ -19,9 +20,11 @@ import { ProposeTags } from './application/propose-tags.js'
 import { CHECK_FEEDS, FIND_FEEDS, FIND_OUTLETS, PROPOSE_TAGS } from './application/tokens.js'
 import { GuardedFeedProbe } from './infrastructure/guarded-feed-probe.js'
 import { HomepageFeedFinder } from './infrastructure/homepage-feed-finder.js'
+import { PrismaLibraryAdminStore } from './infrastructure/prisma-library-admin-store.js'
 import { PrismaLibraryRepository } from './infrastructure/prisma-library-repository.js'
 import { PrismaOutletRepository } from './infrastructure/prisma-outlet-repository.js'
 import { LibraryConsumer } from './interfaces/library.consumer.js'
+import { LibraryAdminController } from './interfaces/library-admin.controller.js'
 import { LibraryController } from './interfaces/library.controller.js'
 
 const libraryProvider = {
@@ -47,13 +50,27 @@ class LibraryCopiesModule {}
 
 /**
  * The API's part of the library: the facade that adds, reviews and suggests the sources, the schedules of the work on the feeds, and the
- * routes of the cabinet's choice of a bot's sources (task 12.15).
+ * routes of the cabinet's choice of a bot's sources (task 12.15) and the admin area's search: the sources of a bot, the outlets and their feeds
+ * (task 13.6).
  */
 @Module({
   imports: [AccountsModule, BotsModule, LibraryCopiesModule],
-  controllers: [LibraryController],
+  controllers: [LibraryController, LibraryAdminController],
   providers: [
     libraryProvider,
+    {
+      provide: LIBRARY_ADMIN,
+      useFactory: (bots: Bots, database: Database, queue: JobQueue, clock: Clock) =>
+        new LibraryAdmin(
+          new PrismaLibraryAdminStore(database),
+          new PrismaLibraryRepository(database),
+          bots,
+          queue,
+          clock,
+          randomUUID
+        ),
+      inject: [BOTS, DATABASE, JOB_QUEUE, CLOCK]
+    },
     {
       provide: BOT_LIBRARY,
       useFactory: (bots: Bots, library: Library, database: Database, clock: Clock) =>
