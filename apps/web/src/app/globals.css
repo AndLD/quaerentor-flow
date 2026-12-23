@@ -16,8 +16,11 @@
   --brand-aqua: #38bdf8;
   --brand-coral: #ff6b4a;
 
+  /* The green and the amber as fills and marks (a border, a dot): they keep their colour */
   --success: #10b981;
   --warning: #f59e0b;
+  /* Green text on the page: 4.5:1 or more against the background, the card and the muted fill (I-165; was --success, #10b981: 2.54:1 on the card). No text uses the amber, so it has no text token */
+  --success-text: #15803d;
   /* Red text on the page: 4.5:1 or more against the background, the card and the muted fill (I-148; was #ef4444: 3.6:1 on the light background, 4.3:1 on the dark card) */
   --destructive: #b91c1c;
   /* The fill under white text, as --primary is: 4.5:1 or more with white, in both themes */
@@ -57,6 +60,7 @@
     --input: #24324d;
     --primary-accent: #38bdf8;
     --destructive: #f87171;
+    --success-text: #34d399;
     --ring: #00d2ff;
     --highlight: #00d2ff;
   }
@@ -78,6 +82,7 @@
   --color-destructive: var(--destructive);
   --color-destructive-fill: var(--destructive-fill);
   --color-success: var(--success);
+  --color-success-text: var(--success-text);
   --color-warning: var(--warning);
   --color-highlight: var(--highlight);
   --color-accent-coral: var(--brand-coral);
