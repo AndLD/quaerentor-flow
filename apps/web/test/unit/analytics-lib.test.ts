@@ -1,7 +1,7 @@
 /** @jest-environment node */
 import { CONSENT_COOKIE, consentCookie, parseConsent } from '../../src/lib/analytics/consent'
 import { isMeasuredPath } from '../../src/lib/analytics/events'
-import { readUmami, umamiDashboardUrl } from '../../src/lib/analytics/umami'
+import { readUmami, UMAMI_CLOUD_SCRIPT_URL, umamiDashboardUrl } from '../../src/lib/analytics/umami'
 import { readWebEnvironment } from '../../src/environment'
 
 const mockConnection = jest.fn<Promise<void>, []>()
@@ -84,6 +84,14 @@ describe('Umami’s settings (task 14.12)', () => {
     expect(mockConnection).toHaveBeenCalledTimes(1)
   })
 
+  it('are the site with the script of Umami’s cloud while only the id is set (I-162)', async () => {
+    delete process.env['UMAMI_SCRIPT_URL']
+    process.env['UMAMI_WEBSITE_ID'] = SITE
+
+    await expect(readUmami()).resolves.toEqual({ scriptUrl: UMAMI_CLOUD_SCRIPT_URL, websiteId: SITE })
+    expect(UMAMI_CLOUD_SCRIPT_URL).toBe('https://cloud.umami.is/script.js')
+  })
+
   it('are nothing while neither is set', async () => {
     delete process.env['UMAMI_SCRIPT_URL']
     process.env['UMAMI_WEBSITE_ID'] = ''
@@ -91,13 +99,15 @@ describe('Umami’s settings (task 14.12)', () => {
     await expect(readUmami()).resolves.toBeNull()
   })
 
-  it('are refused by their names when only one is set, or one is not valid', () => {
+  it('are refused by their names when the script has no id, or one is not valid', () => {
     expect(readWebEnvironment({ UMAMI_SCRIPT_URL: SCRIPT, UMAMI_WEBSITE_ID: SITE })).toMatchObject({
       UMAMI_SCRIPT_URL: SCRIPT,
       UMAMI_WEBSITE_ID: SITE
     })
+    expect(readWebEnvironment({ UMAMI_WEBSITE_ID: SITE })).toMatchObject({ UMAMI_WEBSITE_ID: SITE })
+    expect(readWebEnvironment({ UMAMI_WEBSITE_ID: SITE }).UMAMI_SCRIPT_URL).toBeUndefined()
+    expect(readWebEnvironment({}).UMAMI_WEBSITE_ID).toBeUndefined()
     expect(() => readWebEnvironment({ UMAMI_SCRIPT_URL: SCRIPT })).toThrow('UMAMI_SCRIPT_URL')
-    expect(() => readWebEnvironment({ UMAMI_WEBSITE_ID: SITE })).toThrow('UMAMI_SCRIPT_URL')
     expect(() =>
       readWebEnvironment({ UMAMI_SCRIPT_URL: 'http://analytics.example.test/script.js', UMAMI_WEBSITE_ID: SITE })
     ).toThrow('UMAMI_SCRIPT_URL')

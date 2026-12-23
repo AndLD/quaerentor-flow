@@ -1,0 +1,1 @@
+Fixed: the measuring by Umami turns on with the site's id alone (`UMAMI_WEBSITE_ID`), with the script of Umami's cloud; `UMAMI_SCRIPT_URL` is only an override for a self-hosted Umami, and the deployment no longer stops when the owner prepares the id alone.
