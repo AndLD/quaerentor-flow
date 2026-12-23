@@ -1,7 +1,7 @@
 import { AUDIT_ACTION, AUDIT_TARGET, LEGAL_VERSION_STATUS, LEGAL_VERSIONS } from '@quaerentor/contracts'
 import { ConflictException, NotFoundException, UnprocessableEntityException } from '@nestjs/common'
 import { LegalVersionBook } from '../../src/accounts/application/legal-versions.js'
-import type { User } from '../../src/accounts/domain/user.js'
+import type { User } from '../../src/accounts/index.js'
 import { auditedOf } from '../../src/access/interfaces/audited.js'
 import { AdminLegalModule } from '../../src/admin-legal/admin-legal.module.js'
 import { acceptanceKey, LEGAL_ADMIN, LegalAdminPages } from '../../src/admin-legal/application/legal-admin.js'

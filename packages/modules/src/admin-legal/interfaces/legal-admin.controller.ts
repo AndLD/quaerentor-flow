@@ -24,8 +24,7 @@ import {
   publishLegalSchema
 } from '@quaerentor/contracts'
 import { Audited, type AuditedCall, type AuditedTarget, Requires } from '../../access/index.js'
-import { CurrentUser, LegalVersionRefused } from '../../accounts/index.js'
-import type { User } from '../../accounts/domain/user.js'
+import { CurrentUser, LegalVersionRefused, type User } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { LEGAL_ADMIN, type LegalAdminPages } from '../application/legal-admin.js'
 
