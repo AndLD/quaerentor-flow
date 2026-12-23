@@ -68,6 +68,16 @@ describe('the rules of delivery', () => {
     expect(isNotificationOn(run, Email, none)).toBe(true)
     expect(isNotificationOn(published, App, none)).toBe(true)
     expect(isNotificationOn(published, Email, none)).toBe(false)
+    // The answers to a request to the runner (I-115) are in the bell; the email only when a person chooses it
+    for (const answer of [
+      NOTIFICATION_KIND.PostResent,
+      NOTIFICATION_KIND.PostTakenDown,
+      NOTIFICATION_KIND.RunCleared
+    ]) {
+      expect(isNotificationOn(answer, App, none)).toBe(true)
+      expect(isNotificationOn(answer, Email, none)).toBe(false)
+      expect(isNotificationOn(answer, Email, { groups: {}, events: { [answer]: true } })).toBe(true)
+    }
     expect(isNotificationOn(NOTIFICATION_KIND.UserJoined, App, none)).toBe(true)
     expect(isNotificationOn(NOTIFICATION_KIND.UserJoined, Email, none)).toBe(false)
   })

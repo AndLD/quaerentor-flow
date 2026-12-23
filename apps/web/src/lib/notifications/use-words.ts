@@ -25,6 +25,24 @@ type EndedKind = (typeof ENDED_KINDS)[number]
 
 const isEndedKind = (value: unknown): value is EndedKind => ENDED_KINDS.some((kind) => kind === value)
 
+/** The kinds that tell what the runner did of a resend, a take-down or a clearing (I-115): the outcome in their parameters says which it was. */
+const ANSWER_KINDS = ['post.resent', 'post.taken_down', 'run.cleared'] as const
+
+const isAnswerKind = (value: string): value is (typeof ANSWER_KINDS)[number] =>
+  ANSWER_KINDS.some((kind) => kind === value)
+
+/** What the words of an outcome name, which a notification that did not need one leaves out. */
+const NO_OUTCOME_FIGURES = {
+  messages: 0,
+  items: 0,
+  candidates: 0,
+  unknown: 0,
+  sent: 0,
+  missing: 0,
+  left: '',
+  channels: ''
+}
+
 export interface NotificationWords {
   readonly title: string
   /**
@@ -56,6 +74,7 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       sent,
       total,
       reason,
+      outcome,
       botId,
       runId,
       until,
@@ -82,6 +101,9 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
         typeof until === 'string' &&
         t('waitsUntil', { until: time(until) }),
       kind === 'post.awaits_review' && reminder !== 'true' && until === undefined && t('waitsNoEnd'),
+      isAnswerKind(kind) &&
+        typeof outcome === 'string' &&
+        t(`outcomes.${kind}.${outcome}`, { ...NO_OUTCOME_FIGURES, ...params }),
       reason
     ]
       .filter(Boolean)

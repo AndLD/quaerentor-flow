@@ -268,8 +268,8 @@ describe("the API's bots and runs of the admin area", () => {
     await queue.runPending()
     expect(jobs).toEqual(
       expect.arrayContaining([
-        { runId: run.id, action: PUBLISHING_ACTION.TakeDown },
-        { runId: run.id, action: PUBLISHING_ACTION.Resend }
+        { runId: run.id, action: PUBLISHING_ACTION.TakeDown, askedBy: OWNER.id },
+        { runId: run.id, action: PUBLISHING_ACTION.Resend, askedBy: OWNER.id }
       ])
     )
     expect((await call(OWNER, 'POST', `/admin/bots/${botId}/runs/${NONE}/take-down`)).status).toBe(404)
