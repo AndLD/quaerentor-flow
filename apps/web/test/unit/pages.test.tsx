@@ -5,7 +5,7 @@ import { LegalFooter } from '../../src/components/legal/legal-footer'
 import UnknownPage from '../../src/app/[locale]/[...rest]/page'
 import AdminPage from '../../src/app/[locale]/admin/page'
 import ErrorPage from '../../src/app/[locale]/error'
-import LocaleLayout, { metadata, viewport } from '../../src/app/[locale]/layout'
+import LocaleLayout, { generateMetadata, viewport } from '../../src/app/[locale]/layout'
 import NotFoundPage from '../../src/app/[locale]/not-found'
 import SiteLayout from '../../src/app/[locale]/(site)/layout'
 import { renderIn } from './render'
@@ -27,6 +27,8 @@ function elementOf(node: ReactNode, type: unknown): ReactNode {
 
 const footerOf = (node: ReactNode): ReactNode => elementOf(node, LegalFooter)
 
+let mockSearchSettings: { origin: string; token: string | null } | null = null
+jest.mock('../../src/lib/site/search', () => ({ readSearchSettings: () => Promise.resolve(mockSearchSettings) }))
 jest.mock('../../src/lib/site/support-link', () => ({ readSupportUrl: () => Promise.resolve(mockSupportUrl) }))
 jest.mock('../../src/lib/analytics/umami', () => ({ readUmami: () => Promise.resolve(mockUmami) }))
 jest.mock('next/headers', () => ({
@@ -90,8 +92,23 @@ describe('the root layout', () => {
     mockConsentCookie = undefined
   })
 
-  it('names the service and gives the browser the page background of each theme', () => {
-    expect(metadata).toMatchObject({ title: 'Quaerentor Flow', appleWebApp: { title: 'Quaerentor Flow' } })
+  afterEach(() => {
+    mockSearchSettings = null
+  })
+
+  it("gives Search Console's verification tag only while the deployment has the token (task 14.13)", async () => {
+    mockSearchSettings = { origin: 'https://flow.example.test', token: null }
+    expect(await generateMetadata()).not.toHaveProperty('verification')
+
+    mockSearchSettings = { origin: 'https://flow.example.test', token: 'abcdefghijklmnopqrstuvwxyz' }
+    await expect(generateMetadata()).resolves.toMatchObject({ verification: { google: 'abcdefghijklmnopqrstuvwxyz' } })
+  })
+
+  it('names the service and gives the browser the page background of each theme', async () => {
+    await expect(generateMetadata()).resolves.toEqual({
+      title: 'Quaerentor Flow',
+      appleWebApp: { title: 'Quaerentor Flow' }
+    })
     expect(viewport.themeColor).toEqual([
       { media: '(prefers-color-scheme: light)', color: '#f8fafc' },
       { media: '(prefers-color-scheme: dark)', color: '#0d1321' }

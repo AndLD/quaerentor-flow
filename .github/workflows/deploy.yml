@@ -248,6 +248,8 @@ jobs:
           SUPPORT_URL: ${{ vars.SUPPORT_URL }}
           UMAMI_SCRIPT_URL: ${{ vars.UMAMI_SCRIPT_URL }}
           UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
+          SEARCH_INDEXING: ${{ vars.SEARCH_INDEXING }}
+          SEARCH_CONSOLE_CODE: ${{ vars.SEARCH_CONSOLE_CODE }}
           SERVICE_TELEGRAM_BOT_NAME: ${{ vars.SERVICE_TELEGRAM_BOT_NAME }}
           SERVICE_TELEGRAM_BOT_TOKEN: ${{ secrets.SERVICE_TELEGRAM_BOT_TOKEN }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}

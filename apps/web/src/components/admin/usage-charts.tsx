@@ -57,7 +57,7 @@ function Chart({ figure, series, label }: { figure: Figure; series: UsageSeries;
             x2={only.x + 0.01}
             y1={only.y}
             y2={only.y}
-            className="stroke-primary"
+            className="stroke-primary-accent"
             strokeWidth={4}
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
@@ -67,7 +67,7 @@ function Chart({ figure, series, label }: { figure: Figure; series: UsageSeries;
             key={key}
             points={points.map(({ x, y }) => `${String(x)},${String(y)}`).join(' ')}
             fill="none"
-            className="stroke-primary"
+            className="stroke-primary-accent"
             strokeWidth={2}
             strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"

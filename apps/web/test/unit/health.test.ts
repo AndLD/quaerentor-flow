@@ -42,6 +42,14 @@ describe("the web server's checks", () => {
     )
     expect(() => readWebEnvironment({ SUPPORT_URL: 'http://donate.example.test' })).toThrow('SUPPORT_URL')
     expect(() => readWebEnvironment({ SUPPORT_URL: 'javascript:alert(1)' })).toThrow('SUPPORT_URL')
+    expect(readWebEnvironment({ SITE_ORIGIN: '' }).SITE_ORIGIN).toBeUndefined()
+    expect(readWebEnvironment({ SITE_ORIGIN: 'https://flow.example.test' }).SITE_ORIGIN).toBe(
+      'https://flow.example.test'
+    )
+    for (const address of ['http://flow.example.test', 'https://flow.example.test/', 'https://flow.example.test/uk']) {
+      expect(() => readWebEnvironment({ SITE_ORIGIN: address })).toThrow('SITE_ORIGIN')
+    }
+    expect(() => readWebEnvironment({ SEARCH_CONSOLE_CODE: 'short"><script>' })).toThrow('SEARCH_CONSOLE_CODE')
     expect(() => {
       register()
     }).not.toThrow()

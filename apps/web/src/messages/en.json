@@ -2692,5 +2692,16 @@
     "essentialOnly": "Essential only",
     "save": "Save my choice",
     "settings": "Cookie settings"
+  },
+  "Docs": {
+    "title": "Documentation",
+    "lead": "How to set up a bot, its criteria, its template and its channels, in the order to read them.",
+    "navLabel": "Documentation pages",
+    "pagerLabel": "Documentation pages, one after another",
+    "index": "All pages",
+    "step": "Step {number}",
+    "previous": "Previous: {title}",
+    "next": "Next: {title}",
+    "toCabinet": "Open the cabinet"
   }
 }

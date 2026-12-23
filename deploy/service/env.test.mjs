@@ -119,6 +119,31 @@ describe("Umami's two values (14.12)", () => {
   })
 })
 
+describe('the search engines (14.13)', () => {
+  it('are shut out by default: no address, no token', () => {
+    assert.doesNotMatch(serviceValues(example, full), /SITE_ORIGIN|SEARCH_/)
+  })
+
+  it('get the origin from the domain when the indexing is on, and the token as it is', () => {
+    const token = 'abcdefghijklmnopqrstuvwxyz0123456789_-AB'
+    const values = serviceValues(example, { ...full, SEARCH_INDEXING: 'on', SEARCH_CONSOLE_CODE: token })
+    assert.match(values, new RegExp(`^SITE_ORIGIN=https://${full.SITE_DOMAIN.replaceAll('.', '\\.')}$`, 'm'))
+    assert.match(values, new RegExp(`^SEARCH_CONSOLE_CODE=${token}$`, 'm'))
+  })
+
+  it('refuses a switch that is not on, and a token that is the whole record', () => {
+    assert.throws(() => serviceValues(example, { ...full, SEARCH_INDEXING: 'yes' }), /on or not set/)
+    assert.throws(
+      () =>
+        serviceValues(example, {
+          ...full,
+          SEARCH_CONSOLE_CODE: 'google-site-verification=abcdefghijklmnopqrstuvwxyz'
+        }),
+      /SEARCH_CONSOLE_CODE/
+    )
+  })
+})
+
 describe("the alarm chat's two values (I-102)", () => {
   const chat = { ALARM_TELEGRAM_TOKEN: '123456:alarm-token', ALARM_TELEGRAM_CHAT: '-100500' }
 

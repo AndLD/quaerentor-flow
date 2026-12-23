@@ -19,7 +19,7 @@ export function DayChart({
       aria-label={label}
       viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
       preserveAspectRatio="none"
-      className="h-12 w-full fill-primary"
+      className="h-12 w-full fill-primary-accent"
     >
       {days.map(({ day, value }, index) => {
         const height = value === 0 ? 1 : Math.max((value / most) * HEIGHT, 2)

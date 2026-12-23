@@ -18,22 +18,28 @@
 
   --success: #10b981;
   --warning: #f59e0b;
-  --destructive: #ef4444;
+  /* Red text on the page: 4.5:1 or more against the background, the card and the muted fill (I-148; was #ef4444: 3.6:1 on the light background, 4.3:1 on the dark card) */
+  --destructive: #b91c1c;
+  /* The fill under white text, as --primary is: 4.5:1 or more with white, in both themes */
+  --destructive-fill: #b91c1c;
 
   --background: #f8fafc;
   --foreground: #0f172a;
   --card: #ffffff;
   --card-foreground: #0f172a;
-  --primary: #0284c7;
-  --primary-hover: #0369a1;
+  /* The fill under white text: 4.5:1 or more with it (WCAG AA), in both themes (I-148; was #0284c7 and #0369a1, which gave 4.1:1) */
+  --primary: #0369a1;
+  --primary-hover: #075985;
   --primary-foreground: #ffffff;
+  /* The primary colour as a mark on the page (a link, a border, a dot): 4.5:1 or more against the background and the card of its theme */
+  --primary-accent: #0369a1;
   --muted: #f1f5f9;
   --muted-foreground: #475569;
   --accent: #e2e8f0;
   --accent-foreground: #0f172a;
   --border: #e2e8f0;
   --input: #e2e8f0;
-  --ring: #0284c7;
+  --ring: #0369a1;
   --highlight: #0052d4;
 }
 
@@ -49,6 +55,8 @@
     --accent-foreground: #f8fafc;
     --border: #24324d;
     --input: #24324d;
+    --primary-accent: #38bdf8;
+    --destructive: #f87171;
     --ring: #00d2ff;
     --highlight: #00d2ff;
   }
@@ -62,11 +70,13 @@
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-accent: var(--primary-accent);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-fill: var(--destructive-fill);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-highlight: var(--highlight);
