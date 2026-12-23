@@ -26,6 +26,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 - Changed pages are checked at 360 px and on the desktop, in both languages.
 - Docker is started when off and never quit by a worker; the owner's local service, its images and its volumes are not touched, and the compose file is never built. The VM of `0.1.1` is never stopped, cleared or reused.
 - Commit and push each working part, with the log's next step exact.
+- A push with media may fail with HTTP 400: `git -c http.postBuffer=524288000 push` (14.2).
 
 ## Row 13 and row 14
 
@@ -48,7 +49,8 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 
 ## The owner's, at a time of their choice
 
-- **For the social project's page:** the organisation's consent, then the switch in the admin area; the Telegram link, if there will be one.
+- **For the social project's page:** the organisation's consent, then the switch in the admin area; the Telegram link, if there will be one; whether `x.com/KukurikaMykola` is
+  the organisation's or the leader's own, and the leader's name under the video, both read before the page is made visible.
 - **For the landing page:** its texts read, the two videos (I-166), testimonials, the address of "Support us".
 - **For 16.10:** "Run now" of the copied bot, its post in the test topic, its item limit raised from 100 to 300, and three days later that no post of the real channel is gone.
 - **In other places:** Bot Management Mode in BotFather; the domain in Search Console; a merge queue for `develop` on GitHub, which would spare most of the repeated checks of a wide row.
