@@ -1,15 +1,18 @@
 'use client'
 
 import {
+  type AdmissionResult,
   LARGEST_USER_CAP,
   type SignUpSettings,
   signUpSwitchesSchema,
   type WaitingList,
-  type WaitingPerson
+  type WaitingPerson,
+  type WaitlistGroup
 } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { z } from 'zod'
+import { AdmitNextCard } from '@/components/admin/admit-next-card'
 import { CheckField } from '@/components/account/check-field'
 import { FormFailure } from '@/components/account/form-failure'
 import { SubmitButton } from '@/components/account/submit-button'
@@ -38,16 +41,28 @@ const capOf = (text: string): number | string => {
 export function SignUpPanel({
   settings: read,
   waiting: readWaiting,
+  groups: readGroups,
   rights,
   timeZone
 }: {
   settings: SignUpSettings
   waiting: WaitingList
+  groups: readonly WaitlistGroup[]
   rights: SignUpRights
   timeZone: string
 }): JSX.Element {
   const [settings, setSettings] = useState(read)
   const [waiting, setWaiting] = useState(readWaiting)
+  const [groups, setGroups] = useState(readGroups)
+  const admitted = ({ waiting: changed, groups: kept, admitted: count }: AdmissionResult): void => {
+    setWaiting(changed)
+    setGroups(kept)
+    setSettings((current) => ({
+      ...current,
+      waiting: changed.total,
+      activeAccounts: current.activeAccounts + count
+    }))
+  }
   return (
     <div className="grid gap-6">
       <SwitchesCard
@@ -57,6 +72,7 @@ export function SignUpPanel({
           setSettings(changed)
         }}
       />
+      <AdmitNextCard groups={groups} canAdmit={rights.approve} timeZone={timeZone} onAdmitted={admitted} />
       <WaitingCard
         waiting={waiting}
         rights={rights}

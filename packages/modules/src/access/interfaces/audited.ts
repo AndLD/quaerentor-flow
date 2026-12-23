@@ -30,13 +30,16 @@ export type AuditedTarget = {
   readonly change?: Readonly<Record<string, unknown>>
 } | null
 
+/** One target, or one for each of several that a call did the action to (a number of people let in at once keep an entry each). */
+export type AuditedTargets = AuditedTarget | readonly NonNullable<AuditedTarget>[]
+
 export interface Audit {
   readonly action: AuditAction
-  readonly of: (call: AuditedCall) => AuditedTarget
+  readonly of: (call: AuditedCall) => AuditedTargets
 }
 
 /** The action of a handler of the admin area: after it succeeds, the log keeps who did it, to what, and what was set. */
-export const Audited = (action: AuditAction, of: (call: AuditedCall) => AuditedTarget): MethodDecorator =>
+export const Audited = (action: AuditAction, of: (call: AuditedCall) => AuditedTargets): MethodDecorator =>
   SetMetadata(AUDITED, { action, of } satisfies Audit)
 
 /** What a handler records: its action and what it did; none when it names none. */
@@ -92,7 +95,10 @@ export class Auditing implements NestInterceptor {
       }),
       mergeMap(async (answer: unknown) => {
         const { user, params, body, auditNote = {} } = request()
-        await this.write(user, audit.action, audit.of({ params, body, answer, note: auditNote }))
+        const done = audit.of({ params, body, answer, note: auditNote })
+        for (const target of Array.isArray(done) ? (done as readonly AuditedTarget[]) : [done as AuditedTarget]) {
+          await this.write(user, audit.action, target)
+        }
         return answer
       })
     )

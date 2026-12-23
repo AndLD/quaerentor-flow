@@ -130,7 +130,7 @@ export async function runOperatorCommand(command: OperatorCommand, operator: Ope
     const raised = await limits.setOverride(admitted.id, command.limits)
     if (!raised.ok) throw new Error(`The limits were not raised: ${raised.error}`)
   }
-  const state = admitted.approved ? 'was let in' : 'was in already'
+  const state = admitted.approved ? 'was let in and is told by email' : 'was in already'
   const now = Object.entries(await limits.limitsOf(admitted.id))
     .map(([limit, value]) => `${limit} ${String(value)}`)
     .join(', ')

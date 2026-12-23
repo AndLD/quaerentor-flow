@@ -1,0 +1,26 @@
+// The groups of the waiting list that an admin let in by a number (task 13.16).
+
+/// A group of the waiting list let in at once: when, how many were asked for, and how many were let in.
+model WaitlistGroup {
+  id         String                @id @db.Uuid
+  admittedAt DateTime              @map("admitted_at") @db.Timestamptz(3)
+  /// The number the admin typed
+  requested  Int
+  /// How many were let in, kept when a person of the group is deleted later
+  size       Int
+  members    WaitlistGroupMember[]
+
+  @@index([admittedAt])
+  @@map("waitlist_groups")
+}
+
+/// A person let in with a group, once.
+model WaitlistGroupMember {
+  userId  String        @id @map("user_id") @db.Uuid
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  groupId String        @map("group_id") @db.Uuid
+  group   WaitlistGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
+  @@map("waitlist_group_members")
+}

@@ -1,4 +1,13 @@
-import type { Account, OwnAccess, Permission, SignUpSettings, WaitingList } from '@quaerentor/contracts'
+import type {
+  Account,
+  AdmissionPreview,
+  AdmissionResult,
+  OwnAccess,
+  Permission,
+  SignUpSettings,
+  WaitingList,
+  WaitlistGroup
+} from '@quaerentor/contracts'
 import { PERMISSION } from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import SignUpPage from '../../src/app/[locale]/admin/signup/page'
@@ -54,10 +63,20 @@ const settings = (rest: Partial<SignUpSettings['switches']> = {}, waiting = 2): 
 const list = (people: WaitingList['people'], total = people.length): WaitingList => ({ people, total })
 const page = (): Promise<{ locale: string }> => Promise.resolve({ locale: 'en' })
 
-function readsAre(read: SignUpSettings, waiting: WaitingList): void {
-  mockGet.mockImplementation((path) =>
-    Promise.resolve({ data: path === '/admin/signup' ? read : waiting, response: { status: 200 } })
-  )
+const group = (id: string, size: number, firstPost: number, realWork: number, day: string): WaitlistGroup => ({
+  id,
+  admittedAt: `${day}T10:00:00.000Z`,
+  requested: size,
+  size,
+  firstPost,
+  realWork
+})
+
+function readsAre(read: SignUpSettings, waiting: WaitingList, groups: WaitlistGroup[] = []): void {
+  mockGet.mockImplementation((path) => {
+    const data = path === '/admin/signup' ? read : path === '/admin/signup/groups' ? { groups } : waiting
+    return Promise.resolve({ data, response: { status: 200 } })
+  })
 }
 
 const press = (name: string | RegExp): void => {
@@ -200,5 +219,161 @@ describe('the sign-up page', () => {
     renderIn('en', await SignUpPage({ params: page() }))
 
     expect(screen.getByText('The first 1 of 250 people who wait.')).toBeInTheDocument()
+  })
+
+  describe('letting in the next people by a number (task 13.16)', () => {
+    const preview = (rest: Partial<AdmissionPreview> = {}): AdmissionPreview => ({
+      requested: 2,
+      letIn: 2,
+      everyone: false,
+      passedOver: 0,
+      people: [person(ID, 'ann@example.com'), person(OTHER, 'bob@example.com')],
+      ...rest
+    })
+    const result = (rest: Partial<AdmissionResult> = {}): AdmissionResult => ({
+      admitted: 2,
+      failed: [],
+      taken: 0,
+      waiting: list([], 0),
+      groups: [group('g1', 2, 0, 0, '2026-12-22')],
+      ...rest
+    })
+    const fill = (value: string): void => {
+      fireEvent.change(screen.getByLabelText('How many people'), { target: { value } })
+    }
+
+    it('shows the groups let in so far with their day, size and what their people did, to any admin of the page', async () => {
+      mockAccess.mockResolvedValue(access([PERMISSION.SignupManage]))
+      readsAre(settings(), list([]), [group('g2', 10, 6, 3, '2026-12-23'), group('g1', 5, 5, 2, '2026-12-20')])
+      renderIn('en', await SignUpPage({ params: page() }))
+
+      expect(screen.queryByLabelText('How many people')).not.toBeInTheDocument()
+      const table = screen.getByRole('table', { name: 'The groups let in' })
+      expect(table).toHaveTextContent('Dec 23, 2026')
+      expect(table).toHaveTextContent('6 of 10')
+      expect(table).toHaveTextContent('3 of 10')
+      expect(table).toHaveTextContent('Dec 20, 2026')
+      expect(table).toHaveTextContent('2 of 5')
+    })
+
+    it('refuses what is not a whole number from 1 before it asks anything', async () => {
+      mockAccess.mockResolvedValue(access([PERMISSION.WaitlistApprove]))
+      const asked = stubApi({})
+      renderIn('en', await SignUpPage({ params: page() }))
+      expect(screen.getByText('No group has been let in by a number yet.')).toBeInTheDocument()
+
+      for (const bad of ['', '0', '1.5', 'many', '-2']) {
+        fill(bad)
+        press('Let in')
+        await screen.findByText('Use a whole number from 1 to 1000000.')
+      }
+      expect(asked).toEqual([])
+    })
+
+    it('says first how many and who, then lets them in with one press, and shows the new group', async () => {
+      mockAccess.mockResolvedValue(access([PERMISSION.WaitlistApprove]))
+      const asked = stubApi({
+        'POST /api/admin/signup/waiting/preview': () => json(preview({ passedOver: 1 })),
+        'POST /api/admin/signup/waiting/admission': () =>
+          json(result({ waiting: list([person('z', 'zoe@example.com')], 1) }))
+      })
+      renderIn('en', await SignUpPage({ params: page() }))
+
+      fill(' 2 ')
+      press('Let in')
+      await screen.findByText('Let in 2 people, the longest-waiting first?')
+      expect(screen.getByText('bob@example.com', { selector: 'li' })).toBeInTheDocument()
+      expect(
+        screen.getByText('1 person is passed over and stay on the list: the email is not confirmed.')
+      ).toBeInTheDocument()
+      // Nothing is let in by the question
+      expect(asked).toEqual([{ method: 'POST', path: '/api/admin/signup/waiting/preview', body: { count: 2 } }])
+
+      press('Let in 2 people')
+      await screen.findByText('2 people were let in, and they are told by email.')
+      expect(asked[1]).toEqual({ method: 'POST', path: '/api/admin/signup/waiting/admission', body: { count: 2 } })
+      expect(screen.getByRole('table', { name: 'The groups let in' })).toHaveTextContent('0 of 2')
+      expect(screen.getByText('7 active accounts, 1 person waits.')).toBeInTheDocument()
+      expect(screen.queryByText('Let in 2 people, the longest-waiting first?')).not.toBeInTheDocument()
+    })
+
+    it('says that a number above those who wait lets in all of them, and lets the admin cancel', async () => {
+      mockAccess.mockResolvedValue(access([PERMISSION.WaitlistApprove]))
+      const asked = stubApi({
+        'POST /api/admin/signup/waiting/preview': () =>
+          json(preview({ requested: 50, letIn: 1, everyone: true, people: [person(ID, 'ann@example.com')] }))
+      })
+      renderIn('en', await SignUpPage({ params: page() }))
+
+      fill('50')
+      press('Let in')
+      await screen.findByText('You typed 50, and only 1 person can be let in: this lets in all of them.')
+      press('Cancel')
+      expect(screen.queryByText('Let in 1 person, the longest-waiting first?')).not.toBeInTheDocument()
+      expect(asked).toHaveLength(1)
+    })
+
+    it('says when no one can be let in, and offers no press', async () => {
+      mockAccess.mockResolvedValue(access([PERMISSION.WaitlistApprove]))
+      stubApi({
+        'POST /api/admin/signup/waiting/preview': () =>
+          json(preview({ letIn: 0, everyone: true, passedOver: 2, people: [] }))
+      })
+      renderIn('en', await SignUpPage({ params: page() }))
+
+      fill('3')
+      press('Let in')
+      await screen.findByText('No one can be let in now: no one waits whose email is confirmed.')
+      expect(
+        screen.getByText('2 people are passed over and stay on the list: the email is not confirmed.')
+      ).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /^Let in \d/ })).not.toBeInTheDocument()
+    })
+
+    it('names a person who could not be let in, and counts the ones another admin let in first', async () => {
+      mockAccess.mockResolvedValue(access([PERMISSION.WaitlistApprove]))
+      stubApi({
+        'POST /api/admin/signup/waiting/preview': () => json(preview()),
+        'POST /api/admin/signup/waiting/admission': () =>
+          json(
+            result({
+              admitted: 0,
+              taken: 1,
+              failed: [{ id: OTHER, email: 'bob@example.com' }],
+              groups: []
+            })
+          )
+      })
+      renderIn('en', await SignUpPage({ params: page() }))
+
+      fill('2')
+      press('Let in')
+      await screen.findByText('Let in 2 people, the longest-waiting first?')
+      press('Let in 2 people')
+      await screen.findByText('1 person could not be let in and stays on the list:')
+      expect(screen.getByText('bob@example.com', { selector: 'li' })).toBeInTheDocument()
+      expect(screen.getByText('1 more was let in by another admin before.')).toBeInTheDocument()
+    })
+
+    it('shows a refusal of the question', async () => {
+      mockAccess.mockResolvedValue(access([PERMISSION.WaitlistApprove]))
+      stubApi({ 'POST /api/admin/signup/waiting/preview': () => json({ code: 'forbidden', message: 'No' }, 403) })
+      renderIn('en', await SignUpPage({ params: page() }))
+
+      fill('2')
+      press('Let in')
+      await screen.findByRole('alert')
+    })
+
+    it('speaks Ukrainian', async () => {
+      mockAccess.mockResolvedValue(access([PERMISSION.WaitlistApprove]))
+      stubApi({ 'POST /api/admin/signup/waiting/preview': () => json(preview({ passedOver: 1 })) })
+      renderIn('uk', await SignUpPage({ params: Promise.resolve({ locale: 'uk' }) }))
+
+      fireEvent.change(screen.getByLabelText('Скільки людей'), { target: { value: '2' } })
+      press('Впустити')
+      await screen.findByText('Впустити 2 людини, найдовше очікуючих першими?')
+      expect(screen.getByRole('button', { name: 'Впустити 2 людини' })).toBeInTheDocument()
+    })
   })
 })

@@ -24,7 +24,7 @@ const call = (rest: Partial<AuditedCall>): AuditedCall => ({
 /** What a handler of a controller says it did. */
 const did = (controller: { readonly prototype: object }, handler: string, asked: Partial<AuditedCall>): unknown => {
   const audit = auditedOf((controller.prototype as Record<string, object>)[handler] as object)
-  const target: AuditedTarget | undefined = audit?.of(call(asked))
+  const target = audit?.of(call(asked)) as AuditedTarget | undefined
   return target === undefined ? undefined : target && { action: audit?.action, ...target }
 }
 
@@ -80,6 +80,16 @@ describe('what the handlers of the admin area tell the audit log', () => {
       expect(did(controller, handler, { params })).toEqual({ action, type: 'user', id: 'u' })
       expect(did(controller, handler, {})).toMatchObject({ id: null })
     }
+    // A number of people let in keeps an entry for each, with the group they came in
+    const admitted = auditedOf(
+      (AdminSignUpController.prototype as unknown as Record<string, object>)['admit'] as object
+    )
+    expect(admitted?.action).toBe('waitlist.approve')
+    expect(admitted?.of(call({ note: { group: 'g', admitted: ['u', 'v'] } }))).toEqual([
+      { type: 'user', id: 'u', change: { group: 'g' } },
+      { type: 'user', id: 'v', change: { group: 'g' } }
+    ])
+    expect(admitted?.of(call({}))).toEqual([])
     expect(did(AdminUsersController, 'limits', { params, body: { bots: 3 } })).toEqual({
       action: 'user.limits',
       type: 'user',

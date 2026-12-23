@@ -8,8 +8,10 @@ import { SIGN_UP_ADMIN, SIGN_UP_REFUSAL, SignUpAdmin } from '../../src/admin-sig
 import type { SignUpAdminStore, WaitingRecord } from '../../src/admin-signup/application/sign-up-admin-store.js'
 import type { Sessions, SignUpGate } from '../../src/accounts/index.js'
 
-type Gate = Record<'switches' | 'setSwitches' | 'approve', jest.Mock>
+type Gate = Record<'switches' | 'setSwitches', jest.Mock> & { approve: jest.Mock<(id: string) => Promise<boolean>> }
 type SessionsDouble = { endAll: jest.Mock<Sessions['endAll']> }
+const at = new Date('2026-12-22T09:00:00Z')
+const GROUP = '00000000-0000-4000-8000-0000000000aa'
 const ann: WaitingRecord = {
   id: 'a',
   email: 'ann@example.com',
@@ -25,7 +27,7 @@ function setUp(
   const gate: Gate = {
     switches: jest.fn(() => Promise.resolve(switches)),
     setSwitches: jest.fn(() => Promise.resolve()),
-    approve: jest.fn(() => Promise.resolve(approves))
+    approve: jest.fn<(id: string) => Promise<boolean>>(() => Promise.resolve(approves))
   }
   const sessions: SessionsDouble = {
     endAll: jest.fn<Sessions['endAll']>(() => Promise.resolve({ ended: 0, unrevoked: 0 }))
@@ -35,11 +37,16 @@ function setUp(
     activeAccounts: () => Promise.resolve(7),
     waitingCount: () => Promise.resolve(1),
     waiting,
+    confirmedWaitingCount: () => Promise.resolve(1),
+    nextConfirmedWaiting: () => Promise.resolve([ann]),
+    isWaiting: () => Promise.resolve(true),
+    recordGroup: () => Promise.resolve(),
+    groups: () => Promise.resolve([]),
     isRemovable: () => Promise.resolve(true),
     removeWaiting: () => Promise.resolve(true),
     ...store
   }
-  const admin = new SignUpAdmin(gate as unknown as SignUpGate, full, sessions)
+  const admin = new SignUpAdmin(gate as unknown as SignUpGate, full, sessions, { now: () => at }, () => GROUP)
   return { admin, gate, sessions, waitingAsked: waiting }
 }
 
@@ -81,13 +88,96 @@ describe("the admin area's sign-up", () => {
     expect(await raced.admin.remove('a')).toBe(SIGN_UP_REFUSAL.NotWaiting)
   })
 
+  describe('letting in the next people by a number (task 13.16)', () => {
+    const bob: WaitingRecord = {
+      id: 'b',
+      email: 'bob@example.com',
+      name: null,
+      createdAt: new Date('2026-12-02T10:00:00Z')
+    }
+    const cy: WaitingRecord = { id: 'c', email: null, name: 'Cy', createdAt: new Date('2026-12-03T10:00:00Z') }
+
+    it('previews the number: who is let in, and everyone when it is above those who can be', async () => {
+      const asked = jest.fn<SignUpAdminStore['nextConfirmedWaiting']>(() => Promise.resolve([ann, bob]))
+      const { admin } = setUp({
+        confirmedWaitingCount: () => Promise.resolve(2),
+        waitingCount: () => Promise.resolve(3),
+        nextConfirmedWaiting: asked
+      })
+      expect(await admin.preview(2)).toMatchObject({ requested: 2, letIn: 2, everyone: false, passedOver: 1 })
+      expect(asked).toHaveBeenLastCalledWith(2)
+      const above = await admin.preview(50)
+      expect(above).toMatchObject({ requested: 50, letIn: 2, everyone: true, passedOver: 1 })
+      expect(above.people.map(({ id }) => id)).toEqual(['a', 'b'])
+      expect(asked).toHaveBeenLastCalledWith(2)
+    })
+
+    it('shows at most a page of those it lets in, and still counts them all', async () => {
+      const asked = jest.fn<SignUpAdminStore['nextConfirmedWaiting']>(() => Promise.resolve([ann]))
+      const { admin } = setUp({ confirmedWaitingCount: () => Promise.resolve(500), nextConfirmedWaiting: asked })
+      expect(await admin.preview(400)).toMatchObject({ letIn: 400, everyone: false })
+      expect(asked).toHaveBeenCalledWith(ADMIN_WAITING_PAGE_SIZE)
+    })
+
+    it('approves each as the approval of one is, and keeps the group with those let in', async () => {
+      const recordGroup = jest.fn<SignUpAdminStore['recordGroup']>(() => Promise.resolve())
+      const { admin, gate } = setUp({ nextConfirmedWaiting: () => Promise.resolve([ann, bob]), recordGroup })
+      const { result, groupId, admittedIds } = await admin.admit(2)
+      expect(gate.approve.mock.calls).toEqual([['a'], ['b']])
+      expect([groupId, admittedIds]).toEqual([GROUP, ['a', 'b']])
+      expect(recordGroup).toHaveBeenCalledWith({ id: GROUP, at, requested: 2, members: ['a', 'b'] })
+      expect(result).toMatchObject({ admitted: 2, failed: [], taken: 0 })
+    })
+
+    it('names a person whose approval fails, who stays on the list, and lets in the others', async () => {
+      const recordGroup = jest.fn<SignUpAdminStore['recordGroup']>(() => Promise.resolve())
+      const { admin, gate } = setUp({ nextConfirmedWaiting: () => Promise.resolve([ann, bob, cy]), recordGroup })
+      gate.approve.mockImplementation((id: string) =>
+        id === 'b' ? Promise.reject(new Error('db')) : Promise.resolve(true)
+      )
+      const { result, admittedIds } = await admin.admit(3)
+      expect(admittedIds).toEqual(['a', 'c'])
+      expect(result).toMatchObject({ admitted: 2, failed: [{ id: 'b', email: 'bob@example.com' }] })
+      expect(recordGroup).toHaveBeenCalledWith(expect.objectContaining({ members: ['a', 'c'] }))
+    })
+
+    it('counts a person as let in when only the email failed after the approval was made', async () => {
+      const { admin, gate } = setUp({
+        nextConfirmedWaiting: () => Promise.resolve([ann]),
+        isWaiting: () => Promise.resolve(false)
+      })
+      gate.approve.mockRejectedValue(new Error('queue'))
+      expect((await admin.admit(1)).admittedIds).toEqual(['a'])
+    })
+
+    it('leaves out a person whom another admin let in between, and keeps no group when nobody was let in', async () => {
+      const recordGroup = jest.fn<SignUpAdminStore['recordGroup']>(() => Promise.resolve())
+      const { admin } = setUp({ recordGroup }, false)
+      const { result, groupId } = await admin.admit(1)
+      expect(result).toMatchObject({ admitted: 0, taken: 1, failed: [] })
+      expect(groupId).toBeNull()
+      expect(recordGroup).not.toHaveBeenCalled()
+    })
+
+    it('lists the groups with their day, size and what their people did', async () => {
+      const { admin } = setUp({
+        groups: () => Promise.resolve([{ id: GROUP, admittedAt: at, requested: 5, size: 4, firstPost: 3, realWork: 1 }])
+      })
+      expect(await admin.groups()).toEqual({
+        groups: [
+          { id: GROUP, admittedAt: '2026-12-22T09:00:00.000Z', requested: 5, size: 4, firstPost: 3, realWork: 1 }
+        ]
+      })
+    })
+  })
+
   it('builds the service from the gate, the database and the sessions', () => {
     const providers = Reflect.getMetadata('providers', AdminSignUpModule) as {
       provide: unknown
       useFactory?: (...services: unknown[]) => unknown
     }[]
     const provider = providers.find((each) => each.provide === SIGN_UP_ADMIN)
-    expect(provider?.useFactory?.({}, {}, {})).toBeInstanceOf(SignUpAdmin)
+    expect(provider?.useFactory?.({}, {}, {}, { now: () => at })).toBeInstanceOf(SignUpAdmin)
   })
 
   it('names the permission of each route: either for the reads, approve for an approval, manage for the switches and the removal', () => {
@@ -98,6 +188,9 @@ describe("the admin area's sign-up", () => {
     expect(permission('waiting')).toEqual([PERMISSION.SignupManage, PERMISSION.WaitlistApprove])
     expect(permission('set')).toEqual([PERMISSION.SignupManage])
     expect(permission('approve')).toEqual([PERMISSION.WaitlistApprove])
+    expect(permission('preview')).toEqual([PERMISSION.WaitlistApprove])
+    expect(permission('admit')).toEqual([PERMISSION.WaitlistApprove])
+    expect(permission('groups')).toEqual([PERMISSION.SignupManage, PERMISSION.WaitlistApprove])
     expect(permission('remove')).toEqual([PERMISSION.SignupManage])
   })
 
