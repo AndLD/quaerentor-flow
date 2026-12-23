@@ -53,11 +53,17 @@ describe('the samples on Redis', () => {
     const count = 30 * 24 * 60
     const filling = Array.from({ length: count }, (_, minute) => minute)
     // One sample a minute for 30 days, at the sizes of a real server
-    for (const minute of filling) {
-      await samples.record({
-        at: new Date(start.getTime() - (count - minute) * MINUTE_MS + 31 * 24 * 3600 * 1000),
-        values: [1_073_741_824, 134_217_728, 4_294_967_296, 53_687_091_200]
-      })
+    // In ordered batches of 200 sent together: one by one it takes two minutes on a loaded machine (I-160)
+    const BATCH = 200
+    for (let first = 0; first < count; first += BATCH) {
+      await Promise.all(
+        filling.slice(first, first + BATCH).map((minute) =>
+          samples.record({
+            at: new Date(start.getTime() - (count - minute) * MINUTE_MS + 31 * 24 * 3600 * 1000),
+            values: [1_073_741_824, 134_217_728, 4_294_967_296, 53_687_091_200]
+          })
+        )
+      )
     }
     const bytes = await samples.bytes()
     process.stdout.write(`${JSON.stringify({ minutes: count, bytes })}\n`)
