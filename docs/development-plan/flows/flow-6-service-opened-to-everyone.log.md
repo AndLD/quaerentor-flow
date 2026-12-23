@@ -1561,3 +1561,50 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-115
 - **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-18-I-115` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
 - **Wave:** row 18
+
+### 2026-12-23 21:47 — step 7d ended: partial
+- **Unit:** I-115
+- **Merged:** #625 (8dfec3a2, 33 files)
+- **Deviation:** none; a take-down that one channel refuses goes on to the others
+
+### 2026-12-23 22:16 — step 7d ended: partial
+- **Unit:** I-114
+- **Merged:** #624 (29e3338c, 35 files)
+- **Deviation:** none; no migration. The statistics count only runs that publish, and the admin's "rejected" figure with them
+
+### 2026-12-23 22:38 — step 7 ended: partial
+- **Unit:** 13.13
+- **Merged:** #619 (14022c73, 37 files)
+- **Deviation:** none; with the notice to the author of an outlet an admin switches off
+
+### 2026-12-23 23:02 — step 7c ended: partial
+- **Unit:** 14.11
+- **Merged:** #622 (c6c035e8, 64 files)
+- **Deviation:** the text of the cookie notice is a new draft, not read by the owner. One commit past the hook (`--no-verify`) was refused, and went through the hook afterwards
+
+### 2026-12-23 23:27 — step 7c ended: partial
+- **Unit:** 14.6
+- **Merged:** #620 (0fb4f712, 67 files)
+- **Deviation:** the page `/maintenance` answers "no maintenance" when none is on
+
+### 2026-12-23 23:56 — step 7c ended: done
+- **Unit:** 14.10
+- **Merged:** #621 (890717ea, 64 files)
+- **Deviation:** none; the Opus review found no injection and no gap of authority, its findings settled in the task's log
+
+### 2026-12-24 00:05 — decision D1: the workers' smaller choices stand
+- 14.6: a maintenance ends only by an admin; the expected end is told and not acted on. 14.11: a version is named by its day, planned up to 90 days ahead, and cancelled only before it takes effect. 14.10: of two admins who save one group at once, the last save stays. 13.13: a review can be changed from any state. I-115: the answer comes in the bell, with no email by default. The picks were made before the recommendations were read, and none differs.
+
+### 2026-12-24 00:05 — decision D2: I-166 goes to `0.2.7`; I-175 is new
+- **I-166** (the intro video) waits for the owner's two videos, and its own text moves it to the next release without them: from step 7c to step 9, row 21.
+- **I-175** (the workflow that updates pull requests leaves the generated API client behind) goes into step 9 and row 21.
+
+### 2026-12-24 00:05 — decision D0: wave 18 done; wave 19 next
+- **Wave 18:** six of six merged; each merge commit has the tree of its branch's head. `develop` was green at 0fb4f712; the run of 890717ea, the last merge, was in progress.
+- **Worktrees:** the six of row 18 and `elastic-cray-9e7999` removed (the owner: its env file "is just a copy"); 43.1 GB free. The local branch of 13.13 stays: its head is behind the merged one
+- **Usage of row 18:** 5-hour +66% against 37.8% estimated for 21 SP, about 3.1% for a point; weekly +8% against 5.5%, the orchestrator's turns in it
+
+### 2026-12-24 00:05 — stop: usage
+- **Why:** the 5-hour window is at 71% (resets 2026-12-23T23:10Z), weekly 27%; `flow-waves --gate` says WAIT for row 19, and by the measured rate not even three of its units would fit.
+- **State:** steps 7b and 7c done; 7 has I-154 left, 7d has I-116, I-105, I-124 and I-171. No worker runs.
+- **Next step:** row 19 (I-154, I-116, I-105, I-124, I-171) after the reset, at 01:10, by this same orchestrator; then the cut of `0.2.6`.
