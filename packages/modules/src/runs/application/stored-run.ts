@@ -1,4 +1,4 @@
-import type { PostBlock, ReviewState, RunState, RunTrigger, SkipReason } from '@quaerentor/kernel'
+import type { PostBlock, ReviewRules, ReviewState, RunState, RunTrigger, SkipReason } from '@quaerentor/kernel'
 import type { Stages } from '../domain/run-flow.js'
 import type { TimeWindow } from '../domain/time-window.js'
 
@@ -8,16 +8,21 @@ export interface ReviewEdit {
   readonly blocks: readonly PostBlock[]
 }
 
-/** Where a run's post stands in its review (task 24.1). */
-export interface StoredReview {
+/** Where a run's post stands in its review (task 24.1), with the rules it was written under (task 24.4). */
+export interface StoredReview extends ReviewRules {
   readonly state: ReviewState
-  /** When the post expires: 24 hours after it was written. */
-  readonly expiresAt: Date
+  /** When the post expires; none for a post with no expiry. */
+  readonly expiresAt?: Date
   /** Whether the user changed the text before publishing it. */
   readonly edited: boolean
-  /** The user who published or discarded it. */
+  /** The user who published or discarded it; none for a post published at the end of its wait. */
   readonly decidedBy?: string
   readonly decidedAt?: Date
+  /** The items of the dropped post were freed. */
+  readonly itemsFreed: boolean
+  /** When a post with no expiry is to be reminded of, and when it was. */
+  readonly remindAt?: Date
+  readonly remindedAt?: Date
   /** What the user left of each post, which the publishing stage applies before it sends. */
   readonly edits?: readonly ReviewEdit[]
 }

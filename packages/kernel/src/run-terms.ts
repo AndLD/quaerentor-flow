@@ -51,8 +51,52 @@ export const REVIEW_STATE = {
 } as const
 export type ReviewState = (typeof REVIEW_STATE)[keyof typeof REVIEW_STATE]
 
-/** How long a post waits for review from when it was written: then it expires and is never published by itself. */
-export const REVIEW_WAITS_MS = 24 * 60 * 60_000
+/** The time a post waits for review that a bot's user may set (task 24.4), in hours: from an hour to a week, a day unless set. */
+export const REVIEW_WAIT_HOURS = { Min: 1, Max: 168, Default: 24 } as const
+const HOUR_MS = 60 * 60_000
+
+/** What happens to a post at the end of its wait: it is dropped, or published by itself. */
+export const REVIEW_AT_END = { Drop: 'drop', Publish: 'publish' } as const
+export type ReviewAtEnd = (typeof REVIEW_AT_END)[keyof typeof REVIEW_AT_END]
+
+/**
+ * The rules a bot's post waits for review under (task 24.4), taken from the bot's configuration when the post is written and kept with it.
+ * With no expiry a post waits until its user decides, and `waitHours` is the time after which the user is reminded once.
+ */
+export interface ReviewRules {
+  readonly waitHours: number
+  readonly noExpiry: boolean
+  readonly atEnd: ReviewAtEnd
+  /** Whether the items of a post that is dropped are freed, so that a later run may take them again. */
+  readonly freeItems: boolean
+}
+
+/** What every bot had before the rules could be set: a day, then the post is dropped and its items stay taken. */
+export const DEFAULT_REVIEW_RULES: ReviewRules = {
+  waitHours: REVIEW_WAIT_HOURS.Default,
+  noExpiry: false,
+  atEnd: REVIEW_AT_END.Drop,
+  freeItems: false
+}
+
+/** Why a set of rules does not fit together; nothing when it does. */
+export const REVIEW_RULE_PROBLEM = {
+  NoExpiryHasNoEnd: 'a post with no expiry has no end to publish at',
+  NoExpiryFreesNothing: 'a post with no expiry is never dropped, so there is nothing to free',
+  PublishedIsNotFreed: 'the items of a post that is published at the end are not freed'
+} as const
+
+export function reviewRuleProblem(rules: Pick<ReviewRules, 'noExpiry' | 'atEnd' | 'freeItems'>): string | undefined {
+  if (rules.noExpiry && rules.atEnd === REVIEW_AT_END.Publish) return REVIEW_RULE_PROBLEM.NoExpiryHasNoEnd
+  if (rules.noExpiry && rules.freeItems) return REVIEW_RULE_PROBLEM.NoExpiryFreesNothing
+  if (rules.atEnd === REVIEW_AT_END.Publish && rules.freeItems) return REVIEW_RULE_PROBLEM.PublishedIsNotFreed
+  return undefined
+}
+
+/** When a post written at `at` expires, or when its user is reminded of it: the rules' waiting time on. */
+export function reviewWaitEnds(at: Date, waitHours: number): Date {
+  return new Date(at.getTime() + waitHours * HOUR_MS)
+}
 
 /**
  * What started a run. All but a test run count against the plan's limit of runs in 24 hours; a test run is made on the service's keys and has

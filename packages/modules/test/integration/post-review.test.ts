@@ -1,5 +1,12 @@
 import { NETWORK, PUBLISHING_ACTION, type BotConfiguration } from '@quaerentor/contracts'
-import { PostBlockKind, REVIEW_STATE, RUN_STATE, STAGE } from '@quaerentor/kernel'
+import {
+  DEFAULT_REVIEW_RULES,
+  PostBlockKind,
+  type ReviewRules,
+  REVIEW_STATE,
+  RUN_STATE,
+  STAGE
+} from '@quaerentor/kernel'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
 import { BotSecrets, Bots, tokenPlace } from '../../src/bots/index.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
@@ -17,6 +24,7 @@ import { PostReviews, REVIEW_FAILURE } from '../../src/publishing/application/po
 import { PublishingStage } from '../../src/publishing/application/publishing-stage.js'
 import { digestOutletOf } from '../../src/publishing/infrastructure/digest-outlet.js'
 import { PrismaDeliveryRepository } from '../../src/publishing/infrastructure/prisma-delivery-repository.js'
+import { PrismaItemStore } from '../../src/writing/infrastructure/prisma-item-store.js'
 import { PrismaRunEraser } from '../../src/publishing/infrastructure/prisma-run-eraser.js'
 import { TelegramPublisher } from '../../src/publishing/infrastructure/telegram-publisher.js'
 import { Runs } from '../../src/runs/index.js'
@@ -91,11 +99,15 @@ describe('the review of a post before it is published', () => {
   let nextBot = 0
   let notifier: RecordingNotifier
 
-  const botOf = async (review: boolean, destinations = TWO_CHANNELS): Promise<string> => {
+  const botOf = async (
+    review: boolean,
+    destinations = TWO_CHANNELS,
+    reviewRules: ReviewRules = DEFAULT_REVIEW_RULES
+  ): Promise<string> => {
     const id = botIds[nextBot++] ?? ''
     await bots.create(ANN, {
       name: `Bot ${id.slice(-2)}`,
-      configuration: { ...ownerConfiguration, reviewBeforePublishing: review, destinations }
+      configuration: { ...ownerConfiguration, reviewBeforePublishing: review, reviewRules, destinations }
     })
     const place = new PrismaDestinationTokenRepository(database)
     for (const [destination, token] of [
@@ -118,7 +130,8 @@ describe('the review of a post before it is published', () => {
   async function writtenRun(
     botId: string,
     destinationIds: readonly string[] = ['live', 'test'],
-    ending: typeof RUN_STATE.AwaitingReview | null = RUN_STATE.AwaitingReview
+    ending: typeof RUN_STATE.AwaitingReview | null = RUN_STATE.AwaitingReview,
+    reviewRules?: ReviewRules
   ): Promise<string> {
     const started = await runs.runNow(ANN, botId)
     if (!started.ok) throw new Error(`the run did not start: ${started.error}`)
@@ -136,7 +149,13 @@ describe('the review of a post before it is published', () => {
           })
         }
       }
-      await runs.complete(runId, step, step === STAGE.Writing ? (ending ?? undefined) : undefined)
+      await runs.complete(
+        runId,
+        step,
+        step === STAGE.Writing ? (ending ?? undefined) : undefined,
+        undefined,
+        reviewRules
+      )
     }
     return runId
   }
@@ -146,8 +165,15 @@ describe('the review of a post before it is published', () => {
       .filter(({ method }) => method === 'sendMessage')
       .map(({ token, body }) => [token, body['chat_id'], body['text']])
   const run = (runId: string): Promise<{ state: string }> => database.run.findUniqueOrThrow({ where: { id: runId } })
-  const review = (runId: string): Promise<{ state: string; edited: boolean; decidedBy: string | null }> =>
-    database.runReview.findUniqueOrThrow({ where: { runId } })
+  const review = (
+    runId: string
+  ): Promise<{
+    state: string
+    edited: boolean
+    decidedBy: string | null
+    itemsFreed: boolean
+    expiresAt: Date | null
+  }> => database.runReview.findUniqueOrThrow({ where: { runId } })
   /** Runs the job that the press of Publish sent. */
   const publishJob = (runId: string): Promise<void> => stage.handle(runId, PUBLISHING_ACTION.Publish, false)
 
@@ -159,7 +185,7 @@ describe('the review of a post before it is published', () => {
     database = createDatabase(test.url)
     await createUser(database, ANN.id, now)
     await createUser(database, BEN, now)
-    botIds = Array.from({ length: 40 }, (_, n) => `00000000-0000-4000-8000-${String(900 + n).padStart(12, '0')}`)
+    botIds = Array.from({ length: 80 }, (_, n) => `00000000-0000-4000-8000-${String(900 + n).padStart(12, '0')}`)
     queue = new RecordingQueue()
     notifier = new RecordingNotifier()
     let created = 0
@@ -341,8 +367,8 @@ describe('the review of a post before it is published', () => {
       error: { kind: REVIEW_FAILURE.Decided }
     })
     // The posts that earlier cases left waiting are past their time too
-    expect(await runs.expireReviews()).toBeGreaterThanOrEqual(1)
-    expect(await runs.expireReviews()).toBe(0)
+    expect(await stage.settleReviews()).toBeGreaterThanOrEqual(1)
+    expect(await stage.settleReviews()).toBe(0)
 
     expect(await run(runId)).toMatchObject({ state: RUN_STATE.Expired })
     expect(await review(runId)).toMatchObject({ state: REVIEW_STATE.Expired, decidedBy: null })
@@ -357,7 +383,7 @@ describe('the review of a post before it is published', () => {
     const runId = await writtenRun(botId)
     later(23 * HOUR)
 
-    expect(await runs.expireReviews()).toBe(0)
+    expect(await stage.settleReviews()).toBe(0)
 
     expect(await review(runId)).toMatchObject({ state: REVIEW_STATE.Waiting })
   })
@@ -394,6 +420,7 @@ describe('the review of a post before it is published', () => {
     if (!bot.ok) throw new Error('the bot exists')
     const { configuration, version } = bot.value
     await bots.update(ANN, botId, {
+      name: 'Changed',
       version,
       configuration: { ...configuration, destinations: configuration.destinations.filter(({ id }) => id === 'live') }
     })
@@ -597,7 +624,7 @@ describe('the review of a post before it is published', () => {
     await queue.runPending()
 
     expect(await run(runId)).toMatchObject({ state: RUN_STATE.Expired })
-    expect(await stage.expireReviews()).toBe(0)
+    expect(await stage.settleReviews()).toBe(0)
   })
 
   it('tells a run’s answer who decided and when, once decided by a press', async () => {
@@ -610,6 +637,11 @@ describe('the review of a post before it is published', () => {
     expect(found && runAnswerOf(found).review).toEqual({
       state: 'published',
       expiresAt: new Date(now.getTime() + 24 * HOUR).toISOString(),
+      waitHours: 24,
+      atEnd: 'drop',
+      freeItems: false,
+      itemsFreed: false,
+      byWait: false,
       edited: false,
       decidedAt: now.toISOString(),
       decidedBy: ANN.id
@@ -760,5 +792,296 @@ describe('the review of a post before it is published', () => {
     const body = (await bots.nameOf(ANN.id, botId)) ?? ''
     expect(shown.ok && shown.value.posts[0]?.messages[0]?.body).toBe(`<b>${body}</b>\n\n<b>Новини digest</b>\nПерша`)
     expect(report?.posts[0]?.messages[0]?.body).toBe(`<b>${body}</b>\n\n<b>Новини digest</b>\nПерша`)
+  })
+
+  describe('the rules of the wait (task 24.4)', () => {
+    const rules = (change: Partial<ReviewRules>): ReviewRules => ({ ...DEFAULT_REVIEW_RULES, ...change })
+    const told = (kind: string): unknown[] => notifier.told.filter((notice) => notice.kind === kind)
+    /** A story the run took, as the writing stage stores it. */
+    const takeItem = async (botId: string, runId: string, link: string): Promise<void> => {
+      await database.item.create({
+        data: {
+          id: newId(),
+          botId,
+          runId,
+          title: link,
+          link,
+          normalizedLink: link,
+          source: 'src',
+          summary: 's',
+          publishedAt: now,
+          foundBy: [],
+          topicId: 't',
+          importance: 1,
+          createdAt: now
+        }
+      })
+    }
+    const freedItems = async (runId: string): Promise<number> =>
+      database.item.count({ where: { runId, freedAt: { not: null } } })
+
+    it('keeps the waiting time of the bot with the post, from an hour on, and ends the wait when that time is up', async () => {
+      const botId = await botOf(true, TWO_CHANNELS, rules({ waitHours: 3 }))
+      const runId = await writtenRun(botId, ['live', 'test'], RUN_STATE.AwaitingReview, rules({ waitHours: 3 }))
+
+      expect(await review(runId)).toMatchObject({ expiresAt: new Date(now.getTime() + 3 * HOUR) })
+      expect(await database.runReview.findUniqueOrThrow({ where: { runId } })).toMatchObject({
+        waitHours: 3,
+        atEnd: 'drop',
+        freeItems: false
+      })
+      later(3 * HOUR - 1)
+      await stage.settleReviews()
+      expect(await review(runId)).toMatchObject({ state: REVIEW_STATE.Waiting })
+      later(1)
+      await stage.settleReviews()
+      expect(await run(runId)).toMatchObject({ state: RUN_STATE.Expired })
+    })
+
+    it('holds a post that was written under a day to that day, whatever the bot says now', async () => {
+      const botId = await botOf(true)
+      const runId = await writtenRun(botId, ['live', 'test'], RUN_STATE.AwaitingReview, rules({ waitHours: 24 }))
+      await bots.update(ANN, botId, {
+        name: 'Changed',
+        version: 1,
+        configuration: {
+          ...ownerConfiguration,
+          reviewBeforePublishing: true,
+          reviewRules: rules({ waitHours: 1 }),
+          destinations: TWO_CHANNELS
+        }
+      })
+
+      later(2 * HOUR)
+      await stage.settleReviews()
+
+      expect(await review(runId)).toMatchObject({ state: REVIEW_STATE.Waiting })
+      expect(await database.runReview.findUniqueOrThrow({ where: { runId } })).toMatchObject({ waitHours: 24 })
+    })
+
+    it('lets a post with no expiry wait for ever, until its user publishes or discards it', async () => {
+      const noExpiry = rules({ noExpiry: true, waitHours: 2 })
+      const botId = await botOf(true, TWO_CHANNELS, noExpiry)
+      const runId = await writtenRun(botId, ['live', 'test'], RUN_STATE.AwaitingReview, noExpiry)
+      expect(await review(runId)).toMatchObject({ expiresAt: null })
+
+      later(400 * 24 * HOUR)
+      await stage.settleReviews()
+      expect(await run(runId)).toMatchObject({ state: RUN_STATE.AwaitingReview })
+
+      const published = await reviews.publish(ANN, botId, runId, { edits: [] })
+      expect(published.ok).toBe(true)
+      await publishJob(runId)
+      expect(await run(runId)).toMatchObject({ state: RUN_STATE.Published })
+    })
+
+    it('reminds the user of a post with no expiry once, when the bot’s waiting time has gone by, and not of a decided one', async () => {
+      const noExpiry = rules({ noExpiry: true, waitHours: 5 })
+      const botId = await botOf(true, TWO_CHANNELS, noExpiry)
+      const waiting = await writtenRun(botId, ['live'], RUN_STATE.AwaitingReview, noExpiry)
+      const decided = await writtenRun(botId, ['live'], RUN_STATE.AwaitingReview, noExpiry)
+      await reviews.discard(ANN, botId, decided)
+      notifier.told.length = 0
+
+      later(5 * HOUR - 1)
+      await stage.settleReviews()
+      expect(told('post.awaits_review')).toEqual([])
+      later(1)
+      await stage.settleReviews()
+      await stage.settleReviews()
+      later(30 * HOUR)
+      await stage.settleReviews()
+
+      expect(told('post.awaits_review')).toEqual([
+        expect.objectContaining({
+          userId: ANN.id,
+          key: `post.awaits_review:${waiting}:reminder`,
+          params: expect.objectContaining({ runId: waiting, reminder: 'true' }) as unknown
+        })
+      ])
+      expect(await database.runReview.findUniqueOrThrow({ where: { runId: waiting } })).toMatchObject({
+        remindedAt: expect.any(Date) as unknown
+      })
+    })
+
+    it('claims a reminder once even when two passes run at the same moment', async () => {
+      const noExpiry = rules({ noExpiry: true, waitHours: 1 })
+      const botId = await botOf(true, TWO_CHANNELS, noExpiry)
+      await writtenRun(botId, ['live'], RUN_STATE.AwaitingReview, noExpiry)
+      notifier.told.length = 0
+
+      later(HOUR)
+      const claimed = await Promise.all([runs.remindReviews(100), runs.remindReviews(100)])
+
+      expect(claimed[0] + claimed[1]).toBeGreaterThanOrEqual(1)
+      expect(told('post.awaits_review')).toHaveLength(claimed[0] + claimed[1])
+      expect(new Set(told('post.awaits_review').map((notice) => (notice as { key: string }).key)).size).toBe(
+        claimed[0] + claimed[1]
+      )
+    })
+
+    it('publishes a post by itself at the end of its wait to the channels live then, as the run of the wait and not of a person', async () => {
+      const publish = rules({ waitHours: 4, atEnd: 'publish' })
+      const botId = await botOf(true, [channel('live', '@news_one'), channel('test', '@news_two', 'test')], publish)
+      const runId = await writtenRun(botId, ['live', 'test'], RUN_STATE.AwaitingReview, publish)
+
+      later(4 * HOUR)
+      expect(await stage.settleReviews()).toBeGreaterThanOrEqual(1)
+      expect(await review(runId)).toMatchObject({ state: REVIEW_STATE.Published, decidedBy: null, edited: false })
+      expect(await run(runId)).toMatchObject({ state: RUN_STATE.Writing })
+      expect(queue.sent.some(({ payload }) => (payload as { runId?: string }).runId === runId)).toBe(true)
+      await publishJob(runId)
+
+      expect(await run(runId)).toMatchObject({ state: RUN_STATE.Published })
+      expect(texts()).toEqual([[LIVE_TOKEN, '@news_one', '<b>Новини live</b>\nПерша']])
+      const found = await runs.find(runId)
+      expect(found && runAnswerOf(found).review).toMatchObject({ state: 'published', byWait: true, atEnd: 'publish' })
+      expect(found && runAnswerOf(found).review?.decidedBy).toBeUndefined()
+      // A press after it, and a second pass, change nothing: the post went out once
+      expect(await reviews.publish(ANN, botId, runId, { edits: [] })).toEqual({
+        ok: false,
+        error: { kind: REVIEW_FAILURE.Decided }
+      })
+      await stage.settleReviews()
+      expect(texts()).toHaveLength(1)
+    })
+
+    it('never publishes twice when a person’s Publish and the end of the wait meet: whichever decides first stands', async () => {
+      const publish = rules({ waitHours: 4, atEnd: 'publish' })
+      const botId = await botOf(true, TWO_CHANNELS, publish)
+      const first = await writtenRun(botId, ['live'], RUN_STATE.AwaitingReview, publish)
+      const second = await writtenRun(botId, ['live'], RUN_STATE.AwaitingReview, publish)
+
+      // A person decides the first just before its time; the end of the wait finds it decided
+      later(4 * HOUR - 1)
+      expect((await reviews.publish(ANN, botId, first, { edits: [] })).ok).toBe(true)
+      later(1)
+      await Promise.all([
+        stage.settleReviews(),
+        reviews.publish(ANN, botId, second, { edits: [] }),
+        reviews.discard(ANN, botId, second)
+      ])
+      queue.sent.length = 0
+      await stage.settleReviews()
+
+      expect(await review(first)).toMatchObject({ state: REVIEW_STATE.Published, decidedBy: ANN.id })
+      const states = await review(second)
+      // The second's press came after its time was up, so the end of the wait decided it; one decision, whatever the order
+      expect(states).toMatchObject({ state: REVIEW_STATE.Published, decidedBy: null })
+      expect(queue.sent).toEqual([])
+    })
+
+    it('drops a post whose rules say publish when no channel is live at its end, and keeps its items', async () => {
+      const publish = rules({ waitHours: 2, atEnd: 'publish' })
+      const botId = await botOf(true, TWO_CHANNELS, publish)
+      const runId = await writtenRun(botId, ['live'], RUN_STATE.AwaitingReview, publish)
+      await takeItem(botId, runId, 'https://example.com/a')
+      await bots.update(ANN, botId, {
+        name: 'Changed',
+        version: 1,
+        configuration: {
+          ...ownerConfiguration,
+          reviewBeforePublishing: true,
+          reviewRules: publish,
+          destinations: [channel('live', '@news_one', 'off'), channel('test', '@news_two')]
+        }
+      })
+
+      later(2 * HOUR)
+      await stage.settleReviews()
+
+      expect(await review(runId)).toMatchObject({ state: REVIEW_STATE.Expired, itemsFreed: false })
+      expect(await freedItems(runId)).toBe(0)
+      expect(texts()).toEqual([])
+    })
+
+    it('keeps the items of a dropped post taken by default, and the window covered', async () => {
+      const botId = await botOf(true)
+      const runId = await writtenRun(botId)
+      await takeItem(botId, runId, 'https://example.com/kept')
+
+      later(24 * HOUR)
+      await stage.settleReviews()
+
+      expect(await freedItems(runId)).toBe(0)
+      expect(await review(runId)).toMatchObject({ itemsFreed: false })
+      const other = await runs.runNow(ANN, botId)
+      const dropped = await database.run.findUniqueOrThrow({ where: { id: runId } })
+      expect(other.ok && other.value.timeWindow?.from).toEqual(dropped.windowTo)
+      const store = new PrismaItemStore(database, clock)
+      expect([...(await store.forRun(botId, newId()).storedLinks(['https://example.com/kept']))]).toEqual([
+        'https://example.com/kept'
+      ])
+    })
+
+    it('frees the items of a post dropped at the end of its wait: a later run takes them again, and the dropped post is never published', async () => {
+      const free = rules({ waitHours: 6, freeItems: true })
+      const botId = await botOf(true, TWO_CHANNELS, free)
+      const runId = await writtenRun(botId, ['live'], RUN_STATE.AwaitingReview, free)
+      await takeItem(botId, runId, 'https://example.com/freed')
+      await takeItem(botId, runId, 'https://example.com/freed-too')
+
+      later(6 * HOUR)
+      await stage.settleReviews()
+
+      expect(await review(runId)).toMatchObject({ state: REVIEW_STATE.Expired, itemsFreed: true })
+      expect(await freedItems(runId)).toBe(2)
+      const store = new PrismaItemStore(database, clock)
+      expect(await store.forRun(botId, newId()).storedLinks(['https://example.com/freed'])).toEqual(new Set())
+      // Its window is not covered: the next run looks back over it
+      const next = await runs.runNow(ANN, botId)
+      const dropped = await database.run.findUniqueOrThrow({ where: { id: runId } })
+      expect(next.ok && next.value.timeWindow && next.value.timeWindow.from < (dropped.windowTo ?? now)).toBe(true)
+      // The dropped post cannot go out afterwards, by a press or a pass
+      expect(await reviews.publish(ANN, botId, runId, { edits: [] })).toEqual({
+        ok: false,
+        error: { kind: REVIEW_FAILURE.Decided }
+      })
+      await stage.settleReviews()
+      expect(texts()).toEqual([])
+      expect(await freedItems(runId)).toBe(2)
+    })
+
+    it('frees the items of a post its user discards, by the same rules', async () => {
+      const free = rules({ freeItems: true })
+      const botId = await botOf(true, TWO_CHANNELS, free)
+      const runId = await writtenRun(botId, ['live'], RUN_STATE.AwaitingReview, free)
+      await takeItem(botId, runId, 'https://example.com/discarded')
+
+      const discarded = await reviews.discard(ANN, botId, runId)
+
+      expect(discarded.ok).toBe(true)
+      expect(await review(runId)).toMatchObject({ state: REVIEW_STATE.Discarded, itemsFreed: true })
+      expect(await freedItems(runId)).toBe(1)
+    })
+
+    it('frees nothing of a post that is published, whatever the bot said', async () => {
+      const free = rules({ freeItems: true })
+      const botId = await botOf(true, TWO_CHANNELS, free)
+      const runId = await writtenRun(botId, ['live'], RUN_STATE.AwaitingReview, free)
+      await takeItem(botId, runId, 'https://example.com/out')
+
+      await reviews.publish(ANN, botId, runId, { edits: [] })
+      later(48 * HOUR)
+      await stage.settleReviews()
+
+      expect(await review(runId)).toMatchObject({ state: REVIEW_STATE.Published, itemsFreed: false })
+      expect(await freedItems(runId)).toBe(0)
+    })
+
+    it('says in the notice of a post with no expiry that it has no end, and has no until', async () => {
+      const noExpiry = rules({ noExpiry: true })
+      const botId = await botOf(true, TWO_CHANNELS, noExpiry)
+      notifier.told.length = 0
+
+      const runId = await writtenRun(botId, ['live'], RUN_STATE.AwaitingReview, noExpiry)
+
+      expect(told('post.awaits_review')).toEqual([
+        expect.objectContaining({
+          key: `post.awaits_review:${runId}`,
+          params: { botId, runId, botName: expect.any(String) as unknown }
+        })
+      ])
+    })
   })
 })

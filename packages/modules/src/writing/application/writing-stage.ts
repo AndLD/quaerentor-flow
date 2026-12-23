@@ -158,7 +158,15 @@ export class WritingStage {
           footerFallbacks.push({ destinationId: destination.id, reason: secretCleaner([opened.key])(reason) })
       }
       if (footerFallbacks.length > 0) await this.runs.mark(run, STAGE.Writing, { footerFallbacks })
-      await this.runs.complete(runId, STAGE.Writing, endOfWriting(run, configuration, preview))
+      const ending = endOfWriting(run, configuration, preview)
+      // A post held for review waits by the rules of the configuration the run took (task 24.4)
+      await this.runs.complete(
+        runId,
+        STAGE.Writing,
+        ending,
+        undefined,
+        ending === RUN_STATE.AwaitingReview ? configuration.reviewRules : undefined
+      )
     } catch (error) {
       // What the model's provider refuses of a test run is refused as a topic is, and not a failure (record 0013)
       if (run.trigger === RUN_TRIGGER.Test && error instanceof LanguageModelContentBlocked && configuration !== null) {

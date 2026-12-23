@@ -37,9 +37,9 @@ export class PublishingStageConsumer implements OnApplicationBootstrap {
     )
     // The hourly maintenance: the old notifications first, so that a channel that does not answer does not keep them
     await this.queue.consume(maintenanceQueue, async ({ payload }) => {
-      // The posts whose time for review is up are ended on their own, every few minutes
+      // The posts whose time for review is up are ended on their own, and those with no expiry are reminded of, every few minutes
       if (payload.task === MAINTENANCE_TASK.ExpireReviews) {
-        await this.stage.expireReviews()
+        await this.stage.settleReviews()
         return
       }
       // What the sign-up leaves that no one takes: old acceptances and the counts of its limit (I-153)

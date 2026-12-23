@@ -27,6 +27,7 @@ import {
   type StoredRun
 } from '../../src/runs/index.js'
 import type {
+  NewReview,
   ReviewDecision,
   RunRepository,
   StartOutcome,
@@ -174,7 +175,7 @@ export class MemoryRuns implements RunRepository {
       at: Date
       attempts?: number
       skipReason?: SkipReason
-      reviewExpiresAt?: Date
+      review?: NewReview
     }
   ): Promise<StoredRun | null> {
     const run = this.runs.get(runId)
@@ -186,48 +187,83 @@ export class MemoryRuns implements RunRepository {
       stages: { ...run.stages, [change.stage]: change.record },
       updatedAt: change.at,
       ...(change.skipReason && { skipReason: change.skipReason }),
-      ...(change.reviewExpiresAt && {
-        review: { state: REVIEW_STATE.Waiting, expiresAt: change.reviewExpiresAt, edited: false }
+      ...(change.review && {
+        review: {
+          state: REVIEW_STATE.Waiting,
+          waitHours: change.review.waitHours,
+          noExpiry: change.review.noExpiry,
+          atEnd: change.review.atEnd,
+          freeItems: change.review.freeItems,
+          itemsFreed: false,
+          edited: false,
+          ...(change.review.expiresAt && { expiresAt: change.review.expiresAt }),
+          ...(change.review.remindAt && { remindAt: change.review.remindAt })
+        }
       })
     }
     this.runs.set(runId, moved)
     return Promise.resolve(moved)
   }
 
+  /** The items of the runs whose posts were dropped with their items freed, as a test reads them. */
+  readonly freed = new Set<string>()
+
   decideReview(runId: string, decision: ReviewDecision): Promise<StoredRun | null> {
     const run = this.runs.get(runId)
     const { review } = run ?? {}
-    if (!run || review?.state !== REVIEW_STATE.Waiting || review.expiresAt <= decision.at) return Promise.resolve(null)
-    const published = decision.outcome === 'publish'
-    const decided = {
+    if (!run || review?.state !== REVIEW_STATE.Waiting) return Promise.resolve(null)
+    const byWait = decision.outcome === 'publish-at-end' || decision.outcome === 'expire'
+    const timeUp = review.expiresAt !== undefined && review.expiresAt <= decision.at
+    if (byWait !== timeUp) return Promise.resolve(null)
+    const published = decision.outcome === 'publish' || decision.outcome === 'publish-at-end'
+    const dropped = !published
+    const freed = dropped && review.freeItems && review.atEnd === 'drop'
+    if (freed) this.freed.add(runId)
+    const decided: StoredRun = {
       ...run,
-      state: published ? RUN_STATE.Writing : RUN_STATE.Discarded,
+      state: published ? RUN_STATE.Writing : decision.outcome === 'expire' ? RUN_STATE.Expired : RUN_STATE.Discarded,
       updatedAt: decision.at,
       review: {
         ...review,
-        state: published ? REVIEW_STATE.Published : REVIEW_STATE.Discarded,
-        decidedBy: decision.by,
+        state: published
+          ? REVIEW_STATE.Published
+          : decision.outcome === 'expire'
+            ? REVIEW_STATE.Expired
+            : REVIEW_STATE.Discarded,
         decidedAt: decision.at,
-        ...(published && { edited: decision.edited, edits: decision.edits })
+        itemsFreed: freed,
+        ...('by' in decision && { decidedBy: decision.by }),
+        ...(decision.outcome === 'publish' && { edited: decision.edited, edits: decision.edits })
       }
     }
     this.runs.set(runId, decided)
     return Promise.resolve(decided)
   }
 
-  expireReviews(at: Date): Promise<number> {
-    let expired = 0
+  dueReviews(at: Date, limit: number): Promise<StoredRun[]> {
+    return Promise.resolve(
+      [...this.runs.values()]
+        .filter(
+          ({ review }) =>
+            review?.state === REVIEW_STATE.Waiting && review.expiresAt !== undefined && review.expiresAt <= at
+        )
+        .slice(0, limit)
+    )
+  }
+
+  claimReminders(at: Date, limit: number): Promise<StoredRun[]> {
+    const claimed: StoredRun[] = []
     for (const run of this.runs.values()) {
-      if (run.review?.state !== REVIEW_STATE.Waiting || run.review.expiresAt > at) continue
-      this.runs.set(run.id, {
-        ...run,
-        state: RUN_STATE.Expired,
-        updatedAt: at,
-        review: { ...run.review, state: REVIEW_STATE.Expired, decidedAt: at }
-      })
-      expired += 1
+      const { review } = run
+      if (claimed.length >= limit) break
+      if (review?.state !== REVIEW_STATE.Waiting || review.remindAt === undefined || review.remindedAt !== undefined)
+        continue
+      if (review.remindAt > at) continue
+      const reminded = { ...run, review: { ...review, remindedAt: at } }
+      this.runs.set(run.id, reminded)
+      claimed.push(reminded)
     }
-    return Promise.resolve(expired)
+    return Promise.resolve(claimed)
   }
 
   /** The users a test blocked. */
