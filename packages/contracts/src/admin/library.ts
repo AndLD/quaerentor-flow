@@ -78,7 +78,7 @@ export const editLibraryEntrySchema = z
     address: z.string().trim().min(1).max(LONGEST_ENTRY_ADDRESS).optional(),
     tags: libraryTagsSchema.optional()
   })
-  .refine((change) => Object.keys(change).length > 0, { message: 'Nothing to change' })
+  .refine((change) => Object.keys(change).length > 0, { error: 'Nothing to change' })
 
 export type AdminLibrarySearch = z.infer<typeof adminLibrarySearchSchema>
 export type AdminLibraryFeed = z.infer<typeof adminLibraryFeedSchema>
