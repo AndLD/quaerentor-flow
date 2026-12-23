@@ -3,6 +3,7 @@ import type {
   AdminBotList,
   AdminBotSources,
   AdminDashboard,
+  AdminLibraryList,
   AdminList,
   AdminOutletList,
   AdminPostList,
@@ -112,6 +113,12 @@ export async function readBots(): Promise<AdminBotList> {
 export async function readOutlets(): Promise<AdminOutletList> {
   const api = await createServerApi()
   return answerOf(await api.POST('/admin/outlets/search', { body: {} }), 'the outlets')
+}
+
+/** The first page of the entries of the library that wait for the review, by address, asked of the API on the server. */
+export async function readLibrary(): Promise<AdminLibraryList> {
+  const api = await createServerApi()
+  return answerOf(await api.POST('/admin/library/search', { body: { state: 'waiting' } }), 'the library')
 }
 
 /** The sources of a bot's search, asked of the API on the server; nothing when there is no such bot. */
