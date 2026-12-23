@@ -61,7 +61,7 @@ export class LegalVersionRefused extends Error {
   constructor(readonly reason: LegalPublishRefusal) {
     super(
       reason === 'too_far'
-        ? `A version may be scheduled ${LEGAL_SCHEDULE_DAYS} days ahead at most`
+        ? `A version may be scheduled ${String(LEGAL_SCHEDULE_DAYS)} days ahead at most`
         : 'A new version must take effect after the newest version of the page'
     )
     this.name = 'LegalVersionRefused'
@@ -177,8 +177,8 @@ function versionOf(at: Date, taken: readonly string[]): string {
   const day = at.toISOString().slice(0, 10)
   if (!taken.includes(day)) return day
   let counter = 2
-  while (taken.includes(`${day}.${counter}`)) counter += 1
-  return `${day}.${counter}`
+  while (taken.includes(`${day}.${String(counter)}`)) counter += 1
+  return `${day}.${String(counter)}`
 }
 
 /** Whether a version of a page is the one in force at `now`; for the admin area's list. */

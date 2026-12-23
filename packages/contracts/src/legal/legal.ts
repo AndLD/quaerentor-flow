@@ -41,7 +41,7 @@ export const LONGEST_LEGAL_SUMMARY = 500
 /** How far ahead a version may be scheduled. */
 export const LEGAL_SCHEDULE_DAYS = 90
 
-const legalLine = (longest: number) => z.string().trim().min(1).max(longest)
+const legalLine = (longest: number): z.ZodString => z.string().trim().min(1).max(longest)
 
 /** The text of a legal page in one language: a title, a lead and sections of paragraphs and items. */
 export const legalTextSchema = z.object({

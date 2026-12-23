@@ -1,4 +1,6 @@
 import { LEGAL_DOCUMENT, LEGAL_VERSIONS } from '@quaerentor/contracts'
+import { LegalVersionBook } from '../../src/accounts/application/legal-versions.js'
+import { MemoryLegalVersions } from '../support/memory-legal-versions.js'
 import {
   LegalNotPublished,
   LegalPages,
@@ -37,16 +39,18 @@ class MemoryAcceptances implements LegalAcceptanceRepository {
   }
 }
 
+const book = (): LegalVersionBook => new LegalVersionBook(new MemoryLegalVersions(), { now: () => NOW })
+
 const ann = { id: 'u1', email: 'Ann@Example.com' }
 
 describe('the legal pages', () => {
-  it('name the owner and the versions in force, and are published only with an owner', () => {
-    const published = new LegalPages(OWNER, new MemoryAcceptances(), { now: () => NOW })
+  it('name the owner and the versions in force, and are published only with an owner', async () => {
+    const published = new LegalPages(OWNER, new MemoryAcceptances(), book(), { now: () => NOW })
     expect(published.published).toBe(true)
-    expect(published.notice()).toEqual({ owner: OWNER, versions: LEGAL_VERSIONS })
-    const closed = new LegalPages(null, new MemoryAcceptances(), { now: () => NOW })
+    expect(await published.notice()).toEqual({ owner: OWNER, versions: LEGAL_VERSIONS })
+    const closed = new LegalPages(null, new MemoryAcceptances(), book(), { now: () => NOW })
     expect(closed.published).toBe(false)
-    expect(closed.notice().owner).toBeNull()
+    expect((await closed.notice()).owner).toBeNull()
   })
 
   it('take the operator when the name and the email are given, trimmed, and the postal address only when it is set', () => {
@@ -63,19 +67,21 @@ describe('the legal pages', () => {
 
   it('keep the versions accepted at the sign-up under the email in lower case, and forget the ones no one took after a month', async () => {
     const acceptances = new MemoryAcceptances()
-    await new LegalPages(OWNER, acceptances, { now: () => NOW }).recordSignUp('Ann@Example.com')
+    await new LegalPages(OWNER, acceptances, book(), { now: () => NOW }).recordSignUp('Ann@Example.com')
     expect(
       acceptances.rows.map(({ email, userId, document, version }) => ({ email, userId, document, version }))
     ).toEqual([
       { email: 'ann@example.com', userId: null, document: LEGAL_DOCUMENT.Terms, version: LEGAL_VERSIONS.terms },
       { email: 'ann@example.com', userId: null, document: LEGAL_DOCUMENT.Privacy, version: LEGAL_VERSIONS.privacy }
     ])
+    // The cookie notice is told, not accepted
+    expect(acceptances.rows.map((row) => row.document)).not.toContain(LEGAL_DOCUMENT.Cookies)
     expect(acceptances.pruned).toEqual(new Date(NOW.getTime() - UNCLAIMED_DAYS * 86_400_000))
   })
 
   it('ask a user who accepted nothing, or an older version, and not one who accepted the versions in force', async () => {
     const acceptances = new MemoryAcceptances()
-    const legal = new LegalPages(OWNER, acceptances, { now: () => NOW })
+    const legal = new LegalPages(OWNER, acceptances, book(), { now: () => NOW })
     expect(await legal.acceptanceOf(ann)).toEqual({ accepted: false, published: true, versions: LEGAL_VERSIONS })
 
     acceptances.rows.push({
@@ -97,7 +103,7 @@ describe('the legal pages', () => {
   })
 
   it('cannot be accepted while the owner is not named, and then ask no one', async () => {
-    const legal = new LegalPages(null, new MemoryAcceptances(), { now: () => NOW })
+    const legal = new LegalPages(null, new MemoryAcceptances(), book(), { now: () => NOW })
     await expect(legal.accept(ann)).rejects.toThrow(LegalNotPublished)
     expect(await legal.acceptanceOf(ann)).toMatchObject({ accepted: false, published: false })
   })
@@ -145,10 +151,10 @@ describe('the sign-up while the legal pages are not published', () => {
 
 describe('the routes of the legal pages', () => {
   const acceptances = new MemoryAcceptances()
-  const pages = (owner: typeof OWNER | null): LegalPages => new LegalPages(owner, acceptances, { now: () => NOW })
+  const pages = (owner: typeof OWNER | null): LegalPages => new LegalPages(owner, acceptances, book(), { now: () => NOW })
 
-  it('give the notice to anyone', () => {
-    expect(new LegalNoticeController(pages(OWNER)).read()).toEqual({ owner: OWNER, versions: LEGAL_VERSIONS })
+  it('give the notice to anyone', async () => {
+    expect(await new LegalNoticeController(pages(OWNER)).read()).toEqual({ owner: OWNER, versions: LEGAL_VERSIONS })
   })
 
   it('tell what a user accepted, and take the acceptance of the versions in force', async () => {
