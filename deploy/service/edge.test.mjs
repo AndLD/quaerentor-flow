@@ -99,12 +99,15 @@ function webSocket(path, frame) {
   })
 }
 
-/** Caddy makes its authority and the certificates after its start. */
+/** The names of the two sites of the edge; Caddy makes the certificate of each by itself, one after the other. */
+const SITES = ['localhost', 'www.localhost']
+
+/** Caddy makes its authority and the certificates after its start: the edge is ready when it answers TLS for every name of its sites. */
 async function ready() {
   for (let attempt = 0; attempt < 100; attempt += 1) {
     try {
       authority = docker('exec', names.caddy, 'cat', '/data/caddy/pki/authorities/local/root.crt')
-      await secure('/')
+      for (const site of SITES) await secure('/', site)
       return
     } catch {
       await new Promise((resolve) => setTimeout(resolve, 200))
