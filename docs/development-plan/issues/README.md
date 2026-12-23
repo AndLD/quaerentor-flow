@@ -41,4 +41,5 @@ the `Reported:` line of the issue that holds it.
 | [I-172](./I-172.md) | The notice of a blocked data request shows its reason as an English code, and nothing caps the notices of a day | Unclassified | C2 | 2 | ⬜ | — |
 | [I-173](./I-173.md) | The admin menu is one list of more than twenty entries | Unclassified | C2 | 2 | ⬜ | — |
 | [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
+| [I-175](./I-175.md) | The workflow that updates pull requests leaves the generated API client behind | Unclassified | C2 | 2 | ⬜ | — |
 <!-- issue-queue:end -->
