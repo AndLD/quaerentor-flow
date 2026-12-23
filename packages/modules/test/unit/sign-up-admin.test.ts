@@ -202,6 +202,16 @@ describe("the admin area's sign-up", () => {
     expect(permission('remove')).toEqual([PERMISSION.SignupManage])
   })
 
+  it('answers the preview, the groups and a number let in, and notes the people and their group for the audit log', async () => {
+    const controller = new AdminSignUpController(setUp().admin)
+    expect(await controller.preview({ count: 3 })).toMatchObject({ requested: 3, letIn: 1, everyone: true })
+    expect(await controller.groups()).toEqual({ groups: [] })
+    const noted: Record<string, unknown>[] = []
+    const result = await controller.admit({ count: 1 }, (note) => noted.push(note))
+    expect(result).toMatchObject({ admitted: 1 })
+    expect(noted).toEqual([{ group: GROUP, admitted: ['a'] }])
+  })
+
   it('answers the list of a change, and 404 for a person who does not wait or an id that cannot be one', async () => {
     const controller = new AdminSignUpController(setUp().admin)
     expect(await controller.settings()).toMatchObject({ activeAccounts: 7 })
