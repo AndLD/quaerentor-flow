@@ -85,12 +85,7 @@ export class ManagedBots implements ManagedBotListener {
 
   /** Re-encrypts up to `batch` tokens of older key pairs with the current one; the number moved, 0 when none is left (record 0008). */
   async rotate(currentKeyId: string, batch: number): Promise<number> {
-    const records = await this.repository.ofOtherKeys(currentKeyId, batch)
-    for (const { id, record } of records) {
-      const moved = this.cipher.encrypt(this.cipher.decrypt(record, userBotPlace(id)), userBotPlace(id))
-      await this.repository.replaceRecord(id, moved, this.cipher.keyIdOf(moved), record)
-    }
-    return records.length
+    return rotateUserBots(this.repository, this.cipher, currentKeyId, batch)
   }
 
   private async keep(bot: Omit<UserBotRecord, 'record' | 'hint' | 'keyId'>, token: string): Promise<void> {
@@ -110,4 +105,19 @@ export class ManagedBots implements ManagedBotListener {
       }
     }
   }
+}
+
+/** The rotation of the bots' tokens, apart from the class: the job that moves them needs no Telegram, no clock and no log (record 0008). */
+export async function rotateUserBots(
+  repository: Pick<UserBotRepository, 'ofOtherKeys' | 'replaceRecord'>,
+  cipher: SecretCipher,
+  currentKeyId: string,
+  batch: number
+): Promise<number> {
+  const records = await repository.ofOtherKeys(currentKeyId, batch)
+  for (const { id, record } of records) {
+    const moved = cipher.encrypt(cipher.decrypt(record, userBotPlace(id)), userBotPlace(id))
+    await repository.replaceRecord(id, moved, cipher.keyIdOf(moved), record)
+  }
+  return records.length
 }

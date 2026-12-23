@@ -11,6 +11,12 @@
 #   service.sh logs [service]                the last lines
 #   service.sh account <command …>           the operator's commands in the API's container (start-waiting-list, admit, first-super-admin, landing-sample <run id>,
 #                                            service-key add|list|put-back|remove; a key is added from standard input)
+#   service.sh rotate-secrets run | check [old key id]
+#                                            the runner's job that moves every stored secret to the key pair of its public key, in batches
+#                                            that a stop between two leaves safe to start again, and the check that no record names an older
+#                                            key pair, so that its private key can be retired (docs/operations/service-deployment.md, "Rotating
+#                                            the key pair of the secrets"): run it after a deployment whose SECRETS_PUBLIC_KEY is the new pair's
+#                                            and whose SECRETS_PRIVATE_KEYS holds both pairs
 # A release is a folder of $SERVICE_ROOT (/opt/quaerentor) with its compose file, Caddyfiles and environment files; the current one and the
 # one before are kept. One change at a time (a lock).
 # The alarm chat (monitoring.sh configure) is told of a new release, of a rollback by hand, and of a release that was not taken; a message
@@ -316,7 +322,7 @@ command="${1:-}"
 case "$command" in
   deploy) deploy "$@" ;;
   rollback) rollback ;;
-  up | stop | status | logs | account)
+  up | stop | status | logs | account | rotate-secrets)
     folder="$(release_of current)" || {
       echo "nothing is deployed"
       exit 0
@@ -337,7 +343,12 @@ case "$command" in
         ;;
       logs) compose "$folder" logs --tail 100 "$@" ;;
       account) compose "$folder" exec -T api node apps/api/dist/operator.js "$@" ;;
+      rotate-secrets)
+        # Only the runner holds the private keys; a server that stands by has none
+        grep -q runner "$folder/services" || fail "this server stands by: it has no runner, which holds the private keys"
+        compose "$folder" exec -T runner node apps/runner/dist/rotate-secrets.js "$@"
+        ;;
     esac
     ;;
-  *) fail "usage: service.sh deploy <commit> [--standby] | rollback | up | stop | status | logs [service] | account <command>" ;;
+  *) fail "usage: service.sh deploy <commit> [--standby] | rollback | up | stop | status | logs [service] | account <command> | rotate-secrets run | check [old key id]" ;;
 esac

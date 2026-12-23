@@ -150,12 +150,22 @@ export class UserKeys {
 
   /** Re-encrypts up to `batch` keys of older key pairs with the current one; the number moved, 0 when none is left (record 0008). */
   async rotate(currentKeyId: string, batch: number): Promise<number> {
-    const keys = await this.repository.ofOtherKeys(currentKeyId, batch)
-    for (const key of keys) {
-      const place = apiKeyPlace(key.userId, key.provider)
-      const record = this.cipher.encrypt(this.cipher.decrypt(key.record, place), place)
-      await this.repository.replaceRecord({ ...key, record, keyId: this.cipher.keyIdOf(record) }, key.record)
-    }
-    return keys.length
+    return rotateApiKeys(this.repository, this.cipher, currentKeyId, batch)
   }
+}
+
+/** The rotation of the users' keys, apart from the class: the job that moves them needs no check and no notifier (record 0008). */
+export async function rotateApiKeys(
+  repository: Pick<ApiKeyRepository, 'ofOtherKeys' | 'replaceRecord'>,
+  cipher: SecretCipher,
+  currentKeyId: string,
+  batch: number
+): Promise<number> {
+  const keys = await repository.ofOtherKeys(currentKeyId, batch)
+  for (const key of keys) {
+    const place = apiKeyPlace(key.userId, key.provider)
+    const record = cipher.encrypt(cipher.decrypt(key.record, place), place)
+    await repository.replaceRecord({ ...key, record, keyId: cipher.keyIdOf(record) }, key.record)
+  }
+  return keys.length
 }

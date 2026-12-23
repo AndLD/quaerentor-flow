@@ -77,9 +77,9 @@ export class MemoryServiceKeys implements ServiceKeyRepository {
     return Promise.resolve([...this.keys.values()].filter((key) => key.keyId !== currentKeyId).slice(0, batch))
   }
 
-  replaceRecord(id: string, record: string, keyId: string): Promise<void> {
+  replaceRecord(id: string, record: string, keyId: string, previous: string): Promise<void> {
     const key = this.keys.get(id)
-    if (key) this.keys.set(id, { ...key, record, keyId })
+    if (key?.record === previous) this.keys.set(id, { ...key, record, keyId })
     return Promise.resolve()
   }
 

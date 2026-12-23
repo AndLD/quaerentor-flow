@@ -46,6 +46,7 @@ case "$*" in
     echo "start-waiting-list $commit" >>"$FAKE_LOG"
     if [ -n "\${FAKE_STORE_FAILS_ONCE:-}" ] && [ ! -e "$FAKE_LOG.failed" ]; then touch "$FAKE_LOG.failed"; exit 1; fi
     case " \${FAKE_STORE_FAIL:-} " in *" $commit "*) exit 1 ;; esac ;;
+  *" exec -T runner "*) echo "rotation: $*" >>"$FAKE_LOG" ;;
   *" up -d "*)
     case " \${FAKE_UNHEALTHY:-} " in *" $(cat "$(dirname "$3")/commit") "*) exit 1 ;; esac ;;
 esac
@@ -292,6 +293,43 @@ describe('what service.sh tells the alarm chat', () => {
     it('is this machine alone for a server that stands by', () => {
       assert.equal(deploy(FIRST, '--standby').status, 0)
       assert.deepEqual(bindOf(), ['127.0.0.1', '127.0.0.1'])
+    })
+  })
+
+  describe('rotate-secrets', () => {
+    const rotation = () =>
+      (existsSync(env.FAKE_LOG) ? readFileSync(env.FAKE_LOG, 'utf8') : '')
+        .split('\n')
+        .filter((line) => line.startsWith('rotation: '))
+        .map((line) => line.slice(line.indexOf(' exec ') + 6))
+
+    it("runs the runner's job in the runner's container, with what it was asked", () => {
+      deployed(FIRST)
+
+      for (const args of [['run'], ['check'], ['check', 'first']]) {
+        assert.equal(service(['rotate-secrets', ...args]).status, 0, args.join(' '))
+      }
+
+      assert.deepEqual(rotation(), [
+        '-T runner node apps/runner/dist/rotate-secrets.js run',
+        '-T runner node apps/runner/dist/rotate-secrets.js check',
+        '-T runner node apps/runner/dist/rotate-secrets.js check first'
+      ])
+    })
+
+    it('says so on a server that stands by, which holds no private key, and runs nothing', () => {
+      assert.equal(deploy(FIRST, '--standby').status, 0)
+
+      const result = service(['rotate-secrets', 'run'])
+
+      assert.notEqual(result.status, 0)
+      assert.match(result.stderr, /stands by: it has no runner/)
+      assert.deepEqual(rotation(), [])
+    })
+
+    it('does nothing where nothing is deployed, and is told of in the usage', () => {
+      assert.equal(service(['rotate-secrets', 'run']).stdout, 'nothing is deployed\n')
+      assert.match(service(['nonsense']).stderr, /rotate-secrets run \| check \[old key id\]/)
     })
   })
 

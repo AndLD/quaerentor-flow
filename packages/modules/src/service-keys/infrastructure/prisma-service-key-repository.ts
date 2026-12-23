@@ -142,7 +142,7 @@ export class PrismaServiceKeyRepository implements ServiceKeyRepository {
     return rows.map(storedOf)
   }
 
-  async replaceRecord(id: string, record: string, keyId: string): Promise<void> {
-    await this.database.serviceKey.updateMany({ where: { id }, data: { record, keyId } })
+  async replaceRecord(id: string, record: string, keyId: string, previous: string): Promise<void> {
+    await this.database.serviceKey.updateMany({ where: { id, record: previous }, data: { record, keyId } })
   }
 }
