@@ -28,7 +28,13 @@ jest.mock('../../src/lib/admin/read-access', () => ({ readOwnAccess: () => mockA
 jest.mock('../../src/lib/api/server-client', () => ({
   createServerApi: () =>
     Promise.resolve({
-      GET: (path: string) => mockGet(path),
+      GET: (path: string) =>
+        path.endsWith('/sources')
+          ? Promise.resolve({
+              data: { sources: [{ id: 'tavily', kind: 'tavily', enabled: true, feeds: 0 }] },
+              response: { status: 200 }
+            })
+          : mockGet(path),
       POST: (path: string, init: unknown) => mockPost(path, init)
     })
 }))
@@ -311,6 +317,17 @@ describe("a bot's page", () => {
     renderIn('en', await BotPage({ params: params() }))
     expect(screen.getByRole('link', { name: OWNER })).toBeInTheDocument()
     expect(screen.getByText(/paused by the block/)).toBeInTheDocument()
+  })
+
+  it("shows the sources of the bot's search, with the switch for one who manages the library only", async () => {
+    renderIn('en', await BotPage({ params: params() }))
+    expect(screen.getByText('Web search (Tavily): On')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Switch/ })).not.toBeInTheDocument()
+    cleanup()
+
+    mockAccess.mockResolvedValue(access([...ALL, PERMISSION.LibraryManage]))
+    renderIn('en', await BotPage({ params: params() }))
+    expect(screen.getByRole('button', { name: 'Switch off Web search (Tavily)' })).toBeInTheDocument()
   })
 
   it('tells a bot that has not run yet', async () => {

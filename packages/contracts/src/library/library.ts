@@ -1,8 +1,10 @@
 import type { QueueDefinition } from '@quaerentor/kernel/terms'
 export {
+  FEED_MISSING,
   FEED_STATE,
   LIBRARY_KIND,
   LIBRARY_VISIBILITY,
+  type FeedMissing,
   type FeedState,
   type LibraryKind,
   type LibraryVisibility
@@ -33,7 +35,8 @@ export const libraryJobSchema = z.discriminatedUnion('task', [
   z.object({ task: z.literal(LIBRARY_TASK.CheckFeeds) }),
   z.object({ task: z.literal(LIBRARY_TASK.ProposeTags), entryId: z.uuid(), userId: z.uuid() }),
   z.object({ task: z.literal(LIBRARY_TASK.FindOutlets), runId: z.uuid() }),
-  z.object({ task: z.literal(LIBRARY_TASK.FindFeeds) })
+  /** The search of the feeds that are due, or of the one outlet an admin asked for, due or not. */
+  z.object({ task: z.literal(LIBRARY_TASK.FindFeeds), entryId: z.uuid().optional() })
 ])
 export type LibraryJob = z.infer<typeof libraryJobSchema>
 

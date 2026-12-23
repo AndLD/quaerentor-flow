@@ -1,8 +1,10 @@
 import type {
   AdminBotDetail,
   AdminBotList,
+  AdminBotSources,
   AdminDashboard,
   AdminList,
+  AdminOutletList,
   AdminPostList,
   AdminPostStatistics,
   AdminQueues,
@@ -89,6 +91,20 @@ export async function readSignUp(): Promise<{
 export async function readBots(): Promise<AdminBotList> {
   const api = await createServerApi()
   return answerOf(await api.POST('/admin/bots/search', { body: {} }), 'the bots')
+}
+
+/** The first page of the outlets of the library, by domain, asked of the API on the server. */
+export async function readOutlets(): Promise<AdminOutletList> {
+  const api = await createServerApi()
+  return answerOf(await api.POST('/admin/outlets/search', { body: {} }), 'the outlets')
+}
+
+/** The sources of a bot's search, asked of the API on the server; nothing when there is no such bot. */
+export async function readBotSources(botId: string): Promise<AdminBotSources | null> {
+  const api = await createServerApi()
+  const answer = await api.GET('/admin/bots/{botId}/sources', { params: { path: { botId } } })
+  if (answer.response.status === NOT_FOUND) return null
+  return answerOf(answer, 'the sources of a bot')
 }
 
 /** A bot of any user with its owner and its configuration, asked of the API on the server; nothing when there is no such bot. */

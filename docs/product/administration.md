@@ -165,8 +165,15 @@ cabinet ([a user's bot](./bots.md#the-runs)).
   resend while a run or another resend of that bot is working.
 - **Clear a run** ([below](#clearing-a-run)).
 - **Pause and resume** a bot, change its schedule, and **run it now**, as its user can.
-- **The sources and the outlets** of the library: switch one off or on, add or remove a feed, search the feeds of the outlets that need one
-  ([search](./search.md#the-search-run)).
+- **The sources of a bot's search:** on the bot's page, each source of its search (the web search, Google News, the feeds of outlets) is switched
+  on or off with `library.manage`. It is a new version of the bot's settings, saved as its owner's, so that a run reads it at once and the owner
+  sees it in their own page.
+- **The outlets** of the library, on the page Search (`library.manage` or `outlets.manage` opens it): a search by a part of the domain, which of
+  them by their feed (any, with, without, whose feed does not answer), and for each its state, the bots that use it, the runs that kept its items,
+  and its feed. With `outlets.manage` an outlet is switched off, so that no run uses it and none adds it again, or on, which makes it a source of the library that waits for its review again. With `library.manage` an admin gives an outlet a feed by an HTTPS address, which no search replaces and the daily check reads,
+  takes its feed away (the feed stays in the library, and no search gives another), or asks for a search of the feed of an outlet that has
+  none or none that answers, which a runner makes out of its week ([search](./search.md#the-search-run)). Each change is in the audit log
+  (which keeps the host of a feed, not its address). The outlets a user keeps private are not listed.
 
 ## Clearing a run
 
