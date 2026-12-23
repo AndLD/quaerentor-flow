@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals'
 import { DATA_REQUEST_REASON } from '@quaerentor/contracts'
 import { type Logger, type Notice } from '@quaerentor/kernel'
 import { DATA_REQUEST_REFUSAL } from '../../../../src/search/domain/data-request.js'
@@ -125,7 +126,7 @@ describe('the ledger of the users data requests', () => {
     await expect(ledger.record({ host: 'c.example' })).resolves.toBeUndefined()
     expect(warnings).toEqual([{ error: 'the store is down' }])
     warnings.length = 0
-    days.add = () => Promise.reject('gone' as unknown as Error)
+    days.add = jest.fn<DataRequestDays['add']>().mockRejectedValue('gone')
     await expect(ledger.record({ host: 'c.example' })).resolves.toBeUndefined()
     expect(warnings).toEqual([{ error: 'gone' }])
   })
