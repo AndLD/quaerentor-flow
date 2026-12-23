@@ -26,8 +26,7 @@ const SENT_BY: Partial<Record<NotificationKind, string>> = {
   [NOTIFICATION_KIND.ProblemReplied]: '18.6',
   [NOTIFICATION_KIND.BotInvitation]: '22.5',
   [NOTIFICATION_KIND.BotInvitationAnswered]: '22.5',
-  [NOTIFICATION_KIND.BotAccessChanged]: '22.5',
-  [NOTIFICATION_KIND.FailedSignIns]: 'I-105'
+  [NOTIFICATION_KIND.BotAccessChanged]: '22.5'
 }
 
 const sent = (): Set<string> => {
