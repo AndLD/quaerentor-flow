@@ -14,6 +14,24 @@ export const WORKTREES_FOLDER = join('.claude', 'worktrees')
 export const INTEGRATION = 'develop'
 /** A process of the app's session: a session whose unit has ended may still hold its worktree as its folder, idle. */
 export const SESSION_PROCESS = /claude/i
+/** The app's wrapper of a session (I-170): `disclaimer --pgroup -- <path>/claude --args-from-env`; it holds the same folder as the session it starts. */
+export const SESSION_WRAPPER = 'disclaimer'
+
+/**
+ * Whether `process` is the app's wrapper of a session: the program `disclaimer` whose command line, after the `--` that ends its own options, starts a program
+ * named exactly `claude`. A wrapper of any other program, or one whose command line is unknown, is not.
+ */
+export function wrapsSession(process) {
+  if (basename(process.command ?? '') !== SESSION_WRAPPER || !process.args) return false
+  const wrapped = process.args
+    .split(/\s--\s/)
+    .slice(1)
+    .join(' -- ')
+  const program = wrapped.split(/\s-/)[0]
+  return /^claude$/i.test(basename(program))
+}
+
+const isSession = (process) => SESSION_PROCESS.test(process.command) || wrapsSession(process)
 
 /** Runs git in `cwd` and returns its output, trimmed. */
 export const git = (cwd, args) =>
@@ -36,7 +54,7 @@ export function listWorktrees(cwd, run = git) {
 }
 
 /**
- * The processes of this machine with their working folder: `[{ pid, command, cwd }]`. Linux reads `/proc`, other systems ask `lsof`; a process whose folder
+ * The processes of this machine with their working folder: `[{ pid, command, args, cwd }]` (`args` is the whole command line). Linux reads `/proc`, other systems ask `lsof`; a process whose folder
  * cannot be read is left out.
  */
 export function processesWithFolders() {
@@ -55,6 +73,7 @@ export function processesWithFolders() {
                   return readFileSync(`/proc/${pid}/comm`, 'utf8').trim()
                 }
               })(),
+              args: readFileSync(`/proc/${pid}/cmdline`, 'utf8').split('\0').join(' ').trim(),
               cwd: readlinkSync(`/proc/${pid}/cwd`)
             }
           ]
@@ -76,27 +95,35 @@ export function processesWithFolders() {
   let current = null
   for (const line of out.split('\n')) {
     if (line.startsWith('p')) {
-      current = { pid: Number(line.slice(1)), command: '', cwd: '' }
+      current = { pid: Number(line.slice(1)), command: '', args: '', cwd: '' }
       found.push(current)
     } else if (current && line.startsWith('c')) current.command = line.slice(1)
     else if (current && line.startsWith('n')) current.cwd = line.slice(1)
   }
   const listed = found.filter((each) => each.cwd)
-  // lsof names a process by its title, which an agent's binary may set to its version: ps names it by its program
-  try {
-    const names = new Map(
-      execFileSync('ps', ['-o', 'pid=,comm=', '-p', listed.map((each) => each.pid).join(',')], {
+  // lsof names a process by its title, which an agent's binary may set to its version: ps names it by its program, and gives its whole command line
+  const psColumn = (field) =>
+    new Map(
+      execFileSync('ps', ['-o', `pid=,${field}=`, '-p', listed.map((each) => each.pid).join(',')], {
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'ignore']
       })
         .split('\n')
         .map((line) => line.trim().match(/^(\d+)\s+(.+)$/))
         .filter(Boolean)
-        .map((match) => [Number(match[1]), basename(match[2])])
+        .map((match) => [Number(match[1]), match[2]])
     )
-    for (const each of listed) each.command = names.get(each.pid) ?? each.command
+  try {
+    const names = psColumn('comm')
+    for (const each of listed) each.command = basename(names.get(each.pid) ?? each.command)
   } catch {
     // ps may refuse a list of processes that ended meanwhile; the titles of lsof stay
+  }
+  try {
+    const lines = psColumn('args')
+    for (const each of listed) each.args = lines.get(each.pid) ?? ''
+  } catch {
+    // without a command line a wrapper is not known to wrap a session, and keeps the worktree
   }
   return listed
 }
@@ -132,7 +159,7 @@ function keepReason(tree, { main, here, processes, run }) {
   if (!inside(join(main, WORKTREES_FOLDER), tree.path)) return `outside ${WORKTREES_FOLDER}`
   if (tree.locked) return 'locked'
   if (!existsSync(tree.path)) return null
-  const users = processes.filter((each) => inside(tree.path, each.cwd) && !SESSION_PROCESS.test(each.command))
+  const users = processes.filter((each) => inside(tree.path, each.cwd) && !isSession(each))
   if (users.length) return `in use by ${users.map((each) => `${each.command || 'a process'} (${each.pid})`).join(', ')}`
   const changes = run(tree.path, ['status', '--porcelain'])
   if (changes) return `uncommitted changes (${changes.split('\n').length} path(s))`

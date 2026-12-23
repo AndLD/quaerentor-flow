@@ -1,6 +1,7 @@
 import { type Browser, expect, type Page, test } from '@playwright/test'
 import { type Language, signedInAccount } from './support/account'
 import { adminOf } from './support/admin'
+import { fitsDevice } from './support/device-width'
 
 // The public content that admins make visible (task 14.14), with the social project's page as its first entry. The visibility is the service's
 // one state, so this spec runs by itself, after the others (playwright.config.ts), and leaves the content hidden as it found it.
@@ -54,8 +55,7 @@ const TEXT = {
   }
 } as const satisfies Record<Language, object>
 
-const fitsTheScreen = (page: Page): Promise<boolean> =>
-  page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+const fitsTheScreen = (page: Page): Promise<boolean> => fitsDevice(page)
 
 /** The answer for an address as a visitor reads it, with the address itself taken out (it is the visitor's own words) and its lines in order. */
 async function answerAt(

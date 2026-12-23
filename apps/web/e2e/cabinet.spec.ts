@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { type Language, signedInAccount } from './support/account'
+import { scrollOverflow } from './support/device-width'
 
 const LANGUAGES = [
   {
@@ -25,7 +26,7 @@ for (const { language, plan, runs, bots, of } of LANGUAGES) {
     await expect(card.getByText(of[0], { exact: true })).toBeVisible()
     await expect(card.getByText(bots, { exact: true })).toBeVisible()
     await expect(card.getByText(of[1], { exact: true })).toBeVisible()
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    const overflow = await scrollOverflow(page)
     expect(overflow).toBeLessThanOrEqual(0)
   })
 }

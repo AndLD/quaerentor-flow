@@ -25,7 +25,7 @@ export function BreakdownCard({ topics }: { topics: TopicBreakdown[] }): JSX.Ele
           <Figures name={t('total')} figures={totalOf(topics)} />
           <ByTopic topics={topics} />
           <details className="text-sm">
-            <summary className="cursor-pointer font-medium">{t('help')}</summary>
+            <summary className="min-h-6 cursor-pointer font-medium">{t('help')}</summary>
             <dl className="mt-2 grid gap-2">
               {COUNTS.map((count) => (
                 <div key={count}>

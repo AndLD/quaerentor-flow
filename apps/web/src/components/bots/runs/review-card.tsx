@@ -261,7 +261,7 @@ function ChannelPost({
         ))}
       </div>
       <details className="grid gap-3 rounded-lg border p-3">
-        <summary className="cursor-pointer font-medium">{t('edit', { channel: name })}</summary>
+        <summary className="min-h-6 cursor-pointer font-medium">{t('edit', { channel: name })}</summary>
         <p className="text-sm text-muted-foreground">{t('editHint')}</p>
         {blocks.map((block, index) => (
           <BlockEditor

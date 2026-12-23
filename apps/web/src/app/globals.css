@@ -133,6 +133,13 @@
   }
 }
 
+/* A link that has a line to itself is a target of 24 pixels at least (WCAG 2.2, 2.5.8): the line is as high as that, and the text is in its middle */
+@utility tap-line {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+}
+
 /* The gradient of the brand, for the logo's name and the key headings */
 @utility text-brand {
   background-image: linear-gradient(

@@ -11,6 +11,7 @@ import {
 import { adminOf, grant } from './support/admin'
 import { TEXTS } from './support/texts'
 import { expectTable } from './support/table'
+import { fitsDevice } from './support/device-width'
 
 // The admin area's shell, sign-in and pages of roles and admins (task 13.2, record 0005), against the built API and the stub of Cognito. The spec
 // backend gives a role to an account by its email, as the first super-admin's command does on the server (apps/api/test/e2e/support/backend.mjs)
@@ -267,7 +268,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await expect(section).toBeChecked()
       await page.getByRole('checkbox', { name: 'dashboard.view' }).last().check()
       await expect(page.getByRole('checkbox', { name: text.overview })).toHaveAttribute('aria-checked', 'mixed')
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+      expect(await fitsDevice(page)).toBe(true)
       await maker.getByRole('button', { name: text.make }).click()
       await expect(maker).toHaveCount(0)
       await expect(page.getByRole('heading', { name: role })).toBeVisible()

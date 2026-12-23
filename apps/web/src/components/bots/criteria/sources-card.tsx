@@ -83,7 +83,10 @@ export function SourcesCard({
           />
         )
       })}
-      <Link href={editorPath(botId, 'sources')} className="text-sm font-medium underline-offset-4 hover:underline">
+      <Link
+        href={editorPath(botId, 'sources')}
+        className="tap-line text-sm font-medium underline-offset-4 hover:underline"
+      >
         {t('library')}
       </Link>
       {noSource !== undefined && <p className="text-sm text-destructive">{noSource}</p>}

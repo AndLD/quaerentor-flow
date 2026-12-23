@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, type Page, test } from '@playwright/test'
 import { type Language, signedInAccount } from './support/account'
 import { TEXTS } from './support/texts'
+import { fitsDevice } from './support/device-width'
 
 // The export of a user's data and the deletion of an account (task 12.18): the file is downloaded, the deletion is asked for with the
 // password, the person signs in during the 30 days to the page of the deletion, keeps the account, and the cabinet opens.
@@ -65,7 +66,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
     expect((await page.request.get('/api/bots')).status()).toBe(403)
     await page.goto(`/${language}/app/settings`)
     await expect(page).toHaveURL(`/${language}/deletion`)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    expect(await fitsDevice(page)).toBe(true)
     expect((await downloaded(page, deletion.export)).data.profile.email).toBe(account.email)
 
     await page.getByRole('button', { name: deletion.keep }).click()

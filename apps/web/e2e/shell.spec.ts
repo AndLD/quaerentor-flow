@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { signedInAccount } from './support/account'
+import { scrollOverflow } from './support/device-width'
 
 const LANGUAGES = [
   {
@@ -56,7 +57,7 @@ for (const { locale, landing, cabinet, notFound } of LANGUAGES) {
       const wide = (viewport?.width ?? 0) >= 1024
 
       await expect(menu).toBeVisible({ visible: !wide })
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+      const overflow = await scrollOverflow(page)
       expect(overflow).toBeLessThanOrEqual(0)
     })
   })
