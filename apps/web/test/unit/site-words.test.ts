@@ -11,7 +11,7 @@ jest.mock('next/headers', () => ({
   cookies: () =>
     Promise.resolve({ get: (name: string) => (name in mockCookies ? { value: mockCookies[name] } : undefined) })
 }))
-jest.mock('next/cache', () => ({ updateTag: (tag: string) => mockUpdateTag(tag) }))
+jest.mock('next/cache', () => ({ updateTag: (tag: string): void => void mockUpdateTag(tag) }))
 // Each call asks again: the memo of a request is React's, which a test has no request for
 jest.mock('react', () => ({ ...jest.requireActual<object>('react'), cache: <T>(read: T): T => read }))
 
@@ -31,7 +31,7 @@ beforeEach(() => {
   globalThis.fetch = ((url: string | URL | Request, init?: RequestInit): Promise<Response> => {
     asked.push({ url: url instanceof Request ? url.url : String(url), init })
     return Promise.resolve(reply())
-  }) as typeof fetch
+  })
 })
 
 describe('the words of the landing page that the server keeps (task 14.10)', () => {

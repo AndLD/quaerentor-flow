@@ -26,8 +26,12 @@ export function QuestionsEditor({
 }): JSX.Element {
   const t = useTranslations('AdminWebsite.questions')
   const [list, setList] = useState<readonly SiteQuestion[]>(stored ?? shipped)
-  const { form, saved, edited } = useSiteSave(siteQuestionsSchema, (api, body) =>
-    api.PUT('/admin/site-content/questions', { body })
+  const { form, saved, edited } = useSiteSave(
+    siteQuestionsSchema,
+    (api, body) => api.PUT('/admin/site-content/questions', { body }),
+    ({ entries }) => {
+      if (entries === null) setList(shipped)
+    }
   )
   const change = (next: readonly SiteQuestion[]): void => {
     edited()
@@ -139,7 +143,6 @@ export function QuestionsEditor({
             variant="ghost"
             disabled={form.pending}
             onClick={() => {
-              setList(shipped)
               void form.run({ entries: null })
             }}
           >

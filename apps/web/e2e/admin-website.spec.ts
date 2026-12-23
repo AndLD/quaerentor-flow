@@ -28,6 +28,7 @@ const TEXT = {
     restoreText: 'Повернути стандартний текст',
     invalidText: /^Текст має бути не довшим за 2000 символів/,
     questions: 'Запитання й відповіді',
+    questionsSection: 'Питання й відповіді',
     addQuestion: 'Додати запитання',
     saveQuestions: 'Зберегти запитання',
     savedQuestions: /^Збережено\. Головна сторінка вже показує ці запитання\./,
@@ -49,6 +50,7 @@ const TEXT = {
     restoreText: 'Back to the shipped text',
     invalidText: /^A text must be at most 2000 characters/,
     questions: 'Questions and answers',
+    questionsSection: 'Questions and answers',
     addQuestion: 'Add a question',
     saveQuestions: 'Save the questions',
     savedQuestions: /^Saved\. The landing page shows these questions now\./,
@@ -169,7 +171,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
 
       const anonymous = await visitor(browser)
       await anonymous.goto(`/${language}`)
-      const section = anonymous.locator('#questions')
+      const section = anonymous.getByRole('region', { name: text.questionsSection })
       await expect(section.locator('details')).toHaveCount(SHIPPED_QUESTIONS + 1)
       await section.locator('summary', { hasText: `Is <b>this</b> safe? ${language}` }).click()
       await expect(section.getByText(`Yes, <script>alert(1)</script> is text. ${language}`)).toBeVisible()
@@ -178,7 +180,9 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await form.getByRole('button', { name: text.restoreQuestions }).click()
       await expect(form.getByRole('status')).toHaveText(text.savedQuestions)
       await anonymous.goto(`/${language}`)
-      await expect(anonymous.locator('#questions details')).toHaveCount(SHIPPED_QUESTIONS)
+      await expect(anonymous.getByRole('region', { name: text.questionsSection }).locator('details')).toHaveCount(
+        SHIPPED_QUESTIONS
+      )
     })
 
     test('adds a testimonial with a photo, shown on the landing page, and deletes the photo when it is taken away', async ({
@@ -229,7 +233,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await adminOf(page, language, ['content.manage', 'content.preview'])
       await page.goto(`/${language}/admin/website`)
       const form = page.getByRole('form', { name: text.social })
-      await form.getByText('SocialProject.kicker', { exact: true }).click()
+      await form.locator('summary', { hasText: /^SocialProject\.kicker$/ }).click()
       await form.locator(`[name="SocialProject.kicker.${language}"]`).fill(MARK[language])
       await form.getByRole('button', { name: text.saveTexts }).click()
       await expect(form.getByRole('status')).toHaveText(text.savedTexts)

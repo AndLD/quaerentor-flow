@@ -151,6 +151,10 @@ describe("the API's words of the website that admins edit (task 14.10)", () => {
       (await call(EDITOR, 'PUT', '/admin/site-content/texts/landing', { texts: { 'Cabinet.title': { en: 'x' } } }))
         .status
     ).toBe(422)
+    // The landing page's card of the social project is as hidden as its page: no group of texts has it
+    const card = { 'Landing.more.social.title': { en: 'x' } }
+    expect((await call(EDITOR, 'PUT', '/admin/site-content/texts/landing', { texts: card })).status).toBe(422)
+    expect((await call(EDITOR, 'PUT', '/admin/site-content/texts/social-project', { texts: card })).status).toBe(422)
     expect((await call(EDITOR, 'PUT', '/admin/site-content/texts/other', { texts: {} })).status).toBe(404)
     expect((await words(null, 'other')).status).toBe(404)
     expect(siteWordsSchema.parse((await words(null, 'landing')).body).texts).toEqual({})

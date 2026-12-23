@@ -1,4 +1,10 @@
-import { CONTENT_ACCESS, CONTENT_KEY, SITE_TEXT_SCOPE, type ContentAccess } from '@quaerentor/contracts'
+import {
+  CONTENT_ACCESS,
+  CONTENT_KEY,
+  SITE_TEXT_SCOPE,
+  type ContentAccess,
+  type SiteTestimonial
+} from '@quaerentor/contracts'
 import type { Logger } from '@quaerentor/kernel'
 import type { FileStorage } from '../../../src/accounts/index.js'
 import {
@@ -70,17 +76,20 @@ describe('the words of the website that admins edit (task 14.10)', () => {
     const logger: Logger = {
       debug: () => undefined,
       info: () => undefined,
-      warn: (_fields, message) => void warnings.push(String(message)),
+      warn: (_fields, message) => void warnings.push(message),
       error: () => undefined
     }
     content = new SiteContent(documents, files, { accessFor: () => Promise.resolve(access) }, { now: () => AT }, logger)
   })
 
-  it('says no words while nothing is set, and when the store cannot be read', async () => {
-    const none = { texts: {}, questions: null, testimonials: null }
-    expect(await content.wordsOf(SITE_TEXT_SCOPE.Landing, undefined)).toEqual(none)
+  it('says no words while nothing is set, and is an error when the store cannot be read, which the web app does not keep', async () => {
+    expect(await content.wordsOf(SITE_TEXT_SCOPE.Landing, undefined)).toEqual({
+      texts: {},
+      questions: null,
+      testimonials: null
+    })
     documents.unreadable = true
-    expect(await content.wordsOf(SITE_TEXT_SCOPE.Landing, undefined)).toEqual(none)
+    await expect(content.wordsOf(SITE_TEXT_SCOPE.Landing, undefined)).rejects.toThrow('down')
     await expect(content.content()).rejects.toThrow('down')
   })
 
@@ -170,7 +179,11 @@ describe('the words of the website that admins edit (task 14.10)', () => {
   it('deletes the photos that no testimonial keeps any more, and only those, and logs a file it could not delete', async () => {
     const kept = (await content.uploadPhoto(JPEG)).key
     const dropped = (await content.uploadPhoto(JPEG)).key
-    const person = (photo: string | null) => ({ name: { uk: 'А', en: 'A' }, text: { uk: 'Б', en: 'B' }, photo })
+    const person = (photo: string | null): SiteTestimonial => ({
+      name: { uk: 'А', en: 'A' },
+      text: { uk: 'Б', en: 'B' },
+      photo
+    })
     await content.saveTestimonials([person(kept), person(dropped)], ADMIN)
 
     await content.saveTestimonials([person(kept)], ADMIN)

@@ -56,6 +56,7 @@ describe('the texts that an admin set over the messages (task 14.10)', () => {
     expect(landing).toContain('Landing.how.describe.title')
     expect(landing).toContain('Site.lead')
     expect(landing).not.toContain('Site.title')
+    expect(landing.filter((key) => key.startsWith('Landing.more.social.'))).toEqual([])
     expect(landing.filter((key) => key.startsWith('Landing.questions.'))).toEqual([])
     const social = editableSections('social-project')
     expect(social.every(({ entries }) => entries.every(({ key }) => key.startsWith('SocialProject.')))).toBe(true)

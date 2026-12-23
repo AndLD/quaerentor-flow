@@ -75,7 +75,7 @@ function photoBytesOf(image: string): Buffer {
 
 /**
  * The words of the website that an admin edits (task 14.10). Nothing is cached here: every call reads the store, and the web app caches what it
- * is told, for as long as it chooses. What cannot be read, or no longer parses, is what the web app ships with.
+ * is told, for as long as it chooses. A document that no longer parses is what the web app ships with.
  */
 export class SiteContent {
   constructor(
@@ -95,7 +95,11 @@ export class SiteContent {
       const { entries } = await this.gate.accessFor(secret)
       if (!entries.some(({ key }) => key === CONTENT_KEY.SocialProject)) throw new SiteContentHidden()
     }
-    const records = await this.recordsOrNone()
+    // A store that cannot be read is an error, not empty words: the web app keeps an answer, and would keep the shipped texts for it
+    const records = await this.documents.all().catch((error: unknown) => {
+      this.logger.error({ error: String(error) }, 'The words of the website could not be read')
+      throw error
+    })
     const isLanding = scope === SITE_TEXT_SCOPE.Landing
     return {
       texts: this.textsOf(scope, records),

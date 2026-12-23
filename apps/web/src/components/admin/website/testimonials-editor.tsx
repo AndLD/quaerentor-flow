@@ -28,15 +28,21 @@ export function TestimonialsEditor({ saved: stored }: { saved: readonly SiteTest
   const [api] = useState(() => createApiClient())
   const [list, setList] = useState<readonly SiteTestimonial[]>(stored ?? [])
   const [photoProblem, setPhotoProblem] = useState<string | null>(null)
-  const { form, saved, edited } = useSiteSave(siteTestimonialsSchema, (client, body) =>
-    client.PUT('/admin/site-content/testimonials', { body })
+  const { form, saved, edited } = useSiteSave(
+    siteTestimonialsSchema,
+    (client, body) => client.PUT('/admin/site-content/testimonials', { body }),
+    ({ entries }) => {
+      if (entries === null) setList([])
+    }
   )
   const change = (next: readonly SiteTestimonial[]): void => {
     edited()
     setList(next)
   }
   const update = (index: number, entry: Partial<SiteTestimonial>): void => {
-    change(list.map((other, at) => (at === index ? { ...other, ...entry } : other)))
+    // From the list as it is when this runs, not as it was when a photo's upload began: what was typed meanwhile stays
+    edited()
+    setList((before) => before.map((other, at) => (at === index ? { ...other, ...entry } : other)))
   }
   async function choose(index: number, file: File | undefined): Promise<void> {
     setPhotoProblem(null)
@@ -190,7 +196,6 @@ export function TestimonialsEditor({ saved: stored }: { saved: readonly SiteTest
             variant="ghost"
             disabled={form.pending}
             onClick={() => {
-              setList([])
               void form.run({ entries: null })
             }}
           >

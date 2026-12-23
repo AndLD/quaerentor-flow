@@ -37,10 +37,12 @@ export const siteTextKeySchema = z
 /** The scope a key of a text belongs to, or none for a key that no text of the website has. */
 export function siteTextScopeOf(key: string): SiteTextScope | null {
   if (key.startsWith('SocialProject.')) return SITE_TEXT_SCOPE.SocialProject
+  // The landing page's card of the social project is as hidden as its page: it is no text of the landing page, which is told to everyone
+  if (key.startsWith('Landing.more.social.')) return null
   return key.startsWith('Landing.') || key === 'Site.lead' ? SITE_TEXT_SCOPE.Landing : null
 }
 
-const plain = (longest: number) =>
+const plain = (longest: number): z.ZodString =>
   z
     .string()
     .trim()
@@ -64,7 +66,8 @@ export const siteTextsSchema = z.record(siteTextKeySchema, siteTextSchema)
 /** The most entries of a list (the questions, the testimonials). */
 export const LONGEST_SITE_LIST = 30
 
-const perLanguage = (longest: number) => z.strictObject({ uk: plain(longest), en: plain(longest) })
+const perLanguage = (longest: number): z.ZodObject<{ uk: z.ZodString; en: z.ZodString }, z.core.$strict> =>
+  z.strictObject({ uk: plain(longest), en: plain(longest) })
 
 /** A question and its answer, in each language. */
 export const siteQuestionSchema = z.strictObject({ question: perLanguage(300), answer: perLanguage(LONGEST_SITE_TEXT) })
@@ -92,11 +95,12 @@ export const siteTestimonialSchema = z.strictObject({
 })
 
 /** A list that an admin set, or none: the list that the web app ships with, which shows until an admin saves one. */
-export const siteListSchema = <T extends z.ZodType>(entry: T) =>
-  z.strictObject({ entries: z.array(entry).max(LONGEST_SITE_LIST).nullable() })
-
-export const siteQuestionsSchema = siteListSchema(siteQuestionSchema)
-export const siteTestimonialsSchema = siteListSchema(siteTestimonialSchema)
+export const siteQuestionsSchema = z.strictObject({
+  entries: z.array(siteQuestionSchema).max(LONGEST_SITE_LIST).nullable()
+})
+export const siteTestimonialsSchema = z.strictObject({
+  entries: z.array(siteTestimonialSchema).max(LONGEST_SITE_LIST).nullable()
+})
 
 /** What the website reads of a group: the texts, and for the landing page the two lists (null: the shipped one). */
 export const siteWordsSchema = z.strictObject({

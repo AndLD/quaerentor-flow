@@ -9,7 +9,7 @@ import { textsOf } from './site-texts'
 const EDITABLE: Readonly<
   Record<SiteTextScope, { readonly prefixes: readonly string[]; readonly except: readonly string[] }>
 > = {
-  [SITE_TEXT_SCOPE.Landing]: { prefixes: ['Landing', 'Site.lead'], except: ['Landing.questions'] },
+  [SITE_TEXT_SCOPE.Landing]: { prefixes: ['Landing', 'Site.lead'], except: ['Landing.questions', 'Landing.more.social'] },
   [SITE_TEXT_SCOPE.SocialProject]: { prefixes: ['SocialProject'], except: [] }
 }
 
