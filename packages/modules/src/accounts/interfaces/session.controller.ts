@@ -9,6 +9,8 @@ import {
   type SignIn
 } from '@quaerentor/contracts'
 import { type Answer, MaintenanceExempt, ZodValidationPipe } from '../../nest/index.js'
+import { FAILED_SIGN_INS, type FailedSignIns, isGuessRefusal } from '../application/failed-sign-ins.js'
+import { IdentityRefused } from '../application/identity-provider.js'
 import { SESSIONS, type Sessions, SignInPending } from '../application/sessions.js'
 import { SIGN_IN_DEVICES, type SignInDevices } from '../application/sign-in-devices.js'
 import { accountAnswerOf } from './account-answer.js'
@@ -38,7 +40,8 @@ export class SessionController {
 
   constructor(
     @Inject(SESSIONS) private readonly sessions: Sessions,
-    @Inject(SIGN_IN_DEVICES) private readonly devices: SignInDevices
+    @Inject(SIGN_IN_DEVICES) private readonly devices: SignInDevices,
+    @Inject(FAILED_SIGN_INS) private readonly failures: FailedSignIns
   ) {}
 
   @Post()
@@ -55,7 +58,8 @@ export class SessionController {
         response.setHeader('set-cookie', [sessionCookieOf(secret, expiresAt), device])
         return accountAnswerOf(user)
       })
-      .catch((error: unknown) => {
+      .catch(async (error: unknown) => {
+        if (error instanceof IdentityRefused && isGuessRefusal(error.reason)) await this.failures.refused(body.email)
         if (!(error instanceof SignInPending)) return rethrowAsHttp(error)
         response.setHeader('set-cookie', pendingSignInCookieOf(error.sealed))
         throw new ForbiddenException({

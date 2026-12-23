@@ -25,6 +25,10 @@ class MemoryCounts implements RequestCounts {
     return Promise.resolve(count)
   }
 
+  count(key: string, windowStart: Date): Promise<number> {
+    return Promise.resolve(this.windows.get(`${key}@${windowStart.toISOString()}`) ?? 0)
+  }
+
   deleteBefore(before: Date): Promise<void> {
     this.deleted = before
     return Promise.resolve()

@@ -1,4 +1,5 @@
 import { PrismaLegalAcceptanceRepository } from '../../src/accounts/infrastructure/prisma-legal-acceptance-repository.js'
+import { PrismaAccountLookup } from '../../src/accounts/infrastructure/prisma-account-lookup.js'
 import { PrismaRequestCounts } from '../../src/accounts/infrastructure/prisma-request-counts.js'
 import { SignUpPruning } from '../../src/accounts/application/sign-up-pruning.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
@@ -27,6 +28,33 @@ describe('the counts of the requests in the store (I-153)', () => {
   afterAll(async () => {
     await database.$disconnect()
     await drop()
+  })
+
+  it('reads the count of a key in a window, none when nothing was counted', async () => {
+    const window = at('2026-12-22T10:00:00')
+    await counts.add('key-a', window)
+    await counts.add('key-a', window)
+
+    expect(await counts.count('key-a', window)).toBe(2)
+    expect(await counts.count('key-a', at('2026-12-22T11:00:00'))).toBe(0)
+    expect(await counts.count('key-c', window)).toBe(0)
+  })
+
+  it('finds the account of an email in any case of letters, and none for an email with no account (I-105)', async () => {
+    await database.user.create({
+      data: {
+        id: '00000000-0000-4000-8000-0000000000a1',
+        email: 'Ann@Example.com',
+        language: 'en',
+        timeZone: 'UTC',
+        createdAt: at('2026-12-01T10:00:00')
+      }
+    })
+    const accounts = new PrismaAccountLookup(database)
+
+    expect(await accounts.idOfEmail('ann@example.com')).toBe('00000000-0000-4000-8000-0000000000a1')
+    expect(await accounts.idOfEmail('nobody@example.com')).toBeNull()
+    await database.user.deleteMany()
   })
 
   it('counts a key by window, and counts requests that come together one by one', async () => {
