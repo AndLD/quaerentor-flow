@@ -11,7 +11,7 @@ const buttonVariants = cva(
         default: 'bg-primary text-primary-foreground hover:bg-primary-hover',
         outline: 'border bg-background hover:bg-accent hover:text-accent-foreground',
         ghost: 'hover:bg-accent hover:text-accent-foreground',
-        destructive: 'bg-destructive text-white hover:bg-destructive/90'
+        destructive: 'bg-destructive-fill text-white hover:bg-destructive-fill/90'
       },
       // A button is as wide as its words, also in a grid, which would stretch it; what must be wide says `w-full` (I-83)
       size: { default: 'h-9 w-fit max-w-full px-4 py-2', sm: 'h-8 w-fit max-w-full px-3', icon: 'size-9' }

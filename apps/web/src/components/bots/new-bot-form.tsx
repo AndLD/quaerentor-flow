@@ -96,7 +96,7 @@ export function NewBotForm({
                   variant="outline"
                   size="sm"
                   aria-pressed={example?.id === each.id}
-                  className="aria-pressed:border-primary aria-pressed:bg-accent"
+                  className="aria-pressed:border-primary-accent aria-pressed:bg-accent"
                   onClick={() => {
                     setExample(each)
                     setTopic(each.topic)
