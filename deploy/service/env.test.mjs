@@ -258,10 +258,47 @@ describe("the key that resets a person's multi-factor sign-in (I-171)", () => {
     )
   })
 
-  it('refuses a secret with a quote or a line end like every value', () => {
-    assert.throws(
-      () => serviceValues(example, { ...full, ...key, COGNITO_ADMIN_SECRET_ACCESS_KEY: "se'cret" }),
-      /value of COGNITO_ADMIN_SECRET_ACCESS_KEY/
-    )
+  for (const value of ["se'cret", 'two\nlines']) {
+    it(`refuses a secret with a quote or a line end like every value (${JSON.stringify(value)})`, () => {
+      assert.throws(
+        () => serviceValues(example, { ...full, ...key, COGNITO_ADMIN_SECRET_ACCESS_KEY: value }),
+        /value of COGNITO_ADMIN_SECRET_ACCESS_KEY/
+      )
+    })
+  }
+
+  const ran = (values) => {
+    const folder = mkdtempSync(join(tmpdir(), 'env-'))
+    const output = join(folder, 'values')
+    const script = fileURLToPath(new URL('./env.mjs', import.meta.url))
+    const run = spawnSync(process.execPath, [script, output], { env: values, encoding: 'utf8' })
+    const text = run.status === 0 ? readFileSync(output, 'utf8') : ''
+    rmSync(folder, { recursive: true, force: true })
+    return { run, text }
+  }
+
+  it('leaves out the spaces and the line end that a pasted key carries', () => {
+    const { run, text } = ran({
+      ...full,
+      COGNITO_ADMIN_ACCESS_KEY_ID: ' AKIAEXAMPLE\n',
+      COGNITO_ADMIN_SECRET_ACCESS_KEY: 'not-a-secret\r\n'
+    })
+
+    assert.equal(run.status, 0, run.stderr)
+    assert.match(text, /^COGNITO_ADMIN_ACCESS_KEY_ID=AKIAEXAMPLE$/m)
+    assert.match(text, /^COGNITO_ADMIN_SECRET_ACCESS_KEY=not-a-secret$/m)
+  })
+
+  it('takes a value of spaces alone as not set: the other one is refused by its name', () => {
+    const { run, text } = ran({
+      ...full,
+      COGNITO_ADMIN_ACCESS_KEY_ID: 'AKIAEXAMPLE',
+      COGNITO_ADMIN_SECRET_ACCESS_KEY: ' '
+    })
+
+    assert.equal(run.status, 1)
+    assert.equal(text, '')
+    assert.match(run.stderr, /COGNITO_ADMIN_SECRET_ACCESS_KEY is missing/)
+    assert.doesNotMatch(run.stdout + run.stderr, /AKIAEXAMPLE/)
   })
 })

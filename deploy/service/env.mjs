@@ -43,7 +43,13 @@ const HOST_NAME = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,
 const ALARM = Object.freeze(['ALARM_TELEGRAM_TOKEN', 'ALARM_TELEGRAM_CHAT'])
 
 /** The values of Telegram, pasted by hand the same way. */
-const PASTED = Object.freeze([...ALARM, 'SERVICE_TELEGRAM_BOT_NAME', 'SERVICE_TELEGRAM_BOT_TOKEN'])
+const PASTED = Object.freeze([
+  ...ALARM,
+  'SERVICE_TELEGRAM_BOT_NAME',
+  'SERVICE_TELEGRAM_BOT_TOKEN',
+  'COGNITO_ADMIN_ACCESS_KEY_ID',
+  'COGNITO_ADMIN_SECRET_ACCESS_KEY'
+])
 
 const tidied = (env) => ({ ...env, ...Object.fromEntries(PASTED.map((name) => [name, env[name]?.trim()])) })
 
