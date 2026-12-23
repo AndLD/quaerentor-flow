@@ -1416,3 +1416,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-23 16:43 — decision D2: the three values of 0.2.5 are set in the environment production
 - **What:** `LEGAL_OPERATOR_NAME`, `LEGAL_CONTACT_EMAIL` (secrets) and `UMAMI_WEBSITE_ID` (a variable), by `sync-github-env.mjs` limited to these names, after its dry run, by the owner's allowance of the command; no value printed. `SEARCH_INDEXING` stays unset, so the search engines stay blocked, until the owner says otherwise.
+
+### 2026-12-23 16:47 — decision D0: the flow goes on by itself after 0.2.5
+- **Decided by the owner:** "After 0.2.5 cut of fully done and deployed, continue flow 6". Row 17 starts once the release is deployed and checked, with no further word; on a turn that a worker's end began, by the command line, the fallback of session.
