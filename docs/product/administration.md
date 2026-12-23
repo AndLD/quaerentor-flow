@@ -98,6 +98,7 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 - **The defaults:** the default schedule and limits; **the plans** ([plans and limits](./plans-and-limits.md)).
 - **The queues:** their failed jobs, to retry or delete; **the runner groups:** which runner takes which bots, and their health.
 - **The maintenance mode** ([the website](./website.md#the-maintenance-mode)); **a notice** sent to every user: a text in Ukrainian and in English (up to 500 characters each), shown as it will read with the number of people it reaches, and sent once the admin confirms. It goes to the active accounts, not to the people who wait or are blocked, through the notifications, so each person has it in their bell and by email as they chose ([settings](./notifications.md#settings)). It has a line of the audit log, with its words.
+- **Which public content is visible:** a page lists the content that can be hidden, each entry visible or hidden (hidden until an admin switches it), where it is, who switched it last and when, and a link to look at it. `content.visibility` makes an entry visible, after a confirmation, or hides it, at once; `content.preview` opens the hidden content on the website. Each switch is in the audit log ([the website](./website.md#what-is-visible)).
 - **The website's content:** the landing's texts, the questions and answers, the testimonials, the page of the social project; **the legal
   pages:** their versions, and who accepted which.
 - **The email log:** the emails sent, the bounces and the complaints.

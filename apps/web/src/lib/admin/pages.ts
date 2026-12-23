@@ -3,6 +3,7 @@ import {
   ActivityIcon,
   BotIcon,
   ChartColumnIcon,
+  EyeIcon,
   HistoryIcon,
   MailIcon,
   MegaphoneIcon,
@@ -44,6 +45,12 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
   },
   { path: '/bots', label: 'bots', permissions: [PERMISSION.BotsView], icon: BotIcon },
   { path: '/posts', label: 'posts', permissions: [PERMISSION.PostsView], icon: NewspaperIcon },
+  {
+    path: '/content',
+    label: 'content',
+    permissions: [PERMISSION.ContentVisibility, PERMISSION.ContentPreview],
+    icon: EyeIcon
+  },
   { path: '/notices', label: 'notices', permissions: [PERMISSION.NoticesSend], icon: MegaphoneIcon },
   { path: '/emails', label: 'emails', permissions: [PERMISSION.EmailsView], icon: MailIcon },
   { path: '/analytics', label: 'analytics', permissions: [PERMISSION.AnalyticsView], icon: ChartColumnIcon },

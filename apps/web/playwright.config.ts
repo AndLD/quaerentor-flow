@@ -24,7 +24,9 @@ const SWITCHES = /landing-switches\.spec\.ts/
 // A number that lets in the next people of the waiting list takes the longest-waiting, whoever they are, so the people of the other specs must not
 // be there: its spec runs alone, last (task 13.16)
 const ADMISSION = /admit-next\.spec\.ts/
-const BY_THEMSELVES = /notices\.spec\.ts|landing-switches\.spec\.ts|admit-next\.spec\.ts/
+// The public content switched on and off is the service's one state, which every spec that opens the landing page reads: its spec runs alone, last (task 14.14)
+const CONTENT = /content-visibility\.spec\.ts/
+const BY_THEMSELVES = /notices\.spec\.ts|landing-switches\.spec\.ts|admit-next\.spec\.ts|content-visibility\.spec\.ts/
 const DESKTOP = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }
 const PHONE = { ...devices['Pixel 7'], viewport: { width: 360, height: 800 } }
 
@@ -51,7 +53,9 @@ export default defineConfig({
     { name: 'switches-desktop', testMatch: SWITCHES, dependencies: ['notices-phone'], use: DESKTOP },
     { name: 'switches-phone', testMatch: SWITCHES, dependencies: ['switches-desktop'], use: PHONE },
     { name: 'admission-desktop', testMatch: ADMISSION, dependencies: ['switches-phone'], use: DESKTOP },
-    { name: 'admission-phone', testMatch: ADMISSION, dependencies: ['admission-desktop'], use: PHONE }
+    { name: 'admission-phone', testMatch: ADMISSION, dependencies: ['admission-desktop'], use: PHONE },
+    { name: 'content-desktop', testMatch: CONTENT, dependencies: ['admission-phone'], use: DESKTOP },
+    { name: 'content-phone', testMatch: CONTENT, dependencies: ['content-desktop'], use: PHONE }
   ],
   webServer: [
     {

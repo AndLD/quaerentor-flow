@@ -36,14 +36,14 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 
 ## The cut of `0.2.5` (step 6)
 
-- **Migrations:** `drop_delivery_retention_days` (it drops a column nobody reads before the new code runs; no user's data is lost), `written_posts_deleted_at`, `legal_acceptances`, `request_counts`, `waitlist_groups`, `review_wait_rules` (columns added to `run_reviews` and `items`, nothing rewritten), and what 14.14 adds.
+- **Migrations:** `drop_delivery_retention_days` (it drops a column nobody reads before the new code runs; no user's data is lost), `written_posts_deleted_at`, `legal_acceptances`, `request_counts`, `waitlist_groups`, `review_wait_rules` (columns added to `run_reviews` and `items`, nothing rewritten), and `content_visibility` of 14.14 (a new table).
 - **Before it:** the six samples of the landing page are made again from test runs on production with `service.sh account landing-sample`, each post read first (21.11). The posts of previews, tests and channel tests start to be
   deleted after their days: count them first with the queries of [I-151](../issues/archived/I-151.log.md).
 - **Values:** `LEGAL_OPERATOR_NAME` and `LEGAL_CONTACT_EMAIL`, without which nobody new can sign up, and `UMAMI_WEBSITE_ID` go from the owner's file to GitHub by `sync-github-env.mjs`. `SUPPORT_URL` stays empty until Q23 is answered.
   `SEARCH_INDEXING=on`, with `SEARCH_CONSOLE_CODE` optional, is the owner's choice of the day.
 - **For the release note:** the testimonials are empty; `admit` needs `REDIS_URL`, which the API's container has; the API is reached through one proxy, and a second one in front needs `API_PROXY_HOPS=2`, a name that the deployment does not send yet
   (add it to `OPTIONAL` in `deploy/service/env.mjs` on that day); the content of 14.14 is hidden.
-- **After it:** `/api/ready`; the runner's lines about the service's Telegram bot (I-150); the script and the statistics address of Umami against its own Edit page (I-162 took them from an example); the next run of `0.1.1` on the VM,
+- **After it:** the guide of the owner's copied bot, whose step "Post" now reads not done (I-159); `/api/ready`; the runner's lines about the service's Telegram bot (I-150); the script and the statistics address of Umami against its own Edit page (I-162 took them from an example); the next run of `0.1.1` on the VM,
   whose log is kept before the release.
 
 ## The owner's, at a time of their choice

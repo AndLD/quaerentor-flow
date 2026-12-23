@@ -7,3 +7,15 @@ model Maintenance {
 
   @@map("site_maintenance")
 }
+
+/// Whether a page or a section of the public website is visible to everyone (task 14.14). A key with no row is hidden, so a deployment never publishes anything by itself.
+model ContentVisibility {
+  /// The key of an entry of the catalog of the contracts
+  key       String   @id
+  visible   Boolean
+  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+  /// The admin who made the last change, with no relation to the users so that the row outlives an erased account
+  updatedBy String?  @map("updated_by") @db.Uuid
+
+  @@map("site_content_visibility")
+}
