@@ -153,4 +153,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-168](./I-168.md) | Two retry tests of Tavily depend on the speed of the machine | Unclassified | 1 | — |
 | [I-169](./I-169.md) | Three tests fail now and then on a busy machine: the items form, the migrations and the edge's `www` redirect | Unclassified | 1 | — |
 | [I-170](./I-170.md) | `worktrees-clear` never frees a finished worktree while the app is open: it takes the app's wrapper process for a use | Unclassified | 1 | — |
+| [I-171](./I-171.md) | Production does not send the key that resets a person's multi-factor sign-in | Unclassified | 1 | — |
 <!-- issue-queue:end -->
