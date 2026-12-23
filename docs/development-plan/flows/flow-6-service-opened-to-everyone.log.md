@@ -1180,3 +1180,37 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **For the owner at 16.9:** the new palette (`--primary` #0284c7 to #0369a1, the red text #ef4444 to #b91c1c in light), and the privacy policy's words on Umami.
 - **Not taken:** axe on more pages (the tokens' unit test holds the ratio for all of them); a count of people let in whose email failed to queue.
 - **Cleanup:** 11 worktrees of the finished rows removed (17.5 to 29.7 GB free); row 11's six are still held by their sessions.
+
+### 2026-12-23 08:09 — decision D2: row 12 starts past the weekly stop, by the owner's word
+- **Question:** the gate says STOP: the weekly window is at 93% (stop 90%); row 11 took 4%.
+- **Decision:** go on, by the owner's word of 2026-12-23: "I will reset week later, now you should continue flow 6 by waves". The row may end near 97%; row 13 needs the reset. Each worker commits as it goes, so a stop at the limit loses little.
+
+### 2026-12-23 08:09 — step 5 started
+- **Step:** 5
+- **Unit:** 24.4
+- **Executor:** session (local_36370205-cce6-40d8-9fa3-bc93ecd7c976), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 12
+
+### 2026-12-23 08:09 — step 5 started
+- **Step:** 5
+- **Unit:** I-157
+- **Executor:** session (local_e1a4c607-ede9-410a-a859-d5a96c81fe04), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 12
+
+### 2026-12-23 08:09 — step 5 started
+- **Step:** 5
+- **Unit:** I-161
+- **Executor:** session (local_684d0532-a6f4-4b1b-8dd0-b9b4fd1d4345), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 12
+
+### 2026-12-23 08:09 — step 5 started
+- **Step:** 5
+- **Unit:** I-162
+- **Executor:** session (local_ea3d96a8-73d7-4d61-87ff-ca3a847a16f3), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 12
+
+### 2026-12-23 08:09 — step 5 started
+- **Step:** 5
+- **Unit:** I-164
+- **Executor:** session (local_56c9e49b-b056-45ee-9bf5-32758ee8a808), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 12
