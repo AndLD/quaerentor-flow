@@ -1315,3 +1315,15 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-23 12:01 — decision D2: I-169 is filed, in step 5b and row 14
 - **Why:** three workers of row 13 lost a push or a CI run to a test that fails on a busy machine. It changes tests only, so it runs beside 14.2.
 - **Not taken:** the `landing-switches` and `content-visibility` projects of Playwright made one: only when more specs share a global state.
+
+### 2026-12-23 12:15 — decision D0: 14.14 is merged at the owner's word
+- **The owner:** "Why you asked me about it? Go", on the question of merging #598. The orchestrator updated the branch from `develop` and turned on auto-merge; the host merges it once its checks are green.
+- **Why it was asked:** auto mode had refused the worker this very action, and such a refusal is not worked around without the owner's word. Merges that nothing refused are not asked about.
+
+### 2026-12-23 12:15 — decision D0: I-169 starts before row 14
+- **Why:** it needs nothing of 14.14, whose checks run again; 14.2 follows once #598 is merged.
+
+### 2026-12-23 12:15 — step 5b started
+- **Unit:** I-169
+- **Executor:** session · **Worker:** local_aa18c7a3-fbca-4cea-b52d-8849752326c8 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 14
