@@ -23,6 +23,15 @@ export {
   LegalPages,
   ownerOf
 } from './application/legal-pages.js'
+export {
+  isInForce,
+  LEGAL_VERSION_BOOK,
+  LegalVersionBook,
+  LegalVersionRefused,
+  type LegalCancelResult,
+  type LegalHistory,
+  type LegalVersionEntry
+} from './application/legal-versions.js'
 export { SESSIONS, type Identity, type Sessions } from './application/sessions.js'
 export { SIGN_UP_GATE, SignUpGate, SwitchesRefused } from './application/sign-up-gate.js'
 export {
