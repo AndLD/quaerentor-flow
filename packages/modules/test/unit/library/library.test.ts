@@ -249,6 +249,10 @@ describe("the runner's consumer of the library's queue", () => {
         searchDue: () => {
           done.push('feeds')
           return Promise.resolve()
+        },
+        searchOne: (entryId: string) => {
+          done.push(`feed of ${entryId}`)
+          return Promise.resolve()
         }
       } as unknown as FindFeeds
     )
@@ -257,7 +261,8 @@ describe("the runner's consumer of the library's queue", () => {
     await queue.send(libraryQueue, { task: 'propose-tags', entryId: BEN, userId: ANN }, { id: 't' })
     await queue.send(libraryQueue, { task: 'find-outlets', runId: BEN }, { id: 'o' })
     await queue.send(libraryQueue, { task: 'find-feeds' }, { id: 'f' })
+    await queue.send(libraryQueue, { task: 'find-feeds', entryId: BEN }, { id: 'g' })
     await queue.runPending()
-    expect(done).toEqual(['check', `tags of ${BEN}`, `outlets of ${BEN}`, 'feeds'])
+    expect(done).toEqual(['check', `tags of ${BEN}`, `outlets of ${BEN}`, 'feeds', `feed of ${BEN}`])
   })
 })

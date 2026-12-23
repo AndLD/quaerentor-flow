@@ -5,7 +5,7 @@ import type { JSX } from 'react'
 import { BotPanel } from '@/components/admin/bot-panel'
 import { Link } from '@/i18n/navigation'
 import { adminPageAt } from '@/lib/admin/pages'
-import { readBot, readBotRuns } from '@/lib/admin/read-admin'
+import { readBot, readBotRuns, readBotSources } from '@/lib/admin/read-admin'
 import { AREA_PATH } from '@/lib/session/areas'
 import { requireAccount, requireAdminPage } from '@/lib/session/guards'
 import { timeZoneName } from '@/lib/settings/time-zones'
@@ -30,7 +30,11 @@ export default async function BotPage({
   const access = await requireAdminPage(locale, adminPageAt('/bots'))
   const account = await requireAccount(locale, AREA_PATH.Admin)
   const canSeeRuns = access.permissions.includes(PERMISSION.RunsView)
-  const [detail, runs] = await Promise.all([readBot(botId), canSeeRuns ? readBotRuns(botId) : Promise.resolve(null)])
+  const [detail, runs, sources] = await Promise.all([
+    readBot(botId),
+    canSeeRuns ? readBotRuns(botId) : Promise.resolve(null),
+    readBotSources(botId)
+  ])
   if (detail === null) notFound()
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
@@ -38,7 +42,9 @@ export default async function BotPage({
       <BotPanel
         detail={detail}
         runs={runs}
+        sources={sources}
         canManage={access.permissions.includes(PERMISSION.BotsManage)}
+        canSwitchSources={access.permissions.includes(PERMISSION.LibraryManage)}
         timeZone={timeZoneName(account.timeZone)}
       />
     </div>

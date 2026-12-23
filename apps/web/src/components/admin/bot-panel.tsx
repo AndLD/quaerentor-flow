@@ -1,6 +1,6 @@
 'use client'
 
-import type { AdminBotDetail, Run } from '@quaerentor/contracts'
+import type { AdminBotDetail, AdminBotSources, Run } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { z } from 'zod'
@@ -11,6 +11,7 @@ import { Link, useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { PendingLabel } from '@/components/account/pending-label'
+import { BotSourcesCard } from '@/components/admin/bot-sources-card'
 import { FixedItemsHelp } from '@/components/bots/fixed-items-help'
 import { RunSummary } from '@/components/bots/runs/run-summary'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
@@ -21,13 +22,19 @@ const NOTHING = z.object({})
 export function BotPanel({
   detail,
   runs,
+  sources,
   canManage,
+  canSwitchSources,
   timeZone
 }: {
   detail: AdminBotDetail
   /** None when the admin may not see runs. */
   runs: Run[] | null
+  /** The sources of the bot's search; none when the admin may not see them. */
+  sources: AdminBotSources | null
   canManage: boolean
+  /** Whether the admin may switch a source on or off. */
+  canSwitchSources: boolean
   /** The admin's own, in which the runs' times are shown. */
   timeZone: string
 }): JSX.Element {
@@ -77,6 +84,7 @@ export function BotPanel({
           </li>
         </ul>
       </SettingsCard>
+      {sources !== null && <BotSourcesCard botId={bot.id} read={sources} canSwitch={canSwitchSources} />}
       {runs !== null && (
         <SettingsCard title={t('runs')} lead={t('runsLead')}>
           {runs.length === 0 ? (

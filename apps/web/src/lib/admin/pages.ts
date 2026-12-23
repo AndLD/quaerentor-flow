@@ -12,6 +12,7 @@ import {
   ListTodoIcon,
   type LucideIcon,
   NewspaperIcon,
+  SearchIcon,
   ServerIcon,
   UserCogIcon,
   UserPlusIcon,
@@ -49,6 +50,12 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
   { path: '/posts', label: 'posts', permissions: [PERMISSION.PostsView], icon: NewspaperIcon },
   { path: '/queues', label: 'queues', permissions: [PERMISSION.QueuesManage], icon: ListTodoIcon },
   { path: '/runners', label: 'runners', permissions: [PERMISSION.RunnersManage], icon: ServerIcon },
+  {
+    path: '/search',
+    label: 'search',
+    permissions: [PERMISSION.LibraryManage, PERMISSION.OutletsManage],
+    icon: SearchIcon
+  },
   {
     path: '/content',
     label: 'content',
