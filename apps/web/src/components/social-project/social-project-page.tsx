@@ -1,8 +1,9 @@
-import { getLocale, getTranslations } from 'next-intl/server'
+import { getLocale } from 'next-intl/server'
 import type { JSX } from 'react'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/locales'
 import { SITE_PATH } from '@/lib/site/pages'
+import { socialProjectTranslator } from '@/lib/site/social-project-texts'
 import {
   ABOUT_VIDEO_ID,
   HELP_KEYS,
@@ -17,12 +18,12 @@ const PEOPLE_KEYS = ['arms', 'economy', 'volunteers', 'sport'] as const
 const LINK_CLASS = 'underline underline-offset-4'
 
 /**
- * The content of the social project's page (task 14.2), read from the `SocialProject` messages, which the browser is never sent. The pictures
+ * The content of the social project's page (task 14.2), read from the `SocialProject` messages, which the browser is never sent, with the texts that an admin set (task 14.10). The pictures
  * and videos are plain elements: the file route answers by who asks (14.14), and the image optimizer would keep a copy of a file. It asks
  * nothing of the visitor: no main button. The only link that leaves for another site is the organisation's own and the leader's page.
  */
 export async function SocialProjectPage(): Promise<JSX.Element> {
-  const t = await getTranslations('SocialProject')
+  const t = await socialProjectTranslator()
   const locale = (await getLocale()) as Locale
   const media = SOCIAL_PROJECT_MEDIA
 

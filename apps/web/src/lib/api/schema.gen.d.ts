@@ -102,6 +102,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/site/texts/{scope}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The words of the website that an admin set, for a group: the texts, and for the landing page the questions and the testimonials (null: the ones the web app ships with); the social project's group is told only to those who may open that page, and is 404 to anyone else; never cached */
+        get: operations["readSiteWords"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/site-content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The words of the website as an admin set them, every group, with the last change of each; content.manage */
+        get: operations["readSiteContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/site-content/texts/{scope}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replaces the texts of a group (landing or social-project) with the ones sent, by message key, each in one or both languages; a text left out shows the shipped one, at once and with no deployment; content.manage; 404 for a group that is not one, 422 for a key that is not of the group */
+        put: operations["saveSiteTexts"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/site-content/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replaces the questions and answers of the landing page; null brings back the ones the web app ships with; content.manage */
+        put: operations["saveSiteQuestions"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/site-content/testimonials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replaces the testimonials of the landing page; null brings back the file the web app ships with, and a photo that no testimonial keeps any more is deleted; content.manage */
+        put: operations["saveSiteTestimonials"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/site-content/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Keeps a JPEG of at most 64 kB, in base64, as a testimonial's photo, and answers its key, which a testimonial then names; content.manage; 422 image_refused, 503 files_unavailable */
+        post: operations["uploadSitePhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/files/site/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A testimonial's photo, with no sign-in (its name is not guessable); 404 for a name that is not `<id>.jpg` or a file that is not there, 503 files_unavailable */
+        get: operations["getSitePhotoFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/legal": {
         parameters: {
             query?: never;
@@ -2874,6 +2993,449 @@ export interface operations {
                             email: string | null;
                         } | null;
                     };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "legal_not_published" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "channel_not_forum" | "channel_topic_unavailable" | "provider_unavailable" | "telegram_unavailable" | "telegram_bot_limit" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "test_residence_needed" | "test_region" | "test_busy" | "test_runs_used" | "test_runs_today" | "test_address_used" | "test_closed" | "test_topic_refused" | "test_judgements_used" | "ideas_used" | "telegram_not_joined" | "run_in_progress" | "preview_in_progress" | "channel_off" | "no_live_channel" | "no_draft" | "draft_stale" | "draft_behind" | "review_decided" | "review_no_live_channel" | "review_edit_refused" | "bot_owner_blocked" | "bot_owner_deleting" | "request_refused" | "notification_locked" | "permission_missing" | "permission_not_held" | "limit_preset_name_taken" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    readSiteWords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scope: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        texts: {
+                            [key: string]: {
+                                uk?: string;
+                                en?: string;
+                            };
+                        };
+                        questions: {
+                            question: {
+                                uk: string;
+                                en: string;
+                            };
+                            answer: {
+                                uk: string;
+                                en: string;
+                            };
+                        }[] | null;
+                        testimonials: {
+                            name: {
+                                uk: string;
+                                en: string;
+                            };
+                            text: {
+                                uk: string;
+                                en: string;
+                            };
+                            photo: string | null;
+                        }[] | null;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "legal_not_published" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "channel_not_forum" | "channel_topic_unavailable" | "provider_unavailable" | "telegram_unavailable" | "telegram_bot_limit" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "test_residence_needed" | "test_region" | "test_busy" | "test_runs_used" | "test_runs_today" | "test_address_used" | "test_closed" | "test_topic_refused" | "test_judgements_used" | "ideas_used" | "telegram_not_joined" | "run_in_progress" | "preview_in_progress" | "channel_off" | "no_live_channel" | "no_draft" | "draft_stale" | "draft_behind" | "review_decided" | "review_no_live_channel" | "review_edit_refused" | "bot_owner_blocked" | "bot_owner_deleting" | "request_refused" | "notification_locked" | "permission_missing" | "permission_not_held" | "limit_preset_name_taken" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    readSiteContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        landing: {
+                            texts: {
+                                [key: string]: {
+                                    uk?: string;
+                                    en?: string;
+                                };
+                            };
+                            questions: {
+                                question: {
+                                    uk: string;
+                                    en: string;
+                                };
+                                answer: {
+                                    uk: string;
+                                    en: string;
+                                };
+                            }[] | null;
+                            testimonials: {
+                                name: {
+                                    uk: string;
+                                    en: string;
+                                };
+                                text: {
+                                    uk: string;
+                                    en: string;
+                                };
+                                photo: string | null;
+                            }[] | null;
+                        };
+                        socialProject: {
+                            texts: {
+                                [key: string]: {
+                                    uk?: string;
+                                    en?: string;
+                                };
+                            };
+                        };
+                        changes: {
+                            landing: {
+                                /** Format: date-time */
+                                changedAt: string;
+                                changedBy: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    email: string | null;
+                                } | null;
+                            } | null;
+                            socialProject: {
+                                /** Format: date-time */
+                                changedAt: string;
+                                changedBy: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    email: string | null;
+                                } | null;
+                            } | null;
+                            questions: {
+                                /** Format: date-time */
+                                changedAt: string;
+                                changedBy: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    email: string | null;
+                                } | null;
+                            } | null;
+                            testimonials: {
+                                /** Format: date-time */
+                                changedAt: string;
+                                changedBy: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    email: string | null;
+                                } | null;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "legal_not_published" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "channel_not_forum" | "channel_topic_unavailable" | "provider_unavailable" | "telegram_unavailable" | "telegram_bot_limit" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "test_residence_needed" | "test_region" | "test_busy" | "test_runs_used" | "test_runs_today" | "test_address_used" | "test_closed" | "test_topic_refused" | "test_judgements_used" | "ideas_used" | "telegram_not_joined" | "run_in_progress" | "preview_in_progress" | "channel_off" | "no_live_channel" | "no_draft" | "draft_stale" | "draft_behind" | "review_decided" | "review_no_live_channel" | "review_edit_refused" | "bot_owner_blocked" | "bot_owner_deleting" | "request_refused" | "notification_locked" | "permission_missing" | "permission_not_held" | "limit_preset_name_taken" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    saveSiteTexts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scope: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    texts: {
+                        [key: string]: {
+                            uk?: string;
+                            en?: string;
+                        };
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        changedAt: string;
+                        changedBy: {
+                            /** Format: uuid */
+                            id: string;
+                            email: string | null;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "legal_not_published" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "channel_not_forum" | "channel_topic_unavailable" | "provider_unavailable" | "telegram_unavailable" | "telegram_bot_limit" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "test_residence_needed" | "test_region" | "test_busy" | "test_runs_used" | "test_runs_today" | "test_address_used" | "test_closed" | "test_topic_refused" | "test_judgements_used" | "ideas_used" | "telegram_not_joined" | "run_in_progress" | "preview_in_progress" | "channel_off" | "no_live_channel" | "no_draft" | "draft_stale" | "draft_behind" | "review_decided" | "review_no_live_channel" | "review_edit_refused" | "bot_owner_blocked" | "bot_owner_deleting" | "request_refused" | "notification_locked" | "permission_missing" | "permission_not_held" | "limit_preset_name_taken" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    saveSiteQuestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    entries: {
+                        question: {
+                            uk: string;
+                            en: string;
+                        };
+                        answer: {
+                            uk: string;
+                            en: string;
+                        };
+                    }[] | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        changedAt: string;
+                        changedBy: {
+                            /** Format: uuid */
+                            id: string;
+                            email: string | null;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "legal_not_published" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "channel_not_forum" | "channel_topic_unavailable" | "provider_unavailable" | "telegram_unavailable" | "telegram_bot_limit" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "test_residence_needed" | "test_region" | "test_busy" | "test_runs_used" | "test_runs_today" | "test_address_used" | "test_closed" | "test_topic_refused" | "test_judgements_used" | "ideas_used" | "telegram_not_joined" | "run_in_progress" | "preview_in_progress" | "channel_off" | "no_live_channel" | "no_draft" | "draft_stale" | "draft_behind" | "review_decided" | "review_no_live_channel" | "review_edit_refused" | "bot_owner_blocked" | "bot_owner_deleting" | "request_refused" | "notification_locked" | "permission_missing" | "permission_not_held" | "limit_preset_name_taken" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    saveSiteTestimonials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    entries: {
+                        name: {
+                            uk: string;
+                            en: string;
+                        };
+                        text: {
+                            uk: string;
+                            en: string;
+                        };
+                        photo: string | null;
+                    }[] | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        changedAt: string;
+                        changedBy: {
+                            /** Format: uuid */
+                            id: string;
+                            email: string | null;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "legal_not_published" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "channel_not_forum" | "channel_topic_unavailable" | "provider_unavailable" | "telegram_unavailable" | "telegram_bot_limit" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "test_residence_needed" | "test_region" | "test_busy" | "test_runs_used" | "test_runs_today" | "test_address_used" | "test_closed" | "test_topic_refused" | "test_judgements_used" | "ideas_used" | "telegram_not_joined" | "run_in_progress" | "preview_in_progress" | "channel_off" | "no_live_channel" | "no_draft" | "draft_stale" | "draft_behind" | "review_decided" | "review_no_live_channel" | "review_edit_refused" | "bot_owner_blocked" | "bot_owner_deleting" | "request_refused" | "notification_locked" | "permission_missing" | "permission_not_held" | "limit_preset_name_taken" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    uploadSitePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    image: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        key: string;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "legal_not_published" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "channel_not_forum" | "channel_topic_unavailable" | "provider_unavailable" | "telegram_unavailable" | "telegram_bot_limit" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "test_residence_needed" | "test_region" | "test_busy" | "test_runs_used" | "test_runs_today" | "test_address_used" | "test_closed" | "test_topic_refused" | "test_judgements_used" | "ideas_used" | "telegram_not_joined" | "run_in_progress" | "preview_in_progress" | "channel_off" | "no_live_channel" | "no_draft" | "draft_stale" | "draft_behind" | "review_decided" | "review_no_live_channel" | "review_edit_refused" | "bot_owner_blocked" | "bot_owner_deleting" | "request_refused" | "notification_locked" | "permission_missing" | "permission_not_held" | "limit_preset_name_taken" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getSitePhotoFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
                 };
             };
             /** @description Error */
@@ -15022,7 +15584,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    action?: "role.create" | "role.update" | "role.delete" | "admin.grant_role" | "admin.revoke_role" | "admin.first_super_admin" | "user.block" | "user.unblock" | "user.sign_out" | "user.reset_authenticator" | "deletion.erase_now" | "deletion.cancel" | "user.limits" | "user.test_mode" | "user.apply_limit_preset" | "limit_preset.create" | "limit_preset.update" | "limit_preset.delete" | "signup.switches" | "waitlist.approve" | "waitlist.remove" | "bot.pause" | "bot.resume" | "bot.run" | "run.clear" | "post.take_down" | "post.resend" | "queue.retry_job" | "queue.drop_job" | "queue.retry_all" | "queue.drop_all" | "bot.runner_group" | "notice.send" | "service_key.withdraw" | "service_key.restore" | "test_mode.limits" | "content.visibility" | "domain.block" | "domain.unblock" | "defaults.schedule" | "defaults.plan_limits" | "bot.source_switch" | "outlet.switch" | "outlet.feed_set" | "outlet.feed_remove" | "outlet.feed_search";
+                    action?: "role.create" | "role.update" | "role.delete" | "admin.grant_role" | "admin.revoke_role" | "admin.first_super_admin" | "user.block" | "user.unblock" | "user.sign_out" | "user.reset_authenticator" | "deletion.erase_now" | "deletion.cancel" | "user.limits" | "user.test_mode" | "user.apply_limit_preset" | "limit_preset.create" | "limit_preset.update" | "limit_preset.delete" | "signup.switches" | "waitlist.approve" | "waitlist.remove" | "bot.pause" | "bot.resume" | "bot.run" | "run.clear" | "post.take_down" | "post.resend" | "queue.retry_job" | "queue.drop_job" | "queue.retry_all" | "queue.drop_all" | "bot.runner_group" | "notice.send" | "service_key.withdraw" | "service_key.restore" | "test_mode.limits" | "content.visibility" | "site_content.texts" | "site_content.questions" | "site_content.testimonials" | "site_content.photo" | "domain.block" | "domain.unblock" | "defaults.schedule" | "defaults.plan_limits" | "bot.source_switch" | "outlet.switch" | "outlet.feed_set" | "outlet.feed_remove" | "outlet.feed_search";
                     admin?: string;
                     target?: string;
                     after?: {

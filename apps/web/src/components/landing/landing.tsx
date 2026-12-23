@@ -7,7 +7,8 @@ import { Card, CardDescription, CardHeader } from '@/components/ui/card'
 import { Link } from '@/i18n/navigation'
 import { contentPathOf } from '@/lib/site/content-catalog'
 import { EXAMPLE_SUBJECTS, FEATURES, HOW_STEPS, LANDING_PLANS, QUESTIONS, SITE_PATH } from '@/lib/site/pages'
-import { TESTIMONIALS } from '@/lib/site/testimonials'
+import type { QuestionText } from '@/lib/site/landing-lists'
+import type { Testimonial } from '@/lib/site/testimonials'
 import { Intro } from './intro'
 import { ExamplePost } from './example-post'
 import { JoinButton } from './join-button'
@@ -34,10 +35,16 @@ function Tile({ title, text }: { title: string; text: string }): JSX.Element {
 export function Landing({
   status,
   supportUrl,
-  socialProject
+  socialProject,
+  questions,
+  testimonials
 }: {
   status: SignUpStatus
   supportUrl: string | null
+  /** The questions and answers that an admin set (task 14.10), in the page's language; none: the shipped ones. */
+  questions: readonly QuestionText[] | null
+  /** The testimonials to show, those of the file or those that an admin set; the section is not on the page while there are none. */
+  testimonials: readonly Testimonial[]
   /** How the visitor may open the social project's page: none while it is hidden from them, whose card is then not there at all. */
   socialProject: ContentAccessKind | null
 }): JSX.Element {
@@ -45,6 +52,7 @@ export function Landing({
   const t = useTranslations('Landing')
   const support = useTranslations('Support')
   const hidden = useTranslations('HiddenContent')
+  const shipped = QUESTIONS.map((id) => ({ question: t(`questions.${id}.question`), answer: t(`questions.${id}.answer`) }))
   return (
     <div className="flex flex-col gap-16">
       <section className="flex flex-col items-center gap-6 text-center">
@@ -85,7 +93,7 @@ export function Landing({
         </ul>
       </Section>
 
-      <Testimonials entries={TESTIMONIALS} />
+      <Testimonials entries={testimonials} />
 
       <Section id="plans" title={t('plans.title')} lead={t('plans.lead')}>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -102,10 +110,10 @@ export function Landing({
 
       <Section id="questions" title={t('questions.title')}>
         <div className="flex flex-col gap-2">
-          {QUESTIONS.map((question) => (
-            <details key={question} className="rounded-lg border px-4 py-3">
-              <summary className="min-h-6 cursor-pointer font-medium">{t(`questions.${question}.question`)}</summary>
-              <p className="pt-2 text-muted-foreground">{t(`questions.${question}.answer`)}</p>
+          {(questions ?? shipped).map(({ question, answer }, index) => (
+            <details key={index} className="rounded-lg border px-4 py-3">
+              <summary className="min-h-6 cursor-pointer font-medium">{question}</summary>
+              <p className="pt-2 text-muted-foreground">{answer}</p>
             </details>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import type { SiteWords } from '@quaerentor/contracts'
 import { fireEvent, screen, within } from '@testing-library/react'
 import { NextIntlClientProvider } from 'next-intl'
 import { renderToString } from 'react-dom/server'
@@ -11,6 +12,8 @@ const mockStatus = jest.fn<Promise<{ open: boolean; waitingList: boolean }>, []>
 let mockTestimonials: readonly Testimonial[] = []
 let mockSupportUrl: string | null = null
 let mockSocialProject: 'visible' | 'preview' | null = null
+let mockWords: SiteWords = { texts: {}, questions: null, testimonials: null }
+let mockLocale: 'en' | 'uk' = 'en'
 
 // The page is held at the content file's empty state; the filled state is a test of its own
 jest.mock('../../src/lib/site/testimonials', () => ({
@@ -22,7 +25,9 @@ jest.mock('../../src/lib/site/testimonials', () => ({
 jest.mock('../../src/lib/site/content', () => ({ readContentAccessOf: () => Promise.resolve(mockSocialProject) }))
 jest.mock('../../src/lib/site/support-link', () => ({ readSupportUrl: () => Promise.resolve(mockSupportUrl) }))
 jest.mock('../../src/lib/session/sign-up-status', () => ({ readSignUpStatus: () => mockStatus() }))
+jest.mock('../../src/lib/site/site-words', () => ({ readLandingWords: () => Promise.resolve(mockWords) }))
 jest.mock('next-intl/server', () => ({
+  getLocale: () => Promise.resolve(mockLocale),
   getTranslations: () => Promise.resolve((key: 'lead') => messages.en.Site[key])
 }))
 jest.mock('next/navigation', () => ({
@@ -34,6 +39,8 @@ beforeEach(() => {
   mockTestimonials = []
   mockSupportUrl = null
   mockSocialProject = null
+  mockWords = { texts: {}, questions: null, testimonials: null }
+  mockLocale = 'en'
   mockStatus.mockResolvedValue({ open: true, waitingList: false })
 })
 
@@ -72,6 +79,53 @@ describe('the landing page', () => {
       'Read more'
     ])
     expect(screen.getByText('Lovely')).toBeInTheDocument()
+  })
+
+  it('shows the questions and answers that an admin set in the language of the page, and the shipped ones before', async () => {
+    mockLocale = 'uk'
+    mockWords = {
+      texts: {},
+      questions: [{ question: { uk: 'Що нового?', en: 'What is new?' }, answer: { uk: 'Усе.', en: 'Everything.' } }],
+      testimonials: null
+    }
+    renderIn('uk', await LandingPage())
+
+    const questions = screen.getByRole('region', { name: 'Питання й відповіді' })
+    expect(
+      within(questions)
+        .getAllByText(/./, { selector: 'summary' })
+        .map((each) => each.textContent)
+    ).toEqual(['Що нового?'])
+    expect(within(questions).getByText('Усе.')).toBeInTheDocument()
+  })
+
+  it('shows the testimonials that an admin set, with the photo from the API, in place of the content file’s, and none for an empty list', async () => {
+    mockTestimonials = [{ name: { uk: 'Файл', en: 'File' }, text: { uk: 'З файлу', en: 'From the file' } }]
+    mockWords = {
+      texts: {},
+      questions: null,
+      testimonials: [
+        {
+          name: { uk: 'Ганна', en: 'Hanna' },
+          text: { uk: 'Добре', en: 'Good' },
+          photo: 'site/00000000-0000-4000-8000-000000000000.jpg'
+        }
+      ]
+    }
+    const { unmount } = renderIn('en', await LandingPage())
+
+    expect(screen.getByText('Good')).toBeInTheDocument()
+    expect(screen.queryByText('From the file')).not.toBeInTheDocument()
+    expect(document.querySelector('img[src^="/api/files/site/"]')).toHaveAttribute(
+      'src',
+      '/api/files/site/00000000-0000-4000-8000-000000000000.jpg'
+    )
+    unmount()
+
+    mockWords = { texts: {}, questions: null, testimonials: [] }
+    renderIn('en', await LandingPage())
+    expect(screen.queryByText('From the file')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'What people say' })).not.toBeInTheDocument()
   })
 
   it('links its plans to the page of the plans (task 14.7)', async () => {

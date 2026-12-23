@@ -13,6 +13,7 @@ import {
   ListTodoIcon,
   type LucideIcon,
   NewspaperIcon,
+  PencilLineIcon,
   SlidersHorizontalIcon,
   SearchIcon,
   ServerIcon,
@@ -72,6 +73,7 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     permissions: [PERMISSION.ContentVisibility, PERMISSION.ContentPreview],
     icon: EyeIcon
   },
+  { path: '/website', label: 'website', permissions: [PERMISSION.ContentManage], icon: PencilLineIcon },
   { path: '/defaults', label: 'defaults', permissions: [PERMISSION.DefaultsManage], icon: SlidersHorizontalIcon },
   { path: '/notices', label: 'notices', permissions: [PERMISSION.NoticesSend], icon: MegaphoneIcon },
   { path: '/emails', label: 'emails', permissions: [PERMISSION.EmailsView], icon: MailIcon },

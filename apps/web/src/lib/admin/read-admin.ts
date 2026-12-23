@@ -24,6 +24,7 @@ import type {
   ServiceDefaults,
   ServiceResources,
   SignUpSettings,
+  SiteContent,
   UsageSeries,
   WaitingList,
   WaitlistGroup
@@ -189,6 +190,12 @@ export async function readUsageSeries(): Promise<UsageSeries> {
 export async function readServiceDefaults(): Promise<ServiceDefaults> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/defaults'), "the service's defaults")
+}
+
+/** The words of the website as an admin set them, asked of the API on the server (task 14.10). */
+export async function readSiteContent(): Promise<SiteContent> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/site-content'), 'the words of the website')
 }
 
 /** The dashboard of the service, asked of the API on the server. */
