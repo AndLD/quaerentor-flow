@@ -16,7 +16,7 @@ import {
   type LegalVersionBook,
   type LegalVersionEntry
 } from '../../accounts/index.js'
-import type { LegalChangeNotices } from './legal-change-notices.js'
+import type { LegalChangeNotices, PublishedLegalVersion } from './legal-change-notices.js'
 
 /** The token of `LegalAdminPages` among the providers. */
 export const LEGAL_ADMIN = Symbol('LegalAdminPages')
@@ -94,8 +94,12 @@ export class LegalAdminPages {
     return result
   }
 
-  private async entryOf(document: LegalDocument, version: string): Promise<LegalVersionEntry | undefined> {
-    return (await this.book.history(document)).find((entry) => entry.version === version)
+  /** The version as the users are told of it; none for one that is not there, and for the first version of a page, which is told to nobody. */
+  private async entryOf(document: LegalDocument, version: string): Promise<PublishedLegalVersion | undefined> {
+    const entry = (await this.book.history(document)).find((candidate) => candidate.version === version)
+    return entry?.publishedAt == null || entry.summary === null
+      ? undefined
+      : { version, effectiveAt: entry.effectiveAt, publishedAt: entry.publishedAt, summary: entry.summary }
   }
 }
 
