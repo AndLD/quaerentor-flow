@@ -8,6 +8,10 @@ export const NOTIFICATION_KIND = {
   PostRejected: 'post.rejected',
   PostNotDelivered: 'post.not_delivered',
   PostPartlyDelivered: 'post.partly_delivered',
+  /** What the runner did of a resend, a take-down or a clearing that a person asked for (I-115): its outcome is a parameter. */
+  PostResent: 'post.resent',
+  PostTakenDown: 'post.taken_down',
+  RunCleared: 'run.cleared',
   /** A post waits for its user's review before it is published (task 24.3). */
   PostAwaitsReview: 'post.awaits_review',
   BotPaused: 'bot.paused',
@@ -107,6 +111,9 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.PostRejected]: G.BotsAndRuns,
   [K.PostNotDelivered]: G.BotsAndRuns,
   [K.PostPartlyDelivered]: G.BotsAndRuns,
+  [K.PostResent]: G.BotsAndRuns,
+  [K.PostTakenDown]: G.BotsAndRuns,
+  [K.RunCleared]: G.BotsAndRuns,
   [K.PostAwaitsReview]: G.BotsAndRuns,
   [K.BotPaused]: G.BotsAndRuns,
   [K.BotPausedNoChat]: G.BotsAndRuns,
@@ -220,9 +227,20 @@ export const isToldInChat = (kind: NotificationKind): boolean => CHAT_NOTICE_KIN
 
 export const isCarriedByTelegram = (kind: NotificationKind): boolean => TELEGRAM_KINDS.has(kind)
 
-/** Without a choice: every notice reaches the website, and the email too, but for a post published and the admins' events, which are many; Telegram carries its few kinds. */
+/** The answers to what a person asked the runner to do: the website tells them, and the email only when the person chooses it (I-115). */
+const ANSWER_KINDS: ReadonlySet<NotificationKind> = new Set<NotificationKind>([
+  K.PostResent,
+  K.PostTakenDown,
+  K.RunCleared
+])
+
+/**
+ * Without a choice: every notice reaches the website, and the email too, but for a post published, the answers to a person's own requests and the
+ * admins' events, which are many; Telegram carries its few kinds.
+ */
 export const isNotificationOnByDefault = (kind: NotificationKind, channel: NotificationChannel): boolean =>
-  channel === NOTIFICATION_CHANNEL.App || (kind !== K.PostPublished && GROUP_OF[kind] !== G.Admin)
+  channel === NOTIFICATION_CHANNEL.App ||
+  (kind !== K.PostPublished && !ANSWER_KINDS.has(kind) && GROUP_OF[kind] !== G.Admin)
 
 /** Whether a notification of the kind reaches a person by the channel: what cannot be switched off always, else the event's choice, the group's, the default. */
 export function isNotificationOn(

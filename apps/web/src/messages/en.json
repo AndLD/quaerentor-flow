@@ -511,8 +511,8 @@
       "confirmLead": "Confirm within {minutes} minutes, as the same admin.",
       "confirm": "Clear the run now",
       "cancel": "Cancel",
-      "asked": "Asked to clear it: the messages come down first, then the run goes. This page waits for it.",
-      "waited": "The run is still here. A message of its post may not be deleted: see the posts above, then ask again.",
+      "asked": "Asked to clear it: the messages come down first, then the run goes. What came of it is told in the notifications. This page waits for it.",
+      "waited": "The run is still here. The notifications say if a message of its post could not be deleted, or a run of the bot works; then ask again.",
       "askAgain": "Ask again",
       "gone": "The run is cleared.",
       "toBot": "Back to the bot"
@@ -1871,8 +1871,8 @@
       "no": "Keep it",
       "working": "Working…",
       "asked": {
-        "resend": "Asked to send it again. This page updates itself for a while.",
-        "takeDown": "Asked to take it down. This page updates itself for a while."
+        "resend": "Asked to send it again. What came of it is told in the notifications. This page updates itself for a while.",
+        "takeDown": "Asked to take it down. What came of it is told in the notifications. This page updates itself for a while."
       },
       "previewLead": "The post each channel would get. A preview sends nothing.",
       "previewed": "Not sent: a preview",
@@ -2355,8 +2355,8 @@
     "resend": "Send again",
     "resendOf": "Send again the post of {name}",
     "asking": "Asking…",
-    "takenDown": "The take-down is asked for.",
-    "resent": "The resend is asked for.",
+    "takenDown": "The take-down is asked for. What came of it is told in the notifications.",
+    "resent": "The resend is asked for. What came of it is told in the notifications.",
     "columns": {
       "at": "When",
       "bot": "Bot",
@@ -2681,10 +2681,13 @@
         "rejected": "A post was left out by the language check",
         "not_delivered": "A post reached no destination",
         "partly_delivered": "A post reached a channel only in part",
-        "awaits_review": "A post waits for your review"
+        "awaits_review": "A post waits for your review",
+        "resent": "The result of sending a post again",
+        "taken_down": "The result of taking a post down"
       },
       "run": {
-        "failed": "A run failed"
+        "failed": "A run failed",
+        "cleared": "The result of clearing a run"
       },
       "bot": {
         "paused": "A bot is paused after repeated failures",
@@ -2781,7 +2784,36 @@
     "waitsUntil": "Waits until {until}",
     "stillWaits": "Still waits for your review",
     "waitsNoEnd": "Waits for you to publish or discard it",
-    "openToReview": "Open the post to review it"
+    "openToReview": "Open the post to review it",
+    "outcomes": {
+      "run": {
+        "cleared": {
+          "cleared": "Cleared: {messages, plural, =0 {no message was in a channel} one {# message deleted from the channels} other {# messages deleted from the channels}}, and the run is gone with {items, plural, one {# item} other {# items}} and {candidates, plural, one {# candidate} other {# candidates}}. Nothing is left.{unknown, plural, =0 {} one { # message got no answer when it was sent, so it was not deleted: look in the channel.} other { # messages got no answer when they were sent, so they were not deleted: look in the channel.}}",
+          "cleared_left": "Cleared: {messages, plural, =0 {no message was in a channel} one {# message deleted from the channels} other {# messages deleted from the channels}}, and the run is gone. The store still holds something of it: {left}.{unknown, plural, =0 {} one { # message got no answer when it was sent, so it was not deleted: look in the channel.} other { # messages got no answer when they were sent, so they were not deleted: look in the channel.}}",
+          "running": "Not cleared: a run of the bot works. Nothing was deleted. Ask again when it ends.",
+          "gone": "Nothing to clear: the run is gone already.",
+          "message_kept": "Not cleared: a message of the post could not be deleted. The run and all it left stay. Ask again once the reason is gone.",
+          "failed": "The clearing failed on every try. The job waits among the failed jobs of its queue."
+        }
+      },
+      "post": {
+        "resent": {
+          "sent": "{sent, plural, one {# message} other {# messages}} sent. The post is whole now.",
+          "sent_partly": "{sent, plural, =0 {Nothing could be sent} one {# message sent} other {# messages sent}}. Still missing: {missing, plural, one {# message} other {# messages}} in {channels}.",
+          "whole": "Nothing to send: the post is whole in every channel.",
+          "not_resendable": "Not sent: the run is in no state that sends again (it works or waits). Try again when it ends.",
+          "rejected": "Not sent: the post written again was left out by the language check.",
+          "not_written": "Not sent: the post could not be written again.",
+          "failed": "The resend failed on every try. The job waits among the failed jobs of its queue."
+        },
+        "taken_down": {
+          "taken_down": "Taken down: {messages, plural, one {# message} other {# messages}} deleted from the channels.",
+          "taken_down_partly": "Taken down in part: {messages, plural, =0 {no message} one {# message} other {# messages}} deleted. Still in the channels: {channels}.",
+          "nothing_to_take_down": "Nothing to take down: no channel holds a message of the post.",
+          "failed": "The take-down failed on every try. The job waits among the failed jobs of its queue."
+        }
+      }
+    }
   },
   "NotificationSettings": {
     "title": "Notification settings",
