@@ -89,6 +89,18 @@ describe('the page of the defaults of the service in the admin area (task 13.14)
     expect(within(plan).getByLabelText('Tests of data requests in 24 hours')).toHaveValue('20')
   })
 
+  it('names a plan that the messages do not know by its id, and shows a limit that is unlimited as an empty field', async () => {
+    mockGet.mockResolvedValue({
+      data: { ...defaults, plans: [{ id: 'plus', limits: { ...FREE, bots: 'unlimited' } }] },
+      response: { status: 200 }
+    })
+    await show()
+
+    const plan = screen.getByRole('form', { name: 'Plan plus' })
+    expect(within(plan).getByLabelText('Bots')).toHaveValue('')
+    expect(within(plan).getByLabelText('Topics of a bot')).toHaveValue('2')
+  })
+
   it('is in Ukrainian for a Ukrainian admin', async () => {
     await show('uk')
 

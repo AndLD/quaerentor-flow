@@ -22,7 +22,7 @@ export class PublicPlansController {
   constructor(@Inject(USER_LIMITS) private readonly limits: UserLimits) {}
 
   @Get()
-  async list(): Promise<Plans> {
-    return { plans: await this.limits.plans() }
+  list(): Answer<Plans> {
+    return this.limits.plans().then((plans) => ({ plans }))
   }
 }

@@ -11,7 +11,7 @@ import {
 } from '@quaerentor/contracts'
 import { Audited, type AuditedCall, type AuditedTarget, Requires } from '../../access/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
-import { DEFAULTS_OF_ADMIN, DefaultsOfAdmin } from '../application/defaults-admin.js'
+import { DEFAULTS_OF_ADMIN, type DefaultsOfAdmin } from '../application/defaults-admin.js'
 
 const CHANGED: DefaultsChanged = { changed: true }
 
@@ -41,21 +41,20 @@ export class DefaultsController {
   @Put('schedule')
   @Requires(PERMISSION.DefaultsManage)
   @Audited(AUDIT_ACTION.DefaultsSchedule, scheduleAudited)
-  async changeSchedule(
-    @Body(new ZodValidationPipe(scheduleSchema)) schedule: { times: string[] }
-  ): Promise<DefaultsChanged> {
-    await this.defaults.changeSchedule(schedule)
-    return CHANGED
+  changeSchedule(@Body(new ZodValidationPipe(scheduleSchema)) schedule: { times: string[] }): Answer<DefaultsChanged> {
+    return this.defaults.changeSchedule(schedule).then(() => CHANGED)
   }
 
   @Put('plans/:planId')
   @Requires(PERMISSION.DefaultsManage)
   @Audited(AUDIT_ACTION.DefaultsPlanLimits, planAudited)
-  async changePlanLimits(
+  changePlanLimits(
     @Param('planId') planId: string,
     @Body(new ZodValidationPipe(planLimitsSchema)) limits: PlanLimits
-  ): Promise<DefaultsChanged> {
-    if (!(await this.defaults.changePlanLimits(planId, limits))) throw new NotFoundException('No such plan')
-    return CHANGED
+  ): Answer<DefaultsChanged> {
+    return this.defaults.changePlanLimits(planId, limits).then((found) => {
+      if (!found) throw new NotFoundException('No such plan')
+      return CHANGED
+    })
   }
 }
